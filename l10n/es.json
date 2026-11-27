@@ -3676,6 +3676,14 @@
         "A greeting with today in one sentence and what comes first.": "Un saludo con tu día en una frase y lo que va primero.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda al lector y enumera lo primero de hoy. Los recuentos y las fuentes llegan con el panel.",
         "Title of the card": "Título de la tarjeta",
-        "Today first": "Hoy primero"
+        "Today first": "Hoy primero",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un contenedor agrupa mosaicos. Los mosaicos vienen del menú de aplicaciones, de una lista que usted mismo crea, o de ambos.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Una lista dinámica: el contenedor sigue el menú de aplicaciones de quien lo ve, así que cada persona ve sus propias aplicaciones.",
+        "These apps come first, for every viewer who has them.": "Estas aplicaciones van primero, para cada persona que las tenga.",
+        "Most used apps, at most": "Aplicaciones más usadas, como máximo",
+        "After the pinned apps, by use.": "Después de las aplicaciones fijadas, por uso.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Estas aplicaciones nunca pasan del menú de aplicaciones al contenedor, ni siquiera cuando están fijadas.",
+        "Show filter": "Mostrar filtro",
+        "A search field above the tiles.": "Un campo de búsqueda encima de los mosaicos."
     }
 }

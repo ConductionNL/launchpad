@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Beannú le do lá in aon abairt amháin agus an rud atá ar dtús.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Beannaíonn sé don léitheoir agus liostaíonn sé na chéad rudaí inniu. Tagann na comhaireamh agus na foinsí leis an deais.",
     "Title of the card" : "Teideal an chárta",
-    "Today first" : "Inniu ar dtús"
+    "Today first" : "Inniu ar dtús",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Cuireann coimeádán tíleanna le chéile. Tagann na tíleanna ó roghchlár na n-aipeanna, ó liosta a chuireann tú féin le chéile, nó ón dá cheann.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Liosta dinimiciúil: leanann an coimeádán roghchlár aipeanna an lucht féachana, mar sin feiceann gach duine a n-aipeanna féin.",
+    "These apps come first, for every viewer who has them." : "Tagann na haipeanna seo ar dtús, do gach duine a bhfuil siad acu.",
+    "Most used apps, at most" : "Na haipeanna is mó a úsáidtear, ar a mhéad",
+    "After the pinned apps, by use." : "I ndiaidh na n-aipeanna pionnáilte, de réir úsáide.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Ní thagann na haipeanna seo riamh ó roghchlár na n-aipeanna isteach sa choimeádán, fiú nuair atá siad pionnáilte.",
+    "Show filter" : "Taispeáin scagaire",
+    "A search field above the tiles." : "Réimse cuardaigh os cionn na dtíleanna."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

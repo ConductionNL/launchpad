@@ -3645,6 +3645,14 @@
         "View tiles": "View tiles",
         "View uploaded resources": "View uploaded resources",
         "View usage statistics of a dashboard": "View usage statistics of a dashboard",
-        "Work out the address of a dashboard": "Work out the address of a dashboard"
+        "Work out the address of a dashboard": "Work out the address of a dashboard",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.",
+        "These apps come first, for every viewer who has them.": "These apps come first, for every viewer who has them.",
+        "Most used apps, at most": "Most used apps, at most",
+        "After the pinned apps, by use.": "After the pinned apps, by use.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "These apps never come from the app menu into the well, not even when they are pinned.",
+        "Show filter": "Show filter",
+        "A search field above the tiles.": "A search field above the tiles."
     }
 }

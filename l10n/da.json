@@ -3676,6 +3676,14 @@
         "A greeting with today in one sentence and what comes first.": "En hilsen med din dag i én sætning og det, der kommer først.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Hilser på læseren og lister det, der kommer først i dag. Tallene og kilderne følger med dashboardet.",
         "Title of the card": "Kortets titel",
-        "Today first": "I dag først"
+        "Today first": "I dag først",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "En container samler fliser. Fliserne kommer fra app-menuen, fra en liste, du selv sammensætter, eller fra begge.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "En dynamisk liste: containeren følger seerens app-menu, så hver seer ser sine egne apps.",
+        "These apps come first, for every viewer who has them.": "Disse apps kommer først for hver seer, der har dem.",
+        "Most used apps, at most": "Mest brugte apps, højst",
+        "After the pinned apps, by use.": "Efter de fastgjorte apps, efter brug.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Disse apps kommer aldrig fra app-menuen ind i containeren, heller ikke når de er fastgjort.",
+        "Show filter": "Vis filter",
+        "A search field above the tiles.": "Et søgefelt over fliserne."
     }
 }

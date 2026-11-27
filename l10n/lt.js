@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Pasveikinimas su jūsų diena vienu sakiniu ir tuo, kas svarbiausia pirmiausia.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pasveikina skaitytoją ir išvardija, kas šiandien svarbiausia pirmiausia. Skaičiai ir šaltiniai ateina kartu su skydeliu.",
     "Title of the card" : "Kortelės pavadinimas",
-    "Today first" : "Šiandien pirmiausia"
+    "Today first" : "Šiandien pirmiausia",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Talpykla sujungia plyteles. Plytelės ateina iš programų meniu, iš jūsų pačių sudaryto sąrašo arba iš abiejų.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dinaminis sąrašas: talpykla seka žiūrinčiojo programų meniu, todėl kiekvienas mato savo programas.",
+    "These apps come first, for every viewer who has them." : "Šios programos rodomos pirmos kiekvienam, kas jas turi.",
+    "Most used apps, at most" : "Dažniausiai naudojamos programos, daugiausia",
+    "After the pinned apps, by use." : "Po prisegtų programų, pagal naudojimą.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Šios programos niekada nepatenka iš programų meniu į talpyklą, net jei yra prisegtos.",
+    "Show filter" : "Rodyti filtrą",
+    "A search field above the tiles." : "Paieškos laukas virš plytelių."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

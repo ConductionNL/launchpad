@@ -3676,6 +3676,14 @@
         "A greeting with today in one sentence and what comes first.": "Una salutació amb el teu dia en una frase i el que va primer.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda el lector i enumera el que va primer avui. Els recomptes i les fonts arriben amb el tauler.",
         "Title of the card": "Títol de la targeta",
-        "Today first": "Avui primer"
+        "Today first": "Avui primer",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un contenidor agrupa rajoles. Les rajoles venen del menú d'aplicacions, d'una llista que feu vosaltres mateixos, o de totes dues.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Una llista dinàmica: el contenidor segueix el menú d'aplicacions de qui el mira, de manera que cadascú veu les seves aplicacions.",
+        "These apps come first, for every viewer who has them.": "Aquestes aplicacions van primer, per a tothom que les tingui.",
+        "Most used apps, at most": "Aplicacions més utilitzades, com a màxim",
+        "After the pinned apps, by use.": "Després de les aplicacions fixades, per ús.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Aquestes aplicacions no passen mai del menú d'aplicacions al contenidor, ni tan sols quan estan fixades.",
+        "Show filter": "Mostra el filtre",
+        "A search field above the tiles.": "Un camp de cerca sobre les rajoles."
     }
 }

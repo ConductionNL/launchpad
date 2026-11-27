@@ -3676,6 +3676,14 @@
         "A greeting with today in one sentence and what comes first.": "Tervitus, mis võtab su päeva kokku ühe lausega ja ütleb, mis on esikohal.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Tervitab lugejat ja loetleb, mis on täna esikohal. Arvud ja allikad tulevad töölauaga kaasa.",
         "Title of the card": "Kaardi pealkiri",
-        "Today first": "Täna esmalt"
+        "Today first": "Täna esmalt",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Konteiner koondab paanid kokku. Paanid tulevad rakenduste menüüst, ise koostatud loendist või mõlemast.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dünaamiline loend: konteiner järgib vaataja rakenduste menüüd, nii et iga vaataja näeb oma rakendusi.",
+        "These apps come first, for every viewer who has them.": "Need rakendused on eespool igal vaatajal, kellel need on.",
+        "Most used apps, at most": "Enim kasutatud rakendused, kõige rohkem",
+        "After the pinned apps, by use.": "Pärast kinnitatud rakendusi, kasutuse järgi.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Need rakendused ei tule rakenduste menüüst kunagi konteinerisse, isegi mitte siis, kui need on kinnitatud.",
+        "Show filter": "Näita filtrit",
+        "A search field above the tiles.": "Otsinguväli paanide kohal."
     }
 }

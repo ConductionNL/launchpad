@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Sveiciens ar tavu dienu vienā teikumā un to, kas ir pirmais.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Sveic lasītāju un uzskaita pirmās šodienas lietas. Skaitļi un avoti nāk līdzi vadības panelim.",
     "Title of the card" : "Kartītes nosaukums",
-    "Today first" : "Šodien vispirms"
+    "Today first" : "Šodien vispirms",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Konteiners apvieno flīzes. Flīzes nāk no lietotņu izvēlnes, no paša sastādīta saraksta vai no abiem.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dinamisks saraksts: konteiners seko skatītāja lietotņu izvēlnei, tāpēc katrs skatītājs redz savas lietotnes.",
+    "These apps come first, for every viewer who has them." : "Šīs lietotnes ir pirmās katram skatītājam, kuram tās ir.",
+    "Most used apps, at most" : "Visvairāk lietotās lietotnes, ne vairāk kā",
+    "After the pinned apps, by use." : "Pēc piespraustajām lietotnēm, pēc lietojuma.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Šīs lietotnes nekad nenonāk no lietotņu izvēlnes konteinerā, pat ja tās ir piespraustas.",
+    "Show filter" : "Rādīt filtru",
+    "A search field above the tiles." : "Meklēšanas lauks virs flīzēm."
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

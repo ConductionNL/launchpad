@@ -3676,6 +3676,14 @@
         "A greeting with today in one sentence and what comes first.": "Gününüzü tek cümlede özetleyen bir karşılama ve önce gelenler.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Okuru karşılar ve bugünün ilk işlerini listeler. Sayılar ve kaynaklar pano ile birlikte gelir.",
         "Title of the card": "Kartın başlığı",
-        "Today first": "Önce bugün"
+        "Today first": "Önce bugün",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Bir kapsayıcı kutucukları bir araya getirir. Kutucuklar uygulama menüsünden, kendi oluşturduğunuz bir listeden ya da her ikisinden gelir.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dinamik bir liste: kapsayıcı, izleyenin uygulama menüsünü izler; böylece herkes kendi uygulamalarını görür.",
+        "These apps come first, for every viewer who has them.": "Bu uygulamalar, onlara sahip olan herkes için en başta gelir.",
+        "Most used apps, at most": "En çok kullanılan uygulamalar, en fazla",
+        "After the pinned apps, by use.": "Sabitlenen uygulamalardan sonra, kullanıma göre.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Bu uygulamalar, sabitlenmiş olsalar bile uygulama menüsünden kapsayıcıya hiçbir zaman gelmez.",
+        "Show filter": "Filtreyi göster",
+        "A search field above the tiles.": "Kutucukların üstünde bir arama alanı."
     }
 }

@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Pozdrav s vaším dňom v jednej vete a tým, čo je na rade ako prvé.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Pozdraví čitateľa a vypíše, čo je dnes na rade ako prvé. Počty a zdroje prichádzajú spolu s nástenkou.",
     "Title of the card" : "Názov karty",
-    "Today first" : "Dnes najskôr"
+    "Today first" : "Dnes najskôr",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Kontajner zoskupuje dlaždice. Dlaždice pochádzajú z menu aplikácií, zo zoznamu, ktorý si zostavíte sami, alebo z oboch.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Dynamický zoznam: kontajner sleduje menu aplikácií diváka, takže každý divák vidí svoje vlastné aplikácie.",
+    "These apps come first, for every viewer who has them." : "Tieto aplikácie sú prvé pre každého diváka, ktorý ich má.",
+    "Most used apps, at most" : "Najpoužívanejšie aplikácie, najviac",
+    "After the pinned apps, by use." : "Za pripnutými aplikáciami, podľa používania.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Tieto aplikácie sa z menu aplikácií do kontajnera nikdy nedostanú, ani keď sú pripnuté.",
+    "Show filter" : "Zobraziť filter",
+    "A search field above the tiles." : "Vyhľadávacie pole nad dlaždicami."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

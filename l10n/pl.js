@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Powitanie z Twoim dniem w jednym zdaniu i tym, co jest najpierw.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Wita czytelnika i wymienia to, co dziś jest najpierw. Liczby i źródła dochodzą wraz z pulpitem nawigacyjnym.",
     "Title of the card" : "Tytuł karty",
-    "Today first" : "Dziś najpierw"
+    "Today first" : "Dziś najpierw",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Kontener grupuje kafelki. Kafelki pochodzą z menu aplikacji, z listy, którą tworzysz samodzielnie, albo z obu.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Lista dynamiczna: kontener podąża za menu aplikacji oglądającego, więc każdy widzi własne aplikacje.",
+    "These apps come first, for every viewer who has them." : "Te aplikacje są pierwsze dla każdego, kto je ma.",
+    "Most used apps, at most" : "Najczęściej używane aplikacje, maksymalnie",
+    "After the pinned apps, by use." : "Po przypiętych aplikacjach, według użycia.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Te aplikacje nigdy nie trafiają z menu aplikacji do kontenera, nawet gdy są przypięte.",
+    "Show filter" : "Pokaż filtr",
+    "A search field above the tiles." : "Pole wyszukiwania nad kafelkami."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

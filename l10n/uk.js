@@ -3668,7 +3668,15 @@ OC.L10N.register(
     "A greeting with today in one sentence and what comes first." : "Привітання з вашим днем в одному реченні та тим, що йде першим.",
     "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard." : "Вітає читача й перелічує, що сьогодні в першу чергу. Числа й джерела приходять разом із дашбордом.",
     "Title of the card" : "Заголовок картки",
-    "Today first" : "Сьогодні насамперед"
+    "Today first" : "Сьогодні насамперед",
+    "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both." : "Контейнер об’єднує плитки. Плитки беруться з меню застосунків, зі списку, який ви складаєте самі, або з обох.",
+    "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps." : "Динамічний список: контейнер іде за меню застосунків глядача, тож кожен глядач бачить свої застосунки.",
+    "These apps come first, for every viewer who has them." : "Ці застосунки йдуть першими для кожного глядача, у якого вони є.",
+    "Most used apps, at most" : "Найуживаніші застосунки, не більше ніж",
+    "After the pinned apps, by use." : "Після закріплених застосунків, за використанням.",
+    "These apps never come from the app menu into the well, not even when they are pinned." : "Ці застосунки ніколи не потрапляють із меню застосунків до контейнера, навіть якщо вони закріплені.",
+    "Show filter" : "Показувати фільтр",
+    "A search field above the tiles." : "Поле пошуку над плитками."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

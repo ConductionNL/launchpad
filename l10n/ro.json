@@ -3679,6 +3679,14 @@
         "A greeting with today in one sentence and what comes first.": "Un salut cu ziua ta într-o singură propoziție și cu ceea ce urmează mai întâi.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Salută cititorul și enumeră primele lucruri de azi. Numărătorile și sursele vin împreună cu tabloul de bord.",
         "Title of the card": "Titlul cardului",
-        "Today first": "Azi mai întâi"
+        "Today first": "Azi mai întâi",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un container grupează plăci. Plăcile vin din meniul de aplicații, dintr-o listă pe care o alcătuiți singur sau din ambele.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "O listă dinamică: containerul urmează meniul de aplicații al celui care îl vede, astfel încât fiecare își vede propriile aplicații.",
+        "These apps come first, for every viewer who has them.": "Aceste aplicații apar primele, pentru oricine le are.",
+        "Most used apps, at most": "Cele mai folosite aplicații, cel mult",
+        "After the pinned apps, by use.": "După aplicațiile fixate, după utilizare.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Aceste aplicații nu ajung niciodată din meniul de aplicații în container, nici chiar atunci când sunt fixate.",
+        "Show filter": "Arată filtrul",
+        "A search field above the tiles.": "Un câmp de căutare deasupra plăcilor."
     }
 }

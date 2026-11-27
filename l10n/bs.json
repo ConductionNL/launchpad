@@ -3679,6 +3679,14 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav s vašim danom u jednoj rečenici i onim što je prvo na redu.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdravlja čitatelja i navodi šta je danas na prvom mjestu. Brojevi i izvori dolaze s kontrolnom pločom.",
         "Title of the card": "Naslov kartice",
-        "Today first": "Danas prvo"
+        "Today first": "Danas prvo",
+        "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Kontejner okuplja pločice. Pločice dolaze iz menija aplikacija, sa liste koju sami sastavite ili iz oba.",
+        "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dinamična lista: kontejner prati meni aplikacija gledaoca, pa svaki gledalac vidi svoje aplikacije.",
+        "These apps come first, for every viewer who has them.": "Ove aplikacije dolaze prve, za svakog gledaoca koji ih ima.",
+        "Most used apps, at most": "Najkorištenije aplikacije, najviše",
+        "After the pinned apps, by use.": "Nakon zakačenih aplikacija, po korištenju.",
+        "These apps never come from the app menu into the well, not even when they are pinned.": "Ove aplikacije nikada ne dolaze iz menija aplikacija u kontejner, čak ni kada su zakačene.",
+        "Show filter": "Prikaži filter",
+        "A search field above the tiles.": "Polje za pretragu iznad pločica."
     }
 }

@@ -101,6 +101,7 @@ let nextRow = 0
  * @param size the grid size; 6x3 by default.
  * @param size.w grid width.
  * @param size.h grid height.
+ * @param placement card fields set right after the create, such as `showTitle`.
  * @return the new placement id.
  */
 export async function seedText(
@@ -108,6 +109,7 @@ export async function seedText(
 	dashboardId: number,
 	content: Record<string, unknown>,
 	size: { w: number; h: number } = { w: 6, h: 3 },
+	placement: Record<string, unknown> = {},
 ): Promise<number> {
 	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
 		data: {
@@ -124,6 +126,11 @@ export async function seedText(
 	const body = await res.json()
 	const id = Number(body.id ?? body.data?.id ?? body.placement?.id)
 	expect(id, `no placement id in ${JSON.stringify(body)}`).toBeTruthy()
+	// The create endpoint takes no card fields such as showTitle; the update does.
+	if (Object.keys(placement).length > 0) {
+		const update = await api.put(`${API}/widgets/${id}`, { data: placement })
+		expect(update.status(), await update.text()).toBeLessThan(300)
+	}
 	return id
 }
 

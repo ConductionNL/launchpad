@@ -139,7 +139,7 @@ The component MUST expose a `validate()` method that returns `[t('launchpad', 'T
 
 ### Requirement: Layout — fill cell with padded scrollable content (REQ-TXT-005)
 
-The widget MUST fill its grid cell (`width: 100%, height: 100%`) with `padding: 16px` and `overflow: auto`. Content MUST be horizontally aligned per `textAlign` and vertically centred when content height is less than cell height (flex centred).
+The widget MUST fill its grid cell (`width: 100%, height: 100%`) with `padding: 16px` and `overflow: auto`. Content MUST be horizontally aligned per `textAlign` and vertically centred when content height is less than cell height (flex centred). In a card that shows a title, the text MUST instead start at the top left under the title, as the boards draw a text card (LpIntranet "Van de gemeentesecretaris", LpWerkplek "Notities"; pixel pass 28 Nov 2026).
 
 #### Scenario: Overflow scrolls within the cell
 
@@ -150,9 +150,15 @@ The widget MUST fill its grid cell (`width: 100%, height: 100%`) with `padding: 
 
 #### Scenario: Short content vertically centred
 
-- **GIVEN** `text` is a single short line and the cell is much taller than the content
+- **GIVEN** `text` is a single short line, the card shows no title and the cell is much taller than the content
 - **WHEN** the widget renders
 - **THEN** the rendered text MUST be vertically centred in the cell
+
+#### Scenario: Titled card reads from the top
+
+- **GIVEN** `text` is a single short line and the card shows its title
+- **WHEN** the widget renders
+- **THEN** the rendered text MUST start at the top left of the cell, under the title
 
 ### Requirement: REQ-TXMD-001 Add contentMode field to text-widget config
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Seen and confirmed (board LpLeesbevestigingen, REQ-ANN-009): the figures,
- * the four filters, the status of a row, the CSV, and Send reminder once.
+ * the five filters, the status of a row, the CSV, and Send reminder once.
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
  */
@@ -52,10 +52,11 @@ describe('receipt helpers', () => {
 		expect(receiptStatus({ status: 'acknowledged' })).toBe('check')
 	})
 
-	it('filters everyone, confirmed, not confirmed and not seen', () => {
+	it('filters everyone, confirmed, seen, not confirmed and not seen', () => {
 		const ids = (filter) => filterReceipts(ROWS, filter).map((row) => row.userId)
 		expect(ids('all')).toEqual(['anna', 'bart', 'cor', 'dirk'])
 		expect(ids('confirmed')).toEqual(['anna', 'bart'])
+		expect(ids('seen')).toEqual(['anna', 'bart', 'cor'])
 		expect(ids('not-confirmed')).toEqual(['cor', 'dirk'])
 		expect(ids('not-seen')).toEqual(['dirk'])
 	})
@@ -71,24 +72,38 @@ describe('receipt helpers', () => {
 })
 
 describe('AnnouncementReceipts', () => {
-	it('shows the figures and filters the list', async () => {
+	it('shows the figures and filters the list, as LpLeesbevestigingen draws them', async () => {
 		const wrapper = mountWith()
 
 		expect(wrapper.find('[data-testid="receipts-seen"]').text()).toBe('3')
 		expect(wrapper.find('[data-testid="receipts-confirmed"]').text()).toBe('2')
+		expect(wrapper.find('[data-testid="announcement-receipts-counts"]').text()).toContain('2 of 4')
+		expect(wrapper.find('[data-testid="receipts-via-check"]').text()).toBe('1')
+		expect(wrapper.find('[data-testid="receipts-via-x"]').text()).toBe('1')
 		expect(wrapper.find('[data-testid="receipts-not-confirmed"]').text()).toBe('2')
-		expect(wrapper.text()).toContain('1 with the check, 1 with the x')
-		expect(wrapper.find('[data-testid="receipts-bar"]').attributes('aria-valuenow')).toBe('50')
+		expect(wrapper.find('[data-testid="receipts-not-seen"]').text()).toBe('1')
+		expect(wrapper.findAll('[data-testid="announcement-receipts-counts"] dt')).toHaveLength(6)
 		expect(wrapper.find('[data-testid="receipts-shown"]').text()).toMatch(/^4 of 4 shown\./)
+		expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['Employee', 'Department', 'Status', 'When'])
 		const rows = wrapper.findAll('[data-testid="receipts-row"]').map((row) => row.text())
-		expect(rows[0]).toMatch(/^A\s*Anna.*Confirmed .* with the check$/)
-		expect(rows[1]).toMatch(/with the x$/)
-		expect(rows[2]).toMatch(/Seen, not yet$/)
+		expect(rows[0]).toMatch(/^Anna.*Confirmed with the check\s*confirmed (27 Oct|Oct 27)$/)
+		expect(rows[1]).toMatch(/Confirmed with the x\s*confirmed (27 Oct|Oct 27)$/)
+		expect(rows[2]).toMatch(/Seen, not confirmed yet\s*seen (27 Oct|Oct 27)$/)
 		expect(rows[3]).toMatch(/Not seen yet$/)
 		expect(wrapper.findAll('[data-testid="receipts-row"]')).toHaveLength(4)
+		expect(wrapper.find('[data-testid="receipts-remind"]').text()).toBe('Send a reminder to 2 people')
 
-		await wrapper.find('[data-testid="receipts-filter-not-seen"]').trigger('click')
+		await wrapper.find('[data-testid="receipts-filter-not-seen"] input').setValue(true)
 		expect(wrapper.findAll('[data-testid="receipts-row"]').map((row) => row.text())).toEqual([expect.stringContaining('Dirk')])
+		expect(wrapper.findAll('[data-testid="receipts-filters"] input')).toHaveLength(5)
+	})
+
+	it('goes back to the announcement', async () => {
+		const wrapper = mountWith()
+
+		await wrapper.find('[data-testid="announcement-receipts-back"]').trigger('click')
+
+		expect(wrapper.emitted('back')).toHaveLength(1)
 	})
 
 	it('sends one reminder and then disables the button', async () => {

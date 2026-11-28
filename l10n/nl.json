@@ -3087,6 +3087,18 @@
         "The app's icon in the text colour on the tile colour, with its count of new items.": "Het pictogram van de app in de tekstkleur op de tegelkleur, met het aantal nieuwe items.",
         "A link has no count. Its title and icon are on the tile as you choose below.": "Een link heeft geen aantal. De titel en het pictogram staan op de tegel zoals u hieronder kiest.",
         "One tile of one cell, moved on its own and grouped in a Container or Tabs.": "Eén tegel van één cel, los te verplaatsen en te groeperen in een container of tabbladen.",
-        "Embed tokens need OpenRegister, which is not available.": "Insluittokens hebben OpenRegister nodig, en dat is niet beschikbaar."
+        "Embed tokens need OpenRegister, which is not available.": "Insluittokens hebben OpenRegister nodig, en dat is niet beschikbaar.",
+        "Back to the announcement": "Terug naar de aankondiging",
+        "of {audience}": "van {audience}",
+        "With the check": "Met het vinkje",
+        "With the x": "Met het kruisje",
+        "Seen, not confirmed yet": "Gezien, nog niet bevestigd",
+        "confirmed {date}": "bevestigd {date}",
+        "seen {date}": "gezien {date}",
+        "{shown} of {total} shown. Download gives the whole list as a spreadsheet, with the date and time of each confirmation and whether it was with the check or the x.": "{shown} van {total} getoond. Downloaden geeft de hele lijst als spreadsheet, met de datum en tijd van elke bevestiging en of die met het vinkje of het kruisje was.",
+        "_Send a reminder to %n person_::_Send a reminder to %n people_": ["Herinnering sturen aan %n persoon", "Herinnering sturen aan %n mensen"],
+        "Seen and confirmed: {title}": "Gezien en bevestigd: {title}",
+        "_Audience %n person_::_Audience %n people_": ["Doelgroep %n persoon", "Doelgroep %n mensen"],
+        "Seen counts once the announcement was on someone's screen; confirmed counts at the check or the x on the announcement or in the notice at the top.": "Gezien telt zodra de aankondiging bij iemand in beeld was; bevestigd telt bij het vinkje of het kruisje op de aankondiging of in de melding bovenaan."
     }
 }

@@ -5,107 +5,134 @@
 
 <template>
 	<div class="announcement-receipts" data-testid="announcement-receipts-view">
-		<!-- LpLeesbevestigingen: the confirmed count over the audience, the
-		     number still to go and the deadline, a bar; below it what the spec
-		     adds: who has seen it and how they confirmed (REQ-ANN-009). -->
-		<p class="announcement-receipts__summary" data-testid="announcement-receipts-counts">
-			<strong class="announcement-receipts__big" data-testid="receipts-confirmed">{{ confirmedCount }}</strong>
-			<span>{{ t('launchpad', 'of {audience} confirmed', { audience: audienceCount }) }}</span>
-			<span> · {{ t('launchpad', '{count} to go', { count: notConfirmedCount }) }}</span>
-			<span v-if="deadlineText" :class="{ 'announcement-receipts__overdue': report.overdue }"> · {{ deadlineText }}</span>
-		</p>
-		<div
-			class="announcement-receipts__bar"
-			role="progressbar"
-			:aria-valuenow="percent"
-			aria-valuemin="0"
-			aria-valuemax="100"
-			:aria-label="t('launchpad', 'Read confirmations')"
-			data-testid="receipts-bar">
-			<span class="announcement-receipts__bar-fill" :style="{ width: `${percent}%` }" />
+		<!-- Board LpLeesbevestigingen (REQ-ANN-009): the back link at the
+		     card's end, six figures in a four-column grid, a radio 'Show'
+		     filter, the people with status and when, a note, and Download
+		     and Send reminder at the bottom. -->
+		<div class="announcement-receipts__back">
+			<button type="button" class="announcement-receipts__link" data-testid="announcement-receipts-back" @click="$emit('back')">
+				{{ t('launchpad', 'Back to the announcement') }}
+			</button>
 		</div>
-		<p class="announcement-receipts__detail">
-			<span>{{ t('launchpad', 'Seen by') }} <strong data-testid="receipts-seen">{{ report.seenCount ?? 0 }}</strong></span>
-			<span> · {{ t('launchpad', '{count} not yet seen', { count: report.notSeenCount ?? 0 }) }}</span>
-			<span> · {{ t('launchpad', '{check} with the check, {x} with the x', { check: report.confirmedViaCheck ?? 0, x: report.confirmedViaX ?? 0 }) }}</span>
-			<span class="hidden-visually" data-testid="receipts-not-confirmed">{{ notConfirmedCount }}</span>
-		</p>
 
-		<div class="announcement-receipts__bar-row">
-			<div class="announcement-receipts__filters" role="group" :aria-label="t('launchpad', 'Show')">
-				<NcButton
-					v-for="option in filterOptions"
-					:key="option.id"
-					:variant="filter === option.id ? 'primary' : 'tertiary'"
-					:pressed="filter === option.id"
-					:data-testid="`receipts-filter-${option.id}`"
-					@click="filter = option.id">
-					{{ option.label }}
-				</NcButton>
+		<dl class="announcement-receipts__figures" data-testid="announcement-receipts-counts">
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'Confirmed') }}</dt>
+				<dd>
+					<span data-testid="receipts-confirmed">{{ confirmedCount }}</span>
+					{{ t('launchpad', 'of {audience}', { audience: audienceCount }) }}
+				</dd>
 			</div>
-			<div class="announcement-receipts__tools">
-				<NcButton variant="secondary" data-testid="receipts-download" @click="download">
-					<template #icon>
-						<Download :size="20" />
-					</template>
-					{{ t('launchpad', 'Download') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					:disabled="!canRemind || reminding"
-					data-testid="receipts-remind"
-					@click="remind">
-					{{ t('launchpad', 'Send reminder') }}
-				</NcButton>
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'With the check') }}</dt>
+				<dd data-testid="receipts-via-check">
+					{{ report.confirmedViaCheck ?? 0 }}
+				</dd>
 			</div>
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'With the x') }}</dt>
+				<dd data-testid="receipts-via-x">
+					{{ report.confirmedViaX ?? 0 }}
+				</dd>
+			</div>
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'Seen') }}</dt>
+				<dd data-testid="receipts-seen">
+					{{ report.seenCount ?? 0 }}
+				</dd>
+			</div>
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'Not confirmed yet') }}</dt>
+				<dd data-testid="receipts-not-confirmed">
+					{{ notConfirmedCount }}
+				</dd>
+			</div>
+			<div class="announcement-receipts__figure">
+				<dt>{{ t('launchpad', 'Not seen yet') }}</dt>
+				<dd data-testid="receipts-not-seen">
+					{{ report.notSeenCount ?? 0 }}
+				</dd>
+			</div>
+		</dl>
+
+		<fieldset class="announcement-receipts__filters" data-testid="receipts-filters">
+			<legend>{{ t('launchpad', 'Show') }}</legend>
+			<label
+				v-for="option in filterOptions"
+				:key="option.id"
+				class="announcement-receipts__option"
+				:data-testid="`receipts-filter-${option.id}`">
+				<input
+					v-model="filter"
+					type="radio"
+					name="announcement-receipts-filter"
+					:value="option.id">
+				<span>{{ option.label }}</span>
+			</label>
+		</fieldset>
+
+		<div class="announcement-receipts__scroll">
+			<table class="announcement-receipts__table">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('launchpad', 'Employee') }}
+						</th>
+						<th scope="col">
+							{{ report.departmentLabel || t('launchpad', 'Department') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Status') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'When') }}
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="row in shownRows" :key="row.userId" data-testid="receipts-row">
+						<td class="announcement-receipts__name">
+							{{ row.displayName || row.userId }}
+						</td>
+						<td>{{ row.department || '—' }}</td>
+						<td>
+							<span :class="`announcement-receipts__pill announcement-receipts__pill--${toneOf(row)}`">
+								{{ statusText(row) }}
+							</span>
+						</td>
+						<td>{{ whenText(row) }}</td>
+					</tr>
+				</tbody>
+			</table>
 		</div>
+
+		<p class="announcement-receipts__note" data-testid="receipts-shown">
+			{{ t('launchpad', '{shown} of {total} shown. Download gives the whole list as a spreadsheet, with the date and time of each confirmation and whether it was with the check or the x.', { shown: shownRows.length, total: filteredTotal }) }}
+		</p>
 		<p v-if="message" class="announcement-receipts__message" role="status" data-testid="receipts-message">
 			{{ message }}
 		</p>
 
-		<table class="announcement-receipts__table">
-			<thead>
-				<tr>
-					<th scope="col">
-						{{ t('launchpad', 'Employee') }}
-					</th>
-					<th scope="col">
-						{{ report.departmentLabel || t('launchpad', 'Department') }}
-					</th>
-					<th scope="col">
-						{{ t('launchpad', 'Status') }}
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="row in shownRows" :key="row.userId" data-testid="receipts-row">
-					<td>
-						<span class="announcement-receipts__person">
-							<span class="announcement-receipts__initials" aria-hidden="true">{{ initialsOf(row.displayName || row.userId) }}</span>
-							{{ row.displayName || row.userId }}
-						</span>
-					</td>
-					<td>{{ row.department || '—' }}</td>
-					<td>
-						<span :class="`announcement-receipts__badge announcement-receipts__badge--${badgeOf(row)}`">
-							{{ statusText(row) }}
-						</span>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-		<p class="announcement-receipts__note" data-testid="receipts-shown">
-			{{ t('launchpad', '{shown} of {total} shown. Download gives the full list with the date and time of each confirmation.', { shown: shownRows.length, total: audienceCount }) }}
-		</p>
+		<div class="announcement-receipts__tools">
+			<NcButton variant="secondary" data-testid="receipts-download" @click="download">
+				{{ t('launchpad', 'Download') }}
+			</NcButton>
+			<NcButton
+				variant="secondary"
+				:disabled="!canRemind || reminding"
+				data-testid="receipts-remind"
+				@click="remind">
+				{{ n('launchpad', 'Send a reminder to %n person', 'Send a reminder to %n people', notConfirmedCount) }}
+			</NcButton>
+		</div>
 	</div>
 </template>
 
 <script>
 import { NcButton } from '@nextcloud/vue'
-import Download from 'vue-material-design-icons/Download.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { logger } from '../../../utils/logger.js'
-import { initialsOf, receiptDate } from '../../../utils/readReceipts.js'
+import { receiptDate } from '../../../utils/readReceipts.js'
 
 /**
  * A row's status: confirmed via the check or the x, seen, or not seen.
@@ -122,10 +149,10 @@ export function receiptStatus(row) {
 }
 
 /**
- * The rows a filter keeps: everyone, confirmed, not confirmed or not seen.
+ * The rows a filter keeps: everyone, confirmed, seen, not confirmed or not seen.
  *
  * @param {Array<object>} rows The report rows.
- * @param {string} filter `all`, `confirmed`, `not-confirmed` or `not-seen`.
+ * @param {string} filter `all`, `confirmed`, `seen`, `not-confirmed` or `not-seen`.
  * @return {Array<object>}
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
  */
@@ -135,6 +162,8 @@ export function filterReceipts(rows, filter) {
 		switch (filter) {
 		case 'confirmed':
 			return status === 'check' || status === 'x'
+		case 'seen':
+			return status !== 'not-seen'
 		case 'not-confirmed':
 			return status === 'seen' || status === 'not-seen'
 		case 'not-seen':
@@ -183,13 +212,15 @@ export function receiptsCsv(rows) {
  * confirmed with the check and with the x and how many have not; filters
  * Everyone, Confirmed, Not confirmed and Not seen; one row per person with
  * status and time; Download as CSV; and Send reminder, at most once a day.
+ * Laid out as the board draws it: figures, a radio filter, the table with
+ * a When column, and the two actions at the bottom.
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
  */
 export default {
 	name: 'AnnouncementReceipts',
 
-	components: { Download, NcButton },
+	components: { NcButton },
 
 	props: {
 		/** The announcement. */
@@ -204,6 +235,8 @@ export default {
 			required: true,
 		},
 	},
+
+	emits: ['back'],
 
 	data() {
 		return {
@@ -240,32 +273,16 @@ export default {
 		},
 
 		/**
-		 * @return {number} The confirmed share, 0 to 100.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
-		 */
-		percent() {
-			return this.audienceCount > 0 ? Math.round((this.confirmedCount / this.audienceCount) * 100) : 0
-		},
-
-		/**
-		 * @return {string} "deadline Friday 30 October", or ''.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
-		 */
-		deadlineText() {
-			const date = receiptDate(this.report.deadline, { weekday: 'long', day: 'numeric', month: 'long' })
-			return date ? this.t('launchpad', 'deadline {date}', { date }) : ''
-		},
-
-		/**
-		 * @return {Array<{id: string, label: string}>} The four filters.
+		 * @return {Array<{id: string, label: string}>} The five filters.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		filterOptions() {
 			return [
 				{ id: 'all', label: this.t('launchpad', 'Everyone') },
 				{ id: 'confirmed', label: this.t('launchpad', 'Confirmed') },
-				{ id: 'not-confirmed', label: this.t('launchpad', 'Not confirmed') },
-				{ id: 'not-seen', label: this.t('launchpad', 'Not seen') },
+				{ id: 'seen', label: this.t('launchpad', 'Seen') },
+				{ id: 'not-confirmed', label: this.t('launchpad', 'Not confirmed yet') },
+				{ id: 'not-seen', label: this.t('launchpad', 'Not seen yet') },
 			]
 		},
 
@@ -278,6 +295,14 @@ export default {
 		},
 
 		/**
+		 * @return {number} How many people the filter keeps.
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 */
+		filteredTotal() {
+			return this.shownRows.length
+		},
+
+		/**
 		 * @return {boolean} Whether Send reminder may be pressed now.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
@@ -287,33 +312,51 @@ export default {
 	},
 
 	methods: {
-		initialsOf,
-
 		/**
 		 * @param {object} row A report row.
-		 * @return {string} The badge colour: acknowledged or pending.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 * @return {'success'|'warning'|'neutral'} The pill's tone, as the board colours it.
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
-		badgeOf(row) {
+		toneOf(row) {
 			const status = receiptStatus(row)
-			return status === 'check' || status === 'x' ? 'acknowledged' : 'pending'
+			if (status === 'check' || status === 'x') {
+				return 'success'
+			}
+			return status === 'seen' ? 'warning' : 'neutral'
 		},
 
 		/**
 		 * @param {object} row A report row.
 		 * @return {string} The status as the list names it.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		statusText(row) {
+			switch (receiptStatus(row)) {
+			case 'check':
+				return this.t('launchpad', 'Confirmed with the check')
+			case 'x':
+				return this.t('launchpad', 'Confirmed with the x')
+			case 'seen':
+				return this.t('launchpad', 'Seen, not confirmed yet')
+			default:
+				return this.t('launchpad', 'Not seen yet')
+			}
+		},
+
+		/**
+		 * @param {object} row A report row.
+		 * @return {string} "confirmed 13 Oct", "seen 13 Oct", or ''.
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 */
+		whenText(row) {
 			const status = receiptStatus(row)
-			const date = receiptDate(row.confirmedAt || row.acknowledgedAt, { day: 'numeric', month: 'short' })
-			if (status === 'check') {
-				return date ? this.t('launchpad', 'Confirmed {date} with the check', { date }) : this.t('launchpad', 'Confirmed with the check')
+			const options = { day: 'numeric', month: 'short' }
+			if (status === 'check' || status === 'x') {
+				const date = receiptDate(row.confirmedAt || row.acknowledgedAt, options)
+				return date ? this.t('launchpad', 'confirmed {date}', { date }) : ''
 			}
-			if (status === 'x') {
-				return date ? this.t('launchpad', 'Confirmed {date} with the x', { date }) : this.t('launchpad', 'Confirmed with the x')
-			}
-			return status === 'seen' ? this.t('launchpad', 'Seen, not yet') : this.t('launchpad', 'Not seen yet')
+			const date = receiptDate(row.seenAt, options)
+			return status === 'seen' && date ? this.t('launchpad', 'seen {date}', { date }) : ''
 		},
 
 		/**
@@ -359,109 +402,152 @@ export default {
 </script>
 
 <style scoped>
-.announcement-receipts__summary {
-	margin: 0 0 8px;
+/* Board LpLeesbevestigingen, drawn in NcBeheerInstellingen's rows. */
+.announcement-receipts {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
-.announcement-receipts__big {
-	font-size: 28px;
-	margin-inline-end: 6px;
+.announcement-receipts__back {
+	display: flex;
+	justify-content: flex-end;
 }
 
-.announcement-receipts__overdue {
-	color: var(--color-error-text, var(--color-error));
+.announcement-receipts__link {
+	border: 0;
+	background: transparent;
+	padding: 4px 0;
+	min-height: 0;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-primary-element);
+	cursor: pointer;
 }
 
-.announcement-receipts__bar {
-	height: 8px;
-	border-radius: var(--border-radius-pill, 100px);
-	background: var(--color-background-dark);
-	overflow: hidden;
+.announcement-receipts__figures {
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px 24px;
+	font-size: 14px;
 }
 
-.announcement-receipts__bar-fill {
-	display: block;
-	height: 100%;
-	background: var(--color-primary-element);
+.announcement-receipts__figure {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
-.announcement-receipts__detail,
-.announcement-receipts__note,
-.announcement-receipts__message {
-	margin: 8px 0 0;
+.announcement-receipts__figure dt {
 	color: var(--color-text-maxcontrast);
 }
 
-.announcement-receipts__bar-row {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 8px;
-	margin-top: 12px;
+.announcement-receipts__figure dd {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
 }
 
 .announcement-receipts__filters {
+	margin: 0;
+	padding: 0;
+	border: 0;
 	display: flex;
-	gap: 2px;
-	padding: 2px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-background-dark);
+	flex-direction: column;
+	gap: 10px;
 }
 
-.announcement-receipts__tools {
+.announcement-receipts__filters legend {
+	padding: 0 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.announcement-receipts__option {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.announcement-receipts__option input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--color-primary-element);
+}
+
+.announcement-receipts__scroll {
+	overflow-x: auto;
 }
 
 .announcement-receipts__table {
 	width: 100%;
-	margin-top: 12px;
 	border-collapse: collapse;
+	font-size: 14px;
 }
 
 .announcement-receipts__table th,
 .announcement-receipts__table td {
 	padding: 10px 12px;
 	text-align: start;
+	vertical-align: middle;
 	border-bottom: 1px solid var(--color-border);
 }
 
 .announcement-receipts__table th {
-	font-weight: normal;
+	font-weight: 600;
 	color: var(--color-text-maxcontrast);
+	background: var(--color-background-hover);
+	white-space: nowrap;
 }
 
-.announcement-receipts__person {
-	display: inline-flex;
-	align-items: center;
+.announcement-receipts__name {
+	font-weight: 600;
+}
+
+.announcement-receipts__pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.announcement-receipts__pill--success {
+	background: var(--color-success-hover, #e7f3ea);
+	color: var(--color-success-text, #1e6b2a);
+}
+
+.announcement-receipts__pill--warning {
+	background: var(--color-warning-hover, #fff4de);
+	color: var(--color-warning-text, #7a4f00);
+}
+
+.announcement-receipts__pill--neutral {
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+}
+
+.announcement-receipts__note,
+.announcement-receipts__message {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.announcement-receipts__tools {
+	display: flex;
+	flex-wrap: wrap;
 	gap: 10px;
 }
 
-.announcement-receipts__initials {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	background: var(--color-background-dark);
-	font-size: 12px;
-	font-weight: bold;
-}
-
-.announcement-receipts__badge {
-	padding: 2px 8px;
-	border-radius: var(--border-radius);
-}
-
-.announcement-receipts__badge--acknowledged {
-	color: var(--color-success-text, var(--color-success));
-	background: var(--color-success-hover, transparent);
-}
-
-.announcement-receipts__badge--pending {
-	color: var(--color-warning-text, var(--color-warning));
-	background: var(--color-warning-hover, transparent);
+@media (max-width: 720px) {
+	.announcement-receipts__figures {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 </style>

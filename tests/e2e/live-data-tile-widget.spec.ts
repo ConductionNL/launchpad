@@ -560,6 +560,19 @@ test('REQ-LIVETILE-002: with the connector capability, the author picks a source
 			body: '{"available":true}',
 		}),
 	)
+	// This scenario is the free-text source id, which the form offers while no
+	// connection is declared. Where Integriq IS installed its register already
+	// holds launchpad's declared connections, the form shows the Connection
+	// select instead (covered by widget-content-forms.spec.ts), and the source
+	// id field never appears. Answer the connection read with none, so the
+	// scenario holds on either instance.
+	await page.route('**/apps/openregister/api/objects/integriq/app_connection**', (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: '{"results":[]}',
+		}),
+	)
 	await gotoLaunchPad(page)
 	const before = await shownIds()
 	const { dialog, form } = await openTileForm(page)

@@ -32,6 +32,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
  * @covers \OCA\LaunchPad\Controller\FirstPaintPage
  * @covers \OCA\LaunchPad\Service\FirstPaintLook
  * @uses   \OCA\LaunchPad\Service\FirstPaintShell
+ * @uses   \OCA\LaunchPad\Service\FirstPaintProse
  * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
  * @uses   \OCA\LaunchPad\Service\FirstPaintGridEngine
  * @uses   \OCA\LaunchPad\Service\FirstPaintPlaceholder
@@ -181,7 +182,7 @@ class FirstPaintTemplateTest extends TestCase {
 		$cell       = ['widgetId' => 'text', 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2];
 		$placements = [
 			['id' => 1, 'gridX' => 0, 'content' => ['contentMode' => 'markdown', 'text' => "Vanaf 1 november: 'balie' en \"tel\"."]] + $cell,
-			['id' => 2, 'gridX' => 6, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet**']] + $cell,
+			['id' => 2, 'gridX' => 6, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet** [link](x)']] + $cell,
 		];
 		$page       = self::page(dashboard: [], placements: $placements);
 		$html       = $this->render(params: FirstPaintPage::params(page: $page, context: []));

@@ -16,6 +16,7 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\LaunchPadAdminDelegation;
 use OCA\LaunchPad\Db\SettingDelegations;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Controller\SetupStatusFirstLoad;
 use OCA\LaunchPad\Controller\ShellBootReads;
 use OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad;
@@ -47,6 +48,9 @@ class ShellBootReadsTest extends TestCase {
 	/** @var IGroupManager&MockObject */
 	private IGroupManager $groups;
 
+	/** @var AdminTemplateService&MockObject */
+	private AdminTemplateService $userGroups;
+
 	/** @var SettingDelegations&MockObject */
 	private SettingDelegations $delegations;
 
@@ -67,6 +71,7 @@ class ShellBootReadsTest extends TestCase {
 		$this->document = new SetupStatusDocument(appConfig: $appConfig, demoDataService: $demoData);
 		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
 		$this->delegations = $this->createMock(originalClassName: SettingDelegations::class);
+		$this->userGroups = $this->createMock(originalClassName: AdminTemplateService::class);
 	}//end setUp()
 
 	/**
@@ -81,7 +86,12 @@ class ShellBootReadsTest extends TestCase {
 		return new SetupStatusFirstLoad(
 			document: $this->document,
 			groups: $this->groups,
-			delegation: new LaunchPadAdminDelegation(userManager: $users, groupManager: $this->groups, delegations: $this->delegations),
+			delegation: new LaunchPadAdminDelegation(
+				userManager: $users,
+				groupManager: $this->groups,
+				userGroups: $this->userGroups,
+				delegations: $this->delegations
+			),
 			logger: new NullLogger()
 		);
 	}//end setupStatus()
@@ -109,7 +119,7 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testARefusedCallerGetsForbidden(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->groups->method('getUserGroupIds')->willReturn(['medewerkers']);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn(['medewerkers']);
 		$this->delegations->method('anyGiven')->willReturn(false);
 
 		$this->assertSame(expected: ['forbidden' => true], actual: $this->setupStatus()->firstLoad(userId: 'marieke'));
@@ -123,7 +133,7 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testADelegatedAdminGetsNothing(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->groups->method('getUserGroupIds')->willReturn(['intranet-beheer']);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn(['intranet-beheer']);
 		$this->delegations->method('anyGiven')
 			->with(['intranet-beheer'], [LaunchPadAdmin::class])
 			->willReturn(true);
@@ -188,7 +198,7 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testTheShellReadsComeByInitialStateKey(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->groups->method('getUserGroupIds')->willReturn([]);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn([]);
 		$this->delegations->method('anyGiven')->willReturn(false);
 
 		$unwired = ['runtimeManifest' => null, 'walkthrough_preferences' => null, 'favouriteDashboards' => null, 'announcementsAccess' => null];

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Db\SettingDelegations;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -39,15 +40,17 @@ class LaunchPadAdminDelegation {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager       $userManager  Resolves the user.
-	 * @param IGroupManager      $groupManager Administrators and the user's groups.
-	 * @param SettingDelegations $delegations  Which groups Nextcloud's admin delegation gave a setting.
+	 * @param IUserManager         $userManager  Resolves the user.
+	 * @param IGroupManager        $groupManager Administrators.
+	 * @param AdminTemplateService $userGroups   The user's groups.
+	 * @param SettingDelegations   $delegations  Which groups Nextcloud's admin delegation gave a setting.
 	 *
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
 		private readonly IGroupManager $groupManager,
+		private readonly AdminTemplateService $userGroups,
 		private readonly SettingDelegations $delegations,
 	) {
 	}//end __construct()
@@ -75,6 +78,6 @@ class LaunchPadAdminDelegation {
 			return true;
 		}
 
-		return $this->delegations->anyGiven(groupIds: $this->groupManager->getUserGroupIds($user), classes: [LaunchPadAdmin::class]);
+		return $this->delegations->anyGiven(groupIds: $this->userGroups->getUserGroupIdsFor($userId), classes: [LaunchPadAdmin::class]);
 	}//end isDelegated()
 }//end class

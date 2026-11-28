@@ -202,7 +202,7 @@
 								<component
 									:is="typeIcon(card)"
 									v-else
-									:size="24"
+									:size="18"
 									class="widget-picker__widget-icon widget-picker__widget-icon--type" />
 								<span class="widget-picker__widget-info">
 									<span class="widget-picker__widget-title">{{ card.title }}</span>
@@ -959,8 +959,14 @@ export default {
 	flex-shrink: 0;
 }
 
+/* Board LpWidgetKiezen: the widget's icon at 18px in a tinted 32px square. */
 .widget-picker__widget-icon--type {
-	color: var(--color-primary-element);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 }
 
 .widget-picker__tile-swatch {

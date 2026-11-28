@@ -73,7 +73,9 @@
 			<div class="widget-picker__search">
 				<!-- Board LpWidgetKiezen: a plain outlined field with the
 				     magnifier, the label outside it for screen readers. -->
+				<label for="widget-picker-search" class="hidden-visually">{{ t('launchpad', 'Search widgets') }}</label>
 				<NcTextField
+					id="widget-picker-search"
 					v-model="searchQuery"
 					:label="t('launchpad', 'Search widgets')"
 					labelOutside
@@ -833,6 +835,14 @@ export default {
 
 .widget-picker__search {
 	flex-shrink: 0;
+}
+
+/* Board LpWidgetKiezen: an outlined 40px field, 8px corners. */
+.widget-picker__search :deep(.input-field__input) {
+	height: 40px;
+	border: 1px solid var(--color-border-maxcontrast) !important;
+	border-radius: var(--border-radius-element, 8px) !important;
+	box-shadow: none !important;
 }
 
 .widget-picker__body {

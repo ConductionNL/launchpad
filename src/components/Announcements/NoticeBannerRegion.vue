@@ -42,6 +42,8 @@ export default {
 		return {
 			notices: [],
 			dismissed: [],
+			// Notices the reader's read state already has as seen (REQ-ANN-009).
+			seen: [],
 			confirmed: [],
 			closed: [],
 			now: Date.now(),
@@ -105,6 +107,7 @@ export default {
 				this.dismissed = ids
 			}
 			if (read !== null) {
+				this.seen = Array.isArray(read.seen) ? read.seen : []
 				this.confirmed = Array.isArray(read.confirmed) ? read.confirmed : []
 				this.closed = Array.isArray(read.closed) ? read.closed : []
 			}
@@ -112,15 +115,18 @@ export default {
 		},
 
 		/**
-		 * Record the notices on screen as seen, after render, without waiting.
+		 * Record the notices on screen that were not seen yet, after render,
+		 * without waiting. One already seen is not sent again: the banner used
+		 * to post every notice on every page load.
 		 *
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 		 */
 		markSeen() {
-			const uuids = this.visible.map((notice) => notice.uuid)
+			const uuids = this.visible.map((notice) => notice.uuid).filter((uuid) => !this.seen.includes(uuid))
 			if (uuids.length === 0) {
 				return
 			}
+			this.seen = [...this.seen, ...uuids]
 			announcementsApi.markSeen(uuids).catch((error) => {
 				logger.error('Failed to record the notices as seen:', error)
 			})

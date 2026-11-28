@@ -576,6 +576,20 @@ export default {
 	line-height: 1.2;
 }
 
+/* Board LpKiosk: a text card reads at the screen's size like every other
+   card, with its list bullets kept. The text widget writes its font size
+   (14px by default) inline on its content; on a screen read from across the
+   room the kiosk size wins, as it does for the card titles above. */
+.kiosk-player__grid :deep(.cn-text-widget__content) {
+	font-size: inherit !important;
+	line-height: 1.45;
+}
+
+.kiosk-player__grid :deep(.cn-text-widget__content ul) {
+	padding-inline-start: 1.2em;
+	list-style: disc;
+}
+
 .kiosk-player__reconnect {
 	position: fixed;
 	inset-inline-end: 16px;

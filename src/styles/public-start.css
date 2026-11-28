@@ -1,0 +1,33 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The public start page (sharing-public-start-page REQ-PSP-003, board
+ * LpPubliek) is a page of its own: its bar carries the organisation and the
+ * way in for staff, so the page fills the window edge to edge on the calm page
+ * colour, without Nextcloud's boxed content column on the theme background.
+ */
+
+html.launchpad-public-start body {
+	background: var(--color-background-hover);
+}
+
+html.launchpad-public-start #content.app-public {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	min-height: 100vh;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: var(--color-background-hover);
+}
+
+/* #content is a flex row; the page takes its whole width so the bar runs
+   edge to edge and the dashboard column centres in the window. */
+html.launchpad-public-start #app-public-share {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+}

@@ -83,26 +83,28 @@
 						<td data-testid="announcement-seen-count">{{ item.seenCount ?? 0 }}</td>
 						<td data-testid="announcement-confirmed-count">{{ item.confirmedCount ?? 0 }}</td>
 						<td class="announcements-tab__actions">
-							<NcButton variant="tertiary" data-testid="announcement-edit" @click="openForm(item)">
-								{{ t('launchpad', 'Edit') }}
-							</NcButton>
-							<NcButton
-								v-if="item.status === 'published'"
-								variant="tertiary"
-								data-testid="announcement-receipts"
-								@click="openReceipts(item)">
-								{{ t('launchpad', 'Seen and confirmed') }}
-							</NcButton>
-							<NcButton
-								v-if="announcementStatus(item, now()) === 'active'"
-								variant="tertiary"
-								data-testid="announcement-end"
-								@click="endNow(item)">
-								{{ t('launchpad', 'End now') }}
-							</NcButton>
-							<NcButton variant="tertiary" data-testid="announcement-delete" @click="remove(item)">
-								{{ t('launchpad', 'Delete') }}
-							</NcButton>
+							<div class="announcements-tab__action-row">
+								<NcButton variant="secondary" data-testid="announcement-edit" @click="openForm(item)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton
+									v-if="item.status === 'published'"
+									variant="secondary"
+									data-testid="announcement-receipts"
+									@click="openReceipts(item)">
+									{{ t('launchpad', 'Seen and confirmed') }}
+								</NcButton>
+								<NcButton
+									v-if="announcementStatus(item, now()) === 'active'"
+									variant="secondary"
+									data-testid="announcement-end"
+									@click="endNow(item)">
+									{{ t('launchpad', 'End now') }}
+								</NcButton>
+								<NcButton variant="secondary" data-testid="announcement-delete" @click="remove(item)">
+									{{ t('launchpad', 'Delete') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -155,9 +157,11 @@
 							{{ formatTime(widget.deadline) }}
 						</td>
 						<td class="announcements-tab__actions">
-							<NcButton variant="tertiary" data-testid="acknowledged-widget-open" @click="openWidget(widget)">
-								{{ t('launchpad', 'Read confirmations') }}
-							</NcButton>
+							<div class="announcements-tab__action-row">
+								<NcButton variant="secondary" data-testid="acknowledged-widget-open" @click="openWidget(widget)">
+									{{ t('launchpad', 'Read confirmations') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -535,12 +539,21 @@ export default {
 .announcements-tab__table td {
 	padding: 6px 8px;
 	text-align: start;
+	white-space: normal;
 	border-bottom: 1px solid var(--color-border);
 }
 
-.announcements-tab__actions {
+/* Board LpAankondiging: the row's actions are outlined buttons side by side.
+   The cell stays a table cell (as a flex box it left the table layout, so the
+   buttons stacked and ran out of the card); the long text columns wrap. */
+.announcements-tab__table td.announcements-tab__actions {
+	white-space: nowrap;
+	text-align: end;
+}
+
+.announcements-tab__action-row {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
+	justify-content: flex-end;
+	gap: 8px;
 }
 </style>

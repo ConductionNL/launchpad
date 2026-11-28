@@ -281,7 +281,7 @@ class FirstPaintShell {
 			'title'       => $title,
 			'text'        => $text,
 			'kind'        => $kind,
-			'paragraphs'  => self::proseOf(widgetId: $widgetId, content: $content),
+			'prose'       => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
 			'positions'   => $byColumns,
 			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
 			// The filled grid places each card at the placement's own cell.
@@ -294,75 +294,6 @@ class FirstPaintShell {
 			'fitRows'     => ($content['fitRows'] ?? false) === true,
 		];
 	}//end frame()
-
-	/**
-	 * The paragraphs of a text widget whose markdown is plain prose, so the
-	 * shell prints its words where the widget will draw them: on a start page
-	 * such a text is often the largest paint, and as a placeholder it only
-	 * appeared after the boot (~1.2 s on LpVandaag). Markdown with any syntax
-	 * beyond paragraphs, an HTML text and a custom font size keep the lines
-	 * placeholder, because the shell cannot draw those the way the widget does.
-	 *
-	 * @param string               $widgetId The widget type.
-	 * @param array<string, mixed> $content  The placement's content.
-	 *
-	 * @return list<string> The paragraphs, or none.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 */
-	public static function proseOf(string $widgetId, array $content): array {
-		$text = $content['text'] ?? '';
-		if ($widgetId !== 'text' || is_string($text) === false || self::hasDefaultLook(content: $content) === false) {
-			return [];
-		}
-
-		// Any character markdown or HTML gives a meaning, or a line that opens a list, quote or heading.
-		if (trim($text) === '' || preg_match('/[*_`#\\[\\]<>|~\\\\&]|^\\s*([-+>]|\\d+[.)])\\s/m', $text) === 1) {
-			return [];
-		}
-
-		return self::paragraphsOf(text: $text);
-	}//end proseOf()
-
-	/**
-	 * Whether a text widget is markdown in the widget's own default look:
-	 * 14 px, no table, not monospace.
-	 *
-	 * @param array<string, mixed> $content The placement's content.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 */
-	private static function hasDefaultLook(array $content): bool {
-		$fontSize = (string) ($content['fontSize'] ?? '');
-
-		return ($content['contentMode'] ?? '') === 'markdown'
-			&& in_array($fontSize, ['', '14px'], true) === true
-			&& ($content['tableMode'] ?? false) !== true
-			&& ($content['monospace'] ?? false) !== true;
-	}//end hasDefaultLook()
-
-	/**
-	 * The paragraphs of plain markdown prose: blocks split on a blank line,
-	 * the lines of one block joined with a space (markdown with breaks off).
-	 *
-	 * @param string $text The prose.
-	 *
-	 * @return list<string>
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 */
-	private static function paragraphsOf(string $text): array {
-		$blocks = preg_split('/\\n\\s*\\n/', trim($text));
-		if ($blocks === false) {
-			return [];
-		}
-
-		$joined = array_map(static fn (string $block): string => trim((string) preg_replace('/\\s*\\n\\s*/', ' ', $block)), $blocks);
-
-		return array_values(array_filter($joined, static fn (string $block): bool => $block !== ''));
-	}//end paragraphsOf()
 
 	/**
 	 * The page header: the greeting row when a header placement sets

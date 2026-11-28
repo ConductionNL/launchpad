@@ -373,36 +373,42 @@ Admin settings MUST be persisted across server restarts and app updates.
 
 ### Requirement: Admin Settings UI (REQ-ASET-008)
 
-The admin settings MUST be accessible via a Nextcloud admin panel page. The
-form MUST save each change as soon as it is made; it has no Save button.
+The admin settings MUST be the Launchpad entry of Nextcloud's administration settings, `/settings/admin/launchpad`,
+rendered by Nextcloud's settings framework (REQ-ADM-036). The form MUST save each change as soon as it is made; it has
+no Save button.
 
 #### Scenario: Admin settings page is registered
-- GIVEN a Nextcloud admin user
-- WHEN they navigate to Settings > Administration
-- THEN a "LaunchPad" entry MUST appear in the admin settings navigation
-- AND clicking it MUST display the LaunchPad admin settings page
+
+- **GIVEN** a Nextcloud admin user
+- **WHEN** they navigate to Settings > Administration
+- **THEN** a "Launchpad" entry MUST appear in the admin settings navigation
+- **AND** clicking it MUST display the Launchpad admin settings at `/settings/admin/launchpad`, with Nextcloud's admin
+  menu on the left
 
 #### Scenario: Regular user cannot access admin settings page
-- GIVEN a regular (non-admin) Nextcloud user
-- WHEN they navigate to Settings
-- THEN the "LaunchPad" entry MUST NOT appear in their settings navigation
-- AND direct URL access to the admin settings page MUST return HTTP 403
+
+- **GIVEN** a regular Nextcloud user who holds no delegated Launchpad setting
+- **WHEN** they navigate to Settings
+- **THEN** the "Launchpad" entry MUST NOT appear in their settings navigation
+- **AND** opening `/settings/admin/launchpad` directly MUST NOT render any Launchpad setting
 
 #### Scenario: Settings form layout
-- GIVEN the admin opens the LaunchPad admin settings page
-- THEN the page MUST display:
+
+- **GIVEN** the admin opens the Launchpad admin settings on the General tab
+- **THEN** the page MUST display, after the version card:
   - A toggle for "Allow user dashboards" (on/off)
   - A toggle for "Allow multiple dashboards" (on/off)
   - A dropdown for "Default permission level" (view_only, add_only, full)
-  - A select for "Default grid columns" offering 6, 8 and 12 (Ruben, 21 Nov 2026, following the product)
-- AND each setting MUST show its current value
-- AND the form MUST NOT show a Save button, since every change is saved at once
+  - A select for "Default grid columns" offering 6, 8 and 12
+- **AND** each setting MUST show its current value
+- **AND** the form MUST NOT show a Save button, since every change is saved at once
 
 #### Scenario: Each change is saved at once
-- GIVEN the admin opens the LaunchPad admin settings page
-- WHEN the admin switches "Allow user dashboards" off
-- THEN the page MUST send the change to PUT /api/admin/settings straight away, without a Save step
-- AND GET /api/admin/settings MUST reflect the change
+
+- **GIVEN** the admin opens the Launchpad admin settings
+- **WHEN** the admin switches "Allow user dashboards" off
+- **THEN** the page MUST send the change to PUT /api/admin/settings straight away, without a Save step
+- **AND** GET /api/admin/settings MUST reflect the change
 
 ### Requirement: Settings Impact on Existing Data (REQ-ASET-009)
 
@@ -670,30 +676,6 @@ stops working.
 - **WHEN** the app is upgraded
 - **THEN** the Allowed websites block lists `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed
 
-### Requirement: The administration is a Launchpad page over the full width (REQ-ADM-030)
-
-The Launchpad administration SHALL be a page of Launchpad itself at `/apps/launchpad/admin/<tab>`, with Launchpad's top bar, the title "Launchpad administration: <tab>", the path "Administration settings / Launchpad / <tab>", the tabs over the full width and no left menu. The page SHALL check on the server, before it renders, that the reader is an administrator or a delegated Launchpad administrator.
-
-#### Scenario: Open the administration
-
-- **GIVEN** beheer is a Launchpad administrator
-- **WHEN** she chooses Settings, Administration settings in the More menu
-- **THEN** the page opens without Nextcloud's settings menu, on the tab General
-
-#### Scenario: Not an administrator
-
-- **WHEN** Pieter opens `/apps/launchpad/admin/general`
-- **THEN** the server answers 403 and renders nothing of the page
-
-### Requirement: Nextcloud's settings point to the page (REQ-ADM-031)
-
-The Launchpad entry under Nextcloud's administration settings SHALL say where the administration is and link to the page.
-
-#### Scenario: From Nextcloud's settings
-
-- **WHEN** an administrator opens Administration settings, Launchpad in Nextcloud
-- **THEN** she sees one line and a link that opens the Launchpad administration page
-
 ### Requirement: The administration shows the twelve drawn tabs (REQ-ADM-032)
 
 The administration page SHALL show the twelve tabs the Beheer boards draw, in this order: General, Templates, Controls,
@@ -720,6 +702,81 @@ reader is a (delegated) administrator SHALL come before that redirect.
 
 - **WHEN** an administrator follows a dashboard's "Embed" link to `/apps/launchpad/admin/embeds?embedType=dashboard&embedId=<uuid>`
 - **THEN** General opens on the Embeds card with the create form for that dashboard
+
+### Requirement: The admin page lives in Nextcloud's settings framework (REQ-ADM-036)
+
+Launchpad's admin page SHALL be `/settings/admin/launchpad`, registered through `lib/Settings/` (an admin settings
+class in Launchpad's admin section) and rendered by a settings entry point, inside Nextcloud's settings shell with
+Nextcloud's admin menu on the left and Launchpad selected (boards LpBeheer and LpBeheer*; ADR-004, ADR-079). It SHALL
+use nextcloud-vue's admin settings template: on the first tab the version card first (version, Nextcloud, support,
+Restart setup, Tour, Documentation), then one settings section per feature. It SHALL NOT show Launchpad's header or More
+menu.
+
+Every former admin tab SHALL be a tab of this page, in this order: General, Announcements, Templates, Roles and rights,
+Sharing, Organisation menu, Kiosk, Versions and analytics, Controls, Demo data, Group dashboards, Detail fields, Profile
+fields. The former tabs no board draws SHALL be sections of drawn tabs: Embeds and Search shortcuts of General,
+Communities of Group dashboards, App catalogue of Controls; their old fragments and old routes SHALL open the tab that
+holds them at that section. The open tab SHALL
+be in the URL fragment (`/settings/admin/launchpad#templates`), so a link opens that tab and the back button returns to
+the previous one. A tab SHALL load its content when first opened.
+
+#### Scenario: An administrator opens the page
+
+- **GIVEN** Noor is a Nextcloud administrator
+- **WHEN** she opens `/settings/admin/launchpad`
+- **THEN** Nextcloud's admin menu is on the left with Launchpad selected, the General tab is open with the version card
+  first, and no Launchpad header or More menu is shown
+
+#### Scenario: A tab by its link
+
+- **WHEN** Noor opens `/settings/admin/launchpad#sharing`
+- **THEN** the Sharing tab is open
+
+#### Scenario: A folded tab opens its section
+
+- **WHEN** Noor opens `/settings/admin/launchpad#embeds`
+- **THEN** the General tab is open at its Embeds section, and the tab strip has no Embeds tab
+
+### Requirement: The old admin route redirects (REQ-ADM-033)
+
+`/apps/launchpad/admin` and `/apps/launchpad/admin/<tab>` SHALL answer with a redirect (303) to
+`/settings/admin/launchpad#<tab>`, General when no tab or an unknown tab is named. They SHALL NOT render a page of
+their own.
+
+#### Scenario: An old bookmark
+
+- **GIVEN** Noor bookmarked `/apps/launchpad/admin/sharing`
+- **WHEN** she opens it
+- **THEN** she lands on `/settings/admin/launchpad#sharing` with the Sharing tab open
+
+### Requirement: Delegated admin settings per area (REQ-ADM-034)
+
+Launchpad SHALL register two delegable admin settings classes in its section: one for the whole page and one for the
+Announcements tab only. A Nextcloud administrator holds both. A person to whom Nextcloud's admin delegation gives only
+the announcements class SHALL see the Launchpad entry in the admin settings with only the Announcements tab and no
+version card. The server SHALL authorize every admin endpoint with the class it belongs to
+(`#[AuthorizedAdminSetting]`) before the operation runs, regardless of what the page shows.
+
+#### Scenario: An announcements manager who is not an administrator
+
+- **GIVEN** Femke is in the group to which an administrator delegated the Launchpad announcements setting, and is not an
+  administrator
+- **WHEN** she opens `/settings/admin/launchpad`
+- **THEN** she sees only the Announcements tab
+- **AND** `PUT /api/admin/settings` answers 403 for her
+
+### Requirement: No admin page in the app's router or manifest (REQ-ADM-035)
+
+The app's vue-router SHALL NOT hold an admin settings component, and `src/manifest.json` SHALL NOT declare an admin page,
+so an admin page can never be reached as an app route or customised as a manifest page (ADR-004, hydra gate
+admin-router).
+
+#### Scenario: The manifest has no admin page
+
+- **GIVEN** the built app
+- **WHEN** the manifest's pages and the router's routes are read
+- **THEN** none of them is an admin settings page
+@e2e exclude a static property of the manifest and the router; pinned by the manifest check and the hydra admin-router gate
 
 ## Non-Functional Requirements
 

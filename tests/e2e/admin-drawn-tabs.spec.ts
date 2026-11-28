@@ -9,7 +9,7 @@
  * that section, with the embed form's pre-selection kept. Runs as the admin
  * (the project's storage state).
  *
- * @e2e openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md
+ * @e2e openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md
  */
 
 import { expect, test } from '@playwright/test'

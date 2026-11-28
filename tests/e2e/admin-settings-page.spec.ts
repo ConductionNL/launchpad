@@ -10,7 +10,7 @@
  * page; a person who holds only the delegated announcements setting sees only
  * the Announcements tab, and the admin API refuses them (REQ-ADM-034).
  *
- * @e2e openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md
+ * @e2e openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md
  */
 
 import { expect, test } from '@playwright/test'

@@ -18,7 +18,7 @@
  * @version   GIT:auto
  * @link      https://conduction.nl
  *
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCP\IL10N;
 /**
  * The delegable announcements setting.
  *
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
  */
 class LaunchPadAnnouncementsAdmin extends LaunchPadSectionSettings {
 	/**
@@ -44,7 +44,7 @@ class LaunchPadAnnouncementsAdmin extends LaunchPadSectionSettings {
 	 * @param AdminPageAccess   $access Answers whether the viewer holds the whole page.
 	 * @param IL10N             $l      The app's translations.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
 	public function __construct(
 		private readonly AdminSettingsForm $form,
@@ -60,7 +60,7 @@ class LaunchPadAnnouncementsAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @return TemplateResponse The template response.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
 	public function getForm(): TemplateResponse {
 		if ($this->access->allows() === true) {
@@ -75,7 +75,7 @@ class LaunchPadAnnouncementsAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @return int The priority.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
 	public function getPriority(): int {
 		return 20;
@@ -86,7 +86,7 @@ class LaunchPadAnnouncementsAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @return string|null The name.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
 	public function getName(): ?string {
 		return $this->l->t(text: 'Launchpad announcements');

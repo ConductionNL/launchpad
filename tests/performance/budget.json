@@ -3,5 +3,8 @@
 	"pages": [
 		{ "name": "Workspace", "path": "/index.php/apps/launchpad/" },
 		{ "name": "Admin settings", "path": "/index.php/settings/admin/launchpad", "ready": "[data-testid=\"cn-admin-settings-tabs\"]" }
+	],
+	"firstPaint": [
+		{ "name": "workspace-first-paint", "page": "Workspace", "firstContentMs": 300, "floorAllowanceMs": 150, "layoutShift": 0 }
 	]
 }

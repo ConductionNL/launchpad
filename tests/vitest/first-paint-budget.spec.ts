@@ -1,0 +1,116 @@
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * The first-paint measures' verdicts (first-paint-skeleton tasks 1 and 9):
+ * the budget entry, the medians and the limits, without a browser.
+ *
+ * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
+ */
+
+import type { FirstPaintSample } from '../e2e/support/firstPaintBudget.ts'
+
+import * as fs from 'fs'
+import * as path from 'path'
+import { describe, expect, it } from 'vitest'
+import {
+	failures,
+	FIRST_PAINT_RECORDER,
+	firstPaintEntries,
+	medianOf,
+	summarise,
+	summaryLine,
+} from '../e2e/support/firstPaintBudget.ts'
+
+const ENTRY = { name: 'workspace-first-paint', page: 'Workspace', firstContentMs: 300, floorAllowanceMs: 150, layoutShift: 0 }
+
+/**
+ * A sample with defaults.
+ *
+ * @param over The fields to set.
+ * @return The sample.
+ */
+function sample(over: Partial<FirstPaintSample> = {}): FirstPaintSample {
+	return { firstPaintMs: 280, firstContentMs: 290, firstContentSource: 'shell', layoutShift: 0, totalMs: 600, ...over }
+}
+
+describe('firstPaintEntries', () => {
+	it('reads the shipped budget: workspace-first-paint on the Workspace page, 300 ms, floor + 150, shift 0', () => {
+		const file = path.resolve(__dirname, '../performance/budget.json')
+		const entries = firstPaintEntries(JSON.parse(fs.readFileSync(file, 'utf8')))
+		expect(entries).toEqual([ENTRY])
+	})
+
+	it('is empty without a firstPaint list', () => {
+		expect(firstPaintEntries({ pages: [{ name: 'Workspace' }] })).toEqual([])
+	})
+
+	it('refuses an entry for a page the budget does not list, or with a missing limit', () => {
+		expect(() => firstPaintEntries({ pages: [{ name: 'Other' }], firstPaint: [ENTRY] })).toThrow(/must name a page/)
+		const { layoutShift: _, ...noShift } = ENTRY
+		expect(() => firstPaintEntries({ pages: [{ name: 'Workspace' }], firstPaint: [noShift] })).toThrow(/layoutShift/)
+		expect(() => firstPaintEntries({ pages: [], firstPaint: {} })).toThrow(/must be a list/)
+	})
+})
+
+describe('medianOf', () => {
+	it('takes the middle of the known values', () => {
+		expect(medianOf([3, null, 1, 2])).toBe(2)
+		expect(medianOf([4, 1, 3, 2])).toBe(2.5)
+		expect(medianOf([null])).toBeNull()
+	})
+})
+
+describe('summarise and failures', () => {
+	it('meets the rule with first content at 300, total at floor + 150 and no shift', () => {
+		const result = summarise(ENTRY, '/index.php/apps/launchpad/', 450, 1, [sample({ firstContentMs: 300, totalMs: 600 })])
+		expect(result.limits).toEqual({ firstContentMs: 300, totalMs: 600, layoutShift: 0 })
+		expect(failures(result)).toEqual([])
+	})
+
+	it('names each measure over its limit', () => {
+		const result = summarise(ENTRY, '/', 450, 1, [sample({ firstContentMs: 453, totalMs: 624, layoutShift: 0.002 })])
+		expect(failures(result)).toEqual([
+			'first useful content 453 ms > 300 ms',
+			'total 624 ms > floor 450 + allowance = 600 ms',
+			'layout shift 0.002 > 0',
+		])
+	})
+
+	it('scales the times with the run factor, never the layout shift', () => {
+		const result = summarise(ENTRY, '/', 450, 3, [sample()])
+		expect(result.limits).toEqual({ firstContentMs: 900, totalMs: 900, layoutShift: 0 })
+	})
+
+	it('takes medians over the loads and says when nothing was painted or usable', () => {
+		const result = summarise(ENTRY, '/', 450, 1, [sample({ firstContentMs: null, totalMs: null }), sample({ firstContentMs: null, totalMs: null })])
+		expect(result.runs).toBe(2)
+		expect(failures(result)).toEqual([
+			'first useful content was never painted (no shell frames and no grid frame)',
+			'the page never became usable (a request or a loading indicator stayed up)',
+		])
+		expect(summaryLine(result)).toContain('first useful content n/a')
+	})
+})
+
+describe('FIRST_PAINT_RECORDER', () => {
+	it('is a script that counts only shifts inside the launchpad region and watches the shell', () => {
+		expect(() => new Function(FIRST_PAINT_RECORDER)).not.toThrow()
+		expect(FIRST_PAINT_RECORDER).toContain('#launchpad-first-paint, #workspace-vue')
+		expect(FIRST_PAINT_RECORDER).toContain('hadRecentInput')
+		expect(FIRST_PAINT_RECORDER).toContain('[data-placement-id]')
+	})
+
+	it('records the shell as the first content in a document that carries it', async () => {
+		document.body.innerHTML = '<div id="launchpad-first-paint"><header class="lp-fp__h"></header>'
+			+ '<div data-placement-id="1"><div class="lp-fp__d"></div></div></div><div id="workspace-vue"></div>'
+		delete (window as unknown as { __lpFirstPaint?: unknown }).__lpFirstPaint
+		 
+		new Function(FIRST_PAINT_RECORDER)()
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await new Promise((resolve) => setTimeout(resolve, 50))
+		const store = (window as unknown as { __lpFirstPaint: { content: number | null, source: string | null } }).__lpFirstPaint
+		expect(store.source).toBe('shell')
+		expect(typeof store.content).toBe('number')
+	})
+})

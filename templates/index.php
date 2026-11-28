@@ -174,6 +174,9 @@ background:var(--color-primary-element-light)}.lp-fp__ib b{display:block;margin-
 background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 15s forwards}
 @keyframes lp-fp-x{to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.lp-fp__x{animation-duration:0s}}
+@media (max-width:640px){.lp-fp__c{padding-inline:8px}.lp-fp__r{align-items:center;gap:10px}
+.lp-fp__t{flex:1 1 0;min-width:11ch;font-size:24px}.lp-fp__b{width:40px;padding:0;justify-content:center;font-size:0}
+.lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lp-fp__ib{margin-inline:8px}}
 		</style>
 		<?php foreach (($fp['notices'] ?? []) as $notice) :
 			// The notice banners NoticeBannerRegion shows above the dashboard, in

@@ -17,8 +17,8 @@
 
 		<CnSettingsSection
 			v-else-if="receiptsOf"
-			:name="t('launchpad', 'Seen and confirmed')"
-			:description="receiptsOf.title"
+			:name="t('launchpad', 'Seen and confirmed: {title}', { title: receiptsOf.title })"
+			:description="receiptsIntro"
 			data-testid="admin-announcement-receipts">
 			<p v-if="receipts === null" class="announcements-tab__hint">
 				{{ t('launchpad', 'Loading…') }}
@@ -28,10 +28,11 @@
 					{{ receipts.error }}
 				</p>
 			</template>
-			<AnnouncementReceipts v-else :announcement="receiptsOf" :report="receipts" />
-			<NcButton variant="tertiary" data-testid="announcement-receipts-back" @click="openList">
-				{{ t('launchpad', 'Back to the announcements') }}
-			</NcButton>
+			<AnnouncementReceipts
+				v-else
+				:announcement="receiptsOf"
+				:report="receipts"
+				@back="openForm(receiptsOf)" />
 		</CnSettingsSection>
 
 		<CnSettingsSection
@@ -187,6 +188,7 @@ import AnnouncementEditorModal from '../../../modals/AnnouncementEditorModal.vue
 import AnnouncementReceipts from './AnnouncementReceipts.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { logger } from '../../../utils/logger.js'
+import { receiptDate } from '../../../utils/readReceipts.js'
 
 /**
  * The state of an announcement on the tab: draft, scheduled, active or ended.
@@ -262,6 +264,30 @@ export default {
 			widgetsError: '',
 			openWidgetItem: null,
 		}
+	},
+
+	computed: {
+		/**
+		 * The line under the receipts' title, as LpLeesbevestigingen writes
+		 * it: the audience, the deadline, and what seen and confirmed count.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 */
+		receiptsIntro() {
+			const report = this.receipts && !this.receipts.error ? this.receipts : null
+			const parts = []
+			if (report) {
+				const audience = report.audienceCount ?? (Array.isArray(report.rows) ? report.rows.length : 0)
+				parts.push(this.n('launchpad', 'Audience %n person', 'Audience %n people', audience))
+				const deadline = receiptDate(report.deadline, { weekday: 'long', day: 'numeric', month: 'long' })
+				if (deadline) {
+					parts.push(this.t('launchpad', 'deadline {date}', { date: deadline }))
+				}
+			}
+			const lead = parts.length > 0 ? `${parts.join(' · ')}. ` : ''
+			return lead + this.t('launchpad', 'Seen counts once the announcement was on someone\'s screen; confirmed counts at the check or the x on the announcement or in the notice at the top.')
+		},
 	},
 
 	/** @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008 */

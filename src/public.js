@@ -31,6 +31,7 @@ import 'gridstack/dist/gridstack.min.css'
 // The library stylesheet is linked by the page (PageController::stylesFor),
 // not inserted from this bundle as text.
 import './styles/kiosk.css'
+import './styles/public-start.css'
 registerBuiltinDashboardWidgets()
 // The library's own strings (the greeting header among them) in the
 // viewer's language. See main.js.
@@ -57,6 +58,12 @@ const app = createApp({
 	name: 'LaunchpadPublicShareRoot',
 	render: () => h(DashboardPublicShareView, { token, startPage }),
 })
+
+// Board LpPubliek: the start page fills the window under its own bar
+// (styles/public-start.css); a share link keeps Nextcloud's public page.
+if (startPage) {
+	document.documentElement.classList.add('launchpad-public-start')
+}
 
 app.mixin({ methods: { t, n } })
 app.use(pinia)

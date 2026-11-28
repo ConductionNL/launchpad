@@ -122,7 +122,9 @@ class PageControllerStartTest extends TestCase {
 	}//end controller()
 
 	/**
-	 * With the start page on, `/start` renders the public page for the chosen link.
+	 * With the start page on, `/start` renders the public page for the chosen link,
+	 * without Nextcloud's public-page header and footer (board LpPubliek draws the
+	 * page's own bar instead).
 	 *
 	 * @return void
 	 */
@@ -134,7 +136,7 @@ class PageControllerStartTest extends TestCase {
 
 		self::assertInstanceOf(TemplateResponse::class, $response);
 		self::assertSame('public', $response->getTemplateName());
-		self::assertSame(TemplateResponse::RENDER_AS_PUBLIC, $response->getRenderAs());
+		self::assertSame(TemplateResponse::RENDER_AS_BASE, $response->getRenderAs());
 		self::assertSame('Bib1Noord', $this->state['publicStartToken']);
 		self::assertSame(InitialStateBuilder::INITIAL_STATE_SCHEMA_VERSION, $this->state[InitialStateBuilder::KEY_SCHEMA_VERSION]);
 	}//end testTheStartPageRendersTheChosenLink()

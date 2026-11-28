@@ -777,22 +777,31 @@ class PageController extends Controller {
 			->setPublicStartToken((string)$share->getToken())
 			->apply();
 
-		return $this->publicPage();
+		// Board LpPubliek: the start page carries its own bar (organisation,
+		// page name, the way in for staff), so it renders without Nextcloud's
+		// public-page header and footer; under them it showed two headers in a
+		// boxed column.
+		return $this->publicPage(default: TemplateResponse::RENDER_AS_BASE);
 	}//end start()
 
 	/**
 	 * The anonymous read-only page that boots `launchpad-public`.
 	 *
+	 * @param string $default The layout without the kiosk flag: Nextcloud's public
+	 *                        page for a share link, the bare page for the start page.
+	 *
 	 * @return TemplateResponse The public page response.
+	 *
+	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
 	 */
-	private function publicPage(): TemplateResponse {
+	private function publicPage(string $default=TemplateResponse::RENDER_AS_PUBLIC): TemplateResponse {
 		$this->addAssets(script: 'launchpad-public');
 
 		$response = new TemplateResponse(
 			appName: Application::APP_ID,
 			templateName: 'public',
 			params: [],
-			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_PUBLIC)
+			renderAs: $this->kioskRenderAs(default: $default)
 		);
 
 		$csp = new ContentSecurityPolicy();

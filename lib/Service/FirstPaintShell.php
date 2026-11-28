@@ -263,6 +263,12 @@ class FirstPaintShell {
 		$title   = self::titleOf(placement: $placement, entry: $entry);
 		$content = (array) ($placement['content'] ?? []);
 		$text    = '';
+		if ($title === '' && (int) ($placement['showTitle'] ?? 1) === 0) {
+			// A renderer that draws its own heading from its content (LpLaden).
+			$field = (string) ($this->fallback()['ownHeading'][self::typeOf(widgetId: $widgetId)] ?? '');
+			$title = trim((string) ($content[$field] ?? ''));
+		}
+
 		if ($kind === 'heading' && $title === '') {
 			// A section heading's words are its content, not its card title.
 			$title = trim((string) ($content['title'] ?? $content['text'] ?? ''));
@@ -353,9 +359,12 @@ class FirstPaintShell {
 	private function fallback(): array {
 		if ($this->fallback === null) {
 			$read = json_decode((string) file_get_contents(__DIR__.'/first-paint-kinds.json'), true);
+			$own = (array) ($read['ownHeading'] ?? []);
+			unset($own['_comment']);
 			$this->fallback = [
-				'default' => (string) ($read['default'] ?? 'rows'),
-				'kinds'   => (array) ($read['kinds'] ?? []),
+				'default'    => (string) ($read['default'] ?? 'rows'),
+				'kinds'      => (array) ($read['kinds'] ?? []),
+				'ownHeading' => $own,
 			];
 		}
 

@@ -176,6 +176,50 @@ class DashboardPayloadsTest extends TestCase {
 	}//end testActiveEnvelopeTagsOwnershipAndPlacements()
 
 	/**
+	 * A page opened on a dashboard's address carries that dashboard as the
+	 * active one, without asking for the effective (start) dashboard.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	public function testFirstLoadCarriesTheDashboardTheAddressNames(): void {
+		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement->method('jsonSerialize')->willReturn(['id' => 9]);
+		$this->dashboardService->expects($this->never())->method('getEffectiveDashboard');
+		$opening = [
+			'dashboard' => $this->dashboard(uuid: 'team', userId: 'marieke'),
+			'placements' => [$placement],
+			'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+			'linked' => true,
+		];
+
+		$firstLoad = $this->payloads()->firstLoad(userId: 'alice', visible: [], opening: $opening);
+
+		self::assertSame(expected: 'team', actual: $firstLoad['active']['dashboard']['uuid']);
+		self::assertSame(expected: [['id' => 9]], actual: $firstLoad['active']['placements']);
+		self::assertSame(expected: 'marieke', actual: $firstLoad['active']['sharedBy']);
+	}//end testFirstLoadCarriesTheDashboardTheAddressNames()
+
+	/**
+	 * Without a usable opening dashboard the effective dashboard is carried.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	public function testActiveFallsBackToTheEffectiveDashboard(): void {
+		$this->dashboardService->expects($this->exactly(count: 2))->method('getEffectiveDashboard')->with('alice')->willReturn([
+			'dashboard' => $this->dashboard(uuid: 'vandaag', userId: null),
+			'placements' => [],
+			'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+		]);
+
+		self::assertSame(expected: 'vandaag', actual: $this->payloads()->active(userId: 'alice', opening: null)['dashboard']['uuid']);
+		self::assertSame(expected: 'vandaag', actual: $this->payloads()->active(userId: 'alice', opening: ['dashboard' => 'not one'])['dashboard']['uuid']);
+	}//end testActiveFallsBackToTheEffectiveDashboard()
+
+	/**
 	 * The first load carries both payloads when the caller may read them.
 	 *
 	 * @return void

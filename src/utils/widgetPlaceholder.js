@@ -16,7 +16,7 @@ import registry from '../../lib/Service/widget-placeholders.json'
  *
  * @param {string|undefined} type The widget type (a placement's `widgetId`).
  * @return {{placeholder: object|string}|undefined} An entry with `placeholder`, or undefined.
- * @spec openspec/changes/widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 export function placeholderRegistryEntry(type) {
 	if (typeof type !== 'string' || type === '') {
@@ -39,7 +39,7 @@ export function placeholderRegistryEntry(type) {
  * @param {object|null|undefined} placement The placement (its `placeholder` and `widgetId`).
  * @param {object|null|undefined} catalogueWidget The catalogue descriptor of a Nextcloud widget.
  * @return {{shape: string, count?: number}} The shape to draw.
- * @spec openspec/changes/widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 export function placementPlaceholder(placement, catalogueWidget) {
 	return resolveWidgetPlaceholder(placement ?? {}, placeholderRegistryEntry(placement?.widgetId), catalogueWidget ?? undefined)

@@ -8,7 +8,7 @@
  * uses), so the shell and the mounted page draw the same shape for every
  * placement (widget-declared-placeholders D1).
  *
- * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-3
  */
 
 import { describe, expect, it } from 'vitest'

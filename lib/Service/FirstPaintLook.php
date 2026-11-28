@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-each-dashboard-can-have-its-own-look-req-thm-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -35,7 +35,7 @@ use InvalidArgumentException;
 /**
  * Builds the inline style of the shell's region.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  */
 class FirstPaintLook {
 
@@ -57,7 +57,7 @@ class FirstPaintLook {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public function style(array $dashboard, string $resourceUrl): string {
 		$style  = '';

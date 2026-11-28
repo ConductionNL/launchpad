@@ -6,7 +6,7 @@
  * mount point is hidden while the shell shows, then shown and the shell
  * removed in one animation frame; nothing happens without a shell.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

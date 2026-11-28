@@ -245,7 +245,7 @@ export default {
 		 * The dashboard's description, the first part of the meta line.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md
 		 */
 		metaDescription() {
 			return (this.dashboard.description ?? '').trim()

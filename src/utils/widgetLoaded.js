@@ -8,7 +8,7 @@
  * load has settled, error included); any other renderer counts as loaded
  * after its first render. Until then the card waits in its placeholder.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 
 /** The event a renderer emits once its first content has settled. */
@@ -36,7 +36,7 @@ function emitsNamesLoaded(emits) {
  * @param {object|null|undefined} component The renderer component (an options object, or a constructor with `options`).
  * @param {number} [depth] How deep the mixin chain has been followed (guards a cycle).
  * @return {boolean}
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 export function rendererEmitsLoaded(component, depth = 0) {
 	const options = component?.options && !component?.emits && !component?.mixins ? component.options : component
@@ -56,7 +56,7 @@ export function rendererEmitsLoaded(component, depth = 0) {
  *
  * @param {object|null|undefined} component The renderer component.
  * @return {{resolved: {value: object|null}, load: () => Promise<object|null>}|null}
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 function lazyHandle(component) {
 	const lazy = component?.__cnLazy
@@ -81,7 +81,7 @@ function lazyHandle(component) {
  * @param {() => void} settle Says the content has settled; called at most once here.
  * @param {(cb: () => void) => void} nextTick Runs after the next render.
  * @return {Promise<void>} Resolves once it is decided (for tests).
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 export function settleWhenRendered(component, settle, nextTick) {
 	const lazy = lazyHandle(component)

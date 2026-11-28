@@ -12,7 +12,7 @@
  * A timing budget for the reference stack and the nightly; the numbers are
  * attached to the test as JSON.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
 import type { FirstPaintSample } from './support/firstPaintBudget.ts'

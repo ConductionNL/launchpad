@@ -121,7 +121,7 @@ class PageController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-25-manifest-cached-per-user/tasks.md#task-2
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -226,7 +226,7 @@ class PageController extends Controller {
 	 *
 	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `kiosk`, `resourceUrl`, `apiReads`, `active` and the state's keys.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	private function firstPaintInputs(string $userId, array $visible, ?array $active, array $state): array {
 		$resource = $this->settings->urlGenerator->linkToRoute(routeName: 'launchpad.resourceServe.getResource', arguments: ['filename' => 'x']);
@@ -252,7 +252,7 @@ class PageController extends Controller {
 	 *
 	 * @return TemplateResponse The page.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	private function workspaceResponse(array $params=[]): TemplateResponse {
 		// 🔴 NO CHROME SLOT IDS. This used to pass

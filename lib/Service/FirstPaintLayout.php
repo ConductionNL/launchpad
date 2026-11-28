@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ namespace OCA\LaunchPad\Service;
 /**
  * Positions of the first-paint frames per column count.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  */
 class FirstPaintLayout {
 
@@ -59,7 +59,7 @@ class FirstPaintLayout {
 	 *
 	 * @return list<int>
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public static function columnCounts(int $columns): array {
 		$max = 12;
@@ -85,7 +85,7 @@ class FirstPaintLayout {
 	 *
 	 * @return array<int, array<string, array{x: int, y: int, w: int, h: int}>> Column count => node id => position.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public static function positions(array $nodes, int $columns): array {
 		$counts = self::columnCounts(columns: $columns);
@@ -122,7 +122,7 @@ class FirstPaintLayout {
 	 *
 	 * @return array<int, array<string, array{x: int, y: int, w: int, h: int}>>
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public function layout(array $nodes, int $columns): array {
 		return self::positions(nodes: $nodes, columns: $columns);
@@ -138,7 +138,7 @@ class FirstPaintLayout {
 	 *
 	 * @return list<array<string, int|string>> The placed nodes.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public static function columnLayout(int $column, int $oldColumn, array $nodes): array {
 		if ($column <= self::NARROW_COLUMNS && $oldColumn > $column) {
@@ -164,7 +164,7 @@ class FirstPaintLayout {
 	 *
 	 * @return list<array<string, int|string>> The nodes in reading order.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public static function readingOrder(array $nodes, int $fromColumns): array {
 		$headings = array_values(
@@ -205,7 +205,7 @@ class FirstPaintLayout {
 	 *
 	 * @return list<array<string, int|string>> The placed nodes.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public static function flowNarrow(array $nodes, int $column, int $fromColumns): array {
 		$col       = 0;

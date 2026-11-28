@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * The template's first-paint parameter: drawn from what the mounted page
  * draws first, none without a dashboard.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  */
 class FirstPaintPageTest extends TestCase {
 
@@ -206,7 +206,7 @@ class FirstPaintPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	public function testThePermissionLevelOfTheEnvelope(): void {
 		$envelope = [

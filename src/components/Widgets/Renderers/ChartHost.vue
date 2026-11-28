@@ -137,7 +137,7 @@ export default {
 
 	// `loaded`: the library widget's first load settled (first-paint-skeleton
 	// REQ-FPS-004); passed on so the card waits for it, not for the first render.
-	// @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+	// @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 	emits: ['data', 'loaded'],
 
 	computed: {

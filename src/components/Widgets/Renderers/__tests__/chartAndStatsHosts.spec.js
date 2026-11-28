@@ -343,7 +343,7 @@ describe('hosts forward what the library widget shows (widget-calculated-fields 
 })
 
 
-// @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+// @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 describe('the chart and stats hosts pass loaded on (REQ-FPS-004)', () => {
 	it('ChartHost declares loaded and emits it when the chart\'s first load settled', async () => {
 		expect(ChartHost.emits).toContain('loaded')

@@ -49,7 +49,7 @@ class WidgetFormatter {
 	 *
 	 * @param LoggerInterface|null $logger Notes a dropped placeholder declaration at debug level.
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly ?LoggerInterface $logger = null,
@@ -91,7 +91,7 @@ class WidgetFormatter {
 	 * @return array The base data.
 	 *
 	 * @spec openspec/changes/archive/2026-05-24-retrofit-widgets/tasks.md#task-1
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	private function buildBaseData(IWidget $widget): array {
 		$data = [
@@ -126,7 +126,7 @@ class WidgetFormatter {
 	 *
 	 * @return string|array|null The validated declaration, or null when there is none.
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	private function readPlaceholder(IWidget $widget): string|array|null {
 		if (method_exists($widget, 'getPlaceholder') === false) {
@@ -155,7 +155,7 @@ class WidgetFormatter {
 	 *
 	 * @return string|array|null The value as it may be carried, or null when it is invalid.
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	private function validatePlaceholder(mixed $declared): string|array|null {
 		if (is_string($declared) === true) {
@@ -191,7 +191,7 @@ class WidgetFormatter {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	private function isValidCount(mixed $count): bool {
 		return is_int($count) === true
@@ -207,7 +207,7 @@ class WidgetFormatter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	private function dropPlaceholder(IWidget $widget, string $reason): void {
 		$this->logger?->debug(

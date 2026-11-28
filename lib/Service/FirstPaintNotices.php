@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Exception;
 /**
  * Picks the notices the shell prints.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-8
  */
 class FirstPaintNotices {
 
@@ -48,7 +48,7 @@ class FirstPaintNotices {
 	 *
 	 * @return list<array{uuid: string, title: string, body: string, warning: bool}>
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-8
 	 */
 	public function shown(array $reads, int $now): array {
 		$announcements = $this->dataOf(reads: $reads, path: '/api/announcements');

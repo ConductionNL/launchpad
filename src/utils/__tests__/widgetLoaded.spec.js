@@ -4,7 +4,7 @@
  *
  * Which renderers the card waits for (first-paint-skeleton REQ-FPS-004).
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
 
 import { describe, expect, it, vi } from 'vitest'

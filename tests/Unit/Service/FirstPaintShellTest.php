@@ -139,6 +139,58 @@ class FirstPaintShellTest extends TestCase {
 	}//end testASectionHeadingPrintsItsContent()
 
 	/**
+	 * A markdown text widget of plain prose carries its paragraphs into its
+	 * frame, its lines joined as markdown joins them; one with markdown
+	 * syntax, HTML, its own font size or another type carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testAPlainProseTextWidgetPrintsItsParagraphs(): void {
+		$prose = "Vanaf 1 november registreert u elk verzoek.\nHet team toetst daarna.\n\nLees de werkinstructie.";
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Vandaag', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'text', extra: ['content' => ['text' => $prose, 'contentMode' => 'markdown']]),
+					self::placement(id: 2, widgetId: 'text', extra: ['content' => ['text' => "**Flexplekken**\n\n- Reserveer", 'contentMode' => 'markdown']]),
+					self::placement(id: 3, widgetId: 'text', extra: ['content' => ['text' => 'Plain words', 'contentMode' => 'html']]),
+					self::placement(id: 4, widgetId: 'files', extra: ['content' => ['text' => 'Plain words', 'contentMode' => 'markdown']]),
+				],
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(
+			expected: [['Vanaf 1 november registreert u elk verzoek. Het team toetst daarna.', 'Lees de werkinstructie.'], [], [], []],
+			actual: array_column($model['frames'], 'paragraphs')
+		);
+	}//end testAPlainProseTextWidgetPrintsItsParagraphs()
+
+	/**
+	 * Only plain prose in the widget's own default look is printed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testProseOfLeavesEverythingElseToThePlaceholder(): void {
+		$md = ['contentMode' => 'markdown'];
+		$this->assertSame(expected: ['Twee woorden'], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => 'Twee woorden']));
+		$sized = $md + ['text' => 'Twee woorden', 'fontSize' => '14px'];
+		$this->assertSame(expected: ['Twee woorden'], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $sized));
+		foreach (['# Kop', 'Zie [de link](https://x)', '1. Eerst', '> quote', 'a <b>vet</b>', 'a & b', 'a_b', '   ', 'a | b'] as $text) {
+			$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => $text]), message: $text);
+		}
+
+		$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => 'Groot', 'fontSize' => '20px']));
+		$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => 'Tabel', 'tableMode' => true]));
+		$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => ['not a string']]));
+		$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: ['text' => 'Geen modus']));
+	}//end testProseOfLeavesEverythingElseToThePlaceholder()
+
+	/**
 	 * A widget that draws its own heading from its content with the card
 	 * title off (attention: `title`, stat: `label`) has that heading as its
 	 * frame title, as board LpLaden draws it; another type does not, and a

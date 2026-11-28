@@ -158,6 +158,7 @@ border:1px solid var(--sc-work-field,var(--color-border-dark,#949494));border-ra
 .lp-fp__f--ground .lp-fp__d{display:flex;flex-direction:row;justify-content:space-between;gap:12px 24px;padding:8px 8px 0}
 .lp-fp__f--ground h1{margin:0 0 6px;font-size:28px;font-weight:700;line-height:1.2}
 .lp-fp__tx{margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
+.lp-fp__pr{overflow:hidden;font-size:14px;line-height:1.5;color:var(--color-main-text)}.lp-fp__pr p{margin:0 0 .75em}
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
 .lp-fp__d>.cn-widget-placeholder{flex:1 1 auto;min-height:0}
 .lp-fp__f--tiles .lp-fp__d{padding:0;border:0}
@@ -286,6 +287,8 @@ background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 1
 							<?php if ($frame['text'] !== '') : ?>
 								<p class="lp-fp__tx"><?php p($frame['text']); ?></p>
 							<?php endif; ?>
+						<?php elseif (($frame['paragraphs'] ?? []) !== []) : ?>
+							<div class="lp-fp__pr"><?php foreach ($frame['paragraphs'] as $paragraph) : ?><p><?php p($paragraph); ?></p><?php endforeach; ?></div>
 						<?php else : ?>
 							<?php print_unescaped(FirstPaintPlaceholder::markup(shape: $frame['kind'], height: ($height - 72), width: $widest)); ?>
 						<?php endif; ?>

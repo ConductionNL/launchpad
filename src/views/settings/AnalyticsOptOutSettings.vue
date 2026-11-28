@@ -125,13 +125,13 @@ export default {
 
 <style scoped>
 .analytics-opt-out__lead {
-	margin-block-end: calc(var(--default-grid-baseline) * 3);
+	margin: 0 0 4px !important;
 	color: var(--color-text-maxcontrast);
 }
 
 /* The switch's state, small under its label (LpPersoonlijk). */
 .analytics-opt-out__hint {
-	margin-block-start: 0;
+	margin: -8px 0 0 !important;
 	padding-inline-start: 44px;
 	font-size: 13px;
 	color: var(--color-text-maxcontrast);

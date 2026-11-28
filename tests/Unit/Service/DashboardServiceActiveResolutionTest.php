@@ -786,12 +786,12 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	public function testEffectiveDashboardIgnoresTheLastUsedPreference(): void {
 		$last = $this->makeDashboard(uuid: 'uuid-last', type: Dashboard::TYPE_GROUP_SHARED, groupId: 'staff');
 		$last->setId(2);
-		$this->stubVisible('alice', [['dashboard' => $last, 'source' => Dashboard::SOURCE_GROUP]]);
+		$this->stubVisible(userId: 'alice', visible: [['dashboard' => $last, 'source' => Dashboard::SOURCE_GROUP]]);
 		$this->stubPrefs(default: 'uuid-gone', active: 'uuid-last');
 		$this->dashResolver->expects($this->never())->method('buildResult');
 		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
 
-		$this->assertNull($this->resolveEffective());
+		$this->assertNull(actual: $this->resolveEffective());
 	}//end testEffectiveDashboardIgnoresTheLastUsedPreference()
 
 	/**
@@ -811,7 +811,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$own->setIsActive(1);
 		$vandaag = $this->makeDashboard(uuid: 'uuid-vandaag', type: Dashboard::TYPE_GROUP_SHARED, groupId: Dashboard::DEFAULT_GROUP_ID, isDefault: 1);
 		$vandaag->setId(2);
-		$this->stubVisible('alice', [
+		$this->stubVisible(userId: 'alice', visible: [
 			['dashboard' => $own, 'source' => Dashboard::SOURCE_USER],
 			['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT],
 		]);
@@ -819,11 +819,11 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->stubBuild();
 		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
 
-		$this->assertSame(['built' => 'uuid-vandaag'], $this->resolveEffective());
+		$this->assertSame(expected: ['built' => 'uuid-vandaag'], actual: $this->resolveEffective());
 		$this->assertSame(
-			'uuid-vandaag',
-			(string)$this->service->resolveActiveDashboard(userId: 'alice', primaryGroupId: null)['dashboard']->getUuid(),
-			'Premise: the page shell opens the same dashboard.'
+			expected: 'uuid-vandaag',
+			actual: (string)$this->service->resolveActiveDashboard(userId: 'alice', primaryGroupId: null)['dashboard']->getUuid(),
+			message: 'Premise: the page shell opens the same dashboard.'
 		);
 	}//end testEffectiveDashboardStartPageBeatsTheLastUsedOwnDashboard()
 
@@ -842,7 +842,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$everyone->setId(2);
 		$engineering = $this->makeDashboard(uuid: 'uuid-eng', type: Dashboard::TYPE_GROUP_SHARED, groupId: 'engineering', isDefault: 1);
 		$engineering->setId(3);
-		$this->stubVisible('alice', [
+		$this->stubVisible(userId: 'alice', visible: [
 			['dashboard' => $own, 'source' => Dashboard::SOURCE_USER],
 			['dashboard' => $everyone, 'source' => Dashboard::SOURCE_DEFAULT],
 			['dashboard' => $engineering, 'source' => Dashboard::SOURCE_GROUP],
@@ -851,7 +851,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->stubPrefs(default: '', active: '');
 		$this->stubBuild();
 
-		$this->assertSame(['built' => 'uuid-eng'], $this->resolveEffective());
+		$this->assertSame(expected: ['built' => 'uuid-eng'], actual: $this->resolveEffective());
 	}//end testEffectiveDashboardPrimaryGroupDefaultWins()
 
 	/**
@@ -868,7 +868,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$last = $this->makeDashboard(uuid: 'uuid-last', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
 		$last->setId(2);
 		$last->setIsActive(1);
-		$this->stubVisible('alice', [
+		$this->stubVisible(userId: 'alice', visible: [
 			['dashboard' => $first, 'source' => Dashboard::SOURCE_USER],
 			['dashboard' => $last, 'source' => Dashboard::SOURCE_USER],
 		]);
@@ -877,7 +877,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
 		$this->dashResolver->expects($this->never())->method('tryActivateExistingDashboard');
 
-		$this->assertSame(['built' => 'uuid-first'], $this->resolveEffective());
+		$this->assertSame(expected: ['built' => 'uuid-first'], actual: $this->resolveEffective());
 	}//end testEffectiveDashboardFirstPersonalDashboardWithoutGroupDashboards()
 
 	/**
@@ -887,13 +887,13 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testEffectiveDashboardInvisiblePrefsFallThroughToAnOwnedDashboard(): void {
-		$this->stubVisible('alice', []);
+		$this->stubVisible(userId: 'alice', visible: []);
 		$this->stubPrefs(default: 'uuid-gone', active: 'uuid-also-gone');
 		$this->config->expects($this->never())->method('deleteUserValue');
 		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
 		$this->dashResolver->method('tryActivateExistingDashboard')->with(userId: 'alice')->willReturn(['activated' => true]);
 
-		$this->assertSame(['activated' => true], $this->resolveEffective());
+		$this->assertSame(expected: ['activated' => true], actual: $this->resolveEffective());
 	}//end testEffectiveDashboardInvisiblePrefsFallThroughToAnOwnedDashboard()
 
 	/**
@@ -902,11 +902,11 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testEffectiveDashboardWithoutPrefsActivatesAnExistingDashboard(): void {
-		$this->stubVisible('alice', []);
+		$this->stubVisible(userId: 'alice', visible: []);
 		$this->stubPrefs(default: '', active: '');
 		$this->dashResolver->method('tryActivateExistingDashboard')->with(userId: 'alice')->willReturn(['activated' => true]);
 
-		$this->assertSame(['activated' => true], $this->resolveEffective());
+		$this->assertSame(expected: ['activated' => true], actual: $this->resolveEffective());
 	}//end testEffectiveDashboardWithoutPrefsActivatesAnExistingDashboard()
 
 	/**

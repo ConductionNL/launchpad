@@ -69,10 +69,14 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 				const load = await measureLoad(page, target.path, { ready: target.ready, timeoutMs })
 				const paints = await page.evaluate(() => {
 					const store = (window as unknown as { __lpFirstPaint?: { content: number | null, source: 'shell' | 'grid' | null, shift: number } }).__lpFirstPaint
-					const paint = performance.getEntriesByName('first-paint')[0] ?? performance.getEntriesByName('first-contentful-paint')[0]
+					const fcp = performance.getEntriesByName('first-contentful-paint')[0]
+					const paint = performance.getEntriesByName('first-paint')[0] ?? fcp
+					// The recorder's frame runs before that frame is painted: the
+					// content is on screen at the first contentful paint at the earliest.
+					const content = store?.content ?? null
 					return {
 						firstPaintMs: paint ? paint.startTime : null,
-						firstContentMs: store?.content ?? null,
+						firstContentMs: content === null ? null : Math.max(content, fcp ? fcp.startTime : 0),
 						firstContentSource: store?.source ?? null,
 						layoutShift: store?.shift ?? 0,
 					}

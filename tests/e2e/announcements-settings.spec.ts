@@ -294,3 +294,44 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 		await ownerView.close()
 	}
 })
+
+// Board LpAankondiging: a row offers Edit and Seen and confirmed only; End now
+// and Delete live in the announcement's form (REQ-ANN-006, REQ-ANN-008).
+// @e2e announcements::end-now-and-delete-from-the-form
+test('the list shows Active by default, and End now and Delete work from the announcement\'s form', async ({ browser }) => {
+	const title = `Formulier beëindigen ${STAMP}`
+	const uuid = await publishNow({ kind: 'news', title, body: 'Een bericht om te beëindigen.' })
+	const { context, page } = await loginAs(browser, femke!.username, femke!.password)
+	try {
+		await page.goto(`${SETTINGS_PAGE}#announcements`)
+		const row = page.getByTestId('announcement-row').filter({ hasText: title })
+		await expect(row).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('announcement-filter-active').locator('input')).toBeChecked()
+		await expect(row.getByTestId('announcement-status')).toContainText('Active')
+		await expect(row.getByTestId('announcement-end')).toHaveCount(0)
+		await expect(row.getByTestId('announcement-delete')).toHaveCount(0)
+
+		// End now from the form: the announcement leaves the Active list and is under Ended.
+		await row.getByTestId('announcement-edit').click()
+		const editor = page.locator('[data-test="announcement-editor"]')
+		const ended = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'PUT')
+		await editor.locator('[data-test="editor-end"]').click()
+		expect((await ended).status()).toBeLessThan(300)
+		await expect(editor).toHaveCount(0)
+		await expect(page.getByTestId('announcement-row').filter({ hasText: title })).toHaveCount(0)
+		await page.getByTestId('announcement-filter-ended').locator('input').check()
+		const endedRow = page.getByTestId('announcement-row').filter({ hasText: title })
+		await expect(endedRow.getByTestId('announcement-status')).toContainText('Ended')
+
+		// Delete from the form, after the question.
+		page.once('dialog', (dialog) => dialog.accept())
+		await endedRow.getByTestId('announcement-edit').click()
+		const removed = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'DELETE')
+		await page.locator('[data-test="announcement-editor"] [data-test="editor-delete"]').click()
+		expect((await removed).status()).toBeLessThan(300)
+		await page.getByTestId('announcement-filter-all').locator('input').check()
+		await expect(page.getByTestId('announcement-row').filter({ hasText: title })).toHaveCount(0)
+	} finally {
+		await context.close()
+	}
+})

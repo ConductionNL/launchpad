@@ -221,12 +221,20 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	public function update(string $userId, string $uuid, array $input): Announcement {
 		$announcement = $this->managed(userId: $userId, uuid: $uuid);
 		$this->input->apply(announcement: $announcement, input: $input);
+		// End now (REQ-ANN-006): a published announcement whose end is set to now, or to a moment the request
+		// already passed on its way here, ends at the server's now. Refusing it as "already passed" left End now
+		// unusable: the client's now is always behind the server's.
+		$endsNow = $this->endsNow(announcement: $announcement, input: $input);
+		if ($endsNow === true) {
+			$announcement->setExpiresAt($this->now());
+		}
+
 		// A row stored before the end time was required keeps working until an author sets one.
 		if ($announcement->getExpiresAt() !== null || array_key_exists('expiresAt', $input) === true) {
 			$this->input->assertEndTime(announcement: $announcement);
 		}
 
-		if ($announcement->getStatus() === Announcement::STATUS_PUBLISHED) {
+		if ($announcement->getStatus() === Announcement::STATUS_PUBLISHED && $endsNow === false) {
 			$this->assertPublishable(announcement: $announcement);
 		}
 
@@ -394,6 +402,27 @@ class AnnouncementService implements AnnouncementServiceInterface {
 
 		return ($publishAt === null || $publishAt <= $now) && ($expiresAt === null || $expiresAt > $now);
 	}//end isLive()
+
+	/**
+	 * Whether this change ends a published announcement now: the input sets the end time, the announcement is
+	 * published, and the new end is not in the future.
+	 *
+	 * @param Announcement         $announcement The announcement, with the input applied.
+	 * @param array<string, mixed> $input        The fields to change.
+	 *
+	 * @return bool True for End now.
+	 *
+	 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+	 */
+	private function endsNow(Announcement $announcement, array $input): bool {
+		if (array_key_exists('expiresAt', $input) === false || $announcement->getStatus() !== Announcement::STATUS_PUBLISHED) {
+			return false;
+		}
+
+		$expiresAt = $announcement->getExpiresAt();
+
+		return $expiresAt !== null && $expiresAt <= $this->now();
+	}//end endsNow()
 
 	/**
 	 * Refuse to publish what may not be published.

@@ -138,7 +138,7 @@ describe('AdminSettings tab slots', () => {
 	})
 
 	it('draws the LpBeheer version card and single column of cards', async () => {
-		// @spec openspec/changes/admin-page-in-nextcloud-settings/tasks.md (live check against LpBeheer)
+		// @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md (live check against LpBeheer)
 		const wrapper = await mountPage({ version: '1.2.3' })
 		const attrs = wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$attrs
 

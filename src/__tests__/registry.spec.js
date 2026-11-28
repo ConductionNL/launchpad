@@ -7,7 +7,7 @@
  * REQ-ADM-035).
  *
  * @spec openspec/specs/runtime-shell/spec.md
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-no-admin-page-in-the-apps-router-or-manifest-req-adm-035
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-no-admin-page-in-the-apps-router-or-manifest-req-adm-035
  */
 
 import { describe, expect, it, vi } from 'vitest'

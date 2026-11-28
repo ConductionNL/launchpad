@@ -90,8 +90,9 @@ async function render(
 	page: Page,
 	content: Record<string, unknown>,
 	size?: { w: number; h: number },
+	placement?: Record<string, unknown>,
 ): Promise<{ widget: Locator; id: number }> {
-	const id = await seedText(api, dashboard!.id, content, size)
+	const id = await seedText(api, dashboard!.id, content, size, placement)
 	await gotoLaunchPad(page)
 	const widget = textWidget(page, id)
 	await expect(widget).toBeAttached({ timeout: 15_000 })
@@ -372,8 +373,8 @@ test.describe('text widget — cell layout (REQ-TXT-005)', () => {
 	})
 
 	// @e2e text-display-widget::short-content-vertically-centred
-	test('one short line sits vertically centred in a tall cell', async ({ page }) => {
-		const { widget } = await render(page, { text: 'Short', contentMode: 'html' }, { w: 4, h: 4 })
+	test('one short line sits vertically centred in a tall cell without a title', async ({ page }) => {
+		const { widget } = await render(page, { text: 'Short', contentMode: 'html' }, { w: 4, h: 4 }, { showTitle: 0 })
 		await widget.scrollIntoViewIfNeeded()
 		const [frame, text] = await widget.evaluate((el) => {
 			const outer = el.getBoundingClientRect()
@@ -387,5 +388,18 @@ test.describe('text widget — cell layout (REQ-TXT-005)', () => {
 		const frameMid = frame.top + frame.height / 2
 		const textMid = text.top + text.height / 2
 		expect(Math.abs(frameMid - textMid)).toBeLessThanOrEqual(3)
+	})
+
+	// @e2e text-display-widget::titled-card-reads-from-the-top
+	test('in a card with a title the text starts at the top left, under the title', async ({ page }) => {
+		const { widget } = await render(page, { text: 'Short', contentMode: 'html' }, { w: 4, h: 4 })
+		await widget.scrollIntoViewIfNeeded()
+		const [frame, text] = await widget.evaluate((el) => {
+			const outer = el.getBoundingClientRect()
+			const inner = el.querySelector('.cn-text-widget__content')!.getBoundingClientRect()
+			return [{ top: outer.top, left: outer.left }, { top: inner.top, left: inner.left }]
+		})
+		expect(text.top - frame.top).toBeLessThanOrEqual(2)
+		expect(text.left - frame.left).toBeLessThanOrEqual(2)
 	})
 })

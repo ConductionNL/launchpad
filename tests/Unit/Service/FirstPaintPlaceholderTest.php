@@ -122,8 +122,9 @@ class FirstPaintPlaceholderTest extends TestCase {
 	}//end testTheLibraryRulesAreInlinedCompact()
 
 	/**
-	 * The shell's whole inline style block, with the library rules in it, stays under 7 KB
-	 * (6.25 KB with the phone's install-offer box, 28 Nov; design.md D-CSS).
+	 * The shell's whole inline style block, with the library rules in it, stays under 7.5 KB
+	 * (6.25 KB with the phone's install-offer box, 28 Nov; 7285 B with the LpLadenMislukt
+	 * notice and the text widget's prose; design.md D8).
 	 *
 	 * @return void
 	 */
@@ -132,6 +133,6 @@ class FirstPaintPlaceholderTest extends TestCase {
 		$this->assertSame(expected: 1, actual: preg_match('#<style>(.*?)</style>#s', $template, $match));
 		$block = str_replace('<?php print_unescaped(FirstPaintPlaceholder::css()); ?>', FirstPaintPlaceholder::css(), $match[1]);
 		$this->assertStringNotContainsString(needle: '<?php', haystack: $block);
-		$this->assertLessThan(expected: 7168, actual: strlen($block));
+		$this->assertLessThan(expected: 7680, actual: strlen($block));
 	}//end testTheStyleBlockStaysInsideTheBudget()
 }//end class

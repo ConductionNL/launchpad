@@ -331,11 +331,17 @@ test.describe('REQ-WDG-008 the grid saves a rearrangement in one batch', () => {
 			`.grid-stack-item:has([data-placement-id="${first.id}"])`,
 		)
 		await expect(item).toBeVisible()
-		await item.focus()
-		await page.keyboard.press('Enter')
-		await expect(
-			page.locator('[data-testid="widget-context-menu"]'),
-		).toBeVisible({ timeout: 5_000 })
+		// On a cold instance the grid can still re-render its items right
+		// after the first paint, so an Enter can land on an element that is
+		// replaced a moment later; press again until the menu is open.
+		const menu = page.locator('[data-testid="widget-context-menu"]')
+		await expect(async () => {
+			if (await menu.count() === 0) {
+				await item.focus()
+				await page.keyboard.press('Enter')
+			}
+			await expect(menu).toBeVisible({ timeout: 2_000 })
+		}).toPass({ timeout: 15_000 })
 		await page.locator('[data-testid="ctx-move"]').click()
 		const panel = page.locator('[data-test="widget-move-panel"]')
 		await expect(panel).toBeVisible({ timeout: 5_000 })

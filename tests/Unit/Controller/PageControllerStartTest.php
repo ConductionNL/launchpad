@@ -136,7 +136,7 @@ class PageControllerStartTest extends TestCase {
 
 		self::assertInstanceOf(TemplateResponse::class, $response);
 		self::assertSame('public', $response->getTemplateName());
-		self::assertSame(TemplateResponse::RENDER_AS_BASE, $response->getRenderAs());
+		self::assertSame(expected: TemplateResponse::RENDER_AS_BASE, actual: $response->getRenderAs());
 		self::assertSame('Bib1Noord', $this->state['publicStartToken']);
 		self::assertSame(InitialStateBuilder::INITIAL_STATE_SCHEMA_VERSION, $this->state[InitialStateBuilder::KEY_SCHEMA_VERSION]);
 	}//end testTheStartPageRendersTheChosenLink()

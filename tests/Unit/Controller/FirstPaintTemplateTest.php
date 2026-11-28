@@ -173,13 +173,16 @@ class FirstPaintTemplateTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public function testAPlainProseTextIsPrintedInItsFrame(): void {
+		$cell       = ['widgetId' => 'text', 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2];
 		$placements = [
-			['id' => 1, 'widgetId' => 'text', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2, 'content' => ['contentMode' => 'markdown', 'text' => "Vanaf 1 november: 'balie' en \"telefoon\"."]],
-			['id' => 2, 'widgetId' => 'text', 'gridX' => 6, 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet**']],
+			['id' => 1, 'gridX' => 0, 'content' => ['contentMode' => 'markdown', 'text' => "Vanaf 1 november: 'balie' en \"tel\"."]] + $cell,
+			['id' => 2, 'gridX' => 6, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet**']] + $cell,
 		];
-		$html       = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: $placements), context: []));
+		$page       = self::page(dashboard: [], placements: $placements);
+		$html       = $this->render(params: FirstPaintPage::params(page: $page, context: []));
 
-		$this->assertStringContainsString(needle: '<div class="lp-fp__pr"><p>Vanaf 1 november: &#039;balie&#039; en &quot;telefoon&quot;.</p></div>', haystack: $html);
+		$printed = '<div class="lp-fp__pr"><p>Vanaf 1 november: &#039;balie&#039; en &quot;tel&quot;.</p></div>';
+		$this->assertStringContainsString(needle: $printed, haystack: $html);
 		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__pr"'));
 		$this->assertStringNotContainsString(needle: 'Vet', haystack: $html);
 	}//end testAPlainProseTextIsPrintedInItsFrame()

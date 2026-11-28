@@ -178,7 +178,8 @@ class FirstPaintShellTest extends TestCase {
 	public function testProseOfLeavesEverythingElseToThePlaceholder(): void {
 		$md = ['contentMode' => 'markdown'];
 		$this->assertSame(expected: ['Twee woorden'], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => 'Twee woorden']));
-		$this->assertSame(expected: ['Twee woorden'], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => 'Twee woorden', 'fontSize' => '14px']));
+		$sized = $md + ['text' => 'Twee woorden', 'fontSize' => '14px'];
+		$this->assertSame(expected: ['Twee woorden'], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $sized));
 		foreach (['# Kop', 'Zie [de link](https://x)', '1. Eerst', '> quote', 'a <b>vet</b>', 'a & b', 'a_b', '   ', 'a | b'] as $text) {
 			$this->assertSame(expected: [], actual: FirstPaintShell::proseOf(widgetId: 'text', content: $md + ['text' => $text]), message: $text);
 		}

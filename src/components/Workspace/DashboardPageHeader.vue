@@ -323,6 +323,23 @@ export default {
 	margin-inline-start: -8px;
 }
 
+/* On a phone the title (24px) and More share one row, More as a 40px
+   square (LpMobiel). */
+@media (max-width: 640px) {
+	.launchpad-page-header__row {
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* A pending-confirmations chip beside More moves them under a title
+	   narrower than 11 characters instead of squeezing it to nothing. */
+	.launchpad-page-header__title {
+		flex: 1 1 0;
+		min-width: 11ch;
+		font-size: 24px;
+	}
+}
+
 .launchpad-page-header__kind {
 	display: inline-flex;
 	align-items: center;

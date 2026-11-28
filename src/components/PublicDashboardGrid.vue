@@ -456,6 +456,9 @@ export default {
 	margin: 0 0 8px;
 	font-size: 18px !important;
 	font-weight: 700 !important;
+	/* LpPubliek: the title sets solid (21.6px), not on the
+	   page's 1.5 body leading. */
+	line-height: 1.2 !important;
 }
 
 .public-share-view__widget-heading {

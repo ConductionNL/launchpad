@@ -29,12 +29,50 @@ export const STATUS_INTERVAL = 2000
 export const STATUS_CLASS = 'launchpad-status-line'
 
 /**
+ * Take the shell's status line out of the shell without anything moving:
+ * the slot keeps the width the line has in the shell, so the texts that
+ * follow ("Nog 7 widgets worden geladen", "Alle widgets geladen", none)
+ * never move More or wrap the header, and a silent copy (`aria-hidden`, no
+ * role) keeps its place in the shell until the hand-over's frame, so the
+ * shell's action box does not narrow (live 28 Nov: CLS 0.0008 on
+ * `.lp-fp__a` at 1280 and 1440 px). REQ-FPS-003.
+ *
+ * @param {HTMLElement} node The shell's status line.
+ * @param {HTMLElement} slot Where the line goes on the mounted page.
+ * @return {HTMLElement} The line, out of the shell.
+ * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ */
+function takeFromShell(node, slot) {
+	const width = node.getBoundingClientRect().width
+	if (width > 0) {
+		slot.style.width = `${Math.ceil(width)}px`
+	}
+	const standIn = node.cloneNode(true)
+	standIn.removeAttribute('role')
+	standIn.setAttribute('aria-hidden', 'true')
+	node.replaceWith(standIn)
+	return node
+}
+
+/**
+ * A new status line reading "Loading widgets", for a page without a shell.
+ *
+ * @param {Document} doc The document.
+ * @return {HTMLElement} The line.
+ * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ */
+function newStatusLine(doc) {
+	const node = doc.createElement('p')
+	node.setAttribute('role', 'status')
+	node.textContent = t('launchpad', 'Loading widgets')
+	return node
+}
+
+/**
  * Move the shell's status line into `slot` before the shell goes, so the
- * mounted page keeps the same element; an `aria-hidden` copy without the
- * role holds its place in the shell until the shell is removed, so nothing
- * moves and only one status line is announced, and the slot keeps the
- * shell line's width, so later texts do not move what stands beside it. Without a shell (or a shell
- * without one) a new status line is made there, reading "Loading widgets".
+ * mounted page keeps the same element, without anything moving
+ * (takeFromShell). Without a shell (or a shell without one) a new status
+ * line is made there, reading "Loading widgets".
  *
  * @param {HTMLElement} slot Where the line lives on the mounted page.
  * @param {Document} [doc] The document.
@@ -46,27 +84,8 @@ export function adoptStatusLine(slot, doc = document) {
 	if (existing) {
 		return existing
 	}
-	let node = doc.getElementById(SHELL_ID)?.querySelector('[role="status"]') || null
-	if (node) {
-		// The slot keeps the width the line has in the shell: the texts that
-		// follow ("Nog 7 widgets worden geladen", "Alle widgets geladen", none)
-		// then never move More or wrap the header (live 28 Nov, REQ-FPS-003).
-		const width = node.getBoundingClientRect().width
-		if (width > 0) {
-			slot.style.width = `${Math.ceil(width)}px`
-		}
-		// The shell stays on screen until the hand-over's frame: a silent copy
-		// keeps its place, so the shell's action box does not narrow (live
-		// 28 Nov: CLS 0.0008 on `.lp-fp__a` at 1280 and 1440 px, REQ-FPS-003).
-		const standIn = node.cloneNode(true)
-		standIn.removeAttribute('role')
-		standIn.setAttribute('aria-hidden', 'true')
-		node.replaceWith(standIn)
-	} else {
-		node = doc.createElement('p')
-		node.setAttribute('role', 'status')
-		node.textContent = t('launchpad', 'Loading widgets')
-	}
+	const inShell = doc.getElementById(SHELL_ID)?.querySelector('[role="status"]')
+	const node = inShell ? takeFromShell(inShell, slot) : newStatusLine(doc)
 	node.classList.add(STATUS_CLASS)
 	node.setAttribute('data-testid', 'launchpad-status-line')
 	slot.appendChild(node)

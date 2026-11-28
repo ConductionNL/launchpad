@@ -517,12 +517,15 @@ class DashboardService {
 			return $result;
 		}
 
-		$result = $this->resolveOwnedEffectiveDashboard(userId: $userId);
+		// Same order as the page shell (resolveActiveDashboard): the
+		// template and group rungs come before the user's own dashboards, so
+		// the dashboard looked at last never decides (REQ-DASH-018).
+		$result = $this->resolveRoleLayoutOrDefaultGroupDashboard(userId: $userId);
 		if ($result !== null) {
 			return $result;
 		}
 
-		$result = $this->resolveRoleLayoutOrDefaultGroupDashboard(userId: $userId);
+		$result = $this->resolveOwnedEffectiveDashboard(userId: $userId);
 		if ($result !== null) {
 			return $result;
 		}
@@ -626,19 +629,26 @@ class DashboardService {
 	}//end buildResultWithPlacements()
 
 	/**
-	 * The user's legacy `is_active` personal dashboard, else the first
-	 * existing one, activated.
+	 * Step 6 of REQ-DASH-018: the user's first personal dashboard, in the
+	 * visible set's order, as resolveActiveDashboard() picks it. The
+	 * `is_active` row (the dashboard looked at last) is not read: it made
+	 * `GET /api/dashboard` open another dashboard than the page shell drew.
+	 * An owned dashboard outside the visible set falls back to the first
+	 * one, activated.
 	 *
 	 * @param string $userId The user ID.
 	 *
 	 * @return array|null The result, or null when the user owns none.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
 	private function resolveOwnedEffectiveDashboard(string $userId): ?array {
-		$result = $this->builders->dashResolver->tryGetActiveDashboard(
-			userId: $userId
+		$personal = $this->findFirstBySource(
+			visible: $this->getVisibleToUser(userId: $userId),
+			source: Dashboard::SOURCE_USER
 		);
-		if ($result !== null) {
-			return $result;
+		if ($personal !== null) {
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -683,12 +693,13 @@ class DashboardService {
 	 * @return array|null The built dashboard result, or null when neither exists.
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
 	private function resolveRoleLayoutOrDefaultGroupDashboard(string $userId): ?array {
 		// REQ-TMPL-019: a member who owns nothing yet gets the template meant
-		// for them, ahead of the dashboard everyone shares. Whoever owns a
-		// personal dashboard left the chain two steps earlier. The page shell
-		// takes the same rung at the same place (resolveTemplateOrGroupShared).
+		// for them, ahead of the dashboard everyone shares; the rung steps
+		// aside for whoever owns a personal dashboard. The page shell takes
+		// the same rung at the same place (resolveTemplateOrGroupShared).
 		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
 		if ($fromTemplate !== null) {
 			return $this->describeTemplateRung(rung: $fromTemplate);
@@ -709,60 +720,50 @@ class DashboardService {
 		// `tryCreateFromTemplate()` still answers null when personal
 		// dashboards are switched off, which falls through to the old
 		// behaviour.
-		if ($this->limits->roleFeaturePerm?->hasRoleLayoutDefaultsFor(userId: $userId) === true) {
+		// Only for a user who owns nothing yet: this rung now runs before the
+		// owned-dashboard step and tryCreateFromTemplate() WRITES a dashboard.
+		if ($this->limits->roleFeaturePerm?->hasRoleLayoutDefaultsFor(userId: $userId) === true
+			&& $this->stores->dashboardMapper->findByUserId(userId: $userId) === []
+		) {
 			$result = $this->tryCreateFromTemplate(userId: $userId);
 			if ($result !== null) {
 				return $result;
 			}
 		}
 
-		return $this->resolveDefaultGroupDashboard(userId: $userId);
+		return $this->resolveGroupSharedEffectiveDashboard(userId: $userId);
 	}//end resolveRoleLayoutOrDefaultGroupDashboard()
 
 	/**
-	 * Resolve an instance-wide dashboard on the reserved `default` group.
+	 * Steps 2-5 of REQ-DASH-018 for `GET /api/dashboard`: the group-shared
+	 * dashboards of the user's primary group and of the reserved `default`
+	 * group (everyone, REQ-DASH-012), in the rung order the page shell uses.
 	 *
-	 * This rung exists because the two resolution chains disagreed, and the
-	 * disagreement was silent. The page shell resolves through
-	 * resolveActiveDashboard(), whose steps 2-5 land on a `group_shared` row —
-	 * including the `default` sentinel that means "everyone" (REQ-DASH-012).
-	 * getEffectiveDashboard() had no equivalent rung at all: with no preference
-	 * set it went straight from the owned dashboards to shares and templates.
-	 * So an instance whose only dashboard is the shipped `default`-group one
-	 * rendered fine in the shell while `GET /api/dashboard` answered
-	 * `{"error": "No dashboard available"}` for the same user, and the grid drew
-	 * its empty state on top of a dashboard the sidebar was already listing.
-	 *
-	 * Only the DEFAULT_GROUP_ID sentinel is resolved here — rungs 3 and 5 of
-	 * resolveGroupSharedDashboard(). A per-group default needs the caller's
-	 * primary group, which this signature does not carry, and guessing one would
-	 * make the two chains disagree in a new way.
-	 *
-	 * Extracted from getEffectiveDashboard() rather than written inline: with
-	 * this block in place that method measured 104 lines against phpmd's
-	 * ExcessiveMethodLength threshold of 100.
+	 * The two chains used to disagree here: this one only knew the `default`
+	 * group and ran after the user's own (last-used) dashboard, so the shell
+	 * drew the start page while the grid opened another dashboard. The
+	 * primary group comes from resolvePrimaryGroup(), as on the page
+	 * (admin-templates: no parallel lookup).
 	 *
 	 * @param string $userId The user to resolve for.
 	 *
 	 * @return array|null The built dashboard result, or null when none exists.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
-	private function resolveDefaultGroupDashboard(string $userId): ?array {
+	private function resolveGroupSharedEffectiveDashboard(string $userId): ?array {
 		$groupShared = $this->resolveGroupSharedDashboard(
 			visible: $this->getVisibleToUser(userId: $userId),
-			groupId: Dashboard::DEFAULT_GROUP_ID
+			groupId: $this->normalisedGroupId(
+				primaryGroupId: $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId)
+			)
 		);
 		if ($groupShared === null) {
 			return null;
 		}
 
-		return $this->builders->dashResolver->buildResult(
-			dashboard: $groupShared['dashboard'],
-			placements: $this->stores->placementMapper->findByDashboardId(
-				dashboardId: $groupShared['dashboard']->getId()
-			)
-		);
-
-	}//end resolveDefaultGroupDashboard()
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
 	 * Create a new dashboard for a user.

@@ -31,6 +31,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+use OCA\LaunchPad\Controller\FirstPaintPage;
 use OCA\LaunchPad\Service\FirstPaintGreeting;
 use OCA\LaunchPad\Service\FirstPaintMeta;
 use OCA\LaunchPad\Service\FirstPaintPlaceholder;
@@ -225,8 +226,10 @@ background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 1
 			// place: same text and metrics, shown below 768 px in a browser tab;
 			// the script drops it within 30 days of "Not now", as the page does.
 			?>
-			<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put LaunchPad on your home screen')); ?></b><?php p($l->t('Then your workplace opens with one tap, like an app')); ?><i></i></div>
-			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>">try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}</script>
+			<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put LaunchPad on your home screen')); ?></b><?php
+				p($l->t('Then your workplace opens with one tap, like an app'));
+			?><i></i></div>
+			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::INSTALL_OFFER_SCRIPT); ?></script>
 		<?php endif; ?>
 			<div class="<?php p($gridClass); ?>" style="<?php p($gridStyle); ?>">
 			<?php foreach ($fp['frames'] as $frame) :

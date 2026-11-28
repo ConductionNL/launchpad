@@ -226,7 +226,8 @@ class FirstPaintTemplateTest extends TestCase {
 		$html   = $this->render(params: $params + ['cspNonce' => 'n0nce']);
 
 		$this->assertStringContainsString(
-			needle: '<div class="lp-fp__ib" aria-hidden="true"><b>Put LaunchPad on your home screen</b>Then your workplace opens with one tap, like an app<i></i></div>',
+			needle: '<div class="lp-fp__ib" aria-hidden="true"><b>Put LaunchPad on your home screen</b>'
+				.'Then your workplace opens with one tap, like an app<i></i></div>',
 			haystack: $html
 		);
 		$this->assertStringContainsString(needle: '<script nonce="n0nce">', haystack: $html);

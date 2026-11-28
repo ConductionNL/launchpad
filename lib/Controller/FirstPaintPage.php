@@ -45,6 +45,14 @@ use OCP\IUser;
 class FirstPaintPage {
 
 	/**
+	 * The shell's only script: drops the phone's install-offer box (the
+	 * element before it) within 30 days of the reader's "Not now", which
+	 * InstallBanner keeps in localStorage and the server cannot know.
+	 */
+	public const INSTALL_OFFER_SCRIPT = "try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');"
+		."t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}";
+
+	/**
 	 * The widget types that read through another app, and that app, as
 	 * `requiresApp` in src/constants/widgetRegistry.js: the mounted page
 	 * leaves them out for a viewer without the app (`offeredForViewer`), so

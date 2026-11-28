@@ -85,6 +85,13 @@ describe('AnalyticsOptOutSettings', () => {
 		expect((await mounted()).find('.section').exists()).toBe(false)
 	})
 
+	it('holds its place second in the side list while the state loads, the switch disabled (LpPersoonlijk)', () => {
+		axios.get.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(AnalyticsOptOutSettings, { global: { stubs } })
+		expect(wrapper.find('.section').exists()).toBe(true)
+		expect(wrapper.find('.analytics-opt-out__lead').text()).toBe('Administrators only see counts per dashboard, never your name.')
+	})
+
 	it('puts the switch back and says so when saving fails', async () => {
 		axios.get.mockResolvedValue({ data: { enabled: true, optedOut: true } })
 		axios.put.mockRejectedValue(new Error('500'))

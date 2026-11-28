@@ -5,29 +5,29 @@
 
 <template>
 	<!--
-		A section of the user settings dialog. It is left out while an
-		administrator has turned analytics off for everyone: there is
-		nothing to opt out of then (REQ-ANLT-UI-001).
+		A section of the user settings dialog, "Usage figures" in board
+		LpPersoonlijk. It renders from the start, so it keeps its place
+		second in the side list (REQ-PSET-001), and is left out once the
+		server says an administrator has turned analytics off for everyone:
+		there is nothing to opt out of then (REQ-ANLT-UI-001).
 	-->
 	<NcAppSettingsSection
-		v-if="enabled"
+		v-if="enabled !== false"
 		id="launchpad-analytics-opt-out"
-		:name="t('launchpad', 'Statistics')">
+		:name="t('launchpad', 'Usage figures')">
+		<p class="analytics-opt-out__lead">
+			{{ t('launchpad', 'Administrators only see counts per dashboard, never your name.') }}
+		</p>
 		<NcCheckboxRadioSwitch
 			type="switch"
 			:modelValue="counted"
-			:disabled="saving"
+			:disabled="saving || enabled !== true"
 			data-testid="launchpad-count-my-visits"
 			@update:modelValue="onToggle">
 			{{ t('launchpad', 'Count my visits') }}
 		</NcCheckboxRadioSwitch>
-		<p class="analytics-opt-out__hint">
-			{{
-				t(
-					'launchpad',
-					'When this is off, your dashboard visits and tile clicks are left out of the view counts.',
-				)
-			}}
+		<p class="analytics-opt-out__hint" data-testid="launchpad-count-my-visits-state">
+			{{ counted ? t('launchpad', 'On: your dashboard visits and tile clicks are counted.') : t('launchpad', 'Off: you are not counted.') }}
 		</p>
 		<NcNoteCard v-if="saveError" type="error">
 			{{ t('launchpad', 'Your choice could not be saved.') }}
@@ -58,7 +58,9 @@ export default {
 
 	data() {
 		return {
-			enabled: false,
+			// null while the server has not answered: the section shows,
+			// its switch disabled, so the side list keeps the board's order.
+			enabled: null,
 			counted: true,
 			saving: false,
 			saveError: false,
@@ -122,8 +124,16 @@ export default {
 </script>
 
 <style scoped>
-.analytics-opt-out__hint {
+.analytics-opt-out__lead {
+	margin-block-end: calc(var(--default-grid-baseline) * 3);
 	color: var(--color-text-maxcontrast);
-	margin-block-start: calc(var(--default-grid-baseline) * 2);
+}
+
+/* The switch's state, small under its label (LpPersoonlijk). */
+.analytics-opt-out__hint {
+	margin-block-start: 0;
+	padding-inline-start: 44px;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
 }
 </style>

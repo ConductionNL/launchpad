@@ -343,7 +343,7 @@ class DashboardServiceTemplateRungTest extends TestCase {
 
 		self::assertSame(0, $this->copiesMade);
 		self::assertSame('seeded-everyone', $visit['page'], 'unchanged: the page shell ranks group dashboards first');
-		self::assertSame('my-own', $visit['api'], 'unchanged: the API returns the active personal dashboard');
+		self::assertSame('seeded-everyone', $visit['api'], 'the API opens what the page shell drew (REQ-DASH-018)');
 	}
 
 	/**

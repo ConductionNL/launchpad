@@ -439,12 +439,22 @@ export default {
 	gap: 4px;
 }
 
+/* The settings page styles dt/dd as a two-column form; the figures read
+   label over value. */
+.announcement-receipts__figure dt,
+.announcement-receipts__figure dd {
+	width: auto;
+	margin: 0;
+	padding: 0;
+	text-align: start;
+	line-height: 1.3;
+}
+
 .announcement-receipts__figure dt {
 	color: var(--color-text-maxcontrast);
 }
 
 .announcement-receipts__figure dd {
-	margin: 0;
 	font-size: 15px;
 	font-weight: 600;
 }

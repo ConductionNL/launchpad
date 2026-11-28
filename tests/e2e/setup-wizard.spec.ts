@@ -40,7 +40,7 @@
  * The admin page is `/settings/admin/launchpad` (the banner lives in the
  * General tab of AdminSettings.vue). The spec still names
  * `/apps/launchpad/admin/dashboards`, which is a deep-link slug in the SPA, not
- * the admin section. The step counter reads "Step n / 5": five steps, Welcome,
+ * the admin section. The step counter reads "Set up Launchpad, step n of 5" (board LpInstellen): five steps, Welcome,
  * Groups, Examples, Roles and Done (REQ-WIZ-012). The storage step was retired
  * by decision 131 and the footer step by setup-five-steps-and-admin-tour; the
  * footer is set on the admin tab Organisatiemenu.
@@ -145,7 +145,7 @@ const STEP_STATUSES = ['done', 'pending', 'skipped']
 const STEP_HEADINGS: Record<number, string> = {
 	1: 'Welcome',
 	2: 'Group priority order',
-	3: 'Demo data',
+	3: 'Sample dashboards',
 	4: 'Admin roles',
 	5: 'All set',
 }
@@ -267,7 +267,7 @@ async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator>
 	const root = wizard(page)
 	await expect(root).toBeVisible({ timeout: 20_000 })
 	await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
-		/Step \d \/ 5/,
+		/Set up Launchpad, step \d of 5/,
 	)
 	return root
 }
@@ -280,7 +280,7 @@ async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator>
  */
 async function currentStep(root: Locator): Promise<number> {
 	const text = await root.locator('[data-test="setup-wizard-counter"]').innerText()
-	const match = /Step (\d) \/ (\d)/.exec(text)
+	const match = /step (\d) of (\d)/.exec(text)
 	expect(match, `counter text "${text}"`).not.toBeNull()
 	return Number(match![1])
 }
@@ -294,9 +294,9 @@ async function currentStep(root: Locator): Promise<number> {
  */
 async function expectStep(root: Locator, step: number): Promise<void> {
 	await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
-		`Step ${step} / ${TOTAL}`,
+		`Set up Launchpad, step ${step} of ${TOTAL}`,
 	)
-	await expect(root.locator('.setup-wizard__step > h3')).toHaveText(
+	await expect(root.locator('[data-test="setup-wizard-title"]')).toHaveText(
 		STEP_HEADINGS[step],
 	)
 }
@@ -541,9 +541,9 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 
 		const root = await openWizard(page, 'banner')
 		await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
-			'Step 1 / 5',
+			'Set up Launchpad, step 1 of 5',
 		)
-		await expect(root.locator('.setup-wizard__step > h3')).toHaveText('Welcome')
+		await expect(root.locator('[data-test="setup-wizard-title"]')).toHaveText('Welcome')
 	})
 
 	test('a dismissed banner comes back while the wizard is not finished', async ({
@@ -1310,7 +1310,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 4)
 		const skip = root.locator('[data-test="setup-wizard-skip"]')
 		await expect(skip).toBeVisible()
-		await expect(skip).toHaveText('Skip')
+		await expect(skip).toHaveText('Skip step')
 		await skip.click()
 		await expectStep(root, 5)
 		expect((await readState()).stepStatuses['4']).toBe(

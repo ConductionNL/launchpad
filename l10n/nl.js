@@ -3109,7 +3109,13 @@ OC.L10N.register(
     "Usage figures" : "Gebruikscijfers",
     "Administrators only see counts per dashboard, never your name." : "Beheerders zien alleen aantallen per dashboard, nooit uw naam.",
     "On: your dashboard visits and tile clicks are counted." : "Aan: uw dashboardbezoeken en tegelklikken tellen mee.",
-    "Off: you are not counted." : "Uit: u telt niet mee."
+    "Off: you are not counted." : "Uit: u telt niet mee.",
+    "Set up Launchpad, step {n} of {total}" : "Launchpad instellen, stap {n} van {total}",
+    "Sample dashboards" : "Voorbeelddashboards",
+    "Samples" : "Voorbeelden",
+    "Skip step" : "Stap overslaan",
+    "Steps" : "Stappen",
+    "Roles" : "Rollen"
 },
 "nplurals=2; plural=(n != 1);"
 );

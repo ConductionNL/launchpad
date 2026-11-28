@@ -144,9 +144,10 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 
 		$adminTemplateService = $this->getMockBuilder(AdminTemplateService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['getUserGroupIdsFor'])
+			->onlyMethods(['getUserGroupIdsFor', 'resolvePrimaryGroup'])
 			->getMock();
 		$adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
+		$adminTemplateService->method('resolvePrimaryGroup')->willReturn('default');
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);

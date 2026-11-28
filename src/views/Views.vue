@@ -31,6 +31,27 @@
 				class="launchpad-floating-controls"
 				:class="{ 'launchpad-floating-controls--docked': controlsDock !== null }"
 				data-testid="launchpad-top-controls">
+				<!-- dashboard-acknowledgements REQ-ACK-002: dashboard-level count
+			     of the user's outstanding mandatory-read items. Hidden entirely
+			     when zero so dashboards without acknowledgement requirements are
+			     visually unchanged. Before the status line and More, so More keeps
+			     its place when the count arrives after the hand-over (REQ-FPS-003). -->
+				<span
+					v-if="outstandingAcknowledgementCount > 0"
+					class="launchpad-ack-indicator"
+					data-testid="acknowledgement-outstanding-count"
+					:title="
+						t('launchpad', 'You have items awaiting acknowledgement')
+					">
+					{{
+						n(
+							'launchpad',
+							'%n item to acknowledge',
+							'%n items to acknowledge',
+							outstandingAcknowledgementCount,
+						)
+					}}
+				</span>
 				<!-- first-paint-skeleton REQ-FPS-005: the page's one status line,
 				     beside More. The shell's role=status element moves in here
 				     (firstPaintStatus.js); Vue renders no children of its own. -->
@@ -68,26 +89,6 @@
 					@newDashboard="createWorkspaceDashboard"
 					@expandDashboards="loadDetailFieldsOnce"
 					@detailFilter="onDetailFilter" />
-				<!-- dashboard-acknowledgements REQ-ACK-002: dashboard-level count
-			     of the user's outstanding mandatory-read items. Hidden entirely
-			     when zero so dashboards without acknowledgement requirements are
-			     visually unchanged. -->
-				<span
-					v-if="outstandingAcknowledgementCount > 0"
-					class="launchpad-ack-indicator"
-					data-testid="acknowledgement-outstanding-count"
-					:title="
-						t('launchpad', 'You have items awaiting acknowledgement')
-					">
-					{{
-						n(
-							'launchpad',
-							'%n item to acknowledge',
-							'%n items to acknowledge',
-							outstandingAcknowledgementCount,
-						)
-					}}
-				</span>
 				<!-- dashboards-personal-hide-ui REQ-PERSUI-002: what this
 				     person hid, with Show again and Reset my view. -->
 				<HiddenWidgetsControl
@@ -4972,10 +4973,19 @@ export default {
 .launchpad-status-slot {
 	display: inline-flex;
 	align-items: center;
+	/* firstPaintStatus.js holds the slot at the shell line's width: a longer
+	   text runs out to the left, a shorter or empty one leaves the space, so
+	   More never moves (REQ-FPS-003). */
+	justify-content: flex-end;
 }
 
 .launchpad-status-slot :deep(.launchpad-status-line) {
+	/* The line fills the held slot, its text at the end: a shorter text
+	   leaves the line where it was (REQ-FPS-003). */
+	box-sizing: border-box;
+	min-width: 100%;
 	margin: 0;
+	text-align: end;
 	font-size: 13px;
 	white-space: nowrap;
 	color: var(--color-text-maxcontrast);

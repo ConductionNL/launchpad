@@ -50,6 +50,14 @@ describe('WidgetWrapper — header visibility', () => {
 })
 
 describe('WidgetWrapper — chrome and frame', () => {
+	it('marks a list card by its type, so its title hairline is there while it waits (REQ-FPS-003)', () => {
+		for (const widgetId of ['files', 'calendar', 'announcements', 'status-report']) {
+			const wrapper = mountWrapper({ id: 1, widgetId })
+			expect(wrapper.classes(), widgetId).toContain('launchpad-widget--list-head')
+		}
+		expect(mountWrapper({ id: 1, widgetId: 'data' }).classes()).not.toContain('launchpad-widget--list-head')
+	})
+
 	it('gives cards the dashboard chrome and chromeless surfaces the default frame', () => {
 		const card = mountWrapper({ id: 1, widgetId: 'data' }).vm
 		expect([card.wrapperChrome, card.isChromelessFrame, card.isTileWidget]).toEqual(['nc-dashboard', false, false])

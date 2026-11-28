@@ -20,6 +20,7 @@
 		:class="{
 			'launchpad-widget--editing': editMode,
 			'launchpad-widget--announcement': asksForConfirmation,
+			'launchpad-widget--list-head': drawsListHead,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -204,6 +205,9 @@ export function isExportRender(location = typeof window !== 'undefined' ? window
 	return new URLSearchParams(location.search).get('export') === '1'
 }
 
+/** Widget types whose card draws a hairline under its title on the board look. */
+const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
+
 export default {
 	name: 'WidgetWrapper',
 
@@ -290,6 +294,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the card draws the hairline under its title that a list
+		 * card has on the board look (files, calendar, announcements, status
+		 * report), known from the type, so it is there while the card waits
+		 * and the rows do not drop when the renderer arrives (live 28 Nov:
+		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 */
+		drawsListHead() {
+			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
+		},
+
 		/**
 		 * The shape the card waits in: the placement's own declaration, the
 		 * registry's for its type, the Nextcloud widget's from the catalogue,

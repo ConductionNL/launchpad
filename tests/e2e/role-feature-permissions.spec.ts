@@ -277,6 +277,9 @@ async function effectiveDashboard(
 	return { dashboard: body.dashboard, placements: body.placements ?? [] }
 }
 
+/** The dashboard each principal was seeded on its first visit, by username. */
+const seededDashboardIds = new Map<string, number>()
+
 /** Placements of a role-seeded first dashboard, insisting it is the user's own. */
 async function seededPlacements(p: Principal): Promise<any[]> {
 	const { dashboard, placements } = await effectiveDashboard(p)
@@ -284,7 +287,24 @@ async function seededPlacements(p: Principal): Promise<any[]> {
 		dashboard?.userId,
 		'a first-time user with role layout defaults must get a dashboard of their own',
 	).toBe(p.username)
+	seededDashboardIds.set(p.username, Number(dashboard.id))
 	return placements
+}
+
+/**
+ * Placements of the dashboard this user was seeded with, read by its id.
+ *
+ * Not `GET /api/dashboard`: after the first visit the user owns a dashboard,
+ * so the start-page chain (REQ-DASH-018) opens the `default` group's start
+ * page (step 3) ahead of the user's own dashboard (step 6). "Their placements
+ * are not touched" is a statement about the seeded dashboard itself.
+ */
+async function ownSeededPlacements(p: Principal): Promise<any[]> {
+	const id = seededDashboardIds.get(p.username)
+	expect(id, `${p.username} was seeded through seededPlacements() first`).toBeDefined()
+	const res = await p.api.get(`${API}/dashboard/${id}`)
+	expect(res.status(), await res.text()).toBe(200)
+	return (await res.json()).placements ?? []
 }
 
 /** A personal dashboard the user owns and has active, so the picker is theirs to open. */
@@ -517,7 +537,7 @@ test('a role default added later reaches the next new user and leaves earlier us
 	})
 
 	// The earlier user's dashboard is exactly what it was.
-	const after = (await effectiveDashboard(earlier)).placements
+	const after = await ownSeededPlacements(earlier)
 	expect(after.map((pl) => [pl.id, pl.widgetId, pl.gridX, pl.gridY])).toEqual(
 		before.map((pl) => [pl.id, pl.widgetId, pl.gridX, pl.gridY]),
 	)
@@ -555,7 +575,7 @@ test("changing role defaults never touches an existing user's customised placeme
 		})
 		expect(moved.status(), await moved.text()).toBe(200)
 	}
-	const customised = (await effectiveDashboard(sem)).placements
+	const customised = await ownSeededPlacements(sem)
 	const shape = (list: any[]) =>
 		list
 			.map((pl) => ({
@@ -589,7 +609,7 @@ test("changing role defaults never touches an existing user's customised placeme
 		sortOrder: 3,
 	})
 
-	const reloaded = (await effectiveDashboard(sem)).placements
+	const reloaded = await ownSeededPlacements(sem)
 	expect(shape(reloaded)).toEqual(shape(customised))
 })
 

@@ -550,30 +550,50 @@
 						{{ t('launchpad', 'Public links are switched off.') }}
 					</p>
 					<div v-else class="dashboard-config__public-create">
-						<NcTextField
-							v-model="newSharePassword"
-							type="password"
-							:label="t('launchpad', 'Password (optional)')"
-							autocomplete="new-password" />
-						<!-- REQ-SHARE-015: every new public link has an expiry date. -->
-						<input
-							v-model="newShareExpiry"
-							class="dashboard-config__public-date"
-							type="date"
-							required
-							aria-required="true"
-							data-test="public-share-expiry"
-							:aria-label="t('launchpad', 'Expiry date (required)')" />
-						<NcButton
-							variant="secondary"
-							data-test="public-share-create"
-							:disabled="creatingPublicShare || !newShareExpiry"
-							@click="onCreatePublicShare">
-							<template #icon>
-								<Plus :size="20" />
-							</template>
-							{{ t('launchpad', 'Create public link') }}
-						</NcButton>
+						<!-- Board LpDelen: password and expiry as two labelled
+						     columns, the create button under them. -->
+						<div class="dashboard-config__public-fields">
+							<div class="dashboard-config__public-field">
+								<label for="lp-public-share-password" class="dashboard-config__public-field-label">
+									{{ t('launchpad', 'Password') }}
+									<span class="dashboard-config__public-field-note">{{ t('launchpad', '(optional)') }}</span>
+								</label>
+								<NcTextField
+									id="lp-public-share-password"
+									v-model="newSharePassword"
+									type="password"
+									:label="t('launchpad', 'Password (optional)')"
+									labelOutside
+									autocomplete="new-password" />
+							</div>
+							<div class="dashboard-config__public-field">
+								<label for="lp-public-share-expiry" class="dashboard-config__public-field-label">
+									{{ t('launchpad', 'Expiry date') }}
+									<span class="dashboard-config__public-field-note">{{ t('launchpad', '(required)') }}</span>
+								</label>
+								<!-- REQ-SHARE-015: every new public link has an expiry date. -->
+								<input
+									id="lp-public-share-expiry"
+									v-model="newShareExpiry"
+									class="dashboard-config__public-date"
+									type="date"
+									required
+									aria-required="true"
+									data-test="public-share-expiry">
+							</div>
+						</div>
+						<div>
+							<NcButton
+								variant="secondary"
+								data-test="public-share-create"
+								:disabled="creatingPublicShare || !newShareExpiry"
+								@click="onCreatePublicShare">
+								<template #icon>
+									<Plus :size="20" />
+								</template>
+								{{ t('launchpad', 'Create public link') }}
+							</NcButton>
+						</div>
 					</div>
 				</div>
 
@@ -1743,14 +1763,46 @@ export default {
 
 .dashboard-config__public-create {
 	display: flex;
-	align-items: flex-end;
-	gap: 8px;
+	flex-direction: column;
+	gap: 14px;
 	margin-top: 8px;
-	flex-wrap: wrap;
+}
+
+.dashboard-config__public-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px 18px;
+	align-items: start;
+}
+
+.dashboard-config__public-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.dashboard-config__public-field-label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.dashboard-config__public-field-note {
+	font-weight: normal;
+	color: var(--color-text-maxcontrast);
+}
+
+/* Board LpDelen: each Sharing section opens with a 15px bold title. */
+#config-panel-sharing .dashboard-config__label {
+	font-size: 15px;
+	font-weight: 700;
 }
 
 .dashboard-config__public-date {
-	height: 44px;
+	box-sizing: border-box;
+	width: 100%;
+	/* As high as the password field beside it. */
+	height: var(--default-clickable-area, 34px);
 	padding: 0 8px;
 	border: 2px solid var(--color-border-maxcontrast);
 	border-radius: var(--border-radius-large);

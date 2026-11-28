@@ -160,6 +160,15 @@ export default {
 
 .summary-mail-settings__option-hint {
 	display: block;
+	/* Small under its choice, as LpPersoonlijk draws it. */
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.summary-mail-settings__choices legend {
+	margin-block-end: 6px;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 .summary-mail-settings__choices {

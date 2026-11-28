@@ -3099,6 +3099,9 @@
         "_Send a reminder to %n person_::_Send a reminder to %n people_": ["Herinnering sturen aan %n persoon", "Herinnering sturen aan %n mensen"],
         "Seen and confirmed: {title}": "Gezien en bevestigd: {title}",
         "_Audience %n person_::_Audience %n people_": ["Doelgroep %n persoon", "Doelgroep %n mensen"],
-        "Seen counts once the announcement was on someone's screen; confirmed counts at the check or the x on the announcement or in the notice at the top.": "Gezien telt zodra de aankondiging bij iemand in beeld was; bevestigd telt bij het vinkje of het kruisje op de aankondiging of in de melding bovenaan."
+        "Seen counts once the announcement was on someone's screen; confirmed counts at the check or the x on the announcement or in the notice at the top.": "Gezien telt zodra de aankondiging bij iemand in beeld was; bevestigd telt bij het vinkje of het kruisje op de aankondiging of in de melding bovenaan.",
+        "News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone's screen; confirmed counts at the check or the x.": "Nieuws en onderhoudsmeldingen, actief, ingepland of beëindigd. Gezien telt zodra een aankondiging in beeld was; bevestigd telt bij het vinkje of het kruisje.",
+        "No announcements to show.": "Geen aankondigingen om te tonen.",
+        "{from} to {to}": "{from} tot {to}"
     }
 }

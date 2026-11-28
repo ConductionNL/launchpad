@@ -164,8 +164,10 @@ read and keep it shown, and the x SHALL hide it for that reader (Ruben, 27 Nov 2
 ### Requirement: The Announcements tab lists every announcement (REQ-ANN-008)
 
 The Announcements tab of Launchpad's admin page (board LpAankondiging) SHALL list every announcement, news and notices,
-active, scheduled and ended, each with its kind, its period, the number of people who have seen it and who have confirmed
-it, and the actions Edit and Seen and confirmed; above the list New announcement. Below it, a second list "Widgets that
+active, scheduled and ended, under a radio filter Show (Active, the default, Scheduled, Ended, All; a draft is under All),
+each with its kind, its status and period as one pill, the number of people who have seen it and who have confirmed
+it, and the actions Edit and Seen and confirmed (published, not scheduled); under the list New announcement. After a
+save the list shows the filter the saved announcement is under. Below it, a second list "Widgets that
 ask for confirmation" SHALL hold every widget placement that asks readers to confirm (dashboard-acknowledgements
 REQ-ACK-008). It SHALL be reachable from Settings in
 the More menu (entry Announcements) and from the widget's Manage link, for managers only. The tab's open announcement and

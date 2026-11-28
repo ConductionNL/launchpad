@@ -23,9 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
+use OCA\LaunchPad\Db\SettingDelegations;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
+use OCP\IGroupManager;
 use OCP\IUserManager;
-use OCP\Settings\IManager as ISettingsManager;
 
 /**
  * Answers whether a non-admin passes `#[AuthorizedAdminSetting(LaunchPadAdmin)]`:
@@ -36,21 +37,18 @@ use OCP\Settings\IManager as ISettingsManager;
  */
 class LaunchPadAdminDelegation {
 	/**
-	 * The admin settings section LaunchPad's settings live in.
-	 *
-	 * @var string
-	 */
-	private const SETTINGS_SECTION = 'launchpad';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager     $userManager     Resolves the user.
-	 * @param ISettingsManager $settingsManager The admin settings the user may use.
+	 * @param IUserManager       $userManager  Resolves the user.
+	 * @param IGroupManager      $groupManager Administrators and the user's groups.
+	 * @param SettingDelegations $delegations  Which groups Nextcloud's admin delegation gave a setting.
+	 *
+	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
-		private readonly ISettingsManager $settingsManager,
+		private readonly IGroupManager $groupManager,
+		private readonly SettingDelegations $delegations,
 	) {
 	}//end __construct()
 
@@ -69,14 +67,14 @@ class LaunchPadAdminDelegation {
 			return false;
 		}
 
-		$allowed = $this->settingsManager->getAllowedAdminSettings(section: self::SETTINGS_SECTION, user: $user);
-		foreach ($allowed as $settings) {
-			$found = array_filter(array: $settings, callback: static fn (object $setting): bool => $setting instanceof LaunchPadAdmin);
-			if ($found !== []) {
-				return true;
-			}
+		// An administrator holds every admin setting. For anyone else, the delegation
+		// rows Nextcloud's own check reads: asking IManager::getAllowedAdminSettings()
+		// builds every app's admin settings class on each call (~7 ms per page render).
+		// LaunchPadAdmin is not a sub-admin setting, so only delegation gives it.
+		if ($this->groupManager->isAdmin($userId) === true) {
+			return true;
 		}
 
-		return false;
+		return $this->delegations->anyGiven(groupIds: $this->groupManager->getUserGroupIds($user), classes: [LaunchPadAdmin::class]);
 	}//end isDelegated()
 }//end class

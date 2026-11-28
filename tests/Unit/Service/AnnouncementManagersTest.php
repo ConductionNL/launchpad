@@ -25,6 +25,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Controller\AnnouncementController;
 use OCA\LaunchPad\Controller\AnnouncementReadController;
 use OCA\LaunchPad\Db\AdminSettingMapper;
+use OCA\LaunchPad\Db\SettingDelegations;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\AnnouncementManagers;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
@@ -33,8 +34,6 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCP\Settings\IManager;
-use OCP\Settings\ISettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -47,13 +46,13 @@ use ReflectionMethod;
 class AnnouncementManagersTest extends TestCase {
 
 	/**
-	 * The check, with the settings each user holds by delegation.
+	 * The check, with the setting classes Nextcloud's delegation gave each group.
 	 *
-	 * @param array<string, list<ISettings>> $held Settings by user id.
+	 * @param array<string, list<string>> $given Setting classes by group id.
 	 *
 	 * @return AnnouncementManagers
 	 */
-	private function managers(array $held): AnnouncementManagers {
+	private function managers(array $given): AnnouncementManagers {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
 			if ($uid === 'ghost') {
@@ -63,35 +62,50 @@ class AnnouncementManagersTest extends TestCase {
 			$user->method('getUID')->willReturn($uid);
 			return $user;
 		});
-		$settings = $this->createMock(originalClassName: IManager::class);
-		$settings->method('getAllowedAdminSettings')->willReturnCallback(
-			static fn (string $section, IUser $user): array => [10 => ($held[$user->getUID()] ?? [])]
+		$delegations = $this->createMock(originalClassName: SettingDelegations::class);
+		$delegations->method('anyGiven')->willReturnCallback(
+			static function (array $groupIds, array $classes) use ($given): bool {
+				foreach ($groupIds as $groupId) {
+					if (array_intersect($given[$groupId] ?? [], $classes) !== []) {
+						return true;
+					}
+				}
+				return false;
+			}
 		);
 
 		$stored = $this->createMock(originalClassName: AdminSettingMapper::class);
 		$stored->method('getValue')->willReturn(['redactie']);
 		$groups = $this->createMock(originalClassName: AdminTemplateService::class);
-		$groups->method('getUserGroupIdsFor')->willReturnMap([['karin', ['redactie']], ['femke', []], ['dirk', []], ['pieter', []], ['sanne', []]]);
+		$groups->method('getUserGroupIdsFor')->willReturnMap([
+			['karin', ['redactie']],
+			['femke', ['berichten']],
+			['dirk', ['intranet-beheer']],
+			['pieter', ['medewerkers']],
+			['sanne', []],
+		]);
 
-		return new AnnouncementManagers(userManager: $users, settingsManager: $settings, settings: $stored, userGroups: $groups);
+		return new AnnouncementManagers(userManager: $users, delegations: $delegations, settings: $stored, userGroups: $groups);
 	}//end managers()
 
 	/**
-	 * Administrators and holders of either setting manage; others do not.
+	 * Holders of either setting by delegation manage, as do members of a former editor group; others do not.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 *
 	 * @return void
 	 */
 	public function testWhoManages(): void {
-		$managers = $this->managers(held: [
-			'femke' => [$this->createMock(originalClassName: LaunchPadAnnouncementsAdmin::class)],
-			'dirk' => [$this->createMock(originalClassName: LaunchPadAdmin::class)],
-			'pieter' => [$this->createMock(originalClassName: ISettings::class)],
+		$managers = $this->managers(given: [
+			'berichten' => [LaunchPadAnnouncementsAdmin::class],
+			'intranet-beheer' => [LaunchPadAdmin::class],
+			'medewerkers' => ['OCA\Theming\Settings\Admin'],
 		]);
 
 		$this->assertTrue(condition: $managers->manages('femke'));
 		$this->assertTrue(condition: $managers->manages('karin'), message: 'a former editor group counts until the move');
 		$this->assertTrue(condition: $managers->manages('dirk'));
-		$this->assertFalse(condition: $managers->manages('pieter'));
+		$this->assertFalse(condition: $managers->manages('pieter'), message: 'another app\'s delegated setting does not count');
 		$this->assertFalse(condition: $managers->manages('sanne'));
 		$this->assertFalse(condition: $managers->manages('ghost'));
 	}//end testWhoManages()

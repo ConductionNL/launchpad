@@ -88,11 +88,12 @@ class SettingDelegationsTest extends TestCase {
 		$record = [];
 		$reader = $this->reader(row: ['id' => 3], record: $record);
 
-		$this->assertTrue(condition: $reader->anyGiven(groupIds: ['berichten', '', 'medewerkers'], classes: ['OCA\\LaunchPad\\Settings\\LaunchPadAnnouncementsAdmin']));
+		$class = 'OCA\\LaunchPad\\Settings\\LaunchPadAnnouncementsAdmin';
+		$this->assertTrue(condition: $reader->anyGiven(groupIds: ['berichten', '', 'medewerkers'], classes: [$class]));
 		$this->assertSame(expected: 'authorized_groups', actual: $record['table']);
 		$this->assertSame(expected: 1, actual: $record['limit']);
 		$this->assertSame(expected: [['berichten', 'medewerkers'], IQueryBuilder::PARAM_STR_ARRAY], actual: $record['params'][0]);
-		$this->assertSame(expected: [['OCA\\LaunchPad\\Settings\\LaunchPadAnnouncementsAdmin'], IQueryBuilder::PARAM_STR_ARRAY], actual: $record['params'][1]);
+		$this->assertSame(expected: [[$class], IQueryBuilder::PARAM_STR_ARRAY], actual: $record['params'][1]);
 	}//end testARowForAGroupAndClassAnswersTrue()
 
 	/**

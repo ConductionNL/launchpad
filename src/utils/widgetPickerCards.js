@@ -226,7 +226,8 @@ function launchpadCards(input, t) {
 		section: 'launchpad',
 		title: entry.title,
 		line: typeLine(entry.type, t),
-		icon: { kind: 'type' },
+		// Board LpWidgetKiezen: each widget shows its own icon (the registry's `icon`).
+		icon: { kind: 'type', name: entry.icon || '' },
 		miniature: { type: entry.type },
 		disabled: !roleAllows(entry.type, allowedWidgets),
 		action: { event: 'addCustom', arg: entry.type },

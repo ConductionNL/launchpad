@@ -164,7 +164,7 @@
 									:content="card.miniature && card.miniature.content || null"
 									:ncWidget="card.miniature && card.miniature.ncWidget || null">
 									<template #icon>
-										<ViewDashboardOutline :size="32" />
+										<component :is="typeIcon(card)" :size="32" />
 									</template>
 								</WidgetMiniature>
 								<span class="widget-picker__widget-row">
@@ -199,9 +199,10 @@
 									:class="card.icon.className"
 									class="widget-picker__widget-icon"
 									aria-hidden="true" />
-								<ViewDashboardOutline
+								<component
+									:is="typeIcon(card)"
 									v-else
-									:size="24"
+									:size="18"
 									class="widget-picker__widget-icon widget-picker__widget-icon--type" />
 								<span class="widget-picker__widget-info">
 									<span class="widget-picker__widget-title">{{ card.title }}</span>
@@ -312,6 +313,7 @@ import { FLAG_PROP, LIST_PROP, TEXT_PROP } from '../constants/propDefinitions.js
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { assistantAvailable, proposeWidget } from '../services/widgetAssistant.js'
 import { assistantOnlyCards, countByKind, filterCards, kindLabel, KINDS, pickerCards, sectionLabel, SECTIONS } from '../utils/widgetPickerCards.js'
+import { pickerIconFor } from './widgetPickerIcons.js'
 
 /**
  * WidgetPickerModal — "Add widget" as board LpWidgetKiezen draws it
@@ -546,6 +548,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The icon a widget card draws: the widget type's own icon from the
+		 * registry (board LpWidgetKiezen), else the generic widget icon.
+		 *
+		 * @param {object} card A picker card.
+		 * @return {object} The icon component.
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+		 */
+		typeIcon(card) {
+			return pickerIconFor(card && card.icon && card.icon.name) || ViewDashboardOutline
+		},
+
 		/**
 		 * The registry entry a card's miniature draws.
 		 *
@@ -945,8 +959,14 @@ export default {
 	flex-shrink: 0;
 }
 
+/* Board LpWidgetKiezen: the widget's icon at 18px in a tinted 32px square. */
 .widget-picker__widget-icon--type {
-	color: var(--color-primary-element);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 }
 
 .widget-picker__tile-swatch {

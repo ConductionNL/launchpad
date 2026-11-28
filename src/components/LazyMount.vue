@@ -130,7 +130,7 @@ export default {
 	 * (then tell the card at once).
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
 	 */
 	mounted() {
@@ -174,7 +174,7 @@ export default {
 		 * Mount the slot for good and tell the card it no longer waits.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-3
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
 		 */
 		reveal() {

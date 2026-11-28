@@ -9,8 +9,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-2
- * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-4
  */
 import { copyFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

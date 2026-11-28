@@ -427,7 +427,7 @@ export default {
 
 	/**
 	 * @spec openspec/specs/widgets/spec.md
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 	 */
 	mounted() {
 		// Initialize widget after component is mounted and refs are available
@@ -472,7 +472,7 @@ export default {
 		 * REQ-FPS-004); later reloads do not emit again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		settle() {
 			if (this.settled) {
@@ -571,7 +571,7 @@ export default {
 		 * Load an API widget's items (v1 and v2) behind a loading state and
 		 * arm its auto-refresh when it has a reload interval.
 		 *
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		async initApiWidget() {
 			// Only API widgets show loading; legacy widgets render themselves.
@@ -600,7 +600,7 @@ export default {
 		/**
 		 * Mount a legacy widget via its callback once the DOM is ready.
 		 *
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		async initLegacyWidget() {
 			try {
@@ -664,7 +664,7 @@ export default {
 		/**
 		 * Hand the container and widget data to the registered callback; the card stops waiting.
 		 *
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		mountViaBridge() {
 			logger.debug(
@@ -700,7 +700,7 @@ export default {
 		/**
 		 * Log that the legacy widget never registered its callback; its card stops waiting.
 		 *
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		reportLegacyMountFailure() {
 			// A widget that never mounts counts as settled: its card stops waiting.

@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -194,7 +194,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	public function testTheMetaLineCarriesTheRightsAndTheLastChange(): void {
 		$page = self::page(dashboard: ['description' => 'Ons team', 'updatedAt' => '2026-01-02 10:00:00'], placements: []);
@@ -219,7 +219,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 	 */
 	public function testThePhoneInstallOfferHasItsPlace(): void {
 		$params = FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []);

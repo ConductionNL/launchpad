@@ -302,7 +302,7 @@ export default {
 		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		drawsListHead() {
 			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
@@ -314,7 +314,7 @@ export default {
 		 * else rows; the order the first-paint shell uses on the server.
 		 *
 		 * @return {{shape: string, count?: number}}
-		 * @spec openspec/changes/widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
+		 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
 		 */
 		placeholder() {
 			return placementPlaceholder(this.placement, this.widget)

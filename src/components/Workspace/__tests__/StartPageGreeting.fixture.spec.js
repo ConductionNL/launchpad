@@ -8,7 +8,7 @@
  * (tests/fixtures/first-paint-greeting.json), so nothing changes when the page
  * takes over from the shell.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
  */
 
 import { mount } from '@vue/test-utils'

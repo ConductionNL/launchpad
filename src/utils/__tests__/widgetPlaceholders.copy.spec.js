@@ -6,8 +6,8 @@
  * installed package's file, and the fallback table names no type that copy
  * declares (widget-declared-placeholders D3, D4).
  *
- * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-2
- * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-4
  */
 
 import { readFileSync } from 'node:fs'

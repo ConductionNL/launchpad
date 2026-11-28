@@ -2235,7 +2235,7 @@ export default {
 		 * page takes over from the server's first-paint shell in one frame.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		onGridMounted() {
 			this.startStatusLine()
@@ -2253,7 +2253,7 @@ export default {
 		 * 0.08 at 390 px, 0.007 at 1100 px). Once per page.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		settleGridAfterHandOver() {
 			if (this.gridSettled) {
@@ -2271,7 +2271,7 @@ export default {
 		 * Once per page: a grid rebuilt for a new column count keeps counting.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
 		 */
 		startStatusLine() {
 			const slot = this.$refs.statusSlot

@@ -83,7 +83,7 @@ class NewsWidget extends LaunchPadApiWidget {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
 	 */
 	public function getPlaceholder(): string {
 		return 'rows';

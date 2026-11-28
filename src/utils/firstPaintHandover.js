@@ -11,7 +11,7 @@
  * so the page never shows both or neither. Without a shell (the template
  * printed none) both steps do nothing.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 
 /** The shell's id, printed by templates/index.php. */
@@ -25,7 +25,7 @@ export const MOUNT_ID = 'workspace-vue'
  *
  * @param {Document} [doc] The document.
  * @return {boolean} Whether a shell is showing.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function holdMountWhileShellShows(doc = document) {
 	const shell = doc.getElementById(SHELL_ID)
@@ -47,7 +47,7 @@ export function holdMountWhileShellShows(doc = document) {
  * @param {Function} [frame] requestAnimationFrame, or a stand-in.
  * @param {(shell: HTMLElement, done: () => void) => void} [whenReported] whenShellPaintReported, or a stand-in.
  * @return {boolean} Whether a shell was handed over.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function handOver(doc = document, frame = globalThis.requestAnimationFrame?.bind(globalThis), whenReported = whenShellPaintReported) {
 	const shell = doc.getElementById(SHELL_ID)
@@ -91,7 +91,7 @@ export function handOver(doc = document, frame = globalThis.requestAnimationFram
  * @param {typeof setTimeout} [options.setTimer] setTimeout, or a stand-in.
  * @param {typeof clearTimeout} [options.clearTimer] clearTimeout, or a stand-in.
  * @return {void}
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function whenShellPaintReported(shell, done, {
 	cap = 500,
@@ -134,7 +134,7 @@ export function whenShellPaintReported(shell, done, {
  *
  * @param {object} manifest The merged manifest.
  * @return {Set<string>} The page ids (route names) of the dashboard view.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function workspacePageIds(manifest) {
 	return new Set((manifest?.pages ?? [])
@@ -151,7 +151,7 @@ export function workspacePageIds(manifest) {
  * @param {Document} [doc] The document.
  * @param {(callback: () => void) => unknown} [frame] requestAnimationFrame, or a stand-in.
  * @return {boolean} Whether this call handed over.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function handOverOffTheWorkspace(route, workspacePages, doc = document, frame = globalThis.requestAnimationFrame?.bind(globalThis)) {
 	if (workspacePages.has(route?.name) || !doc.getElementById(SHELL_ID)) {

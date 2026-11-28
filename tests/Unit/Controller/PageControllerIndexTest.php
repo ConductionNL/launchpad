@@ -456,7 +456,7 @@ class PageControllerIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public function testTheShellDrawsWhatThePageDrawsFirst(): void {
 		$this->signIn(uid: 'pieter');
@@ -524,7 +524,7 @@ class PageControllerIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	#[DataProvider('openedDashboards')]
 	public function testTheShellFramesAreTheLayoutStateAndCostNoExtraReads(string $source, string $name): void {
@@ -588,7 +588,7 @@ class PageControllerIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public function testNoShellWithoutADashboard(): void {
 		$this->session->method('getUser')->willReturn(null);
@@ -785,7 +785,7 @@ class PageControllerIndexTest extends TestCase {
 	 * task 3); the workspace CSP leaves `style-src` as Nextcloud's, so the
 	 * shell's inline style block needs nothing widened.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 *
 	 * @return void
 	 */

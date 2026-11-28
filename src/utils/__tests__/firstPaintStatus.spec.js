@@ -7,7 +7,7 @@
  * a countdown of the first-screen widgets at most once per 2 seconds, "All
  * widgets loaded" once, then empty; widgets below the fold are not counted.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

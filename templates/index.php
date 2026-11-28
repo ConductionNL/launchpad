@@ -25,7 +25,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2024 LaunchPad Contributors
  * SPDX-License-Identifier: EUPL-1.2

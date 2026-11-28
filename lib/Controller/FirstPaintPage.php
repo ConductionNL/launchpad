@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\IUser;
 /**
  * Builds the template's first-paint parameter.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  */
 class FirstPaintPage {
 
@@ -80,7 +80,7 @@ class FirstPaintPage {
 	 *
 	 * @return array{firstPaint: array<string, mixed>|null, reloadUrl: string, customCss: string}
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public static function params(array $page, array $context): array {
 		$model = self::model(page: $page, reader: ['user' => $context['user'] ?? null, 'timezone' => $page['timezone'] ?? '']);
@@ -108,7 +108,7 @@ class FirstPaintPage {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public static function styleText(string $css): string {
 		return str_replace('<', '\\3c ', trim($css));
@@ -125,7 +125,7 @@ class FirstPaintPage {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public static function model(array $page, array $reader): ?array {
 		$uuid      = (string) ($page['activeDashboardId'] ?? '');
@@ -201,7 +201,7 @@ class FirstPaintPage {
 	 *
 	 * @return string full, add_only, view_only or ''.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	private static function permissionLevel(array $page, string $uuid): string {
 		$envelope = $page['firstLoad']['active'] ?? null;
@@ -236,7 +236,7 @@ class FirstPaintPage {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public static function offered(string $widgetId, array $apps): bool {
 		$app = self::REQUIRES_APP[$widgetId] ?? null;

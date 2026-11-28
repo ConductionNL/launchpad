@@ -11,7 +11,7 @@
  * is plain data in, verdict out, so it is unit tested without a browser
  * (tests/vitest/first-paint-budget.spec.ts).
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
 /** One `firstPaint` entry of tests/performance/budget.json. */

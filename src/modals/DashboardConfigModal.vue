@@ -1801,7 +1801,8 @@ export default {
 .dashboard-config__public-date {
 	box-sizing: border-box;
 	width: 100%;
-	height: 44px;
+	/* As high as the password field beside it. */
+	height: var(--default-clickable-area, 34px);
 	padding: 0 8px;
 	border: 2px solid var(--color-border-maxcontrast);
 	border-radius: var(--border-radius-large);

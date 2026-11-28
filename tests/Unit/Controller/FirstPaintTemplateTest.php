@@ -130,7 +130,7 @@ class FirstPaintTemplateTest extends TestCase {
 		// its help line and the Reload link as a button; an alert shown by CSS after 15 s.
 		$this->assertMatchesRegularExpression(
 			pattern: '#<div class="lp-fp__x" role="alert">\s*<div class="lp-fp__xa">\s*<svg class="lp-fp__xi"[^>]*aria-hidden="true">.*?</svg>\s*'
-				.'<p><b>The page could not load</b>Check your connection and reload the page\.</p>\s*'
+				.'<p><b>The page could not load</b><br>Check your connection and reload the page\.</p>\s*'
 				.'<a class="lp-fp__xb" href="/apps/launchpad/team"><svg[^>]*aria-hidden="true">.*?</svg>Reload</a>#s',
 			string: $html
 		);

@@ -268,6 +268,24 @@ test('New dashboard in the expanded list creates "My workspace" and opens it (RE
 	}
 })
 
+test('the open dashboard\'s star sits inside its tinted row (board LpMeer)', async ({ browser }) => {
+	const { context, page } = await memberSession(browser)
+	try {
+		await openMore(page)
+		const row = page.locator('[data-testid="launchpad-more-menu-dashboard-list"] .lp-more-menu__row--checked').first()
+		await expect(row).toBeVisible()
+		const star = row.locator('.lp-more-menu__star')
+		await expect(star).toBeVisible()
+		const tint = await row.evaluate((el) => getComputedStyle(el).backgroundColor)
+		expect(tint).not.toBe('rgba(0, 0, 0, 0)')
+		const rowBox = await row.boundingBox()
+		const starBox = await star.boundingBox()
+		expect(starBox!.x + starBox!.width).toBeLessThanOrEqual(rowBox!.x + rowBox!.width + 0.5)
+	} finally {
+		await context.close()
+	}
+})
+
 test('Powered by is the menu footer, and Download is in This dashboard between Duplicate and Set as default (REQ-SHELL-017, REQ-DPD-003)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {

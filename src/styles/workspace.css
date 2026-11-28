@@ -205,7 +205,10 @@
    status-report renderers start their first row without one; the people
    lists already draw it as their first item's top border, so they are left
    out here. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header {
+/* The type's class (WidgetWrapper `drawsListHead`) draws it while the card
+   still waits, so the rows do not drop when the renderer arrives. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header,
+.cn-look-board .launchpad-container .launchpad-widget--list-head > .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header {
 	margin-bottom: 8px;
 	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
 }

@@ -88,6 +88,22 @@ describe('adoptStatusLine', () => {
 		expect(node.textContent).toBe('Loading widgets')
 	})
 
+	it('holds the slot at the shell line\'s width, so later texts do not move More (REQ-FPS-003)', () => {
+		document.body.innerHTML = `<div id="${SHELL_ID}"><p class="lp-fp__s" role="status">Loading widgets</p></div><span id="slot"></span>`
+		const shellNode = document.querySelector('[role="status"]')
+		shellNode.getBoundingClientRect = () => ({ width: 100.4, height: 20 })
+		const slot = document.getElementById('slot')
+
+		adoptStatusLine(slot)
+
+		expect(slot.style.width).toBe('101px')
+
+		document.body.innerHTML = '<span id="slot"></span>'
+		const bare = document.getElementById('slot')
+		adoptStatusLine(bare)
+		expect(bare.style.width).toBe('')
+	})
+
 	it('leaves a silent copy in the shell so its action box keeps its size until the shell goes (REQ-FPS-003)', () => {
 		document.body.innerHTML = `<div id="${SHELL_ID}"><div class="lp-fp__a"><p class="lp-fp__s" role="status">Loading widgets</p><span class="lp-fp__b">More</span></div></div><span id="slot"></span>`
 		const slot = document.getElementById('slot')

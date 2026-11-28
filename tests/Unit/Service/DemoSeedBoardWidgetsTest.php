@@ -94,9 +94,14 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Vandaag'              => ['Vandaag aan het werk', 'Kennis en nieuws', "Collega's", 'Wegwijs', 'Mijn apps', 'Samenwerken'],
 			'Intranet Zuiddrecht'  => ['Samenwerken', 'Nieuws en media', "Collega's", 'Wegwijs'],
 			'Team Vergunningen'    => ['Apps van het team'],
+			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 		];
 		// LpVandaag heads its two groups of tiles side by side, each half the width.
-		$headingWidths = ['Vandaag' => ['Mijn apps' => 6, 'Samenwerken' => 6]];
+		// LpWerkplek heads them in the first two thirds, beside the clock.
+		$headingWidths = [
+			'Vandaag'       => ['Mijn apps' => 6, 'Samenwerken' => 6],
+			'Mijn werkplek' => ['Mijn apps' => 4, 'Samenwerken' => 4],
+		];
 		foreach (self::seed()['dashboards'] as $dashboard) {
 			$titles = [];
 			foreach ($dashboard['widgets'] as $widget) {
@@ -147,8 +152,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 * The start page is the one page of the working day (board LpVandaag):
 	 * the greeting with the counters and the weather, then the work of today,
 	 * then knowledge and the intranet, then the app tiles. It scrolls, so no
-	 * placement asks it to fill the screen, and My workspace repeats none of
-	 * its widgets.
+	 * placement asks it to fill the screen, and My workspace follows LpWerkplek.
 	 *
 	 * @return void
 	 */
@@ -184,9 +188,20 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'fillHeight', array: ($widget['content'] ?? []));
 		}
 
-		$workspace = array_map(callback: static fn (array $w): string => ($w['widgetId'] ?? 'tile'), array: $boards['werkplek']['widgets']);
-		$onTheStartPage = ['weather', 'nc-widget', 'calendar', 'assigned-cases', 'work-packages', 'wiki-pages', 'links', 'tile'];
-		$this->assertSame(expected: [], actual: array_values(array_intersect($workspace, $onTheStartPage)));
+		// Mijn werkplek follows its own board (LpWerkplek), which draws some of
+		// the same widgets as Vandaag: the cards in the board's reading order.
+		$cards = [];
+		foreach ($boards['werkplek']['widgets'] as $widget) {
+			if (isset($widget['widgetId']) === true && $widget['widgetId'] !== 'section-heading') {
+				$cards[] = $widget['customTitle'];
+			}
+		}
+
+		$this->assertSame(
+			expected: ['Klok', 'Zoeken op internet', 'Mail', 'Weer Zuiddrecht', 'Agenda', 'Bestanden', 'Bladwijzers', 'Wiki', 'Mijn werkpakketten', 'Mijn zaken', 'Assistent', 'Snelkoppelingen', 'Notities', 'Snel beginnen', 'Organisatiemenu'],
+			actual: $cards
+		);
+		$this->assertCount(expectedCount: 11, haystack: array_keys(array: array_map(callback: static fn (array $w): string => ($w['widgetId'] ?? 'tile'), array: $boards['werkplek']['widgets']), filter_value: 'tile'));
 	}//end testTheStartPageHoldsTheWholeWorkingDay()
 
 	/**
@@ -197,7 +212,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testWikiWidgetsReadASpace(): void {
 		$wikis = self::placementsOf(type: 'wiki-pages');
-		$this->assertCount(expectedCount: 3, haystack: $wikis);
+		$this->assertCount(expectedCount: 4, haystack: $wikis);
 		foreach ($wikis as $wiki) {
 			$this->assertSame(expected: ['space', 'limit'], actual: array_slice(array_keys($wiki['content']), 0, 2));
 			$this->assertIsString(actual: $wiki['content']['space']);
@@ -216,7 +231,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testWorkPackageWidgetsNameTheirScope(): void {
 		$widgets = self::placementsOf(type: 'work-packages');
-		$this->assertCount(expectedCount: 4, haystack: $widgets);
+		$this->assertCount(expectedCount: 5, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['scope', 'project', 'limit'], actual: array_slice(array_keys($widget['content']), 0, 3));
 			$this->assertContains(needle: $widget['content']['scope'], haystack: ['mine', 'project']);
@@ -233,7 +248,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testCaseWidgetsReadTheDossiqRegister(): void {
 		$widgets = self::placementsOf(type: 'assigned-cases');
-		$this->assertCount(expectedCount: 3, haystack: $widgets);
+		$this->assertCount(expectedCount: 4, haystack: $widgets);
 		foreach ($widgets as $widget) {
 			$this->assertSame(expected: ['register' => 'dossiq', 'schema' => 'case', 'limit' => 4], actual: array_slice($widget['content'], 0, 3));
 			$this->assertArrayNotHasKey(key: 'fallback', array: $widget);

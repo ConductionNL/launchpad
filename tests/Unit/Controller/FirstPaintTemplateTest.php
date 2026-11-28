@@ -126,11 +126,16 @@ class FirstPaintTemplateTest extends TestCase {
 		$region = '<div class="lp-fp__c" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
-		// REQ-FPS-008: the could-not-load line with its Reload link, an alert shown by CSS after 15 s.
+		// REQ-FPS-008, board LpLadenMislukt: one notice under the title, before the grid, with
+		// its help line and the Reload link as a button; an alert shown by CSS after 15 s.
 		$this->assertMatchesRegularExpression(
-			pattern: '#<p class="lp-fp__x" role="alert">\s*The page could not load\s*<a href="/apps/launchpad/team">Reload</a>#',
+			pattern: '#<div class="lp-fp__x" role="alert">\s*<div class="lp-fp__xa">\s*<svg class="lp-fp__xi"[^>]*aria-hidden="true">.*?</svg>\s*'
+				.'<p><b>The page could not load</b><br>Check your connection and reload the page\.</p>\s*'
+				.'<a class="lp-fp__xb" href="/apps/launchpad/team"><svg[^>]*aria-hidden="true">.*?</svg>Reload</a>#s',
 			string: $html
 		);
+		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__c"'), actual: strpos($html, 'class="lp-fp__x"'));
 
 		$plain = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'launchpad-custom-css', haystack: $plain);

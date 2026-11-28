@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Widgetek betöltése",
     "All widgets loaded" : "Minden widget betöltődött",
     "The page could not load" : "Az oldalt nem sikerült betölteni",
+    "Check your connection and reload the page." : "Ellenőrizd a kapcsolatot, és töltsd be újra az oldalt.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Még %n widget töltődik", "Még %n widget töltődik"],
     "Save your changes first to choose who sees this new widget." : "Először mentse a változásokat, hogy kiválaszthassa, ki látja ezt az új modult.",
     "No changes" : "Nincs változás",

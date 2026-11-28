@@ -12,6 +12,7 @@
         "week {number}": "week {number}",
         "Loading widgets": "Loading widgets",
         "The page could not load": "The page could not load",
+        "Check your connection and reload the page.": "Check your connection and reload the page.",
         "of {audience} confirmed": "of {audience} confirmed",
         "Seen by": "Seen by",
         "Confirmed {date} with the check": "Confirmed {date} with the check",

@@ -192,15 +192,22 @@ page.
 
 When the page has not taken over from the shell 15 seconds after the shell was painted (the scripts did not load or did
 not run), the shell SHALL say "De pagina kon niet worden geladen" (en "The page could not load") with a Reload link that
-opens the same address again (board `launchpad/LpLadenMislukt`). The message SHALL be announced once to a screen reader
-and the link SHALL be reachable by keyboard. The shell SHALL do this without script. A page that takes over within the
-15 seconds SHALL never show the message.
+opens the same address again (board `launchpad/LpLadenMislukt`). As the board draws it, the message SHALL be one notice
+across the full width directly under the page title, not a dialog and not a bar at the bottom: an icon and a left edge in
+accent-deep, the message in bold followed by "Controleer je verbinding en laad de pagina opnieuw." (en "Check your
+connection and reload the page."), and Reload as a primary button; the widgets below it move down to make room. At the
+same moment the status line goes and the placeholders stop shimmering. The message SHALL be announced once to a screen
+reader and the link SHALL be reachable by keyboard. The shell SHALL do this without script. A page that takes over within
+the 15 seconds SHALL never show the message.
 
 #### Scenario: The scripts do not arrive
 
 - **GIVEN** Pieter opens his start page and the launchpad scripts are blocked
 - **WHEN** 15 seconds have passed
 - **THEN** the shell says "De pagina kon niet worden geladen" with a Reload link
+- **AND** the notice stands across the full width between the title and the widgets, with "Controleer je verbinding en
+  laad de pagina opnieuw." and Reload as a primary button
+- **AND** the status line is gone and no placeholder shimmers
 - **AND** choosing Reload opens the start page again
 
 #### Scenario: A normal load never shows the message

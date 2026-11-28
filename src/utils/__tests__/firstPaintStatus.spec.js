@@ -88,6 +88,20 @@ describe('adoptStatusLine', () => {
 		expect(node.textContent).toBe('Loading widgets')
 	})
 
+	it('leaves a silent copy in the shell so its action box keeps its size until the shell goes (REQ-FPS-003)', () => {
+		document.body.innerHTML = `<div id="${SHELL_ID}"><div class="lp-fp__a"><p class="lp-fp__s" role="status">Loading widgets</p><span class="lp-fp__b">More</span></div></div><span id="slot"></span>`
+		const slot = document.getElementById('slot')
+
+		adoptStatusLine(slot)
+
+		const standIn = document.querySelector(`#${SHELL_ID} .lp-fp__a`).firstElementChild
+		expect(standIn.className).toBe('lp-fp__s')
+		expect(standIn.textContent).toBe('Loading widgets')
+		expect(standIn.getAttribute('aria-hidden')).toBe('true')
+		expect(standIn.hasAttribute('role')).toBe(false)
+		expect(document.querySelectorAll('[role="status"]')).toHaveLength(1)
+	})
+
 	it('makes one status line reading "Loading widgets" when there is no shell, and only one', () => {
 		document.body.innerHTML = '<span id="slot"></span>'
 		const slot = document.getElementById('slot')

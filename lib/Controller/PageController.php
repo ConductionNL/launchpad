@@ -224,7 +224,7 @@ class PageController extends Controller {
 	 * @param array|null $active  The opened dashboard as resolved, or null.
 	 * @param array      $state   The opened dashboard as describeActive() describes it.
 	 *
-	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `resourceUrl`, `apiReads`, `active` and the state's keys.
+	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `kiosk`, `resourceUrl`, `apiReads`, `active` and the state's keys.
 	 *
 	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
 	 */
@@ -236,6 +236,8 @@ class PageController extends Controller {
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
+			// The kiosk view shows no install offer, so the shell leaves its box out.
+			'kiosk'       => $this->request->getParam(key: 'kiosk') === '1',
 			'resourceUrl' => substr($resource, 0, -1),
 			'apiReads'    => $this->sources->dashboards->payloads?->apiReads?->firstLoad(userId: $userId, opening: ($active ?? []) + $state),
 			'active'      => $active,

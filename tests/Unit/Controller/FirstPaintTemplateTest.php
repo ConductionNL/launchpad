@@ -210,4 +210,35 @@ class FirstPaintTemplateTest extends TestCase {
 		$full = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__mr', haystack: $full);
 	}//end testTheMetaLineCarriesTheRightsAndTheLastChange()
+
+	/**
+	 * The phone's install offer has its place between the header and the
+	 * grid, with the banner's own text, hidden from screen readers, and a
+	 * nonce'd script that drops it within 30 days of "Not now"; the kiosk
+	 * view has no box.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+	 */
+	public function testThePhoneInstallOfferHasItsPlace(): void {
+		$params = FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []);
+		$html   = $this->render(params: $params + ['cspNonce' => 'n0nce']);
+
+		$this->assertStringContainsString(
+			needle: '<div class="lp-fp__ib" aria-hidden="true"><b>Put LaunchPad on your home screen</b>'
+				.'Then your workplace opens with one tap, like an app<i></i></div>',
+			haystack: $html
+		);
+		$this->assertStringContainsString(needle: '<script nonce="n0nce">', haystack: $html);
+		$this->assertStringContainsString(needle: "localStorage.getItem('launchpad.installBanner.notNowAt')", haystack: $html);
+		$this->assertStringContainsString(needle: 'Date.now()-t<2592e6', haystack: $html);
+		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__h"'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertStringContainsString(needle: '@media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}', haystack: $html);
+
+		$kiosk = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: ['kiosk' => true]));
+		$this->assertStringNotContainsString(needle: 'class="lp-fp__ib"', haystack: $kiosk);
+		$this->assertStringNotContainsString(needle: 'notNowAt', haystack: $kiosk);
+	}//end testThePhoneInstallOfferHasItsPlace()
 }//end class

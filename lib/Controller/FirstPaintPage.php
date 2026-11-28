@@ -45,6 +45,14 @@ use OCP\IUser;
 class FirstPaintPage {
 
 	/**
+	 * The shell's only script: drops the phone's install-offer box (the
+	 * element before it) within 30 days of the reader's "Not now", which
+	 * InstallBanner keeps in localStorage and the server cannot know.
+	 */
+	public const INSTALL_OFFER_SCRIPT = "try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');"
+		."t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}";
+
+	/**
 	 * The widget types that read through another app, and that app, as
 	 * `requiresApp` in src/constants/widgetRegistry.js: the mounted page
 	 * leaves them out for a viewer without the app (`offeredForViewer`), so
@@ -66,7 +74,7 @@ class FirstPaintPage {
 	 * `<style id="launchpad-custom-css">` element applyCustomCss reuses.
 	 *
 	 * @param array<string, mixed> $page    The page values (see model()).
-	 * @param array<string, mixed> $context `user` (IUser or null), `reloadUrl`, `customCss` (the cleaned global
+	 * @param array<string, mixed> $context `user` (IUser or null), `reloadUrl`, `kiosk` (opened with `kiosk=1`), `customCss` (the cleaned global
 	 *                                      custom CSS) and `resourceUrl` (the resource route with the file name
 	 *                                      left out, ending in `/`).
 	 *
@@ -79,6 +87,9 @@ class FirstPaintPage {
 		if ($model !== null) {
 			$model['look']    = (new FirstPaintLook())->style(dashboard: $model['dashboard'], resourceUrl: (string) ($context['resourceUrl'] ?? ''));
 			$model['notices'] = (new FirstPaintNotices())->shown(reads: (array) ($page['apiReads'] ?? []), now: time());
+			// The phone's install offer has its place in the shell, except in
+			// the kiosk view, which never shows it (InstallBanner, REQ-PLB-009).
+			$model['installOffer'] = ($context['kiosk'] ?? false) !== true;
 		}
 
 		return [

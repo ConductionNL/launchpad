@@ -164,8 +164,10 @@ read and keep it shown, and the x SHALL hide it for that reader (Ruben, 27 Nov 2
 ### Requirement: The Announcements tab lists every announcement (REQ-ANN-008)
 
 The Announcements tab of Launchpad's admin page (board LpAankondiging) SHALL list every announcement, news and notices,
-active, scheduled and ended, each with its kind, its period, the number of people who have seen it and who have confirmed
-it, and the actions Edit and Seen and confirmed; above the list New announcement. Below it, a second list "Widgets that
+active, scheduled and ended, under a radio filter Show (Active, the default, Scheduled, Ended, All; a draft is under All),
+each with its kind, its status and period as one pill, the number of people who have seen it and who have confirmed
+it, and the actions Edit and Seen and confirmed (published, not scheduled); under the list New announcement. After a
+save the list shows the filter the saved announcement is under. Below it, a second list "Widgets that
 ask for confirmation" SHALL hold every widget placement that asks readers to confirm (dashboard-acknowledgements
 REQ-ACK-008). It SHALL be reachable from Settings in
 the More menu (entry Announcements) and from the widget's Manage link, for managers only. The tab's open announcement and
@@ -181,9 +183,11 @@ section SHALL be in the URL fragment.
 ### Requirement: Seen and confirmed per announcement (REQ-ANN-009)
 
 Seen and confirmed (board LpLeesbevestigingen) SHALL show, for one announcement, the audience size, how many have seen
-it and not yet seen it, how many confirmed via the check and via the x, and how many have not confirmed; filters
-Everyone, Confirmed, Not confirmed, Not seen; a list of people with their status and the time; Download (CSV with every
-person, status, kind and time); and Send reminder, which sends one Nextcloud notification to every audience member who
+it and not yet seen it, how many confirmed via the check and via the x, and how many have not confirmed, as six figures
+under the title 'Seen and confirmed: <announcement>' with the audience and deadline line and a 'Back to the announcement'
+link; a radio filter Show with Everyone, Confirmed, Seen, Not confirmed yet, Not seen yet; a list of people with their
+department, status and when (seen or confirmed date); Download (CSV with every person, status, kind and time); and Send
+reminder (naming how many people it reaches) under the list, which sends one Nextcloud notification to every audience member who
 has not confirmed, at most once a day per announcement. A person SHALL count as seen the first time the announcement was
 on their screen, in the widget, on the banner or in its own view; recording it SHALL NOT delay the dashboard's first
 render. Only managers SHALL read this (403 otherwise).

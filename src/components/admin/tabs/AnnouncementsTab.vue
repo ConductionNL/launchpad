@@ -13,12 +13,14 @@
 			inline
 			:announcement="editing.uuid ? editing : null"
 			@close="closeForm"
-			@published="onSaved" />
+			@published="onSaved"
+			@end="endFromForm"
+			@delete="removeFromForm" />
 
 		<CnSettingsSection
 			v-else-if="receiptsOf"
-			:name="t('launchpad', 'Seen and confirmed')"
-			:description="receiptsOf.title"
+			:name="t('launchpad', 'Seen and confirmed: {title}', { title: receiptsOf.title })"
+			:description="receiptsIntro"
 			data-testid="admin-announcement-receipts">
 			<p v-if="receipts === null" class="announcements-tab__hint">
 				{{ t('launchpad', 'Loading…') }}
@@ -28,87 +30,117 @@
 					{{ receipts.error }}
 				</p>
 			</template>
-			<AnnouncementReceipts v-else :announcement="receiptsOf" :report="receipts" />
-			<NcButton variant="tertiary" data-testid="announcement-receipts-back" @click="openList">
-				{{ t('launchpad', 'Back to the announcements') }}
-			</NcButton>
+			<AnnouncementReceipts
+				v-else
+				:announcement="receiptsOf"
+				:report="receipts"
+				@back="openForm(receiptsOf)" />
 		</CnSettingsSection>
 
 		<CnSettingsSection
 			v-else
 			:name="t('launchpad', 'Announcements')"
-			:description="t('launchpad', 'News and maintenance notices for the people in your organisation.')"
+			:description="t('launchpad', 'News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone\'s screen; confirmed counts at the check or the x.')"
 			data-testid="admin-announcements">
-			<NcButton variant="primary" data-testid="announcement-new" @click="openForm(null)">
-				{{ t('launchpad', 'New announcement') }}
-			</NcButton>
+			<!-- Board LpAankondiging: a radio Show filter, the table with the
+			     status as a pill and Edit / Seen and confirmed per row, and
+			     New announcement under it. End now and Delete live in the
+			     announcement's form. -->
 			<p v-if="error" class="announcements-tab__error" role="alert">
 				{{ error }}
 			</p>
+			<fieldset class="announcements-tab__filters" data-testid="announcement-filters">
+				<legend>{{ t('launchpad', 'Show') }}</legend>
+				<label
+					v-for="option in filterOptions"
+					:key="option.id"
+					class="announcements-tab__option"
+					:data-testid="`announcement-filter-${option.id}`">
+					<input
+						v-model="filter"
+						type="radio"
+						name="announcements-tab-filter"
+						:value="option.id">
+					<span>{{ option.label }}</span>
+				</label>
+			</fieldset>
 			<p v-if="!loading && items.length === 0" class="announcements-tab__hint">
 				{{ t('launchpad', 'No announcements yet.') }}
 			</p>
-			<table v-else class="announcements-tab__table">
-				<thead>
-					<tr>
-						<th scope="col">
-							{{ t('launchpad', 'Title') }}
-						</th>
-						<th scope="col">
-							{{ t('launchpad', 'Kind') }}
-						</th>
-						<th scope="col">
-							{{ t('launchpad', 'Status') }}
-						</th>
-						<th scope="col">
-							{{ t('launchpad', 'Shown until') }}
-						</th>
-						<th scope="col">
-							{{ t('launchpad', 'Seen') }}
-						</th>
-						<th scope="col">
-							{{ t('launchpad', 'Confirmed') }}
-						</th>
-						<th scope="col">
-							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="item in items" :key="item.uuid" data-testid="announcement-row">
-						<td>{{ item.title }}</td>
-						<td>{{ item.kind === 'notice' ? t('launchpad', 'Maintenance notice') : t('launchpad', 'News') }}</td>
-						<td>{{ statusLabel(item) }}</td>
-						<td>{{ formatTime(item.expiresAt) }}</td>
-						<td data-testid="announcement-seen-count">{{ item.seenCount ?? 0 }}</td>
-						<td data-testid="announcement-confirmed-count">{{ item.confirmedCount ?? 0 }}</td>
-						<td class="announcements-tab__actions">
-							<div class="announcements-tab__action-row">
-								<NcButton variant="secondary" data-testid="announcement-edit" @click="openForm(item)">
-									{{ t('launchpad', 'Edit') }}
-								</NcButton>
-								<NcButton
-									v-if="item.status === 'published'"
-									variant="secondary"
-									data-testid="announcement-receipts"
-									@click="openReceipts(item)">
-									{{ t('launchpad', 'Seen and confirmed') }}
-								</NcButton>
-								<NcButton
-									v-if="announcementStatus(item, now()) === 'active'"
-									variant="secondary"
-									data-testid="announcement-end"
-									@click="endNow(item)">
-									{{ t('launchpad', 'End now') }}
-								</NcButton>
-								<NcButton variant="secondary" data-testid="announcement-delete" @click="remove(item)">
-									{{ t('launchpad', 'Delete') }}
-								</NcButton>
-							</div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<div v-else class="announcements-tab__scroll">
+				<table class="announcements-tab__table">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('launchpad', 'Announcement') }}
+							</th>
+							<th scope="col">
+								{{ t('launchpad', 'Kind') }}
+							</th>
+							<th scope="col">
+								{{ t('launchpad', 'Status') }}
+							</th>
+							<th scope="col">
+								{{ t('launchpad', 'Seen') }}
+							</th>
+							<th scope="col">
+								{{ t('launchpad', 'Confirmed') }}
+							</th>
+							<th scope="col">
+								<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="item in shownItems" :key="item.uuid" data-testid="announcement-row">
+							<td class="announcements-tab__name">
+								{{ item.title }}
+							</td>
+							<td>{{ item.kind === 'notice' ? t('launchpad', 'Maintenance notice') : t('launchpad', 'News') }}</td>
+							<td>
+								<span :class="`announcements-tab__pill announcements-tab__pill--${statusOf(item)}`" data-testid="announcement-status">
+									{{ statusPill(item) }}
+								</span>
+							</td>
+							<td data-testid="announcement-seen-count">
+								{{ item.seenCount ?? 0 }}
+							</td>
+							<td data-testid="announcement-confirmed-count">
+								{{ item.confirmedCount ?? 0 }}
+							</td>
+							<td class="announcements-tab__actions">
+								<div class="announcements-tab__action-row">
+									<!-- The board drops Edit on an ended row; it stays, because
+									     Delete lives in the form now. -->
+									<NcButton
+										variant="secondary"
+										data-testid="announcement-edit"
+										@click="openForm(item)">
+										{{ t('launchpad', 'Edit') }}
+									</NcButton>
+									<NcButton
+										v-if="item.status === 'published' && statusOf(item) !== 'scheduled'"
+										variant="secondary"
+										data-testid="announcement-receipts"
+										@click="openReceipts(item)">
+										{{ t('launchpad', 'Seen and confirmed') }}
+									</NcButton>
+								</div>
+							</td>
+						</tr>
+						<tr v-if="shownItems.length === 0">
+							<td colspan="6" class="announcements-tab__empty" data-testid="announcement-filter-empty">
+								{{ t('launchpad', 'No announcements to show.') }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="announcements-tab__new">
+				<NcButton variant="primary" data-testid="announcement-new" @click="openForm(null)">
+					{{ t('launchpad', 'New announcement') }}
+				</NcButton>
+			</div>
 		</CnSettingsSection>
 
 		<!-- REQ-ACK-008: the widgets that ask readers to confirm, each opening
@@ -187,6 +219,7 @@ import AnnouncementEditorModal from '../../../modals/AnnouncementEditorModal.vue
 import AnnouncementReceipts from './AnnouncementReceipts.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { logger } from '../../../utils/logger.js'
+import { receiptDate } from '../../../utils/readReceipts.js'
 
 /**
  * The state of an announcement on the tab: draft, scheduled, active or ended.
@@ -207,6 +240,21 @@ export function announcementStatus(item, now) {
 		return 'scheduled'
 	}
 	return 'active'
+}
+
+/**
+ * The announcements a Show filter keeps: active, scheduled, ended or all.
+ * A draft is under All only.
+ *
+ * @param {Array<object>} items The announcements.
+ * @param {string} filter `active`, `scheduled`, `ended` or `all`.
+ * @param {Date} now The current moment.
+ * @return {Array<object>}
+ * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
+ */
+export function filterAnnouncements(items, filter, now) {
+	const list = Array.isArray(items) ? items : []
+	return filter === 'all' ? list : list.filter((item) => announcementStatus(item, now) === filter)
 }
 
 /**
@@ -260,8 +308,54 @@ export default {
 			receipts: null,
 			widgets: [],
 			widgetsError: '',
+			filter: 'active',
 			openWidgetItem: null,
 		}
+	},
+
+	computed: {
+		/**
+		 * @return {Array<{id: string, label: string}>} The Show filter, as LpAankondiging draws it.
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
+		 */
+		filterOptions() {
+			return [
+				{ id: 'active', label: this.t('launchpad', 'Active') },
+				{ id: 'scheduled', label: this.t('launchpad', 'Scheduled') },
+				{ id: 'ended', label: this.t('launchpad', 'Ended') },
+				{ id: 'all', label: this.t('launchpad', 'All') },
+			]
+		},
+
+		/**
+		 * @return {Array<object>} The announcements the Show filter keeps.
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
+		 */
+		shownItems() {
+			return filterAnnouncements(this.items, this.filter, this.now())
+		},
+
+		/**
+		 * The line under the receipts' title, as LpLeesbevestigingen writes
+		 * it: the audience, the deadline, and what seen and confirmed count.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+		 */
+		receiptsIntro() {
+			const report = this.receipts && !this.receipts.error ? this.receipts : null
+			const parts = []
+			if (report) {
+				const audience = report.audienceCount ?? (Array.isArray(report.rows) ? report.rows.length : 0)
+				parts.push(this.n('launchpad', 'Audience %n person', 'Audience %n people', audience))
+				const deadline = receiptDate(report.deadline, { weekday: 'long', day: 'numeric', month: 'long' })
+				if (deadline) {
+					parts.push(this.t('launchpad', 'deadline {date}', { date: deadline }))
+				}
+			}
+			const lead = parts.length > 0 ? `${parts.join(' · ')}. ` : ''
+			return lead + this.t('launchpad', 'Seen counts once the announcement was on someone\'s screen; confirmed counts at the check or the x on the announcement or in the notice at the top.')
+		},
 	},
 
 	/** @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008 */
@@ -414,14 +508,52 @@ export default {
 		},
 
 		/**
-		 * After Save: back to the list, reloaded.
+		 * After Save: back to the list, reloaded, on the saved announcement's
+		 * Show filter.
 		 *
+		 * @param {object} [saved] The announcement as stored.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
-		async onSaved() {
+		async onSaved(saved) {
 			this.closeForm()
 			await this.load()
+			// Show the bucket the saved announcement is in, so it is in view.
+			if (saved && typeof saved === 'object') {
+				const status = announcementStatus(saved, this.now())
+				this.filter = status === 'draft' ? 'all' : status
+			}
+		},
+
+		/**
+		 * End now, from the announcement's form (board LpAankondiging).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		async endFromForm() {
+			const item = this.editing
+			this.closeForm()
+			if (item && item.uuid) {
+				await this.endNow(item)
+			}
+		},
+
+		/**
+		 * Delete, from the announcement's form, after asking.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		async removeFromForm() {
+			const item = this.editing
+			if (!item || !item.uuid) {
+				return
+			}
+			const removed = await this.remove(item)
+			if (removed) {
+				this.closeForm()
+			}
 		},
 
 		/**
@@ -466,20 +598,22 @@ export default {
 		 * Delete an announcement, after asking (REQ-ANN-006).
 		 *
 		 * @param {object} item The announcement.
-		 * @return {Promise<void>}
+		 * @return {Promise<boolean>} Whether it was deleted.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		async remove(item) {
 			const question = this.t('launchpad', 'Delete the announcement "{title}"?', { title: item.title })
 			if (typeof globalThis.confirm === 'function' && !globalThis.confirm(question)) {
-				return
+				return false
 			}
 			try {
 				await announcementsApi.remove(item.uuid)
 				await this.load()
+				return true
 			} catch (error) {
 				logger.error('Deleting the announcement failed:', error)
 				this.error = this.t('launchpad', 'The announcement could not be deleted.')
+				return false
 			}
 		},
 
@@ -498,6 +632,57 @@ export default {
 				ended: this.t('launchpad', 'Ended'),
 			}
 			return labels[announcementStatus(item, this.now())]
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {'draft'|'scheduled'|'active'|'ended'} Its status now.
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
+		 */
+		statusOf(item) {
+			return announcementStatus(item, this.now())
+		},
+
+		/**
+		 * The status pill's text with its period: "Active · 12 Oct to 30 Oct",
+		 * "Scheduled · 14 Oct 08:00", "Ended · 30 Sep" (LpAankondiging).
+		 *
+		 * @param {object} item The announcement.
+		 * @return {string}
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
+		 */
+		statusPill(item) {
+			const day = (iso) => {
+				const date = iso ? new Date(iso) : null
+				return date && !Number.isNaN(date.getTime())
+					? date.toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short' })
+					: ''
+			}
+			const moment = (iso) => {
+				const date = iso ? new Date(iso) : null
+				return date && !Number.isNaN(date.getTime())
+					? date.toLocaleString(getCanonicalLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+					: ''
+			}
+			const label = this.statusLabel(item)
+			let period = ''
+			switch (this.statusOf(item)) {
+			case 'active': {
+				const from = day(item.publishAt)
+				const to = day(item.expiresAt)
+				period = from && to
+					? this.t('launchpad', '{from} to {to}', { from, to })
+					: (to ? this.t('launchpad', 'until {date}', { date: to }) : '')
+				break
+			}
+			case 'scheduled':
+				period = moment(item.publishAt)
+				break
+			case 'ended':
+				period = day(item.expiresAt)
+				break
+			}
+			return period ? `${label} · ${period}` : label
 		},
 
 		/**
@@ -529,31 +714,110 @@ export default {
 	color: var(--color-error-text);
 }
 
+/* Board LpAankondiging, drawn in NcBeheerInstellingen's rows: the Show
+   radios, the table, then New announcement at the end. */
+.announcements-tab__filters {
+	margin: 0 0 20px;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.announcements-tab__filters legend {
+	padding: 0 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.announcements-tab__option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.announcements-tab__option input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--color-primary-element);
+}
+
+.announcements-tab__scroll {
+	overflow-x: auto;
+}
+
 .announcements-tab__table {
 	width: 100%;
-	margin-top: 12px;
 	border-collapse: collapse;
+	font-size: 14px;
 }
 
 .announcements-tab__table th,
 .announcements-tab__table td {
-	padding: 6px 8px;
+	padding: 10px 12px;
 	text-align: start;
+	vertical-align: middle;
 	white-space: normal;
 	border-bottom: 1px solid var(--color-border);
 }
 
-/* Board LpAankondiging: the row's actions are outlined buttons side by side.
-   The cell stays a table cell (as a flex box it left the table layout, so the
-   buttons stacked and ran out of the card); the long text columns wrap. */
+.announcements-tab__table th {
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
+	background: var(--color-background-hover);
+	white-space: nowrap;
+}
+
+.announcements-tab__name {
+	font-weight: 600;
+}
+
+.announcements-tab__empty {
+	text-align: center !important;
+	color: var(--color-text-maxcontrast);
+}
+
+.announcements-tab__pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+}
+
+.announcements-tab__pill--active {
+	background: var(--color-success-hover, #e7f3ea);
+	color: var(--color-success-text, #1e6b2a);
+}
+
+.announcements-tab__pill--scheduled {
+	background: var(--color-warning-hover, #fff4de);
+	color: var(--color-warning-text, #7a4f00);
+}
+
+/* The row's actions are outlined buttons side by side. The cell stays a
+   table cell (as a flex box it left the table layout, so the buttons
+   stacked and ran out of the card). */
 .announcements-tab__table td.announcements-tab__actions {
 	white-space: nowrap;
 	text-align: end;
 }
 
 .announcements-tab__action-row {
+	display: inline-flex;
+	gap: 8px;
+}
+
+.announcements-tab__new {
 	display: flex;
 	justify-content: flex-end;
-	gap: 8px;
+	margin-top: 20px;
 }
 </style>

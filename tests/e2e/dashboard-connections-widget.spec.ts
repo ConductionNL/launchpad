@@ -47,8 +47,10 @@ test.beforeAll(async () => {
 		httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
-	const info = await api.get('/ocs/v2.php/cloud/apps/integriq?format=json')
-	integriq = info.ok() && (await info.json())?.ocs?.data?.active !== false
+	// The app-info endpoint answers for an installed but disabled app too and
+	// carries no `active` field, so ask for the list of enabled apps instead.
+	const enabled = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
+	integriq = enabled.ok() && ((await enabled.json())?.ocs?.data?.apps ?? []).includes('integriq')
 	seeded = await seedActiveDashboard(api, `E2E Connections ${Date.now()}`)
 	await clearSeededWidgets(api, seeded.id)
 	for (const widget of [

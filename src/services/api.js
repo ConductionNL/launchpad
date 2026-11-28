@@ -996,7 +996,7 @@ export const api = {
 	 * one request; a call after it settled reads afresh.
 	 *
 	 * @return {Promise} Axios response resolving to the admin settings.
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md
 	 */
 	getAdminSettings() {
 		if (adminSettingsRead === null) {

@@ -1646,7 +1646,7 @@ export default {
 		customWidgetTypes() {
 			return listWidgetTypes()
 				.filter((type) => offeredForViewer(getWidgetTypeEntry(type), this.integrationApps))
-				.map((type) => ({ type, title: getWidgetTypeEntry(type)?.displayName || type }))
+				.map((type) => ({ type, title: getWidgetTypeEntry(type)?.displayName || type, icon: getWidgetTypeEntry(type)?.icon || '' }))
 				.sort((left, right) => left.title.localeCompare(right.title))
 		},
 

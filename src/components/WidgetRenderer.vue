@@ -101,7 +101,7 @@ import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
 import { placementContent } from '../utils/placementContent.js'
-import { rendererEmitsLoaded } from '../utils/widgetLoaded.js'
+import { settleWhenRendered } from '../utils/widgetLoaded.js'
 
 /** How many times a legacy widget mount is retried before giving up. */
 const LEGACY_MOUNT_ATTEMPTS = 20
@@ -425,7 +425,10 @@ export default {
 		},
 	},
 
-	/** @spec openspec/specs/widgets/spec.md */
+	/**
+	 * @spec openspec/specs/widgets/spec.md
+	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+	 */
 	mounted() {
 		// Initialize widget after component is mounted and refs are available
 		logger.debug('[WidgetRenderer] mounted hook called')
@@ -437,10 +440,9 @@ export default {
 		// fetch keyed on a Nextcloud-Dashboard widget id that doesn't exist.
 		if (this.registryEntry) {
 			// A renderer that emits `loaded` is waited for; any other counts
-			// as loaded after this first render (REQ-FPS-004).
-			if (!rendererEmitsLoaded(this.registryEntry.renderer)) {
-				this.$nextTick(this.settle)
-			}
+			// as loaded once it has rendered its content, after its chunk
+			// when it loads on demand (REQ-FPS-004).
+			settleWhenRendered(this.registryEntry.renderer, this.settle, this.$nextTick)
 			return
 		}
 		if (this.widget || this.isTileWidget) {

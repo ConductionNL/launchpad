@@ -235,3 +235,33 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
 	})
 })
+
+describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
+	/**
+	 * @param {boolean} holdContent Whether the page is still asking about the source.
+	 * @return {object} The mounted wrapper.
+	 */
+	function mountHeld(holdContent) {
+		return shallowMount(WidgetWrapper, {
+			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, editMode: true, holdContent },
+			mocks: { t: (_app, key) => key },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { template: '<div><slot /></div>' },
+					LazyMount: false,
+					WidgetErrorBoundary: false,
+				},
+			},
+		})
+	}
+
+	it('does not create the widget while its source is being asked for', () => {
+		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(false)
+	})
+
+	it('creates the widget once the answer is in', async () => {
+		const wrapper = mountHeld(true)
+		await wrapper.setProps({ holdContent: false })
+		expect(wrapper.findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
+	})
+})

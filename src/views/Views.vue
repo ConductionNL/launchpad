@@ -283,6 +283,7 @@
 							:embedHref="placementEmbedHref(item)"
 							:embedAsksFirst="isDraftDirty"
 							:removeLocked="!isRemovablePlacement(item)"
+							:holdContent="awaitsSourceAnswer(item)"
 							@duplicate="duplicateWidget"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)"
@@ -1023,6 +1024,12 @@ export default {
 			 * keyed by source (REQ-TMPL-022).
 			 */
 			unavailableSources: {},
+			/**
+			 * Sources (`register/schema`) OpenRegister has answered for, keyed
+			 * by source: until then a list or number reading one waits in its
+			 * placeholder (REQ-TMPL-022).
+			 */
+			answeredSources: {},
 			isWidgetModalOpen: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
@@ -2101,6 +2108,24 @@ export default {
 		},
 
 		/**
+		 * Whether a placement waits for the answer about its source: a list or
+		 * number that hides when its source is not here does not read before
+		 * OpenRegister answered (REQ-TMPL-022). The boot renders the grid in
+		 * the same task that sends the question, so without the wait such a
+		 * widget read its source (twice for a number) and showed before it
+		 * was hidden. Edit mode shows every widget, so nothing waits there.
+		 *
+		 * @param {object} placement A widget placement.
+		 * @return {boolean} True while the answer is outstanding.
+		 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+		 */
+		awaitsSourceAnswer(placement) {
+			return !this.isEditMode
+				&& hidesWhenUnavailable(placement)
+				&& this.answeredSources[sourceKey(placement.content)] !== true
+		},
+
+		/**
 		 * For every object-list that asked to be hidden when its source is
 		 * not here, ask OpenRegister once and remember a "not here"
 		 * (REQ-TMPL-022). A source that is there, or that could not be
@@ -2120,6 +2145,9 @@ export default {
 				[...keys].map(async (key) => {
 					const [register, schema] = key.split('/')
 					const available = await isSourceAvailable(register, schema)
+					if (this.answeredSources[key] !== true) {
+						this.answeredSources = { ...this.answeredSources, [key]: true }
+					}
 					if (available === false) {
 						this.unavailableSources = {
 							...this.unavailableSources,

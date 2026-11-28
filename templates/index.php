@@ -166,6 +166,9 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 .lp-fp__ni{flex:none;width:20px;height:20px}.lp-fp__na{flex:none;width:72px;height:var(--default-clickable-area,34px)}
 .lp-fp__nt{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
 .lp-fp__nt b{font-weight:600}.lp-fp__nt span{flex:1 1 260px}
+.lp-fp__ib{display:none;margin:15px 0;padding:10px 14px 10px 42px;border-radius:10px;font-size:14px;line-height:21px;
+background:var(--color-primary-element-light)}.lp-fp__ib b{display:block;margin-bottom:4px}.lp-fp__ib i{display:block;height:42px}
+@media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}
 .lp-fp__x{position:absolute;right:28px;bottom:24px;left:28px;margin:0;padding:12px 16px;border-radius:8px;
 background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 15s forwards}
 @keyframes lp-fp-x{to{visibility:visible}}
@@ -216,6 +219,14 @@ background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 1
 				<?php endif; ?>
 				</p>
 			</header>
+		<?php endif; ?>
+		<?php if (($fp['installOffer'] ?? false) === true) :
+			// The phone's offer to install (InstallBanner, REQ-PLB-009) in its
+			// place: same text and metrics, shown below 768 px in a browser tab;
+			// the script drops it within 30 days of "Not now", as the page does.
+			?>
+			<div class="lp-fp__ib" aria-hidden="true"><b><?php p($l->t('Put LaunchPad on your home screen')); ?></b><?php p($l->t('Then your workplace opens with one tap, like an app')); ?><i></i></div>
+			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>">try{var t=+localStorage.getItem('launchpad.installBanner.notNowAt');t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}</script>
 		<?php endif; ?>
 			<div class="<?php p($gridClass); ?>" style="<?php p($gridStyle); ?>">
 			<?php foreach ($fp['frames'] as $frame) :

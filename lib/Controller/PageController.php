@@ -201,7 +201,11 @@ class PageController extends Controller {
 
 		// First-paint-skeleton D1: the header and the widget frames in the
 		// page's HTML, from the same values; none without a dashboard.
-		$context = ['user' => $this->userSession->getUser(), 'reloadUrl' => $this->request->getRequestUri()] + $inputs;
+		$context = [
+			'user'      => $this->userSession->getUser(),
+			'reloadUrl' => $this->request->getRequestUri(),
+			'kiosk'     => $this->request->getParam(key: 'kiosk') === '1',
+		] + $inputs;
 
 		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
 	}//end index()

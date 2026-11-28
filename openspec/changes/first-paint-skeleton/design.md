@@ -152,10 +152,14 @@ so dark mode and NL Design themes apply to the shell too.
 
 ### D8. Inline critical CSS
 
-The shell's CSS (frames, placeholders, header, shimmer, breakpoints) is a `<style>` block in the template, under 6 KB,
-so first paint does not wait for `launchpad.css`. Nextcloud's page policy allows inline style; the workspace policy
-(`buildWorkspaceCsp`) does not narrow `style-src`, and a test pins that. The shell uses no script: no inline script
-and no nonce.
+The shell's CSS (frames, placeholders, header, shimmer, breakpoints) is a `<style>` block in the template, under 7 KB
+(6 KB until 28 Nov 2026; with the phone's install-offer box the block measures 6400 B, the box's rules ~330 B, and
+the cheap savings, line breaks and one duplicated rule, win ~80 B, so the budget was raised as the coordinator ruled
+on 28 Nov, option (a)), so first paint does not wait for `launchpad.css`. Nextcloud's page policy allows inline style;
+the workspace policy (`buildWorkspaceCsp`) does not narrow `style-src`, and a test pins that. The shell uses one
+script: a one-line, nonce'd (`cspNonce`) inline script after the phone's install-offer box removes the box within 30
+days of the reader's "Not now" (localStorage `launchpad.installBanner.notNowAt`, as InstallBanner reads it), since the
+server cannot know that choice. Everything else, the could-not-load line included (REQ-FPS-008), works without script.
 
 ## Measurement
 

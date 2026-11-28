@@ -281,6 +281,7 @@ class FirstPaintShell {
 			'title'       => $title,
 			'text'        => $text,
 			'kind'        => $kind,
+			'paragraphs'  => self::proseOf(widgetId: $widgetId, content: $content),
 			'positions'   => $byColumns,
 			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
 			// The filled grid places each card at the placement's own cell.
@@ -293,6 +294,49 @@ class FirstPaintShell {
 			'fitRows'     => ($content['fitRows'] ?? false) === true,
 		];
 	}//end frame()
+
+	/**
+	 * The paragraphs of a text widget whose markdown is plain prose, so the
+	 * shell prints its words where the widget will draw them: on a start page
+	 * such a text is often the largest paint, and as a placeholder it only
+	 * appeared after the boot (~1.2 s on LpVandaag). Markdown with any syntax
+	 * beyond paragraphs, an HTML text and a custom font size keep the lines
+	 * placeholder, because the shell cannot draw those the way the widget does.
+	 *
+	 * @param string               $widgetId The widget type.
+	 * @param array<string, mixed> $content  The placement's content.
+	 *
+	 * @return list<string> The paragraphs, or none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public static function proseOf(string $widgetId, array $content): array {
+		$text = $content['text'] ?? '';
+		if ($widgetId !== 'text' || ($content['contentMode'] ?? '') !== 'markdown' || is_string($text) === false) {
+			return [];
+		}
+
+		$fontSize = (string) ($content['fontSize'] ?? '14px');
+		if (($fontSize !== '' && $fontSize !== '14px') || ($content['tableMode'] ?? false) === true || ($content['monospace'] ?? false) === true) {
+			return [];
+		}
+
+		// Any character markdown or HTML gives a meaning, or a line that opens a list, quote or heading.
+		if (trim($text) === '' || preg_match('/[*_`#\[\]<>|~\\&]|^\s*([-+>]|\d+[.)])\s/m', $text) === 1) {
+			return [];
+		}
+
+		$paragraphs = [];
+		foreach (preg_split('/\n\s*\n/', trim($text)) ?: [] as $block) {
+			// Markdown joins the lines of one paragraph with a space (breaks off).
+			$joined = trim((string) preg_replace('/\s*\n\s*/', ' ', $block));
+			if ($joined !== '') {
+				$paragraphs[] = $joined;
+			}
+		}
+
+		return $paragraphs;
+	}//end proseOf()
 
 	/**
 	 * The page header: the greeting row when a header placement sets

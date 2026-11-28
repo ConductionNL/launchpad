@@ -66,13 +66,11 @@ test.beforeAll(async () => {
 	try {
 		const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
 		expect(enable.status(), await enable.text()).toBeLessThan(300)
-		for (const candidate of ['dossiq', 'procest']) {
-			const info = await admin.get(`/ocs/v2.php/cloud/apps/${candidate}?format=json`, { headers: { 'OCS-APIRequest': 'true' } })
-			if (info.ok() && (await info.json())?.ocs?.data?.active !== false) {
-				dossiqId = candidate
-				break
-			}
-		}
+		// The app-info endpoint answers for an installed but disabled app too and
+		// carries no `active` field, so ask for the list of enabled apps instead.
+		const enabled = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: { 'OCS-APIRequest': 'true' } })
+		const apps: string[] = enabled.ok() ? ((await enabled.json())?.ocs?.data?.apps ?? []) : []
+		dossiqId = ['dossiq', 'procest'].find((candidate) => apps.includes(candidate)) ?? ''
 	} finally {
 		await admin.dispose()
 	}

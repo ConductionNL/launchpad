@@ -243,6 +243,15 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await expect(line).toBeHidden()
 		await expect(line).toBeVisible({ timeout: 25_000 })
 		await expect(line.getByRole('link')).toHaveAttribute('href', /\/apps\/launchpad/)
+		// Board LpLadenMislukt: one notice across the full width, under the title and above the
+		// widgets (which moved down for it), with its help line; the status line is gone.
+		await expect(line).toContainText('Check your connection and reload the page.')
+		const box = await line.locator('.lp-fp__xa').boundingBox()
+		const grid = await page.locator('#launchpad-first-paint .lp-fp__g').boundingBox()
+		expect(box && grid).toBeTruthy()
+		expect(box!.y + box!.height).toBeLessThanOrEqual(grid!.y + 1)
+		expect(Math.abs(box!.width - (grid!.width - 16))).toBeLessThanOrEqual(1)
+		await expect(page.locator('#launchpad-first-paint .lp-fp__s')).toBeHidden()
 	})
 
 	test('a slow widget keeps its placeholder while the others fill; the status line counts it, then says all loaded once', async ({ page }) => {

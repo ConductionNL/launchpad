@@ -113,12 +113,24 @@ export const announcementsApi = {
 		return JSON.parse(JSON.stringify(await listRead.read))
 	},
 
-	/** @param {string} uuid The announcement. @return {Promise<object>} `{likes, liked}`. */
+	/**
+	 * Like an announcement; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @return {Promise<object>} `{likes, liked}`.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async like(uuid) {
 		return (await changingList(axios.post(`${base()}/${uuid}/like`))).data
 	},
 
-	/** @param {string} uuid The announcement. @return {Promise<object>} `{likes, liked}`. */
+	/**
+	 * Take a like back; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @return {Promise<object>} `{likes, liked}`.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async unlike(uuid) {
 		return (await changingList(axios.delete(`${base()}/${uuid}/like`))).data
 	},
@@ -129,19 +141,35 @@ export const announcementsApi = {
 	},
 
 	/**
-	 * @param {string} uuid The announcement. @param {string} message The text. @return {Promise<object>} The new comment.
-	 * @param message
+	 * Comment on an announcement; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @param {string} message The text.
+	 * @return {Promise<object>} The new comment.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 	 */
 	async comment(uuid, message) {
 		return (await changingList(axios.post(`${base()}/${uuid}/comments`, { message }))).data
 	},
 
-	/** @param {string} category The category. @return {Promise<Array<string>>} The followed categories. */
+	/**
+	 * Follow a category; the shared list is read again afterwards.
+	 *
+	 * @param {string} category The category.
+	 * @return {Promise<Array<string>>} The followed categories.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async follow(category) {
 		return (await changingList(axios.post(`${base()}/follows`, { category }))).data.followedCategories ?? []
 	},
 
-	/** @param {string} category The category. @return {Promise<Array<string>>} The followed categories. */
+	/**
+	 * Stop following a category; the shared list is read again afterwards.
+	 *
+	 * @param {string} category The category.
+	 * @return {Promise<Array<string>>} The followed categories.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async unfollow(category) {
 		return (await changingList(axios.delete(`${base()}/follows/${encodeURIComponent(category)}`))).data.followedCategories ?? []
 	},

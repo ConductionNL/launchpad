@@ -91,7 +91,7 @@ export function routesFromManifest(manifest, component) {
  * @return {boolean|object} True to allow, or the redirect target.
  *
  * @spec openspec/specs/runtime-shell/spec.md
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-no-admin-page-in-the-apps-router-or-manifest-req-adm-035
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-no-admin-page-in-the-apps-router-or-manifest-req-adm-035
  */
 export function permissionGuard(to, permissions) {
 	if (permits(to?.meta?.permission, permissions)) {

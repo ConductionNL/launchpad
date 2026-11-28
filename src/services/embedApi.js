@@ -169,7 +169,7 @@ export const embedApi = {
 	 *
 	 * @return {Promise<Array<object>>}
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md
 	 */
 	listThemes() {
 		// Callers that ask while a read is in flight share it (the admin page

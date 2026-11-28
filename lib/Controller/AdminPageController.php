@@ -20,7 +20,7 @@
  * @version   GIT:auto
  * @link      https://conduction.nl
  *
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use OCP\IURLGenerator;
 /**
  * Redirects the former administration address to the admin settings page.
  *
- * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
+ * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
  */
 class AdminPageController extends Controller {
 	/**
@@ -59,7 +59,7 @@ class AdminPageController extends Controller {
 	 * @param IRequest      $request      The request.
 	 * @param IURLGenerator $urlGenerator Builds the settings page's address.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
 	 */
 	public function __construct(
 		IRequest $request,
@@ -78,7 +78,7 @@ class AdminPageController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AdminTabs is a stateless list of the page's tabs.
 	 *
-	 * @spec openspec/changes/admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-old-admin-route-redirects-req-adm-033
 	 */
 	#[NoCSRFRequired]
 	#[AuthorizedAdminSetting(settings: LaunchPadAdmin::class)]

@@ -64,6 +64,7 @@
 							v-for="item in dashboardRows"
 							:key="item.id"
 							class="lp-more-menu__row"
+							:class="{ 'lp-more-menu__row--checked': item.checked === true && item.favourite !== undefined }"
 							:data-depth="item.depth"
 							:style="item.depth ? { paddingInlineStart: `${item.depth * 20}px` } : undefined">
 							<!-- REQ-SHELL-019 / REQ-TREEUI-001: a parent's children show under it. -->
@@ -734,6 +735,17 @@ export default {
 	align-items: center;
 	gap: 2px;
 	min-width: 0;
+}
+
+/* LpMeer: the open dashboard's tint runs under its star, so the star sits
+   inside the tinted row as drawn, not beside it. */
+.lp-more-menu__row--checked {
+	border-radius: var(--border-radius-element, 6px);
+	background: var(--color-primary-element-light);
+}
+
+.lp-more-menu__row--checked > .lp-more-menu__item--checked:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+	background: transparent !important;
 }
 
 .lp-more-menu__row > .lp-more-menu__item {

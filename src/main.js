@@ -32,6 +32,7 @@ import {
 	CnNcDashboardWidgetForm,
 	CnNcWidgetWidget,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
@@ -219,8 +220,9 @@ function routerBase() {
 // had no list at all.
 const permissions = currentPermissions(initialState.isAdmin)
 
+// Lean history: leaving the page saves the scroll without a forced restyle (nc-vue#2453).
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(mergedManifest, RoutePageRenderer),
 })
 

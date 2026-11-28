@@ -30,10 +30,10 @@ namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\Db\AdminSettingKey;
 use OCA\LaunchPad\Db\AdminSettingMapper;
+use OCA\LaunchPad\Db\SettingDelegations;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin;
 use OCP\IUserManager;
-use OCP\Settings\IManager;
 
 /**
  * Answers whether a user manages announcements.
@@ -45,7 +45,7 @@ class AnnouncementManagers {
 	 * Constructor.
 	 *
 	 * @param IUserManager         $userManager     Finds the user.
-	 * @param IManager             $settingsManager Answers which admin settings a user holds by delegation.
+	 * @param SettingDelegations   $delegations     Which groups Nextcloud's admin delegation gave a setting.
 	 * @param AdminSettingMapper   $settings        Reads the former editor groups.
 	 * @param AdminTemplateService $userGroups      The user's groups.
 	 *
@@ -53,7 +53,7 @@ class AnnouncementManagers {
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
-		private readonly IManager $settingsManager,
+		private readonly SettingDelegations $delegations,
 		private readonly AdminSettingMapper $settings,
 		private readonly AdminTemplateService $userGroups,
 	) {
@@ -74,12 +74,13 @@ class AnnouncementManagers {
 			return false;
 		}
 
-		foreach ($this->settingsManager->getAllowedAdminSettings(section: 'launchpad', user: $user) as $settings) {
-			foreach ($settings as $setting) {
-				if ($setting instanceof LaunchPadAnnouncementsAdmin || $setting instanceof LaunchPadAdmin) {
-					return true;
-				}
-			}
+		// The delegation rows Nextcloud's own check reads, for the two settings: asking
+		// IManager::getAllowedAdminSettings() builds every app's admin settings class
+		// on each call (~5 ms per page render). Neither setting is a sub-admin setting,
+		// so a sub-admin holds them only by delegation too.
+		$groupIds = $this->userGroups->getUserGroupIdsFor($userId);
+		if ($this->delegations->anyGiven(groupIds: $groupIds, classes: [LaunchPadAdmin::class, LaunchPadAnnouncementsAdmin::class]) === true) {
+			return true;
 		}
 
 		$editors = $this->settings->getValue(key: AdminSettingKey::ANNOUNCEMENT_EDITOR_GROUPS->value, default: []);
@@ -87,6 +88,6 @@ class AnnouncementManagers {
 			return false;
 		}
 
-		return array_intersect($editors, $this->userGroups->getUserGroupIdsFor($userId)) !== [];
+		return array_intersect($editors, $groupIds) !== [];
 	}//end manages()
 }//end class

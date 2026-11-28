@@ -107,6 +107,21 @@ export function sectionLabel(section, t) {
 }
 
 /**
+ * The line under a section's title, as board LpWidgetKiezen writes it.
+ *
+ * @param {string} section `launchpad`, `tiles` or `apps`.
+ * @param {function(string, string): string} t The translate function.
+ * @return {string} The line, or '' for a section the board gives none.
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ */
+export function sectionHint(section, t) {
+	return {
+		launchpad: t('launchpad', 'With the widget\'s icon and a miniature as it lands on the dashboard'),
+		apps: t('launchpad', 'Widgets another app provides, drawn with that app\'s data'),
+	}[section] ?? ''
+}
+
+/**
  * The one line that says what a Launchpad widget type does.
  *
  * @param {string} type The registry key.

@@ -9,7 +9,7 @@
  * (first-paint-skeleton D3). The function is not in the package's exports,
  * so it is read from the component's source.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  */
 
 import { readFileSync } from 'node:fs'

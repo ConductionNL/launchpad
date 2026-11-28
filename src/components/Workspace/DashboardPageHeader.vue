@@ -245,7 +245,7 @@ export default {
 		 * The dashboard's description, the first part of the meta line.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md
 		 */
 		metaDescription() {
 			return (this.dashboard.description ?? '').trim()
@@ -321,6 +321,23 @@ export default {
    8px leaves the width of the space the joined line had before the dot. */
 .launchpad-page-header__rest--joined {
 	margin-inline-start: -8px;
+}
+
+/* On a phone the title (24px) and More share one row, More as a 40px
+   square (LpMobiel). */
+@media (max-width: 640px) {
+	.launchpad-page-header__row {
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* A pending-confirmations chip beside More moves them under a title
+	   narrower than 11 characters instead of squeezing it to nothing. */
+	.launchpad-page-header__title {
+		flex: 1 1 0;
+		min-width: 11ch;
+		font-size: 24px;
+	}
 }
 
 .launchpad-page-header__kind {

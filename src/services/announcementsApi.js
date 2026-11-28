@@ -51,21 +51,88 @@ async function changingReadState(write) {
 	}
 }
 
+/**
+ * How long one list read is shared: the page's first load, not later visits.
+ */
+export const LIST_SHARE_MS = 5000
+
+/**
+ * The announcements list, read once while the page loads: the notice banner
+ * takes the read the page carries and the widget used to GET it again from
+ * the network as the last read of the boot, which put the page's largest
+ * paint behind it. Each caller gets its own copy.
+ *
+ * @type {{read: Promise<object>, at: number}|null}
+ */
+let listRead = null
+
+/**
+ * Forget the shared list, so the next list() asks the server.
+ *
+ * @return {void}
+ * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+ */
+export function forgetList() {
+	listRead = null
+}
+
+/**
+ * Run a write that changes the list (likes, comments, follows), then forget it.
+ *
+ * @template T
+ * @param {Promise<T>} write The request.
+ * @return {Promise<T>} The request's answer.
+ * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+ */
+async function changingList(write) {
+	try {
+		return await write
+	} finally {
+		forgetList()
+	}
+}
+
 export const announcementsApi = {
-	/** @return {Promise<object>} `{announcements, drafts, followedCategories, canAuthor, reactions}`. */
+	/**
+	 * The reader's announcements; one read shared for LIST_SHARE_MS.
+	 *
+	 * @return {Promise<object>} `{announcements, drafts, followedCategories, canAuthor, reactions}`.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async list() {
-		const { data } = await axios.get(base())
-		return data
+		if (listRead === null || Date.now() - listRead.at > LIST_SHARE_MS) {
+			const read = axios.get(base()).then((response) => response.data)
+			const entry = { read, at: Date.now() }
+			listRead = entry
+			read.catch(() => {
+				if (listRead === entry) {
+					forgetList()
+				}
+			})
+		}
+		return JSON.parse(JSON.stringify(await listRead.read))
 	},
 
-	/** @param {string} uuid The announcement. @return {Promise<object>} `{likes, liked}`. */
+	/**
+	 * Like an announcement; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @return {Promise<object>} `{likes, liked}`.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async like(uuid) {
-		return (await axios.post(`${base()}/${uuid}/like`)).data
+		return (await changingList(axios.post(`${base()}/${uuid}/like`))).data
 	},
 
-	/** @param {string} uuid The announcement. @return {Promise<object>} `{likes, liked}`. */
+	/**
+	 * Take a like back; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @return {Promise<object>} `{likes, liked}`.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async unlike(uuid) {
-		return (await axios.delete(`${base()}/${uuid}/like`)).data
+		return (await changingList(axios.delete(`${base()}/${uuid}/like`))).data
 	},
 
 	/** @param {string} uuid The announcement. @return {Promise<Array>} The comments, oldest first. */
@@ -74,21 +141,37 @@ export const announcementsApi = {
 	},
 
 	/**
-	 * @param {string} uuid The announcement. @param {string} message The text. @return {Promise<object>} The new comment.
-	 * @param message
+	 * Comment on an announcement; the shared list is read again afterwards.
+	 *
+	 * @param {string} uuid The announcement.
+	 * @param {string} message The text.
+	 * @return {Promise<object>} The new comment.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 	 */
 	async comment(uuid, message) {
-		return (await axios.post(`${base()}/${uuid}/comments`, { message })).data
+		return (await changingList(axios.post(`${base()}/${uuid}/comments`, { message }))).data
 	},
 
-	/** @param {string} category The category. @return {Promise<Array<string>>} The followed categories. */
+	/**
+	 * Follow a category; the shared list is read again afterwards.
+	 *
+	 * @param {string} category The category.
+	 * @return {Promise<Array<string>>} The followed categories.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async follow(category) {
-		return (await axios.post(`${base()}/follows`, { category })).data.followedCategories ?? []
+		return (await changingList(axios.post(`${base()}/follows`, { category }))).data.followedCategories ?? []
 	},
 
-	/** @param {string} category The category. @return {Promise<Array<string>>} The followed categories. */
+	/**
+	 * Stop following a category; the shared list is read again afterwards.
+	 *
+	 * @param {string} category The category.
+	 * @return {Promise<Array<string>>} The followed categories.
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+	 */
 	async unfollow(category) {
-		return (await axios.delete(`${base()}/follows/${encodeURIComponent(category)}`)).data.followedCategories ?? []
+		return (await changingList(axios.delete(`${base()}/follows/${encodeURIComponent(category)}`))).data.followedCategories ?? []
 	},
 
 	/** @param {object} input The author fields. @return {Promise<object>} The draft. */
@@ -110,7 +193,7 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
 	async remove(uuid) {
-		return (await changingReadState(axios.delete(`${base()}/${uuid}`))).data
+		return (await changingList(changingReadState(axios.delete(`${base()}/${uuid}`)))).data
 	},
 
 	/**
@@ -121,7 +204,7 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async create(input) {
-		return (await changingReadState(axios.post(base(), input))).data
+		return (await changingList(changingReadState(axios.post(base(), input)))).data
 	},
 
 	/**
@@ -133,7 +216,7 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async update(uuid, input) {
-		return (await changingReadState(axios.put(`${base()}/${uuid}`, input))).data
+		return (await changingList(changingReadState(axios.put(`${base()}/${uuid}`, input)))).data
 	},
 
 	/**
@@ -144,7 +227,7 @@ export const announcementsApi = {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	 */
 	async publish(uuid) {
-		return (await changingReadState(axios.post(`${base()}/${uuid}/publish`))).data
+		return (await changingList(changingReadState(axios.post(`${base()}/${uuid}/publish`)))).data
 	},
 
 	/**

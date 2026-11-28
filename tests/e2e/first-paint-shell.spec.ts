@@ -14,7 +14,7 @@
  * Gate-19 @e2e traceability:
  *   @e2e first-paint-shell::the-shell-and-the-card-draw-the-same-shape
  *
- * @spec openspec/changes/widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
+ * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -99,7 +99,7 @@ test('the shell and the mounted card draw the same placeholder shape', async ({ 
  * breakpoint, the other two not at all, says the page could not load when
  * the scripts never come, and never says so on a normal load.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md
  */
 test.describe('first paint against the mounted grid (first-paint-skeleton task 8)', () => {
 	let own: SeededDashboard | null = null
@@ -243,6 +243,15 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await expect(line).toBeHidden()
 		await expect(line).toBeVisible({ timeout: 25_000 })
 		await expect(line.getByRole('link')).toHaveAttribute('href', /\/apps\/launchpad/)
+		// Board LpLadenMislukt: one notice across the full width, under the title and above the
+		// widgets (which moved down for it), with its help line; the status line is gone.
+		await expect(line).toContainText('Check your connection and reload the page.')
+		const box = await line.locator('.lp-fp__xa').boundingBox()
+		const grid = await page.locator('#launchpad-first-paint .lp-fp__g').boundingBox()
+		expect(box && grid).toBeTruthy()
+		expect(box!.y + box!.height).toBeLessThanOrEqual(grid!.y + 1)
+		expect(Math.abs(box!.width - (grid!.width - 16))).toBeLessThanOrEqual(1)
+		await expect(page.locator('#launchpad-first-paint .lp-fp__s')).toBeHidden()
 	})
 
 	test('a slow widget keeps its placeholder while the others fill; the status line counts it, then says all loaded once', async ({ page }) => {

@@ -283,6 +283,45 @@ export default {
 </script>
 
 <style scoped>
+/* The Sharing tab's field, label, hint and link styles live scoped in
+   DashboardConfigModal and do not reach this child, so the section showed
+   as plain body text (board LpDelen draws it like the public link section
+   above it, with the same rule between the sections). */
+.sharing-screen.dashboard-config__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 12px;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-border);
+}
+
+.sharing-screen .dashboard-config__label {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--color-main-text);
+}
+
+.sharing-screen .dashboard-config__hint {
+	margin: 0;
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+}
+
+.sharing-screen .dashboard-config__public-url {
+	font-family: monospace;
+	font-size: 0.85em;
+	padding: 6px 8px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+}
+
+.sharing-screen > :deep(.button-vue) {
+	align-self: flex-start;
+}
+
 .sharing-screen__row {
 	display: flex;
 	align-items: center;

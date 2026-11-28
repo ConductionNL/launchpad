@@ -225,7 +225,7 @@ describe('NoticeBannerRegion', () => {
 		NEWS[0],
 	]
 
-	it('hides closed notices, marks read ones, records the rest as seen, and drops one at its end time', async () => {
+	it('hides closed notices, marks read ones, records the unseen rest as seen, and drops one at its end time', async () => {
 		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
 		vi.setSystemTime(new Date('2026-11-13T18:00:00Z'))
 		announcementsApi.list.mockResolvedValue({ announcements: notices() })
@@ -238,7 +238,10 @@ describe('NoticeBannerRegion', () => {
 			.toEqual(['Onderhoud zaaksysteem', 'Nieuwe printer'])
 		expect(wrapper.findAllComponents(NoticeBanner).map((b) => b.props('read'))).toEqual([true, false])
 		expect(announcementsApi.markSeen).toHaveBeenCalledTimes(1)
-		expect(announcementsApi.markSeen).toHaveBeenCalledWith(['w', 'd'])
+		// 'w' is seen already: only 'd' is recorded.
+		expect(announcementsApi.markSeen).toHaveBeenCalledWith(['d'])
+		wrapper.vm.markSeen()
+		expect(announcementsApi.markSeen).toHaveBeenCalledTimes(1)
 
 		vi.setSystemTime(new Date('2026-11-14T12:01:00Z'))
 		vi.advanceTimersByTime(TICK_MS)
@@ -716,5 +719,16 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 
 		expect(announcementsApi.create).toHaveBeenCalledWith(expect.objectContaining({ requiresConfirmation: true, confirmBefore: toIso('2099-11-20T23:59') }))
 		expect(wrapper.emitted('published')).toHaveLength(1)
+	})
+})
+
+describe('NoticeBannerRegion seen once', () => {
+	it('sends nothing when every notice on screen was seen before', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: [{ uuid: 'w', kind: 'notice', title: 'Onderhoud', level: 'warning', dismissible: false }] })
+		announcementsApi.dismissedNotices.mockResolvedValue([])
+		announcementsApi.readState.mockResolvedValue({ seen: ['w'], confirmed: [], closed: [], receipts: [] })
+		mountWith(NoticeBannerRegion)
+		await flushPromises()
+		expect(announcementsApi.markSeen).not.toHaveBeenCalled()
 	})
 })

@@ -283,6 +283,7 @@
 							:embedHref="placementEmbedHref(item)"
 							:embedAsksFirst="isDraftDirty"
 							:removeLocked="!isRemovablePlacement(item)"
+							:holdContent="awaitsSourceAnswer(item)"
 							@duplicate="duplicateWidget"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)"
@@ -1023,6 +1024,12 @@ export default {
 			 * keyed by source (REQ-TMPL-022).
 			 */
 			unavailableSources: {},
+			/**
+			 * Sources (`register/schema`) OpenRegister has answered for, keyed
+			 * by source: until then a list or number reading one waits in its
+			 * placeholder (REQ-TMPL-022).
+			 */
+			answeredSources: {},
 			isWidgetModalOpen: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
@@ -1646,7 +1653,7 @@ export default {
 		customWidgetTypes() {
 			return listWidgetTypes()
 				.filter((type) => offeredForViewer(getWidgetTypeEntry(type), this.integrationApps))
-				.map((type) => ({ type, title: getWidgetTypeEntry(type)?.displayName || type }))
+				.map((type) => ({ type, title: getWidgetTypeEntry(type)?.displayName || type, icon: getWidgetTypeEntry(type)?.icon || '' }))
 				.sort((left, right) => left.title.localeCompare(right.title))
 		},
 
@@ -2101,6 +2108,24 @@ export default {
 		},
 
 		/**
+		 * Whether a placement waits for the answer about its source: a list or
+		 * number that hides when its source is not here does not read before
+		 * OpenRegister answered (REQ-TMPL-022). The boot renders the grid in
+		 * the same task that sends the question, so without the wait such a
+		 * widget read its source (twice for a number) and showed before it
+		 * was hidden. Edit mode shows every widget, so nothing waits there.
+		 *
+		 * @param {object} placement A widget placement.
+		 * @return {boolean} True while the answer is outstanding.
+		 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+		 */
+		awaitsSourceAnswer(placement) {
+			return !this.isEditMode
+				&& hidesWhenUnavailable(placement)
+				&& this.answeredSources[sourceKey(placement.content)] !== true
+		},
+
+		/**
 		 * For every object-list that asked to be hidden when its source is
 		 * not here, ask OpenRegister once and remember a "not here"
 		 * (REQ-TMPL-022). A source that is there, or that could not be
@@ -2120,6 +2145,9 @@ export default {
 				[...keys].map(async (key) => {
 					const [register, schema] = key.split('/')
 					const available = await isSourceAvailable(register, schema)
+					if (this.answeredSources[key] !== true) {
+						this.answeredSources = { ...this.answeredSources, [key]: true }
+					}
 					if (available === false) {
 						this.unavailableSources = {
 							...this.unavailableSources,
@@ -2235,7 +2263,7 @@ export default {
 		 * page takes over from the server's first-paint shell in one frame.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		onGridMounted() {
 			this.startStatusLine()
@@ -2253,7 +2281,7 @@ export default {
 		 * 0.08 at 390 px, 0.007 at 1100 px). Once per page.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		settleGridAfterHandOver() {
 			if (this.gridSettled) {
@@ -2271,7 +2299,7 @@ export default {
 		 * Once per page: a grid rebuilt for a new column count keeps counting.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
 		 */
 		startStatusLine() {
 			const slot = this.$refs.statusSlot
@@ -5017,6 +5045,20 @@ export default {
 	position: static;
 	z-index: auto;
 	gap: 10px;
+}
+
+/* On a phone the title row holds only the title and More (LpMobiel): the
+   loading status line is still announced, but takes no room. */
+@media (max-width: 640px) {
+	.launchpad-floating-controls--docked .launchpad-status-slot {
+		position: absolute;
+		width: 1px !important;
+		min-width: 0 !important;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 }
 
 .launchpad-ack-indicator {

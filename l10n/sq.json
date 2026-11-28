@@ -3,6 +3,7 @@
         "Loading widgets": "Po ngarkohen widget-et",
         "All widgets loaded": "Të gjitha widget-et u ngarkuan",
         "The page could not load": "Faqja nuk mund të ngarkohej",
+        "Check your connection and reload the page.": "Kontrollo lidhjen dhe ringarko faqen.",
         "_Still loading %n widget_::_Still loading %n widgets_": ["Po ngarkohet ende %n widget", "Po ngarkohen ende %n widget-e"],
         "Save your changes first to choose who sees this new widget.": "Ruani fillimisht ndryshimet për të zgjedhur kush e sheh këtë widget të ri.",
         "No changes": "Asnjë ndryshim",

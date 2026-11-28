@@ -21,8 +21,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ namespace OCA\LaunchPad\Service;
 /**
  * Builds the first-paint shell's view model.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  */
 class FirstPaintShell {
 
@@ -87,7 +87,7 @@ class FirstPaintShell {
 	 *
 	 * @return array{header: array<string, mixed>, columns: list<int>, frames: list<array<string, mixed>>, fill: bool, tracks: list<string>}
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public function build(array $page, array $catalogue): array {
 		$dashboard     = (array) ($page['dashboard'] ?? []);
@@ -162,8 +162,8 @@ class FirstPaintShell {
 	 *
 	 * @return string One of KINDS.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-3
 	 */
 	public function kindOf(string $widgetId, array $entry=[], array $placement=[]): string {
 		$widgetId = self::typeOf(widgetId: $widgetId);
@@ -188,7 +188,7 @@ class FirstPaintShell {
 	 *
 	 * @return string The widget type.
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-4
 	 */
 	private static function typeOf(string $widgetId): string {
 		if (str_starts_with($widgetId, 'tile-') === true) {
@@ -205,7 +205,7 @@ class FirstPaintShell {
 	 *
 	 * @return string|null One of KINDS, or null when the declaration is not a valid one.
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-3
 	 */
 	private static function shapeOf(mixed $declared): ?string {
 		if (is_array($declared) === true) {
@@ -225,7 +225,7 @@ class FirstPaintShell {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/widget-declared-placeholders/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-2
 	 */
 	private function registry(): array {
 		if ($this->registry === null) {
@@ -281,6 +281,7 @@ class FirstPaintShell {
 			'title'       => $title,
 			'text'        => $text,
 			'kind'        => $kind,
+			'prose'       => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
 			'positions'   => $byColumns,
 			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
 			// The filled grid places each card at the placement's own cell.

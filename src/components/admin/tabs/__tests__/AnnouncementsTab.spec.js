@@ -23,7 +23,7 @@ vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 vi.mock('../../../../services/announcementsApi.js', () => ({ announcementsApi: api }))
 vi.mock('../../../../modals/AnnouncementEditorModal.vue', () => ({ default: { name: 'AnnouncementEditorModal', render: () => null } }))
 
-const { default: AnnouncementsTab, announcementStatus, announcementsFragment } = await import('../AnnouncementsTab.vue')
+const { default: AnnouncementsTab, announcementStatus, announcementsFragment, filterAnnouncements } = await import('../AnnouncementsTab.vue')
 
 const t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_m, key) => vars[key] ?? `{${key}}`)
 
@@ -33,7 +33,7 @@ const t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_m, key) => vars[
  * @return {object}
  */
 function context() {
-	const ctx = { t, items: [], loading: false, error: '', editing: null, receiptsOf: null, receipts: null, widgets: [], widgetsError: '', openWidgetItem: null }
+	const ctx = { t, filter: 'active', items: [], loading: false, error: '', editing: null, receiptsOf: null, receipts: null, widgets: [], widgetsError: '', openWidgetItem: null }
 	for (const [name, method] of Object.entries(AnnouncementsTab.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -103,6 +103,56 @@ describe('AnnouncementsTab', () => {
 		globalThis.confirm = vi.fn(() => true)
 		await ctx.remove({ uuid: 'abc', title: 'X' })
 		expect(api.remove).toHaveBeenCalledWith('abc')
+	})
+
+	it('keeps active, scheduled, ended or all announcements under Show, a draft under All only (LpAankondiging)', () => {
+		const now = new Date('2026-11-27T12:00:00Z')
+		const items = [
+			{ uuid: 'a', status: 'published', publishAt: '2026-11-20T08:00:00Z', expiresAt: '2026-11-30T17:00:00Z' },
+			{ uuid: 's', status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' },
+			{ uuid: 'e', status: 'published', expiresAt: '2026-11-01T17:00:00Z' },
+			{ uuid: 'd', status: 'draft' },
+		]
+		const ids = (filter) => filterAnnouncements(items, filter, now).map((item) => item.uuid)
+		expect(ids('active')).toEqual(['a'])
+		expect(ids('scheduled')).toEqual(['s'])
+		expect(ids('ended')).toEqual(['e'])
+		expect(ids('all')).toEqual(['a', 's', 'e', 'd'])
+	})
+
+	it('writes the status pill with its period', () => {
+		const ctx = context()
+		ctx.now = () => new Date('2026-11-27T12:00:00Z')
+		expect(ctx.statusPill({ status: 'published', publishAt: '2026-11-20T08:00:00Z', expiresAt: '2026-11-30T17:00:00Z' })).toMatch(/^Active · .+ to .+$/)
+		expect(ctx.statusPill({ status: 'published', expiresAt: '2026-11-30T17:00:00Z' })).toMatch(/^Active · until .+$/)
+		expect(ctx.statusPill({ status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' })).toMatch(/^Scheduled · .+$/)
+		expect(ctx.statusPill({ status: 'published', expiresAt: '2026-11-01T17:00:00Z' })).toMatch(/^Ended · .+$/)
+		expect(ctx.statusPill({ status: 'draft' })).toBe('Draft')
+	})
+
+	it('ends and deletes from the form, and shows a saved announcement under its own Show filter', async () => {
+		api.manageList.mockResolvedValue([])
+		const ctx = context()
+		ctx.now = () => new Date('2026-11-27T12:00:00Z')
+		ctx.editing = { uuid: 'abc', title: 'X' }
+		await ctx.endFromForm()
+		expect(api.update).toHaveBeenCalledWith('abc', { expiresAt: expect.any(String) })
+		expect(ctx.editing).toBeNull()
+
+		ctx.editing = { uuid: 'abc', title: 'X' }
+		globalThis.confirm = vi.fn(() => false)
+		await ctx.removeFromForm()
+		expect(api.remove).not.toHaveBeenCalled()
+		expect(ctx.editing).not.toBeNull()
+		globalThis.confirm = vi.fn(() => true)
+		await ctx.removeFromForm()
+		expect(api.remove).toHaveBeenCalledWith('abc')
+		expect(ctx.editing).toBeNull()
+
+		await ctx.onSaved({ status: 'published', publishAt: '2026-12-01T08:00:00Z', expiresAt: '2026-12-05T17:00:00Z' })
+		expect(ctx.filter).toBe('scheduled')
+		await ctx.onSaved({ status: 'draft' })
+		expect(ctx.filter).toBe('all')
 	})
 
 	it('shows who confirmed one announcement', async () => {

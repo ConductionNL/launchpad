@@ -5,7 +5,7 @@
  * The first-paint measures' verdicts (first-paint-skeleton tasks 1 and 9):
  * the budget entry, the medians and the limits, without a browser.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
 import type { FirstPaintSample } from '../e2e/support/firstPaintBudget.ts'

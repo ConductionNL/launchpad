@@ -144,6 +144,25 @@
 					@click="submit">
 					{{ scheduled ? t('launchpad', 'Schedule') : t('launchpad', 'Publish') }}
 				</NcButton>
+				<!-- Board LpAankondiging: a stored announcement is ended and
+				     deleted from its own form, not from the list. -->
+				<template v-if="inline && announcement && announcement.uuid">
+					<NcButton
+						v-if="isActive"
+						variant="secondary"
+						:disabled="busy"
+						data-test="editor-end"
+						@click="$emit('end')">
+						{{ t('launchpad', 'End now') }}
+					</NcButton>
+					<NcButton
+						variant="error"
+						:disabled="busy"
+						data-test="editor-delete"
+						@click="$emit('delete')">
+						{{ t('launchpad', 'Delete') }}
+					</NcButton>
+				</template>
 			</div>
 		</div>
 	</component>
@@ -365,7 +384,7 @@ export default {
 		},
 	},
 
-	emits: ['close', 'published'],
+	emits: ['close', 'published', 'end', 'delete'],
 
 	data() {
 		const stored = this.announcement
@@ -483,6 +502,22 @@ export default {
 		scheduled() {
 			const start = toIso(this.form.publishAt)
 			return start !== null && new Date(start).getTime() > Date.now()
+		},
+
+		/**
+		 * @return {boolean} Whether the stored announcement is on dashboards now
+		 *   (published, started, not ended), so End now applies.
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		isActive() {
+			const item = this.announcement
+			if (!item || item.status !== 'published') {
+				return false
+			}
+			const now = Date.now()
+			const ended = item.expiresAt && new Date(item.expiresAt).getTime() <= now
+			const notYet = item.publishAt && new Date(item.publishAt).getTime() > now
+			return !ended && !notYet
 		},
 
 		/** @return {object} The draft as the card or banner renders it. */

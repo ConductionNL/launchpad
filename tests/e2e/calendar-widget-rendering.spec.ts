@@ -136,6 +136,23 @@ async function loaded(widget: Locator): Promise<void> {
 	await expect(widget.getByText('Loading calendars…')).toHaveCount(0, { timeout: 20_000 })
 }
 
+/**
+ * The placeholder of the card that holds the widget. While a widget waits for
+ * its first content the card draws its declared placeholder over the content
+ * area and keeps the renderer mounted but hidden (first-paint-skeleton
+ * REQ-FPS-004), so the placeholder, not the renderer's own text, is what the
+ * viewer sees as loading.
+ *
+ * @param page the page.
+ * @param widget the widget.
+ * @return the placeholder locator.
+ */
+function cardPlaceholder(page: Page, widget: Locator): Locator {
+	return page.locator('.cn-widget-wrapper')
+		.filter({ has: widget })
+		.getByTestId('cn-widget-wrapper-placeholder')
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // REQ-CAL-008 — render modes
 // ─────────────────────────────────────────────────────────────────────────────
@@ -389,11 +406,16 @@ test.describe('REQ-CAL-010 empty state and feedback', () => {
 		})
 		const widget = await showCalendar(page, 'Loading', [], (key) => ({ internalCalendars: [key] }))
 
-		const loading = widget.getByText('Loading calendars…')
-		await expect(loading).toBeVisible({ timeout: 15_000 })
+		// While the first answer is pending the card waits in its declared
+		// placeholder over the content area (first-paint-skeleton REQ-FPS-004,
+		// widget-declared-placeholders); the renderer's own text stays mounted
+		// underneath, out of sight. The placeholder is the loading indicator.
+		const placeholder = cardPlaceholder(page, widget)
+		await expect(placeholder).toBeVisible({ timeout: 15_000 })
 		await expect(widget.getByText(/timed? ?out|taking (too )?long|took too long/i))
 			.toBeVisible({ timeout: 35_000 })
-		await expect(loading).toHaveCount(0)
+		await expect(placeholder).toHaveCount(0)
+		await expect(widget.getByText('Loading calendars…')).toHaveCount(0)
 	})
 
 	// @e2e calendar-widget::loading-state-cleared-on-success
@@ -406,11 +428,13 @@ test.describe('REQ-CAL-010 empty state and feedback', () => {
 			{ uid: `arrives-${STAMP}`, summary: 'Arrives later', start: '20260507T100000Z', end: '20260507T110000Z' },
 		], (key) => ({ internalCalendars: [key] }))
 
-		const loading = widget.getByText('Loading calendars…')
-		await expect(loading).toBeVisible({ timeout: 15_000 })
+		// Pending: the card's placeholder lies over the content (REQ-FPS-004).
+		const placeholder = cardPlaceholder(page, widget)
+		await expect(placeholder).toBeVisible({ timeout: 15_000 })
 		await expect(widget.locator('.cn-calendar-widget__agenda-row').filter({ hasText: 'Arrives later' }))
 			.toBeVisible({ timeout: 20_000 })
-		await expect(loading).toHaveCount(0)
+		await expect(placeholder).toHaveCount(0)
+		await expect(widget.getByText('Loading calendars…')).toHaveCount(0)
 	})
 
 	// @e2e calendar-widget::error-state-persists-until-retry

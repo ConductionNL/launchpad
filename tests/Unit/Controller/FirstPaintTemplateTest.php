@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
  * @covers \OCA\LaunchPad\Controller\FirstPaintPage
  * @covers \OCA\LaunchPad\Service\FirstPaintLook
  * @uses   \OCA\LaunchPad\Service\FirstPaintShell
+ * @uses   \OCA\LaunchPad\Service\FirstPaintProse
  * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
  * @uses   \OCA\LaunchPad\Service\FirstPaintGridEngine
  * @uses   \OCA\LaunchPad\Service\FirstPaintPlaceholder
@@ -126,11 +127,16 @@ class FirstPaintTemplateTest extends TestCase {
 		$region = '<div class="lp-fp__c" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
-		// REQ-FPS-008: the could-not-load line with its Reload link, an alert shown by CSS after 15 s.
+		// REQ-FPS-008, board LpLadenMislukt: one notice under the title, before the grid, with
+		// its help line and the Reload link as a button; an alert shown by CSS after 15 s.
 		$this->assertMatchesRegularExpression(
-			pattern: '#<p class="lp-fp__x" role="alert">\s*The page could not load\s*<a href="/apps/launchpad/team">Reload</a>#',
+			pattern: '#<div class="lp-fp__x" role="alert">\s*<div class="lp-fp__xa">\s*<svg class="lp-fp__xi"[^>]*aria-hidden="true">.*?</svg>\s*'
+				.'<p><b>The page could not load</b><br>Check your connection and reload the page\.</p>\s*'
+				.'<a class="lp-fp__xb" href="/apps/launchpad/team"><svg[^>]*aria-hidden="true">.*?</svg>Reload</a>#s',
 			string: $html
 		);
+		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__c"'), actual: strpos($html, 'class="lp-fp__x"'));
 
 		$plain = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'launchpad-custom-css', haystack: $plain);
@@ -165,6 +171,29 @@ class FirstPaintTemplateTest extends TestCase {
 	}//end testAFillingDashboardIsAGridOfTracks()
 
 	/**
+	 * A text widget of plain prose is printed in its frame, escaped, in place
+	 * of the lines placeholder; one with markdown syntax keeps the placeholder.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testAPlainProseTextIsPrintedInItsFrame(): void {
+		$cell       = ['widgetId' => 'text', 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2];
+		$placements = [
+			['id' => 1, 'gridX' => 0, 'content' => ['contentMode' => 'markdown', 'text' => "Vanaf 1 november: 'balie' en \"tel\"."]] + $cell,
+			['id' => 2, 'gridX' => 6, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet** [link](x)']] + $cell,
+		];
+		$page       = self::page(dashboard: [], placements: $placements);
+		$html       = $this->render(params: FirstPaintPage::params(page: $page, context: []));
+
+		$printed = '<div class="lp-fp__pr"><p>Vanaf 1 november: &#039;balie&#039; en &quot;tel&quot;.</p></div>';
+		$this->assertStringContainsString(needle: $printed, haystack: $html);
+		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__pr"'));
+		$this->assertStringNotContainsString(needle: 'Vet', haystack: $html);
+	}//end testAPlainProseTextIsPrintedInItsFrame()
+
+	/**
 	 * The notice banners from the page's reads stand above the dashboard in
 	 * the shell, escaped, a warning in its own colours.
 	 *
@@ -194,7 +223,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	public function testTheMetaLineCarriesTheRightsAndTheLastChange(): void {
 		$page = self::page(dashboard: ['description' => 'Ons team', 'updatedAt' => '2026-01-02 10:00:00'], placements: []);
@@ -219,7 +248,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 	 */
 	public function testThePhoneInstallOfferHasItsPlace(): void {
 		$params = FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []);

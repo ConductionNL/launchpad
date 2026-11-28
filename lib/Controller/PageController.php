@@ -121,7 +121,7 @@ class PageController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-25-manifest-cached-per-user/tasks.md#task-2
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -226,13 +226,18 @@ class PageController extends Controller {
 	 *
 	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `kiosk`, `resourceUrl`, `apiReads`, `active` and the state's keys.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	private function firstPaintInputs(string $userId, array $visible, ?array $active, array $state): array {
 		$resource = $this->settings->urlGenerator->linkToRoute(routeName: 'launchpad.resourceServe.getResource', arguments: ['filename' => 'x']);
+		// A dashboard the address named (resolveActive marks it `linked`) is what the first load opens.
+		$opening = null;
+		if (($active['linked'] ?? false) === true) {
+			$opening = $active;
+		}
 
 		return [
-			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible),
+			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening),
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -252,7 +257,7 @@ class PageController extends Controller {
 	 *
 	 * @return TemplateResponse The page.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	private function workspaceResponse(array $params=[]): TemplateResponse {
 		// 🔴 NO CHROME SLOT IDS. This used to pass
@@ -535,7 +540,8 @@ class PageController extends Controller {
 		}
 
 		if ($active !== null) {
-			return $active;
+			// The page's first load opens this dashboard, not the start page (REQ-DASH-018).
+			return $active + ['linked' => true];
 		}
 
 		return $this->sources->dashboards->dashboardService->resolveActiveDashboard(
@@ -619,7 +625,7 @@ class PageController extends Controller {
 
 		return [
 			'activeDashboardId' => (string)$activeDashboard->getUuid(),
-			'dashboardSource' => (string)$active['source'],
+			'dashboardSource' => (string)($active['source'] ?? ''),
 			'layout' => $this->hideUnpermitted(
 				placements: array_map(
 					callback: function ($placement) {
@@ -777,22 +783,31 @@ class PageController extends Controller {
 			->setPublicStartToken((string)$share->getToken())
 			->apply();
 
-		return $this->publicPage();
+		// Board LpPubliek: the start page carries its own bar (organisation,
+		// page name, the way in for staff), so it renders without Nextcloud's
+		// public-page header and footer; under them it showed two headers in a
+		// boxed column.
+		return $this->publicPage(default: TemplateResponse::RENDER_AS_BASE);
 	}//end start()
 
 	/**
 	 * The anonymous read-only page that boots `launchpad-public`.
 	 *
+	 * @param string $default The layout without the kiosk flag: Nextcloud's public
+	 *                        page for a share link, the bare page for the start page.
+	 *
 	 * @return TemplateResponse The public page response.
+	 *
+	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
 	 */
-	private function publicPage(): TemplateResponse {
+	private function publicPage(string $default=TemplateResponse::RENDER_AS_PUBLIC): TemplateResponse {
 		$this->addAssets(script: 'launchpad-public');
 
 		$response = new TemplateResponse(
 			appName: Application::APP_ID,
 			templateName: 'public',
 			params: [],
-			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_PUBLIC)
+			renderAs: $this->kioskRenderAs(default: $default)
 		);
 
 		$csp = new ContentSecurityPolicy();

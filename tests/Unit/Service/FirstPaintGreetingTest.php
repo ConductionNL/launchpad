@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The greeting line of the first-paint shell, as CnHeaderWidget words it.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
  */
 class FirstPaintGreetingTest extends TestCase {
 
@@ -183,7 +183,7 @@ class FirstPaintGreetingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
 	 */
 	#[DataProvider('sharedCases')]
 	public function testTheLineMatchesThePageOnTheSharedFixture(array $case): void {

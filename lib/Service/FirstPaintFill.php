@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ namespace OCA\LaunchPad\Service;
 /**
  * The fill-height twin of CnDashboardGrid's `fillRowTracks`.
  *
- * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
  */
 class FirstPaintFill {
 
@@ -55,7 +55,7 @@ class FirstPaintFill {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public function fills(array $placements): bool {
 		foreach ($placements as $placement) {
@@ -74,7 +74,7 @@ class FirstPaintFill {
 	 *
 	 * @return list<string> FIT or SHARE per row.
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	public function tracks(array $frames): array {
 		$rows = 0;

@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintShell
  * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
+ * @uses   \OCA\LaunchPad\Service\FirstPaintProse
  */
 class FirstPaintShellTest extends TestCase {
 
@@ -114,7 +115,7 @@ class FirstPaintShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
 	 */
 	public function testASectionHeadingPrintsItsContent(): void {
 		$model = (new FirstPaintShell())->build(
@@ -139,6 +140,36 @@ class FirstPaintShellTest extends TestCase {
 	}//end testASectionHeadingPrintsItsContent()
 
 	/**
+	 * A markdown text widget of simple prose carries its HTML into its frame,
+	 * its lines joined as markdown joins them; one with other markdown, HTML
+	 * mode or another type carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testASimpleProseTextWidgetPrintsItsHtml(): void {
+		$prose = "Vanaf 1 november registreert u elk verzoek.\nHet team toetst daarna.\n\nLees de werkinstructie.";
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Vandaag', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'text', extra: ['content' => ['text' => $prose, 'contentMode' => 'markdown']]),
+					self::placement(id: 2, widgetId: 'text', extra: ['content' => ['text' => "**Kop**\n\n| a | b |", 'contentMode' => 'markdown']]),
+					self::placement(id: 3, widgetId: 'text', extra: ['content' => ['text' => 'Plain words', 'contentMode' => 'html']]),
+					self::placement(id: 4, widgetId: 'files', extra: ['content' => ['text' => 'Plain words', 'contentMode' => 'markdown']]),
+				],
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(
+			expected: ['<p>Vanaf 1 november registreert u elk verzoek. Het team toetst daarna.</p><p>Lees de werkinstructie.</p>', '', '', ''],
+			actual: array_column($model['frames'], 'prose')
+		);
+	}//end testASimpleProseTextWidgetPrintsItsHtml()
+
+	/**
 	 * A widget that draws its own heading from its content with the card
 	 * title off (attention: `title`, stat: `label`) has that heading as its
 	 * frame title, as board LpLaden draws it; another type does not, and a
@@ -146,7 +177,7 @@ class FirstPaintShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
 	public function testAWidgetsOwnHeadingIsItsFrameTitle(): void {
 		$model = (new FirstPaintShell())->build(

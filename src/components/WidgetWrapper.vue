@@ -60,7 +60,9 @@
 			     keeps its error inside this card. -->
 			<!-- REQ-FPS-004: the card leaves its placeholder when the renderer
 			     says its first content has settled (`loaded`), or fails to show. -->
-			<LazyMount :eager="mountsAtOnce">
+			<!-- REQ-TMPL-022: a widget whose source is still being asked for keeps
+			     its placeholder, so it neither reads nor shows before the answer. -->
+			<LazyMount v-if="!holdContent" :eager="mountsAtOnce">
 				<WidgetErrorBoundary @failed="contentLoaded = true">
 					<WidgetRenderer
 						:widget="widget"
@@ -256,6 +258,10 @@ export default {
 
 		editMode: FLAG_PROP,
 
+		// REQ-TMPL-022: keep the placeholder and do not create the widget yet,
+		// while the page asks whether the widget's source is on this instance.
+		holdContent: FLAG_PROP,
+
 		// REQ-ACK-002: whether this placement is an outstanding mandatory-read
 		// item for the current user. Resolved by the parent from the pending
 		// set; defaults false so widgets without a requirement are unchanged.
@@ -302,7 +308,7 @@ export default {
 		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		drawsListHead() {
 			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
@@ -314,7 +320,7 @@ export default {
 		 * else rows; the order the first-paint shell uses on the server.
 		 *
 		 * @return {{shape: string, count?: number}}
-		 * @spec openspec/changes/widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
+		 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
 		 */
 		placeholder() {
 			return placementPlaceholder(this.placement, this.widget)

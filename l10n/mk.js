@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Се вчитуваат виџети",
     "All widgets loaded" : "Сите виџети се вчитани",
     "The page could not load" : "Страницата не можеше да се вчита",
+    "Check your connection and reload the page." : "Провери ја врската и повторно вчитај ја страницата.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Уште се вчитува %n виџет", "Уште се вчитуваат %n виџети"],
     "Save your changes first to choose who sees this new widget." : "Прво зачувајте ги промените за да изберете кој го гледа овој нов графички елемент.",
     "No changes" : "Нема промени",

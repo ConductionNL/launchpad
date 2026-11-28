@@ -29,7 +29,7 @@ let resetSourceAvailability
  * @return {object} host with the real Views methods and computed.
  */
 function makeHost(placements, isEditMode = false) {
-	const host = { widgetPlacements: placements, isEditMode, unavailableSources: {} }
+	const host = { widgetPlacements: placements, isEditMode, unavailableSources: {}, answeredSources: {} }
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		host[name] = fn.bind(host)
 	}
@@ -119,6 +119,33 @@ describe('Views hides a list whose register is not here', () => {
 		await host.probeHideableSources()
 		expect(get).toHaveBeenCalledTimes(1)
 		expect(host.shownPlacements).toEqual([])
+	})
+})
+
+describe('Views holds a hideable widget until its source is answered', () => {
+	it('keeps a hideable list in its placeholder until OpenRegister answered, then lets it read', async () => {
+		const host = makeHost([header, cases, tickets, plainList])
+		expect(host.awaitsSourceAnswer(cases)).toBe(true)
+		expect(host.awaitsSourceAnswer(tickets)).toBe(true)
+		expect(host.awaitsSourceAnswer(plainList)).toBe(false)
+		expect(host.awaitsSourceAnswer(header)).toBe(false)
+
+		await host.probeHideableSources()
+
+		expect(host.awaitsSourceAnswer(cases)).toBe(false)
+		expect(host.awaitsSourceAnswer(tickets)).toBe(false)
+	})
+
+	it('lets a list read when its source could not be asked', async () => {
+		const broken = { id: 5, widgetId: 'object-list', content: { register: 'learniq', schema: 'pupil', hideWhenUnavailable: true } }
+		const host = makeHost([broken])
+		await host.probeHideableSources()
+		expect(host.awaitsSourceAnswer(broken)).toBe(false)
+	})
+
+	it('holds nothing in edit mode', () => {
+		const host = makeHost([cases], true)
+		expect(host.awaitsSourceAnswer(cases)).toBe(false)
 	})
 })
 

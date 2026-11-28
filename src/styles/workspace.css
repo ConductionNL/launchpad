@@ -181,6 +181,20 @@
 	padding-inline: 20px;
 }
 
+/* On a phone the page runs 16px in from the window: 8px here and the
+   grid's 8px item margin (LpMobiel). */
+@media (max-width: 640px) {
+	#content.app-launchpad .launchpad-container {
+		padding-inline: 8px;
+	}
+
+	/* The notices above the grid line up with the cards: 16px in. */
+	#content.app-launchpad .launchpad-install-banner,
+	#content.app-launchpad .launchpad-phone-hidden {
+		margin-inline: 8px;
+	}
+}
+
 /* =========================================================
    A widget card in the board look, as the Launchpad boards draw it: a white
    card with a hairline and a 12px radius, a 16px bold title 16px from the

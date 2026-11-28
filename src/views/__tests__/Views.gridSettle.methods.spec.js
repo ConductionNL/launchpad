@@ -6,7 +6,7 @@
  * GridStack's slide stays off until two frames after the hand-over, then
  * comes back, once per page.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

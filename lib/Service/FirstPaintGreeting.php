@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use OCP\IL10N;
 /**
  * Formats the greeting line of the first-paint shell.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
  */
 class FirstPaintGreeting {
 
@@ -53,7 +53,7 @@ class FirstPaintGreeting {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
 	 */
 	public static function line(IL10N $l, array $input): string {
 		$content = (array) ($input['content'] ?? []);
@@ -83,7 +83,7 @@ class FirstPaintGreeting {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-2
 	 */
 	public static function greeting(IL10N $l, array $input): string {
 		$mode = $input['content']['greeting'] ?? false;
@@ -165,7 +165,7 @@ class FirstPaintGreeting {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	public static function locale(array $input): string {
 		$locale = (string) ($input['locale'] ?? '');
@@ -183,7 +183,7 @@ class FirstPaintGreeting {
 	 *
 	 * @return DateTimeZone
 	 *
-	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
 	public static function zone(string $timezone): DateTimeZone {
 		if ($timezone !== '') {

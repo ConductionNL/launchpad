@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Giuirléidí á lódáil",
     "All widgets loaded" : "Gach giuirléid lódáilte",
     "The page could not load" : "Níorbh fhéidir an leathanach a lódáil",
+    "Check your connection and reload the page." : "Seiceáil do nasc agus athlódáil an leathanach.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["%n ghiuirléid fós á lódáil", "%n ghiuirléid fós á lódáil", "%n ghiuirléid fós á lódáil", "%n ngiuirléid fós á lódáil", "%n giuirléid fós á lódáil"],
     "Save your changes first to choose who sees this new widget." : "Sábháil d'athruithe ar dtús chun a roghnú cé a fheiceann an ghiuirléid nua seo.",
     "No changes" : "Gan athruithe",

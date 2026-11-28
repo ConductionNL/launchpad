@@ -433,6 +433,9 @@ export default {
 .launchpad-versions__table {
 	width: 100%;
 	border-collapse: collapse;
+	/* LpVersies sets the table solid (1.2), so a row with the Current
+	   version pill is 46px as drawn. */
+	line-height: 1.2;
 }
 
 /* The table, the chosen row and the preview as LpVersies draws them. */

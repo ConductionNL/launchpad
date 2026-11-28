@@ -16,7 +16,7 @@
  * grid items whose top edge lies inside the viewport when counting starts;
  * a widget below the fold is not counted, whenever it loads.
  *
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
@@ -40,7 +40,7 @@ export const STATUS_CLASS = 'launchpad-status-line'
  * @param {HTMLElement} node The shell's status line.
  * @param {HTMLElement} slot Where the line goes on the mounted page.
  * @return {HTMLElement} The line, out of the shell.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 function takeFromShell(node, slot) {
 	const width = node.getBoundingClientRect().width
@@ -59,7 +59,7 @@ function takeFromShell(node, slot) {
  *
  * @param {Document} doc The document.
  * @return {HTMLElement} The line.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 function newStatusLine(doc) {
 	const node = doc.createElement('p')
@@ -77,7 +77,7 @@ function newStatusLine(doc) {
  * @param {HTMLElement} slot Where the line lives on the mounted page.
  * @param {Document} [doc] The document.
  * @return {HTMLElement} The status line.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function adoptStatusLine(slot, doc = document) {
 	const existing = slot.querySelector('[role="status"]')
@@ -97,7 +97,7 @@ export function adoptStatusLine(slot, doc = document) {
  *
  * @param {number} waiting Widgets still waiting.
  * @return {string} The line.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function statusText(waiting) {
 	if (waiting > 0) {
@@ -118,7 +118,7 @@ export function statusText(waiting) {
  * @param {(fn: () => void, ms: number) => unknown} [options.setTimer] setTimeout.
  * @param {(id: unknown) => void} [options.clearTimer] clearTimeout.
  * @return {{update: (waiting: number) => void, stop: () => void, done: () => boolean}} The driver.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function createStatusLine(node, {
 	interval = STATUS_INTERVAL,
@@ -190,7 +190,7 @@ export function createStatusLine(node, {
  * @param {HTMLElement} root The grid.
  * @param {number} viewportHeight The viewport's height.
  * @return {HTMLElement[]} The items.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function firstScreenItems(root, viewportHeight) {
 	return [...root.querySelectorAll('.grid-stack-item')]
@@ -208,7 +208,7 @@ export function firstScreenItems(root, viewportHeight) {
  * @param {object} [options.clock] Clock stand-ins (see createStatusLine).
  * @param {typeof MutationObserver} [options.Observer] MutationObserver, or a stand-in.
  * @return {() => void} Stop counting.
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-loading-state-is-calm-and-accessible-req-fps-005
  */
 export function countWaitingWidgets({
 	root,

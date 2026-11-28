@@ -5019,6 +5019,20 @@ export default {
 	gap: 10px;
 }
 
+/* On a phone the title row holds only the title and More (LpMobiel): the
+   loading status line is still announced, but takes no room. */
+@media (max-width: 640px) {
+	.launchpad-floating-controls--docked .launchpad-status-slot {
+		position: absolute;
+		width: 1px !important;
+		min-width: 0 !important;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
 .launchpad-ack-indicator {
 	/* dashboard-acknowledgements REQ-ACK-002 outstanding-count pill. */
 	display: inline-flex;

@@ -498,6 +498,25 @@ export default {
 	min-height: 40px;
 }
 
+/* On a phone More is a 40px square with its dots; the label stays for
+   screen readers (LpMobiel). */
+@media (max-width: 640px) {
+	.lp-more-menu__trigger.button-vue:not(#lp-more-menu-a) {
+		width: 40px;
+		min-width: 40px;
+		padding: 0;
+	}
+
+	.lp-more-menu__trigger .button-vue__text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
 .lp-more-menu__trigger[aria-expanded='true']:not(#lp-more-menu-a) {
 	border-color: var(--color-primary-element) !important;
 	background-color: var(--color-primary-element-light) !important;

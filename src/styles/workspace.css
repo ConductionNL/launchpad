@@ -199,6 +199,17 @@
 	padding: 16px 18px 8px;
 }
 
+/* A list card draws a hairline under its title, then its rows (LpAfdeling
+   "Teambestanden", "Teamagenda"; LpIntranet "Nieuws"; LpManagement
+   "Compliance", "Beveiliging en toegang"). The files, calendar, news and
+   status-report renderers start their first row without one; the people
+   lists already draw it as their first item's top border, so they are left
+   out here. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header {
+	margin-bottom: 8px;
+	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
+}
+
 /* LpBewerken: in edit mode every card carries the field border and a light
    shadow, so what can be moved reads apart from the page ground. */
 .cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {

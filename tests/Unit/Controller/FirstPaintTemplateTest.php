@@ -170,6 +170,29 @@ class FirstPaintTemplateTest extends TestCase {
 	}//end testAFillingDashboardIsAGridOfTracks()
 
 	/**
+	 * A text widget of plain prose is printed in its frame, escaped, in place
+	 * of the lines placeholder; one with markdown syntax keeps the placeholder.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testAPlainProseTextIsPrintedInItsFrame(): void {
+		$cell       = ['widgetId' => 'text', 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 2];
+		$placements = [
+			['id' => 1, 'gridX' => 0, 'content' => ['contentMode' => 'markdown', 'text' => "Vanaf 1 november: 'balie' en \"tel\"."]] + $cell,
+			['id' => 2, 'gridX' => 6, 'content' => ['contentMode' => 'markdown', 'text' => '**Vet**']] + $cell,
+		];
+		$page       = self::page(dashboard: [], placements: $placements);
+		$html       = $this->render(params: FirstPaintPage::params(page: $page, context: []));
+
+		$printed = '<div class="lp-fp__pr"><p>Vanaf 1 november: &#039;balie&#039; en &quot;tel&quot;.</p></div>';
+		$this->assertStringContainsString(needle: $printed, haystack: $html);
+		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__pr"'));
+		$this->assertStringNotContainsString(needle: 'Vet', haystack: $html);
+	}//end testAPlainProseTextIsPrintedInItsFrame()
+
+	/**
 	 * The notice banners from the page's reads stand above the dashboard in
 	 * the shell, escaped, a warning in its own colours.
 	 *

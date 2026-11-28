@@ -44,6 +44,7 @@
 					v-for="(child, index) in displayedChildren"
 					:key="childKey(child, index)"
 					class="container-widget__child container-widget__cell"
+					:class="{ 'container-widget__cell--square': isTileChild(child) }"
 					:style="cellStyle(child)"
 					:data-launchpad-child="index">
 					<ContainerChild
@@ -412,6 +413,17 @@ export default {
 		},
 
 		/**
+		 * Whether a child is an App or link tile (a stored child names its type
+		 * as `type` or `widgetId`).
+		 *
+		 * @param {object} child The child placement.
+		 * @return {boolean}
+		 */
+		isTileChild(child) {
+			return (child?.type ?? child?.widgetId) === 'tile'
+		},
+
+		/**
 		 * A cell's span on the well's columns and rows when drawn as cells.
 		 *
 		 * @param {object} child The child placement.
@@ -419,6 +431,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-3
 		 */
 		cellStyle(child) {
+			// Decision 27 Nov (LpVandaag 'Mijn apps', option b): a tile takes one
+			// square cell of the auto-fill columns and is sized by it.
+			if (this.isTileChild(child)) {
+				return {}
+			}
 			const width = Math.min(Math.max(1, Number(child.gridWidth) || 2), NESTED_COLUMNS)
 			const height = Math.max(1, Number(child.gridHeight) || 2)
 			return { 'grid-column': `span ${width}`, 'grid-row': `span ${height}` }
@@ -676,12 +693,21 @@ export default {
 </script>
 
 <style scoped>
+/* Decision 27 Nov (LpVandaag 'Mijn apps', option b): the tiles fill the
+   well's width in auto-fill columns of square cells, as the board draws six
+   ~140 px squares 16 px apart across a half-width well. */
 .launchpad-container-flow {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	grid-auto-rows: 40px;
-	gap: 4px;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	grid-auto-rows: minmax(40px, auto);
+	align-content: start;
+	gap: 16px;
 	pointer-events: auto;
+}
+
+.container-widget__cell--square {
+	aspect-ratio: 1 / 1;
+	min-width: 0;
 }
 
 .container-widget__filter {

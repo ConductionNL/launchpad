@@ -86,6 +86,23 @@ describe('a well can fill itself with the viewer\'s apps (REQ-CONT-009)', () => 
 		expect(shown(wrapper)).toEqual(['zaaksysteem', 'files', 'spreed', 'Note'])
 	})
 
+	it('gives every app tile one square cell and keeps a placed widget\'s span (decision 27 Nov, option b)', async () => {
+		const wrapper = mountWell({
+			appList: { pinned: [], exclude: [] },
+			placements: [{ id: 5, type: 'text', gridWidth: 2, gridHeight: 3, content: { title: 'Note' } }],
+		})
+		await flushPromises()
+
+		const cells = wrapper.findAll('.container-widget__cell')
+		const tiles = cells.filter((cell) => cell.classes('container-widget__cell--square'))
+		expect(tiles.length).toBe(cells.length - 1)
+		for (const tile of tiles) {
+			expect(tile.attributes('style') ?? '').not.toContain('span')
+		}
+		const note = cells.find((cell) => !cell.classes('container-widget__cell--square'))
+		expect(note.attributes('style')).toContain('span 2')
+	})
+
 	it('shows the limit, and the filter narrows by name across every app', async () => {
 		const wrapper = mountWell({ appList: { mostUsedLimit: 1, showFilter: true } })
 		await flushPromises()

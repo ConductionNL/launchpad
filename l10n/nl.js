@@ -3102,7 +3102,10 @@ OC.L10N.register(
     "Seen counts once the announcement was on someone's screen; confirmed counts at the check or the x on the announcement or in the notice at the top." : "Gezien telt zodra de aankondiging bij iemand in beeld was; bevestigd telt bij het vinkje of het kruisje op de aankondiging of in de melding bovenaan.",
     "News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone's screen; confirmed counts at the check or the x." : "Nieuws en onderhoudsmeldingen, actief, ingepland of beëindigd. Gezien telt zodra een aankondiging in beeld was; bevestigd telt bij het vinkje of het kruisje.",
     "No announcements to show." : "Geen aankondigingen om te tonen.",
-    "{from} to {to}" : "{from} tot {to}"
+    "{from} to {to}" : "{from} tot {to}",
+    "(optional)" : "(niet verplicht)",
+    "(required)" : "(verplicht)",
+    "Expiry date" : "Vervaldatum"
 },
 "nplurals=2; plural=(n != 1);"
 );

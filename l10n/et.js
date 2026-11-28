@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Vidinate laadimine",
     "All widgets loaded" : "Kõik vidinad on laaditud",
     "The page could not load" : "Lehte ei õnnestunud laadida",
+    "Check your connection and reload the page." : "Kontrolli ühendust ja laadi leht uuesti.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Laadimisel on veel %n vidin", "Laadimisel on veel %n vidinat"],
     "Save your changes first to choose who sees this new widget." : "Salvestage esmalt muudatused, et valida, kes seda uut vidinat näeb.",
     "No changes" : "Muudatusi pole",

@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Widget'lar yükleniyor",
     "All widgets loaded" : "Tüm widget'lar yüklendi",
     "The page could not load" : "Sayfa yüklenemedi",
+    "Check your connection and reload the page." : "Bağlantını kontrol et ve sayfayı yeniden yükle.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["%n widget hâlâ yükleniyor", "%n widget hâlâ yükleniyor"],
     "Save your changes first to choose who sees this new widget." : "Bu yeni pencere öğesini kimin göreceğini seçmek için önce değişikliklerinizi kaydedin.",
     "No changes" : "Değişiklik yok",

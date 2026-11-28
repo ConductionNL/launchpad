@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Завантаження віджетів",
     "All widgets loaded" : "Усі віджети завантажено",
     "The page could not load" : "Не вдалося завантажити сторінку",
+    "Check your connection and reload the page." : "Перевір з'єднання та перезавантаж сторінку.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Ще завантажується %n віджет", "Ще завантажуються %n віджети", "Ще завантажується %n віджетів"],
     "Save your changes first to choose who sees this new widget." : "Спершу збережіть зміни, щоб вибрати, хто бачить цей новий віджет.",
     "No changes" : "Немає змін",

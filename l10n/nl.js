@@ -13,6 +13,7 @@ OC.L10N.register(
     "week {number}" : "week {number}",
     "Loading widgets" : "Widgets worden geladen",
     "The page could not load" : "De pagina kon niet worden geladen",
+    "Check your connection and reload the page." : "Controleer je verbinding en laad de pagina opnieuw.",
     "of {audience} confirmed" : "van {audience} bevestigd",
     "Seen by" : "Gezien door",
     "Confirmed {date} with the check" : "Bevestigd {date} met het vinkje",

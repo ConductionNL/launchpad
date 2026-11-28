@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Cargando widgets",
     "All widgets loaded" : "Todos los widgets cargados",
     "The page could not load" : "No se pudo cargar la página",
+    "Check your connection and reload the page." : "Comprueba tu conexión y vuelve a cargar la página.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Todavía se está cargando %n widget", "Todavía se están cargando %n widgets"],
     "Save your changes first to choose who sees this new widget." : "Guarde primero los cambios para elegir quién ve este widget nuevo.",
     "No changes" : "Sin cambios",

@@ -170,10 +170,16 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 .lp-fp__ib{display:none;margin:15px 0;padding:10px 14px 10px 42px;border-radius:10px;font-size:14px;line-height:21px;
 background:var(--color-primary-element-light)}.lp-fp__ib b{display:block;margin-bottom:4px}.lp-fp__ib i{display:block;height:42px}
 @media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}
-.lp-fp__x{position:absolute;right:28px;bottom:24px;left:28px;margin:0;padding:12px 16px;border-radius:8px;
-background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 15s forwards}
-@keyframes lp-fp-x{to{visibility:visible}}
-@media (prefers-reduced-motion:reduce){.lp-fp__x{animation-duration:0s}}
+.lp-fp__x{flex:none;height:0;overflow:hidden;visibility:hidden;padding:0 8px;animation:lp-fp-x 0s 15s forwards}
+@keyframes lp-fp-x{to{height:auto;visibility:visible}}.lp-fp .lp-fp__s{animation:lp-fp-s 0s 15s forwards}
+@keyframes lp-fp-s{to{visibility:hidden}}.lp-fp .cn-widget-placeholder *{animation-iteration-count:8}
+.lp-fp__xa{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:8px 0;padding:14px 18px 14px 20px;
+border:1px solid var(--sc-work-line,var(--color-border,#e4e6ea));border-left:4px solid var(--sc-accent-deep,var(--color-error));
+border-radius:12px;background:var(--color-main-background);color:var(--color-main-text)}
+.lp-fp__xi{flex:none;width:24px;height:24px;fill:var(--sc-accent-deep,var(--color-error))}
+.lp-fp__xa p{flex:1 1 320px;min-width:0;margin:0;font-size:15px;line-height:1.45}.lp-fp__xa b{display:block;font-size:16px}
+.lp-fp__xb{display:inline-flex;flex:none;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;font-weight:600;
+background:var(--color-primary-element);color:var(--color-primary-element-text)!important;text-decoration:none}
 @media (max-width:640px){.lp-fp__c{padding-inline:8px}.lp-fp__r{align-items:center;gap:10px}
 .lp-fp__t{flex:1 1 0;min-width:11ch;font-size:24px}.lp-fp__b{width:40px;padding:0;justify-content:center;font-size:0}
 .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lp-fp__ib{margin-inline:8px}}
@@ -234,6 +240,17 @@ background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 1
 			?><i></i></div>
 			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::INSTALL_OFFER_SCRIPT); ?></script>
 		<?php endif; ?>
+		<?php
+		// REQ-FPS-008, board LpLadenMislukt: when the scripts have not taken over
+		// after 15 s, one full-width notice under the title moves the widgets down.
+		?>
+		<div class="lp-fp__x" role="alert">
+			<div class="lp-fp__xa">
+				<svg class="lp-fp__xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+				<p><b><?php p($l->t('The page could not load')); ?></b><?php p($l->t('Check your connection and reload the page.')); ?></p>
+				<a class="lp-fp__xb" href="<?php p((string) ($vars['reloadUrl'] ?? '')); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/></svg><?php p($l->t('Reload')); ?></a>
+			</div>
+		</div>
 			<div class="<?php p($gridClass); ?>" style="<?php p($gridStyle); ?>">
 			<?php foreach ($fp['frames'] as $frame) :
 				$style = '';
@@ -295,10 +312,6 @@ background:var(--color-main-background);visibility:hidden;animation:lp-fp-x 0s 1
 			<?php endforeach; ?>
 			</div>
 		</div>
-		<p class="lp-fp__x" role="alert">
-			<?php p($l->t('The page could not load')); ?>
-			<a href="<?php p((string) ($vars['reloadUrl'] ?? '')); ?>"><?php p($l->t('Reload')); ?></a>
-		</p>
 	</div>
 <?php endif; ?>
 	<div id="workspace-vue"></div>

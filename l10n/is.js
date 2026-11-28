@@ -4,6 +4,7 @@ OC.L10N.register(
     "Loading widgets" : "Hleð inn viðmótshlutum",
     "All widgets loaded" : "Allir viðmótshlutar hlaðnir",
     "The page could not load" : "Ekki tókst að hlaða síðunni",
+    "Check your connection and reload the page." : "Athugaðu tenginguna og endurhlaðaðu síðuna.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Enn verið að hlaða inn %n viðmótshluta", "Enn verið að hlaða inn %n viðmótshlutum"],
     "Save your changes first to choose who sees this new widget." : "Vistaðu breytingarnar fyrst til að velja hverjir sjá þennan nýja viðmótshluta.",
     "No changes" : "Engar breytingar",

@@ -1091,7 +1091,7 @@ OC.L10N.register(
     "Could not uninstall showcase. Please try again." : "Kon het voorbeeld niet verwijderen. Probeer het opnieuw.",
     "Showcase not found." : "Voorbeeld niet gevonden.",
     "You need admin privileges to install showcases." : "Je hebt beheerdersrechten nodig om voorbeelden te installeren.",
-    "Install" : "Installeer",
+    "Install" : "Installeren",
     "Installing…" : "Installeren…",
     "Uninstall" : "Verwijder",
     "Uninstalling…" : "Verwijderen…",

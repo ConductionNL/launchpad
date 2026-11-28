@@ -4,45 +4,54 @@
 -->
 
 <template>
-	<div
+	<!-- Board LpMobiel: a card in the brand colour, the phone glyph in a
+	     white square beside the title and line, Not now and Install at the
+	     end. The first-paint shell draws the same box (templates/index.php
+	     .lp-fp__ib), so nothing moves when the page takes over. -->
+	<section
 		v-if="shown"
 		class="launchpad-install-banner"
 		role="region"
 		:aria-label="t('launchpad', 'Put LaunchPad on your home screen')"
 		data-testid="install-banner">
-		<NcNoteCard type="info">
-			<p class="launchpad-install-banner__title">
-				<strong>{{ t('launchpad', 'Put LaunchPad on your home screen') }}</strong>
-			</p>
-			<p>{{ t('launchpad', 'Then your workplace opens with one tap, like an app') }}</p>
-			<p
-				v-if="showSteps"
-				class="launchpad-install-banner__steps"
-				role="status"
-				data-testid="install-banner-steps">
-				{{ t('launchpad', 'In your browser, choose Share and then Add to Home Screen.') }}
-			</p>
-			<div class="launchpad-install-banner__actions">
-				<NcButton
-					variant="tertiary"
-					data-testid="install-banner-not-now"
-					@click="notNow">
-					{{ t('launchpad', 'Not now') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="install-banner-install"
-					@click="install">
-					{{ t('launchpad', 'Install') }}
-				</NcButton>
-			</div>
-		</NcNoteCard>
-	</div>
+		<div class="launchpad-install-banner__row">
+			<span class="launchpad-install-banner__glyph" aria-hidden="true">
+				<CellphoneArrowDown :size="22" />
+			</span>
+			<span class="launchpad-install-banner__text">
+				<strong class="launchpad-install-banner__title">{{ t('launchpad', 'Put LaunchPad on your home screen') }}</strong>
+				<span>{{ t('launchpad', 'Then your workplace opens with one tap, like an app') }}</span>
+			</span>
+		</div>
+		<p
+			v-if="showSteps"
+			class="launchpad-install-banner__steps"
+			role="status"
+			data-testid="install-banner-steps">
+			{{ t('launchpad', 'In your browser, choose Share and then Add to Home Screen.') }}
+		</p>
+		<div class="launchpad-install-banner__actions">
+			<button
+				type="button"
+				class="launchpad-install-banner__button"
+				data-testid="install-banner-not-now"
+				@click="notNow">
+				{{ t('launchpad', 'Not now') }}
+			</button>
+			<button
+				type="button"
+				class="launchpad-install-banner__button launchpad-install-banner__button--primary"
+				data-testid="install-banner-install"
+				@click="install">
+				{{ t('launchpad', 'Install') }}
+			</button>
+		</div>
+	</section>
 </template>
 
 <script>
-import { NcButton, NcNoteCard } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import CellphoneArrowDown from 'vue-material-design-icons/CellphoneArrowDown.vue'
 import { FLAG_PROP } from '../../constants/propDefinitions.js'
 import {
 	clearPrompt,
@@ -77,8 +86,7 @@ export default {
 	name: 'InstallBanner',
 
 	components: {
-		NcButton,
-		NcNoteCard,
+		CellphoneArrowDown,
 	},
 
 	props: {
@@ -202,22 +210,84 @@ export default {
 </script>
 
 <style scoped>
+/* Board LpMobiel. Heights match the shell's .lp-fp__ib box. */
 .launchpad-install-banner {
-	margin: 0 0 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 4px 0 14px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+	font-size: 14px;
+	line-height: 19.6px;
+}
+
+.launchpad-install-banner__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.launchpad-install-banner__glyph {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--color-main-background);
+	color: var(--color-primary-element);
+}
+
+.launchpad-install-banner__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
 }
 
 .launchpad-install-banner__title {
-	margin: 0 0 4px;
+	font-size: 16px;
+	line-height: 20px;
 }
 
 .launchpad-install-banner__steps {
-	margin-top: 8px;
+	margin: 0;
 }
 
 .launchpad-install-banner__actions {
 	display: flex;
 	gap: 8px;
 	justify-content: flex-end;
-	margin-top: 8px;
+}
+
+.launchpad-install-banner__button {
+	height: 38px;
+	min-height: 38px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid currentColor;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.launchpad-install-banner__button--primary {
+	padding: 0 16px;
+	border-color: var(--color-main-background);
+	background: var(--color-main-background);
+	color: var(--color-primary-element);
+}
+
+.launchpad-install-banner__button:focus-visible {
+	outline: 2px solid var(--color-main-background);
+	outline-offset: 2px;
 }
 </style>

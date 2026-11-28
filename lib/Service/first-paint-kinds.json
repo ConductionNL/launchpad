@@ -23,5 +23,10 @@
 		"livetile": "counter",
 		"weather": "counter",
 		"section-heading": "heading"
+	},
+	"ownHeading": {
+		"_comment": "Types whose renderer draws its own heading from a content field with the card title off (REQ-FPS-002, board LpLaden): the shell prints that field as the frame title. attention: AttentionWidget heading(); stat: CnStatWidget resolvedLabel().",
+		"attention": "title",
+		"stat": "label"
 	}
 }

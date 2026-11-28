@@ -139,6 +139,33 @@ class FirstPaintShellTest extends TestCase {
 	}//end testASectionHeadingPrintsItsContent()
 
 	/**
+	 * A widget that draws its own heading from its content with the card
+	 * title off (attention: `title`, stat: `label`) has that heading as its
+	 * frame title, as board LpLaden draws it; another type does not, and a
+	 * card title that is on wins.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 */
+	public function testAWidgetsOwnHeadingIsItsFrameTitle(): void {
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Vandaag', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'attention', extra: ['showTitle' => 0, 'content' => ['title' => 'Vandaag eerst']]),
+					self::placement(id: 2, widgetId: 'stat', extra: ['showTitle' => 0, 'content' => ['label' => 'dossiq · Zaken']]),
+					self::placement(id: 3, widgetId: 'files', extra: ['showTitle' => 0, 'content' => ['title' => 'Not a heading', 'label' => 'No']]),
+					self::placement(id: 4, widgetId: 'attention', extra: ['showTitle' => 1, 'customTitle' => 'Card', 'content' => ['title' => 'Own']]),
+				],
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(expected: ['Vandaag eerst', 'dossiq · Zaken', '', 'Card'], actual: array_column($model['frames'], 'title'));
+	}//end testAWidgetsOwnHeadingIsItsFrameTitle()
+
+	/**
 	 * Hidden by the personal layer or refused by the role filter: no frame.
 	 * Titles as the card shows them; kinds from the declaration, the table
 	 * or the default; the phone rule; positions per column count.
@@ -199,6 +226,7 @@ class FirstPaintShellTest extends TestCase {
 		$table = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Service/first-paint-kinds.json'), true);
 
 		$this->assertContains(needle: $table['default'], haystack: FirstPaintShell::KINDS);
+		$this->assertSame(expected: ['_comment', 'attention', 'stat'], actual: array_keys($table['ownHeading']));
 		foreach ($table['kinds'] as $type => $kind) {
 			$this->assertContains(needle: $kind, haystack: FirstPaintShell::KINDS, message: $type);
 		}

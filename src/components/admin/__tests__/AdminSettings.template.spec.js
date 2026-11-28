@@ -176,19 +176,18 @@ describe('AdminSettings tab slots', () => {
 describe('AdminSettings setup wizard banner', () => {
 	it('opens the wizard from the banner while setup is not complete', async () => {
 		const wrapper = await mountPage()
-		expect(wrapper.find('[data-test="setup-wizard-rerun"]').exists()).toBe(false)
-
 		await wrapper.find('[data-test="setup-wizard-open"]').trigger('click')
 
 		expect(wrapper.find('[data-tab="SetupWizardModal"]').exists()).toBe(true)
 	})
 
-	it('offers a re-run once setup is complete', async () => {
+	it('re-runs from the version card\'s Restart setup once setup is complete', async () => {
 		api.getSetupWizardState.mockResolvedValue({ data: { complete: true } })
 		const wrapper = await mountPage()
 		expect(wrapper.find('[data-test="setup-wizard-banner"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="setup-wizard-rerun"]').exists()).toBe(false)
 
-		await wrapper.find('[data-test="setup-wizard-rerun-open"]').trigger('click')
+		await wrapper.find('[data-testid="admin-version-restart-setup"]').trigger('click')
 
 		expect(wrapper.vm.showWizard).toBe(true)
 	})

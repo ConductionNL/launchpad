@@ -89,17 +89,9 @@
 						{{ t('launchpad', 'Run setup wizard') }}
 					</NcButton>
 				</div>
-				<div
-					v-else-if="wizardState && wizardState.complete"
-					class="launchpad-admin__wizard-rerun"
-					data-test="setup-wizard-rerun">
-					<NcButton
-						variant="tertiary"
-						data-test="setup-wizard-rerun-open"
-						@click="openWizard">
-						{{ t('launchpad', 'Run setup wizard again') }}
-					</NcButton>
-				</div>
+				<!-- A completed setup re-runs from the version card's Restart
+				     setup (REQ-WIZ-011); board LpBeheerAlgemeen draws no second
+				     button above the card. -->
 			</template>
 			<template #tab-templates>
 				<TemplatesPage />
@@ -1368,11 +1360,6 @@ export default {
 	margin: 4px 0 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
-}
-
-.launchpad-admin__wizard-rerun {
-	display: flex;
-	justify-content: flex-end;
 }
 
 .launchpad-admin__label {

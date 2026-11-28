@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\LaunchPadAdminDelegation;
+use OCA\LaunchPad\Db\SettingDelegations;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Controller\SetupStatusFirstLoad;
 use OCA\LaunchPad\Controller\ShellBootReads;
 use OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad;
@@ -28,8 +30,6 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCP\Settings\IManager as ISettingsManager;
-use OCP\Settings\ISettings;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -48,8 +48,11 @@ class ShellBootReadsTest extends TestCase {
 	/** @var IGroupManager&MockObject */
 	private IGroupManager $groups;
 
-	/** @var ISettingsManager&MockObject */
-	private ISettingsManager $settings;
+	/** @var AdminTemplateService&MockObject */
+	private AdminTemplateService $userGroups;
+
+	/** @var SettingDelegations&MockObject */
+	private SettingDelegations $delegations;
 
 	/** @var SetupStatusDocument */
 	private SetupStatusDocument $document;
@@ -67,7 +70,8 @@ class ShellBootReadsTest extends TestCase {
 		$demoData->method('listChoices')->willReturn([['id' => 'none']]);
 		$this->document = new SetupStatusDocument(appConfig: $appConfig, demoDataService: $demoData);
 		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->settings = $this->createMock(originalClassName: ISettingsManager::class);
+		$this->delegations = $this->createMock(originalClassName: SettingDelegations::class);
+		$this->userGroups = $this->createMock(originalClassName: AdminTemplateService::class);
 	}//end setUp()
 
 	/**
@@ -82,7 +86,12 @@ class ShellBootReadsTest extends TestCase {
 		return new SetupStatusFirstLoad(
 			document: $this->document,
 			groups: $this->groups,
-			delegation: new LaunchPadAdminDelegation(userManager: $users, settingsManager: $this->settings),
+			delegation: new LaunchPadAdminDelegation(
+				userManager: $users,
+				groupManager: $this->groups,
+				userGroups: $this->userGroups,
+				delegations: $this->delegations
+			),
 			logger: new NullLogger()
 		);
 	}//end setupStatus()
@@ -94,7 +103,7 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testAnAdminGetsTheStatusDocument(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
-		$this->settings->expects($this->never())->method('getAllowedAdminSettings');
+		$this->delegations->expects($this->never())->method('anyGiven');
 
 		$status = $this->setupStatus()->firstLoad(userId: 'admin');
 
@@ -110,8 +119,8 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testARefusedCallerGetsForbidden(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$other = $this->createMock(originalClassName: ISettings::class);
-		$this->settings->method('getAllowedAdminSettings')->willReturn([10 => [$other]]);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn(['medewerkers']);
+		$this->delegations->method('anyGiven')->willReturn(false);
 
 		$this->assertSame(expected: ['forbidden' => true], actual: $this->setupStatus()->firstLoad(userId: 'marieke'));
 	}//end testARefusedCallerGetsForbidden()
@@ -124,9 +133,10 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testADelegatedAdminGetsNothing(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->settings->method('getAllowedAdminSettings')
-			->with('launchpad', $this->anything())
-			->willReturn([10 => [$this->createMock(originalClassName: LaunchPadAdmin::class)]]);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn(['intranet-beheer']);
+		$this->delegations->method('anyGiven')
+			->with(['intranet-beheer'], [LaunchPadAdmin::class])
+			->willReturn(true);
 
 		$this->assertNull(actual: $this->setupStatus()->firstLoad(userId: 'delegate'));
 	}//end testADelegatedAdminGetsNothing()
@@ -188,7 +198,8 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testTheShellReadsComeByInitialStateKey(): void {
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->settings->method('getAllowedAdminSettings')->willReturn([]);
+		$this->userGroups->method('getUserGroupIdsFor')->willReturn([]);
+		$this->delegations->method('anyGiven')->willReturn(false);
 
 		$unwired = ['runtimeManifest' => null, 'walkthrough_preferences' => null, 'favouriteDashboards' => null, 'announcementsAccess' => null];
 		$this->assertEquals(

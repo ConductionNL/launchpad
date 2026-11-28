@@ -101,6 +101,10 @@ describe('AdminSettings tabs', () => {
 	it('offers Restart setup and Tour on the version card (REQ-ADM-032)', () => {
 		expect(source).toContain('data-testid="admin-version-restart-setup"')
 		expect(source).toContain('data-testid="admin-version-tour"')
+		// Board LpBeheerAlgemeen: the compact card with Documentation and the restart line.
+		expect(source).toContain('data-testid="admin-version-documentation"')
+		expect(source).toContain('data-testid="admin-version-restart-hint"')
+		expect(source).toMatch(/\n\t\t\tcompact\n/)
 		const ctx = {
 			activeTab: 'kiosk',
 			adminTourMounted: true,

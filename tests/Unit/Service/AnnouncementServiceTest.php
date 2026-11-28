@@ -319,6 +319,28 @@ class AnnouncementServiceTest extends TestCase {
 	}//end testTheTimeWindowIsRespected()
 
 	/**
+	 * End now (REQ-ANN-006): the client sends its now, which is already past by the time the server checks; the
+	 * announcement ends at the server's now and leaves every dashboard. A draft still refuses a past end.
+	 *
+	 * @return void
+	 */
+	public function testEndNowEndsAPublishedAnnouncementAtTheServersNow(): void {
+		$service = $this->service();
+		$live = $service->create('karin', ['title' => 'Nu', 'publishAt' => '2026-11-13T08:00:00+00:00', 'expiresAt' => self::UNTIL]);
+		$service->publish('karin', $live->getUuid());
+		$this->assertCount(1, $service->visibleTo('pieter'));
+
+		$ended = $service->update('karin', $live->getUuid(), ['expiresAt' => '2026-11-13T17:59:58+00:00']);
+
+		$this->assertEquals(new DateTime(self::NOW), $ended->getExpiresAt());
+		$this->assertSame([], $service->visibleTo('pieter'));
+
+		$draft = $service->create('karin', ['title' => 'Concept', 'publishAt' => '2026-11-13T08:00:00+00:00', 'expiresAt' => self::UNTIL]);
+		$kept = $service->update('karin', $draft->getUuid(), ['expiresAt' => '2026-11-13T17:59:58+00:00']);
+		$this->assertEquals(new DateTime('2026-11-13T17:59:58+00:00'), $kept->getExpiresAt());
+	}//end testEndNowEndsAPublishedAnnouncementAtTheServersNow()
+
+	/**
 	 * A notice needs an end time, takes a level, and shows only in its period.
 	 *
 	 * @return void

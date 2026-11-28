@@ -690,6 +690,45 @@ class PageControllerIndexTest extends TestCase {
 	}//end testAReadableDeepLinkWins()
 
 	/**
+	 * A page opened on a dashboard's address carries that dashboard in its
+	 * first load, so the workspace opens it without first opening the start
+	 * page and switching.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	public function testADeepLinkCarriesItsDashboardInTheFirstLoad(): void {
+		$this->signIn(uid: 'pieter');
+		$this->adminSettings->method('getSettings')->willReturn([]);
+		$this->templates->method('resolvePrimaryGroup')->willReturn('medewerkers');
+		$linked = self::dashboard(id: 9, uuid: 'uuid-9', name: 'Projecten');
+		$this->tree->method('resolvePath')->with('team/projecten')->willReturn($linked);
+		$this->dashboards->method('getDashboardForUser')->with(9, 'pieter')->willReturn([
+			'dashboard' => $linked,
+			'placements' => [],
+			'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+		]);
+		$this->dashboards->method('getVisibleToUser')->willReturn([['dashboard' => $linked, 'source' => Dashboard::SOURCE_GROUP]]);
+		$this->dashboards->expects($this->never())->method('getEffectiveDashboard');
+		$this->widgets->method('getDashboardPlacements')->willReturn([]);
+		$this->permissions->method('hideUnpermittedPlacements')->willReturnArgument(0);
+		$this->tree->method('computePath')->willReturn('team/projecten');
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboards),
+			actor: new RequestActor(
+				userSession: $this->session,
+				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+			)
+		);
+
+		$this->controller(payloads: $payloads)->deepLink(deepLink: 'team/projecten');
+
+		$this->assertSame(expected: 'uuid-9', actual: $this->state['dashboardFirstLoad']['active']['dashboard']['uuid']);
+		$this->assertSame(expected: Dashboard::PERMISSION_VIEW_ONLY, actual: $this->state['dashboardFirstLoad']['active']['permissionLevel']);
+	}//end testADeepLinkCarriesItsDashboardInTheFirstLoad()
+
+	/**
 	 * A deep link that does not resolve, or that throws, falls back to the resolver with a log line.
 	 *
 	 * @return void

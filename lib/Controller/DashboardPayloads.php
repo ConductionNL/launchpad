@@ -57,12 +57,15 @@ class DashboardPayloads {
 	 *
 	 * @param string                                            $userId  The caller's uid.
 	 * @param list<array{dashboard: Dashboard, source: string}> $visible The visible entries the page read.
+	 * @param array|null                                        $opening The dashboard the address names, as
+	 *                                                                   DashboardService::getDashboardForUser()
+	 *                                                                   answers it; null for the start page.
 	 *
 	 * @return array{visible: array, active: array|null}|null The first load, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-2
 	 */
-	public function firstLoad(string $userId, array $visible): ?array {
+	public function firstLoad(string $userId, array $visible, ?array $opening=null): ?array {
 		if ($userId === '' || $this->actor === null) {
 			return null;
 		}
@@ -75,7 +78,7 @@ class DashboardPayloads {
 
 		return [
 			'visible' => $this->visibleList(userId: $userId, items: $visible),
-			'active' => $this->active(userId: $userId),
+			'active' => $this->active(userId: $userId, opening: $opening),
 		];
 	}//end firstLoad()
 
@@ -117,14 +120,25 @@ class DashboardPayloads {
 	 * the caller's permission level and ownership. Null when the caller has
 	 * no dashboard.
 	 *
-	 * @param string $userId The caller's uid.
+	 * A page opened on a dashboard's address carries that dashboard, so the
+	 * workspace opens it at once instead of opening the start page and then
+	 * switching (a switch read, an activate write and the start page's reads).
+	 *
+	 * @param string     $userId  The caller's uid.
+	 * @param array|null $opening The dashboard the address names (dashboard, placements,
+	 *                            permissionLevel), or null for the effective dashboard.
 	 *
 	 * @return array|null The envelope, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
-	public function active(string $userId): ?array {
-		$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId);
+	public function active(string $userId, ?array $opening=null): ?array {
+		$result = $opening;
+		if ($result === null || ($result['dashboard'] ?? null) instanceof Dashboard === false || isset($result['placements']) === false) {
+			$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId);
+		}
+
 		if ($result === null) {
 			return null;
 		}

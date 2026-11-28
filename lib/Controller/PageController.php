@@ -230,9 +230,14 @@ class PageController extends Controller {
 	 */
 	private function firstPaintInputs(string $userId, array $visible, ?array $active, array $state): array {
 		$resource = $this->settings->urlGenerator->linkToRoute(routeName: 'launchpad.resourceServe.getResource', arguments: ['filename' => 'x']);
+		// A dashboard the address named (resolveActive marks it `linked`) is what the first load opens.
+		$opening = null;
+		if (($active['linked'] ?? false) === true) {
+			$opening = $active;
+		}
 
 		return [
-			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible),
+			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening),
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -535,7 +540,8 @@ class PageController extends Controller {
 		}
 
 		if ($active !== null) {
-			return $active;
+			// The page's first load opens this dashboard, not the start page (REQ-DASH-018).
+			return $active + ['linked' => true];
 		}
 
 		return $this->sources->dashboards->dashboardService->resolveActiveDashboard(
@@ -619,7 +625,7 @@ class PageController extends Controller {
 
 		return [
 			'activeDashboardId' => (string)$activeDashboard->getUuid(),
-			'dashboardSource' => (string)$active['source'],
+			'dashboardSource' => (string)($active['source'] ?? ''),
 			'layout' => $this->hideUnpermitted(
 				placements: array_map(
 					callback: function ($placement) {

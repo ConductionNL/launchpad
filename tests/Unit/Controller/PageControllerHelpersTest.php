@@ -344,7 +344,10 @@ class PageControllerHelpersTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('resolveActiveDashboard');
 		$this->logger->expects($this->never())->method('info');
 
-		$this->assertSame($active, $this->call('resolveActive', 'alice', 'team/ops', 'sales'));
+		// Marked as linked: the page's first load opens it (REQ-DASH-018).
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
+		$linked = $this->call('resolveActive', 'alice', 'team/ops', 'sales');
+		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
 	}
 
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {

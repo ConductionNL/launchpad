@@ -235,7 +235,7 @@ async function openAdminPage(page: Page): Promise<void> {
 	await expect(
 		page
 			.locator(
-				'[data-test="setup-wizard-banner"], [data-test="setup-wizard-rerun"]',
+				'[data-test="setup-wizard-banner"], [data-testid="admin-version-restart-setup"]',
 			)
 			.first(),
 	).toBeVisible({ timeout: 30_000 })
@@ -245,7 +245,7 @@ async function openAdminPage(page: Page): Promise<void> {
  * Open the wizard from the admin section through the button a person clicks.
  *
  * @param page the admin page.
- * @param via `banner` for "Run setup wizard", `rerun` for "Run setup wizard again".
+ * @param via `banner` for "Run setup wizard", `rerun` for the version card's "Restart setup".
  * @return the wizard root.
  */
 async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator> {
@@ -253,7 +253,7 @@ async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator>
 	const button =
 		via === 'banner'
 			? page.locator('[data-test="setup-wizard-open"]')
-			: page.locator('[data-test="setup-wizard-rerun-open"]')
+			: page.locator('[data-testid="admin-version-restart-setup"]')
 	// The modal reads the wizard state on mount and may move to another step
 	// once it answers; wait for that read so the step is settled.
 	const stateRead = page.waitForResponse(
@@ -501,7 +501,6 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 		await expect(banner.locator('strong')).toHaveText('Run setup wizard')
 		const open = banner.locator('[data-test="setup-wizard-open"]')
 		await expect(open).toHaveText('Run setup wizard')
-		await expect(page.locator('[data-test="setup-wizard-rerun"]')).toHaveCount(0)
 
 		// The button leads to the wizard flow.
 		await open.click()
@@ -627,7 +626,7 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 				page.locator('[data-test="setup-wizard-banner"]'),
 			).toHaveCount(0)
 			await expect(
-				page.locator('[data-test="setup-wizard-rerun"]'),
+				page.locator('[data-testid="admin-version-restart-setup"]'),
 			).toBeVisible()
 			await openAdminPage(page)
 			await expect(
@@ -683,7 +682,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		expect(state.complete).toBe(true)
 	})
 
-	test('a completed instance offers "Run setup wizard again"', async ({
+	test('a completed instance re-runs from the version card\'s "Restart setup"', async ({
 		page,
 	}) => {
 		// @e2e setup-wizard::api-endpoint-reports-re-runnable-state
@@ -693,8 +692,10 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await expect(page.locator('[data-test="setup-wizard-banner"]')).toHaveCount(
 			0,
 		)
-		const rerun = page.locator('[data-test="setup-wizard-rerun-open"]')
-		await expect(rerun).toHaveText('Run setup wizard again')
+		// Board LpBeheerAlgemeen: one re-run button, in the version card.
+		await expect(page.locator('[data-test="setup-wizard-rerun"]')).toHaveCount(0)
+		const rerun = page.locator('[data-testid="admin-version-restart-setup"]')
+		await expect(rerun).toHaveText('Restart setup')
 		await expect(page.locator('[data-test="setup-wizard-open"]')).toHaveCount(0)
 	})
 

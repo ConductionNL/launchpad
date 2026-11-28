@@ -303,7 +303,7 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 
 #### Scenario: Admin can run wizard again after completion
 - GIVEN a LaunchPad instance with `launchpad.setup_wizard_complete = true`
-- WHEN an NC admin navigates to `/apps/launchpad/admin` and clicks "Run setup wizard again" (or uses a Re-run button in a separate admin UI section)
+- WHEN an NC admin opens `/settings/admin/launchpad` and clicks "Restart setup" in the version card (board LpBeheerAlgemeen)
 - THEN the wizard modal MUST open
 - AND all step values MUST reflect current settings (group order, demo data, etc.)
 - AND the admin can make changes
@@ -331,7 +331,7 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 - GIVEN the instance has `launchpad.setup_wizard_complete = true`
 - WHEN an NC admin calls `GET /api/admin/setup-wizard/state`
 - THEN the response MUST indicate `complete: true`
-- AND the admin UI MUST show a "Run setup wizard again" button (not a "Run setup wizard" banner)
+- AND the admin UI MUST offer the version card's "Restart setup" button (not a "Run setup wizard" banner), and no second re-run button above the card (board LpBeheerAlgemeen)
 - NOTE: The UI signals that re-running is available and safe
 
 ### Requirement: REQ-WIZ-012 Multi-Step Wizard Flow with 5 Steps

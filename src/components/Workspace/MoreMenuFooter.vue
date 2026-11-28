@@ -32,7 +32,7 @@
 			<img
 				:src="conductionLogo"
 				alt="Conduction"
-				class="lp-more-menu-footer__image lp-more-menu-footer__image--invert">
+				class="lp-more-menu-footer__image">
 		</a>
 	</footer>
 </template>
@@ -54,11 +54,12 @@ export default {
 		},
 
 		/**
-		 * @return {string} The Conduction logo (a white wordmark).
+		 * @return {string} The Conduction logo: the gold wordmark board LpMeer
+		 *   draws, readable on light and dark themes alike.
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
 		 */
 		conductionLogo() {
-			return generateFilePath('launchpad', 'img', 'conduction-logo.png')
+			return generateFilePath('launchpad', 'img', 'conduction-wordmark-gold.svg')
 		},
 	},
 
@@ -113,11 +114,6 @@ export default {
 
 .lp-more-menu-footer__image--sendent {
 	height: 15px;
-}
-
-/* The Conduction wordmark is white: invert it on light themes only. */
-.lp-more-menu-footer__image--invert {
-	filter: var(--background-invert-if-bright, none);
 }
 
 @media (prefers-reduced-motion: reduce) {

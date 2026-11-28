@@ -25,14 +25,14 @@ const ChartStub = {
 	name: 'CnChartWidget',
 	inheritAttrs: false,
 	props: ['type', 'dataSource', 'widgetId', 'selectable'],
-	emits: ['select', 'data'],
+	emits: ['select', 'data', 'loaded'],
 	template: '<div class="chart-stub" />',
 }
 
 const StatsStub = {
 	name: 'CnStatsBlockWidget',
 	props: ['title', 'dataSource', 'countLabel', 'variant', 'showZeroCount', 'horizontal', 'route', 'iconClass'],
-	emits: ['data'],
+	emits: ['data', 'loaded'],
 	template: '<div class="stats-stub" />',
 }
 
@@ -342,3 +342,26 @@ describe('hosts forward what the library widget shows (widget-calculated-fields 
 	})
 })
 
+
+// @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+describe('the chart and stats hosts pass loaded on (REQ-FPS-004)', () => {
+	it('ChartHost declares loaded and emits it when the chart\'s first load settled', async () => {
+		expect(ChartHost.emits).toContain('loaded')
+		const host = mount(ChartHost, {
+			props: { content: { chartKind: 'bar' }, placement: {} },
+			global: { stubs: { CnChartWidget: ChartStub } },
+		})
+		host.findComponent(ChartStub).vm.$emit('loaded')
+		expect(host.emitted('loaded')).toHaveLength(1)
+	})
+
+	it('StatsBlockHost declares loaded and emits it when the block\'s first load settled', async () => {
+		expect(StatsBlockHost.emits).toContain('loaded')
+		const host = mount(StatsBlockHost, {
+			props: { content: {}, placement: {} },
+			global: { stubs: { CnStatsBlockWidget: StatsStub } },
+		})
+		host.findComponent(StatsStub).vm.$emit('loaded')
+		expect(host.emitted('loaded')).toHaveLength(1)
+	})
+})

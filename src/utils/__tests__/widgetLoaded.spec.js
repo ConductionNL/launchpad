@@ -24,6 +24,19 @@ describe('rendererEmitsLoaded', () => {
 		expect(rendererEmitsLoaded(null)).toBe(false)
 		expect(rendererEmitsLoaded(undefined)).toBe(false)
 	})
+	it('follows mixins and extends, where the library renderers declare it (widgetLoaded mixin)', () => {
+		const widgetLoaded = { emits: ['loaded'] }
+		expect(rendererEmitsLoaded({ name: 'CnStatWidget', mixins: [widgetLoaded, { emits: ['link'] }] })).toBe(true)
+		expect(rendererEmitsLoaded({ name: 'Deep', mixins: [{ mixins: [widgetLoaded] }] })).toBe(true)
+		expect(rendererEmitsLoaded({ name: 'Child', extends: { mixins: [widgetLoaded] } })).toBe(true)
+		expect(rendererEmitsLoaded({ name: 'Plain', mixins: [{ emits: ['data'] }] })).toBe(false)
+	})
+
+	it('stops on a mixin cycle', () => {
+		const a = { mixins: [] }
+		a.mixins.push(a)
+		expect(rendererEmitsLoaded(a)).toBe(false)
+	})
 })
 
 /**

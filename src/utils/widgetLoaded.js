@@ -15,19 +15,39 @@
 export const LOADED_EVENT = 'loaded'
 
 /**
- * Whether a renderer component declares the `loaded` event, so the card
- * waits for it instead of counting the first render.
+ * Whether one options object names the `loaded` event in its own `emits`.
  *
- * @param {object|null|undefined} component The renderer component (an options object, or a constructor with `options`).
+ * @param {unknown} emits The `emits` option.
  * @return {boolean}
- * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
  */
-export function rendererEmitsLoaded(component) {
-	const emits = component?.emits ?? component?.options?.emits
+function emitsNamesLoaded(emits) {
 	if (Array.isArray(emits)) {
 		return emits.includes(LOADED_EVENT)
 	}
 	return emits !== null && typeof emits === 'object' && Object.hasOwn(emits, LOADED_EVENT)
+}
+
+/**
+ * Whether a renderer component declares the `loaded` event, so the card
+ * waits for it instead of counting the first render. The declaration may sit
+ * on a mixin or an `extends` base: nextcloud-vue's fetching renderers get it
+ * from its `widgetLoaded` mixin, not from their own `emits`.
+ *
+ * @param {object|null|undefined} component The renderer component (an options object, or a constructor with `options`).
+ * @param {number} [depth] How deep the mixin chain has been followed (guards a cycle).
+ * @return {boolean}
+ * @spec openspec/changes/first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+ */
+export function rendererEmitsLoaded(component, depth = 0) {
+	const options = component?.options && !component?.emits && !component?.mixins ? component.options : component
+	if (!options || (typeof options !== 'object' && typeof options !== 'function') || depth > 8) {
+		return false
+	}
+	if (emitsNamesLoaded(options.emits)) {
+		return true
+	}
+	const bases = [...(Array.isArray(options.mixins) ? options.mixins : []), options.extends].filter(Boolean)
+	return bases.some((base) => rendererEmitsLoaded(base, depth + 1))
 }
 
 /**

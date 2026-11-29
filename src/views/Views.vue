@@ -154,8 +154,8 @@
 			:class="{
 				'launchpad-edit-mode': isEditMode,
 				'launchpad-container--fill': fillsHeight,
-				'launchpad-container--settling': !gridSettled,
 			}"
+			:data-settling="gridSettled ? null : ''"
 			:data-dashboard-uuid="activeDashboard?.uuid || null"
 			:style="dashboardLookStyle"
 			data-testid="launchpad-dashboard-region">
@@ -5488,8 +5488,11 @@ export default {
 /* A dashboard that fills the height (LpVandaag): the page keeps the height
    below the top bar and the grid divides it, so nothing here scrolls. */
 /* first-paint-skeleton REQ-FPS-003: no GridStack slide until the grid's
-   first layout is on screen (see settleGridAfterHandOver). */
-.launchpad-container--settling :deep(.grid-stack-item) {
+   first layout is on screen (see settleGridAfterHandOver). An attribute, not
+   a class: Nextcloud's server.css has rules such as
+   `button:not([class^="vs__"]) *`, so any class change restyles the whole
+   subtree of the element it is on, here the entire dashboard. */
+.launchpad-container[data-settling] :deep(.grid-stack-item) {
 	transition: none !important;
 }
 

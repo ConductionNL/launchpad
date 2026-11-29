@@ -49,8 +49,9 @@ class AdminPageStateBuilder extends InitialStateBuilder {
 	}//end setAdminPage()
 
 	/**
-	 * The numbers on the admin page's tab pills, keyed by tab id (an
-	 * object, so an empty set stays `{}` for the frontend).
+	 * The numbers on the admin page's tab pills, keyed by tab id. An empty
+	 * set reaches the page as `[]` (Nextcloud's initial state refuses a
+	 * plain object); the page reads either shape.
 	 *
 	 * @param array<string, int> $counts Tab id to count.
 	 *
@@ -59,7 +60,7 @@ class AdminPageStateBuilder extends InitialStateBuilder {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
 	 */
 	public function setAdminTabCounts(array $counts): self {
-		$this->values['adminTabCounts'] = (object) $counts;
+		$this->values['adminTabCounts'] = $counts;
 		return $this;
 	}//end setAdminTabCounts()
 }//end class

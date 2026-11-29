@@ -613,10 +613,11 @@ export default {
 
 		/**
 		 * The number on a tab's pill, by tab id: the rows the tab lists
-		 * (board LpBeheerAlgemeen: Announcements, Templates, Roles).
+		 * (board LpBeheerAlgemeen: Announcements, Templates, Roles). An empty
+		 * set arrives from the server as an array.
 		 */
 		tabCounts: {
-			type: Object,
+			type: [Object, Array],
 			default: () => ({}),
 		},
 	},

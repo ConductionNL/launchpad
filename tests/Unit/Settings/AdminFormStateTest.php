@@ -157,11 +157,11 @@ class AdminFormStateTest extends TestCase {
 		$schema = $this->provided;
 		$this->assertArrayHasKey(key: InitialStateBuilder::KEY_SCHEMA_VERSION, array: $schema);
 		unset($schema[InitialStateBuilder::KEY_SCHEMA_VERSION]);
-		$this->assertEquals(
+		$this->assertSame(
 			expected: [
 				'adminTabs' => ['announcements'],
 				'version' => '1.2.3',
-				'adminTabCounts' => (object) ['announcements' => 4],
+				'adminTabCounts' => ['announcements' => 4],
 				'allGroups' => [
 					['id' => 'admin', 'displayName' => 'Admins'],
 					['id' => 'staff', 'displayName' => 'Staff'],

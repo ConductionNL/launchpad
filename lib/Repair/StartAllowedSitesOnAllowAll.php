@@ -26,6 +26,7 @@ use OCA\LaunchPad\Service\AllowedSitesService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -60,6 +61,7 @@ class StartAllowedSitesOnAllowAll implements IRepairStep {
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Start the allowed websites on Allow all';
 	}//end getName()
@@ -74,6 +76,7 @@ class StartAllowedSitesOnAllowAll implements IRepairStep {
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->allowedSites->hasStoredMode() === true || $this->hasAnyList() === true) {

@@ -27,5 +27,5 @@
 
 - [ ] 4.1 Design agent: redraw launchpad/LpStore with the standard app navigation and without More in the header
 - [ ] 4.2 Design agent: draw the missing pages, LpRapporten (`/reports`, `/reports/dashboards`), LpFlows (`/flows`), LpFlow (`/flows/:id`) and LpFunctiesRoadmap (`/features-roadmap`), each with the standard app navigation
-- [ ] 4.3 thematiq: add `/apps/launchpad/store` to the same-shell-every-page e2e page list, so the navigation is measured against `/apps/deck/`
+- [x] 4.3 (thematiq#2331, written, runs in nightly) thematiq: add `/apps/launchpad/store` to the same-shell-every-page e2e page list, so the navigation is measured against `/apps/deck/`
 - [ ] 4.4 Live check on the reference stack: `/apps/launchpad/store` beside `/apps/deck/upcoming`, result in the PR

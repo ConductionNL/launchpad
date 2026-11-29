@@ -30,8 +30,9 @@ vi.mock('../../components/admin/AdminSettings.vue', () => ({ default: { name: 'A
 const { default: AdminRoot } = await import('../AdminRoot.vue')
 
 describe('admin page address', () => {
-	it('lists the thirteen tabs in the boards\' order, Announcements second', () => {
-		expect(ADMIN_TABS).toHaveLength(13)
+	it('lists the twelve tabs in the boards\' order, Announcements second', () => {
+		expect(ADMIN_TABS).toHaveLength(12)
+		expect(ADMIN_TABS).not.toContain('org-navigation')
 		expect(ADMIN_TABS.slice(0, 3)).toEqual(['general', 'announcements', 'templates'])
 		for (const host of Object.values(FOLDED_ADMIN_TABS)) {
 			expect(ADMIN_TABS).toContain(host)
@@ -42,6 +43,8 @@ describe('admin page address', () => {
 		expect(parseAdminFragment('#sharing')).toEqual({ tab: 'sharing', section: '' })
 		expect(parseAdminFragment('#embeds')).toEqual({ tab: 'general', section: 'embeds' })
 		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'controls', section: 'app-catalogue' })
+		// menu-widget task 6: the former Organisation menu tab opens General.
+		expect(parseAdminFragment('#org-navigation')).toEqual({ tab: 'general', section: 'org-navigation' })
 		expect(parseAdminFragment('#operations')).toEqual({ tab: 'controls', section: '' })
 		expect(parseAdminFragment('#versioning-audit')).toEqual({ tab: 'versions-analytics', section: '' })
 		expect(parseAdminFragment('#announcements/abc/receipts')).toEqual({ tab: 'announcements', section: '' })

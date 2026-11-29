@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin settings page (`/settings/admin/launchpad`) shows the thirteen
+ * The admin settings page (`/settings/admin/launchpad`) shows the twelve
  * tabs the Beheer boards draw (admin-page-in-nextcloud-settings, REQ-ADM-032): Embeds and Search shortcuts are cards of
  * General, Communities a section of Group dashboards, App catalogue a
  * section of Controls; an old tab fragment opens the tab that holds it, on
@@ -23,7 +23,6 @@ const DRAWN = [
 	'templates',
 	'roles-permissions',
 	'sharing',
-	'org-navigation',
 	'kiosk',
 	'versions-analytics',
 	'controls',
@@ -33,9 +32,9 @@ const DRAWN = [
 	'profile-fields',
 ]
 
-test.describe('REQ-ADM-032 the administration shows the thirteen drawn tabs', () => {
+test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () => {
 	// @e2e admin-settings::the-tab-strip-as-drawn
-	test('the tab strip shows the thirteen drawn tabs, and General holds Embeds and Search shortcuts', async ({ page }) => {
+	test('the tab strip shows the twelve drawn tabs, and General holds Embeds and Search shortcuts', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await page.goto(`${ADMIN_PAGE}#general`)
 		const strip = page.getByTestId('cn-admin-settings-tabs')

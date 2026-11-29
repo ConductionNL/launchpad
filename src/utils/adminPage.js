@@ -20,8 +20,8 @@ export const DEFAULT_ADMIN_TAB = 'general'
 export const ANNOUNCEMENTS_TAB = 'announcements'
 
 /**
- * The thirteen tabs, in the boards' order (LpBeheer*): General,
- * Announcements, Templates, Roles and rights, Sharing, Organisation menu,
+ * The twelve tabs, in the boards' order (LpBeheer*): General,
+ * Announcements, Templates, Roles and rights, Sharing,
  * Kiosk, Versions and analytics, Controls, Demo data, Group dashboards,
  * Detail fields, Profile fields.
  *
@@ -33,7 +33,6 @@ export const ADMIN_TABS = [
 	'templates',
 	'roles-permissions',
 	'sharing',
-	'org-navigation',
 	'kiosk',
 	'versions-analytics',
 	'controls',
@@ -54,6 +53,7 @@ export const FOLDED_ADMIN_TABS = Object.freeze({
 	'search-shortcuts': 'general',
 	communities: 'group-dashboards',
 	'app-catalogue': 'controls',
+	'org-navigation': 'general',
 })
 
 /**

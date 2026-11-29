@@ -20,14 +20,10 @@ const dashboardStore = {
 	openDashboard: vi.fn(),
 	createDashboard: vi.fn(),
 }
-const orgNavStore = { shouldRender: false, position: 'top', loadFirst: vi.fn() }
 const logged = []
 
 vi.mock('../../stores/dashboard.js', () => ({
 	useDashboardStore: () => dashboardStore,
-}))
-vi.mock('../../stores/orgNavigation.js', () => ({
-	useOrgNavigationStore: () => orgNavStore,
 }))
 vi.mock('../../utils/logger.js', () => ({
 	logger: { error: (...args) => logged.push(args) },
@@ -49,7 +45,6 @@ function mountShell({ provide = {}, route = { params: {} } } = {}) {
 			stubs: {
 				Views: { name: 'Views', render: () => h('div', { class: 'views-stub' }) },
 				DashboardFooter: { name: 'DashboardFooter', props: ['footer', 'locale'], render: () => null },
-				OrgNavigationPanel: { name: 'OrgNavigationPanel', render: () => h('nav', { class: 'org-nav-stub' }) },
 				StartPageMenu: true,
 				TileSidePanel: true,
 				NcButton: {
@@ -71,8 +66,6 @@ beforeEach(() => {
 	vi.clearAllMocks()
 	logged.length = 0
 	dashboardStore.activeDashboardId = null
-	orgNavStore.shouldRender = false
-	orgNavStore.position = 'top'
 })
 
 describe('WorkspaceApp route parameter', () => {
@@ -170,37 +163,12 @@ describe('WorkspaceApp active dashboard', () => {
 	})
 })
 
-describe('WorkspaceApp org navigation', () => {
-	it('renders the rail with a class for its position when it should render', () => {
-		orgNavStore.shouldRender = true
-		orgNavStore.position = 'left'
+describe('WorkspaceApp without the organisation menu rail', () => {
+	/** @spec openspec/changes/menu-widget/tasks.md#task-6 */
+	it('renders no rail beside the dashboard, the menu is a widget on it', () => {
 		const wrapper = mountShell()
 
-		expect(wrapper.find('.org-nav-stub').exists()).toBe(true)
-		expect(wrapper.classes()).toContain('workspace-shell--org-nav-left')
-		wrapper.unmount()
-	})
-
-	it('names an unset position hidden', () => {
-		orgNavStore.shouldRender = true
-		orgNavStore.position = ''
-		const wrapper = mountShell()
-
-		expect(wrapper.classes()).toContain('workspace-shell--org-nav-hidden')
-		wrapper.unmount()
-	})
-
-	it('loads the position and the tree itself, because the rail mounts only once they are known', () => {
-		const wrapper = mountShell()
-
-		expect(orgNavStore.loadFirst).toHaveBeenCalledTimes(1)
-		wrapper.unmount()
-	})
-
-	it('adds no rail and no class when it should not render', () => {
-		const wrapper = mountShell()
-
-		expect(wrapper.find('.org-nav-stub').exists()).toBe(false)
+		expect(wrapper.find('nav').exists()).toBe(false)
 		expect(wrapper.classes()).toEqual(['workspace-shell'])
 		wrapper.unmount()
 	})

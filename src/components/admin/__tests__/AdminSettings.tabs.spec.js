@@ -58,14 +58,13 @@ describe('AdminSettings tabs', () => {
 		expect(tabs[1].id).toBe('announcements')
 	})
 
-	it('hands the thirteen drawn tabs to the admin shell in the boards\' order (REQ-ADM-032)', () => {
+	it('hands the twelve drawn tabs to the admin shell in the boards\' order (REQ-ADM-032)', () => {
 		expect(tabs.map((tab) => tab.id)).toEqual([
 			'general',
 			'announcements',
 			'templates',
 			'roles-permissions',
 			'sharing',
-			'org-navigation',
 			'kiosk',
 			'versions-analytics',
 			'controls',

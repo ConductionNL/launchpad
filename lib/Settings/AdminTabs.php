@@ -44,8 +44,8 @@ final class AdminTabs {
 	public const ANNOUNCEMENTS = 'announcements';
 
 	/**
-	 * The thirteen tabs, in the boards' order: General, Announcements,
-	 * Templates, Roles and rights, Sharing, Organisation menu, Kiosk, Versions
+	 * The twelve tabs, in the boards' order: General, Announcements,
+	 * Templates, Roles and rights, Sharing, Kiosk, Versions
 	 * and analytics, Controls, Demo data, Group dashboards, Detail fields,
 	 * Profile fields.
 	 */
@@ -55,7 +55,6 @@ final class AdminTabs {
 		'templates',
 		'roles-permissions',
 		'sharing',
-		'org-navigation',
 		'kiosk',
 		'versions-analytics',
 		'controls',
@@ -73,6 +72,7 @@ final class AdminTabs {
 		'search-shortcuts' => 'general',
 		'communities'      => 'group-dashboards',
 		'app-catalogue'    => 'controls',
+		'org-navigation'   => 'general',
 	];
 
 	/**

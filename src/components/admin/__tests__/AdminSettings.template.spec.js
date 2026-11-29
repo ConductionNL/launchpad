@@ -64,7 +64,8 @@ const TABS = [
 	'VersioningAuditTab',
 	'SharingTab',
 	'KioskTab',
-	'OrgNavigationTab',
+	'OrgMenuMovedNotice',
+	'FooterSettings',
 	'DemoDataTab',
 	'GroupDashboardsTab',
 	'EmbedsTab',
@@ -126,7 +127,6 @@ describe('AdminSettings tab slots', () => {
 			'tab-versions-analytics': 'VersioningAuditTab',
 			'tab-sharing': 'SharingTab',
 			'tab-kiosk': 'KioskTab',
-			'tab-org-navigation': 'OrgNavigationTab',
 			'tab-demo-data': 'DemoDataTab',
 			'tab-group-dashboards': 'CommunitiesTab',
 			'tab-detail-fields': 'MetadataFieldsSettings',
@@ -159,13 +159,22 @@ describe('AdminSettings tab slots', () => {
 		expect(attrs.sectionColumns).toBe(1)
 	})
 
-	it('hands the injected groups to the sharing and org-navigation tabs', async () => {
+	it('hands the injected groups to the sharing tab', async () => {
 		const wrapper = await mountPage()
 
 		const sharing = wrapper.findComponent({ name: 'SharingTab' })
 		expect(sharing.props('groups')).toEqual(['admin', 'staff'])
 		expect(sharing.props('configuredGroups')).toEqual(['staff', 'empty'])
-		expect(wrapper.findComponent({ name: 'OrgNavigationTab' }).props('groups')).toEqual(['admin', 'staff'])
+	})
+
+	/** @spec openspec/changes/menu-widget/tasks.md#task-6 */
+	it('keeps the Footer card and the line where the organisation menu went on General', async () => {
+		const wrapper = await mountPage()
+
+		const section = wrapper.find('[data-slot="tab-general"] [data-admin-section="org-navigation"]')
+		expect(section.find('[data-tab="OrgMenuMovedNotice"]').exists()).toBe(true)
+		expect(section.find('[data-tab="FooterSettings"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="tab-org-navigation"]').exists()).toBe(false)
 	})
 
 	it('follows the tab the shell reports, General\'s cards living in General\'s panel', async () => {

@@ -167,8 +167,10 @@ class OrgMenuMigration {
 	 * What an earlier run recorded.
 	 *
 	 * @return array{dashboardUuid: string, placementIds: int[]} The recorded dashboard and placements.
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-6
 	 */
-	private function recorded(): array {
+	public function recorded(): array {
 		$decoded = json_decode(json: $this->appConfig->getValueString(app: 'launchpad', key: self::CONFIG_KEY, default: ''), associative: true);
 		if (is_array($decoded) === false) {
 			return ['dashboardUuid' => '', 'placementIds' => []];

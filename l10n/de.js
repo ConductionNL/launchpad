@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "The organisation menu is now the Menu widget on the dashboard {name}" : "Das Organisationsmenü ist jetzt das Menü-Widget auf dem Dashboard {name}",
     "seconds" : "Sekunden",
     "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Ziehe eine Zeile am Griff, oder setze den Fokus auf eine Zeile und nutze Alt mit dem Pfeil nach oben oder unten. Die Schaltflächen Nach oben und Nach unten tun dasselbe.",
     "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "Der Bildschirm lädt das nächste Dashboard mit seinen Widgets, während das aktuelle noch angezeigt wird, sodass der Wechsel keinen Ladeschritt hat.",

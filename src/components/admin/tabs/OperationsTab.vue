@@ -5,37 +5,21 @@
 
 <template>
 	<div class="operations-tab" data-test="operations-tab">
-		<div class="operations-tab__row">
-			<HealthPanel />
-		</div>
-		<div class="operations-tab__section">
-			<PrometheusMetricsPanel />
-		</div>
+		<!-- REQ-ADM-037: every block is a settings card (CnSettingsSection)
+		     in one column; no rules or spacers between them. -->
+		<HealthPanel />
+		<PrometheusMetricsPanel />
 		<!-- Board LpBeheerOnderhoud order: Health, Prometheus metrics, Export
 		     and import, Bulk actions, Import from Confluence, Legacy Nextcloud
 		     widgets, Clean-up; the undrawn sections follow. -->
-		<div class="operations-tab__section">
-			<DashboardExportImport />
-		</div>
-		<div class="operations-tab__section" data-testid="admin-bulk-section">
-			<DashboardBulkOperations />
-		</div>
-		<div class="operations-tab__section">
-			<ConfluenceImport />
-		</div>
-		<div class="operations-tab__section">
-			<LegacyWidgetBridgeToggle />
-		</div>
+		<DashboardExportImport />
+		<DashboardBulkOperations data-testid="admin-bulk-section" />
+		<ConfluenceImport />
+		<LegacyWidgetBridgeToggle />
 		<!-- REQ-SHARE-016 (board LpBeheerOnderhoud): the Clean up block. -->
-		<div class="operations-tab__section">
-			<LeaverHandoverSettings />
-		</div>
-		<div class="operations-tab__section">
-			<EmbedTelemetryToggle />
-		</div>
-		<div class="operations-tab__section">
-			<ImageHostSettings />
-		</div>
+		<LeaverHandoverSettings />
+		<EmbedTelemetryToggle />
+		<ImageHostSettings />
 	</div>
 </template>
 
@@ -76,17 +60,9 @@ export default {
 </script>
 
 <style scoped>
-.operations-tab__row {
-	margin-bottom: 24px;
-}
-
-.operations-tab__section {
-	margin-bottom: 32px;
-	padding-bottom: 32px;
-	border-bottom: 1px solid var(--color-border);
-}
-
-.operations-tab__section:last-child {
-	border-bottom: 0;
+.operations-tab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 </style>

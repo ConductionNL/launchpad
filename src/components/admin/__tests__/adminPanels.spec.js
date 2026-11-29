@@ -26,6 +26,7 @@ vi.mock('../../../services/api.js', () => ({
 		updateAdminSettings: vi.fn(),
 	},
 }))
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 const ButtonStub = {
@@ -53,7 +54,8 @@ const TagsStub = {
 }
 
 const stubs = {
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
+	AdminCardSave: { name: 'AdminCardSave', props: ['testid', 'disabled'], emits: ['save'], template: '<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />' },
+	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot name="actions" /><slot /></section>' },
 	NcButton: ButtonStub,
 	NcLoadingIcon: { template: '<span class="loading-stub" />' },
 	ContentCopy: true,
@@ -182,20 +184,25 @@ describe('LegacyWidgetBridgeToggle', () => {
 		expect(logger.error).toHaveBeenCalledWith('Failed to load bridge setting:', expect.any(Error))
 	})
 
-	it('saves a toggle and reverts it when saving fails', async () => {
+	it('holds a toggle until Save, then stores it; a failed save keeps the choice (REQ-ADM-037)', async () => {
 		api.getAdminSettings.mockResolvedValue({ data: {} })
 		const wrapper = mountWith(LegacyWidgetBridgeToggle)
 		await flushPromises()
 
 		wrapper.findComponent(SwitchStub).vm.$emit('update:modelValue', false)
 		await flushPromises()
-		expect(api.updateAdminSettings).toHaveBeenCalledWith({ legacyWidgetBridgeEnabled: false })
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 		expect(wrapper.vm.enabled).toBe(false)
+
+		await wrapper.find('.card-save').trigger('click')
+		await flushPromises()
+		expect(api.updateAdminSettings).toHaveBeenCalledWith({ legacyWidgetBridgeEnabled: false })
 
 		api.updateAdminSettings.mockRejectedValue(new Error('x'))
 		wrapper.findComponent(SwitchStub).vm.$emit('update:modelValue', true)
+		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
-		expect(wrapper.vm.enabled).toBe(false)
+		expect(wrapper.vm.enabled).toBe(true)
 		expect(logger.error).toHaveBeenCalledWith('Failed to save bridge setting:', expect.any(Error))
 	})
 })

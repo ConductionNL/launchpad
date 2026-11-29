@@ -206,7 +206,7 @@ class DemoShowcasesService {
 	 *
 	 * @return array<int, array<string, mixed>> Showcase descriptors.
 	 *
-	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	public function getAvailableShowcases(): array {
 		$result = [];
@@ -270,7 +270,7 @@ class DemoShowcasesService {
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
-	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	private function descriptorFor(string $showcaseId, array $manifest): array {
 		$installedUuid = $this->getInstalledUuid(showcaseId: $showcaseId);

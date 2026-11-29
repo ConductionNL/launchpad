@@ -72,7 +72,7 @@ import { logger } from '../utils/logger.js'
  * endpoint gives, and installs one at once when its Load is pressed. The
  * wizard's Next and Skip step never install anything.
  *
- * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+ * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
  */
 export default {
 	name: 'WizardSampleCards',
@@ -96,7 +96,7 @@ export default {
 		 * The wizard samples, in the list endpoint's order.
 		 *
 		 * @return {object[]} The sample showcases.
-		 * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		samples() {
 			return this.showcases.filter((showcase) => showcase.wizardSample === true)
@@ -112,7 +112,7 @@ export default {
 		 * Load the showcase list; an installed sample shows Loaded.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		async fetch() {
 			this.loadError = ''
@@ -130,7 +130,7 @@ export default {
 		 *
 		 * @param {object} sample The showcase.
 		 * @return {string} The count line.
-		 * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		countLine(sample) {
 			const dashboards = n('launchpad', '%n dashboard', '%n dashboards', sample.dashboardCount ?? 0)
@@ -144,7 +144,7 @@ export default {
 		 *
 		 * @param {object} sample The showcase.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
 		 */
 		async load(sample) {
 			if (this.busy[sample.id] === true || sample.isInstalled) {

@@ -1,6 +1,6 @@
 # Tasks: wizard-sample-cards
 
-Do not build before this change is merged (Ruben reviews the spec first; coordinator 28 Nov 2026 19:40Z).
+Built and archived 29 Nov 2026 by help-launchpad-2.
 
 - [x] Backend: `GET /api/admin/demo-showcases` adds `dashboardCount` and `widgetCount` counted from the archive, and `wizardSample` with the wizard samples first in REQ-DEMO-012's order (PHPUnit in the showcase list service/controller tests; Newman's list request asserts the new keys)
 - [x] Bundle the `zuiddrecht-kcc` showcase (queue, live waiting time, knowledge base links; widget types per REQ-DEMO-005), with its name and description in en and nl

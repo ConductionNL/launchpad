@@ -6,7 +6,7 @@
  * LpInstellen). Cards render from the list endpoint's wizard samples,
  * Load installs at once and shows Loaded, a failure stays on its card.
  *
- * @spec openspec/changes/wizard-sample-cards/specs/setup-wizard/spec.md
+ * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md
  */
 
 import { mount } from '@vue/test-utils'

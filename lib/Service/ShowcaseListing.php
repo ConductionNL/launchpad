@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+ * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use ZipArchive;
  * wins, then its base language (`en` for `en_GB`), then the manifest's own
  * texts, so a showcase without translations reads as it always did.
  *
- * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+ * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
  */
 final class ShowcaseListing {
 	/**
@@ -58,7 +58,7 @@ final class ShowcaseListing {
 	 *
 	 * @return array<int, string> The ordered ids.
 	 *
-	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	public function order(array $bundled, array $samples): array {
 		$first = array_values(array: array_intersect($samples, $bundled));
@@ -74,7 +74,7 @@ final class ShowcaseListing {
 	 *
 	 * @return array{name:string, description:string} The texts.
 	 *
-	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	public function texts(array $manifest, string $fallbackName): array {
 		$texts = [
@@ -101,7 +101,7 @@ final class ShowcaseListing {
 	 *
 	 * @return array{dashboardCount:int, widgetCount:int} The counts; zero when unreadable.
 	 *
-	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	public function counts(string $zipPath): array {
 		$counts = ['dashboardCount' => 0, 'widgetCount' => 0];

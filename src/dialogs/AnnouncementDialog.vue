@@ -4,16 +4,17 @@
 -->
 
 <template>
-	<!-- announcements-managed-in-settings D2: `inline` draws the form as a
-	     section of the Announcements tab instead of a dialog. -->
-	<component
-		:is="inline ? 'section' : 'NcModal'"
-		:class="inline ? 'announcement-editor-section' : 'launchpad-modal'"
-		v-bind="inline ? {} : { size: 'large', name: heading }"
-		@close="$emit('close')">
-		<div class="announcement-editor" data-test="announcement-editor">
-			<h2>{{ heading }}</h2>
-
+	<!-- Board LpAankondigingBewerken (REQ-ANN-006): the form in the dialog
+	     shell over the Announcements tab, the form at the left and "This is
+	     how it looks" at the right. -->
+	<CnDialog
+		:name="heading"
+		:kicker="t('launchpad', 'Announcements')"
+		size="large"
+		class="announcement-dialog"
+		data-test="announcement-editor"
+		@closing="$emit('close')">
+		<div class="announcement-editor">
 			<div class="announcement-editor__columns">
 				<form
 					id="announcement-editor-form"
@@ -131,22 +132,12 @@
 				{{ error }}
 			</p>
 
-			<!-- REQ-ANN-006: Cancel and one primary action, Schedule (Publish
-			     when Publish on is empty or past). -->
+		</div>
+		<!-- REQ-ANN-006: End now and Delete at the left for a stored
+		     announcement; Cancel and the primary action at the right. -->
+		<template #footer>
 			<div class="announcement-editor__actions">
-				<NcButton variant="tertiary" :disabled="busy" data-test="editor-cancel" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="busy || form.title.trim() === ''"
-					data-test="editor-publish"
-					@click="submit">
-					{{ scheduled ? t('launchpad', 'Schedule') : t('launchpad', 'Publish') }}
-				</NcButton>
-				<!-- Board LpAankondiging: a stored announcement is ended and
-				     deleted from its own form, not from the list. -->
-				<template v-if="inline && announcement && announcement.uuid">
+				<div v-if="announcement && announcement.uuid" class="announcement-editor__actions-start">
 					<NcButton
 						v-if="isActive"
 						variant="secondary"
@@ -162,14 +153,24 @@
 						@click="$emit('delete')">
 						{{ t('launchpad', 'Delete') }}
 					</NcButton>
-				</template>
+				</div>
+				<NcButton variant="tertiary" :disabled="busy" data-test="editor-cancel" @click="$emit('close')">
+					{{ t('launchpad', 'Cancel') }}
+				</NcButton>
+				<NcButton
+					variant="primary"
+					:disabled="busy || form.title.trim() === ''"
+					data-test="editor-publish"
+					@click="submit">
+					{{ primaryLabel }}
+				</NcButton>
 			</div>
-		</div>
-	</component>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { NcModal } from '@conduction/nextcloud-vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
@@ -350,12 +351,14 @@ export function groupChoices(groups, chosen) {
 }
 
 /**
- * AnnouncementEditorModal — one dialog as board LpAankondiging draws it: the
- * form on the left, "This is how it looks" on the right, a live preview of
+ * AnnouncementDialog: the announcement form in the dialog shell, as board
+ * LpAankondigingBewerken draws it (kicker Announcements): the form on the left, "This is how it looks" on the right, a live preview of
  * the same card or banner readers get that follows every field without
  * saving, with the number of people the targeting reaches and "Preview as"
- * one person (REQ-ANN-004). It ends with Cancel and one primary action:
- * Schedule, or Publish when Publish on is empty or past (REQ-ANN-006). A
+ * one person (REQ-ANN-004). Its footer holds Cancel and one primary action:
+ * Save for a stored announcement, else Schedule, or Publish when Publish on
+ * is empty or past; a stored one has End now and Delete at the left
+ * (REQ-ANN-006). A
  * news item can ask for a read confirmation before a date; the preview then
  * shows "I have read this" and "Confirm before <date>" (REQ-ANN-007).
  *
@@ -366,17 +369,11 @@ export function groupChoices(groups, chosen) {
  * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
  */
 export default {
-	name: 'AnnouncementEditorModal',
+	name: 'AnnouncementDialog',
 
-	components: { AnnouncementCard, NcButton, NcCheckboxRadioSwitch, NcModal, NcSelect, NcTextArea, NcTextField, NoticeBanner },
+	components: { AnnouncementCard, CnDialog, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField, NoticeBanner },
 
 	props: {
-		/** Draw the form as a section of the Announcements tab, not a dialog. */
-		inline: {
-			type: Boolean,
-			default: false,
-		},
-
 		/** A stored announcement to edit; null writes a new one. */
 		announcement: {
 			type: Object,
@@ -421,6 +418,20 @@ export default {
 		 */
 		heading() {
 			return this.announcement ? t('launchpad', 'Edit announcement') : t('launchpad', 'New announcement')
+		},
+
+		/**
+		 * The footer's primary action: Save for a stored announcement,
+		 * Schedule when Publish on is in the future, else Publish.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		primaryLabel() {
+			if (this.announcement && this.announcement.uuid) {
+				return t('launchpad', 'Save')
+			}
+			return this.scheduled ? t('launchpad', 'Schedule') : t('launchpad', 'Publish')
 		},
 
 		/**
@@ -636,11 +647,18 @@ export default {
 </script>
 
 <style scoped>
+/* Board LpAankondigingBewerken: 960px wide, form left, preview right. The
+   shell's board look sizes its frame from --cn-dialog-width. */
+.announcement-dialog :deep(.modal-container) {
+	--cn-dialog-width: 960px;
+	width: 960px;
+	max-width: calc(100vw - 32px);
+}
+
 .announcement-editor {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 16px;
 }
 
 .announcement-editor__columns {
@@ -744,15 +762,23 @@ export default {
 
 .announcement-editor__actions {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 8px;
+	width: 100%;
+}
+
+.announcement-editor__actions-start {
+	display: flex;
+	gap: 8px;
+	margin-inline-end: auto;
 }
 
 .announcement-editor__error {
 	color: var(--color-error-text, var(--color-error));
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
 	.announcement-editor__columns,
 	.announcement-editor__times {
 		grid-template-columns: 1fr;

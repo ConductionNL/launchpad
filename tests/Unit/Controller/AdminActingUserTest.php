@@ -21,15 +21,11 @@ namespace OCA\LaunchPad\Tests\Unit\Controller;
 
 use OCA\LaunchPad\Controller\AdminBulkController;
 use OCA\LaunchPad\Controller\AdminCleanupController;
-use OCA\LaunchPad\Controller\AdminOrgNavigationController;
 use OCA\LaunchPad\Controller\CleanupSources;
-use OCA\LaunchPad\Controller\OrgNavigationSources;
-use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\CleanupResult;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\BulkOperationService;
 use OCA\LaunchPad\Service\Cleanup\CategoryRegistryService;
-use OCA\LaunchPad\Service\OrgNavigationService;
 use OCA\LaunchPad\Service\OrphanedDataCleanupService;
 use OCA\LaunchPad\Service\RequestGuard;
 use OCP\IGroupManager;
@@ -37,8 +33,6 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
-use Psr\Log\NullLogger;
 
 /**
  * The endpoints that act on the session user's behalf hand the services that
@@ -47,10 +41,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\LaunchPad\Controller\AdminBulkController
  * @covers \OCA\LaunchPad\Controller\AdminCleanupController
- * @covers \OCA\LaunchPad\Controller\AdminOrgNavigationController
  * @uses \OCA\LaunchPad\Controller\CleanupSources
- * @uses \OCA\LaunchPad\Controller\OrgNavigationSources
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
  * @uses \OCA\LaunchPad\Controller\RespondsWithErrors
  * @uses \OCA\LaunchPad\Service\RequestGuard
  */
@@ -145,50 +136,4 @@ class AdminActingUserTest extends TestCase {
 		$this->assertSame(200, $controller->purge()->getStatus());
 	}
 
-	/**
-	 * The org navigation is filtered by the session user's groups.
-	 *
-	 * @return void
-	 */
-	public function testOrgNavigationFiltersForTheSessionUser(): void {
-		$service = $this->createMock(OrgNavigationService::class);
-		$service->method('getTree')->willReturn([['id' => 'n1']]);
-		$service->expects($this->once())->method('filterTreeByUserGroups')->with([['id' => 'n1']], 'alice')->willReturn([]);
-
-		$response = $this->orgNavigation(service: $service, uid: 'alice')->getOrgNavigation();
-
-		$this->assertSame(200, $response->getStatus());
-	}
-
-	/**
-	 * An anonymous caller is refused before the language is looked at.
-	 *
-	 * @return void
-	 */
-	public function testAnonymousWithAnInvalidLanguageIsRefusedFirst(): void {
-		$service = $this->createMock(OrgNavigationService::class);
-		$service->expects($this->never())->method('getTree');
-
-		$response = $this->orgNavigation(service: $service, uid: null)->getOrgNavigation(lang: 'not-a-language');
-
-		$this->assertSame(401, $response->getStatus());
-		$this->assertSame(['error' => 'Not authenticated'], $response->getData());
-	}
-
-	/**
-	 * The org navigation controller over the given service.
-	 *
-	 * @param OrgNavigationService $service The navigation service.
-	 * @param string|null          $uid     The session user.
-	 *
-	 * @return AdminOrgNavigationController The controller.
-	 */
-	private function orgNavigation(OrgNavigationService $service, ?string $uid): AdminOrgNavigationController {
-		return new AdminOrgNavigationController(
-			request: $this->forgedRequest(),
-			sources: new OrgNavigationSources(service: $service, settings: $this->createMock(AdminSettingMapper::class)),
-			guard: $this->guard(uid: $uid),
-			responseHelper: new ResponseHelper(logger: new NullLogger()),
-		);
-	}
 }

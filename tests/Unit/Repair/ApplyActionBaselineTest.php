@@ -448,8 +448,8 @@ class ApplyActionBaselineTest extends TestCase {
 	}//end testAnInstanceAtV6LetsTheOwnerChangeAndRemoveRules()
 
 	/**
-	 * An instance at v7 lets every user read the organisation menu and its
-	 * place from v8; writing it stays admin-only.
+	 * An instance at v7 lets every user read the organisation menu
+	 * from v8; writing it stays admin-only.
 	 *
 	 * @return void
 	 */
@@ -457,7 +457,6 @@ class ApplyActionBaselineTest extends TestCase {
 		$this->appConfig->method('getValueInt')->willReturn(7);
 		$this->actionAuth->method('getMatrix')->willReturn([
 			'admin-org-navigation.get-org-navigation' => ['admin'],
-			'admin-org-navigation.get-position' => ['admin'],
 			'tile.create' => ['admin'],
 		]);
 
@@ -471,7 +470,6 @@ class ApplyActionBaselineTest extends TestCase {
 		$this->step->run($this->output);
 
 		$this->assertContains(needle: ActionAuthService::GROUP_ALL_USERS, haystack: $written['admin-org-navigation.get-org-navigation']);
-		$this->assertContains(needle: ActionAuthService::GROUP_ALL_USERS, haystack: $written['admin-org-navigation.get-position']);
 		$this->assertSame(expected: ['admin'], actual: $written['tile.create'], message: 'v8 adds only its own actions');
 	}//end testAnInstanceAtV7LetsUsersReadTheOrganisationMenu()
 

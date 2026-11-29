@@ -126,8 +126,6 @@ describe('api: plain calls', () => {
 		['getMetadataFields', [], 'get', [`${B}/api/admin/metadata-fields`]],
 		['getDashboardMetadata', ['u'], 'get', [`${B}/api/dashboards/u/metadata`]],
 		['updateDashboardMetadata', ['u', { k: 'v' }], 'put', [`${B}/api/dashboards/u/metadata`, { metadata: { k: 'v' } }]],
-		['getOrgNavigationPosition', [], 'get', [`${B}/api/admin/org-navigation/position`]],
-		['updateOrgNavigationPosition', ['top'], 'put', [`${B}/api/admin/org-navigation/position`, { position: 'top' }]],
 		['listDemoShowcases', [], 'get', [`${B}/api/admin/demo-showcases`]],
 		['uninstallDemoShowcase', ['d 1'], 'delete', [`${B}/api/admin/demo-showcases/d%201`]],
 		['getTiles', [], 'get', [`${B}/api/tiles`]],
@@ -282,28 +280,15 @@ describe('api: optional parameters', () => {
 		})
 	})
 
-	it('the org navigation editor reads its own endpoint (REQ-ONAV-007)', () => {
-		api.getEditableOrgNavigation('en')
-		api.getEditableOrgNavigation()
-		expect(axios.get.mock.calls).toEqual([
-			[`${B}/api/admin/org-navigation/editor`, { params: { lang: 'en' } }],
-			[`${B}/api/admin/org-navigation/editor`, { params: { lang: 'nl' } }],
-		])
-	})
+	/** @spec openspec/changes/menu-widget/tasks.md#task-6 */
+	it('reads where the organisation menu went from the 410 answer', async () => {
+		axios.get.mockResolvedValueOnce({ status: 410, data: { dashboardUuid: 'd-1', dashboardName: 'Today', dashboardSlug: 'today' } })
 
-	it('org navigation defaults to Dutch', () => {
-		api.getOrgNavigation()
-		api.getOrgNavigation('en')
-		api.updateOrgNavigation([{ id: 1 }])
-		expect(axios.get.mock.calls).toEqual([
-			[`${B}/api/admin/org-navigation`, { params: { lang: 'nl' } }],
-			[`${B}/api/admin/org-navigation`, { params: { lang: 'en' } }],
-		])
-		expect(axios.put).toHaveBeenCalledWith(
-			`${B}/api/admin/org-navigation`,
-			{ tree: [{ id: 1 }] },
-			{ params: { lang: 'nl' } },
-		)
+		await expect(api.getOrgMenuDashboard()).resolves.toEqual({ dashboardUuid: 'd-1', dashboardName: 'Today', dashboardSlug: 'today' })
+		const [url, options] = axios.get.mock.calls[0]
+		expect(url).toBe(`${B}/api/admin/org-navigation`)
+		expect(options.validateStatus(410)).toBe(true)
+		expect(options.validateStatus(200)).toBe(false)
 	})
 
 	it('bulk operations send their uuids with dry-run defaults', () => {

@@ -330,6 +330,31 @@ class OrgNavigationService {
 	}//end decodeFile()
 
 	/**
+	 * Keep a language's tree aside once it became a Menu widget: the file
+	 * is copied to `{lang}.migrated.json` and the original removed, so the
+	 * migration never runs twice for it and nothing is lost (REQ-MENU-013).
+	 * A language without a file is left alone.
+	 *
+	 * @param string $language Language code.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 */
+	public function archiveTree(string $language): void {
+		$name = $this->fileNameFor(language: $this->normaliseLanguage(language: $language));
+		try {
+			$folder = $this->appData->getFolder(name: self::FOLDER);
+			$file   = $folder->getFile(name: $name);
+		} catch (NotFoundException) {
+			return;
+		}
+
+		$folder->newFile(name: str_replace(search: '.json', replace: '.migrated.json', subject: $name), content: $file->getContent());
+		$file->delete();
+	}//end archiveTree()
+
+	/**
 	 * Get the org-navigation folder, creating it if it does not exist.
 	 *
 	 * @return ISimpleFolder The folder.

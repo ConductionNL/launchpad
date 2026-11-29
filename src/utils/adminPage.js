@@ -21,9 +21,9 @@ export const ANNOUNCEMENTS_TAB = 'announcements'
 
 /**
  * The tabs, in the boards' order (LpBeheer*): General, Announcements,
- * Templates, Roles and rights, Sharing, Security, Organisation menu, Kiosk,
- * Versions and analytics, Controls, Demo data, Group dashboards, Detail
- * fields, Profile fields.
+ * Templates, Roles and rights, Sharing, Security, Kiosk, Versions and
+ * analytics, Controls, Demo data, Group dashboards, Detail fields, Profile
+ * fields.
  *
  * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
  * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
@@ -35,7 +35,6 @@ export const ADMIN_TABS = [
 	'roles-permissions',
 	'sharing',
 	'security',
-	'org-navigation',
 	'kiosk',
 	'versions-analytics',
 	'controls',
@@ -56,6 +55,7 @@ export const FOLDED_ADMIN_TABS = Object.freeze({
 	'search-shortcuts': 'general',
 	communities: 'group-dashboards',
 	'app-catalogue': 'security',
+	'org-navigation': 'general',
 })
 
 /**

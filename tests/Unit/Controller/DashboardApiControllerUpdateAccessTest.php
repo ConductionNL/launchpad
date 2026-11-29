@@ -109,6 +109,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @param string|null                  $metadataAllowed The only user allowed metadata edits, $allowed when null.
 	 * @param bool                         $mayDelete Whether deleting dashboards is allowed.
 	 * @param DraftSaveService|null        $draftSave The draft save (REQ-EDIT-002), none when null.
+	 * @param \OCA\LaunchPad\Service\DashboardPublicationService|null $publication The publication service, none when null.
 	 *
 	 * @return DashboardApiController
 	 */
@@ -122,7 +123,8 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		?\Exception $serviceRefusal=null,
 		?string $metadataAllowed=null,
 		bool $mayDelete=true,
-		?DraftSaveService $draftSave=null
+		?DraftSaveService $draftSave=null,
+		?\OCA\LaunchPad\Service\DashboardPublicationService $publication=null
 	): DashboardApiController {
 		$user = null;
 		if ($sessionUid !== null) {
@@ -188,7 +190,11 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 
 		return new DashboardApiController(
 			request: $request,
-			services: new DashboardApiServices(dashboardService: $service, widgets: new DashboardApiWidgets(draftSave: $draftSave, fields: $this->fields)),
+			services: new DashboardApiServices(
+				dashboardService: $service,
+				widgets: new DashboardApiWidgets(draftSave: $draftSave, fields: $this->fields),
+				publication: $publication
+			),
 			access: new DashboardApiAccess(permissionService: $permissions, history: new DashboardApiHistory(
 				treeService: $this->createMock(DashboardTreeService::class),
 				versionService: $versions,
@@ -587,4 +593,99 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		$this->assertSame(expected: 5, actual: $response->getData()['placements'][0]['id']);
 	}//end testARefusedOrConflictingDraftAnswers403Or409()
+
+	/**
+	 * A real publication service over doubles: femke owns dashboard 7, version 15 is its newest.
+	 *
+	 * @param Dashboard $dashboard The dashboard the mapper finds.
+	 *
+	 * @return \OCA\LaunchPad\Service\DashboardPublicationService
+	 */
+	private function publication(Dashboard $dashboard): \OCA\LaunchPad\Service\DashboardPublicationService {
+		$version = new \OCA\LaunchPad\Db\DashboardVersion();
+		$version->setId(15);
+		$version->setVersionNumber(15);
+		$versions = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardVersionMapper::class);
+		$versions->method('findLatestByDashboard')->willReturn([$version]);
+		$versions->method('findById')->willReturn($version);
+		$versions->method('update')->willReturnArgument(0);
+		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards->method('find')->willReturn($dashboard);
+		$dashboards->method('update')->willReturnArgument(0);
+		$groups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+		$audience = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardAudience::class);
+		$audience->method('hasReaders')->willReturn(true);
+
+		return new \OCA\LaunchPad\Service\DashboardPublicationService(
+			dashboards: $dashboards,
+			versions: $versions,
+			versioning: $this->createMock(originalClassName: DashboardVersionService::class),
+			guard: new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $groups, dashboards: $dashboards),
+			audience: $audience,
+			payload: new \OCA\LaunchPad\Service\PublicationPayload(users: $this->createMock(originalClassName: \OCP\IUserManager::class))
+		);
+	}//end publication()
+
+	/**
+	 * Save and publish by someone who may save but not publish is refused as one: 403, nothing saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 */
+	public function testSaveAndPublishByAMemberIsRefusedAsOne(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setUserId('femke');
+		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave->expects($this->never())->method('save');
+
+		$response = $this->controller(
+			sessionUid: 'alice',
+			userId: 'alice',
+			body: ['draft' => true, 'publish' => true],
+			draftSave: $draftSave,
+			publication: $this->publication(dashboard: $dashboard)
+		)->update(7, placements: [['id' => 1, 'gridY' => 2]]);
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+	}//end testSaveAndPublishByAMemberIsRefusedAsOne()
+
+	/**
+	 * Save and publish by the owner carries the publish step into the save; the step publishes the new version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+	 */
+	public function testSaveAndPublishPublishesTheSavedVersion(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('intranet');
+		$dashboard->setUserId('alice');
+		$steps = [];
+		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave->expects($this->exactly(count: 2))->method('save')
+			->willReturnCallback(static function ($draft) use (&$steps, $dashboard): array {
+				$steps[] = $draft->afterVersion;
+				return ['dashboard' => $dashboard, 'placements' => []];
+			});
+		$publication = $this->publication(dashboard: $dashboard);
+
+		foreach ([true, false] as $publish) {
+			$this->controller(
+				sessionUid: 'alice',
+				userId: 'alice',
+				body: ['draft' => true, 'publish' => $publish],
+				draftSave: $draftSave,
+				publication: $publication
+			)->update(7, placements: []);
+		}
+
+		$version = new \OCA\LaunchPad\Db\DashboardVersion();
+		$version->setId(15);
+		$steps[1](dashboard: $dashboard, version: $version);
+		$this->assertNull(actual: $dashboard->getPublishedVersionId());
+		$steps[0](dashboard: $dashboard, version: $version);
+		$this->assertSame(expected: 15, actual: $dashboard->getPublishedVersionId());
+	}//end testSaveAndPublishPublishesTheSavedVersion()
 }//end class

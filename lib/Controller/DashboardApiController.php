@@ -290,11 +290,18 @@ class DashboardApiController extends Controller {
 			$sharedBy = $dashboard->getUserId();
 		}
 
+		$view = $this->payloads()->forCaller(
+			dashboard: $dashboard,
+			placements: $result['placements'],
+			permissionLevel: (string)$result['permissionLevel'],
+			userId: (string)$this->context->userId
+		);
+
 		return $this->context->responseHelper->success(
 			data: [
-				'dashboard' => $dashboard->jsonSerialize(),
+				'dashboard' => $view['fields'] + $dashboard->jsonSerialize(),
 				'placements' => $this->renderedPlacements(
-					placements: $result['placements'],
+					placements: $view['placements'],
 					permissionLevel: (string)$result['permissionLevel']
 				),
 				'permissionLevel' => $result['permissionLevel'],

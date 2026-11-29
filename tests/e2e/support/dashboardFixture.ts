@@ -113,6 +113,7 @@ export async function removeSeededDashboard(
  * `POST /api/dashboard` places the default bundle (three tiles and a files
  * widget) on every dashboard a person creates. A spec that counts or compares
  * placements starts from an empty grid by calling this right after creating.
+ * The title widget stays: it belongs to the dashboard and cannot be removed.
  *
  * @param api a context that may edit the dashboard.
  * @param dashboardId the dashboard.
@@ -122,8 +123,8 @@ export async function clearSeededWidgets(api: APIRequestContext, dashboardId: nu
 	const res = await api.get(`${DASHBOARDS}/${dashboardId}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number }>
-	for (const placement of placements) {
+	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number, widgetId?: string }>
+	for (const placement of placements.filter((p) => p.widgetId !== 'title')) {
 		const removed = await api.delete(`/index.php/apps/launchpad/api/widgets/${placement.id}`)
 		expect(removed.status(), await removed.text()).toBeLessThan(300)
 	}

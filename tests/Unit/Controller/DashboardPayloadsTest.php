@@ -298,4 +298,38 @@ class DashboardPayloadsTest extends TestCase {
 			}
 		}
 	}//end testAReaderGetsThePublishedVersion()
+
+	/**
+	 * REQ-PUB-003: opening a dashboard by its id gives a reader the published
+	 * version and someone who may change it the working copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function testForCallerGivesAReaderThePublishedVersion(): void {
+		$working   = $this->createMock(originalClassName: WidgetPlacement::class);
+		$published = $this->createMock(originalClassName: WidgetPlacement::class);
+		$reader    = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->method('forViewer')->willReturn([$published]);
+		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Published name']);
+		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$guardGroups->method('isAdmin')->willReturn(false);
+		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
+		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, publication: $publication, reader: $reader),
+			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth)
+		);
+		$dashboard = $this->dashboard(uuid: 'g', userId: 'bob');
+
+		$asReader = $payloads->forCaller(dashboard: $dashboard, placements: [$working], permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice');
+		self::assertSame(expected: [$published], actual: $asReader['placements']);
+		self::assertSame(expected: ['name' => 'Published name'], actual: $asReader['fields']);
+
+		$asEditor = $payloads->forCaller(dashboard: $dashboard, placements: [$working], permissionLevel: 'full', userId: 'alice');
+		self::assertSame(expected: [$working], actual: $asEditor['placements']);
+		self::assertSame(expected: [], actual: $asEditor['fields']);
+	}//end testForCallerGivesAReaderThePublishedVersion()
 }//end class

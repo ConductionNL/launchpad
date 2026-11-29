@@ -33,7 +33,7 @@
 			</p>
 
 			<section class="app-catalogue-tab__section" data-testid="app-catalogue-requests">
-				<h4>{{ t('launchpad', 'Open requests') }}</h4>
+				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Open requests') }}</h3>
 				<p v-if="requests.length === 0" class="app-catalogue-tab__empty">
 					{{ t('launchpad', 'There are no open requests.') }}
 				</p>
@@ -84,7 +84,7 @@
 			</section>
 
 			<section class="app-catalogue-tab__section" data-testid="app-catalogue-entries">
-				<h4>{{ t('launchpad', 'Approved apps') }}</h4>
+				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Approved apps') }}</h3>
 				<p v-if="apps.length === 0" class="app-catalogue-tab__empty">
 					{{ t('launchpad', 'The catalogue is empty.') }}
 				</p>
@@ -127,7 +127,7 @@
 				class="app-catalogue-tab__form"
 				data-testid="app-catalogue-form"
 				@submit.prevent="save">
-				<h4>{{ formTitle }}</h4>
+				<h3 class="app-catalogue-tab__heading">{{ formTitle }}</h3>
 				<NcTextField
 					v-model="form.name"
 					:label="t('launchpad', 'Name')"
@@ -175,7 +175,7 @@
 			</form>
 
 			<section class="app-catalogue-tab__section" data-testid="app-catalogue-manager">
-				<h4>{{ t('launchpad', 'Who decides on requests') }}</h4>
+				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Who decides on requests') }}</h3>
 				<p class="app-catalogue-tab__empty">
 					{{
 						t(
@@ -563,11 +563,16 @@ export default {
 </script>
 
 <style scoped>
+.app-catalogue-tab__heading {
+	margin: 8px 0 4px;
+	font-size: var(--default-font-size);
+	font-weight: bold;
+}
+
 .app-catalogue-tab {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-width: 760px;
 }
 
 .app-catalogue-tab__section,

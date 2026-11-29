@@ -27,7 +27,7 @@ use OCP\IAppConfig;
 /**
  * Names the reason of a refused feed: the mode, the list or the egress guard.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 final class BlockedSiteReason {
 	/**
@@ -52,7 +52,7 @@ final class BlockedSiteReason {
 	 *
 	 * @return array{host: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::mayReachPrivate is a stateless read of the escape hatch.
 	 */

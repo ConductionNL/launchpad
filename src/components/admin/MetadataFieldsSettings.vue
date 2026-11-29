@@ -153,7 +153,7 @@ import { api } from '../../services/api.js'
  * options, is shown as it answers.
  *
  * @spec openspec/specs/dashboard-metadata-fields/spec.md
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 export default {
 	name: 'MetadataFieldsSettings',
@@ -186,7 +186,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<string>} The table's column headings, as the board draws them.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		columns() {
 			return [
@@ -200,7 +200,7 @@ export default {
 
 		/**
 		 * @return {string} The question of the remove confirmation.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		removeQuestion() {
 			return t('launchpad', 'Remove the detail field "{label}"? Dashboards no longer show it.', { label: this.removing?.label ?? '' })
@@ -264,7 +264,7 @@ export default {
 		 * The typed label; the key follows it until the key is typed.
 		 *
 		 * @param {string} value The label.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		setLabel(value) {
 			this.form.label = value
@@ -275,7 +275,7 @@ export default {
 
 		/**
 		 * @param {string} value The typed key.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		setKey(value) {
 			this.keyTyped = true
@@ -337,7 +337,7 @@ export default {
 		 *
 		 * @param {object} patch Label, required and, for a select, options.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async saveEdit(patch) {
 			this.saving = true
@@ -355,7 +355,7 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037 */
+		/** @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037 */
 		closeEdit() {
 			this.editing = null
 			this.dialogError = ''

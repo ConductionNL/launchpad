@@ -114,7 +114,7 @@ class HealthPingController extends Controller {
 	 *
 	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`; `reason` names why a host is refused.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
 	 */

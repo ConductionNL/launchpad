@@ -154,7 +154,7 @@ export function placeField(fields, index, field) {
  * a field store the list at once; Remove asks first.
  *
  * @spec openspec/specs/people-widget/spec.md
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 export default {
 	name: 'ProfileFieldsTab',
@@ -178,7 +178,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<string>} The table's column headings, as the board draws them.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		columns() {
 			return [
@@ -193,7 +193,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the add form has what the server needs.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		newFieldComplete() {
 			return isCompleteField(this.newField)
@@ -201,7 +201,7 @@ export default {
 
 		/**
 		 * @return {string} The question of the remove confirmation.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		removeQuestion() {
 			const field = this.fields[this.removeIndex]
@@ -227,7 +227,7 @@ export default {
 		/**
 		 * @param {string} type The field type.
 		 * @return {string} Its label.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		typeLabel(type) {
 			return { text: t('launchpad', 'Text'), tags: t('launchpad', 'Tags'), date: t('launchpad', 'Date') }[type] ?? type
@@ -236,7 +236,7 @@ export default {
 		/**
 		 * @param {object} field The field.
 		 * @return {string} Who fills it, with the LDAP attribute.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		sourceLabel(field) {
 			return field.source === 'ldap'
@@ -247,7 +247,7 @@ export default {
 		/**
 		 * @param {string} visibility The stored visibility.
 		 * @return {string} Who may see the field.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		visibilityLabel(visibility) {
 			return visibility === 'groups' ? t('launchpad', 'Same group') : t('launchpad', 'Everyone')
@@ -256,7 +256,7 @@ export default {
 		/**
 		 * @param {object} field The field.
 		 * @return {string} How the people widget uses it, as one line.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		widgetUse(field) {
 			const uses = []
@@ -299,7 +299,7 @@ export default {
 		/**
 		 * Add the new field at the end and store the list at once.
 		 *
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async add() {
 			if (this.fields.length >= MAX_FIELDS || !this.newFieldComplete) {
@@ -313,7 +313,7 @@ export default {
 
 		/**
 		 * @param {object} field The edited field from the dialog.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async saveEdit(field) {
 			this.dialogError = await this.store(placeField(this.fields, this.editIndex, field))
@@ -322,7 +322,7 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037 */
+		/** @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037 */
 		closeEdit() {
 			this.editIndex = null
 			this.dialogError = ''
@@ -331,7 +331,7 @@ export default {
 		/**
 		 * Remove the asked-for field and store the list at once.
 		 *
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async confirmRemove() {
 			const index = this.removeIndex

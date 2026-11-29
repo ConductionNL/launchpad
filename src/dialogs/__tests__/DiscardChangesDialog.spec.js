@@ -5,7 +5,7 @@
  * The discard prompt over a form dialog: Discard closes the form, Keep
  * editing and the close button return to it.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
  */
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'

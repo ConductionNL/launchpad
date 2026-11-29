@@ -432,7 +432,7 @@ export default {
 		 * Schedule when Publish on is in the future, else Publish.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		primaryLabel() {
 			if (this.announcement && this.announcement.uuid) {
@@ -571,7 +571,7 @@ export default {
 		 * ask first whether to discard them (REQ-ANN-006).
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		requestClose() {
 			if (this.busy) {

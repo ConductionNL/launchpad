@@ -55,7 +55,7 @@ class UrlSafetyValidator {
 	 * @return bool True when the URL passes all checks.
 	 *
 	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function isSafe(string $url): bool {
 		$parts = parse_url(url: $url);

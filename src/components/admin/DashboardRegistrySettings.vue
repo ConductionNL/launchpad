@@ -277,6 +277,8 @@ export default {
 
 .registry-settings__actions {
 	display: flex;
+	flex-direction: row-reverse;
+	justify-content: flex-start;
 	gap: 8px;
 }
 </style>

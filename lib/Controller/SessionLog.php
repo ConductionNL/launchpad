@@ -158,7 +158,7 @@ class SessionLog {
 	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`.
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function validationResponse(array $errors, ?string $reason=null): JSONResponse {
 		$data = ['valid' => ($errors === []), 'errors' => $errors];

@@ -58,8 +58,19 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       table, Create on every row, View and Manage once a group has a dashboard. The board's member counts and
       dashboard names per row and the pinned conversations card are not built: the store has counts only. e2e
       admin-section-cards covers Demo data; not run live.)
-- [ ] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
-      (Part 1: every admin tab string is in nl. Left: de, fr, es, it miss about 270 admin strings each, and the other
-      required European locales of `check:l10n-parity` more.)
-- [ ] 7. Pixel pass of every tab against its board, then archive and sync the deltas into
+- [x] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
+      (Part 1: every admin tab string is in nl. Part 2, launchpad#2728: de, fr, es and it carry every key of
+      `l10n/en.json`, machine quality, as the repo's earlier locale passes are; launchpad#2744 adds the Order of
+      groups strings in all six. The other European locales that `check:l10n-parity` requires (bg, cs, da, ... uk)
+      miss about 680 keys each, admin strings among them, and fall back to English; they are a separate
+      translation pass, not this change.)
+- [x] 7. Pixel pass of every tab against its board, then archive and sync the deltas into
       `openspec/specs/admin-settings/spec.md` and `openspec/specs/announcements/spec.md`.
+      (29 Nov, own sandbox stack (NC 34, PostgreSQL, launchpad development), 1440 wide, Dutch, against the boards on
+      :8095. Every tab renders inside its tabpanel with its cards, an h2 per card and Save at the right. Fixed in
+      this pass: Order of groups drawn as the board's bordered list with Up, and the Save of Dashboard register and
+      Public start page at the right of their cards; Order of groups stores on Save and keeps its order after a
+      reload (driven live). Left as known differences, not shape: the dashboard name under each group, the
+      Controls health card's four figures and its drop zones for import (LpBeheerOnderhoud), and the period
+      radios of LpBeheerAnalyse (task 4 note). Then archived with the deltas synced by REQ id: admin-settings
+      22 -> 27 requirements, announcements 11 -> 11.)

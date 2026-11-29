@@ -30,7 +30,6 @@
 				@dragstart="onDragStart($event, id, 'active', index)"
 				@dragover.prevent="onItemDragOver($event, index, 'active')"
 				@drop.prevent.stop="onItemDrop($event, index, 'active')">
-				<span class="group-priority__handle" aria-hidden="true">⋮⋮</span>
 				<span class="group-priority__position">{{ index + 1 }} ·</span>
 				<span class="group-priority__label">{{ displayName(id) }}<span
 					v-if="isStale(id)"
@@ -75,7 +74,6 @@
 				class="group-priority__item group-priority__item--inactive"
 				:data-test-id="id"
 				@dragstart="onDragStart($event, id, 'inactive', null)">
-				<span class="group-priority__handle" aria-hidden="true">⋮⋮</span>
 				<span class="group-priority__label">{{ displayName(id) }}</span>
 				<NcButton
 					variant="tertiary"
@@ -190,7 +188,7 @@ export default {
 		 * Whether the order differs from the stored one.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md
 		 */
 		dirty() {
 			return this.active.join('\n') !== this.savedActive.join('\n')
@@ -396,7 +394,7 @@ export default {
 		 * Move an active group one place up (the board's Up button).
 		 *
 		 * @param {number} index The group's place in the active list.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md
 		 */
 		moveUp(index) {
 			if (index <= 0 || index >= this.active.length) return
@@ -481,13 +479,16 @@ export default {
 	display: flex;
 	flex-direction: column;
 	min-height: 44px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 8px);
+	overflow: hidden;
 }
 
 .group-priority__item {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 6px 0;
+	padding: 8px 12px;
 	border-bottom: 1px solid var(--color-border);
 	background: var(--color-main-background);
 	cursor: grab;
@@ -498,8 +499,9 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.group-priority__position {
-	color: var(--color-text-maxcontrast);
+.group-priority__position,
+.group-priority__label {
+	font-weight: 600;
 }
 
 .group-priority__divider {
@@ -521,6 +523,10 @@ export default {
 	margin-top: 16px;
 }
 
+.group-priority__item:last-child {
+	border-bottom: 0;
+}
+
 .group-priority__item:active {
 	cursor: grabbing;
 }
@@ -528,11 +534,6 @@ export default {
 .group-priority__item--stale {
 	opacity: 0.7;
 	border-inline-start: 3px solid var(--color-warning, #c93);
-}
-
-.group-priority__handle {
-	color: var(--color-text-maxcontrast);
-	font-weight: bold;
 }
 
 .group-priority__label {

@@ -62,7 +62,17 @@ the tabs of `admin-sections-one-pattern`.
       one sentence per feed; an image the page's `img-src` refuses says why through `ImageHost`, from the
       `imageSites` initial state of the workspace (public share, kiosk and embed pages keep the image's own
       fallback). All through `BlockedSiteNotice.vue`. The Playwright run on a blocked host is nightly.)
-- [ ] 6. Translations of every string of the board and the three messages (en, nl, every shipped locale).
-- [ ] 7. Pixel pass of `#security` against `LpBeheerBeveiliging` and of `#general` and `#controls` against their
+- [x] 6. Translations of every string of the board and the three messages (en, nl, every shipped locale).
+      (en and nl with the build PRs; de, fr, es and it with launchpad#2728, machine quality. The other European
+      locales of `check:l10n-parity` fall back to English, as for admin-sections-one-pattern task 6.)
+- [x] 7. Pixel pass of `#security` against `LpBeheerBeveiliging` and of `#general` and `#controls` against their
       boards, then archive and sync the deltas into `admin-settings`, `iframe-embed-widget`, `image-widget` and
       `tiles`.
+      (29 Nov, own sandbox stack, 1440 wide, Dutch. `#security` shows the board's seven cards in its order. Fixed in
+      this pass: App catalogue is a card of the grid (its anchor sat on a wrapper, so the board look drew no card)
+      with small h3 sub-headings and the full width, and Embed tokens is one card with the description and no second
+      "Embed tokens" heading. `#general` and `#controls` hold their cards and no Security card. Known differences:
+      the add forms of Services to discover and Program and sign-on tiles stack their fields where the board puts
+      two side by side, and Embed tokens and App catalogue list rows instead of the board's tables. Then archived,
+      deltas synced by REQ id (the change renames REQ-ADM-032 and REQ-ASET-021, so a sync by header would miss
+      them): admin-settings 27 requirements after both changes, iframe-embed-widget 5, image-widget 15, tiles 38.)

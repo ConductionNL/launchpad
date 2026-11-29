@@ -5,7 +5,7 @@
 
 <template>
 	<section class="embed-token-manager" data-test="embed-token-manager">
-		<h3>{{ t('launchpad', 'Embed tokens') }}</h3>
+		<h3 v-if="!hideHeading">{{ t('launchpad', 'Embed tokens') }}</h3>
 
 		<NcNoteCard v-if="issued" type="warning" data-test="embed-token-issued">
 			<p>{{ t('launchpad', 'Copy this token now. It is shown only once and cannot be retrieved later; keep it safe.') }}</p>
@@ -177,6 +177,12 @@ export default {
 		defaults: {
 			type: Object,
 			default: () => ({}),
+		},
+
+		/** Where the card around it already says Embed tokens (Security tab). */
+		hideHeading: {
+			type: Boolean,
+			default: false,
 		},
 	},
 

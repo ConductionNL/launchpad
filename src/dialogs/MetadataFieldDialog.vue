@@ -62,7 +62,7 @@ import { FIELD_DIALOG_PROPS } from './fieldDialogProps.js'
  * copy of the field until Save and emits only what may change, so Cancel
  * leaves the row as it was.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 export default {
 	name: 'MetadataFieldDialog',
@@ -90,7 +90,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the field's type takes options.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		takesOptions() {
 			return this.field.type === 'select' || this.field.type === 'multi-select'
@@ -103,7 +103,7 @@ export default {
 		/**
 		 * Emit the changed attributes in the shape the update endpoint takes.
 		 *
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		save() {
 			const patch = {

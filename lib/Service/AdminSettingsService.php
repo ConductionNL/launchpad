@@ -192,7 +192,7 @@ class AdminSettingsService {
 	 *
 	 * @return string `all`, `none` or `list`.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	private function allowedSitesMode(): string {
 		if ($this->appConfig === null) {

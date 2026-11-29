@@ -147,7 +147,7 @@ export function keyFromLabel(label) {
  * LpBeheerProfielvelden ("New profile field") and the edit dialog draw them.
  * The parent owns the field; every change is emitted as a new object.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 export default {
 	name: 'ProfileFieldForm',
@@ -179,7 +179,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{id: string, label: string}>} The field types.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		typeOptions() {
 			return [
@@ -191,7 +191,7 @@ export default {
 
 		/**
 		 * @return {Array<{id: string, label: string}>} Who fills the field.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		sourceOptions() {
 			return [
@@ -202,7 +202,7 @@ export default {
 
 		/**
 		 * @return {Array<{id: string, label: string}>} Who may see the field.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		visibilityOptions() {
 			return [
@@ -219,7 +219,7 @@ export default {
 		 * @param {Array<{id: string}>} options The options of a select.
 		 * @param {string} id The stored value.
 		 * @return {object|null} The option for the value.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		option(options, id) {
 			return options.find((entry) => entry.id === id) ?? null
@@ -232,7 +232,7 @@ export default {
 		 * @param {string} name The property.
 		 * @param {string|boolean} value Its new value.
 		 * @return {void}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		set(name, value) {
 			const next = { ...this.modelValue, [name]: value }
@@ -244,7 +244,7 @@ export default {
 
 		/**
 		 * @param {string} value The typed label.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		setLabel(value) {
 			const next = { ...this.modelValue, label: value }
@@ -256,7 +256,7 @@ export default {
 
 		/**
 		 * @param {string} value The typed key.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		setKey(value) {
 			this.keyTyped = true

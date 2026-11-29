@@ -185,7 +185,7 @@ describe('AppCatalogueTab', () => {
 		)
 
 		await button(wrapper, 'Approve').trigger('click')
-		expect(wrapper.find('[data-testid="app-catalogue-form"] h4').text()).toBe('Approve request')
+		expect(wrapper.find('[data-testid="app-catalogue-form"] h3').text()).toBe('Approve request')
 		expect(field(wrapper, 'Name').element.value).toBe('Kaartviewer')
 		await field(wrapper, 'Web address').setValue('https://kaart.example.nl')
 		await wrapper.find('[data-testid="app-catalogue-form"]').trigger('submit')

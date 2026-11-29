@@ -1977,6 +1977,8 @@ OC.L10N.register(
     "Search results" : "Resultados de búsqueda",
     "{app}, outage since {time}" : "{app}, caída desde las {time}",
     "Own colour" : "Color propio",
+    "Own tile colour" : "Color propio del mosaico",
+    "Own text colour" : "Color propio del texto",
     "Primary, dark" : "Primario, oscuro",
     "Accent" : "Acento",
     "Accent, dark" : "Acento, oscuro",

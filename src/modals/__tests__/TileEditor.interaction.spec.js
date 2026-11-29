@@ -83,9 +83,8 @@ describe('TileEditor form bindings', () => {
 
 	it('writes the own colour and the text colour back into the form and the preview', async () => {
 		const wrapper = mountEditor()
-		const [background] = wrapper.findAllComponents({ name: 'NcColorPicker' })
-
-		background.vm.$emit('update:modelValue', '#123456')
+		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
+		await wrapper.find('[data-testid="tile-editor-tile-picker"]').setValue('#123456')
 		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
 		await flushPromises()
 
@@ -178,12 +177,16 @@ describe('TileEditor theme colours (REQ-ICT-004)', () => {
 		await wrapper.find('[data-test="tile-editor-swatch--sc-primary"]').trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('--sc-primary')
 		expect(wrapper.find('.tile-preview').attributes('style')).toContain('var(--sc-primary')
-		// The hex pickers make way for the token.
-		expect(wrapper.findAllComponents({ name: 'NcColorPicker' })).toHaveLength(0)
+		// The own colour's picker and field make way for the token.
+		expect(wrapper.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(false)
 
 		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('')
-		expect(wrapper.findAllComponents({ name: 'NcColorPicker' })).toHaveLength(1)
+		// The picker sits on the radio's row, beside its hex field.
+		const own = wrapper.find('[data-testid="tile-editor-tile-own"]')
+		expect(own.find('[data-test="tile-editor-swatch-own"]').exists()).toBe(true)
+		expect(own.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(true)
+		expect(own.find('input.text-field[data-label="Own tile colour"]').exists()).toBe(true)
 	})
 
 	it('seeds a stored token and ignores one that is not a token', async () => {

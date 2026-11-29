@@ -720,6 +720,41 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end testGetEffectiveDashboardHonoursStartDashboardForGroupDashboard()
 
 	/**
+	 * Given the caller's visible list, the start dashboard resolves from
+	 * it and the visible dashboards are not read again.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList(): void {
+		$showcase = $this->makeDashboard(
+			uuid: 'uuid-showcase',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID
+		);
+		$showcase->setId(4242);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->stubPrefs(default: 'uuid-showcase', active: '');
+
+		$expected = [
+			'dashboard' => $showcase,
+			'placements' => [],
+			'permissionLevel' => 'view',
+		];
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->dashResolver
+			->method('buildResult')
+			->with(dashboard: $showcase, placements: [])
+			->willReturn($expected);
+
+		$result = $this->service->getEffectiveDashboard(
+			userId: 'alice',
+			visible: [['dashboard' => $showcase, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame($expected, $result);
+	}//end testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList()
+
+	/**
 	 * Wire both preference keys.
 	 *
 	 * @param string $default The pinned default UUID.

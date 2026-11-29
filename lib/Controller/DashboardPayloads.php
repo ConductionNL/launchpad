@@ -78,7 +78,7 @@ class DashboardPayloads {
 
 		return [
 			'visible' => $this->visibleList(userId: $userId, items: $visible),
-			'active' => $this->active(userId: $userId, opening: $opening),
+			'active' => $this->active(userId: $userId, opening: $opening, visible: $visible),
 		];
 	}//end firstLoad()
 
@@ -127,16 +127,18 @@ class DashboardPayloads {
 	 * @param string     $userId  The caller's uid.
 	 * @param array|null $opening The dashboard the address names (dashboard, placements,
 	 *                            permissionLevel), or null for the effective dashboard.
+	 * @param array|null $visible The caller's visible dashboards when the caller has them
+	 *                            already, so resolving the effective one reads them no second time.
 	 *
 	 * @return array|null The envelope, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
-	public function active(string $userId, ?array $opening=null): ?array {
+	public function active(string $userId, ?array $opening=null, ?array $visible=null): ?array {
 		$result = $opening;
 		if ($result === null || ($result['dashboard'] ?? null) instanceof Dashboard === false || isset($result['placements']) === false) {
-			$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId);
+			$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId, visible: $visible);
 		}
 
 		if ($result === null) {

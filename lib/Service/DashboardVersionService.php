@@ -1001,8 +1001,10 @@ class DashboardVersionService {
 	 *
 	 * @return WidgetPlacement|null The hydrated entity, or null when the entry
 	 *                              cannot be inserted and must be skipped.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
-	private function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
+	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
 		// A snapshot placement with no widget id cannot be inserted — the
 		// column is NOT NULL and has no default. Skip it loudly instead of
 		// letting the DB turn it into a 500.

@@ -31,6 +31,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
+use OCA\LaunchPad\Service\PlacementReader;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -50,6 +51,7 @@ class EmbedRenderService {
 	 * @param TenantThemeService      $themes     The tenant themes.
 	 * @param ScopeEnforcementService $scopes     The scope decisions.
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
+	 * @param PlacementReader|null    $reader     The published version (publication-is-a-version REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
@@ -57,6 +59,7 @@ class EmbedRenderService {
 		private readonly TenantThemeService $themes,
 		private readonly ScopeEnforcementService $scopes,
 		private readonly ?ConditionalServiceInterface $visibility = null,
+		private readonly ?PlacementReader $reader = null,
 	) {
 	}//end __construct()
 
@@ -205,11 +208,13 @@ class EmbedRenderService {
 
 		return $this->envelope(token: $token, requestFilters: $requestFilters) + [
 			'subjectType' => 'dashboard',
-			'dashboard'   => $dashboard->jsonSerialize(),
+			'dashboard'   => ($this->reader?->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false) ?? [])
+				+ $dashboard->jsonSerialize(),
 			'placements'  => $this->forVisitor(
 				placements: array_map(
 					static fn ($placement): array => $placement->jsonSerialize(),
-					$this->widgets->findByDashboardId(dashboardId: (int)$dashboard->getId())
+					$this->reader?->forViewer(dashboard: $dashboard, mayChange: false)
+						?? $this->widgets->findByDashboardId(dashboardId: (int)$dashboard->getId())
 				)
 			),
 		];

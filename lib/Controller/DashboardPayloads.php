@@ -152,10 +152,19 @@ class DashboardPayloads {
 			$sharedBy = $dashboard->getUserId();
 		}
 
+		// REQ-PUB-003: a reader gets the published version, an editor the working copy.
+		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: (string)$result['permissionLevel'], userId: $userId);
+		$placements = $result['placements'];
+		$fields     = [];
+		if ($this->services->reader !== null && $mayChange === false) {
+			$placements = $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false);
+			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
+		}
+
 		return [
-			'dashboard' => $this->dashboardJson(dashboard: $dashboard, userId: $userId),
+			'dashboard' => $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
 			'placements' => $this->renderedPlacements(
-				placements: $result['placements'],
+				placements: $placements,
 				permissionLevel: (string)$result['permissionLevel'],
 				userId: $userId
 			),
@@ -206,6 +215,26 @@ class DashboardPayloads {
 			canEdit: $permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY
 		);
 	}//end renderedPlacements()
+
+	/**
+	 * Whether the user may change the dashboard: more than view rights, or
+	 * the right to publish it (owner, administrator).
+	 *
+	 * @param Dashboard $dashboard       The dashboard.
+	 * @param string    $permissionLevel The user's rights on it.
+	 * @param string    $userId          The user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	private function mayChange(Dashboard $dashboard, string $permissionLevel, string $userId): bool {
+		if ($permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY) {
+			return true;
+		}
+
+		return $this->services->publication?->guard->mayPublish(dashboard: $dashboard, actorUserId: $userId) ?? true;
+	}//end mayChange()
 
 	/**
 	 * The dashboard payload with its publication fields: the published, draft

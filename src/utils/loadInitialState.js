@@ -85,6 +85,9 @@ const PAGE_KEYS = {
 		// this request come from an office network. Optional key: a server
 		// without the setter leaves every tile on its main address.
 		onOfficeNetwork: false,
+		// admin-security-tab REQ-ASET-023: what image widgets may load from,
+		// `{mode, hosts}`. Optional key; null keeps the image's own fallback.
+		imageSites: null,
 		// engagement-communities REQ-COMM-004: whether Talk is enabled for the
 		// viewer. Optional key; `false` makes the Communities widget explain
 		// that Talk is needed instead of calling it.
@@ -323,6 +326,21 @@ export function takeRuntimeManifest() {
  */
 export function isOnOfficeNetwork() {
 	return readKey('onOfficeNetwork', false) === true
+}
+
+/**
+ * What image widgets may load from: the allowed websites mode and the hosts
+ * with purpose Embed; null when the page does not say.
+ *
+ * @return {{mode: string, hosts: string[]}|null}
+ * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+ */
+export function imageSites() {
+	const sites = readKey('imageSites', null)
+	if (!sites || typeof sites.mode !== 'string' || !Array.isArray(sites.hosts)) {
+		return null
+	}
+	return sites
 }
 
 /**

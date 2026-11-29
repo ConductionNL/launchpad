@@ -12,6 +12,17 @@
 			{{ failedBadgeLabel }}
 		</div>
 
+		<template v-if="!loading">
+			<BlockedSiteNotice
+				v-for="feed in blocked"
+				:key="feed.host + feed.reason"
+				class="news-widget__blocked"
+				:reason="feed.reason"
+				:url="feed.host"
+				:icon-size="20"
+				purpose="fetch" />
+		</template>
+
 		<div v-if="loading" class="news-widget__state news-widget__state--loading">
 			{{ t('launchpad', 'Loading news…') }}
 		</div>
@@ -23,7 +34,7 @@
 		</div>
 
 		<div
-			v-else-if="items.length === 0"
+			v-else-if="items.length === 0 && blocked.length === 0"
 			class="news-widget__state news-widget__state--empty">
 			<RssIcon class="news-widget__state-icon" :size="32" />
 			{{
@@ -150,6 +161,7 @@ import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import RssIcon from 'vue-material-design-icons/Rss.vue'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	OBJECT_PROP,
@@ -262,6 +274,7 @@ export default {
 	name: 'NewsWidget',
 
 	components: {
+		BlockedSiteNotice,
 		ChevronLeft,
 		ChevronRight,
 		NcButton,
@@ -288,6 +301,7 @@ export default {
 			items: [],
 			failedCount: 0,
 			failedUrls: [],
+			blocked: [],
 			loading: false,
 			hasError: false,
 			// REQ-DWMS-008: the row filter is view state only. Never saved,
@@ -492,6 +506,7 @@ export default {
 				this.failedUrls = Array.isArray(data.failedUrls)
 					? data.failedUrls
 					: []
+				this.blocked = Array.isArray(data.blocked) ? data.blocked : []
 			} catch {
 				this.hasError = true
 				this.items = []

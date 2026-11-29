@@ -205,3 +205,22 @@ describe('NewsWidget clicks and dates', () => {
 		expect(wrapper.text()).toContain('Council meeting moved')
 	})
 })
+
+describe('NewsWidget — REQ-ASET-023 a refused feed says why', () => {
+	it('shows the notice for a refused feed in place of the empty state', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				items: [],
+				feedsFailed: 1,
+				failedUrls: ['https://news.example.net/rss'],
+				blocked: [{ host: 'news.example.net', reason: 'blocked-none' }],
+			},
+		})
+		const wrapper = mountWidget({ feedUrls: ['https://news.example.net/rss'] })
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="blocked-site-notice"]').text())
+			.toContain('Your organisation allows no websites in widgets')
+		expect(wrapper.find('.news-widget__state--empty').exists()).toBe(false)
+	})
+})

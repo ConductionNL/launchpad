@@ -15,6 +15,13 @@
 			<span>{{ t('launchpad', 'Loading…') }}</span>
 		</div>
 
+		<BlockedSiteNotice
+			v-else-if="blockedSite"
+			class="live-tile-widget__state"
+			:reason="reading.reason"
+			:url="reading.host || ''"
+			purpose="fetch" />
+
 		<div
 			v-else-if="unavailable"
 			class="live-tile-widget__state live-tile-widget__state--unavailable">
@@ -127,6 +134,8 @@ import {
 	OBJECT_PROP,
 } from '../../../constants/propDefinitions.js'
 import { fetchLiveTileValue } from '../../../services/liveTileClient.js'
+import { blockedReason } from '../../../utils/allowedSites.js'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import { knownColour } from '../../../utils/liveTilePreview.js'
 import { loadPlacementReading } from '../../../utils/placementReading.js'
 
@@ -160,6 +169,7 @@ export default {
 	name: 'LiveTileWidget',
 
 	components: {
+		BlockedSiteNotice,
 		NcLoadingIcon,
 		AlertCircleOutline,
 		CloudOffOutline,
@@ -251,6 +261,17 @@ export default {
 		 */
 		unavailable() {
 			return this.content?.sourceMode === 'connector' && this.noValue
+		},
+
+		/**
+		 * Whether the server refused the tile's website (REQ-ASET-023); the
+		 * tile then says why instead of showing a value or an error.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 */
+		blockedSite() {
+			return blockedReason(this.reading) !== ''
 		},
 
 		/**

@@ -234,9 +234,22 @@ class LiveTileService {
 	 * @param integer             $placementId The widget placement id.
 	 * @param array<string,mixed> $config      The placement's resolved config.
 	 *
-	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`.
+	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`, plus `reason` and `host` for a refused website.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	private function valueFor(int $placementId, array $config): array {
+		$url = $this->directUrlOf(config: $config);
+		$listRefusal = null;
+		if ($url !== '') {
+			$listRefusal = $this->refusalOf(url: $url);
+		}
+
+		if ($listRefusal !== null) {
+			$this->reportRefusedHost();
+			return $this->blockedShape(reason: $listRefusal, url: $url, config: $config);
+		}
+
 		$cacheKey = $this->buildCacheKey(placementId: $placementId, config: $config);
 		$cache = $this->getCache();
 		$cached = $this->readCache(cache: $cache, cacheKey: $cacheKey);
@@ -246,6 +259,18 @@ class LiveTileService {
 
 		$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
 		if ($fresh === null) {
+			$private = null;
+			if ($url !== '') {
+				$private = (new EgressGuard())->refusal(
+					url: $url,
+					reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+				);
+			}
+
+			if ($private !== null) {
+				return $this->blockedShape(reason: $private, url: $url, config: $config);
+			}
+
 			return $this->staleOrEmpty(cached: $cached, config: $config);
 		}
 
@@ -313,6 +338,41 @@ class LiveTileService {
 
 		return $age >= 0 && $age < $this->refreshOf(config: $config);
 	}//end isFresh()
+
+	/**
+	 * The direct URL of a tile in `url` mode with an http(s) address; '' otherwise.
+	 *
+	 * @param array<string,mixed> $config The placement's resolved config.
+	 *
+	 * @return string The URL, or ''.
+	 */
+	private function directUrlOf(array $config): string {
+		$url = trim(string: (string)($config['url'] ?? ''));
+		if ((string)($config['sourceMode'] ?? 'url') !== 'url' || HostAllowList::hasHttpScheme(url: $url) === false) {
+			return '';
+		}
+
+		return $url;
+	}//end directUrlOf()
+
+	/**
+	 * The empty shape with the reason the website is refused and its host
+	 * (REQ-ASET-023); no value of a refused website is served, cached or not.
+	 *
+	 * @param string              $reason `blocked-none`, `blocked-list` or `blocked-private`.
+	 * @param string              $url    The refused URL.
+	 * @param array<string,mixed> $config The placement's resolved config.
+	 *
+	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale, reason, host}`.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	private function blockedShape(string $reason, string $url, array $config): array {
+		return $this->staleOrEmpty(cached: null, config: $config) + [
+			'reason' => $reason,
+			'host'   => (string)parse_url(url: $url, component: PHP_URL_HOST),
+		];
+	}//end blockedShape()
 
 	/**
 	 * Answer when the fetch failed: the previous value flagged stale, or
@@ -933,6 +993,33 @@ class LiveTileService {
 	}//end badgeShape()
 
 	/**
+	 * Why the mode and the list refuse a URL (REQ-ASET-023), or null when
+	 * they allow it.
+	 *
+	 * @param string $url The URL to check.
+	 *
+	 * @return string|null `blocked-none`, `blocked-list`, `blocked-private`, or null.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	public function refusalOf(string $url): ?string {
+		return $this->allowList()->refusal(url: $url);
+	}//end refusalOf()
+
+	/**
+	 * The allow-list of this widget: its own key and the allowed websites with purpose fetch.
+	 *
+	 * @return HostAllowList
+	 */
+	private function allowList(): HostAllowList {
+		return new HostAllowList(
+			appConfig: $this->settings->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_FETCH
+		);
+	}//end allowList()
+
+	/**
 	 * Check a URL's host against `livetile_allowed_hosts` and the allowed websites with
 	 * purpose fetch (REQ-ASET-021). FAIL-CLOSED: an
 	 * empty, missing, or unparseable allow-list permits NO host — the
@@ -945,12 +1032,7 @@ class LiveTileService {
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
 	private function isHostAllowed(string $url): bool {
-		$allowList = new HostAllowList(
-			appConfig: $this->settings->appConfig,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
-			purpose: AllowedSitesService::PURPOSE_FETCH
-		);
-		return $allowList->permits(url: $url);
+		return $this->allowList()->permits(url: $url);
 	}//end isHostAllowed()
 
 	/**

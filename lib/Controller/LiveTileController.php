@@ -140,7 +140,9 @@ class LiveTileController extends Controller {
 	 * allow-list, fail-closed). Performs NO fetch — only the allow-list
 	 * / capability-probe checks that `resolveForPlacement()` would apply.
 	 *
-	 * @return JSONResponse `{valid: bool, errors: string[]}`.
+	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`; `reason` names why a host is refused.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 *
 	 * @spec openspec/specs/live-data-tile-widget/spec.md
 	 */
@@ -156,7 +158,11 @@ class LiveTileController extends Controller {
 		}
 
 		$errors = $this->liveTileService->validateSourceConfig(config: $config);
+		$reason = null;
+		if (in_array(needle: 'host_not_allowed', haystack: $errors, strict: true) === true) {
+			$reason = $this->liveTileService->refusalOf(url: trim(string: (string) ($config['url'] ?? '')));
+		}
 
-		return $this->session->validationResponse(errors: $errors);
+		return $this->session->validationResponse(errors: $errors, reason: $reason);
 	}//end validateSource()
 }//end class

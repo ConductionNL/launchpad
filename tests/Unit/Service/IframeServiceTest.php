@@ -130,7 +130,7 @@ class IframeServiceTest extends TestCase {
 		$result = $this->service->checkFramable(url: 'https://evil.test/x');
 
 		$this->assertFalse($result['framable']);
-		$this->assertSame('host_not_allowed', $result['reason']);
+		$this->assertSame('blocked-list', $result['reason']);
 	}//end testFramableFalseWhenHostNotAllowed_NoFetch()
 
 	/**

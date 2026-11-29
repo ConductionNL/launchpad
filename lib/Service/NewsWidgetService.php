@@ -474,10 +474,12 @@ class NewsWidgetService {
 	 * @return array{
 	 *     items: array<int, array<string, mixed>>,
 	 *     feedsFailed: int,
-	 *     failedUrls: array<int, string>
+	 *     failedUrls: array<int, string>,
+	 *     blocked?: array<int, array{host: string, reason: string}>
 	 * }
 	 *
 	 * @spec openspec/specs/news-widget/spec.md
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function fetchAndMergeFeeds(array $feedUrls, int $limit = 10): array {
 		if ($feedUrls === []) {
@@ -486,13 +488,42 @@ class NewsWidgetService {
 
 		$collected = $this->collectFeedItems(feedUrls: $feedUrls);
 
-		return [
+		$result = [
 			'items' => $this->rankItems(items: $collected['items'], limit: $limit),
 			'feedsFailed' => count(value: $collected['failedUrls']),
 			// No array_values(): failedUrls is already a list.
 			'failedUrls' => $collected['failedUrls'],
 		];
+		$blocked = $this->blockedFeeds(failedUrls: $collected['failedUrls']);
+		if ($blocked !== []) {
+			$result['blocked'] = $blocked;
+		}
+
+		return $result;
 	}//end fetchAndMergeFeeds()
+
+	/**
+	 * The failed feeds that the mode, the list or the egress guard refused,
+	 * each with its host and reason (REQ-ASET-023).
+	 *
+	 * @param array<int, string> $failedUrls The feeds that failed.
+	 *
+	 * @return array<int, array{host: string, reason: string}>
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	private function blockedFeeds(array $failedUrls): array {
+		$reasons = new BlockedSiteReason(appConfig: $this->appConfig);
+		$blocked = [];
+		foreach ($failedUrls as $url) {
+			$entry = $reasons->of(url: $url, listPasses: $this->checkAllowList(url: $url));
+			if ($entry !== null) {
+				$blocked[] = $entry;
+			}
+		}
+
+		return $blocked;
+	}//end blockedFeeds()
 
 	/**
 	 * Fetch and parse every feed URL in order, tolerating failures.

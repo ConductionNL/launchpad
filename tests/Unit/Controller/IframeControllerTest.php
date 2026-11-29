@@ -98,11 +98,12 @@ class IframeControllerTest extends TestCase {
 		$config = ['url' => 'https://evil.example.net/', 'title' => 'Evil'];
 		$this->request->method('getParam')->with('config')->willReturn($config);
 		$this->iframeService->method('validateConfig')->with($config)->willReturn(['host_not_allowed']);
+		$this->iframeService->method('refusalOf')->with(url: 'https://evil.example.net/')->willReturn(value: 'blocked-list');
 
 		$response = $this->controller->validateUrl();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['valid' => false, 'errors' => ['host_not_allowed']], $response->getData());
+		$this->assertSame(['valid' => false, 'errors' => ['host_not_allowed'], 'reason' => 'blocked-list'], $response->getData());
 	}//end testValidateUrlReturnsErrorsForDisallowedHost()
 
 	public function testValidateUrlTreatsNonArrayConfigAsEmpty(): void {

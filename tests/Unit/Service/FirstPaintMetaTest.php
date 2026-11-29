@@ -188,4 +188,21 @@ class FirstPaintMetaTest extends TestCase {
 		$header['height']             = 1;
 		$this->assertSame(expected: '', actual: FirstPaintMeta::titleSubline(header: $header, lines: $lines));
 	}//end testTheTitleSubline()
+
+	/**
+	 * The kind chip shows in description mode from two rows high only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 */
+	public function testTheTitleChip(): void {
+		$header = ['height' => 2, 'content' => ['subline' => 'description']];
+
+		$this->assertSame(expected: 'Personal dashboard', actual: FirstPaintMeta::titleChip(header: $header, kind: 'Personal dashboard'));
+		$header['height'] = 1;
+		$this->assertSame(expected: '', actual: FirstPaintMeta::titleChip(header: $header, kind: 'Personal dashboard'));
+		$header = ['height' => 2, 'content' => ['subline' => 'greeting']];
+		$this->assertSame(expected: '', actual: FirstPaintMeta::titleChip(header: $header, kind: 'Personal dashboard'));
+	}//end testTheTitleChip()
 }//end class

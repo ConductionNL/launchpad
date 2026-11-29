@@ -18,18 +18,24 @@ export const HEADER_ACTIONS_CLASS = 'launchpad-header-actions'
 /** Class of the actions slot in a dashboard's page title row (DashboardPageHeader). */
 export const PAGE_HEADER_DOCK_CLASS = 'launchpad-page-header__dock'
 
+/** Class of the actions slot in the title widget (TitleWidget). */
+export const TITLE_WIDGET_DOCK_CLASS = 'launchpad-title-widget-dock'
+
 /** The greeting row the controls dock into. */
 const GROUND_HEADER_SELECTOR = '.cn-header-widget--ground'
 
 /**
- * Find (or create) the element inside the greeting row that holds the
- * controls. Without a greeting row, or while editing (the row is then a
- * draggable grid item), the controls go into the page title row when the
- * page has one, and float otherwise (null).
+ * Find (or create) the element that holds the controls: the title widget's
+ * own slot at its top right when the dashboard has one (board
+ * LpTitelWidget), else an element inside the greeting row. While editing
+ * (the title or row is then a draggable grid item), or without either, the
+ * controls go into the page title row when the page has one, and float
+ * otherwise (null).
  * Removes an actions element that is no longer used, so the row lays out
  * as before when the controls float.
  *
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+ * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
  * @param {Element|null} container The dashboard grid container.
  * @param {boolean} isEditMode Whether the dashboard is being edited.
  * @return {HTMLElement|null} The element to teleport the controls into.
@@ -38,11 +44,15 @@ export function resolveHeaderActionsTarget(container, isEditMode) {
 	if (!container) {
 		return null
 	}
-	const header = container.querySelector(GROUND_HEADER_SELECTOR)
+	const title = isEditMode ? null : container.querySelector('.' + TITLE_WIDGET_DOCK_CLASS)
+	const header = title ? null : container.querySelector(GROUND_HEADER_SELECTOR)
 	for (const stale of container.querySelectorAll('.' + HEADER_ACTIONS_CLASS)) {
 		if (isEditMode || stale.parentElement !== header) {
 			stale.remove()
 		}
+	}
+	if (title) {
+		return title
 	}
 	if (!header || isEditMode) {
 		return container.querySelector('.' + PAGE_HEADER_DOCK_CLASS)

@@ -113,7 +113,7 @@ test('the printed page leaves out the top bar and the More menu', async ({ brows
 	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
 	try {
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		const header = page.getByTestId('dashboard-page-header')
+		const header = page.getByTestId('title-widget-actions')
 		const title = page.locator('h1:not(.hidden-visually)')
 		await expect(title).toHaveText(NAME, { timeout: 30_000 })
 		await page.emulateMedia({ media: 'print' })

@@ -127,7 +127,7 @@ test('the dashboard has no Dashboards panel and its header keeps only More', asy
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 		await expect(page.locator('.dashboard-switcher-sidebar')).toHaveCount(0)
 		await expect(page.getByTestId('dashboard-download')).toHaveCount(0)
-		await expect(page.getByTestId('dashboard-page-header').locator('button:visible')).toHaveCount(1)
+		await expect(page.getByTestId('title-widget-actions').locator('button:visible')).toHaveCount(1)
 	} finally {
 		await context.close()
 	}

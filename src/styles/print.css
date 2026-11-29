@@ -13,6 +13,7 @@
 	#body-user #header,
 	.app-navigation,
 	.launchpad-page-header__dock,
+	.launchpad-title-widget-dock,
 	.launchpad-print-hide {
 		display: none !important;
 	}

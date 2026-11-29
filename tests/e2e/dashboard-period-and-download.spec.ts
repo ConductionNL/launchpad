@@ -243,11 +243,11 @@ async function recordPrints(page: Page): Promise<void> {
  *
  * @param page the reader's page.
  * @param name the dashboard name.
- * @return the header row.
+ * @return the controls in the title widget (REQ-TTL-007).
  */
 async function headerOf(page: Page, name: string): Promise<Locator> {
 	await expect(page.locator('h1:not(.hidden-visually)')).toHaveText(name, { timeout: 45_000 })
-	return page.getByTestId('dashboard-page-header')
+	return page.getByTestId('title-widget-actions')
 }
 
 /**

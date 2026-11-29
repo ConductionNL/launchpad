@@ -357,10 +357,12 @@ describe('LaunchpadMoreMenu', () => {
 		})
 		const create = wrapper.find('[data-testid="launchpad-more-menu-item-new-dashboard"]')
 		const less = wrapper.find('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-		expect(create.classes()).toEqual(expect.arrayContaining(['lp-more-menu__foot', 'lp-more-menu__foot--first', 'lp-more-menu__item--primary']))
+		expect(create.classes()).toEqual(expect.arrayContaining(['lp-more-menu__foot', 'lp-more-menu__foot--first', 'lp-more-menu__item--brand']))
 		expect(less.classes()).toContain('lp-more-menu__foot')
 		expect(less.classes()).not.toContain('lp-more-menu__foot--first')
-		expect(less.classes()).not.toContain('lp-more-menu__item--primary')
+		expect(less.classes()).not.toContain('lp-more-menu__item--brand')
+		// A theme rule (button[class*='primary'] *) turns such a button's label white.
+		expect(create.classes().some((name) => name.includes('primary'))).toBe(false)
 		// The dashboard rows above are no foot rows.
 		expect(wrapper.find('[data-testid="launchpad-more-menu-item-dashboard-1"]').classes()).not.toContain('lp-more-menu__foot')
 		wrapper.unmount()

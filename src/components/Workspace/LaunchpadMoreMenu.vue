@@ -127,7 +127,7 @@
 						class="lp-more-menu__foot"
 						:class="{
 							'lp-more-menu__foot--first': index === 0,
-							'lp-more-menu__item--primary': item.id === 'new-dashboard',
+							'lp-more-menu__item--brand': item.id === 'new-dashboard',
 						}"
 						:aria-expanded="item.keepOpen ? String(item.expanded === true) : undefined"
 						@click="choose($event, item)" />
@@ -711,7 +711,9 @@ export default {
 	border-top: 1px solid var(--color-border) !important;
 }
 
-.lp-more-menu__item--primary:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+/* Not "--primary": a theme rule colours every child of a button whose class
+   contains "primary" in the primary text colour (white), which hid this label. */
+.lp-more-menu__item--brand:not(#lp-more-menu-a):not(#lp-more-menu-b) {
 	color: var(--color-primary-element) !important;
 	font-weight: 600 !important;
 }

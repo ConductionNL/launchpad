@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Dan id-dashboard huwa fil-veduta tal-iskrin u jista' jintwera biss.",
+    "This dashboard was shared with you to view." : "Dan id-dashboard inqasam miegħek biex tarah.",
+    "Your administrator has pinned this dashboard." : "L-amministratur tiegħek waħħal dan id-dashboard.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Dan huwa dashboard tal-grupp. Il-maniġers tal-grupp biss jistgħu jibdluh. Agħmel kopja biex toħloq il-verżjoni tiegħek.",
     "Delete announcement" : "Ħassar l-avviż",
     "Delete template" : "Ħassar il-mudell",
     "Sign in to see this" : "Idħol biex tara dan",

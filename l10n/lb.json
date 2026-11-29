@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Dëst Dashboard ass an der Schiermusiicht a kann nëmme gekuckt ginn.",
+        "This dashboard was shared with you to view.": "Dëst Dashboard gouf mat dir gedeelt fir et ze kucken.",
+        "Your administrator has pinned this dashboard.": "Däin Administrateur huet dëst Dashboard fixéiert.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Dëst ass e Gruppen-Dashboard. Nëmmen d'Verwalter vum Grupp kënnen et änneren. Maach eng Kopie fir deng eege Versioun.",
         "Delete announcement": "Matdeelung läschen",
         "Delete template": "Schabloun läschen",
         "Sign in to see this": "Mell dech un, fir dat ze gesinn",

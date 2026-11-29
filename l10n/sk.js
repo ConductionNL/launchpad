@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Tento prehľad je v zobrazení na obrazovke a dá sa iba prezerať.",
+    "This dashboard was shared with you to view." : "Tento prehľad vám bol zdieľaný na prezeranie.",
+    "Your administrator has pinned this dashboard." : "Váš správca tento prehľad pripol.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Toto je skupinový prehľad. Meniť ho môžu iba správcovia skupiny. Vytvorte si kópiu pre vlastnú verziu.",
     "Delete announcement" : "Odstrániť oznámenie",
     "Delete template" : "Odstrániť šablónu",
     "Sign in to see this" : "Prihláste sa, aby ste to videli",

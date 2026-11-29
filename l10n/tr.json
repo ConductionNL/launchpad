@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Bu pano ekran görünümünde ve yalnızca görüntülenebilir.",
+        "This dashboard was shared with you to view.": "Bu pano görüntülemeniz için sizinle paylaşıldı.",
+        "Your administrator has pinned this dashboard.": "Yöneticiniz bu panoyu sabitledi.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Bu bir grup panosu. Yalnızca grubun yöneticileri değiştirebilir. Kendi sürümünüzü oluşturmak için bir kopya alın.",
         "Delete announcement": "Duyuruyu sil",
         "Delete template": "Şablonu sil",
         "Sign in to see this": "Bunu görmek için oturum açın",

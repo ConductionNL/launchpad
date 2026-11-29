@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Dette dashboard er i skærmvisning og kan kun ses.",
+        "This dashboard was shared with you to view.": "Dette dashboard er delt med dig til visning.",
+        "Your administrator has pinned this dashboard.": "Din administrator har fastgjort dette dashboard.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Dette er et gruppedashboard. Kun gruppens administratorer kan ændre det. Lav en kopi for at oprette din egen version.",
         "Delete announcement": "Slet meddelelse",
         "Delete template": "Slet skabelon",
         "Sign in to see this": "Log ind for at se dette",

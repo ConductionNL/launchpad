@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Den här instrumentpanelen är i skärmvy och kan bara visas.",
+        "This dashboard was shared with you to view.": "Den här instrumentpanelen har delats med dig för visning.",
+        "Your administrator has pinned this dashboard.": "Din administratör har fäst den här instrumentpanelen.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Det här är en gruppinstrumentpanel. Endast gruppens förvaltare kan ändra den. Gör en kopia för att skapa din egen version.",
         "Delete announcement": "Ta bort meddelande",
         "Delete template": "Ta bort mall",
         "Sign in to see this": "Logga in för att se detta",

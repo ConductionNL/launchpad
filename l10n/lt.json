@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Ši skydelis yra ekrano rodinyje ir jį galima tik peržiūrėti.",
+        "This dashboard was shared with you to view.": "Šiuo skydeliu su jumis pasidalinta peržiūrai.",
+        "Your administrator has pinned this dashboard.": "Jūsų administratorius prisegė šį skydelį.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Tai grupės skydelis. Jį keisti gali tik grupės valdytojai. Padarykite kopiją, kad sukurtumėte savo versiją.",
         "Delete announcement": "Ištrinti skelbimą",
         "Delete template": "Ištrinti šabloną",
         "Sign in to see this": "Prisijunkite, kad tai pamatytumėte",

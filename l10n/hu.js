@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Ez az irányítópult képernyőnézetben van, és csak megtekinthető.",
+    "This dashboard was shared with you to view." : "Ezt az irányítópultot megtekintésre osztották meg veled.",
+    "Your administrator has pinned this dashboard." : "A rendszergazdád kitűzte ezt az irányítópultot.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Ez egy csoportos irányítópult. Csak a csoport kezelői módosíthatják. Készíts másolatot a saját változatodhoz.",
     "Delete announcement" : "Közlemény törlése",
     "Delete template" : "Sablon törlése",
     "Sign in to see this" : "Jelentkezz be, hogy lásd",

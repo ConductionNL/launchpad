@@ -28,4 +28,4 @@
 - [ ] 4.1 Design agent: redraw launchpad/LpStore with the standard app navigation and without More in the header
 - [ ] 4.2 Design agent: draw the missing pages, LpRapporten (`/reports`, `/reports/dashboards`), LpFlows (`/flows`), LpFlow (`/flows/:id`) and LpFunctiesRoadmap (`/features-roadmap`), each with the standard app navigation
 - [x] 4.3 (thematiq#2331, written, runs in nightly) thematiq: add `/apps/launchpad/store` to the same-shell-every-page e2e page list, so the navigation is measured against `/apps/deck/`
-- [ ] 4.4 Live check on the reference stack: `/apps/launchpad/store` beside `/apps/deck/upcoming`, result in the PR
+- [x] 4.4 Live check on the reference stack: `/apps/launchpad/store` beside `/apps/deck/upcoming`, result in the PR (29 Nov, NC 34 + MariaDB + Redis + APCu, deck 1.18.7: same structure; launchpad's navigation is 263 px vs 300, opaque vs translucent, 40-42 px vs 34 px entries, toggle on the edge vs in the header, all from nextcloud-vue's board look; follows 4.1's LpStore redraw)

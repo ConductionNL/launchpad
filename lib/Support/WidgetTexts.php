@@ -29,6 +29,9 @@ namespace OCA\LaunchPad\Support;
  * Value shape, path walking and resolution of translatable widget texts.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) One place for the text value shape and the path walking every reader of it uses.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The same: the value shape and its path walking stay together.
  */
 final class WidgetTexts {
 	/**
@@ -115,13 +118,292 @@ final class WidgetTexts {
 		$paths = [];
 		foreach ($declared as $type => $list) {
 			if (is_string($type) === true && is_array($list) === true) {
-				$paths[$type] = array_values(array_filter($list, static fn (mixed $p): bool => is_string($p) === true && $p !== ''));
+				$paths[$type] = array_values(array_filter($list, static fn (mixed $path): bool => is_string($path) === true && $path !== ''));
 			}
 		}
 
 		self::$cache[$this->path] = $paths;
 		return $paths;
 	}//end all()
+
+	/**
+	 * One serialised placement with its texts resolved, children of a well
+	 * or a tabs widget included.
+	 *
+	 * @param array<string, mixed> $placement The serialised placement.
+	 * @param string               $language  The reader's language.
+	 * @param string               $primary   The primary language.
+	 *
+	 * @return array<string, mixed> The placement.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	public function resolvePlacement(array $placement, string $language, string $primary): array {
+		foreach (self::COLUMN_FIELDS as $field) {
+			if (array_key_exists($field, $placement) === true && is_array($placement[$field]) === true) {
+				$placement[$field] = self::resolve(value: $placement[$field], language: $language, primary: $primary);
+			}
+		}
+
+		if (is_array($placement['content'] ?? null) === false) {
+			return $placement;
+		}
+
+		$content = self::resolveContent(
+			content: $placement['content'],
+			paths: $this->paths(type: (string)($placement['widgetId'] ?? '')),
+			language: $language,
+			primary: $primary
+		);
+		$placement['content'] = $this->children(content: $content, language: $language, primary: $primary);
+		return $placement;
+	}//end resolvePlacement()
+
+	/**
+	 * The child placements of a well (`placements`) or of each tab
+	 * (`tabs[].placements`), resolved.
+	 *
+	 * @param array<string, mixed> $content  The resolved content.
+	 * @param string               $language The reader's language.
+	 * @param string               $primary  The primary language.
+	 *
+	 * @return array<string, mixed> The content.
+	 */
+	private function children(array $content, string $language, string $primary): array {
+		if (is_array($content['placements'] ?? null) === true) {
+			$content['placements'] = $this->childList(list: $content['placements'], language: $language, primary: $primary);
+		}
+
+		if (is_array($content['tabs'] ?? null) === true) {
+			foreach ($content['tabs'] as $index => $tab) {
+				if (is_array($tab) === true && is_array($tab['placements'] ?? null) === true) {
+					$content['tabs'][$index]['placements'] = $this->childList(list: $tab['placements'], language: $language, primary: $primary);
+				}
+			}
+		}
+
+		return $content;
+	}//end children()
+
+	/**
+	 * A list of child placements, resolved.
+	 *
+	 * @param array<array-key, mixed> $list     The children.
+	 * @param string                  $language The reader's language.
+	 * @param string                  $primary  The primary language.
+	 *
+	 * @return array<array-key, mixed> The children.
+	 */
+	private function childList(array $list, string $language, string $primary): array {
+		foreach ($list as $index => $child) {
+			if (is_array($child) === true) {
+				$list[$index] = $this->resolvePlacement(placement: $child, language: $language, primary: $primary);
+			}
+		}
+
+		return $list;
+	}//end childList()
+
+	/**
+	 * Every leaf the paths reach, keyed by its concrete dot path with array
+	 * indexes (`links.0.label`).
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param list<string>         $paths   The declared paths.
+	 *
+	 * @return array<string, mixed> The leaves by concrete path.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function concreteLeaves(array $content, array $paths): array {
+		$out = [];
+		foreach ($paths as $path) {
+			self::collectConcrete(node: $content, segments: self::segments(path: $path), prefix: '', out: $out);
+		}
+
+		return $out;
+	}//end concreteLeaves()
+
+	/**
+	 * Whether a concrete path exists in the content.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function hasPath(array $content, string $path): bool {
+		$node = $content;
+		foreach (explode('.', $path) as $key) {
+			if (is_array($node) === false || array_key_exists($key, $node) === false) {
+				return false;
+			}
+
+			$node = $node[$key];
+		}
+
+		return true;
+	}//end hasPath()
+
+	/**
+	 * The value at a concrete path, null when it is not there.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function valueAt(array $content, string $path): mixed {
+		$node = $content;
+		foreach (explode('.', $path) as $key) {
+			if (is_array($node) === false || array_key_exists($key, $node) === false) {
+				return null;
+			}
+
+			$node = $node[$key];
+		}
+
+		return $node;
+	}//end valueAt()
+
+	/**
+	 * The content with the value at a concrete path replaced.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 * @param mixed                $value   The value.
+	 *
+	 * @return array<string, mixed> The content.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function setAt(array $content, string $path, mixed $value): array {
+		$keys = explode('.', $path);
+		$head = array_shift($keys);
+		if ($keys === []) {
+			$content[$head] = $value;
+			return $content;
+		}
+
+		$child = $content[$head] ?? [];
+		if (is_array($child) === false) {
+			$child = [];
+		}
+
+		$content[$head] = self::setAt(content: $child, path: implode('.', $keys), value: $value);
+		return $content;
+	}//end setAt()
+
+	/**
+	 * Collect the leaves under a node with their concrete paths.
+	 *
+	 * @param mixed                                $node     The node.
+	 * @param list<array{key: string, each: bool}> $segments The remaining segments.
+	 * @param string                               $prefix   The node's concrete path.
+	 * @param array<string, mixed>                 $out      The leaves so far.
+	 *
+	 * @return void
+	 */
+	private static function collectConcrete(mixed $node, array $segments, string $prefix, array &$out): void {
+		if ($segments === []) {
+			$out[$prefix] = $node;
+			return;
+		}
+
+		if (is_array($node) === false || array_key_exists($segments[0]['key'], $node) === false) {
+			return;
+		}
+
+		$head = array_shift($segments);
+		$path = ltrim($prefix . '.' . $head['key'], '.');
+		$next = $node[$head['key']];
+		if ($head['each'] === false) {
+			self::collectConcrete(node: $next, segments: $segments, prefix: $path, out: $out);
+			return;
+		}
+
+		if (is_array($next) === true && array_is_list($next) === true) {
+			foreach ($next as $index => $item) {
+				self::collectConcrete(node: $item, segments: $segments, prefix: $path . '.' . $index, out: $out);
+			}
+		}
+	}//end collectConcrete()
+
+	/**
+	 * The language maps of a placement's column texts, from their JSON.
+	 *
+	 * @param string|null $json The stored `text_translations`.
+	 *
+	 * @return array<string, array<string, string>> The maps by field.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public static function decodeColumnMaps(?string $json): array {
+		$decoded = null;
+		if ($json !== null && $json !== '') {
+			$decoded = json_decode(json: $json, associative: true);
+		}
+
+		$maps = [];
+		foreach ((array)$decoded as $field => $map) {
+			if (in_array($field, self::COLUMN_FIELDS, true) === true && is_array($map) === true && self::normaliseMap(map: $map) !== []) {
+				$maps[$field] = self::normaliseMap(map: $map);
+			}
+		}
+
+		return $maps;
+	}//end decodeColumnMaps()
+
+	/**
+	 * The JSON of a placement's column text maps, null when there is none.
+	 *
+	 * @param array<string, array<string, string>> $maps The maps by field.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public static function encodeColumnMaps(array $maps): ?string {
+		if ($maps === []) {
+			return null;
+		}
+
+		return (string)json_encode($maps);
+	}//end encodeColumnMaps()
+
+	/**
+	 * A column text as stored: the column value (the primary's, else the
+	 * first filled) and the map to keep, null when the text has only the
+	 * primary value or is a plain string.
+	 *
+	 * @param mixed  $value   A plain string, a language map or null.
+	 * @param string $primary The primary language, '' when unknown.
+	 *
+	 * @return array{0: string|null, 1: array<string, string>|null}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public static function splitColumnText(mixed $value, string $primary): array {
+		if (is_array($value) === false) {
+			if ($value === null) {
+				return [null, null];
+			}
+
+			return [(string)$value, null];
+		}
+
+		$map    = self::normaliseMap(map: $value);
+		$column = self::resolve(value: $map, language: $primary, primary: $primary);
+		if (count($map) > 1 || ($map !== [] && isset($map[self::baseLanguage(code: $primary)]) === false)) {
+			return [$column, $map];
+		}
+
+		return [$column, null];
+	}//end splitColumnText()
 
 	/**
 	 * The base language of a code: `nl_NL` and `nl-BE` become `nl`.
@@ -249,17 +531,17 @@ final class WidgetTexts {
 	}//end leaves()
 
 	/**
-	 * The content with every leaf at the paths replaced by `$fn(leaf)`.
+	 * The content with every leaf at the paths replaced by `$transform(leaf)`.
 	 *
 	 * @param array<string, mixed>   $content The content.
 	 * @param list<string>           $paths   The paths.
-	 * @param callable(mixed): mixed $fn      The leaf transform.
+	 * @param callable(mixed): mixed $transform      The leaf transform.
 	 *
 	 * @return array<string, mixed> The content.
 	 */
-	public static function mapLeaves(array $content, array $paths, callable $fn): array {
+	public static function mapLeaves(array $content, array $paths, callable $transform): array {
 		foreach ($paths as $path) {
-			$content = self::mapNode(node: $content, segments: self::segments(path: $path), fn: $fn);
+			$content = self::mapNode(node: $content, segments: self::segments(path: $path), transform: $transform);
 		}
 
 		return $content;
@@ -281,7 +563,7 @@ final class WidgetTexts {
 		return self::mapLeaves(
 			content: $content,
 			paths: $paths,
-			fn: static function (mixed $leaf) use ($language, $primary): mixed {
+			transform: static function (mixed $leaf) use ($language, $primary): mixed {
 				if (self::isMap(value: $leaf) === true) {
 					return self::resolve(value: $leaf, language: $language, primary: $primary);
 				}
@@ -303,7 +585,7 @@ final class WidgetTexts {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
 	 */
 	public static function strayMapPath(array $content, array $paths): ?string {
-		$allowed = array_map(static fn (string $p): string => str_replace('[]', '', $p), $paths);
+		$allowed = array_map(static fn (string $path): string => str_replace('[]', '', $path), $paths);
 		return self::findStray(node: $content, prefix: '', allowed: $allowed);
 	}//end strayMapPath()
 
@@ -411,13 +693,13 @@ final class WidgetTexts {
 	 *
 	 * @param mixed                                $node     The node.
 	 * @param list<array{key: string, each: bool}> $segments The remaining segments.
-	 * @param callable(mixed): mixed               $fn       The leaf transform.
+	 * @param callable(mixed): mixed               $transform       The leaf transform.
 	 *
 	 * @return mixed The node.
 	 */
-	private static function mapNode(mixed $node, array $segments, callable $fn): mixed {
+	private static function mapNode(mixed $node, array $segments, callable $transform): mixed {
 		if ($segments === []) {
-			return $fn($node);
+			return $transform($node);
 		}
 
 		if (is_array($node) === false || array_key_exists($segments[0]['key'], $node) === false) {
@@ -427,13 +709,13 @@ final class WidgetTexts {
 		$head = array_shift($segments);
 		$next = $node[$head['key']];
 		if ($head['each'] === false) {
-			$node[$head['key']] = self::mapNode(node: $next, segments: $segments, fn: $fn);
+			$node[$head['key']] = self::mapNode(node: $next, segments: $segments, transform: $transform);
 			return $node;
 		}
 
 		if (is_array($next) === true && array_is_list($next) === true) {
 			foreach ($next as $index => $item) {
-				$next[$index] = self::mapNode(node: $item, segments: $segments, fn: $fn);
+				$next[$index] = self::mapNode(node: $item, segments: $segments, transform: $transform);
 			}
 
 			$node[$head['key']] = $next;

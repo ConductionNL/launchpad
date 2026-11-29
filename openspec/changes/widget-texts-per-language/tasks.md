@@ -12,9 +12,9 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
       quick search, kiosk, public share and start page, embed and SDK, exports, MCP; the primary-language note rule.
       Verify: PHPUnit per server path with a reader in and out of the languages; Vitest on the workspace and search;
       Playwright on one dashboard in two Nextcloud languages and one public share with `?lang=`.
-- [ ] 4. The fold (REQ-WTL-004): repair step and `occ launchpad:languages:fold [--dry-run]`, report lines. Verify:
+- [x] 4. The fold (REQ-WTL-004): repair step and `occ launchpad:languages:fold [--dry-run]`, report lines. Verify:
       PHPUnit with a fixture of differing texts, identical texts, an unmatched widget, and a second run.
-- [ ] 5. Retirement (REQ-WTL-005, REQ-DASH-038/040/041): reads omit the tree, writes answer 410, `copyFrom` copies
+- [x] 5. Retirement (REQ-WTL-005, REQ-DASH-038/040/041): reads omit the tree, writes answer 410, `copyFrom` copies
       name and description only; the column-drop migration prepared for the next release. Verify: PHPUnit on the 410
       and the read shape.
 - [ ] 6. Languages tab (REQ-WTL-006, REQ-LANGUI-001): `textsFilled` and `textsTotal` on the variants endpoint, the tab
@@ -34,3 +34,14 @@ Notes from the build:
   primary entry is stored as a plain column value. Synced into the spec on archive.
 - Task 2 (part): a promotion pins plain strings to the old primary (`PlacementTexts::pinPlainTexts`). The payload
   fields `primaryLanguage` / `availableLanguages` land with task 3.
+- Task 3 (server part): public share and public start page (`?lang=`, then `Accept-Language`, then the primary),
+  kiosk (`?lang=` on the kiosk link, then the primary; a screen has no language setting yet), embed (`?lang=`, then
+  the primary) and the first paint (the user's Nextcloud language) resolve on the server through `ReaderTexts` /
+  `WidgetTexts::resolvePlacement`, children of a well or tabs included, and carry `languages`
+  (`primaryLanguage`, `availableLanguages`, `currentLanguage`, `isFallback`). The workspace payloads carry
+  `languages` (`primaryLanguage`, `availableLanguages`) beside the maps. Exports read the column, which holds the
+  primary text. MCP read tools return the maps, which the edit tools need. Workspace and quick search resolve in the
+  client with the nextcloud-vue resolver (next PR).
+- Tasks 4-5: the fold marks a widget it appends with `content.foldedFrom: {language, id}` so a second run finds
+  it. The column-drop migration is not in this release on purpose: a migration runs before the post-migration fold,
+  so dropping `widget_tree_json` in the same release would lose the copies. It ships one release later.

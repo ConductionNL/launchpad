@@ -131,6 +131,7 @@ class DashboardVersionService {
 	 * @param ICacheFactory   $cacheFactory NC cache factory supplying the debounce backing store.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param SnapshotChangeDescriber $changeDescriber Writes the "What changed" note of automatic snapshots.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly VersionStores $stores,
@@ -138,6 +139,7 @@ class DashboardVersionService {
 		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -234,9 +236,11 @@ class DashboardVersionService {
 	 * restore. When the save or the version write fails, both are rolled
 	 * back: a refused or failed save leaves no version.
 	 *
-	 * @param int      $dashboardId The dashboard being saved.
-	 * @param string   $createdBy   The acting user ID.
-	 * @param \Closure $save        Runs the save and returns the saved Dashboard.
+	 * @param int           $dashboardId  The dashboard being saved.
+	 * @param string        $createdBy    The acting user ID.
+	 * @param \Closure      $save         Runs the save and returns the saved Dashboard.
+	 * @param \Closure|null $afterVersion Runs in the same transaction with the saved Dashboard and the
+	 *                                    version written (publication-is-a-version: publish on save).
 	 *
 	 * @return Dashboard The saved dashboard.
 	 *
@@ -245,13 +249,17 @@ class DashboardVersionService {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-the-first-version-keeps-the-state-before-the-change-req-vers-011
 	 */
-	public function saveWithVersion(int $dashboardId, string $createdBy, \Closure $save): Dashboard {
+	public function saveWithVersion(int $dashboardId, string $createdBy, \Closure $save, ?\Closure $afterVersion=null): Dashboard {
 		$before = $this->stateBeforeUpdate(dashboardId: $dashboardId);
 
 		$this->stores->db?->beginTransaction();
 		try {
-			$after = $save();
-			$this->captureSaved(after: $after, before: $before, createdBy: $createdBy);
+			$after   = $save();
+			$version = $this->captureSaved(after: $after, before: $before, createdBy: $createdBy);
+			if ($version !== null && $afterVersion !== null) {
+				$afterVersion($after, $version);
+			}
+
 			$this->stores->db?->commit();
 		} catch (Throwable $t) {
 			$this->stores->db?->rollBack();
@@ -269,14 +277,14 @@ class DashboardVersionService {
 	 * @param array|null $before    {@see self::stateBeforeUpdate()} of the dashboard, or null.
 	 * @param string     $createdBy The acting user ID.
 	 *
-	 * @return void
+	 * @return DashboardVersion|null The version of the state after the save, or null when none is kept.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-the-first-version-keeps-the-state-before-the-change-req-vers-011
 	 */
-	private function captureSaved(Dashboard $after, ?array $before, string $createdBy): void {
+	private function captureSaved(Dashboard $after, ?array $before, string $createdBy): ?DashboardVersion {
 		$uuid = (string)$after->getUuid();
 		if ($uuid === '' || $this->isGroupfolderBacked(dashboard: $after) === true) {
-			return;
+			return null;
 		}
 
 		$automatic = ['note' => null, 'explicit' => false];
@@ -293,7 +301,7 @@ class DashboardVersionService {
 		$version = $this->newVersion(dashboard: $after, options: $automatic + ['snapshotJson' => null]);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$version->setCreatedBy($createdBy);
-		$this->insertVersion(entity: $version);
+		return $this->insertVersion(entity: $version);
 	}//end captureSaved()
 
 	/**
@@ -608,7 +616,11 @@ class DashboardVersionService {
 				$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
 				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
 
-				return $this->applyVersion(dashboard: $dashboard, target: $target);
+				$restored = $this->applyVersion(dashboard: $dashboard, target: $target);
+				// REQ-TTL-002: a version from before the title widget gets one.
+				$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+
+				return $restored;
 			}
 		);
 
@@ -995,8 +1007,10 @@ class DashboardVersionService {
 	 *
 	 * @return WidgetPlacement|null The hydrated entity, or null when the entry
 	 *                              cannot be inserted and must be skipped.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
-	private function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
+	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
 		// A snapshot placement with no widget id cannot be inserted — the
 		// column is NOT NULL and has no default. Skip it loudly instead of
 		// letting the DB turn it into a 500.

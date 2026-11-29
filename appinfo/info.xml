@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.1.28-unstable.20261129183000</version>
+	<version>1.1.28-unstable.20261129190000</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -144,6 +144,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<!-- layout-widgets-replace-multi-tile D1: a rule that lets its group
 			     add wells lets it add the Tabs widget too. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\GrantTabsWhereWellsAreAllowed</step>
+			<!-- REQ-WTL-004: the widget tree copies of each dashboard language fold
+			     into the one tree, no text lost; idempotent. -->
+			<step>OCA\LaunchPad\Repair\FoldLanguageTrees</step>
 			<!-- REQ-PSP-003: instances installed before the install step existed
 			     get LaunchPad as default app too, but only when no default app
 			     is configured at all. -->
@@ -187,8 +190,15 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
 			<!-- REQ-MENU-013: the organisation menu becomes a Menu widget, once; idempotent. -->
 			<step>OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget</step>
+			<!-- REQ-TTL-008: every dashboard and template gets its title widget;
+			     a greeting on the page ground becomes it, anything else gets it
+			     on top with the rest two rows lower. Idempotent, no version. -->
+			<step>OCA\LaunchPad\Repair\MoveTitleIntoGrid</step>
 		</post-migration>
 		<install>
+			<!-- REQ-ASET-022: a new install starts the allowed websites on
+			     Allow all; an upgrade keeps reading Only this list. -->
+			<step>OCA\LaunchPad\Repair\StartAllowedSitesOnAllowAll</step>
 			<step>OCA\LaunchPad\Repair\InitializeActions</step>
 			<!-- ADR-023: broaden pristine admin-only entries to the shipped
 			     non-admin baseline so a fresh install is usable by ordinary
@@ -226,6 +236,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		<command>OCA\LaunchPad\Command\DashboardDeleteCommand</command>
 		<command>OCA\LaunchPad\Command\DashboardDebugShareCommand</command>
 		<command>OCA\LaunchPad\Command\I18nExportStringsCommand</command>
+		<command>OCA\LaunchPad\Command\LanguagesFoldCommand</command>
 		<command>OCA\LaunchPad\Command\I18nMigrateLanguageStructureCommand</command>
 		<command>OCA\LaunchPad\Command\I18nCopyNavigationCommand</command>
 		<!-- REQ-OCLN-001..009: orphaned-data cleanup CLI. -->

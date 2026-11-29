@@ -207,7 +207,8 @@ class DashboardTranslationServiceTest extends TestCase {
 			->willReturnCallback(function (DashboardTranslation $t) {
 				$this->assertSame('Marketing', $t->getName());
 				$this->assertSame('English desc', $t->getDescription());
-				$this->assertSame('{"widgets":[1]}', $t->getWidgetTreeJson());
+				// REQ-DASH-040: a new language copies no widget tree.
+				$this->assertNull($t->getWidgetTreeJson());
 				$this->assertSame('de', $t->getLanguageCode());
 				return $t;
 			});

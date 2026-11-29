@@ -76,15 +76,18 @@ class WorkspaceApiReads {
 	 * left out, so the browser asks for it and meets the same answer.
 	 *
 	 * @param string $userId  The viewer, or '' when nobody is logged in.
-	 * @param array  $opening `{dashboard, layout}`: the Dashboard the page
-	 *                        opens on (or null) and its serialised placements.
+	 * @param array  $opening `{dashboard, layout, appPage}`: the Dashboard the
+	 *                        page opens on (or null), its serialised placements
+	 *                        and whether the address is an app page. An app page
+	 *                        (Marketplace, Reports, Flows) draws no shell and
+	 *                        mounts no dashboard, so it carries no reads.
 	 *
 	 * @return list<array{path: string, params: array<string, mixed>, data: mixed}>|null The reads, or null when none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
 	 */
 	public function firstLoad(string $userId, array $opening): ?array {
-		if ($userId === '') {
+		if ($userId === '' || ($opening['appPage'] ?? false) === true) {
 			return null;
 		}
 

@@ -1,0 +1,81 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The title widget renders the dashboard's name as the page's h1 and the
+ * subline its mode asks for; at one row only the title (board LpTitelWidget).
+ *
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
+ */
+
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { computed } from 'vue'
+import TitleWidget from '../TitleWidget.vue'
+import TitleWidgetForm from '../TitleWidgetForm.vue'
+
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getCanonicalLocale: () => 'nl',
+	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? ''),
+	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? ''),
+}))
+
+vi.mock('@nextcloud/auth', async (importOriginal) => ({
+	...(await importOriginal()),
+	getCurrentUser: () => ({ uid: 'pieter', displayName: 'Pieter Jansen' }),
+}))
+
+const NOW = new Date(2026, 10, 24, 9, 10)
+
+function mountTitle({ content = {}, gridHeight = 2, dashboard = { name: 'Mijn werkplek', description: '' } } = {}) {
+	return mount(TitleWidget, {
+		props: { content, placement: { widgetId: 'title', gridHeight }, now: NOW },
+		global: { provide: { dashboardTitleContext: computed(() => ({ dashboard, source: 'user', isDefault: false, permissionLevel: 'full' })) } },
+	})
+}
+
+describe('TitleWidget', () => {
+	it('shows the dashboard name as h1 with the greeting line', () => {
+		const wrapper = mountTitle()
+		expect(wrapper.findAll('h1')).toHaveLength(1)
+		expect(wrapper.find('h1').text()).toBe('Mijn werkplek')
+		expect(wrapper.find('[data-testid="title-widget-subline"]').text()).toBe('Good morning, Pieter · dinsdag 24 november 2026 · week 48')
+	})
+
+	it('follows a rename of the dashboard without a change to the placement', async () => {
+		const dashboard = { name: 'Mijn werkplek' }
+		const wrapper = mountTitle({ dashboard })
+		const renamed = mountTitle({ dashboard: { ...dashboard, name: 'Werkplek Ruimte' } })
+		expect(wrapper.find('h1').text()).toBe('Mijn werkplek')
+		expect(renamed.find('h1').text()).toBe('Werkplek Ruimte')
+	})
+
+	it('shows the description line in description mode and nothing in none mode', () => {
+		expect(mountTitle({ content: { subline: 'description' }, dashboard: { name: 'Projecten', description: 'Lopende projecten' } })
+			.find('[data-testid="title-widget-subline"]').text()).toBe('Lopende projecten · Personal dashboard')
+		expect(mountTitle({ content: { subline: 'none' } }).find('[data-testid="title-widget-subline"]').exists()).toBe(false)
+	})
+
+	it('shows the title only at one row and the subline again at two (REQ-TTL-004)', () => {
+		const oneRow = mountTitle({ gridHeight: 1 })
+		expect(oneRow.classes()).toContain('lp-title-widget--one-line')
+		expect(oneRow.find('[data-testid="title-widget-subline"]').exists()).toBe(false)
+		expect(mountTitle({ gridHeight: 2 }).find('[data-testid="title-widget-subline"]').exists()).toBe(true)
+	})
+})
+
+describe('TitleWidgetForm', () => {
+	it('offers the three sublines and the greeting switches, and emits the whole content (REQ-TTL-005)', async () => {
+		const wrapper = mount(TitleWidgetForm, { props: { editingWidget: { content: { subline: 'greeting', showWeek: false } } } })
+		expect(wrapper.find('[data-testid="title-widget-form-subline-greeting"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="title-widget-form-subline-description"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="title-widget-form-subline-none"]').exists()).toBe(true)
+		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({ subline: 'greeting', greeting: true, showDate: true, showWeek: false })
+
+		wrapper.vm.update({ subline: 'none' })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.emitted('update:content').at(-1)[0].subline).toBe('none')
+		expect(wrapper.find('[data-testid="title-widget-form-showDate"]').exists()).toBe(false)
+	})
+})

@@ -9,6 +9,7 @@
  * snapshot}` for a restore; each version is DashboardVersion::jsonSerialize.
  */
 
+import { showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import VersionsTab from '../VersionsTab.vue'
@@ -19,6 +20,8 @@ vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 }))
+
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
 vi.mock('../../../../services/api.js', () => ({
 	api: {
@@ -174,6 +177,7 @@ describe('VersionsTab', () => {
 			.trigger('click')
 		await flushPromises()
 		expect(api.restoreVersion).toHaveBeenCalledWith('dash-uuid', 1)
+		expect(showSuccess).toHaveBeenCalledWith('Version 1 restored as a draft. Publish the draft to show it to colleagues.')
 		expect(wrapper.emitted('restored')).toHaveLength(1)
 		expect(wrapper.findAll('[data-testid="version-row"]')[0].text()).toContain(
 			'3',

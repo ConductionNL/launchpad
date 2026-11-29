@@ -139,6 +139,28 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertSame(expected: ['activity', 'recommendations'], actual: $result);
 	}//end testSingleGroupReturnsAllowedSet()
 
+	/**
+	 * A role that lists only other widgets still keeps the title widget
+	 * (REQ-TTL-003): no role hides it or refuses it.
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 *
+	 * @return void
+	 */
+	public function testEveryRoleKeepsTheTitle(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->method('findByGroupIds')->willReturn(value: [$this->makePerm(groupId: 'employees', allowed: ['activity'])]);
+
+		$shown = $this->service->hideUnpermittedPlacements(
+			placements: [['id' => 1, 'widgetId' => 'title', 'isVisible' => 1], ['id' => 2, 'widgetId' => 'news', 'isVisible' => 1]],
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: [1, 0], actual: array_column($shown, 'isVisible'));
+		$this->assertTrue($this->service->isWidgetAllowed(userId: 'alice', widgetId: 'title'));
+	}//end testEveryRoleKeepsTheTitle()
+
 	public function testMultiGroupUnionWidens(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers']);
 		$this->adminSettings->method('getGroupOrder')

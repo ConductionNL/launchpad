@@ -132,7 +132,10 @@ class ManifestController extends Controller {
 				['app' => Application::APP_ID]
 			);
 
-			return new JSONResponse($this->buildManifest(dashboards: [], userId: $this->userId));
+			$manifest = $this->buildManifest(dashboards: [], userId: $this->userId);
+			$this->tools->cache?->set(userId: (string) $this->userId, manifest: $manifest);
+
+			return new JSONResponse($manifest);
 		}//end try
 
 		// Fetch all dashboard objects owned by or shared with the current user.

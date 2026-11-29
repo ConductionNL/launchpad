@@ -133,7 +133,9 @@ class DashboardTranslationApiController extends Controller {
 		?string $widgetTreeJson = null,
 		?string $copyFrom = null,
 	): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.create') ?? $this->assertOwner(uuid: $uuid);
+		$denied = $this->actionRefusal(action: 'dashboard-translation.create')
+			?? $this->assertOwner(uuid: $uuid)
+			?? $this->treeRetired(widgetTreeJson: $widgetTreeJson);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -151,7 +153,6 @@ class DashboardTranslationApiController extends Controller {
 				content: [
 					'name'             => $name,
 					'description'      => $description,
-					'widgetTreeJson'   => $widgetTreeJson,
 					'copyFromLanguage' => $copyFrom,
 				]
 			)
@@ -253,7 +254,9 @@ class DashboardTranslationApiController extends Controller {
 		?string $description = null,
 		?string $widgetTreeJson = null,
 	): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.update') ?? $this->assertOwner(uuid: $uuid);
+		$denied = $this->actionRefusal(action: 'dashboard-translation.update')
+			?? $this->assertOwner(uuid: $uuid)
+			?? $this->treeRetired(widgetTreeJson: $widgetTreeJson);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -670,4 +673,26 @@ class DashboardTranslationApiController extends Controller {
 
 		return $patch;
 	}//end buildPatch()
+
+	/**
+	 * A language no longer holds a widget tree: its widget texts are edited
+	 * per language in the widget window, so a write with a tree answers 410
+	 * and changes nothing (REQ-WTL-005).
+	 *
+	 * @param string|null $widgetTreeJson The tree a client sent, null for none.
+	 *
+	 * @return JSONResponse|null The 410, or null when no tree was sent.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-widgettreejson-is-retired-with-a-compatibility-window-req-wtl-005
+	 */
+	private function treeRetired(?string $widgetTreeJson): ?JSONResponse {
+		if ($widgetTreeJson === null) {
+			return null;
+		}
+
+		return new JSONResponse(
+			data: ['error' => 'A language has no widget tree of its own any more: widget texts are edited per language in the widget window.'],
+			statusCode: Http::STATUS_GONE
+		);
+	}//end treeRetired()
 }//end class

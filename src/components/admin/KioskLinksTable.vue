@@ -10,14 +10,8 @@
 	<table class="kiosk-links-table">
 		<thead>
 			<tr>
-				<th v-for="column in columns" :key="column" scope="col">
-					{{ column }}
-				</th>
-				<th scope="col">
-					{{ t('launchpad', 'Link') }}
-				</th>
-				<th scope="col">
-					<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+				<th v-for="heading in headings" :key="heading.label" scope="col">
+					<span :class="{ 'hidden-visually': heading.hidden }">{{ heading.label }}</span>
 				</th>
 			</tr>
 		</thead>
@@ -88,6 +82,23 @@ export default {
 	},
 
 	emits: ['copy', 'action'],
+
+	computed: {
+		/**
+		 * The column headings: the given ones, Link, and Actions for screen
+		 * readers only.
+		 *
+		 * @return {Array<{label: string, hidden: boolean}>}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		headings() {
+			return [
+				...this.columns.map((label) => ({ label, hidden: false })),
+				{ label: t('launchpad', 'Link'), hidden: false },
+				{ label: t('launchpad', 'Actions'), hidden: true },
+			]
+		},
+	},
 
 	methods: {
 		t,

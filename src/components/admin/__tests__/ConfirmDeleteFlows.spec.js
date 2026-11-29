@@ -81,9 +81,9 @@ vi.mock('@conduction/nextcloud-vue', () => {
 			props: ['name', 'open'],
 			emits: ['update:open'],
 			template:
-				'<div v-if="open" class="confirm"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+				'<div v-if="open !== false" class="cn-dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
 		},
-	NcDialog: {
+		NcDialog: {
 			name: 'NcDialog',
 			props: ['name', 'open'],
 			emits: ['update:open'],

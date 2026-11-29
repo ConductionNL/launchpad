@@ -18,6 +18,13 @@ import ReadConfirmationDialog from '../ReadConfirmationDialog.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name'],
+		emits: ['update:open'],
+		template:
+			'<div v-if="open"><slot /><footer><slot name="actions" /></footer></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['open', 'name'],

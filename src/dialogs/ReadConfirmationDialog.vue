@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('launchpad', 'Read confirmation')"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
@@ -42,14 +42,14 @@
 				@cancel="$emit('update:open', false)"
 				@submit="save" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	CnDialogActions,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
@@ -72,7 +72,7 @@ export default {
 	components: {
 		CnDialogActions,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

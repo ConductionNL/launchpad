@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		data-test="manage-group-dashboards-modal"
 		:name="
 			t('launchpad', 'Manage dashboards for {group}', {
@@ -96,12 +96,12 @@
 			variant="error"
 			@confirm="onDeleteConfirm"
 			@close="deleteTarget = null" />
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnConfirmDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import { CnConfirmDialog, CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import ViewDashboardIcon from 'vue-material-design-icons/ViewDashboard.vue'
 import GroupDashboardRenameDialog from './GroupDashboardRenameDialog.vue'
 import { useGroupDashboardsStore } from '../stores/groupDashboards.js'
@@ -121,7 +121,7 @@ export default {
 		CnConfirmDialog,
 		GroupDashboardRenameDialog,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		ViewDashboardIcon,

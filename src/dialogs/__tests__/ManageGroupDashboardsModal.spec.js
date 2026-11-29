@@ -26,6 +26,12 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 const { default: ManageGroupDashboardsModal } = await import('../ManageGroupDashboardsModal.vue')
 
 const stubs = {
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open', 'size'],
+		emits: ['update:open'],
+		template: '<div class="dialog" :data-name="name"><slot /><slot name="actions" /></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['name', 'open', 'size'],
@@ -184,7 +190,7 @@ describe('ManageGroupDashboardsModal', () => {
 		const wrapper = await loaded()
 
 		await wrapper.find('[data-test="mgd-close"]').trigger('click')
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})

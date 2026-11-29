@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "The organisation menu is now the Menu widget on the dashboard {name}" : "Il menu dell'organizzazione è ora il widget Menu nella dashboard {name}",
     "Share with" : "Condividi con",
     "Everyone in the organisation" : "Tutti nell’organizzazione",
     "Only their own groups" : "Solo i propri gruppi",

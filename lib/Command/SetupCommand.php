@@ -218,7 +218,7 @@ class SetupCommand extends Command {
 		}
 
 		$current = $this->settings->getGroupOrder();
-		if ($current === array_values(array: $groups)) {
+		if ($current === $groups) {
 			$output->writeln(
 				messages: 'Step 2: Group order... already configured, skipping'
 			);

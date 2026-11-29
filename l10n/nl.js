@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "The organisation menu is now the Menu widget on the dashboard {name}" : "Het organisatiemenu is nu de widget Menu op het dashboard {name}",
     "As the owner sees it" : "Zoals de eigenaar het ziet",
     "Edit detail field" : "Detailveld bewerken",
     "Edit profile field" : "Profielveld bewerken",

@@ -309,6 +309,7 @@ export default {
 
 		/**
 		 * Add the new field at the end and store the list at once.
+		 *
 		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async add() {
@@ -340,6 +341,7 @@ export default {
 
 		/**
 		 * Remove the asked-for field and store the list at once.
+		 *
 		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async confirmRemove() {

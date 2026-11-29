@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Embed tokens" : "Token di incorporamento",
+    "Security" : "Sicurezza",
     "seconds" : "secondi",
     "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Trascina una riga dalla maniglia, oppure metti il focus su una riga e usa Alt con la freccia su o giù. I pulsanti Su e Giù fanno lo stesso.",
     "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "Lo schermo carica la dashboard successiva con i suoi widget mentre quella attuale è ancora visibile, così il passaggio non ha tempi di caricamento.",
@@ -51,6 +53,8 @@ OC.L10N.register(
     "nothing shifts" : "non si sposta nulla",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Le frecce scelgono, Invio posiziona, Esc torna alla scheda.",
     "Add widget, collapsed while dragging" : "Aggiungi widget, ridotto durante il trascinamento",
+    "{widget} is on the dashboard" : "{widget} è sulla dashboard",
+    "{widget}, being dragged" : "{widget}, in trascinamento",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Trascina una scheda sulla dashboard. La finestra torna quando rilasci o premi Esc.",
     "Add at…" : "Aggiungi in…",
     "Open window" : "Apri finestra",

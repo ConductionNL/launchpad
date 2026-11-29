@@ -107,7 +107,7 @@ async function placements(): Promise<Array<Record<string, any>>> {
  */
 async function addSiteInUi(page: Page, typed: string, purpose: string): Promise<Locator> {
 	await page.goto(SETTINGS_PAGE)
-	await adminTab(page, 'general').click()
+	await adminTab(page, 'security').click()
 	const block = page.getByTestId('admin-allowed-sites')
 	await expect(block).toBeVisible({ timeout: 30_000 })
 
@@ -210,7 +210,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 }) => {
 	// The administrator adds the host with the purpose Fetch and saves.
 	await page.goto(SETTINGS_PAGE)
-	await adminTab(page, 'general').click()
+	await adminTab(page, 'security').click()
 	const block = page.getByTestId('admin-allowed-sites')
 	await expect(block).toBeVisible({ timeout: 30_000 })
 
@@ -241,7 +241,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 
 	// After a reload the block lists it with its purpose.
 	await page.reload()
-	await adminTab(page, 'general').click()
+	await adminTab(page, 'security').click()
 	const row = page
 		.getByTestId('admin-allowed-site')
 		.filter({ hasText: KCC_HOST })
@@ -461,7 +461,7 @@ test('the upgrade merges the per-feature lists into the allowed websites with th
 
 		// The Allowed websites block lists them so.
 		await page.goto(SETTINGS_PAGE)
-		await adminTab(page, 'general').click()
+		await adminTab(page, 'security').click()
 		const block = page.getByTestId('admin-allowed-sites')
 		await expect(block).toBeVisible({ timeout: 30_000 })
 		const kccRow = block.getByTestId('admin-allowed-site').filter({ hasText: UPGRADE_KCC_HOST })

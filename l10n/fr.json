@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Embed tokens": "Jetons d’intégration",
+        "Security": "Sécurité",
         "seconds": "secondes",
         "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.": "Faites glisser une ligne par sa poignée, ou placez le focus sur une ligne et utilisez Alt avec la flèche haut ou bas. Les boutons Monter et Descendre font de même.",
         "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.": "L'écran charge le tableau de bord suivant avec ses widgets pendant que l'actuel est encore affiché, de sorte que le changement n'a pas de temps de chargement.",
@@ -50,6 +52,8 @@
         "nothing shifts": "rien ne bouge",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Les flèches choisissent, Entrée place, Échap revient à la carte.",
         "Add widget, collapsed while dragging": "Ajouter un widget, replié pendant le glisser",
+        "{widget} is on the dashboard": "{widget} est sur le tableau de bord",
+        "{widget}, being dragged": "{widget}, en cours de glissement",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Glissez une carte sur le tableau de bord. La fenêtre revient quand vous relâchez ou appuyez sur Échap.",
         "Add at…": "Ajouter à…",
         "Open window": "Ouvrir la fenêtre",

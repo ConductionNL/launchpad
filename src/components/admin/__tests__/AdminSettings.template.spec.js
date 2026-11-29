@@ -67,10 +67,9 @@ const TABS = [
 	'OrgNavigationTab',
 	'DemoDataTab',
 	'GroupDashboardsTab',
-	'EmbedsTab',
+	'AdminSecurityTab',
 	'SearchShortcutsTab',
 	'CommunitiesTab',
-	'AppCatalogueTab',
 	'MetadataFieldsSettings',
 	'ProfileFieldsTab',
 	'SetupWizardModal',
@@ -113,15 +112,16 @@ beforeEach(() => {
 describe('AdminSettings tab slots', () => {
 	it('draws each tab component in its own slot', async () => {
 		const wrapper = await mountPage()
-		// REQ-ADM-032: Bediening also holds the app catalogue, Groepsdashboards the communities.
+		// REQ-ADM-032: Groepsdashboards also holds the communities.
 		expect(wrapper.find('[data-slot="tab-controls"] [data-tab="OperationsTab"]').exists()).toBe(true)
 		expect(wrapper.find('[data-slot="tab-group-dashboards"] [data-tab="GroupDashboardsTab"]').exists()).toBe(true)
-		// Algemeen's cards hold the embeds and the search shortcuts.
-		expect(wrapper.find('[data-slot="tab-general"] [data-section="Embeds"] [data-tab="EmbedsTab"]').exists()).toBe(true)
+		// Algemeen's cards hold the search shortcuts; the embeds are on Security (REQ-ADM-039).
+		expect(wrapper.find('[data-slot="tab-general"] [data-section="Embeds"]').exists()).toBe(false)
 		expect(wrapper.find('[data-slot="tab-general"] [data-section="Search shortcuts"] [data-tab="SearchShortcutsTab"]').exists()).toBe(true)
 		const expected = {
 			'tab-templates': 'TemplatesPage',
-			'tab-controls': 'AppCatalogueTab',
+			'tab-controls': 'OperationsTab',
+			'tab-security': 'AdminSecurityTab',
 			'tab-roles-permissions': 'RolesPermissionsTab',
 			'tab-versions-analytics': 'VersioningAuditTab',
 			'tab-sharing': 'SharingTab',

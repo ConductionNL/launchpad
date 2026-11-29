@@ -999,6 +999,35 @@ class DashboardVersionServiceTest extends TestCase {
 	}//end testEverySaveStoresOneVersionWithoutDebounce()
 
 	/**
+	 * publication-is-a-version: the step after the version runs with the saved
+	 * dashboard and the version of the state after the save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 */
+	public function testTheStepAfterTheVersionGetsTheSavedVersion(): void {
+		$dashboard = $this->makeDashboard();
+		$this->dashboardMapper->method('find')->willReturn($dashboard);
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->versionMapper->method('findLatestByDashboard')->willReturn([]);
+		$this->versionMapper->method('findMaxVersionNumber')->willReturn(4);
+		$this->versionMapper->method('insert')->willReturnArgument(0);
+		$seen = [];
+
+		$this->serviceWithDb(db: $this->createMock(originalClassName: IDBConnection::class))->saveWithVersion(
+			dashboardId: 7,
+			createdBy: 'alice',
+			save: static fn (): Dashboard => $dashboard,
+			afterVersion: static function (Dashboard $saved, DashboardVersion $version) use (&$seen): void {
+				$seen = [$saved, $version->getVersionNumber()];
+			}
+		);
+
+		$this->assertSame(expected: [$dashboard, 5], actual: $seen);
+	}//end testTheStepAfterTheVersionGetsTheSavedVersion()
+
+	/**
 	 * REQ-VERS-010: a failed save stores no version and rolls back.
 	 *
 	 * @return void

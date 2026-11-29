@@ -147,7 +147,16 @@
 				</template>
 			</ul>
 
-			<p v-if="failures.length" class="calendar-widget__failures">
+			<BlockedSiteNotice
+				v-for="feed in blocked"
+				:key="feed.host + feed.reason"
+				class="calendar-widget__blocked"
+				:reason="feed.reason"
+				:url="feed.host"
+				:iconSize="20"
+				purpose="fetch" />
+
+			<p v-if="otherFailureCount > 0" class="calendar-widget__failures">
 				{{ failureSummary }}
 			</p>
 		</div>
@@ -157,6 +166,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 const VIEW_MODES = ['month', 'week', 'agenda']
@@ -174,6 +184,10 @@ const VIEW_MODES = ['month', 'week', 'agenda']
  */
 export default {
 	name: 'CalendarWidget',
+
+	components: {
+		BlockedSiteNotice,
+	},
 
 	props: {
 		/**
@@ -201,6 +215,7 @@ export default {
 			activeMode: initialMode,
 			events: [],
 			failures: [],
+			blocked: [],
 			loading: false,
 			error: null,
 			today: new Date(),
@@ -248,9 +263,20 @@ export default {
 			)
 		},
 
+		/**
+		 * The sources that failed for a reason other than a refused website,
+		 * which says its own sentence (REQ-ASET-023).
+		 *
+		 * @return {number}
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 */
+		otherFailureCount() {
+			return Math.max(0, this.failures.length - this.blocked.length)
+		},
+
 		/** @spec openspec/specs/calendar-widget/spec.md */
 		failureSummary() {
-			const count = this.failures.length
+			const count = this.otherFailureCount
 			return t('launchpad', '{N} calendar source(s) unavailable').replace(
 				'{N}',
 				String(count),
@@ -442,6 +468,7 @@ export default {
 			if (!this.placementId || !this.hasSources) {
 				this.events = []
 				this.failures = []
+				this.blocked = []
 				return
 			}
 			const { from, to } = this.computeRange()
@@ -462,6 +489,7 @@ export default {
 				this.failures = Array.isArray(payload.failures)
 					? payload.failures
 					: []
+				this.blocked = Array.isArray(payload.blocked) ? payload.blocked : []
 			} catch (err) {
 				this.error = err
 				this.events = []
@@ -777,6 +805,10 @@ export default {
 .calendar-widget__agenda-cal {
 	font-size: 11px;
 	color: var(--color-text-maxcontrast);
+}
+
+.calendar-widget__blocked {
+	margin-top: 8px;
 }
 
 .calendar-widget__failures {

@@ -125,6 +125,13 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	public const RULE_MATCHES = [self::RULE_MATCH_ANY, self::RULE_MATCH_ALL];
 
 	/**
+	 * The widget type of the dashboard's title (dashboard-title-widget REQ-TTL-001).
+	 *
+	 * @var string
+	 */
+	public const TITLE_WIDGET_ID = 'title';
+
+	/**
 	 * The fields a placement update may change: the per-widget update route
 	 * and an edit-mode draft save take the same ones (REQ-EDIT-002).
 	 *
@@ -536,6 +543,18 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->setStyleConfig(json_encode($config));
 	}//end setStyleConfigArray()
+
+	/**
+	 * Whether this is the dashboard's title widget, which every dashboard has
+	 * exactly once and no one removes or hides (REQ-TTL-002, REQ-TTL-003).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 */
+	public function isTitleWidget(): bool {
+		return $this->getWidgetId() === self::TITLE_WIDGET_ID;
+	}//end isTitleWidget()
 
 	/**
 	 * Get the custom widget content blob as an associative array.

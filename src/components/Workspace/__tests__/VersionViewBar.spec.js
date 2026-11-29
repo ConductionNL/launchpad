@@ -23,6 +23,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		emits: ['click'],
 		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="notecard" :data-type="type"><slot name="icon" /><slot /></div>',
+	},
 }))
 
 const VERSION = { versionNumber: 12, createdAt: '2026-09-28 07:05:00', createdBy: 'femke', createdByName: 'Femke de Wit' }
@@ -49,5 +54,11 @@ describe('VersionViewBar', () => {
 	it('offers no Restore for the newest version', () => {
 		const wrapper = mount(VersionViewBar, { props: { version: VERSION, published: PUBLISHED, canRestore: false } })
 		expect(wrapper.find('[data-testid="version-view-restore"]').exists()).toBe(false)
+	})
+
+	it('is the shared info notice with its buttons inside, under the text', () => {
+		const card = mount(VersionViewBar, { props: { version: VERSION, published: PUBLISHED, canRestore: true } }).find('.notecard')
+		expect(card.attributes('data-type')).toBe('info')
+		expect(card.find('.launchpad-version-bar__actions [data-testid="version-view-back"]').exists()).toBe(true)
 	})
 })

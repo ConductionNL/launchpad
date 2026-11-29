@@ -179,6 +179,8 @@ export const SAMPLE_CONTENT = Object.freeze({
 	'work-packages': { scope: 'mine', project: '', limit: 3 },
 	'assigned-cases': { register: 'dossiq', schema: 'case', limit: 3 },
 	connections: {},
+	// Draws the filter session the dashboard page provides; a miniature has none.
+	'active-filters': {},
 	'pie-chart': { chartKind: 'donut', source: 'values', values: [{ label: 'Open', value: 12 }, { label: 'In progress', value: 7 }, { label: 'Done', value: 21 }] },
 	graph: { chartKind: 'bar', source: 'values', values: BARS },
 	// nextcloud-vue display types the picker offers; their renderers draw

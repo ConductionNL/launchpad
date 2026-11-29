@@ -310,7 +310,7 @@ export default {
 
 		/**
 		 * Set by the kiosk player: the grid takes the dashboard page's
-		 * geometry (12 columns of 60 px rows with 16 px between the cards,
+		 * geometry (12 columns of 68 px rows with 16 px between the cards,
 		 * as CnDashboardGrid lays them out) and a widget that needs a login
 		 * shows its sign-in state (REQ-KIOSK-001, REQ-KIOSK-009).
 		 */
@@ -508,7 +508,7 @@ export default {
 .public-share-view__grid {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
-	grid-auto-rows: minmax(0, auto);
+	grid-auto-rows: minmax(52px, auto);
 	gap: 16px;
 	align-items: start;
 	max-width: 1200px;
@@ -593,10 +593,10 @@ export default {
 	font-style: italic;
 }
 /* REQ-KIOSK-001: on a screen the grid is the dashboard page's grid. Each card
-   sits as CnDashboardGrid places it: 60 px rows and 8 px around every card, so
+   sits as CnDashboardGrid places it: 68 px rows and 8 px around every card, so
    16 px between cards, and the cell fills its rows. */
 .public-dashboard-grid--screen .public-share-view__grid {
-	grid-auto-rows: 44px;
+	grid-auto-rows: 52px;
 	gap: 16px;
 	align-items: stretch;
 	max-width: none;

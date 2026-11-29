@@ -67,8 +67,8 @@ export default {
 <style scoped>
 /* Board LpWerkplek: the title over its one line, on the grid's line, the
    rule under both; the one-row cell holds them without clipping the line.
-   The one-row cell is 44px: 4px under the line and the 1px rule leave 39px,
-   so the title (22px) and its line (17px) fit it exactly. With the looser
+   The one-row cell is 52px: 4px under the line and the 1px rule leave 47px,
+   so the title (22px) and its line (17px) fit it. With the looser
    line heights (25 + 18px) the column overflowed by 4px, and flex-end pushed
    that overflow out at the top, where the wrapper's overflow cut off the top
    of every heading (review item 23). `safe` keeps the title in the cell even

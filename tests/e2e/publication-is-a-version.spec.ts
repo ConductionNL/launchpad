@@ -179,6 +179,8 @@ test('a save leaves colleagues on the published version and shows the draft bar'
 	await expect(page.locator(BAR)).toBeVisible()
 	await expect(page.locator(BAR)).toHaveAttribute('data-situation', 'publisher')
 	await expect(page.getByTestId('draft-bar-publish')).toBeVisible()
+	await expect(page.locator(`${BAR} .notecard.notecard--warning`), 'the bar is the shared warning notice').toBeVisible()
+	await page.locator(BAR).screenshot({ path: test.info().outputPath('draft-bar-publisher.png') })
 })
 
 // @e2e dashboards::viewing-the-published-version
@@ -186,6 +188,8 @@ test('View published version on the bar opens the published version read-only', 
 	await openAsOwner(page)
 	await page.getByTestId('draft-bar-view-published').click()
 	await expect(page.locator(VIEW_BAR)).toBeVisible()
+	await expect(page.locator(`${VIEW_BAR} .notecard.notecard--info`), 'the version bar is the shared info notice').toBeVisible()
+	await page.locator(VIEW_BAR).screenshot({ path: test.info().outputPath('version-view-bar.png') })
 	await expect(page).toHaveURL(/[?&]version=\d+/)
 	await page.getByTestId('version-view-back').click()
 	await expect(page.locator(VIEW_BAR)).toHaveCount(0)
@@ -255,6 +259,7 @@ test('a schedule shows the scheduled bar', async ({ page }) => {
 
 	await openAsOwner(page)
 	await expect(page.locator(BAR)).toHaveAttribute('data-situation', 'scheduled')
+	await expect(page.locator(`${BAR} .notecard.notecard--info`), 'a scheduled draft is the shared info notice').toBeVisible()
 	expect(await idsFor(jan.api), 'a scheduled draft is not live yet').not.toContain(second)
 })
 

@@ -20,9 +20,9 @@ const WERKPLEK = [
 	{ id: 2, gridX: 0, gridY: 2, gridWidth: 6, gridHeight: 4 },
 ]
 
-/** A grid 1200 px wide at (28, 163): 100 px columns, 60 px rows. */
+/** A grid 1200 px wide at (28, 163): 100 px columns, 68 px rows. */
 function gridElement() {
-	return { getBoundingClientRect: () => ({ left: 28, top: 163, width: 1200, right: 1228, bottom: 163 + 360, height: 360 }) }
+	return { getBoundingClientRect: () => ({ left: 28, top: 163, width: 1200, right: 1228, bottom: 163 + 408, height: 408 }) }
 }
 
 function mountOutline(props = {}) {
@@ -56,10 +56,10 @@ describe('DropOutline', () => {
 	it('outlines Calendar at column 7, row 3 and drops it there, nothing shifting', async () => {
 		const wrapper = mountOutline()
 		const layer = wrapper.find('[data-testid="drop-outline-layer"]')
-		await layer.trigger('dragover', at(28 + 650, 163 + 130))
+		await layer.trigger('dragover', at(28 + 650, 163 + 150))
 		expect(wrapper.find('[data-testid="drop-outline"]').text()).toContain('Calendar goes here')
 		expect(wrapper.find('[data-testid="drop-outline-line"]').text()).toBe('Column 7, row 3 · 4 wide, 3 high · nothing shifts')
-		await layer.trigger('drop', at(28 + 650, 163 + 130))
+		await layer.trigger('drop', at(28 + 650, 163 + 150))
 		expect(wrapper.emitted('drop')[0][0]).toEqual({ x: 6, y: 2, w: 4, h: 3, makeRoom: false })
 		wrapper.unmount()
 	})
@@ -67,7 +67,7 @@ describe('DropOutline', () => {
 	it('says the widgets below move down over taken cells, and makes room on drop', async () => {
 		const wrapper = mountOutline()
 		const layer = wrapper.find('[data-testid="drop-outline-layer"]')
-		await layer.trigger('drop', at(28 + 50, 163 + 130))
+		await layer.trigger('drop', at(28 + 50, 163 + 150))
 		expect(wrapper.emitted('drop')[0][0]).toEqual({ x: 0, y: 2, w: 4, h: 3, makeRoom: true })
 		wrapper.unmount()
 	})

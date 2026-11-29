@@ -132,6 +132,7 @@ class DashboardVersionService {
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param SnapshotChangeDescriber $changeDescriber Writes the "What changed" note of automatic snapshots.
 	 * @param VersionStates   $states The state of a version in the list and the fields a restore puts back.
+	 * @param PermissionService|null $permissions Lets a person who may change the dashboard open its versions.
 	 */
 	public function __construct(
 		private readonly VersionStores $stores,
@@ -140,6 +141,7 @@ class DashboardVersionService {
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
 		private readonly VersionStates $states=new VersionStates(),
+		private readonly ?PermissionService $permissions=null,
 	) {
 	}//end __construct()
 
@@ -439,7 +441,7 @@ class DashboardVersionService {
 		Dashboard $dashboard,
 		string $requestingUser,
 	): array {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -488,7 +490,7 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $requestingUser,
 	): DashboardVersion {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -526,7 +528,7 @@ class DashboardVersionService {
 		string $requestingUser,
 		?string $note = null,
 	): DashboardVersion {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -584,7 +586,7 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $restoringUser,
 	): array {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $restoringUser
 		);
@@ -1050,16 +1052,20 @@ class DashboardVersionService {
 	}//end hydratePlacement()
 
 	/**
-	 * Owner-or-admin guard used by every public endpoint.
+	 * The guard of every public endpoint: whoever may open the Versions tab,
+	 * the owner, an administrator or a person who may change the dashboard
+	 * (REQ-VERSUI-001, REQ-VERSUI-006). A plain reader is refused.
 	 *
 	 * @param Dashboard $dashboard The dashboard being acted upon.
 	 * @param string $actorUserId The acting user ID.
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the actor is neither owner nor admin.
+	 * @throws Exception When the actor may not open the versions.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 	 */
-	private function assertOwnerOrAdmin(
+	private function assertMayOpenVersions(
 		Dashboard $dashboard,
 		string $actorUserId,
 	): void {
@@ -1075,6 +1081,12 @@ class DashboardVersionService {
 		} catch (Throwable) {
 			// Defensive — fall through to the denial path so a flaky
 			// group manager never silently authorises a caller.
+		}
+
+		if ($this->permissions !== null && $dashboard->getId() !== null
+			&& $this->permissions->canEditDashboard(userId: $actorUserId, dashboardId: (int)$dashboard->getId()) === true
+		) {
+			return;
 		}
 
 		throw new Exception(

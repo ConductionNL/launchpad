@@ -621,8 +621,9 @@ class RoleFeaturePermissionService {
 			return true;
 		}
 
-		// REQ-TTL-003: every dashboard has its title, whatever the role.
-		return in_array(needle: $widgetId, haystack: [...$allowed, WidgetPlacement::TITLE_WIDGET_ID], strict: true);
+		// REQ-TTL-003: every dashboard has its title, whatever the role; the
+		// active filters show only what the reader set.
+		return in_array(needle: $widgetId, haystack: [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS], strict: true);
 	}//end isWidgetAllowed()
 
 	/**
@@ -645,8 +646,8 @@ class RoleFeaturePermissionService {
 			return $placements;
 		}
 
-		// REQ-TTL-003: no role hides the title widget.
-		$allowed[] = WidgetPlacement::TITLE_WIDGET_ID;
+		// REQ-TTL-003: no role hides the title widget, nor the active filters.
+		$allowed = [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS];
 		foreach ($placements as $index => $placement) {
 			$widgetId = (string)($placement['widgetId'] ?? '');
 			if (str_starts_with(haystack: $widgetId, needle: 'tile-') === true) {

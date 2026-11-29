@@ -245,4 +245,15 @@ export default {
 .active-filters--card .active-filters__reset {
 	margin-inline-start: auto;
 }
+
+/* Filters wissen as the board's outlined button. */
+.active-filters--card .active-filters__reset.button-vue {
+	min-height: 32px;
+	height: 32px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 13px;
+}
 </style>

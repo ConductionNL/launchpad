@@ -56,6 +56,7 @@ class Version002007Date20260724000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null.
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

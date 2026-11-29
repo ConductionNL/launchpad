@@ -40,9 +40,10 @@ class DemoSeedContent {
 	/**
 	 * Constructor.
 	 *
-	 * @param CatalogueService   $catalogue     The app catalogue.
-	 * @param AnnouncementMapper $announcements Announcements and banners.
-	 * @param IAppConfig         $appConfig     The allowed-site lists.
+	 * @param CatalogueService         $catalogue     The app catalogue.
+	 * @param AnnouncementMapper       $announcements Announcements and banners.
+	 * @param IAppConfig               $appConfig     The allowed-site lists.
+	 * @param ProfileFieldService|null $profileFields Stores the seed colleagues' start dates.
 	 */
 	public function __construct(
 		private readonly CatalogueService $catalogue,

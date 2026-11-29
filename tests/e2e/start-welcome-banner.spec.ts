@@ -12,6 +12,7 @@
  * gives an existing start page the same row.
  *
  *   @e2e default-widget-bundle::the-start-page-opens-on-the-welcome-banner-row
+ *   @e2e default-widget-bundle::the-title-widget-heads-the-banner-row
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
@@ -53,6 +54,38 @@ test('the start page opens on the welcome banner with the brand tiles and the we
 	const weather = page.locator('.launchpad-grid-item:has(.launchpad-widget[data-widget-id="weather"])')
 	const weatherBox = (await weather.boundingBox())!
 	expect(Math.abs(weatherBox.y - bannerBox.y), 'the weather shares the row').toBeLessThanOrEqual(2)
+})
+
+test('under the title with More, one row of equal height: banner, Conduction, Sendent, Nextcloud and the weather', async ({ page }) => {
+	test.setTimeout(120_000)
+	await page.goto('/index.php/apps/launchpad/start')
+	const banner = page.locator('.launchpad-grid-item:has(.launchpad-widget--banner)')
+	await expect(banner).toBeVisible({ timeout: 30_000 })
+
+	const title = page.locator('.launchpad-grid-item:has([data-widget-id="title"])')
+	await expect(title.locator('[data-testid="title-widget-actions"] [data-testid="launchpad-more-menu-trigger"]')).toBeVisible()
+	const titleBox = (await title.boundingBox())!
+	const bannerBox = (await banner.boundingBox())!
+	expect(bannerBox.y, 'the row starts under the title').toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 1)
+
+	const row: Array<{ name: string, x: number }> = [{ name: 'banner', x: bannerBox.x }]
+	for (const name of ['Conduction', 'Sendent', 'Nextcloud']) {
+		const tile = page.locator('.launchpad-grid-item:has(.cn-dash-tile-widget)').filter({ hasText: name }).first()
+		const box = (await tile.boundingBox())!
+		expect(Math.abs(box.y - bannerBox.y), `${name} shares the banner's row`).toBeLessThanOrEqual(2)
+		expect(Math.abs(box.height - bannerBox.height), `${name} is as tall as the banner`).toBeLessThanOrEqual(2)
+		row.push({ name, x: box.x })
+	}
+	const weatherBox = (await page.locator('.launchpad-grid-item:has(.launchpad-widget[data-widget-id="weather"])').boundingBox())!
+	expect(Math.abs(weatherBox.y - bannerBox.y)).toBeLessThanOrEqual(2)
+	expect(Math.abs(weatherBox.height - bannerBox.height), 'the weather is as tall as the banner').toBeLessThanOrEqual(2)
+	row.push({ name: 'weather', x: weatherBox.x })
+	expect(row.map((item) => item.name)).toEqual([...row].sort((a, b) => a.x - b.x).map((item) => item.name))
+
+	const kicker = (await banner.locator('.cn-header-widget__date').boundingBox())!
+	expect(kicker.y, 'the kicker is not clipped at the top').toBeGreaterThanOrEqual(bannerBox.y)
+	const line = (await banner.locator('.cn-header-widget__subtitle').boundingBox())!
+	expect(line.y + line.height, 'the date line is not clipped at the bottom').toBeLessThanOrEqual(bannerBox.y + bannerBox.height)
 })
 
 test('the banner and the weather card show no inner scrollbar', async ({ page }) => {

@@ -86,6 +86,7 @@ class HealthPingRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$refreshed = $this->healthPingService->refreshDuePlacements();

@@ -72,6 +72,7 @@ class KeyContainerChildren implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every widget inside a well or tabs widget a key of its own';
 	}//end getName()
@@ -85,6 +86,7 @@ class KeyContainerChildren implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$keyed = 0;
 		try {

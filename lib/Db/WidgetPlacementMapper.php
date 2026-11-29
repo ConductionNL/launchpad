@@ -81,6 +81,7 @@ class WidgetPlacementMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-has-a-key-req-ack-009
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		self::ensureAnnouncementKey(placement: $entity);
 		return parent::insert(entity: $entity);
@@ -96,6 +97,7 @@ class WidgetPlacementMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-has-a-key-req-ack-009
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		self::ensureAnnouncementKey(placement: $entity);
 		return parent::update(entity: $entity);
@@ -309,12 +311,13 @@ class WidgetPlacementMapper extends QBMapper {
 	 *
 	 * @param Entity $entity The placement.
 	 *
-	 * @return Entity The deleted placement.
+	 * @return WidgetPlacement The deleted placement.
 	 *
 	 * @throws InvalidArgumentException When the entity is not a widget placement.
 	 *
 	 * @spec openspec/specs/conditional-visibility/spec.md#requirement-rule-cascade-deletion-req-vis-011
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		if (($entity instanceof WidgetPlacement) === false) {
 			throw new InvalidArgumentException(message: 'WidgetPlacementMapper deletes widget placements only');
@@ -343,7 +346,7 @@ class WidgetPlacementMapper extends QBMapper {
 					x: 'widget_placement_id',
 					y: $qb->createFunction(
 						call: '(SELECT `id` FROM `*PREFIX*launchpad_widget_placements` WHERE `' . $column . '` = '
-							. $qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT) . ')'
+							. (string)$qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT) . ')'
 					)
 				)
 			);
@@ -373,7 +376,7 @@ class WidgetPlacementMapper extends QBMapper {
 					x: 'dashboard_id',
 					y: $qb->createFunction(
 						call: '(SELECT id FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = '
-							. $qb->createNamedParameter(value: $dashboardUuid) . ')'
+							. (string)$qb->createNamedParameter(value: $dashboardUuid) . ')'
 					)
 				)
 			);

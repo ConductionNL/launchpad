@@ -68,6 +68,7 @@ class CleanupPurgeCommand extends Command {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:cleanup:purge')
 			->setDescription(description: 'Delete orphaned LaunchPad data.')
@@ -102,6 +103,7 @@ class CleanupPurgeCommand extends Command {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$categoryOption = $input->getOption(name: 'category');
 		$dryRun = (bool)$input->getOption(name: 'dry-run');

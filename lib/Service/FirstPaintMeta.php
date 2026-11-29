@@ -120,6 +120,25 @@ class FirstPaintMeta {
 	}//end titleSubline()
 
 	/**
+	 * The kind chip in the title widget as TitleWidget draws it: in
+	 * description mode from two rows high, else none.
+	 *
+	 * @param array<string, mixed> $header The shell's page header in `title` mode (`content.subline`, `height`).
+	 * @param string               $kind   The kind of dashboard ({@see self::kind()}).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 */
+	public static function titleChip(array $header, string $kind): string {
+		if ((int) ($header['height'] ?? 2) <= 1 || ($header['content']['subline'] ?? 'greeting') !== 'description') {
+			return '';
+		}
+
+		return $kind;
+	}//end titleChip()
+
+	/**
 	 * The kind chip as DashboardPageHeader's kindLabel words it: personal,
 	 * shared, the group it belongs to, or '' for the organisation-wide one.
 	 *

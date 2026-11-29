@@ -59,6 +59,7 @@ class ExportCommand extends Command {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:export')
 			->setDescription(description: 'Export LaunchPad dashboards to a versioned ZIP archive.')
@@ -93,6 +94,7 @@ class ExportCommand extends Command {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$target = new ExportTarget(input: $input);
 

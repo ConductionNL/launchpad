@@ -70,6 +70,7 @@ class ScheduledExportRunner extends TimedJob {
 	 *
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-002-background-runner-fires-schedules-without-an-active-browser-session
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		foreach ($this->exports->due(now: $this->time->now()) as $export) {
 			try {

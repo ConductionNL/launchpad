@@ -114,6 +114,7 @@ class ProfileValue extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

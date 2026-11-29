@@ -45,6 +45,7 @@ class RdpFileWriter implements RdpFileWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/specs/tiles/spec.md#requirement-a-tile-can-start-a-remote-desktop-or-a-published-program-req-tlt-002
 	 */
+	#[\Override]
 	public function contents(array $connection): string {
 		$lines = [
 			'full address:s:' . $connection['host'],
@@ -73,6 +74,7 @@ class RdpFileWriter implements RdpFileWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/specs/tiles/spec.md#requirement-a-tile-can-start-a-remote-desktop-or-a-published-program-req-tlt-002
 	 */
+	#[\Override]
 	public function fileName(?string $title): string {
 		$name = trim((string)preg_replace('/[\x00-\x1f\x7f\/\\\\:*?"<>|]+/', '', (string)$title), " .");
 		if ($name === '') {
@@ -94,6 +96,7 @@ class RdpFileWriter implements RdpFileWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/specs/tiles/spec.md#requirement-a-tile-can-start-a-remote-desktop-or-a-published-program-req-tlt-002
 	 */
+	#[\Override]
 	public function disposition(string $fileName): string {
 		$ascii = (string)preg_replace('/[^\x20-\x7e]|["\\%]/', '_', $fileName);
 		return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($fileName);

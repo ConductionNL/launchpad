@@ -184,6 +184,8 @@ class ExportFire {
 	 * @param DateTimeInterface    $now     The moment.
 	 *
 	 * @return array<string, mixed> The saved run-row.
+	 *
+	 * @psalm-suppress UnusedReturnValue retryRun() returns the row; retryDue() only counts attempts.
 	 */
 	private function redeliver(array $run, array $indexes, DateTimeInterface $now): array {
 		$export = $this->exports->forDispatch(id: (string)($run['exportId'] ?? ''));

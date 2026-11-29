@@ -107,6 +107,7 @@ class AnnouncementReceipt extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'announcementUuid' => $this->announcementUuid,

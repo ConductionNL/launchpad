@@ -203,6 +203,7 @@ class SeedRolePermissions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/role-based-content/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed default role-feature permissions and role-layout defaults';
 	}//end getName()
@@ -216,6 +217,7 @@ class SeedRolePermissions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/role-based-content/tasks.md#task-2
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$existing = $this->permMapper->findAll();
 		if (count(value: $existing) > 0) {

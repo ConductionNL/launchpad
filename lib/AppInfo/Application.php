@@ -98,6 +98,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,
 		// problem details). Registered first: Nextcloud runs afterController in
@@ -504,6 +505,7 @@ class Application extends App implements IBootstrap {
 	 *      entity loader, which needs nothing from the context, but the
 	 *      parameter cannot be dropped without breaking the interface.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		// C2: block all external XML entity resolution at the process level.
 		// LIBXML_NOENT in simplexml_load_string / DOMDocument::loadXML does

@@ -183,6 +183,7 @@ class PublicShare extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/dashboard-public-share/tasks.md#task-2
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

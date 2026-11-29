@@ -72,6 +72,7 @@ class TemplateInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md#req-cli-012
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:template:install')
 			->setDescription(description: 'Add a shipped template as an admin template.')
@@ -124,6 +125,7 @@ class TemplateInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md#req-cli-012
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id = (string)$input->getArgument(name: 'id');
 

@@ -181,7 +181,7 @@ class TabularWriter {
 			foreach (array_values($row) as $c => $value) {
 				$ref = $this->column(index: $c) . ($r + 1);
 				if (is_int($value) === true || is_float($value) === true) {
-					$cells .= '<c r="' . $ref . '"><v>' . $value . '</v></c>';
+					$cells .= '<c r="' . $ref . '"><v>' . (string)$value . '</v></c>';
 					continue;
 				}
 

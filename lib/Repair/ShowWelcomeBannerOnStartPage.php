@@ -29,6 +29,7 @@ use DateTime;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\MyAppsTiles;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -228,14 +229,18 @@ class ShowWelcomeBannerOnStartPage implements IRepairStep {
 	}//end removeWorkingTogetherHeading()
 
 	/**
-	 * Whether a placement is one of the default bundle's brand tiles.
+	 * Whether a placement is one of the default bundle's brand tiles at the
+	 * square single-cell size: an older two-wide tile moved one column over
+	 * would cover its neighbour, so ArrangeStartPageTop places it instead.
 	 *
 	 * @param WidgetPlacement $placement The placement.
 	 *
 	 * @return bool
 	 */
 	private function isBrandTile(WidgetPlacement $placement): bool {
-		return $placement->getWidgetId() === 'tile' && in_array($placement->getTileTitle(), self::BRAND_TITLES, true) === true;
+		return $placement->getWidgetId() === 'tile'
+			&& in_array($placement->getTileTitle(), self::BRAND_TITLES, true) === true
+			&& [(int) $placement->getGridWidth(), (int) $placement->getGridHeight()] === [MyAppsTiles::TILE_WIDTH, MyAppsTiles::TILE_HEIGHT];
 	}//end isBrandTile()
 
 	/**

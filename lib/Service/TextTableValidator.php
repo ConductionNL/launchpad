@@ -89,7 +89,7 @@ class TextTableValidator {
 			}
 
 			foreach (array_values($row) as $colIndex => $cell) {
-				if ($rowIndex + $this->span(cell: $cell, key: 'rowSpan') > $rowCount
+				if ((int)$rowIndex + $this->span(cell: $cell, key: 'rowSpan') > $rowCount
 					|| $colIndex + $this->span(cell: $cell, key: 'colSpan') > $columns
 				) {
 					throw new InvalidArgumentException(message: 'Cell span exceeds grid bounds');

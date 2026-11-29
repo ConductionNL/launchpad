@@ -59,6 +59,7 @@ class SetDefaultApp implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Make LaunchPad the default app';
 	}//end getName()
@@ -72,6 +73,7 @@ class SetDefaultApp implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$outcome = $this->defaultApp->claim();

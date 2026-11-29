@@ -4,7 +4,7 @@
  *
  * The dashboard title is a compulsory widget in the grid (board
  * launchpad/LpTitelWidget): the page's one h1, at its own grid position, with
- * only the actions above the grid; never added twice or removed; first on a
+ * More inside it and nothing above the grid; never added twice or removed; first on a
  * narrow screen; the same box on the kiosk screen as on the page.
  *
  * The admin owns the dashboard this file creates; it and its screen link are
@@ -22,13 +22,15 @@
  *   @e2e dashboard-title-widget::one-row-shows-the-title-only
  *   @e2e dashboard-title-widget::the-title-stood-right-of-the-counters
  *   @e2e dashboard-title-widget::kiosk-and-page-agree-on-the-title
- *   @e2e dashboard-title-widget::the-page-header-holds-only-more
+ *   @e2e dashboard-title-widget::the-title-widget-holds-more
+ *   @e2e dashboard-title-widget::the-kind-of-dashboard-is-a-chip
  *   @e2e runtime-shell::only-meer-above-the-grid
  *   @e2e first-paint-shell::vandaag-paints-its-greeting-before-the-script-runs
  *   @e2e first-paint-shell::a-dashboard-without-a-greeting-paints-its-name
  *   @e2e dashboards::pieters-own-default-dashboard
  *
  * @e2e openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md
+ * @e2e openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -43,6 +45,7 @@ const STAMP = Date.now()
 const LOGGED_OUT = { cookies: [], origins: [] }
 const SCREEN = { width: 1920, height: 1080 }
 const TITLE = '[data-widget-id="title"]'
+const KIOSK_TITLE = '[data-testid="title-widget"]'
 
 let admin: APIRequestContext
 let dashboard: { id: number; uuid: string; slug: string; name: string } | null = null
@@ -96,7 +99,7 @@ test.beforeAll(async () => {
 	dashboard = { id: Number(dash.id), uuid: String(dash.uuid), slug: String(dash.slug), name }
 	for (const gridX of [0, 2, 4]) {
 		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
-			data: { widgetId: 'label', gridX, gridY: 40, gridWidth: 2, gridHeight: 2, content: { label: `Teller ${gridX}` } },
+			data: { widgetId: 'label', gridX, gridY: 40, gridWidth: 2, gridHeight: 2, content: { text: `Teller ${gridX}` } },
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
@@ -125,10 +128,11 @@ test('a new dashboard has one title at the top; a second one and a delete are re
 })
 
 // @e2e dashboard-title-widget::the-title-renders-in-the-grid
-// @e2e dashboard-title-widget::the-page-header-holds-only-more
+// @e2e dashboard-title-widget::the-title-widget-holds-more
 // @e2e runtime-shell::only-meer-above-the-grid
 // @e2e dashboard-title-widget::renaming-the-dashboard-renames-the-widget
-test('the title is the page\'s one h1, in the grid, with only More above the grid', async ({ browser }) => {
+// @e2e dashboard-title-widget::the-kind-of-dashboard-is-a-chip
+test('the title is the page\'s one h1, in the grid, with More inside it and nothing above the grid', async ({ browser }) => {
 	const context = await browser.newContext({ viewport: SCREEN })
 	await installBundleOverride(context)
 	try {
@@ -136,10 +140,23 @@ test('the title is the page\'s one h1, in the grid, with only More above the gri
 		await open(page)
 		// Nextcloud's own visually hidden h1 names the instance; launchpad adds one.
 		await expect(page.locator('h1:not(.hidden-visually)')).toHaveCount(1)
+		await expect(page.locator('h2', { hasText: dashboard!.name })).toHaveCount(0)
 		await expect(page.locator(`.launchpad-grid-item ${TITLE} h1`)).toHaveText(dashboard!.name)
-		const header = page.getByTestId('dashboard-page-header')
-		await expect(header.locator(MORE_MENU)).toBeVisible()
-		await expect(header.getByRole('heading')).toHaveCount(0)
+		await expect(page.getByTestId('dashboard-page-header')).toHaveCount(0)
+		const actions = page.locator(`${TITLE} [data-testid="title-widget-actions"]`)
+		await expect(actions.locator(MORE_MENU)).toBeVisible()
+		const titleBox = (await page.locator(TITLE).boundingBox())!
+		const moreBox = (await actions.locator(MORE_MENU).boundingBox())!
+		expect(moreBox.x + moreBox.width, 'More stands at the right of the title widget').toBeGreaterThan(titleBox.x + titleBox.width - 80)
+
+		const title = await storedTitle()
+		const content = { subline: 'description', greeting: true, showDate: true, showWeek: true }
+		const set = await admin.put(`${API}/widgets/${title.id}`, { data: { content } })
+		expect(set.status(), await set.text()).toBeLessThan(300)
+		await open(page)
+		await expect(page.locator(`${TITLE} [data-testid="title-widget-kind"]`)).toHaveText(/Personal dashboard|Persoonlijk dashboard/)
+		await expect(page.locator(`${TITLE} [data-testid="title-widget-kind"] svg`)).toHaveCount(1)
+		await admin.put(`${API}/widgets/${title.id}`, { data: { content: { ...content, subline: 'greeting' } } })
 
 		const renamed = `${dashboard!.name} hernoemd`
 		const res = await admin.put(`${API}/dashboard/${dashboard!.id}`, { data: { name: renamed } })
@@ -170,8 +187,9 @@ test('before any script the title paints in its frame, greeting first, then the 
 		const res = await admin.put(`${API}/widgets/${title.id}`, { data: { content: { subline: 'description', greeting: true, showDate: true, showWeek: true } } })
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		await expect(frame.locator('.lp-fp__tx')).toContainText(/Personal dashboard|Persoonlijk dashboard/)
-		await expect(page.locator('.lp-fp__h h1')).toHaveCount(0)
+		await expect(frame.locator('.lp-fp__k')).toContainText(/Personal dashboard|Persoonlijk dashboard/)
+		await expect(frame.locator('.lp-fp__a')).toHaveCount(1)
+		await expect(page.locator('.lp-fp__h')).toHaveCount(0)
 	} finally {
 		await context.close()
 	}
@@ -185,7 +203,7 @@ test('in edit mode the title says Fixed and its menu holds Configure only', asyn
 		const page = await context.newPage()
 		await open(page)
 		await enterEditMode(page)
-		const widget = page.locator('.launchpad-widget').filter({ has: page.locator(TITLE) })
+		const widget = page.locator('.launchpad-grid-item').filter({ has: page.locator(TITLE) })
 		await expect(widget.getByTestId('widget-fixed-pill')).toBeVisible()
 		await widget.getByTestId('cn-widget-edit-cog').getByRole('button').first().click()
 		const items = page.getByRole('menuitem')
@@ -252,14 +270,15 @@ test('the kiosk screen draws the title at the same place as the page', async ({ 
 
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
-		const kioskTitle = player.locator(`.public-share-view__cell ${TITLE}`)
+		const kioskTitle = player.locator(`.public-share-view__cell ${KIOSK_TITLE}`)
 		await expect(kioskTitle.locator('h1')).toHaveText(dashboard!.name, { timeout: 30_000 })
 		await expect(player.getByTestId('dashboard-page-header')).toHaveCount(0)
+		await expect(kioskTitle.locator('[data-testid="launchpad-more-menu-trigger"]')).toHaveCount(0)
 		const onScreen = await player.evaluate((selector) => {
 			const grid = document.querySelector('.public-share-view__grid')!.getBoundingClientRect()
 			const box = document.querySelector(selector)!.closest('.public-share-view__cell')!.getBoundingClientRect()
 			return { left: box.left - grid.left, top: box.top - grid.top, width: box.width }
-		}, `.public-share-view__cell ${TITLE}`)
+		}, `.public-share-view__cell ${KIOSK_TITLE}`)
 		for (const side of ['left', 'top', 'width'] as const) {
 			expect(Math.abs(onScreen[side] - onPage[side]), side).toBeLessThanOrEqual(1)
 		}

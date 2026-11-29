@@ -93,6 +93,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function isTrackingActiveFor(string $userId): bool {
 		if ($this->views->analyticsService->isGloballyEnabled() === false) {
 			return false;
@@ -124,6 +125,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function recordClick(int $placementId, string $userId): bool {
 		// Existence guard surfaces a DoesNotExistException to the
 		// caller so the controller can return a clean 404, mirroring
@@ -187,6 +189,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getTopTiles(string $period, int $limit): array {
 		[$startDate, $endDate] = AnalyticsService::periodToDateRange(period: $period);
 
@@ -212,6 +215,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getDashboardBreakdown(
 		string $dashboardUuid,
 		string $period,
@@ -323,6 +327,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function generateCsvExport(string $period): string {
 		[$startDate, $endDate] = AnalyticsService::periodToDateRange(period: $period);
 
@@ -366,6 +371,7 @@ class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function csvExportFilename(): string {
 		$today = (new DateTimeImmutable('now'))
 			->setTimezone(timezone: new DateTimeZone(timezone: 'UTC'))

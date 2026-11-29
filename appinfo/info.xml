@@ -194,6 +194,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     a greeting on the page ground becomes it, anything else gets it
 			     on top with the rest two rows lower. Idempotent, no version. -->
 			<step>OCA\LaunchPad\Repair\MoveTitleIntoGrid</step>
+			<!-- REQ-DWB-008: the start page's top is the title over one row of
+			     banner, brand tiles and weather at equal height; only what is
+			     still where a seed or repair step put it moves. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ArrangeStartPageTop</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

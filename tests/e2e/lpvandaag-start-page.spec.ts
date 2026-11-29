@@ -209,7 +209,7 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 	try {
 		const greetingRow = placement(page, header).locator('[data-testid="title-widget"]')
 		await expect(greetingRow).toBeVisible({ timeout: 30_000 })
-		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(dashboard!.name)
+		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(`Vandaag ${RUN}`)
 
 		// THEN: "Good afternoon, Pieter · Monday, October 5, 2026", as text.
 		const line = greetingRow.locator('[data-testid="title-widget-subline"]')
@@ -220,8 +220,8 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 		await expect(line).toContainText('Monday')
 		await expect(greetingRow.locator('img[alt*="Pieter"]')).toHaveCount(0)
 
-		// The row above the grid holds More only and no heading (REQ-TTL-007).
-		const actions = page.locator('[data-testid="dashboard-page-header"]')
+		// More sits in the title widget, beside no other heading (REQ-TTL-007).
+		const actions = page.locator('[data-testid="title-widget-actions"]')
 		await expect(actions.locator(MORE_MENU)).toBeVisible()
 		await expect(actions.getByRole('heading')).toHaveCount(0)
 		const controls = page.locator('[data-testid="launchpad-top-controls"]')
@@ -263,7 +263,7 @@ test('an administrator opens More on a start page: Admin settings once under Set
 		await page.goto('/index.php/apps/launchpad/')
 		const more = page.locator(MORE_MENU)
 		await expect(more).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator(`[data-testid="dashboard-page-header"] ${MORE_MENU}`)).toBeVisible()
+		await expect(page.locator(`[data-testid="title-widget-actions"] ${MORE_MENU}`)).toBeVisible()
 		// AND: the header shows no "Customise start page" button.
 		await expect(
 			page.getByRole('button', { name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i }),

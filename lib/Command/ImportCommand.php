@@ -52,6 +52,7 @@ class ImportCommand extends Command {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:import')
 			->setDescription(description: 'Import LaunchPad dashboards from a versioned ZIP archive.')
@@ -86,6 +87,7 @@ class ImportCommand extends Command {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->importFromOptions(input: $input, output: $output);
 		if ($result === null) {

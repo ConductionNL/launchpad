@@ -89,6 +89,7 @@ class AttentionSourceService implements AttentionSourceServiceInterface {
 	 *
 	 * @spec openspec/specs/attention-feed/spec.md#req-att-001
 	 */
+	#[\Override]
 	public function collect(IUser $user): array {
 		$sources = [];
 		$invalid = [];

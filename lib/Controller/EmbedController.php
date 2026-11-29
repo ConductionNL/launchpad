@@ -238,7 +238,7 @@ class EmbedController extends Controller {
 			userAgent: $this->request->getHeader('User-Agent'),
 			viewport: $viewport,
 			status: $status,
-			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000))
+			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
 		);
 	}//end record()
 }//end class

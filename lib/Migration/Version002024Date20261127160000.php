@@ -87,6 +87,7 @@ class Version002024Date20261127160000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/tasks.md#task-6
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema.
 		$schema = $schemaClosure();
@@ -127,6 +128,7 @@ class Version002024Date20261127160000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/tasks.md#task-6
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->db->tableExists(self::ACKNOWLEDGEMENTS) === false || $this->db->tableExists(self::TABLE) === false) {
 			return;

@@ -61,6 +61,7 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Let every user add LaunchPad widgets under the shipped default widget rule';
 	}//end getName()
@@ -74,6 +75,7 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$rule = $this->permMapper->findByGroupId(groupId: RoleFeaturePermission::GROUP_DEFAULT);

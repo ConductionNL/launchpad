@@ -88,6 +88,7 @@ class KioskPlaylistMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		return $this->hydrateUrl(playlist: parent::insert(entity: $entity));
 	}//end insert()
@@ -101,6 +102,7 @@ class KioskPlaylistMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		return $this->hydrateUrl(playlist: parent::update(entity: $entity));
 	}//end update()

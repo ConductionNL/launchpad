@@ -68,6 +68,7 @@ class PublicStartPage implements PublicStartPageInterface {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-administrators-choose-a-public-link-as-the-start-page-req-psp-001
 	 */
+	#[\Override]
 	public function status(): array {
 		$enabled = ($this->settings->getValue(key: AdminSettingKey::PUBLIC_START_ENABLED->value, default: false) === true);
 		$token = (string)$this->settings->getValue(key: AdminSettingKey::PUBLIC_START_SHARE_TOKEN->value, default: '');
@@ -90,6 +91,7 @@ class PublicStartPage implements PublicStartPageInterface {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-administrators-choose-a-public-link-as-the-start-page-req-psp-001
 	 */
+	#[\Override]
 	public function active(): ?PublicShare {
 		$status = $this->status();
 		if ($status['active'] === false) {
@@ -113,6 +115,7 @@ class PublicStartPage implements PublicStartPageInterface {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-administrators-choose-a-public-link-as-the-start-page-req-psp-001
 	 */
+	#[\Override]
 	public function configure(bool $enabled, string $token): array {
 		$token = trim($token);
 		if ($token === '' && $enabled === true) {
@@ -139,6 +142,7 @@ class PublicStartPage implements PublicStartPageInterface {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-administrators-choose-a-public-link-as-the-start-page-req-psp-001
 	 */
+	#[\Override]
 	public function candidates(): array {
 		$candidates = [];
 		foreach ($this->shares->findStartPageCandidates() as $share) {

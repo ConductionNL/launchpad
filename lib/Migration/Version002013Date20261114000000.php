@@ -48,6 +48,7 @@ class Version002013Date20261114000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/engagement-announcements/tasks.md#task-1
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

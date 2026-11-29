@@ -74,6 +74,7 @@ class StorageSnapshotJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by the TimedJob signature.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->storage->recordToday();

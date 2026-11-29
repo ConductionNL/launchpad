@@ -67,7 +67,7 @@ class CalculatedFieldEvaluator {
 			'calculated' => (array)($context['calculated'] ?? []),
 			'widgets' => (array)($context['widgets'] ?? []),
 			'widgetCalculated' => (array)($context['widgetCalculated'] ?? []),
-			'now' => ($nowMs ?? (microtime(true) * 1000)),
+			'now' => ($nowMs ?? (microtime(true) * 1000.0)),
 		];
 
 		return $this->run(node: $ast);

@@ -62,6 +62,7 @@ class ScheduledExportJanitor extends TimedJob {
 	 *
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-007-retention-policy-enforced-by-janitor
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$result = $this->janitor->sweep();
 		$this->logger->info(

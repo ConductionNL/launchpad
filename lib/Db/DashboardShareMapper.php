@@ -349,7 +349,7 @@ class DashboardShareMapper extends QBMapper {
 					x: 'dashboard_id',
 					y: $qb->createFunction(
 						call: '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = '
-							. $qb->createNamedParameter(value: $ownerId) . ')'
+							. (string)$qb->createNamedParameter(value: $ownerId) . ')'
 					)
 				)
 			)
@@ -395,7 +395,7 @@ class DashboardShareMapper extends QBMapper {
 					x: 'dashboard_id',
 					y: $qb->createFunction(
 						call: '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = '
-							. $qb->createNamedParameter(value: $dashboardUuid) . ')'
+							. (string)$qb->createNamedParameter(value: $dashboardUuid) . ')'
 					)
 				)
 			);

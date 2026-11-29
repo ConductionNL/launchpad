@@ -59,6 +59,12 @@
 					ref="statusSlot"
 					class="launchpad-status-slot"
 					data-testid="launchpad-status-slot" />
+				<!-- REQ-TTL-007: with the title widget the period control sits
+				     beside More in it; without, in the page title row. -->
+				<DashboardPeriodControl
+					v-if="hasTitleWidget && showsPeriod && !isEditMode"
+					:period="dashboardPeriod"
+					@update:period="onPeriodChange" />
 				<!-- Board LpMeer: More is the page header's only control. -->
 				<DashboardMoreMenu
 					:dashboard="activeDashboard"
@@ -197,10 +203,12 @@
 				:dashboard="activeDashboard"
 				:sharedWithMe="sharedWithMeDashboards"
 				:currentUserId="currentUserId" />
-			<!-- Every dashboard without a greeting row opens with its name and
-			     the "Meer" menu, its only action (LpWerkplek, LpIntranet). -->
+			<!-- A dashboard without a title widget or greeting row opens with
+			     its name and the "Meer" menu (LpWerkplek, LpIntranet). With the
+			     title widget, More is in it (REQ-TTL-007) and this row shows
+			     only while an older version is open. -->
 			<DashboardPageHeader
-				v-if="activeDashboard && !kiosk && (hasTitleWidget || !hasGroundHeader) && !isEditMode"
+				v-if="activeDashboard && !kiosk && !isEditMode && (hasTitleWidget ? viewedVersionLabel !== '' : !hasGroundHeader)"
 				:dashboard="activeDashboard"
 				:titleInGrid="hasTitleWidget"
 				:source="activeDashboardSource"
@@ -210,7 +218,10 @@
 				:period="dashboardPeriod"
 				:versionLabel="viewedVersionLabel"
 				@update:period="onPeriodChange" />
-			<DashboardLanguageHeading :dashboard="activeDashboard" />
+			<DashboardLanguageHeading
+				:dashboard="activeDashboard"
+				:titleInGrid="hasTitleWidget"
+				@resolved="dashboardTranslation = $event" />
 			<DashboardBreadcrumb
 				:dashboard="activeDashboard"
 				@navigate="onBreadcrumbNavigate" />
@@ -600,6 +611,7 @@ import DashboardEditBar from '../components/Workspace/DashboardEditBar.vue'
 import DashboardLanguageHeading from '../components/Workspace/DashboardLanguageHeading.vue'
 import DashboardMoreMenu from '../components/Workspace/DashboardMoreMenu.vue'
 import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
+import DashboardPeriodControl from '../components/Workspace/DashboardPeriodControl.vue'
 import DashboardReactions from '../components/Workspace/DashboardReactions.vue'
 import DraftBar from '../components/Workspace/DraftBar.vue'
 import EditLockBanner from '../components/Workspace/EditLockBanner.vue'
@@ -672,7 +684,7 @@ import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle } from '../utils/tileSort.js'
-import { isTitlePlacement, withTitlePlacement } from '../utils/titleWidget.js'
+import { isTitlePlacement, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -917,6 +929,7 @@ export default {
 		ReadConfirmationDialog,
 		DashboardLanguageHeading,
 		DashboardPageHeader,
+		DashboardPeriodControl,
 		DashboardBreadcrumb,
 		ActiveFiltersPanel,
 		FilterBreadcrumb,
@@ -989,7 +1002,7 @@ export default {
 			launchpadFilterPanel: this.filterPanel(),
 			// REQ-TTL-007: the title widget shows the open dashboard's name.
 			dashboardTitleContext: computed(() => ({
-				dashboard: this.activeDashboard,
+				dashboard: translatedDashboard(this.activeDashboard, this.dashboardTranslation),
 				source: this.activeDashboardSource,
 				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
 				permissionLevel: this.permissionLevel,
@@ -1156,6 +1169,11 @@ export default {
 			 * teleported into, or null while they float (headerActionsDock.js).
 			 */
 			headerActionsTarget: null,
+			/**
+			 * The open dashboard's name and description in the reader's
+			 * language (DashboardLanguageHeading), for the title widget.
+			 */
+			dashboardTranslation: null,
 			// The edit bar's end, where the controls dock in edit mode.
 			editBarDock: null,
 			/**

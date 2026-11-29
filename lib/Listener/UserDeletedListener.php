@@ -105,6 +105,7 @@ class UserDeletedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof UserDeletedEvent) === false) {
 			return;

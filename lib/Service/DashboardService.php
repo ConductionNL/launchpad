@@ -484,15 +484,17 @@ class DashboardService {
 	 * layer goes on here, once, over whatever the chain settled on, rather
 	 * than at eight places where the ninth would be forgotten.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards as getVisibleToUser() answers
+	 *                            them, when the caller read them already; empty reads them here.
 	 *
 	 * @return array|null The effective dashboard data or null.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
-	public function getEffectiveDashboard(string $userId): ?array {
-		$result = $this->resolveEffectiveDashboard(userId: $userId);
+	public function getEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolveEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result === null || isset($result['placements']) === false) {
 			return $result;
 		}
@@ -509,14 +511,15 @@ class DashboardService {
 	/**
 	 * The resolution chain behind {@see self::getEffectiveDashboard()}.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The effective dashboard data or null.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	private function resolveEffectiveDashboard(string $userId): ?array {
-		$result = $this->resolvePreferredEffectiveDashboard(userId: $userId);
+	private function resolveEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolvePreferredEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result !== null) {
 			return $result;
 		}
@@ -550,23 +553,25 @@ class DashboardService {
 	 * the same way. A stale pref (UUID no longer visible) falls through to
 	 * the legacy chain.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The built result, or null when no visible start dashboard is chosen.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
-	private function resolvePreferredEffectiveDashboard(string $userId): array|null {
+	private function resolvePreferredEffectiveDashboard(string $userId, array $visible=[]): array|null {
 		$startUuid = $this->getDefaultPreference(userId: $userId);
 		if ($startUuid === '') {
 			return null;
 		}
 
-		$entry = $this->findVisibleByUuid(
-			visible: $this->getVisibleToUser(userId: $userId),
-			uuid: $startUuid
-		);
+		if ($visible === []) {
+			$visible = $this->getVisibleToUser(userId: $userId);
+		}
+
+		$entry = $this->findVisibleByUuid(visible: $visible, uuid: $startUuid);
 		if ($entry === null) {
 			return null;
 		}
@@ -2583,7 +2588,7 @@ class DashboardService {
 			actorUserId: $userId
 		);
 
-		// publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
+		// Publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
 		$publication = $this->outlets->publication;
 		if ($publication !== null) {
 			if ($unpublishAt !== null) {
@@ -2731,7 +2736,7 @@ class DashboardService {
 
 		$window = $this->parsePublicationWindow(publishAt: $publishAt, unpublishAt: $unpublishAt);
 
-		// publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
+		// Publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
 		if ($this->outlets->publication !== null) {
 			return $this->outlets->publication->schedule(
 				dashboard: $dashboard,
@@ -2872,7 +2877,7 @@ class DashboardService {
 	 */
 	public function materialiseScheduledDashboards(): int {
 		$claimed = 0;
-		// publication-is-a-version REQ-PUB-004: scheduled versions go live first.
+		// Publication-is-a-version REQ-PUB-004: scheduled versions go live first.
 		foreach ($this->outlets->publication?->materialiseDue() ?? [] as $live) {
 			$this->outlets->activity?->surfaced(dashboard: $live);
 			$claimed++;

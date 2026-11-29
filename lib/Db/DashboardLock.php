@@ -171,6 +171,7 @@ class DashboardLock extends Entity implements JsonSerializable {
 	 * @return array The serialized lock.
 	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

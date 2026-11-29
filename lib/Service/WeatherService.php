@@ -217,6 +217,7 @@ class WeatherService implements WeatherServiceInterface {
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
+	#[\Override]
 	public function resolveForPlacement(int $placementId, string $userId): array {
 		try {
 			$placement = $this->store->placementMapper->find(id: $placementId);
@@ -636,7 +637,7 @@ class WeatherService implements WeatherServiceInterface {
 	 */
 	private function celsiusIn(float $celsius, string $units): float {
 		if ($units === 'imperial') {
-			return (($celsius * 9 / 5) + 32);
+			return (($celsius * 9.0 / 5.0) + 32.0);
 		}
 
 		return $celsius;

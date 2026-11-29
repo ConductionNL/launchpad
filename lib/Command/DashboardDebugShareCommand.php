@@ -61,6 +61,7 @@ class DashboardDebugShareCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function configureCommand(): void {
 		$this->setName(name: 'launchpad:dashboard:debug-share')
 			->setDescription(description: 'Dump sharing & lock state for a dashboard.')
@@ -93,6 +94,7 @@ class DashboardDebugShareCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		$uuid = (string)$input->getArgument(name: 'uuid');
 

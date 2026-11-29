@@ -89,6 +89,7 @@ class MergeAllowedSites implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Merge the per-feature host lists into the allowed websites list';
 	}//end getName()
@@ -103,6 +104,7 @@ class MergeAllowedSites implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(app: Application::APP_ID, key: self::DONE_KEY, default: '') === '1') {
 			return;

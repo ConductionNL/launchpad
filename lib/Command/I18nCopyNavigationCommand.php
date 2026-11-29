@@ -64,6 +64,7 @@ class I18nCopyNavigationCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function configureCommand(): void {
 		$this->setName(name: 'launchpad:i18n:copy-navigation')
 			->setDescription(description: 'Clone org-navigation between language variants.')
@@ -110,6 +111,7 @@ class I18nCopyNavigationCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		$from = $input->getOption(name: 'from');
 		$to = $input->getOption(name: 'to');

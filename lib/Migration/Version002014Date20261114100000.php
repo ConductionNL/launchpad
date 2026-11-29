@@ -50,6 +50,7 @@ class Version002014Date20261114100000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

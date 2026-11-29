@@ -74,6 +74,7 @@ class AnnouncementNotifyJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->notifier->notifyDue();

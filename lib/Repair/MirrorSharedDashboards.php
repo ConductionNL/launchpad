@@ -51,6 +51,7 @@ class MirrorSharedDashboards implements IRepairStep {
 	 *
 	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-4
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Mirror shared LaunchPad dashboards in OpenRegister for their discussions';
 	}//end getName()
@@ -64,6 +65,7 @@ class MirrorSharedDashboards implements IRepairStep {
 	 *
 	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-4
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('LaunchPad: '.$this->mirror->syncAllShared().' shared dashboard(s) checked for a discussion object.');
 	}//end run()

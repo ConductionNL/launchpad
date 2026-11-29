@@ -123,6 +123,6 @@ final class FeedRefreshRun {
 	 * @return int
 	 */
 	private static function nowMs(): int {
-		return (int)(microtime(as_float: true) * 1000);
+		return (int)(microtime(as_float: true) * 1000.0);
 	}//end nowMs()
 }//end class

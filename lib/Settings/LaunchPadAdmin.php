@@ -50,6 +50,7 @@ class LaunchPadAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 	 */
+	#[\Override]
 	public function getForm(): TemplateResponse {
 		return $this->form->render();
 	}//end getForm()
@@ -59,6 +60,7 @@ class LaunchPadAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @return int The priority.
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -68,6 +70,7 @@ class LaunchPadAdmin extends LaunchPadSectionSettings {
 	 *
 	 * @return string|null The section name, or null to use the section default.
 	 */
+	#[\Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()

@@ -20,22 +20,15 @@
 				{{ t('launchpad', 'Older counts are deleted every night. Between {min} and {max} days.', { min, max }) }}
 			</p>
 		</div>
-		<div class="analytics-retention__actions">
-			<NcButton
-				variant="primary"
-				data-testid="admin-analytics-retention-save"
-				:disabled="loading || saving"
-				@click="save">
-				{{ t('launchpad', 'Save') }}
-			</NcButton>
-		</div>
+		<AdminCardSave testid="admin-analytics-retention-save" :disabled="loading || saving" @save="save" />
 	</section>
 </template>
 
 <script>
-import { NcButton, NcTextField } from '@conduction/nextcloud-vue'
+import { NcTextField } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -50,7 +43,7 @@ import { logger } from '../../utils/logger.js'
 export default {
 	name: 'AnalyticsRetentionSettings',
 
-	components: { NcButton, NcTextField },
+	components: { AdminCardSave, NcTextField },
 
 	data() {
 		return {
@@ -135,9 +128,4 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.analytics-retention__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-}
 </style>

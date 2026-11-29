@@ -46,22 +46,15 @@
 		<p v-if="htmlFooter" class="footer-settings__hint" data-testid="admin-footer-html-note">
 			{{ t('launchpad', 'An HTML footer is set and is shown instead of these fields.') }}
 		</p>
-		<div class="footer-settings__actions">
-			<NcButton
-				variant="primary"
-				data-testid="admin-footer-save"
-				:disabled="loading || saving"
-				@click="save">
-				{{ t('launchpad', 'Save') }}
-			</NcButton>
-		</div>
+		<AdminCardSave testid="admin-footer-save" :disabled="loading || saving" @save="save" />
 	</section>
 </template>
 
 <script>
-import { NcButton, NcTextField } from '@conduction/nextcloud-vue'
+import { NcTextField } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { footerConfigFromForm, footerFormFromConfig, footerHasContent, footerPreview, footerSettingsState } from '../../utils/footerForm.js'
 import { logger } from '../../utils/logger.js'
@@ -79,7 +72,7 @@ import { logger } from '../../utils/logger.js'
 export default {
 	name: 'FooterSettings',
 
-	components: { NcButton, NcTextField },
+	components: { AdminCardSave, NcTextField },
 
 	data() {
 		return {
@@ -180,9 +173,4 @@ export default {
 	font-family: inherit;
 }
 
-.footer-settings__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-}
 </style>

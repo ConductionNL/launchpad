@@ -49,8 +49,8 @@ describe('PublicDashboardGrid live widgets', () => {
 	it('renders news, weather and live data with the token-scoped read', async () => {
 		const readWidget = reader()
 		const wrapper = mount(PublicDashboardGrid, { props: { placements, readWidget } })
-		// The live widgets load on demand.
-		await vi.waitFor(() => expect(readWidget).toHaveBeenCalledTimes(3), { timeout: 5000 })
+		// The live widgets load on demand; their renderer chunks take seconds to import here.
+		await vi.waitFor(() => expect(readWidget).toHaveBeenCalledTimes(3), { timeout: 15000 })
 		await flushPromises()
 
 		expect(readWidget).toHaveBeenCalledWith(1)

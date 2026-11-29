@@ -139,8 +139,8 @@ class DemoShowcasesService {
 
 	/**
 	 * The listing's order, texts in the reader's language and archive
-	 * counts (REQ-DEMO-002, REQ-DEMO-012). Built here from the platform's
-	 * L10N factory, like the hydrator above.
+	 * counts (REQ-DEMO-002, REQ-DEMO-012). Stateless, built here like the
+	 * hydrator above.
 	 *
 	 * @var ShowcaseListing
 	 */
@@ -161,7 +161,7 @@ class DemoShowcasesService {
 		private readonly ?CatalogueService $catalogue = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
-		$this->listing = new ShowcaseListing(l10nFactory: $platform->l10nFactory);
+		$this->listing = new ShowcaseListing();
 	}//end __construct()
 
 	/**
@@ -204,14 +204,17 @@ class DemoShowcasesService {
 	 * the returned list is stable and predictable for the admin UI. The
 	 * wizard samples come first, in their drawn order (REQ-DEMO-012).
 	 *
+	 * @param string|null $language The reader's language for the names and
+	 *                              descriptions, null for the manifest's own.
+	 *
 	 * @return array<int, array<string, mixed>> Showcase descriptors.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	public function getAvailableShowcases(): array {
+	public function getAvailableShowcases(?string $language=null): array {
 		$result = [];
 		foreach ($this->listing->order(bundled: self::BUNDLED_IDS, samples: self::WIZARD_SAMPLE_IDS) as $id) {
-			$descriptor = $this->describeShowcase(showcaseId: $id);
+			$descriptor = $this->describeShowcase(showcaseId: $id, language: $language);
 			if ($descriptor === null) {
 				continue;
 			}
@@ -229,20 +232,21 @@ class DemoShowcasesService {
 	 * caller can skip the entry without surfacing partial data
 	 * (REQ-DEMO-001 invalid-ZIP scenario).
 	 *
-	 * @param string $showcaseId The showcase ID.
+	 * @param string      $showcaseId The showcase ID.
+	 * @param string|null $language   The reader's language, null for the manifest's own texts.
 	 *
 	 * @return array<string, mixed>|null The descriptor, or `null` when
 	 *                                   the ZIP is missing/malformed.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	public function describeShowcase(string $showcaseId): ?array {
+	public function describeShowcase(string $showcaseId, ?string $language=null): ?array {
 		$manifest = $this->readShowcaseManifest(showcaseId: $showcaseId);
 		if ($manifest === null) {
 			return null;
 		}
 
-		return $this->descriptorFor(showcaseId: $showcaseId, manifest: $manifest);
+		return $this->descriptorFor(showcaseId: $showcaseId, manifest: $manifest, language: $language);
 	}//end describeShowcase()
 
 	/**
@@ -267,14 +271,15 @@ class DemoShowcasesService {
 	 *
 	 * @param string               $showcaseId The showcase ID.
 	 * @param array<string, mixed> $manifest   The decoded manifest.
+	 * @param string|null          $language   The reader's language, null for the manifest's own texts.
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	private function descriptorFor(string $showcaseId, array $manifest): array {
+	private function descriptorFor(string $showcaseId, array $manifest, ?string $language): array {
 		$installedUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
-		$texts = $this->listing->texts(manifest: $manifest, fallbackName: $showcaseId);
+		$texts = $this->listing->texts(manifest: $manifest, fallbackName: $showcaseId, language: $language);
 		$counts = $this->listing->counts(zipPath: $this->getZipPath(showcaseId: $showcaseId));
 
 		return [

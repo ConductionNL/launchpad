@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use OCA\LaunchPad\AppInfo\Application;
-use OCP\L10N\IFactory;
 use ZipArchive;
 
 /**
@@ -39,16 +37,6 @@ use ZipArchive;
  * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
  */
 final class ShowcaseListing {
-	/**
-	 * Constructor.
-	 *
-	 * @param IFactory|null $l10nFactory Resolves the reader's language; null keeps the manifest's own texts.
-	 */
-	public function __construct(
-		private readonly ?IFactory $l10nFactory=null,
-	) {
-	}//end __construct()
-
 	/**
 	 * The bundled ids in listing order: the wizard samples first, in their
 	 * drawn order, then every other showcase in bundled order.
@@ -71,18 +59,19 @@ final class ShowcaseListing {
 	 *
 	 * @param array<string, mixed> $manifest     The decoded showcase manifest.
 	 * @param string               $fallbackName The name when the manifest has none (the showcase id).
+	 * @param string|null          $language     The reader's language code, null for the manifest's own texts.
 	 *
 	 * @return array{name:string, description:string} The texts.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	public function texts(array $manifest, string $fallbackName): array {
+	public function texts(array $manifest, string $fallbackName, ?string $language=null): array {
 		$texts = [
 			'name' => (string)($manifest['showcaseName'] ?? $fallbackName),
 			'description' => (string)($manifest['showcaseDescription'] ?? ''),
 		];
 
-		$translation = $this->translation(manifest: $manifest);
+		$translation = $this->translation(manifest: $manifest, language: $language);
 		foreach (array_keys($texts) as $key) {
 			if (is_string($translation[$key] ?? null) === true && $translation[$key] !== '') {
 				$texts[$key] = $translation[$key];
@@ -132,16 +121,16 @@ final class ShowcaseListing {
 	 * base language, an empty array when there is none.
 	 *
 	 * @param array<string, mixed> $manifest The decoded showcase manifest.
+	 * @param string|null          $language The reader's language code.
 	 *
 	 * @return array<string, mixed> The translation block.
 	 */
-	private function translation(array $manifest): array {
+	private function translation(array $manifest, ?string $language): array {
 		$translations = $manifest['showcaseTranslations'] ?? null;
-		if ($this->l10nFactory === null || is_array($translations) === false) {
+		if ($language === null || is_array($translations) === false) {
 			return [];
 		}
 
-		$language = $this->l10nFactory->findLanguage(Application::APP_ID);
 		$base = explode(separator: '_', string: str_replace(search: '-', replace: '_', subject: $language))[0];
 		foreach ([$language, $base] as $candidate) {
 			if (is_array($translations[$candidate] ?? null) === true) {

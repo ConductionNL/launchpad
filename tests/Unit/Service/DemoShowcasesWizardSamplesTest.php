@@ -32,7 +32,6 @@ use OCP\Dashboard\IManager;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
-use OCP\L10N\IFactory;
 use OCP\Lock\ILockingProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -43,21 +42,36 @@ use ZipArchive;
  */
 class DemoShowcasesWizardSamplesTest extends TestCase {
 
+	/**
+	 * The temporary directory the fixture archives are written to.
+	 *
+	 * @var string
+	 */
 	private string $fixtureDir;
 
+	/**
+	 * A fresh fixture directory per test.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 		$this->fixtureDir = sys_get_temp_dir() . '/launchpad-wizard-samples-' . uniqid();
 		mkdir(directory: $this->fixtureDir, permissions: 0o755, recursive: true);
 	}
 
+	/**
+	 * Remove the fixture directory and its archives.
+	 *
+	 * @return void
+	 */
 	protected function tearDown(): void {
-		foreach (glob(pattern: $this->fixtureDir . '/*/*.zip') ?: [] as $file) {
-			unlink(filename: $file);
+		foreach ((array)glob(pattern: $this->fixtureDir . '/*/*.zip') as $file) {
+			unlink(filename: (string)$file);
 		}
 
-		foreach (glob(pattern: $this->fixtureDir . '/*') ?: [] as $dir) {
-			rmdir(directory: $dir);
+		foreach ((array)glob(pattern: $this->fixtureDir . '/*') as $dir) {
+			rmdir(directory: (string)$dir);
 		}
 
 		rmdir(directory: $this->fixtureDir);
@@ -65,23 +79,15 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	}
 
 	/**
-	 * A service over the fixture directory, optionally with a language.
-	 *
-	 * @param string|null $language The reader's language, null for no L10N factory.
+	 * A service over the fixture directory.
 	 *
 	 * @return DemoShowcasesService The service
 	 */
-	private function service(?string $language = null): DemoShowcasesService {
+	private function service(): DemoShowcasesService {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img.png');
-
-		$factory = null;
-		if ($language !== null) {
-			$factory = $this->createMock(originalClassName: IFactory::class);
-			$factory->method('findLanguage')->willReturn($language);
-		}
 
 		$service = new DemoShowcasesService(
 			stores: new ShowcaseStores(
@@ -93,8 +99,7 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 			platform: new ShowcasePlatform(
 				appConfig: $appConfig,
 				dashboardManager: $this->createMock(originalClassName: IManager::class),
-				urlGenerator: $urls,
-				l10nFactory: $factory
+				urlGenerator: $urls
 			),
 			logger: new NullLogger()
 		);
@@ -218,23 +223,6 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	}
 
 	/**
-	 * The texts for a reader's language.
-	 *
-	 * @param string|null $language The reader's language, null for no factory.
-	 *
-	 * @return ShowcaseListing The listing helper
-	 */
-	private function listingIn(?string $language): ShowcaseListing {
-		if ($language === null) {
-			return new ShowcaseListing();
-		}
-
-		$factory = $this->createMock(originalClassName: IFactory::class);
-		$factory->method('findLanguage')->willReturn($language);
-		return new ShowcaseListing(l10nFactory: $factory);
-	}
-
-	/**
 	 * The name and description follow the reader's language, falling back
 	 * to the base language and then the manifest's own texts.
 	 *
@@ -249,19 +237,19 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['name' => 'Customer contact', 'description' => 'English'],
-			actual: $this->listingIn(language: 'en_GB')->texts(manifest: $manifest, fallbackName: 'x')
+			actual: (new ShowcaseListing())->texts(manifest: $manifest, fallbackName: 'x', language: 'en_GB')
 		);
 		$this->assertSame(
 			expected: ['name' => 'Klantcontact', 'description' => 'Nederlands'],
-			actual: $this->listingIn(language: 'nl')->texts(manifest: $manifest, fallbackName: 'x')
+			actual: (new ShowcaseListing())->texts(manifest: $manifest, fallbackName: 'x', language: 'nl')
 		);
 		$this->assertSame(
 			expected: ['name' => 'Klantcontact', 'description' => 'Nederlands'],
-			actual: $this->listingIn(language: null)->texts(manifest: $manifest, fallbackName: 'x')
+			actual: (new ShowcaseListing())->texts(manifest: $manifest, fallbackName: 'x')
 		);
 		$this->assertSame(
 			expected: ['name' => 'x', 'description' => ''],
-			actual: $this->listingIn(language: 'en')->texts(manifest: [], fallbackName: 'x')
+			actual: (new ShowcaseListing())->texts(manifest: [], fallbackName: 'x', language: 'en')
 		);
 	}
 
@@ -278,7 +266,7 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	}
 
 	/**
-	 * The listing uses the reader's language through the L10N factory.
+	 * The listing uses the reader's language it is given.
 	 *
 	 * @return void
 	 */
@@ -289,7 +277,7 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 			manifest: ['showcaseTranslations' => ['en' => ['name' => 'KCC', 'description' => 'The queue']]]
 		);
 
-		$row = $this->service(language: 'en')->describeShowcase(showcaseId: 'zuiddrecht-kcc');
+		$row = $this->service()->describeShowcase(showcaseId: 'zuiddrecht-kcc', language: 'en');
 
 		$this->assertSame(expected: 'KCC', actual: $row['name']);
 		$this->assertSame(expected: 'The queue', actual: $row['description']);

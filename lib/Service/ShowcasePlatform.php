@@ -28,7 +28,6 @@ use OCP\Dashboard\IManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
-use OCP\L10N\IFactory;
 
 /**
  * The Nextcloud services the demo showcases use: app config, the dashboard manager, URLs and
@@ -46,16 +45,12 @@ class ShowcasePlatform {
 	 *                                            from any apps directory.
 	 * @param IEventDispatcher|null $eventDispatcher Event dispatcher for DashboardDeletedEvent (SB1 fix,
 	 *                                               REQ-CSC-001). Nullable for backwards- compat.
-	 * @param IFactory|null         $l10nFactory Resolves the user's language for the showcase names and
-	 *                                           descriptions (REQ-DEMO-012). Nullable: without it the
-	 *                                           manifest's own texts are listed.
 	 */
 	public function __construct(
 		public readonly IAppConfig $appConfig,
 		public readonly IManager $dashboardManager,
 		public readonly IURLGenerator $urlGenerator,
 		public readonly ?IEventDispatcher $eventDispatcher=null,
-		public readonly ?IFactory $l10nFactory=null,
 	) {
 	}//end __construct()
 }//end class

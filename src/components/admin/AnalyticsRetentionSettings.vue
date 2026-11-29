@@ -4,8 +4,10 @@
 -->
 
 <template>
-	<section class="analytics-retention" data-testid="admin-analytics-retention">
-		<h3>{{ t('launchpad', 'Retention') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Retention')"
+		class="analytics-retention"
+		data-testid="admin-analytics-retention">
 		<div class="analytics-retention__field">
 			<NcTextField
 				:modelValue="String(days)"
@@ -21,11 +23,11 @@
 			</p>
 		</div>
 		<AdminCardSave testid="admin-analytics-retention-save" :disabled="loading || saving" @save="save" />
-	</section>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcTextField } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcTextField } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import AdminCardSave from './AdminCardSave.vue'
@@ -44,7 +46,7 @@ import { saveWithNotice } from '../../utils/saveWithNotice.js'
 export default {
 	name: 'AnalyticsRetentionSettings',
 
-	components: { AdminCardSave, NcTextField },
+	components: { AdminCardSave, CnSettingsSection, NcTextField },
 
 	data() {
 		return {

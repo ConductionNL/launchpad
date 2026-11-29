@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Ištrinti skelbimą",
+    "Delete template" : "Ištrinti šabloną",
     "Sign in to see this" : "Prisijunkite, kad tai pamatytumėte",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis valdiklis rodo prisijungusio asmens duomenis. Ekrane be prisijungimo jis lieka tuščias.",
     "Loading widgets" : "Įkeliami valdikliai",

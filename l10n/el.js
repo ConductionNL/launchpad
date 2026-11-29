@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Διαγραφή ανακοίνωσης",
+    "Delete template" : "Διαγραφή προτύπου",
     "Sign in to see this" : "Συνδεθείτε για να το δείτε",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Αυτό το γραφικό στοιχείο δείχνει τα δεδομένα του συνδεδεμένου χρήστη. Σε οθόνη χωρίς σύνδεση μένει κενό.",
     "Loading widgets" : "Φόρτωση γραφικών στοιχείων",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Ħassar l-avviż",
+        "Delete template": "Ħassar il-mudell",
         "Sign in to see this": "Idħol biex tara dan",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Dan il-widget juri d-data ta' min ikun dieħel. Fuq skrin mingħajr dħul jibqa' vojt.",
         "Loading widgets": "Qed jiġu mgħobbija l-widgets",

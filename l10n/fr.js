@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Supprimer l'annonce",
+    "Delete template" : "Supprimer le modèle",
     "Sign in to see this" : "Connectez-vous pour voir ceci",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ce widget affiche les données de la personne connectée. Sur un écran sans connexion, il reste vide.",
     "Loading widgets" : "Chargement des widgets",

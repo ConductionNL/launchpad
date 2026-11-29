@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Odstrániť oznámenie",
+    "Delete template" : "Odstrániť šablónu",
     "Sign in to see this" : "Prihláste sa, aby ste to videli",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Tento widget zobrazuje údaje prihlásenej osoby. Na obrazovke bez prihlásenia zostane prázdny.",
     "Loading widgets" : "Načítavajú sa widgety",

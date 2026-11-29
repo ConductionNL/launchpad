@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Dzēst paziņojumu",
+    "Delete template" : "Dzēst veidni",
     "Sign in to see this" : "Piesakieties, lai to redzētu",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis logrīks rāda pieteikušās personas datus. Ekrānā bez pieteikšanās tas paliek tukšs.",
     "Loading widgets" : "Ielādē logrīkus",

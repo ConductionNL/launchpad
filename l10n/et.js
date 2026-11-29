@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Kustuta teadaanne",
+    "Delete template" : "Kustuta mall",
     "Sign in to see this" : "Logi sisse, et seda näha",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "See vidin näitab sisselogitud inimese andmeid. Ilma sisselogimiseta ekraanil jääb see tühjaks.",
     "Loading widgets" : "Vidinate laadimine",

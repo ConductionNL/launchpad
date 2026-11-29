@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Выдаліць аб'яву",
+    "Delete template" : "Выдаліць шаблон",
     "Sign in to see this" : "Увайдзіце, каб убачыць гэта",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Гэты віджэт паказвае даныя таго, хто ўвайшоў. На экране без уваходу ён застаецца пустым.",
     "Loading widgets" : "Загрузка віджэтаў",

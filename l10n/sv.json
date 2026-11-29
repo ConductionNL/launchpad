@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Ta bort meddelande",
+        "Delete template": "Ta bort mall",
         "Sign in to see this": "Logga in för att se detta",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Den här widgeten visar data för den som är inloggad. På en skärm utan inloggning förblir den tom.",
         "Loading widgets": "Läser in widgetar",

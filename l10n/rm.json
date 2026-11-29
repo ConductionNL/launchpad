@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Stizzar l'annunzia",
+        "Delete template": "Stizzar il model",
         "Sign in to see this": "S'annunzia per vesair quai",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Quest widget mussa las datas da quel che è annunzià. Sin in visur senza annunzia resta el vid.",
         "Loading widgets": "Chargiar widgets",

@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Poista tiedote",
+    "Delete template" : "Poista malli",
     "Sign in to see this" : "Kirjaudu sisään nähdäksesi tämän",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Tämä pienoisohjelma näyttää kirjautuneen henkilön tiedot. Näytöllä ilman kirjautumista se pysyy tyhjänä.",
     "Loading widgets" : "Ladataan pienoisohjelmia",

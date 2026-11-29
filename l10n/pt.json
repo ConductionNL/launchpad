@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Eliminar anúncio",
+        "Delete template": "Eliminar modelo",
         "Sign in to see this": "Inicie sessão para ver isto",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Este widget mostra os dados de quem tem sessão iniciada. Num ecrã sem sessão iniciada fica vazio.",
         "Loading widgets": "A carregar widgets",

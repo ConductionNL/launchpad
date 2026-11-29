@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Обриши обавештење",
+    "Delete template" : "Обриши шаблон",
     "Sign in to see this" : "Пријавите се да бисте ово видели",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Овај виџет приказује податке особе која је пријављена. На екрану без пријаве остаје празан.",
     "Loading widgets" : "Учитавање виџета",

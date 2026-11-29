@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Șterge anunțul",
+    "Delete template" : "Șterge șablonul",
     "Sign in to see this" : "Conectează-te pentru a vedea asta",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Acest widget arată datele persoanei conectate. Pe un ecran fără conectare rămâne gol.",
     "Loading widgets" : "Se încarcă widgeturile",

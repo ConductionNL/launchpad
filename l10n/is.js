@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Eyða tilkynningu",
+    "Delete template" : "Eyða sniðmáti",
     "Sign in to see this" : "Skráðu þig inn til að sjá þetta",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Þessi græja sýnir gögn þess sem er innskráður. Á skjá án innskráningar er hún tóm.",
     "Loading widgets" : "Hleð inn viðmótshlutum",

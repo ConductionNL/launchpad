@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Matdeelung läschen",
+    "Delete template" : "Schabloun läschen",
     "Sign in to see this" : "Mell dech un, fir dat ze gesinn",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Dëse Widget weist d'Donnéeë vun deem, deen ugemellt ass. Op engem Schierm ouni Umeldung bleift en eidel.",
     "Loading widgets" : "Widgete gi gelueden",

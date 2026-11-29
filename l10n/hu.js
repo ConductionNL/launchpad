@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Közlemény törlése",
+    "Delete template" : "Sablon törlése",
     "Sign in to see this" : "Jelentkezz be, hogy lásd",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ez a widget a bejelentkezett személy adatait mutatja. Bejelentkezés nélküli képernyőn üres marad.",
     "Loading widgets" : "Widgetek betöltése",

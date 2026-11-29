@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Delete announcement",
+        "Delete template": "Delete template",
         "Sign in to see this": "Sign in to see this",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.",
         "All widgets loaded": "All widgets loaded",

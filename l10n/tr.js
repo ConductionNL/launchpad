@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Duyuruyu sil",
+    "Delete template" : "Şablonu sil",
     "Sign in to see this" : "Bunu görmek için oturum açın",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Bu widget oturum açmış kişinin verilerini gösterir. Oturum açılmamış bir ekranda boş kalır.",
     "Loading widgets" : "Widget'lar yükleniyor",

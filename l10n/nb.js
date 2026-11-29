@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Slett kunngjøring",
+    "Delete template" : "Slett mal",
     "Sign in to see this" : "Logg inn for å se dette",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Denne widgeten viser dataene til den som er logget inn. På en skjerm uten innlogging forblir den tom.",
     "Loading widgets" : "Laster inn widgeter",

@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Scrios fógra",
+    "Delete template" : "Scrios teimpléad",
     "Sign in to see this" : "Sínigh isteach chun é seo a fheiceáil",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Taispeánann an ghiuirléid seo sonraí an té atá sínithe isteach. Ar scáileán gan síniú isteach fanann sí folamh.",
     "Loading widgets" : "Giuirléidí á lódáil",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Delete announcement": "Fshi njoftimin",
+        "Delete template": "Fshi shabllonin",
         "Sign in to see this": "Hyni për ta parë këtë",
         "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Ky widget shfaq të dhënat e personit që ka hyrë. Në një ekran pa hyrje mbetet bosh.",
         "Loading widgets": "Po ngarkohen widget-et",

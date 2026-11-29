@@ -80,4 +80,22 @@ describe('TileHost', () => {
 
 		expect(wrapper.findComponent({ name: 'CnDashTileWidget' }).props('content')).toEqual({ ...content, textColor: '#000000' })
 	})
+
+	// @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	it('marks an icon-only link tile and keeps its name as the tooltip', () => {
+		const content = { title: 'Conduction', linkType: 'url', linkValue: 'https://conduction.nl', iconOnly: true }
+		const wrapper = mount(TileHost, { props: { content, placement: { id: 5 } } })
+
+		const shared = wrapper.findComponent({ name: 'CnDashTileWidget' })
+		expect(shared.classes()).toContain('tile-host--icon-only')
+		expect(shared.attributes('title')).toBe('Conduction')
+	})
+
+	it('leaves a named link tile as it is', () => {
+		const wrapper = mount(TileHost, { props: { content: { title: 'Files', linkType: 'url', linkValue: '/apps/files/' }, placement: { id: 6 } } })
+
+		const shared = wrapper.findComponent({ name: 'CnDashTileWidget' })
+		expect(shared.classes()).not.toContain('tile-host--icon-only')
+		expect(shared.attributes('title')).toBeUndefined()
+	})
 })

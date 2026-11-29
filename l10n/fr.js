@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first." : "Chaque groupe Nextcloud peut avoir un ou plusieurs tableaux de bord de groupe. Si une personne est dans plusieurs groupes, l’ordre de l’onglet Partage décide quel tableau de bord s’ouvre en premier.",
+    "Search group" : "Rechercher un groupe",
+    "No group matches this search." : "Aucun groupe ne correspond à cette recherche.",
     "Your organisation allows no websites in widgets" : "Votre organisation n’autorise aucun site dans les widgets",
     "{host} is not on the list of allowed websites for embedding" : "{host} n’est pas sur la liste des sites autorisés pour l’intégration",
     "{host} is not on the list of allowed websites for fetching" : "{host} n’est pas sur la liste des sites autorisés pour la récupération",

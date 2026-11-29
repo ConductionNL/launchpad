@@ -4,21 +4,13 @@
 -->
 
 <template>
-	<div class="group-dashboards-tab" data-test="tab-group-dashboards">
-		<div class="group-dashboards-tab__header">
-			<h3 class="group-dashboards-tab__title">
-				{{ t('launchpad', 'Group dashboards') }}
-			</h3>
-			<p class="group-dashboards-tab__lead">
-				{{
-					t(
-						'launchpad',
-						'Manage dashboards shared with a Nextcloud group. The “Default group” row controls the org-wide default dashboard set.',
-					)
-				}}
-			</p>
-		</div>
-
+	<!-- Board LpBeheerGroepsdashboards (REQ-ADM-037): one card with a group
+	     filter and a table of groups, their group dashboards and actions. -->
+	<CnSettingsSection
+		:name="t('launchpad', 'Group dashboards')"
+		:description="t('launchpad', 'Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first.')"
+		class="group-dashboards-tab"
+		data-test="tab-group-dashboards">
 		<NcEmptyContent
 			v-if="loading"
 			data-test="group-dashboards-loading"
@@ -43,50 +35,55 @@
 			</template>
 		</NcEmptyContent>
 
-		<ul
-			v-else
-			class="group-dashboards-tab__list"
-			data-test="group-dashboards-list">
-			<li
-				v-for="group in groups"
-				:key="group.id"
-				class="group-dashboards-tab__row"
-				:data-test="`group-dashboards-row-${group.id}`">
-				<div class="group-dashboards-tab__row-main">
-					<AccountMultipleIcon
-						class="group-dashboards-tab__row-icon"
-						:size="24" />
-					<span class="group-dashboards-tab__row-name">
+		<template v-else>
+			<NcTextField
+				v-model="filter"
+				:label="t('launchpad', 'Search group')"
+				class="group-dashboards-tab__filter"
+				data-test="group-dashboards-filter" />
+			<AdminTable
+				:columns="[t('launchpad', 'Group'), t('launchpad', 'Group dashboards')]"
+				data-test="group-dashboards-list">
+				<tr
+					v-for="group in shownGroups"
+					:key="group.id"
+					:data-test="`group-dashboards-row-${group.id}`">
+					<td class="group-dashboards-tab__row-name">
 						{{ group.displayName }}
-					</span>
-					<span
-						class="group-dashboards-tab__row-badge"
-						:data-test="`group-dashboards-count-${group.id}`">
+					</td>
+					<td :data-test="`group-dashboards-count-${group.id}`">
 						{{ countFor(group.id) }}
-					</span>
-				</div>
-				<div class="group-dashboards-tab__row-actions">
-					<NcButton
-						variant="tertiary"
-						:data-test="`group-dashboards-view-${group.id}`"
-						@click="onView(group)">
-						{{ t('launchpad', 'View') }}
-					</NcButton>
-					<NcButton
-						variant="secondary"
-						:data-test="`group-dashboards-create-${group.id}`"
-						@click="onCreate(group)">
-						{{ t('launchpad', 'Create group dashboard') }}
-					</NcButton>
-					<NcButton
-						variant="primary"
-						:data-test="`group-dashboards-manage-${group.id}`"
-						@click="onManage(group)">
-						{{ t('launchpad', 'Manage') }}
-					</NcButton>
-				</div>
-			</li>
-		</ul>
+					</td>
+					<td class="group-dashboards-tab__row-actions">
+						<template v-if="countFor(group.id) > 0">
+							<NcButton
+								variant="secondary"
+								:data-test="`group-dashboards-view-${group.id}`"
+								@click="onView(group)">
+								{{ t('launchpad', 'View') }}
+							</NcButton>
+							<NcButton
+								variant="secondary"
+								:data-test="`group-dashboards-manage-${group.id}`"
+								@click="onManage(group)">
+								{{ t('launchpad', 'Manage') }}
+							</NcButton>
+						</template>
+						<NcButton
+							variant="secondary"
+							:data-test="`group-dashboards-create-${group.id}`"
+							@click="onCreate(group)">
+							{{ t('launchpad', 'Create group dashboard') }}
+						</NcButton>
+					</td>
+				</tr>
+				<tr v-if="shownGroups.length === 0">
+					<td colspan="3" data-test="group-dashboards-filter-empty">
+						{{ t('launchpad', 'No group matches this search.') }}
+					</td>
+				</tr>
+			</AdminTable>
+		</template>
 
 		<CreateGroupDashboardModal
 			v-if="createModalGroup"
@@ -98,14 +95,16 @@
 			v-if="manageModalGroup"
 			:group="manageModalGroup"
 			@close="manageModalGroup = null" />
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
 import AccountMultipleIcon from 'vue-material-design-icons/AccountMultiple.vue'
 import CreateGroupDashboardModal from '../../../dialogs/CreateGroupDashboardModal.vue'
 import ManageGroupDashboardsModal from '../../../dialogs/ManageGroupDashboardsModal.vue'
+import AdminTable from '../AdminTable.vue'
 import { useGroupDashboardsStore } from '../../../stores/groupDashboards.js'
 
 /**
@@ -122,7 +121,10 @@ export default {
 	name: 'GroupDashboardsTab',
 
 	components: {
+		AdminTable,
+		CnSettingsSection,
 		NcButton,
+		NcTextField,
 		NcEmptyContent,
 		NcLoadingIcon,
 		AccountMultipleIcon,
@@ -135,6 +137,7 @@ export default {
 			store: useGroupDashboardsStore(),
 			createModalGroup: null,
 			manageModalGroup: null,
+			filter: '',
 		}
 	},
 
@@ -145,6 +148,20 @@ export default {
 
 		loading() {
 			return this.store.loading
+		},
+
+		/**
+		 * The groups whose name or id holds the filter text.
+		 *
+		 * @return {Array<{id: string, displayName: string}>}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
+		shownGroups() {
+			const needle = this.filter.trim().toLocaleLowerCase()
+			if (needle === '') {
+				return this.groups
+			}
+			return this.groups.filter((group) => `${group.displayName} ${group.id}`.toLocaleLowerCase().includes(needle))
 		},
 	},
 
@@ -200,70 +217,18 @@ export default {
 </script>
 
 <style scoped>
-.group-dashboards-tab__header {
-	margin-bottom: 16px;
-}
-
-.group-dashboards-tab__title {
-	margin: 0 0 4px 0;
-	font-weight: 600;
-}
-
-.group-dashboards-tab__lead {
-	margin: 0;
-	color: var(--color-text-maxcontrast);
-}
-
-.group-dashboards-tab__list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.group-dashboards-tab__row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 12px 16px;
-	background-color: var(--color-background-hover);
-	border-radius: var(--border-radius-large);
-}
-
-.group-dashboards-tab__row-main {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-width: 0;
-	flex: 1;
+.group-dashboards-tab__filter {
+	max-width: 320px;
+	margin-bottom: 12px;
 }
 
 .group-dashboards-tab__row-name {
 	font-weight: 500;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.group-dashboards-tab__row-badge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 24px;
-	height: 24px;
-	padding: 0 8px;
-	background-color: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-	border-radius: 12px;
-	font-size: 12px;
-	font-weight: 600;
 }
 
 .group-dashboards-tab__row-actions {
 	display: flex;
+	justify-content: flex-end;
 	gap: 8px;
 }
 </style>

@@ -583,6 +583,10 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	public function linkTileField(string $field): ?string {
 		if ($this->keepsLinkInContent() === true) {
 			$value = $this->getContentArray()[$field] ?? null;
+			if (WidgetTexts::isMap(value: $value) === true) {
+				return WidgetTexts::resolve(value: $value, language: '', primary: '');
+			}
+
 			if (is_scalar($value) === false) {
 				return null;
 			}

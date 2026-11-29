@@ -34,3 +34,11 @@ Notes from the build:
   primary entry is stored as a plain column value. Synced into the spec on archive.
 - Task 2 (part): a promotion pins plain strings to the old primary (`PlacementTexts::pinPlainTexts`). The payload
   fields `primaryLanguage` / `availableLanguages` land with task 3.
+- Task 3 (server part): public share and public start page (`?lang=`, then `Accept-Language`, then the primary),
+  kiosk (`?lang=` on the kiosk link, then the primary; a screen has no language setting yet), embed (`?lang=`, then
+  the primary) and the first paint (the user's Nextcloud language) resolve on the server through `ReaderTexts` /
+  `WidgetTexts::resolvePlacement`, children of a well or tabs included, and carry `languages`
+  (`primaryLanguage`, `availableLanguages`, `currentLanguage`, `isFallback`). The workspace payloads carry
+  `languages` (`primaryLanguage`, `availableLanguages`) beside the maps. Exports read the column, which holds the
+  primary text. MCP read tools return the maps, which the edit tools need. Workspace and quick search resolve in the
+  client with the nextcloud-vue resolver (next PR).

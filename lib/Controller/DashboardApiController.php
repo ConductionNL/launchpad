@@ -301,6 +301,7 @@ class DashboardApiController extends Controller {
 				'isOwner' => $isOwner,
 				'sharedBy' => $sharedBy,
 				'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
+				'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
 				'breadcrumbs' => $this->visibleBreadcrumbs(dashboard: $dashboard, userId: $this->context->userId),
 			]
 		);

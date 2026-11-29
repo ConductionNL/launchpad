@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "ní bhogann aon rud",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Roghnaíonn na saigheada, cuireann Enter é, téann Esc ar ais chuig an gcárta.",
     "Add widget, collapsed while dragging" : "Cuir giuirléid leis, fillte agus á tharraingt",
+    "{widget} is on the dashboard" : "Tá {widget} ar an deais",
+    "{widget}, being dragged" : "{widget}, á tharraingt",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Tarraing cárta chuig an deais. Tagann an fhuinneog ar ais nuair a scaoileann tú nó a bhrúnn tú Esc.",
     "Add at…" : "Cuir leis ag…",
     "Open window" : "Oscail an fhuinneog",

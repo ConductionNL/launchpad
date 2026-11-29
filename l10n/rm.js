@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "nagut na sa sposta",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Las frizzas tschernan, Enter plazza, Esc enavos a la carta.",
     "Add widget, collapsed while dragging" : "Agiuntar in widget, serrà durant il trair",
+    "{widget} is on the dashboard" : "{widget} è sin il dashboard",
+    "{widget}, being dragged" : "{widget}, vegn tratg",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Trai ina carta sin il dashboard. La fanestra returna cura che ti laschas liber u smatgas Esc.",
     "Add at…" : "Agiuntar tar…",
     "Open window" : "Avrir la fanestra",

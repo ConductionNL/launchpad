@@ -6,6 +6,8 @@
         "nothing shifts": "miski ei liigu",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Nooled valivad, Enter paigutab, Esc tagasi kaardile.",
         "Add widget, collapsed while dragging": "Lisa vidin, lohistamise ajal kokku pandud",
+        "{widget} is on the dashboard": "{widget} on töölaual",
+        "{widget}, being dragged": "{widget}, lohistatakse",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Lohista kaart töölauale. Aken tuleb tagasi, kui lahti lased või Esc vajutad.",
         "Add at…": "Lisa kohta…",
         "Open window": "Ava aken",

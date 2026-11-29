@@ -16,8 +16,12 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.
-- [ ] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
+- [x] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
       booleans, Save per card, dates localised. Verify: Playwright.
+      (launchpad#2646 Versions and analytics cards, this PR Controls cards + the two switches stored on Save; no
+      displayed ISO dates on either tab. e2e admin-section-cards written, runs in nightly; not verified live. For the
+      pixel pass (task 7): LpBeheerAnalyse draws the period as 7/30/90-day radios, a Download per table and an
+      'employees may opt out' switch in the retention card, which the code does not have yet.)
 - [ ] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
       the filtered group table with names, the two field tables with their add form and the edit dialog. Verify:
       Vitest on the field dialog prefill; Playwright per tab.

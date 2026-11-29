@@ -495,9 +495,9 @@ test.describe('REQ-HDR-009 default grid sizing', () => {
 		const { gridColumns } = await readDashboard(suite.api(), suite.dashboard().id)
 
 		expect(row.gridWidth, `gridWidth defaults to gridColumns (${gridColumns})`).toBe(gridColumns)
-		// The workspace grid's row is 60px (Views.vue `:cellHeight="60"`); the
+		// The workspace grid's row is 68px (Views.vue `:cellHeight="68"`); the
 		// medium preset is 200px.
-		expect(row.gridHeight, 'gridHeight follows the preset and the row size').toBe(Math.ceil(200 / 60))
+		expect(row.gridHeight, 'gridHeight follows the preset and the row size').toBe(Math.ceil(200 / 68))
 	})
 
 	// @e2e header-widget::a-preset-sets-the-starting-height
@@ -508,7 +508,7 @@ test.describe('REQ-HDR-009 default grid sizing', () => {
 			await choose(page, d, 'Height', 0)
 		})
 		expect(contentOf(row).height).toBe('small')
-		// The workspace grid's row is 60px; the small preset is 120px.
-		expect(row.gridHeight).toBe(Math.ceil(120 / 60))
+		// The workspace grid's row is 68px; the small preset is 120px.
+		expect(row.gridHeight).toBe(Math.ceil(120 / 68))
 	})
 })

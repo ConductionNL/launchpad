@@ -18,9 +18,42 @@
 				class="public-share-view__cell"
 				:data-placement-id="item.id"
 				:style="cellStyle(item)">
+				<!-- REQ-KIOSK-001: on a screen a tile is the dashboard's own tile
+				     (CnDashTileWidget), so its logo, title and radius match. -->
+				<CnDashTileWidget
+					v-if="screen && item.kind === 'tile'"
+					:content="tileContentOf(item)"
+					:placement="placementOf(item)" />
+				<!-- REQ-KIOSK-009: on a screen a widget that needs a login keeps
+				     the dashboard's card and heading and says so calmly. Plain
+				     text, not a live region: it never changes, and the screen's
+				     only status is the reconnect note (REQ-KIOSK-005). -->
+				<CnWidgetWrapper
+					v-else-if="screen && item.kind === 'restricted'"
+					class="public-share-view__screen-card"
+					chrome="nc-dashboard"
+					:title="screenTitleOf(item)"
+					:showTitle="item.showTitle"
+					:showRefresh="false"
+					:showRequestFeature="false"
+					:showActions="false">
+					<div
+						class="public-share-view__widget-signin"
+						data-testid="kiosk-signin-state">
+						<span class="public-share-view__widget-signin-icon">
+							<AccountIcon :size="24" />
+						</span>
+						<strong class="public-share-view__widget-signin-title">
+							{{ t('launchpad', 'Sign in to see this') }}
+						</strong>
+						<span class="public-share-view__widget-signin-text">
+							{{ t('launchpad', 'This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.') }}
+						</span>
+					</div>
+				</CnWidgetWrapper>
 				<!-- Tile — icon + label linking to its target. -->
 				<a
-					v-if="item.kind === 'tile'"
+					v-else-if="item.kind === 'tile'"
 					class="public-share-view__tile"
 					:href="tileHref(item)"
 					:target="embedContext ? '_blank' : undefined"
@@ -90,24 +123,6 @@
 						:href="item.url">
 						{{ item.title || item.url }}
 					</a>
-					<!-- REQ-KIOSK-009: on a screen a widget that needs a login
-					     keeps its card and heading and says so calmly. Plain text,
-					     not a live region: it never changes, and the screen's only
-					     status is the reconnect note (REQ-KIOSK-005). -->
-					<div
-						v-else-if="screen"
-						class="public-share-view__widget-signin"
-						data-testid="kiosk-signin-state">
-						<span class="public-share-view__widget-signin-icon">
-							<AccountIcon :size="24" />
-						</span>
-						<strong class="public-share-view__widget-signin-title">
-							{{ t('launchpad', 'Sign in to see this') }}
-						</strong>
-						<span class="public-share-view__widget-signin-text">
-							{{ t('launchpad', 'This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.') }}
-						</span>
-					</div>
 					<p v-else class="public-share-view__widget-restricted">
 						{{
 							t(
@@ -126,11 +141,13 @@
 </template>
 
 <script>
-import { CnTextWidget } from '@conduction/nextcloud-vue'
+import { CnDashTileWidget, CnTextWidget, CnWidgetWrapper } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { defineAsyncComponent } from 'vue'
 import AccountIcon from 'vue-material-design-icons/Account.vue'
 import { LIST_PROP } from '../constants/propDefinitions.js'
+import { isContentLinkTile, linkTileFields } from '../utils/linkTileFields.js'
+import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
 // The live widgets load only when a shared dashboard has one, so a public
 // page without them does not download their code (ADR-124).
@@ -165,7 +182,7 @@ function placementContent(p) {
  */
 function placementKind(p, live) {
 	const widgetId = p.widgetId || ''
-	if (widgetId.startsWith('tile-') || p.tileType) {
+	if (widgetId.startsWith('tile-') || p.tileType || isContentLinkTile(p)) {
 		return 'tile'
 	}
 	if (live && LIVE_WIDGET_KINDS.includes(widgetId)) {
@@ -245,7 +262,7 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { AccountIcon, CnTextWidget, LiveTileWidget, PublicNewsWidget, WeatherWidget },
+	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, WeatherWidget },
 
 	props: {
 		placements: LIST_PROP,
@@ -352,6 +369,30 @@ export default {
 		 */
 		placementOf(item) {
 			return this.placements.find((p) => p.id === item.id) ?? { id: item.id }
+		},
+
+		/**
+		 * A tile's fields as the dashboard hands them to CnDashTileWidget:
+		 * from its content when it keeps them there, else from its columns.
+		 *
+		 * @param {object} item The display item.
+		 * @return {object} The tile content.
+		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
+		 */
+		tileContentOf(item) {
+			return linkTileFields(this.placementOf(item))
+		},
+
+		/**
+		 * A card's heading on a screen, by the dashboard's own rule: the
+		 * author's title, else the widget's name.
+		 *
+		 * @param {object} item The display item.
+		 * @return {string} The heading.
+		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
+		 */
+		screenTitleOf(item) {
+			return resolveWidgetTitle(this.placementOf(item), [])
 		},
 
 		/**
@@ -556,7 +597,16 @@ export default {
 	border-radius: var(--border-radius-large);
 }
 
+/* The card and the tile fill their cell, as on the dashboard grid. */
+.public-dashboard-grid--screen .public-share-view__screen-card,
+.public-dashboard-grid--screen .cn-dash-tile-widget {
+	box-sizing: border-box;
+	height: 100%;
+}
+
 .public-share-view__widget-signin {
+	box-sizing: border-box;
+	height: 100%;
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;

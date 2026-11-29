@@ -272,6 +272,11 @@ export const CnLinksWidgetForm = stub('CnLinksWidgetForm')
 export const CnMenuWidgetForm = stub('CnMenuWidgetForm')
 export const CnContainerWidgetForm = stub('CnContainerWidgetForm')
 export const CnDashTileWidget = stub('CnDashTileWidget')
+
+// The board look's stylesheet switch; nothing to switch in jsdom.
+export function enableBoardLookStyle() {
+	return false
+}
 export const CnDashTileWidgetForm = stub('CnDashTileWidgetForm')
 export const CnSpendAnalyticsWidgetForm = stub('CnSpendAnalyticsWidgetForm')
 // Analytics widgets (OpenBuild parity) — renderers + config forms.

@@ -116,7 +116,8 @@ class FirstPaintPlaceholderTest extends TestCase {
 	public function testTheLibraryRulesAreInlinedCompact(): void {
 		$css = FirstPaintPlaceholder::css();
 		$this->assertStringContainsString(needle: '.cn-widget-placeholder{display:flex;', haystack: $css);
-		$this->assertStringContainsString(needle: '@media (prefers-reduced-motion:reduce){.cn-widget-placeholder,.cn-widget-placeholder *{animation:none}}', haystack: $css);
+		$reducedMotion = '@media (prefers-reduced-motion:reduce){.cn-widget-placeholder,.cn-widget-placeholder *{animation:none}}';
+		$this->assertStringContainsString(needle: $reducedMotion, haystack: $css);
 		$this->assertStringNotContainsString(needle: '/*', haystack: $css);
 		$this->assertStringNotContainsString(needle: "\n", haystack: $css);
 	}//end testTheLibraryRulesAreInlinedCompact()

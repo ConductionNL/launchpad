@@ -180,12 +180,13 @@ class StorageFigures {
 					$result = $query->executeQuery();
 					$rows   = $result->fetchAll();
 					$result->closeCursor();
+					$fetched = count($rows);
 					foreach ($rows as $row) {
 						$names += self::resourceNames(text: (string) json_encode($row));
 					}
 
 					$offset += self::PAGE;
-				} while (count($rows) === self::PAGE);
+				} while ($fetched === self::PAGE);
 			}
 		} catch (Throwable) {
 			return null;

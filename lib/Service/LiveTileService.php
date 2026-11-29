@@ -375,11 +375,10 @@ class LiveTileService {
 			return ['invalid_source_mode'];
 		}
 
-		if ($sourceMode === 'url') {
-			$errors = $this->urlConfigErrors(url: trim(string: (string)($config['url'] ?? '')));
-		} else {
-			$errors = $this->connectorConfigErrors(config: $config);
-		}
+		$errors = match ($sourceMode) {
+			'url' => $this->urlConfigErrors(url: trim(string: (string)($config['url'] ?? ''))),
+			default => $this->connectorConfigErrors(config: $config),
+		};
 
 		// REQ-LTC-001: the display, mapping and limit, checked for both modes.
 		return array_merge($errors, $this->lists->configErrors(config: $config));

@@ -34,6 +34,8 @@
  * @method void setRevokedAt(?string $revokedAt)
  * @method string|null getScreenDashboardUuid()
  * @method void setScreenDashboardUuid(?string $screenDashboardUuid)
+ * @method string|null getTransition()
+ * @method void setTransition(?string $transition)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -68,6 +70,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRevokedAt(?string $revokedAt)
  * @method string|null getScreenDashboardUuid()
  * @method void setScreenDashboardUuid(?string $screenDashboardUuid)
+ * @method string|null getTransition()
+ * @method void setTransition(?string $transition)
  */
 class KioskPlaylist extends Entity implements JsonSerializable {
 
@@ -127,6 +131,14 @@ class KioskPlaylist extends Entity implements JsonSerializable {
 	 * @var string|null
 	 */
 	protected ?string $screenDashboardUuid = null;
+
+	/**
+	 * How the screen passes to the next dashboard: instant, fade, scroll or
+	 * build (REQ-KIOSK-002); null on a row read before the column existed.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $transition = null;
 
 	/**
 	 * Computed public URL — populated by KioskPlaylistMapper after load, not a DB column.
@@ -214,6 +226,7 @@ class KioskPlaylist extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-1
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function jsonSerialize(): array {
 		return [
@@ -223,6 +236,8 @@ class KioskPlaylist extends Entity implements JsonSerializable {
 			'url' => $this->url,
 			'entries' => $this->getEntriesArray(),
 			'refreshSeconds' => ($this->refreshSeconds ?? 300),
+			// REQ-KIOSK-002: a playlist without a transition fades.
+			'transition' => ($this->transition ?? 'fade'),
 			'createdBy' => $this->createdBy,
 			'createdAt' => $this->createdAt,
 			'revokedAt' => $this->revokedAt,

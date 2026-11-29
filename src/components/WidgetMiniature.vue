@@ -265,6 +265,15 @@ export default {
 	box-sizing: border-box;
 }
 
+/* A miniature is a picture of the widget, not a second one to use: nothing in
+   it scrolls. The renderers' own list bodies (activity, announcements, the
+   calendar, colleagues) keep overflow auto, so with data they became scroll
+   boxes inside the Add widget dialog, which has one scroll only (review item
+   32, REQ-WDG-040). What does not fit is cut off by the card. */
+.widget-miniature__stage :deep(*) {
+	overflow: hidden !important;
+}
+
 .widget-miniature__icon {
 	display: flex;
 	align-items: center;

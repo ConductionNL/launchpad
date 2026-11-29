@@ -60,6 +60,7 @@ interface TemplateResyncServiceInterface {
 	 *                                  dashboard is not an admin template.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function resync(
 		int $templateId,
@@ -92,6 +93,7 @@ interface TemplateResyncServiceInterface {
 	 *                              affectedCount, copies: [...]}`.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-005-re-sync-is-idempotent-audited-async-capable-and-notifies-users
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function applyResync(
 		int $templateId,

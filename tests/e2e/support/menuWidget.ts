@@ -255,8 +255,9 @@ export function treeRow(widget: Locator, label: string): Locator {
 }
 
 /**
- * Open the Add Widget modal of the open dashboard (More → Add widget) and
- * pick the `menu` type. Leaves the modal open with the menu form mounted.
+ * Open the "Set up widget" window of the open dashboard (More → Add widget),
+ * picking the `menu` type in the widget picker. Leaves the window open with
+ * the menu form mounted.
  *
  * @param page the page, on the start page.
  * @return the dialog.
@@ -264,11 +265,11 @@ export function treeRow(widget: Locator, label: string): Locator {
 export async function openMenuForm(page: Page): Promise<Locator> {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-menu"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
-	const typeSelect = dialog.getByLabel(/widget type/i)
-	await expect(typeSelect.locator('option[value="menu"]')).toHaveText(/menu/i)
-	await typeSelect.selectOption('menu')
+	// The window names the picked type and offers no type select (REQ-WDG-010).
+	await expect(dialog).toHaveAccessibleName(/menu/i)
+	await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 	await expect(dialog.locator('.cn-menu-form')).toBeVisible({ timeout: 5_000 })
 	return dialog
 }
@@ -289,7 +290,7 @@ export async function chooseOption(page: Page, select: Locator, index: number): 
 	await options.nth(index).click()
 }
 
-/** A placement the Add Widget modal created, as the server stored it. */
+/** A placement the "Set up widget" window created, as the server stored it. */
 export interface SavedPlacement {
 	dashboardId: number
 	placementId: number
@@ -297,10 +298,10 @@ export interface SavedPlacement {
 }
 
 /**
- * Press Add and return what the server stored, read back by id.
+ * Press Save and return what the server stored, read back by id.
  *
  * @param page the page.
- * @param dialog the Add Widget dialog.
+ * @param dialog the "Set up widget" dialog.
  * @param api an admin context to read back with.
  * @return the stored placement.
  */
@@ -309,7 +310,7 @@ export async function submitMenuForm(
 	dialog: Locator,
 	api: APIRequestContext,
 ): Promise<SavedPlacement> {
-	// REQ-EDIT-001/002: Add puts the menu in the draft; Save stores it.
+	// REQ-EDIT-001/002: the window's Save puts the menu in the draft; the edit bar's Save stores it.
 	const { dashboardId, placement } = await addAndSaveDraft(page, dialog)
 	const placementId = Number(placement.id)
 

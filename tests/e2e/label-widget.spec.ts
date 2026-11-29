@@ -84,13 +84,13 @@ test.afterAll(async () => {
  */
 async function addLabel(page: any, text: string): Promise<void> {
 	await openAddWidgetModal(page, 'label')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await dialog
 		.getByLabel(/label text/i)
 		.first()
 		.fill(text)
 
-	const addBtn = dialog.getByRole('button', { name: /^add$/i })
+	const addBtn = dialog.getByRole('button', { name: /^save$/i })
 	await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 	await addBtn.click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })
@@ -112,7 +112,7 @@ test.describe('label widget', () => {
 	}) => {
 		const text = `Sales Q4 ${Date.now()}`
 		await openAddWidgetModal(page, 'label')
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		await dialog
 			.getByLabel(/label text/i)
@@ -123,7 +123,7 @@ test.describe('label widget', () => {
 			.first()
 			.fill('24px')
 
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(dialog).not.toBeVisible({ timeout: 8_000 })

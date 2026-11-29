@@ -188,8 +188,8 @@ export async function openWorkspace(page: Page): Promise<void> {
 }
 
 /**
- * Open the Add Widget modal on the ACTIVE dashboard through the More menu and
- * pick the "Video" type.
+ * Open the "Set up widget" window on the ACTIVE dashboard through the More
+ * menu, with the "Video" type picked in the widget picker.
  *
  * @param page the page, on the workspace.
  * @return the dialog.
@@ -198,10 +198,10 @@ export async function openVideoForm(page: Page): Promise<Locator> {
 	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-video"]'))
-	// Found by its type select rather than by its title, so the helper works
-	// for a Dutch account too ("Widget toevoegen").
+	// Found by its title element rather than by its title text, so the
+	// helper works for a Dutch account too ("Widget instellen: …").
 	const dialog = page.getByRole('dialog')
-		.filter({ has: page.locator('[data-testid="widget-type-select"]') })
+		.filter({ has: page.locator('[data-testid="cn-add-widget-modal-title"]') })
 		.first()
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
@@ -209,7 +209,7 @@ export async function openVideoForm(page: Page): Promise<Locator> {
 }
 
 /**
- * Press Add on an open video form and return the placement it created.
+ * Press Save on an open video form and return the placement it created.
  *
  * @param page the page.
  * @param dialog the open Add Widget dialog.
@@ -228,7 +228,7 @@ export async function submitVideoForm(
 	await expect(add).toBeEnabled({ timeout: 5_000 })
 	await add.click()
 	await expect(dialog).not.toBeVisible({ timeout: 10_000 })
-	// Add keeps the widget in the edit-mode draft; Save stores it (REQ-EDIT-002).
+	// The window's Save keeps the widget in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
 	let created: Placement | undefined
@@ -236,7 +236,7 @@ export async function submitVideoForm(
 		created = (await placementsOf(api, dashboardId))
 			.find((p) => p.widgetId === 'video' && !before.has(Number(p.id)))
 		return created !== undefined
-	}, { message: 'the Add button did not create a video placement on the active dashboard', timeout: 10_000 }).toBe(true)
+	}, { message: 'the Save button did not create a video placement on the active dashboard', timeout: 10_000 }).toBe(true)
 	return created!
 }
 
@@ -282,12 +282,12 @@ export function switchIn(dialog: Locator, label: string): { toggle: Locator, inp
  *
  * @param page the page.
  * @param placementId the placement.
- * @return the Edit Widget dialog.
+ * @return the "Set up widget" dialog.
  */
 export async function openEditDialog(page: Page, placementId: number): Promise<Locator> {
 	await cellOf(page, placementId).locator('[data-testid="cn-widget-edit-cog"] button').first().click()
 	await page.locator('[data-testid="cn-widget-edit-cog-edit"]').first().click()
-	const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
 	return dialog

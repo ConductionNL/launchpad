@@ -125,12 +125,12 @@ test.describe('label widget — content edit round-trip', () => {
 		const text = `Edit Me ${Date.now()}`
 		// Create a label widget first.
 		await openAddWidgetModal(page, 'label')
-		const addDialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const addDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await addDialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill(text)
-		const addBtn = addDialog.getByRole('button', { name: /^add$/i })
+		const addBtn = addDialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(addDialog).not.toBeVisible({ timeout: 8_000 })
@@ -186,10 +186,8 @@ test.describe('label widget — content edit round-trip', () => {
 		// Proof the CONTENT editor (not the style editor) opened:
 		//   1. a "Label text" field exists (style editor has no content fields), and
 		//   2. it is pre-filled with the saved content, and
-		//   3. the primary button reads "Save" (edit mode), not "Add".
-		const editDialog = page
-			.getByRole('dialog', { name: /(edit|add) widget/i })
-			.first()
+		//   3. the primary button reads "Save" (as in create mode, REQ-WDG-010).
+		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		const labelField = editDialog.getByLabel(/label text/i).first()
 		await expect(labelField).toBeVisible({ timeout: 5_000 })
@@ -228,11 +226,9 @@ test.describe('label widget — content edit round-trip', () => {
 		})
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const editDialog = page
-			.getByRole('dialog', { name: /(edit|add) widget/i })
-			.first()
+		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
-		// Edit mode, not a fresh add: the primary action reads "Save".
+		// The primary action reads "Save" (the same in create mode, REQ-WDG-010).
 		await expect(
 			editDialog.getByRole('button', { name: /^save$/i }),
 		).toBeVisible({ timeout: 5_000 })

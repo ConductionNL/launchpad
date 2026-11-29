@@ -321,7 +321,7 @@ test.describe('menu widget — empty state (REQ-MENU-011)', () => {
 		await expect(gear).toBeVisible()
 		await gear.click()
 
-		const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 8_000 })
 		const form = dialog.locator('.cn-menu-form')
 		await form.locator('.cn-menu-form__add-top').click()

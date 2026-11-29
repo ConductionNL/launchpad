@@ -57,6 +57,7 @@ import {
 	oneSection,
 	openAddWidget,
 	openEditForm,
+	openWidgetPicker,
 	removeLinksDashboard,
 	seedLinksDashboard,
 	seedLinksPlacement,
@@ -64,6 +65,7 @@ import {
 	submit,
 	typeSection,
 } from './support/linksWidget.ts'
+import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const EMPTY_STATE = 'No links yet — click the gear icon to add some.'
 const TINY_PNG = path.join(__dirname, 'fixtures', 'tiny.png')
@@ -128,29 +130,29 @@ test('the widget picker offers Links with a title and an icon, and it can be pla
 	page,
 }) => {
 	await gotoDashboard(page)
-	const dialog = await openAddWidget(page, dashboard!.name)
-	const select = dialog.locator('[data-testid="widget-type-select"]')
+	const picker = await openWidgetPicker(page, dashboard!.name)
 
 	// Listed, with its title.
-	const option = select.locator('option[value="links"]')
-	await expect(option).toHaveCount(1)
-	await expect(option).toHaveText('Links')
+	const card = picker.locator('[data-testid="widget-picker-type-links"]')
+	await expect(card).toHaveCount(1)
+	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Links')
 
-	// Selectable for placement: picking it opens its form, and saving places it.
-	await select.selectOption('links')
+	// The scenario also requires an icon for the entry. The widget picker is
+	// the place the entry is listed, so the icon has to be shown there.
+	const iconShown = await card.locator('svg, img').count()
+
+	// Selectable for placement: picking it opens its window, titled with the
+	// type and without a type select (REQ-WDG-010), and saving places it.
+	await chooseAndAdd(card)
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: Links$/ })
+	await expect(dialog).toBeVisible({ timeout: 10_000 })
+	await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 	const form = dialog.locator('.cn-links-form')
 	await expect(form).toBeVisible()
 	await typeSection(form, {
 		title: 'Picked',
 		links: [{ label: 'Docs', url: 'https://example.com/docs' }],
 	})
-
-	// The scenario also requires an icon for the entry. The type picker is
-	// the place the entry is listed, so the icon has to be shown there.
-	const pickerIcon = dialog
-		.locator('.cn-add-widget-modal__type')
-		.locator('svg, img')
-	const iconShown = await pickerIcon.count()
 
 	await submit(dialog)
 	const placement = await awaitLinksPlacement(api, dashboard!.id)
@@ -185,7 +187,6 @@ test('a second links widget on the same dashboard keeps its own sections and lin
 	await expect(linksWidget(page, first)).toBeVisible({ timeout: 20_000 })
 
 	const dialog = await openAddWidget(page, dashboard!.name)
-	await dialog.locator('[data-testid="widget-type-select"]').selectOption('links')
 	await typeSection(dialog.locator('.cn-links-form'), {
 		title: 'Beta',
 		links: [{ label: 'Beta link', url: 'https://example.com/beta' }],
@@ -217,20 +218,16 @@ test('Links is still offered in the picker after the app is reloaded', async ({
 	page,
 }) => {
 	await gotoDashboard(page)
-	let dialog = await openAddWidget(page, dashboard!.name)
-	await expect(
-		dialog.locator('[data-testid="widget-type-select"] option[value="links"]'),
-	).toHaveCount(1)
-	await dialog.getByRole('button', { name: /cancel/i }).click()
-	await expect(dialog).toBeHidden()
+	const picker = await openWidgetPicker(page, dashboard!.name)
+	await expect(picker.locator('[data-testid="widget-picker-type-links"]')).toHaveCount(1)
+	await picker.getByRole('button', { name: /cancel/i }).click()
+	await expect(picker).toBeHidden()
 
 	// A full reload rebuilds the registry from scratch.
 	await page.reload()
 	await gotoDashboard(page)
-	dialog = await openAddWidget(page, dashboard!.name)
-	const select = dialog.locator('[data-testid="widget-type-select"]')
-	await expect(select.locator('option[value="links"]')).toHaveCount(1)
-	await select.selectOption('links')
+	const dialog = await openAddWidget(page, dashboard!.name)
+	await expect(dialog).toHaveAccessibleName(/^Set up widget: Links$/)
 	await expect(dialog.locator('.cn-links-form')).toBeVisible()
 })
 

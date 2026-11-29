@@ -325,14 +325,15 @@ test.describe('REQ-PPL-014: the people widget lists new colleagues', () => {
 })
 
 /**
- * Open the Add Widget modal with the People type chosen.
+ * Open the "Set up widget" window with the People type picked in the widget
+ * picker.
  *
  * @param page the page, on the workspace.
  * @return the dialog.
  */
 async function openPeopleForm(page: Page): Promise<Locator> {
 	await openAddWidgetModal(page, 'people')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog.getByLabel(/group filter/i)).toBeVisible({ timeout: 10_000 })
 	return dialog
 }

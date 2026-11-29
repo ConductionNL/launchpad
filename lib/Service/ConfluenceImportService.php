@@ -111,6 +111,7 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 	 *
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
+	#[\Override]
 	public function dryRun(string $zipPath): array {
 		$archive = $this->readers->parser->parse(zipPath: $zipPath);
 		$timestamp = $this->buildTimestamp();
@@ -143,6 +144,7 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 	 *
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
+	#[\Override]
 	public function import(
 		string $zipPath,
 		string $currentUserId,

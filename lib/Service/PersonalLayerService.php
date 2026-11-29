@@ -125,6 +125,7 @@ class PersonalLayerService implements PersonalLayerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
+	#[\Override]
 	public function save(string $userId, int $dashboardId, array $overrides, array $hide, array $placements): array {
 		[$known, $compulsory] = $this->knownAndCompulsoryIds(placements: $placements);
 
@@ -208,6 +209,7 @@ class PersonalLayerService implements PersonalLayerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
+	#[\Override]
 	public function reset(string $userId, int $dashboardId): bool {
 		return ($this->layers->deleteForUser(userId: $userId, dashboardId: $dashboardId) > 0);
 	}//end reset()

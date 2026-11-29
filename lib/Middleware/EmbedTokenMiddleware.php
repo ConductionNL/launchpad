@@ -76,6 +76,7 @@ class EmbedTokenMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is required by the Middleware signature.
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$renderRoute = ($controller instanceof EmbedController);
 		if ($renderRoute === false && $this->gate->carriesEmbedToken(request: $this->request) === false) {
@@ -112,6 +113,7 @@ class EmbedTokenMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is required by the Middleware signature.
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if (($exception instanceof EmbedRefusalException) === false) {
 			throw $exception;

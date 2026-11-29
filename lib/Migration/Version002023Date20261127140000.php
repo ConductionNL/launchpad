@@ -75,6 +75,7 @@ class Version002023Date20261127140000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-1
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

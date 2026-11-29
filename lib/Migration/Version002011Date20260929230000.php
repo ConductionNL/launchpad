@@ -46,6 +46,7 @@ class Version002011Date20260929230000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

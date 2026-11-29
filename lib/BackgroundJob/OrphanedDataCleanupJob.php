@@ -97,6 +97,7 @@ class OrphanedDataCleanupJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$categories = $this->resolveCategories();
 

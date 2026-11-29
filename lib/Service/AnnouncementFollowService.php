@@ -62,6 +62,7 @@ class AnnouncementFollowService implements AnnouncementFollowServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
+	#[\Override]
 	public function follow(string $userId, string $category): array {
 		$category = $this->input->category(value: $category);
 		if (in_array($category, $this->followedCategories(userId: $userId), true) === false) {
@@ -87,6 +88,7 @@ class AnnouncementFollowService implements AnnouncementFollowServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
+	#[\Override]
 	public function unfollow(string $userId, string $category): array {
 		$this->follows->unfollow(userId: $userId, category: $this->input->category(value: $category));
 
@@ -102,6 +104,7 @@ class AnnouncementFollowService implements AnnouncementFollowServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
+	#[\Override]
 	public function followedCategories(string $userId): array {
 		return array_values(
 			array_map(static fn (AnnouncementFollow $follow): string => (string) $follow->getCategory(), $this->follows->findByUser(userId: $userId))

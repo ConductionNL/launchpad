@@ -56,6 +56,7 @@ class ImportConfluenceCommand extends Command {
 	 *
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:import:confluence')
 			->setDescription(description: 'Import a Confluence HTML export ZIP as dashboards.')
@@ -97,6 +98,7 @@ class ImportConfluenceCommand extends Command {
 	 *
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$request = new ConfluenceImportRequest(input: $input);
 

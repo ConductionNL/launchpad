@@ -136,6 +136,7 @@ class DashboardShare extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized share.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

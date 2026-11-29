@@ -37,6 +37,7 @@ class DashboardAcknowledgedSetting extends LaunchPadActivitySetting {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getIdentifier() {
 		return Extension::EVENT_ACKNOWLEDGED;
 	}//end getIdentifier()
@@ -48,6 +49,7 @@ class DashboardAcknowledgedSetting extends LaunchPadActivitySetting {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getName() {
 		return $this->l10n->t('You acknowledge an announcement on a dashboard');
 	}//end getName()
@@ -59,6 +61,7 @@ class DashboardAcknowledgedSetting extends LaunchPadActivitySetting {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getPriority() {
 		return 53;
 	}//end getPriority()
@@ -70,6 +73,7 @@ class DashboardAcknowledgedSetting extends LaunchPadActivitySetting {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function isDefaultEnabledMail() {
 		return false;
 	}//end isDefaultEnabledMail()

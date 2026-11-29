@@ -69,6 +69,7 @@ class I18nMigrateLanguageStructureCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function configureCommand(): void {
 		$this->setName(name: 'launchpad:i18n:migrate-language-structure')
 			->setDescription(description: 'Migrate flat-language rows to per-language tables.')
@@ -98,6 +99,7 @@ class I18nMigrateLanguageStructureCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		if ($this->db->tableExists(table: self::TARGET_TABLE) === false) {
 			return $this->emitError(

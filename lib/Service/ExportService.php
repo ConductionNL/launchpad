@@ -113,6 +113,7 @@ class ExportService implements ExportServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	public function exportDashboard(
 		string $dashboardUuid,
 		string $currentUserId,
@@ -142,6 +143,7 @@ class ExportService implements ExportServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	public function exportSite(string $currentUserId): StreamResponse {
 		$dashboards = $this->collectAllDashboards();
 
@@ -168,6 +170,7 @@ class ExportService implements ExportServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	public function buildManifest(
 		string $scope,
 		int $dashboardCount,
@@ -198,6 +201,7 @@ class ExportService implements ExportServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
+	#[\Override]
 	public function serializeDashboard(Dashboard $dashboard): array {
 		$widgets = [];
 		$dashId = $dashboard->getId();

@@ -61,6 +61,7 @@ abstract class DashboardCleanupListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$name = substr(string: strrchr(haystack: static::class, needle: '\\'), offset: 1);
 		if (($event instanceof DashboardDeletedEvent) === false) {

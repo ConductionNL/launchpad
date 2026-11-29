@@ -59,6 +59,7 @@ class DemoLoadCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo:load')
 			->setDescription(description: 'Load the LaunchPad demo users, groups and boards.')
@@ -104,6 +105,7 @@ class DemoLoadCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$seedId = (string)$input->getOption(name: 'seed');
 

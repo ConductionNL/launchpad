@@ -56,6 +56,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The identifier.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return self::NAME;
 	}//end getName()
@@ -65,6 +66,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The label.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Conditional rules without a parent placement';
 	}//end getDisplayName()
@@ -77,6 +79,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-cleanup-category-boolean-getter-name/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isSafeToPurgeAutomatically(): bool {
 		return false;
 	}//end isSafeToPurgeAutomatically()
@@ -87,6 +90,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @return bool True.
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return true;
 	}//end isAvailable()
@@ -98,6 +102,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function scan(): int {
 		return $this->ruleMapper->countOrphaned();
 	}//end scan()
@@ -111,6 +116,7 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function purge(bool $dryRun = false): int {
 		return $this->ruleMapper->deleteOrphaned();
 	}//end purge()

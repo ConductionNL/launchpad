@@ -69,6 +69,7 @@ abstract class CommandBase extends Command {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	final protected function configure(): void {
 		$this->addOption(
 			name: 'json',
@@ -135,6 +136,7 @@ abstract class CommandBase extends Command {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	final protected function execute(InputInterface $input, OutputInterface $output): int {
 		$started = (int)round(num: (microtime(as_float: true) * 1000));
 		$exitCode = CommandServiceInterface::EXIT_ERROR;

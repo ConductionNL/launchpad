@@ -217,6 +217,7 @@ class WeatherService implements WeatherServiceInterface {
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
+	#[\Override]
 	public function resolveForPlacement(int $placementId, string $userId): array {
 		try {
 			$placement = $this->store->placementMapper->find(id: $placementId);

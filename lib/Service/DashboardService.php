@@ -2583,7 +2583,7 @@ class DashboardService {
 			actorUserId: $userId
 		);
 
-		// publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
+		// Publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
 		$publication = $this->outlets->publication;
 		if ($publication !== null) {
 			if ($unpublishAt !== null) {
@@ -2731,7 +2731,7 @@ class DashboardService {
 
 		$window = $this->parsePublicationWindow(publishAt: $publishAt, unpublishAt: $unpublishAt);
 
-		// publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
+		// Publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
 		if ($this->outlets->publication !== null) {
 			return $this->outlets->publication->schedule(
 				dashboard: $dashboard,
@@ -2872,7 +2872,7 @@ class DashboardService {
 	 */
 	public function materialiseScheduledDashboards(): int {
 		$claimed = 0;
-		// publication-is-a-version REQ-PUB-004: scheduled versions go live first.
+		// Publication-is-a-version REQ-PUB-004: scheduled versions go live first.
 		foreach ($this->outlets->publication?->materialiseDue() ?? [] as $live) {
 			$this->outlets->activity?->surfaced(dashboard: $live);
 			$claimed++;

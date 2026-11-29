@@ -135,6 +135,7 @@ class DashboardTranslation extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized translation.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

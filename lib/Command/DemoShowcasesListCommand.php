@@ -53,6 +53,7 @@ class DemoShowcasesListCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo-showcases:list')
 			->setDescription(description: 'List every bundled LaunchPad demo showcase.')
@@ -74,6 +75,7 @@ class DemoShowcasesListCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$showcases = $this->showcases->getAvailableShowcases();
 

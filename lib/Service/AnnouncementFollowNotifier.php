@@ -84,6 +84,7 @@ class AnnouncementFollowNotifier implements AnnouncementFollowNotifierInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
 	 */
+	#[\Override]
 	public function notifyDue(): int {
 		$sent = 0;
 		foreach ($this->announcements->findLive(now: $this->time->getDateTime()) as $announcement) {

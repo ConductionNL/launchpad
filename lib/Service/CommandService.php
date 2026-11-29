@@ -78,6 +78,7 @@ class CommandService implements CommandServiceInterface {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	public function envelopeSuccess(?array $data): array {
 		return [
 			'success' => true,
@@ -99,6 +100,7 @@ class CommandService implements CommandServiceInterface {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	public function envelopeError(
 		int $exitCode,
 		string $code,
@@ -130,6 +132,7 @@ class CommandService implements CommandServiceInterface {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	public function encodeEnvelope(array $envelope): string {
 		return (string)json_encode(
 			value: $envelope,
@@ -188,6 +191,7 @@ class CommandService implements CommandServiceInterface {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	public function audit(array $run): void {
 		$this->logger->info(
 			message: $this->formatAuditLine(run: $run),

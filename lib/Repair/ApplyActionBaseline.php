@@ -175,6 +175,7 @@ class ApplyActionBaseline implements IRepairStep {
 	 *
 	 * @spec openspec/architecture/adr-023-action-authorization.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Apply the non-admin action-authorization baseline (ADR-023)';
 	}//end getName()
@@ -188,6 +189,7 @@ class ApplyActionBaseline implements IRepairStep {
 	 *
 	 * @spec openspec/architecture/adr-023-action-authorization.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$applied = $this->appConfig->getValueInt(
 			Application::APP_ID,

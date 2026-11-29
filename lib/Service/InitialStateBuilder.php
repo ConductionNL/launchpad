@@ -810,6 +810,7 @@ class InitialStateBuilder {
 			 *
 			 * @spec openspec/specs/role-feature-permissions/spec.md
 			 */
+			#[\Override]
 			public function jsonSerialize(): mixed {
 				return null;
 			}//end jsonSerialize()

@@ -46,6 +46,7 @@ class Version002015Date20261114130000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-1
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

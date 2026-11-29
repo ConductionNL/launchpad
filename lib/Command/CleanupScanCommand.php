@@ -59,6 +59,7 @@ class CleanupScanCommand extends Command {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:cleanup:scan')
 			->setDescription(description: 'Scan LaunchPad storage for orphans by category.')
@@ -77,6 +78,7 @@ class CleanupScanCommand extends Command {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$started  = (int)round(num: (microtime(as_float: true) * 1000.0));
 		$exitCode = 1;

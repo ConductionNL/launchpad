@@ -102,6 +102,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function acknowledge(
 		string $announcementKey,
 		string $userId,
@@ -164,6 +165,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function isAllowedToAcknowledge(string $announcementKey, string $userId): bool {
 		$placements = $this->placementMapper->findByAnnouncementKey(
 			announcementKey: $announcementKey
@@ -234,6 +236,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function getPending(string $userId): array {
 		$dashboards = array_merge(
 			$this->dashboardMapper->findByUserId(userId: $userId),
@@ -291,6 +294,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function currentContentVersion(string $announcementKey, string $userId): ?int {
 		$placements = $this->placementMapper->findByAnnouncementKey(announcementKey: $announcementKey);
 		$placement = $this->templatePlacement(placements: $placements)
@@ -348,6 +352,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function report(string $announcementKey): array {
 		$placements = $this->placementMapper->findByAnnouncementKey(
 			announcementKey: $announcementKey
@@ -392,6 +397,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/dashboard-acknowledgements/spec.md#requirement-an-editor-can-see-who-has-confirmed-req-ack-008
 	 */
+	#[\Override]
 	public function listAcknowledged(): array {
 		$byKey = [];
 		foreach ($this->placementMapper->findAcknowledged(which: WidgetPlacementMapper::KEYED) as $placement) {
@@ -546,6 +552,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
 	 */
+	#[\Override]
 	public function resolveOwnerUserId(string $announcementKey): ?string {
 		$blueprint = $this->blueprintOf(announcementKey: $announcementKey);
 		if ($blueprint === null) {

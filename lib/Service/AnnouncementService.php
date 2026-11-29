@@ -93,6 +93,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function isAuthor(string $userId): bool {
 		if ($this->groupManager->isAdmin($userId) === true) {
 			return true;
@@ -110,6 +111,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function visibleTo(string $userId): array {
 		$groups = $this->userGroups->getUserGroupIdsFor($userId);
 
@@ -133,6 +135,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
 	 */
+	#[\Override]
 	public function allFor(string $userId): array {
 		if ($this->isAuthor(userId: $userId) === false) {
 			throw new ForbiddenException(message: 'Only an announcements manager may list every announcement');
@@ -153,6 +156,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function findFor(string $userId, string $uuid): Announcement {
 		$announcement = $this->announcements->findByUuid(uuid: $uuid);
 		if ($this->mayManage(userId: $userId) === true) {
@@ -183,6 +187,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function create(string $userId, array $input): Announcement {
 		if ($this->isAuthor(userId: $userId) === false) {
 			throw new ForbiddenException(message: 'Only announcement editors may write announcements');
@@ -218,6 +223,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function update(string $userId, string $uuid, array $input): Announcement {
 		$announcement = $this->managed(userId: $userId, uuid: $uuid);
 		$this->input->apply(announcement: $announcement, input: $input);
@@ -257,6 +263,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-notices-show-above-every-targeted-dashboard-for-their-period-req-ann-005
 	 */
+	#[\Override]
 	public function publish(string $userId, string $uuid): Announcement {
 		$announcement = $this->managed(userId: $userId, uuid: $uuid);
 		$this->assertPublishable(announcement: $announcement);
@@ -286,6 +293,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function delete(string $userId, string $uuid): void {
 		$this->announcements->delete(entity: $this->managed(userId: $userId, uuid: $uuid));
 	}//end delete()
@@ -299,6 +307,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
+	#[\Override]
 	public function reach(array $groups): int {
 		if ($groups === []) {
 			$total = $this->userManager->countUsersTotal();
@@ -334,6 +343,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
+	#[\Override]
 	public function reachesUser(array $groups, string $userId): bool {
 		if ($this->userManager->userExists($userId) === false) {
 			return false;

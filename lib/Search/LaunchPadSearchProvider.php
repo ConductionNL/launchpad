@@ -110,6 +110,7 @@ class LaunchPadSearchProvider implements IProvider {
 	 *
 	 * @return string The provider id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return Application::APP_ID;
 	}//end getId()
@@ -119,6 +120,7 @@ class LaunchPadSearchProvider implements IProvider {
 	 *
 	 * @return string The translated name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->links->l10nFactory->get(app: Application::APP_ID)->t('Dashboards');
 	}//end getName()
@@ -134,6 +136,7 @@ class LaunchPadSearchProvider implements IProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Required by interface.
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		// Boost LaunchPad to the top when the user is already in the app.
 		$inApp = str_starts_with(haystack: $route, needle: Application::APP_ID . '.');
@@ -166,6 +169,7 @@ class LaunchPadSearchProvider implements IProvider {
 	 *      early return, so the paths multiply without the method getting
 	 *      harder to follow.
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$providerName = $this->getName();
 		$term = trim(string: $query->getTerm());

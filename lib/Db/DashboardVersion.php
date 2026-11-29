@@ -157,6 +157,7 @@ class DashboardVersion extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized version metadata.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$size = 0;
 		if ($this->snapshotJson !== null) {

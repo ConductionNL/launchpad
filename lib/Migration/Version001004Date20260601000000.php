@@ -53,6 +53,7 @@ class Version001004Date20260601000000 extends SimpleMigrationStep {
 	 *      splitting the table definition across helpers would only make the
 	 *      resulting schema harder to read against the migration it documents.
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

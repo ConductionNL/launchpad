@@ -90,6 +90,7 @@ class PublicStartRedirectListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-signed-out-visitors-land-on-the-start-page-req-psp-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeLoginTemplateRenderedEvent) === false) {
 			return;

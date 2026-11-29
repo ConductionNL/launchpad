@@ -67,6 +67,7 @@ abstract class LaunchPadApiWidget implements IAPIWidgetV2, IIconWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getId(): string {
 		return static::ID;
 	}//end getId()
@@ -78,6 +79,7 @@ abstract class LaunchPadApiWidget implements IAPIWidgetV2, IIconWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return '';
 	}//end getIconClass()
@@ -89,6 +91,7 @@ abstract class LaunchPadApiWidget implements IAPIWidgetV2, IIconWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			url: $this->urlGenerator->imagePath(appName: Application::APP_ID, file: $this->iconFile())
@@ -102,6 +105,7 @@ abstract class LaunchPadApiWidget implements IAPIWidgetV2, IIconWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->urlGenerator->linkToRouteAbsolute(routeName: Application::APP_ID . '.page.index');
 	}//end getUrl()
@@ -113,6 +117,7 @@ abstract class LaunchPadApiWidget implements IAPIWidgetV2, IIconWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function load(): void {
 	}//end load()
 }//end class

@@ -77,6 +77,7 @@ class PurgeViewsJob extends TimedJob {
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$cutoff = $this->analyticsService->getPurgeCutoffDate();
 		$deletedViews = $this->mappers->viewMapper->deleteOlderThan(beforeDate: $cutoff);

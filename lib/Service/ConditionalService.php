@@ -91,6 +91,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
 	 */
+	#[\Override]
 	public function checkRulesForPlacement(int $placementId, string $userId): bool {
 		$placement = $this->placementMapper->find(id: $placementId);
 		if ($placement->getIsVisible() === 0) {
@@ -134,6 +135,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
 	 * @spec openspec/changes/menu-widget/tasks.md#task-2
 	 */
+	#[\Override]
 	public function visiblePlacements(array $placements, string $userId, bool $canEdit): array {
 		$rulesByPlacement = $this->rulesByPlacement(placements: $placements);
 
@@ -212,6 +214,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-005-preview-endpoint-reuses-the-render-time-evaluation-path-and-never-persists
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 	 */
+	#[\Override]
 	public function previewRules(array $rules, string $userId, RuleSetContext $context): array {
 		return $this->visibilityChecker->evaluateRuleSet(
 			rules: $rules,
@@ -229,6 +232,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-9
 	 */
+	#[\Override]
 	public function getRules(int $placementId): array {
 		return $this->ruleMapper->findByPlacementId(
 			placementId: $placementId
@@ -251,6 +255,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 */
+	#[\Override]
 	public function listAllRules(): array {
 		$counts = self::countsByPlacement(rules: $this->ruleMapper->findAll());
 
@@ -378,6 +383,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-10
 	 */
+	#[\Override]
 	public function findRule(int $ruleId): ConditionalRule {
 		return $this->ruleMapper->find(id: $ruleId);
 	}//end findRule()
@@ -395,6 +401,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-8
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 */
+	#[\Override]
 	public function addRule(
 		int $placementId,
 		string $ruleType,
@@ -425,6 +432,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-10
 	 */
+	#[\Override]
 	public function updateRule(int $ruleId, array $data): ConditionalRule {
 		$rule = $this->ruleMapper->find(id: $ruleId);
 
@@ -452,6 +460,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-11
 	 */
+	#[\Override]
 	public function deleteRule(int $ruleId): void {
 		$rule = $this->ruleMapper->find(id: $ruleId);
 		$this->ruleMapper->delete(entity: $rule);

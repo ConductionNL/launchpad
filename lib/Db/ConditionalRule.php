@@ -173,6 +173,7 @@ class ConditionalRule extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized conditional rule.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

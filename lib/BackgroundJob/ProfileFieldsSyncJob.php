@@ -68,6 +68,7 @@ class ProfileFieldsSyncJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$failed = 0;
 		$this->userManager->callForSeenUsers(

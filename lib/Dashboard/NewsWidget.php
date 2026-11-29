@@ -74,6 +74,7 @@ class NewsWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('News');
 	}//end getTitle()
@@ -96,6 +97,7 @@ class NewsWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 60;
 	}//end getOrder()
@@ -105,6 +107,7 @@ class NewsWidget extends LaunchPadApiWidget {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function iconFile(): string {
 		return 'news-dark.svg';
 	}//end iconFile()
@@ -123,6 +126,7 @@ class NewsWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/news-widget/spec.md#requirement-req-news-001-widget-registration
 	 */
+	#[\Override]
 	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {
 		$feedUrls = $this->feedUrlsOf(userId: $userId);
 		if ($feedUrls === []) {

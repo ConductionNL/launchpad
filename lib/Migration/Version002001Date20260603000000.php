@@ -48,6 +48,7 @@ class Version002001Date20260603000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/groupfolder-storage-backend/tasks.md#task-6
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

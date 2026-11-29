@@ -12,6 +12,7 @@
 	<NcModal
 		v-if="open"
 		class="launchpad-modal widget-picker-modal"
+		:class="{ 'widget-picker-modal--tray': tray }"
 		size="large"
 		:name="t('launchpad', 'Add widget')"
 		@close="$emit('close')">
@@ -138,6 +139,30 @@
 							@importBookmarks="$emit('importBookmarks', $event)" />
 					</div>
 					<template v-else>
+					<!-- REQ-WDG-052: Add at… for the card Enter was pressed on, a
+					     WAI-ARIA menu whose labels carry the computed spots. -->
+					<div
+						v-if="addAtMenu"
+						ref="addAtMenu"
+						class="widget-picker__add-at"
+						role="menu"
+						:aria-label="addAtMenu.heading"
+						data-testid="widget-picker-add-at"
+						@keydown="onAddAtKey">
+						<p class="widget-picker__add-at-heading" aria-hidden="true">
+							{{ addAtMenu.heading }}
+						</p>
+						<button
+							v-for="choice in addAtMenu.choices"
+							:key="choice.id"
+							type="button"
+							role="menuitem"
+							class="widget-picker__add-at-item"
+							:data-testid="`widget-picker-add-at-${choice.id}`"
+							@click="chooseAddAt(choice)">
+							{{ choice.label }}
+						</button>
+					</div>
 					<section
 						v-for="section in visibleSections"
 						:key="section.id"
@@ -164,8 +189,12 @@
 								:aria-pressed="chosenKey === card.key ? 'true' : 'false'"
 								:aria-disabled="card.disabled ? 'true' : 'false'"
 								:data-testid="card.testid"
+								:draggable="canPlaceAt(card) ? 'true' : 'false'"
 								@click="choose(card)"
-								@dblclick="place(card)">
+								@dblclick="place(card)"
+								@keydown.enter.prevent="openAddAt(card)"
+								@dragstart="onDragStart(card, $event)"
+								@dragend="onDragEnd">
 								<!-- REQ-WDG-048: the widget itself, scaled down, above its icon, name and line. -->
 								<WidgetMiniature
 									class="widget-picker__miniature"
@@ -315,6 +344,50 @@
 			</div>
 		</div>
 	</NcModal>
+	<!-- REQ-WDG-051, board LpWidgetSlepen: while a card is dragged (or placed
+	     by keyboard) the window steps aside into a slim tray at the bottom. -->
+	<Teleport v-if="open && tray" to="body">
+		<section
+			class="widget-picker-tray"
+			data-testid="widget-picker-tray"
+			:aria-label="t('launchpad', 'Add widget, collapsed while dragging')">
+			<div class="widget-picker-tray__head">
+				<p v-if="dashboardName" class="widget-picker-tray__kicker">
+					{{ dashboardName }}
+				</p>
+				<h2 class="widget-picker-tray__title">
+					{{ t('launchpad', 'Add widget, collapsed while dragging') }}
+				</h2>
+				<p class="widget-picker-tray__hint">
+					{{ t('launchpad', 'Drag a card onto the dashboard. The window comes back when you drop or press Esc.') }}
+				</p>
+			</div>
+			<ul class="widget-picker-tray__cards">
+				<li
+					v-for="card in trayCards"
+					:key="card.key"
+					class="widget-picker-tray__card"
+					:class="{ 'widget-picker-tray__card--slot': card.key === dragKey }"
+					:data-testid="card.key === dragKey ? 'widget-picker-tray-slot' : undefined">
+					{{ card.title }}
+				</li>
+			</ul>
+			<div class="widget-picker-tray__actions">
+				<NcButton
+					v-if="dragCard"
+					data-testid="widget-picker-tray-add-at"
+					@click="$emit('trayOpen'); openAddAt(dragCard)">
+					{{ t('launchpad', 'Add at…') }}
+				</NcButton>
+				<NcButton data-testid="widget-picker-tray-open" @click="$emit('trayOpen')">
+					{{ t('launchpad', 'Open window') }}
+				</NcButton>
+				<NcButton variant="tertiary" data-testid="widget-picker-tray-close" @click="$emit('close')">
+					{{ t('launchpad', 'Close') }}
+				</NcButton>
+			</div>
+		</section>
+	</Teleport>
 </template>
 
 <script>
@@ -330,8 +403,13 @@ import WidgetMiniature from '../components/WidgetMiniature.vue'
 import { FLAG_PROP, LIST_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { assistantAvailable, proposeWidget } from '../services/widgetAssistant.js'
+import { addAtChoices, cardSize, placeableCard } from '../utils/addAtChoices.js'
 import { assistantOnlyCards, countByKind, filterCards, kindLabel, KINDS, pickerCards, sectionHint, sectionLabel, SECTIONS } from '../utils/widgetPickerCards.js'
+import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 import { pickerIconFor } from './widgetPickerIcons.js'
+
+/** The add events after which the window closes itself (a Launchpad type opens its form instead). */
+const CLOSING_EVENTS = ['add', 'addApp', 'addCatalogueApp']
 
 /**
  * WidgetPickerModal — "Add widget" as board LpWidgetKiezen draws it
@@ -423,9 +501,18 @@ export default {
 			type: Function,
 			default: null,
 		},
+
+		/** The dashboard's column count, for where a widget lands (REQ-WDG-051). */
+		columns: {
+			type: Number,
+			default: 12,
+		},
+
+		/** REQ-WDG-051: the window has stepped aside into the tray (board LpWidgetSlepen). */
+		tray: FLAG_PROP,
 	},
 
-	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks'],
+	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks', 'spot', 'dragCard', 'dragEnd', 'chooseSpot', 'trayOpen'],
 
 	data() {
 		return {
@@ -447,10 +534,55 @@ export default {
 			tileForm: false,
 			// REQ-WDG-045: the catalogue app the assistant proposed, ticked in the tile form.
 			tileFormApp: null,
+			// REQ-WDG-052: the card whose Add at… menu is open.
+			addAtCard: null,
+			// REQ-WDG-051: the card being dragged onto the grid.
+			dragCard: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {string} The key of the card being dragged, or ''.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		dragKey() {
+			return this.dragCard ? this.dragCard.key : ''
+		},
+
+		/**
+		 * The tray's one row of cards: the ones in view, the dragged one's
+		 * place drawn as its slot (board LpWidgetSlepen).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		trayCards() {
+			const all = this.visibleSections.flatMap((section) => section.cards)
+			const at = Math.max(0, all.findIndex((card) => card.key === this.dragKey))
+			const from = Math.max(0, Math.min(at - 3, all.length - 8))
+			return all.slice(from, from + 8)
+		},
+
+		/**
+		 * The open Add at… menu, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+		 */
+		addAtMenu() {
+			if (!this.addAtCard) {
+				return null
+			}
+			return addAtChoices({
+				title: this.addAtCard.title,
+				size: cardSize(this.addAtCard, this.columns),
+				placements: this.placements,
+				columns: this.columns,
+				titleOf: (placement) => resolveWidgetTitle(placement, this.widgets),
+			})
+		},
+
 		/**
 		 * The kinds in the column.
 		 *
@@ -613,6 +745,129 @@ export default {
 		},
 
 		/**
+		 * @param {object} card A card.
+		 * @return {boolean} Whether it can be dragged or placed with Add at….
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		canPlaceAt(card) {
+			return placeableCard(card)
+		},
+
+		/**
+		 * Start dragging a card onto the grid: the host collapses the window
+		 * into the tray and shows the drop outline at the card's size.
+		 *
+		 * @param {object} card The card.
+		 * @param {DragEvent} event The drag start.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onDragStart(card, event) {
+			if (!placeableCard(card)) {
+				event.preventDefault()
+				return
+			}
+			if (event.dataTransfer) {
+				event.dataTransfer.effectAllowed = 'copy'
+				event.dataTransfer.setData('text/plain', card.title)
+			}
+			this.addAtCard = null
+			this.dragCard = card
+			this.$emit('dragCard', { card, title: card.title, size: cardSize(card, this.columns) })
+		},
+
+		/**
+		 * The drag ended, dropped or not; the host brings the window back.
+		 *
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onDragEnd() {
+			this.$emit('dragEnd')
+		},
+
+		/**
+		 * Place a card at a spot: the host takes the spot for the add that
+		 * follows (REQ-WDG-051 drop, REQ-WDG-052 Add at…).
+		 *
+		 * After a drop the window comes back (REQ-WDG-051) instead of closing
+		 * as it does after Add widget; a type with a set-up form opens it.
+		 *
+		 * @param {object} card The card.
+		 * @param {{x: number, y: number, w: number, h: number, makeRoom: (boolean|string)}} spot Where it goes.
+		 * @param {boolean} [keepOpen] Keep the window open after placing (a drop).
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		placeAt(card, spot, keepOpen = false) {
+			this.dragCard = null
+			if (!placeableCard(card)) {
+				return
+			}
+			this.$emit('spot', spot)
+			this.place(card, keepOpen)
+		},
+
+		/**
+		 * Enter on a card opens its Add at… menu, focused on the first choice;
+		 * a card that cannot be placed that way is chosen as before.
+		 *
+		 * @param {object} card The card.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+		 */
+		openAddAt(card) {
+			if (!placeableCard(card)) {
+				this.choose(card)
+				return
+			}
+			this.addAtCard = card
+			this.$nextTick(() => this.$refs.addAtMenu?.querySelector('[role="menuitem"]')?.focus())
+		},
+
+		/**
+		 * A choice in the Add at… menu: a spot places the widget there; Choose
+		 * column and row hands the outline to the host's keyboard mode.
+		 *
+		 * @param {{id: string, spot: object}} choice The choice.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+		 */
+		chooseAddAt(choice) {
+			const card = this.addAtCard
+			this.addAtCard = null
+			if (!card) {
+				return
+			}
+			if (choice.id === 'choose') {
+				this.dragCard = card
+				this.$emit('chooseSpot', { card, title: card.title, size: cardSize(card, this.columns), start: choice.spot })
+				return
+			}
+			this.placeAt(card, choice.spot)
+		},
+
+		/**
+		 * The menu's keys: up and down move between the choices, Escape goes
+		 * back to the card without closing the window.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+		 */
+		onAddAtKey(event) {
+			const items = [...(this.$refs.addAtMenu?.querySelectorAll('[role="menuitem"]') ?? [])]
+			const at = items.indexOf(document.activeElement)
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				event.preventDefault()
+				const next = (at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+				items[next]?.focus()
+				return
+			}
+			if (event.key === 'Escape') {
+				event.preventDefault()
+				event.stopPropagation()
+				const card = this.addAtCard
+				this.addAtCard = null
+				this.$nextTick(() => document.querySelector(`[data-testid="${card?.testid}"]`)?.focus())
+			}
+		},
+
+		/**
 		 * Choose a card; a card the role may not add cannot be chosen.
 		 *
 		 * @param {object} card The card.
@@ -632,12 +887,13 @@ export default {
 		 * the form or closes it itself.
 		 *
 		 * @param {object|null} card The card.
+		 * @param {boolean} [keepOpen] Keep the window open (after a drop, REQ-WDG-051).
 		 * @return {void}
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
 		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
 		 */
-		place(card) {
+		place(card, keepOpen = false) {
 			if (!card || card.disabled) {
 				return
 			}
@@ -656,7 +912,7 @@ export default {
 				this.$emit(event, arg)
 			}
 			this.chosenKey = ''
-			if (event === 'add' || event === 'addApp' || event === 'addCatalogueApp') {
+			if (!keepOpen && CLOSING_EVENTS.includes(event)) {
 				this.$emit('close')
 			}
 		},
@@ -781,6 +1037,115 @@ export default {
 </script>
 
 <style scoped>
+/* REQ-WDG-051, board LpWidgetSlepen: while a card is dragged the window
+   steps aside; the page under it takes the drop. */
+.widget-picker-modal--tray {
+	background: transparent !important;
+	pointer-events: none;
+}
+
+.widget-picker-modal--tray :deep(.modal-wrapper) {
+	visibility: hidden;
+}
+
+.widget-picker-tray {
+	position: fixed;
+	z-index: 10002;
+	inset-inline-start: 50%;
+	inset-block-end: 16px;
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+	width: min(1120px, calc(100vw - 32px));
+	padding: 14px 20px;
+	border-radius: var(--border-radius-container-large, 16px);
+	background: var(--color-main-background);
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+	transform: translateX(-50%);
+}
+
+.widget-picker-tray__head {
+	flex: 1 1 260px;
+	min-width: 0;
+}
+
+.widget-picker-tray__kicker,
+.widget-picker-tray__hint {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+.widget-picker-tray__title {
+	margin: 2px 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.widget-picker-tray__cards {
+	display: flex;
+	flex: 2 1 420px;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+}
+
+.widget-picker-tray__card {
+	flex: none;
+	padding: 6px 12px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-element);
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.widget-picker-tray__card--slot {
+	border-style: dashed;
+	border-color: var(--color-primary-element);
+	color: var(--color-text-maxcontrast);
+}
+
+.widget-picker-tray__actions {
+	display: flex;
+	gap: 8px;
+}
+
+/* REQ-WDG-052: the Add at… menu over the cards. */
+.widget-picker__add-at {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0 0 16px;
+	padding: 8px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
+.widget-picker__add-at-heading {
+	margin: 4px 8px 6px;
+	font-weight: 700;
+}
+
+.widget-picker__add-at-item {
+	padding: 10px 12px;
+	border: 0;
+	border-radius: var(--border-radius-element);
+	background: none;
+	text-align: start;
+	cursor: pointer;
+}
+
+.widget-picker__add-at-item:hover,
+.widget-picker__add-at-item:focus-visible {
+	background: var(--color-background-hover);
+}
+
 /* REQ-WDG-040: the dialog is 1120 px wide (narrower on a small screen), room
    for the miniatures (REQ-WDG-048), and as tall as the viewport allows. Only
    the body scrolls: the search above it and the actions below stay in view. */

@@ -146,18 +146,23 @@ during the initial `loadDashboards()` call.
 
 A seeded brand tile MUST show the organisation's logo as a white SVG
 (`tileIconType: 'url'`, a file under `img/` that exists), without the
-payoff, on the brand's primary colour, with white text:
+payoff, on the brand's primary colour, with white text. The Conduction and
+Sendent logos are the brands' own files, unchanged in shape, colour and
+proportion: Conduction's white hex avatar from identity.conduction.nl/downloads
+and Sendent's "Primary logo, white" from sendent.com/press-kit (published only
+as a PNG, so the SVG carries that PNG as is):
 
 | Tile | Icon | Background |
 |---|---|---|
-| Conduction | `img/conduction-white.svg` | `#21468B` |
-| Sendent | `img/sendent-white.svg` | `#141B62` |
+| Conduction | `img/conduction-logo-white.svg` | `#21468B` |
+| Sendent | `img/sendent-logo-white.svg` | `#141B62` |
 | Nextcloud | `img/nextcloud-white.svg` | `#0082C9` |
 
 A seeded tile MUST NOT name a CSS icon class or an image that is not
-shipped. An existing seeded tile that still carries the previous seed
-(the Conduction or Sendent PNG, or the `icon-nextcloud` class) MUST be
-restyled once on upgrade; a tile its owner changed is kept.
+shipped. An existing seeded tile that still carries a previous seed
+(the Conduction or Sendent PNG, the earlier `conduction-white.svg` or
+`sendent-white.svg`, or the `icon-nextcloud` class) MUST be restyled on
+upgrade; a tile its owner changed is kept.
 
 #### Scenario: Every seeded tile icon is a shipped white SVG
 - **GIVEN** the default widget seeds

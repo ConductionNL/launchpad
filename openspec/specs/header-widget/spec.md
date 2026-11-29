@@ -358,7 +358,7 @@ The header banner MUST fill its grid cell, so its height is flexible: the author
 
 - GIVEN the author adds a header with height preset "small"
 - WHEN the placement is created
-- THEN its gridHeight MUST be the number of grid rows 120px needs (2 rows of 60px)
+- THEN its gridHeight MUST be the number of grid rows 120px needs (2 rows of 68px)
 
 #### Scenario: Default grid sizing for header widget
 

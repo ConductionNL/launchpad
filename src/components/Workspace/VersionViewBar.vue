@@ -8,35 +8,39 @@
 -->
 <template>
 	<div class="launchpad-version-bar" role="status" data-testid="version-view-bar">
-		<History :size="20" class="launchpad-version-bar__icon" />
-		<p class="launchpad-version-bar__text" data-testid="version-view-bar-text">
-			<strong>{{ lead }}</strong>
-			{{ detail }}
-		</p>
-		<div class="launchpad-version-bar__actions">
-			<NcButton
-				variant="secondary"
-				data-testid="version-view-back"
-				@click="$emit('back')">
-				{{ t('launchpad', 'Back to the current version') }}
-			</NcButton>
-			<NcButton
-				v-if="canRestore"
-				variant="primary"
-				:disabled="busy"
-				data-testid="version-view-restore"
-				@click="$emit('restore')">
-				<template #icon>
-					<Restore :size="20" />
-				</template>
-				{{ t('launchpad', 'Restore this version') }}
-			</NcButton>
-		</div>
+		<NcNoteCard type="info">
+			<template #icon>
+				<History :size="20" />
+			</template>
+			<p class="launchpad-version-bar__text" data-testid="version-view-bar-text">
+				<strong>{{ lead }}</strong>
+				{{ detail }}
+			</p>
+			<div class="launchpad-version-bar__actions">
+				<NcButton
+					variant="secondary"
+					data-testid="version-view-back"
+					@click="$emit('back')">
+					{{ t('launchpad', 'Back to the current version') }}
+				</NcButton>
+				<NcButton
+					v-if="canRestore"
+					variant="primary"
+					:disabled="busy"
+					data-testid="version-view-restore"
+					@click="$emit('restore')">
+					<template #icon>
+						<Restore :size="20" />
+					</template>
+					{{ t('launchpad', 'Restore this version') }}
+				</NcButton>
+			</div>
+		</NcNoteCard>
 	</div>
 </template>
 
 <script>
-import { NcButton } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import History from 'vue-material-design-icons/History.vue'
 import Restore from 'vue-material-design-icons/Restore.vue'
@@ -51,7 +55,7 @@ import { versionDay, versionMoment } from '../../utils/publication.js'
 export default {
 	name: 'VersionViewBar',
 
-	components: { History, NcButton, Restore },
+	components: { History, NcButton, NcNoteCard, Restore },
 
 	props: {
 		/** The version shown: `versionNumber`, `createdAt`, `createdBy`, `createdByName`. */
@@ -100,37 +104,18 @@ export default {
 
 <style scoped>
 .launchpad-version-bar {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 10px 28px;
-	border-bottom: 1px solid var(--color-primary-element);
-	background: var(--color-primary-element-light);
-	color: var(--color-main-text);
-	font-size: 14px;
-}
-
-.launchpad-version-bar__icon {
-	flex: none;
+	margin: 0 8px 8px;
 }
 
 .launchpad-version-bar__text {
-	flex: 1 1 auto;
 	margin: 0;
-	line-height: 1.45;
 }
 
 .launchpad-version-bar__actions {
 	display: flex;
-	flex: none;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 8px;
-}
-
-@media (max-width: 768px) {
-	.launchpad-version-bar {
-		flex-wrap: wrap;
-		padding: 10px 16px;
-	}
+	margin-top: 8px;
 }
 </style>

@@ -415,13 +415,13 @@
    says so (`--plain` resets its 120px banner minimum), but the same scoped
    rules arrive more than once on this page (other apps' bundles inject the
    library CSS too), and a later copy of the 120px rule beat the reset. The
-   greeting then stood 120px tall in its 104px cell, and the cell scrolled. */
+   greeting then stood taller than its cell, and the cell scrolled. */
 .launchpad-container .cn-header-widget.cn-header-widget--plain {
 	min-height: 0;
 }
 
 /* Every header fills its cell and no more: the library's 120px banner
-   minimum stood taller than a two-row cell (104px), and the card scrolled.
+   minimum stood taller than a two-row cell, and the card scrolled.
    The weather card's content is clipped the same way, so neither shows an
    inner scrollbar (REQ-DWB-008). */
 .launchpad-container .launchpad-widget[data-widget-id='header'] .cn-header-widget {

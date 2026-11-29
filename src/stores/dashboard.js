@@ -13,6 +13,7 @@ import {
 } from '../composables/useGridManager.js'
 import { api } from '../services/api.js'
 import { dropEarlyReads, startEarlyRead } from '../utils/carriedApiReads.js'
+import { pushedBy, shiftedDownBy } from '../utils/dropSpot.js'
 import { clonePlacements, DRAFT_FIELDS, draftChanges, draftRequestBody, draftRulesCount, newDraftId, withDraftRules } from '../utils/editDraft.js'
 import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
@@ -293,20 +294,24 @@ function reportDashboardQuota(store, error) {
  * with both `x` and `y` is honoured as given, its missing size taken from
  * `size`; otherwise `placeNewWidget` appends it below the existing widgets.
  *
- * @param {object|null} position Explicit `{x, y, w, h}`, or a partial size.
+ * @param {object|null} position Explicit `{x, y, w, h}` (with `makeRoom: true` the widgets in the way move down, with `makeRoom: 'all'` the whole dashboard does; REQ-WDG-051, REQ-WDG-052), or a partial size.
  * @param {{size: {w: number, h: number}, store: object}} context The default size and the dashboard store.
  * @return {{x: number, y: number, w: number, h: number, pushed: Array}} The placement.
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
  */
 function newPlacement(position, context) {
 	const { size, store } = context
 	if (position && Number.isFinite(position.x) && Number.isFinite(position.y)) {
-		return {
+		const spot = {
 			x: position.x,
 			y: position.y,
 			w: position.w ?? size.w,
 			h: position.h ?? size.h,
-			pushed: [],
 		}
+		// REQ-WDG-051: a widget dropped or placed on taken cells makes room;
+		// the widgets in the way move down, as when a widget is moved.
+		const room = { true: pushedBy, all: shiftedDownBy }[String(position.makeRoom)]
+		return { ...spot, pushed: room ? room(spot, store.widgetPlacements) : [] }
 	}
 	return placeNewWidget(
 		{ w: position?.w ?? size.w, h: position?.h ?? size.h },

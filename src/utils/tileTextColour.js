@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 /**
- * The text colour of an App or link tile (REQ-APPTILE-005): one of the
- * theme's tile colours, white or black, white by default. The tile stores
+ * The text colour of an App or link tile (REQ-APPTILE-005): white, black,
+ * one of the theme's tile colours or an own hex colour, white by default. The tile stores
  * the name (`content.textColour`) and draws its title, count and icon in it;
  * the form checks its contrast on the tile colour against WCAG AA (4.5:1).
  *
@@ -20,12 +20,23 @@ export const WCAG_AA = 4.5
 
 const PLAIN = Object.freeze({ white: '#ffffff', black: '#000000' })
 
-/** The text colours the form offers, in order: the eight tile tokens, then white and black. */
+/** The text colours the form offers, in order: white, black, then the eight tile tokens. */
 export const TEXT_COLOURS = Object.freeze([
-	...TILE_COLOUR_TOKENS.map((entry) => entry.token),
 	'white',
 	'black',
+	...TILE_COLOUR_TOKENS.map((entry) => entry.token),
 ])
+
+/**
+ * Whether a value is an own text colour: a `#rgb` or `#rrggbb` hex colour.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
+ */
+export function isOwnTextColour(value) {
+	return typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)
+}
 
 /**
  * Whether a stored value is a text colour the tile knows.
@@ -35,7 +46,7 @@ export const TEXT_COLOURS = Object.freeze([
  * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
  */
 export function isTextColour(value) {
-	return value === 'white' || value === 'black' || isColourToken(value)
+	return value === 'white' || value === 'black' || isColourToken(value) || isOwnTextColour(value)
 }
 
 /**
@@ -51,7 +62,7 @@ export function tileTextColour(content) {
 
 /**
  * The CSS value of a text colour: a token through the theme (with the
- * palette's fallback), white or black as is.
+ * palette's fallback), white, black or an own hex colour as is.
  *
  * @param {string} textColour The text colour name.
  * @return {string} The CSS value.
@@ -60,6 +71,9 @@ export function tileTextColour(content) {
 export function textColourValue(textColour) {
 	if (PLAIN[textColour]) {
 		return PLAIN[textColour]
+	}
+	if (isOwnTextColour(textColour)) {
+		return textColour.toLowerCase()
 	}
 	if (isColourToken(textColour)) {
 		const known = TILE_COLOUR_TOKENS.find((entry) => entry.token === textColour)

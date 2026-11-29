@@ -73,6 +73,17 @@ export default {
 			this.limit = Number.isFinite(number) ? Math.min(Math.max(number, 1), 20) : 6
 			this.$emit('update:content', { limit: this.limit })
 		},
+
+		/**
+		 * The add-widget modal's submit gate. The limit is clamped to 1-20,
+		 * so every value is valid.
+		 *
+		 * @return {string[]} No errors.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		validate() {
+			return []
+		},
 	},
 }
 </script>

@@ -396,11 +396,28 @@ describe('LaunchpadMoreMenu', () => {
 		// that shape would mean the logo is fetched from a built app URL again.
 		const wrapper = await openMenu()
 		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src'))
-		expect(sources).toHaveLength(2)
+		expect(sources).toHaveLength(4)
 		for (const src of sources) {
 			expect(src).toBeTruthy()
 			expect(src).not.toContain('/apps/launchpad/')
 		}
+		wrapper.unmount()
+	})
+
+	it('shows each brand\'s own logo, full colour on light and white on dark (review item 43)', async () => {
+		const wrapper = await openMenu()
+		const links = wrapper.findAll('[data-testid="more-menu-footer"] .lp-more-menu-footer__link')
+		expect(links.map((link) => link.attributes('aria-label'))).toEqual(['sendent', 'Conduction'])
+		for (const link of links) {
+			const light = link.find('.lp-more-menu-footer__image--on-light')
+			const dark = link.find('.lp-more-menu-footer__image--on-dark')
+			expect(light.attributes('alt')).toBe(link.attributes('aria-label'))
+			expect(dark.attributes('aria-hidden')).toBe('true')
+			expect(dark.attributes('src')).not.toBe(light.attributes('src'))
+		}
+		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src')).join(' ')
+		expect(sources).not.toContain('gold')
+		expect(sources).not.toContain('E5C447')
 		wrapper.unmount()
 	})
 

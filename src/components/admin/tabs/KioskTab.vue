@@ -82,34 +82,30 @@
 						<td data-testid="kiosk-row-refresh">
 							{{ refreshLabel(playlist.refreshSeconds || DEFAULT_REFRESH) }}
 						</td>
-						<td>
-							<div class="kiosk-tab__link-cell">
-								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-								<NcButton
-									variant="tertiary"
-									:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
-									data-testid="kiosk-copy"
-									@click="copyLink(playlist)">
-									{{ t('launchpad', 'Copy') }}
-								</NcButton>
-							</div>
+						<td class="kiosk-tab__link-cell">
+							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
+							<NcButton
+								variant="tertiary"
+								:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
+								data-testid="kiosk-copy"
+								@click="copyLink(playlist)">
+								{{ t('launchpad', 'Copy') }}
+							</NcButton>
 						</td>
-						<td>
-							<div class="kiosk-tab__actions">
-								<NcButton
-									variant="secondary"
-									data-testid="kiosk-edit"
-									@click="openForm(playlist)">
-									{{ t('launchpad', 'Edit') }}
-								</NcButton>
-								<NcButton
-									variant="secondary"
-									class="kiosk-tab__revoke"
-									data-testid="kiosk-revoke"
-									@click="revokeTarget = playlist">
-									{{ t('launchpad', 'Revoke') }}
-								</NcButton>
-							</div>
+						<td class="kiosk-tab__actions">
+							<NcButton
+								variant="secondary"
+								data-testid="kiosk-edit"
+								@click="openForm(playlist)">
+								{{ t('launchpad', 'Edit') }}
+							</NcButton>
+							<NcButton
+								variant="secondary"
+								class="kiosk-tab__revoke"
+								data-testid="kiosk-revoke"
+								@click="revokeTarget = playlist">
+								{{ t('launchpad', 'Revoke') }}
+							</NcButton>
 						</td>
 					</tr>
 				</tbody>
@@ -163,28 +159,24 @@
 							{{ playlist.createdByName || playlist.createdBy || '' }}
 						</td>
 						<td>{{ sinceLabel(playlist.createdAt) }}</td>
-						<td>
-							<div class="kiosk-tab__link-cell">
-								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-								<NcButton
-									variant="tertiary"
-									:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
-									data-testid="kiosk-copy"
-									@click="copyLink(playlist)">
-									{{ t('launchpad', 'Copy') }}
-								</NcButton>
-							</div>
+						<td class="kiosk-tab__link-cell">
+							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
+							<NcButton
+								variant="tertiary"
+								:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
+								data-testid="kiosk-copy"
+								@click="copyLink(playlist)">
+								{{ t('launchpad', 'Copy') }}
+							</NcButton>
 						</td>
-						<td>
-							<div class="kiosk-tab__actions">
-								<NcButton
-									variant="secondary"
-									class="kiosk-tab__revoke"
-									data-testid="kiosk-revoke"
-									@click="revokeTarget = playlist">
-									{{ t('launchpad', 'Revoke') }}
-								</NcButton>
-							</div>
+						<td class="kiosk-tab__actions">
+							<NcButton
+								variant="secondary"
+								class="kiosk-tab__revoke"
+								data-testid="kiosk-revoke"
+								@click="revokeTarget = playlist">
+								{{ t('launchpad', 'Revoke') }}
+							</NcButton>
 						</td>
 					</tr>
 				</tbody>
@@ -523,26 +515,32 @@ export default {
 	font-weight: 600;
 }
 
-/* Flex on an inner box: a flex td leaves the table layout and pushed the
-   Link and action columns past the card (board LpBeheerKiosk). */
-.kiosk-tab__link-cell {
-	display: flex;
-	align-items: center;
-	gap: 4px;
+/* The link and action cells stay table cells: a flex td leaves the table
+   layout and pushed Link, Edit and Revoke past the card. Copy sits under
+   the link and the actions side by side, as on board LpBeheerKiosk. */
+.kiosk-tab__table .kiosk-tab__actions {
+	white-space: nowrap;
+}
+
+.kiosk-tab__table .kiosk-tab__actions :deep(.button-vue) {
+	display: inline-flex;
+	vertical-align: middle;
+}
+
+.kiosk-tab__actions {
+	text-align: end;
+}
+
+.kiosk-tab__table .kiosk-tab__actions :deep(.button-vue + .button-vue) {
+	margin-inline-start: 8px;
 }
 
 .kiosk-tab__link {
 	display: inline-block;
+	vertical-align: middle;
 	max-width: 18ch;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.kiosk-tab__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
 	white-space: nowrap;
 }
 

@@ -9,6 +9,13 @@
  * so a spec can type, pick, click and read what is shown.
  */
 
+export const CnDialog = {
+	name: 'CnDialog',
+	props: ['name', 'kicker', 'subtitle', 'size', 'width'],
+	emits: ['closing', 'update:open'],
+	template: '<div class="modal cn-dialog"><p class="kicker">{{ kicker }}</p><h2 class="title">{{ name }}</h2><p class="subtitle">{{ subtitle }}</p><slot /><slot name="actions" /></div>',
+}
+
 export const NcModal = {
 	name: 'NcModal',
 	props: ['name', 'size'],

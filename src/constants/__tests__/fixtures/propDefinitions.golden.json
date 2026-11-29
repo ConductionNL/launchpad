@@ -2275,6 +2275,29 @@
 		"required": true,
 		"validator": true
 	},
+	"../../dialogs/MetadataFieldDialog.vue | field": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | typeName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/MetadataFieldDialog.vue | saving": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../dialogs/OfficeFileDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,

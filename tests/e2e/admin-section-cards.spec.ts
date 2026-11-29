@@ -181,3 +181,26 @@ test.describe('REQ-ADM-037 Profile fields is one card with a table, an add form 
 		await expect(dialog).toBeHidden()
 	})
 })
+
+test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
+	test('one card with the fields table and "New detail field"; Edit opens the row in the dialog shell', async ({ page }) => {
+		await openTab(page, 'detail-fields')
+		const card = page.getByTestId('metadata-fields-settings')
+		await expect(card).toBeVisible({ timeout: 60_000 })
+		await expect(card.getByRole('heading', { name: 'Detail fields', exact: true, level: 2 })).toHaveCount(1)
+		await expect(card.getByRole('heading', { name: 'New detail field', exact: true, level: 3 })).toHaveCount(1)
+		await expect(card.getByTestId('metadata-field-add')).toBeVisible()
+
+		const rows = card.getByTestId('metadata-field-row')
+		if (await rows.count() === 0) {
+			return
+		}
+		const label = (await rows.first().locator('td').first().innerText()).trim()
+		await rows.first().getByTestId('metadata-field-edit').click()
+		const dialog = page.getByRole('dialog', { name: 'Edit detail field' })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(label)
+		await dialog.getByRole('button', { name: 'Cancel' }).click()
+		await expect(dialog).toBeHidden()
+	})
+})

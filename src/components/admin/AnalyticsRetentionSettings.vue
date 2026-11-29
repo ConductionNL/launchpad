@@ -20,24 +20,18 @@
 				{{ t('launchpad', 'Older counts are deleted every night. Between {min} and {max} days.', { min, max }) }}
 			</p>
 		</div>
-		<div class="analytics-retention__actions">
-			<NcButton
-				variant="primary"
-				data-testid="admin-analytics-retention-save"
-				:disabled="loading || saving"
-				@click="save">
-				{{ t('launchpad', 'Save') }}
-			</NcButton>
-		</div>
+		<AdminCardSave testid="admin-analytics-retention-save" :disabled="loading || saving" @save="save" />
 	</section>
 </template>
 
 <script>
-import { NcButton, NcTextField } from '@conduction/nextcloud-vue'
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { NcTextField } from '@conduction/nextcloud-vue'
+import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
+import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 /**
  * AnalyticsRetentionSettings — the Retention card of board LpBeheerAnalyse:
@@ -50,7 +44,7 @@ import { logger } from '../../utils/logger.js'
 export default {
 	name: 'AnalyticsRetentionSettings',
 
-	components: { NcButton, NcTextField },
+	components: { AdminCardSave, NcTextField },
 
 	data() {
 		return {
@@ -85,14 +79,10 @@ export default {
 		 */
 		apply(body) {
 			const answer = body?.data ?? body ?? {}
-			if (Number.isInteger(answer.min)) {
-				this.min = answer.min
-			}
-			if (Number.isInteger(answer.max)) {
-				this.max = answer.max
-			}
-			if (Number.isInteger(answer.days)) {
-				this.days = answer.days
+			for (const key of ['min', 'max', 'days']) {
+				if (Number.isInteger(answer[key])) {
+					this[key] = answer[key]
+				}
 			}
 		},
 
@@ -108,16 +98,11 @@ export default {
 				return
 			}
 			this.saving = true
-			try {
+			await saveWithNotice(async () => {
 				const { data } = await api.updateAnalyticsRetention(days)
 				this.apply(data)
-				showSuccess(t('launchpad', 'Settings saved'))
-			} catch (error) {
-				logger.error('Failed to save the analytics retention', error)
-				showError(t('launchpad', 'The settings could not be saved'))
-			} finally {
-				this.saving = false
-			}
+			}, 'Failed to save the analytics retention')
+			this.saving = false
 		},
 	},
 }
@@ -139,9 +124,4 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.analytics-retention__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-}
 </style>

@@ -1,6 +1,15 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Footer" : "Voettekst",
+    "Shown under every dashboard." : "Staat onder elk dashboard.",
+    "Contact" : "Contact",
+    "E-mail" : "E-mail",
+    "Links in the footer" : "Links in de voettekst",
+    "One link per line: Label | https://…" : "Eén link per regel: Naam | https://…",
+    "Disclaimer (optional)" : "Disclaimer (niet verplicht)",
+    "Preview: {footer}." : "Voorbeeld: {footer}.",
+    "An HTML footer is set and is shown instead of these fields." : "Er is een HTML-voettekst ingesteld; die wordt getoond in plaats van deze velden.",
     "Retention" : "Bewaartermijn",
     "Keep view data (days)" : "Weergavegegevens bewaren (dagen)",
     "Older counts are deleted every night. Between {min} and {max} days." : "Oudere tellingen worden elke nacht verwijderd. Tussen {min} en {max} dagen.",

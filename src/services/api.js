@@ -528,6 +528,28 @@ export const api = {
 	},
 
 	/**
+	 * The instance footer settings (REQ-FTR-001, REQ-FTR-010).
+	 *
+	 * @return {Promise} Axios response resolving to the footer settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	getFooterSettings() {
+		return axios.get(`${baseUrl}/api/admin/footer-settings`)
+	},
+
+	/**
+	 * Patch the instance footer settings; the server validates the
+	 * structured config and sanitises HTML (REQ-FTR-001..003).
+	 *
+	 * @param {object} patch Any subset of the footer settings.
+	 * @return {Promise} Axios response resolving to the stored settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	updateFooterSettings(patch) {
+		return axios.put(`${baseUrl}/api/admin/footer-settings`, patch)
+	},
+
+	/**
 	 * The view-data retention window and its bounds (REQ-ANLT-009).
 	 *
 	 * @return {Promise} Axios response resolving to `{ days, min, max }`.

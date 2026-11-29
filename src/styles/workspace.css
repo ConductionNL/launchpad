@@ -685,6 +685,11 @@
 	font-size: 28px;
 }
 
+/* The active-filters card pads itself (LpDemoDrilldown: 12px 18px). */
+.launchpad-container .launchpad-widget:has(.active-filters--card) :is(.cn-widget-wrapper__content, .widget-renderer) {
+	padding: 0;
+}
+
 /* The counter pads itself; its card adds no inset. */
 .cn-look-board .launchpad-container .launchpad-widget:has(.cn-stat-widget) .cn-widget-wrapper__content {
 	padding: 0;

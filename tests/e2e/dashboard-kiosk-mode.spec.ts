@@ -1806,7 +1806,11 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 
 		const row = page.getByTestId('kiosk-row').filter({ hasText: name })
 		await expect(row).toHaveCount(1)
-		await expect(row.locator('td').nth(1), 'two dashboards').toHaveText('2')
+		// The dashboards by title, joined by " · "; the transition and refresh by name.
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
+		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText('Every 5 min')
+		await expect(row).not.toContainText(nieuws.uuid)
 		// The link is the instance's own URL for the kiosk route: with pretty
 		// URLs on, Nextcloud leaves `/index.php` out of it.
 		const link = await page.evaluate(
@@ -1865,6 +1869,39 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		expect((await saved).status()).toBe(200)
 		const after = (await listPlaylists(admin)).find((p) => p.id === playlist.id)
 		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual([kantine.uuid, nieuws.uuid])
+	})
+
+	// @e2e kiosk-playlist-transitions::the-kiosk-tab-cards
+	test('the Kiosk tab is three cards, the switch stores on Save, and no uuid shows', async ({
+		page,
+	}) => {
+		const playlist = await createPlaylist(admin, `Cards ${stamp()}`, [[nieuws, 30], [kantine, 20]], 300)
+		await page.goto(SETTINGS_URL)
+		const tab = adminTab(page, 'kiosk')
+		await expect(tab).toBeVisible({ timeout: 30_000 })
+		await tab.click()
+		const cards = page.getByTestId('kiosk-tab').locator('h2')
+		await expect(cards).toHaveText(['Screen display', 'Playlists', 'Screen links'])
+		const row = page.getByTestId('kiosk-row').filter({ hasText: playlist.name })
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(page.getByTestId('kiosk-tab')).not.toContainText(nieuws.uuid)
+		await expect(page.getByTestId('kiosk-tab')).not.toContainText(kantine.uuid)
+
+		// The switch is stored by the card's Save, not at once.
+		const save = page.getByTestId('kiosk-screen-links-save')
+		await expect(save).toBeDisabled()
+		const puts: string[] = []
+		page.on('request', (req) => {
+			if (req.url().includes('/api/admin/sharing-policy') && req.method() === 'PUT') {
+				puts.push(req.url())
+			}
+		})
+		const toggle = page.getByTestId('kiosk-screen-links-allowed').locator('input')
+		await toggle.click({ force: true })
+		await expect(save).toBeEnabled()
+		expect(puts, 'nothing stored before Save').toHaveLength(0)
+		await toggle.click({ force: true })
+		await expect(save).toBeDisabled()
 	})
 
 	// @e2e dashboard-kiosk-mode::dwell-below-the-minimum

@@ -234,7 +234,10 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 		await page.goto(`${APP}/admin/kiosk`)
 		const screenRow = page.locator('[data-testid="kiosk-screen-link-row"]').filter({ hasText: pieter!.username })
 		await expect(screenRow).toBeVisible({ timeout: 30_000 })
-		await expect(screenRow.locator('[data-testid="kiosk-screen-link-label"]')).toBeVisible()
+		// Board LpBeheerKiosk: screen links are their own card, named by their dashboard.
+		await expect(page.getByTestId('kiosk-card-screen-links').locator('[data-testid="kiosk-screen-link-row"]').filter({ hasText: pieter!.username })).toHaveCount(1)
+		await expect(screenRow.getByTestId('kiosk-screen-link-dashboard')).toHaveText(kantine!.name)
+		await expect(page.getByTestId('kiosk-card-playlists')).not.toContainText(pieter!.username)
 		await expect(screenRow.locator('[data-testid="kiosk-edit"]')).toHaveCount(0)
 		await expect(page.locator('[data-testid="kiosk-screen-links-allowed"]')).toBeVisible()
 	} finally {

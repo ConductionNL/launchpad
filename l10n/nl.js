@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Tile clicks" : "Tegelklikken",
     "Share dashboard" : "Dashboard delen",
     "Add widgets" : "Widgets toevoegen",
     "Edit layout" : "Indeling bewerken",

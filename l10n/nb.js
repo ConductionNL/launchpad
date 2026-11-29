@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Slett kunngjøring",
     "Delete template" : "Slett mal",
+    "Sign in to see this" : "Logg inn for å se dette",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Denne widgeten viser dataene til den som er logget inn. På en skjerm uten innlogging forblir den tom.",
     "Loading widgets" : "Laster inn widgeter",
     "All widgets loaded" : "Alle widgeter er lastet inn",
     "The page could not load" : "Siden kunne ikke lastes inn",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "bare vise",
     "you may add widgets" : "du kan legge til widgeter",
     "Own look" : "Eget utseende",
-    "{index} of {total} · next in {seconds} s" : "{index} av {total} · neste om {seconds} s",
     "Now showing {name}" : "Vises nå: {name}",
     "Put LaunchPad on your home screen" : "Legg LaunchPad på startskjermen",
     "Then your workplace opens with one tap, like an app" : "Da åpner arbeidsplassen din med ett trykk, akkurat som en app",

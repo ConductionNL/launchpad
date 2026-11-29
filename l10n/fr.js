@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Supprimer l'annonce",
     "Delete template" : "Supprimer le modèle",
+    "Sign in to see this" : "Connectez-vous pour voir ceci",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ce widget affiche les données de la personne connectée. Sur un écran sans connexion, il reste vide.",
     "Loading widgets" : "Chargement des widgets",
     "All widgets loaded" : "Tous les widgets sont chargés",
     "The page could not load" : "La page n’a pas pu être chargée",
@@ -135,7 +137,6 @@ OC.L10N.register(
     "view only" : "consultation seule",
     "you may add widgets" : "vous pouvez ajouter des widgets",
     "Own look" : "Apparence propre",
-    "{index} of {total} · next in {seconds} s" : "{index} sur {total} · suivant dans {seconds} s",
     "Now showing {name}" : "Affiché maintenant : {name}",
     "Put LaunchPad on your home screen" : "Ajoutez LaunchPad à votre écran d'accueil",
     "Then your workplace opens with one tap, like an app" : "Votre espace de travail s'ouvre alors d'un seul geste, comme une application",

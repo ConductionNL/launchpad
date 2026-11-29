@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Odstrániť oznámenie",
     "Delete template" : "Odstrániť šablónu",
+    "Sign in to see this" : "Prihláste sa, aby ste to videli",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Tento widget zobrazuje údaje prihlásenej osoby. Na obrazovke bez prihlásenia zostane prázdny.",
     "Loading widgets" : "Načítavajú sa widgety",
     "All widgets loaded" : "Všetky widgety sú načítané",
     "The page could not load" : "Stránku sa nepodarilo načítať",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "iba zobrazenie",
     "you may add widgets" : "môžete pridávať miniaplikácie",
     "Own look" : "Vlastný vzhľad",
-    "{index} of {total} · next in {seconds} s" : "{index} z {total} · ďalší o {seconds} s",
     "Now showing {name}" : "Teraz zobrazené: {name}",
     "Put LaunchPad on your home screen" : "Pridajte si LaunchPad na plochu",
     "Then your workplace opens with one tap, like an app" : "Vaše pracovisko sa potom otvorí jedným ťuknutím, ako aplikácia",

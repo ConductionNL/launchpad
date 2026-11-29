@@ -47,6 +47,17 @@ const stubs = {
 const caseSystem = { id: 7, title: 'Case system', linkType: 'sso', linkValue: '', linkTarget: 'new-tab', ssoTemplate: 'entra', ssoAppId: 'z1' }
 
 /**
+ * Pick an icon type in the form.
+ *
+ * @param {object} wrapper The wrapper.
+ * @param {string} value `icon`, `url` or `file`.
+ * @return {Promise<void>}
+ */
+async function chooseIconSource(wrapper, value) {
+	await wrapper.find(`[data-testid="tile-icon-source"] input[value="${value}"]`).trigger('change')
+}
+
+/**
  * Mount the editor.
  *
  * @param {object|null} tile The tile.
@@ -81,10 +92,13 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 		globalThis.t = plainT
 	})
 
-	it('titles the form Edit tile: <name> under <group> · <dashboard>', () => {
+	it('titles the form Set up widget: App or link tile under the kicker <group> · <dashboard>', () => {
 		const wrapper = mountEditor(caseSystem, { groupName: 'Work apps' })
-		expect(wrapper.find('h2').text()).toBe('Edit tile: Case system')
-		expect(wrapper.find('.modal').attributes('data-name')).toBe('Edit tile: Case system')
+		expect(wrapper.find('h2').text()).toBe('Set up widget: App or link tile')
+		expect(wrapper.find('.modal').attributes('data-name')).toBe('Set up widget: App or link tile')
+		// Board LpWidgetInstellen: the kicker comes first, the title under it.
+		const order = wrapper.findAll('[data-testid="tile-editor-where"], [data-testid="tile-editor-heading"]').map((node) => node.attributes('data-testid'))
+		expect(order).toEqual(['tile-editor-where', 'tile-editor-heading'])
 		expect(wrapper.find('[data-testid="tile-editor-where"]').text()).toBe('Work apps · My workspace')
 		expect(mountEditor(caseSystem).find('[data-testid="tile-editor-where"]').text()).toBe('No group · My workspace')
 	})
@@ -245,6 +259,8 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 		await wrapper.find('[data-testid="tile-icon-choose"]').trigger('click')
 		expect(wrapper.find('.icon-browser').exists()).toBe(true)
 
+		await chooseIconSource(wrapper, 'file')
+		expect(wrapper.find('.icon-browser').exists()).toBe(false)
 		uploadFile.mockResolvedValue({ url: '/apps/launchpad/resource/zaak.png', name: 'zaak.png', size: 10 })
 		const input = wrapper.find('input[type="file"]')
 		const file = new File(['x'], 'zaak.png', { type: 'image/png' })
@@ -260,6 +276,7 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 	it('says so when the icon upload fails, and keeps the icon', async () => {
 		uploadFile.mockRejectedValue(new Error('file_too_large'))
 		const wrapper = mountEditor({ ...caseSystem, icon: 'M0 0h24v24H0z', iconType: 'svg' })
+		await chooseIconSource(wrapper, 'file')
 		const input = wrapper.find('input[type="file"]')
 		Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'big.png', { type: 'image/png' })] })
 		await input.trigger('change')
@@ -269,10 +286,39 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 		expect(wrapper.vm.form.icon).toBe('M0 0h24v24H0z')
 	})
 
-	it('opens the file chooser from Upload another icon', async () => {
+	it('opens the file chooser from Choose a file', async () => {
 		const wrapper = mountEditor(caseSystem)
+		await chooseIconSource(wrapper, 'file')
 		const click = vi.spyOn(wrapper.find('input[type="file"]').element, 'click').mockImplementation(() => {})
-		await button(wrapper, 'Upload another icon').trigger('click')
+		await button(wrapper, 'Choose a file').trigger('click')
 		expect(click).toHaveBeenCalled()
+	})
+
+	it('offers Icon, URL and File as the icon type, each with its own picker', async () => {
+		const wrapper = mountEditor({ ...caseSystem, icon: 'M0 0h24v24H0z', iconType: 'svg' })
+		const source = wrapper.find('[data-testid="tile-icon-source"]')
+		expect(source.findAll('input[type="radio"]').map((input) => input.element.value)).toEqual(['icon', 'url', 'file'])
+		expect(source.find('input[value="icon"]').element.checked).toBe(true)
+		expect(wrapper.find('[data-testid="tile-icon-choose"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="tile-icon-url"]').exists()).toBe(false)
+		expect(wrapper.find('input[type="file"]').exists()).toBe(false)
+
+		await chooseIconSource(wrapper, 'url')
+		expect(wrapper.find('[data-testid="tile-icon-choose"]').exists()).toBe(false)
+		await wrapper.find('[data-testid="tile-icon-url"]').setValue(' https://example.com/zaak.svg ')
+		expect(wrapper.vm.form.icon).toBe('https://example.com/zaak.svg')
+		expect(wrapper.vm.form.iconType).toBe('url')
+
+		await chooseIconSource(wrapper, 'file')
+		expect(wrapper.find('[data-testid="tile-icon-url"]').exists()).toBe(false)
+		expect(wrapper.find('input[type="file"]').exists()).toBe(true)
+	})
+
+	it('opens on the icon type the stored icon has', () => {
+		const source = (icon) => mountEditor({ ...caseSystem, icon, iconType: 'url' }).find('[data-testid="tile-icon-source"] input:checked').element.value
+		expect(source('/apps/launchpad/resource/zaak.png')).toBe('file')
+		expect(source('/index.php/apps/launchpad/resource/zaak.png')).toBe('file')
+		expect(source('https://example.com/zaak.svg')).toBe('url')
+		expect(source('M0 0h24v24H0z')).toBe('icon')
 	})
 })

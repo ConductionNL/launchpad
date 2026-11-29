@@ -2,6 +2,8 @@
     "translations": {
         "Delete announcement": "Supprimer l'annonce",
         "Delete template": "Supprimer le modèle",
+        "Sign in to see this": "Connectez-vous pour voir ceci",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Ce widget affiche les données de la personne connectée. Sur un écran sans connexion, il reste vide.",
         "Loading widgets": "Chargement des widgets",
         "All widgets loaded": "Tous les widgets sont chargés",
         "The page could not load": "La page n’a pas pu être chargée",
@@ -1507,7 +1509,6 @@
         "Then your workplace opens with one tap, like an app": "Votre espace de travail s'ouvre alors d'un seul geste, comme une application",
         "In your browser, choose Share and then Add to Home Screen.": "Dans votre navigateur, choisissez Partager puis Sur l'écran d'accueil.",
         "Not now": "Pas maintenant",
-        "{index} of {total} · next in {seconds} s": "{index} sur {total} · suivant dans {seconds} s",
         "Now showing {name}": "Affiché maintenant : {name}",
         "Own look": "Apparence propre",
         "view only": "consultation seule",

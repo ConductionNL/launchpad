@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Matdeelung läschen",
     "Delete template" : "Schabloun läschen",
+    "Sign in to see this" : "Mell dech un, fir dat ze gesinn",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Dëse Widget weist d'Donnéeë vun deem, deen ugemellt ass. Op engem Schierm ouni Umeldung bleift en eidel.",
     "Loading widgets" : "Widgete gi gelueden",
     "All widgets loaded" : "All Widgete geluede",
     "The page could not load" : "D'Säit konnt net geluede ginn",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "nëmmen ukucken",
     "you may add widgets" : "Dir dierft Widgeten derbäisetzen",
     "Own look" : "Eegene Look",
-    "{index} of {total} · next in {seconds} s" : "{index} vun {total} · nächst an {seconds} s",
     "Now showing {name}" : "Elo ze gesinn: {name}",
     "Put LaunchPad on your home screen" : "Setzt LaunchPad op Ären Startbildschierm",
     "Then your workplace opens with one tap, like an app" : "Da geet Är Aarbechtsplaz mat engem Tipp op, grad wéi eng App",

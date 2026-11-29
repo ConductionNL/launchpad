@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Kustuta teadaanne",
     "Delete template" : "Kustuta mall",
+    "Sign in to see this" : "Logi sisse, et seda näha",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "See vidin näitab sisselogitud inimese andmeid. Ilma sisselogimiseta ekraanil jääb see tühjaks.",
     "Loading widgets" : "Vidinate laadimine",
     "All widgets loaded" : "Kõik vidinad on laaditud",
     "The page could not load" : "Lehte ei õnnestunud laadida",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "ainult vaatamine",
     "you may add widgets" : "võite lisada vidinaid",
     "Own look" : "Oma välimus",
-    "{index} of {total} · next in {seconds} s" : "{index}/{total} · järgmine {seconds} s pärast",
     "Now showing {name}" : "Praegu kuvatakse: {name}",
     "Put LaunchPad on your home screen" : "Lisa LaunchPad avaekraanile",
     "Then your workplace opens with one tap, like an app" : "Siis avaneb su töökoht ühe puudutusega, nagu rakendus",

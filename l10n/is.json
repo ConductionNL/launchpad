@@ -2,6 +2,8 @@
     "translations": {
         "Delete announcement": "Eyða tilkynningu",
         "Delete template": "Eyða sniðmáti",
+        "Sign in to see this": "Skráðu þig inn til að sjá þetta",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Þessi græja sýnir gögn þess sem er innskráður. Á skjá án innskráningar er hún tóm.",
         "Loading widgets": "Hleð inn viðmótshlutum",
         "All widgets loaded": "Allir viðmótshlutar hlaðnir",
         "The page could not load": "Ekki tókst að hlaða síðunni",
@@ -1462,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Þá opnast vinnusvæðið þitt með einni snertingu, eins og forrit",
         "In your browser, choose Share and then Add to Home Screen.": "Veldu Deila í vafranum og síðan Bæta á heimaskjá.",
         "Not now": "Ekki núna",
-        "{index} of {total} · next in {seconds} s": "{index} af {total} · næst eftir {seconds} s",
         "Now showing {name}": "Sýnt núna: {name}",
         "Own look": "Eigið útlit",
         "view only": "aðeins skoða",

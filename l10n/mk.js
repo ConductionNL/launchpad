@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Избриши соопштение",
     "Delete template" : "Избриши шаблон",
+    "Sign in to see this" : "Најавете се за да го видите ова",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Овој виџет ги прикажува податоците на најавеното лице. На екран без најава останува празен.",
     "Loading widgets" : "Се вчитуваат виџети",
     "All widgets loaded" : "Сите виџети се вчитани",
     "The page could not load" : "Страницата не можеше да се вчита",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "само преглед",
     "you may add widgets" : "може да додавате виџети",
     "Own look" : "Сопствен изглед",
-    "{index} of {total} · next in {seconds} s" : "{index} од {total} · следно за {seconds} s",
     "Now showing {name}" : "Сега се прикажува: {name}",
     "Put LaunchPad on your home screen" : "Додајте го LaunchPad на почетниот екран",
     "Then your workplace opens with one tap, like an app" : "Тогаш вашето работно место се отвора со еден допир, како апликација",

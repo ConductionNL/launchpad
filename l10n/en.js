@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Sign in to see this",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.",
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Still loading %n widget", "Still loading %n widgets"],
     "_%n more dashboard_::_%n more dashboards_" : ["%n more dashboard", "%n more dashboards"],
     "_%s and %n more change_::_%s and %n more changes_" : ["%s and %n more change", "%s and %n more changes"],

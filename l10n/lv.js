@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Dzēst paziņojumu",
     "Delete template" : "Dzēst veidni",
+    "Sign in to see this" : "Piesakieties, lai to redzētu",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis logrīks rāda pieteikušās personas datus. Ekrānā bez pieteikšanās tas paliek tukšs.",
     "Loading widgets" : "Ielādē logrīkus",
     "All widgets loaded" : "Visi logrīki ielādēti",
     "The page could not load" : "Lapu neizdevās ielādēt",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "tikai skatīt",
     "you may add widgets" : "jūs varat pievienot logrīkus",
     "Own look" : "Savs izskats",
-    "{index} of {total} · next in {seconds} s" : "{index} no {total} · nākamais pēc {seconds} s",
     "Now showing {name}" : "Tagad redzams: {name}",
     "Put LaunchPad on your home screen" : "Pievienojiet LaunchPad sākuma ekrānam",
     "Then your workplace opens with one tap, like an app" : "Tad jūsu darba vieta atveras ar vienu pieskārienu, kā lietotne",

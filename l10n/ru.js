@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Delete announcement" : "Удалить объявление",
     "Delete template" : "Удалить шаблон",
+    "Sign in to see this" : "Войдите, чтобы увидеть это",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Этот виджет показывает данные вошедшего пользователя. На экране без входа он остаётся пустым.",
     "Loading widgets" : "Загрузка виджетов",
     "All widgets loaded" : "Все виджеты загружены",
     "The page could not load" : "Не удалось загрузить страницу",
@@ -90,7 +92,6 @@ OC.L10N.register(
     "view only" : "только просмотр",
     "you may add widgets" : "можно добавлять виджеты",
     "Own look" : "Собственный вид",
-    "{index} of {total} · next in {seconds} s" : "{index} из {total} · следующий через {seconds} с",
     "Now showing {name}" : "Сейчас показывается: {name}",
     "Put LaunchPad on your home screen" : "Добавьте LaunchPad на главный экран",
     "Then your workplace opens with one tap, like an app" : "Тогда ваше рабочее место открывается одним касанием, как приложение",

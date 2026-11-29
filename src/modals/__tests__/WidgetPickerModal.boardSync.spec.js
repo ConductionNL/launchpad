@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
 
 const stubs = {
-	NcModal: { props: ['name'], emits: ['close'], template: '<div class="nc-modal" :data-name="name"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
@@ -57,14 +57,30 @@ const add = (wrapper) => wrapper.find('[data-testid="widget-picker-add"]')
 describe('WidgetPickerModal as LpWidgetKiezen draws it', () => {
 	it('puts the dashboard over "Add widget", then the search, the kinds and the sections', () => {
 		const wrapper = mountPicker()
-		const heading = wrapper.find('.widget-picker__heading')
-		expect(heading.find('.widget-picker__dashboard').text()).toBe('My workspace')
-		expect(heading.find('h2').text()).toBe('Add widget')
+		// REVIEW-LAUNCHPAD 37: the dialog shell draws the kicker, the title and the footer.
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('kicker')).toBe('My workspace')
+		expect(shell.props('name')).toBe('Add widget')
+		expect(shell.props('width')).toBe('browse')
+		expect(shell.attributes('data-testid')).toBe('widget-picker-dialog')
+		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('My workspace')
 		const html = wrapper.html()
-		const order = ['widget-picker__heading', 'widget-picker__search', 'widget-picker__kinds', 'widget-picker__list', 'widget-picker__actions'].map((name) => html.indexOf(name))
+		const order = ['cn-dialog-title', 'widget-picker__search', 'widget-picker__kinds', 'widget-picker__list', 'widget-picker-cancel', 'widget-picker-add'].map((name) => html.indexOf(name))
+		expect(order.every((at) => at >= 0)).toBe(true)
 		expect([...order].sort((a, b) => a - b)).toEqual(order)
+		expect(wrapper.find('.footer [data-testid="widget-picker-add"]').exists()).toBe(true)
 		expect(wrapper.find('.widget-picker__grid').exists()).toBe(true)
-		expect(mountPicker({ dashboardName: '' }).find('.widget-picker__dashboard').exists()).toBe(false)
+		expect(mountPicker({ dashboardName: '' }).findComponent({ name: 'CnDialog' }).props('kicker')).toBe('')
+	})
+
+	it('closes when the shell reports itself closed, not when it stays open', () => {
+		const wrapper = mountPicker()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('update:open', true)
+		expect(wrapper.emitted('close')).toBeUndefined()
+		shell.vm.$emit('update:open', false)
+		shell.vm.$emit('closing')
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 
 	it('lists the kinds with their counts in a navigation, All chosen', () => {

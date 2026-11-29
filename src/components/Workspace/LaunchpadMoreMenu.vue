@@ -88,9 +88,11 @@
 								:data-testid="`launchpad-more-menu-${item.id}`">
 								{{ item.label }}
 							</p>
+							<!-- Review item 27: the label is cut off with an ellipsis; the full title is the tooltip. -->
 							<LaunchpadMoreMenuItem
 								v-else
 								:item="item"
+								:title="item.label"
 								:aria-expanded="item.keepOpen ? String(item.expanded === true) : undefined"
 								@click="choose($event, item)" />
 							<!-- REQ-SHELL-016: a star on every dashboard row, short or expanded. -->
@@ -531,7 +533,11 @@ export default {
 	box-sizing: border-box;
 	width: min(600px, calc(100vw - 32px));
 	max-height: calc(100vh - 120px);
-	overflow: auto;
+	/* Review item 27: never a horizontal scrollbar in the menu; a long
+	   dashboard title is cut off with an ellipsis (.lp-more-menu__label) and
+	   its full text is the row's tooltip and accessible name. */
+	overflow-x: hidden;
+	overflow-y: auto;
 	padding: 10px 10px 12px;
 }
 
@@ -562,6 +568,7 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	box-sizing: border-box;
 	width: 100%;
 	min-height: 32px;
 	margin: 0;
@@ -727,6 +734,7 @@ export default {
 
 .lp-more-menu__dashboard-list--all {
 	max-height: min(360px, calc(100vh - 260px));
+	overflow-x: hidden;
 	overflow-y: auto;
 }
 
@@ -734,6 +742,8 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: 2px;
+	box-sizing: border-box;
+	max-width: 100%;
 	min-width: 0;
 }
 

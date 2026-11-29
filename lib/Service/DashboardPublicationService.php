@@ -40,7 +40,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Entity setters resolve through Entity::__call, which reads $args[0]:
  * they are called positionally.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
  */
 class DashboardPublicationService {
 
@@ -61,7 +61,7 @@ class DashboardPublicationService {
 	 * @param DashboardAudience       $audience   Whether the dashboard has readers.
 	 * @param PublicationPayload      $payload    Words versions and people for the payload.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
@@ -83,7 +83,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-req-dash-032-publish-action
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-req-dash-032-publish-action
 	 */
 	public function publish(Dashboard $dashboard, string $userId, ?string $unpublishAt=null): Dashboard {
 		$newest = $this->ensureNewest(dashboard: $dashboard, userId: $userId);
@@ -118,7 +118,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 	 */
 	public function unpublish(Dashboard $dashboard): Dashboard {
 		$this->clearSchedule(dashboard: $dashboard);
@@ -140,7 +140,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function schedule(Dashboard $dashboard, string $userId, ?string $publishAt, ?string $unpublishAt): Dashboard {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -176,7 +176,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function cancelSchedule(Dashboard $dashboard): Dashboard {
 		$this->clearSchedule(dashboard: $dashboard);
@@ -194,7 +194,7 @@ class DashboardPublicationService {
 	 *
 	 * @return bool True when the scheduled version went live.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function materialise(Dashboard $dashboard, ?DateTime $now=null): bool {
 		$moment    = ($now ?? new DateTime())->format(format: 'Y-m-d H:i:s');
@@ -233,7 +233,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard[] The dashboards whose scheduled version went live.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function materialiseDue(): array {
 		$live = [];
@@ -257,8 +257,8 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 	 */
 	public function afterSave(Dashboard $dashboard, DashboardVersion $version, string $userId, bool $publish): Dashboard {
 		if ($publish === false && $this->audience->hasReaders(dashboard: $dashboard) === true) {
@@ -277,7 +277,7 @@ class DashboardPublicationService {
 	 * @return array<string, mixed> publicationStatus, publishedVersion, draftVersion, scheduledVersion,
 	 *                              unpublishAt, hasDraft, hasReaders, canPublish, ownerDisplayName.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function describe(Dashboard $dashboard, string $viewerId): array {
 		$this->materialise(dashboard: $dashboard);
@@ -311,7 +311,7 @@ class DashboardPublicationService {
 	 *
 	 * @return DashboardVersion|null
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function publishedVersion(Dashboard $dashboard): ?DashboardVersion {
 		return $this->versionById(id: $dashboard->getPublishedVersionId());
@@ -324,7 +324,7 @@ class DashboardPublicationService {
 	 *
 	 * @return DashboardVersion|null
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	private function scheduledVersion(Dashboard $dashboard): ?DashboardVersion {
 		return $this->versionById(id: $dashboard->getScheduledVersionId());
@@ -409,7 +409,7 @@ class DashboardPublicationService {
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	private function store(Dashboard $dashboard): Dashboard {
 		$published = $this->publishedVersion(dashboard: $dashboard);

@@ -234,7 +234,7 @@ class DashboardPayloads {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	private function mayChange(Dashboard $dashboard, string $permissionLevel, string $userId): bool {
 		if ($permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY) {
@@ -255,7 +255,7 @@ class DashboardPayloads {
 	 *
 	 * @return array{placements: array, fields: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function forCaller(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
 		if ($this->services->reader === null || $this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
@@ -277,7 +277,7 @@ class DashboardPayloads {
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function dashboardJson(Dashboard $dashboard, string $userId): array {
 		$json = $dashboard->jsonSerialize();

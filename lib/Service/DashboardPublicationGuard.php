@@ -33,7 +33,7 @@ use OCP\IGroupManager;
 /**
  * Checks, before any write, that the actor may publish the dashboard.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
  */
 class DashboardPublicationGuard {
 
@@ -43,7 +43,7 @@ class DashboardPublicationGuard {
 	 * @param IGroupManager        $groupManager Answers whether the actor is an administrator.
 	 * @param DashboardMapper|null $dashboards   Finds a dashboard by id for {@see self::mayPublishDashboard()}.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function __construct(
 		private readonly IGroupManager $groupManager,
@@ -59,7 +59,7 @@ class DashboardPublicationGuard {
 	 *
 	 * @return bool True for the owner and for an administrator.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function mayPublish(Dashboard $dashboard, string $actorUserId): bool {
 		if ($actorUserId === '') {
@@ -82,7 +82,7 @@ class DashboardPublicationGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function mayPublishDashboard(int $dashboardId, string $userId): bool {
 		if ($this->dashboards === null) {
@@ -108,7 +108,7 @@ class DashboardPublicationGuard {
 	 *
 	 * @throws Exception With {@see DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN}.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function assertMayPublish(Dashboard $dashboard, string $actorUserId): void {
 		if ($this->mayPublish(dashboard: $dashboard, actorUserId: $actorUserId) === false) {

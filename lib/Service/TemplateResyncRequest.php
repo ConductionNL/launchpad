@@ -35,7 +35,7 @@ final class TemplateResyncRequest {
 	 * @param string  $strategy   The resync strategy.
 	 * @param bool    $publishCopies Whether every changed copy publishes its new version.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function __construct(

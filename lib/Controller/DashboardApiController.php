@@ -907,7 +907,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @return \Closure|null The step, or null without the publication service.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	private function publishStep(bool $publish): ?\Closure {
 		$publication = $this->services->publication;
@@ -933,7 +933,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null to go on.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	private function publishRefusal(int $dashboardId, bool $publish): ?JSONResponse {
 		if ($publish === false) {
@@ -2102,7 +2102,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-req-dash-032-publish-action
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-req-dash-032-publish-action
 	 */
 	#[NoAdminRequired]
 	public function publish(string $uuid, ?string $unpublishAt=null): JSONResponse {
@@ -2131,7 +2131,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @return JSONResponse The updated dashboard payload.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	#[NoAdminRequired]
 	public function cancelSchedule(string $uuid): JSONResponse {

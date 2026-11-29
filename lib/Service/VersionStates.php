@@ -30,7 +30,7 @@ use OCA\LaunchPad\Db\DashboardVersion;
 /**
  * Pure rules over a dashboard and its versions.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
  */
 class VersionStates {
 
@@ -60,7 +60,7 @@ class VersionStates {
 	 *
 	 * @return string `published`, `scheduled`, `draft` or `history`.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 	 */
 	public function stateOf(Dashboard $dashboard, DashboardVersion $version, bool $newest): string {
 		$id = (int)$version->getId();
@@ -90,7 +90,7 @@ class VersionStates {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
 	 */
 	public function applyFields(Dashboard $dashboard, mixed $stored, VersionStores $stores, array $payload): void {
 		$stores->restoreTranslations(dashboard: $dashboard, variants: (array)($payload['translations'] ?? []));

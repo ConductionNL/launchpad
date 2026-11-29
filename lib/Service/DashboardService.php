@@ -2574,7 +2574,7 @@ class DashboardService {
 	 *                   nor a Nextcloud administrator.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function publishDashboard(string $uuid, string $userId, ?string $unpublishAt=null): Dashboard {
 		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
@@ -2659,7 +2659,7 @@ class DashboardService {
 	 *                   admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function unpublish(string $uuid, string $userId): Dashboard {
 		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
@@ -2715,7 +2715,7 @@ class DashboardService {
 	 *                   nor admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function schedule(
 		string $uuid,
@@ -2766,7 +2766,7 @@ class DashboardService {
 	 * @throws DoesNotExistException When the UUID does not exist.
 	 * @throws Exception When the actor is neither owner nor admin.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function cancelSchedule(string $uuid, string $userId): Dashboard {
 		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
@@ -2868,7 +2868,7 @@ class DashboardService {
 	 * @return int The number of dashboards this call flipped.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function materialiseScheduledDashboards(): int {
 		$claimed = 0;

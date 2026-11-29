@@ -32,6 +32,8 @@ carries `publishedVersion`, `draftVersion`, `scheduledVersion`, `unpublishAt`, `
 - **WHEN** Pieter saves again (version 16) and Femke schedules for Tuesday 08:00
 - **THEN** `scheduled_version_id` MUST be 16 with Tuesday's `publish_at`, and version 15 MUST carry no `publish_at`
 
+@e2e exclude an invariant of the stored pointers, not visible on a page; pinned by PHPUnit on DashboardPublicationService
+
 ### Requirement: A dashboard nobody else can see publishes on Save (REQ-PUB-002)
 
 When a dashboard has no readers besides the people who may change it (no share, no public link, no kiosk link, no
@@ -45,11 +47,15 @@ dashboard to the draft flow, with the version of that moment published.
 - **WHEN** she saves edit mode
 - **THEN** the new version MUST be the published version and the page MUST show no draft bar
 
+@e2e exclude pinned by PHPUnit on DashboardPublicationService::afterSave without readers
+
 #### Scenario: The first share starts the draft flow
 
 - **GIVEN** the same dashboard, version 3 published on save
 - **WHEN** Sanne shares it with Jan and then saves a change (version 4)
 - **THEN** Jan MUST see version 3, Sanne MUST see version 4 with the draft bar, and the bar MUST offer Publish now
+
+@e2e exclude pinned by PHPUnit on DashboardAudience::hasReaders and afterSave
 
 ### Requirement: Readers always get the published version (REQ-PUB-003)
 
@@ -78,6 +84,8 @@ MUST read the placement table directly.
 - **WHEN** a group member lists dashboards and opens its link
 - **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
 
+@e2e exclude pinned by PHPUnit per reader route in PlacementReaderTest
+
 ### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
 
 `POST /api/dashboards/{uuid}/schedule` with `{publishAt, unpublishAt?}` MUST make the newest version the scheduled
@@ -97,6 +105,8 @@ the live version's `unpublish_at` passes, the dashboard MUST have no published v
 - **GIVEN** "Open dag" is published with `unpublishAt` yesterday 17:00
 - **WHEN** a colleague lists dashboards today
 - **THEN** "Open dag" MUST not be among them, and its owner MUST see the Publication tab reading Nothing published
+
+@e2e exclude needs the clock to pass a take-down time; pinned by PHPUnit on DashboardPublicationService::materialise
 
 #### Scenario: Cancel the schedule
 
@@ -124,6 +134,8 @@ publish MUST get 403 on these actions and MUST see the draft bar without its but
 - **WHEN** he sends `PUT /api/dashboard/{id}` with `draft: true, publish: true`
 - **THEN** the server MUST answer 403 and MUST write neither the version nor the publication
 
+@e2e exclude pinned by PHPUnit on the guarded save (403, nothing written)
+
 ### Requirement: The upgrade keeps every dashboard as readers saw it (REQ-PUB-006)
 
 The migration MUST give every dashboard without a version one version from its working copy (note "Saved at
@@ -138,11 +150,15 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
+@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
+
 #### Scenario: A dashboard that never had a version
 
 - **GIVEN** a `draft` dashboard with no version rows
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
+
+@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)
 
@@ -167,6 +183,8 @@ has no readers (REQ-PUB-002).
 - **GIVEN** Femke in edit mode with two unsaved changes
 - **WHEN** she chooses Save and publish under the edit bar
 - **THEN** one request MUST save the draft and publish it, edit mode MUST end and no bar MUST remain
+
+@e2e exclude pinned by Vitest ViewsVersionView (Save and publish asks the save to publish) and PHPUnit on the save
 
 #### Scenario: Viewing the published version
 

@@ -31,7 +31,7 @@ use OCP\IUserManager;
 /**
  * The version summaries and display names of the publication fields.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
  */
 class PublicationPayload {
 
@@ -40,7 +40,7 @@ class PublicationPayload {
 	 *
 	 * @param IUserManager $users Display names.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function __construct(
 		private readonly IUserManager $users,
@@ -56,7 +56,7 @@ class PublicationPayload {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function status(?DashboardVersion $published, ?DashboardVersion $scheduled): string {
 		if ($published !== null) {
@@ -77,7 +77,7 @@ class PublicationPayload {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function summary(?DashboardVersion $version): ?array {
 		if ($version === null) {
@@ -104,7 +104,7 @@ class PublicationPayload {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 	 */
 	public function displayName(string $userId): string {
 		if ($userId === '') {

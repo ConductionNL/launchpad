@@ -84,7 +84,7 @@ import { publicationState, versionDay, versionMoment } from '../../utils/publica
  * DraftBar: tells a person who may change the dashboard that they work in a
  * draft colleagues do not see yet, and offers to publish it.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
  */
 export default {
 	name: 'DraftBar',
@@ -106,7 +106,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The dashboard's publication fields.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		state() {
 			return publicationState(this.dashboard)
@@ -114,7 +114,7 @@ export default {
 
 		/**
 		 * @return {object|null} The published version.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		published() {
 			return this.state.published
@@ -122,7 +122,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether this person may publish.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		canPublish() {
 			return this.state.canPublish
@@ -133,7 +133,7 @@ export default {
 		 * would make one, which a dashboard without readers never does.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		shown() {
 			if (this.state.legacy) {
@@ -147,7 +147,7 @@ export default {
 
 		/**
 		 * @return {'edit'|'scheduled'|'publisher'|'editor'} Which of the four situations.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		situation() {
 			if (this.inEditMode) {
@@ -161,7 +161,7 @@ export default {
 
 		/**
 		 * @return {string} The published version's day, or empty when none is published.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		publishedDay() {
 			return this.published ? versionDay(this.published.createdAt) : ''
@@ -169,7 +169,7 @@ export default {
 
 		/**
 		 * @return {string} The bold first sentence.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		lead() {
 			if (this.situation === 'scheduled') {
@@ -183,7 +183,7 @@ export default {
 
 		/**
 		 * @return {string} What colleagues see, and in edit mode what Save does.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		detail() {
 			const day = this.publishedDay
@@ -211,7 +211,7 @@ export default {
 
 		/**
 		 * @return {string} Who owns the dashboard, as a name when the server sends one.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		ownerName() {
 			return this.dashboard?.ownerDisplayName || this.dashboard?.userId

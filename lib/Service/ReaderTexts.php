@@ -68,7 +68,7 @@ class ReaderTexts {
 	 *
 	 * @return array{primary: string, available: list<string>}
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	private function languagesOf(int $dashboardId): array {
 		if (isset($this->languagesById[$dashboardId]) === false) {

@@ -39,7 +39,7 @@ use Throwable;
  * link, an embed token, a group audience, is a template, or has a child
  * dashboard. A dashboard without readers publishes on every save.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
  */
 class DashboardAudience {
 
@@ -54,7 +54,7 @@ class DashboardAudience {
 	 * @param ContainerInterface|null   $container    Resolves the embed token service on first use; its
 	 *                                                dependencies are too heavy to build on every request.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
@@ -74,7 +74,7 @@ class DashboardAudience {
 	 *
 	 * @return bool True when the dashboard has readers.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	public function hasReaders(Dashboard $dashboard): bool {
 		if ($this->hasStaticAudience(dashboard: $dashboard) === true) {
@@ -104,7 +104,7 @@ class DashboardAudience {
 	 *
 	 * @return bool True when the row names an audience.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	private function hasStaticAudience(Dashboard $dashboard): bool {
 		if ($dashboard->getType() !== Dashboard::TYPE_USER) {
@@ -126,7 +126,7 @@ class DashboardAudience {
 	 *
 	 * @return bool True when a token names it as its subject.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	private function isEmbedded(Dashboard $dashboard): bool {
 		if ($this->container === null) {

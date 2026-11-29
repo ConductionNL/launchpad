@@ -90,6 +90,8 @@ Pruning MUST NOT renumber survivors.
 - **WHEN** pruning runs
 - **THEN** version 3 MUST survive, 50 versions in total MUST remain including 3, and the numbering MUST be unchanged
 
+@e2e exclude needs 60 versions; pinned by PHPUnit on DashboardVersionMapper pruning with the published version below the cutoff
+
 #### Scenario: Automatic pruning in database backend
 
 - **GIVEN** a dashboard with 50 versions, none older than the published one
@@ -152,6 +154,8 @@ Restoring a version (REQ-VERS-005) MUST bring back everything it holds, language
 - **WHEN** the owner renames the English variant in the Languages tab and saves
 - **THEN** the new version's snapshot MUST hold both variants with the new English name, and restoring the version
   before it MUST bring the old English name back
+
+@e2e exclude the snapshot body is not shown on any page; pinned by PHPUnit DashboardSnapshotTranslationsTest
 
 #### Scenario: A failed save makes no version
 

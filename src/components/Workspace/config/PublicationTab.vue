@@ -214,7 +214,7 @@ import { parseServerStamp } from '../../../utils/serverStamp.js'
  *
  * @param {string} local Value like `2026-10-01T09:00`.
  * @return {string|null} ISO string, or null when empty or unreadable.
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
  */
 export function toIso(local) {
 	if (!local) {
@@ -229,7 +229,7 @@ export function toIso(local) {
  *
  * @param {string|null|undefined} value The server's timestamp.
  * @return {string} Value like `2026-10-12T08:00`, or empty.
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
  */
 export function toLocalInput(value) {
 	const parsed = parseServerStamp(value)
@@ -245,7 +245,7 @@ export function toLocalInput(value) {
  *
  * @param {string} message The server's message.
  * @return {string} The explanation.
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
  */
 export function scheduleRefusal(message) {
 	if (message === 'unpublishAt must be after publishAt') {
@@ -262,7 +262,7 @@ export function scheduleRefusal(message) {
  * LpPublicatie): the published version, the draft with what changed since,
  * and the schedule. The server checks owner or administrator again.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
  */
 export default {
 	name: 'PublicationTab',
@@ -277,7 +277,7 @@ export default {
 
 	emits: ['viewVersion'],
 
-	/** @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001 */
+	/** @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001 */
 	data() {
 		return { goLive: '', takeDown: '', error: '', busy: false, editingSchedule: false, versions: [] }
 	},
@@ -285,7 +285,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The dashboard's publication fields.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		state() {
 			return publicationState(this.dashboard)
@@ -293,7 +293,7 @@ export default {
 
 		/**
 		 * @return {string} The badge of the card Published.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		publishedBadge() {
 			if (!this.state.published) {
@@ -307,7 +307,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether any version was ever published.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		everPublished() {
 			return this.versions.some((version) => Boolean(version.publishedAt))
@@ -315,7 +315,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Versions newer than the published one, newest first.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		newerVersions() {
 			const since = this.state.published?.versionNumber ?? 0
@@ -326,7 +326,7 @@ export default {
 
 		/**
 		 * @return {string[]} What changed since the published version, from the version notes.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		changes() {
 			return this.newerVersions
@@ -336,7 +336,7 @@ export default {
 
 		/**
 		 * @return {string} "By {name} · {n} changes since the published version".
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		draftMeta() {
 			const by = t('launchpad', 'By {name}', { name: this.who(this.state.draft) })
@@ -349,7 +349,7 @@ export default {
 
 		/**
 		 * @return {string} Which draft replaces which published version at go-live.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		scheduledReplaces() {
 			const draft = this.state.draft ?? this.state.scheduled
@@ -370,7 +370,7 @@ export default {
 			/**
 			 * Read the versions for the change list when the tab opens.
 			 *
-			 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+			 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 			 */
 			handler() {
 				this.loadVersions()
@@ -386,7 +386,7 @@ export default {
 		/**
 		 * @param {object|null} version A version.
 		 * @return {string} Who saved it.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		who(version) {
 			return version?.createdByName || version?.createdBy || ''
@@ -396,7 +396,7 @@ export default {
 		 * Read the version list; the tab works without it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		async loadVersions() {
 			if (!this.dashboard?.uuid) {
@@ -414,7 +414,7 @@ export default {
 		/**
 		 * Open the schedule form, filled with the current schedule.
 		 *
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		openSchedule() {
 			this.editingSchedule = true
@@ -428,7 +428,7 @@ export default {
 		 *
 		 * @param {function(object): Promise<unknown>} call The store call, given the store.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		async run(call) {
 			this.busy = true
@@ -443,7 +443,7 @@ export default {
 
 		/**
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		publish() {
 			return this.run((store) => store.publishDashboard(this.dashboard.uuid))
@@ -451,7 +451,7 @@ export default {
 
 		/**
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		unpublish() {
 			return this.run((store) => store.unpublishDashboard(this.dashboard.uuid))
@@ -459,7 +459,7 @@ export default {
 
 		/**
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		cancelSchedule() {
 			return this.run((store) => store.cancelSchedule(this.dashboard.uuid))
@@ -469,7 +469,7 @@ export default {
 		 * Save the go-live and take-down times; a refusal stays in the tab.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		async schedule() {
 			this.error = ''

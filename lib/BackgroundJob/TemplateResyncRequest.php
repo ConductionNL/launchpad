@@ -49,6 +49,13 @@ final class TemplateResyncRequest {
 	public readonly string $actingAdminId;
 
 	/**
+	 * Whether every changed copy publishes its new version.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $publishCopies;
+
+	/**
 	 * Read the request from the job argument.
 	 *
 	 * @param mixed $argument The job argument.
@@ -59,6 +66,7 @@ final class TemplateResyncRequest {
 		$this->templateId = (int)($argument['templateId'] ?? 0);
 		$this->strategy = (string)($argument['strategy'] ?? '');
 		$this->actingAdminId = (string)($argument['actingAdminId'] ?? '');
+		$this->publishCopies = (bool)($argument['publishCopies'] ?? false);
 	}//end __construct()
 
 	/**

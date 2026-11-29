@@ -190,6 +190,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
 			<!-- REQ-MENU-013: the organisation menu becomes a Menu widget, once; idempotent. -->
 			<step>OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget</step>
+			<!-- REQ-TTL-008: every dashboard and template gets its title widget;
+			     a greeting on the page ground becomes it, anything else gets it
+			     on top with the rest two rows lower. Idempotent, no version. -->
+			<step>OCA\LaunchPad\Repair\MoveTitleIntoGrid</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

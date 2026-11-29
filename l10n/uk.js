@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Версія {number} із {total}",
     "This version could not be opened." : "Не вдалося відкрити цю версію.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версію {number} відновлено як чернетку. Опублікуйте чернетку, щоб колеги її побачили.",
-    "read-only" : "лише для читання"
+    "read-only" : "лише для читання",
+    "Publish all copies" : "Опублікувати всі копії",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

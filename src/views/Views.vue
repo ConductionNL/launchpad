@@ -444,7 +444,7 @@
 			:saveError="configSaveError"
 			:canManagePublication="canManagePublication"
 			:canScheduleExports="canEdit"
-			:canViewVersions="canManagePublication"
+			:canViewVersions="canViewVersions"
 			:exportSubjects="exportSubjects"
 			@close="closeConfigModal"
 			@save="saveDashboardConfig"
@@ -1644,6 +1644,18 @@ export default {
 		canManagePublication() {
 			const dash = this.activeDashboard
 			return !!dash?.uuid && (dash.isOwner === true || this.isAdmin === true)
+		},
+
+		/**
+		 * The Versions tab is for the owner, an administrator and whoever may
+		 * change the dashboard (REQ-VERSUI-001); the server checks again.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 */
+		canViewVersions() {
+			return this.canManagePublication
+				|| (!!this.activeDashboard?.uuid && ['add_only', 'full'].includes(this.permissionLevel))
 		},
 
 		/**

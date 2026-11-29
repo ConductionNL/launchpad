@@ -3714,7 +3714,7 @@ export default {
 		takeSpot(size = null) {
 			const spot = this.pendingSpot
 			this.pendingSpot = null
-			if (spot === null) {
+			if (!spot) {
 				return size
 			}
 			return { ...spot, ...(size ? { w: size.w, h: size.h } : {}) }

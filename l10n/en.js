@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Share with" : "Share with",
+    "Everyone in the organisation" : "Everyone in the organisation",
+    "Only their own groups" : "Only their own groups",
     "Your organisation allows no websites in widgets" : "Your organisation allows no websites in widgets",
     "{host} is not on the list of allowed websites for embedding" : "{host} is not on the list of allowed websites for embedding",
     "{host} is not on the list of allowed websites for fetching" : "{host} is not on the list of allowed websites for fetching",

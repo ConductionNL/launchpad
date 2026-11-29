@@ -24,8 +24,8 @@ describe('cellAt', () => {
 	const grid = { left: 28, top: 163, width: 1200 }
 
 	it('puts the widget\'s corner in the cell under the pointer', () => {
-		// Column 7 (0-based 6) starts at 28 + 6 * 100; row 3 (0-based 2) at 163 + 120.
-		expect(cellAt({ clientX: 28 + 650, clientY: 163 + 130 }, grid, 12, { w: 4, h: 3 })).toEqual({ x: 6, y: 2 })
+		// Column 7 (0-based 6) starts at 28 + 6 * 100; row 3 (0-based 2) at 163 + 136.
+		expect(cellAt({ clientX: 28 + 650, clientY: 163 + 150 }, grid, 12, { w: 4, h: 3 })).toEqual({ x: 6, y: 2 })
 	})
 
 	it('keeps a wide widget inside the columns and the grid', () => {

@@ -134,9 +134,9 @@ border:2px solid var(--color-border-dark);border-radius:var(--border-radius-elem
 .lp-fp__k{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:var(--border-radius-pill,14px);
 background:var(--color-primary-element-light);color:var(--color-primary-element-light-text);font-size:14px;font-weight:600}
 .lp-fp__ki{flex:none}
-.lp-fp__g{position:relative;--c:var(--c0);--r:var(--r0);height:calc(var(--r)*60px)}
+.lp-fp__g{position:relative;--c:var(--c0);--r:var(--r0);height:calc(var(--r)*68px)}
 .lp-fp__f{position:absolute;box-sizing:border-box;padding:8px;--x:var(--x0);--w:var(--w0);--y:var(--y0);--h:var(--h0);
-left:calc(var(--x)*100%/var(--c));width:calc(var(--w)*100%/var(--c));top:calc(var(--y)*60px);height:calc(var(--h)*60px)}
+left:calc(var(--x)*100%/var(--c));width:calc(var(--w)*100%/var(--c));top:calc(var(--y)*68px);height:calc(var(--h)*68px)}
 @media (max-width:1400px){.lp-fp__g{--c:var(--c1);--r:var(--r1)}.lp-fp__f{--x:var(--x1);--w:var(--w1);--y:var(--y1);--h:var(--h1)}}
 @media (max-width:1100px){.lp-fp__g{--c:var(--c2);--r:var(--r2)}.lp-fp__f{--x:var(--x2);--w:var(--w2);--y:var(--y2);--h:var(--h2)}}
 @media (max-width:768px){.lp-fp__g{--c:var(--c3);--r:var(--r3)}.lp-fp__f{--x:var(--x3);--w:var(--w3);--y:var(--y3);
@@ -144,7 +144,7 @@ left:calc(var(--x)*100%/var(--c));width:calc(var(--w)*100%/var(--c));top:calc(va
 @container (min-width:960px){.lp-fp__g--fill{display:grid;flex:1 1 auto;min-height:0;height:auto;
 grid-template-columns:repeat(var(--c0),minmax(0,1fr));grid-template-rows:var(--fr)}
 .lp-fp__g--fill>.lp-fp__f{position:relative;inset:auto;width:auto;height:auto;min-width:0;min-height:0;
-grid-column:var(--fc);grid-row:var(--fw)}.lp-fp__g--fill>.lp-fp__f--fit{height:calc(var(--fh)*60px)}}
+grid-column:var(--fc);grid-row:var(--fw)}.lp-fp__g--fill>.lp-fp__f--fit{height:calc(var(--fh)*68px)}}
 .lp-fp__d{box-sizing:border-box;display:flex;flex-direction:column;height:100%;overflow:hidden;padding:17px 18px;
 border:1px solid var(--sc-work-field,var(--color-border-dark));border-radius:12px;background:var(--color-main-background)}
 .lp-fp__ft{margin:0 0 12px;overflow:hidden;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;text-overflow:ellipsis}

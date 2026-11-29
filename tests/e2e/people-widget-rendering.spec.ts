@@ -251,7 +251,7 @@ test.describe('REQ-PPL-007 / REQ-PPL-008: layouts', () => {
 				filters: groupFilter(group),
 				showFields: { displayName: true, email: true },
 			},
-			// 3 grid rows of 60 px: six rows of 44 px avatars cannot fit.
+			// 3 grid rows of 68 px: six rows of 44 px avatars cannot fit.
 			gridHeight: 3,
 		}])
 		const widget = peopleWidget(page, 'list')

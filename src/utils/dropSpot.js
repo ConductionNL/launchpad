@@ -13,8 +13,8 @@
  * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
  */
 
-/** The dashboard grid's row height in pixels (CnDashboardGrid :cellHeight="60"). */
-export const ROW_HEIGHT = 60
+/** The dashboard grid's row height in pixels (CnDashboardGrid :cellHeight="68"). */
+export const ROW_HEIGHT = 68
 
 /**
  * A placement as a rectangle of cells.

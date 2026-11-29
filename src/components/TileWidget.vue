@@ -314,12 +314,16 @@ export default {
 
 		/**
 		 * The count on an icon-only tile, '' for none; above 99 it reads 99+.
+		 * A tile without a count source shows its fixed `content.count`.
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/widgets/spec.md
 		 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-a-tile-can-be-an-app-tile-with-only-its-icon-req-ict-001
 		 */
 		badgeText() {
+			if (this.count === null && sourceType(this.content?.countSource) === null) {
+				return countLabel(this.content?.count ?? null)
+			}
 			return countLabel(this.count)
 		},
 

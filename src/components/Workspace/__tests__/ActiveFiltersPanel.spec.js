@@ -91,4 +91,19 @@ describe('ActiveFiltersPanel', () => {
 		expect(wrapper.find('[data-testid="active-filters"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="reset-filters"]').exists()).toBe(false)
 	})
+
+	it('as a card it names the values, shows the path in its slot and stays while empty', () => {
+		const named = mount(ActiveFiltersPanel, {
+			props: { clauses: [CLICK], labels: { gemeenteCode: 'Gemeente' }, valueNames: { gemeenteCode: { GM0355: 'Zeist' } }, card: true },
+			slots: { default: '<span class="path">Utrecht › Zeist</span>' },
+		})
+		expect(named.classes()).toContain('active-filters--card')
+		expect(named.find('.active-filters__value').text()).toBe('Zeist')
+		expect(named.find('.path').exists()).toBe(true)
+
+		const empty = mount(ActiveFiltersPanel, { props: { clauses: [], card: true } })
+		expect(empty.find('[data-testid="active-filters-empty"]').exists()).toBe(true)
+		expect(empty.find('[data-testid="reset-filters"]').exists()).toBe(false)
+	})
 })
+

@@ -204,18 +204,21 @@
 				:dashboard="activeDashboard"
 				@navigate="onBreadcrumbNavigate" />
 			<!-- drill-down-cross-widget-filter REQ-CWF-006, REQ-CWF-007. -->
+			<!-- A dashboard with an active-filters widget shows them there. -->
 			<ActiveFiltersPanel
-				v-if="activeDashboard"
+				v-if="activeDashboard && !hasFiltersWidget"
 				:clauses="filterClauses"
 				:labels="filterSession?.labels ?? {}"
 				:widgetNames="filterWidgetNames"
+				:valueNames="filterValueNames"
 				@remove="onFilterRemove"
 				@reset="onFilterReset" />
 			<FilterBreadcrumb
-				v-if="activeDashboard && filterSession"
+				v-if="activeDashboard && filterSession && !hasFiltersWidget"
 				:hierarchies="filterSession.bus.hierarchies"
 				:clauses="filterClauses"
 				:labels="filterSession.labels"
+				:valueNames="filterValueNames"
 				@pop="onFilterPop" />
 			<p
 				v-if="canManagePublication && publicationNote && isLegacyPublication"
@@ -936,6 +939,8 @@ export default {
 	provide() {
 		return {
 			openGroupTileEditor: (target) => this.openGroupTileEditor(target),
+			// REQ-CWF-007: what the active-filters widget shows and does.
+			launchpadFilterPanel: this.filterPanel(),
 			// REQ-WDG-050: the edit menu of a widget inside a well or tabs widget.
 			launchpadChildActions: {
 				embedHref: (owner, child) => this.childEmbedHref(owner, child),
@@ -1294,6 +1299,36 @@ export default {
 
 		filterClauses() {
 			return this.filterSession ? this.filterSession.clauses.value : []
+		},
+
+		/**
+		 * Whether the dashboard shows its active filters in an
+		 * `active-filters` widget, so the page draws no panel of its own.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		hasFiltersWidget() {
+			return (this.shownPlacements || []).some((p) => p?.widgetId === 'active-filters')
+		},
+
+		/**
+		 * The names of filter values, per dimension, from the charts that
+		 * group by it and name their keys (`dataSource.groupBy.labels`), so a
+		 * chip reads "Gemeente: Zeist" where the chart reads Zeist.
+		 *
+		 * @return {{[dimension: string]: {[value: string]: string}}}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		filterValueNames() {
+			const names = {}
+			for (const placement of this.widgetPlacements || []) {
+				const groupBy = placement?.content?.dataSource?.groupBy
+				if (groupBy && typeof groupBy.field === 'string' && groupBy.labels && typeof groupBy.labels === 'object') {
+					names[groupBy.field] = { ...(names[groupBy.field] || {}), ...groupBy.labels }
+				}
+			}
+			return names
 		},
 
 		/**
@@ -4823,6 +4858,28 @@ export default {
 					dashboardId: this.activeDashboard?.uuid ?? '',
 					userId: typeof window.OC?.currentUser === 'string' ? window.OC.currentUser : '',
 				}),
+			})
+		},
+
+		/**
+		 * What the active-filters widget reads and calls: the session's
+		 * clauses and names as live getters, and its remove, reset and pop.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+		 */
+		filterPanel() {
+			const live = (get) => ({ get, enumerable: true })
+			return Object.defineProperties({
+				remove: (dimension) => this.onFilterRemove(dimension),
+				reset: () => this.onFilterReset(),
+				pop: (dimension) => this.onFilterPop(dimension),
+			}, {
+				clauses: live(() => this.filterClauses),
+				labels: live(() => this.filterSession?.labels ?? {}),
+				widgetNames: live(() => this.filterWidgetNames),
+				valueNames: live(() => this.filterValueNames),
+				hierarchies: live(() => this.filterSession?.bus.hierarchies ?? []),
 			})
 		},
 

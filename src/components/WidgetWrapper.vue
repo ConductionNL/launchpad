@@ -98,7 +98,7 @@
 		     offered for a compulsory widget (the server refuses it anyway). -->
 		<!-- REQ-WDG-050: in view mode the menu only holds actions for the
 		     reader; Create embed token lives in the edit menu below. -->
-		<div v-if="showHideForMe" class="launchpad-widget__cog">
+		<div v-if="showHideForMe" class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
 				:aria-label="t('launchpad', 'Widget options')"
 				:forceMenu="true">
@@ -724,5 +724,21 @@ export default {
 	top: 8px;
 	right: 8px;
 	z-index: 10;
+}
+
+/* REQ-WDG-050: in view mode the reader's menu (Hide for me) shows while the
+   pointer is on the widget or focus is inside it, so a dashboard at rest
+   carries no menus (the boards draw none). A touch screen keeps it shown. */
+@media (hover: hover) {
+	.launchpad-widget__cog--reader {
+		opacity: 0;
+		transition: opacity 120ms ease;
+	}
+
+	.launchpad-widget:hover > .launchpad-widget__cog--reader,
+	.launchpad-widget:focus-within > .launchpad-widget__cog--reader,
+	.launchpad-widget__cog--reader:has([aria-expanded='true']) {
+		opacity: 1;
+	}
 }
 </style>

@@ -97,6 +97,10 @@ const NewsWidget = lazyComponent(() => import('../components/Widgets/Renderers/N
 const NewsWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/NewsWidgetForm.vue'), 'NewsWidgetForm')
 const SearchWidget = lazyComponent(() => import('../components/Widgets/Renderers/SearchWidget.vue'), 'SearchWidget')
 const SearchWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/SearchWidgetForm.vue'), 'SearchWidgetForm')
+// `active-filters`: the dashboard's active-filters panel as a card on the
+// grid (REQ-CWF-007, board LpDemoDrilldown).
+const ActiveFiltersWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidget.vue'), 'ActiveFiltersWidget')
+const ActiveFiltersWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActiveFiltersWidgetForm.vue'), 'ActiveFiltersWidgetForm')
 // `section-heading` — "Tussenkop": a full-width heading with one line of
 // explanation over the widgets or tiles that follow it (REQ-WDG-031).
 const SectionHeadingWidget = lazyComponent(() => import('../components/Widgets/Renderers/SectionHeadingWidget.vue'), 'SectionHeadingWidget')
@@ -457,6 +461,18 @@ registerDashboardWidget('search', {
 	},
 	displayName: 'Search',
 	icon: 'Magnify',
+})
+
+// REQ-CWF-007: the active filters as a card the owner places on the grid
+// (LpDemoDrilldown draws it under the counters); the page then shows no panel
+// of its own above the dashboard.
+registerDashboardWidget('active-filters', {
+	renderer: ActiveFiltersWidget,
+	form: ActiveFiltersWidgetForm,
+	defaultContent: {},
+	displayName: 'Active filters',
+	icon: 'FilterVariant',
+	minHeight: 1,
 })
 
 // REQ-WDG-031: "Tussenkop" of boards LpIntranet and LpWerkplek, a heading on

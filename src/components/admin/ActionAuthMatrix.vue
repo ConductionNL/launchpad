@@ -18,47 +18,115 @@
 			{{ t('launchpad', 'Loading action matrix…') }}
 		</p>
 
-		<div v-else class="launchpad-admin__matrix-wrapper">
-			<table class="launchpad-admin__matrix">
-				<thead>
-					<tr>
-						<th scope="col">
-							{{ t('launchpad', 'Action') }}
-						</th>
-						<th
-							v-for="group in displayGroups"
-							:key="group"
-							scope="col"
-							class="launchpad-admin__matrix-group">
-							{{ groupLabel(group) }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="action in actions" :key="action">
-						<th scope="row" class="launchpad-admin__matrix-action">
-							{{ action }}
-						</th>
-						<td
-							v-for="group in displayGroups"
-							:key="`${action}-${group}`"
-							class="launchpad-admin__matrix-cell">
-							<NcCheckboxRadioSwitch
-								:modelValue="isChecked(action, group)"
-								:disabled="group === 'admin'"
-								:aria-label="
-									t(
-										'launchpad',
-										'Allow group {group} to perform {action}',
-										{ group: groupLabel(group), action },
-									)
-								"
-								@update:modelValue="toggle(action, group, $event)" />
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
+		<template v-else>
+			<div class="launchpad-admin__matrix-wrapper">
+				<table class="launchpad-admin__matrix" data-testid="admin-action-matrix-labels">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('launchpad', 'Action') }}
+							</th>
+							<th
+								v-for="group in displayGroups"
+								:key="group"
+								scope="col"
+								class="launchpad-admin__matrix-group">
+								{{ groupLabel(group) }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr
+							v-for="row in labelRows"
+							:key="row.key"
+							:data-testid="`admin-action-label-${row.key}`">
+							<th scope="row" class="launchpad-admin__matrix-label">
+								{{ row.text }}
+							</th>
+							<td
+								v-if="row.ids.length === 0"
+								:colspan="displayGroups.length"
+								class="launchpad-admin__matrix-elsewhere">
+								{{ row.elsewhere }}
+							</td>
+							<template v-else>
+								<td
+									v-for="group in displayGroups"
+									:key="`${row.key}-${group}`"
+									class="launchpad-admin__matrix-cell">
+									<NcCheckboxRadioSwitch
+										:modelValue="labelChecked(row, group)"
+										:indeterminate="labelPartial(row, group)"
+										:disabled="group === 'admin'"
+										:aria-label="
+											t(
+												'launchpad',
+												'Allow group {group} to perform {action}',
+												{ group: groupLabel(group), action: row.text },
+											)
+										"
+										@update:modelValue="toggleLabel(row, group, $event)" />
+								</td>
+							</template>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<NcButton
+				variant="tertiary"
+				data-testid="admin-action-matrix-fold"
+				:aria-expanded="showEvery ? 'true' : 'false'"
+				@click="showEvery = !showEvery">
+				{{
+					showEvery
+						? t('launchpad', 'Hide every action')
+						: t('launchpad', 'Show every action')
+				}}
+			</NcButton>
+
+			<div v-if="showEvery" class="launchpad-admin__matrix-wrapper" data-testid="admin-action-matrix-every">
+				<table class="launchpad-admin__matrix">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('launchpad', 'Action') }}
+							</th>
+							<th
+								v-for="group in displayGroups"
+								:key="group"
+								scope="col"
+								class="launchpad-admin__matrix-group">
+								{{ groupLabel(group) }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="action in actions" :key="action">
+							<th scope="row" class="launchpad-admin__matrix-action">
+								{{ action }}
+							</th>
+							<td
+								v-for="group in displayGroups"
+								:key="`${action}-${group}`"
+								class="launchpad-admin__matrix-cell">
+								<NcCheckboxRadioSwitch
+									:modelValue="isChecked(action, group)"
+									:disabled="group === 'admin'"
+									:aria-label="
+										t(
+											'launchpad',
+											'Allow group {group} to perform {action}',
+											{ group: groupLabel(group), action },
+										)
+									"
+									@update:modelValue="toggle(action, group, $event)" />
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</template>
 
 		<div class="launchpad-admin__matrix-actions">
 			<NcButton
@@ -80,6 +148,7 @@
 import { NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { api } from '../../services/api.js'
+import { ACTION_LABELS, applyLabel, labelState, presentIds } from '../../utils/actionLabels.js'
 import { logger } from '../../utils/logger.js'
 
 /**
@@ -91,7 +160,9 @@ const ALL_USERS = '@all'
 /**
  * Admin editor for the ADR-023 action-authorization matrix.
  *
- * Renders one row per declared action and one column per Nextcloud group.
+ * Renders the drawn label rows of board LpBeheerRollen (REQ-ACT-003), each
+ * ticking its action ids together, with one row per declared action behind
+ * "Show every action", and one column per Nextcloud group.
  * Each cell is a checkbox: ticking it adds the group to the action's allowed
  * list. The synthetic `admin` column is always-on and disabled because
  * Nextcloud admins always pass `ActionAuthService::requireAction()`.
@@ -115,10 +186,41 @@ export default {
 			groups: [],
 			// matrix: { '<action>': ['group', ...], ... }
 			matrix: {},
+			// The full id-per-row grid sits behind "Show every action".
+			showEvery: false,
 		}
 	},
 
 	computed: {
+		/**
+		 * The drawn rows of board LpBeheerRollen: each label with the
+		 * matrix ids it ticks together, or the tab where it is set.
+		 *
+		 * @return {Array<{key: string, text: string, ids: Array<string>, elsewhere: string}>} label rows.
+		 * @spec openspec/specs/action-authorization/spec.md
+		 */
+		labelRows() {
+			const texts = {
+				'create-dashboard': this.t('launchpad', 'Create dashboard'),
+				'share-dashboard': this.t('launchpad', 'Share dashboard'),
+				'create-public-link': this.t('launchpad', 'Create public link'),
+				'add-widgets': this.t('launchpad', 'Add widgets'),
+				'edit-layout': this.t('launchpad', 'Edit layout'),
+				'manage-templates': this.t('launchpad', 'Manage templates'),
+				'manage-announcements': this.t('launchpad', 'Manage announcements'),
+			}
+			const tabs = {
+				sharing: this.t('launchpad', 'Set on the Sharing tab'),
+				templates: this.t('launchpad', 'Set on the Templates tab'),
+			}
+			return ACTION_LABELS.map((label) => ({
+				key: label.key,
+				text: texts[label.key],
+				ids: presentIds(label, this.actions),
+				elsewhere: label.elsewhere ? tabs[label.elsewhere] : '',
+			}))
+		},
+
 		/**
 		 * Column order: the always-on `admin` column, then the synthetic
 		 * `@all` ("every logged-in user") column, then the real Nextcloud
@@ -185,6 +287,51 @@ export default {
 			}
 			const allowed = this.matrix[action] || []
 			return allowed.includes(group)
+		},
+
+		/**
+		 * A label cell is ticked when the group holds every id of the row.
+		 *
+		 * @param {{ids: Array<string>}} row Label row.
+		 * @param {string} group Column key.
+		 * @return {boolean} True when ticked.
+		 * @spec openspec/specs/action-authorization/spec.md
+		 */
+		labelChecked(row, group) {
+			if (group === 'admin') {
+				return true
+			}
+			return labelState(this.matrix, row.ids, group) === 'all'
+		},
+
+		/**
+		 * A label cell is half-ticked when the group holds only some ids.
+		 *
+		 * @param {{ids: Array<string>}} row Label row.
+		 * @param {string} group Column key.
+		 * @return {boolean} True when partial.
+		 * @spec openspec/specs/action-authorization/spec.md
+		 */
+		labelPartial(row, group) {
+			if (group === 'admin') {
+				return false
+			}
+			return labelState(this.matrix, row.ids, group) === 'some'
+		},
+
+		/**
+		 * Ticking a label cell grants (or revokes) all of its ids together.
+		 *
+		 * @param {{ids: Array<string>}} row Label row.
+		 * @param {string} group Column key.
+		 * @param {boolean} checked True to grant, false to revoke.
+		 * @spec openspec/specs/action-authorization/spec.md
+		 */
+		toggleLabel(row, group, checked) {
+			if (group === 'admin') {
+				return
+			}
+			this.matrix = applyLabel(this.matrix, row.ids, group, checked)
 		},
 
 		/**
@@ -309,6 +456,14 @@ export default {
 
 .launchpad-admin__matrix-cell {
 	text-align: center;
+}
+
+.launchpad-admin__matrix-label {
+	white-space: nowrap;
+}
+
+.launchpad-admin__matrix-elsewhere {
+	color: var(--color-text-maxcontrast);
 }
 
 .launchpad-admin__matrix-actions {

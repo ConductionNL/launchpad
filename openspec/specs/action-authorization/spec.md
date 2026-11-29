@@ -67,16 +67,33 @@ The service SHALL resolve an action in this order. An administrator always passe
 
 ### Requirement: The administrator edits the matrix in one grid (REQ-ACT-003)
 
-The Roles and permissions tab of the LaunchPad admin settings MUST show an "Action authorization" table with one row per action and one column per group: first `admin`, then "All logged-in users" for `@all`, then every Nextcloud group. The action list SHALL be the union of the stored matrix and the seed file, so an action no one has configured yet still has a row. Each cell is a checkbox. The `admin` column MUST be ticked and disabled. "Save action matrix" MUST send the whole matrix with `PUT /api/admin/action-matrix`, always keeping `admin` in each entry, and confirm with "Action matrix saved." or report "Failed to save the action matrix.".
+The Roles and permissions tab of the LaunchPad admin settings MUST show the "Who may do what" card of board LpBeheerRollen: one row per drawn action label and one column per group: first `admin`, then "All logged-in users" for `@all`, then every Nextcloud group. The drawn labels, in order, group these action ids (decision 29 Nov 2026, board is canon):
 
-@e2e exclude Written after the fact; no Playwright spec drives this table yet. Adding one belongs to a build change.
+| Label | Action ids |
+|---|---|
+| Create dashboard | `dashboard.create` |
+| Share dashboard | set on the Sharing tab (not part of the matrix) |
+| Create public link | set on the Sharing tab (not part of the matrix) |
+| Add widgets | `widget.add-widget`, `widget.add-tile` |
+| Edit layout | `dashboard.update`, `widget.update-placement`, `widget.remove-placement` |
+| Manage templates | set on the Templates tab (not part of the matrix) |
+| Manage announcements | `announcement.manage` |
+
+A label cell MUST be ticked when the group holds every id of the row, half-ticked when it holds some, and ticking it MUST grant or revoke all of the row's ids together. A label whose capability is not part of the matrix MUST name the tab where it is set instead of showing checkboxes. Below the labels, a "Show every action" fold MUST open the full table with one row per action id; the action list SHALL be the union of the stored matrix and the seed file, so an action no one has configured yet still has a row. Each cell is a checkbox. The `admin` column MUST be ticked and disabled in both tables. "Save" MUST send the whole matrix with `PUT /api/admin/action-matrix`, always keeping `admin` in each entry, and confirm with "Action matrix saved." or report "Failed to save the action matrix.".
 
 #### Scenario: An administrator opens the publish action to a group
 - GIVEN Fatima is an administrator on the Roles and permissions tab
-- WHEN she ticks the `redactie` column on the `dashboard.publish` row and presses "Save action matrix"
+- WHEN she opens "Show every action", ticks the `redactie` column on the `dashboard.publish` row and presses "Save"
 - THEN the request MUST carry `dashboard.publish: ["admin", "redactie"]`
 - AND the table MUST redraw from the matrix the server returns
 - AND the message "Action matrix saved." MUST appear
+@e2e exclude would widen an administrative action on the shared instance; pinned by src/components/admin/__tests__/ActionAuthMatrix.spec.js ('persists the sentinel through a save round-trip') and tests/Unit/Controller/ActionMatrixControllerTest.php::testSetMatrixWritesTheSubmittedMatrixAndReturnsTheStoredOne
+
+#### Scenario: A drawn label grants its actions together
+- GIVEN Fatima is an administrator on the Roles and permissions tab
+- WHEN she ticks the `redactie` column on the "Add widgets" row and presses "Save"
+- THEN the request MUST carry `redactie` in both `widget.add-widget` and `widget.add-tile`
+- AND a row whose ids `redactie` holds only partly MUST show a half-ticked cell
 
 #### Scenario: The admin column cannot be unticked
 - GIVEN the action table is shown
@@ -86,6 +103,7 @@ The Roles and permissions tab of the LaunchPad admin settings MUST show an "Acti
 - GIVEN Pieter is not a LaunchPad administrator
 - WHEN his session calls `GET` or `PUT /api/admin/action-matrix`
 - THEN Nextcloud MUST refuse the request before the controller runs
+@e2e exclude the admin gate is a Nextcloud attribute; pinned by tests/Unit/Controller/ActionMatrixControllerTest.php::testEndpointIsGatedByTheAdminSetting
 
 ### Requirement: A fresh install is usable and an upgrade keeps the administrator's choices (REQ-ACT-004)
 

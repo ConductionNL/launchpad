@@ -1,6 +1,14 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Share dashboard" : "Dashboard delen",
+    "Add widgets" : "Widgets toevoegen",
+    "Edit layout" : "Indeling bewerken",
+    "Manage templates" : "Sjablonen beheren",
+    "Set on the Sharing tab" : "In te stellen op het tabblad Delen",
+    "Set on the Templates tab" : "In te stellen op het tabblad Sjablonen",
+    "Show every action" : "Alle acties tonen",
+    "Hide every action" : "Alle acties verbergen",
     "Retention" : "Bewaartermijn",
     "Keep view data (days)" : "Weergavegegevens bewaren (dagen)",
     "Older counts are deleted every night. Between {min} and {max} days." : "Oudere tellingen worden elke nacht verwijderd. Tussen {min} en {max} dagen.",

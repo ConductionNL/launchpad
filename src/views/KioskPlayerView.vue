@@ -4,7 +4,9 @@
 -->
 
 <template>
-	<div class="kiosk-player">
+	<!-- The dashboard page's board look and container, so the page's card
+	     and tile rules (workspace.css) draw the screen alike. -->
+	<div class="kiosk-player cn-look-board">
 		<div
 			v-if="unavailable"
 			class="kiosk-player__message"
@@ -14,14 +16,14 @@
 		</div>
 		<div
 			v-else-if="current"
-			class="kiosk-player__dashboard"
+			class="kiosk-player__dashboard launchpad-container"
 			data-testid="kiosk-dashboard">
 			<!-- REQ-KIOSK-001: the dashboard page itself, without the Nextcloud
 			     top bar and without a bar of the screen's own (board LpKiosk). -->
 			<DashboardPageHeader
 				v-if="!hasGroundHeader"
 				:dashboard="current.dashboard || {}"
-				source="" />
+				:source="headerSource" />
 			<PublicDashboardGrid
 				class="kiosk-player__grid"
 				:placements="current.placements || []"
@@ -63,6 +65,7 @@
 </template>
 
 <script>
+import { enableBoardLookStyle } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -162,6 +165,27 @@ export default {
 				(p) => p?.widgetId === 'header' && p?.content?.ground === true,
 			)
 		},
+
+		/**
+		 * The header's kind label source, as the dashboard page shows it for
+		 * its owner: a personal dashboard reads "Personal dashboard".
+		 *
+		 * @return {string} `user`, or '' for no label.
+		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
+		 */
+		headerSource() {
+			return this.current?.dashboard?.type === 'user' ? 'user' : ''
+		},
+	},
+
+	/**
+	 * The dashboard page runs in the board look (manifest `look: board`);
+	 * the screen takes the same look so its cards and tiles match.
+	 *
+	 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
+	 */
+	created() {
+		enableBoardLookStyle()
 	},
 
 	/**
@@ -398,13 +422,24 @@ export default {
 }
 
 /* The dashboard page's content inset, so the header and grid sit where they
-   sit on /apps/launchpad/{slug}: the grid starts 28 px from each side (the
-   page's 20 px plus the grid's own 8 px; measured live at 1920 x 1080,
-   REQ-KIOSK-001 "within 1 px"). */
+   sit on /apps/launchpad/{slug}: 20 px here plus the grid's own 8 px puts the
+   cards 28 px from each side, 8 px on a phone (workspace.css). */
 .kiosk-player__dashboard {
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding: 8px 28px 0;
+	padding: 8px 20px 0;
+}
+
+/* The page's title row is as tall as its More button (40 px); the screen has
+   no More, so the row keeps that height and the grid starts at the same line. */
+.kiosk-player__dashboard :deep(.launchpad-page-header__row) {
+	min-height: 40px;
+}
+
+@media (max-width: 640px) {
+	.kiosk-player__dashboard {
+		padding-inline: 8px;
+	}
 }
 
 .kiosk-player__reconnect {

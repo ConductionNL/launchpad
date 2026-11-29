@@ -857,19 +857,19 @@ class PageController extends Controller {
 	/**
 	 * The app stylesheets a page with this script links, in order.
 	 *
-	 * The workspace and the public page link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
+	 * The workspace, the public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
 	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
 	 * as text from JavaScript: the browser keeps a linked sheet parsed between
 	 * page loads, which took ~30-100 ms off every warm Workspace load.
 	 *
-	 * @param string $script The script, `launchpad-main` or `launchpad-public`.
+	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
 	 *
 	 * @return array<int, string> The stylesheet names under css/.
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main' || $script === 'launchpad-public') {
+		if (in_array(needle: $script, haystack: ['launchpad-main', 'launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
 			return ['nextcloud-vue', 'launchpad'];
 		}
 

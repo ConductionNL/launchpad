@@ -109,5 +109,42 @@ export async function installBundleOverride(
 		})
 	})
 
+	await installKioskStylesheetOverride(context, dir)
+
 	return dir
+}
+
+/** The kiosk screen's page, whose HTML the instance renders. */
+const KIOSK_PAGE = /\/apps\/launchpad\/kiosk\/[A-Za-z0-9]+$/
+
+/**
+ * The kiosk page links the library stylesheet (`templates/kiosk.php`). An
+ * instance running an older template does not, so with the override on the
+ * page gets the link it would have, served from the bundle's sibling `css/`.
+ *
+ * @param {BrowserContext} context The context to route.
+ * @param {string} dir The bundle directory.
+ * @return {Promise<void>}
+ */
+async function installKioskStylesheetOverride(context: BrowserContext, dir: string): Promise<void> {
+	const css = path.join(path.dirname(dir), 'css', 'nextcloud-vue.css')
+	if (!fs.existsSync(css)) {
+		return
+	}
+	await context.route(KIOSK_PAGE, async (route) => {
+		if (route.request().resourceType() !== 'document') {
+			await route.fallback()
+			return
+		}
+		const response = await route.fetch()
+		const html = await response.text()
+		const linked = html.includes('launchpad/css/nextcloud-vue.css')
+		await route.fulfill({
+			response,
+			body: linked ? html : html.replace('</head>', '<link rel="stylesheet" href="/custom_apps/launchpad/css/nextcloud-vue.css?bundle-override"></head>'),
+		})
+	})
+	await context.route('**/custom_apps/launchpad/css/nextcloud-vue.css*', async (route) => {
+		await route.fulfill({ status: 200, contentType: CONTENT_TYPES['.css'], body: fs.readFileSync(css) })
+	})
 }

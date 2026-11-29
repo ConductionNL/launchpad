@@ -45,6 +45,11 @@ class FirstPaintShell {
 	public const KINDS = ['rows', 'lines', 'block', 'tiles', 'counter', 'heading'];
 
 	/**
+	 * The widget types that are one launcher tile (a `tile-<id>` is `tile`).
+	 */
+	public const TILE_TYPES = ['tile', 'app-tile'];
+
+	/**
 	 * The catalogue entries of the current build, by widget type.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -284,6 +289,8 @@ class FirstPaintShell {
 			'prose'       => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
 			'positions'   => $byColumns,
 			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
+			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
+			'tile'        => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.
 			'cell'        => [
 				'x' => (int) ($placement['gridX'] ?? 0),

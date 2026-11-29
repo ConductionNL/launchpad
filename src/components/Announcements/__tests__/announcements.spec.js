@@ -11,7 +11,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import AnnouncementEditorModal, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../modals/AnnouncementEditorModal.vue'
+import AnnouncementDialog, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../dialogs/AnnouncementDialog.vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementsWidget, { readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
 import AnnouncementsWidgetForm from '../../Widgets/Renderers/AnnouncementsWidgetForm.vue'
@@ -71,6 +71,7 @@ const stubs = {
 	NcTextArea: field('nc-text-area'),
 	NcCheckboxRadioSwitch: { props: ['modelValue'], emits: ['update:modelValue'], template: '<label><slot /></label>' },
 	NcModal: { emits: ['close'], template: '<div class="nc-modal-stub"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div class="cn-dialog-stub"><slot /><slot name="footer" /></div>' },
 	AcknowledgementReportModal: { name: 'AcknowledgementReportModal', props: ['open', 'announcementUuid', 'title'], template: '<div class="report-stub" />' },
 }
 const mountWith = (component, props = {}) => mount(component, { props, global: { stubs } })
@@ -352,14 +353,14 @@ describe('NoticeBannerRegion', () => {
 	})
 })
 
-describe('AnnouncementEditorModal', () => {
+describe('AnnouncementDialog', () => {
 	beforeEach(() => {
 		announcementsApi.groups.mockResolvedValue([{ id: 'burgerzaken', displayName: 'Burgerzaken' }])
 		announcementsApi.reach.mockResolvedValue(4)
 	})
 
 	it('refuses a notice without an end time before any call', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { kind: 'notice', title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00' })
 		await wrapper.vm.submit()
 
@@ -369,7 +370,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	it('requires "Show until" for news too, and explains it', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		const input = wrapper.find('[data-test="editor-expires-at"]')
 		expect(input.attributes('required')).toBeDefined()
 		expect(wrapper.text()).toContain('Show until')
@@ -382,7 +383,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('refuses an end time before the publish time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', publishAt: '2099-11-02T08:00', expiresAt: '2099-11-01T17:00' })
 		await wrapper.vm.submit()
 		expect(wrapper.find('[data-test="editor-error"]').text()).toBe('The end time must be after the publish time')
@@ -391,7 +392,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('shows the form and "This is how it looks" side by side, the kind as two choice cards', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 
 		const columns = wrapper.find('.announcement-editor__columns')
@@ -411,7 +412,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('Write a news item: the preview shows the title at once, without saving', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		await wrapper.find('[data-test="editor-title"]').setValue('Nieuwe werkplekken op de 3e verdieping')
 		await wrapper.find('[data-test="editor-body"]').setValue('Vanaf maandag')
@@ -427,7 +428,7 @@ describe('AnnouncementEditorModal', () => {
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('offers the groups and counts the reach again when the target group changes', async () => {
 		announcementsApi.reach.mockResolvedValueOnce(120).mockResolvedValueOnce(42)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.vm.groupOptions).toEqual([{ id: 'burgerzaken', displayName: 'Burgerzaken' }])
 		expect(wrapper.find('[data-test="editor-reach"]').text()).toBe('Reaches 120 people')
@@ -441,7 +442,7 @@ describe('AnnouncementEditorModal', () => {
 	it('keeps the preview working when the groups or reach cannot be loaded', async () => {
 		announcementsApi.groups.mockRejectedValueOnce(new Error('x'))
 		announcementsApi.reach.mockRejectedValueOnce(new Error('y'))
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.vm.groups).toEqual([])
 		expect(wrapper.find('[data-test="editor-reach"]').text()).toBe('Reaches 0 people')
@@ -450,7 +451,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('says only the author sees the preview until the publication time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		expect(wrapper.find('[data-test="editor-preview-note"]').text()).toBe('Only you see this preview until you publish the announcement.')
 		wrapper.vm.form.publishAt = '2099-11-02T08:00'
 		await wrapper.vm.$nextTick()
@@ -458,7 +459,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('names the end time in the preview and reads Schedule for a future publish time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', publishAt: '2099-11-02T08:00', expiresAt: '2099-11-06T17:00' })
 		await wrapper.vm.$nextTick()
 		const until = wrapper.find('[data-test="editor-visible-until"]').text()
@@ -470,7 +471,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('reads Publish when the publish time is empty or past', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', expiresAt: '2099-11-06T17:00' })
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('[data-test="editor-publish"]').text()).toBe('Publish')
@@ -480,7 +481,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('Cancel closes without saving', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(announcementsApi.create).not.toHaveBeenCalled()
@@ -491,7 +492,7 @@ describe('AnnouncementEditorModal', () => {
 		announcementsApi.create.mockResolvedValue({ uuid: 'u1' })
 		announcementsApi.reachFor.mockResolvedValue({ reach: 42, reachesUser: false })
 		announcementsApi.publish.mockResolvedValue({ uuid: 'u1', status: 'published' })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, {
 			kind: 'notice',
 			title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00',
@@ -524,7 +525,7 @@ describe('AnnouncementEditorModal', () => {
 		announcementsApi.create.mockResolvedValue({ uuid: 'u2' })
 		announcementsApi.update.mockResolvedValue({ uuid: 'u2' })
 		announcementsApi.publish.mockRejectedValueOnce({ response: { data: { message: 'The end time has already passed' } } })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		wrapper.vm.form.title = 'Nieuwe werkplekken op de 3e verdieping'
 		wrapper.vm.form.expiresAt = '2099-11-06T17:00'
 		await wrapper.vm.submit()
@@ -541,7 +542,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('does nothing without a title', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		wrapper.vm.form.expiresAt = '2099-11-06T17:00'
 		await wrapper.vm.submit()
 		expect(announcementsApi.create).not.toHaveBeenCalled()
@@ -668,7 +669,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 	it('the form asks for it with a date, and the preview shows the check and "Confirm before"', async () => {
 		announcementsApi.groups.mockResolvedValue([])
 		announcementsApi.reach.mockResolvedValue(4)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.text()).toContain('Ask for read confirmation')
 		expect(wrapper.find('[data-test="editor-confirm-before"]').exists()).toBe(false)
@@ -695,7 +696,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 	it('refuses a confirm-before date that is not after the publish time, before any call', async () => {
 		announcementsApi.groups.mockResolvedValue([])
 		announcementsApi.reach.mockResolvedValue(4)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, {
 			title: 'New procedure',
 			publishAt: '2099-11-02T08:00',
@@ -721,7 +722,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 		announcementsApi.reach.mockResolvedValue(4)
 		announcementsApi.create.mockResolvedValue({ uuid: 'new' })
 		announcementsApi.publish.mockResolvedValue({ uuid: 'new', status: 'published' })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'New procedure', expiresAt: '2099-11-30T17:00', requiresConfirmation: true, confirmBefore: '2099-11-20' })
 		await wrapper.vm.submit()
 

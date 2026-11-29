@@ -98,7 +98,7 @@ async function openPanel(page: Page, names: string[]): Promise<Locator> {
 		waitUntil: 'domcontentloaded',
 		timeout: 60_000,
 	})
-	await adminTab(page, 'operations').click({ timeout: 30_000 })
+	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	const panel = page.locator(PANEL)
 	await expect(panel.locator('[data-test="bulk-ops-table"]')).toBeVisible({
 		timeout: 20_000,

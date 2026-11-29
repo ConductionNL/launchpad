@@ -158,7 +158,12 @@ class PageController extends Controller {
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
 		$activeState = $this->describeActive(active: $active, userId: $userId);
-		$inputs = $this->firstPaintInputs(userId: $userId, visible: $visible, active: $active, state: $activeState) + ['widgets' => $widgets];
+		$bootReads = $this->sources->bootReads?->firstLoad(userId: $userId);
+		$inputs = $this->firstPaintInputs(userId: $userId, visible: $visible, active: $active, state: $activeState) + [
+			'widgets' => $widgets,
+			// The reader's pinned start dashboard, which the header's "opens first" follows.
+			'defaultDashboardUuid' => $bootReads['defaultDashboard']['uuid'] ?? null,
+		];
 
 		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
 
@@ -194,7 +199,7 @@ class PageController extends Controller {
 			->setPinnedCommunities($settings['pinnedCommunities'] ?? [])
 			->setDashboardFirstLoad($inputs['firstLoad'])
 			->setOrgNavigation($this->settings->orgNavigation?->firstLoad(userId: $userId))
-			->setWorkspaceBootReads($this->sources->bootReads?->firstLoad(userId: $userId))
+			->setWorkspaceBootReads($bootReads)
 			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
 			->setWorkspaceApiReads($inputs['apiReads'])
 			->apply();

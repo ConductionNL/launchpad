@@ -1998,8 +1998,8 @@
 			"sharing",
 			"org-navigation",
 			"kiosk",
-			"versioning-audit",
-			"operations",
+			"versions-analytics",
+			"controls",
 			"demo-data",
 			"group-dashboards",
 			"detail-fields",
@@ -2184,6 +2184,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../dialogs/AnnouncementDialog.vue | announcement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../dialogs/CreateGroupDashboardModal.vue | group": {
 		"type": "Object",
 		"required": true,
@@ -2274,6 +2280,29 @@
 		"type": "Object",
 		"required": true,
 		"validator": true
+	},
+	"../../dialogs/MetadataFieldDialog.vue | field": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | saving": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/MetadataFieldDialog.vue | typeName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../dialogs/OfficeFileDialog.vue | open": {
 		"type": "Boolean",
@@ -2411,18 +2440,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../modals/AnnouncementEditorModal.vue | inline": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../modals/AnnouncementEditorModal.vue | announcement": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
 	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",

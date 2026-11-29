@@ -32,7 +32,7 @@ test.describe('analytics retention (REQ-ANLT-009, board LpBeheerAnalyse)', () =>
 
 	test('a value under the minimum is stored as 30 and the card shows it', async ({ page, request }) => {
 		await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
-		await adminTab(page, 'versioning-audit').click()
+		await adminTab(page, 'versions-analytics').click()
 		const card = page.getByTestId('admin-analytics-retention')
 		await expect(card).toBeVisible({ timeout: 15_000 })
 

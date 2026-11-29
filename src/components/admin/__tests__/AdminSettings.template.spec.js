@@ -114,16 +114,16 @@ describe('AdminSettings tab slots', () => {
 	it('draws each tab component in its own slot', async () => {
 		const wrapper = await mountPage()
 		// REQ-ADM-032: Bediening also holds the app catalogue, Groepsdashboards the communities.
-		expect(wrapper.find('[data-slot="tab-operations"] [data-tab="OperationsTab"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="tab-controls"] [data-tab="OperationsTab"]').exists()).toBe(true)
 		expect(wrapper.find('[data-slot="tab-group-dashboards"] [data-tab="GroupDashboardsTab"]').exists()).toBe(true)
 		// Algemeen's cards hold the embeds and the search shortcuts.
-		expect(wrapper.find('[data-slot="default"] [data-section="Embeds"] [data-tab="EmbedsTab"]').exists()).toBe(true)
-		expect(wrapper.find('[data-slot="default"] [data-section="Search shortcuts"] [data-tab="SearchShortcutsTab"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="tab-general"] [data-section="Embeds"] [data-tab="EmbedsTab"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="tab-general"] [data-section="Search shortcuts"] [data-tab="SearchShortcutsTab"]').exists()).toBe(true)
 		const expected = {
 			'tab-templates': 'TemplatesPage',
-			'tab-operations': 'AppCatalogueTab',
+			'tab-controls': 'AppCatalogueTab',
 			'tab-roles-permissions': 'RolesPermissionsTab',
-			'tab-versioning-audit': 'VersioningAuditTab',
+			'tab-versions-analytics': 'VersioningAuditTab',
 			'tab-sharing': 'SharingTab',
 			'tab-kiosk': 'KioskTab',
 			'tab-org-navigation': 'OrgNavigationTab',
@@ -143,14 +143,19 @@ describe('AdminSettings tab slots', () => {
 		// @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md (live check against LpBeheer)
 		const wrapper = await mountPage({ version: '1.2.3' })
 		const attrs = wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$attrs
+		const card = wrapper.findComponent({ name: 'CnVersionInfoCard' })
 
 		// Board: "Ingestelde versie 2.4.0, bijgewerkt", no Application name row, one column.
-		expect(attrs.appVersion).toBe('1.2.3')
-		expect(attrs.configuredVersion).toBe('1.2.3')
-		expect(attrs.isUpToDate).toBe(true)
-		expect(attrs.inlineUpToDate).not.toBe(false)
-		expect(attrs.showUpdateButton).toBe(true)
-		expect(attrs.showAppName).toBe(false)
+		// The card is General's own, inside its tabpanel (D8), not the shell's.
+		expect(attrs.showVersionCard).toBe(false)
+		expect(wrapper.find('[data-slot="tab-general"] [data-testid="admin-version-card"]').exists()).toBe(true)
+		expect(card.props('appVersion')).toBe('1.2.3')
+		expect(card.props('configuredVersion')).toBe('1.2.3')
+		expect(card.props('isUpToDate')).toBe(true)
+		expect(card.props('inlineUpToDate')).not.toBe(false)
+		expect(card.props('showAppName')).toBe(false)
+		expect(card.props('compact')).not.toBe(false)
+		expect(wrapper.find('[data-testid="admin-version-support"]').text()).toContain('support@conduction.nl')
 		expect(attrs.sectionColumns).toBe(1)
 	})
 
@@ -163,15 +168,15 @@ describe('AdminSettings tab slots', () => {
 		expect(wrapper.findComponent({ name: 'OrgNavigationTab' }).props('groups')).toEqual(['admin', 'staff'])
 	})
 
-	it('follows the tab the shell reports and drops the General cards elsewhere', async () => {
+	it('follows the tab the shell reports, General\'s cards living in General\'s panel', async () => {
 		const wrapper = await mountPage()
-		expect(wrapper.find('[data-section="Default settings"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="tab-general"] [data-section="Default settings"]').exists()).toBe(true)
+		expect(wrapper.find('[data-slot="default"]').exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$emit('tabChange', 'kiosk')
 		await flushPromises()
 
 		expect(wrapper.vm.activeTab).toBe('kiosk')
-		expect(wrapper.find('[data-section="Default settings"]').exists()).toBe(false)
 	})
 })
 

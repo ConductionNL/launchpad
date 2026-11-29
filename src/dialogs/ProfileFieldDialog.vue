@@ -28,6 +28,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import ProfileFieldForm from '../components/admin/ProfileFieldForm.vue'
+import { FIELD_DIALOG_PROPS } from './fieldDialogProps.js'
 
 /**
  * ProfileFieldDialog — edits one profile field in the dialog shell. The tab
@@ -42,23 +43,7 @@ export default {
 	components: { CnDialog, ProfileFieldForm },
 
 	props: {
-		/** The field as it is stored. */
-		field: {
-			type: Object,
-			required: true,
-		},
-
-		/** Whether the tab is storing the change. */
-		saving: {
-			type: Boolean,
-			default: false,
-		},
-
-		/** The message of a failed save. */
-		error: {
-			type: String,
-			default: '',
-		},
+		...FIELD_DIALOG_PROPS,
 	},
 
 	emits: ['save', 'close'],

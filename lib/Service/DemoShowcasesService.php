@@ -95,6 +95,21 @@ class DemoShowcasesService {
 		'horizon-labs',
 		'van-der-berg',
 		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
+		'zuiddrecht-management',
+	];
+
+	/**
+	 * The showcases the setup wizard offers as its sample cards, in the
+	 * order board `launchpad/LpInstellen` draws them (REQ-DEMO-012). The
+	 * list endpoint puts them first, flagged `wizardSample`; every other
+	 * showcase stays in the Demo data tab only.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WIZARD_SAMPLE_IDS = [
+		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
 		'zuiddrecht-management',
 	];
 
@@ -123,6 +138,15 @@ class DemoShowcasesService {
 	private readonly PlacementPayloadHydrator $placementHydrator;
 
 	/**
+	 * The listing's order, texts in the reader's language and archive
+	 * counts (REQ-DEMO-002, REQ-DEMO-012). Stateless, built here like the
+	 * hydrator above.
+	 *
+	 * @var ShowcaseListing
+	 */
+	private readonly ShowcaseListing $listing;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ShowcaseStores   $stores The dashboard and placement mappers, the database and the lock provider.
@@ -137,6 +161,7 @@ class DemoShowcasesService {
 		private readonly ?CatalogueService $catalogue = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
+		$this->listing = new ShowcaseListing();
 	}//end __construct()
 
 	/**
@@ -176,16 +201,20 @@ class DemoShowcasesService {
 	 * List every bundled showcase with installation status.
 	 *
 	 * Iterates the manifest set rather than scanning the directory so
-	 * the returned list is stable and predictable for the admin UI.
+	 * the returned list is stable and predictable for the admin UI. The
+	 * wizard samples come first, in their drawn order (REQ-DEMO-012).
+	 *
+	 * @param string|null $language The reader's language for the names and
+	 *                              descriptions, null for the manifest's own.
 	 *
 	 * @return array<int, array<string, mixed>> Showcase descriptors.
 	 *
-	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	public function getAvailableShowcases(): array {
+	public function getAvailableShowcases(?string $language=null): array {
 		$result = [];
-		foreach (self::BUNDLED_IDS as $id) {
-			$descriptor = $this->describeShowcase(showcaseId: $id);
+		foreach ($this->listing->order(bundled: self::BUNDLED_IDS, samples: self::WIZARD_SAMPLE_IDS) as $id) {
+			$descriptor = $this->describeShowcase(showcaseId: $id, language: $language);
 			if ($descriptor === null) {
 				continue;
 			}
@@ -203,20 +232,21 @@ class DemoShowcasesService {
 	 * caller can skip the entry without surfacing partial data
 	 * (REQ-DEMO-001 invalid-ZIP scenario).
 	 *
-	 * @param string $showcaseId The showcase ID.
+	 * @param string      $showcaseId The showcase ID.
+	 * @param string|null $language   The reader's language, null for the manifest's own texts.
 	 *
 	 * @return array<string, mixed>|null The descriptor, or `null` when
 	 *                                   the ZIP is missing/malformed.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	public function describeShowcase(string $showcaseId): ?array {
+	public function describeShowcase(string $showcaseId, ?string $language=null): ?array {
 		$manifest = $this->readShowcaseManifest(showcaseId: $showcaseId);
 		if ($manifest === null) {
 			return null;
 		}
 
-		return $this->descriptorFor(showcaseId: $showcaseId, manifest: $manifest);
+		return $this->descriptorFor(showcaseId: $showcaseId, manifest: $manifest, language: $language);
 	}//end describeShowcase()
 
 	/**
@@ -241,18 +271,26 @@ class DemoShowcasesService {
 	 *
 	 * @param string               $showcaseId The showcase ID.
 	 * @param array<string, mixed> $manifest   The decoded manifest.
+	 * @param string|null          $language   The reader's language, null for the manifest's own texts.
 	 *
 	 * @return array<string, mixed> The descriptor.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	private function descriptorFor(string $showcaseId, array $manifest): array {
+	private function descriptorFor(string $showcaseId, array $manifest, ?string $language): array {
 		$installedUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
+		$texts = $this->listing->texts(manifest: $manifest, fallbackName: $showcaseId, language: $language);
+		$counts = $this->listing->counts(zipPath: $this->getZipPath(showcaseId: $showcaseId));
 
 		return [
 			'id' => $showcaseId,
-			'name' => (string)($manifest['showcaseName'] ?? $showcaseId),
-			'description' => (string)($manifest['showcaseDescription'] ?? ''),
+			'name' => $texts['name'],
+			'description' => $texts['description'],
 			'language' => (string)($manifest['showcaseLanguage'] ?? 'nl'),
 			'thumbnailUrl' => $this->thumbnailUrl(showcaseId: $showcaseId),
+			'dashboardCount' => $counts['dashboardCount'],
+			'widgetCount' => $counts['widgetCount'],
+			'wizardSample' => in_array(needle: $showcaseId, haystack: self::WIZARD_SAMPLE_IDS, strict: true),
 			'isInstalled' => $installedUuid !== '',
 			'installedDashboardUuid' => $this->installedDashboardUuid(installedUuid: $installedUuid),
 		];

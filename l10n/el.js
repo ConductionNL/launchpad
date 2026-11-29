@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Έκδοση της {date}",
     "What changed" : "Τι άλλαξε",
     "When is the widget visible?" : "Πότε είναι ορατό το widget;",
-    "Check for one person whether the rules do what you mean, before you save." : "Ελέγξτε για ένα άτομο αν οι κανόνες κάνουν αυτό που θέλετε, πριν αποθηκεύσετε."
+    "Check for one person whether the rules do what you mean, before you save." : "Ελέγξτε για ένα άτομο αν οι κανόνες κάνουν αυτό που θέλετε, πριν αποθηκεύσετε.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Επιλέξτε παραδείγματα για να δείτε πώς λειτουργεί το Launchpad. Μπορείτε να τα διαγράψετε αργότερα στην καρτέλα Δεδομένα επίδειξης.",
+    "The samples could not be loaded." : "Δεν ήταν δυνατή η φόρτωση των παραδειγμάτων.",
+    "Loaded" : "Φορτώθηκε",
+    "Load" : "Φόρτωση",
+    "This sample could not be loaded. Try again." : "Δεν ήταν δυνατή η φόρτωση αυτού του παραδείγματος. Δοκιμάστε ξανά.",
+    "_%n widget_::_%n widgets_" : ["%n γραφικό στοιχείο", "%n γραφικά στοιχεία"]
 },
 "nplurals=2; plural=(n != 1);"
 );

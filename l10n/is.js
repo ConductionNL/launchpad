@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Útgáfa frá {date}",
     "What changed" : "Hvað breyttist",
     "When is the widget visible?" : "Hvenær er græjan sýnileg?",
-    "Check for one person whether the rules do what you mean, before you save." : "Athugaðu fyrir einn einstakling hvort reglurnar geri það sem þú ætlar, áður en þú vistar."
+    "Check for one person whether the rules do what you mean, before you save." : "Athugaðu fyrir einn einstakling hvort reglurnar geri það sem þú ætlar, áður en þú vistar.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Veldu sýnidæmi til að sjá hvernig Launchpad virkar. Þú getur eytt þeim síðar í flipanum Sýnigögn.",
+    "The samples could not be loaded." : "Ekki tókst að hlaða sýnidæmunum.",
+    "Loaded" : "Hlaðið",
+    "Load" : "Hlaða",
+    "This sample could not be loaded. Try again." : "Ekki tókst að hlaða þessu sýnidæmi. Reyndu aftur.",
+    "_%n widget_::_%n widgets_" : ["%n viðmótshluti", "%n viðmótshlutar"]
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

@@ -1951,6 +1951,12 @@
         "Version of {date}": "Versioon {date}",
         "What changed": "Mis muutus",
         "When is the widget visible?": "Millal vidin nähtav on?",
-        "Check for one person whether the rules do what you mean, before you save.": "Kontrolli ühe inimese puhul, kas reeglid teevad seda, mida mõtled, enne salvestamist."
+        "Check for one person whether the rules do what you mean, before you save.": "Kontrolli ühe inimese puhul, kas reeglid teevad seda, mida mõtled, enne salvestamist.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Vali näidised, et näha, kuidas Launchpad töötab. Saad need hiljem vahekaardil Demoandmed kustutada.",
+        "The samples could not be loaded." : "Näidiseid ei õnnestunud laadida.",
+        "Loaded" : "Laaditud",
+        "Load" : "Laadi",
+        "This sample could not be loaded. Try again." : "Seda näidist ei õnnestunud laadida. Proovi uuesti.",
+        "_%n widget_::_%n widgets_" : ["%n vidin", "%n vidinat"]
     }
 }

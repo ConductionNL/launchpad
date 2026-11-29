@@ -3,7 +3,7 @@
 /**
  * ShowcaseTools
  *
- * The demo showcase service and the logger of the showcase admin API.
+ * The demo showcase service, the logger and the reader's language of the showcase admin API.
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller
@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -37,10 +38,13 @@ class ShowcaseTools {
 	 *
 	 * @param DemoShowcasesService $showcasesSvc Showcase service.
 	 * @param LoggerInterface      $logger PSR-3 logger.
+	 * @param IFactory|null        $l10nFactory Resolves the reader's language for the showcase names
+	 *                                          and descriptions (REQ-DEMO-012); null lists the manifests' own.
 	 */
 	public function __construct(
 		public readonly DemoShowcasesService $showcasesSvc,
 		public readonly LoggerInterface $logger,
+		public readonly ?IFactory $l10nFactory=null,
 	) {
 	}//end __construct()
 }//end class

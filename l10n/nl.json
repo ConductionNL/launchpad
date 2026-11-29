@@ -3171,6 +3171,12 @@
         "Roles": "Rollen",
         "Search for a widget": "Zoek een widget",
         "With the widget's icon and a miniature as it lands on the dashboard": "Met het pictogram van de widget en een miniatuur zoals hij op het dashboard komt",
-        "Widgets another app provides, drawn with that app's data": "Widgets die een andere app levert, getekend met de gegevens van die app"
+        "Widgets another app provides, drawn with that app's data": "Widgets die een andere app levert, getekend met de gegevens van die app",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.": "Kies voorbeelden om te zien hoe Launchpad werkt. Je kunt ze later verwijderen op het tabblad Demodata.",
+        "The samples could not be loaded.": "De voorbeelden konden niet worden geladen.",
+        "Loaded": "Geladen",
+        "Load": "Laden",
+        "This sample could not be loaded. Try again.": "Dit voorbeeld kon niet worden geladen. Probeer het opnieuw.",
+        "_%n widget_::_%n widgets_": ["%n widget", "%n widgets"]
     }
 }

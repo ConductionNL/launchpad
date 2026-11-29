@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Versioni i {date}",
     "What changed" : "Çfarë ndryshoi",
     "When is the widget visible?" : "Kur është i dukshëm widget-i?",
-    "Check for one person whether the rules do what you mean, before you save." : "Kontrolloni për një person nëse rregullat bëjnë atë që doni, para se të ruani."
+    "Check for one person whether the rules do what you mean, before you save." : "Kontrolloni për një person nëse rregullat bëjnë atë që doni, para se të ruani.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Zgjidh shembuj për të parë si funksionon Launchpad. Mund t'i fshish më vonë te skeda Të dhëna demo.",
+    "The samples could not be loaded." : "Shembujt nuk u ngarkuan dot.",
+    "Loaded" : "U ngarkua",
+    "Load" : "Ngarko",
+    "This sample could not be loaded. Try again." : "Ky shembull nuk u ngarkua dot. Provo përsëri.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widget-e"]
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -29,6 +29,7 @@ use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\L10N\IFactory;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -104,6 +105,34 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 		$response = $this->controller->index();
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertCount(expectedCount: 1, haystack: $response->getData());
+	}
+
+	/**
+	 * The list is in the reader's language (REQ-DEMO-012).
+	 *
+	 * @return void
+	 */
+	public function testIndexListsInTheReadersLanguage(): void {
+		$this->loginAsAdmin();
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturn('en');
+		$this->service->expects($this->once())
+			->method('getAvailableShowcases')
+			->with('en')
+			->willReturn([]);
+		$guard = new RequestGuard(
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+		);
+		$controller = new AdminDemoShowcasesController(
+			request: $this->request,
+			showcases: new ShowcaseTools(showcasesSvc: $this->service, logger: new NullLogger(), l10nFactory: $factory),
+			guard: $guard,
+			responseHelper: new ResponseHelper(logger: new NullLogger()),
+		);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $controller->index()->getStatus());
 	}
 
 	public function testInstallReturns201OnFreshInstall(): void {

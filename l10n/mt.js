@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Verżjoni tal-{date}",
     "What changed" : "X'inbidel",
     "When is the widget visible?" : "Meta jidher il-widget?",
-    "Check for one person whether the rules do what you mean, before you save." : "Iċċekkja għal persuna waħda jekk ir-regoli jagħmlux dak li trid, qabel ma tissejvja."
+    "Check for one person whether the rules do what you mean, before you save." : "Iċċekkja għal persuna waħda jekk ir-regoli jagħmlux dak li trid, qabel ma tissejvja.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Agħżel kampjuni biex tara kif jaħdem Launchpad. Tista' tħassarhom aktar tard fit-tab Data tad-demo.",
+    "The samples could not be loaded." : "Il-kampjuni ma setgħux jitgħabbew.",
+    "Loaded" : "Mgħobbi",
+    "Load" : "Għabbi",
+    "This sample could not be loaded. Try again." : "Dan il-kampjun ma setax jitgħabba. Erġa' pprova.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets", "%n widgets", "%n widgets"]
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

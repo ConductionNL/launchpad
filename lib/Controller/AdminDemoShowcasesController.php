@@ -74,6 +74,7 @@ class AdminDemoShowcasesController extends Controller {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function index(): JSONResponse {
@@ -83,7 +84,9 @@ class AdminDemoShowcasesController extends Controller {
 		}
 
 		return $this->responseHelper->success(
-			data: $this->showcases->showcasesSvc->getAvailableShowcases()
+			data: $this->showcases->showcasesSvc->getAvailableShowcases(
+				language: $this->showcases->l10nFactory?->findLanguage(Application::APP_ID)
+			)
 		);
 	}//end index()
 

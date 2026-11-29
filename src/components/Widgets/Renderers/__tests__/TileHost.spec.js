@@ -81,7 +81,7 @@ describe('TileHost', () => {
 		expect(wrapper.findComponent({ name: 'CnDashTileWidget' }).props('content')).toEqual({ ...content, textColor: '#000000' })
 	})
 
-	// @spec openspec/changes/my-apps-single-tiles/specs/default-widget-bundle/spec.md
+	// @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	it('marks an icon-only link tile and keeps its name as the tooltip', () => {
 		const content = { title: 'Conduction', linkType: 'url', linkValue: 'https://conduction.nl', iconOnly: true }
 		const wrapper = mount(TileHost, { props: { content, placement: { id: 5 } } })

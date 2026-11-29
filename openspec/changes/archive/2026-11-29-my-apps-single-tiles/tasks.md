@@ -8,5 +8,8 @@
       on the first tile, added widgets kept. Verify: `tests/Unit/Repair/UnpackMyAppsWellTest.php`.
 - [x] 4. e2e: `tests/e2e/start-page.spec.ts`, the "My apps" tiles are separate widgets on one row and the start page
       holds no well.
-- [ ] 5. Live check against board LpVandaag after deploy, then archive and sync the delta into
+- [x] 5. Live check against board LpVandaag after deploy, then archive and sync the delta into
       `openspec/specs/default-widget-bundle/spec.md`.
+      Done 29 Nov (help-launchpad-1, launchpad#2599) on NC 34 + MariaDB: "My apps" single 1x2 app tiles, no well;
+      "Working together" brought to the board too (square icon-only brand tiles, the delta's "each over one row of
+      square tiles"); start-page e2e 3/3.

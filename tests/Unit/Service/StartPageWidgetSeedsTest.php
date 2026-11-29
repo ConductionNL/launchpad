@@ -89,7 +89,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/my-apps-single-tiles/specs/default-widget-bundle/spec.md
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	public function testWorkingTogetherIsOneRowOfSquareTiles(): void {
 		$tiles = array_slice($this->seeds(), 18);

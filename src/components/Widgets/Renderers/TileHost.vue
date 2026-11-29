@@ -126,7 +126,7 @@ export default {
 		 * square cell has no room for the name.
 		 *
 		 * @return {boolean} True when the content asks for icon only.
-		 * @spec openspec/changes/my-apps-single-tiles/specs/default-widget-bundle/spec.md
+		 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 		 */
 		isIconOnly() {
 			return this.tileContent.iconOnly === true

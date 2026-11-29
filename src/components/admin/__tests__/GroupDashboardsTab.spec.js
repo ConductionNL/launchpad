@@ -112,6 +112,17 @@ describe('GroupDashboardsTab', () => {
 		).toBe(true)
 	})
 
+	it('filters the table by group name, and says when nothing matches (board LpBeheerGroepsdashboards)', async () => {
+		const wrapper = await mountTab()
+		wrapper.vm.filter = 'adm'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="group-dashboards-row-admins"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="group-dashboards-row-default"]').exists()).toBe(false)
+		wrapper.vm.filter = 'nothing like it'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="group-dashboards-filter-empty"]').exists()).toBe(true)
+	})
+
 	it('renders a count badge per group from the store', async () => {
 		const wrapper = await mountTab()
 		const badge = wrapper.find('[data-test="group-dashboards-count-admins"]')

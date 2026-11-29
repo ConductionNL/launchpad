@@ -89,7 +89,6 @@ class ActionAuthBaselineTest extends TestCase {
 	private const BASELINE_ACTIONS = [
 		// REQ-ONAV-002: the organisation menu, filtered by the reader's groups.
 		'admin-org-navigation.get-org-navigation',
-		'admin-org-navigation.get-position',
 		'dashboard.list',
 		'dashboard.visible',
 		// REQ-PPL-015: listing people follows the user-enumeration settings.

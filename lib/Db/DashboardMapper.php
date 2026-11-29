@@ -671,6 +671,23 @@ class DashboardMapper extends QBMapper {
 	}//end findDueScheduled()
 
 	/**
+	 * Find every dashboard that points at a scheduled version, for the eager
+	 * go-live of scheduled drafts (publication-is-a-version REQ-PUB-004).
+	 *
+	 * @return Dashboard[] The dashboards with a scheduled version.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function findWithScheduledVersion(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(from: $this->getTableName())
+			->where($qb->expr()->isNotNull(x: 'scheduled_version_id'));
+
+		return $this->findEntities(query: $qb);
+	}//end findWithScheduledVersion()
+
+	/**
 	 * Flip one due scheduled dashboard to published, only while it is
 	 * still scheduled, so two requests surfacing it at once cannot both
 	 * claim it. The entity carries the `publishedAt` and `updatedAt` to

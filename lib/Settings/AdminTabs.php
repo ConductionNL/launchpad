@@ -45,7 +45,7 @@ final class AdminTabs {
 
 	/**
 	 * The thirteen tabs, in the boards' order: General, Announcements,
-	 * Templates, Roles and rights, Sharing, Organisation menu, Kiosk, Versions
+	 * Templates, Roles and rights, Sharing, Security, Kiosk, Versions
 	 * and analytics, Controls, Demo data, Group dashboards, Detail fields,
 	 * Profile fields.
 	 */
@@ -56,7 +56,6 @@ final class AdminTabs {
 		'roles-permissions',
 		'sharing',
 		'security',
-		'org-navigation',
 		'kiosk',
 		'versions-analytics',
 		'controls',
@@ -74,6 +73,7 @@ final class AdminTabs {
 		'search-shortcuts' => 'general',
 		'communities'      => 'group-dashboards',
 		'app-catalogue'    => 'security',
+		'org-navigation'   => 'general',
 	];
 
 	/**

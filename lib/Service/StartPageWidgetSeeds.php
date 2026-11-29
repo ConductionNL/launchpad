@@ -4,9 +4,9 @@
  * StartPageWidgetSeeds
  *
  * The widgets of the organisation's start page, as board LpVandaag draws it:
- * the greeting with the weather, what needs attention today, the working day
- * (mail, calendar, where you left off), news and colleagues, and the
- * tiles.
+ * the welcome banner with the organisation's tiles and the weather, what
+ * needs attention today, the working day (mail, calendar, where you left
+ * off), news and colleagues, and the app tiles.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
@@ -56,6 +56,21 @@ final class StartPageWidgetSeeds {
 	public const MY_APPS_COUNT = 6;
 
 	/**
+	 * The columns of the welcome banner; the brand tiles and the weather fill
+	 * the rest of its row.
+	 *
+	 * @var int
+	 */
+	public const BANNER_WIDTH = 7;
+
+	/**
+	 * How many brand tiles stand beside the welcome banner.
+	 *
+	 * @var int
+	 */
+	public const BRAND_TILE_COUNT = 3;
+
+	/**
 	 * The start page seeds on a 12-column grid, in sort order.
 	 *
 	 * @param IL10N                            $l10n       Translates the titles into the instance language.
@@ -69,10 +84,10 @@ final class StartPageWidgetSeeds {
 	public static function seeds(IL10N $l10n, array $brandTiles, ?array $appIds=null): array {
 		$appIds ??= self::myApps();
 		$seeds = array_merge(
-			self::today(l10n: $l10n),
+			self::today(l10n: $l10n, brandTiles: $brandTiles),
 			self::workingDay(l10n: $l10n),
 			self::newsAndColleagues(l10n: $l10n),
-			self::apps(l10n: $l10n, brandTiles: $brandTiles, appIds: $appIds)
+			self::apps(l10n: $l10n, appIds: $appIds)
 		);
 		foreach (array_keys($seeds) as $order) {
 			$seeds[$order]['sortOrder'] = $order;
@@ -82,32 +97,85 @@ final class StartPageWidgetSeeds {
 	}//end seeds()
 
 	/**
-	 * The greeting with the weather, then what needs attention today.
+	 * The content of the welcome banner (board LpIntranet's "Welkom"): the
+	 * organisation as kicker, the greeting, and the date and week as its line.
 	 *
-	 * @param IL10N $l10n Translates the titles.
+	 * @param IL10N $l10n Translates the title.
+	 *
+	 * @return array<string, mixed> The header content.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	public static function welcomeBanner(IL10N $l10n): array {
+		return [
+			'title' => $l10n->t('Today'),
+			'banner' => true,
+			'greeting' => true,
+			'showDate' => true,
+			'showWeek' => true,
+		];
+	}//end welcomeBanner()
+
+	/**
+	 * The welcome banner with the brand tiles and the weather in its row, then
+	 * what needs attention today.
+	 *
+	 * @param IL10N                            $l10n       Translates the titles.
+	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function today(IL10N $l10n): array {
-		return [
-			self::widget(type: 'header', grid: [0, 0, 10, 2], content: [
-				'title' => $l10n->t('Today'),
-				'greeting' => true,
-				'showDate' => true,
-				'showWeek' => true,
-				'greetingLine' => true,
-			]),
-			self::widget(type: 'weather', grid: [10, 0, 2, 2], content: ['location' => '', 'showActions' => false]),
-			self::widget(type: 'attention', grid: [0, 2, 12, 3], content: [
-				'title' => $l10n->t('First thing today'),
-				'layout' => 'columns',
-				'columns' => 2,
-				'limit' => 2,
-				'showActions' => false,
-				'itemCards' => true,
-			]),
-		];
+	private static function today(IL10N $l10n, array $brandTiles): array {
+		return array_merge(
+			[self::widget(type: 'header', grid: [0, 0, self::BANNER_WIDTH, 2], content: self::welcomeBanner(l10n: $l10n))],
+			self::brandTiles(brandTiles: $brandTiles),
+			[
+				self::widget(type: 'weather', grid: [10, 0, 2, 2], content: ['location' => '', 'showActions' => false]),
+				self::widget(type: 'attention', grid: [0, 2, 12, 3], content: [
+					'title' => $l10n->t('First thing today'),
+					'layout' => 'columns',
+					'columns' => 2,
+					'limit' => 2,
+					'showActions' => false,
+					'itemCards' => true,
+				]),
+			]
+		);
 	}//end today()
+
+	/**
+	 * The brand tiles beside the welcome banner: square single-cell icon
+	 * tiles, each its own widget, like the app tiles (board LpVandaag).
+	 *
+	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
+	 *
+	 * @return array<int, array<string, mixed>> The seeds.
+	 */
+	private static function brandTiles(array $brandTiles): array {
+		$seeds  = [];
+		$column = self::BANNER_WIDTH;
+		foreach ($brandTiles as $brand) {
+			if (($brand['tile'] ?? null) === null || count($seeds) >= self::BRAND_TILE_COUNT) {
+				continue;
+			}
+
+			$seeds[] = [
+				'widgetId' => 'tile',
+				'gridX' => $column,
+				'gridY' => 0,
+				'gridWidth' => MyAppsTiles::TILE_WIDTH,
+				'gridHeight' => MyAppsTiles::TILE_HEIGHT,
+				'sortOrder' => 0,
+				// Icon only: a single cell has no room for the name, which stays
+				// the tooltip and accessible name (REQ-ICT-001).
+				'content' => ['iconOnly' => true],
+				'tile' => $brand['tile'],
+			];
+			$column += MyAppsTiles::TILE_WIDTH;
+		}
+
+		return $seeds;
+	}//end brandTiles()
 
 	/**
 	 * The working day: unread mail, today's calendar and recent work.
@@ -184,50 +252,19 @@ final class StartPageWidgetSeeds {
 	}//end myApps()
 
 	/**
-	 * The app tiles beside the organisation's brand tiles: two rows of square
-	 * single-cell tiles, each its own widget (board LpVandaag).
+	 * The app tiles: one row of square single-cell tiles, each its own widget
+	 * (board LpVandaag).
 	 *
-	 * @param IL10N                            $l10n       Translates the titles.
-	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
-	 * @param array<int, string>               $appIds     The apps of "My apps".
+	 * @param IL10N              $l10n   Translates the titles.
+	 * @param array<int, string> $appIds The apps of "My apps".
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function apps(IL10N $l10n, array $brandTiles, array $appIds): array {
-		$seeds = array_merge(
-			[
-				self::heading(grid: [0, 19, 6, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app')),
-				self::heading(grid: [6, 19, 6, 1], title: $l10n->t('Working together'), description: $l10n->t('The organisation\'s tiles')),
-			],
+	private static function apps(IL10N $l10n, array $appIds): array {
+		return array_merge(
+			[self::heading(grid: [0, 19, 12, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app'))],
 			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 20)
 		);
-
-		// "Working together" is drawn like "My apps": one row of square
-		// single-cell icon tiles, each its own widget (board LpVandaag), so the
-		// brand tiles take the app tiles' size, one per column, at most six.
-		$column = 6;
-		foreach ($brandTiles as $brand) {
-			if (($brand['tile'] ?? null) === null || $column > 11) {
-				continue;
-			}
-
-			$seeds[] = [
-				'widgetId' => 'tile',
-				'gridX' => $column,
-				'gridY' => 20,
-				'gridWidth' => MyAppsTiles::TILE_WIDTH,
-				'gridHeight' => MyAppsTiles::TILE_HEIGHT,
-				'sortOrder' => 0,
-				// Icon only, like the app tiles beside them: a single cell has no
-				// room for the name, which stays the tooltip and accessible name
-				// (REQ-ICT-001).
-				'content' => ['iconOnly' => true],
-				'tile' => $brand['tile'],
-			];
-			$column += MyAppsTiles::TILE_WIDTH;
-		}
-
-		return $seeds;
 	}//end apps()
 
 	/**

@@ -10,7 +10,7 @@
 		     columns (board LpBeheerAlgemeen). The shell's own `look` switches
 		     the board look on. The page sits in Nextcloud's settings
 		     framework (`/settings/admin/launchpad`, REQ-ADM-032); the open
-		     tab is the URL fragment, which AdminRoot keeps, not `?tab=`.
+		     tab is the URL fragment, which the shell keeps (`tabInFragment`).
 		     The version card comes first on General (Restart setup, Tour).
 		     Board LpBeheerAlgemeen: one column of cards, and the card reads
 		     "Configured version <v>, up to date" without an application-name
@@ -25,57 +25,16 @@
 			docUrl="https://launchpad.conduction.nl/docs/intro"
 			:breadcrumbs="breadcrumbs"
 			:breadcrumbNote="breadcrumbNote"
-			:showVersionCard="showsVersionCard"
-			:appVersion="appVersion"
-			:configuredVersion="appVersion"
-			:isUpToDate="true"
-			inlineUpToDate
+			:showVersionCard="false"
 			compact
-			:showAppName="false"
 			:sectionColumns="1"
 			:showReimport="false"
 			:showUpdateButton="true"
 			:tabs="beheerTabs"
 			tabsVariant="underline"
-			tabQueryKey=""
+			tabInFragment
 			lazyTabs
 			@tabChange="onTabChange">
-			<!-- Board LpBeheerAlgemeen draws the Nextcloud version among the facts. -->
-			<template v-if="nextcloudVersion" #version-items>
-				<div class="cn-version-info__item" data-testid="admin-version-nextcloud">
-					<span class="cn-version-info__label">{{ t('launchpad', 'Nextcloud') }}</span>
-					<span class="cn-version-info__value">{{ nextcloudVersion }}</span>
-				</div>
-			</template>
-			<!-- REQ-ADM-032: the version card's own actions: Restart setup, the
-			     admin tour and the documentation, with what a restart does
-			     under them (board LpBeheerAlgemeen). -->
-			<template #actions>
-				<NcButton
-					variant="secondary"
-					data-testid="admin-version-restart-setup"
-					@click="openWizard">
-					{{ t('launchpad', 'Restart setup') }}
-				</NcButton>
-				<NcButton
-					v-if="adminTour"
-					variant="secondary"
-					data-testid="admin-version-tour"
-					@click="startAdminTour">
-					{{ t('launchpad', 'Admin tour') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					href="https://launchpad.conduction.nl/docs/intro"
-					target="_blank"
-					rel="noopener noreferrer"
-					data-testid="admin-version-documentation">
-					{{ t('launchpad', 'Documentation') }}
-				</NcButton>
-				<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
-					{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
-				</p>
-			</template>
 			<!-- REQ-ADM-034: the Announcements tab, the one a delegated
 			     announcements manager holds. -->
 			<template #tab-announcements>
@@ -84,10 +43,65 @@
 			<!-- Each tab draws its own content in the shell's `tab-<id>` slot.
 			     With `lazyTabs` the shell mounts only the open tab's slot: it
 			     fetches fresh on each visit, and the page does not load all
-			     tabs at once. Algemeen's panel
-			     holds the setup wizard banner (REQ-WIZ-001); its cards are the
-			     shell's default slot, which shows on the first tab only. -->
+			     tabs at once. General's panel holds, like every other tab's,
+			     all of its content: the version card, the setup wizard banner
+			     (REQ-WIZ-001) and its cards (board LpBeheerAlgemeen). -->
 			<template #tab-general>
+				<CnVersionInfoCard
+					v-if="showsVersionCard"
+					appName="Launchpad"
+					look="board"
+					:appVersion="appVersion"
+					:configuredVersion="appVersion"
+					:isUpToDate="true"
+					:description="t('launchpad', 'About this Launchpad installation.')"
+					:showAppName="false"
+					inlineUpToDate
+					compact
+					data-testid="admin-version-card">
+					<!-- REQ-ADM-032: the version card's own actions: Restart setup, the
+					     admin tour and the documentation, with what a restart does
+					     under them (board LpBeheerAlgemeen). -->
+					<template #actions>
+						<NcButton
+							variant="secondary"
+							data-testid="admin-version-restart-setup"
+							@click="openWizard">
+							{{ t('launchpad', 'Restart setup') }}
+						</NcButton>
+						<NcButton
+							v-if="adminTour"
+							variant="secondary"
+							data-testid="admin-version-tour"
+							@click="startAdminTour">
+							{{ t('launchpad', 'Admin tour') }}
+						</NcButton>
+						<NcButton
+							variant="secondary"
+							href="https://launchpad.conduction.nl/docs/intro"
+							target="_blank"
+							rel="noopener noreferrer"
+							data-testid="admin-version-documentation">
+							{{ t('launchpad', 'Documentation') }}
+						</NcButton>
+						<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
+							{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
+						</p>
+					</template>
+					<!-- Board LpBeheerAlgemeen: support and the Nextcloud version among the facts. -->
+					<template #additional-items>
+						<div class="cn-version-info__item" data-testid="admin-version-support">
+							<span class="cn-version-info__label">{{ t('launchpad', 'Support') }}</span>
+							<span class="cn-version-info__value">
+								<a href="mailto:support@conduction.nl">support@conduction.nl</a>, {{ t('launchpad', 'for an SLA') }} <a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
+							</span>
+						</div>
+						<div v-if="nextcloudVersion" class="cn-version-info__item" data-testid="admin-version-nextcloud">
+							<span class="cn-version-info__label">{{ t('launchpad', 'Nextcloud') }}</span>
+							<span class="cn-version-info__value">{{ nextcloudVersion }}</span>
+						</div>
+					</template>
+				</CnVersionInfoCard>
 				<div
 					v-if="wizardState && !wizardState.complete"
 					class="launchpad-admin__wizard-banner"
@@ -113,55 +127,9 @@
 				<!-- A completed setup re-runs from the version card's Restart
 				     setup (REQ-WIZ-011); board LpBeheerAlgemeen draws no second
 				     button above the card. -->
-			</template>
-			<template #tab-templates>
-				<TemplatesPage />
-			</template>
-			<template #tab-operations>
-				<OperationsTab />
-				<!-- REQ-ADM-032: the app catalogue is a section of Bediening. -->
-				<div class="launchpad-admin__folded" data-admin-section="app-catalogue">
-					<AppCatalogueTab :groups="injectedAllGroups" />
-				</div>
-			</template>
-			<template #tab-roles-permissions>
-				<RolesPermissionsTab />
-			</template>
-			<template #tab-versioning-audit>
-				<VersioningAuditTab />
-			</template>
-			<template #tab-sharing>
-				<SharingTab
-					:groups="injectedAllGroups"
-					:configuredGroups="configuredGroups" />
-			</template>
-			<template #tab-kiosk>
-				<KioskTab />
-			</template>
-			<template #tab-org-navigation>
-				<OrgNavigationTab :groups="injectedAllGroups" />
-			</template>
-			<template #tab-demo-data>
-				<DemoDataTab />
-			</template>
-			<template #tab-group-dashboards>
-				<GroupDashboardsTab />
-				<!-- REQ-ADM-032: pinned communities are a section of Groepsdashboards. -->
-				<div class="launchpad-admin__folded" data-admin-section="communities">
-					<CommunitiesTab />
-				</div>
-			</template>
-			<template #tab-detail-fields>
-				<MetadataFieldsSettings />
-			</template>
-			<template #tab-profile-fields>
-				<ProfileFieldsTab />
-			</template>
-
-			<!-- Algemeen (board LpBeheerAlgemeen): the organisation-wide
-			     defaults, group-shared dashboards and the default-app note,
-			     each a card of the shell's grid. -->
-			<template v-if="activeTab === 'general'">
+				<!-- Algemeen (board LpBeheerAlgemeen): the organisation-wide
+				     defaults, group-shared dashboards and the default-app note,
+				     each a card of the shell's grid. -->
 				<CnSettingsSection
 					:name="t('launchpad', 'Default settings')"
 					:description="t('launchpad', 'Apply to everyone, unless a role says otherwise.')"
@@ -461,6 +429,49 @@
 					</LazyMount>
 				</CnSettingsSection>
 			</template>
+			<template #tab-templates>
+				<TemplatesPage />
+			</template>
+			<template #tab-controls>
+				<OperationsTab />
+				<!-- REQ-ADM-032: the app catalogue is a section of Bediening. -->
+				<div class="launchpad-admin__folded" data-admin-section="app-catalogue">
+					<AppCatalogueTab :groups="injectedAllGroups" />
+				</div>
+			</template>
+			<template #tab-roles-permissions>
+				<RolesPermissionsTab />
+			</template>
+			<template #tab-versions-analytics>
+				<VersioningAuditTab />
+			</template>
+			<template #tab-sharing>
+				<SharingTab
+					:groups="injectedAllGroups"
+					:configuredGroups="configuredGroups" />
+			</template>
+			<template #tab-kiosk>
+				<KioskTab />
+			</template>
+			<template #tab-org-navigation>
+				<OrgNavigationTab :groups="injectedAllGroups" />
+			</template>
+			<template #tab-demo-data>
+				<DemoDataTab />
+			</template>
+			<template #tab-group-dashboards>
+				<GroupDashboardsTab />
+				<!-- REQ-ADM-032: pinned communities are a section of Groepsdashboards. -->
+				<div class="launchpad-admin__folded" data-admin-section="communities">
+					<CommunitiesTab />
+				</div>
+			</template>
+			<template #tab-detail-fields>
+				<MetadataFieldsSettings />
+			</template>
+			<template #tab-profile-fields>
+				<ProfileFieldsTab />
+			</template>
 		</CnAdminSettingsShell>
 
 		<!-- Setup wizard modal (REQ-WIZ-002). -->
@@ -489,6 +500,7 @@ import {
 	CnAdminSettingsShell,
 	CnDashboardIcon,
 	CnSettingsSection,
+	CnVersionInfoCard,
 	CnWalkthrough,
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -508,7 +520,7 @@ import TileLaunchSettings from './TileLaunchSettings.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
-import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen } from '../../utils/adminWalkthrough.js'
+import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
 import { logger } from '../../utils/logger.js'
 
 // Only General shows on arrival: every other tab (lazyTabs mounts a tab's
@@ -543,6 +555,7 @@ export default {
 		AnnouncementsTab,
 		CnAdminSettingsShell,
 		CnSettingsSection,
+		CnVersionInfoCard,
 		CnWalkthrough,
 		DiscoverableServicesSettings,
 		LazyMount,
@@ -804,8 +817,8 @@ export default {
 				sharing: this.t('launchpad', 'Sharing'),
 				'org-navigation': this.t('launchpad', 'Organisation menu'),
 				kiosk: this.t('launchpad', 'Kiosk'),
-				'versioning-audit': this.t('launchpad', 'Versions and analytics'),
-				operations: this.t('launchpad', 'Controls'),
+				'versions-analytics': this.t('launchpad', 'Versions and analytics'),
+				controls: this.t('launchpad', 'Controls'),
 				'demo-data': this.t('launchpad', 'Demo data'),
 				'group-dashboards': this.t('launchpad', 'Group dashboards'),
 				'detail-fields': this.t('launchpad', 'Detail fields'),
@@ -1019,6 +1032,7 @@ export default {
 				this.showTab('general')
 			}
 			this.$nextTick(() => {
+				restartAdminTour(this.adminTour)
 				this.adminTourMounted = true
 			})
 		},

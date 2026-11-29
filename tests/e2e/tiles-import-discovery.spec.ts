@@ -174,7 +174,9 @@ test('on a view-only dashboard there is no way to "Import bookmarks"; with full 
 			// and the tile form's Import bookmarks.
 			await switchToDashboard(page, `E2E Organisatie ${STAMP}`)
 			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
-			await expect(page.locator('[data-testid="launchpad-more-menu-item-set-default"]')).toBeVisible()
+			// REQ-SHELL-021 (board LpMeerAlleenLezen): a read-only dashboard
+			// keeps Copy link, Duplicate and Download, and no Set as default.
+			await expect(page.locator('[data-testid="launchpad-more-menu-item-copy-link"]')).toBeVisible()
 			await expect(page.locator('[data-testid="launchpad-more-menu-item-edit"]')).toHaveCount(0)
 			await page.keyboard.press('Escape')
 

@@ -459,7 +459,7 @@
   ],
   "walkthrough": {
     "enabled": true,
-    "version": 2,
+    "version": 3,
     "completionConfigKey": "walkthrough_completed_version",
     "tours": [
       {
@@ -469,32 +469,75 @@
         "startOn": ["Workspace", "dashboard-detail"],
         "steps": [
           {
-            "id": "dashboards",
+            "id": "open-more",
             "placement": "bottom",
-            "title": "Here you switch between dashboards",
-            "body": "Your own dashboards, what colleagues share with you and the organisation's group dashboards are under More, next to the marketplace and the settings. Pick one to open it.",
+            "title": "Your dashboards are under More",
+            "body": "Open More to switch, star, create and edit dashboards.",
+            "task": "Open More",
             "target": {
               "kind": "element",
               "ref": "launchpad-more-menu"
+            },
+            "advanceOn": {
+              "type": "click-target"
+            }
+          },
+          {
+            "id": "switch",
+            "placement": "bottom",
+            "title": "Switch dashboards",
+            "body": "Choose a dashboard in this list to open it. The open one is marked.",
+            "target": {
+              "kind": "element",
+              "ref": "launchpad-more-menu-dashboard-list"
             },
             "advanceOn": {
               "type": "manual"
             }
           },
           {
-            "id": "more-menu",
+            "id": "favourite",
             "placement": "bottom",
-            "body": "Reports and Flows are under More as well.",
-            "task": "Open Flows from More",
+            "title": "Star your favourites",
+            "body": "Choose the star next to a dashboard. Starred dashboards come first in this list.",
             "target": {
               "kind": "element",
-              "ref": "launchpad-more-menu"
+              "ref": "launchpad-more-menu-star"
             },
             "advanceOn": {
-              "type": "route-match",
-              "route": "Flows"
+              "type": "manual"
             },
-            "allowManualNext": true
+            "optional": true
+          },
+          {
+            "id": "create",
+            "placement": "bottom",
+            "title": "Create a dashboard",
+            "body": "Choose New dashboard to start a dashboard of your own.",
+            "target": {
+              "kind": "element",
+              "ref": "launchpad-more-menu-item-new-dashboard"
+            },
+            "advanceOn": {
+              "type": "manual"
+            },
+            "optional": true
+          },
+          {
+            "id": "edit",
+            "placement": "bottom",
+            "title": "Edit a dashboard",
+            "body": "Choose Edit to add, move and resize widgets. Save dashboard ends editing.",
+            "task": "Choose Edit",
+            "target": {
+              "kind": "element",
+              "ref": "launchpad-more-menu-item-edit"
+            },
+            "advanceOn": {
+              "type": "click-target"
+            },
+            "allowManualNext": true,
+            "optional": true
           }
         ]
       },

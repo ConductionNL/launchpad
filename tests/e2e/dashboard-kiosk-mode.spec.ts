@@ -1806,7 +1806,12 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 
 		const row = page.getByTestId('kiosk-row').filter({ hasText: name })
 		await expect(row).toHaveCount(1)
-		await expect(row.locator('td').nth(1), 'two dashboards').toHaveText('2')
+		// Board LpBeheerKiosk: the dashboards by title, joined by " · ", and the
+		// transition and refresh by name; never a uuid.
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
+		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText('Every 5 minutes')
+		await expect(row).not.toContainText(nieuws.uuid)
 		// The link is the instance's own URL for the kiosk route: with pretty
 		// URLs on, Nextcloud leaves `/index.php` out of it.
 		const link = await page.evaluate(

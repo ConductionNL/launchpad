@@ -16,7 +16,7 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/vue', () => ({
 	NcPopover: {
 		name: 'NcPopover',
-		props: ['shown', 'setReturnFocus'],
+		props: ['shown', 'setReturnFocus', 'noCloseOnClickOutside'],
 		emits: ['update:shown', 'afterShow'],
 		template: '<div><slot name="trigger" :attrs="{}" /><div v-if="shown" class="popup"><slot /></div></div>',
 	},
@@ -357,10 +357,12 @@ describe('LaunchpadMoreMenu', () => {
 		})
 		const create = wrapper.find('[data-testid="launchpad-more-menu-item-new-dashboard"]')
 		const less = wrapper.find('[data-testid="launchpad-more-menu-item-all-dashboards"]')
-		expect(create.classes()).toEqual(expect.arrayContaining(['lp-more-menu__foot', 'lp-more-menu__foot--first', 'lp-more-menu__item--primary']))
+		expect(create.classes()).toEqual(expect.arrayContaining(['lp-more-menu__foot', 'lp-more-menu__foot--first', 'lp-more-menu__item--brand']))
 		expect(less.classes()).toContain('lp-more-menu__foot')
 		expect(less.classes()).not.toContain('lp-more-menu__foot--first')
-		expect(less.classes()).not.toContain('lp-more-menu__item--primary')
+		expect(less.classes()).not.toContain('lp-more-menu__item--brand')
+		// A theme rule (button[class*='primary'] *) turns such a button's label white.
+		expect(create.classes().some((name) => name.includes('primary'))).toBe(false)
 		// The dashboard rows above are no foot rows.
 		expect(wrapper.find('[data-testid="launchpad-more-menu-item-dashboard-1"]').classes()).not.toContain('lp-more-menu__foot')
 		wrapper.unmount()
@@ -463,6 +465,42 @@ describe('LaunchpadMoreMenu', () => {
 		expect(hint.element.tagName).toBe('P')
 		expect(hint.text()).toBe('Star a dashboard under More to see it here.')
 		expect(ids(wrapper)).not.toContain('launchpad-more-menu-item-favourites-hint')
+		wrapper.unmount()
+	})
+})
+
+describe('LaunchpadMoreMenu during the first-visit tour (REQ-SHELL-010)', () => {
+	const STARRED = [
+		{ id: 'dashboard-1', label: 'Vandaag', checked: true, favourite: false, onToggleFavourite: () => {} },
+		{ id: 'dashboard-2', label: 'Team Vergunningen', checked: false, favourite: true, onToggleFavourite: () => {} },
+	]
+
+	it('stays open on a click outside and says so to the host while a tour is on screen', async () => {
+		const tour = document.createElement('div')
+		tour.className = 'cn-walkthrough'
+		document.body.appendChild(tour)
+		try {
+			const wrapper = await openMenu({ dashboards: STARRED })
+			expect(wrapper.emitted('open')[0]).toEqual([{ forTour: true }])
+			expect(wrapper.findComponent({ name: 'NcPopover' }).props('noCloseOnClickOutside')).toBe(true)
+			wrapper.unmount()
+		} finally {
+			tour.remove()
+		}
+	})
+
+	it('closes on a click outside as usual without a tour', async () => {
+		const wrapper = await openMenu({ dashboards: STARRED })
+		expect(wrapper.emitted('open')[0]).toEqual([{ forTour: false }])
+		expect(wrapper.findComponent({ name: 'NcPopover' }).props('noCloseOnClickOutside')).toBe(false)
+		wrapper.unmount()
+	})
+
+	it('gives every star the tour anchor, so the tour finds the first one', async () => {
+		const wrapper = await openMenu({ dashboards: STARRED })
+		const stars = wrapper.findAll('[data-walkthrough-id="launchpad-more-menu-star"]')
+		expect(stars).toHaveLength(2)
+		expect(stars[0].attributes('data-testid')).toBe('launchpad-more-menu-star-dashboard-1')
 		wrapper.unmount()
 	})
 })

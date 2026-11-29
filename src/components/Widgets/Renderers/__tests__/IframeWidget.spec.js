@@ -166,8 +166,13 @@ describe('IframeWidget — REQ-IFRAME-003 graceful degradation', () => {
 		expect(checkIframeFramable).toHaveBeenCalledWith('https://github.com/')
 	})
 
-	it('says the embed is no longer permitted when its host was taken off the allow-list (REQ-IFRAME-002)', async () => {
-		checkIframeFramable.mockResolvedValue({ framable: false, reason: 'host_not_allowed' })
+	it.each([
+		['host_not_allowed', 'status.example.com is not on the list of allowed websites for embedding'],
+		['blocked-list', 'status.example.com is not on the list of allowed websites for embedding'],
+		['blocked-none', 'Your organisation allows no websites in widgets'],
+		['blocked-private', 'status.example.com is a private or local address, which Launchpad never fetches'],
+	])('says why the website is blocked for reason %s, and where it is changed (REQ-ASET-023)', async (reason, sentence) => {
+		checkIframeFramable.mockResolvedValue({ framable: false, reason })
 		const wrapper = mount(IframeWidget, {
 			propsData: {
 				content: { url: 'https://status.example.com/board', title: 'Status' },
@@ -176,7 +181,9 @@ describe('IframeWidget — REQ-IFRAME-003 graceful degradation', () => {
 		})
 		await flushPromises()
 		const fallback = wrapper.find('.iframe-widget__fallback')
-		expect(fallback.text()).toContain('This embed is no longer permitted by your administrator')
+		expect(fallback.text()).toContain(sentence)
+		expect(wrapper.find('[data-testid="iframe-widget-blocked-line"]').text()).toBe('An administrator changes this under Security')
+		expect(fallback.find('svg').exists()).toBe(true)
 		expect(fallback.text()).not.toContain('does not allow itself to be embedded')
 		expect(wrapper.find('iframe').exists()).toBe(false)
 	})

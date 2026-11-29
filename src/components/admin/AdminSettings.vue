@@ -285,68 +285,13 @@
 					</div>
 				</CnSettingsSection>
 
-				<!-- REQ-ASET-021: the outside websites widgets may embed or fetch from. -->
-				<LazyMount rootMargin="0px" :eager="opensOnSection">
-					<AllowedSitesSettings />
-				</LazyMount>
-
-				<!-- Board LpBeheerAlgemeen: Custom CSS follows Allowed websites; the
-				     undrawn cards come after. -->
+				<!-- Board LpBeheerAlgemeen: Custom CSS, then Group-shared dashboards
+				     and Search shortcuts. -->
 				<!-- Administrator CSS, cleaned and scoped on save (REQ-THM-003). -->
 				<CnSettingsSection :name="t('launchpad', 'Custom CSS')">
 					<LazyMount rootMargin="0px" :eager="opensOnSection">
 						<AdminCustomCss />
 					</LazyMount>
-				</CnSettingsSection>
-
-				<!-- REQ-TILE-044: the services on the server Add tiles may list. -->
-				<LazyMount rootMargin="0px" :eager="opensOnSection">
-					<DiscoverableServicesSettings />
-				</LazyMount>
-
-				<!-- launcher-tile-launch-types: program schemes and sign-on templates. -->
-				<LazyMount rootMargin="0px" :eager="opensOnSection">
-					<TileLaunchSettings />
-				</LazyMount>
-
-				<!-- launcher-tile-internal-address REQ-TIA-001: the office networks a
-				     tile's office-network address is used on. Saved on its own, so a
-				     malformed range never blocks the other settings. -->
-				<CnSettingsSection
-					:name="t('launchpad', 'Office networks')"
-					data-testid="admin-office-networks">
-					<p class="launchpad-admin__hint">
-						{{
-							t(
-								'launchpad',
-								'On these networks a tile with an address on the office network opens that address. One IPv4 or IPv6 range per line, such as 10.20.0.0/16.',
-							)
-						}}
-					</p>
-					<label class="launchpad-admin__label" for="launchpad-office-networks">
-						{{ t('launchpad', 'Office network ranges') }}
-					</label>
-					<textarea
-						id="launchpad-office-networks"
-						v-model="officeNetworksText"
-						class="launchpad-admin__textarea"
-						rows="4"
-						data-testid="admin-office-networks-input" />
-					<p
-						v-if="officeNetworksError"
-						class="launchpad-admin__error"
-						role="alert"
-						data-testid="admin-office-networks-error">
-						{{ officeNetworksError }}
-					</p>
-					<p class="launchpad-admin__hint" data-testid="admin-office-networks-current">
-						{{ currentAddressLine }}
-					</p>
-					<NcButton
-						data-testid="admin-office-networks-save"
-						@click="saveOfficeNetworks">
-						{{ t('launchpad', 'Save office networks') }}
-					</NcButton>
 				</CnSettingsSection>
 
 				<!-- Group-shared dashboards (REQ-DASH-015..017). Owns the
@@ -412,15 +357,8 @@
 				</CnSettingsSection>
 
 
-				<!-- REQ-ADM-032: embeds and search shortcuts are cards of
-				     Algemeen, not tabs of their own (boards LpBeheer*). -->
-				<CnSettingsSection
-					:name="t('launchpad', 'Embeds')"
-					data-admin-section="embeds">
-					<LazyMount rootMargin="0px" :eager="opensOnSection">
-						<EmbedsTab />
-					</LazyMount>
-				</CnSettingsSection>
+				<!-- REQ-ADM-032: search shortcuts are a card of Algemeen, not a
+				     tab of its own (boards LpBeheer*). -->
 				<CnSettingsSection
 					:name="t('launchpad', 'Search shortcuts')"
 					data-admin-section="search-shortcuts">
@@ -440,10 +378,6 @@
 			</template>
 			<template #tab-controls>
 				<OperationsTab />
-				<!-- REQ-ADM-032: the app catalogue is a section of Bediening. -->
-				<div class="launchpad-admin__folded" data-admin-section="app-catalogue">
-					<AppCatalogueTab :groups="injectedAllGroups" />
-				</div>
 			</template>
 			<template #tab-roles-permissions>
 				<RolesPermissionsTab />
@@ -455,6 +389,11 @@
 				<SharingTab
 					:groups="injectedAllGroups"
 					:configuredGroups="configuredGroups" />
+			</template>
+			<!-- REQ-ADM-039: what Launchpad lets in or reaches outside; the
+			     embeds and the app catalogue are its sections. -->
+			<template #tab-security>
+				<AdminSecurityTab />
 			</template>
 			<template #tab-kiosk>
 				<KioskTab />
@@ -515,11 +454,7 @@ import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent } from 'vue'
 import LazyMount from '../LazyMount.vue'
 import AdminCustomCss from './AdminCustomCss.vue'
-import AllowedSitesSettings from './AllowedSitesSettings.vue'
-import DiscoverableServicesSettings from './DiscoverableServicesSettings.vue'
-import EmbedsTab from './tabs/EmbedsTab.vue'
 import SearchShortcutsTab from './tabs/SearchShortcutsTab.vue'
-import TileLaunchSettings from './TileLaunchSettings.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
@@ -532,8 +467,8 @@ import { logger } from '../../utils/logger.js'
 // holds General alone.
 const SetupWizardModal = defineAsyncComponent(() => import('../../modals/SetupWizardModal.vue'))
 const MetadataFieldsSettings = defineAsyncComponent(() => import('./MetadataFieldsSettings.vue'))
+const AdminSecurityTab = defineAsyncComponent(() => import('./tabs/AdminSecurityTab.vue'))
 const AnnouncementsTab = defineAsyncComponent(() => import('./tabs/AnnouncementsTab.vue'))
-const AppCatalogueTab = defineAsyncComponent(() => import('./tabs/AppCatalogueTab.vue'))
 const CommunitiesTab = defineAsyncComponent(() => import('./tabs/CommunitiesTab.vue'))
 const DemoDataTab = defineAsyncComponent(() => import('./tabs/DemoDataTab.vue'))
 const GroupDashboardsTab = defineAsyncComponent(() => import('./tabs/GroupDashboardsTab.vue'))
@@ -555,13 +490,12 @@ export default {
 
 	components: {
 		AdminCustomCss,
-		AllowedSitesSettings,
+		AdminSecurityTab,
 		AnnouncementsTab,
 		CnAdminSettingsShell,
 		CnSettingsSection,
 		CnVersionInfoCard,
 		CnWalkthrough,
-		DiscoverableServicesSettings,
 		LazyMount,
 		NcButton,
 		NcSelect,
@@ -571,11 +505,9 @@ export default {
 		SetupWizardModal,
 		TemplatesPage,
 		OperationsTab,
-		EmbedsTab,
 		RolesPermissionsTab,
 		VersioningAuditTab,
 		MetadataFieldsSettings,
-		TileLaunchSettings,
 		KioskTab,
 		CommunitiesTab,
 		ProfileFieldsTab,
@@ -585,7 +517,6 @@ export default {
 		OrgMenuMovedNotice,
 		DemoDataTab,
 		GroupDashboardsTab,
-		AppCatalogueTab,
 	},
 
 	// REQ-INIT-004: read the initial-state snapshot the administration page
@@ -674,8 +605,6 @@ export default {
 			},
 
 			// launcher-tile-internal-address REQ-TIA-001.
-			officeNetworksText: '',
-			officeNetworksError: '',
 
 			permissionOptions: [
 				{ id: 'view_only', label: this.t('launchpad', 'View only') },
@@ -733,24 +662,6 @@ export default {
 		adminTourReady() {
 			// The tour waits while the setup wizard is open (REQ-ADM-032, D6).
 			return this.adminTour !== null && this.adminTourSeen !== null && this.activeTab === 'general' && !this.showWizard
-		},
-
-		/**
-		 * The administrator's own address and whether it is inside the
-		 * office networks, so a wrong proxy setup shows at once.
-		 *
-		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-administrators-declare-the-office-networks-req-tia-001
-		 */
-		currentAddressLine() {
-			const address = this.settings.currentAddress || ''
-			if (address === '') {
-				return ''
-			}
-			if (this.settings.currentAddressInOfficeNetworks === true) {
-				return this.t('launchpad', 'Your current address is {address}, which is inside the office networks.', { address })
-			}
-			return this.t('launchpad', 'Your current address is {address}, which is outside the office networks.', { address })
 		},
 
 		/**
@@ -820,6 +731,7 @@ export default {
 				templates: this.t('launchpad', 'Templates'),
 				'roles-permissions': this.t('launchpad', 'Roles and permissions'),
 				sharing: this.t('launchpad', 'Sharing'),
+				security: this.t('launchpad', 'Security'),
 				kiosk: this.t('launchpad', 'Kiosk'),
 				'versions-analytics': this.t('launchpad', 'Versions and analytics'),
 				controls: this.t('launchpad', 'Controls'),
@@ -1069,7 +981,6 @@ export default {
 				const settingsRes = await api.getAdminSettings()
 				const data = settingsRes.data?.data ?? settingsRes.data
 				if (data) {
-					this.officeNetworksText = (Array.isArray(data.officeNetworks) ? data.officeNetworks : []).join('\n')
 					this.settings = {
 						...this.settings,
 						...data,
@@ -1169,36 +1080,6 @@ export default {
 			}
 		},
 
-
-		/**
-		 * Save the office networks, one range per line, and show the server's
-		 * verdict on the administrator's own address. A malformed range is
-		 * refused by the server and nothing is stored.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-administrators-declare-the-office-networks-req-tia-001
-		 */
-		async saveOfficeNetworks() {
-			this.officeNetworksError = ''
-			const ranges = this.officeNetworksText
-				.split(/[\n,]+/)
-				.map((range) => range.trim())
-				.filter((range) => range !== '')
-			try {
-				await api.updateAdminSettings({ officeNetworks: ranges })
-			} catch (error) {
-				this.officeNetworksError = this.t('launchpad', 'This is not a valid network range')
-				// The server names the range it refused after a colon; keep the
-				// translated sentence and add that range to it.
-				const detail = error?.response?.data?.error || error?.response?.data?.message
-				const named = typeof detail === 'string' ? detail.match(/^This is not a valid network range: (.+)$/) : null
-				if (named) {
-					this.officeNetworksError += ': ' + named[1]
-				}
-				return
-			}
-			await this.loadData()
-		},
 
 		/**
 		 * Write one setting and persist the whole set.
@@ -1512,21 +1393,5 @@ export default {
 	margin: 4px 0 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
-}
-
-.launchpad-admin__label {
-	display: block;
-	margin-top: 8px;
-	font-weight: bold;
-}
-
-.launchpad-admin__textarea {
-	width: 100%;
-	max-width: 480px;
-	font-family: monospace;
-}
-
-.launchpad-admin__error {
-	color: var(--color-error-text);
 }
 </style>

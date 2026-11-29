@@ -26,6 +26,10 @@
 			<span class="iframe-widget__fallback-title">{{ displayTitle }}</span>
 			<span class="iframe-widget__fallback-text">{{ isOutage ? outageMessage : fallbackMessage }}</span>
 			<span
+				v-if="!isOutage && blockedLine"
+				class="iframe-widget__fallback-cause"
+				data-testid="iframe-widget-blocked-line">{{ blockedLine }}</span>
+			<span
 				v-if="isOutage && outageCause"
 				class="iframe-widget__fallback-cause"
 				data-testid="iframe-widget-outage-cause">{{ outageCause }}</span>
@@ -87,6 +91,7 @@ import {
 	OBJECT_PROP,
 } from '../../../constants/propDefinitions.js'
 import { checkIframeFramable } from '../../../services/iframeClient.js'
+import { blockedMessage } from '../../../utils/allowedSites.js'
 import {
 	embedSourceLine,
 	isReport,
@@ -126,7 +131,12 @@ const DEFAULT_HEIGHT = 400
  * @type {Record<string, string>}
  */
 const CHECK_REASON_MAP = {
-	host_not_allowed: 'not_permitted',
+	host_not_allowed: 'blocked-list',
+	sites_none: 'blocked-none',
+	private_address: 'blocked-private',
+	'blocked-none': 'blocked-none',
+	'blocked-list': 'blocked-list',
+	'blocked-private': 'blocked-private',
 	x_frame_options: 'blocked',
 	frame_ancestors: 'blocked',
 	unreachable: 'unreachable',
@@ -286,10 +296,22 @@ export default {
 			if (!this.hasUrl) {
 				return t('launchpad', 'This embed has not been configured yet.')
 			}
-			if (this.failureReason === 'not_permitted') {
-				return t('launchpad', 'This embed is no longer permitted by your administrator.')
+			const blocked = blockedMessage(this.failureReason, this.url, 'embed')
+			if (blocked) {
+				return blocked.sentence
 			}
 			return t('launchpad', 'This page could not be loaded.')
+		},
+
+		/**
+		 * The line under a blocked website's sentence: where an administrator
+		 * changes it (REQ-ASET-023); '' for any other failure.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 */
+		blockedLine() {
+			return blockedMessage(this.failureReason, this.url, 'embed')?.line ?? ''
 		},
 
 		/**

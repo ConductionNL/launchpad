@@ -39,6 +39,8 @@ use OCP\IRequest;
 
 /**
  * The organisation menu endpoints that answer 410 Gone for one release.
+ *
+ * @spec openspec/changes/menu-widget/specs/navigation-editor-org/spec.md#requirement-req-onav-002-admin-read-api-with-group-filtering
  */
 class AdminOrgNavigationController extends Controller {
 	/**

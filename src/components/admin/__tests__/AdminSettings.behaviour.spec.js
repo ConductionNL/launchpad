@@ -317,13 +317,14 @@ describe('AdminSettings: first reads', () => {
 })
 
 describe('AdminSettings: General cards below the fold', () => {
-	const DEFERRED = ['AllowedSitesSettings', 'DiscoverableServicesSettings', 'TileLaunchSettings', 'AdminCustomCss', 'EmbedsTab', 'SearchShortcutsTab']
+	// The cards that reach outside are on the Security tab (REQ-ADM-039).
+	const DEFERRED = ['AdminCustomCss', 'SearchShortcutsTab']
 
 	function lazyHosts(wrapper) {
 		return wrapper.findAllComponents({ name: 'LazyMount' })
 	}
 
-	it('mounts the six cards only when they come on screen', async () => {
+	it('mounts the cards below the fold only when they come on screen', async () => {
 		const wrapper = await mountSettings()
 		const hosts = lazyHosts(wrapper)
 		expect(hosts).toHaveLength(DEFERRED.length)

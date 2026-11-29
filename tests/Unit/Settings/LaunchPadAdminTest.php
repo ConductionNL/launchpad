@@ -244,6 +244,12 @@ class LaunchPadAdminTest extends TestCase {
 		$this->assertSame(expected: 'general', actual: AdminTabs::fragment(tab: 'nonsense'));
 		$this->assertSame(expected: 'general', actual: AdminTabs::fragment(tab: ''));
 		$this->assertCount(expectedCount: 13, haystack: AdminTabs::TABS);
+		$this->assertNotContains(needle: 'org-navigation', haystack: AdminTabs::TABS);
+		$this->assertSame(expected: 'org-navigation', actual: AdminTabs::fragment(tab: 'org-navigation'));
+		$this->assertSame(expected: 'general', actual: AdminTabs::FOLDED_TABS['org-navigation']);
+		$this->assertSame(expected: 'security', actual: AdminTabs::TABS[5]);
+		$this->assertSame(expected: 'security', actual: AdminTabs::FOLDED_TABS['embeds']);
+		$this->assertSame(expected: 'security', actual: AdminTabs::FOLDED_TABS['app-catalogue']);
 		$this->assertSame(expected: 'announcements', actual: AdminTabs::TABS[1]);
 	}//end testTheFragmentOfAFormerAddress()
 

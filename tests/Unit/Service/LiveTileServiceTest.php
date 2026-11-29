@@ -651,7 +651,7 @@ class LiveTileServiceTest extends TestCase {
 		$client = $this->createMock(originalClassName: IClient::class);
 		$client->expects($this->once())->method('get')->with(
 			'https://example.com/api',
-			['connect_timeout' => 10, 'timeout' => 15, 'http_errors' => false, 'allow_redirects' => false]
+			['connect_timeout' => 10, 'timeout' => 15, 'http_errors' => false, 'allow_redirects' => false, 'nextcloud' => ['allow_local_address' => false]]
 		)->willReturn($this->mockHttpResponse(status: 200, body: ['data' => ['count' => 42]]));
 		$this->clientService->method('newClient')->willReturn($client);
 

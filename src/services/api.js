@@ -429,6 +429,33 @@ export const api = {
 	},
 
 	/**
+	 * Read one saved version with its snapshot (REQ-VERSUI-006).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {number} versionNumber The version.
+	 * @return {Promise} Axios response resolving to `{version, snapshot}`; the snapshot is a JSON string.
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 */
+	fetchVersion(uuid, versionNumber) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions/${encodeURIComponent(versionNumber)}`,
+		)
+	},
+
+	/**
+	 * Cancel the scheduled publication of a dashboard's draft.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to `{dashboard}`.
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+	 */
+	cancelSchedule(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/schedule`,
+		)
+	},
+
+	/**
 	 * Record a dashboard view event (REQ-ANLT-002). Authenticated users
 	 * only; the server short-circuits to 204 silently when the user has
 	 * opted out (REQ-ANLT-004) or analytics is globally disabled

@@ -9,18 +9,27 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
+import { blockedMessage, blockedReason } from './allowedSites.js'
 
 /**
- * The message for an allow-list answer from the server: the host is not on
- * the allow-list, or the URL is not a valid http(s) URL, or none.
+ * The message for an allow-list answer from the server: why the website is
+ * blocked (REQ-ASET-023) when the URL is known, the host is not on the
+ * allow-list, or the URL is not a valid http(s) URL, or none.
  *
- * @param {{valid: boolean, errors: string[]}} result The server's validation answer.
+ * @param {{valid: boolean, errors: string[], reason?: string}} result The server's validation answer.
+ * @param {string} [url] The checked URL, which the blocked sentence names.
+ * @param {'embed'|'fetch'} [purpose] What the widget does with it.
  * @return {string} The message, or `''` when the answer raises none.
  * @spec openspec/specs/iframe-embed-widget/spec.md
+ * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
-export function allowListMessage(result) {
+export function allowListMessage(result, url = '', purpose = 'embed') {
 	if (result.valid !== false) {
 		return ''
+	}
+	const blocked = url ? blockedMessage(blockedReason(result), url, purpose) : null
+	if (blocked) {
+		return t('launchpad', '{sentence}. {line}.', { sentence: blocked.sentence, line: blocked.line })
 	}
 	if (result.errors.includes('host_not_allowed')) {
 		return t('launchpad', 'This host is not on the allow-list.')

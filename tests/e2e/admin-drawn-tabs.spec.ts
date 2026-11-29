@@ -23,6 +23,7 @@ const DRAWN = [
 	'templates',
 	'roles-permissions',
 	'sharing',
+	'security',
 	'kiosk',
 	'versions-analytics',
 	'controls',
@@ -34,7 +35,7 @@ const DRAWN = [
 
 test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () => {
 	// @e2e admin-settings::the-tab-strip-as-drawn
-	test('the tab strip shows the twelve drawn tabs, and General holds Embeds and Search shortcuts', async ({ page }) => {
+	test('the tab strip shows the drawn tabs, General holds Search shortcuts and Security holds Embed tokens', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
 		await page.goto(`${ADMIN_PAGE}#general`)
 		const strip = page.getByTestId('cn-admin-settings-tabs')
@@ -46,17 +47,19 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 		await expect(strip.getByRole('tab').first()).toHaveText('General')
 		await expect(strip.getByRole('tab').last()).toHaveText('Profile fields')
 
-		await expect(page.locator('[data-admin-section="embeds"] [data-test="embeds-tab"]')).toBeVisible()
 		await expect(page.locator('[data-admin-section="search-shortcuts"] [data-testid="search-shortcuts-tab"]')).toBeVisible()
+		await expect(page.locator('[data-admin-section="embeds"]')).toHaveCount(0)
+		await adminTab(page, 'security').click()
+		await expect(page.locator('[data-admin-section="embeds"] [data-test="embeds-tab"]')).toBeVisible({ timeout: 30_000 })
 	})
 
 	// @e2e admin-settings::an-old-address-opens-its-section
 	test('an old tab address opens the tab that holds it, on that section', async ({ page }) => {
 		const cases: Array<[string, string, string]> = [
-			['app-catalogue', 'controls', '[data-testid="app-catalogue-tab"]'],
+			['app-catalogue', 'security', '[data-testid="app-catalogue-tab"]'],
 			['communities', 'group-dashboards', '[data-testid="communities-tab"]'],
 			['search-shortcuts', 'general', '[data-testid="search-shortcuts-tab"]'],
-			['embeds', 'general', '[data-test="embeds-tab"]'],
+			['embeds', 'security', '[data-test="embeds-tab"]'],
 		]
 		for (const [former, host, content] of cases) {
 			await page.goto(`${ADMIN_PAGE}#${former}`)

@@ -26,12 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use InvalidArgumentException;
-use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
 use OCP\IAppConfig;
 
 /**
- * Reads and stores the external image host allow-list.
+ * Reads the hosts image widgets may load from, and backs the image-hosts alias.
  *
  * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
@@ -45,13 +44,6 @@ class ImageHostService {
 	public const CONFIG_KEY_ALLOWED_HOSTS = 'image_allowed_hosts';
 
 	/**
-	 * A bare hostname with an optional port: no scheme, path or wildcard.
-	 *
-	 * @var string
-	 */
-	private const HOST_PATTERN = '~^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::[0-9]{1,5})?$~i';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig Holds the allow-list.
@@ -62,20 +54,8 @@ class ImageHostService {
 	}//end __construct()
 
 	/**
-	 * The allow-listed hosts; empty when none are configured.
-	 *
-	 * @return string[]
-	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
-	 */
-	public function getAllowedHosts(): array {
-		return (new HostAllowList(appConfig: $this->appConfig, configKey: self::CONFIG_KEY_ALLOWED_HOSTS))->hosts();
-	}//end getAllowedHosts()
-
-	/**
 	 * The hosts images may load from: this list and the allowed websites
-	 * with purpose embed (REQ-ASET-021). The admin editor reads
-	 * {@see self::getAllowedHosts()}; the CSP reads this.
+	 * with purpose embed (REQ-ASET-021). The CSP reads this.
 	 *
 	 * @return string[]
 	 *
@@ -88,51 +68,85 @@ class ImageHostService {
 			purpose: AllowedSitesService::PURPOSE_EMBED
 		))->hosts();
 	}//end getPermittedHosts()
+	/**
+	 * The hosts of the allowed websites with purpose Embed, which the former
+	 * `/api/admin/image-hosts` routes read for one release (REQ-IMG-006).
+	 *
+	 * @return string[]
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 */
+	public function getEmbedHosts(): array {
+		return (new AllowedSitesService(appConfig: $this->appConfig))->hostsFor(purpose: AllowedSitesService::PURPOSE_EMBED);
+	}//end getEmbedHosts()
 
 	/**
-	 * Replace the allow-list. Every entry must be a bare hostname, optionally
-	 * with a port; entries are lower-cased, blanks dropped and duplicates merged.
+	 * Replace the hosts with purpose Embed and keep every Fetch purpose; a
+	 * site left with no purpose leaves the list. An entry must be a bare
+	 * host name: a scheme, path, port, wildcard or space is refused rather
+	 * than stripped, and nothing is stored then.
 	 *
-	 * @param mixed $hosts The submitted list.
+	 * @param mixed $hosts The submitted host names.
 	 *
-	 * @return string[] The stored list.
+	 * @return string[] The Embed hosts after the change.
 	 *
-	 * @throws InvalidArgumentException When the list is not an array of hostnames.
+	 * @throws InvalidAllowedSiteException When the list or an entry is not a host name.
 	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
-	public function setAllowedHosts(mixed $hosts): array {
-		if (is_array(value: $hosts) === false) {
-			throw new InvalidArgumentException(message: 'The allowed image hosts must be a list of host names.');
+	public function setEmbedHosts(mixed $hosts): array {
+		$wanted = $this->readHosts(hosts: $hosts);
+		$sites  = new AllowedSitesService(appConfig: $this->appConfig);
+
+		$kept = [];
+		foreach ($sites->getSites() as $site) {
+			$site['embed'] = isset($wanted[$site['host']]);
+			unset($wanted[$site['host']]);
+			$kept[] = $site;
 		}
 
-		$clean = [];
-		foreach ($hosts as $host) {
-			if (is_string(value: $host) === false) {
-				throw new InvalidArgumentException(message: 'The allowed image hosts must be a list of host names.');
+		foreach (array_keys(array: $wanted) as $host) {
+			$kept[] = ['host' => $host, 'embed' => true, 'fetch' => false];
+		}
+
+		$withPurpose = array_filter(array: $kept, callback: static fn (array $site): bool => $site['embed'] || $site['fetch']);
+		$sites->setSites(sites: array_values(array: $withPurpose));
+
+		return $sites->hostsFor(purpose: AllowedSitesService::PURPOSE_EMBED);
+	}//end setEmbedHosts()
+
+	/**
+	 * The submitted hosts, lower case and keyed, blanks dropped.
+	 *
+	 * @param mixed $hosts The submitted host names.
+	 *
+	 * @return array<string, true>
+	 *
+	 * @throws InvalidAllowedSiteException When the list or an entry is not a host name.
+	 */
+	private function readHosts(mixed $hosts): array {
+		if (is_array(value: $hosts) === false) {
+			throw new InvalidAllowedSiteException(message: 'The hosts must be a list of host names.');
+		}
+
+		$wanted = [];
+		foreach ($hosts as $raw) {
+			if (is_string(value: $raw) === false) {
+				throw new InvalidAllowedSiteException(message: 'The hosts must be a list of host names.');
 			}
 
-			$host = strtolower(string: trim(string: $host));
-			if ($host === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: self::HOST_PATTERN, subject: $host) !== 1) {
-				throw new InvalidArgumentException(
-					message: sprintf('"%s" is not a host name. Enter a host such as images.example.com, without https:// or a path.', $host)
+			$host = strtolower(string: trim(string: $raw));
+			if ($host !== '' && preg_match(pattern: AllowedSitesService::HOST_PATTERN, subject: $host) !== 1) {
+				throw new InvalidAllowedSiteException(
+					message: sprintf('"%s" is not a host name. Enter a host such as www.example.com, without https:// or a path.', trim(string: $raw))
 				);
 			}
 
-			$clean[] = $host;
+			if ($host !== '') {
+				$wanted[$host] = true;
+			}
 		}
 
-		$clean = array_values(array: array_unique(array: $clean));
-		$this->appConfig->setValueString(
-			app: Application::APP_ID,
-			key: self::CONFIG_KEY_ALLOWED_HOSTS,
-			value: json_encode(value: $clean, flags: JSON_THROW_ON_ERROR)
-		);
-
-		return $clean;
-	}//end setAllowedHosts()
+		return $wanted;
+	}//end readHosts()
 }//end class

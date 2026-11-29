@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Retention": "Bewaartermijn",
+        "Keep view data (days)": "Weergavegegevens bewaren (dagen)",
+        "Older counts are deleted every night. Between {min} and {max} days.": "Oudere tellingen worden elke nacht verwijderd. Tussen {min} en {max} dagen.",
+        "Enter a number of days": "Vul een aantal dagen in",
         "Order of groups": "Volgorde van groepen",
         "Dashboard register": "Dashboardregister",
         "Views per dashboard": "Weergaven per dashboard",

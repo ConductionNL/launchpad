@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Tämä kojelauta on näyttönäkymässä, ja sitä voi vain katsella.",
+        "This dashboard was shared with you to view.": "Tämä kojelauta on jaettu sinulle katseltavaksi.",
+        "Your administrator has pinned this dashboard.": "Ylläpitäjäsi on kiinnittänyt tämän kojelaudan.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Tämä on ryhmän kojelauta. Vain ryhmän ylläpitäjät voivat muuttaa sitä. Tee kopio luodaksesi oman versiosi.",
         "Delete announcement": "Poista tiedote",
         "Delete template": "Poista malli",
         "Sign in to see this": "Kirjaudu sisään nähdäksesi tämän",

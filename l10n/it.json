@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Questa dashboard è in visualizzazione schermo e può solo essere consultata.",
+        "This dashboard was shared with you to view.": "Questa dashboard è stata condivisa con te in sola visualizzazione.",
+        "Your administrator has pinned this dashboard.": "Il tuo amministratore ha fissato questa dashboard.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Questa è una dashboard di gruppo. Solo i gestori del gruppo possono modificarla. Creane una copia per avere la tua versione.",
         "Delete announcement": "Elimina annuncio",
         "Delete template": "Elimina modello",
         "Sign in to see this": "Accedi per vedere questo contenuto",

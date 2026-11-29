@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Ta nadzorna plošča je v zaslonskem pogledu in si jo je mogoče le ogledati.",
+        "This dashboard was shared with you to view.": "Ta nadzorna plošča je bila deljena z vami za ogled.",
+        "Your administrator has pinned this dashboard.": "Vaš skrbnik je pripel to nadzorno ploščo.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "To je skupinska nadzorna plošča. Spreminjajo jo lahko le upravitelji skupine. Naredite kopijo za svojo različico.",
         "Delete announcement": "Izbriši obvestilo",
         "Delete template": "Izbriši predlogo",
         "Sign in to see this": "Prijavite se, da to vidite",

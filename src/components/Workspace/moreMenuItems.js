@@ -243,6 +243,12 @@ export function readChrome(provided) {
 	}
 }
 
+/**
+ * The This dashboard actions a read-only dashboard keeps (REQ-SHELL-021,
+ * board LpMeerAlleenLezen): none of them changes the dashboard.
+ */
+const READ_ONLY_ACTIONS = ['copy-link', 'duplicate', 'download']
+
 /** Icons of the destinations under Settings, by menu entry id. */
 const DESTINATION_ICONS = {
 	StoreMenu: StoreOutline,
@@ -690,13 +696,17 @@ export function settingsMenuItems(sections) {
  * @param {(event: string) => void} options.emit Report the chosen action.
  * @return {object[]} The items.
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function dashboardActionItems(options) {
 	if (!options.dashboard) {
 		return []
 	}
+	// REQ-SHELL-021: a dashboard the person cannot change lists only the
+	// actions that leave it as it is.
+	const readOnly = options.canEdit !== true
 	return actionRows(options)
-		.filter((row) => row.offered === true)
+		.filter((row) => row.offered === true && (!readOnly || READ_ONLY_ACTIONS.includes(row.id)))
 		.map(({ id, label, icon, event, destructive }) => ({
 			id,
 			label,
@@ -704,6 +714,62 @@ export function dashboardActionItems(options) {
 			onClick: () => options.emit(event),
 			...(destructive ? { destructive } : {}),
 		}))
+}
+
+/**
+ * Why the person cannot change the open dashboard (REQ-SHELL-021), from
+ * what the page already holds, in the spec's precedence: the screen view,
+ * a share with view rights only, the dashboard the administrator provides
+ * for everyone (source `default`), a group dashboard. A person who may
+ * edit (an administrator included) gets no reason.
+ *
+ * @param {object} state What the page knows about the open dashboard.
+ * @param {boolean} state.canEdit Whether the person may change it (REQ-SHELL-002).
+ * @param {string} state.source Its section: `user`, `group`, `default` or `shared`.
+ * @param {string} [state.permissionLevel] The reader's level: `full`, `add_only` or `view_only`.
+ * @param {boolean} [state.screenView] Whether the page is the screen view (`?kiosk=1`).
+ * @return {'screen'|'shared'|'pinned'|'group'|null} The reason, or null.
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ */
+export function readOnlyReason({ canEdit, source, permissionLevel, screenView = false }) {
+	if (canEdit === true) {
+		return null
+	}
+	if (screenView === true) {
+		return 'screen'
+	}
+	if (source === 'shared' && (permissionLevel ?? 'view_only') === 'view_only') {
+		return 'shared'
+	}
+	if (source === 'default') {
+		return 'pinned'
+	}
+	if (source === 'group') {
+		return 'group'
+	}
+	return null
+}
+
+/**
+ * The notice text for a read-only reason (board LpMeerAlleenLezen).
+ *
+ * @param {string|null} reason A reason from {@link readOnlyReason}.
+ * @return {string} The text, or '' for no reason.
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ */
+export function readOnlyNotice(reason) {
+	switch (reason) {
+	case 'screen':
+		return t('launchpad', 'This dashboard is in screen view and can only be viewed.')
+	case 'shared':
+		return t('launchpad', 'This dashboard was shared with you to view.')
+	case 'pinned':
+		return t('launchpad', 'Your administrator has pinned this dashboard.')
+	case 'group':
+		return t('launchpad', 'This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+	default:
+		return ''
+	}
 }
 
 /**

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Эта панель в режиме экрана и доступна только для просмотра.",
+        "This dashboard was shared with you to view.": "Этой панелью поделились с вами для просмотра.",
+        "Your administrator has pinned this dashboard.": "Ваш администратор закрепил эту панель.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Это панель группы. Изменять её могут только управляющие группы. Сделайте копию, чтобы создать свою версию.",
         "Delete announcement": "Удалить объявление",
         "Delete template": "Удалить шаблон",
         "Sign in to see this": "Войдите, чтобы увидеть это",

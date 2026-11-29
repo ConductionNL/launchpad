@@ -343,6 +343,19 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
+	it('bundles both Powered by logos instead of building an app URL (review item 26)', async () => {
+		// The router mock above answers /apps/launchpad/img/<file>: a source of
+		// that shape would mean the logo is fetched from a built app URL again.
+		const wrapper = await openMenu()
+		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src'))
+		expect(sources).toHaveLength(2)
+		for (const src of sources) {
+			expect(src).toBeTruthy()
+			expect(src).not.toContain('/apps/launchpad/')
+		}
+		wrapper.unmount()
+	})
+
 	it('ends in the Powered by footer under both columns, unless left out (review item 7)', async () => {
 		const wrapper = await openMenu()
 		const footer = wrapper.find('[data-testid="more-menu-footer"]')

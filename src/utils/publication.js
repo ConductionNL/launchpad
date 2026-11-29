@@ -49,7 +49,7 @@ export function versionMoment(value, now = new Date()) {
  *
  * @param {object} dashboard The dashboard.
  * @return {object} The same shape as publicationState().
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-migration-keeps-every-dashboard-as-it-was-req-pub-006
+ * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
  */
 function legacyState(dashboard) {
 	const status = dashboard.publicationStatus || 'published'

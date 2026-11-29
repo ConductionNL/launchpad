@@ -106,6 +106,8 @@ Every tab of the Launchpad administration SHALL be built the way its board draws
 - **THEN** the tab shows the cards "Who may share, and with whom", "Order of groups" and "Dashboard register" of board
   `LpBeheerDelen`, each a white card with an h2 and the same padding and spacing as the General cards
 - **AND** "Who may share, and with whom" ends in one Save at the right and stores only when it is pressed
+- **AND** "Order of groups" is one numbered list with Up on every row but the first and one Save; the inactive groups
+  follow at the end of that list under a thin divider labelled Inactive, not in a second column (decision 29 Nov)
 
 #### Scenario: Group dashboards is a filtered table of names
 

@@ -102,6 +102,22 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame(6, $calendar->getGridY());
 	}
 
+	public function testAGroundGreetingBecomesTheTitleInPlace(): void {
+		$header = self::placement(id: 1, widgetId: 'header', gridY: 0);
+		$header->setContentArray(content: ['ground' => true, 'greeting' => true, 'showWeek' => true, 'title' => 'Vandaag']);
+		$tiles = self::placement(id: 2, widgetId: 'tile', gridY: 2);
+		$this->placements->method('findByDashboardId')->willReturn([$header, $tiles]);
+		$this->placements->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->placements->expects($this->never())->method('insert');
+
+		$title = (new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7);
+
+		$this->assertSame($header, $title);
+		$this->assertSame('title', $header->getWidgetId());
+		$this->assertSame(['subline' => 'greeting', 'greeting' => true, 'showDate' => false, 'showWeek' => true], $header->getContentArray());
+		$this->assertSame(2, $tiles->getGridY());
+	}
+
 	public function testADashboardWithItsTitleIsLeftAlone(): void {
 		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'title', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 2)]);
 		$this->placements->expects($this->never())->method('update');

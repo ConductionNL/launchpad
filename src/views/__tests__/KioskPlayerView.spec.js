@@ -90,6 +90,16 @@ afterEach(() => {
 })
 
 describe('KioskPlayerView', () => {
+	it('REQ-TTL-007: a dashboard with its title widget has no header row, the grid starts at the top', async () => {
+		const withTitle = { dwellSeconds: 30, dashboard: { uuid: 'n', name: 'Nieuws' }, placements: [{ id: 3, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2 }] }
+		serve([() => Promise.resolve({ data: { ...payload, entries: [withTitle] } })], () => Promise.resolve({ data: withTitle }))
+		const wrapper = mountPlayer()
+		await flushPromises()
+		expect(wrapper.find('[data-testid="kiosk-layer-current"] .grid').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="dashboard-page-header"]').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
 	it('REQ-KIOSKUI-002: rotates through the playlist and starts over', async () => {
 		serve([ok])
 		const wrapper = mountPlayer()

@@ -121,6 +121,7 @@ import {
 	settingRows,
 } from './support/adminSettingRows.ts'
 import { adminTab } from './support/adminTab.ts'
+import { installBundleOverride } from './support/bundleOverride.ts'
 import {
 	adminContext,
 	API,
@@ -259,6 +260,7 @@ async function openAdminPage(page: Page): Promise<void> {
  * @return the wizard root.
  */
 async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator> {
+	await installBundleOverride(page.context())
 	await openAdminPage(page)
 	const button =
 		via === 'banner'
@@ -276,7 +278,7 @@ async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator>
 	await page.waitForTimeout(300)
 	const root = wizard(page)
 	await expect(root).toBeVisible({ timeout: 20_000 })
-	await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
+	await expect(root.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
 		/Set up Launchpad, step \d of 5/,
 	)
 	return root
@@ -289,7 +291,7 @@ async function openWizard(page: Page, via: 'banner' | 'rerun'): Promise<Locator>
  * @return the step.
  */
 async function currentStep(root: Locator): Promise<number> {
-	const text = await root.locator('[data-test="setup-wizard-counter"]').innerText()
+	const text = await root.locator('[data-testid="cn-dialog-eyebrow"]').innerText()
 	const match = /step (\d) of (\d)/.exec(text)
 	expect(match, `counter text "${text}"`).not.toBeNull()
 	return Number(match![1])
@@ -303,10 +305,10 @@ async function currentStep(root: Locator): Promise<number> {
  * @return nothing.
  */
 async function expectStep(root: Locator, step: number): Promise<void> {
-	await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
+	await expect(root.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
 		`Set up Launchpad, step ${step} of ${TOTAL}`,
 	)
-	await expect(root.locator('[data-test="setup-wizard-title"]')).toHaveText(
+	await expect(root.locator('[data-testid="cn-dialog-title"]')).toHaveText(
 		STEP_HEADINGS[step],
 	)
 }
@@ -324,7 +326,7 @@ async function goToStep(root: Locator, step: number): Promise<void> {
 		step,
 	)
 	while (at < step) {
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		at += 1
 		await expectStep(root, at)
 	}
@@ -582,10 +584,10 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 		// @e2e setup-wizard::wizard-starts-at-step-1
 
 		const root = await openWizard(page, 'banner')
-		await expect(root.locator('[data-test="setup-wizard-counter"]')).toHaveText(
+		await expect(root.locator('[data-testid="cn-dialog-eyebrow"]')).toHaveText(
 			'Set up Launchpad, step 1 of 5',
 		)
-		await expect(root.locator('[data-test="setup-wizard-title"]')).toHaveText('Welcome')
+		await expect(root.locator('[data-testid="cn-dialog-title"]')).toHaveText('Welcome')
 	})
 
 	test('a dismissed banner comes back while the wizard is not finished', async ({
@@ -636,7 +638,7 @@ test.describe('setup-wizard — fresh instance (complete = false)', () => {
 		try {
 			const root = await openWizard(page, 'banner')
 			await goToStep(root, TOTAL)
-			const finish = root.locator('[data-test="setup-wizard-next"]')
+			const finish = root.locator('[data-testid="cn-wizard-next"]')
 			await expect(finish).toHaveText('Finish')
 			// The banner is still there behind the modal until Finish.
 			await expect(
@@ -854,7 +856,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 		const root = await openWizard(page, 'rerun')
 		await expectStep(root, 1)
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		await expectStep(root, 2)
 	})
 
@@ -864,13 +866,13 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// @e2e setup-wizard::step-1-has-no-form-only-explanatory-text
 		const root = await openWizard(page, 'rerun')
 		await expectStep(root, 1)
-		await expect(root.locator('.setup-wizard__step > p')).toHaveText(
+		await expect(root.locator('.cn-wizard-dialog__step-body > p')).toHaveText(
 			'This setup sets the groups, the example dashboards and the roles, in five steps. Existing dashboards stay as they are.',
 		)
 		await expect(
 			root.locator(
-				'.setup-wizard__body input, .setup-wizard__body select, '
-					+ '.setup-wizard__body textarea, .setup-wizard__body [contenteditable="true"]',
+				'.cn-wizard-dialog__step-body input, .cn-wizard-dialog__step-body select, '
+					+ '.cn-wizard-dialog__step-body textarea, .cn-wizard-dialog__step-body [contenteditable="true"]',
 			),
 		).toHaveCount(0)
 
@@ -878,7 +880,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const stateBefore = await readState()
 		const orderBefore = await readGroupOrder()
 		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-test="setup-wizard-next"]').click()
+			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 2)
 		})
 		expect(writes).toEqual([])
@@ -895,10 +897,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// @e2e setup-wizard::next-button-advances-to-next-step
 		const root = await openWizard(page, 'rerun')
 		await expectStep(root, 1)
-		const back = root.locator('[data-test="setup-wizard-back"]')
-		await expect(back).toBeDisabled()
+		// The wizard shell offers Back from Step 2 on.
+		const back = root.locator('[data-testid="cn-wizard-back"]')
+		await expect(back).toHaveCount(0)
 
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		await expectStep(root, 2)
 		await expect(back).toBeEnabled()
 	})
@@ -954,7 +957,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.locator(`li[data-test-id="${GROUP_B}"]`)
 			.dragTo(active.locator(`li[data-test-id="${GROUP_A}"]`))
 		expect((await saved).status()).toBe(200)
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		await expectStep(root, 3)
 		expect(await readGroupOrder()).toEqual([GROUP_B, GROUP_A])
 
@@ -1018,9 +1021,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.click()
 		expect((await saved).status()).toBe(200)
 
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		await expectStep(root, 3)
-		await root.locator('[data-test="setup-wizard-back"]').click()
+		await root.locator('[data-testid="cn-wizard-back"]').click()
 		await expectStep(root, 2)
 		await expect(
 			root.locator(
@@ -1044,12 +1047,12 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			.evaluateAll((cards) => cards.map((c) => c.textContent?.trim() ?? ''))
 
 		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-test="setup-wizard-back"]').click()
+			await root.locator('[data-testid="cn-wizard-back"]').click()
 			await expectStep(root, 2)
 		})
 		expect(writes).toEqual([])
 
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		await expectStep(root, 3)
 		await expect(panel.locator('li[data-test^="wizard-sample-"]')).toHaveCount(
 			cardsBefore.length,
@@ -1110,11 +1113,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 3)
 
 		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-test="setup-wizard-next"]').click()
+			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 4)
-			await root.locator('[data-test="setup-wizard-back"]').click()
+			await root.locator('[data-testid="cn-wizard-back"]').click()
 			await expectStep(root, 3)
-			await root.locator('[data-test="setup-wizard-skip"]').click()
+			await root.locator('[data-testid="cn-wizard-skip"]').click()
 			await expectStep(root, 4)
 		})
 		expect(writes.filter((w) => w.includes('/demo-showcases'))).toEqual([])
@@ -1146,9 +1149,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			).toBe(true)
 
 			const writes = await writesDuring(page, async () => {
-				await root.locator('[data-test="setup-wizard-back"]').click()
+				await root.locator('[data-testid="cn-wizard-back"]').click()
 				await expectStep(root, 2)
-				await root.locator('[data-test="setup-wizard-next"]').click()
+				await root.locator('[data-testid="cn-wizard-next"]').click()
 				await expectStep(root, 3)
 			})
 			await expect(sampleCard(root, sample).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
@@ -1212,7 +1215,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			await goToStep(root, 3)
 			await expect(sampleCard(root, installed).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
 			const writes = await writesDuring(page, async () => {
-				await root.locator('[data-test="setup-wizard-next"]').click()
+				await root.locator('[data-testid="cn-wizard-next"]').click()
 				await expectStep(root, 4)
 			})
 			expect(writes.filter((w) => w.includes('/demo-showcases'))).toEqual([])
@@ -1229,7 +1232,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// @e2e setup-wizard::step-4-shows-group-selector-for-admin-role
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 4)
-		const step = root.locator('.setup-wizard__step')
+		const step = root.locator('.cn-wizard-dialog__step-body')
 		await expect(step).toContainText(
 			"Assign 'Dashboard Admin' role to a group to delegate LaunchPad administration to group members.",
 		)
@@ -1251,9 +1254,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
-			await root.locator('.setup-wizard__step').getByRole('combobox').click()
+			await root.locator('.cn-wizard-dialog__step-body').getByRole('combobox').click()
 			await groupOption(page, GROUP_A).click()
-			await root.locator('[data-test="setup-wizard-next"]').click()
+			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 5)
 			const added = (await readJson<RoleRow[]>(ROLES_API)).filter(
 				(r) => !before.some((b) => b.id === r.id),
@@ -1277,9 +1280,9 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		try {
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 4)
-			await root.locator('.setup-wizard__step').getByRole('combobox').click()
+			await root.locator('.cn-wizard-dialog__step-body').getByRole('combobox').click()
 			await groupOption(page, GROUP_A).click()
-			await root.locator('[data-test="setup-wizard-next"]').click()
+			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 5)
 			const added = (await readJson<RoleRow[]>(ROLES_API)).filter(
 				(r) => !before.some((b) => b.id === r.id),
@@ -1301,7 +1304,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 4)
 
 		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-test="setup-wizard-skip"]').click()
+			await root.locator('[data-testid="cn-wizard-skip"]').click()
 			await expectStep(root, 5)
 		})
 		expect(writes).toEqual([])
@@ -1318,7 +1321,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 4)
 
 		const writes = await writesDuring(page, async () => {
-			await root.locator('[data-test="setup-wizard-next"]').click()
+			await root.locator('[data-testid="cn-wizard-next"]').click()
 			await expectStep(root, 5)
 		})
 		expect(writes.filter((w) => w.includes('/admin/roles'))).toEqual([])
@@ -1334,11 +1337,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// First run: skip Step 4, then Finish.
 		let root = await openWizard(page, 'rerun')
 		await goToStep(root, 4)
-		await root.locator('[data-test="setup-wizard-skip"]').click()
+		await root.locator('[data-testid="cn-wizard-skip"]').click()
 		await expectStep(root, 5)
 		await goToStep(root, TOTAL)
 		const finished = completeCall(page)
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		expect((await finished).status()).toBe(200)
 		await expect(wizard(page)).toBeHidden()
 		const firstRun = await readState()
@@ -1347,7 +1350,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// Re-run: Step 4 still offers Skip, and Skip behaves the same.
 		root = await openWizard(page, 'rerun')
 		await goToStep(root, 4)
-		const skip = root.locator('[data-test="setup-wizard-skip"]')
+		const skip = root.locator('[data-testid="cn-wizard-skip"]')
 		await expect(skip).toBeVisible()
 		await expect(skip).toHaveText('Skip step')
 		await skip.click()
@@ -1375,19 +1378,19 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 				await expect(root.locator('[data-test="footer-stub"]')).toHaveCount(0)
 				if (step < TOTAL) {
 					await expect(
-						root.locator('[data-test="setup-wizard-next"]'),
+						root.locator('[data-testid="cn-wizard-next"]'),
 					).toHaveText('Next')
-					await root.locator('[data-test="setup-wizard-next"]').click()
+					await root.locator('[data-testid="cn-wizard-next"]').click()
 				}
 			}
 		})
 		expect(writes.filter((w) => w.includes('/footer'))).toEqual([])
-		await expect(root.locator('[data-test="setup-wizard-next"]')).toHaveText(
+		await expect(root.locator('[data-testid="cn-wizard-next"]')).toHaveText(
 			'Finish',
 		)
 
 		const finished = completeCall(page)
-		await root.locator('[data-test="setup-wizard-next"]').click()
+		await root.locator('[data-testid="cn-wizard-next"]').click()
 		const response = await finished
 		expect(response.status()).toBe(200)
 		const body: WizardState = await response.json()
@@ -1403,17 +1406,15 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		// @e2e setup-wizard::step-5-shows-summary-and-finish-button
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, TOTAL)
-		await expect(root.locator('.setup-wizard__step > p')).toHaveText(
+		await expect(root.locator('.cn-wizard-dialog__step-body > p')).toHaveText(
 			'Your setup is complete. Click Finish to save changes and dismiss the setup banner.',
 		)
-		const primary = root.locator('[data-test="setup-wizard-next"]')
+		const primary = root.locator('[data-testid="cn-wizard-next"]')
 		await expect(primary).toHaveText('Finish')
 		await expect(
-			root
-				.locator('.setup-wizard__footer')
-				.getByRole('button', { name: 'Next', exact: true }),
+			root.getByRole('button', { name: 'Next', exact: true }),
 		).toHaveCount(0)
-		await expect(root.locator('[data-test="setup-wizard-skip"]')).toHaveCount(0)
+		await expect(root.locator('[data-testid="cn-wizard-skip"]')).toHaveCount(0)
 
 		const finished = completeCall(page)
 		await primary.click()

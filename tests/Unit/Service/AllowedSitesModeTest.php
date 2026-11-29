@@ -145,16 +145,16 @@ class AllowedSitesModeTest extends TestCase {
 	public static function serviceRefusals(): array {
 		return [
 			'list: listed'           => ['list', 'https://app.powerbi.com/x', 'embed', null],
-			'list: other purpose'    => ['list', 'https://app.powerbi.com/x', 'fetch', 'host_not_allowed'],
-			'list: unlisted'         => ['list', 'https://www.example.com/', 'embed', 'host_not_allowed'],
-			'unset: as list'         => ['', 'https://www.example.com/', 'embed', 'host_not_allowed'],
-			'none: listed'           => ['none', 'https://app.powerbi.com/x', 'embed', 'sites_none'],
-			'none: fetch'            => ['none', 'https://kcc-api.zuiddrecht.nl/w', 'fetch', 'sites_none'],
+			'list: other purpose'    => ['list', 'https://app.powerbi.com/x', 'fetch', 'blocked-list'],
+			'list: unlisted'         => ['list', 'https://www.example.com/', 'embed', 'blocked-list'],
+			'unset: as list'         => ['', 'https://www.example.com/', 'embed', 'blocked-list'],
+			'none: listed'           => ['none', 'https://app.powerbi.com/x', 'embed', 'blocked-none'],
+			'none: fetch'            => ['none', 'https://kcc-api.zuiddrecht.nl/w', 'fetch', 'blocked-none'],
 			'all: any https'         => ['all', 'https://www.example.com/', 'embed', null],
 			'all: fetch https'       => ['all', 'https://www.example.com/', 'fetch', null],
-			'all: http'              => ['all', 'http://www.example.com/', 'embed', 'host_not_allowed'],
-			'all: unknown purpose'   => ['all', 'https://www.example.com/', 'other', 'host_not_allowed'],
-			'all: no host'           => ['all', 'not a url', 'embed', 'host_not_allowed'],
+			'all: http'              => ['all', 'http://www.example.com/', 'embed', 'blocked-list'],
+			'all: unknown purpose'   => ['all', 'https://www.example.com/', 'other', 'blocked-list'],
+			'all: no host'           => ['all', 'not a url', 'embed', 'blocked-list'],
 		];
 	}//end serviceRefusals()
 
@@ -185,15 +185,15 @@ class AllowedSitesModeTest extends TestCase {
 			'list: own list'               => ['list', 'https://status.example.com/s', null],
 			'list: allowed websites'       => ['list', 'https://kcc-api.zuiddrecht.nl/w', null],
 			'list: listed intranet'        => ['list', 'https://intranet.example.com/status', null],
-			'list: unlisted'               => ['list', 'https://www.example.com/', 'host_not_allowed'],
-			'none: own list'               => ['none', 'https://status.example.com/s', 'sites_none'],
-			'none: allowed websites'       => ['none', 'https://kcc-api.zuiddrecht.nl/w', 'sites_none'],
+			'list: unlisted'               => ['list', 'https://www.example.com/', 'blocked-list'],
+			'none: own list'               => ['none', 'https://status.example.com/s', 'blocked-none'],
+			'none: allowed websites'       => ['none', 'https://kcc-api.zuiddrecht.nl/w', 'blocked-none'],
 			'all: public unlisted'         => ['all', 'https://www.example.com/', null],
 			'all: listed intranet'         => ['all', 'https://intranet.example.com/status', null],
-			'all: metadata address'        => ['all', 'https://169.254.169.254/latest/meta-data', 'private_address'],
-			'all: metadata over http'      => ['all', 'http://169.254.169.254/latest/meta-data', 'host_not_allowed'],
-			'all: unresolvable'            => ['all', 'https://nowhere.invalid/', 'private_address'],
-			'all: no host'                 => ['all', 'https:///x', 'host_not_allowed'],
+			'all: metadata address'        => ['all', 'https://169.254.169.254/latest/meta-data', 'blocked-private'],
+			'all: metadata over http'      => ['all', 'http://169.254.169.254/latest/meta-data', 'blocked-list'],
+			'all: unresolvable'            => ['all', 'https://nowhere.invalid/', 'blocked-private'],
+			'all: no host'                 => ['all', 'https:///x', 'blocked-list'],
 		];
 	}//end fetchRefusals()
 
@@ -273,7 +273,7 @@ class AllowedSitesModeTest extends TestCase {
 		$this->assertFalse(condition: $iframe->isHostAllowed(url: 'http://www.example.com/'));
 		$this->assertSame(expected: [], actual: $iframe->validateConfig(config: ['url' => 'https://www.example.com/', 'title' => 'Page']));
 		$this->assertSame(
-			expected: ['framable' => false, 'reason' => 'private_address'],
+			expected: ['framable' => false, 'reason' => 'blocked-private'],
 			actual: $iframe->checkFramable(url: 'https://intranet.example.com/')
 		);
 

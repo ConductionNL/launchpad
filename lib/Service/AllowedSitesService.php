@@ -99,21 +99,21 @@ class AllowedSitesService {
 	 *
 	 * @var string
 	 */
-	public const REASON_SITES_NONE = 'sites_none';
+	public const REASON_SITES_NONE = 'blocked-none';
 
 	/**
 	 * Refusal reason: the host is not on the list for the purpose.
 	 *
 	 * @var string
 	 */
-	public const REASON_HOST_NOT_ALLOWED = 'host_not_allowed';
+	public const REASON_HOST_NOT_ALLOWED = 'blocked-list';
 
 	/**
 	 * Refusal reason: the host is on the server's own network (REQ-ASET-023).
 	 *
 	 * @var string
 	 */
-	public const REASON_PRIVATE_ADDRESS = 'private_address';
+	public const REASON_PRIVATE_ADDRESS = 'blocked-private';
 
 	/**
 	 * A bare lower-case hostname: no scheme, path, port or wildcard.
@@ -257,7 +257,7 @@ class AllowedSitesService {
 	 * @param string $url     The URL to check.
 	 * @param string $purpose `embed` or `fetch`; anything else allows nothing.
 	 *
-	 * @return string|null `sites_none`, `host_not_allowed`, or null.
+	 * @return string|null `blocked-none`, `blocked-list`, or null.
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022

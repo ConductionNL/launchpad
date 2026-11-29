@@ -617,6 +617,33 @@ class HealthPingService {
 	}//end offlineAfterFailures()
 
 	/**
+	 * Why the mode and the list refuse a URL (REQ-ASET-023), or null when
+	 * they allow it.
+	 *
+	 * @param string $url The URL to check.
+	 *
+	 * @return string|null `blocked-none`, `blocked-list`, `blocked-private`, or null.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	public function refusalOf(string $url): ?string {
+		return $this->allowList()->refusal(url: $url);
+	}//end refusalOf()
+
+	/**
+	 * The allow-list of this widget: its own key and the allowed websites with purpose fetch.
+	 *
+	 * @return HostAllowList
+	 */
+	private function allowList(): HostAllowList {
+		return new HostAllowList(
+			appConfig: $this->settings->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_FETCH
+		);
+	}//end allowList()
+
+	/**
 	 * Check a URL's host against `healthping_allowed_hosts` and the allowed websites with
 	 * purpose fetch (REQ-ASET-021). FAIL-CLOSED:
 	 * an empty, missing, or unparseable allow-list permits NO host — the
@@ -629,12 +656,7 @@ class HealthPingService {
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
 	private function isHostAllowed(string $url): bool {
-		$allowList = new HostAllowList(
-			appConfig: $this->settings->appConfig,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
-			purpose: AllowedSitesService::PURPOSE_FETCH
-		);
-		return $allowList->permits(url: $url);
+		return $this->allowList()->permits(url: $url);
 	}//end isHostAllowed()
 
 	/**

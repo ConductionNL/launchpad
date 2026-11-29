@@ -57,20 +57,24 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 
 		<!-- Dashboard render (read-only) -->
 		<div v-else-if="dashboard" class="public-share-view__content">
+			<!-- REQ-TTL-007: with the title widget in the grid the name and the
+			     description are the widget's; the badge stays. -->
 			<header class="public-share-view__header">
-				<h1>{{ dashboard.name || dashboard.title }}</h1>
+				<h1 v-if="!titleInGrid">
+					{{ dashboard.name || dashboard.title }}
+				</h1>
 				<p class="public-share-view__meta">
 					<span class="public-share-view__badge">
 						<EyeOutlineIcon :size="16" />
 						{{ t('launchpad', 'Read-only view') }}
 					</span>
-					<span v-if="dashboard.description" class="public-share-view__description">
+					<span v-if="dashboard.description && !titleInGrid" class="public-share-view__description">
 						{{ dashboard.description }}
 					</span>
 				</p>
 			</header>
 
-			<PublicDashboardGrid :placements="placements" :readWidget="readWidget" />
+			<PublicDashboardGrid :placements="placements" :dashboard="dashboard" :readWidget="readWidget" />
 		</div>
 	</div>
 </template>
@@ -92,6 +96,7 @@ import { usePublicShareStore } from '../stores/publicShares.js'
 import { houseEmblem } from '../utils/houseEmblem.js'
 import { isKioskMode } from '../utils/kioskMode.js'
 import { signInUrl } from '../utils/publicStart.js'
+import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 const baseUrl = generateUrl('/apps/launchpad')
 
@@ -139,6 +144,8 @@ export default defineComponent({
 		const dashboard = ref(null)
 		const share = ref(null)
 		const placements = ref([])
+		// REQ-TTL-007: the title widget names the dashboard in the grid.
+		const titleInGrid = computed(() => hasTitlePlacement(placements.value))
 		const error = ref(null)
 		const showPasswordModal = ref(false)
 		const unlocking = ref(false)
@@ -260,6 +267,7 @@ export default defineComponent({
 			dashboard,
 			share,
 			placements,
+			titleInGrid,
 			readWidget,
 			error,
 			errorTitle,

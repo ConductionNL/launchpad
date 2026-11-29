@@ -159,9 +159,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @param string $from ISO 8601 start (inclusive).
 	 * @param string $to ISO 8601 end (inclusive).
 	 *
-	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function getEvents(array $config, string $from, string $to): array {
 		$internalCalendars = (array)($config['internalCalendars'] ?? []);
@@ -179,17 +180,22 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			);
 		}
 
+		$blocked = [];
 		if ($externalIcsUrls !== []) {
-			$result = $this->appendResult(
-				result: $result,
-				source: $this->fetchExternalIcsEvents(urls: $externalIcsUrls, from: $from, to: $to)
-			);
+			$external = $this->fetchExternalIcsEvents(urls: $externalIcsUrls, from: $from, to: $to);
+			$blocked  = ($external['blocked'] ?? []);
+			$result   = $this->appendResult(result: $result, source: $external);
 		}
 
-		return [
+		$events = [
 			'events' => $this->sortedByStart(events: $result['events']),
 			'failures' => $result['failures'],
 		];
+		if ($blocked !== []) {
+			$events['blocked'] = $blocked;
+		}
+
+		return $events;
 	}//end getEvents()
 
 	/**
@@ -493,13 +499,15 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @param string $from ISO start.
 	 * @param string $to ISO end.
 	 *
-	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function fetchExternalIcsEvents(array $urls, string $from, string $to): array {
 		$events = [];
 		$failures = [];
+		$blocked = [];
 
 		foreach ($urls as $url) {
 			$url = (string)$url;
@@ -507,6 +515,11 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			$refusal = $this->externalUrlRefusal(url: $url);
 			if ($refusal !== null) {
 				$failures[] = $refusal;
+				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
+				if ($entry !== null) {
+					$blocked[] = $entry;
+				}
+
 				continue;
 			}
 
@@ -535,10 +548,15 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			}
 		}//end foreach
 
-		return [
+		$result = [
 			'events' => $events,
 			'failures' => $failures,
 		];
+		if ($blocked !== []) {
+			$result['blocked'] = $blocked;
+		}
+
+		return $result;
 	}//end fetchExternalIcsEvents()
 
 	/**

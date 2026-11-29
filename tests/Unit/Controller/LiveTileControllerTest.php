@@ -219,6 +219,7 @@ class LiveTileControllerTest extends TestCase {
 		$this->authAsUser(uid: 'alice');
 		$this->request->method('getParam')->with('config')->willReturn(['sourceMode' => 'url', 'url' => 'https://blocked.example.com']);
 		$this->liveTileService->method('validateSourceConfig')->willReturn(['host_not_allowed']);
+		$this->liveTileService->method('refusalOf')->with(url: 'https://blocked.example.com')->willReturn(value: 'blocked-none');
 
 		$response = $this->controller->validateSource();
 		$data = $response->getData();
@@ -226,5 +227,6 @@ class LiveTileControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertFalse($data['valid']);
 		$this->assertSame(['host_not_allowed'], $data['errors']);
+		$this->assertSame(expected: 'blocked-none', actual: $data['reason']);
 	}//end testValidateSourceReturnsErrorsFromService()
 }//end class

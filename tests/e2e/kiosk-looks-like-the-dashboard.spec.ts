@@ -195,7 +195,7 @@ async function looks(page: Page, cell: string): Promise<Record<string, Box>> {
 			const box = el.getBoundingClientRect()
 			out[name] = { left: box.left - root.left, top: box.top - root.top, width: box.width, height: box.height }
 		}
-		put('page title', document.querySelector('.launchpad-page-header__title'))
+		put('page title', document.querySelector('[data-widget-id="title"] h1') ?? document.querySelector('.launchpad-page-header__title'))
 		for (const el of document.querySelectorAll(cell)) {
 			const tile = el.querySelector('.cn-dash-tile-widget')
 			if (tile === null) {

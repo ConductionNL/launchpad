@@ -8,127 +8,96 @@
 		<div v-if="!hideHeading" class="group-priority__header">
 			<h3>{{ t('launchpad', 'Order of groups') }}</h3>
 			<p class="group-priority__hint">
-				{{
-					t(
-						'launchpad',
-						"Drag groups between the columns to control which Nextcloud groups LaunchPad uses, and in what order. The first active group becomes the user's primary workspace.",
-					)
-				}}
+				{{ t('launchpad', 'If someone is in several groups, they get the group dashboard of the top group. Drag to order.') }}
 			</p>
 		</div>
 
-		<div class="group-priority__columns">
-			<!-- ACTIVE column -->
-			<div class="group-priority__column" data-column="active">
-				<div class="group-priority__column-header">
-					<h4>{{ t('launchpad', 'Active groups') }}</h4>
-					<span class="group-priority__count">{{ active.length }}</span>
-				</div>
-				<NcTextField
-					v-model="activeFilter"
-					:label="t('launchpad', 'Filter active groups')"
-					:placeholder="t('launchpad', 'Filter')"
-					class="group-priority__filter" />
+		<!-- Board LpBeheerDelen: one ordered list with Up per row; inactive
+		     groups follow under a thin divider labelled Inactive (decision
+		     29 Nov). Drag between the two parts, or use the buttons. -->
+		<ol
+			class="group-priority__list group-priority__list--active"
+			data-test="group-priority-active"
+			@dragover.prevent="onDragOver($event, 'active')"
+			@drop.prevent="onDrop($event, 'active')">
+			<li
+				v-for="(id, index) in active"
+				:key="`active-${id}`"
+				:draggable="!loading"
+				class="group-priority__item"
+				:class="{ 'group-priority__item--stale': isStale(id) }"
+				:data-test-id="id"
+				@dragstart="onDragStart($event, id, 'active', index)"
+				@dragover.prevent="onItemDragOver($event, index, 'active')"
+				@drop.prevent.stop="onItemDrop($event, index, 'active')">
+				<span class="group-priority__handle" aria-hidden="true">⋮⋮</span>
+				<span class="group-priority__position">{{ index + 1 }} ·</span>
+				<span class="group-priority__label">{{ displayName(id) }}<span
+					v-if="isStale(id)"
+					class="group-priority__stale-affix">
+					{{ t('launchpad', '(removed)') }}</span></span>
+				<NcButton
+					variant="secondary"
+					:disabled="index === 0 || loading"
+					:aria-label="t('launchpad', 'Move {group} up', { group: displayName(id) })"
+					class="group-priority__up"
+					@click="moveUp(index)">
+					{{ t('launchpad', 'Up') }}
+				</NcButton>
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('launchpad', 'Move to inactive')"
+					class="group-priority__move"
+					@click="moveToInactive(id)">
+					<template #icon>
+						<ArrowDown :size="20" />
+					</template>
+				</NcButton>
+			</li>
+			<li v-if="active.length === 0" class="group-priority__empty">
+				{{ t('launchpad', 'No active groups yet.') }}
+			</li>
+		</ol>
 
-				<ul
-					class="group-priority__list group-priority__list--active"
-					data-test="group-priority-active"
-					@dragover.prevent="onDragOver($event, 'active')"
-					@drop.prevent="onDrop($event, 'active')">
-					<li
-						v-for="(id, index) in filteredActive"
-						:key="`active-${id}`"
-						:draggable="!loading"
-						class="group-priority__item"
-						:class="{ 'group-priority__item--stale': isStale(id) }"
-						:data-test-id="id"
-						@dragstart="onDragStart($event, id, 'active', index)"
-						@dragover.prevent="onItemDragOver($event, index, 'active')"
-						@drop.prevent.stop="onItemDrop($event, index, 'active')">
-						<span class="group-priority__handle" aria-hidden="true"
-							>⋮⋮</span
-						>
-						<span class="group-priority__label"
-							>{{ displayName(id)
-							}}<span
-								v-if="isStale(id)"
-								class="group-priority__stale-affix">
-								{{ t('launchpad', '(removed)') }}</span
-							></span
-						>
-						<NcButton
-							variant="tertiary"
-							:aria-label="t('launchpad', 'Move to inactive')"
-							class="group-priority__move"
-							@click="moveToInactive(id)">
-							→
-						</NcButton>
-					</li>
-					<li
-						v-if="filteredActive.length === 0"
-						class="group-priority__empty">
-						{{
-							activeFilter
-								? t('launchpad', 'No matches.')
-								: t(
-										'launchpad',
-										'No active groups. Drag groups here from the inactive column.',
-									)
-						}}
-					</li>
-				</ul>
-			</div>
-
-			<!-- INACTIVE column -->
-			<div class="group-priority__column" data-column="inactive">
-				<div class="group-priority__column-header">
-					<h4>{{ t('launchpad', 'Inactive groups') }}</h4>
-					<span class="group-priority__count">{{ inactive.length }}</span>
-				</div>
-				<NcTextField
-					v-model="inactiveFilter"
-					:label="t('launchpad', 'Filter inactive groups')"
-					:placeholder="t('launchpad', 'Filter')"
-					class="group-priority__filter" />
-
-				<ul
-					class="group-priority__list group-priority__list--inactive"
-					data-test="group-priority-inactive"
-					@dragover.prevent="onDragOver($event, 'inactive')"
-					@drop.prevent="onDrop($event, 'inactive')">
-					<li
-						v-for="id in filteredInactive"
-						:key="`inactive-${id}`"
-						:draggable="!loading"
-						class="group-priority__item"
-						:data-test-id="id"
-						@dragstart="onDragStart($event, id, 'inactive', null)">
-						<span class="group-priority__handle" aria-hidden="true"
-							>⋮⋮</span
-						>
-						<span class="group-priority__label">{{
-							displayName(id)
-						}}</span>
-						<NcButton
-							variant="tertiary"
-							:aria-label="t('launchpad', 'Move to active')"
-							class="group-priority__move"
-							@click="moveToActive(id)">
-							←
-						</NcButton>
-					</li>
-					<li
-						v-if="filteredInactive.length === 0"
-						class="group-priority__empty">
-						{{
-							inactiveFilter
-								? t('launchpad', 'No matches.')
-								: t('launchpad', 'No inactive groups.')
-						}}
-					</li>
-				</ul>
-			</div>
+		<div class="group-priority__divider" role="separator">
+			<span>{{ t('launchpad', 'Inactive') }}</span>
 		</div>
+
+		<ul
+			class="group-priority__list group-priority__list--inactive"
+			data-test="group-priority-inactive"
+			@dragover.prevent="onDragOver($event, 'inactive')"
+			@drop.prevent="onDrop($event, 'inactive')">
+			<li
+				v-for="id in inactive"
+				:key="`inactive-${id}`"
+				:draggable="!loading"
+				class="group-priority__item group-priority__item--inactive"
+				:data-test-id="id"
+				@dragstart="onDragStart($event, id, 'inactive', null)">
+				<span class="group-priority__handle" aria-hidden="true">⋮⋮</span>
+				<span class="group-priority__label">{{ displayName(id) }}</span>
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('launchpad', 'Move to active')"
+					class="group-priority__move"
+					@click="moveToActive(id)">
+					<template #icon>
+						<ArrowUp :size="20" />
+					</template>
+				</NcButton>
+			</li>
+			<li v-if="inactive.length === 0" class="group-priority__empty">
+				{{ t('launchpad', 'No inactive groups.') }}
+			</li>
+		</ul>
+
+		<AdminCardSave
+			v-if="saveButton"
+			class="group-priority__save"
+			testid="group-priority-save"
+			:disabled="loading || saving || !dirty"
+			@save="persist" />
 
 		<p v-if="loading" class="group-priority__status">
 			{{ t('launchpad', 'Loading group list…') }}
@@ -141,25 +110,29 @@
 
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { NcButton, NcTextField } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
+import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
+import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
+import AdminCardSave from './AdminCardSave.vue'
 import { LIST_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
 /**
- * Two-list drag-and-drop component for the admin group priority order
- * (REQ-ASET-012, REQ-ASET-013, REQ-ASET-014).
- *
- * Auto-saves on every drag with a 300ms debounce so admins don't have
- * to click a Save button. Native HTML5 drag-and-drop is used to keep
- * the dependency footprint flat (no new third-party libs).
+ * The admin group priority order (REQ-ASET-012, REQ-ASET-013, REQ-ASET-014)
+ * as board LpBeheerDelen draws it: one ordered list with Up per row, the
+ * inactive groups after a divider. With `saveButton` the card stores on its
+ * Save; without it (the setup wizard) every change saves after 300 ms.
+ * Native HTML5 drag-and-drop keeps the dependency footprint flat.
  */
 export default {
 	name: 'GroupPriorityOrder',
 
 	components: {
+		AdminCardSave,
+		ArrowDown,
+		ArrowUp,
 		NcButton,
-		NcTextField,
 	},
 
 	props: {
@@ -172,6 +145,13 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+
+		// The card's Save stores the order (REQ-ADM-037) instead of saving
+		// after every change.
+		saveButton: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	data() {
@@ -179,8 +159,7 @@ export default {
 			active: [...this.initialActive],
 			inactive: [],
 			allKnown: [],
-			activeFilter: '',
-			inactiveFilter: '',
+			savedActive: [],
 			loading: true,
 			saving: false,
 			saveTimer: null,
@@ -207,14 +186,14 @@ export default {
 			return new Set(this.allKnown.map((row) => row.id))
 		},
 
-		/** @spec openspec/specs/admin-roles/spec.md */
-		filteredActive() {
-			return this.applyFilter(this.active, this.activeFilter)
-		},
-
-		/** @spec openspec/specs/admin-roles/spec.md */
-		filteredInactive() {
-			return this.applyFilter(this.inactive, this.inactiveFilter)
+		/**
+		 * Whether the order differs from the stored one.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md
+		 */
+		dirty() {
+			return this.active.join('\n') !== this.savedActive.join('\n')
 		},
 	},
 
@@ -237,6 +216,7 @@ export default {
 				const res = await api.getAdminGroups()
 				const data = res?.data || {}
 				this.active = Array.isArray(data.active) ? data.active : []
+				this.savedActive = [...this.active]
 				this.inactive = Array.isArray(data.inactive) ? data.inactive : []
 				this.allKnown = Array.isArray(data.allKnown) ? data.allKnown : []
 			} catch (error) {
@@ -245,25 +225,6 @@ export default {
 			} finally {
 				this.loading = false
 			}
-		},
-
-		/**
-		 * Narrow a list of group ids to those whose id or display name
-		 * contains the filter text (case-insensitive).
-		 *
-		 * @param {string[]} list Group ids to filter.
-		 * @param {string} filter Raw filter text from the search box.
-		 * @return {string[]} The matching group ids; the full list when the
-		 *   filter is blank.
-		 * @spec openspec/specs/admin-roles/spec.md
-		 */
-		applyFilter(list, filter) {
-			const f = (filter || '').trim().toLowerCase()
-			if (f === '') return list
-			return list.filter((id) => {
-				const name = (this.displayNameMap[id] || id).toLowerCase()
-				return name.includes(f) || id.toLowerCase().includes(f)
-			})
 		},
 
 		/**
@@ -432,6 +393,20 @@ export default {
 		},
 
 		/**
+		 * Move an active group one place up (the board's Up button).
+		 *
+		 * @param {number} index The group's place in the active list.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md
+		 */
+		moveUp(index) {
+			if (index <= 0 || index >= this.active.length) return
+			const next = [...this.active]
+			;[next[index - 1], next[index]] = [next[index], next[index - 1]]
+			this.active = next
+			this.queueSave()
+		},
+
+		/**
 		 * Click-to-move shortcut promoting a group to the active column.
 		 * Provided because drag-and-drop is not screen-reader operable.
 		 *
@@ -455,6 +430,9 @@ export default {
 		// Debounced auto-save (300ms) — REQ-ASET-012 / tasks.md 3.3.
 		/** @spec openspec/specs/admin-roles/spec.md */
 		queueSave() {
+			if (this.saveButton) {
+				return
+			}
 			if (this.saveTimer) {
 				clearTimeout(this.saveTimer)
 			}
@@ -469,6 +447,7 @@ export default {
 			this.saving = true
 			try {
 				await api.updateAdminGroupOrder(this.active)
+				this.savedActive = [...this.active]
 				showSuccess(this.t('launchpad', 'Group order saved.'))
 			} catch (error) {
 				logger.error('Failed to save group order:', error)
@@ -495,64 +474,51 @@ export default {
 	margin-bottom: 16px;
 }
 
-.group-priority__columns {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-}
-
-.group-priority__column {
-	background: var(--color-background-hover);
-	border-radius: var(--border-radius-large, 8px);
-	padding: 12px;
-	min-height: 240px;
-	display: flex;
-	flex-direction: column;
-}
-
-.group-priority__column-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 8px;
-}
-
-.group-priority__column-header h4 {
-	margin: 0;
-}
-
-.group-priority__count {
-	background: var(--color-primary-element-light, var(--color-background-dark));
-	color: var(--color-primary-text, var(--color-main-text));
-	padding: 2px 8px;
-	border-radius: var(--border-radius-pill);
-	font-size: 12px;
-}
-
-.group-priority__filter {
-	margin-bottom: 8px;
-}
-
 .group-priority__list {
-	flex: 1;
 	list-style: none;
 	margin: 0;
 	padding: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	min-height: 60px;
+	min-height: 44px;
 }
 
 .group-priority__item {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 8px 12px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--color-border);
 	background: var(--color-main-background);
-	border-radius: var(--border-radius);
 	cursor: grab;
 	user-select: none;
+}
+
+.group-priority__item--inactive .group-priority__label {
+	color: var(--color-text-maxcontrast);
+}
+
+.group-priority__position {
+	color: var(--color-text-maxcontrast);
+}
+
+.group-priority__divider {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 4px;
+	color: var(--color-text-maxcontrast);
+	font-size: var(--font-size-small, 13px);
+}
+
+.group-priority__divider::after {
+	content: '';
+	flex: 1;
+	border-top: 1px solid var(--color-border);
+}
+
+.group-priority__save {
+	margin-top: 16px;
 }
 
 .group-priority__item:active {

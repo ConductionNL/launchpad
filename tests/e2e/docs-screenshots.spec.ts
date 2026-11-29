@@ -337,6 +337,7 @@ test.describe('docs: user track', () => {
 			.waitFor({ state: 'visible', timeout: 5000 })
 		// reuse 05-context-menu.png; capture only the after state
 		await page.locator('[data-testid="ctx-remove"]').click()
+		await page.getByTestId('remove-widget-confirm').click()
 		await page.waitForTimeout(500)
 		await shoot(page, 'user', '06-after-remove.png')
 	})

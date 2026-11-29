@@ -31,6 +31,8 @@ use OCA\LaunchPad\Support\WidgetTexts;
  * Picks the reader's language and resolves serialised placements for it.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
  */
 class ReaderTexts {
 	/**

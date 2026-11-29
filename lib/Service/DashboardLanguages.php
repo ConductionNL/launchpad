@@ -62,7 +62,7 @@ class DashboardLanguages {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public function primaryFor(int $dashboardId): string {
-		return $this->of(dashboardId: $dashboardId)['primary'];
+		return $this->languagesOf(dashboardId: $dashboardId)['primary'];
 	}//end primaryFor()
 
 	/**
@@ -75,7 +75,7 @@ class DashboardLanguages {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public function availableFor(int $dashboardId): array {
-		return $this->of(dashboardId: $dashboardId)['available'];
+		return $this->languagesOf(dashboardId: $dashboardId)['available'];
 	}//end availableFor()
 
 	/**
@@ -96,7 +96,7 @@ class DashboardLanguages {
 	 *
 	 * @return array{primary: string, available: list<string>}
 	 */
-	private function of(int $dashboardId): array {
+	private function languagesOf(int $dashboardId): array {
 		if (isset($this->cache[$dashboardId]) === true) {
 			return $this->cache[$dashboardId];
 		}
@@ -125,5 +125,5 @@ class DashboardLanguages {
 
 		$this->cache[$dashboardId] = ['primary' => $primary, 'available' => $available];
 		return $this->cache[$dashboardId];
-	}//end of()
+	}//end languagesOf()
 }//end class

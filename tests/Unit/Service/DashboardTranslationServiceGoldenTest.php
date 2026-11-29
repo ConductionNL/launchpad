@@ -146,14 +146,14 @@ class DashboardTranslationServiceGoldenTest extends TestCase {
 			$this->record(fn () => $this->service->createVariant('d-1', 'DE'))
 		);
 		$this->assertSame(
-			['["d-1","fr","Accueil","Deutsch","{\"de\":1}",0,true,true]', [
-				'find d-1 fr', 'find d-1 de', 'insert ["d-1","fr","Accueil","Deutsch","{\"de\":1}",0,true,true]',
+			['["d-1","fr","Accueil","Deutsch",null,0,true,true]', [
+				'find d-1 fr', 'find d-1 de', 'insert ["d-1","fr","Accueil","Deutsch",null,0,true,true]',
 			]],
 			$this->record(fn () => $this->service->createVariant('d-1', 'fr', ['name' => 'Accueil', 'copyFromLanguage' => 'de']))
 		);
 		$this->assertSame(
-			['["d-1","fr","Home","English","{}",0,true,true]', [
-				'find d-1 fr', 'findPrimary d-1', 'insert ["d-1","fr","Home","English","{}",0,true,true]',
+			['["d-1","fr","Home","English",null,0,true,true]', [
+				'find d-1 fr', 'findPrimary d-1', 'insert ["d-1","fr","Home","English",null,0,true,true]',
 			]],
 			$this->record(fn () => $this->service->createVariant('d-1', 'fr', ['widgetTreeJson' => '{}', 'copyFromLanguage' => 'PRIMARY']))
 		);

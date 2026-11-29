@@ -2078,6 +2078,17 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/admin/ProfileFieldForm.vue | modelValue": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/admin/ProfileFieldForm.vue | autoKey": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/TileClickReport.vue | period": {
 		"type": "String",
 		"required": false,
@@ -2286,6 +2297,23 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | field": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | saving": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../dialogs/PublicSharePasswordDialog.vue | error": {
 		"type": "String",

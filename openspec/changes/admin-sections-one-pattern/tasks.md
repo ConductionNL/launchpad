@@ -42,9 +42,14 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       displayed ISO dates on either tab. e2e admin-section-cards written, runs in nightly; not verified live. For the
       pixel pass (task 7): LpBeheerAnalyse draws the period as 7/30/90-day radios, a Download per table and an
       'employees may opt out' switch in the retention card, which the code does not have yet.)
-- [ ] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
+- [x] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
       the filtered group table with names, the two field tables with their add form and the edit dialog. Verify:
       Vitest on the field dialog prefill; Playwright per tab.
+      (launchpad#2653 Profile fields, #2659 Detail fields; this PR Demo data as one card with the showcases as a
+      table, `AdminTable.vue` for the admin tables, and Group dashboards as one card with the group filter and the
+      table, Create on every row, View and Manage once a group has a dashboard. The board's member counts and
+      dashboard names per row and the pinned conversations card are not built: the store has counts only. e2e
+      admin-section-cards covers Demo data; not run live.)
 - [ ] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
       (Part 1: every admin tab string is in nl. Left: de, fr, es, it miss about 270 admin strings each, and the other
       required European locales of `check:l10n-parity` more.)

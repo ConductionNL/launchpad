@@ -2072,6 +2072,13 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/admin/AdminTable.vue | columns": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
 	"../../components/admin/DashboardSharingPolicy.vue | groups": {
 		"type": "Array",
 		"required": false,

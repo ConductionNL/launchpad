@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Tile clicks" : "Tegelklikken",
     "Footer" : "Voettekst",
     "Shown under every dashboard." : "Staat onder elk dashboard.",
     "Contact" : "Contact",

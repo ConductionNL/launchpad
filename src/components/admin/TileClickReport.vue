@@ -6,7 +6,7 @@
 <template>
 	<section class="tile-click-report" data-testid="tile-click-report">
 		<h4 class="launchpad-analytics__subheader">
-			{{ t('launchpad', 'Tiles') }}
+			{{ t('launchpad', 'Tile clicks') }}
 		</h4>
 
 		<p v-if="loading" class="launchpad-analytics__hint">

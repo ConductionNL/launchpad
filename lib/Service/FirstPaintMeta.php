@@ -93,6 +93,33 @@ class FirstPaintMeta {
 	}//end rest()
 
 	/**
+	 * The line under the title widget as TitleWidget writes it: the greeting
+	 * line in greeting mode, the description, kind, rights and last change in
+	 * description mode, nothing in none mode or at one row high.
+	 *
+	 * @param array<string, mixed>  $header The shell's page header in `title` mode (`content.subline`, `height`, `description`).
+	 * @param array<string, string> $lines  `greeting` (the greeting line), `kind` and `rest` ({@see self::rest()}).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 */
+	public static function titleSubline(array $header, array $lines): string {
+		$subline = (string) ($header['content']['subline'] ?? 'greeting');
+		if ((int) ($header['height'] ?? 2) <= 1 || $subline === 'none') {
+			return '';
+		}
+
+		if ($subline !== 'description') {
+			return (string) ($lines['greeting'] ?? '');
+		}
+
+		$parts = [trim((string) ($header['description'] ?? '')), (string) ($lines['kind'] ?? ''), (string) ($lines['rest'] ?? '')];
+
+		return implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
+	}//end titleSubline()
+
+	/**
 	 * The kind chip as DashboardPageHeader's kindLabel words it: personal,
 	 * shared, the group it belongs to, or '' for the organisation-wide one.
 	 *

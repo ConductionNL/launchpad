@@ -81,11 +81,45 @@ class FirstPaintShellTest extends TestCase {
 				'groundId'    => '',
 				'title'       => '',
 				'content'     => [],
+				'height'      => 2,
 			],
 			actual: $model['header']
 		);
 		$this->assertSame(expected: [12, 8, 4], actual: $model['columns']);
 	}//end testThePageHeader()
+
+	/**
+	 * The title widget is the page's title as text in its frame; the header
+	 * row then holds the actions only (REQ-FPS-001, REQ-TTL-007). On a phone
+	 * it comes first, also when it stood right of the counters (REQ-TTL-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/first-paint-shell/spec.md
+	 */
+	public function testTheTitleWidget(): void {
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Mijn werkplek', 'description' => 'Werkplek', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'files', extra: ['gridX' => 0, 'gridY' => 0, 'gridWidth' => 6]),
+					self::placement(id: 9, widgetId: 'title', extra: ['gridX' => 6, 'gridY' => 0, 'gridWidth' => 6, 'showTitle' => 0, 'content' => ['subline' => 'description', 'showWeek' => false]]),
+				],
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(expected: 'title', actual: $model['header']['mode']);
+		$this->assertSame(expected: '9', actual: $model['header']['groundId']);
+		$this->assertSame(expected: 'Mijn werkplek', actual: $model['header']['title']);
+		$this->assertSame(
+			expected: ['subline' => 'description', 'greeting' => true, 'showDate' => true, 'showWeek' => false],
+			actual: $model['header']['content']
+		);
+		$this->assertSame(expected: 'heading', actual: $model['frames'][1]['kind']);
+		$this->assertSame(expected: ['x' => 0, 'y' => 0, 'w' => 4, 'h' => 2], actual: $model['frames'][1]['positions'][4]);
+		$this->assertSame(expected: 2, actual: $model['frames'][0]['positions'][4]['y']);
+	}//end testTheTitleWidget()
 
 	/**
 	 * A header placement on the ground is the greeting row (LpVandaag).

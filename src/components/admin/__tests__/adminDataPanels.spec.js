@@ -23,6 +23,7 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 }))
 vi.mock('../../../services/api.js', () => ({
 	api: {
+		getDashboardPath: vi.fn(),
 		listDemoShowcases: vi.fn(),
 		installDemoShowcase: vi.fn(),
 		uninstallDemoShowcase: vi.fn(),
@@ -139,11 +140,40 @@ describe('AdminDemoData', () => {
 		expect(wrapper.vm.busy.edu).toBe(false)
 	})
 
-	it('hides a thumbnail that fails to load', async () => {
+	it('View opens the dashboard the showcase made by its address, or the start when it has none', async () => {
 		const wrapper = await mountDemo()
-		const target = { style: {} }
-		wrapper.vm.onThumbError({ target })
-		expect(target.style.display).toBe('none')
+		const assign = vi.fn()
+		vi.stubGlobal('location', { ...window.location, assign })
+		api.getDashboardPath.mockResolvedValueOnce({ data: { path: '/intranet/kcc' } })
+		await wrapper.vm.view({ installedDashboardUuid: 'u-1' })
+		expect(api.getDashboardPath).toHaveBeenCalledWith('u-1')
+		expect(assign).toHaveBeenLastCalledWith(expect.stringMatching(/\/apps\/launchpad\/intranet\/kcc$/))
+
+		api.getDashboardPath.mockRejectedValueOnce(new Error('gone'))
+		await wrapper.vm.view({ installedDashboardUuid: 'u-2' })
+		expect(assign).toHaveBeenLastCalledWith(expect.stringMatching(/\/apps\/launchpad\/$/))
+		vi.unstubAllGlobals()
+	})
+
+	it('draws the showcases as rows with a status pill, Install for one not installed and Remove for one installed', async () => {
+		const wrapper = mount(AdminDemoData, {
+			global: {
+				mocks: { t },
+				stubs: {
+					CnSettingsSection: { template: '<section><slot /></section>' },
+					CnConfirmDialog: true,
+					NcNoteCard: true,
+					NcButton: { template: '<button><slot /></button>' },
+				},
+			},
+		})
+		await flushPromises()
+		const rows = wrapper.findAll('tbody tr')
+		expect(rows).toHaveLength(2)
+		expect(rows[0].text()).toContain('Not installed')
+		expect(rows[0].find('[data-test="showcase-install-gov"]').exists()).toBe(true)
+		expect(rows[1].text()).toContain('Installed')
+		expect(rows[1].find('[data-test="showcase-uninstall-edu"]').exists()).toBe(true)
 	})
 })
 

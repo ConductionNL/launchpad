@@ -4,18 +4,14 @@
 -->
 
 <template>
-	<div class="launchpad-demo-showcases">
-		<h3>{{ t('launchpad', 'Demo data showcases') }}</h3>
-
-		<p class="launchpad-demo-showcases__hint">
-			{{
-				t(
-					'launchpad',
-					'Install bundled example dashboards to give users a working starting point. Each showcase is created as a group-shared dashboard visible to all users; you can uninstall it at any time.',
-				)
-			}}
-		</p>
-
+	<!-- Board LpBeheerDemogegevens (REQ-ADM-037): the showcases are rows of
+	     one table in one card: name, language, what is in it, a status pill
+	     and Install, or View and Remove. -->
+	<CnSettingsSection
+		:name="t('launchpad', 'Demo data showcases')"
+		:description="t('launchpad', 'Install bundled example dashboards to give users a working starting point. Each showcase is created as a group-shared dashboard visible to all users; you can uninstall it at any time.')"
+		class="launchpad-demo-showcases"
+		data-testid="admin-demo-showcases">
 		<div v-if="loading" class="launchpad-demo-showcases__loading">
 			{{ t('launchpad', 'Loading showcases…') }}
 		</div>
@@ -33,51 +29,52 @@
 				{{ actionError }}
 			</NcNoteCard>
 
-			<div class="launchpad-demo-showcases__grid">
-				<div
-					v-for="showcase in showcases"
-					:key="showcase.id"
-					class="launchpad-demo-showcases__card"
-					:data-test="'showcase-card-' + showcase.id">
-					<div class="launchpad-demo-showcases__thumb">
-						<img
-							v-if="showcase.thumbnailUrl"
-							:src="showcase.thumbnailUrl"
-							:alt="showcase.name"
-							@error="onThumbError($event)" />
-						<ViewDashboard v-else :size="64" />
-					</div>
-
-					<div class="launchpad-demo-showcases__body">
-						<div class="launchpad-demo-showcases__title-row">
-							<strong class="launchpad-demo-showcases__title">{{
-								showcase.name
-							}}</strong>
-							<span class="launchpad-demo-showcases__lang-badge">{{
-								showcase.language.toUpperCase()
-							}}</span>
-						</div>
-
-						<p class="launchpad-demo-showcases__desc">
+			<table class="launchpad-demo-showcases__table">
+				<thead>
+					<tr>
+						<th v-for="column in columns" :key="column" scope="col">
+							{{ column }}
+						</th>
+						<th scope="col">
+							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="showcase in showcases"
+						:key="showcase.id"
+						class="launchpad-demo-showcases__row"
+						:data-test="'showcase-card-' + showcase.id">
+						<td class="launchpad-demo-showcases__title">
+							{{ showcase.name }}
+						</td>
+						<td>{{ String(showcase.language || '').toUpperCase() }}</td>
+						<td class="launchpad-demo-showcases__desc">
 							{{ showcase.description }}
-						</p>
-
-						<div
-							v-if="warnings[showcase.id]"
-							class="launchpad-demo-showcases__warning">
-							{{
-								t(
-									'launchpad',
-									'Installed but skipped widgets: {list}',
-									{ list: warnings[showcase.id].join(', ') },
-								)
-							}}
-						</div>
-
-						<div class="launchpad-demo-showcases__actions">
+							<span
+								v-if="warnings[showcase.id]"
+								class="launchpad-demo-showcases__warning">
+								{{
+									t(
+										'launchpad',
+										'Installed but skipped widgets: {list}',
+										{ list: warnings[showcase.id].join(', ') },
+									)
+								}}
+							</span>
+						</td>
+						<td>
+							<span
+								class="launchpad-demo-showcases__pill"
+								:class="{ 'launchpad-demo-showcases__pill--on': showcase.isInstalled }">
+								{{ showcase.isInstalled ? t('launchpad', 'Installed') : t('launchpad', 'Not installed') }}
+							</span>
+						</td>
+						<td class="launchpad-demo-showcases__actions">
 							<NcButton
 								v-if="!showcase.isInstalled"
-								variant="primary"
+								variant="secondary"
 								:disabled="busy[showcase.id]"
 								:data-test="'showcase-install-' + showcase.id"
 								@click="install(showcase)">
@@ -87,22 +84,34 @@
 										: t('launchpad', 'Install')
 								}}
 							</NcButton>
-							<NcButton
-								v-else
-								variant="error"
-								:disabled="busy[showcase.id]"
-								:data-test="'showcase-uninstall-' + showcase.id"
-								@click="confirmUninstall(showcase)">
-								{{
-									busy[showcase.id]
-										? t('launchpad', 'Uninstalling…')
-										: t('launchpad', 'Uninstall')
-								}}
-							</NcButton>
-						</div>
-					</div>
-				</div>
-			</div>
+							<template v-else>
+								<NcButton
+									v-if="showcase.installedDashboardUuid"
+									variant="secondary"
+									:data-test="'showcase-view-' + showcase.id"
+									@click="view(showcase)">
+									{{ t('launchpad', 'View') }}
+								</NcButton>
+								<NcButton
+									variant="secondary"
+									class="launchpad-demo-showcases__remove"
+									:disabled="busy[showcase.id]"
+									:data-test="'showcase-uninstall-' + showcase.id"
+									@click="confirmUninstall(showcase)">
+									{{
+										busy[showcase.id]
+											? t('launchpad', 'Uninstalling…')
+											: t('launchpad', 'Remove')
+									}}
+								</NcButton>
+							</template>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="launchpad-demo-showcases__hint">
+				{{ t('launchpad', 'Install creates the dashboards and their widgets. Remove asks first and only takes away what the showcase made.') }}
+			</p>
 		</template>
 
 		<CnConfirmDialog
@@ -119,13 +128,13 @@
 			variant="error"
 			@confirm="onUninstallConfirm"
 			@close="uninstallTarget = null" />
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { CnConfirmDialog, NcButton } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
+import { generateUrl } from '@nextcloud/router'
 import { NcNoteCard } from '@nextcloud/vue'
-import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
 import { api } from '../../services/api.js'
 
 export default {
@@ -134,8 +143,8 @@ export default {
 	components: {
 		NcButton,
 		CnConfirmDialog,
+		CnSettingsSection,
 		NcNoteCard,
-		ViewDashboard,
 	},
 
 	data() {
@@ -154,6 +163,21 @@ export default {
 			busy: {},
 			warnings: {},
 		}
+	},
+
+	computed: {
+		/**
+		 * @return {Array<string>} The table's column headings, as the board draws them.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
+		columns() {
+			return [
+				this.t('launchpad', 'Showcase'),
+				this.t('launchpad', 'Language'),
+				this.t('launchpad', 'What is in it'),
+				this.t('launchpad', 'Status'),
+			]
+		},
 	},
 
 	mounted() {
@@ -261,114 +285,92 @@ export default {
 		},
 
 		/**
-		 * Hide a broken thumbnail so the card falls back to its icon.
+		 * Open the dashboard an installed showcase made, by its address.
 		 *
-		 * @param {Event} event The image's error event.
-		 * @spec openspec/specs/demo-data-showcases/spec.md
+		 * @param {object} showcase The installed showcase.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
-		onThumbError(event) {
-			// Hide broken images gracefully — fall back to the icon.
-			event.target.style.display = 'none'
+		async view(showcase) {
+			const path = await api.getDashboardPath(showcase.installedDashboardUuid)
+				.then((response) => String(response?.data?.path ?? '').replace(/^\/+/, ''))
+				.catch(() => '')
+			window.location.assign(generateUrl(`/apps/launchpad/${path}`))
 		},
+
+
 	},
 }
 </script>
 
 <style scoped>
-.launchpad-demo-showcases__hint {
-	color: var(--color-text-maxcontrast);
-	margin-bottom: 16px;
-}
-
-.launchpad-demo-showcases__loading,
-.launchpad-demo-showcases__error {
-	padding: 16px;
-	color: var(--color-text-maxcontrast);
-}
-
-.launchpad-demo-showcases__error {
-	color: var(--color-error);
-}
-
-.launchpad-demo-showcases__action-error {
-	margin-top: 16px;
-}
-
-.launchpad-demo-showcases__grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-	gap: 16px;
-	margin-top: 16px;
-}
-
-.launchpad-demo-showcases__card {
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-	overflow: hidden;
-	background: var(--color-main-background);
-	display: flex;
-	flex-direction: column;
-}
-
-.launchpad-demo-showcases__thumb {
+.launchpad-demo-showcases__table {
 	width: 100%;
-	aspect-ratio: 3 / 2;
+	border-collapse: collapse;
+}
+
+.launchpad-demo-showcases__table th {
+	padding: 8px 12px;
 	background: var(--color-background-dark);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	overflow: hidden;
+	color: var(--color-text-maxcontrast);
+	font-weight: 600;
+	text-align: start;
 }
 
-.launchpad-demo-showcases__thumb img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.launchpad-demo-showcases__body {
-	padding: 12px;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	flex: 1 1 auto;
-}
-
-.launchpad-demo-showcases__title-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
+.launchpad-demo-showcases__table td {
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--color-border);
+	vertical-align: middle;
 }
 
 .launchpad-demo-showcases__title {
-	font-size: 1rem;
-}
-
-.launchpad-demo-showcases__lang-badge {
-	font-size: 0.75rem;
 	font-weight: 600;
-	padding: 2px 6px;
-	border-radius: var(--border-radius);
-	background: var(--color-background-dark);
-	color: var(--color-text-maxcontrast);
-}
-
-.launchpad-demo-showcases__desc {
-	font-size: 0.875rem;
-	color: var(--color-text-maxcontrast);
-	flex: 1 1 auto;
 }
 
 .launchpad-demo-showcases__warning {
-	font-size: 0.75rem;
-	padding: 6px 8px;
-	background: var(--color-warning-hover, rgba(255, 200, 0, 0.15));
-	border-radius: var(--border-radius);
+	display: block;
+	margin-top: 4px;
+	color: var(--color-warning-text);
+	font-size: 0.9em;
+}
+
+.launchpad-demo-showcases__pill {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: var(--border-radius-pill);
+	background: var(--color-background-dark);
+	font-size: 0.9em;
+	white-space: nowrap;
+}
+
+.launchpad-demo-showcases__pill--on {
+	background: var(--color-success-hover, var(--color-background-dark));
+	color: var(--color-success-text);
 }
 
 .launchpad-demo-showcases__actions {
 	display: flex;
 	justify-content: flex-end;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.launchpad-demo-showcases__remove,
+.launchpad-demo-showcases__remove :deep(.button-vue__text) {
+	color: var(--color-error-text);
+}
+
+.launchpad-demo-showcases__hint,
+.launchpad-demo-showcases__loading {
+	margin: 12px 0 0;
+	color: var(--color-text-maxcontrast);
+}
+
+.launchpad-demo-showcases__error {
+	color: var(--color-error-text);
+}
+
+.launchpad-demo-showcases__action-error {
+	margin-bottom: 12px;
 }
 </style>

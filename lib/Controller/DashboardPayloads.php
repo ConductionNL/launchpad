@@ -172,6 +172,7 @@ class DashboardPayloads {
 			'isOwner' => $isOwner,
 			'sharedBy' => $sharedBy,
 			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
+			'languages' => $this->languages(uuid: (string)$dashboard->getUuid()),
 		];
 	}//end active()
 
@@ -274,4 +275,37 @@ class DashboardPayloads {
 
 		return count($this->services->translationService->listVariants(dashboardUuid: $uuid)) > 1;
 	}//end hasVariants()
+
+	/**
+	 * The dashboard's languages: the primary and every language it has, the
+	 * primary first. A plain widget text is the primary's value (REQ-WTL-002).
+	 *
+	 * @param string $uuid The dashboard uuid.
+	 *
+	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	public function languages(string $uuid): array {
+		$primary   = '';
+		$available = [];
+		if ($this->services->translationService !== null && $uuid !== '') {
+			foreach ($this->services->translationService->listVariants(dashboardUuid: $uuid) as $variant) {
+				$code = strtolower((string)$variant->getLanguageCode());
+				if ($code === '' || in_array($code, $available, true) === true) {
+					continue;
+				}
+
+				if ((int)$variant->getIsPrimary() === 1) {
+					$primary = $code;
+					array_unshift($available, $code);
+					continue;
+				}
+
+				$available[] = $code;
+			}
+		}
+
+		return ['primaryLanguage' => $primary, 'availableLanguages' => $available];
+	}//end languages()
 }//end class

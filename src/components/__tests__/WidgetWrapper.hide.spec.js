@@ -53,6 +53,13 @@ describe('WidgetWrapper hide for me', () => {
 		expect(actions.props('forceMenu')).toBe(true)
 	})
 
+	it('marks the view-mode menu as the reader menu, which shows on hover or focus only', () => {
+		const menu = mountWidget({ canHideForMe: true }).find('.launchpad-widget__cog')
+		expect(menu.classes()).toContain('launchpad-widget__cog--reader')
+		const editing = mountWidget({ editMode: true }).find('.launchpad-widget__cog')
+		expect(editing.classes()).not.toContain('launchpad-widget__cog--reader')
+	})
+
 	it('offers nothing for a compulsory widget, in edit mode, or when not allowed', () => {
 		expect(
 			mountWidget({

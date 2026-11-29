@@ -4,7 +4,11 @@
 -->
 
 <template>
-	<div v-if="trails.length > 0" class="filter-breadcrumb" data-testid="filter-breadcrumbs">
+	<div
+		v-if="trails.length > 0"
+		class="filter-breadcrumb"
+		:class="{ 'filter-breadcrumb--inline': inline }"
+		data-testid="filter-breadcrumbs">
 		<nav
 			v-for="trail in trails"
 			:key="trail.id"
@@ -12,6 +16,7 @@
 			:aria-label="t('launchpad', 'Drill-down path')"
 			:data-hierarchy="trail.id"
 			data-testid="filter-breadcrumb">
+			<span v-if="inline" class="filter-breadcrumb__name">{{ t('launchpad', 'Hierarchy {name}:', { name: trail.id }) }}</span>
 			<ol class="filter-breadcrumb__list">
 				<li
 					v-for="(step, index) in trail.steps"
@@ -35,7 +40,7 @@
 					<span
 						v-if="index < trail.steps.length - 1"
 						class="filter-breadcrumb__separator"
-						aria-hidden="true">&gt;</span>
+						aria-hidden="true">{{ inline ? '›' : '>' }}</span>
 				</li>
 			</ol>
 		</nav>
@@ -45,7 +50,7 @@
 <script>
 import { t } from '@nextcloud/l10n'
 import { breadcrumbPath } from '../../composables/useFilterBus.js'
-import { LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
+import { FLAG_PROP, LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
 
 /**
  * FilterBreadcrumb: the drill-down path of each of the dashboard's
@@ -67,6 +72,10 @@ export default {
 		clauses: LIST_PROP,
 		/** A display label per dimension; the stored level label when absent. */
 		labels: OBJECT_PROP,
+		/** Per dimension, a name per value; the value itself when absent. */
+		valueNames: OBJECT_PROP,
+		/** One line inside the active-filters card: the hierarchy's name, then the values alone. */
+		inline: FLAG_PROP,
 	},
 
 	emits: ['pop'],
@@ -97,8 +106,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-004-drill-down-hierarchies-update-breadcrumb-and-descendant-filters
 		 */
 		crumbText(step) {
+			const names = this.valueNames[step.dimension] || {}
+			const name = (value) => (typeof names[String(value)] === 'string' ? names[String(value)] : String(value ?? ''))
+			const value = Array.isArray(step.value) ? step.value.map(name).join(', ') : name(step.value)
+			if (this.inline) {
+				return value
+			}
 			const label = this.labels[step.dimension] || step.label || step.dimension
-			const value = Array.isArray(step.value) ? step.value.join(', ') : String(step.value ?? '')
 			return `${label} ${value}`
 		},
 	},
@@ -154,6 +168,30 @@ export default {
 }
 
 .filter-breadcrumb__separator {
+	color: var(--color-text-maxcontrast);
+}
+
+.filter-breadcrumb--inline {
+	margin: 0;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+.filter-breadcrumb--inline .filter-breadcrumb__trail {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.filter-breadcrumb--inline .filter-breadcrumb__link {
+	padding: 0;
+	color: var(--color-text-maxcontrast);
+	text-decoration: none;
+}
+
+.filter-breadcrumb--inline .filter-breadcrumb__current {
+	padding: 0;
+	font-weight: normal;
 	color: var(--color-text-maxcontrast);
 }
 </style>

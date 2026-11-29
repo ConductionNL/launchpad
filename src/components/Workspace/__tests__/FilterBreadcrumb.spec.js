@@ -76,4 +76,19 @@ describe('FilterBreadcrumb', () => {
 		expect(mountCrumbs([clause('status', 'open')]).find('[data-testid="filter-breadcrumbs"]').exists()).toBe(false)
 		expect(mountCrumbs([]).html()).not.toContain('filter-breadcrumb')
 	})
+
+	it('draws one line inside the active-filters card: the hierarchy, then the value names', () => {
+		const wrapper = mount(FilterBreadcrumb, {
+			props: {
+				hierarchies: [NL],
+				clauses: [clause('provincieCode', 'PV26', 'widgetClick'), clause('gemeenteCode', 'GM0355', 'widgetClick')],
+				labels: LABELS,
+				valueNames: { provincieCode: { PV26: 'Utrecht' }, gemeenteCode: { GM0355: 'Zeist' } },
+				inline: true,
+			},
+		})
+		expect(wrapper.find('.filter-breadcrumb__name').text()).toBe('Hierarchy nl-administrative:')
+		expect(wrapper.findAll('[data-testid="filter-breadcrumb-step"]').map((step) => step.text())).toEqual(['Utrecht', 'Zeist'])
+		expect(wrapper.find('.filter-breadcrumb__separator').text()).toBe('›')
+	})
 })

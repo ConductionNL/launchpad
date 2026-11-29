@@ -134,6 +134,15 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	public const TITLE_WIDGET_ID = 'title';
 
 	/**
+	 * Widget types no role rule hides: they show no data of their own, only
+	 * the dashboard's name (the title, REQ-TTL-003) or the filters the reader
+	 * set (the active filters, REQ-CWF-007).
+	 *
+	 * @var list<string>
+	 */
+	public const ROLE_EXEMPT_WIDGET_IDS = [self::TITLE_WIDGET_ID, 'active-filters'];
+
+	/**
 	 * The fields a placement update may change: the per-widget update route
 	 * and an edit-mode draft save take the same ones (REQ-EDIT-002).
 	 *

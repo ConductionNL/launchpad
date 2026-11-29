@@ -161,6 +161,28 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertTrue($this->service->isWidgetAllowed(userId: 'alice', widgetId: 'title'));
 	}//end testEveryRoleKeepsTheTitle()
 
+	/**
+	 * A role that lists only other widgets still keeps the active filters,
+	 * which show only what the reader set (REQ-CWF-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+	 */
+	public function testEveryRoleKeepsTheActiveFilters(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->method('findByGroupIds')->willReturn(value: [$this->makePerm(groupId: 'employees', allowed: ['activity'])]);
+
+		$shown = $this->service->hideUnpermittedPlacements(
+			placements: [['id' => 1, 'widgetId' => 'active-filters', 'isVisible' => 1], ['id' => 2, 'widgetId' => 'news', 'isVisible' => 1]],
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: [1, 0], actual: array_column($shown, 'isVisible'));
+		$this->assertTrue(condition: $this->service->isWidgetAllowed(userId: 'alice', widgetId: 'active-filters'));
+	}//end testEveryRoleKeepsTheActiveFilters()
+
 	public function testMultiGroupUnionWidens(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers']);
 		$this->adminSettings->method('getGroupOrder')

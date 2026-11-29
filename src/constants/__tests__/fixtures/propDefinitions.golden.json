@@ -887,20 +887,8 @@
 		},
 		"fresh": true
 	},
-	"../../components/Widgets/Renderers/FilesWidget.vue | content": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": {},
-		"fresh": true
-	},
-	"../../components/Widgets/Renderers/FilesWidget.vue | placement": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": {},
-		"fresh": true
-	},
+
+
 	"../../components/Widgets/Renderers/IframeWidget.vue | content": {
 		"type": "Object",
 		"required": false,

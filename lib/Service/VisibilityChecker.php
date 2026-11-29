@@ -32,11 +32,33 @@ class VisibilityChecker {
 	 * Constructor
 	 *
 	 * @param RuleEvaluatorService $ruleEvaluator The rule evaluator service.
+	 * @param MenuItemFilter|null  $menuFilter    Drops the menu items a viewer's groups do not see.
 	 */
 	public function __construct(
 		private readonly RuleEvaluatorService $ruleEvaluator,
+		private readonly ?MenuItemFilter $menuFilter=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Drop the menu widget items a viewer's groups do not see from
+	 * serialised placements (REQ-MENU-012). Without a filter the
+	 * placements pass unchanged.
+	 *
+	 * @param array<int, array<string, mixed>> $placements The serialised placements.
+	 * @param string                           $userId     The viewer, '' for a visitor without an account.
+	 *
+	 * @return array<int, array<string, mixed>> The placements, menu items filtered.
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 */
+	public function filterMenuItems(array $placements, string $userId): array {
+		if ($this->menuFilter === null) {
+			return $placements;
+		}
+
+		return $this->menuFilter->filterPlacements(placements: $placements, userId: $userId);
+	}//end filterMenuItems()
 
 	/**
 	 * Check rules to determine visibility.

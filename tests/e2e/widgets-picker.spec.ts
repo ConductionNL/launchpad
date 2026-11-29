@@ -234,8 +234,8 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// The type is chosen in the picker; the window names it instead of
 		// offering a select (REQ-WDG-010, board LpWidgetInstellen).
 		await expect(dialog).toHaveAccessibleName('Set up widget: Image')
-		await expect(dialog.getByTestId('cn-add-widget-modal-title')).toHaveText('Set up widget: Image')
-		await expect(dialog.getByTestId('cn-add-widget-modal-kicker')).toHaveText(dashboard!.name)
+		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText('Set up widget: Image')
+		await expect(dialog.getByTestId('cn-dialog-eyebrow')).toHaveText(dashboard!.name)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		await expect(dialog.getByLabel(/widget type/i)).toHaveCount(0)
 		await expect(dialog.getByTestId('cn-add-widget-modal-content')).toBeVisible()

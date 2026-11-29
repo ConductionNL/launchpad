@@ -201,7 +201,7 @@ export async function openVideoForm(page: Page): Promise<Locator> {
 	// Found by its title element rather than by its title text, so the
 	// helper works for a Dutch account too ("Widget instellen: …").
 	const dialog = page.getByRole('dialog')
-		.filter({ has: page.locator('[data-testid="cn-add-widget-modal-title"]') })
+		.filter({ has: page.locator('[data-testid="cn-dialog-title"]') })
 		.first()
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })

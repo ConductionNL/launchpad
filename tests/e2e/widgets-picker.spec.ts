@@ -7,10 +7,11 @@
  * e2e-coverage-programme:
  *
  *  - "Add widget" in the More menu opens WidgetPickerModal, the one add
- *    flow: Nextcloud dashboard widgets, apps and "Custom widget"
+ *    flow: Nextcloud dashboard widgets, apps and the Launchpad widget types
  *    (src/modals/WidgetPickerModal.vue);
- *  - "Custom widget" in that picker opens CnAddWidgetModal, the
- *    registry-driven add/edit modal (src/views/Views.vue);
+ *  - a Launchpad type picked there opens CnAddWidgetModal, the
+ *    registry-driven "Set up widget: <type>" window, with no type select
+ *    (src/views/Views.vue, board LpWidgetInstellen);
  *  - a placement's edit cog opens the content editor for a registry type and
  *    the style editor (CnWidgetStyleEditorModal) for a Nextcloud widget
  *    (Views.vue handleContextMenuEdit).
@@ -23,9 +24,9 @@
  * the admin (the suite's stored session).
  *
  * Gate-19 @e2e traceability:
- *   @e2e widgets::open-in-create-mode-without-preselected-type
+ *   @e2e widgets::open-in-create-mode
  *   @e2e widgets::open-in-edit-mode
- *   @e2e widgets::switching-type-resets-form-state
+ *   @e2e widgets::another-type-means-picking-again
  *   @e2e widgets::submit-emits-only-relevant-fields
  *   @e2e widgets::one-entry-point-adds-every-kind-of-widget
  *   @e2e widgets::widget-picker-displays-available-widgets
@@ -115,8 +116,8 @@ async function moreMenu(page: Page, id: string): Promise<void> {
 }
 
 /**
- * Open the custom-widget modal in create mode by picking a Launchpad type in
- * the widget picker.
+ * Open the "Set up widget" window in create mode by picking a Launchpad type
+ * in the widget picker.
  *
  * @param page the page.
  * @param type the registry key picked in the picker.
@@ -125,7 +126,7 @@ async function moreMenu(page: Page, id: string): Promise<void> {
 async function openCustomModal(page: Page, type = 'text'): Promise<Locator> {
 	await moreMenu(page, 'add-widget')
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	const dialog = page.getByRole('dialog', { name: 'Add Widget', exact: true })
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
@@ -152,14 +153,13 @@ function placementWrites(page: Page): string[] {
 }
 
 /**
- * Pick the text type and type into its (markdown) text area.
+ * Type into the text type's (markdown) text area.
  *
- * @param dialog the open modal.
+ * @param dialog the open window, opened on the text type.
  * @param text what to type.
  * @return nothing.
  */
 async function fillText(dialog: Locator, text: string): Promise<void> {
-	await dialog.locator(TYPE_SELECT).selectOption('text')
 	await dialog.locator('[data-testid="cn-markdown-textarea"]').fill(text)
 }
 
@@ -224,38 +224,31 @@ test.afterEach(async () => {
 })
 
 test.describe('REQ-WDG-010 the add/edit modal', () => {
-	// @e2e widgets::open-in-create-mode-without-preselected-type
-	test("create mode shows the type select, the picked type's sub-form and an Add button", async ({
+	// @e2e widgets::open-in-create-mode
+	test("create mode is titled with the picked type, has no type select, shows the type's sub-form and Cancel / Save", async ({
 		page,
 	}) => {
 		await openLaunchPad(page)
 		const dialog = await openCustomModal(page, 'image')
 
-		const select = dialog.locator(TYPE_SELECT)
-		await expect(select).toBeVisible()
-		const options = await select.locator('option').evaluateAll((els) =>
-			els.map((el) => ({
-				value: (el as HTMLOptionElement).value,
-				label: el.textContent?.trim() ?? '',
-			})),
-		)
-		const values = options.map((o) => o.value)
-		for (const type of ['text', 'label', 'image', 'link']) {
-			expect(values, `${type} is not offered`).toContain(type)
-		}
-		for (const option of options) {
-			expect(option.label, `${option.value} has no label`).not.toBe('')
-		}
-		// The form opens on the type picked in the picker, and the select
-		// still offers every other type.
-		await expect(select).toHaveValue('image')
-		await expect(dialog.locator('.cn-add-widget-modal__form')).toBeVisible()
-		await expect(dialog.locator('.cn-add-widget-modal__empty')).toHaveCount(0)
-		await expect(page.locator(PRIMARY)).toHaveText('Add')
+		// The type is chosen in the picker; the window names it instead of
+		// offering a select (REQ-WDG-010, board LpWidgetInstellen).
+		await expect(dialog).toHaveAccessibleName('Set up widget: Image')
+		await expect(dialog.getByTestId('cn-add-widget-modal-title')).toHaveText('Set up widget: Image')
+		await expect(dialog.getByTestId('cn-add-widget-modal-kicker')).toHaveText(dashboard!.name)
+		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
+		await expect(dialog.getByLabel(/widget type/i)).toHaveCount(0)
+		await expect(dialog.getByTestId('cn-add-widget-modal-content')).toBeVisible()
+		await expect(
+			dialog.getByRole('group', { name: 'Where does the image come from?' }),
+		).toBeVisible()
+		await expect(dialog.getByTestId('cn-add-widget-modal-appearance')).toBeVisible()
+		await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
+		await expect(page.locator(PRIMARY)).toHaveText('Save')
 	})
 
 	// @e2e widgets::open-in-edit-mode
-	test('edit mode hides the type select, pre-fills the image form, and reads Save / Edit Widget', async ({
+	test('edit mode has no type select, pre-fills the image form, and reads Save / Set up widget: Image', async ({
 		page,
 	}) => {
 		const image = await seedPlacement(admin, dashboard!.id, {
@@ -271,11 +264,10 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await enterEditMode(page)
 		await editViaCog(page, image.id)
 
-		const dialog = page.getByRole('dialog', { name: 'Edit Widget', exact: true })
+		// The same title as in create mode: the board draws no separate edit title.
+		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(
-			page.getByRole('dialog', { name: 'Add Widget', exact: true }),
-		).toHaveCount(0)
+		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		// The drawn Image form (REQ-IMG-020): a url that is not a web address
 		// is a file, shown as the chosen file by its name; the alternative
@@ -294,44 +286,52 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await expect(page.locator(PRIMARY)).toHaveText('Save')
 	})
 
-	// @e2e widgets::switching-type-resets-form-state
-	test('switching type swaps the sub-form and nothing typed survives the switch', async ({
+	// @e2e widgets::another-type-means-picking-again
+	test('another type means cancelling and picking again, and nothing typed carries over', async ({
 		page,
 	}) => {
 		const typed = `${STAMP} leak`
 		await openLaunchPad(page)
-		const dialog = await openCustomModal(page)
+		const dialog = await openCustomModal(page, 'text')
 		await fillText(dialog, typed)
 		await expect(
 			dialog.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue(typed)
+		// The window offers no type switch.
+		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 
-		await dialog.locator(TYPE_SELECT).selectOption('image')
+		// Cancel, then pick Image in the widget picker.
+		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
+		const image = await openCustomModal(page, 'image')
+		await expect(image).toHaveAccessibleName('Set up widget: Image')
 		await expect(
-			dialog.getByRole('group', { name: 'Where does the image come from?' }),
+			image.getByRole('group', { name: 'Where does the image come from?' }),
 		).toBeVisible()
 		await expect(
-			dialog.locator('[data-testid="cn-markdown-textarea"]'),
+			image.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveCount(0)
 		await expect(
-			dialog.getByRole('textbox', { name: 'Text for who does not see the image' }),
+			image.getByRole('textbox', { name: 'Text for who does not see the image' }),
 		).toHaveValue('')
-		await dialog.getByText('Web address', { exact: true }).click()
-		await expect(dialog.getByLabel('Image URL')).toHaveValue('')
-		const values = await dialog
+		await image.getByText('Web address', { exact: true }).click()
+		await expect(image.getByLabel('Image URL')).toHaveValue('')
+		const values = await image
 			.locator('input, textarea')
 			.evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))
 		expect(values).not.toContain(typed)
 
-		// Back to text: defaults, not the lost input.
-		await dialog.locator(TYPE_SELECT).selectOption('text')
+		// Back to text, picked again: defaults, not the lost input.
+		await image.getByRole('button', { name: 'Cancel', exact: true }).click()
+		await expect(image).toHaveCount(0, { timeout: 5_000 })
+		const again = await openCustomModal(page, 'text')
 		await expect(
-			dialog.locator('[data-testid="cn-markdown-textarea"]'),
+			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')
 	})
 
 	// @e2e widgets::submit-emits-only-relevant-fields
-	test('Add sends the text type with its own fields and none of the image fields', async ({
+	test('Save sends the text type with its own fields and none of the image fields', async ({
 		page,
 	}) => {
 		await openLaunchPad(page)
@@ -342,10 +342,10 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await dialog.locator('.cn-text-widget-form__textarea').fill('Hello')
 		await dialog.getByLabel('Font size').fill('16px')
 
-		// REQ-EDIT-001/002: Add puts the widget in the draft; the edit-mode Save
+		// REQ-EDIT-001/002: the window's Save puts the widget in the draft; the edit-mode Save
 		// sends it, new and without an id, in the one dashboard request.
 		const dialogBox = page.locator(PRIMARY).locator('xpath=ancestor::*[@role="dialog"][1]')
-		const { sent } = await addAndSaveDraft(page, dialogBox, /^add$/i)
+		const { sent } = await addAndSaveDraft(page, dialogBox, /^save$/i)
 		const body = sent as {
 			widgetId: string
 			content: Record<string, unknown>
@@ -392,7 +392,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	}
 
 	// @e2e widgets::one-entry-point-adds-every-kind-of-widget
-	test('one "Add widget" entry: the picker lists the Launchpad types, and one opens its form with the type select', async ({
+	test('one "Add widget" entry: the picker lists the Launchpad types, and one opens its window titled with the type, without a type select', async ({
 		page,
 	}) => {
 		await openLaunchPad(page)
@@ -415,10 +415,9 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await chooseAndAdd(image)
 
 		await expect(page.locator('.widget-picker')).toHaveCount(0)
-		const dialog = page.getByRole('dialog', { name: 'Add Widget', exact: true })
+		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator(TYPE_SELECT)).toBeVisible()
-		await expect(dialog.locator(TYPE_SELECT)).toHaveValue('image')
+		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 		await page.keyboard.press('Escape')
 	})
 
@@ -619,7 +618,7 @@ test.describe('REQ-WDG-011 the style editor', () => {
 
 test.describe('REQ-WDG-012 per-type validation', () => {
 	// @e2e widgets::required-field-empty-disables-submit
-	test('with the required text empty the Add button is disabled and says why', async ({
+	test('with the required text empty the Save button is disabled and says why', async ({
 		page,
 	}) => {
 		await openLaunchPad(page)
@@ -635,7 +634,7 @@ test.describe('REQ-WDG-012 per-type validation', () => {
 	})
 
 	// @e2e widgets::filling-required-field-enables-submit
-	test('typing the required text enables the Add button', async ({ page }) => {
+	test('typing the required text enables the Save button', async ({ page }) => {
 		await openLaunchPad(page)
 		const dialog = await openCustomModal(page, 'text')
 		await expect(page.locator(PRIMARY)).toBeDisabled()
@@ -646,7 +645,7 @@ test.describe('REQ-WDG-012 per-type validation', () => {
 
 test.describe('REQ-WDG-013 modal close discipline', () => {
 	/**
-	 * Open the modal with a valid text form, the Add button enabled.
+	 * Open the modal with a valid text form, the Save button enabled.
 	 *
 	 * @param page the page.
 	 * @return the dialog.

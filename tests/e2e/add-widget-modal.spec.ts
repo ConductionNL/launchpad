@@ -11,6 +11,7 @@
  *   @e2e add-widget-modal::esc-closes-without-submit
  *   @e2e add-widget-modal::backdrop-click-closes-without-submit
  *   @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
+ *   @e2e add-widget-modal::set-up-widget-window-create-and-edit
  *   @e2e add-widget-modal::cards-align-in-an-even-grid
  *   @e2e add-widget-modal::one-scroll-search-and-footer-visible
  *   @e2e add-widget-modal::hover-shows-full-description
@@ -83,8 +84,8 @@ async function gotoLaunchPad(page: any) {
 }
 
 /**
- * Open the add-widget modal the way a person does: More, "Add widget", then a
- * Launchpad widget type in the picker.
+ * Open the configure window ("Set up widget: <type>") the way a person does:
+ * More, "Add widget", then a Launchpad widget type in the picker.
  *
  * @param page the page, on the start page.
  * @param type the registry key picked in the picker.
@@ -96,7 +97,7 @@ async function openAddWidgetModal(page: any, type = 'label') {
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 
 	await expect(
-		page.getByRole('dialog', { name: /add widget/i }).first(),
+		page.getByRole('dialog', { name: /set up widget/i }),
 	).toBeVisible({ timeout: 10_000 })
 }
 
@@ -115,7 +116,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		// Intercept any POST to the placement API — there must be none on cancel.
@@ -141,7 +142,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		const submissions: string[] = []
@@ -162,7 +163,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		const submissions: string[] = []
@@ -205,12 +206,12 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 
 		// Add a label widget via the real add flow.
 		await openAddWidgetModal(page, 'label')
-		const addDialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const addDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await addDialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill(text)
-		const addBtn = addDialog.getByRole('button', { name: /^add$/i })
+		const addBtn = addDialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(addDialog).not.toBeVisible({ timeout: 8_000 })
@@ -242,9 +243,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		// The CONTENT editor opens (primary button reads "Save"), pre-filled
 		// with the saved label text — the no-stale-state contract. Previously
 		// this routed to the STYLE editor (no label-text field, no Save button).
-		const editDialog = page
-			.getByRole('dialog', { name: /(edit|add) widget/i })
-			.first()
+		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(
 			text,
@@ -253,6 +252,76 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		await expect(
 			editDialog.getByRole('button', { name: /^save$/i }),
 		).toBeVisible({ timeout: 5_000 })
+	})
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REQ-WDG-010: the configure window as board LpWidgetInstellen draws it
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.describe('add-widget-modal set-up-widget window', () => {
+	// Add → edit round-trip on a slow dev instance.
+	test.describe.configure({ timeout: 90_000 })
+
+	test.beforeEach(async ({ page }) => {
+		await gotoLaunchPad(page)
+	})
+
+	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select, in create and edit mode', async ({
+		page,
+	}) => {
+		const text = `Set up ${Date.now()}`
+
+		// CREATE: the type is picked in the widget picker, not in the window.
+		await openAddWidgetModal(page, 'label')
+		const createDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(createDialog).toBeVisible()
+		// The picker ("Add widget") closed when the window opened.
+		await expect(page.getByRole('dialog', { name: /^add widget$/i })).toHaveCount(0)
+		await expect(createDialog.getByTestId('cn-add-widget-modal-title')).toHaveText(/^Set up widget: \S/)
+		const kicker = createDialog.getByTestId('cn-add-widget-modal-kicker')
+		await expect(kicker).toBeVisible()
+		await expect(kicker).toHaveText(seeded!.name)
+		await expect(createDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(createDialog.getByLabel(/widget type/i)).toHaveCount(0)
+		await expect(createDialog.getByTestId('cn-add-widget-modal-content')).toBeVisible()
+		await expect(createDialog.getByTestId('cn-add-widget-modal-appearance')).toBeVisible()
+		await expect(createDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		const save = createDialog.getByRole('button', { name: /^save$/i })
+		await expect(save).toBeVisible()
+		await expect(createDialog.getByRole('button', { name: /^add$/i })).toHaveCount(0)
+		const title = (await createDialog.getByTestId('cn-add-widget-modal-title').textContent())?.trim() ?? ''
+
+		await createDialog.getByLabel(/label text/i).first().fill(text)
+		await expect(save).toBeEnabled({ timeout: 5_000 })
+		await save.click()
+		await expect(createDialog).not.toBeVisible({ timeout: 8_000 })
+
+		// EDIT: right-click the placement → Edit opens the same window.
+		const cell = page
+			.locator('.grid-stack-item')
+			.filter({ hasText: text })
+			.first()
+		await expect(cell).toBeVisible({ timeout: 8_000 })
+		await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 8_000 })
+		await cell
+			.locator('.cn-widget-wrapper__content')
+			.first()
+			.click({ button: 'right' })
+		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
+		await page.locator('[data-testid="ctx-edit"]').click()
+
+		const editDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(editDialog).toBeVisible({ timeout: 8_000 })
+		// Same title as in create mode; no separate "Edit Widget" title.
+		await expect(editDialog.getByTestId('cn-add-widget-modal-title')).toHaveText(title)
+		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
+		await expect(editDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })
+		await expect(editDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		await expect(editDialog.getByRole('button', { name: /^save$/i })).toBeVisible()
 	})
 })
 

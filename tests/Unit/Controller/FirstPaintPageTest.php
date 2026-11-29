@@ -174,6 +174,31 @@ class FirstPaintPageTest extends TestCase {
 	}//end testParamsCarryTheShellAndTheReloadAddress()
 
 	/**
+	 * The app's pages other than the dashboard canvas render the app
+	 * navigation the shell has no slot for, so the shell paints nothing on
+	 * them; a dashboard path keeps its shell.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
+	 */
+	public function testNoShellOnTheAppPages(): void {
+		$appPages = ['store', 'reports', 'reports/dashboards', 'flows', 'flows/abc-123', 'features-roadmap', 'settings/integrations', '/store/'];
+		foreach ($appPages as $deepLink) {
+			$this->assertTrue(condition: FirstPaintPage::isAppPage(deepLink: $deepLink), message: $deepLink);
+			$params = FirstPaintPage::params(page: self::page(), context: ['user' => null, 'deepLink' => $deepLink]);
+			$this->assertNull(actual: $params['firstPaint'], message: $deepLink);
+		}
+
+		foreach (['', 'start', 'dashboards/7', 'team', 'storefront', 'team/store'] as $deepLink) {
+			$this->assertFalse(condition: FirstPaintPage::isAppPage(deepLink: $deepLink), message: $deepLink);
+		}
+
+		$team = FirstPaintPage::params(page: self::page(), context: ['user' => null, 'deepLink' => 'team']);
+		$this->assertNotNull(actual: $team['firstPaint']);
+	}//end testNoShellOnTheAppPages()
+
+	/**
 	 * The PHP list is the browser's list: every `requiresApp` in the widget
 	 * registry, and nothing else.
 	 *

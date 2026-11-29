@@ -108,7 +108,7 @@ async function openAddFlow(page: Page) {
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }

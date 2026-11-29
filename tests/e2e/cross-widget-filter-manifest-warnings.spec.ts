@@ -48,7 +48,7 @@ test('a chart consuming wijkCode without a hierarchy renders, stays off the bus 
 		const at = await contentCentre(page, chart.id)
 		await rightClickAt(page, chart.id, at.x, at.y)
 		await page.locator('[data-testid="ctx-edit"]').click()
-		const dialog = page.getByRole('dialog', { name: 'Edit Widget' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		const notice = dialog.locator('[data-testid="cn-add-widget-modal-notice"]')
 		await expect(notice).toHaveCount(1)

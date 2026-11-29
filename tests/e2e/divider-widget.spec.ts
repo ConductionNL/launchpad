@@ -19,11 +19,11 @@
  * One dashboard is seeded over the API with a divider placement per style
  * configuration the scenarios name; the tests read the rendered DOM and its
  * computed styles. The form scenarios (REQ-DIV-002) drive the real edit path —
- * edit mode → right-click → Edit → the Add/Edit Widget modal — and read the
+ * edit mode → right-click → Edit → the "Set up widget" window — and read the
  * saved content back over the API. The sizing scenarios (REQ-DIV-006) drive the
- * Add Widget modal and the keyboard move/resize panel. Print scenarios use
- * `page.emulateMedia({ media: 'print' })`; "no API calls" records every request
- * the page makes while the dashboard renders.
+ * widget picker, the "Set up widget" window and the keyboard move/resize
+ * panel. Print scenarios use `page.emulateMedia({ media: 'print' })`; "no API
+ * calls" records every request the page makes while the dashboard renders.
  *
  * Tests that are expected to go red against the code as shipped say so at the
  * test, with the file and line that disagrees with the scenario.
@@ -307,7 +307,7 @@ async function openEditForm(page: Page, key: SeedKey): Promise<Locator> {
 	await openDashboard(page)
 	await openContextMenu(page, key)
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 8_000 })
 	await expect(dialog.locator('.cn-divider-widget-form')).toBeVisible()
 	return dialog
@@ -798,8 +798,8 @@ test.describe('REQ-DIV-005 heading-break render', () => {
 // ─── REQ-DIV-006 Default widget sizing ───────────────────────────────────────
 
 /**
- * Add a divider through the Add Widget modal of the seeded dashboard and
- * return the POST body the app sent and the created placement id.
+ * Add a divider through the widget picker and "Set up widget" window of the
+ * seeded dashboard and return the POST body the app sent and the created placement id.
  *
  * @param page The page.
  */
@@ -810,14 +810,14 @@ async function addDividerThroughModal(
 	await switchToDashboard(page, DASHBOARD_NAME)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-divider"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-divider-widget-form')).toBeVisible()
 
 	// REQ-EDIT-001/002: the divider joins the draft; the edit-mode Save
 	// creates it, in the one dashboard request.
 	const before = new Set((await placementsOf(dashboard!.id)).map((p) => Number(p.id)))
-	await dialog.getByRole('button', { name: /^add$/i }).click()
+	await dialog.getByRole('button', { name: /^save$/i }).click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })
 	await closeSidebar(page)
 	const put = page.waitForResponse(

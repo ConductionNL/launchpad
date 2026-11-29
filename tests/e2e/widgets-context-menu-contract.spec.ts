@@ -192,10 +192,10 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 		await page.locator('[data-testid="ctx-edit"]').click()
 
 		await expect(page.locator(MENU)).toHaveCount(0)
-		const dialog = page.getByRole('dialog', { name: 'Edit Widget' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// editingWidget = W: the label form is pre-filled with W's own content,
-		// and the type picker of create mode is not offered.
+		// and no type select is offered (REQ-WDG-010).
 		await expect(dialog.getByLabel(/label text/i).first()).toHaveValue(text1)
 		await expect(
 			dialog.locator('[data-testid="widget-type-select"]'),
@@ -312,7 +312,7 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 
 		// The popover now belongs to W2: its Edit opens W2's content.
 		await page.locator('[data-testid="ctx-edit"]').click()
-		const dialog = page.getByRole('dialog', { name: 'Edit Widget' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(dialog.getByLabel(/label text/i).first()).toHaveValue(text2)
 	})

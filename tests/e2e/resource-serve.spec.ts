@@ -72,9 +72,8 @@ test.describe('resource-serving', () => {
 		// Upload a tiny PNG through the drawn Image form (REQ-IMG-020): it opens
 		// on Upload file, requires a text for who does not see the image, and
 		// defers the upload to commit() so a cancelled dialog writes no
-		// orphaned file. The serve-route URL only exists after Add is pressed.
-		const dialog = await openAddWidgetDialog(page)
-		await dialog.getByLabel(/widget type/i).selectOption({ label: 'Image' })
+		// orphaned file. The serve-route URL only exists after Save is pressed.
+		const dialog = await openAddWidgetDialog(page, 'image')
 		await dialog
 			.getByTestId('image-file-input')
 			.setInputFiles(path.join(__dirname, 'fixtures', 'tiny.png'))
@@ -85,7 +84,7 @@ test.describe('resource-serving', () => {
 			timeout: 15_000,
 		})
 
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(dialog).not.toBeVisible({ timeout: 8_000 })

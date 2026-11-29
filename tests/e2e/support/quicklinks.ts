@@ -184,7 +184,7 @@ export async function openWidget(page: Page, placementId: number): Promise<Locat
 }
 
 /**
- * The Add/Edit Widget dialog that holds the quicklinks sub-form.
+ * The "Set up widget" dialog that holds the quicklinks sub-form.
  *
  * @param page the page.
  * @return the dialog locator.
@@ -194,8 +194,8 @@ export function quicklinksDialog(page: Page): Locator {
 }
 
 /**
- * Open the Add Widget modal from the named dashboard's own row menu, pick
- * "Quicklinks" from the type select, and return the dialog.
+ * Open the "Set up widget" window for the named dashboard with "Quicklinks"
+ * picked in the widget picker, and return the dialog.
  *
  * @param page the page, on LaunchPad.
  * @param dashboardName the seeded dashboard's name.
@@ -206,11 +206,10 @@ export async function openAddQuicklinks(page: Page, dashboardName: string): Prom
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-quicklinks"]'))
 
-	const modal = page.getByRole('dialog', { name: /add widget/i }).first()
+	// The window is titled with the picked type and has no type select (REQ-WDG-010).
+	const modal = page.getByRole('dialog', { name: /^Set up widget: Quicklinks$/ })
 	await expect(modal).toBeVisible({ timeout: 10_000 })
-	const option = modal.locator('[data-testid="widget-type-option-quicklinks"]')
-	await expect(option, 'the type picker must offer Quicklinks').toHaveCount(1)
-	await expect(option).toHaveText('Quicklinks')
+	await expect(modal.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
 	const dialog = quicklinksDialog(page)
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -223,7 +222,7 @@ export async function openAddQuicklinks(page: Page, dashboardName: string): Prom
  *
  * @param page the page, on LaunchPad with the placement rendered.
  * @param placementId the placement.
- * @return the Edit Widget dialog.
+ * @return the "Set up widget" dialog.
  */
 export async function openEditForm(page: Page, placementId: number): Promise<Locator> {
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {

@@ -386,3 +386,37 @@ describe('dashboardIcon', () => {
 		expect(dashboardIcon({ icon: '   ' }, false).name).toBe('DashboardMenuIcon')
 	})
 })
+
+describe('More on the canvas after Marketplace moved into the Settings section (standard-navigation-on-app-pages 1.5)', () => {
+	/**
+	 * The ids under More's Settings for a set of panel entries.
+	 *
+	 * @param {object[]} entries The panel entries.
+	 * @param {boolean} isAdmin Whether the viewer is an administrator.
+	 * @return {string[]}
+	 */
+	function settingsIds(entries, isAdmin) {
+		const chrome = { railSuppressed: true, entries, isAdmin, canManageAnnouncements: false, includePersonalSettings: true }
+		return settingsMenuItems(startPageSections(chrome, () => {})).map((item) => item.id)
+	}
+
+	it.each([false, true])('keeps the item list unchanged (admin: %s)', (isAdmin) => {
+		const moved = ENTRIES.map((entry) => (entry.id === 'StoreMenu' ? { ...entry, section: 'settings' } : entry))
+		expect(settingsIds(moved, isAdmin)).toEqual(settingsIds(ENTRIES, isAdmin))
+	})
+
+	it('keeps the board order of the Settings group', () => {
+		const moved = ENTRIES.map((entry) => (entry.id === 'StoreMenu' ? { ...entry, section: 'settings', order: 92 } : entry))
+		expect(settingsIds(moved, true)).toEqual([
+			'personal-settings',
+			'admin-settings-link',
+			'StoreMenu',
+			'admin-templates',
+			'ReportsMenu',
+			'FlowsMenu',
+			'IntegrationsMenu',
+			'Documentation',
+			'FeaturesRoadmapMenu',
+		])
+	})
+})

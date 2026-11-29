@@ -113,7 +113,7 @@ async function addLabel(
 		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 		.click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-label"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await dialog
 		.getByLabel(/label text/i)
@@ -122,7 +122,7 @@ async function addLabel(
 
 	// REQ-EDIT-001/002: the new widget joins the draft; the edit-mode Save
 	// creates it, in the one dashboard request.
-	await dialog.getByRole('button', { name: /^add$/i }).click()
+	await dialog.getByRole('button', { name: /^save$/i }).click()
 	await expect(dialog).toBeHidden({ timeout: 10_000 })
 	const created = page.waitForResponse(
 		(res) =>

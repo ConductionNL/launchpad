@@ -64,14 +64,14 @@ test.afterAll(async () => {
 })
 
 /**
- * Open the Add Widget modal on the active dashboard with "Image" chosen.
+ * Open the "Set up widget" window on the active dashboard with "Image" picked
+ * in the widget picker.
  *
  * @param page the page.
  * @return the dialog.
  */
 async function openImageForm(page: Page): Promise<Locator> {
-	const dialog = await openAddWidgetDialog(page)
-	await dialog.getByLabel(/widget type/i).selectOption({ label: 'Image' })
+	const dialog = await openAddWidgetDialog(page, 'image')
 	await dialog.getByText('Web address', { exact: true }).click()
 	await expect(dialog.getByLabel(/image url/i)).toBeVisible({ timeout: 10_000 })
 	return dialog

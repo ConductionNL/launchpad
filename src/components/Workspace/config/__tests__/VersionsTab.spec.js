@@ -29,12 +29,11 @@ vi.mock('../../../../services/api.js', () => ({
 }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnConfirmDialog: {
-		name: 'CnConfirmDialog',
-		props: ['dialogTitle', 'message', 'confirmLabel'],
-		emits: ['confirm', 'close'],
-		template:
-			'<div class="dialog">{{ message }}<button data-testid="cn-confirm-dialog-confirm" @click="$emit(\'confirm\')">{{ confirmLabel }}</button></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'kicker', 'open'],
+		emits: ['update:open'],
+		template: '<div class="dialog"><slot /><slot name="actions" /></div>',
 	},
 	NcButton: {
 		name: 'NcButton',
@@ -65,9 +64,9 @@ function v(n, note = null, createdBy = 'sanne') {
 	}
 }
 
-function mountModal() {
+function mountModal(dashboard = null) {
 	return mount(VersionsTab, {
-		props: { dashboardUuid: 'dash-uuid' },
+		props: { dashboardUuid: 'dash-uuid', dashboard },
 	})
 }
 
@@ -95,15 +94,28 @@ describe('VersionsTab', () => {
 	})
 
 	// @spec openspec/changes/archive/2026-11-24-version-change-notes/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
-	it('REQ-VERSUI-001: draws the columns When, By and What changed, the newest marked current', async () => {
-		api.listVersions.mockResolvedValue({ data: { versions: [v(1), v(2)], modeSupported: true } })
-		const wrapper = mountModal()
+	it('REQ-VERSUI-001: draws the columns When, By, What changed and Status; Status marks the draft and the published version', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(1), v(2), v(3)], modeSupported: true } })
+		const wrapper = mountModal({ publishedVersion: { versionNumber: 2 }, scheduledVersion: null })
 		await flushPromises()
-		const headings = wrapper.findAll('thead th').map((th) => th.text()).filter((text) => text !== '')
-		expect(headings.slice(0, 3)).toEqual(['When', 'By', 'What changed'])
+		const headings = wrapper.findAll('thead th').map((th) => th.text())
+		expect(headings).toEqual(['When', 'By', 'What changed', 'Status'])
 		const rows = wrapper.findAll('[data-testid="version-row"]')
-		expect(rows[0].find('[data-testid="version-current"]').exists()).toBe(true)
-		expect(rows[1].find('[data-testid="version-current"]').exists()).toBe(false)
+		expect(rows[0].find('[data-testid="version-draft"]').exists()).toBe(true)
+		expect(rows[1].find('[data-testid="version-published"]').exists()).toBe(true)
+		expect(rows[2].find('[data-testid="version-status"]').text()).toBe('')
+	})
+
+	// @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+	it('REQ-VERSUI-001: a scheduled draft reads Draft and Goes live; the server state wins', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(3), { ...v(2), state: 'history' }, { ...v(1), state: 'published' }], modeSupported: true } })
+		const wrapper = mountModal({ publishedVersion: { versionNumber: 2 }, scheduledVersion: { versionNumber: 3, publishAt: '2026-10-12 06:00:00' } })
+		await flushPromises()
+		const rows = wrapper.findAll('[data-testid="version-row"]')
+		expect(rows[0].find('[data-testid="version-draft"]').exists()).toBe(true)
+		expect(rows[0].find('[data-testid="version-goes-live"]').text()).toMatch(/^Goes live .*12 October, \d\d:00$/)
+		expect(rows[1].find('[data-testid="version-status"]').text()).toBe('')
+		expect(rows[2].find('[data-testid="version-published"]').exists()).toBe(true)
 	})
 
 	// @spec openspec/changes/archive/2026-11-24-version-change-notes/specs/dashboard-versioning/spec.md#requirement-a-template-update-is-noted-as-such-req-versui-005
@@ -158,7 +170,7 @@ describe('VersionsTab', () => {
 		await wrapper.find('[data-testid="version-restore"]').trigger('click')
 		expect(api.restoreVersion).not.toHaveBeenCalled()
 		await wrapper
-			.find('[data-testid="cn-confirm-dialog-confirm"]')
+			.find('[data-testid="restore-version-confirm"]')
 			.trigger('click')
 		await flushPromises()
 		expect(api.restoreVersion).toHaveBeenCalledWith('dash-uuid', 1)
@@ -175,7 +187,7 @@ describe('VersionsTab', () => {
 
 		await wrapper.findAll('[data-testid="version-row"]')[1].trigger('click')
 		await wrapper.find('[data-testid="version-restore"]').trigger('click')
-		wrapper.findComponent({ name: 'CnConfirmDialog' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		await flushPromises()
 		expect(wrapper.vm.restoreTarget).toBeNull()
 		await wrapper.vm.confirmRestore()
@@ -220,7 +232,7 @@ describe('VersionsTab', () => {
 
 		await wrapper.findAll('[data-testid="version-row"]')[1].trigger('click')
 		await wrapper.find('[data-testid="version-restore"]').trigger('click')
-		await wrapper.find('[data-testid="cn-confirm-dialog-confirm"]').trigger('click')
+		await wrapper.find('[data-testid="restore-version-confirm"]').trigger('click')
 		await flushPromises()
 
 		expect(api.restoreVersion).toHaveBeenCalledWith('dash-uuid', 1)
@@ -272,13 +284,12 @@ describe('VersionsTab', () => {
 		expect(api.listVersions).toHaveBeenLastCalledWith('other-uuid')
 	})
 
-	it('marks the newest as the current version, previews a chosen older one and offers no restore for the current (LpVersies)', async () => {
+	it('previews a chosen older one and offers no restore for the newest (LpVersies)', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2, 'Widget News moved'), { ...v(1), createdByName: 'Sanne de Vries' }], modeSupported: true } })
 		const wrapper = mountModal()
 		await flushPromises()
 
 		const rows = wrapper.findAll('[data-testid="version-row"]')
-		expect(rows[0].find('[data-testid="version-current"]').exists()).toBe(true)
 		expect(rows[1].text()).toContain('Sanne de Vries')
 		expect(wrapper.find('[data-testid="version-restore"]').attributes('disabled')).toBeDefined()
 		expect(wrapper.find('[data-testid="version-preview"]').exists()).toBe(false)
@@ -289,6 +300,20 @@ describe('VersionsTab', () => {
 
 		await wrapper.find('[data-testid="version-close"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
+	})
+
+	// @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	it('REQ-VERSUI-006: View per row and View this version ask the page to show that version', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
+		const wrapper = mount(VersionsTab, { props: { dashboardUuid: 'dash-uuid', canView: true } })
+		await flushPromises()
+		const rows = wrapper.findAll('[data-testid="version-row"]')
+		await rows[1].find('[data-testid="version-view"]').trigger('click')
+		expect(wrapper.emitted('view')[0]).toEqual([1])
+		await rows[0].trigger('click')
+		await wrapper.find('[data-testid="version-view-selected"]').trigger('click')
+		expect(wrapper.emitted('view')[1]).toEqual([2])
+		expect(mountModal().find('[data-testid="version-view"]').exists()).toBe(false)
 	})
 
 	it('draws the sketch of six blocks LpVersies draws, one tinted for the change', async () => {
@@ -310,9 +335,9 @@ describe('VersionsTab strings in every shipped locale', () => {
 		const { join } = await import('node:path')
 		const dir = join(__dirname, '../../../../../l10n')
 		const keys = [
-			'Current version',
-			'Every saved version of this dashboard. Pick an older version to restore it; the current version stays in the list.',
-			'Restoring it drops the changes made after it. The current version stays in this list.',
+			'Every saved version of this dashboard. One version is published; newer work is a draft until you publish it. Restoring an older version makes a draft of it.',
+			'Restoring makes a draft of it: colleagues see the published version until you publish. The current draft stays in this list.',
+			'Goes live {when}',
 			'Version of {date}',
 			'What changed',
 		]
@@ -326,7 +351,6 @@ describe('VersionsTab strings in every shipped locale', () => {
 		}
 		const nl = JSON.parse(readFileSync(join(dir, 'nl.json'), 'utf8')).translations
 		expect(nl['What changed']).toBe('Wat veranderde')
-		expect(nl['Current version']).toBe('Huidige versie')
 		expect(nl['Restore this version']).toBe('Deze versie terugzetten')
 	})
 })

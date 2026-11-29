@@ -21,6 +21,14 @@ the tabs of `admin-sections-one-pattern`.
       author-entered address, every resolved address checked, connection pinned, redirects re-checked, the
       `allowed_sites_reach_private` escape hatch. Verify: PHPUnit with a stub resolver for each refused range, for a
       host with one public and one private address, for a redirect to a private address, and for the escape hatch.
+      (Part 1: `EgressGuard` resolves every A and AAAA address and refuses private, loopback, link-local, metadata,
+      shared, multicast and reserved ones, IPv4-mapped IPv6 included, with reason `blocked-private`; the
+      `allowed_sites_reach_private` hatch applies only when the mode is not Allow all. `NoRedirectGet` runs it before
+      the connection opens and passes `allow_local_address` to Nextcloud's client, which pins the checked address and
+      refuses local ones again at connect time; it follows no redirect, so a 302 to a private address is never
+      reached. Live tiles and health pings use it; `UrlSafetyValidator::isSafe` (news, calendar and feed refresh)
+      shares its rule for what is public. Left: the framability probe of `IframeService` and services to discover,
+      which launchpad#2680 touches, and the refusal `reason` in the widgets' payloads.)
 - [ ] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
       in `none`, never `*`, Launchpad pages only; External image hosts card gone, the image-hosts routes as an alias of
       the Embed list. Verify: PHPUnit on the listener per mode; Playwright reads the CSP header of a dashboard page.
@@ -28,6 +36,11 @@ the tabs of `admin-sections-one-pattern`.
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`
       mode and reads the sentence.
+      (Part 1, frontend: `blockedReason()` / `blockedMessage()` in `src/utils/allowedSites.js` hold the three texts and
+      read `reason` or the older codes `host_not_allowed`, `sites_none`, `private_address`; the embedded page widget
+      renders the sentence and the Security line, and the embedded page form, the live tile form and the tile health
+      ping field show them at save time. Left: `reason` in the server's error payloads, and the calendar, news, image
+      and live tile render paths.)
 - [ ] 6. Translations of every string of the board and the three messages (en, nl, every shipped locale).
 - [ ] 7. Pixel pass of `#security` against `LpBeheerBeveiliging` and of `#general` and `#controls` against their
       boards, then archive and sync the deltas into `admin-settings`, `iframe-embed-widget`, `image-widget` and

@@ -31,6 +31,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -50,6 +51,7 @@ class EmbedRenderService {
 	 * @param TenantThemeService      $themes     The tenant themes.
 	 * @param ScopeEnforcementService $scopes     The scope decisions.
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
+	 * @param ReaderTexts|null                 $readerTexts Resolves the widget texts to the embed's language (REQ-WTL-003).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
@@ -57,6 +59,7 @@ class EmbedRenderService {
 		private readonly TenantThemeService $themes,
 		private readonly ScopeEnforcementService $scopes,
 		private readonly ?ConditionalServiceInterface $visibility = null,
+		private readonly ?ReaderTexts $readerTexts = null,
 	) {
 	}//end __construct()
 
@@ -318,4 +321,31 @@ class EmbedRenderService {
 		];
 	}//end envelope()
 
+
+	/**
+	 * A render payload in the embed's language: `?lang=` on the embed URL
+	 * (the SDK passes the embedding page's language), else the primary.
+	 * Only plain strings leave the server (REQ-WTL-003).
+	 *
+	 * @param array<string, mixed> $payload  The render payload.
+	 * @param string               $language The `?lang=` value, '' for none.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	public function inReaderLanguage(array $payload, string $language): array {
+		$placements = $payload['placements'] ?? [];
+		$first      = [];
+		if (is_array($placements) === true) {
+			$first = (array_values($placements)[0] ?? []);
+		}
+
+		$dashboardId = (int)($payload['dashboard']['id'] ?? ($first['dashboardId'] ?? 0));
+		if ($this->readerTexts === null || $dashboardId === 0) {
+			return $payload;
+		}
+
+		return $this->readerTexts->resolvePayload(payload: $payload, dashboardId: $dashboardId, requested: $language);
+	}//end inReaderLanguage()
 }//end class

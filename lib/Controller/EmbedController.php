@@ -36,7 +36,6 @@ use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCA\LaunchPad\Service\Embed\RateLimitService;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
-use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -64,7 +63,6 @@ class EmbedController extends Controller {
 	 * @param RateLimitService      $limits    The token buckets.
 	 * @param UsageTelemetryService $telemetry The usage events.
 	 * @param ITimeFactory          $time      The clock.
-	 * @param ReaderTexts|null      $readerTexts Resolves the widget texts to `?lang=`, else the primary (REQ-WTL-003).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -74,7 +72,6 @@ class EmbedController extends Controller {
 		private readonly RateLimitService $limits,
 		private readonly UsageTelemetryService $telemetry,
 		private readonly ITimeFactory $time,
-		private readonly ?ReaderTexts $readerTexts = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -136,7 +133,7 @@ class EmbedController extends Controller {
 			return new JSONResponse(data: ['error' => 'not_found', 'message' => 'The embedded resource no longer exists'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$response = new JSONResponse(data: $this->inReaderLanguage(payload: $payload));
+		$response = new JSONResponse(data: $this->renderer->inReaderLanguage(payload: $payload, language: (string)$this->request->getParam('lang', '')));
 		$this->limitHeaders(response: $response, verdict: $verdict);
 		$this->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_OK);
 
@@ -244,34 +241,4 @@ class EmbedController extends Controller {
 			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000))
 		);
 	}//end record()
-
-
-	/**
-	 * The payload in the embed's language: `?lang=` on the embed URL (the SDK
-	 * passes the embedding page's language), else the primary (REQ-WTL-003).
-	 *
-	 * @param array<string, mixed> $payload The render payload.
-	 *
-	 * @return array<string, mixed> The payload.
-	 *
-	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
-	 */
-	private function inReaderLanguage(array $payload): array {
-		$placements = $payload['placements'] ?? [];
-		$first      = [];
-		if (is_array($placements) === true) {
-			$first = (array_values($placements)[0] ?? []);
-		}
-
-		$dashboardId = (int)($payload['dashboard']['id'] ?? ($first['dashboardId'] ?? 0));
-		if ($this->readerTexts === null || $dashboardId === 0) {
-			return $payload;
-		}
-
-		return $this->readerTexts->resolvePayload(
-			payload: $payload,
-			dashboardId: $dashboardId,
-			requested: (string)$this->request->getParam(key: 'lang', default: '')
-		);
-	}//end inReaderLanguage()
 }//end class

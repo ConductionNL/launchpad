@@ -75,6 +75,17 @@ async function openAdminPage(page: Page): Promise<void> {
 }
 
 /**
+ * Open the Security tab, which holds the program and sign-on tiles (REQ-ADM-039).
+ *
+ * @param page an admin page.
+ * @return nothing.
+ */
+async function openSecurityTab(page: Page): Promise<void> {
+	await page.goto(`${SETTINGS_PAGE}#security`)
+	await expect(adminTab(page, 'security')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+}
+
+/**
  * Wait for the next settings PUT the page sends.
  *
  * @param page the admin page.
@@ -299,7 +310,7 @@ test.describe('REQ-ASET-020 program schemes and launch templates', () => {
 		page,
 	}) => {
 		const before = (await readSettings(admin)).tileAllowedSchemes
-		await openAdminPage(page)
+		await openSecurityTab(page)
 		const section = page.getByTestId('admin-tile-launch')
 		await expect(section).toBeVisible({ timeout: 30_000 })
 
@@ -328,7 +339,7 @@ test.describe('REQ-ASET-020 program schemes and launch templates', () => {
 	}) => {
 		const before = (await readSettings(admin)).ssoLaunchTemplates
 		const key = `e2e-idp-${Date.now()}`
-		await openAdminPage(page)
+		await openSecurityTab(page)
 		const section = page.getByTestId('admin-tile-launch')
 		await expect(section).toBeVisible({ timeout: 30_000 })
 

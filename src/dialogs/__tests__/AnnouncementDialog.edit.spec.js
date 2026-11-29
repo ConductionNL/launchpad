@@ -88,6 +88,7 @@ describe('AnnouncementDialog in the dialog shell (board LpAankondigingBewerken)'
 		NcCheckboxRadioSwitch: true,
 		AnnouncementCard: true,
 		NoticeBanner: true,
+		DiscardChangesDialog: { name: 'DiscardChangesDialog', emits: ['discard', 'keep'], template: '<div data-testid="discard-changes-dialog" />' },
 	}
 	const mountDialog = (announcement) => mount(AnnouncementDialog, {
 		props: { announcement },
@@ -112,5 +113,31 @@ describe('AnnouncementDialog in the dialog shell (board LpAankondigingBewerken)'
 		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('New announcement')
 		expect(wrapper.find('[data-test="editor-delete"]').exists()).toBe(false)
 		expect(wrapper.find('[data-test="editor-end"]').exists()).toBe(false)
+	})
+
+	it('closes at once on Cancel when nothing changed', async () => {
+		const wrapper = mountDialog(null)
+		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
+		expect(wrapper.emitted('close')).toHaveLength(1)
+		expect(wrapper.find('[data-testid="discard-changes-dialog"]').exists()).toBe(false)
+	})
+
+	it('asks to discard unsaved changes on Cancel or Escape, and keeps the form on Keep editing', async () => {
+		const wrapper = mountDialog({ uuid: 'abc', title: 'X', status: 'draft', expiresAt: null })
+		wrapper.vm.form.title = 'X changed'
+		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
+		const ask = wrapper.findComponent({ name: 'DiscardChangesDialog' })
+		expect(ask.exists()).toBe(true)
+		expect(wrapper.emitted('close')).toBeUndefined()
+
+		ask.vm.$emit('keep')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent({ name: 'DiscardChangesDialog' }).exists()).toBe(false)
+		expect(wrapper.vm.form.title).toBe('X changed')
+
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
+		await wrapper.vm.$nextTick()
+		wrapper.findComponent({ name: 'DiscardChangesDialog' }).vm.$emit('discard')
+		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 })

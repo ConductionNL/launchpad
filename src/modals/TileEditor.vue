@@ -621,6 +621,7 @@ import { ICON_CATALOGUE, loadIconCatalogue, normaliseIconValue } from '../servic
 import { validateIframeUrl } from '../services/iframeClient.js'
 import { uploadFile } from '../services/resourceService.js'
 import { catalogueChoice } from '../utils/addTiles.js'
+import { blockedReason } from '../utils/allowedSites.js'
 import { isOnOfficeNetwork, loadInitialState } from '../utils/loadInitialState.js'
 import { lastCheckLine } from '../utils/tileAvailability.js'
 import { isColourToken, TILE_COLOUR_TOKENS, tileBackground } from '../utils/tileColour.js'
@@ -629,6 +630,7 @@ import { NEW_TAB, SAME_TAB, SIDE_PANEL } from '../utils/tileLinkTarget.js'
 import { brandDefaults } from '../utils/tileMode.js'
 import { normaliseSortMode } from '../utils/tileSort.js'
 import { DEFAULT_TEXT_COLOUR, isOwnTextColour, isTextColour, TEXT_COLOURS, textColourValue, textContrast } from '../utils/tileTextColour.js'
+import { allowListMessage } from '../utils/urlAllowList.js'
 
 const MIN_PING_INTERVAL = 15
 const DEFAULT_PING_INTERVAL = 60
@@ -1637,12 +1639,9 @@ export default {
 			})
 			if (
 				result.valid === false
-				&& result.errors.includes('host_not_allowed')
+				&& blockedReason(result) !== ''
 			) {
-				this.healthUrlError = t(
-					'launchpad',
-					'This host is not on the allow-list.',
-				)
+				this.healthUrlError = allowListMessage(result, this.form.healthUrl, 'fetch')
 			} else if (
 				result.valid === false
 				&& result.errors.includes('invalid_url')

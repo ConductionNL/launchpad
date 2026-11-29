@@ -201,6 +201,22 @@ describe('KioskPlaylistDialog', () => {
 		wrapper.unmount()
 	})
 
+	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
+	it('draws a row as board LpKioskAfspeellijst does: icon buttons with names, seconds as a unit after the field', () => {
+		const wrapper = editFour()
+		const first = rows(wrapper)[0]
+		expect(first.find('[data-testid="kiosk-entry-up"]').attributes('aria-label')).toBe('Move up')
+		expect(first.find('[data-testid="kiosk-entry-down"]').attributes('aria-label')).toBe('Move down')
+		expect(first.find('[data-testid="kiosk-entry-remove"]').attributes('aria-label')).toBe('Remove')
+		expect(first.find('[data-testid="kiosk-entry-remove"]').text()).toBe('')
+		expect(first.find('.kiosk-playlist-form__unit').text()).toBe('seconds')
+		expect(first.text()).not.toContain('Seconds on screen')
+		expect(wrapper.find('[data-testid="kiosk-order-hint"]').text()).toContain('use Alt with the up or down arrow')
+		expect(wrapper.text()).toContain('so the switch has no loading moment')
+		expect(wrapper.findComponent({ name: 'ChoiceCards' }).props('columns')).toBe(2)
+		wrapper.unmount()
+	})
+
 	it('disables Up on the first row and Down on the last', () => {
 		const wrapper = editFour()
 		const all = rows(wrapper)

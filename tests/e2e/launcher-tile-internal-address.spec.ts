@@ -123,7 +123,7 @@ test.afterAll(async () => {
 // @e2e tiles::administrator-adds-the-office-range
 test('the administrator adds an office range and reads whether their address is inside it', async ({ page }) => {
 	await page.goto(SETTINGS_URL)
-	await adminTab(page, 'general').click()
+	await adminTab(page, 'security').click()
 	const section = page.getByTestId('admin-office-networks')
 	await expect(section).toBeVisible({ timeout: 30_000 })
 
@@ -148,7 +148,7 @@ test('a malformed range is refused and the stored list is unchanged', async ({ p
 	expect((await readSettings()).officeNetworks).toEqual(['10.20.0.0/16'])
 
 	await page.goto(SETTINGS_URL)
-	await adminTab(page, 'general').click()
+	await adminTab(page, 'security').click()
 	const section = page.getByTestId('admin-office-networks')
 	await section.getByTestId('admin-office-networks-input').fill('10.20.0.0/40')
 	await section.getByTestId('admin-office-networks-save').click()

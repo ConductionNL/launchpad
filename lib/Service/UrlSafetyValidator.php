@@ -55,6 +55,7 @@ class UrlSafetyValidator {
 	 * @return bool True when the URL passes all checks.
 	 *
 	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function isSafe(string $url): bool {
 		$parts = parse_url(url: $url);
@@ -76,13 +77,9 @@ class UrlSafetyValidator {
 			return false;
 		}
 
+		// One rule for what is public, the egress guard's (REQ-ASET-022).
 		foreach ($ips as $ip) {
-			$publicIp = filter_var(
-				value: $ip,
-				filter: FILTER_VALIDATE_IP,
-				options: (FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
-			);
-			if ($publicIp === false) {
+			if (EgressGuard::isPublicAddress(address: $ip) === false) {
 				return false;
 			}
 		}

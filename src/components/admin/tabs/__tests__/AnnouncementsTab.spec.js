@@ -62,14 +62,18 @@ describe('AnnouncementsTab', () => {
 
 	it('loads every announcement for the list, with its seen and confirmed counts', async () => {
 		api.manageList.mockResolvedValue([{ uuid: 'a', title: 'Onderhoud' }, { uuid: 'b', title: 'Nieuw' }])
-		api.receiptCounts.mockResolvedValue({ a: { seen: 3, confirmed: 2 } })
+		api.receiptCounts.mockResolvedValue({ a: { seen: 3, confirmed: 2, audience: 164 } })
 		const ctx = context()
 		await ctx.load()
 		expect(api.receiptCounts).toHaveBeenCalledWith(['a', 'b'])
 		expect(ctx.items).toEqual([
-			{ uuid: 'a', title: 'Onderhoud', seenCount: 3, confirmedCount: 2 },
-			{ uuid: 'b', title: 'Nieuw', seenCount: 0, confirmedCount: 0 },
+			{ uuid: 'a', title: 'Onderhoud', seenCount: 3, confirmedCount: 2, audienceCount: 164 },
+			{ uuid: 'b', title: 'Nieuw', seenCount: 0, confirmedCount: 0, audienceCount: null },
 		])
+		// Board LpAankondiging: "151 of 164" once seen, the bare count before.
+		expect(ctx.seenOf(ctx.items[0])).toBe('3 of 164')
+		expect(ctx.seenOf(ctx.items[1])).toBe('0')
+		expect(ctx.seenOf({ seenCount: 5 })).toBe('5')
 		api.receiptCounts.mockRejectedValue(new Error('500'))
 		await ctx.load()
 		expect(ctx.items).toHaveLength(2)

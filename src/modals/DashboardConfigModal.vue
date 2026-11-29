@@ -624,7 +624,10 @@
 				role="tabpanel"
 				data-test="config-panel-publication"
 				class="dashboard-config__panel">
-				<PublicationTab :dashboard="dashboard" />
+				<PublicationTab
+					:dashboard="dashboard"
+					canView
+					@viewVersion="$emit('viewVersion', $event)" />
 			</div>
 
 			<!-- REQ-SCH-011: the scheduled exports of this dashboard. -->
@@ -648,6 +651,9 @@
 				class="dashboard-config__panel">
 				<VersionsTab
 					:dashboardUuid="dashboard.uuid"
+					:dashboard="dashboard"
+					canView
+					@view="$emit('viewVersion', $event)"
 					@restored="$emit('versionRestored', $event)"
 					@close="$emit('close')" />
 			</div>
@@ -850,7 +856,7 @@ export default {
 		},
 	},
 
-	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored'],
+	emits: ['close', 'save', 'delete', 'setDefault', 'versionRestored', 'viewVersion'],
 
 	data() {
 		return {

@@ -577,3 +577,63 @@ export default {
 	getWidgetTypeEntry,
 	getDefaultContent,
 }
+
+// widget-texts-per-language: the real value-shape helpers (pure functions),
+// with the path lookup over this stub's registry, so a launchpad type's
+// `translatable` declaration is what the resolver reads.
+export {
+	asWidgetText,
+	baseLanguage,
+	CHROME_TITLE_PATH,
+	countWidgetTexts,
+	hasWidgetText,
+	isLanguageMap,
+	mapWidgetTexts,
+	readWidgetReaderLanguage,
+	resolveWidgetContent,
+	resolveWidgetText,
+	setWidgetText,
+	trimWidgetText,
+	WIDGET_READER_LANGUAGE,
+	WIDGET_TEXT_LANGUAGE,
+	widgetLanguageName,
+	widgetTextIn,
+	widgetTextLeaves,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+
+export const CnTranslatableTextField = {
+	name: 'CnTranslatableTextField',
+	props: ['modelValue', 'label', 'placeholder', 'as', 'rows'],
+	emits: ['update:modelValue'],
+	render() {
+		return h('input', {
+			class: 'cn-translatable-text-field-stub',
+			value: typeof this.modelValue === 'string' ? this.modelValue : JSON.stringify(this.modelValue ?? ''),
+			'aria-label': this.label,
+			onInput: (event) => this.$emit('update:modelValue', event.target.value),
+		})
+	},
+}
+
+/**
+ * The translatable paths of a type in this stub's registry, as nextcloud-vue
+ * computes them: its declared paths plus `customTitle` for a type with chrome.
+ *
+ * @param {string} type The widget type.
+ * @return {string[]}
+ */
+export function getTranslatablePaths(type) {
+	const entry = dashboardWidgetRegistry[type]
+	const declared = Array.isArray(entry?.translatable) ? entry.translatable : []
+	return entry?.noChrome === true ? declared : [...declared, 'customTitle']
+}
+
+/**
+ * The content paths of a type, without the chrome title.
+ *
+ * @param {string} type The widget type.
+ * @return {string[]}
+ */
+export function getTranslatableContentPaths(type) {
+	return getTranslatablePaths(type).filter((path) => path !== 'customTitle')
+}

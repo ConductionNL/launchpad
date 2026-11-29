@@ -421,6 +421,7 @@
 			:initialType="customWidgetInitialType"
 			:typeSelect="false"
 			:kicker="customWidgetKicker"
+			:languages="activeDashboard?.languages || null"
 			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"

@@ -5,7 +5,7 @@
 
 <template>
 	<div class="tabs-widget-form" data-testid="tabs-widget-form">
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="title"
 			:label="t('launchpad', 'Title (optional)')"
 			data-testid="tabs-widget-form-title"
@@ -22,7 +22,7 @@
 					:key="tab.id"
 					class="tabs-widget-form__row"
 					:data-testid="`tabs-widget-form-row-${index}`">
-					<NcTextField
+					<CnTranslatableTextField
 						:modelValue="tab.title"
 						:label="t('launchpad', 'Name of tab {number}', { number: index + 1 })"
 						:data-testid="`tabs-widget-form-name-${index}`"
@@ -82,7 +82,8 @@
 </template>
 
 <script>
-import { CnConfirmDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnTranslatableTextField, NcButton } from '@conduction/nextcloud-vue'
+import { asWidgetText, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
@@ -104,7 +105,7 @@ function formState(source) {
 	return {
 		content: { ...source },
 		tabs: tabs.length > 0 ? tabs : [newTab([], t('launchpad', 'Tab {number}', { number: 1 }))],
-		title: typeof source.title === 'string' ? source.title : '',
+		title: asWidgetText(source.title),
 	}
 }
 
@@ -124,7 +125,7 @@ export default {
 		CnConfirmDialog,
 		Delete,
 		NcButton,
-		NcTextField,
+		CnTranslatableTextField,
 		Plus,
 	},
 
@@ -148,7 +149,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 		 */
 		removingName() {
-			return this.tabs[this.removing]?.title ?? ''
+			return resolveWidgetText(this.tabs[this.removing]?.title, '', '')
 		},
 
 		/**

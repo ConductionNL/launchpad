@@ -497,8 +497,10 @@ class ConnectionCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWeatherWidgetWithALocationAndNoProviderUrlReportsUnconfigured(): void {
+		// #2583 (review item 30): no weather source answers {configured: false}
+		// without fetching, so the widget shows its empty state, not an error.
 		$this->assertSame(
-			expected: ['error' => 'weather_unavailable'],
+			expected: ['configured' => false],
 			actual: $this->weather(content: ['location' => 'Utrecht'])->resolveForPlacement(placementId: 1, userId: 'alice')
 		);
 

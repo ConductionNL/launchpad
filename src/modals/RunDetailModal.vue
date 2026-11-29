@@ -4,22 +4,20 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): the export's name is the kicker above
+		the title "Run details", the dialog's accessible name, and the close
+		button sits in line (REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal launchpad-modal--wide"
-		size="large"
 		:name="t('launchpad', 'Run details')"
-		@close="$emit('close')">
+		:kicker="exportData?.name ?? ''"
+		size="large"
+		width="wizard"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="run-detail" data-testid="run-detail">
-			<header>
-				<p class="launchpad-modal__kicker" data-testid="run-detail-export">
-					{{ exportData?.name ?? '' }}
-				</p>
-				<h2 class="launchpad-modal__title">
-					{{ t('launchpad', 'Run details') }}
-				</h2>
-			</header>
-
 			<p
 				v-if="error"
 				class="run-detail__error"
@@ -168,11 +166,11 @@
 				</table>
 			</section>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcModal } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import ExportStatus from '../components/ScheduledExports/ExportStatus.vue'
@@ -205,7 +203,7 @@ export default {
 	components: {
 		ExportStatus,
 		NcButton,
-		NcModal,
+		CnDialog,
 		Refresh,
 	},
 
@@ -284,6 +282,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/scheduled-exports/tasks.md#task-15
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
 		artefactDownloadUrl,
 		channelLabel,
@@ -364,7 +376,6 @@ export default {
 
 <style scoped>
 .run-detail {
-	padding: 24px;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;

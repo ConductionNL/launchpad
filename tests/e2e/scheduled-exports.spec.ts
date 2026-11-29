@@ -285,7 +285,8 @@ test.describe('scheduled exports: full workflow (task 27)', () => {
 			await history.getByTestId('export-run-open').click()
 			const detail = page.getByTestId('run-detail')
 			await expect(detail).toBeVisible()
-			await expect(detail.getByTestId('run-detail-export')).toHaveText(name)
+			// The dialog shell draws the export's name as the kicker above "Run details".
+			await expect(page.getByRole('dialog', { name: 'Run details' }).getByTestId('cn-dialog-eyebrow')).toHaveText(name)
 			await expect(detail).toContainText(`By hand by ${owner.username}`)
 			await expect(detail.getByTestId('run-detail-delivery')).toContainText('Succeeded')
 			await expect(detail.getByTestId('run-detail-download')).toHaveCount(1)

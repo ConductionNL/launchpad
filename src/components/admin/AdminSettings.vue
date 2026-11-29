@@ -1385,6 +1385,13 @@ export default {
 </script>
 
 <style scoped>
+/* REQ-ADM-037: a section folded into another tab (App catalogue under
+   Controls, Communities under Group dashboards) sits under that tab's cards
+   with the same 20px gap the cards keep between them. */
+.launchpad-admin__folded {
+	margin-top: 20px;
+}
+
 /* Board LpBeheerAlgemeen: a Save button at the foot of a card, on the right. */
 .launchpad-admin__card-actions {
 	display: flex;

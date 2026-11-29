@@ -2,7 +2,7 @@
 
 Spec only. The build is a separate change, after this one and `admin-sections-one-pattern` merge.
 
-- [ ] 1. Storage and API (REQ-KIOSK-002): migration adding `transition` with default `fade`; validation of the enum;
+- [x] 1. Storage and API (REQ-KIOSK-002): migration adding `transition` with default `fade`; validation of the enum;
       entries returned with `title`; order taken from the array. Verify: PHPUnit on create, update with a new order,
       refused transition, default transition.
 - [ ] 2. Playlist dialog (REQ-KIOSKUI-001): `KioskPlaylistDialog.vue` in `src/dialogs/` in the dialog shell with the

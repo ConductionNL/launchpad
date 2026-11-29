@@ -131,9 +131,8 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		}
 
 		$rows = array_map(static fn (int $id): array => ['id' => (string)$id], array_keys($byId));
-		$rows[] = false;
 		$result = $this->createMock(originalClassName: IResult::class);
-		$result->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
+		$result->method('fetchAll')->willReturn($rows);
 		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();

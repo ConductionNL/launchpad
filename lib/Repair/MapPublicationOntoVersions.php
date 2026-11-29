@@ -223,12 +223,9 @@ class MapPublicationOntoVersions implements IRepairStep {
 		$qb = $db->getQueryBuilder();
 		$qb->select('id')->from(from: 'launchpad_dashboards')->orderBy(sort: 'id', order: 'ASC');
 		$result = $qb->executeQuery();
-		$ids    = [];
-		while (($row = $result->fetch()) !== false) {
-			$ids[] = (int)$row['id'];
-		}
-
+		$rows   = $result->fetchAll();
 		$result->closeCursor();
-		return $ids;
+
+		return array_map(intval(...), array_column($rows, 'id'));
 	}//end dashboardIds()
 }//end class

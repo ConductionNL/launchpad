@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Șterge anunțul",
+    "Delete template" : "Șterge șablonul",
     "Loading widgets" : "Se încarcă widgeturile",
     "All widgets loaded" : "Toate widgeturile au fost încărcate",
     "The page could not load" : "Pagina nu a putut fi încărcată",

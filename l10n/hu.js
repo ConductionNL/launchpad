@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Közlemény törlése",
+    "Delete template" : "Sablon törlése",
     "Loading widgets" : "Widgetek betöltése",
     "All widgets loaded" : "Minden widget betöltődött",
     "The page could not load" : "Az oldalt nem sikerült betölteni",

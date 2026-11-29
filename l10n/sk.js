@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Odstrániť oznámenie",
+    "Delete template" : "Odstrániť šablónu",
     "Loading widgets" : "Načítavajú sa widgety",
     "All widgets loaded" : "Všetky widgety sú načítané",
     "The page could not load" : "Stránku sa nepodarilo načítať",

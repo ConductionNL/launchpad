@@ -186,11 +186,21 @@
 			:template="editingTemplate"
 			@close="closeTemplateEditor"
 			@saved="onTemplateSaved" />
+
+		<CnConfirmDialog
+			v-if="deletingTemplate !== null"
+			:dialogTitle="t('launchpad', 'Delete template')"
+			:message="t('launchpad', 'Are you sure you want to delete this template?')"
+			:confirmLabel="t('launchpad', 'Delete')"
+			variant="error"
+			data-testid="admin-template-delete-confirm"
+			@confirm="onDeleteConfirm"
+			@close="deletingTemplate = null" />
 	</div>
 </template>
 
 <script>
-import { CnDashboardIcon, NcButton, NcEmptyContent } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnDashboardIcon, NcButton, NcEmptyContent } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
@@ -214,6 +224,7 @@ export default {
 	name: 'TemplatesPage',
 
 	components: {
+		CnConfirmDialog,
 		NcButton,
 		NcEmptyContent,
 		Plus,
@@ -235,6 +246,7 @@ export default {
 			isEditorOpen: false,
 			editingTemplate: null,
 			resyncingTemplate: null,
+			deletingTemplate: null,
 		}
 	},
 
@@ -406,17 +418,28 @@ export default {
 		},
 
 		/**
-		 * Delete a template after an explicit user confirmation.
+		 * Ask, in a confirm dialog, before a template is deleted. Replaces the
+		 * native `confirm()` (REVIEW-LAUNCHPAD 37): the dialog answers on a
+		 * later tick, so the template waits in `deletingTemplate`.
 		 *
 		 * @param {object} template The template to delete.
+		 * @return {void}
 		 * @spec openspec/specs/admin-templates/spec.md
 		 */
-		async deleteTemplate(template) {
-			if (
-				!confirm(
-					t('launchpad', 'Are you sure you want to delete this template?'),
-				)
-			) {
+		deleteTemplate(template) {
+			this.deletingTemplate = template
+		},
+
+		/**
+		 * Delete the template the person confirmed.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		async onDeleteConfirm() {
+			const template = this.deletingTemplate
+			this.deletingTemplate = null
+			if (template === null) {
 				return
 			}
 

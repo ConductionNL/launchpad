@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Matdeelung läschen",
+    "Delete template" : "Schabloun läschen",
     "Loading widgets" : "Widgete gi gelueden",
     "All widgets loaded" : "All Widgete geluede",
     "The page could not load" : "D'Säit konnt net geluede ginn",

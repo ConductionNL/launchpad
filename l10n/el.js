@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Διαγραφή ανακοίνωσης",
+    "Delete template" : "Διαγραφή προτύπου",
     "Loading widgets" : "Φόρτωση γραφικών στοιχείων",
     "All widgets loaded" : "Όλα τα γραφικά στοιχεία φορτώθηκαν",
     "The page could not load" : "Δεν ήταν δυνατή η φόρτωση της σελίδας",

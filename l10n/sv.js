@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Ta bort meddelande",
+    "Delete template" : "Ta bort mall",
     "Loading widgets" : "Läser in widgetar",
     "All widgets loaded" : "Alla widgetar har lästs in",
     "The page could not load" : "Sidan kunde inte läsas in",

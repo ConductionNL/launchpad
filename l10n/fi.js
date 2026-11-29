@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Poista tiedote",
+    "Delete template" : "Poista malli",
     "Loading widgets" : "Ladataan pienoisohjelmia",
     "All widgets loaded" : "Kaikki pienoisohjelmat ladattu",
     "The page could not load" : "Sivua ei voitu ladata",

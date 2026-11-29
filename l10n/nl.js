@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Aankondiging verwijderen",
+    "Delete template" : "Sjabloon verwijderen",
     "Tile clicks" : "Tegelklikken",
     "Share dashboard" : "Dashboard delen",
     "Add widgets" : "Widgets toevoegen",

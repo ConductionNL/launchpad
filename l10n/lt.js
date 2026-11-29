@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Ištrinti skelbimą",
+    "Delete template" : "Ištrinti šabloną",
     "Loading widgets" : "Įkeliami valdikliai",
     "All widgets loaded" : "Visi valdikliai įkelti",
     "The page could not load" : "Puslapio nepavyko įkelti",

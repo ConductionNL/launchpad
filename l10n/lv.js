@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Dzēst paziņojumu",
+    "Delete template" : "Dzēst veidni",
     "Loading widgets" : "Ielādē logrīkus",
     "All widgets loaded" : "Visi logrīki ielādēti",
     "The page could not load" : "Lapu neizdevās ielādēt",

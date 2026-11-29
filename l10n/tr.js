@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Duyuruyu sil",
+    "Delete template" : "Şablonu sil",
     "Loading widgets" : "Widget'lar yükleniyor",
     "All widgets loaded" : "Tüm widget'lar yüklendi",
     "The page could not load" : "Sayfa yüklenemedi",

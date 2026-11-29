@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Eyða tilkynningu",
+    "Delete template" : "Eyða sniðmáti",
     "Loading widgets" : "Hleð inn viðmótshlutum",
     "All widgets loaded" : "Allir viðmótshlutar hlaðnir",
     "The page could not load" : "Ekki tókst að hlaða síðunni",

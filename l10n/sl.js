@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Izbriši obvestilo",
+    "Delete template" : "Izbriši predlogo",
     "Loading widgets" : "Nalaganje gradnikov",
     "All widgets loaded" : "Vsi gradniki so naloženi",
     "The page could not load" : "Strani ni bilo mogoče naložiti",

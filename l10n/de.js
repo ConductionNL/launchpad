@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Ankündigung löschen",
+    "Delete template" : "Vorlage löschen",
     "Loading widgets" : "Widgets werden geladen",
     "All widgets loaded" : "Alle Widgets geladen",
     "The page could not load" : "Die Seite konnte nicht geladen werden",

@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Ħassar l-avviż",
+    "Delete template" : "Ħassar il-mudell",
     "Loading widgets" : "Qed jiġu mgħobbija l-widgets",
     "All widgets loaded" : "Il-widgets kollha tgħabbew",
     "The page could not load" : "Il-paġna ma setgħetx titgħabba",

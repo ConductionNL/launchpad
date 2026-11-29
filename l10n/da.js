@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Slet meddelelse",
+    "Delete template" : "Slet skabelon",
     "Loading widgets" : "Indlæser widgets",
     "All widgets loaded" : "Alle widgets er indlæst",
     "The page could not load" : "Siden kunne ikke indlæses",

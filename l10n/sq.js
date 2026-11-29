@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Fshi njoftimin",
+    "Delete template" : "Fshi shabllonin",
     "Loading widgets" : "Po ngarkohen widget-et",
     "All widgets loaded" : "Të gjitha widget-et u ngarkuan",
     "The page could not load" : "Faqja nuk mund të ngarkohej",

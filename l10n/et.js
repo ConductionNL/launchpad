@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Kustuta teadaanne",
+    "Delete template" : "Kustuta mall",
     "Loading widgets" : "Vidinate laadimine",
     "All widgets loaded" : "Kõik vidinad on laaditud",
     "The page could not load" : "Lehte ei õnnestunud laadida",

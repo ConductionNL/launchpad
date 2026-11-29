@@ -15,6 +15,12 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnConfirmDialog: {
+		name: 'CnConfirmDialog',
+		props: ['dialogTitle', 'message', 'confirmLabel', 'variant'],
+		emits: ['confirm', 'close'],
+		template: '<div class="confirm-stub">{{ message }}</div>',
+	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
@@ -164,35 +170,52 @@ describe('TemplatesPage editor', () => {
 })
 
 describe('TemplatesPage delete', () => {
-	it('deletes after confirmation and reloads', async () => {
+	const confirmDialog = (wrapper) => wrapper.findComponent({ name: 'CnConfirmDialog' })
+
+	it('asks in a confirm dialog, not the native confirm, then deletes and reloads', async () => {
 		vi.stubGlobal('confirm', vi.fn(() => true))
 		const wrapper = await mountPage()
+		expect(confirmDialog(wrapper).exists()).toBe(false)
 
 		await rowButton(wrapper, 1, 'Delete').trigger('click')
 		await flushPromises()
 
-		expect(confirm).toHaveBeenCalledWith('Are you sure you want to delete this template?')
+		expect(confirm).not.toHaveBeenCalled()
+		expect(api.deleteAdminTemplate).not.toHaveBeenCalled()
+		expect(confirmDialog(wrapper).props()).toMatchObject({
+			dialogTitle: 'Delete template',
+			message: 'Are you sure you want to delete this template?',
+			confirmLabel: 'Delete',
+			variant: 'error',
+		})
+
+		confirmDialog(wrapper).vm.$emit('confirm')
+		await flushPromises()
+
 		expect(api.deleteAdminTemplate).toHaveBeenCalledWith(2)
 		expect(api.getAdminTemplates).toHaveBeenCalledTimes(2)
+		expect(confirmDialog(wrapper).exists()).toBe(false)
+		vi.unstubAllGlobals()
 	})
 
-	it('does nothing when the confirmation is declined', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => false))
+	it('does nothing when the dialog is closed', async () => {
 		const wrapper = await mountPage()
 
 		await rowButton(wrapper, 1, 'Delete').trigger('click')
+		confirmDialog(wrapper).vm.$emit('close')
 		await flushPromises()
 
+		expect(confirmDialog(wrapper).exists()).toBe(false)
 		expect(api.deleteAdminTemplate).not.toHaveBeenCalled()
 		expect(api.getAdminTemplates).toHaveBeenCalledTimes(1)
 	})
 
 	it('logs a failed delete without reloading', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => true))
 		api.deleteAdminTemplate.mockRejectedValue(new Error('403'))
 		const wrapper = await mountPage()
 
 		await rowButton(wrapper, 0, 'Delete').trigger('click')
+		confirmDialog(wrapper).vm.$emit('confirm')
 		await flushPromises()
 
 		expect(logger.error).toHaveBeenCalledWith('Failed to delete template:', expect.any(Error))

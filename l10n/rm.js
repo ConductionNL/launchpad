@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Stizzar l'annunzia",
+    "Delete template" : "Stizzar il model",
     "Loading widgets" : "Chargiar widgets",
     "All widgets loaded" : "Tut ils widgets chargiads",
     "The page could not load" : "La pagina n'ha betg pudì vegnir chargiada",

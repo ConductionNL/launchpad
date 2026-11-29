@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Delete announcement" : "Scrios fógra",
+    "Delete template" : "Scrios teimpléad",
     "Loading widgets" : "Giuirléidí á lódáil",
     "All widgets loaded" : "Gach giuirléid lódáilte",
     "The page could not load" : "Níorbh fhéidir an leathanach a lódáil",

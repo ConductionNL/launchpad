@@ -1667,6 +1667,8 @@ OC.L10N.register(
     "This playlist has no dashboards to show." : "Deze afspeellijst heeft geen dashboards om te tonen.",
     "Edit playlist" : "Afspeellijst bewerken",
     "Dashboards, shown in this order" : "Dashboards, getoond in deze volgorde",
+    "seconds" : "seconden",
+    "Drag a row by its handle, or focus a row and use Alt with the arrow up or down. The Up and Down buttons do the same." : "Sleep een rij aan het handvat, of zet de focus op een rij en gebruik Alt met de pijl omhoog of omlaag. De knoppen Omhoog en Omlaag doen hetzelfde.",
     "Seconds on screen" : "Seconden in beeld",
     "Remove this dashboard" : "Dit dashboard verwijderen",
     "Check for changes every (seconds)" : "Controleren op wijzigingen elke (seconden)",

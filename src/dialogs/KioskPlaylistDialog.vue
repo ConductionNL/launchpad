@@ -19,6 +19,7 @@
 		:kicker="t('launchpad', 'Kiosk')"
 		:open="open"
 		size="normal"
+		width="wizard"
 		data-testid="kiosk-playlist-dialog"
 		@update:open="$emit('update:open', $event)">
 		<div class="kiosk-playlist-form">
@@ -32,6 +33,9 @@
 				<h3 id="kiosk-playlist-order" class="kiosk-playlist-form__heading">
 					{{ t('launchpad', 'Order') }}
 				</h3>
+				<p class="kiosk-playlist-form__hint" data-testid="kiosk-order-hint">
+					{{ t('launchpad', 'Drag a row by its handle, or focus a row and use Alt with the arrow up or down. The Up and Down buttons do the same.') }}
+				</p>
 				<ol class="kiosk-playlist-form__entries" data-testid="kiosk-entries">
 					<li
 						v-for="(entry, index) in entries"
@@ -66,7 +70,6 @@
 							trackBy="uuid"
 							:clearable="false" />
 						<label class="kiosk-playlist-form__number">
-							<span aria-hidden="true">{{ t('launchpad', 'Seconds on screen') }}</span>
 							<input
 								v-model.number="entry.dwellSeconds"
 								type="number"
@@ -74,29 +77,42 @@
 								:max="DWELL_MAX"
 								:aria-label="dwellLabel(entry)"
 								data-testid="kiosk-dwell">
+							<span aria-hidden="true">{{ t('launchpad', 'seconds') }}</span>
 						</label>
 						<span class="kiosk-playlist-form__row-actions">
+							<!-- Board LpKioskAfspeellijst: icon buttons (chevron up,
+							     chevron down, bin) named Up, Down and Remove. -->
 							<NcButton
 								variant="tertiary"
 								:disabled="index === 0"
 								:aria-label="t('launchpad', 'Move up')"
+								:title="t('launchpad', 'Up')"
 								data-testid="kiosk-entry-up"
 								@click="move(index, index - 1)">
-								{{ t('launchpad', 'Up') }}
+								<template #icon>
+									<ChevronUp :size="20" />
+								</template>
 							</NcButton>
 							<NcButton
 								variant="tertiary"
 								:disabled="index === entries.length - 1"
 								:aria-label="t('launchpad', 'Move down')"
+								:title="t('launchpad', 'Down')"
 								data-testid="kiosk-entry-down"
 								@click="move(index, index + 1)">
-								{{ t('launchpad', 'Down') }}
+								<template #icon>
+									<ChevronDown :size="20" />
+								</template>
 							</NcButton>
 							<NcButton
 								variant="tertiary"
+								:aria-label="t('launchpad', 'Remove')"
+								:title="t('launchpad', 'Remove')"
 								data-testid="kiosk-entry-remove"
 								@click="removeEntry(index)">
-								{{ t('launchpad', 'Remove') }}
+								<template #icon>
+									<Delete :size="20" />
+								</template>
 							</NcButton>
 						</span>
 					</li>
@@ -124,7 +140,7 @@
 					:label="t('launchpad', 'Transition')"
 					name="kiosk-playlist-transition"
 					:options="transitionOptions"
-					:columns="4"
+					:columns="2"
 					data-testid="kiosk-transition" />
 				<p class="kiosk-playlist-form__hint">
 					{{ t('launchpad', 'Whoever set reduced motion always gets Instant.') }}
@@ -176,6 +192,9 @@
 <script>
 import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
+import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import ChevronUp from 'vue-material-design-icons/ChevronUp.vue'
+import Delete from 'vue-material-design-icons/Delete.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import {
 	LIST_PROP,
@@ -264,7 +283,10 @@ export default {
 	name: 'KioskPlaylistDialog',
 
 	components: {
+		ChevronDown,
+		ChevronUp,
 		ChoiceCards,
+		Delete,
 		CnDialog,
 		NcButton,
 		NcSelect,
@@ -679,7 +701,7 @@ export default {
 .kiosk-playlist-form__entry {
 	display: flex;
 	gap: 8px;
-	align-items: flex-end;
+	align-items: center;
 	padding: 6px 8px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -706,26 +728,57 @@ export default {
 	user-select: none;
 }
 
+/* Board LpKioskAfspeellijst: the position as a small round badge. */
 .kiosk-playlist-form__position {
-	align-self: center;
-	min-width: 1.5em;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
 	font-weight: 600;
-	text-align: end;
+}
+
+/* The select keeps "Dashboard n" as its accessible name; the board draws no
+   visible label above it, so the word "dashboard" shows once per row. */
+.kiosk-playlist-form__dashboard :deep(.select__label),
+.kiosk-playlist-form__dashboard :deep(.input-field__label) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .kiosk-playlist-form__dashboard {
 	flex: 1 1 auto;
 	min-width: 0;
+	/* NcSelect reserves room above itself for its label, which is hidden here. */
+	margin-top: 0 !important;
 }
 
 .kiosk-playlist-form__number {
 	display: flex;
-	flex-direction: column;
-	width: 8em;
+	flex: 0 0 auto;
+	gap: 8px;
+	align-items: center;
+	color: var(--color-text-maxcontrast);
+}
+
+.kiosk-playlist-form__number input {
+	width: 72px;
+	margin: 0;
+	text-align: center;
 }
 
 .kiosk-playlist-form__row-actions {
 	display: flex;
+	flex: 0 0 auto;
 	gap: 2px;
 }
 

@@ -113,6 +113,7 @@ class KioskService {
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
 	 * @param IUserManager|null $userManager Display name of a screen link's maker.
+	 * @param PlacementReader|null $reader The published version (publication-is-a-version REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly KioskStores $stores,
@@ -121,6 +122,7 @@ class KioskService {
 		private readonly LoggerInterface $logger,
 		private readonly ?ConditionalServiceInterface $visibility = null,
 		private readonly ?IUserManager $userManager = null,
+		private readonly ?PlacementReader $reader = null,
 	) {
 	}//end __construct()
 
@@ -477,14 +479,17 @@ class KioskService {
 
 		// The screen shows the widgets, so each entry carries the
 		// dashboard's placements, as the public share render does.
+		// REQ-PUB-003: a screen shows the published version.
 		$placements = array_map(
 			callback: static fn ($placement) => $placement->jsonSerialize(),
-			array: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId())
+			array: $this->reader?->forViewer(dashboard: $dashboard, mayChange: false)
+				?? $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId())
 		);
 
 		return [
 			'dwellSeconds' => $entry['dwellSeconds'],
-			'dashboard' => $this->publicDashboardPayload(dashboard: $dashboard),
+			'dashboard' => ($this->reader?->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false) ?? [])
+				+ $this->publicDashboardPayload(dashboard: $dashboard),
 			// A screen has no viewer who can edit, so a widget the rules hide is left out (REQ-VIS-013).
 			'placements' => ($this->visibility?->visiblePlacements(placements: $placements, userId: '', canEdit: false) ?? $placements),
 		];

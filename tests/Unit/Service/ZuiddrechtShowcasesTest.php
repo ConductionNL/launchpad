@@ -69,7 +69,7 @@ class ZuiddrechtShowcasesTest extends TestCase {
 
 	/**
 	 * The intranet is a group dashboard everyone may add widgets to, with
-	 * the announcement and the word from the town clerk.
+	 * the news and the word from the town clerk (board LpIntranet).
 	 *
 	 * @return void
 	 */
@@ -82,12 +82,13 @@ class ZuiddrechtShowcasesTest extends TestCase {
 		);
 		$this->assertNull(actual: $intranet['userId']);
 		$titles = array_column($intranet['widgets'], 'customTitle');
-		$this->assertContains(needle: 'Aankondiging', haystack: $titles);
+		$this->assertContains(needle: 'Nieuws', haystack: $titles);
 		$this->assertContains(needle: 'Van de gemeentesecretaris', haystack: $titles);
 	}//end testTheIntranetLetsColleaguesAddWidgets()
 
 	/**
-	 * The management dashboard is view only and counts live cases.
+	 * The management dashboard is view only and counts live cases in its
+	 * KPI container (board LpManagement).
 	 *
 	 * @return void
 	 */
@@ -100,8 +101,10 @@ class ZuiddrechtShowcasesTest extends TestCase {
 		);
 		$sources = [];
 		foreach ($management['widgets'] as $widget) {
-			if ($widget['widgetId'] === 'stat') {
-				$sources[] = $widget['content']['source']['register'] . '/' . $widget['content']['source']['schema'];
+			foreach (($widget['content']['placements'] ?? []) as $child) {
+				if (($child['type'] ?? '') === 'stat') {
+					$sources[] = $child['content']['source']['register'] . '/' . $child['content']['source']['schema'];
+				}
 			}
 		}
 

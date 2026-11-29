@@ -69,6 +69,8 @@ class EmbedControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->renderer  = $this->createMock(EmbedRenderService::class);
+		// The widget texts arrive as the render service resolved them (REQ-WTL-003).
+		$this->renderer->method('inReaderLanguage')->willReturnArgument(0);
 		$this->telemetry = $this->createMock(UsageTelemetryService::class);
 		$this->context   = new EmbedRequestContext();
 	}//end setUp()

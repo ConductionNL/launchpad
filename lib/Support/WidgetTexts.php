@@ -124,6 +124,84 @@ final class WidgetTexts {
 	}//end all()
 
 	/**
+	 * One serialised placement with its texts resolved, children of a well
+	 * or a tabs widget included.
+	 *
+	 * @param array<string, mixed> $placement The serialised placement.
+	 * @param string               $language  The reader's language.
+	 * @param string               $primary   The primary language.
+	 *
+	 * @return array<string, mixed> The placement.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	public function resolvePlacement(array $placement, string $language, string $primary): array {
+		foreach (self::COLUMN_FIELDS as $field) {
+			if (array_key_exists($field, $placement) === true && is_array($placement[$field]) === true) {
+				$placement[$field] = self::resolve(value: $placement[$field], language: $language, primary: $primary);
+			}
+		}
+
+		if (is_array($placement['content'] ?? null) === false) {
+			return $placement;
+		}
+
+		$content = self::resolveContent(
+			content: $placement['content'],
+			paths: $this->paths(type: (string)($placement['widgetId'] ?? '')),
+			language: $language,
+			primary: $primary
+		);
+		$placement['content'] = $this->children(content: $content, language: $language, primary: $primary);
+		return $placement;
+	}//end resolvePlacement()
+
+	/**
+	 * The child placements of a well (`placements`) or of each tab
+	 * (`tabs[].placements`), resolved.
+	 *
+	 * @param array<string, mixed> $content  The resolved content.
+	 * @param string               $language The reader's language.
+	 * @param string               $primary  The primary language.
+	 *
+	 * @return array<string, mixed> The content.
+	 */
+	private function children(array $content, string $language, string $primary): array {
+		if (is_array($content['placements'] ?? null) === true) {
+			$content['placements'] = $this->childList(list: $content['placements'], language: $language, primary: $primary);
+		}
+
+		if (is_array($content['tabs'] ?? null) === true) {
+			foreach ($content['tabs'] as $index => $tab) {
+				if (is_array($tab) === true && is_array($tab['placements'] ?? null) === true) {
+					$content['tabs'][$index]['placements'] = $this->childList(list: $tab['placements'], language: $language, primary: $primary);
+				}
+			}
+		}
+
+		return $content;
+	}//end children()
+
+	/**
+	 * A list of child placements, resolved.
+	 *
+	 * @param array<array-key, mixed> $list     The children.
+	 * @param string                  $language The reader's language.
+	 * @param string                  $primary  The primary language.
+	 *
+	 * @return array<array-key, mixed> The children.
+	 */
+	private function childList(array $list, string $language, string $primary): array {
+		foreach ($list as $index => $child) {
+			if (is_array($child) === true) {
+				$list[$index] = $this->resolvePlacement(placement: $child, language: $language, primary: $primary);
+			}
+		}
+
+		return $list;
+	}//end childList()
+
+	/**
 	 * The base language of a code: `nl_NL` and `nl-BE` become `nl`.
 	 *
 	 * @param mixed $code A language code.

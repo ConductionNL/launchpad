@@ -96,7 +96,8 @@ class DraftSaveService {
 		$dashboard = $this->versions->saveWithVersion(
 			dashboardId: $draft->dashboardId,
 			createdBy: $draft->userId,
-			save: fn (): Dashboard => $this->apply(draft: $draft, plan: $plan)
+			save: fn (): Dashboard => $this->apply(draft: $draft, plan: $plan),
+			afterVersion: $draft->afterVersion
 		);
 
 		return [

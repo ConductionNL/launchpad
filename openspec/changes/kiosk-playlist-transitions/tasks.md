@@ -17,6 +17,6 @@ Spec only. The build is a separate change, after this one and `admin-sections-on
       transitions, the reduced-motion path, the 3 s cap, the descriptor re-read on the refresh tick. Verify: Vitest on
       the transition scheduler (stagger, cap, reduced motion) and on the layer swap; Playwright with a two-entry
       playlist asserting no loading state at the switch and the instant path under `reducedMotion: 'reduce'`.
-- [ ] 5. Translations of every string of `LpBeheerKiosk` and `LpKioskAfspeellijst` (en, nl, every shipped locale).
+- [ ] 5. (PARTLY, cloud b-launchpad 29 Nov: en and nl done for the dialog and the tab, 41 strings incl. 4 plurals; the other shipped locales still open, like the ~600 keys they already trail) Translations of every string of `LpBeheerKiosk` and `LpKioskAfspeellijst` (en, nl, every shipped locale).
 - [ ] 6. Live check against both boards, then archive and sync the delta into
       `openspec/specs/dashboard-kiosk-mode/spec.md`.

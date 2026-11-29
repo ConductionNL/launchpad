@@ -312,4 +312,26 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$this->step(dashboards: [$d])->mapDashboard(dashboard: $d);
 		$this->assertSame(expected: [], actual: $this->captured);
 	}//end testADashboardWithoutUuidIsSkipped()
+
+	/**
+	 * A rerun after a partial failure leaves a dashboard that already points
+	 * at a version alone, so publishing done since is not undone.
+	 *
+	 * @return void
+	 */
+	public function testARerunLeavesMappedDashboardsAlone(): void {
+		$published = self::dashboard(uuid: 'p', status: Dashboard::STATUS_DRAFT);
+		$published->setPublishedVersionId(7);
+		$scheduled = self::dashboard(uuid: 's', status: Dashboard::STATUS_PUBLISHED);
+		$scheduled->setScheduledVersionId(8);
+		$this->stored = ['p' => [self::version(uuid: 'p', number: 7)], 's' => [self::version(uuid: 's', number: 8)]];
+
+		$this->step(dashboards: [$published, $scheduled])->run(output: $this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: [], actual: $this->captured);
+		$this->assertSame(expected: [], actual: $this->updated);
+		$this->assertSame(expected: 7, actual: $published->getPublishedVersionId());
+		$this->assertNull(actual: $scheduled->getPublishedVersionId());
+		$this->assertSame(expected: '1', actual: $this->config[MapPublicationOntoVersions::DONE_KEY]);
+	}//end testARerunLeavesMappedDashboardsAlone()
 }//end class

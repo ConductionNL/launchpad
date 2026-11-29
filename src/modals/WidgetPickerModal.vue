@@ -141,8 +141,10 @@
 					<template v-else>
 					<!-- REQ-WDG-052: Add at… for the card Enter was pressed on, a
 					     WAI-ARIA menu whose labels carry the computed spots. -->
+					<!-- Board LpWidgetSlepen: the menu opens over the cards, and stays
+					     in view while the list scrolls. -->
+					<div v-if="addAtMenu" class="widget-picker__add-at-anchor">
 					<div
-						v-if="addAtMenu"
 						ref="addAtMenu"
 						class="widget-picker__add-at"
 						role="menu"
@@ -169,6 +171,7 @@
 						<p class="widget-picker__add-at-hint" aria-hidden="true">
 							{{ t('launchpad', 'Arrow keys choose, Enter places, Esc goes back to the card.') }}
 						</p>
+					</div>
 					</div>
 					<section
 						v-for="section in visibleSections"
@@ -399,8 +402,10 @@
 					<template #icon>
 						<KeyboardOutline :size="16" />
 					</template>
-					{{ t('launchpad', 'Add at…') }}
-					<ChevronDown :size="18" class="widget-picker-tray__chevron" />
+					<span class="widget-picker-tray__add-at-label">
+						{{ t('launchpad', 'Add at…') }}
+						<ChevronDown :size="18" />
+					</span>
 				</NcButton>
 				<NcButton variant="secondary" data-testid="widget-picker-tray-open" @click="$emit('trayOpen')">
 					{{ t('launchpad', 'Open window') }}
@@ -1217,18 +1222,31 @@ export default {
 	gap: 10px;
 }
 
-.widget-picker-tray__chevron {
-	margin-inline-start: 4px;
+.widget-picker-tray__add-at-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
 }
 
 /* REQ-WDG-052, board LpWidgetSlepen: the Add at… menu, a compact menu with
    the chosen spot ticked and the keyboard hint under the choices. */
+.widget-picker__add-at-anchor {
+	position: sticky;
+	z-index: 3;
+	inset-block-start: 0;
+	height: 0;
+}
+
 .widget-picker__add-at {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	width: min(360px, 100%);
-	margin: 0 0 16px auto;
+	margin: 0;
 	padding: 6px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 10px);

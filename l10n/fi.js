@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Kirjaudu sisään nähdäksesi tämän",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Tämä pienoisohjelma näyttää kirjautuneen henkilön tiedot. Näytöllä ilman kirjautumista se pysyy tyhjänä.",
     "Loading widgets" : "Ladataan pienoisohjelmia",
     "All widgets loaded" : "Kaikki pienoisohjelmat ladattu",
     "The page could not load" : "Sivua ei voitu ladata",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "vain katselu",
     "you may add widgets" : "voit lisätä pienoisohjelmia",
     "Own look" : "Oma ulkoasu",
-    "{index} of {total} · next in {seconds} s" : "{index}/{total} · seuraava {seconds} s kuluttua",
     "Now showing {name}" : "Nyt näytössä: {name}",
     "Put LaunchPad on your home screen" : "Lisää LaunchPad kotinäytölle",
     "Then your workplace opens with one tap, like an app" : "Silloin työpisteesi avautuu yhdellä napautuksella, kuin sovellus",

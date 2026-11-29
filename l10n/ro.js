@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Conectează-te pentru a vedea asta",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Acest widget arată datele persoanei conectate. Pe un ecran fără conectare rămâne gol.",
     "Loading widgets" : "Se încarcă widgeturile",
     "All widgets loaded" : "Toate widgeturile au fost încărcate",
     "The page could not load" : "Pagina nu a putut fi încărcată",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "doar vizualizare",
     "you may add widgets" : "puteți adăuga widgeturi",
     "Own look" : "Aspect propriu",
-    "{index} of {total} · next in {seconds} s" : "{index} din {total} · următorul în {seconds} s",
     "Now showing {name}" : "Acum se afișează: {name}",
     "Put LaunchPad on your home screen" : "Adăugați LaunchPad pe ecranul de pornire",
     "Then your workplace opens with one tap, like an app" : "Astfel, spațiul de lucru se deschide cu o atingere, ca o aplicație",

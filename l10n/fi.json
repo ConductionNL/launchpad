@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Kirjaudu sisään nähdäksesi tämän",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Tämä pienoisohjelma näyttää kirjautuneen henkilön tiedot. Näytöllä ilman kirjautumista se pysyy tyhjänä.",
         "Loading widgets": "Ladataan pienoisohjelmia",
         "All widgets loaded": "Kaikki pienoisohjelmat ladattu",
         "The page could not load": "Sivua ei voitu ladata",
@@ -1460,7 +1462,6 @@
         "Then your workplace opens with one tap, like an app": "Silloin työpisteesi avautuu yhdellä napautuksella, kuin sovellus",
         "In your browser, choose Share and then Add to Home Screen.": "Valitse selaimessa Jaa ja sitten Lisää Koti-valikkoon.",
         "Not now": "Ei nyt",
-        "{index} of {total} · next in {seconds} s": "{index}/{total} · seuraava {seconds} s kuluttua",
         "Now showing {name}": "Nyt näytössä: {name}",
         "Own look": "Oma ulkoasu",
         "view only": "vain katselu",

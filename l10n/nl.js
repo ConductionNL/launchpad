@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Meld je aan om dit te zien",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Deze widget toont de gegevens van wie is aangemeld. Op een scherm zonder aanmelding blijft hij leeg.",
     "Tile clicks" : "Tegelklikken",
     "Share dashboard" : "Dashboard delen",
     "Add widgets" : "Widgets toevoegen",
@@ -188,7 +190,6 @@ OC.L10N.register(
     "view only" : "alleen bekijken",
     "you may add widgets" : "u mag widgets toevoegen",
     "Own look" : "Eigen uitstraling",
-    "{index} of {total} · next in {seconds} s" : "{index} van {total} · volgende over {seconds} s",
     "Now showing {name}" : "Nu te zien: {name}",
     "Put LaunchPad on your home screen" : "Zet Launchpad op uw beginscherm",
     "Then your workplace opens with one tap, like an app" : "Dan opent uw werkplek met één tik, net als een app",

@@ -73,7 +73,10 @@ describe('pickerCards', () => {
 		expect(typeLine('tile', t)).toBe('One app or web address as a tile.')
 		// add-widget-dialog-with-miniatures REQ-WDG-048: what each card's miniature draws.
 		expect(cards.find((card) => card.key === 'type:clock').miniature).toEqual({ type: 'clock' })
-		expect(cards.find((card) => card.key === 'widget:notes').miniature).toEqual({ ncWidget: { iconUrl: '', iconClass: '' } })
+		expect(cards.find((card) => card.key === 'widget:notes').miniature).toEqual({ ncWidget: { iconUrl: '', iconClass: '', title: 'Notes', placeholder: null } })
+		// REQ-WDG-048: another app's widget carries the placeholder shape it declares.
+		const declared = pickerCards({ ...INPUT, widgets: [{ id: 'deck', title: 'Upcoming cards', placeholder: { shape: 'lines', count: 2 } }] }, t)
+		expect(declared.find((card) => card.key === 'widget:deck').miniature.ncWidget).toMatchObject({ title: 'Upcoming cards', placeholder: { shape: 'lines', count: 2 } })
 	})
 
 	it('greys out what the role may not add, as the server decides it', () => {

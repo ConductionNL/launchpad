@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Bunu görmek için oturum açın",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Bu widget oturum açmış kişinin verilerini gösterir. Oturum açılmamış bir ekranda boş kalır.",
     "Loading widgets" : "Widget'lar yükleniyor",
     "All widgets loaded" : "Tüm widget'lar yüklendi",
     "The page could not load" : "Sayfa yüklenemedi",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "yalnızca görüntüleme",
     "you may add widgets" : "widget ekleyebilirsiniz",
     "Own look" : "Kendi görünümü",
-    "{index} of {total} · next in {seconds} s" : "{index}/{total} · sonraki {seconds} sn sonra",
     "Now showing {name}" : "Şimdi gösteriliyor: {name}",
     "Put LaunchPad on your home screen" : "LaunchPad'i ana ekranınıza ekleyin",
     "Then your workplace opens with one tap, like an app" : "Böylece çalışma alanınız bir dokunuşla, bir uygulama gibi açılır",

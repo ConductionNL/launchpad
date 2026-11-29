@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Prisijunkite, kad tai pamatytumėte",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis valdiklis rodo prisijungusio asmens duomenis. Ekrane be prisijungimo jis lieka tuščias.",
     "Loading widgets" : "Įkeliami valdikliai",
     "All widgets loaded" : "Visi valdikliai įkelti",
     "The page could not load" : "Puslapio nepavyko įkelti",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "tik peržiūra",
     "you may add widgets" : "galite pridėti valdiklių",
     "Own look" : "Sava išvaizda",
-    "{index} of {total} · next in {seconds} s" : "{index} iš {total} · kitas po {seconds} s",
     "Now showing {name}" : "Dabar rodoma: {name}",
     "Put LaunchPad on your home screen" : "Pridėkite LaunchPad prie pradžios ekrano",
     "Then your workplace opens with one tap, like an app" : "Tada jūsų darbo vieta atsidarys vienu palietimu, kaip programėlė",

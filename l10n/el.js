@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Συνδεθείτε για να το δείτε",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Αυτό το γραφικό στοιχείο δείχνει τα δεδομένα του συνδεδεμένου χρήστη. Σε οθόνη χωρίς σύνδεση μένει κενό.",
     "Loading widgets" : "Φόρτωση γραφικών στοιχείων",
     "All widgets loaded" : "Όλα τα γραφικά στοιχεία φορτώθηκαν",
     "The page could not load" : "Δεν ήταν δυνατή η φόρτωση της σελίδας",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "μόνο προβολή",
     "you may add widgets" : "μπορείτε να προσθέσετε widget",
     "Own look" : "Δική του εμφάνιση",
-    "{index} of {total} · next in {seconds} s" : "{index} από {total} · επόμενο σε {seconds} s",
     "Now showing {name}" : "Τώρα εμφανίζεται: {name}",
     "Put LaunchPad on your home screen" : "Προσθέστε το LaunchPad στην αρχική οθόνη",
     "Then your workplace opens with one tap, like an app" : "Τότε ο χώρος εργασίας σας ανοίγει με ένα πάτημα, σαν εφαρμογή",

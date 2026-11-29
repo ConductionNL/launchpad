@@ -104,11 +104,18 @@ describe('WidgetMiniature', () => {
 		expect(wrapper.find('.widget-miniature').attributes('data-state')).toBe('fallback')
 	})
 
-	it('draws another app\'s Nextcloud widget as its frame with the app icon and three rows', () => {
-		const wrapper = mountMiniature({ ncWidget: { iconUrl: '/apps/deck/img/deck.svg' } })
+	it('draws another app\'s Nextcloud widget with its icon and title over rows when it declares no shape', () => {
+		const wrapper = mountMiniature({ ncWidget: { iconUrl: '/apps/deck/img/deck.svg', title: 'Upcoming cards' } })
 		expect(wrapper.find('[data-testid="widget-miniature-nc"] img').attributes('src')).toBe('/apps/deck/img/deck.svg')
-		expect(wrapper.findAll('.widget-miniature__nc-row')).toHaveLength(3)
+		expect(wrapper.find('.widget-miniature__nc-title').text()).toBe('Upcoming cards')
+		expect(wrapper.find('.cn-widget-placeholder').attributes('data-shape')).toBe('rows')
 		expect(wrapper.find('.widget-miniature').attributes('data-state')).toBe('nc')
+	})
+
+	it('draws another app\'s Nextcloud widget in the placeholder shape it declares', () => {
+		const wrapper = mountMiniature({ ncWidget: { iconUrl: '', title: 'Weather', placeholder: { shape: 'counter', count: 1 } } })
+		expect(wrapper.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(wrapper.findAll('.cn-widget-placeholder__counter')).toHaveLength(1)
 	})
 
 	it('gives the people widget a sample data source, so it reads no server', async () => {

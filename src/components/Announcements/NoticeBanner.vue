@@ -6,7 +6,7 @@
 <template>
 	<div
 		class="notice-banner"
-		:class="[`notice-banner--${level}`, { 'notice-banner--read': read && !preview }]"
+		:class="`notice-banner--${level}`"
 		:role="level === 'warning' ? 'alert' : 'status'"
 		data-test="notice-banner">
 		<span class="notice-banner__icon" aria-hidden="true">
@@ -18,21 +18,16 @@
 			<strong class="notice-banner__title">{{ notice.title }}</strong>
 			<span v-if="notice.body" class="notice-banner__body">{{ notice.body }}</span>
 		</div>
-		<!-- Board LpIntranet: a white "Read" button with a check, then an outlined x.
-		     Review item 25: once confirmed the bar changes at once, to a calm
-		     confirmed state with a check and "Read", and stays so after a reload. -->
+		<!-- Board LpIntranet: a white "Read" button with a check, then an outlined x. -->
 		<div v-if="!preview" class="notice-banner__actions">
 			<button
 				type="button"
 				class="notice-banner__confirm"
-				:class="{ 'notice-banner__confirm--read': read }"
-				:aria-pressed="read ? 'true' : 'false'"
-				:aria-label="read ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
-				:title="read ? t('launchpad', 'Read') : t('launchpad', 'Mark as read')"
+				:aria-label="t('launchpad', 'Mark as read')"
+				:title="t('launchpad', 'Mark as read')"
 				data-test="notice-confirm"
-				@click="onConfirm">
-				<CheckCircle v-if="read" :size="16" />
-				<Check v-else :size="16" />
+				@click="$emit('confirm', notice.uuid, 'check')">
+				<Check :size="16" />
 				<span>{{ t('launchpad', 'Read') }}</span>
 			</button>
 			<button
@@ -52,15 +47,14 @@
 import { t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import Check from 'vue-material-design-icons/Check.vue'
-import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 
 /**
  * NoticeBanner — one notice above the dashboard grid (REQ-ANN-005). The
  * level shows by icon and by text, not by colour alone. Every notice has the
- * read row (REQ-ANN-007): the check ("Read", filled once confirmed) and the
- * x; both emit `confirm` with the kind. A stored "may not be dismissed"
+ * read row (REQ-ANN-007): the check ("Read") and the x; both emit `confirm`
+ * with the kind, and the region then hides the notice. A stored "may not be dismissed"
  * setting is ignored (announcements-managed-in-settings D4). The preview on
  * the Announcements tab renders this same component with `preview` set.
  *
@@ -69,7 +63,7 @@ import InformationOutline from 'vue-material-design-icons/InformationOutline.vue
 export default {
 	name: 'NoticeBanner',
 
-	components: { AlertOutline, Check, CheckCircle, Close, InformationOutline },
+	components: { AlertOutline, Check, Close, InformationOutline },
 
 	props: {
 		/** The notice, as the announcements API returns it. */
@@ -80,12 +74,6 @@ export default {
 
 		/** Rendered in the editor's preview: no read row. */
 		preview: {
-			type: Boolean,
-			default: false,
-		},
-
-		/** The reader confirmed it: the check is filled. */
-		read: {
 			type: Boolean,
 			default: false,
 		},
@@ -107,17 +95,6 @@ export default {
 
 	methods: {
 		t,
-
-		/**
-		 * The check: confirm once; a confirmed notice stays as it is.
-		 *
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-notices-show-above-every-targeted-dashboard-for-their-period-req-ann-005
-		 */
-		onConfirm() {
-			if (!this.read) {
-				this.$emit('confirm', this.notice.uuid, 'check')
-			}
-		},
 	},
 }
 </script>
@@ -212,27 +189,6 @@ export default {
 .notice-banner__dismiss:focus-visible {
 	outline: 2px solid var(--color-main-text);
 	outline-offset: 2px;
-}
-
-/* Confirmed: the bar turns calm at once (no brand fill), and the check reads
-   as done rather than as an action. */
-.notice-banner--read:not(#notice-banner-a) {
-	background: var(--color-background-dark);
-	color: var(--color-main-text);
-}
-
-.notice-banner--read .notice-banner__body:not(#notice-banner-a) {
-	color: var(--color-text-maxcontrast);
-}
-
-.notice-banner__confirm--read {
-	background: transparent;
-	color: var(--color-success-text, var(--color-success));
-	cursor: default;
-}
-
-.notice-banner__confirm--read:hover {
-	filter: none;
 }
 
 .notice-banner--warning .notice-banner__body {

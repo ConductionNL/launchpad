@@ -107,7 +107,7 @@ describe('Views style editor', () => {
 	it('adds a widget through the store action', async () => {
 		const addWidgetToDashboard = vi.fn().mockResolvedValue(undefined)
 		await makeHost({ addWidgetToDashboard }).addWidget('notes')
-		expect(addWidgetToDashboard).toHaveBeenCalledWith('notes')
+		expect(addWidgetToDashboard).toHaveBeenCalledWith('notes', null)
 	})
 
 	it('opens on a deep clone, so editing it leaves the live placement alone', () => {
@@ -375,7 +375,7 @@ describe('Views server-app discovery', () => {
 		expect(addWidgetToDashboard).toHaveBeenCalledWith({
 			type: 'tile',
 			content: { mode: 'app', appId: 'deck', colourToken: '', textColour: 'white', showCount: true, pinned: false },
-		})
+		}, null)
 
 		const error = new Error('quota')
 		addWidgetToDashboard.mockRejectedValueOnce(error)

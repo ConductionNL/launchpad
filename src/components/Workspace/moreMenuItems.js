@@ -751,25 +751,39 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView = 
 }
 
 /**
- * The notice text for a read-only reason (board LpMeerAlleenLezen).
+ * The notice text for a read-only reason (board LpMeerAlleenLezen): it leads
+ * with what matters to the person, that they cannot change the dashboard,
+ * then says why and, when duplicating is offered, what they can do instead.
  *
  * @param {string|null} reason A reason from {@link readOnlyReason}.
+ * @param {object} [options] What the person may still do.
+ * @param {boolean} [options.canDuplicate] Whether Duplicate as new dashboard is offered.
  * @return {string} The text, or '' for no reason.
- * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ * @spec openspec/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
-export function readOnlyNotice(reason) {
+export function readOnlyNotice(reason, { canDuplicate = false } = {}) {
+	let why
 	switch (reason) {
 	case 'screen':
-		return t('launchpad', 'This dashboard is in screen view and can only be viewed.')
+		why = t('launchpad', 'It is open in screen view.')
+		break
 	case 'shared':
-		return t('launchpad', 'This dashboard was shared with you to view.')
+		why = t('launchpad', 'It was shared with you to view.')
+		break
 	case 'pinned':
-		return t('launchpad', 'Your administrator has pinned this dashboard.')
+		why = t('launchpad', 'Your administrator provides it for everyone.')
+		break
 	case 'group':
-		return t('launchpad', 'This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		why = t('launchpad', 'Only the group\'s managers can change it.')
+		break
 	default:
 		return ''
 	}
+	const parts = [t('launchpad', 'You don\'t have permission to change this dashboard.'), why]
+	if (canDuplicate === true && reason !== 'screen') {
+		parts.push(t('launchpad', 'Make a copy to create your own version.'))
+	}
+	return parts.join(' ')
 }
 
 /**

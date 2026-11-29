@@ -73,7 +73,7 @@
 					{{ t('launchpad', 'Documentation') }}
 				</NcButton>
 				<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
-					{{ t('launchpad', 'Restart setup walks through five steps from welcome to done: groups, sample dashboards and roles. Your current dashboards stay.') }}
+					{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
 				</p>
 			</template>
 			<!-- REQ-ADM-034: the Announcements tab, the one a delegated
@@ -1385,6 +1385,13 @@ export default {
 </script>
 
 <style scoped>
+/* REQ-ADM-037: a section folded into another tab (App catalogue under
+   Controls, Communities under Group dashboards) sits under that tab's cards
+   with the same 20px gap the cards keep between them. */
+.launchpad-admin__folded {
+	margin-top: 20px;
+}
+
 /* Board LpBeheerAlgemeen: a Save button at the foot of a card, on the right. */
 .launchpad-admin__card-actions {
 	display: flex;

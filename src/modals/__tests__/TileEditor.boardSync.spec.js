@@ -20,7 +20,7 @@ vi.mock('../../services/resourceService.js', () => ({ uploadFile: vi.fn() }))
 vi.mock('../../services/iframeClient.js', () => ({ validateIframeUrl: vi.fn().mockResolvedValue({ valid: true, errors: [] }) }))
 
 const stubs = {
-	NcModal: { name: 'NcModal', props: ['show', 'name'], template: '<div class="modal" :data-name="name"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'disabled', 'helperText'],
@@ -94,13 +94,13 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 
 	it('titles the form Set up widget: App or link tile under the kicker <group> · <dashboard>', () => {
 		const wrapper = mountEditor(caseSystem, { groupName: 'Work apps' })
-		expect(wrapper.find('h2').text()).toBe('Set up widget: App or link tile')
-		expect(wrapper.find('.modal').attributes('data-name')).toBe('Set up widget: App or link tile')
-		// Board LpWidgetInstellen: the kicker comes first, the title under it.
-		const order = wrapper.findAll('[data-testid="tile-editor-where"], [data-testid="tile-editor-heading"]').map((node) => node.attributes('data-testid'))
-		expect(order).toEqual(['tile-editor-where', 'tile-editor-heading'])
-		expect(wrapper.find('[data-testid="tile-editor-where"]').text()).toBe('Work apps · My workspace')
-		expect(mountEditor(caseSystem).find('[data-testid="tile-editor-where"]').text()).toBe('No group · My workspace')
+		// REVIEW-LAUNCHPAD 37: the dialog shell draws the kicker and the title.
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('Set up widget: App or link tile')
+		expect(shell.props('kicker')).toBe('Work apps · My workspace')
+		expect(shell.attributes('data-testid')).toBe('tile-editor-dialog')
+		expect(wrapper.findAll('h2').map((node) => node.text())).toEqual(['Set up widget: App or link tile'])
+		expect(mountEditor(caseSystem).findComponent({ name: 'CnDialog' }).props('kicker')).toBe('No group · My workspace')
 	})
 
 	it('shows the fields in the board\'s order, with A link chosen and a stored sign-on tile under How it opens', () => {
@@ -134,7 +134,7 @@ describe('TileEditor as LpTegelBewerken draws it', () => {
 	})
 
 	it('puts Delete tile at the left and Cancel and Save at the right, and only for a saved tile', () => {
-		const actions = mountEditor(caseSystem).find('.tile-editor__actions')
+		const actions = mountEditor(caseSystem).find('.footer .tile-editor__actions')
 		expect(actions.element.firstElementChild.textContent.trim()).toBe('Delete tile')
 		expect(actions.find('.tile-editor__actions-right').findAll('button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
 		expect(button(mountEditor(null), 'Delete tile')).toBeUndefined()

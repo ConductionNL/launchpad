@@ -26,6 +26,7 @@ vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 
 const stubs = {
+	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
 	NcSelect: { template: '<div class="nc-select" />' },
 	NcSelectTags: { template: '<div class="nc-select-tags" :data-test="$attrs[\'data-test\']" />' },
 	NcCheckboxRadioSwitch: {

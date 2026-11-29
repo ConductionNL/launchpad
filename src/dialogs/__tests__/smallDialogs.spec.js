@@ -172,4 +172,14 @@ describe('PublicSharePasswordDialog', () => {
 		await wrapper.setProps({ error: 'Wrong password' })
 		expect(wrapper.find('.note').text()).toBe('Wrong password')
 	})
+
+	it('runs in the dialog shell without a close button (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mount(PublicSharePasswordDialog)
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+
+		expect(shell.exists()).toBe(true)
+		expect(shell.props('name')).toBe('Password required')
+		expect(shell.props('noClose')).toBe(true)
+		expect(wrapper.findComponent({ name: 'NcDialog' }).exists()).toBe(false)
+	})
 })

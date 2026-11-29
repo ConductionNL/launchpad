@@ -11,8 +11,10 @@
 -->
 
 <template>
-	<div class="leaver-handover" data-test="leaver-handover">
-		<h3>{{ t('launchpad', 'Clean up') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Clean up')"
+		class="leaver-handover"
+		data-test="leaver-handover">
 		<p class="leaver-handover__label">
 			{{ t('launchpad', 'Dashboards of people who left go to') }}
 		</p>
@@ -47,11 +49,11 @@
 				)
 			}}
 		</p>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
@@ -65,6 +67,7 @@ export default {
 	name: 'LeaverHandoverSettings',
 
 	components: {
+		CnSettingsSection,
 		NcCheckboxRadioSwitch,
 		NcSelect,
 	},

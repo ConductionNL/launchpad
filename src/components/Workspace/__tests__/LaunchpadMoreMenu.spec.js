@@ -396,7 +396,7 @@ describe('LaunchpadMoreMenu', () => {
 		// that shape would mean the logo is fetched from a built app URL again.
 		const wrapper = await openMenu()
 		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src'))
-		expect(sources).toHaveLength(4)
+		expect(sources).toHaveLength(6)
 		for (const src of sources) {
 			expect(src).toBeTruthy()
 			expect(src).not.toContain('/apps/launchpad/')
@@ -409,8 +409,8 @@ describe('LaunchpadMoreMenu', () => {
 		const links = wrapper.findAll('[data-testid="more-menu-footer"] .lp-more-menu-footer__link')
 		expect(links.map((link) => link.attributes('aria-label'))).toEqual(['sendent', 'Conduction'])
 		for (const link of links) {
-			const light = link.find('.lp-more-menu-footer__image--on-light')
-			const dark = link.find('.lp-more-menu-footer__image--on-dark')
+			const light = link.find('.lp-more-menu-footer__image--on-light:not(.lp-more-menu-footer__mark)')
+			const dark = link.find('.lp-more-menu-footer__image--on-dark:not(.lp-more-menu-footer__mark)')
 			expect(light.attributes('alt')).toBe(link.attributes('aria-label'))
 			expect(dark.attributes('aria-hidden')).toBe('true')
 			expect(dark.attributes('src')).not.toBe(light.attributes('src'))
@@ -418,6 +418,24 @@ describe('LaunchpadMoreMenu', () => {
 		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src')).join(' ')
 		expect(sources).not.toContain('gold')
 		expect(sources).not.toContain('E5C447')
+		wrapper.unmount()
+	})
+
+	it('draws Conduction\'s hex mark before its wordmark, in light and dark, and only for Conduction (review item 48)', async () => {
+		const wrapper = await openMenu()
+		const [sendent, conduction] = wrapper.findAll('[data-testid="more-menu-footer"] .lp-more-menu-footer__link')
+		expect(sendent.findAll('.lp-more-menu-footer__mark')).toHaveLength(0)
+		const images = conduction.findAll('img')
+		expect(images.map((img) => img.classes().includes('lp-more-menu-footer__mark'))).toEqual([true, true, false, false])
+		const [markLight, markDark] = images
+		expect(markLight.classes()).toContain('lp-more-menu-footer__image--on-light')
+		expect(markDark.classes()).toContain('lp-more-menu-footer__image--on-dark')
+		expect(markLight.attributes('src')).toBeTruthy()
+		expect(markDark.attributes('src')).not.toBe(markLight.attributes('src'))
+		for (const mark of [markLight, markDark]) {
+			expect(mark.attributes('alt')).toBe('')
+			expect(mark.attributes('aria-hidden')).toBe('true')
+		}
 		wrapper.unmount()
 	})
 

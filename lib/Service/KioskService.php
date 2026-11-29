@@ -90,6 +90,20 @@ class KioskService {
 	public const REFRESH_DEFAULT = 300;
 
 	/**
+	 * The transitions a playlist can pass between dashboards with (REQ-KIOSK-010).
+	 *
+	 * @var list<string>
+	 */
+	public const TRANSITIONS = ['instant', 'fade', 'scroll', 'build'];
+
+	/**
+	 * The transition of a playlist that names none (REQ-KIOSK-002).
+	 *
+	 * @var string
+	 */
+	public const TRANSITION_DEFAULT = 'fade';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param KioskStores     $stores The playlist, dashboard and placement mappers and the share service.
@@ -112,18 +126,23 @@ class KioskService {
 	 *
 	 * Validates owner-or-admin permission for every referenced dashboard
 	 * (REQ-KIOSK-002): a single unauthorized dashboard rejects the whole
-	 * request. Dwell and refresh values are clamped before storage.
+	 * request. Dwell and refresh values are clamped before storage; the
+	 * transition defaults to fade and an unknown one is refused.
 	 *
-	 * @param KioskPlaylistDraft $draft    Name, raw entries and refresh interval.
+	 * @param KioskPlaylistDraft $draft    Name, raw entries, refresh interval and transition.
 	 * @param string             $callerId User ID of the creating user.
 	 *
 	 * @return KioskPlaylist The new playlist with URL populated.
 	 *
 	 * @throws OCSForbiddenException When the caller may not share a referenced dashboard.
+	 * @throws InvalidArgumentException When the transition is not one of TRANSITIONS (HTTP 400).
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-3
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function createPlaylist(KioskPlaylistDraft $draft, string $callerId): KioskPlaylist {
+		$transition = $this->checkTransition(transition: ($draft->transition ?? self::TRANSITION_DEFAULT));
+
 		$normalised = $this->validateAndNormaliseEntries(
 			entries: $draft->entries,
 			callerId: $callerId
@@ -135,6 +154,8 @@ class KioskService {
 			refresh: $this->clampRefresh(refresh: $draft->refresh),
 			callerId: $callerId
 		);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- Entity setters resolve via __call.
+		$playlist->setTransition($transition);
 
 		$saved = $this->stores->playlistMapper->insert(entity: $playlist);
 
@@ -158,6 +179,7 @@ class KioskService {
 	 * @return KioskPlaylist The unsaved playlist.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-3
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function newPlaylist(string $name, array $entries, int $refresh, string $callerId): KioskPlaylist {
 		$playlist = new KioskPlaylist();
@@ -171,6 +193,7 @@ class KioskService {
 		);
 		$playlist->setEntries((string)json_encode($entries));
 		$playlist->setRefreshSeconds($refresh);
+		$playlist->setTransition(self::TRANSITION_DEFAULT);
 		$playlist->setCreatedBy($callerId);
 		$playlist->setCreatedAt((new DateTime())->format('Y-m-d H:i:s'));
 		// phpcs:enable CustomSn.Functions.NamedParameters
@@ -193,10 +216,11 @@ class KioskService {
 	 *
 	 * @throws PlaylistNotFoundException When the playlist does not exist or is revoked.
 	 * @throws OCSForbiddenException When the caller may not edit it or share a dashboard.
-	 * @throws InvalidArgumentException When the playlist is a screen link (HTTP 400).
+	 * @throws InvalidArgumentException When the playlist is a screen link, or the transition is unknown (HTTP 400).
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-3
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function updatePlaylist(int $id, KioskPlaylistDraft $draft, string $callerId): KioskPlaylist {
 		$playlist = $this->resolveOwnedPlaylist(id: $id, callerId: $callerId);
@@ -204,6 +228,12 @@ class KioskService {
 		// REQ-KIOSK-006: a screen link shows its one dashboard; it does not grow into a rotation.
 		if ($playlist->getScreenDashboardUuid() !== null) {
 			throw new InvalidArgumentException(message: 'A screen link cannot be edited.');
+		}
+
+		// No transition in the request keeps the stored one.
+		$transition = null;
+		if ($draft->transition !== null) {
+			$transition = $this->checkTransition(transition: $draft->transition);
 		}
 
 		$normalised = $this->validateAndNormaliseEntries(
@@ -215,6 +245,10 @@ class KioskService {
 		$playlist->setName($draft->name);
 		$playlist->setEntries((string)json_encode($normalised));
 		$playlist->setRefreshSeconds($this->clampRefresh(refresh: $draft->refresh));
+		if ($transition !== null) {
+			$playlist->setTransition($transition);
+		}
+
 		// phpcs:enable CustomSn.Functions.NamedParameters
 
 		$saved = $this->stores->playlistMapper->update(entity: $playlist);
@@ -240,6 +274,32 @@ class KioskService {
 
 		return $this->stores->playlistMapper->findByCreator(createdBy: $callerId);
 	}//end listPlaylists()
+
+	/**
+	 * A playlist as the API returns it: its JSON shape with each entry's
+	 * dashboard title next to its uuid, so no client has to show a uuid
+	 * (REQ-KIOSK-002). A deleted dashboard's entry has a null title.
+	 *
+	 * @param KioskPlaylist $playlist The playlist.
+	 *
+	 * @return array The playlist payload.
+	 *
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
+	 */
+	public function playlistPayload(KioskPlaylist $playlist): array {
+		$payload = $playlist->jsonSerialize();
+		$titles  = [];
+		foreach ($payload['entries'] as $index => $entry) {
+			$uuid = $entry['dashboardUuid'];
+			if (array_key_exists($uuid, $titles) === false) {
+				$titles[$uuid] = $this->dashboardTitle(uuid: $uuid);
+			}
+
+			$payload['entries'][$index]['title'] = $titles[$uuid];
+		}
+
+		return $payload;
+	}//end playlistPayload()
 
 	/**
 	 * Soft-revoke a playlist.
@@ -502,6 +562,40 @@ class KioskService {
 		unset($payload['userId'], $payload['user_id']);
 		return $payload;
 	}//end publicDashboardPayload()
+
+	/**
+	 * The name of a dashboard, or null when it was deleted.
+	 *
+	 * @param string $uuid The dashboard's uuid.
+	 *
+	 * @return string|null The dashboard's name.
+	 */
+	private function dashboardTitle(string $uuid): ?string {
+		try {
+			return $this->stores->dashMapper->findByUuid(uuid: $uuid)->getName();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end dashboardTitle()
+
+	/**
+	 * Check a requested transition against TRANSITIONS (REQ-KIOSK-002).
+	 *
+	 * @param string $transition The requested transition.
+	 *
+	 * @return string The transition.
+	 *
+	 * @throws InvalidArgumentException When it is not one of TRANSITIONS (HTTP 400, naming `transition`).
+	 */
+	private function checkTransition(string $transition): string {
+		if (in_array(needle: $transition, haystack: self::TRANSITIONS, strict: true) === false) {
+			throw new InvalidArgumentException(
+				message: 'transition must be one of: '.implode(separator: ', ', array: self::TRANSITIONS)
+			);
+		}
+
+		return $transition;
+	}//end checkTransition()
 
 	/**
 	 * Clamp a dwell value to [DWELL_MIN, DWELL_MAX].

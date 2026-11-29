@@ -1,0 +1,183 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Admin tabs draw their blocks as the same settings cards as General
+ * (REVIEW-LAUNCHPAD 53 and 59). The Sharing tab (board LpBeheerDelen):
+ * "Who may share, and with whom", "Order of groups", "Dashboard register" and
+ * "Public start page" are each a CnSettingsSection with the title in its card
+ * header, not bare h3 blocks with spacers between them, and a card looks the
+ * same as a card on General. Versions and analytics (board LpBeheerAnalyse):
+ * views per dashboard, tile clicks, retention and widgets with visibility
+ * rules, the same way. Controls (board LpBeheerOnderhoud, REQ-ADM-037): each
+ * block a card, the two booleans switches in cards that end in Save. Runs as
+ * the admin (the project's storage state).
+ *
+ * @spec openspec/specs/admin-settings/spec.md
+ */
+
+import type { Locator, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { adminTab } from './support/adminTab.ts'
+
+const ADMIN_PAGE = '/index.php/settings/admin/launchpad'
+
+const SHARING_CARDS = [
+	['[data-test="dashboard-sharing-policy"]', 'Who may share, and with whom'],
+	['[data-test="sharing-group-priority"]', 'Order of groups'],
+	['[data-test="dashboard-registry-settings"]', 'Dashboard register'],
+	['[data-test="public-start-settings"]', 'Public start page'],
+] as const
+
+const ANALYTICS_CARDS = [
+	['[data-testid="admin-analytics-views"]', 'Views per dashboard'],
+	['[data-testid="admin-analytics-tile-clicks"]', 'Tile clicks'],
+	['[data-testid="admin-analytics-retention"]', 'Retention'],
+	['[data-test="conditional-visibility-overview"]', 'Widgets with visibility rules'],
+] as const
+
+/** The card frame of a settings card: what makes two cards look alike. */
+async function cardLook(card: Locator): Promise<Record<string, string>> {
+	return card.evaluate((el) => {
+		const s = getComputedStyle(el)
+		return {
+			background: s.backgroundColor,
+			border: `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`,
+			radius: s.borderTopLeftRadius,
+			padding: s.paddingTop,
+		}
+	})
+}
+
+const CONTROLS_CARDS = [
+	['[data-test="health-panel"]', 'Health'],
+	['[data-test="prometheus-metrics-panel"]', 'Prometheus metrics'],
+	['.launchpad-export-import', 'Export and import'],
+	['[data-test="bulk-ops"]', 'Bulk actions'],
+	['.launchpad-confluence-import', 'Import from Confluence'],
+	['[data-test="legacy-widget-bridge-toggle"]', 'Legacy Nextcloud widgets'],
+	['[data-test="leaver-handover"]', 'Clean up'],
+	['[data-test="embed-telemetry-toggle"]', 'Embed usage'],
+	['[data-test="image-host-settings"]', 'External image hosts'],
+	['[data-testid="app-catalogue-tab"]', 'App catalogue'],
+] as const
+
+async function openTab(page: Page, id: string): Promise<void> {
+	await page.goto(`${ADMIN_PAGE}#${id}`)
+	await expect(adminTab(page, id)).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+}
+
+test.describe('REVIEW-LAUNCHPAD 53 the Sharing tab is drawn like the other admin tabs', () => {
+	test('every Sharing block is a settings card with its title in the card header', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'sharing')
+
+		for (const [selector, title] of SHARING_CARDS) {
+			const card = page.locator(selector)
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			await expect(card, `${title} is a settings card`).toHaveAttribute('data-testid', 'cn-settings-section')
+			await expect(card.getByRole('heading', { name: title, exact: true }), title).toHaveCount(1)
+			await expect(card.locator('h3'), `${title} draws no bare h3 title`).toHaveCount(0)
+		}
+	})
+
+	test('a Sharing card looks the same as a General card', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'general')
+		const general = page.getByTestId('admin-default-settings')
+		await expect(general).toBeVisible({ timeout: 60_000 })
+		const expected = await cardLook(general)
+
+		await openTab(page, 'sharing')
+		for (const [selector, title] of SHARING_CARDS) {
+			const card = page.locator(selector)
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			expect(await cardLook(card), title).toEqual(expected)
+		}
+	})
+})
+
+test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General', () => {
+	test('every block is a settings card with its title as the card heading, framed like a General card', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'general')
+		const general = page.getByTestId('admin-default-settings')
+		await expect(general).toBeVisible({ timeout: 60_000 })
+		const expected = await cardLook(general)
+
+		await openTab(page, 'versioning-audit')
+		for (const [selector, title] of ANALYTICS_CARDS) {
+			const card = page.locator(selector)
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			await expect(card.getByRole('heading', { name: title, exact: true }), title).toHaveCount(1)
+			await expect(card.locator('h3, h4'), `${title} draws no bare h3/h4 title`).toHaveCount(0)
+			expect(await cardLook(card), title).toEqual(expected)
+		}
+	})
+})
+
+test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
+	test('every Controls block is a card with an h2 title, framed like a General card', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'general')
+		const general = page.getByTestId('admin-default-settings')
+		await expect(general).toBeVisible({ timeout: 60_000 })
+		const expected = await cardLook(general)
+
+		await openTab(page, 'operations')
+		for (const [selector, title] of CONTROLS_CARDS) {
+			const card = page.locator(selector).first()
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			await expect(card.getByRole('heading', { name: title, exact: true, level: 2 }), title).toHaveCount(1)
+			expect(await cardLook(card), title).toEqual(expected)
+		}
+	})
+
+	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
+		await openTab(page, 'operations')
+		for (const [card, save] of [
+			['[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
+			['[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],
+		]) {
+			const box = page.locator(card)
+			await expect(box.getByRole('switch')).toHaveCount(1, { timeout: 60_000 })
+			await expect(box.getByTestId(save)).toBeVisible()
+		}
+
+		let writes = 0
+		page.on('request', (request) => {
+			if (request.method() === 'PUT' && /\/api\/(admin\/settings|embed-settings\/telemetry)/.test(request.url())) {
+				writes += 1
+			}
+		})
+		const bridge = page.locator('[data-test="legacy-widget-bridge-toggle"]').getByRole('switch')
+		await bridge.click()
+		await page.waitForTimeout(500)
+		expect(writes, 'a switch alone stores nothing').toBe(0)
+		await bridge.click()
+	})
+})
+
+test.describe('REQ-ADM-037 Profile fields is one card with a table, an add form and the edit dialog', () => {
+	test('the card holds the fields table and "New profile field"; Edit opens the row in the dialog shell', async ({ page }) => {
+		await openTab(page, 'profile-fields')
+		const card = page.getByTestId('profile-fields-card')
+		await expect(card).toBeVisible({ timeout: 60_000 })
+		await expect(card.getByRole('heading', { name: 'Profile fields', exact: true, level: 2 })).toHaveCount(1)
+		await expect(card.getByRole('heading', { name: 'New profile field', exact: true, level: 3 })).toHaveCount(1)
+		await expect(card.getByTestId('profile-field-add')).toBeVisible()
+
+		const rows = card.getByTestId('profile-field-row')
+		if (await rows.count() === 0) {
+			return
+		}
+		const label = (await rows.first().locator('td').first().innerText()).trim()
+		await rows.first().getByTestId('profile-field-edit').click()
+		const dialog = page.getByRole('dialog', { name: 'Edit profile field' })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(label)
+		await dialog.getByRole('button', { name: 'Cancel' }).click()
+		await expect(dialog).toBeHidden()
+	})
+})

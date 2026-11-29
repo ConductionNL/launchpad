@@ -62,6 +62,7 @@ SPDX-License-Identifier = "Apache-2.0"
 # sendent-logo-white.svg carries that PNG as is).
 [[annotations]]
 path = [
+    "img/conduction-avatar.svg",
     "img/conduction-logo-white.svg",
     "img/conduction-wordmark.svg",
     "img/conduction-wordmark-white.svg",

@@ -20,10 +20,15 @@ already on the page.
 			:name="t('launchpad', 'This embed is not available')"
 			:description="errorText" />
 		<template v-else-if="payload">
-			<h1 v-if="title" class="embed-view__title">
+			<!-- REQ-TTL-007: the title widget carries the h1 when the dashboard has one. -->
+			<h1 v-if="title && !hasTitlePlacement(placements)" class="embed-view__title">
 				{{ title }}
 			</h1>
-			<PublicDashboardGrid :placements="placements" :embedContext="embedContext" @drillDown="onDrillDown" />
+			<PublicDashboardGrid
+				:placements="placements"
+				:dashboard="payload.dashboard || null"
+				:embedContext="embedContext"
+				@drillDown="onDrillDown" />
 		</template>
 	</main>
 </template>
@@ -36,6 +41,7 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import PublicDashboardGrid from '../components/PublicDashboardGrid.vue'
 import { useEmbedContext } from '../composables/useEmbedContext.js'
+import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 /**
  * Fetch the subject with the token as a Bearer credential.
@@ -91,6 +97,7 @@ export default {
 		}
 
 		return {
+			hasTitlePlacement,
 			onDrillDown,
 			loading: context.loading,
 			error: context.error,

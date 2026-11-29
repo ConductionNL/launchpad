@@ -42,7 +42,7 @@ import type { OwnDashboard } from './support/widgets.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
-import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
+import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard, setTitleWidget } from './support/dashboardFixture.ts'
 import { MORE_MENU, openSettingsGroup } from './support/dashboardSwitcher.ts'
 import { quietFirstVisit } from './support/firstVisit.ts'
 import { isOrApi } from './support/orApiPath.ts'
@@ -166,14 +166,13 @@ test.beforeAll(async () => {
 
 	dashboard = await createOwnDashboard(pieter.api, `Vandaag ${RUN}`)
 	await clearSeededWidgets(pieter.api, dashboard.id)
-	header = (await seedPlacement(pieter.api, dashboard.id, {
-		widgetId: 'header',
+	// The greeting row is the dashboard's title widget in greeting mode (REQ-TTL-005).
+	header = await setTitleWidget(pieter.api, dashboard.id, { subline: 'greeting', greeting: true, showDate: true, showWeek: true }, {
 		gridX: 0,
 		gridY: 0,
 		gridWidth: 12,
 		gridHeight: 2,
-		content: HEADER,
-	})).id
+	})
 	cards = (await seedPlacement(pieter.api, dashboard.id, {
 		widgetId: 'attention',
 		gridX: 0,
@@ -208,11 +207,12 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const greetingRow = placement(page, header).locator('.cn-header-widget--ground')
+		const greetingRow = placement(page, header).locator('[data-testid="title-widget"]')
 		await expect(greetingRow).toBeVisible({ timeout: 30_000 })
+		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(dashboard!.name)
 
 		// THEN: "Good afternoon, Pieter · Monday, October 5, 2026", as text.
-		const line = greetingRow.locator('[data-testid="cn-header-widget-line"]')
+		const line = greetingRow.locator('[data-testid="title-widget-subline"]')
 		await expect(line).toHaveText(/^Good afternoon, Pieter · /)
 		await expect(line).toContainText('October')
 		await expect(line).toContainText('2026')
@@ -220,14 +220,14 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 		await expect(line).toContainText('Monday')
 		await expect(greetingRow.locator('img[alt*="Pieter"]')).toHaveCount(0)
 
-		// The header's one control is More, docked in the greeting row.
-		const actions = greetingRow.locator('.launchpad-header-actions')
+		// The row above the grid holds More only and no heading (REQ-TTL-007).
+		const actions = page.locator('[data-testid="dashboard-page-header"]')
 		await expect(actions.locator(MORE_MENU)).toBeVisible()
+		await expect(actions.getByRole('heading')).toHaveCount(0)
 		const controls = page.locator('[data-testid="launchpad-top-controls"]')
 		await expect(controls.locator('button:visible')).toHaveCount(1)
 		await expect(controls.locator('[data-testid="launchpad-more-menu-trigger"]')).toBeVisible()
-		// No title row, no "Customise start page" and no Edit button.
-		await expect(page.locator('[data-testid="dashboard-page-header"]')).toHaveCount(0)
+		// No "Customise start page" and no Edit button.
 		await expect(
 			page.getByRole('button', { name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i }),
 		).toHaveCount(0)
@@ -241,7 +241,7 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 test('with showWeek the header also shows week 41', async ({ browser }) => {
 	const { context, page } = await openStartPage(browser)
 	try {
-		const line = placement(page, header).locator('[data-testid="cn-header-widget-line"]')
+		const line = placement(page, header).locator('[data-testid="title-widget-subline"]')
 		await expect(line).toHaveText(/^Good afternoon, Pieter · .+ · week 41$/, { timeout: 30_000 })
 	} finally {
 		await context.close()
@@ -263,7 +263,7 @@ test('an administrator opens More on a start page: Admin settings once under Set
 		await page.goto('/index.php/apps/launchpad/')
 		const more = page.locator(MORE_MENU)
 		await expect(more).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator('.cn-header-widget--ground .launchpad-header-actions')).toBeVisible()
+		await expect(page.locator(`[data-testid="dashboard-page-header"] ${MORE_MENU}`)).toBeVisible()
 		// AND: the header shows no "Customise start page" button.
 		await expect(
 			page.getByRole('button', { name: /customi[sz]e (the )?start ?page|startpagina aanpassen/i }),

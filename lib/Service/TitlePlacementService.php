@@ -144,7 +144,14 @@ class TitlePlacementService {
 			return null;
 		}
 
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$now    = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$ground = array_values(array_filter($placements, static fn (WidgetPlacement $placement): bool => self::isGroundHeader(placement: $placement)));
+		if ($ground !== []) {
+			// A greeting on the page ground already is the page's title row.
+			self::convertGroundHeader(header: $ground[0], now: $now);
+			return $this->placementMapper->update(entity: $ground[0]);
+		}
+
 		foreach ($placements as $placement) {
 			$placement->setGridY((int) $placement->getGridY() + self::HEIGHT);
 			$placement->setUpdatedAt($now);
@@ -160,6 +167,51 @@ class TitlePlacementService {
 			)
 		);
 	}//end ensure()
+
+	/**
+	 * Whether a placement is a greeting header on the page ground
+	 * (`content.ground`), the title row of dashboards before the title widget.
+	 *
+	 * @param WidgetPlacement $placement The placement.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-existing-dashboards-get-the-title-widget-on-upgrade-req-ttl-008
+	 */
+	public static function isGroundHeader(WidgetPlacement $placement): bool {
+		return $placement->getWidgetId() === 'header' && ($placement->getContentArray()['ground'] ?? false) === true;
+	}//end isGroundHeader()
+
+	/**
+	 * Turn a ground greeting header into the title in greeting mode, at its
+	 * place and size, with its greeting, date and week switches. The caller
+	 * stores it.
+	 *
+	 * @param WidgetPlacement $header The header.
+	 * @param string          $now    The time stamp.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-existing-dashboards-get-the-title-widget-on-upgrade-req-ttl-008
+	 */
+	public static function convertGroundHeader(WidgetPlacement $header, string $now): void {
+		$content = $header->getContentArray();
+		$header->setWidgetId(self::WIDGET_ID);
+		$header->setIsCompulsory(1);
+		$header->setIsVisible(1);
+		$header->setShowTitle(0);
+		$header->setContentArray(
+			content: self::content(
+				subline: self::SUBLINE_GREETING,
+				switches: [
+					'greeting' => ($content['greeting'] ?? true) !== false,
+					'showDate' => ($content['showDate'] ?? false) === true,
+					'showWeek' => ($content['showWeek'] ?? false) === true,
+				]
+			)
+		);
+		$header->setUpdatedAt($now);
+	}//end convertGroundHeader()
 
 	/**
 	 * A new, unsaved title placement at the top of the grid.

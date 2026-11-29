@@ -18,6 +18,12 @@ vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k]),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name'],
+		emits: ['update:open'],
+		template: '<div v-if="open"><slot /><slot name="actions" /></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['open', 'name'],
@@ -209,7 +215,7 @@ describe('ShippedTemplateUpdateDialog — closing', () => {
 	it('passes a close from the dialog chrome on to the parent', async () => {
 		post.mockResolvedValue({ data: plan() })
 		const wrapper = mount(ShippedTemplateUpdateDialog, { props: { open: true, shipped } })
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 	})
 })

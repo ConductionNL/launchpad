@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="mode === 'cancel' ? t('launchpad', 'Discard changes?') : t('launchpad', 'Save changes?')"
 		:open="open"
 		size="small"
@@ -33,11 +33,11 @@
 				data-testid="edit-draft-save"
 				@click="$emit('choose', 'save')" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 
 /**
@@ -55,7 +55,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

@@ -16,7 +16,7 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       the buildiq square, which nextcloud-vue#2486 removes from every admin page and launchpad picks up with the next
       library release. The shell writes the fragment with replaceState, so Back leaves the page instead of returning
       to the previous tab.)
-- [ ] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
+- [x] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
       `LpAankondiging` and `AnnouncementDialog.vue` in `src/dialogs/` with the preview, the footer and the fragment;
       General's cards unchanged. Verify: Vitest on the dialog (open from Edit and New, primary label per state,
       discard prompt); Playwright edits an announcement without the list changing.
@@ -24,20 +24,34 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       px, form left and preview right, stacked under 760 px), opened over the list by New announcement and Edit; the
       footer holds End now and Delete at the left for a stored one, Cancel and Save, Publish or Schedule at the right;
       `#announcements/<uuid>` stays the address. Vitest on the primary label, the footer and the close; the e2e
-      end-now-and-delete spec asserts the dialog over the list, not run live. Left: the discard prompt, and the
-      Announcements tables as LpAankondiging draws them.)
+      end-now-and-delete spec asserts the dialog over the list, not run live. Part 2: Cancel, Escape and the close
+      button ask "Discard changes?" (`DiscardChangesDialog.vue`) when the form changed, and close at once when it did
+      not; the Seen column reads "151 of 164" with the reach from `receipt-counts` (`audience`, counted once per set of
+      target groups), the confirmations table "19 of 23". An ended row keeps Edit, because Delete lives in the
+      dialog.)
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.
+      (Part 1: "Who may share, and with whom" stores on its Save (defaults, limits, who may share, public links),
+      "Share with" is the board's two radios; Registry, Public start page and Search shortcuts say Save. Left: the
+      group order as the board's one list with Up and Save, names instead of ids in the Roles matrix and the template
+      targets.)
 - [x] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
       booleans, Save per card, dates localised. Verify: Playwright.
       (launchpad#2646 Versions and analytics cards, this PR Controls cards + the two switches stored on Save; no
       displayed ISO dates on either tab. e2e admin-section-cards written, runs in nightly; not verified live. For the
       pixel pass (task 7): LpBeheerAnalyse draws the period as 7/30/90-day radios, a Download per table and an
       'employees may opt out' switch in the retention card, which the code does not have yet.)
-- [ ] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
+- [x] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
       the filtered group table with names, the two field tables with their add form and the edit dialog. Verify:
       Vitest on the field dialog prefill; Playwright per tab.
+      (launchpad#2653 Profile fields, #2659 Detail fields; this PR Demo data as one card with the showcases as a
+      table, `AdminTable.vue` for the admin tables, and Group dashboards as one card with the group filter and the
+      table, Create on every row, View and Manage once a group has a dashboard. The board's member counts and
+      dashboard names per row and the pinned conversations card are not built: the store has counts only. e2e
+      admin-section-cards covers Demo data; not run live.)
 - [ ] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
+      (Part 1: every admin tab string is in nl. Left: de, fr, es, it miss about 270 admin strings each, and the other
+      required European locales of `check:l10n-parity` more.)
 - [ ] 7. Pixel pass of every tab against its board, then archive and sync the deltas into
       `openspec/specs/admin-settings/spec.md` and `openspec/specs/announcements/spec.md`.

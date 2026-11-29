@@ -9,6 +9,8 @@
  * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
  */
 
+import { translate as t } from '@nextcloud/l10n'
+
 /** @type {string[]} The purposes, in the order the select offers them. */
 export const PURPOSES = ['embed', 'fetch', 'both']
 
@@ -76,4 +78,83 @@ export function addRow(rows, host, purpose) {
 		return rows.map((row) => (row.host.toLowerCase() === key ? { ...row, purpose } : row))
 	}
 	return [...rows, { host: entered, purpose }]
+}
+
+/** The three reasons a widget's website is refused (REQ-ASET-023). */
+export const BLOCKED_REASONS = Object.freeze(['blocked-none', 'blocked-list', 'blocked-private'])
+
+/** Older refusal codes of the server, and the reason each one is. */
+const LEGACY_REASONS = Object.freeze({
+	sites_none: 'blocked-none',
+	host_not_allowed: 'blocked-list',
+	private_address: 'blocked-private',
+})
+
+/**
+ * The reason a refusal names, from its `reason` or one of its `errors`;
+ * '' when it names none of the three.
+ *
+ * @param {{reason?: string, errors?: string[]}|string|null|undefined} refusal The server's answer, or a reason code.
+ * @return {''|'blocked-none'|'blocked-list'|'blocked-private'}
+ * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ */
+export function blockedReason(refusal) {
+	const codes = typeof refusal === 'string'
+		? [refusal]
+		: [refusal?.reason, ...(Array.isArray(refusal?.errors) ? refusal.errors : [])]
+	for (const code of codes) {
+		if (BLOCKED_REASONS.includes(code)) {
+			return code
+		}
+		if (typeof code === 'string' && Object.hasOwn(LEGACY_REASONS, code)) {
+			return LEGACY_REASONS[code]
+		}
+	}
+	return ''
+}
+
+/**
+ * The host of a URL, or the text itself when it is not one.
+ *
+ * @param {string} url The URL.
+ * @return {string}
+ */
+function hostOf(url) {
+	try {
+		return new URL(url).host || String(url ?? '')
+	} catch {
+		return String(url ?? '')
+	}
+}
+
+/**
+ * The sentence a widget shows in place of its content when its website is
+ * refused, and the line that says where an administrator changes it. Every
+ * widget that embeds or fetches shows these same texts (REQ-ASET-023).
+ *
+ * @param {string} reason One of BLOCKED_REASONS.
+ * @param {string} url The refused URL.
+ * @param {'embed'|'fetch'} [purpose] What the widget does with it.
+ * @return {{sentence: string, line: string}|null} The texts, or null for another reason.
+ * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ */
+export function blockedMessage(reason, url, purpose = 'embed') {
+	const host = hostOf(url)
+	let sentence
+	switch (reason) {
+	case 'blocked-none':
+		sentence = t('launchpad', 'Your organisation allows no websites in widgets')
+		break
+	case 'blocked-list':
+		sentence = purpose === 'fetch'
+			? t('launchpad', '{host} is not on the list of allowed websites for fetching', { host })
+			: t('launchpad', '{host} is not on the list of allowed websites for embedding', { host })
+		break
+	case 'blocked-private':
+		sentence = t('launchpad', '{host} is a private or local address, which Launchpad never fetches', { host })
+		break
+	default:
+		return null
+	}
+	return { sentence, line: t('launchpad', 'An administrator changes this under Security') }
 }

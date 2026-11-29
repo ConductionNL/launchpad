@@ -198,7 +198,6 @@ class PageController extends Controller {
 			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
 			->setPinnedCommunities($settings['pinnedCommunities'] ?? [])
 			->setDashboardFirstLoad($inputs['firstLoad'])
-			->setOrgNavigation($this->settings->orgNavigation?->firstLoad(userId: $userId))
 			->setWorkspaceBootReads($bootReads)
 			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
 			->setWorkspaceApiReads($inputs['apiReads'])

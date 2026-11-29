@@ -45,7 +45,7 @@ final class AdminTabs {
 
 	/**
 	 * The thirteen tabs, in the boards' order: General, Announcements,
-	 * Templates, Roles and rights, Sharing, Organisation menu, Kiosk, Versions
+	 * Templates, Roles and rights, Sharing, Security, Kiosk, Versions
 	 * and analytics, Controls, Demo data, Group dashboards, Detail fields,
 	 * Profile fields.
 	 */
@@ -55,7 +55,7 @@ final class AdminTabs {
 		'templates',
 		'roles-permissions',
 		'sharing',
-		'org-navigation',
+		'security',
 		'kiosk',
 		'versions-analytics',
 		'controls',
@@ -69,10 +69,11 @@ final class AdminTabs {
 	 * Former tabs that are a section of a drawn tab, and the tab holding each.
 	 */
 	public const FOLDED_TABS = [
-		'embeds'           => 'general',
+		'embeds'           => 'security',
 		'search-shortcuts' => 'general',
 		'communities'      => 'group-dashboards',
-		'app-catalogue'    => 'controls',
+		'app-catalogue'    => 'security',
+		'org-navigation'   => 'general',
 	];
 
 	/**

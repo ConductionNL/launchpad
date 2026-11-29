@@ -192,7 +192,7 @@ describe('TileEditor health-ping config — REQ-HPING-001', () => {
 		wrapper.vm.form.healthPingEnabled = true
 		wrapper.vm.form.healthUrl = 'https://blocked.example.com'
 		await wrapper.vm.checkHealthUrlAllowed()
-		expect(wrapper.vm.healthUrlError).toBe('This host is not on the allow-list.')
+		expect(wrapper.vm.healthUrlError).toBe('blocked.example.com is not on the list of allowed websites for fetching. An administrator changes this under Security.')
 	})
 
 	it('checkHealthUrlAllowed clears the error for an allow-listed host', async () => {

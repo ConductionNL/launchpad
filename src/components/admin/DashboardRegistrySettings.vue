@@ -95,7 +95,7 @@
 					variant="primary"
 					:disabled="!loaded || saving"
 					data-test="registry-save">
-					{{ t('launchpad', 'Save registry') }}
+					{{ t('launchpad', 'Save') }}
 				</NcButton>
 				<NcButton
 					v-if="tokenConfigured"

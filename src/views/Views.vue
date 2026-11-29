@@ -111,6 +111,14 @@
 			@update:open="onDeleteDialog"
 			@confirm="confirmDeleteDashboard" />
 
+		<!-- REQ-VERSUI-003: Restore this version? from the version bar. -->
+		<RestoreVersionDialog
+			v-if="restorePrompt && viewedVersion"
+			:open="true"
+			:version="viewedVersion.version"
+			@confirm="restoreViewedVersion"
+			@update:open="restorePrompt = false" />
+
 		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpBewerken). -->
 		<EditDraftLeaveDialog
 			v-if="draftPrompt !== null"
@@ -135,6 +143,15 @@
 			:data-dashboard-uuid="activeDashboard?.uuid || null"
 			:style="dashboardLookStyle"
 			data-testid="launchpad-dashboard-region">
+			<!-- REQ-VERSUI-006: an older version, read-only, with its bar (LpVersieBekijken). -->
+			<VersionViewBar
+				v-if="viewedVersion"
+				:version="viewedVersion.version"
+				:published="publishedVersionOfActive"
+				:canRestore="viewedVersion.version.versionNumber !== viewedVersion.newest"
+				:busy="restoringViewed"
+				@back="backToCurrentVersion"
+				@restore="restorePrompt = true" />
 			<!-- Board LpBewerken: the edit bar, with the edit actions. -->
 			<DashboardEditBar
 				v-if="isEditMode && activeDashboard"
@@ -150,6 +167,18 @@
 				@save="onSaveEdit"
 				@leave="toggleEditMode"
 				@dock="editBarDock = $event" />
+			<!-- publication-is-a-version REQ-PUB-007: the draft bar (LpConcept),
+			     under the edit bar in edit mode. -->
+			<DraftBar
+				v-if="activeDashboard && !kiosk && canEdit"
+				:dashboard="activeDashboard"
+				:inEditMode="isEditMode"
+				:busy="savingDraft || publishingDraft"
+				canView
+				@viewPublished="viewVersion"
+				@publish="onDraftPublish"
+				@schedule="openPublicationTab"
+				@saveAndPublish="onSaveEdit({ publish: true })" />
 			<!-- openregister-leaf-integrations REQ-LEAF-002: the Talk
 			     discussion of a shared or group dashboard; the access chain
 			     is documented in DashboardDiscussion. -->
@@ -168,6 +197,7 @@
 				:permissionLevel="permissionLevel"
 				:showsPeriod="showsPeriod"
 				:period="dashboardPeriod"
+				:versionLabel="viewedVersionLabel"
 				@update:period="onPeriodChange" />
 			<DashboardLanguageHeading :dashboard="activeDashboard" />
 			<DashboardBreadcrumb
@@ -188,7 +218,7 @@
 				:labels="filterSession.labels"
 				@pop="onFilterPop" />
 			<p
-				v-if="canManagePublication && publicationNote"
+				v-if="canManagePublication && publicationNote && isLegacyPublication"
 				class="launchpad-publication-note"
 				role="status"
 				data-testid="publication-note">
@@ -418,7 +448,8 @@
 			@save="saveDashboardConfig"
 			@delete="deleteCurrentDashboard"
 			@setDefault="onModalSetDefault"
-			@versionRestored="onVersionRestored" />
+			@versionRestored="onVersionRestored"
+			@viewVersion="viewVersion" />
 
 		<!-- Style editor modal. `extra-icon-options` is gone: CnIconBrowser now
 		     ships the NL Design sets itself (RVO lazily), so passing the pack here
@@ -555,17 +586,20 @@ import DashboardLanguageHeading from '../components/Workspace/DashboardLanguageH
 import DashboardMoreMenu from '../components/Workspace/DashboardMoreMenu.vue'
 import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
 import DashboardReactions from '../components/Workspace/DashboardReactions.vue'
+import DraftBar from '../components/Workspace/DraftBar.vue'
 import EditLockBanner from '../components/Workspace/EditLockBanner.vue'
 import FilterBreadcrumb from '../components/Workspace/FilterBreadcrumb.vue'
 import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.vue'
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
+import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
 import { childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
 // The dialogs and modals load the first time they open, not with the page.
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
+const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
 const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
@@ -616,6 +650,7 @@ import { logger } from '../utils/logger.js'
 import { dashboardGridColumnOpts } from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
+import { publicationState } from '../utils/publication.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
@@ -786,7 +821,7 @@ function dashboardUpdateData({ name, description, icon, parentUuid, slug, look, 
  * @spec openspec/changes/archive/2026-11-24-phone-hidden-widgets-named/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
  */
 function viewerPlacementsOf(vm) {
-	const all = (vm.widgetPlacements || []).filter(
+	const all = (vm.viewedVersion?.placements ?? vm.widgetPlacements ?? []).filter(
 		(p) => p.isVisible !== 0 && p.isVisible !== false,
 	)
 	if (vm.isEditMode) {
@@ -825,6 +860,9 @@ export default {
 		WidgetMovePanel,
 		VisibilityRulesModal,
 		DashboardEditBar,
+		DraftBar,
+		RestoreVersionDialog,
+		VersionViewBar,
 		DashboardMoreMenu,
 		DashboardDiscussion,
 		DashboardReactions,
@@ -1037,6 +1075,11 @@ export default {
 			draftPrompt: null,
 			/** REQ-EDIT-002: a Save of the draft is under way. */
 			savingDraft: false,
+			publishingDraft: false,
+			// REQ-VERSUI-006: the version shown read-only, `{version, placements, newest}`.
+			viewedVersion: null,
+			restorePrompt: false,
+			restoringViewed: false,
 			/**
 			 * first-paint-skeleton REQ-FPS-003: false until the grid has been on
 			 * screen for two frames. Until then GridStack's slide is off, so the
@@ -1514,7 +1557,7 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		canEdit() {
-			return this.permissionLevel !== 'view_only'
+			return this.permissionLevel !== 'view_only' && this.viewedVersion === null
 		},
 
 		/**
@@ -1601,6 +1644,43 @@ export default {
 		 */
 		canCreatePersonalDashboard() {
 			return this.allowUserDashboards === true && !this.dashboardQuotaReached
+		},
+
+		/**
+		 * The version colleagues see, for the version bar.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		publishedVersionOfActive() {
+			return publicationState(this.activeDashboard).published
+		},
+
+		/**
+		 * "Version 12 of 15 · read-only" under the title while a version is shown.
+		 *
+		 * @return {string} The line, or empty.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		viewedVersionLabel() {
+			if (this.viewedVersion === null) {
+				return ''
+			}
+			return t('launchpad', 'Version {number} of {total}', {
+				number: this.viewedVersion.version.versionNumber,
+				total: this.viewedVersion.newest,
+			})
+		},
+
+		/**
+		 * Whether the server still sends the old publication status only;
+		 * the draft bar and the Publication tab then take over the note.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		isLegacyPublication() {
+			return publicationState(this.activeDashboard).legacy
 		},
 
 		/**
@@ -1805,6 +1885,18 @@ export default {
 
 	watch: {
 		/**
+		 * Another dashboard ends the view of a version (REQ-VERSUI-006).
+		 *
+		 * @param {string|undefined} uuid The active dashboard's uuid.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		'activeDashboard.uuid': function(uuid) {
+			if (this.viewedVersion !== null && this.viewedVersion.dashboardUuid !== uuid) {
+				this.backToCurrentVersion()
+			}
+		},
+
+		/**
 		 * Fetch the renderers of the widgets on the first screen as soon as
 		 * the placements are known, so they are there when the grid mounts them.
 		 *
@@ -2008,6 +2100,8 @@ export default {
 		// Read now, because mounted() rewrites the address.
 		const editFromAddress =
 			new URLSearchParams(window.location.search).get('edit') === '1'
+		// REQ-VERSUI-006: `?version=12` opens that version read-only.
+		const versionFromAddress = Number(new URLSearchParams(window.location.search).get('version')) || null
 
 		const dashboardStore = useDashboardStore()
 		const widgetStore = useWidgetStore()
@@ -2037,6 +2131,8 @@ export default {
 
 		if (editFromAddress && this.canEdit) {
 			await this.enterEditMode()
+		} else if (versionFromAddress !== null) {
+			await this.viewVersion(versionFromAddress)
 		}
 	},
 
@@ -2713,16 +2809,20 @@ export default {
 		 * REQ-EDIT-002: Save stores the draft in one request and leaves edit
 		 * mode; a refused or conflicting save keeps the draft and edit mode.
 		 *
+		 * The draft bar's Save and publish passes `{publish: true}`.
+		 *
+		 * @param {{publish?: boolean}} [options] Whether to publish as well.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
-		async onSaveEdit() {
+		async onSaveEdit(options) {
 			if (this.savingDraft) {
 				return
 			}
 			this.savingDraft = true
 			try {
-				const result = await this.saveDraft()
+				const result = await this.saveDraft({ publish: options?.publish === true })
 				if (!result.saved) {
 					return
 				}
@@ -3557,6 +3657,152 @@ export default {
 			this.configModalMode = 'edit'
 			this.configModalInitialTab = 'general'
 			this.isConfigModalOpen = true
+		},
+
+		/**
+		 * Show one version of the active dashboard read-only (REQ-VERSUI-006):
+		 * edit mode and the settings close, the address carries `?version=`.
+		 * The server answers 403 for whoever may not see versions; the page
+		 * then stays on the current version.
+		 *
+		 * @param {number} versionNumber The version.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		async viewVersion(versionNumber) {
+			const uuid = this.activeDashboard?.uuid
+			if (!uuid || !versionNumber) {
+				return
+			}
+			if (this.isEditMode) {
+				if (!(await this.confirmLeaveDraft())) {
+					return
+				}
+				this.leaveEditMode()
+				await this.presence.stop()
+			}
+			this.closeConfigModal()
+			const loaded = await this.loadVersionForView(uuid, versionNumber)
+			if (loaded === null || this.activeDashboard?.uuid !== uuid) {
+				return
+			}
+			this.viewedVersion = { dashboardUuid: uuid, ...loaded }
+			this.writeVersionToAddress(versionNumber)
+		},
+
+		/**
+		 * Read a version, its snapshot's widgets and the newest number; a
+		 * refusal (403 for a plain reader, 404 for a pruned number) says so.
+		 *
+		 * @param {string} uuid The dashboard.
+		 * @param {number} versionNumber The version.
+		 * @return {Promise<{version: object, placements: Array<object>, newest: number}|null>}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		async loadVersionForView(uuid, versionNumber) {
+			try {
+				const [{ data }, list] = await Promise.all([api.fetchVersion(uuid, versionNumber), api.listVersions(uuid)])
+				const snapshot = typeof data?.snapshot === 'string' ? JSON.parse(data.snapshot) : data?.snapshot
+				const numbers = (list?.data?.versions ?? []).map((row) => Number(row.versionNumber) || 0)
+				if (!data?.version) {
+					return null
+				}
+				return {
+					version: data.version,
+					placements: Array.isArray(snapshot?.placements) ? snapshot.placements : [],
+					newest: Math.max(versionNumber, ...numbers),
+				}
+			} catch (error) {
+				logger.warn('The version could not be opened:', error)
+				showError(t('launchpad', 'This version could not be opened.'))
+				return null
+			}
+		},
+
+		/**
+		 * Back to the current version: nothing is written.
+		 *
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		backToCurrentVersion() {
+			this.viewedVersion = null
+			this.restorePrompt = false
+			this.writeVersionToAddress(null)
+		},
+
+		/**
+		 * Restore the shown version as a draft, then show the current version.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		async restoreViewedVersion() {
+			const viewed = this.viewedVersion
+			this.restorePrompt = false
+			if (viewed === null || this.restoringViewed) {
+				return
+			}
+			this.restoringViewed = true
+			try {
+				await api.restoreVersion(viewed.dashboardUuid, viewed.version.versionNumber)
+			} catch (error) {
+				logger.warn('The version could not be restored:', error)
+				showError(t('launchpad', 'The version could not be restored.'))
+				return
+			} finally {
+				this.restoringViewed = false
+			}
+			this.backToCurrentVersion()
+			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: viewed.version.versionNumber }))
+			await this.onVersionRestored()
+		},
+
+		/**
+		 * Put `?version=` in the address, or take it out, without a new history entry.
+		 *
+		 * @param {number|null} versionNumber The version, or null.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 */
+		writeVersionToAddress(versionNumber) {
+			const url = new URL(window.location.href)
+			if (versionNumber === null) {
+				url.searchParams.delete('version')
+			} else {
+				url.searchParams.set('version', String(versionNumber))
+			}
+			window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+		},
+
+		/**
+		 * The draft bar's Schedule and Change schedule: the dashboard settings
+		 * on the Publication tab.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		openPublicationTab() {
+			this.configModalMode = 'edit'
+			this.configModalInitialTab = 'publication'
+			this.isConfigModalOpen = true
+		},
+
+		/**
+		 * The draft bar's Publish now: the draft becomes the published version.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		async onDraftPublish() {
+			const uuid = this.activeDashboard?.uuid
+			if (!uuid || this.publishingDraft) {
+				return
+			}
+			this.publishingDraft = true
+			try {
+				await useDashboardStore().publishDashboard(uuid)
+			} finally {
+				this.publishingDraft = false
+			}
 		},
 
 		/**

@@ -58,14 +58,14 @@ describe('AdminSettings tabs', () => {
 		expect(tabs[1].id).toBe('announcements')
 	})
 
-	it('hands the thirteen drawn tabs to the admin shell in the boards\' order (REQ-ADM-032)', () => {
+	it('hands the drawn tabs to the admin shell in the boards\' order, Security after Sharing (REQ-ADM-032, REQ-ADM-039)', () => {
 		expect(tabs.map((tab) => tab.id)).toEqual([
 			'general',
 			'announcements',
 			'templates',
 			'roles-permissions',
 			'sharing',
-			'org-navigation',
+			'security',
 			'kiosk',
 			'versions-analytics',
 			'controls',
@@ -152,9 +152,9 @@ describe('AdminSettings tabs', () => {
 		const data = (tab) => AdminSettings.data.call({ t, tab }).activeTab
 		expect(data('sharing')).toBe('sharing')
 		expect(data('nonsense')).toBe('general')
-		expect(data('embeds')).toBe('general')
+		expect(data('embeds')).toBe('security')
 		expect(data('communities')).toBe('group-dashboards')
-		expect(data('app-catalogue')).toBe('controls')
+		expect(data('app-catalogue')).toBe('security')
 		expect(data('operations')).toBe('controls')
 		expect(data('versioning-audit')).toBe('versions-analytics')
 		expect(data('')).toBe('general')
@@ -173,11 +173,11 @@ describe('AdminSettings tabs', () => {
 			const start = source.indexOf(`<template #tab-${id}>`)
 			return source.slice(start, source.indexOf('</template>', start))
 		}
-		expect(slot('controls')).toContain('data-admin-section="app-catalogue"')
-		expect(slot('controls')).toContain('<AppCatalogueTab')
+		expect(slot('controls')).not.toContain('<AppCatalogueTab')
+		expect(slot('security')).toContain('<AdminSecurityTab')
 		expect(slot('group-dashboards')).toContain('data-admin-section="communities"')
 		expect(slot('group-dashboards')).toContain('<CommunitiesTab')
-		expect(source).toContain('data-admin-section="embeds"')
+		expect(source).not.toContain('data-admin-section="embeds"')
 		expect(source).toContain('data-admin-section="search-shortcuts"')
 		for (const id of ['embeds', 'communities', 'search-shortcuts', 'app-catalogue']) {
 			expect(source).not.toContain(`<template #tab-${id}>`)

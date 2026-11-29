@@ -71,7 +71,7 @@ test.describe('Roles and permissions follows board LpBeheerRollen', () => {
 	// @e2e action-authorization::a-drawn-label-grants-its-actions-together
 	test('Who may do what shows the drawn labels; a label grants its ids together on Save', async ({ page }) => {
 		const card = page.locator('[data-testid="admin-action-auth-section"]')
-		const labels = card.locator('[data-testid="admin-action-matrix-labels"] tbody tr')
+		const labels = card.locator('[data-testid="admin-action-matrix-labels"] tr')
 		await expect(labels).toHaveCount(7)
 		await expect(card.locator('[data-testid="admin-action-label-share-dashboard"]')).toContainText(/Sharing|Delen/)
 		await expect(card.locator('[data-testid="admin-action-matrix-every"]')).toHaveCount(0)

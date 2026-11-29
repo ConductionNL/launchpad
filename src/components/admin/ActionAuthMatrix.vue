@@ -20,7 +20,7 @@
 
 		<template v-else>
 			<div class="launchpad-admin__matrix-wrapper">
-				<table class="launchpad-admin__matrix" data-testid="admin-action-matrix-labels">
+				<table class="launchpad-admin__matrix">
 					<thead>
 						<tr>
 							<th scope="col">
@@ -35,7 +35,7 @@
 							</th>
 						</tr>
 					</thead>
-					<tbody>
+					<tbody data-testid="admin-action-matrix-labels">
 						<tr
 							v-for="row in labelRows"
 							:key="row.key"
@@ -70,38 +70,7 @@
 							</template>
 						</tr>
 					</tbody>
-				</table>
-			</div>
-
-			<NcButton
-				variant="tertiary"
-				data-testid="admin-action-matrix-fold"
-				:aria-expanded="showEvery ? 'true' : 'false'"
-				@click="showEvery = !showEvery">
-				{{
-					showEvery
-						? t('launchpad', 'Hide every action')
-						: t('launchpad', 'Show every action')
-				}}
-			</NcButton>
-
-			<div v-if="showEvery" class="launchpad-admin__matrix-wrapper" data-testid="admin-action-matrix-every">
-				<table class="launchpad-admin__matrix">
-					<thead>
-						<tr>
-							<th scope="col">
-								{{ t('launchpad', 'Action') }}
-							</th>
-							<th
-								v-for="group in displayGroups"
-								:key="group"
-								scope="col"
-								class="launchpad-admin__matrix-group">
-								{{ groupLabel(group) }}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
+					<tbody v-if="showEvery" data-testid="admin-action-matrix-every">
 						<tr v-for="action in actions" :key="action">
 							<th scope="row" class="launchpad-admin__matrix-action">
 								{{ action }}
@@ -126,6 +95,18 @@
 					</tbody>
 				</table>
 			</div>
+
+			<NcButton
+				variant="tertiary"
+				data-testid="admin-action-matrix-fold"
+				:aria-expanded="showEvery ? 'true' : 'false'"
+				@click="showEvery = !showEvery">
+				{{
+					showEvery
+						? t('launchpad', 'Hide every action')
+						: t('launchpad', 'Show every action')
+				}}
+			</NcButton>
 		</template>
 
 		<div class="launchpad-admin__matrix-actions">

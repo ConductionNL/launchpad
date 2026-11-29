@@ -467,7 +467,9 @@ test('a health URL on a host outside the allow-list is refused and not persisted
 		data: { config: { healthPingEnabled: true, healthUrl: badUrl } },
 	})
 	expect(refusal.status(), await refusal.text()).toBe(200)
-	expect(await refusal.json()).toEqual({ valid: false, errors: ['host_not_allowed'] })
+	const verdict = await refusal.json()
+	expect(verdict).toMatchObject({ valid: false, errors: ['host_not_allowed'] })
+	expect(['blocked-none', 'blocked-list', 'blocked-private']).toContain(verdict.reason)
 	const accepted = await author!.api.post(`${API}/health-ping/validate`, {
 		data: { config: { healthPingEnabled: true, healthUrl: `${upstreamBase}/ok` } },
 	})

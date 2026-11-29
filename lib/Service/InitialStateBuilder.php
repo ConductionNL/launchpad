@@ -589,6 +589,25 @@ class InitialStateBuilder {
 	}//end setOnOfficeNetwork()
 
 	/**
+	 * Set what image widgets may load from (workspace): the allowed websites
+	 * mode and the hosts with purpose Embed. Optional key: without it an image
+	 * widget keeps its own load-failure fallback (REQ-ASET-023).
+	 *
+	 * @param array{mode: string, hosts: string[]}|null $imageSites The mode and the hosts; null leaves the key out.
+	 *
+	 * @return self Fluent.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 */
+	public function setImageSites(?array $imageSites): self {
+		if ($imageSites !== null) {
+			$this->values['imageSites'] = $imageSites;
+		}
+
+		return $this;
+	}//end setImageSites()
+
+	/**
 	 * Set whether Nextcloud Talk is enabled for the viewer (workspace).
 	 *
 	 * Optional key, like {@see self::setQuicksearchFallbackTarget()}: the JS

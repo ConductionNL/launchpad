@@ -36,34 +36,38 @@ Indexes:
 
 ### Requirement: REQ-DASH-038 Translation Schema
 
-The system MUST store per-language content variants for a dashboard in a dedicated `oc_launchpad_dash_translations` table. Each variant holds a localised widget tree, name, and description, with exactly one row per (dashboard, language) pair.
+The system MUST store per-language name and description for a dashboard in the dedicated
+`oc_launchpad_dash_translations` table, exactly one row per (dashboard, language) pair, and exactly one row per
+dashboard marked primary. A variant MUST NOT hold a widget tree: the widgets and their per-language texts live in the
+one widget tree (widget-texts-per-language REQ-WTL-001). The `widget_tree_json` column stays one release for the fold
+(REQ-WTL-004) and is dropped the release after (REQ-WTL-005).
 
 #### Scenario: Translation table structure
 
 - GIVEN the schema migration is applied
-- THEN the `oc_launchpad_dash_translations` table MUST exist with columns: `id` (auto-increment primary key), `dashboardUuid VARCHAR(36)`, `languageCode VARCHAR(16)`, `name VARCHAR(255)`, `description LONGTEXT`, `widgetTreeJson MEDIUMTEXT`, `isPrimary SMALLINT(0/1)`, `createdAt DATETIME`, `updatedAt DATETIME`
+- THEN the `oc_launchpad_dash_translations` table MUST exist with columns: `id` (auto-increment primary key), `dashboardUuid VARCHAR(36)`, `languageCode VARCHAR(16)`, `name VARCHAR(255)`, `description LONGTEXT`, `isPrimary SMALLINT(0/1)`, `createdAt DATETIME`, `updatedAt DATETIME`
 - AND a composite unique constraint MUST exist on `(dashboardUuid, languageCode)` to prevent duplicate language variants per dashboard
-@e2e exclude the schema shape (columns, types, indexes) is not observable over HTTP, and no test pins lib/Migration/DashboardTranslationTableBuilder.php (none exists); the unique pair's effect is asserted by duplicate-language-returns-conflict-error
+@e2e exclude the schema shape (columns, types, indexes) is not observable over HTTP; the unique pair's effect is asserted by duplicate-language-returns-conflict-error
 
 #### Scenario: Primary variant enforcement
 
 - GIVEN any dashboard record
 - THEN exactly ONE row MUST have `isPrimary = 1` for that dashboard's UUID
-- AND the database MUST guarantee this invariant (enforced by service layer, not by constraint)
+- AND the service layer MUST guarantee this invariant
 
 #### Scenario: Backwards-compatible backfill
 
-- GIVEN an existing dashboard with widget tree data in `oc_launchpad_dashboards`
-- WHEN the schema migration runs
-- THEN the system MUST auto-create a primary translation row with the dashboard's existing `widgetTreeJson`, `name`, `description`, and `languageCode` set to the dashboard owner's Nextcloud locale (`\OCP\IConfig::getUserValue($userId, 'core', 'lang')`, fallback to 'en' if not set)
-- AND the existing widget tree MUST remain in `oc_launchpad_dashboards` during the transition period (marked for future deprecation)
-@e2e exclude never built: lib/Migration/Version001017Date20260502130000.php only creates the table (its header says the backfill happens lazily in the service, not at migration time); the lazy seed is pinned in tests/Unit/Service/DashboardTranslationServiceTest.php (testSeedPrimaryUsesOwnerLocale, testSeedPrimaryFallsBackToEnglish)
+- GIVEN a dashboard that predates the translation table, with no translation rows
+- WHEN it is first read or saved
+- THEN the service MUST seed one primary row with the dashboard's `name`, `description` and the owner's Nextcloud language ('en' when unset), and no widget tree
+- AND the live placements MUST stay the one widget tree, untouched
+@e2e exclude every create path seeds the row; the lazy seed is pinned in tests/Unit/Service/DashboardTranslationServiceTest.php
 
 #### Scenario: Variant isolation from dashboard record
 
 - GIVEN a dashboard and its translation records
-- THEN updates to the dashboard's `name`, `description`, or `widgetTreeJson` fields in `oc_launchpad_dashboards` MUST NOT affect the translation records
-- AND all subsequent reads MUST fetch content from the translation table, not the dashboard record
+- THEN updates to the dashboard's `name` or `description` in `oc_launchpad_dashboards` MUST NOT affect the translation records
+- AND the workspace page MUST read the name and description from the translation table when the dashboard has more than one variant
 
 ### Requirement: REQ-DASH-039 Locale Resolution and Primary Fallback
 
@@ -116,28 +120,36 @@ The system MUST resolve the appropriate translation variant for a requesting use
 
 ### Requirement: REQ-DASH-040 Create Translation Variant
 
-Users MUST be able to create new language variants for a dashboard, optionally seeding the new variant from an existing variant or the primary.
+Users MUST be able to create new language variants for a dashboard. A new variant holds a name and a description;
+it never holds a widget tree. `copyFrom` MAY name an existing variant or `primary` and copies name and description
+only; without `copyFrom` the variant starts empty, and readers in that language see the primary language until the
+texts are filled (REQ-WTL-006).
 
 #### Scenario: Create a new translation variant
 
 - GIVEN user "alice" owns a dashboard with a primary 'en' variant
-- WHEN she sends `POST /api/dashboards/{uuid}/translations` with body `{"languageCode": "nl", "name": "Mijn Dashboard", "description": "Beschrijving", "copyFrom": "primary"}`
-- THEN the system MUST create a new translation row with `languageCode='nl'`, `name='Mijn Dashboard'`, `description='Beschrijving'`, `widgetTreeJson` copied from the primary variant, and `isPrimary=0`
-- AND the response MUST return HTTP 201 with the created translation object
+- WHEN she sends `POST /api/dashboards/{uuid}/translations` with body `{"languageCode": "nl", "name": "Mijn Dashboard", "description": "Beschrijving"}`
+- THEN the system MUST create a new translation row with `languageCode='nl'`, `name='Mijn Dashboard'`, `description='Beschrijving'` and `isPrimary=0`
+- AND the response MUST return HTTP 201 with the created translation object, without `widgetTreeJson`
 
 #### Scenario: Create variant without copyFrom (defaults to primary)
 
 - GIVEN user "alice" owns a dashboard with primary 'en' variant
-- WHEN she sends `POST /api/dashboards/{uuid}/translations` with body `{"languageCode": "de"}` (no name, description, copyFrom)
-- THEN the system MUST create a variant seeded from the primary: `widgetTreeJson`, `name`, `description` all copied from primary, `isPrimary=0`
-- AND the `name` and `description` MAY be overridden in the same request (optional fields)
+- WHEN she sends `POST /api/dashboards/{uuid}/translations` with body `{"languageCode": "de"}`
+- THEN the system MUST create a variant with empty `name` and `description` and `isPrimary=0`
+- AND the Languages tab MUST show the primary values as placeholders
 
 #### Scenario: Create variant by copying from non-primary variant
 
 - GIVEN a dashboard has 'en' (primary) and 'nl' (secondary) variants
 - WHEN user "alice" sends `POST /api/dashboards/{uuid}/translations` with body `{"languageCode": "de", "copyFrom": "nl"}`
-- THEN the system MUST seed the 'de' variant from the 'nl' variant's data, not primary
+- THEN the system MUST copy the 'nl' variant's name and description, nothing else
 - AND the response MUST return HTTP 201
+
+#### Scenario: A tree in the body is refused
+
+- WHEN user "alice" sends `POST /api/dashboards/{uuid}/translations` with `widgetTreeJson` in the body
+- THEN the system MUST return HTTP 410 and create nothing
 
 #### Scenario: Duplicate language returns conflict error
 
@@ -155,7 +167,9 @@ Users MUST be able to create new language variants for a dashboard, optionally s
 
 ### Requirement: REQ-DASH-041 Update Translation Variant
 
-Users MUST be able to update a translation variant's name, description, and widget tree.
+Users MUST be able to update a translation variant's name and description. Widget texts are not updated here:
+they are edited per language in the widget window and stored in the one tree (REQ-WTL-001); a body with
+`widgetTreeJson` MUST be refused with HTTP 410.
 
 #### Scenario: Update translation name and description
 
@@ -168,9 +182,9 @@ Users MUST be able to update a translation variant's name, description, and widg
 #### Scenario: Update translation widget tree
 
 - GIVEN user "alice" owns a dashboard with an 'en' variant
-- WHEN she sends `PUT /api/dashboards/{uuid}/translations/en` with body `{"widgetTreeJson": "{...new tree...}"}`
-- THEN the system MUST replace the entire widget tree
-- AND return HTTP 200
+- WHEN she sends `PUT /api/dashboards/{uuid}/translations/en` with body `{"widgetTreeJson": "{...}"}`
+- THEN the system MUST return HTTP 410 with a message that widget texts are edited in the widget window
+- AND change nothing
 
 #### Scenario: Cross-user update is rejected
 
@@ -186,10 +200,10 @@ Users MUST be able to update a translation variant's name, description, and widg
 
 #### Scenario: Partial updates are supported
 
-- GIVEN a dashboard's 'nl' variant has name='Original Name', description='Original desc', widgetTreeJson='{...}'
-- WHEN user "alice" sends `PUT /api/dashboards/{uuid}/translations/nl` with body `{"name": "New Name"}` (description and widgetTreeJson omitted)
+- GIVEN a dashboard's 'nl' variant has name='Original Name', description='Original desc'
+- WHEN user "alice" sends `PUT /api/dashboards/{uuid}/translations/nl` with body `{"name": "New Name"}`
 - THEN the system MUST update only the `name` field
-- AND `description` and `widgetTreeJson` MUST remain unchanged
+- AND `description` MUST remain unchanged
 
 ### Requirement: REQ-DASH-042 Delete Translation Variant
 
@@ -322,19 +336,24 @@ Existing dashboards without translation rows MUST continue to function as before
 
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 
-The dashboard settings dialog MUST have a "Languages" tab, hidden while creating, listing each variant with its language and marking the primary. It MUST let the owner add a variant blank or copied from an existing language, edit its name and description, delete a non-primary variant, and make another variant primary.
+The dashboard settings dialog MUST have a "Languages" tab, hidden while creating, as board
+`launchpad/LpDashboardInstellingen` (panel "Ook: het tabblad Talen") draws it: each language with its name and
+description, the primary marked, and how complete the language is (REQ-WTL-006). It MUST let the owner add a
+language (which starts empty), edit a language's name and description, remove a non-primary language (which also
+removes that language's widget texts, after confirmation) and make another language primary. It MUST say that widget
+texts are translated in the widget window, and MUST NOT offer "copy from" or edit widget texts.
 
 #### Scenario: Add a Dutch version
 
-- **GIVEN** Sanne owns "Intranet" whose only variant is English
-- **WHEN** she opens Settings, Languages, chooses "Add language", picks Dutch and "Copy from English"
-- **THEN** a Dutch variant is listed with the copied content and she can edit its name
+- **GIVEN** Sanne owns "Intranet" whose only language is English
+- **WHEN** she opens Settings, Languages, chooses "Add language" and picks Dutch
+- **THEN** Dutch is listed, empty, reading "0 of m widget texts, m fall back to English", and she can type its name
 
 #### Scenario: Primary switch
 
 - **GIVEN** "Intranet" has English (primary) and Dutch
 - **WHEN** she makes Dutch primary
-- **THEN** Dutch is marked primary and English is a normal variant
+- **THEN** Dutch is marked primary, English is a normal language, and no widget text changes language (REQ-WTL-002)
 
 ### Requirement: The workspace page shows the reader's language (REQ-LANGUI-002)
 

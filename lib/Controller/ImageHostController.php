@@ -3,8 +3,8 @@
 /**
  * ImageHostController
  *
- * The administrator's side of the external image host allow-list
- * (REQ-IMG-006): which hosts image widgets may load pictures from.
+ * The former external image host allow-list (REQ-IMG-006), kept for one
+ * release as an alias of the allowed websites with purpose Embed.
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller
@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
 use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
@@ -43,7 +43,7 @@ class ImageHostController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest         $request    The request.
-	 * @param ImageHostService $imageHosts Reads and stores the allow-list.
+	 * @param ImageHostService $imageHosts Reads and stores the Embed hosts.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -57,11 +57,11 @@ class ImageHostController extends Controller {
 	 *
 	 * @return JSONResponse `{hosts}`.
 	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): JSONResponse {
-		return new JSONResponse(['hosts' => $this->imageHosts->getAllowedHosts()]);
+		return new JSONResponse(['hosts' => $this->imageHosts->getEmbedHosts()]);
 	}//end show()
 
 	/**
@@ -71,13 +71,13 @@ class ImageHostController extends Controller {
 	 *
 	 * @return JSONResponse `{hosts}` as stored, or `{message}` with 400.
 	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function update(mixed $hosts = []): JSONResponse {
 		try {
-			return new JSONResponse(['hosts' => $this->imageHosts->setAllowedHosts(hosts: $hosts)]);
-		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['hosts' => $this->imageHosts->setEmbedHosts(hosts: $hosts)]);
+		} catch (InvalidAllowedSiteException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 	}//end update()

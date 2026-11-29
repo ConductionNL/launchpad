@@ -74,6 +74,10 @@ class PlacementReaderTest extends TestCase {
 				'not a widget',
 				['id' => 13],
 			],
+			'translations' => [
+				['language' => 'en', 'name' => 'Intranet', 'isPrimary' => false],
+				['language' => 'nl', 'name' => 'Intranet (gepubliceerd)', 'isPrimary' => true],
+			],
 		]));
 		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
 		$publication->method('materialise')->willReturn(false);
@@ -151,4 +155,36 @@ class PlacementReaderTest extends TestCase {
 		$seeded->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 		$this->assertCount(expectedCount: 1, haystack: $reader->forViewer(dashboard: $seeded, mayChange: false));
 	}//end testNothingPublishedNothingToSee()
+	/**
+	 * A reader gets the published version's languages, the primary first; an editor none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function testAReaderGetsThePublishedLanguages(): void {
+		$reader = $this->reader(published: true);
+
+		$this->assertSame(
+			expected: ['primary' => 'nl', 'available' => ['nl', 'en']],
+			actual: $reader->languagesForViewer(dashboard: self::dashboard(), mayChange: false)
+		);
+		$this->assertNull(actual: $reader->languagesForViewer(dashboard: self::dashboard(), mayChange: true));
+		$this->assertNull(actual: $this->reader(published: false)->languagesForViewer(dashboard: self::dashboard(), mayChange: false));
+	}//end testAReaderGetsThePublishedLanguages()
+
+	/**
+	 * A template copy takes the published version, or the working copy of a template never tied to a version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function testATemplateCopyTakesThePublishedVersion(): void {
+		$published = $this->reader(published: true)->forTemplateCopy(template: self::dashboard());
+		$this->assertSame(expected: ['news', 'birthdays'], actual: array_map(static fn ($w) => $w->getWidgetId(), $published));
+
+		$unpublished = $this->reader(published: false)->forTemplateCopy(template: self::dashboard());
+		$this->assertSame(expected: ['news'], actual: array_map(static fn ($w) => $w->getWidgetId(), $unpublished));
+	}//end testATemplateCopyTakesThePublishedVersion()
 }//end class

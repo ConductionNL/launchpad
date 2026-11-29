@@ -29,7 +29,11 @@
 				"name": "Copy",
 				"isOwner": true,
 				"sharedBy": "(undefined)",
-				"hasVariants": false
+				"hasVariants": false,
+				"languages": {
+					"primary": "",
+					"available": []
+				}
 			},
 			"widgetPlacements": [
 				{

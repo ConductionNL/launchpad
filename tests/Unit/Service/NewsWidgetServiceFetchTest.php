@@ -237,6 +237,7 @@ class NewsWidgetServiceFetchTest extends TestCase {
 
 		$this->assertSame(['https://unsafe.example.com/', 'https://denied.example.com/'], $result['failedUrls']);
 		$this->assertSame(2, $result['feedsFailed']);
+		$this->assertSame(expected: [['host' => 'denied.example.com', 'reason' => 'blocked-list']], actual: $result['blocked']);
 		$this->assertSame(
 			[
 				['NewsWidget: URL rejected by SSRF guard', ['url' => 'https://unsafe.example.com/']],

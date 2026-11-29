@@ -23,6 +23,8 @@
  *                         dialog; every other tile renders through CnDashTileWidget)
  *       - `video`       → VideoHost       (resolves a Nextcloud-file source's streaming
  *                         URL for the viewer, REQ-VID-006)
+ *       - `image`       → ImageHost       (an image the allowed websites refuse says
+ *                         why, REQ-ASET-023)
  *     `files` keeps the communal CnFilesWidget renderer — its launchpad backend
  *     `apiBase` is injected by WidgetRenderer.rendererProps, not the registry.
  *
@@ -112,6 +114,7 @@ const TitleWidget = lazyComponent(() => import('../components/Widgets/Renderers/
 const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'), 'TitleWidgetForm')
 const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
 const VideoHost = lazyComponent(() => import('../components/Widgets/Renderers/VideoHost.vue'), 'VideoHost')
+const ImageHost = lazyComponent(() => import('../components/Widgets/Renderers/ImageHost.vue'), 'ImageHost')
 const VideoWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'), 'VideoWidgetForm')
 const WeatherWidget = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidget.vue'), 'WeatherWidget')
 const WeatherWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidgetForm.vue'), 'WeatherWidgetForm')
@@ -185,6 +188,8 @@ const RENDERER_OVERRIDES = {
 	'app-tile': TileHost,
 	// REQ-VID-006: a Nextcloud-file video is resolved for its viewer first.
 	video: VideoHost,
+	// REQ-ASET-023: an image the allowed websites refuse says why.
+	image: ImageHost,
 }
 
 /**
@@ -275,6 +280,8 @@ if (!cnGetWidgetTypeEntry('nc-widget')) {
 // detail-page widget over sibling definitions; a dashboard's Tabs holds its own
 // placements, so LaunchPad registers its own renderer and form for the type.
 registerDashboardWidget('tabs', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title', 'tabs[].title'],
 	renderer: TabsWidget,
 	form: TabsWidgetForm,
 	defaultContent: {
@@ -411,6 +418,8 @@ registerDashboardWidget('weather', {
 // `livetile` — server-fetched, ICache-cached data-bound tile (REQ-LIVETILE-
 // 001..005). Same LaunchPad-only registration pattern as `clock`/`weather`.
 registerDashboardWidget('livetile', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['label', 'format.suffix', 'mapping[].label'],
 	renderer: LiveTileWidget,
 	form: LiveTileWidgetForm,
 	defaultContent: {
@@ -439,6 +448,8 @@ registerDashboardWidget('livetile', {
 // frame (REQ-IFRAME-001..004). Same LaunchPad-only registration pattern as
 // `clock`/`weather`/`livetile`.
 registerDashboardWidget('iframe', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title'],
 	renderer: IframeWidget,
 	form: IframeWidgetForm,
 	defaultContent: {
@@ -460,6 +471,8 @@ registerDashboardWidget('iframe', {
 // sits. Same LaunchPad-only registration pattern as `clock`/`weather`/
 // `livetile`/`iframe`.
 registerDashboardWidget('search', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['placeholder'],
 	renderer: SearchWidget,
 	form: SearchWidgetForm,
 	defaultContent: {
@@ -489,6 +502,8 @@ registerDashboardWidget('active-filters', {
 // the page ground; the label widget's group heading has no line of
 // explanation, so this is a type of its own.
 registerDashboardWidget('section-heading', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title', 'description'],
 	renderer: SectionHeadingWidget,
 	form: SectionHeadingWidgetForm,
 	defaultContent: {

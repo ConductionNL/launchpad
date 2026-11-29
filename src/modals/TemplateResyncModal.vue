@@ -102,6 +102,20 @@
 				</label>
 			</fieldset>
 
+			<label class="launchpad-resync__publish">
+				<input
+					v-model="publishCopies"
+					type="checkbox"
+					:disabled="applying"
+					data-testid="template-resync-publish-copies">
+				<span class="launchpad-resync__choice-text">
+					<span class="launchpad-resync__choice-label">{{ t('launchpad', 'Publish all copies') }}</span>
+					<span class="launchpad-resync__choice-consequence">
+						{{ t('launchpad', 'Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.') }}
+					</span>
+				</span>
+			</label>
+
 			<p
 				v-if="plan && plan.changedByOwnerCount > 0"
 				class="launchpad-resync__changed"
@@ -204,6 +218,8 @@ export default {
 	data() {
 		return {
 			strategy: DEFAULT_STRATEGY,
+
+			publishCopies: false,
 
 			choices: [
 				{
@@ -347,6 +363,7 @@ export default {
 		 */
 		resetState() {
 			this.strategy = DEFAULT_STRATEGY
+			this.publishCopies = false
 			this.loading = false
 			this.applying = false
 			this.error = ''
@@ -427,6 +444,7 @@ export default {
 				const { data } = await api.resyncAdminTemplate(this.template.id, {
 					strategy: this.strategy,
 					dryRun: false,
+					publishCopies: this.publishCopies,
 				})
 				this.applied = data
 				this.plan = null
@@ -526,6 +544,14 @@ export default {
 
 .launchpad-resync__changed {
 	margin: 8px 0;
+}
+
+.launchpad-resync__publish {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 12px 0 0;
+	cursor: pointer;
 }
 
 .launchpad-resync__error {

@@ -125,7 +125,17 @@
 			:open="true"
 			:mode="draftPrompt.mode"
 			:count="draftChangeCount"
+			:dashboardName="activeDashboard?.name || ''"
 			@choose="draftPrompt.resolve($event)" />
+
+		<!-- Remove widget? / Remove tile? / Remove container? (board LpWidgetVerwijderen). -->
+		<RemoveWidgetDialog
+			v-if="removalPrompt !== null"
+			:kind="removalPrompt.kind"
+			:name="removalPrompt.name"
+			:dashboardName="activeDashboard?.name || ''"
+			:tiles="removalPrompt.tiles"
+			@choose="removalPrompt.resolve($event)" />
 
 
 
@@ -424,6 +434,7 @@
 			:initialType="customWidgetInitialType"
 			:typeSelect="false"
 			:kicker="customWidgetKicker"
+			:languages="activeDashboard?.languages || null"
 			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"
@@ -446,7 +457,7 @@
 			:saveError="configSaveError"
 			:canManagePublication="canManagePublication"
 			:canScheduleExports="canEdit"
-			:canViewVersions="canManagePublication"
+			:canViewVersions="canViewVersions"
 			:exportSubjects="exportSubjects"
 			@close="closeConfigModal"
 			@save="saveDashboardConfig"
@@ -605,6 +616,7 @@ import { printDashboard } from '../utils/printDashboard.js'
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
 const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
 const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
+const RemoveWidgetDialog = defineAsyncComponent(() => import('../dialogs/RemoveWidgetDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
 
@@ -659,6 +671,7 @@ import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
+import { childTitle } from '../utils/tileSort.js'
 import { isTitlePlacement, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -909,6 +922,7 @@ export default {
 		FilterBreadcrumb,
 		DeleteDashboardDialog,
 		EditDraftLeaveDialog,
+		RemoveWidgetDialog,
 		CoEditorsBanner,
 		EditLockBanner,
 		HiddenWidgetsControl,
@@ -987,7 +1001,7 @@ export default {
 				asksFirst: () => this.isDraftDirty,
 				openEmbed: (href) => this.openEmbedAfterDraft(href),
 				duplicate: (ownerId, key) => this.changeChild(ownerId, key, duplicateChildIn),
-				remove: (ownerId, key) => this.changeChild(ownerId, key, removeChildIn),
+				remove: (ownerId, key) => this.removeChild(ownerId, key),
 				canConfigure: (child) => this.resolveWidgetType({ widgetId: child?.type }) !== null,
 				configure: (ownerId, key) => this.configureChild(ownerId, key),
 			},
@@ -1118,6 +1132,7 @@ export default {
 			isEditMode: false,
 			/** REQ-EDIT-003/004: the open leave or cancel question, with its answer callback. */
 			draftPrompt: null,
+			removalPrompt: null,
 			/** REQ-EDIT-002: a Save of the draft is under way. */
 			savingDraft: false,
 			publishingDraft: false,
@@ -1678,6 +1693,18 @@ export default {
 		canManagePublication() {
 			const dash = this.activeDashboard
 			return !!dash?.uuid && (dash.isOwner === true || this.isAdmin === true)
+		},
+
+		/**
+		 * The Versions tab is for the owner, an administrator and whoever may
+		 * change the dashboard (REQ-VERSUI-001); the server checks again.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 */
+		canViewVersions() {
+			return this.canManagePublication
+				|| (!!this.activeDashboard?.uuid && ['add_only', 'full'].includes(this.permissionLevel))
 		},
 
 		/**
@@ -2983,6 +3010,49 @@ export default {
 		},
 
 		/**
+		 * Ask before something leaves the dashboard (board LpWidgetVerwijderen).
+		 *
+		 * @param {{kind: 'widget'|'tile'|'container', name: string, tiles?: Array<string>}} subject What is removed.
+		 * @return {Promise<boolean>} Whether to remove it.
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		askRemoval(subject) {
+			return new Promise((resolve) => {
+				this.removalPrompt = {
+					kind: subject.kind,
+					name: subject.name || '',
+					tiles: subject.tiles || [],
+					resolve: (remove) => {
+						this.removalPrompt = null
+						resolve(remove === true)
+					},
+				}
+			})
+		},
+
+		/**
+		 * What a removal question names for a placement on the dashboard.
+		 *
+		 * @param {object} placement The placement.
+		 * @return {{kind: 'widget'|'tile'|'container', name: string, tiles: Array<string>}}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		removalSubject(placement) {
+			if (this.isTilePlacement(placement)) {
+				return { kind: 'tile', name: this.getTileData(placement)?.title || '', tiles: [] }
+			}
+			if (placement?.widgetId === 'container') {
+				const children = Array.isArray(placement.content?.placements) ? placement.content.placements : []
+				return {
+					kind: 'container',
+					name: placement.customTitle || placement.content?.title || resolveWidgetTitle(placement, this.availableWidgets),
+					tiles: children.map((child) => childTitle(child)).filter((name) => name !== ''),
+				}
+			}
+			return { kind: 'widget', name: resolveWidgetTitle(placement, this.availableWidgets), tiles: [] }
+		},
+
+		/**
 		 * REQ-EDIT-003: the browser's own leave warning while the draft has
 		 * changes.
 		 *
@@ -4084,6 +4154,27 @@ export default {
 		},
 
 		/**
+		 * Remove in a child's edit menu asks first (board LpWidgetVerwijderen),
+		 * then takes the child out of the widget that holds it.
+		 *
+		 * @param {number|string} ownerId The widget that holds the child.
+		 * @param {string} key The child's key.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		async removeChild(ownerId, key) {
+			const owner = useDashboardStore().widgetPlacements.find((p) => String(p.id) === String(ownerId))
+			const child = owner ? findChildIn(owner.content, key) : null
+			if (child === null) {
+				return
+			}
+			const name = childTitle(child) || resolveWidgetTitle({ widgetId: child.type, content: child.content }, this.availableWidgets)
+			if (await this.askRemoval({ kind: 'widget', name })) {
+				await this.changeChild(ownerId, key, removeChildIn)
+			}
+		},
+
+		/**
 		 * REQ-WDG-050: Duplicate or Remove in a child's edit menu changes the
 		 * content of the widget on the dashboard that holds it, in the draft.
 		 *
@@ -4171,9 +4262,11 @@ export default {
 		},
 
 		/**
-		 * Remove a placement from the active dashboard.
+		 * Remove a placement from the active dashboard, after asking (board
+		 * LpWidgetVerwijderen).
 		 *
 		 * @param {number|string} placementId Id of the placement to remove.
+		 * @return {Promise<boolean|undefined>} True when it was removed.
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async removeWidget(placementId) {
@@ -4197,7 +4290,11 @@ export default {
 				)
 				return
 			}
+			if (!(await this.askRemoval(this.removalSubject(placement)))) {
+				return false
+			}
 			await this.removeWidgetFromDashboard(placementId)
+			return true
 		},
 
 		/**
@@ -4246,8 +4343,7 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		async deleteWidget() {
-			if (this.editingPlacement?.id) {
-				await this.removeWidget(this.editingPlacement.id)
+			if (this.editingPlacement?.id && await this.removeWidget(this.editingPlacement.id)) {
 				this.closeStyleEditor()
 			}
 		},
@@ -4326,7 +4422,9 @@ export default {
 				return
 			}
 			if (target.remove === true) {
-				await this.writeGroupContent(container, withGroupTileRemoved(container.content, target.index))
+				if (await this.askRemoval({ kind: 'tile', name: childTitle(child) })) {
+					await this.writeGroupContent(container, withGroupTileRemoved(container.content, target.index))
+				}
 				return
 			}
 			if (!(await this.enterEditMode())) {
@@ -4593,6 +4691,9 @@ export default {
 		/** @spec openspec/specs/dashboards/spec.md */
 		async deleteTile() {
 			if (this.editingGroupTile) {
+				if (!(await this.askRemoval({ kind: 'tile', name: this.editingTile?.title || '' }))) {
+					return
+				}
 				const container = this.editingGroup
 				const content = container ? withGroupTileRemoved(container.content, this.editingGroupTile.index) : null
 				if (await this.writeGroupContent(container, content)) {
@@ -4600,8 +4701,7 @@ export default {
 				}
 				return
 			}
-			if (this.editingTile?.id) {
-				await this.removeWidget(this.editingTile.id)
+			if (this.editingTile?.id && await this.removeWidget(this.editingTile.id)) {
 				this.closeTileEditor()
 			}
 		},

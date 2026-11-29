@@ -18,6 +18,7 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@conduction/nextcloud-vue', () => ({
 	NcButton: { name: 'NcButton', props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { name: 'NcTextField', props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
+	CnTranslatableTextField: { name: 'CnTranslatableTextField', props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
 	CnConfirmDialog: { name: 'CnConfirmDialog', props: ['message'], emits: ['confirm', 'close'], template: '<div class="confirm">{{ message }}<button class="yes" @click="$emit(\'confirm\')" /></div>' },
 }))
 

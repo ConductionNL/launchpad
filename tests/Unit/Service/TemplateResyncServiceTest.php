@@ -39,6 +39,8 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DashboardVersionService;
+use OCA\LaunchPad\Db\DashboardVersion;
+use OCA\LaunchPad\Service\DashboardPublicationService;
 use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\ResyncFollowUps;
 use OCA\LaunchPad\Service\TemplateResyncService;
@@ -590,7 +592,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-version-change-notes/specs/dashboard-versioning/spec.md#requirement-a-template-update-is-noted-as-such-req-versui-005
 	 */
-	private function serviceWithVersions(DashboardVersionService $versions, ?IL10N $l10n=null): TemplateResyncService {
+	private function serviceWithVersions(DashboardVersionService $versions, ?IL10N $l10n=null, ?DashboardPublicationService $publication=null): TemplateResyncService {
 		return new TemplateResyncService(
 			stores: new ResyncStores(
 				dashboardMapper: $this->dashboardMapper,
@@ -604,7 +606,8 @@ class TemplateResyncServiceTest extends TestCase {
 			followUps: new ResyncFollowUps(
 				personalLayers: $this->personalLayers,
 				l10n: ($l10n ?? $this->englishL10n()),
-				versions: $versions
+				versions: $versions,
+				publication: $publication
 			)
 		);
 	}
@@ -664,6 +667,75 @@ class TemplateResyncServiceTest extends TestCase {
 		$result = $this->mergeTemplateOne(service: $this->serviceWithVersions(versions: $versions));
 
 		$this->assertSame(expected: 1, actual: $result['affectedCount']);
+	}
+
+	/**
+	 * A re-sync leaves the copy's new version a draft: the publication service
+	 * hears the save without the request to publish.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 */
+	public function testAReSyncWritesADraftOnTheCopy(): void {
+		$copy        = $this->oneChangedCopy();
+		$version     = new DashboardVersion();
+		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->method('captureSnapshot')->willReturn($version);
+		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', false);
+
+		$result = $this->mergeTemplateOne(service: $this->serviceWithVersions(versions: $versions, publication: $publication));
+
+		$this->assertFalse($result['publishCopies']);
+	}
+
+	/**
+	 * "Publish all copies" publishes the copy's new version, stamped with the administrator.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 */
+	public function testPublishAllCopiesPublishesEachCopy(): void {
+		$copy        = $this->oneChangedCopy();
+		$version     = new DashboardVersion();
+		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->method('captureSnapshot')->willReturn($version);
+		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
+
+		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->applyResync(
+			templateId: 1,
+			strategy: TemplateResyncService::STRATEGY_MERGE,
+			actingAdminId: 'admin1',
+			publishCopies: true
+		);
+
+		$this->assertTrue($result['publishCopies']);
+	}
+
+	/**
+	 * A dry run publishes nothing, even when asked to publish all copies.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 */
+	public function testADryRunPublishesNothing(): void {
+		$this->oneChangedCopy();
+		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->expects($this->never())->method('captureSnapshot');
+		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication->expects($this->never())->method('afterSave');
+
+		$this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
+			templateId: 1,
+			strategy: TemplateResyncService::STRATEGY_MERGE,
+			dryRun: true,
+			actingAdminId: 'admin1',
+			publishCopies: true
+		);
 	}
 
 	/**
@@ -1023,7 +1095,7 @@ class TemplateResyncServiceTest extends TestCase {
 
 		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
 
-		$this->assertSame(['templateId', 'strategy', 'dryRun', 'async', 'totalCopies', 'affectedCount', 'copies'], array_keys($result));
+		$this->assertSame(['templateId', 'strategy', 'dryRun', 'async', 'totalCopies', 'affectedCount', 'publishCopies', 'copies'], array_keys($result));
 		$this->assertSame([1, TemplateResyncService::STRATEGY_MERGE, false, false, 3, 1], array_slice(array_values($result), 0, 6));
 		$this->assertSame([101, 102, 103], array_map(static fn (array $c) => $c['dashboardId'], $result['copies']));
 		$this->assertTrue($this->findCopyReport($result['copies'], 101)['applied']);

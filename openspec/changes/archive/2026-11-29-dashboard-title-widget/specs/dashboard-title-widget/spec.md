@@ -9,8 +9,8 @@ subline under it, inside the dashboard grid at its own grid position (board `lau
 SHALL have no title text of its own: it SHALL show the dashboard's name and description in the reader's language
 (dashboard-language-content REQ-LANGUI-002), and renaming SHALL stay in Dashboard settings. The widget SHALL draw no
 card: its text SHALL sit on the page ground like the greeting row on `launchpad/LpVandaag`. Its content SHALL be
-`{type: 'title', content: {subline: 'greeting' | 'description' | 'none', greeting: bool, showDate: bool, showWeek: bool}}`,
-with `greeting` and the three switches true by default.
+`{subline: 'greeting' | 'description' | 'none', greeting: bool, showDate: bool, showWeek: bool}`, with subline
+`greeting` and the three switches true by default.
 
 #### Scenario: The title renders in the grid
 
@@ -29,10 +29,11 @@ with `greeting` and the three switches true by default.
 
 Every dashboard SHALL have exactly one title placement. Every path that creates a dashboard (user create, bootstrap,
 template copy, fork, showcase import, demo load) SHALL add it at x 0, y 0, the dashboard's column count wide and 2
-high when the source carries none, moving the other placements down by 2. The widget picker SHALL NOT list the type;
-`POST /api/dashboard/{id}/widgets` with `widgetId: title` SHALL answer 409 when the dashboard has one. When a
-dashboard reaches the renderer without one (an old version snapshot), the reader SHALL add one in memory at the top
-and the next Save SHALL persist it.
+high when the source carries none, moving the other placements down by 2; a greeting header on the page ground in
+the source SHALL become the title in place instead (as REQ-TTL-008). The widget picker SHALL NOT list the type;
+`POST /api/dashboard/{id}/widgets` with `widgetId: title` SHALL answer 409 when the dashboard has one. Restoring a
+version from before the title widget SHALL add one the same way. When a dashboard reaches the page without one, the
+page SHALL show one in memory at the top outside edit mode, until the repair step (REQ-TTL-008) stores it.
 
 #### Scenario: A new dashboard gets its title
 
@@ -47,6 +48,7 @@ and the next Save SHALL persist it.
 - **THEN** the API answers 409 and the dashboard still has one title widget
 
 #### Scenario: A showcase without a title gets one on import
+@e2e exclude installing a showcase on the shared test instance adds a dashboard for every user there; the move down by 2 on import is asserted by tests/Unit/Service/TitlePlacementServiceTest.php::testAShowcaseWithoutTitleMovesItsWidgetsDownByTwo
 
 - **GIVEN** the showcase zip gemeente-duin whose dashboard has tiles at row 0 and a calendar at row 4 and no title
 - **WHEN** an administrator imports it
@@ -74,6 +76,7 @@ duplicating is not, and the widget SHALL carry the `Vast` pill (permissions REQ-
 - **THEN** the system answers 409 and the placement still exists
 
 #### Scenario: Hide for me skips the title
+@e2e exclude needs a second account on a group dashboard of the shared instance; asserted by tests/Unit/Service/ConditionalServiceRenderTest.php::testTheTitleIsNeverHidden, the personal layer's compulsory rule (PersonalLayerService::isCompulsory) and src/components/__tests__/WidgetWrapper.compulsory.spec.js
 
 - **GIVEN** a member on a group dashboard
 - **WHEN** she opens the hide action on the title widget
@@ -108,12 +111,14 @@ do, "opent als eerste", last changed), or `none`. The window SHALL say that the 
 where to change it. The window SHALL be the widget's only setting.
 
 #### Scenario: Greeting mode without the week
+@e2e exclude the text depends on the clock of the run; asserted with a fixed moment by src/utils/__tests__/titleWidget.spec.js and tests/Unit/Service/FirstPaintMetaTest.php::testTheTitleSubline
 
 - **GIVEN** the title widget in greeting mode with Weeknummer switched off
 - **WHEN** Pieter opens the dashboard on Tuesday 24 November 2026 at 09:10
 - **THEN** the subline reads "Goedemorgen, Pieter · dinsdag 24 november 2026"
 
 #### Scenario: Description mode on a group dashboard
+@e2e exclude needs a view-only member of a group dashboard on the shared instance; asserted by src/utils/__tests__/titleWidget.spec.js (the group, view-only and last-change line) and tests/Unit/Service/FirstPaintMetaTest.php::testTheTitleSubline
 
 - **GIVEN** the group dashboard "Managementinformatie" of Bedrijfsvoering with the description "Cijfers van deze maand", view-only for Pieter, last changed today at 10:45, title in description mode
 - **WHEN** Pieter opens it
@@ -154,15 +159,15 @@ row, so there the grid starts at the top.
 
 ### Requirement: Existing dashboards get the title widget on upgrade (REQ-TTL-008)
 
-A repair step SHALL run once per instance over every dashboard and template. A header placement whose
-`content.content.ground` is true SHALL become the title placement in greeting mode with the header's greeting, date
+A repair step SHALL run on every upgrade over every dashboard and template. A header placement whose
+`content.ground` is true SHALL become the title placement in greeting mode with the header's greeting, date
 and week switches, keeping its position and size. Every other dashboard SHALL get a title placement at x 0, y 0, the
-dashboard's column count wide and 2 high in description mode, and every other placement SHALL move down by 2, in
-every language variant's widget tree. The step SHALL skip a dashboard that already has a title placement, SHALL write
+dashboard's column count wide and 2 high in description mode, and every other placement SHALL move down by 2 (one
+tree for every language, widget-texts-per-language). The step SHALL skip a dashboard that already has a title placement, SHALL write
 no version, and SHALL leave the page looking as it did before the upgrade until someone moves the widget.
 
 #### Scenario: The start page keeps its greeting row
-@e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test; the conversion, the move down by 2, the two language variants and idempotence are asserted by tests/Unit/Repair/MoveTitleIntoGridTest.php
+@e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test; the conversion, the move down by 2 and idempotence are asserted by tests/Unit/Repair/MoveTitleIntoGridTest.php
 
 - **GIVEN** Pieter's start page whose first placement is a header with `ground: true`, `greeting: true`, `showWeek: true` at `(0, 0, 6, 2)`
 - **WHEN** the repair step runs
@@ -171,9 +176,9 @@ no version, and SHALL leave the page looking as it did before the upgrade until 
 #### Scenario: A plain dashboard moves down by two
 @e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test; asserted by tests/Unit/Repair/MoveTitleIntoGridTest.php
 
-- **GIVEN** Marieke's "Projecten" with widgets at rows 0 and 4 and no header, in Dutch and English variants
+- **GIVEN** Marieke's "Projecten" with widgets at rows 0 and 4 and no header
 - **WHEN** the repair step runs
-- **THEN** both variants have a `title` widget at `(0, 0, 12, 2)` in description mode and the widgets at rows 2 and 6
+- **THEN** it has a `title` widget at `(0, 0, 12, 2)` in description mode and the widgets at rows 2 and 6
 
 #### Scenario: A second run changes nothing
 @e2e exclude a repair step runs only on upgrade; asserted by tests/Unit/Repair/MoveTitleIntoGridTest.php

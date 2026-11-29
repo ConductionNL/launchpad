@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Σταθερό",
+        "Configure": "Ρύθμιση",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Σταθερό γραφικό στοιχείο: κάθε πίνακας έχει ακριβώς έναν τίτλο. Δεν μπορεί να αφαιρεθεί ούτε να διπλασιαστεί.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Ο τίτλος ανήκει στον πίνακα. Μπορείτε να τον μετακινήσετε και να αλλάξετε το μέγεθός του, όχι να τον αφαιρέσετε ή να τον αντιγράψετε.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Ο τίτλος είναι το όνομα του πίνακα, στη γλώσσα του αναγνώστη. Τον αλλάζετε στις ρυθμίσεις του πίνακα.",
+        "Under the title": "Κάτω από τον τίτλο",
+        "Greeting, date and week": "Χαιρετισμός, ημερομηνία και εβδομάδα",
+        "Description, kind of dashboard and last change": "Περιγραφή, είδος πίνακα και τελευταία αλλαγή",
+        "Greeting with first name": "Χαιρετισμός με το μικρό όνομα",
+        "Week number": "Αριθμός εβδομάδας",
+        "Good morning, {name}": "Καλημέρα, {name}",
+        "Good morning": "Καλημέρα",
+        "Good afternoon, {name}": "Καλό απόγευμα, {name}",
+        "Good afternoon": "Καλό απόγευμα",
+        "Good evening, {name}": "Καλησπέρα, {name}",
+        "Good evening": "Καλησπέρα",
+        "week {number}": "εβδομάδα {number}",
         "{widget} goes here": "Το {widget} μπαίνει εδώ",
         "Column {column}, row {row} · {width} wide, {height} high": "Στήλη {column}, γραμμή {row} · πλάτος {width}, ύψος {height}",
         "widgets below move down": "τα γραφικά στοιχεία από κάτω μετακινούνται προς τα κάτω",
@@ -2035,6 +2052,18 @@
         "Version {number} of {total}": "Έκδοση {number} από {total}",
         "This version could not be opened.": "Δεν ήταν δυνατό το άνοιγμα αυτής της έκδοσης.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Η έκδοση {number} επαναφέρθηκε ως πρόχειρη. Δημοσιεύστε την πρόχειρη έκδοση για να τη δείξετε στους συναδέλφους.",
-        "read-only": "μόνο για ανάγνωση"
+        "read-only": "μόνο για ανάγνωση",
+        "Publish all copies": "Δημοσίευση όλων των αντιγράφων",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Οι συνάδελφοι βλέπουν αμέσως την ενημέρωση. Διαφορετικά κάθε αντίγραφο παίρνει ένα πρόχειρο που δημοσιεύει ο κάτοχός του.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Οι αναγνώστες βλέπουν τον πίνακα ελέγχου στη γλώσσα του Nextcloud τους. Αν ένα κείμενο δεν υπάρχει σε αυτή τη γλώσσα, βλέπουν την κύρια γλώσσα. Τα κείμενα των γραφικών στοιχείων τα μεταφράζεις στο παράθυρο κάθε στοιχείου.",
+        "Primary language": "Κύρια γλώσσα",
+        "Make primary language": "Ορισμός ως κύρια γλώσσα",
+        "Remove language": "Αφαίρεση γλώσσας",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Η αφαίρεση διαγράφει επίσης τα κείμενα των γραφικών στοιχείων στα {language}, μετά από επιβεβαίωση.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Μια νέα γλώσσα ξεκινά κενή: οι αναγνώστες σε αυτή τη γλώσσα βλέπουν την κύρια γλώσσα μέχρι να συμπληρώσεις τα κείμενα.",
+        "Remove {language}?": "Αφαίρεση {language};",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Το όνομα, η περιγραφή και όλα τα κείμενα των γραφικών στοιχείων στα {language} αυτού του πίνακα αφαιρούνται. Οι αναγνώστες στα {language} βλέπουν στη συνέχεια την κύρια γλώσσα.",
+        "All {total} widget texts filled": "Συμπληρώθηκαν και τα {total} κείμενα γραφικών στοιχείων",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} από {total} κείμενα γραφικών στοιχείων, {missing} εμφανίζονται στα {primary}"
     }
 }

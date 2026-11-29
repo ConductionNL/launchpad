@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fix",
+        "Configure": "Configurează",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Widget fix: fiecare tablou de bord are exact un titlu. Nu poate fi eliminat sau dublat.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Titlul aparține tabloului de bord. Îl poți muta și redimensiona, dar nu elimina sau duplica.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Titlul este numele tabloului de bord, în limba cititorului. Îl schimbi în setările tabloului de bord.",
+        "Under the title": "Sub titlu",
+        "Greeting, date and week": "Salut, dată și săptămână",
+        "Description, kind of dashboard and last change": "Descriere, tipul tabloului de bord și ultima modificare",
+        "Greeting with first name": "Salut cu prenumele",
+        "Week number": "Numărul săptămânii",
+        "Good morning, {name}": "Bună dimineața, {name}",
+        "Good morning": "Bună dimineața",
+        "Good afternoon, {name}": "Bună ziua, {name}",
+        "Good afternoon": "Bună ziua",
+        "Good evening, {name}": "Bună seara, {name}",
+        "Good evening": "Bună seara",
+        "week {number}": "săptămâna {number}",
         "{widget} goes here": "{widget} vine aici",
         "Column {column}, row {row} · {width} wide, {height} high": "Coloana {column}, rândul {row} · {width} lățime, {height} înălțime",
         "widgets below move down": "widgeturile de dedesubt coboară",
@@ -2038,6 +2055,18 @@
         "Version {number} of {total}": "Versiunea {number} din {total}",
         "This version could not be opened.": "Această versiune nu a putut fi deschisă.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versiunea {number} a fost restaurată ca ciornă. Publică ciorna pentru a o arăta colegilor.",
-        "read-only": "doar citire"
+        "read-only": "doar citire",
+        "Publish all copies": "Publică toate copiile",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colegii văd actualizarea imediat. Altfel, fiecare copie primește o ciornă pe care o publică proprietarul ei.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Cititorii văd tabloul de bord în limba Nextcloud-ului lor. Dacă un text nu există în acea limbă, văd limba principală. Textele widgeturilor se traduc în fereastra fiecărui widget.",
+        "Primary language": "Limba principală",
+        "Make primary language": "Fă limba principală",
+        "Remove language": "Elimină limba",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Eliminarea șterge și textele widgeturilor în {language}, după o confirmare.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "O limbă nouă începe goală: cititorii în acea limbă văd limba principală până când completezi textele.",
+        "Remove {language}?": "Elimini {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Numele, descrierea și toate textele widgeturilor în {language} ale acestui tablou de bord sunt eliminate. Cititorii în {language} văd apoi limba principală.",
+        "All {total} widget texts filled": "Toate cele {total} texte ale widgeturilor sunt completate",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} din {total} texte ale widgeturilor, {missing} revin la {primary}"
     }
 }

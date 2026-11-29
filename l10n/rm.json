@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fix",
+        "Configure": "Configurar",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Widget fix: mintga dashboard ha exactamain in titel. El na po betg vegnir allontanà u dublegià.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Il titel tutga tar il dashboard. Ti pos al spustar e midar sia grondezza, ma betg al allontanar u dublegiar.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Il titel è il num dal dashboard en la lingua dal lectur. Ti al midas en las configuraziuns dal dashboard.",
+        "Under the title": "Sut il titel",
+        "Greeting, date and week": "Salid, data ed emna",
+        "Description, kind of dashboard and last change": "Descripziun, gener da dashboard e l'ultima midada",
+        "Greeting with first name": "Salid cun il prenum",
+        "Week number": "Numer da l'emna",
+        "Good morning, {name}": "Bun di, {name}",
+        "Good morning": "Bun di",
+        "Good afternoon, {name}": "Buna saira, {name}",
+        "Good afternoon": "Buna saira",
+        "Good evening, {name}": "Buna saira, {name}",
+        "Good evening": "Buna saira",
+        "week {number}": "emna {number}",
         "{widget} goes here": "{widget} vegn qua",
         "Column {column}, row {row} · {width} wide, {height} high": "Colonna {column}, lingia {row} · {width} lad, {height} aut",
         "widgets below move down": "ils widgets sutvart sa spostan engiu",
@@ -2035,6 +2052,18 @@
         "Version {number} of {total}": "Versiun {number} da {total}",
         "This version could not be opened.": "Questa versiun n’ha betg pudì vegnir averta.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "La versiun {number} è vegnida restaurada sco concept. Publitgescha il concept, per ch’ils collegas til vesian.",
-        "read-only": "be per leger"
+        "read-only": "be per leger",
+        "Publish all copies": "Publitgar tut las copias",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Collegas vesan l'actualisaziun immediatamain. Uschiglio retschaiva mintga copia in sboz che ses possessur publitgescha.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Las lecturas e lecturs vesan il tabla da bord en la lingua da lur Nextcloud. Sch'in text n'è betg en quella lingua, vesan els la lingua principala. Ils texts dals widgets translateschas ti en la fanestra da mintga widget.",
+        "Primary language": "Lingua principala",
+        "Make primary language": "Far lingua principala",
+        "Remove language": "Allontanar la lingua",
+        "Removing also removes the {language} widget texts, after a confirmation.": "L'allontanament stizza er ils texts dals widgets en {language}, suenter ina conferma.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Ina nova lingua cumenza vida: las lecturas e lecturs en quella lingua vesan la lingua principala fin che ti emplenas ils texts.",
+        "Remove {language}?": "Allontanar {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Il num, la descripziun e tut ils texts dals widgets en {language} da quest tabla da bord vegnan allontanads. Las lecturas e lecturs en {language} vesan lura la lingua principala.",
+        "All {total} widget texts filled": "Tut ils {total} texts dals widgets emplenids",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} da {total} texts dals widgets, {missing} returnan a {primary}"
     }
 }

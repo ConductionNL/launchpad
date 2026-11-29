@@ -92,7 +92,7 @@
 		"emitted": 1
 	},
 	"iframe | check | https | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -104,7 +104,7 @@
 		"emitted": 1
 	},
 	"iframe | check | https | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -116,7 +116,7 @@
 		"emitted": 1
 	},
 	"iframe | check | https | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -132,7 +132,7 @@
 		"emitted": 1
 	},
 	"iframe | check | http upper case | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -144,7 +144,7 @@
 		"emitted": 1
 	},
 	"iframe | check | http upper case | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -156,7 +156,7 @@
 		"emitted": 1
 	},
 	"iframe | check | http upper case | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -172,7 +172,7 @@
 		"emitted": 1
 	},
 	"iframe | check | padded | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -184,7 +184,7 @@
 		"emitted": 1
 	},
 	"iframe | check | padded | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -196,7 +196,7 @@
 		"emitted": 1
 	},
 	"iframe | check | padded | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -212,7 +212,7 @@
 		"emitted": 1
 	},
 	"iframe | check | scheme only | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -224,7 +224,7 @@
 		"emitted": 1
 	},
 	"iframe | check | scheme only | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -255,7 +255,7 @@
 		"emitted": 1
 	},
 	"iframe | check | no scheme | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -267,7 +267,7 @@
 		"emitted": 1
 	},
 	"iframe | check | no scheme | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -298,7 +298,7 @@
 		"emitted": 1
 	},
 	"iframe | check | javascript | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -310,7 +310,7 @@
 		"emitted": 1
 	},
 	"iframe | check | javascript | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -322,7 +322,7 @@
 		"emitted": 1
 	},
 	"iframe | check | javascript | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -341,7 +341,7 @@
 		"emitted": 1
 	},
 	"iframe | check | data | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -353,7 +353,7 @@
 		"emitted": 1
 	},
 	"iframe | check | data | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -365,7 +365,7 @@
 		"emitted": 1
 	},
 	"iframe | check | data | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -384,7 +384,7 @@
 		"emitted": 1
 	},
 	"iframe | check | ftp | host not allowed": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -396,7 +396,7 @@
 		"emitted": 1
 	},
 	"iframe | check | ftp | both errors": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -408,7 +408,7 @@
 		"emitted": 1
 	},
 	"iframe | check | ftp | valid missing": {
-		"error": "t:The host {host} is not on the allow-list.",
+		"error": "",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -427,7 +427,7 @@
 		"emitted": 1
 	},
 	"iframe | check | protocol relative | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -439,7 +439,7 @@
 		"emitted": 1
 	},
 	"iframe | check | protocol relative | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": false,
 		"calls": 1,
 		"emitted": 1
@@ -556,7 +556,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | https | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -568,7 +568,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | https | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -596,7 +596,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | http upper case | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -608,7 +608,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | http upper case | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -636,7 +636,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | padded | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -648,7 +648,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | padded | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -676,7 +676,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | scheme only | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -688,7 +688,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | scheme only | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -719,7 +719,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | no scheme | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -731,7 +731,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | no scheme | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -762,7 +762,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | javascript | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -774,7 +774,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | javascript | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -805,7 +805,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | data | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -817,7 +817,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | data | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -848,7 +848,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | ftp | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -860,7 +860,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | ftp | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -891,7 +891,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | protocol relative | host not allowed": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0
@@ -903,7 +903,7 @@
 		"emitted": 0
 	},
 	"live tile url | check | protocol relative | both errors": {
-		"error": "t:This host is not on the allow-list.",
+		"error": "t:{sentence}. {line}.",
 		"checked": "(none)",
 		"calls": 1,
 		"emitted": 0

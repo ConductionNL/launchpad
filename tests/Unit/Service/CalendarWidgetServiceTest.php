@@ -587,7 +587,11 @@ class CalendarWidgetServiceTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['events' => [], 'failures' => ['external: not in allow-list https://cal.example/a.ics']],
+			[
+				'events'   => [],
+				'failures' => ['external: not in allow-list https://cal.example/a.ics'],
+				'blocked'  => [['host' => 'cal.example', 'reason' => 'blocked-list']],
+			],
 			$service->fetchExternalIcsEvents(urls: ['https://cal.example/a.ics'], from: '2026-05-01T00:00:00Z', to: '2026-05-31T23:59:59Z')
 		);
 		$this->assertSame(['Calendar widget URL not in allow-list: https://cal.example/a.ics'], $infos);

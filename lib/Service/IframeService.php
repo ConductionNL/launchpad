@@ -122,8 +122,9 @@ class IframeService {
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
-		if ($this->isHostAllowed(url: $url) === false) {
-			return ['framable' => false, 'reason' => 'host_not_allowed'];
+		$listRefusal = $this->refusalOf(url: $url);
+		if ($listRefusal !== null) {
+			return ['framable' => false, 'reason' => $listRefusal];
 		}
 
 		// The probe is a server-side request: under Allow all an unlisted
@@ -303,6 +304,29 @@ class IframeService {
 
 		return false;
 	}//end isHostAllowed()
+
+	/**
+	 * Why the mode and the list refuse to embed a URL (REQ-ASET-023), or
+	 * null when they allow it: `blocked-none` under Allow none, otherwise
+	 * `blocked-list`.
+	 *
+	 * @param string $url The candidate embed URL.
+	 *
+	 * @return string|null `blocked-none`, `blocked-list`, or null.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	public function refusalOf(string $url): ?string {
+		if ($this->isHostAllowed(url: $url) === true) {
+			return null;
+		}
+
+		if ($this->sitesMode() === AllowedSitesService::MODE_NONE) {
+			return AllowedSitesService::REASON_SITES_NONE;
+		}
+
+		return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
+	}//end refusalOf()
 
 	/**
 	 * The full admin-configured allow-list, decoded and normalised. Empty

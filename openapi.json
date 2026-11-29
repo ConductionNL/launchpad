@@ -4775,6 +4775,10 @@
                                     "dryRun": {
                                         "type": "boolean",
                                         "description": "When true (default), report without mutating."
+                                    },
+                                    "publishCopies": {
+                                        "type": "boolean",
+                                        "description": "Whether every changed copy publishes its new version (\"Publish all copies\")."
                                     }
                                 }
                             }

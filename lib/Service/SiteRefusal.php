@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 /**
- * Allow none refuses everything (`sites_none`); a listed host passes under
+ * Allow none refuses everything (`blocked-none`); a listed host passes under
  * Only this list and Allow all; under Allow all any other `https` URL
  * passes here (the server-side address check is the caller's); everything
- * else is `host_not_allowed`.
+ * else is `blocked-list`.
  *
  * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
  */
@@ -39,7 +39,7 @@ final class SiteRefusal {
 	 * @param string $url    The URL.
 	 * @param bool   $listed Whether its host is on a list for the purpose.
 	 *
-	 * @return string|null `sites_none`, `host_not_allowed`, or null.
+	 * @return string|null `blocked-none`, `blocked-list`, or null.
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022

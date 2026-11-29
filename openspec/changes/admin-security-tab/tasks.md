@@ -22,7 +22,7 @@ the tabs of `admin-sections-one-pattern`.
       fresh install, which gives the same defaults D2 asks for; `GET`/`PUT /api/admin/allowed-sites` carry `mode`
       and `GET /api/admin/settings` returns `allowedSitesMode`; the card's radios, the table in list mode only and
       one Save. Left: the Playwright mode switch, nightly.)
-- [ ] 3. Egress guard (REQ-ASET-022): `UrlSafetyValidator` as the one guard for every server-side request to an
+- [x] 3. Egress guard (REQ-ASET-022): `UrlSafetyValidator` as the one guard for every server-side request to an
       author-entered address, every resolved address checked, connection pinned, redirects re-checked, the
       `allowed_sites_reach_private` escape hatch. Verify: PHPUnit with a stub resolver for each refused range, for a
       host with one public and one private address, for a redirect to a private address, and for the escape hatch.
@@ -35,24 +35,33 @@ the tabs of `admin-sections-one-pattern`.
       shares its rule for what is public. Part 2: the framability probe runs the guard in every mode and follows no
       redirect. Not done: services to discover, which REQ-TILE-044 and the board draw on `localhost` on purpose, so
       the guard would break them; that needs a spec decision. The refusal `reason` travels as the older codes, which
-      the frontend maps onto the three reasons.)
+      the frontend maps onto the three reasons. Part 3, decision 29 Nov: services to discover ask through the same
+      guarded GET, and the guard exempts exactly the addresses on the administrator's list, so an address that is not
+      on it is refused before a request is sent; the exemption is in REQ-ASET-022.)
 - [x] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
       in `none`, never `*`, Launchpad pages only; External image hosts card gone, the image-hosts routes as an alias of
       the Embed list. Verify: PHPUnit on the listener per mode; Playwright reads the CSP header of a dashboard page.
       (launchpad#2722: the External image hosts card and its API helpers are gone; the image hosts were merged into
       the allowed websites with purpose Embed by the repair step of `allowed-websites-list`. This PR, from
       launchpad#2680: `CspListener` adds `https:` to `frame-src` and `img-src` under Allow all and no host under Allow
-      none, PHPUnit per mode. Left: `/api/admin/image-hosts` as an alias of the Embed list; the route still serves
-      the old key for one release.)
-- [ ] 5. Widget-side message (REQ-ASET-023, REQ-IFRAME-002): the three reasons in the error payloads of the embedded
+      none, PHPUnit per mode. Then `GET`/`PUT /api/admin/image-hosts` became the alias of the Embed list:
+      `ImageHostService::setEmbedHosts()` replaces the Embed hosts and keeps Fetch, and an entry with a scheme, path,
+      port or space is refused with 400 naming it.)
+- [x] 5. Widget-side message (REQ-ASET-023, REQ-IFRAME-002): the three reasons in the error payloads of the embedded
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`
       mode and reads the sentence.
       (Part 1, frontend: `blockedReason()` / `blockedMessage()` in `src/utils/allowedSites.js` hold the three texts and
       read `reason` or the older codes `host_not_allowed`, `sites_none`, `private_address`; the embedded page widget
       renders the sentence and the Security line, and the embedded page form, the live tile form and the tile health
-      ping field show them at save time. Left: `reason` in the server's error payloads, and the calendar, news, image
-      and live tile render paths.)
+      ping field show them at save time. Part 2: the server sends the three codes: the refusal constants are
+      `blocked-none`, `blocked-list` and `blocked-private`, the framability probe answers them as `reason`, and the
+      embedded page, live tile and health ping validation answers carry `reason` next to their `errors`. Render
+      paths: a live tile on a refused website answers `{reason, host}` without a value and shows the sentence; the
+      calendar and news answers list each refused feed under `blocked` (`BlockedSiteReason`), and the widgets show
+      one sentence per feed; an image the page's `img-src` refuses says why through `ImageHost`, from the
+      `imageSites` initial state of the workspace (public share, kiosk and embed pages keep the image's own
+      fallback). All through `BlockedSiteNotice.vue`. The Playwright run on a blocked host is nightly.)
 - [ ] 6. Translations of every string of the board and the three messages (en, nl, every shipped locale).
 - [ ] 7. Pixel pass of `#security` against `LpBeheerBeveiliging` and of `#general` and `#controls` against their
       boards, then archive and sync the deltas into `admin-settings`, `iframe-embed-widget`, `image-widget` and

@@ -44,6 +44,7 @@ function makeHost(state = {}) {
 		updateWidgetPlacement: vi.fn().mockResolvedValue({}),
 		removeWidget: vi.fn(),
 		removeWidgetFromDashboard: vi.fn().mockResolvedValue(undefined),
+		askRemoval: vi.fn().mockResolvedValue(true),
 	}
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		if (!(name in host)) {
@@ -125,6 +126,17 @@ describe('Views — a tile in a group', () => {
 		await host.openGroupTileEditor({ containerId: 41, index: 1, remove: true })
 		expect(host.updateWidgetPlacement.mock.calls[1][1].content.placements).toEqual([bookmark])
 		expect(host.isTileEditorOpen).toBe(false)
+		expect(host.askRemoval).toHaveBeenLastCalledWith({ kind: 'tile', name: 'Case system' })
+	})
+
+	it('keeps a group tile when the removal question is answered Cancel', async () => {
+		const host = makeHost()
+		host.askRemoval.mockResolvedValue(false)
+		await host.openGroupTileEditor({ containerId: 41, index: 1, remove: true })
+		await host.openGroupTileEditor({ containerId: 41, index: 1 })
+		await host.deleteTile()
+		expect(host.updateWidgetPlacement).not.toHaveBeenCalled()
+		expect(host.isTileEditorOpen).toBe(true)
 	})
 
 	it('keeps the form open and says so when the group cannot be saved', async () => {

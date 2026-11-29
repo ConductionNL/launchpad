@@ -132,7 +132,7 @@
 					v-for="(field, index) in mapping"
 					:key="index"
 					class="live-tile-widget-form__mapping-row">
-					<NcTextField
+					<CnTranslatableTextField
 						:modelValue="field.label"
 						:label="t('launchpad', 'Field label')"
 						@update:modelValue="updateMapping(index, 'label', $event)" />
@@ -164,7 +164,7 @@
 		</template>
 
 		<div class="live-tile-widget-form__row">
-			<NcTextField
+			<CnTranslatableTextField
 				:modelValue="unit"
 				:label="t('launchpad', 'Unit (optional)')"
 				@update:modelValue="onUnitChange" />
@@ -182,7 +182,7 @@
 			<legend class="live-tile-widget-form__legend">
 				{{ t('launchpad', 'Formatting') }}
 			</legend>
-			<NcTextField
+			<CnTranslatableTextField
 				:modelValue="label"
 				:label="t('launchpad', 'Title')"
 				:placeholder="t('launchpad', 'e.g. Open tickets')"
@@ -258,6 +258,8 @@
 </template>
 
 <script>
+import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
@@ -321,7 +323,7 @@ function mappingRows(stored) {
 		return []
 	}
 	return stored.slice(0, MAX_FIELDS).map((field) => ({
-		label: typeof field?.label === 'string' ? field.label : '',
+		label: asWidgetText(field?.label),
 		path: typeof field?.path === 'string' ? field.path : '',
 		role: ['title', 'link', 'date', 'field'].includes(field?.role) ? field.role : 'field',
 	}))
@@ -374,6 +376,7 @@ export default {
 	name: 'LiveTileWidgetForm',
 
 	components: {
+		CnTranslatableTextField,
 		NcButton,
 		NcTextField,
 		NcSelect,

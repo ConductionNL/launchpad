@@ -926,7 +926,11 @@
 				"name": "Mine",
 				"isOwner": false,
 				"sharedBy": "bob",
-				"hasVariants": true
+				"hasVariants": true,
+				"languages": {
+					"primary": "",
+					"available": []
+				}
 			},
 			"widgetPlacements": [
 				{
@@ -970,7 +974,11 @@
 				"id": 3,
 				"isOwner": true,
 				"sharedBy": null,
-				"hasVariants": false
+				"hasVariants": false,
+				"languages": {
+					"primary": "",
+					"available": []
+				}
 			},
 			"widgetPlacements": [],
 			"quota": {
@@ -1024,7 +1032,11 @@
 			"activeDashboard": {
 				"isOwner": true,
 				"sharedBy": null,
-				"hasVariants": false
+				"hasVariants": false,
+				"languages": {
+					"primary": "",
+					"available": []
+				}
 			},
 			"widgetPlacements": [],
 			"quota": {
@@ -1058,7 +1070,11 @@
 				"id": 8,
 				"isOwner": true,
 				"sharedBy": null,
-				"hasVariants": false
+				"hasVariants": false,
+				"languages": {
+					"primary": "",
+					"available": []
+				}
 			},
 			"widgetPlacements": [],
 			"quota": {

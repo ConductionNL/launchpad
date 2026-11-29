@@ -145,6 +145,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/PublicDashboardGrid.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/PublicDashboardGrid.vue | embedContext": {
 		"type": "Object",
 		"required": false,

@@ -158,6 +158,10 @@ export default {
 		NcCheckboxRadioSwitch,
 	},
 
+	inject: {
+		knownGroups: { from: 'allGroups', default: () => [] },
+	},
+
 	data() {
 		return {
 			loading: true,
@@ -316,9 +320,9 @@ export default {
 		},
 
 		/**
-		 * Human-readable column heading. Real group IDs are shown verbatim;
-		 * the `@all` sentinel gets a label an admin can actually reason
-		 * about.
+		 * Human-readable column heading: a group's display name (REQ-ADM-037,
+		 * names instead of ids), its id when the page does not know it, and
+		 * a label an admin can reason about for the `@all` sentinel.
 		 *
 		 * @param {string} group Column key.
 		 * @return {string} The heading text.
@@ -328,7 +332,9 @@ export default {
 			if (group === ALL_USERS) {
 				return this.t('launchpad', 'All logged-in users')
 			}
-			return group
+			const known = (Array.isArray(this.knownGroups) ? this.knownGroups : [])
+				.find((entry) => entry?.id === group)
+			return typeof known?.displayName === 'string' && known.displayName !== '' ? known.displayName : group
 		},
 
 		/**

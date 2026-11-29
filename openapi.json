@@ -907,8 +907,8 @@
             "put": {
                 "operationId": "allowed-sites-update",
                 "x-launchpad-stability": "internal",
-                "summary": "Replace the list; an entry that is not a host, or has no purpose, is refused with 400",
-                "description": "Replace the list; an entry that is not a host, or has no purpose, is refused with 400. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "summary": "Replace the list, and the mode when one is sent; an entry that is not a host, one without a purpose, or an unknown mode is refused with 400 and nothing is stored",
+                "description": "Replace the list, and the mode when one is sent; an entry that is not a host, one without a purpose, or an unknown mode is refused with 400 and nothing is stored. Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
                     "allowed-sites"
                 ],
@@ -921,6 +921,9 @@
                                 "properties": {
                                     "sites": {
                                         "description": "The sites, each `{host, embed, fetch}`."
+                                    },
+                                    "mode": {
+                                        "description": "`all`, `none` or `list`; null keeps the stored mode."
                                     }
                                 }
                             }

@@ -34,8 +34,8 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.
       (Part 1: "Who may share, and with whom" stores on its Save (defaults, limits, who may share, public links),
       "Share with" is the board's two radios; Registry, Public start page and Search shortcuts say Save. Left: the
-      group order as the board's one list with Up and Save, names instead of ids in the Roles matrix and the template
-      targets.)
+      group order as the board's one list with Up and Save. Part 2: the Roles matrix columns and the template targets
+      show group display names, the id when the page does not know the group.)
 - [x] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
       booleans, Save per card, dates localised. Verify: Playwright.
       (launchpad#2646 Versions and analytics cards, this PR Controls cards + the two switches stored on Save; no

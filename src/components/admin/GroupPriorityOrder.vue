@@ -5,7 +5,7 @@
 
 <template>
 	<div class="group-priority">
-		<div class="group-priority__header">
+		<div v-if="!hideHeading" class="group-priority__header">
 			<h3>{{ t('launchpad', 'Order of groups') }}</h3>
 			<p class="group-priority__hint">
 				{{
@@ -166,6 +166,12 @@ export default {
 		// Optional initial seed for the active list (admin initial-state).
 		// `loadGroups()` always overwrites with the API-truth at mount.
 		initialActive: LIST_PROP,
+		// Off where a settings card (CnSettingsSection) already draws the
+		// title and the hint, as on the admin Sharing tab (board LpBeheerDelen).
+		hideHeading: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	data() {

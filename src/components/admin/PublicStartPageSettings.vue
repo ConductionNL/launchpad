@@ -4,16 +4,11 @@
 -->
 
 <template>
-	<div class="public-start-settings" data-test="public-start-settings">
-		<h3>{{ t('launchpad', 'Public start page') }}</h3>
-		<p class="public-start-settings__hint">
-			{{
-				t(
-					'launchpad',
-					'Visitors who are not signed in see this public dashboard instead of the login screen. Staff sign in from it.',
-				)
-			}}
-		</p>
+	<CnSettingsSection
+		:name="t('launchpad', 'Public start page')"
+		:description="t('launchpad', 'Visitors who are not signed in see this public dashboard instead of the login screen. Staff sign in from it.')"
+		class="public-start-settings"
+		data-test="public-start-settings">
 
 		<p
 			v-if="loaded && active"
@@ -69,11 +64,12 @@
 				{{ t('launchpad', 'Save start page') }}
 			</NcButton>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
 import {
+	CnSettingsSection,
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcNoteCard,
@@ -100,6 +96,7 @@ export default {
 	name: 'PublicStartPageSettings',
 
 	components: {
+		CnSettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcNoteCard,

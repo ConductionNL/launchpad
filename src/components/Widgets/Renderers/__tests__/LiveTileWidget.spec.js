@@ -274,3 +274,24 @@ describe('LiveTileWidget — REQ-PSHR-011 a public screen passes its own reading
 		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(true)
 	})
 })
+
+describe('LiveTileWidget — REQ-ASET-023 a refused website says why', () => {
+	it('shows the blocked-private sentence and the Security line instead of an error', async () => {
+		fetchLiveTileValue.mockResolvedValue({
+			value: null,
+			formatted: null,
+			badge: null,
+			fetchedAt: null,
+			stale: true,
+			reason: 'blocked-private',
+			host: '169.254.169.254',
+		})
+		const wrapper = mount(LiveTileWidget, { propsData: { content: { sourceMode: 'url' }, placement: { id: 3 } } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="blocked-site-notice"]').text())
+			.toContain('169.254.169.254 is a private or local address, which Launchpad never fetches')
+		expect(wrapper.text()).toContain('An administrator changes this under Security')
+		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(false)
+	})
+})

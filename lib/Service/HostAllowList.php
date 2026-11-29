@@ -87,15 +87,15 @@ final class HostAllowList {
 	 *
 	 * A list without a purpose keeps its own rule: only its hosts pass. A list
 	 * with a purpose follows the allowed websites mode (REQ-ASET-022): under
-	 * Allow none nothing passes, its own hosts included (`sites_none`); a host
+	 * Allow none nothing passes, its own hosts included (`blocked-none`); a host
 	 * on this list or on the allowed websites for the purpose passes under
 	 * Only this list and Allow all (listing it is the administrator's explicit
 	 * choice); under Allow all any other `https` URL passes only when its host
-	 * is public (REQ-ASET-023, `private_address`).
+	 * is public (REQ-ASET-023, `blocked-private`).
 	 *
 	 * @param string $url The URL to check.
 	 *
-	 * @return string|null `sites_none`, `host_not_allowed`, `private_address`, or null.
+	 * @return string|null `blocked-none`, `blocked-list`, `blocked-private`, or null.
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023

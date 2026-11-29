@@ -112,7 +112,9 @@ class HealthPingController extends Controller {
 	 * allow-list, fail-closed). Performs NO ping — only the allow-list
 	 * check that `resolveForPlacement()` would apply.
 	 *
-	 * @return JSONResponse `{valid: bool, errors: string[]}`.
+	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`; `reason` names why a host is refused.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
 	 */
@@ -128,7 +130,11 @@ class HealthPingController extends Controller {
 		}
 
 		$errors = $this->healthPingService->validateConfig(config: $config);
+		$reason = null;
+		if (in_array(needle: 'host_not_allowed', haystack: $errors, strict: true) === true) {
+			$reason = $this->healthPingService->refusalOf(url: trim(string: (string) ($config['healthUrl'] ?? '')));
+		}
 
-		return $this->session->validationResponse(errors: $errors);
+		return $this->session->validationResponse(errors: $errors, reason: $reason);
 	}//end validate()
 }//end class

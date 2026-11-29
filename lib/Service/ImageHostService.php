@@ -81,6 +81,21 @@ class ImageHostService {
 	}//end getEmbedHosts()
 
 	/**
+	 * What an image widget may load from: the allowed websites mode and the
+	 * hosts with purpose Embed, the rule the page's `img-src` follows, so a
+	 * blocked image can say why (REQ-ASET-023).
+	 *
+	 * @return array{mode: string, hosts: string[]}
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 */
+	public function imageSites(): array {
+		$sites = new AllowedSitesService(appConfig: $this->appConfig);
+
+		return ['mode' => $sites->mode(), 'hosts' => $sites->hostsFor(purpose: AllowedSitesService::PURPOSE_EMBED)];
+	}//end imageSites()
+
+	/**
 	 * Replace the hosts with purpose Embed and keep every Fetch purpose; a
 	 * site left with no purpose leaves the list. An entry must be a bare
 	 * host name: a scheme, path, port, wildcard or space is refused rather

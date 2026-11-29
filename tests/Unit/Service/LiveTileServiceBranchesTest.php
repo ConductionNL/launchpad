@@ -334,6 +334,8 @@ class LiveTileServiceBranchesTest extends TestCase {
 		$result = $this->service()->resolveForPlacement(placementId: 7);
 
 		$this->assertNull($result['value']);
+		$this->assertSame(expected: 'blocked-list', actual: $result['reason']);
+		$this->assertSame(expected: 'evil.test', actual: $result['host']);
 	}
 
 	public function testTransportFailureIsLoggedAndReportedWithoutStatus(): void {

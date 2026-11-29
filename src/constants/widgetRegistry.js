@@ -23,6 +23,8 @@
  *                         dialog; every other tile renders through CnDashTileWidget)
  *       - `video`       → VideoHost       (resolves a Nextcloud-file source's streaming
  *                         URL for the viewer, REQ-VID-006)
+ *       - `image`       → ImageHost       (an image the allowed websites refuse says
+ *                         why, REQ-ASET-023)
  *     `files` keeps the communal CnFilesWidget renderer — its launchpad backend
  *     `apiBase` is injected by WidgetRenderer.rendererProps, not the registry.
  *
@@ -108,6 +110,7 @@ const TitleWidget = lazyComponent(() => import('../components/Widgets/Renderers/
 const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'), 'TitleWidgetForm')
 const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
 const VideoHost = lazyComponent(() => import('../components/Widgets/Renderers/VideoHost.vue'), 'VideoHost')
+const ImageHost = lazyComponent(() => import('../components/Widgets/Renderers/ImageHost.vue'), 'ImageHost')
 const VideoWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'), 'VideoWidgetForm')
 const WeatherWidget = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidget.vue'), 'WeatherWidget')
 const WeatherWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/WeatherWidgetForm.vue'), 'WeatherWidgetForm')
@@ -181,6 +184,8 @@ const RENDERER_OVERRIDES = {
 	'app-tile': TileHost,
 	// REQ-VID-006: a Nextcloud-file video is resolved for its viewer first.
 	video: VideoHost,
+	// REQ-ASET-023: an image the allowed websites refuse says why.
+	image: ImageHost,
 }
 
 /**

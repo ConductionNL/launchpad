@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Версия {number} из {total}",
     "This version could not be opened." : "Не удалось открыть эту версию.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версия {number} восстановлена как черновик. Опубликуйте черновик, чтобы коллеги его увидели.",
-    "read-only" : "только для чтения"
+    "read-only" : "только для чтения",
+    "Publish all copies" : "Опубликовать все копии",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Коллеги сразу видят обновление. Иначе каждая копия получает черновик, который публикует её владелец."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

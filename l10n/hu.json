@@ -2035,6 +2035,8 @@
         "Version {number} of {total}": "{number}. verzió / {total}",
         "This version could not be opened.": "Ezt a verziót nem sikerült megnyitni.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "A(z) {number}. verzió vázlatként visszaállítva. Tegye közzé a vázlatot, hogy a munkatársak lássák.",
-        "read-only": "csak olvasható"
+        "read-only": "csak olvasható",
+        "Publish all copies": "Az összes másolat közzététele",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé."
     }
 }

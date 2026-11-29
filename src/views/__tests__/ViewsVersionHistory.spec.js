@@ -23,14 +23,17 @@ let Views
  * @param {boolean} isAdmin Admin flag.
  * @return {object} host with Views methods and the gate computed.
  */
-function makeHost(dashboard, isAdmin = false) {
-	const host = { activeDashboard: dashboard, isAdmin }
+function makeHost(dashboard, isAdmin = false, permissionLevel = 'view_only') {
+	const host = { activeDashboard: dashboard, isAdmin, permissionLevel }
 	for (const [name, fn] of Object.entries(Views.methods)) {
 		host[name] = fn.bind(host)
 	}
 	host.switchDashboard = vi.fn()
 	Object.defineProperty(host, 'canManagePublication', {
 		get: () => Views.computed.canManagePublication.call(host),
+	})
+	Object.defineProperty(host, 'canViewVersions', {
+		get: () => Views.computed.canViewVersions.call(host),
 	})
 	return host
 }
@@ -50,6 +53,14 @@ describe('Views Versions tab gate', () => {
 	it('REQ-VERSUI-001: a colleague who does not own it, or a dashboard without a uuid, gets no tab', () => {
 		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }).canManagePublication).toBe(false)
 		expect(makeHost({ id: 1, isOwner: true }).canManagePublication).toBe(false)
+	})
+
+	it('REQ-VERSUI-001: a colleague who may change the dashboard gets the Versions tab, a plain reader does not', () => {
+		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'full').canViewVersions).toBe(true)
+		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'add_only').canViewVersions).toBe(true)
+		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: false }, false, 'view_only').canViewVersions).toBe(false)
+		expect(makeHost({ id: 1, uuid: 'u-1', isOwner: true }).canViewVersions).toBe(true)
+		expect(makeHost({ id: 1, isOwner: false }, false, 'full').canViewVersions).toBe(false)
 	})
 
 	it('REQ-VERSUI-003: a restore reloads the dashboard from the server', async () => {

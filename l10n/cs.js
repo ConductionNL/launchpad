@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Verze {number} z {total}",
     "This version could not be opened." : "Tuto verzi se nepodařilo otevřít.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verze {number} obnovena jako koncept. Publikujte koncept, aby ho kolegové viděli.",
-    "read-only" : "jen pro čtení"
+    "read-only" : "jen pro čtení",
+    "Publish all copies" : "Zveřejnit všechny kopie",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegové uvidí aktualizaci hned. Jinak každá kopie dostane koncept, který zveřejní její vlastník."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

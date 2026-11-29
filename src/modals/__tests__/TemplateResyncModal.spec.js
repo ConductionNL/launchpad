@@ -169,11 +169,29 @@ describe('TemplateResyncModal (rollout window)', () => {
 		expect(resyncAdminTemplateMock).toHaveBeenLastCalledWith(1, {
 			strategy: 'add_only',
 			dryRun: false,
+			publishCopies: false,
 		})
 		expect(wrapper.emitted('resynced')).toBeTruthy()
 		expect(wrapper.find('[data-testid="template-resync-success"]').text()).toBe(
 			'Re-sync applied — 150 copies updated.',
 		)
+	})
+
+	it('publishes every copy when Publish all copies is ticked (publication-is-a-version REQ-RESYNC-001)', async () => {
+		resyncAdminTemplateMock
+			.mockResolvedValueOnce({ data: PLAN })
+			.mockResolvedValueOnce({ data: { async: false, affectedCount: 212, totalCopies: 212, publishCopies: true } })
+		const wrapper = mountModal()
+		await flush(wrapper)
+
+		await wrapper.find('[data-testid="template-resync-publish-copies"]').setValue(true)
+		await apply(wrapper).trigger('click')
+		await flush(wrapper)
+		expect(resyncAdminTemplateMock).toHaveBeenLastCalledWith(1, {
+			strategy: 'merge',
+			dryRun: false,
+			publishCopies: true,
+		})
 	})
 
 	it('drops a slower answer for an earlier choice', async () => {

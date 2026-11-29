@@ -549,7 +549,11 @@ test.describe('REQ-SHELL-008: the support note is for administrators', () => {
  * @return nothing.
  */
 async function finishWorkspaceTour(page: Page): Promise<void> {
-	await page.locator(`${TOUR_CARD} .cn-walkthrough__close`).click()
+	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+	const next = page.locator(TOUR_CARD).getByRole('button', { name: /next|finish/i })
+	for (let step = 0; step < MORE_STEPS.length && await page.locator(TOUR).count() > 0; step++) {
+		await next.click()
+	}
 	await expect(page.locator(TOUR)).toHaveCount(0)
 }
 
@@ -652,16 +656,25 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			done: await readPreference(admin, WORKSPACE_TOUR_KEY),
 			progress: await readPreference(admin, WORKSPACE_TOUR_PROGRESS_KEY),
 		}
+		// Read only: one of the admin's own dashboards, so Edit is offered.
+		const list = await admin.get(`${API}/dashboards`)
+		expect(list.status(), await list.text()).toBe(200)
+		const adminUser = process.env.NC_ADMIN_USER ?? 'admin'
+		const own = ((await list.json()).items ?? []).find(
+			(d: { userId?: string, permissionLevel?: string }) => d.userId === adminUser && d.permissionLevel === 'full',
+		)
+		test.skip(!own, 'The administrator owns no dashboard, so the Edit step has nothing to ring.')
+
 		await writePreference(admin, WORKSPACE_TOUR_KEY, '')
 		await writePreference(admin, WORKSPACE_TOUR_PROGRESS_KEY, '')
 		const { context, page } = await loginAs(
 			browser,
-			process.env.NC_ADMIN_USER ?? 'admin',
+			adminUser,
 			process.env.NC_ADMIN_PASS ?? 'admin',
 			{ tour: true },
 		)
 		try {
-			await page.goto(APP_URL)
+			await page.goto(`${APP_URL}/dashboards/${own.id}`)
 			const card = page.locator(TOUR_CARD)
 			const title = card.locator('.cn-walkthrough__title')
 			await expect(title).toHaveText(FIRST_STEP_TITLE, { timeout: 30_000 })

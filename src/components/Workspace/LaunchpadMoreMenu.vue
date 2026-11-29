@@ -767,8 +767,15 @@ export default {
 
 .lp-more-menu__dashboard-list--all {
 	max-height: min(360px, calc(100vh - 260px));
-	overflow-x: hidden;
+	/* clip, not hidden: the tour scrolls its target into view, and a hidden
+	   overflow would still let it shift the rows sideways. */
+	overflow-x: clip;
 	overflow-y: auto;
+}
+
+/* The tour's coachmark and ring sit above the open More menu (REQ-SHELL-010). */
+.cn-walkthrough {
+	z-index: 100001 !important;
 }
 
 .lp-more-menu__row {

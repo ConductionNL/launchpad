@@ -80,6 +80,11 @@ describe('AdminRoot', () => {
 		expect(embeds.currentSection).toBe('embeds')
 	})
 
+	it('hands the tab pill counts from the initial state to the page, none by default', () => {
+		expect(AdminRoot.inject.adminTabCounts).toMatchObject({ from: 'adminTabCounts' })
+		expect(AdminRoot.inject.adminTabCounts.default()).toEqual({})
+	})
+
 	it('shows an announcements manager only the Announcements tab', () => {
 		const manager = ctx('#sharing', ['announcements'])
 		expect(manager.tabs).toEqual(['announcements'])

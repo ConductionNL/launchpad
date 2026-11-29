@@ -80,6 +80,15 @@ describe('AdminSettings tabs', () => {
 		expect(source).toContain(':showVersionCard="showsVersionCard"')
 	})
 
+	it('puts the row count on the Announcements, Templates and Roles pills (board LpBeheerAlgemeen)', () => {
+		const tabs = AdminSettings.computed.beheerTabs.call({ t, tabCounts: { announcements: 4, templates: 0, 'roles-permissions': 'x' } })
+		expect(tabs.find((tab) => tab.id === 'announcements').count).toBe(4)
+		expect(tabs.find((tab) => tab.id === 'templates').count).toBe(0)
+		expect('count' in tabs.find((tab) => tab.id === 'roles-permissions')).toBe(false)
+		expect('count' in tabs.find((tab) => tab.id === 'general')).toBe(false)
+		expect(AdminSettings.computed.beheerTabs.call({ t }).every((tab) => !('count' in tab))).toBe(true)
+	})
+
 	it('opens the setup wizard once on a first visit while setup is not done (D6)', () => {
 		globalThis.sessionStorage.clear()
 		const ctx = { wizardState: { complete: false }, showsVersionCard: true, showWizard: false }

@@ -137,7 +137,7 @@ class AdminFormStateTest extends TestCase {
 		$this->settingsService->method('getGroupOrder')->willReturn(['staff', 'admin']);
 		$this->settingMapper->expects($this->never())->method('getValue');
 
-		$state->provide(tabs: ['announcements'], version: '1.2.3');
+		$state->provide(tabs: ['announcements'], version: '1.2.3', tabCounts: ['announcements' => 4]);
 
 		$schema = $this->provided;
 		$this->assertArrayHasKey(key: InitialStateBuilder::KEY_SCHEMA_VERSION, array: $schema);
@@ -146,6 +146,7 @@ class AdminFormStateTest extends TestCase {
 			expected: [
 				'adminTabs' => ['announcements'],
 				'version' => '1.2.3',
+				'adminTabCounts' => ['announcements' => 4],
 				'allGroups' => [
 					['id' => 'admin', 'displayName' => 'Admins'],
 					['id' => 'staff', 'displayName' => 'Staff'],

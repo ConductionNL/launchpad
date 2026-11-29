@@ -45,6 +45,7 @@ class AdminSettingsForm {
 	 * @param AdminFormState  $formState  Provides the admin initial state.
 	 * @param AdminPageAccess $access     Answers which tabs the viewer holds.
 	 * @param IAppManager     $appManager Reads the running app version.
+	 * @param AdminTabCounts  $tabCounts  The numbers on the tab pills.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 	 */
@@ -52,6 +53,7 @@ class AdminSettingsForm {
 		private readonly AdminFormState $formState,
 		private readonly AdminPageAccess $access,
 		private readonly IAppManager $appManager,
+		private readonly AdminTabCounts $tabCounts,
 	) {
 	}//end __construct()
 
@@ -73,7 +75,8 @@ class AdminSettingsForm {
 
 		$this->formState->provide(
 			tabs: $tabs,
-			version: $this->appManager->getAppVersion(appId: Application::APP_ID)
+			version: $this->appManager->getAppVersion(appId: Application::APP_ID),
+			tabCounts: $this->tabCounts->counts(tabs: array_values($tabs))
 		);
 		$this->addAssets();
 

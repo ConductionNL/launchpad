@@ -202,6 +202,135 @@ final class WidgetTexts {
 	}//end childList()
 
 	/**
+	 * Every leaf the paths reach, keyed by its concrete dot path with array
+	 * indexes (`links.0.label`).
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param list<string>         $paths   The declared paths.
+	 *
+	 * @return array<string, mixed> The leaves by concrete path.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function concreteLeaves(array $content, array $paths): array {
+		$out = [];
+		foreach ($paths as $path) {
+			self::collectConcrete(node: $content, segments: self::segments(path: $path), prefix: '', out: $out);
+		}
+
+		return $out;
+	}//end concreteLeaves()
+
+	/**
+	 * Whether a concrete path exists in the content.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function hasPath(array $content, string $path): bool {
+		$node = $content;
+		foreach (explode('.', $path) as $key) {
+			if (is_array($node) === false || array_key_exists($key, $node) === false) {
+				return false;
+			}
+
+			$node = $node[$key];
+		}
+
+		return true;
+	}//end hasPath()
+
+	/**
+	 * The value at a concrete path, null when it is not there.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function at(array $content, string $path): mixed {
+		$node = $content;
+		foreach (explode('.', $path) as $key) {
+			if (is_array($node) === false || array_key_exists($key, $node) === false) {
+				return null;
+			}
+
+			$node = $node[$key];
+		}
+
+		return $node;
+	}//end at()
+
+	/**
+	 * The content with the value at a concrete path replaced.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param string               $path    The concrete dot path.
+	 * @param mixed                $value   The value.
+	 *
+	 * @return array<string, mixed> The content.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public static function setAt(array $content, string $path, mixed $value): array {
+		$keys = explode('.', $path);
+		$head = array_shift($keys);
+		if ($keys === []) {
+			$content[$head] = $value;
+			return $content;
+		}
+
+		$child = $content[$head] ?? [];
+		if (is_array($child) === false) {
+			$child = [];
+		}
+
+		$content[$head] = self::setAt(content: $child, path: implode('.', $keys), value: $value);
+		return $content;
+	}//end setAt()
+
+	/**
+	 * Collect the leaves under a node with their concrete paths.
+	 *
+	 * @param mixed                                $node     The node.
+	 * @param list<array{key: string, each: bool}> $segments The remaining segments.
+	 * @param string                               $prefix   The node's concrete path.
+	 * @param array<string, mixed>                 $out      The leaves so far.
+	 *
+	 * @return void
+	 */
+	private static function collectConcrete(mixed $node, array $segments, string $prefix, array &$out): void {
+		if ($segments === []) {
+			$out[$prefix] = $node;
+			return;
+		}
+
+		if (is_array($node) === false || array_key_exists($segments[0]['key'], $node) === false) {
+			return;
+		}
+
+		$head = array_shift($segments);
+		$path = ltrim($prefix . '.' . $head['key'], '.');
+		$next = $node[$head['key']];
+		if ($head['each'] === false) {
+			self::collectConcrete(node: $next, segments: $segments, prefix: $path, out: $out);
+			return;
+		}
+
+		if (is_array($next) === true && array_is_list($next) === true) {
+			foreach ($next as $index => $item) {
+				self::collectConcrete(node: $item, segments: $segments, prefix: $path . '.' . $index, out: $out);
+			}
+		}
+	}//end collectConcrete()
+
+	/**
 	 * The base language of a code: `nl_NL` and `nl-BE` become `nl`.
 	 *
 	 * @param mixed $code A language code.

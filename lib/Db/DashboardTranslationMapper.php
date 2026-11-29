@@ -108,6 +108,24 @@ class DashboardTranslationMapper extends QBMapper {
 	}//end findByDashboardUuid()
 
 	/**
+	 * Every language row that still carries a widget tree copy, for the fold
+	 * of REQ-WTL-004.
+	 *
+	 * @return DashboardTranslation[] The rows.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+	 */
+	public function findWithWidgetTree(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->isNotNull('widget_tree_json'))
+			->orderBy('dashboard_uuid', 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findWithWidgetTree()
+
+	/**
 	 * Find a single translation by `(dashboardUuid, languageCode)`.
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.

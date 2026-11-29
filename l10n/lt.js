@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Prisijunkite, kad tai pamatytumėte",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis valdiklis rodo prisijungusio asmens duomenis. Ekrane be prisijungimo jis lieka tuščias.",
     "Loading widgets" : "Įkeliami valdikliai",
     "All widgets loaded" : "Visi valdikliai įkelti",
     "The page could not load" : "Puslapio nepavyko įkelti",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "tik peržiūra",
     "you may add widgets" : "galite pridėti valdiklių",
     "Own look" : "Sava išvaizda",
-    "{index} of {total} · next in {seconds} s" : "{index} iš {total} · kitas po {seconds} s",
     "Now showing {name}" : "Dabar rodoma: {name}",
     "Put LaunchPad on your home screen" : "Pridėkite LaunchPad prie pradžios ekrano",
     "Then your workplace opens with one tap, like an app" : "Tada jūsų darbo vieta atsidarys vienu palietimu, kaip programėlė",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Prisijungia jūsų Nextcloud paskyra",
     "Asks for its own sign-in" : "Prašo savo prisijungimo",
     "The tiles could not be added." : "Nepavyko pridėti plytelių.",
-    "You searched for {query}" : "Ieškojote {query}",
     "Search results" : "Paieškos rezultatai",
-    "No results" : "Rezultatų nėra",
-    "Show all results" : "Rodyti visus rezultatus",
-    "Tip: type {prefix} to search {name} directly" : "Patarimas: įveskite {prefix}, kad ieškotumėte tiesiai {name}",
     "{app}, outage since {time}" : "{app}, sutrikimas nuo {time}",
     "Own colour" : "Sava spalva",
     "Primary, dark" : "Pagrindinė, tamsi",

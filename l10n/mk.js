@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Најавете се за да го видите ова",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Овој виџет ги прикажува податоците на најавеното лице. На екран без најава останува празен.",
     "Loading widgets" : "Се вчитуваат виџети",
     "All widgets loaded" : "Сите виџети се вчитани",
     "The page could not load" : "Страницата не можеше да се вчита",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "само преглед",
     "you may add widgets" : "може да додавате виџети",
     "Own look" : "Сопствен изглед",
-    "{index} of {total} · next in {seconds} s" : "{index} од {total} · следно за {seconds} s",
     "Now showing {name}" : "Сега се прикажува: {name}",
     "Put LaunchPad on your home screen" : "Додајте го LaunchPad на почетниот екран",
     "Then your workplace opens with one tap, like an app" : "Тогаш вашето работно место се отвора со еден допир, како апликација",
@@ -1899,11 +1900,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Се најавува со вашата Nextcloud сметка",
     "Asks for its own sign-in" : "Бара сопствена најава",
     "The tiles could not be added." : "Плочките не може да се додадат.",
-    "You searched for {query}" : "Баравте {query}",
     "Search results" : "Резултати од пребарувањето",
-    "No results" : "Нема резултати",
-    "Show all results" : "Прикажи ги сите резултати",
-    "Tip: type {prefix} to search {name} directly" : "Совет: внесете {prefix} за директно пребарување во {name}",
     "{app}, outage since {time}" : "{app}, прекин од {time}",
     "Own colour" : "Сопствена боја",
     "Primary, dark" : "Примарна, темна",

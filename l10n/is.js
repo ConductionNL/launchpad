@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Skráðu þig inn til að sjá þetta",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Þessi græja sýnir gögn þess sem er innskráður. Á skjá án innskráningar er hún tóm.",
     "Loading widgets" : "Hleð inn viðmótshlutum",
     "All widgets loaded" : "Allir viðmótshlutar hlaðnir",
     "The page could not load" : "Ekki tókst að hlaða síðunni",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "aðeins skoða",
     "you may add widgets" : "þú mátt bæta við græjum",
     "Own look" : "Eigið útlit",
-    "{index} of {total} · next in {seconds} s" : "{index} af {total} · næst eftir {seconds} s",
     "Now showing {name}" : "Sýnt núna: {name}",
     "Put LaunchPad on your home screen" : "Settu LaunchPad á heimaskjáinn",
     "Then your workplace opens with one tap, like an app" : "Þá opnast vinnusvæðið þitt með einni snertingu, eins og forrit",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Skráir inn með Nextcloud-aðganginum þínum",
     "Asks for its own sign-in" : "Biður um eigin innskráningu",
     "The tiles could not be added." : "Ekki tókst að bæta reitunum við.",
-    "You searched for {query}" : "Þú leitaðir að {query}",
     "Search results" : "Leitarniðurstöður",
-    "No results" : "Engar niðurstöður",
-    "Show all results" : "Sýna allar niðurstöður",
-    "Tip: type {prefix} to search {name} directly" : "Ábending: sláðu inn {prefix} til að leita beint í {name}",
     "{app}, outage since {time}" : "{app}, bilun síðan {time}",
     "Own colour" : "Eigin litur",
     "Primary, dark" : "Aðallitur, dökkur",

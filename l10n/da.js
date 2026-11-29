@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Log ind for at se dette",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Denne widget viser data for den, der er logget ind. På en skærm uden login forbliver den tom.",
     "Loading widgets" : "Indlæser widgets",
     "All widgets loaded" : "Alle widgets er indlæst",
     "The page could not load" : "Siden kunne ikke indlæses",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "kun visning",
     "you may add widgets" : "du må tilføje widgets",
     "Own look" : "Eget udseende",
-    "{index} of {total} · next in {seconds} s" : "{index} af {total} · næste om {seconds} s",
     "Now showing {name}" : "Vises nu: {name}",
     "Put LaunchPad on your home screen" : "Føj LaunchPad til din hjemmeskærm",
     "Then your workplace opens with one tap, like an app" : "Så åbner din arbejdsplads med ét tryk, ligesom en app",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Logger ind med din Nextcloud-konto",
     "Asks for its own sign-in" : "Beder om sit eget login",
     "The tiles could not be added." : "Fliserne kunne ikke tilføjes.",
-    "You searched for {query}" : "Du søgte efter {query}",
     "Search results" : "Søgeresultater",
-    "No results" : "Ingen resultater",
-    "Show all results" : "Vis alle resultater",
-    "Tip: type {prefix} to search {name} directly" : "Tip: skriv {prefix} for at søge direkte i {name}",
     "{app}, outage since {time}" : "{app}, nedbrud siden {time}",
     "Own colour" : "Egen farve",
     "Primary, dark" : "Primær, mørk",

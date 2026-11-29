@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Jelentkezz be, hogy lásd",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ez a widget a bejelentkezett személy adatait mutatja. Bejelentkezés nélküli képernyőn üres marad.",
     "Loading widgets" : "Widgetek betöltése",
     "All widgets loaded" : "Minden widget betöltődött",
     "The page could not load" : "Az oldalt nem sikerült betölteni",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "csak megtekintés",
     "you may add widgets" : "hozzáadhat widgeteket",
     "Own look" : "Saját megjelenés",
-    "{index} of {total} · next in {seconds} s" : "{index}/{total} · a következő {seconds} s múlva",
     "Now showing {name}" : "Most látható: {name}",
     "Put LaunchPad on your home screen" : "Tegye a LaunchPadet a kezdőképernyőre",
     "Then your workplace opens with one tap, like an app" : "Így a munkahelye egy koppintással megnyílik, akár egy alkalmazás",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "A Nextcloud-fiókjával jelentkezik be",
     "Asks for its own sign-in" : "Saját bejelentkezést kér",
     "The tiles could not be added." : "A csempék nem adhatók hozzá.",
-    "You searched for {query}" : "Erre keresett: {query}",
     "Search results" : "Keresési találatok",
-    "No results" : "Nincs találat",
-    "Show all results" : "Összes találat megjelenítése",
-    "Tip: type {prefix} to search {name} directly" : "Tipp: írja be: {prefix}, hogy közvetlenül itt keressen: {name}",
     "{app}, outage since {time}" : "{app}, üzemzavar {time} óta",
     "Own colour" : "Saját szín",
     "Primary, dark" : "Elsődleges, sötét",

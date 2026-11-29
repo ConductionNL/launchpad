@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Пријавите се да бисте ово видели",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Овај виџет приказује податке особе која је пријављена. На екрану без пријаве остаје празан.",
         "Loading widgets": "Учитавање виџета",
         "All widgets loaded": "Сви виџети су учитани",
         "The page could not load": "Страница није могла да се учита",
@@ -1462,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Тада се ваше радно место отвара једним додиром, као апликација",
         "In your browser, choose Share and then Add to Home Screen.": "У прегледачу изаберите Дели, а затим Додај на почетни екран.",
         "Not now": "Не сада",
-        "{index} of {total} · next in {seconds} s": "{index} од {total} · следеће за {seconds} s",
         "Now showing {name}": "Сада се приказује: {name}",
         "Own look": "Сопствени изглед",
         "view only": "само преглед",
@@ -1923,10 +1924,6 @@
         "Group dashboard of {group}": "Групна контролна табла групе {group}",
         "Last changed {when}": "Последња измена {when}",
         "Last changed today {time}": "Последња измена данас {time}",
-        "You searched for {query}": "Тражили сте {query}",
-        "No results": "Нема резултата",
-        "Show all results": "Прикажи све резултате",
-        "Tip: type {prefix} to search {name} directly": "Савет: укуцајте {prefix} за директну претрагу у {name}",
         "Hidden widgets": "Скривени виџети",
         "Your hidden widgets could not be loaded.": "Ваши скривени виџети нису могли да се учитају.",
         "You have not hidden any widgets on shared dashboards.": "Нисте сакрили ниједан виџет на дељеним контролним таблама.",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Skráðu þig inn til að sjá þetta",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Þessi græja sýnir gögn þess sem er innskráður. Á skjá án innskráningar er hún tóm.",
         "Loading widgets": "Hleð inn viðmótshlutum",
         "All widgets loaded": "Allir viðmótshlutar hlaðnir",
         "The page could not load": "Ekki tókst að hlaða síðunni",
@@ -1460,7 +1462,6 @@
         "Then your workplace opens with one tap, like an app": "Þá opnast vinnusvæðið þitt með einni snertingu, eins og forrit",
         "In your browser, choose Share and then Add to Home Screen.": "Veldu Deila í vafranum og síðan Bæta á heimaskjá.",
         "Not now": "Ekki núna",
-        "{index} of {total} · next in {seconds} s": "{index} af {total} · næst eftir {seconds} s",
         "Now showing {name}": "Sýnt núna: {name}",
         "Own look": "Eigið útlit",
         "view only": "aðeins skoða",
@@ -1920,10 +1921,6 @@
         "Group dashboard of {group}": "Hópmælaborð {group}",
         "Last changed {when}": "Síðast breytt {when}",
         "Last changed today {time}": "Síðast breytt í dag {time}",
-        "You searched for {query}": "Þú leitaðir að {query}",
-        "No results": "Engar niðurstöður",
-        "Show all results": "Sýna allar niðurstöður",
-        "Tip: type {prefix} to search {name} directly": "Ábending: sláðu inn {prefix} til að leita beint í {name}",
         "Hidden widgets": "Faldar græjur",
         "Your hidden widgets could not be loaded.": "Ekki tókst að hlaða földu græjunum þínum.",
         "You have not hidden any widgets on shared dashboards.": "Þú hefur ekki falið neinar græjur á sameiginlegum stjórnborðum.",

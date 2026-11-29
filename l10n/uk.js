@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Увійдіть, щоб побачити це",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Цей віджет показує дані користувача, який увійшов. На екрані без входу він залишається порожнім.",
     "Loading widgets" : "Завантаження віджетів",
     "All widgets loaded" : "Усі віджети завантажено",
     "The page could not load" : "Не вдалося завантажити сторінку",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "лише перегляд",
     "you may add widgets" : "можна додавати віджети",
     "Own look" : "Власний вигляд",
-    "{index} of {total} · next in {seconds} s" : "{index} з {total} · наступний через {seconds} с",
     "Now showing {name}" : "Зараз показується: {name}",
     "Put LaunchPad on your home screen" : "Додайте LaunchPad на головний екран",
     "Then your workplace opens with one tap, like an app" : "Тоді ваше робоче місце відкриватиметься одним дотиком, як застосунок",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Входить з вашим обліковим записом Nextcloud",
     "Asks for its own sign-in" : "Вимагає власного входу",
     "The tiles could not be added." : "Не вдалося додати плитки.",
-    "You searched for {query}" : "Ви шукали {query}",
     "Search results" : "Результати пошуку",
-    "No results" : "Немає результатів",
-    "Show all results" : "Показати всі результати",
-    "Tip: type {prefix} to search {name} directly" : "Порада: введіть {prefix}, щоб шукати безпосередньо в {name}",
     "{app}, outage since {time}" : "{app}, збій з {time}",
     "Own colour" : "Власний колір",
     "Primary, dark" : "Основний, темний",

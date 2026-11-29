@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Увійдіть, щоб побачити це",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Цей віджет показує дані користувача, який увійшов. На екрані без входу він залишається порожнім.",
         "Loading widgets": "Завантаження віджетів",
         "All widgets loaded": "Усі віджети завантажено",
         "The page could not load": "Не вдалося завантажити сторінку",
@@ -1462,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Тоді ваше робоче місце відкриватиметься одним дотиком, як застосунок",
         "In your browser, choose Share and then Add to Home Screen.": "У браузері виберіть «Поділитися», а потім «На початковий екран».",
         "Not now": "Не зараз",
-        "{index} of {total} · next in {seconds} s": "{index} з {total} · наступний через {seconds} с",
         "Now showing {name}": "Зараз показується: {name}",
         "Own look": "Власний вигляд",
         "view only": "лише перегляд",
@@ -1923,10 +1924,6 @@
         "Group dashboard of {group}": "Групова панель {group}",
         "Last changed {when}": "Остання зміна {when}",
         "Last changed today {time}": "Остання зміна сьогодні {time}",
-        "You searched for {query}": "Ви шукали {query}",
-        "No results": "Немає результатів",
-        "Show all results": "Показати всі результати",
-        "Tip: type {prefix} to search {name} directly": "Порада: введіть {prefix}, щоб шукати безпосередньо в {name}",
         "Hidden widgets": "Приховані віджети",
         "Your hidden widgets could not be loaded.": "Не вдалося завантажити ваші приховані віджети.",
         "You have not hidden any widgets on shared dashboards.": "Ви не приховали жодного віджета на спільних панелях.",

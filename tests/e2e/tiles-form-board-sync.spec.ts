@@ -49,6 +49,8 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e tiles::edit-the-case-system-tile
+ *   @e2e tiles::icon-type
+ *   @e2e tiles::edit-from-the-right-click-menu
  *   @e2e tiles::sort-a-group-by-use
  *   @e2e tiles::a-reachable-tile
  *   @e2e tiles::move-a-tile-from-the-dashboard-into-a-group
@@ -92,6 +94,9 @@ const CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad'
 const FIXTURE_HOST = process.env.HEALTH_PING_FIXTURE_HOST || process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
 
 /** The form's fields, in the order REQ-TILE-040 names them. */
+/** Board LpWidgetInstellen: the tile form's title. */
+const TILE_FORM_TITLE = 'Set up widget: App or link tile'
+
 const FIELD_ORDER = [
 	/^Name$/,
 	/^Group$/,
@@ -147,12 +152,13 @@ async function openTileForm(page: Page, tile: Locator, name: string): Promise<Lo
 	await tile.getByRole('button', { name: /tile menu|edit tile/i }).first().click()
 	// The tile menu opens a moment after the click; wait for it (or for a form opened directly).
 	const item = page.getByRole('menuitem', { name: /edit tile/i })
-	const form = page.getByRole('dialog', { name: `Edit tile: ${name}` })
+	const form = page.getByRole('dialog', { name: TILE_FORM_TITLE })
 	await expect(item.or(form).first()).toBeVisible({ timeout: 10_000 })
 	if (await item.isVisible()) {
 		await item.click()
 	}
 	await expect(form).toBeVisible({ timeout: 10_000 })
+	await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(name)
 	return form
 }
 
@@ -241,6 +247,7 @@ test.afterAll(async () => {
 })
 
 // @e2e tiles::edit-the-case-system-tile
+// @e2e tiles::icon-type
 test('Edit tile on Case system shows the fields in board order, with its single sign-on and New tab chosen', async ({
 	browser,
 }) => {
@@ -290,7 +297,18 @@ test('Edit tile on Case system shows the fields in board order, with its single 
 		}
 		await expect(openIn.getByRole('radio', { name: /^New tab/ })).toBeChecked()
 
-		await expect(form.getByRole('button', { name: 'Upload another icon' })).toBeVisible()
+		// Icon type: Icon, URL or File, each with its own picker under it.
+		const iconType = form.getByRole('radiogroup', { name: 'Icon type' })
+		for (const card of ['Icon', 'URL', 'File']) {
+			await expect(iconType.getByRole('radio', { name: card, exact: true })).toBeVisible()
+		}
+		await expect(form.getByRole('button', { name: 'Choose an icon' })).toBeVisible()
+		await iconType.getByText('URL', { exact: true }).click()
+		await expect(form.getByRole('textbox', { name: 'Icon address' })).toBeVisible()
+		await expect(form.getByRole('button', { name: 'Choose an icon' })).toHaveCount(0)
+		await iconType.getByText('File', { exact: true }).click()
+		await expect(form.getByRole('button', { name: 'Choose a file' })).toBeVisible()
+		await expect(form.getByRole('textbox', { name: 'Icon address' })).toHaveCount(0)
 
 		// Delete tile at the bottom left, Cancel and Save at the bottom right.
 		const del = (await form.getByRole('button', { name: 'Delete tile' }).boundingBox())!
@@ -300,6 +318,29 @@ test('Edit tile on Case system shows the fields in board order, with its single 
 		expect(cancel.x).toBeLessThan(save.x)
 		expect(Math.abs(del.y - save.y)).toBeLessThan(8)
 
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e tiles::edit-from-the-right-click-menu
+test('Edit from the right-click menu opens the same tile form, without a second Appearance block', async ({
+	browser,
+}) => {
+	const { context, page } = await open(browser)
+	try {
+		await enterEditMode(page)
+		await tileOf(page, caseSystemId).click({ button: 'right' })
+		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
+		await page.locator('[data-testid="ctx-edit"]').click()
+
+		const form = page.getByRole('dialog', { name: TILE_FORM_TITLE })
+		await expect(form).toBeVisible({ timeout: 10_000 })
+		await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(CASE_SYSTEM)
+		await expect(form.getByRole('radiogroup', { name: 'Icon type' })).toBeVisible()
+		await expect(form.getByText('Show title', { exact: true })).toHaveCount(0)
+		await expect(form.getByRole('combobox', { name: 'Icon type' })).toHaveCount(0)
+		await form.getByRole('button', { name: 'Cancel' }).click()
 	} finally {
 		await context.close()
 	}

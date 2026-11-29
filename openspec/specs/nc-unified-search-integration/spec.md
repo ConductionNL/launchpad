@@ -10,7 +10,6 @@ Nextcloud's unified search (Ctrl+K / Cmd+K) provides a global discovery mechanis
 
 ## Requirements
 
-
 ### Requirement: REQ-SRCH-001 Search Provider Registration
 
 The LaunchPad app MUST register a search provider implementing Nextcloud's `OCP\Search\IProvider` interface so that pressing Ctrl+K / Cmd+K in Nextcloud automatically includes LaunchPad dashboards in the unified search results.
@@ -378,45 +377,63 @@ The LaunchPad search provider MUST be positioned at order `50` so that it appear
 - WHEN the search is invoked
 - THEN `getOrder()` MAY return a lower numeric value (e.g., `5`) to surface LaunchPad results first
 
-### Requirement: REQ-SRCH-013 The top bar search shows its results under the field
+### Requirement: REQ-SRCH-014 LaunchPad leaves the top bar's search field to Nextcloud
 
-On a LaunchPad page, typing two or more characters in the top bar's search field MUST open a results list under the field, as wide as the field. The list MUST start with "You searched for <query>", MUST group the results per search provider under the provider's name in capitals, with LaunchPad's dashboards first, and MUST show each result with its icon, its name and one line of detail (for a dashboard: who shared it and how many widgets it has, or the group it belongs to). When search shortcuts are configured, the list MUST end with "Tip: type <prefix> to search <name> directly" for the first one.
+LaunchPad MUST NOT hide, replace, wrap, move or restyle the top bar's search field (core's `.unified-search-menu` and
+its `.unified-search-input__button`) on any of its pages. It MUST NOT add an element to `#header`, a class to the
+header or a stylesheet rule that matches the header's search parts. The search field on a LaunchPad page MUST have the
+same box, icon, label and behaviour as on any other app's page; only the words in the field MAY differ, as thematiq's
+per-app placeholder sets them.
 
-The list MUST behave as a combobox (WAI-ARIA 1.2): the field has `role="combobox"` and `aria-expanded`, the list has `role="listbox"`, and each result has `role="option"`. The first result is selected when the list opens. Arrow keys move the selection, Enter opens the selected result, and Escape closes the list and keeps the query. A "Show all results" row MUST hand the query to Nextcloud's own search dialog.
+#### Scenario: The same field on LaunchPad and on Deck
 
-#### Scenario: Results under the field
+- **GIVEN** Pieter is signed in with thematiq's workplace header, at 1440 x 900
+- **WHEN** he opens /apps/launchpad/start and then /apps/deck/upcoming
+- **THEN** on both pages the top bar shows core's search button, visible, with the same box (width, height, radius, border, fill), the same magnifier icon and the same label type
+- **AND** no element with the class `lp-header-search-field` and no `.lp-header-search-host` class exists on either page
 
-- **GIVEN** Pieter is on My workspace and can see the dashboards "Permits team" and "Zuiddrecht intranet"
-- **WHEN** he types "team" in the top bar's search field
-- **THEN** a list opens under the field that starts with "You searched for team"
-- **AND** under "DASHBOARDS" it shows "Permits team" with "Shared by Marieke Jansen · 14 widgets", selected, and "Zuiddrecht intranet" with "Group dashboard of Communications"
+#### Scenario: Typing opens Nextcloud's search dialog on LaunchPad
 
-#### Scenario: The keyboard drives the list
+- **GIVEN** Pieter is on /apps/launchpad/start
+- **WHEN** he activates the top bar's search field and types "team"
+- **THEN** Nextcloud's own search dialog opens with "team" as its query, as it does on /apps/deck/upcoming
+- **AND** no LaunchPad list opens under the field
 
-- **GIVEN** the list is open for "team" with "Permits team" selected
-- **WHEN** Pieter presses Arrow down and then Enter
-- **THEN** "Zuiddrecht intranet" opens
+#### Scenario: A dashboard page carries no header code
 
-#### Scenario: The shortcut tip
+- **GIVEN** the LaunchPad frontend bundle
+- **WHEN** its entry point runs on a LaunchPad page
+- **THEN** it does not call a header-search mount and no LaunchPad stylesheet rule matches `.unified-search-input__button` or `.unified-search-menu`
 
-- **GIVEN** the shortcut "!top" for TOPdesk is configured
-- **WHEN** the list opens
-- **THEN** its last row reads "Tip: type !top to search TOPdesk directly"
+@e2e exclude a source-level guarantee, not a journey; the visible half is the first scenario, the code half is pinned by src/__tests__/noHeaderSearchOverride.spec.js (no import of a header-search mount in src/main.js, no selector on core's search parts in src/**/*.vue and src/styles/*.css)
 
-#### Scenario: Escape closes the list
+### Requirement: REQ-SRCH-015 Dashboards and widgets are found from every page through Nextcloud's search
 
-- **GIVEN** the list is open
-- **WHEN** Pieter presses Escape
-- **THEN** the list closes, the field keeps "team" and keeps the focus
+A person MUST find the dashboards and widget content they may see (REQ-SRCH-002 to REQ-SRCH-005) through the top bar's
+field and Nextcloud's search dialog on every page, LaunchPad's own and any other app's. Each dashboard result MUST carry
+the provider's detail line (who shared it and how many widgets it has, or the group it belongs to; REQ-SRCH-006), and
+choosing a result MUST open the dashboard, or the dashboard with the widget's placement, as REQ-SRCH-011 describes.
 
-#### Scenario: A top bar without a field
+#### Scenario: A dashboard found from Deck
 
-- **GIVEN** the Nextcloud version's desktop top bar has only a button that opens the search dialog (Nextcloud 31 and later)
-- **WHEN** Pieter opens a LaunchPad page
-- **THEN** a search field stands in the button's place, with the button's words
-- **AND** typing in it opens the list as above, and "Show all results" still opens Nextcloud's search dialog
+- **GIVEN** Pieter can see the dashboards "Permits team" (shared by Marieke Jansen, 14 widgets) and "Zuiddrecht intranet" (group dashboard of Communications)
+- **WHEN** he is on /apps/deck/upcoming and types "team" in the top bar's search field
+- **THEN** Nextcloud's search dialog shows a Dashboards group with "Permits team" and the line "Shared by Marieke Jansen · 14 widgets"
+- **AND** choosing it opens the dashboard "Permits team" in LaunchPad
 
----
+#### Scenario: The same results on LaunchPad
+
+- **GIVEN** the same dashboards
+- **WHEN** Pieter types "team" in the top bar's field on /apps/launchpad/start
+- **THEN** the dialog shows the same Dashboards group with the same results and detail lines as on /apps/deck/upcoming
+
+#### Scenario: A dashboard someone may not see stays out
+
+- **GIVEN** a dashboard "Board minutes" Pieter has no access to
+- **WHEN** he searches "minutes" from any page
+- **THEN** "Board minutes" is not in the Dashboards group
+
+@e2e exclude the permission boundary is REQ-SRCH-005's and unchanged; covered by tests/e2e/nc-unified-search-integration.spec.ts and tests/Unit/Search/LaunchPadSearchProviderTest.php (permission denial), which this change does not touch
 
 ## Dependencies
 
@@ -448,5 +465,5 @@ The list MUST behave as a combobox (WAI-ARIA 1.2): the field has `role="combobox
 - REQ-SRCH-010 (Performance): One `getVisibleToUser()` call yields the candidate set; placement and metadata fetches are O(matching dashboards) and bounded by the per-bucket cap.
 - REQ-SRCH-011 (UI integration): Result `resourceUrl` is built via `IURLGenerator::linkToRouteAbsolute('launchpad.page.index')` plus a `#dashboard/<uuid>` fragment, and (for widget matches) a `;widget=<placementId>` hint inside the same fragment so the SPA can deep-link without a separate redirect route.
 - REQ-SRCH-012 (Order): `getOrder()` returns `50` by default; when the current route starts with `launchpad.`, it returns `5` to boost in-app discoverability.
-- REQ-SRCH-013 (Results under the field): `src/components/HeaderSearchDropdown.vue`, mounted by `src/utils/headerSearchMount.js`, binds to the top bar's field through `src/utils/headerSearchField.js`; on Nextcloud 31+ (button only) that places LaunchPad's own field in the button's place. Archived change: `openspec/changes/archive/2026-11-25-header-search-dropdown`.
+- REQ-SRCH-014 (The top bar's field is Nextcloud's): LaunchPad mounts nothing in `#header` and ships no rule on core's search parts; `src/__tests__/noHeaderSearchOverride.spec.js` pins it and `tests/e2e/header-search-is-core.spec.ts` compares the field on LaunchPad and Deck. REQ-SRCH-015 (Found from every page): the provider above, with `lib/Search/DashboardSubline.php` for the detail line. Archived change: `openspec/changes/archive/2026-11-29-header-search-is-core` (REQ-SRCH-013 removed).
 - Tests: `tests/Unit/Search/LaunchPadSearchProviderTest.php` covers id/name/order, empty term, name/description matches, case-insensitive matching, widget-content matches with deep-link, HTML stripping, non-text widget skipping, metadata value matches, key-vs-value distinction, permission denial, visibility-boundary failure, the 10-result cap, and malformed `styleConfig` resilience.

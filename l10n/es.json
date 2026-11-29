@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Inicia sesión para ver esto",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Este widget muestra los datos de quien ha iniciado sesión. En una pantalla sin sesión iniciada queda vacío.",
         "Loading widgets": "Cargando widgets",
         "All widgets loaded": "Todos los widgets cargados",
         "The page could not load": "No se pudo cargar la página",
@@ -1505,7 +1507,6 @@
         "Then your workplace opens with one tap, like an app": "Así tu espacio de trabajo se abre con un toque, como una aplicación",
         "In your browser, choose Share and then Add to Home Screen.": "En tu navegador, elige Compartir y luego Añadir a pantalla de inicio.",
         "Not now": "Ahora no",
-        "{index} of {total} · next in {seconds} s": "{index} de {total} · siguiente en {seconds} s",
         "Now showing {name}": "Ahora se muestra {name}",
         "Own look": "Aspecto propio",
         "view only": "solo ver",
@@ -1965,10 +1966,6 @@
         "Group dashboard of {group}": "Panel del grupo {group}",
         "Last changed {when}": "Última modificación {when}",
         "Last changed today {time}": "Última modificación hoy {time}",
-        "You searched for {query}": "Ha buscado {query}",
-        "No results": "Sin resultados",
-        "Show all results": "Mostrar todos los resultados",
-        "Tip: type {prefix} to search {name} directly": "Consejo: escriba {prefix} para buscar directamente en {name}",
         "Hidden widgets": "Widgets ocultos",
         "Your hidden widgets could not be loaded.": "No se pudieron cargar tus widgets ocultos.",
         "You have not hidden any widgets on shared dashboards.": "No has ocultado ningún widget en paneles compartidos.",

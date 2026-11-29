@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Sínigh isteach chun é seo a fheiceáil",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Taispeánann an ghiuirléid seo sonraí an té atá sínithe isteach. Ar scáileán gan síniú isteach fanann sí folamh.",
         "Loading widgets": "Giuirléidí á lódáil",
         "All widgets loaded": "Gach giuirléid lódáilte",
         "The page could not load": "Níorbh fhéidir an leathanach a lódáil",
@@ -1466,7 +1468,6 @@
         "Then your workplace opens with one tap, like an app": "Ansin osclaíonn d'ionad oibre le tapáil amháin, díreach cosúil le haip",
         "In your browser, choose Share and then Add to Home Screen.": "I do bhrabhsálaí, roghnaigh Comhroinn agus ansin Cuir le Scáileán Baile.",
         "Not now": "Ní anois",
-        "{index} of {total} · next in {seconds} s": "{index} as {total} · an chéad cheann eile i gceann {seconds} s",
         "Now showing {name}": "Á thaispeáint anois: {name}",
         "Own look": "Cuma féin",
         "view only": "féachaint amháin",
@@ -1929,10 +1930,6 @@
         "Group dashboard of {group}": "Painéal grúpa {group}",
         "Last changed {when}": "Athraithe go deireanach {when}",
         "Last changed today {time}": "Athraithe go deireanach inniu {time}",
-        "You searched for {query}": "Chuardaigh tú {query}",
-        "No results": "Níl aon torthaí",
-        "Show all results": "Taispeáin gach toradh",
-        "Tip: type {prefix} to search {name} directly": "Leid: clóscríobh {prefix} chun {name} a chuardach go díreach",
         "Hidden widgets": "Giuirléidí folaithe",
         "Your hidden widgets could not be loaded.": "Níorbh fhéidir do ghiuirléidí folaithe a lódáil.",
         "You have not hidden any widgets on shared dashboards.": "Níor fholaigh tú aon ghiuirléid ar dheais roinnte.",

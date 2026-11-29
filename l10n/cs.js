@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Přihlaste se, abyste to viděli",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Tento widget zobrazuje údaje přihlášené osoby. Na obrazovce bez přihlášení zůstane prázdný.",
     "Loading widgets" : "Načítání widgetů",
     "All widgets loaded" : "Všechny widgety načteny",
     "The page could not load" : "Stránku se nepodařilo načíst",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "jen zobrazení",
     "you may add widgets" : "můžete přidávat widgety",
     "Own look" : "Vlastní vzhled",
-    "{index} of {total} · next in {seconds} s" : "{index} z {total} · další za {seconds} s",
     "Now showing {name}" : "Nyní zobrazeno: {name}",
     "Put LaunchPad on your home screen" : "Přidejte si LaunchPad na plochu",
     "Then your workplace opens with one tap, like an app" : "Vaše pracoviště se pak otevře jedním klepnutím, jako aplikace",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Přihlašuje se vaším účtem Nextcloud",
     "Asks for its own sign-in" : "Vyžaduje vlastní přihlášení",
     "The tiles could not be added." : "Dlaždice nelze přidat.",
-    "You searched for {query}" : "Hledali jste {query}",
     "Search results" : "Výsledky hledání",
-    "No results" : "Žádné výsledky",
-    "Show all results" : "Zobrazit všechny výsledky",
-    "Tip: type {prefix} to search {name} directly" : "Tip: napište {prefix} a hledejte přímo v {name}",
     "{app}, outage since {time}" : "{app}, výpadek od {time}",
     "Own colour" : "Vlastní barva",
     "Primary, dark" : "Primární, tmavá",

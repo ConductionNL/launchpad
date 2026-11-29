@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Piesakieties, lai to redzētu",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Šis logrīks rāda pieteikušās personas datus. Ekrānā bez pieteikšanās tas paliek tukšs.",
     "Loading widgets" : "Ielādē logrīkus",
     "All widgets loaded" : "Visi logrīki ielādēti",
     "The page could not load" : "Lapu neizdevās ielādēt",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "tikai skatīt",
     "you may add widgets" : "jūs varat pievienot logrīkus",
     "Own look" : "Savs izskats",
-    "{index} of {total} · next in {seconds} s" : "{index} no {total} · nākamais pēc {seconds} s",
     "Now showing {name}" : "Tagad redzams: {name}",
     "Put LaunchPad on your home screen" : "Pievienojiet LaunchPad sākuma ekrānam",
     "Then your workplace opens with one tap, like an app" : "Tad jūsu darba vieta atveras ar vienu pieskārienu, kā lietotne",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Pierakstās ar jūsu Nextcloud kontu",
     "Asks for its own sign-in" : "Prasa savu pierakstīšanos",
     "The tiles could not be added." : "Flīzes nevarēja pievienot.",
-    "You searched for {query}" : "Jūs meklējāt {query}",
     "Search results" : "Meklēšanas rezultāti",
-    "No results" : "Nav rezultātu",
-    "Show all results" : "Rādīt visus rezultātus",
-    "Tip: type {prefix} to search {name} directly" : "Padoms: ierakstiet {prefix}, lai meklētu tieši {name}",
     "{app}, outage since {time}" : "{app}, traucējums kopš {time}",
     "Own colour" : "Sava krāsa",
     "Primary, dark" : "Primārā, tumša",

@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Prijavite se da biste ovo vidjeli",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ovaj widget prikazuje podatke osobe koja je prijavljena. Na ekranu bez prijave ostaje prazan.",
     "Loading widgets" : "Učitavanje widgeta",
     "All widgets loaded" : "Svi widgeti su učitani",
     "The page could not load" : "Stranicu nije bilo moguće učitati",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "samo pregled",
     "you may add widgets" : "smijete dodavati widgete",
     "Own look" : "Vlastiti izgled",
-    "{index} of {total} · next in {seconds} s" : "{index} od {total} · sljedeće za {seconds} s",
     "Now showing {name}" : "Sada se prikazuje: {name}",
     "Put LaunchPad on your home screen" : "Dodajte LaunchPad na početni ekran",
     "Then your workplace opens with one tap, like an app" : "Tada se vaše radno mjesto otvara jednim dodirom, kao aplikacija",
@@ -1908,11 +1909,7 @@ OC.L10N.register(
     "Signs in with your Nextcloud account" : "Prijavljuje se vašim Nextcloud računom",
     "Asks for its own sign-in" : "Traži vlastitu prijavu",
     "The tiles could not be added." : "Pločice nije moguće dodati.",
-    "You searched for {query}" : "Tražili ste {query}",
     "Search results" : "Rezultati pretrage",
-    "No results" : "Nema rezultata",
-    "Show all results" : "Prikaži sve rezultate",
-    "Tip: type {prefix} to search {name} directly" : "Savjet: upišite {prefix} za direktnu pretragu u {name}",
     "{app}, outage since {time}" : "{app}, ispad od {time}",
     "Own colour" : "Vlastita boja",
     "Primary, dark" : "Primarna, tamna",

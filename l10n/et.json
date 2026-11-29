@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Logi sisse, et seda näha",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "See vidin näitab sisselogitud inimese andmeid. Ilma sisselogimiseta ekraanil jääb see tühjaks.",
         "Loading widgets": "Vidinate laadimine",
         "All widgets loaded": "Kõik vidinad on laaditud",
         "The page could not load": "Lehte ei õnnestunud laadida",
@@ -1460,7 +1462,6 @@
         "Then your workplace opens with one tap, like an app": "Siis avaneb su töökoht ühe puudutusega, nagu rakendus",
         "In your browser, choose Share and then Add to Home Screen.": "Vali brauseris Jaga ja seejärel Lisa avakuvale.",
         "Not now": "Mitte praegu",
-        "{index} of {total} · next in {seconds} s": "{index}/{total} · järgmine {seconds} s pärast",
         "Now showing {name}": "Praegu kuvatakse: {name}",
         "Own look": "Oma välimus",
         "view only": "ainult vaatamine",
@@ -1920,10 +1921,6 @@
         "Group dashboard of {group}": "Grupi {group} töölaud",
         "Last changed {when}": "Viimati muudetud {when}",
         "Last changed today {time}": "Viimati muudetud täna {time}",
-        "You searched for {query}": "Otsisite: {query}",
-        "No results": "Tulemusi pole",
-        "Show all results": "Näita kõiki tulemusi",
-        "Tip: type {prefix} to search {name} directly": "Vihje: sisestage {prefix}, et otsida otse teenusest {name}",
         "Hidden widgets": "Peidetud vidinad",
         "Your hidden widgets could not be loaded.": "Sinu peidetud vidinaid ei õnnestunud laadida.",
         "You have not hidden any widgets on shared dashboards.": "Sa ei ole jagatud töölaudadel ühtegi vidinat peitnud.",

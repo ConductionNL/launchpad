@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Playwright end-to-end tests for the office tile pack
- * (integrations-office-tiles, task 5): place the pack from the add flow,
- * create a document twice from its "New ..." tile and find two files, the
+ * (integrations-office-tiles, task 5): place a "New ..." tile through the
+ * App or link tile form, create a document twice from its "New ..." tile and find two files, the
  * first one unchanged; and an unknown creator is refused.
  *
  * Needs an office app that registers file creators (Nextcloud Office). On an
@@ -17,6 +17,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e office-tiles::pack-placed-and-document-created-twice
+ *   @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
  *   @e2e office-tiles::unknown-creator-refused
  *
  * @spec openspec/changes/integrations-office-tiles/specs/office-tiles/spec.md
@@ -30,9 +31,8 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
-import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { enterEditMode, MORE_MENU, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { contextFor } from './support/principals.ts'
-import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -168,7 +168,8 @@ test.afterAll(async () => {
 })
 
 // @e2e office-tiles::pack-placed-and-document-created-twice
-test('the pack is placed from the add flow and a document created twice gives two files', async ({
+// @e2e office-tiles::office-tiles-on-a-server-with-nextcloud-office
+test('a New document tile is placed through the App or link tile form and a document created twice gives two files', async ({
 	browser,
 }) => {
 	const tiles = await packTiles()
@@ -181,26 +182,23 @@ test('the pack is placed from the add flow and a document created twice gives tw
 
 	const { context, page } = await loginAs(browser, account!.username, account!.password)
 	try {
-		// Place the pack: one container "Office" with a tile per creator and per enabled app.
+		// Office documents are App or link tiles: the Add widget dialog has no
+		// Office card, and the "New document" tile is ticked in the tile form.
 		await page.goto('/index.php/apps/launchpad')
-		const more = page.locator(MORE_MENU)
-		await expect(more).toBeVisible({ timeout: 30_000 })
-		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
-		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		const picker = page.getByRole('dialog', { name: /add widget/i }).first()
-		await expect(picker).toBeVisible({ timeout: 10_000 })
-		const placed = page.waitForResponse((res) =>
-			/\/api\/dashboard\/\d+\//.test(res.url()) && res.request().method() === 'POST',
-		)
-		await chooseAndAdd(picker.locator('[data-testid="widget-picker-office-pack"]'))
-		expect((await placed).status()).toBeLessThan(300)
-		await page.keyboard.press('Escape')
-
-		const container = page.locator('.launchpad-grid-item').filter({ hasText: 'Office' }).last()
-		await expect(container).toBeVisible({ timeout: 10_000 })
-		for (const tile of tiles) {
-			await expect(container).toContainText(tile.title)
-		}
+		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
+		await enterEditMode(page)
+		await page.getByTestId('launchpad-edit-bar-add-widget').click()
+		await expect(page.getByTestId('widget-picker-office-pack')).toHaveCount(0)
+		await page.getByTestId('widget-picker-type-tile').click()
+		await page.getByTestId('widget-picker-add').click()
+		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
+		const chooser = page.getByTestId('tile-app-chooser')
+		await expect(chooser).toBeVisible()
+		await chooser.getByTestId(`tile-app-tick-create:${newDocument.linkValue}`).check()
+		await page.getByTestId('tile-editor-save').click()
+		await expect(chooser).toBeHidden({ timeout: 15_000 })
+		expect(await saveEditDraft(page)).toBeLessThan(300)
+		await expect(page.locator('.launchpad-grid-item').getByText(newDocument.title, { exact: true }).first()).toBeVisible({ timeout: 10_000 })
 
 		// Create the same document twice: the second one gets a free name.
 		const first = await createFromTile(page, newDocument.title)

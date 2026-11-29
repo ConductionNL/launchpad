@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Idħol biex tara dan",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Dan il-widget juri d-data ta' min ikun dieħel. Fuq skrin mingħajr dħul jibqa' vojt.",
         "Loading widgets": "Qed jiġu mgħobbija l-widgets",
         "All widgets loaded": "Il-widgets kollha tgħabbew",
         "The page could not load": "Il-paġna ma setgħetx titgħabba",
@@ -1464,7 +1466,6 @@
         "Then your workplace opens with one tap, like an app": "Imbagħad il-post tax-xogħol tiegħek jinfetaħ b'tapp wieħed, bħal app",
         "In your browser, choose Share and then Add to Home Screen.": "Fil-browser tiegħek, agħżel Aqsam u mbagħad Żid mal-Iskrin Ewlieni.",
         "Not now": "Mhux issa",
-        "{index} of {total} · next in {seconds} s": "{index} minn {total} · li jmiss f'{seconds} s",
         "Now showing {name}": "Qed jintwera issa: {name}",
         "Own look": "Dehra proprja",
         "view only": "tara biss",
@@ -1926,10 +1927,6 @@
         "Group dashboard of {group}": "Dashboard tal-grupp {group}",
         "Last changed {when}": "L-aħħar bidla {when}",
         "Last changed today {time}": "L-aħħar bidla llum {time}",
-        "You searched for {query}": "Fittixt {query}",
-        "No results": "L-ebda riżultat",
-        "Show all results": "Uri r-riżultati kollha",
-        "Tip: type {prefix} to search {name} directly": "Ħjiel: ittajpja {prefix} biex tfittex direttament f'{name}",
         "Hidden widgets": "Widgets moħbija",
         "Your hidden widgets could not be loaded.": "Il-widgets moħbija tiegħek ma setgħux jitgħabbew.",
         "You have not hidden any widgets on shared dashboards.": "Ma ħbejt l-ebda widget fuq dashboards kondiviżi.",

@@ -251,34 +251,6 @@
         "actions": [],
         "reachedServices": false
     },
-    "AdminOrgNavigationController::getEditableOrgNavigation / alice (admin)": {
-        "threw": "RuntimeException",
-        "isAdmin": [
-            "alice"
-        ],
-        "actions": [],
-        "reachedServices": true
-    },
-    "AdminOrgNavigationController::getEditableOrgNavigation / anonymous": {
-        "status": 401,
-        "data": {
-            "error": "Not authenticated"
-        },
-        "isAdmin": [],
-        "actions": [],
-        "reachedServices": false
-    },
-    "AdminOrgNavigationController::getEditableOrgNavigation / bob (signed in)": {
-        "status": 403,
-        "data": {
-            "error": "Admin required"
-        },
-        "isAdmin": [
-            "bob"
-        ],
-        "actions": [],
-        "reachedServices": false
-    },
     "AdminOrgNavigationController::getOrgNavigation / alice (admin)": {
         "threw": "RuntimeException",
         "isAdmin": [],
@@ -313,47 +285,13 @@
         ],
         "reachedServices": false
     },
-    "AdminOrgNavigationController::getPosition / alice (admin)": {
-        "threw": "RuntimeException",
-        "isAdmin": [],
-        "actions": [
-            [
-                "alice",
-                "admin-org-navigation.get-position"
-            ]
-        ],
-        "reachedServices": true
-    },
-    "AdminOrgNavigationController::getPosition / anonymous": {
-        "status": 401,
-        "data": {
-            "error": "Not authenticated"
-        },
-        "isAdmin": [],
-        "actions": [],
-        "reachedServices": false
-    },
-    "AdminOrgNavigationController::getPosition / bob (signed in)": {
-        "status": 403,
-        "data": {
-            "error": "Forbidden"
-        },
-        "isAdmin": [],
-        "actions": [
-            [
-                "bob",
-                "admin-org-navigation.get-position"
-            ]
-        ],
-        "reachedServices": false
-    },
     "AdminOrgNavigationController::updateOrgNavigation / alice (admin)": {
-        "status": 400,
+        "threw": "RuntimeException",
         "isAdmin": [
             "alice"
         ],
         "actions": [],
-        "reachedServices": false
+        "reachedServices": true
     },
     "AdminOrgNavigationController::updateOrgNavigation / anonymous": {
         "status": 401,
@@ -365,34 +303,6 @@
         "reachedServices": false
     },
     "AdminOrgNavigationController::updateOrgNavigation / bob (signed in)": {
-        "status": 403,
-        "data": {
-            "error": "Admin required"
-        },
-        "isAdmin": [
-            "bob"
-        ],
-        "actions": [],
-        "reachedServices": false
-    },
-    "AdminOrgNavigationController::updatePosition / alice (admin)": {
-        "status": 400,
-        "isAdmin": [
-            "alice"
-        ],
-        "actions": [],
-        "reachedServices": false
-    },
-    "AdminOrgNavigationController::updatePosition / anonymous": {
-        "status": 401,
-        "data": {
-            "error": "Not authenticated"
-        },
-        "isAdmin": [],
-        "actions": [],
-        "reachedServices": false
-    },
-    "AdminOrgNavigationController::updatePosition / bob (signed in)": {
         "status": 403,
         "data": {
             "error": "Admin required"

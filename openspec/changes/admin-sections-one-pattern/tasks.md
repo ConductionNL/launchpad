@@ -32,6 +32,10 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.
+      (Part 1: "Who may share, and with whom" stores on its Save (defaults, limits, who may share, public links),
+      "Share with" is the board's two radios; Registry, Public start page and Search shortcuts say Save. Left: the
+      group order as the board's one list with Up and Save, names instead of ids in the Roles matrix and the template
+      targets.)
 - [x] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
       booleans, Save per card, dates localised. Verify: Playwright.
       (launchpad#2646 Versions and analytics cards, this PR Controls cards + the two switches stored on Save; no
@@ -47,5 +51,7 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       dashboard names per row and the pinned conversations card are not built: the store has counts only. e2e
       admin-section-cards covers Demo data; not run live.)
 - [ ] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
+      (Part 1: every admin tab string is in nl. Left: de, fr, es, it miss about 270 admin strings each, and the other
+      required European locales of `check:l10n-parity` more.)
 - [ ] 7. Pixel pass of every tab against its board, then archive and sync the deltas into
       `openspec/specs/admin-settings/spec.md` and `openspec/specs/announcements/spec.md`.

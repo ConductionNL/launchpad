@@ -16,5 +16,11 @@ Spec only. The build is a separate change, after this one merges.
       60 px rows and 16 px gutters), no band, clock or position text; sign-in state in PublicDashboardGrid; strings in
       every shipped locale. Vitest green; `tests/e2e/kiosk-looks-like-the-dashboard.spec.ts` and the rewritten
       `kiosk-position-indicator.spec.ts` are written and run live under task 5.
-- [ ] 5. Live check against board LpKiosk (pixel pass at 1920 by 1080), then archive and sync the delta into
+- [x] 5. Live check against board LpKiosk (pixel pass at 1920 by 1080), then archive and sync the delta into
       `openspec/specs/dashboard-kiosk-mode/spec.md`.
+
+Live check (help-launchpad-3, 29 Nov 2026, NC 34 sandbox, 1920 by 1080): the screen link and `/apps/launchpad/{slug}`
+measured side by side; every widget's box relative to the grid equal within 1 px once the screen took the page's
+28 px inset (#2572). e2e dashboard-kiosk-mode, kiosk-position-indicator, kiosk-looks-like-the-dashboard and
+dashboard-show-on-a-screen 34/34 green live. Delta synced into `openspec/specs/dashboard-kiosk-mode/spec.md`
+(REQ- count 24 to 34, none lost).

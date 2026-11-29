@@ -2,15 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * LaunchPad without the navigation panel (runtime-shell REQ-SHELL-009).
+ * LaunchPad's navigation entries (runtime-shell REQ-SHELL-009, REQ-SHELL-020).
  *
- * No route renders the panel. The dashboard view carries the workspace's own
- * More menu; every other page carries the app's More menu at its top. The
- * stand-in `CnAppRoot` honours `hideMenu` as the library does.
- *
- * The route-no-loss rule: every entry the panel would have shown has a
- * destination in the start-page menu, and every router destination is a
- * page the app declares.
+ * Which route hides the panel is App.hideMenu.spec.js. Here: the route-no-loss
+ * rule (every entry the panel shows has a destination in the canvas More
+ * menu, and every router destination is a page the app declares) and the
+ * panel's sections.
  */
 
 import { mount } from '@vue/test-utils'
@@ -32,7 +29,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 vi.mock('../services/iconCatalogue.js', () => ({ ICON_CATALOGUE: [], LAZY_ICON_CATALOGUE: [], loadIconCatalogue: () => Promise.resolve([]) }))
 
-import App, { DASHBOARD_ROUTES, panelEntriesFor } from '../App.vue'
+import App, { panelEntriesFor } from '../App.vue'
 import {
 	isExternal,
 	resolveMenuItem,
@@ -73,51 +70,6 @@ function mountApp({ routeName, permissions = ['user'] }) {
 		},
 	})
 }
-
-describe('App without the navigation panel (REQ-SHELL-009)', () => {
-	it.each([...DASHBOARD_ROUTES, 'Store', 'Reports', 'Flows', 'admin-settings'])(
-		'renders no panel on the %s route',
-		(routeName) => {
-			const wrapper = mountApp({ routeName })
-			expect(wrapper.find('[data-testid="cn-nav"]').exists()).toBe(false)
-			expect(wrapper.find('nav').exists()).toBe(false)
-		},
-	)
-
-	it.each(DASHBOARD_ROUTES)(
-		'leaves the More menu to the workspace on the %s route',
-		(routeName) => {
-			const wrapper = mountApp({ routeName })
-			expect(
-				wrapper.find('[data-testid="launchpad-page-menu"]').exists(),
-			).toBe(false)
-		},
-	)
-
-	it.each([
-		'Store',
-		'Reports',
-		'Flows',
-		'FeaturesRoadmap',
-		'admin-settings',
-		'admin-templates-index',
-	])('puts the More menu at the top of the %s page', (routeName) => {
-		const wrapper = mountApp({ routeName })
-		const holder = wrapper.find('[data-testid="launchpad-page-menu"]')
-		expect(holder.exists()).toBe(true)
-		expect(holder.findComponent({ name: 'StartPageMenu' }).exists()).toBe(
-			true,
-		)
-	})
-
-	it('tells the menus the panel is left out, on every route', () => {
-		const wrapper = mountApp({ routeName: 'Store' })
-		expect(wrapper.vm.chromeState.railSuppressed).toBe(true)
-		expect(App.provide.call({ chromeState: {} })).toHaveProperty(
-			'launchpadChrome',
-		)
-	})
-})
 
 describe('App on the page ground (REQ-SHELL-012)', () => {
 	it('asks the root to draw its pages on the page ground', () => {
@@ -204,17 +156,31 @@ describe('Route no loss: every panel destination stays reachable', () => {
 		expect(ids).toContain('FeaturesRoadmapMenu')
 	})
 
-	it('names the three footer destinations, with Reports under Advanced', () => {
-		const entries = panelEntriesFor(manifest, ['user'])
-		const footer = entries
-			.filter((e) => e.section === 'footer')
-			.map((e) => e.label)
-		expect(footer).toEqual([
-			'Documentation',
-			'Marketplace',
-			'Features & roadmap',
-		])
-		expect(entries.find((e) => e.id === 'ReportsMenu').section).toBe('settings')
+	it('keeps Dashboards the only main entry, with Documentation first in the footer', () => {
+		const entries = panelEntriesFor(manifest, ['user', 'admin'])
+		const of = (section) => entries.filter((e) => (e.section ?? 'main') === section).map((e) => e.id)
+		expect(of('main')).toEqual(['dashboards'])
+		expect(of('footer')[0]).toBe('Documentation')
+		expect(of('footer')).toContain('FeaturesRoadmapMenu')
+	})
+
+	it('puts Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
+		const settings = panelEntriesFor(manifest, ['user', 'admin'])
+			.filter((e) => e.section === 'settings')
+			.map((e) => e.id)
+		expect(settings.slice(0, 3)).toEqual(['admin-templates', 'ReportsMenu', 'FlowsMenu'])
+	})
+
+	it.each([
+		['DashboardsReport', '/reports/dashboards', 'Reports'],
+		['ReportLibrary', '/reports/library', 'Reports'],
+		['FlowDetail', '/flows/:id', 'Flows'],
+	])('places the %s page below its menu entry\'s route, so CnAppNav marks that entry', (pageId, path, parentId) => {
+		const page = manifest.pages.find((p) => p.id === pageId)
+		const parent = manifest.pages.find((p) => p.id === parentId)
+		expect(page.route).toBe(path)
+		expect(page.route.startsWith(parent.route + '/')).toBe(true)
+		expect(manifest.menu.some((e) => e.route === parentId)).toBe(true)
 	})
 
 	it('opens a scheme-prefixed link in a new tab and an app path in the same one', () => {

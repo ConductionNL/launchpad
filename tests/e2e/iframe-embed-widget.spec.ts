@@ -244,8 +244,8 @@ async function openDashboardWith(page: Page, placementId: number) {
 }
 
 /**
- * Open the Add Widget modal for one dashboard (sidebar row cog → "Add custom
- * widget…") with "Embedded page" chosen, and return the dialog.
+ * Open the "Set up widget" window for one dashboard (More → "Add widget")
+ * with "Embedded page" picked in the widget picker, and return the dialog.
  *
  * @param page The page, on the start page.
  * @param dashboard The dashboard whose row to use.
@@ -254,7 +254,7 @@ async function openIframeForm(page: Page, dashboard: SeededDashboard) {
 	await switchToDashboard(page, dashboard.name)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-iframe"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.iframe-widget-form')).toBeVisible()
 	return dialog
@@ -343,12 +343,12 @@ test('an allow-listed URL saves through the modal and lands in the placement con
 		await form.locator('.v-select .vs__dropdown-toggle').click()
 		await page.getByRole('option', { name: '16:9', exact: true }).click()
 
-		const add = dialog.getByRole('button', { name: /^add$/i })
+		const add = dialog.getByRole('button', { name: /^save$/i })
 		await expect(add).toBeEnabled({ timeout: 5_000 })
 		await add.click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		await closeSidebar(page)
-		// Add puts the widget in the edit-mode draft; Save stores it (REQ-EDIT-002).
+		// Save in the window puts the widget in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBe(200)
 
 		// The save succeeded: exactly one iframe placement, whose whole config
@@ -400,7 +400,7 @@ test('with no allow-list configured every URL is refused', async ({ page }) => {
 			`The host ${STATUS_HOST} is not on the allow-list.`,
 			{ timeout: 10_000 },
 		)
-		const add = dialog.getByRole('button', { name: /^add$/i })
+		const add = dialog.getByRole('button', { name: /^save$/i })
 		await expect(add).toBeDisabled()
 		await expect(add).toHaveAttribute(
 			'title',
@@ -434,7 +434,7 @@ test('a host off the allow-list is refused at save, naming the host, and nothing
 		await expect(warning, 'the error names the disallowed host').toContainText(
 			EVIL_HOST,
 		)
-		await expect(dialog.getByRole('button', { name: /^add$/i })).toBeDisabled()
+		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
 		await dialog.getByRole('button', { name: /^cancel$/i }).click()
 		expect(
 			await iframePlacements(dashboard),
@@ -677,12 +677,12 @@ test('the frame is always sandboxed with the toggled tokens and never allow-top-
 		await expect(form.getByText('This host is allow-listed.')).toBeVisible({
 			timeout: 10_000,
 		})
-		const add = dialog.getByRole('button', { name: /^add$/i })
+		const add = dialog.getByRole('button', { name: /^save$/i })
 		await expect(add).toBeEnabled()
 		await add.click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })
 		await closeSidebar(page)
-		// Add puts the widget in the edit-mode draft; Save stores it (REQ-EDIT-002).
+		// Save in the window puts the widget in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
 		expect(await saveEditDraft(page)).toBe(200)
 
 		const stored = (await iframePlacements(dashboard)).find(

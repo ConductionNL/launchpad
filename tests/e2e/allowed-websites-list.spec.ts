@@ -165,8 +165,8 @@ async function writeAppValue(key: string, value: string | null): Promise<void> {
 }
 
 /**
- * Open the Add Widget modal on the seeded dashboard's own row with one widget
- * type chosen.
+ * Open the "Set up widget" window on the seeded dashboard's own row with one
+ * widget type picked in the widget picker.
  *
  * @param page the page, on the workspace.
  * @param type the widget type in the picker.
@@ -181,7 +181,7 @@ async function openWidgetForm(
 	await switchToDashboard(page, dashboard!.name)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator(formClass)
 	await expect(form).toBeVisible({ timeout: 10_000 })
@@ -261,7 +261,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(true)
 	await expect(tile.form.getByText('This host is not on the allow-list.')).toHaveCount(0)
-	// Add keeps it in the edit-mode draft; Save stores it (REQ-EDIT-002).
+	// Save in the window keeps it in the edit-mode draft; the edit bar stores it (REQ-EDIT-002).
 	await addAndSaveDraft(page, tile.dialog)
 	await closeSidebar(page)
 
@@ -292,7 +292,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 		`The host ${KCC_HOST} is not on the allow-list.`,
 		{ timeout: 10_000 },
 	)
-	await expect(frame.dialog.getByRole('button', { name: /^add$/i })).toBeDisabled()
+	await expect(frame.dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
 	await frame.dialog.getByRole('button', { name: /^cancel$/i }).click()
 	await expect(frame.dialog).not.toBeVisible({ timeout: 10_000 })
 })

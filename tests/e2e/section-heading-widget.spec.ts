@@ -67,13 +67,13 @@ test('a section heading heads a group', async ({ page }) => {
 	await chooseAndAdd(
 		page.locator('[data-testid="widget-picker-type-section-heading"]'),
 	)
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await dialog.getByLabel('Heading', { exact: true }).fill('Samenwerken')
 	await dialog
 		.getByLabel('Explanation', { exact: true })
 		.fill('De tegels van het team')
-	// REQ-EDIT-001/002: Add puts it in the draft; the edit-mode Save stores it.
+	// REQ-EDIT-001/002: Save in the window puts it in the draft; the edit-mode Save stores it.
 	await addAndSaveDraft(page, dialog)
 
 	// The placement was stored with that content.

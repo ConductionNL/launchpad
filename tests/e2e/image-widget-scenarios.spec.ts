@@ -610,7 +610,7 @@ test.describe('image widget — broken-image fallback', () => {
 		const menu = page.locator('[data-testid="widget-context-menu"]')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 		await menu.locator('[data-testid="ctx-edit"]').click()
-		const editor = page.getByRole('dialog', { name: /edit widget/i }).first()
+		const editor = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editor).toBeVisible({ timeout: 10_000 })
 		// The image form (Upload file / Web address) shows an image on this
 		// instance as a chosen file, by its name, with the cell's own alt text.
@@ -672,7 +672,7 @@ test.describe('image widget — broken-image fallback', () => {
 		await page.locator(`[data-placement-id="${otherId}"]`).dispatchEvent('contextmenu')
 		await expect(menu).toBeVisible({ timeout: 5_000 })
 		await menu.locator('[data-testid="ctx-edit"]').click()
-		const editor = page.getByRole('dialog', { name: /edit widget/i }).first()
+		const editor = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editor).toBeVisible({ timeout: 10_000 })
 		// The image form (Upload file / Web address) shows an image on this
 		// instance as a chosen file, by its name, with the cell's own alt text.

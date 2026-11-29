@@ -19,6 +19,18 @@ import {
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnLinkButtonWidget: { name: 'CnLinkButtonWidget', render: () => null },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open', 'noClose'],
+		emits: ['update:open', 'closing'],
+		template: '<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
+	},
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'variant'],
+		emits: ['click'],
+		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 }))
 
 vi.mock('@nextcloud/l10n', () => ({
@@ -134,22 +146,43 @@ describe('LinkButtonHost — closing the modal', () => {
 		expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
 	})
 
-	it('closes on a backdrop click', async () => {
+	it('opens in the dialog shell, named by its title', async () => {
 		const wrapper = await mountOpen()
-		await wrapper.find('.link-button-host__modal-backdrop').trigger('click')
-		expect(wrapper.vm.modalOpen).toBe(false)
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
+		expect(dialog.exists()).toBe(true)
+		expect(dialog.props('name')).toBe('Create Document')
+		expect(dialog.props('open')).toBe(true)
+		expect(dialog.props('noClose')).toBe(false)
+		expect(wrapper.find('.link-button-host__modal-backdrop').exists()).toBe(false)
 	})
 
-	it('stays open on a click inside the dialog body', async () => {
+	it('closes when the shell reports it closed (Escape, backdrop, close button)', async () => {
 		const wrapper = await mountOpen()
-		await wrapper.find('.link-button-host__modal').trigger('click')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.modalOpen).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).exists()).toBe(false)
+	})
+
+	it('stays open when the shell reports it open', async () => {
+		const wrapper = await mountOpen()
+		wrapper.vm.onOpenChange(true)
 		expect(wrapper.vm.modalOpen).toBe(true)
 	})
 
-	it('closes on Escape', async () => {
+	it('closes on the shell closing event', async () => {
 		const wrapper = await mountOpen()
-		await wrapper.find('.link-button-host__modal-backdrop').trigger('keydown', { key: 'Escape' })
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(wrapper.vm.modalOpen).toBe(false)
+	})
+
+	it('blocks closing in the shell while a create is in flight', async () => {
+		const wrapper = await mountOpen()
+		wrapper.vm.isExecuting = true
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('noClose')).toBe(true)
+		wrapper.vm.onOpenChange(false)
+		expect(wrapper.vm.modalOpen).toBe(true)
 	})
 
 	it('cannot be closed while a create is in flight', async () => {

@@ -3787,13 +3787,14 @@ class DashboardService {
 
 		$seeds = $this->defaultWidgetSeeds();
 		if ($seedSet === self::SEED_SET_STARTERS) {
-			$seeds = StarterWidgetSeeds::seeds(menuAppIds: $menuAppIds);
+			$seeds = StarterWidgetSeeds::seeds(menuAppIds: $menuAppIds, isEnabled: $this->appEnabledCheck());
 		}
 
 		if ($seedSet === self::SEED_SET_START) {
 			$seeds = StartPageWidgetSeeds::seeds(
 				l10n: $this->platform->l10nFactory->get(app: Application::APP_ID),
-				brandTiles: $seeds
+				brandTiles: $seeds,
+				appIds: StartPageWidgetSeeds::myApps(isEnabled: $this->appEnabledCheck())
 			);
 		}
 
@@ -3810,6 +3811,21 @@ class DashboardService {
 
 		return $placements;
 	}//end seedDefaultWidgets()
+
+	/**
+	 * Whether an app is enabled for anyone, so a seeded app tile opens an
+	 * app that exists; null when the app manager is not wired (unit tests).
+	 *
+	 * @return (callable(string): bool)|null The check.
+	 */
+	private function appEnabledCheck(): ?callable {
+		$appManager = $this->platform->appManager;
+		if ($appManager === null) {
+			return null;
+		}
+
+		return static fn (string $appId): bool => $appManager->isEnabledForAnyone(appId: $appId);
+	}//end appEnabledCheck()
 
 	/**
 	 * The declarative seed table for a brand-new dashboard's default

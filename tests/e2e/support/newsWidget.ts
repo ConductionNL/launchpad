@@ -280,8 +280,8 @@ export function newsWidget(page: Page, placement: NewsPlacement): Locator {
 }
 
 /**
- * Open the active dashboard's "Add widget" → "Custom widget" modal from the More menu
- * and choose the News type.
+ * Open the active dashboard's "Set up widget" window from the More menu
+ * ("Add widget"), with the News type picked in the widget picker.
  *
  * @param page the page, on the dashboard.
  * @return the dialog.
@@ -291,7 +291,7 @@ export async function openAddNewsForm(page: Page): Promise<Locator> {
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-news"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.news-widget-form')).toBeVisible()
 	return dialog
@@ -317,7 +317,7 @@ export async function openNewsEditor(page: Page, placement: NewsPlacement): Prom
 	await cell.locator('.news-widget').first().click({ button: 'right' })
 	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /(edit|add) widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.news-widget-form')).toBeVisible()
 	return dialog

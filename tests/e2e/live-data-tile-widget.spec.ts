@@ -223,7 +223,7 @@ async function openTileForm(
 	await switchToDashboard(page, shownDash!.name)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-livetile"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.live-tile-widget-form')
 	await expect(form).toBeVisible({ timeout: 10_000 })
@@ -263,7 +263,7 @@ async function addAndRead(
 	dialog: Locator,
 	before: number[],
 ): Promise<Record<string, any>> {
-	const add = dialog.getByRole('button', { name: /^add$/i })
+	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add).toBeEnabled({ timeout: 10_000 })
 	await add.click()
 	await expect(dialog).not.toBeVisible({ timeout: 10_000 })
@@ -455,7 +455,7 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	expect(refusal.valid).toBe(false)
 	expect(refusal.errors).toContain('host_not_allowed')
 	await expect(form.getByText('This host is not on the allow-list.')).toBeVisible()
-	const add = dialog.getByRole('button', { name: /^add$/i })
+	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add, 'an off-list URL cannot be saved').toBeDisabled()
 	await expect(add).toHaveAttribute('title', 'This host is not on the allow-list.')
 

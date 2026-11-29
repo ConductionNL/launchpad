@@ -49,6 +49,7 @@ import {
 	openAddFilesWidget,
 	openAddWidgetDialog,
 	openOnWidget,
+	openWidgetPicker,
 	placementsOf,
 	purge,
 	putFile,
@@ -56,6 +57,7 @@ import {
 	rowNames,
 	seedFilesPlacement,
 } from './support/filesWidget.ts'
+import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const RUN = Date.now()
 const ROOT = `E2E-FW-config-${RUN}`
@@ -106,12 +108,16 @@ async function addThroughDialog(
 
 // @e2e files-widget::widget-appears-in-picker
 test('the picker offers a Files widget by its title, and it can be placed', async ({ page }) => {
-	const dialog = await openAddWidgetDialog(page)
-	const option = dialog.getByTestId('widget-type-option-files')
-	await expect(option).toHaveCount(1)
-	await expect(option).toHaveText('Files')
+	const picker = await openWidgetPicker(page)
+	const card = picker.getByTestId('widget-picker-type-files')
+	await expect(card).toHaveCount(1)
+	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Files')
 
-	await dialog.getByTestId('widget-type-select').selectOption('files')
+	// Picking it opens the window on the type, titled with it, without a type select (REQ-WDG-010).
+	await chooseAndAdd(card)
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: Files$/ })
+	await expect(dialog).toBeVisible({ timeout: 10_000 })
+	await expect(dialog.getByTestId('widget-type-select')).toHaveCount(0)
 	await expect(dialog.getByText('Folder', { exact: true })).toBeVisible()
 	const placement = await addAndReadBack(page, dialog, admin, dashboard!.id)
 	placements.push(Number(placement.id))
@@ -121,21 +127,21 @@ test('the picker offers a Files widget by its title, and it can be placed', asyn
 
 // @e2e files-widget::widget-registration-survives-app-reload
 test('the Files widget is still offered after a reload and in a context with a cold cache', async ({ browser, page }) => {
-	let dialog = await openAddWidgetDialog(page)
-	await expect(dialog.getByTestId('widget-type-option-files')).toHaveText('Files')
+	let picker = await openWidgetPicker(page)
+	await expect(picker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
 
 	await page.reload()
-	dialog = await openAddWidgetDialog(page)
-	await expect(dialog.getByTestId('widget-type-option-files')).toHaveText('Files')
+	picker = await openWidgetPicker(page)
+	await expect(picker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
 
 	// A new browser context has an empty HTTP cache: the bundle and the
 	// registry are loaded from scratch.
 	const cold = await browser.newContext()
 	try {
 		const coldPage = await cold.newPage()
-		const coldDialog = await openAddWidgetDialog(coldPage)
-		await expect(coldDialog.getByTestId('widget-type-option-files')).toHaveText('Files')
-		await coldDialog.getByTestId('widget-type-select').selectOption('files')
+		const coldPicker = await openWidgetPicker(coldPage)
+		await expect(coldPicker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
+		const coldDialog = await openAddWidgetDialog(coldPage, 'files')
 		await expect(coldDialog.getByRole('button', { name: /^browse/i })).toBeVisible()
 	} finally {
 		await cold.close()
@@ -330,13 +336,13 @@ test('a stored configuration comes back as a clean object, whitespace and non-AS
 })
 
 // @e2e files-widget::widget-appears-in-picker
-// Last in this serial file: the picker's native <select> draws no icon yet
-// (CnAddWidgetModal in nextcloud-vue), and that gap must not skip the rest.
+// Last in this serial file, so a gap in the icon must not skip the rest.
 test('the Files entry in the picker shows an icon', async ({ page }) => {
-	const dialog = await openAddWidgetDialog(page)
-	await expect(dialog.getByTestId('widget-type-option-files')).toHaveText('Files')
-	// The registry entry declares `Folder`; the picker has to draw it.
+	const picker = await openWidgetPicker(page)
+	const card = picker.getByTestId('widget-picker-type-files')
+	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Files')
+	// The registry entry declares `Folder`; the picker card has to draw it.
 	await expect(
-		dialog.locator('.cn-add-widget-modal__type').locator('svg, img, [class*="icon"]').first(),
+		card.locator('svg, img, [class*="icon"]').first(),
 	).toBeVisible()
 })

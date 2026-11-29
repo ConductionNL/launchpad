@@ -119,7 +119,7 @@ async function serveCatalog(page: Page, widgets: CatalogEntry[]): Promise<void> 
  */
 async function openNcWidgetPicker(page: Page): Promise<Locator> {
 	await openAddWidgetModal(page, 'nc-widget')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog.locator('.cn-nc-widget-grid-picker')).toBeVisible({
 		timeout: 8_000,
 	})
@@ -231,9 +231,9 @@ test.describe('nc-dashboard-widget-proxy — the Nextcloud widget picker', () =>
 
 		// The form's `widgetId` is what the form emits; saving is where it
 		// leaves the browser, so read it off the create request.
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
-		// Add puts the widget in the edit-mode draft; Save stores it, and the
+		// Save in the window puts the widget in the edit-mode draft; Save stores it, and the
 		// Save's body is where the chosen id leaves the browser (REQ-EDIT-002).
 		const { placement, sent } = await addAndSaveDraft(page, dialog)
 

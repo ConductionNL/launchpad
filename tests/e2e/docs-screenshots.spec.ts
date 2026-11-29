@@ -187,16 +187,18 @@ test.describe('docs: user track', () => {
 		// Open the AddWidgetModal via the cog → Add widget → Custom widget
 		await openCogFor(page, activeName.trim())
 		await page.locator('[data-testid="cog-add-widget"]').click()
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
-		await page
-			.locator('[data-testid="widget-type-select"]')
-			.waitFor({ state: 'visible', timeout: 5000 })
-		// 03-widget-picker: the type picker (default = label widget)
+		const textCard = page.locator('[data-testid="widget-picker-type-text"]')
+		await textCard.waitFor({ state: 'visible', timeout: 5000 })
+		// 03-widget-picker: the widget picker, where the type is chosen
 		await shoot(page, 'user', '03-widget-picker.png')
 
-		// Switch to the text widget type — its sub-form has a markdown
-		// body that's easy to fill. The select drives the per-type form
-		// swap via the registry (REQ-WDG-014).
+		// Pick the text widget type — its sub-form has a markdown body
+		// that's easy to fill. The "Set up widget: Text" window opens on it,
+		// without a type select (REQ-WDG-010).
+		await chooseAndAdd(textCard)
+		await page
+			.getByRole('dialog', { name: /set up widget/i })
+			.waitFor({ state: 'visible', timeout: 5000 })
 		await page.waitForTimeout(300)
 		const body = page
 			.locator(

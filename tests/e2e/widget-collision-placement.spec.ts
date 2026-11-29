@@ -110,12 +110,12 @@ function hasOverlap(items: Array<{ x: number; y: number; w: number; h: number }>
 /** Add a single Label widget via the cog-menu Add Widget flow. */
 async function addLabelWidget(page: Page, text: string) {
 	await openAddWidgetModal(page, 'label')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await dialog
 		.getByLabel(/label text/i)
 		.first()
 		.fill(text)
-	const addBtn = dialog.getByRole('button', { name: /^add$/i })
+	const addBtn = dialog.getByRole('button', { name: /^save$/i })
 	await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 	await addBtn.click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })

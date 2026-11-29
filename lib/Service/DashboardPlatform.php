@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -44,6 +45,7 @@ class DashboardPlatform {
 	 * @param IFactory      $l10nFactory L10N factory used to build the "My copy of {name}" default fork name
 	 *                                   (REQ-DASH-020).
 	 * @param GroupDashboardCreation|null $groupCreation Decides who may create a group dashboard (REQ-DASH-014).
+	 * @param IAppManager|null $appManager Whether an app is enabled, for the seeded app tiles.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
@@ -51,6 +53,7 @@ class DashboardPlatform {
 		public readonly IConfig $config,
 		public readonly IFactory $l10nFactory,
 		public readonly ?GroupDashboardCreation $groupCreation = null,
+		public readonly ?IAppManager $appManager = null,
 	) {
 	}//end __construct()
 }//end class

@@ -1020,7 +1020,7 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 			await switchToDashboard(page, (seeded as SeededDashboard).name)
 			await addWidgetFromMore(page)
 			await chooseAndAdd(page.locator('[data-testid="widget-picker-type-image"]'))
-			const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+			const dialog = page.getByRole('dialog', { name: /set up widget/i })
 			await expect(dialog).toBeVisible({ timeout: 10_000 })
 			// The drawn Image form (REQ-IMG-020) opens on Upload file and
 			// requires a text for who does not see the image.
@@ -1041,7 +1041,7 @@ test.describe('resource-uploads: multipart upload (REQ-RES-014)', () => {
 					res.request().method() === 'POST'
 					&& res.url().includes('/api/resources/upload'),
 			)
-			const addBtn = dialog.getByRole('button', { name: /^add$/i })
+			const addBtn = dialog.getByRole('button', { name: /^save$/i })
 			await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 			await addBtn.click()
 

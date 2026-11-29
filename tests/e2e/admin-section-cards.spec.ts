@@ -58,7 +58,6 @@ const CONTROLS_CARDS = [
 	['.launchpad-confluence-import', 'Import from Confluence'],
 	['[data-test="legacy-widget-bridge-toggle"]', 'Legacy Nextcloud widgets'],
 	['[data-test="leaver-handover"]', 'Clean up'],
-	['[data-test="image-host-settings"]', 'External image hosts'],
 ] as const
 
 async function openTab(page: Page, id: string): Promise<void> {

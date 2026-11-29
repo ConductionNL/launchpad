@@ -38,6 +38,13 @@ class InMemoryProfileValues extends ProfileValueMapper {
 	public array $rows = [];
 
 	/**
+	 * How many times a field's values were replaced.
+	 *
+	 * @var integer
+	 */
+	public int $replaced = 0;
+
+	/**
 	 * No database.
 	 */
 	public function __construct() {
@@ -84,6 +91,7 @@ class InMemoryProfileValues extends ProfileValueMapper {
 	 * @return void
 	 */
 	public function replaceValues(string $userId, ProfileFieldValues $field): void {
+		$this->replaced++;
 		$this->deleteField(userId: $userId, fieldKey: $field->fieldKey);
 		foreach ($field->values as $value) {
 			$row = new ProfileValue();

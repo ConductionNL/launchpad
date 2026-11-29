@@ -169,6 +169,75 @@ class ProfileValueMapper extends QBMapper {
 	}//end replaceValues()
 
 	/**
+	 * One person's stored values, grouped by field key, in insertion order.
+	 *
+	 * @param string $userId Owner.
+	 *
+	 * @return array<string, ProfileValue[]> The rows per field key.
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	public function findGroupedByField(string $userId): array {
+		$grouped = [];
+		foreach ($this->findByUsers(userIds: [$userId]) as $row) {
+			$grouped[$row->getFieldKey()][] = $row;
+		}
+
+		return $grouped;
+	}//end findGroupedByField()
+
+	/**
+	 * Replace one person's values of one field, unless the stored rows already hold exactly them.
+	 *
+	 * The sync paths (the mirrored account fields on every login, which for a
+	 * client signing in with an app password is every request, and the LDAP
+	 * fields) rewrote the same rows each time: a DELETE plus an INSERT per
+	 * value per field. A field whose stored values, source and scope already
+	 * match is left as it is, its `updatedAt` included.
+	 *
+	 * @param string             $userId Owner.
+	 * @param ProfileFieldValues $field  The field and the values it should hold.
+	 * @param ProfileValue[]     $stored The field's stored rows (findGroupedByField()).
+	 *
+	 * @return bool True when the rows were rewritten.
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	public function syncValues(string $userId, ProfileFieldValues $field, array $stored): bool {
+		if (self::holds(stored: $stored, field: $field) === true) {
+			return false;
+		}
+
+		$this->replaceValues(userId: $userId, field: $field);
+		return true;
+	}//end syncValues()
+
+	/**
+	 * Whether stored rows hold exactly a field's values, in order, with its source and scope.
+	 *
+	 * @param ProfileValue[]     $stored The stored rows.
+	 * @param ProfileFieldValues $field  The field.
+	 *
+	 * @return bool True when nothing would change.
+	 */
+	private static function holds(array $stored, ProfileFieldValues $field): bool {
+		if (count($stored) !== count($field->values)) {
+			return false;
+		}
+
+		foreach (array_values(array: $stored) as $index => $row) {
+			if ($row->getValue() !== (string)$field->values[$index]
+				|| $row->getSource() !== $field->source
+				|| $row->getScope() !== $field->scope
+			) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end holds()
+
+	/**
 	 * Delete one person's values of one field.
 	 *
 	 * @param string $userId Owner.

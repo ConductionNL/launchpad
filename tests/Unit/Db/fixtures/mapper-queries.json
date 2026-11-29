@@ -4980,6 +4980,46 @@
             ],
             "outcome": "returned null"
         },
+        "findGroupedByField all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_profile_values\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter([\"s-userId\"], 102, null)",
+                "qb1.expr.in(\"user_id\", \":p1\", null)",
+                "qb1.where(\"in(\\\"user_id\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"id\", null)",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findGroupedByField rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_profile_values\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter([\"s-userId\"], 102, null)",
+                "qb1.expr.in(\"user_id\", \":p1\", null)",
+                "qb1.where(\"in(\\\"user_id\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"id\", null)",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array {\"\":\"array [\\\"OCA\\\\\\\\LaunchPad\\\\\\\\Db\\\\\\\\ProfileValue {\\\\\\\"id\\\\\\\":5,\\\\\\\"userId\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"fieldKey\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"value\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"source\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"scope\\\\\\\":null}\\\",\\\"OCA\\\\\\\\LaunchPad\\\\\\\\Db\\\\\\\\ProfileValue {\\\\\\\"id\\\\\\\":6,\\\\\\\"userId\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"fieldKey\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"value\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"source\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"scope\\\\\\\":null}\\\"]\"}"
+        },
+        "syncValues all": {
+            "calls": [],
+            "outcome": "threw Error: Call to a member function getValue() on string"
+        },
+        "syncValues rows": {
+            "calls": [],
+            "outcome": "threw Error: Call to a member function getValue() on string"
+        },
+        "syncValues required": {
+            "calls": [],
+            "outcome": "threw Error: Call to a member function getValue() on string"
+        },
         "deleteField all": {
             "calls": [
                 "qb1 new",

@@ -732,6 +732,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 			return;
 		}
 
+		$stored = $this->valueMapper->findGroupedByField(userId: $user->getUID());
 		foreach (self::MIRRORED_STANDARD_FIELDS as $key => $property) {
 			$value = '';
 			$scope = null;
@@ -748,9 +749,10 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 				$values = [$value];
 			}
 
-			$this->valueMapper->replaceValues(
+			$this->valueMapper->syncValues(
 				userId: $user->getUID(),
-				field: new ProfileFieldValues(fieldKey: $key, values: $values, source: 'nextcloud', scope: $scope)
+				field: new ProfileFieldValues(fieldKey: $key, values: $values, source: 'nextcloud', scope: $scope),
+				stored: ($stored[$key] ?? [])
 			);
 		}//end foreach
 	}//end mirrorStandardFields()
@@ -794,9 +796,11 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 		$synced = 0;
 		try {
 			$provider = $this->sources->ldapProviderFactory->getLDAPProvider();
+			$stored = $this->valueMapper->findGroupedByField(userId: $user->getUID());
 			foreach ($definitions as $definition) {
 				$raw = $provider->getMultiValueUserAttribute(uid: $user->getUID(), attribute: $definition['ldapAttribute']);
-				$this->valueMapper->replaceValues(userId: $user->getUID(), field: $this->ldapFieldValues(definition: $definition, raw: $raw));
+				$field = $this->ldapFieldValues(definition: $definition, raw: $raw);
+				$this->valueMapper->syncValues(userId: $user->getUID(), field: $field, stored: ($stored[$field->fieldKey] ?? []));
 				$synced++;
 			}
 		} catch (Exception $e) {

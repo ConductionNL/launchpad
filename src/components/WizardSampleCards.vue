@@ -15,7 +15,7 @@
 		</p>
 		<ul class="wizard-samples__grid">
 			<li
-v-for="sample in samples"
+				v-for="sample in samples"
 				:key="sample.id"
 				class="wizard-samples__card"
 				:class="{ 'wizard-samples__card--loaded': sample.isInstalled }"
@@ -30,23 +30,25 @@ v-for="sample in samples"
 					{{ countLine(sample) }}
 				</p>
 				<span
-v-if="sample.isInstalled"
+					v-if="sample.isInstalled"
 					class="wizard-samples__pill"
 					data-test="wizard-sample-loaded">
-					<Check :size="14" />
 					{{ t('launchpad', 'Loaded') }}
 				</span>
 				<NcButton
-v-else
+					v-else
 					variant="secondary"
 					:disabled="busy[sample.id] === true"
 					:aria-busy="busy[sample.id] === true ? 'true' : 'false'"
 					data-test="wizard-sample-load"
 					@click="load(sample)">
+					<template #icon>
+						<Download :size="16" />
+					</template>
 					{{ busy[sample.id] === true ? t('launchpad', 'Loading…') : t('launchpad', 'Load') }}
 				</NcButton>
 				<p
-v-if="errors[sample.id]"
+					v-if="errors[sample.id]"
 					class="wizard-samples__error"
 					role="alert"
 					data-test="wizard-sample-error">
@@ -60,7 +62,7 @@ v-if="errors[sample.id]"
 <script>
 import { NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
-import Check from 'vue-material-design-icons/Check.vue'
+import Download from 'vue-material-design-icons/Download.vue'
 import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 
@@ -76,7 +78,7 @@ export default {
 	name: 'WizardSampleCards',
 
 	components: {
-		Check,
+		Download,
 		NcButton,
 	},
 
@@ -171,14 +173,22 @@ export default {
 
 <style scoped>
 /* Board LpInstellen, step 3. */
+.wizard-samples {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
 .wizard-samples__intro {
-	margin: 0 0 14px;
-	color: var(--color-text-maxcontrast);
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.5;
+	color: var(--color-main-text);
 }
 
 .wizard-samples__grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 	gap: 12px;
 	margin: 0;
 	padding: 0;
@@ -189,10 +199,10 @@ export default {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 6px;
-	padding: 14px;
+	gap: 10px;
+	padding: 16px;
 	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large, 10px);
+	border-radius: 12px;
 	background: var(--color-main-background);
 }
 
@@ -203,7 +213,7 @@ export default {
 
 .wizard-samples__name {
 	margin: 0;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 700;
 }
 
@@ -211,6 +221,7 @@ export default {
 .wizard-samples__count {
 	margin: 0;
 	font-size: 13px;
+	line-height: 1.45;
 }
 
 .wizard-samples__count {
@@ -220,14 +231,13 @@ export default {
 .wizard-samples__pill {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
-	margin-top: auto;
-	padding: 2px 10px;
-	border-radius: var(--border-radius-pill, 999px);
-	background: var(--color-success);
-	color: #fff;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--color-success) 20%, var(--color-main-background));
+	color: var(--color-success-text, var(--color-success));
 	font-size: 13px;
-	font-weight: 700;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .wizard-samples__error {

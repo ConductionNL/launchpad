@@ -76,7 +76,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 		$apps = array_column(array_column($tiles, 'content'), 'appId');
 		$this->assertSame(expected: ['files', 'mail', 'calendar', 'spreed', 'contacts', 'deck'], actual: $apps);
 		$this->assertSame(expected: range(0, 5), actual: array_column($tiles, 'gridX'));
-		$this->assertSame(expected: [20], actual: array_values(array_unique(array_column($tiles, 'gridY'))));
+		$this->assertSame(expected: [21], actual: array_values(array_unique(array_column($tiles, 'gridY'))));
 		foreach ($tiles as $tile) {
 			$this->assertSame(expected: 'tile', actual: $tile['widgetId']);
 			$this->assertSame(expected: 'app', actual: $tile['content']['mode']);
@@ -102,7 +102,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 			actual: array_map(static fn (array $seed): array => [$seed['gridX'], $seed['gridWidth']], $row)
 		);
 		foreach ($row as $seed) {
-			$this->assertSame(expected: [0, 2], actual: [$seed['gridY'], $seed['gridHeight']]);
+			$this->assertSame(expected: [0, 3], actual: [$seed['gridY'], $seed['gridHeight']]);
 		}
 
 		foreach (array_slice($row, 1, 3) as $tile) {

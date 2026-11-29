@@ -244,25 +244,30 @@ class FirstPaintTemplateTest extends TestCase {
 
 	/**
 	 * The title widget prints as the page's one h1 in its frame, escaped,
-	 * with its subline; the row above the grid holds the actions only.
+	 * with the kind chip and its subline, and More at its right; there is no
+	 * row above the grid.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/dashboard-title-widget/specs/first-paint-shell/spec.md
+	 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
 	 */
 	public function testTheTitleWidgetIsTheOnlyH1(): void {
 		$title = ['id' => 5, 'widgetId' => 'title', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 2, 'isVisible' => 1, 'showTitle' => 0,
 			'content' => ['subline' => 'description']];
 		$page  = self::page(dashboard: ['name' => 'Team <b>', 'description' => 'Ons team'], placements: [$title]);
+		$page['dashboardSource'] = 'user';
 
 		$html = $this->render(params: FirstPaintPage::params(page: $page, context: []));
 
 		$this->assertSame(expected: 1, actual: substr_count($html, '<h1'));
 		$this->assertStringContainsString(needle: '<h1>Team &lt;b&gt;</h1>', haystack: $html);
 		$this->assertStringContainsString(needle: 'lp-fp__f--tt', haystack: $html);
-		$this->assertStringContainsString(needle: '<p class="lp-fp__tx">Ons team', haystack: $html);
+		$this->assertMatchesRegularExpression(pattern: '#<p class="lp-fp__tx">\s*<span class="lp-fp__k">.*?Personal dashboard</span>\s*<span class="lp-fp__tl">Ons team#s', string: $html);
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__m"', haystack: $html);
-		$this->assertStringContainsString(needle: 'class="lp-fp__a"', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'class="lp-fp__h"', haystack: $html);
+		$frame = substr($html, (int) strpos($html, 'lp-fp__f--tt'));
+		$this->assertStringContainsString(needle: 'class="lp-fp__a"', haystack: $frame);
 	}//end testTheTitleWidgetIsTheOnlyH1()
 
 	/**

@@ -198,19 +198,22 @@ export function lastChangedText(updatedAt, now, locale) {
 /**
  * The subline in description mode: the description when there is one, then
  * the kind of dashboard, what the reader may do and the last change
- * (dashboards REQ-DPD-001), joined by " · ".
+ * (dashboards REQ-DPD-001), joined by " · ". Without the kind when the
+ * title widget draws it as a chip.
  *
  * @param {{dashboard: object, source?: string, isDefault?: boolean, permissionLevel?: string}} context The dashboard and the reader's relation to it.
  * @param {Date} now The current moment.
  * @param {string} locale BCP 47 locale.
+ * @param {boolean} [withKind] Whether the kind of dashboard is part of the line.
  * @return {string}
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+ * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
-export function descriptionLine(context, now, locale) {
+export function descriptionLine(context, now, locale, withKind = true) {
 	const dashboard = context?.dashboard ?? {}
 	return [
 		String(dashboard.description ?? '').trim(),
-		dashboardKindText(dashboard, context?.source ?? 'user', context?.isDefault === true),
+		withKind ? dashboardKindText(dashboard, context?.source ?? 'user', context?.isDefault === true) : '',
 		rightsText(context?.permissionLevel ?? 'full'),
 		lastChangedText(dashboard.updatedAt ?? null, now, locale),
 	].filter((part) => part !== '').join(' · ')
@@ -246,4 +249,28 @@ export function withTitlePlacement(placements, columns) {
 		},
 		...list.map((placement) => ({ ...placement, gridY: (Number(placement.gridY) || 0) + TITLE_HEIGHT })),
 	]
+}
+
+/**
+ * The dashboard with its name and description in the reader's language
+ * when a translation was resolved (dashboard-language-content
+ * REQ-LANGUI-002), so the title widget shows those and the page draws no
+ * second heading.
+ *
+ * @param {object|null} dashboard The open dashboard.
+ * @param {{name?: string, description?: string}|null} translation The resolved translation.
+ * @return {object|null}
+ * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
+ */
+export function translatedDashboard(dashboard, translation) {
+	if (!dashboard || !translation) {
+		return dashboard
+	}
+	const name = String(translation.name ?? '').trim()
+	const description = String(translation.description ?? '').trim()
+	return {
+		...dashboard,
+		name: name !== '' ? name : dashboard.name,
+		description: description !== '' ? description : dashboard.description,
+	}
 }

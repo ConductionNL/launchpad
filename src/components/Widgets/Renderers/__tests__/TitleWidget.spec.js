@@ -28,10 +28,10 @@ vi.mock('@nextcloud/auth', async (importOriginal) => ({
 
 const NOW = new Date(2026, 10, 24, 9, 10)
 
-function mountTitle({ content = {}, gridHeight = 2, dashboard = { name: 'Mijn werkplek', description: '' } } = {}) {
+function mountTitle({ content = {}, gridHeight = 2, dashboard = { name: 'Mijn werkplek', description: '' }, source = 'user', isDefault = false } = {}) {
 	return mount(TitleWidget, {
 		props: { content, placement: { widgetId: 'title', gridHeight }, now: NOW },
-		global: { provide: { dashboardTitleContext: computed(() => ({ dashboard, source: 'user', isDefault: false, permissionLevel: 'full' })) } },
+		global: { provide: { dashboardTitleContext: computed(() => ({ dashboard, source, isDefault, permissionLevel: 'full' })) } },
 	})
 }
 
@@ -53,8 +53,26 @@ describe('TitleWidget', () => {
 
 	it('shows the description line in description mode and nothing in none mode', () => {
 		expect(mountTitle({ content: { subline: 'description' }, dashboard: { name: 'Projecten', description: 'Lopende projecten' } })
-			.find('[data-testid="title-widget-subline"]').text()).toBe('Lopende projecten · Personal dashboard')
+			.find('.lp-title-widget__line').text()).toBe('Lopende projecten')
 		expect(mountTitle({ content: { subline: 'none' } }).find('[data-testid="title-widget-subline"]').exists()).toBe(false)
+	})
+
+	it('draws the kind of dashboard as a chip with its icon in description mode, not as text in the line', () => {
+		const personal = mountTitle({ content: { subline: 'description' }, isDefault: true })
+		expect(personal.find('[data-testid="title-widget-kind"]').text()).toBe('Personal dashboard · opens first')
+		expect(personal.find('[data-testid="title-widget-kind"] svg').exists()).toBe(true)
+		expect(personal.find('.lp-title-widget__line').exists()).toBe(false)
+
+		const group = mountTitle({ content: { subline: 'description' }, source: 'group', dashboard: { name: 'MI', groupId: 'bv', groupDisplayName: 'Bedrijfsvoering' } })
+		expect(group.find('[data-testid="title-widget-kind"]').text()).toBe('Group dashboard of Bedrijfsvoering')
+		expect(mountTitle({ content: { subline: 'description' }, source: 'shared' }).find('[data-testid="title-widget-kind"]').text()).toBe('Shared with you')
+		expect(mountTitle().find('[data-testid="title-widget-kind"]').exists()).toBe(false)
+	})
+
+	it('has a slot at its right for the page controls, hidden while empty (REQ-TTL-007)', () => {
+		const slot = mountTitle().find('[data-testid="title-widget-actions"]')
+		expect(slot.classes()).toContain('launchpad-title-widget-dock')
+		expect(slot.element.childElementCount).toBe(0)
 	})
 
 	it('shows the title only at one row and the subline again at two (REQ-TTL-004)', () => {

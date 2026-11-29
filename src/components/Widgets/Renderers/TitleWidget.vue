@@ -8,20 +8,34 @@
 		class="lp-title-widget"
 		:class="{ 'lp-title-widget--one-line': oneLine }"
 		data-testid="title-widget">
-		<h1 class="lp-title-widget__title" data-testid="title-widget-title">
-			{{ name }}
-		</h1>
-		<p v-if="subline !== ''" class="lp-title-widget__subline" data-testid="title-widget-subline">
-			{{ subline }}
-		</p>
+		<div class="lp-title-widget__text">
+			<h1 class="lp-title-widget__title" data-testid="title-widget-title">
+				{{ name }}
+			</h1>
+			<p v-if="kindLabel !== '' || subline !== ''" class="lp-title-widget__subline" data-testid="title-widget-subline">
+				<span v-if="kindLabel !== ''" class="lp-title-widget__kind" data-testid="title-widget-kind">
+					<component :is="kindIcon" :size="16" />
+					{{ kindLabel }}
+				</span>
+				<span v-if="subline !== ''" class="lp-title-widget__line">{{ subline }}</span>
+			</p>
+		</div>
+		<!-- REQ-TTL-007: the page's More, Download and period controls are
+		     teleported in here at the top right (headerActionsDock.js); kiosk,
+		     share and embed put nothing here. -->
+		<div :class="dockClass" class="lp-title-widget__actions" data-testid="title-widget-actions" />
 	</div>
 </template>
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
 import { getCanonicalLocale } from '@nextcloud/l10n'
+import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
+import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
+import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { descriptionLine, greetingLine, titleContent } from '../../../utils/titleWidget.js'
+import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
+import { dashboardKindText, descriptionLine, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
 /**
  * The reader's display name, '' when unknown.
@@ -88,6 +102,11 @@ export default {
 
 	emits: ['loaded'],
 
+	/** @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
+	data() {
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS }
+	},
+
 	computed: {
 		/**
 		 * @return {object} The dashboard context, unwrapped from a ref.
@@ -116,6 +135,29 @@ export default {
 		},
 
 		/**
+		 * @return {string} The kind chip in description mode: personal (and
+		 *   whether it opens first), the group, or shared; '' otherwise.
+		 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		kindLabel() {
+			if (this.oneLine || titleContent(this.content).subline !== 'description') {
+				return ''
+			}
+			return dashboardKindText(this.context.dashboard, this.context.source ?? 'user', this.context.isDefault === true)
+		},
+
+		/**
+		 * @return {object} The chip's icon.
+		 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 */
+		kindIcon() {
+			if (this.context.source === 'shared') {
+				return ShareVariant
+			}
+			return this.context.source === 'group' ? AccountGroupOutline : AccountOutline
+		},
+
+		/**
 		 * @return {string} The line under the title, '' for none.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
 		 */
@@ -129,7 +171,7 @@ export default {
 				return greetingLine(content, { displayName: readerDisplayName(), now, locale: readerLocale() })
 			}
 			if (content.subline === 'description') {
-				return descriptionLine(this.context, now, readerLocale())
+				return descriptionLine(this.context, now, readerLocale(), false)
 			}
 			return ''
 		},
@@ -143,16 +185,34 @@ export default {
 
 <style scoped>
 /* Board LpTitelWidget: the title and its line, centred in the cell, each on
-   one line with an ellipsis. */
+   one line with an ellipsis; the page's controls at the right. */
 .lp-title-widget {
 	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: 4px;
+	align-items: center;
+	gap: 12px 24px;
 	height: 100%;
 	min-width: 0;
 	padding: 0 8px;
 	box-sizing: border-box;
+}
+
+.lp-title-widget__text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.lp-title-widget__actions {
+	flex: none;
+	display: flex;
+	align-items: center;
+}
+
+.lp-title-widget__actions:empty {
+	display: none;
 }
 
 .lp-title-widget__title {
@@ -167,12 +227,35 @@ export default {
 }
 
 .lp-title-widget__subline {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
 	margin: 0;
 	font-size: 15px;
 	color: var(--color-text-maxcontrast);
+}
+
+.lp-title-widget__line {
+	min-width: 0;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+/* The kind of dashboard as a chip, as the page header drew it (REQ-DPD-001). */
+.lp-title-widget__kind {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 12px 2px 8px;
+	border-radius: var(--border-radius-pill, 14px);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 /* On one column the title is 24px and its line may wrap (LpMobiel). */
@@ -183,8 +266,12 @@ export default {
 	}
 
 	.lp-title-widget__subline {
+		flex-wrap: wrap;
 		font-size: 14px;
 		line-height: 1.4;
+	}
+
+	.lp-title-widget__line {
 		white-space: normal;
 	}
 }

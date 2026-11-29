@@ -154,8 +154,12 @@ border:1px solid var(--sc-work-field,var(--color-border-dark));border-radius:12p
 .lp-fp__f--ground .lp-fp__d{display:flex;flex-direction:row;justify-content:space-between;gap:12px 24px;padding:8px 8px 0}
 .lp-fp__f--ground h1{margin:0 0 6px;font-size:28px;font-weight:700;line-height:1.2}
 .lp-fp__tx{margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
-.lp-fp__f--tt .lp-fp__d{justify-content:center;gap:4px;padding:0 8px;overflow:hidden}.lp-fp__f--tt h1{margin:0;font-size:28px;line-height:1.15}
-.lp-fp__f--tt .lp-fp__d>*{white-space:nowrap}
+.lp-fp__f--tt .lp-fp__d{flex-direction:row;align-items:center;gap:12px 24px;padding:0 8px;overflow:hidden}
+.lp-fp__f--tt h1{margin:0;font-size:28px;line-height:1.15}
+.lp-fp__tw{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.lp-fp__tw>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-fp__f--tt .lp-fp__tx{display:flex;align-items:center;gap:10px}.lp-fp__f--tt .lp-fp__k{flex:none;padding:2px 12px 2px 8px}
+.lp-fp__tl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lp-fp__pr{overflow:hidden;font-size:14px;line-height:1.5;color:var(--color-main-text)}.lp-fp__pr p,.lp-fp__pr ul{margin:4px 0}
 .lp-fp__pr ul{padding-left:21px;list-style:disc}
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
@@ -238,13 +242,6 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 				</p>
 				<?php endif; ?>
 			</header>
-		<?php elseif ($header['mode'] === 'title') :
-			// REQ-TTL-007: the title is a widget in the grid; the row above it
-			// holds the page's actions only, as DashboardPageHeader at mount.
-			?>
-			<header class="lp-fp__h">
-				<div class="lp-fp__r"><?php $actions(); ?></div>
-			</header>
 		<?php endif; ?>
 		<?php if (($fp['installOffer'] ?? false) === true) :
 			// The phone's offer to install (InstallBanner, REQ-PLB-009) in its
@@ -325,15 +322,29 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 					<?php if ($title === true) :
 						// REQ-TTL-001, REQ-TTL-005: the title widget as text, the
 						// dashboard's name as the page's h1 and its subline.
+						// The kind of dashboard is a chip before the line, as
+						// TitleWidget draws it; More sits at the right (REQ-TTL-007).
+						$chip    = FirstPaintMeta::titleChip(header: $header, kind: $kind);
 						$subline = FirstPaintMeta::titleSubline(
 							header: $header,
-							lines: ['greeting' => FirstPaintGreeting::line(l: $l, input: $greeting), 'kind' => $kind, 'rest' => $rest]
+							lines: ['greeting' => FirstPaintGreeting::line(l: $l, input: $greeting), 'kind' => '', 'rest' => $rest]
 						);
 						?>
-						<h1><?php p($header['title']); ?></h1>
-						<?php if ($subline !== '') : ?>
-							<p class="lp-fp__tx"><?php p($subline); ?></p>
-						<?php endif; ?>
+						<div class="lp-fp__tw">
+							<h1><?php p($header['title']); ?></h1>
+							<?php if ($chip !== '' || $subline !== '') : ?>
+								<p class="lp-fp__tx">
+								<?php if ($chip !== '') : ?>
+									<span class="lp-fp__k"><svg class="lp-fp__ki" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
+										d="<?php p($kindIcon); ?>"/></svg><?php p($chip); ?></span>
+								<?php endif; ?>
+								<?php if ($subline !== '') : ?>
+									<span class="lp-fp__tl"><?php p($subline); ?></span>
+								<?php endif; ?>
+								</p>
+							<?php endif; ?>
+						</div>
+						<?php $actions(); ?>
 					<?php elseif ($ground === true) : ?>
 						<div>
 							<h1><?php p($header['title']); ?></h1>

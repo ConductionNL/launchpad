@@ -25,6 +25,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		emits: ['click'],
 		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="notecard" :data-type="type"><slot name="icon" /><slot /></div>',
+	},
 }))
 
 const PUBLISHED = { versionNumber: 14, createdAt: '2026-10-02 14:40:00', createdBy: 'femke', publishedAt: '2026-10-02 15:00:00' }
@@ -126,5 +131,19 @@ describe('DraftBar', () => {
 	it('offers no View published version while the page cannot show a version', () => {
 		const wrapper = mountBar({ dashboard: dashboard(), canView: false })
 		expect(wrapper.find('[data-testid="draft-bar-view-published"]').exists()).toBe(false)
+	})
+
+	it('is the shared warning notice in every situation but a scheduled draft, which is the info notice', () => {
+		const type = (props) => mountBar(props).find('.notecard').attributes('data-type')
+		expect(type({ dashboard: dashboard() })).toBe('warning')
+		expect(type({ dashboard: dashboard({ canPublish: false }) })).toBe('warning')
+		expect(type({ dashboard: dashboard(), inEditMode: true })).toBe('warning')
+		expect(type({ dashboard: dashboard({ scheduledVersion: { versionNumber: 15, publishAt: '2099-10-12 06:00:00' } }) })).toBe('info')
+	})
+
+	it('puts its buttons inside the notice, under the text', () => {
+		const card = mountBar({ dashboard: dashboard() }).find('.notecard')
+		expect(card.find('[data-testid="draft-bar-text"]').exists()).toBe(true)
+		expect(card.find('.launchpad-draft-bar__actions [data-testid="draft-bar-publish"]').exists()).toBe(true)
 	})
 })

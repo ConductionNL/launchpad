@@ -19,15 +19,18 @@
 		role="status"
 		:data-situation="situation"
 		data-testid="draft-bar">
-		<ClockOutline v-if="situation === 'scheduled'" :size="20" class="launchpad-draft-bar__icon" />
-		<Pencil v-else :size="20" class="launchpad-draft-bar__icon" />
-		<p class="launchpad-draft-bar__text" data-testid="draft-bar-text">
-			<strong>{{ lead }}</strong>
-			{{ detail }}
-		</p>
-		<div v-if="situation !== 'edit' || canPublish" class="launchpad-draft-bar__actions">
-			<template v-if="situation === 'edit'">
+		<NcNoteCard :type="situation === 'scheduled' ? 'info' : 'warning'">
+			<template #icon>
+				<ClockOutline v-if="situation === 'scheduled'" :size="20" />
+				<Pencil v-else :size="20" />
+			</template>
+			<p class="launchpad-draft-bar__text" data-testid="draft-bar-text">
+				<strong>{{ lead }}</strong>
+				{{ detail }}
+			</p>
+			<div v-if="hasActions" class="launchpad-draft-bar__actions">
 				<NcButton
+					v-if="situation === 'edit'"
 					variant="primary"
 					:disabled="busy"
 					data-testid="draft-bar-save-publish"
@@ -37,42 +40,41 @@
 					</template>
 					{{ t('launchpad', 'Save and publish') }}
 				</NcButton>
-			</template>
-			<template v-else>
-				<button
-					v-if="canView && published !== null && situation !== 'scheduled'"
-					type="button"
-					class="launchpad-draft-bar__link"
-					data-testid="draft-bar-view-published"
-					@click="$emit('viewPublished', published.versionNumber)">
-					{{ t('launchpad', 'View published version') }}
-				</button>
-				<template v-if="canPublish">
+				<template v-else>
 					<NcButton
-						variant="secondary"
-						:disabled="busy"
-						data-testid="draft-bar-schedule"
-						@click="$emit('schedule')">
-						{{ situation === 'scheduled' ? t('launchpad', 'Change schedule') : t('launchpad', 'Schedule') }}
+						v-if="canViewPublished"
+						variant="tertiary"
+						data-testid="draft-bar-view-published"
+						@click="$emit('viewPublished', published.versionNumber)">
+						{{ t('launchpad', 'View published version') }}
 					</NcButton>
-					<NcButton
-						variant="primary"
-						:disabled="busy"
-						data-testid="draft-bar-publish"
-						@click="$emit('publish')">
-						<template v-if="situation !== 'scheduled'" #icon>
-							<Check :size="20" />
-						</template>
-						{{ t('launchpad', 'Publish now') }}
-					</NcButton>
+					<template v-if="canPublish">
+						<NcButton
+							variant="secondary"
+							:disabled="busy"
+							data-testid="draft-bar-schedule"
+							@click="$emit('schedule')">
+							{{ situation === 'scheduled' ? t('launchpad', 'Change schedule') : t('launchpad', 'Schedule') }}
+						</NcButton>
+						<NcButton
+							variant="primary"
+							:disabled="busy"
+							data-testid="draft-bar-publish"
+							@click="$emit('publish')">
+							<template v-if="situation !== 'scheduled'" #icon>
+								<Check :size="20" />
+							</template>
+							{{ t('launchpad', 'Publish now') }}
+						</NcButton>
+					</template>
 				</template>
-			</template>
-		</div>
+			</div>
+		</NcNoteCard>
 	</div>
 </template>
 
 <script>
-import { NcButton } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import Check from 'vue-material-design-icons/Check.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
@@ -89,7 +91,7 @@ import { publicationState, versionDay, versionMoment } from '../../utils/publica
 export default {
 	name: 'DraftBar',
 
-	components: { Check, ClockOutline, NcButton, Pencil },
+	components: { Check, ClockOutline, NcButton, NcNoteCard, Pencil },
 
 	props: {
 		dashboard: NULLABLE_OBJECT_PROP,
@@ -160,6 +162,22 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether View published version is offered.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		canViewPublished() {
+			return this.canView && this.published !== null && this.situation !== 'scheduled'
+		},
+
+		/**
+		 * @return {boolean} Whether the notice carries any button.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		hasActions() {
+			return this.canPublish || (this.situation !== 'edit' && this.canViewPublished)
+		},
+
+		/**
 		 * @return {string} The published version's day, or empty when none is published.
 		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
@@ -224,65 +242,18 @@ export default {
 
 <style scoped>
 .launchpad-draft-bar {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 10px 28px;
-	border-bottom: 1px solid var(--color-warning);
-	background: color-mix(in srgb, var(--color-warning) 12%, var(--color-main-background));
-	color: var(--color-main-text);
-	font-size: 14px;
-}
-
-.launchpad-draft-bar--scheduled {
-	border: 1px solid var(--color-primary-element);
-	border-radius: var(--border-radius-large, 10px);
-	background: var(--color-primary-element-light);
-}
-
-.launchpad-draft-bar--edit {
-	border: 1px solid var(--color-warning);
-	border-top: none;
-}
-
-.launchpad-draft-bar__icon {
-	flex: none;
+	margin: 0 8px 8px;
 }
 
 .launchpad-draft-bar__text {
-	flex: 1 1 auto;
 	margin: 0;
-	line-height: 1.45;
 }
 
 .launchpad-draft-bar__actions {
 	display: flex;
-	flex: none;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
-}
-
-.launchpad-draft-bar__link {
-	margin-inline-end: 12px;
-	padding: 0;
-	border: none;
-	background: none;
-	color: var(--color-main-text);
-	font-weight: 600;
-	text-decoration: underline;
-	cursor: pointer;
-}
-
-.launchpad-draft-bar__link:focus-visible {
-	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
-}
-
-@media (max-width: 768px) {
-	.launchpad-draft-bar {
-		flex-wrap: wrap;
-		padding: 10px 16px;
-	}
+	margin-top: 8px;
 }
 </style>

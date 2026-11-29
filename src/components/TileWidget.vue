@@ -173,6 +173,7 @@ import { logger } from '../utils/logger.js'
 import { tileBackground } from '../utils/tileColour.js'
 import { launchHref, launchTarget, LINK_PROGRAM } from '../utils/tileLaunch.js'
 import { isSameOrigin, NEW_TAB, resolveLinkTarget, SIDE_PANEL } from '../utils/tileLinkTarget.js'
+import { isBrandLogo } from '../utils/tileMode.js'
 import { isTextColour, textColourValue } from '../utils/tileTextColour.js'
 
 const { recordTileClick } = useTileClickTracking()
@@ -348,13 +349,15 @@ export default {
 
 		/**
 		 * Whether the icon is an SVG drawn in the text colour: only when the
-		 * tile stores a text colour; an uploaded full-colour image stays as is.
+		 * tile stores a text colour; an uploaded full-colour image and a
+		 * bundled brand logo stay as they are.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
 		 */
 		maskIcon() {
-			return isTextColour(this.content?.textColour) && /\.svg(\?|#|$)/i.test(String(this.tile?.icon || ''))
+			const icon = String(this.tile?.icon || '')
+			return isTextColour(this.content?.textColour) && /\.svg(\?|#|$)/i.test(icon) && !isBrandLogo(icon)
 		},
 
 		/**

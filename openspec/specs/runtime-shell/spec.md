@@ -517,9 +517,11 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 ### Requirement: The More menu ends in the Powered by footer (REQ-SHELL-017)
 
 Under both columns of More MUST run a footer, behind a rule, with "Powered by" and the logos of sendent and Conduction
-from the brand assets (board LpMeer). Each logo MUST link to its company's site with `target="_blank"
-rel="noopener noreferrer"` and have the company name as its accessible name. The footer MUST show on every page that
-shows More.
+from the brand assets (board LpMeer). The logos are the brands' own files, bundled in the app: sendent's primary logo
+and Conduction's cobalt wordmark on a light theme, their white versions on a dark theme (Conduction's gold wordmark is
+for Conduction Certified partners only), at their own proportions with clear space around each. Each logo MUST link to
+its company's site with `target="_blank" rel="noopener noreferrer"` and have the company name as its accessible name.
+The footer MUST show on every page that shows More.
 
 #### Scenario: The logos are in the menu
 

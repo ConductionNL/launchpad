@@ -408,7 +408,7 @@ test('the Operations tab says Healthy when the health check answers ok', async (
 	expect((await health.json()).status).toBe('ok')
 
 	await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
-	await adminTab(page, 'operations').click({ timeout: 30_000 })
+	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	const badge = page.locator('[data-test="health-panel"] [data-test="health-badge"]')
 	await expect(badge).toHaveText('Healthy', { timeout: 30_000 })
 })
@@ -432,7 +432,7 @@ test('the Operations tab says Degraded when the health check reports the databas
 	)
 
 	await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
-	await adminTab(page, 'operations').click({ timeout: 30_000 })
+	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	const badge = page.locator('[data-test="health-panel"] [data-test="health-badge"]')
 	await expect(badge).toHaveText('Degraded', { timeout: 30_000 })
 })

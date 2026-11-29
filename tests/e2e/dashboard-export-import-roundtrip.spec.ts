@@ -180,7 +180,7 @@ test.describe('dashboard export and import — widget configuration survives', (
 			.context()
 			.setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
 		await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
-		await adminTab(page, 'operations').click({ timeout: 30_000 })
+		await adminTab(page, 'controls').click({ timeout: 30_000 })
 
 		await page.locator('[data-test="import-file-input"]').setInputFiles({
 			name: `launchpad-roundtrip-${STAMP}.zip`,

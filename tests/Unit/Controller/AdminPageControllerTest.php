@@ -76,6 +76,8 @@ class AdminPageControllerTest extends TestCase {
 		return $cases + [
 			'former tab embeds' => ['embeds', 'embeds'],
 			'former tab app-catalogue' => ['app-catalogue', 'app-catalogue'],
+			'renamed tab operations' => ['operations', 'controls'],
+			'renamed tab versioning-audit' => ['versioning-audit', 'versions-analytics'],
 			'unknown tab' => ['nonsense', 'general'],
 			'no tab' => ['', 'general'],
 		];

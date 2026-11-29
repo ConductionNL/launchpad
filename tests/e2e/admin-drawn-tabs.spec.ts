@@ -25,8 +25,8 @@ const DRAWN = [
 	'sharing',
 	'org-navigation',
 	'kiosk',
-	'versioning-audit',
-	'operations',
+	'versions-analytics',
+	'controls',
 	'demo-data',
 	'group-dashboards',
 	'detail-fields',
@@ -54,7 +54,7 @@ test.describe('REQ-ADM-032 the administration shows the thirteen drawn tabs', ()
 	// @e2e admin-settings::an-old-address-opens-its-section
 	test('an old tab address opens the tab that holds it, on that section', async ({ page }) => {
 		const cases: Array<[string, string, string]> = [
-			['app-catalogue', 'operations', '[data-testid="app-catalogue-tab"]'],
+			['app-catalogue', 'controls', '[data-testid="app-catalogue-tab"]'],
 			['communities', 'group-dashboards', '[data-testid="communities-tab"]'],
 			['search-shortcuts', 'general', '[data-testid="search-shortcuts-tab"]'],
 			['embeds', 'general', '[data-test="embeds-tab"]'],

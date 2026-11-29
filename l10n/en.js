@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{count} of {total}" : "{count} of {total}",
+    "Your changes are not saved yet." : "Your changes are not saved yet.",
+    "Discard" : "Discard",
     "seconds" : "seconds",
     "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.",
     "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.",

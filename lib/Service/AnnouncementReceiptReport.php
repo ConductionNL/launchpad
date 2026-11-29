@@ -126,23 +126,69 @@ class AnnouncementReceiptReport {
 
 	/**
 	 * The seen and confirmed counts of the given announcements, for the
-	 * Announcements tab's list (REQ-ANN-008).
+	 * Announcements tab's list (REQ-ANN-008), and with a manager the number
+	 * of people each one reaches, so the list reads "151 of 164"
+	 * (board LpAankondiging).
 	 *
-	 * @param string[] $uuids The announcements.
+	 * @param string[] $uuids  The announcements.
+	 * @param string   $userId The manager, '' for the counts alone.
 	 *
-	 * @return array<string, array{seen: int, confirmed: int}> Keyed by uuid; zero for one without receipts.
+	 * @return array<string, array{seen: int, confirmed: int, audience?: int}> Keyed by uuid; zero for one without receipts.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+	 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
-	public function countsFor(array $uuids): array {
-		$stored = $this->receipts->countsFor(uuids: $uuids);
-		$counts = [];
+	public function countsFor(array $uuids, string $userId=''): array {
+		$stored    = $this->receipts->countsFor(uuids: $uuids);
+		$audiences = $this->audiencesFor(uuids: $uuids, userId: $userId);
+		$counts    = [];
 		foreach ($uuids as $uuid) {
 			$counts[$uuid] = $stored[$uuid] ?? ['seen' => 0, 'confirmed' => 0];
+			if (array_key_exists(key: $uuid, array: $audiences) === true) {
+				$counts[$uuid]['audience'] = $audiences[$uuid];
+			}
 		}
 
 		return $counts;
 	}//end countsFor()
+
+	/**
+	 * How many people each of the manager's announcements among `uuids`
+	 * reaches, counted once per set of target groups.
+	 *
+	 * @param string[] $uuids  The announcements.
+	 * @param string   $userId The manager, '' for none.
+	 *
+	 * @return array<string, int> Keyed by uuid.
+	 *
+	 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+	 */
+	private function audiencesFor(array $uuids, string $userId): array {
+		if ($userId === '' || $uuids === []) {
+			return [];
+		}
+
+		$wanted    = array_flip($uuids);
+		$byGroups  = [];
+		$audiences = [];
+		foreach ($this->announcements->allFor(userId: $userId) as $announcement) {
+			$uuid = (string) $announcement->getUuid();
+			if (isset($wanted[$uuid]) === false) {
+				continue;
+			}
+
+			$groups = $announcement->getTargetGroupList();
+			sort($groups);
+			$key = implode("\n", $groups);
+			if (array_key_exists(key: $key, array: $byGroups) === false) {
+				$byGroups[$key] = $this->announcements->reach(groups: $groups);
+			}
+
+			$audiences[$uuid] = $byGroups[$key];
+		}
+
+		return $audiences;
+	}//end audiencesFor()
 
 	/**
 	 * The audience members who have not confirmed the announcement.

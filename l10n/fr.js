@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{count} of {total}" : "{count} sur {total}",
+    "Your changes are not saved yet." : "Vos modifications ne sont pas encore enregistrées.",
+    "Discard" : "Abandonner",
     "seconds" : "secondes",
     "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Faites glisser une ligne par sa poignée, ou placez le focus sur une ligne et utilisez Alt avec la flèche haut ou bas. Les boutons Monter et Descendre font de même.",
     "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "L'écran charge le tableau de bord suivant avec ses widgets pendant que l'actuel est encore affiché, de sorte que le changement n'a pas de temps de chargement.",

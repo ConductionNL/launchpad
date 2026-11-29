@@ -117,8 +117,9 @@ type Playlist = {
 	name: string
 	token: string
 	url: string | null
-	entries: Array<{ dashboardUuid: string; dwellSeconds: number }>
+	entries: Array<{ dashboardUuid: string; dwellSeconds: number; title?: string | null }>
 	refreshSeconds: number
+	transition?: string
 	createdBy?: string
 	revokedAt: string | null
 }
@@ -879,11 +880,13 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 		expect(body.name).toBe(name)
 		expect(body.token).toMatch(/^[A-Za-z0-9_-]{64}$/)
 		expect(body.createdBy).toBe(alice!.username)
+		// The entries name their dashboards, so no client shows a uuid.
 		expect(body.entries).toEqual([
-			{ dashboardUuid: a.uuid, dwellSeconds: 45 },
-			{ dashboardUuid: b.uuid, dwellSeconds: 90 },
+			{ dashboardUuid: a.uuid, dwellSeconds: 45, title: a.name },
+			{ dashboardUuid: b.uuid, dwellSeconds: 90, title: b.name },
 		])
 		expect(body.refreshSeconds).toBe(300)
+		expect(body.transition, 'a playlist without a transition fades').toBe('fade')
 		expect(body.revokedAt).toBeNull()
 
 		// A second playlist gets a different token: it is generated, not derived.
@@ -992,7 +995,7 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 		)
 		expect(unchanged?.name).toBe(name)
 		expect(unchanged?.entries).toEqual([
-			{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+			{ dashboardUuid: a.uuid, dwellSeconds: 30, title: a.name },
 		])
 		expect(unchanged?.refreshSeconds).toBe(300)
 
@@ -1099,6 +1102,76 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 			},
 		})
 		expect(again.status()).toBe(404)
+	})
+})
+
+test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => {
+	// @e2e dashboard-kiosk-mode::an-unknown-transition-is-refused
+	test('POST with transition "wipe" is a 400 naming transition and creates nothing', async () => {
+		const a = await createDashboard(alice!.api, 'A')
+		const name = `Wipe ${stamp()}`
+		const res = await postPlaylist(alice!.api, {
+			name,
+			entries: [{ dashboardUuid: a.uuid, dwellSeconds: 30 }],
+			refreshSeconds: 300,
+			transition: 'wipe',
+		})
+		expect(res.status(), await res.text()).toBe(400)
+		expect(await res.text()).toContain('transition')
+		expect((await listPlaylists(alice!.api)).filter((p) => p.name === name)).toHaveLength(0)
+
+		// CONTROL: the same body with build is created with build.
+		const ok = await postPlaylist(alice!.api, {
+			name,
+			entries: [{ dashboardUuid: a.uuid, dwellSeconds: 30 }],
+			refreshSeconds: 300,
+			transition: 'build',
+		})
+		expect(ok.status(), await ok.text()).toBe(201)
+		expect((await ok.json()).transition).toBe('build')
+	})
+
+	// @e2e dashboard-kiosk-mode::update-reorders
+	test('PUT with the entries reversed stores the new order and keeps the transition', async () => {
+		const a = await createDashboard(alice!.api, 'A')
+		const b = await createDashboard(alice!.api, 'B')
+		const res = await postPlaylist(alice!.api, {
+			name: `Order ${stamp()}`,
+			entries: [
+				{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+			],
+			refreshSeconds: 300,
+			transition: 'scroll',
+		})
+		expect(res.status(), await res.text()).toBe(201)
+		const playlist: Playlist = await res.json()
+
+		const put = await alice!.api.put(`${PLAYLISTS}/${playlist.id}`, {
+			data: {
+				name: playlist.name,
+				entries: [
+					{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+					{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				],
+				refreshSeconds: 300,
+			},
+		})
+		expect(put.status(), await put.text()).toBe(200)
+		const listed = (await listPlaylists(alice!.api)).find((p) => p.id === playlist.id)
+		expect(listed?.entries.map((e) => e.dashboardUuid)).toEqual([b.uuid, a.uuid])
+		expect(listed?.transition, 'no transition in the PUT keeps the stored one').toBe('scroll')
+
+		// The screen plays B first.
+		const anon = await anonymousApi()
+		try {
+			const screen = await kioskJson(anon, playlist.token)
+			expect(screen.status()).toBe(200)
+			const rendered = await screen.json()
+			expect(rendered.entries.map((e: { dashboard: { uuid: string } }) => e.dashboard.uuid)).toEqual([b.uuid, a.uuid])
+		} finally {
+			await anon.dispose()
+		}
 	})
 })
 
@@ -1604,7 +1677,10 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await expect(rows).toHaveCount(2)
 		await chooseDashboard(page, rows.nth(1), kantine)
 		await rows.nth(1).getByTestId('kiosk-dwell').fill('20')
-		await dialog.getByTestId('kiosk-refresh').fill('300')
+		// Page refresh is a select that starts at every 5 minutes; Build is a card.
+		await expect(dialog.getByTestId('kiosk-refresh')).toContainText('Every 5 minutes')
+		await dialog.getByRole('radio', { name: /Build/ }).check()
+		await expect(dialog.getByTestId('kiosk-round')).toHaveText('One round takes 50 seconds')
 		await expect(dialog.getByTestId('kiosk-problem')).toHaveCount(0)
 
 		const posted = page.waitForResponse(
@@ -1618,9 +1694,10 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		const created: Playlist = await response.json()
 		createdPlaylists.push(created.id)
 		expect(created.entries).toEqual([
-			{ dashboardUuid: nieuws.uuid, dwellSeconds: 30 },
-			{ dashboardUuid: kantine.uuid, dwellSeconds: 20 },
+			{ dashboardUuid: nieuws.uuid, dwellSeconds: 30, title: nieuws.name },
+			{ dashboardUuid: kantine.uuid, dwellSeconds: 20, title: kantine.name },
 		])
+		expect(created.transition).toBe('build')
 		expect(created.refreshSeconds).toBe(300)
 		await expect(dialog).toBeHidden()
 
@@ -1651,6 +1728,40 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			)
 			.toEqual([link])
 		await expect(page.locator('.kiosk-tab__error')).toHaveCount(0)
+	})
+
+	// @e2e kiosk-playlist-transitions::reorder-without-a-mouse
+	test('Alt+ArrowUp on the Kantine row moves it to position 1, announces it, and Save stores that order', async ({
+		page,
+	}) => {
+		const playlist = await createPlaylist(admin, `Keys ${stamp()}`, [[nieuws, 30], [kantine, 20]], 300)
+		await page.goto(SETTINGS_URL)
+		const tab = adminTab(page, 'kiosk')
+		await expect(tab).toBeVisible({ timeout: 30_000 })
+		await tab.click()
+		const listed = page.getByTestId('kiosk-row').filter({ hasText: playlist.name })
+		await listed.getByRole('button', { name: 'Edit' }).focus()
+		await page.keyboard.press('Enter')
+		const dialog = page.getByRole('dialog', { name: 'Edit playlist' })
+		await expect(dialog).toBeVisible()
+		const rows = dialog.getByTestId('kiosk-entry')
+		await expect(rows.nth(0)).toContainText(nieuws.name)
+		await expect(dialog).not.toContainText(nieuws.uuid)
+
+		await rows.nth(1).focus()
+		await page.keyboard.press('Alt+ArrowUp')
+		await expect(rows.nth(0)).toContainText(kantine.name)
+		await expect(rows.nth(0)).toBeFocused()
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 1 of 2')
+
+		const saved = page.waitForResponse(
+			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
+		)
+		await dialog.getByTestId('kiosk-save').focus()
+		await page.keyboard.press('Enter')
+		expect((await saved).status()).toBe(200)
+		const after = (await listPlaylists(admin)).find((p) => p.id === playlist.id)
+		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual([kantine.uuid, nieuws.uuid])
 	})
 
 	// @e2e dashboard-kiosk-mode::dwell-below-the-minimum

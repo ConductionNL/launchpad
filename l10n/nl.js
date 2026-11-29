@@ -3,6 +3,9 @@ OC.L10N.register(
     {
     "Delete announcement" : "Aankondiging verwijderen",
     "Delete template" : "Sjabloon verwijderen",
+    "Weather is not set up" : "Het weer is niet ingesteld",
+    "An administrator still has to choose a weather provider." : "Een beheerder moet nog een weerdienst kiezen.",
+    "Set your location in the weather status, or give this widget a location." : "Stel je locatie in bij de weerstatus, of geef deze widget een locatie.",
     "Sign in to see this" : "Meld je aan om dit te zien",
     "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Deze widget toont de gegevens van wie is aangemeld. Op een scherm zonder aanmelding blijft hij leeg.",
     "Tile clicks" : "Tegelklikken",

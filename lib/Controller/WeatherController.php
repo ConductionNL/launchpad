@@ -73,13 +73,12 @@ class WeatherController extends Controller {
 	 * anonymous, 403 when the caller may not view the underlying
 	 * dashboard (REQ-WEATHER-001 "Caller authorization" — the fetch is
 	 * NEVER performed in that case), else 200: the reading (possibly
-	 * `stale: true`) or, when no reading is available (no location or
-	 * provider set up, or the upstream failed with nothing cached), the
-	 * error shape `{status: 'error', error: 'weather_unavailable'}` the
-	 * widget draws as its error state. That is an expected state on every
-	 * instance without a provider, not a failed request, so it no longer
-	 * answers 502 and leaves no console error on each page load (review
-	 * item 30, console audit E1). Any other resolution error stays 502.
+	 * `stale: true`); `{configured: false}` when no weather source is set
+	 * up, which the widget draws as its empty state; or, when the upstream
+	 * failed with nothing cached, the error shape
+	 * `{status: 'error', error: 'weather_unavailable'}` the widget draws as
+	 * its error state. Neither leaves a failed request in the console. Any
+	 * other resolution error stays 502.
 	 *
 	 * @param integer $placementId The widget placement id.
 	 *

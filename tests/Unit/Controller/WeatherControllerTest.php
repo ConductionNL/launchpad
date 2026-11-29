@@ -174,6 +174,23 @@ class WeatherControllerTest extends TestCase {
 	}//end testOtherResolutionErrorSurfacesAs502()
 
 	/**
+	 * No weather source set up is a known state: 200 with
+	 * `{configured: false}`, not an upstream failure.
+	 *
+	 * @return void
+	 */
+	public function testNotConfiguredIs200WithConfiguredFalse(): void {
+		$this->loginAs('alice');
+		$this->permissionService->method('canViewPlacement')->willReturn(true);
+		$this->weatherService->method('resolveForPlacement')->willReturn(['configured' => false]);
+
+		$response = $this->controller()->show(placementId: 7);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['configured' => false], $response->getData());
+	}//end testNotConfiguredIs200WithConfiguredFalse()
+
+	/**
 	 * An unexpected throwable is caught and reported as 500 — the
 	 * endpoint never leaks a stack trace to the caller.
 	 *

@@ -413,9 +413,12 @@ registerDashboardWidget('livetile', {
 	},
 	displayName: 'Live-data tile',
 	icon: 'ChartLine',
-	// The form has its own Title and Show title (Opmaak, board
-	// LpWidgetInstellen); the modal's Appearance must not repeat them.
+	// The form draws the whole Opmaak part of board LpWidgetInstellen itself
+	// (Title, Colour, Border, Show title; no icon): it is the window's one
+	// Appearance section, so the modal adds none (widget-config-dialog-board).
 	ownsTitle: true,
+	ownsBackground: true,
+	ownsIcon: true,
 })
 
 // `iframe` — embeds an admin-allow-listed external URL in a sandboxed

@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Support\FoldTexts;
 use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -39,6 +40,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Folds the language tree copies of every dashboard, idempotently.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A dry run is the same fold without the writes; `occ --dry-run` maps onto it.
  */
 class LanguageFold {
 	/**
@@ -108,45 +112,64 @@ class LanguageFold {
 		}
 
 		$primary = WidgetTexts::baseLanguage(code: $this->translations->findPrimaryByDashboardUuid(dashboardUuid: $uuid)?->getLanguageCode());
-		$live    = $this->placements->findByDashboardId(dashboardId: $dashboardId);
-		$line    = ['dashboard' => $uuid, 'folded' => 0, 'appended' => 0, 'widgets' => []];
-		$changed = [];
+		$state   = [
+			'dashboardId' => $dashboardId,
+			'primary'     => $primary,
+			'dryRun'      => $dryRun,
+			'live'        => $this->placements->findByDashboardId(dashboardId: $dashboardId),
+			'line'        => ['dashboard' => $uuid, 'folded' => 0, 'appended' => 0, 'widgets' => []],
+			'changed'     => [],
+		];
 		foreach ($rows as $row) {
 			$language = WidgetTexts::baseLanguage(code: $row->getLanguageCode());
 			if ((int)$row->getIsPrimary() === 1 || $language === '' || $language === $primary) {
 				continue;
 			}
 
-			foreach (self::copies(json: (string)$row->getWidgetTreeJson()) as $copy) {
-				$match = $this->match(copy: $copy, live: $live, language: $language);
-				if ($match === null) {
-					$appended = $this->appended(copy: $copy, dashboardId: $dashboardId, language: $language, live: $live);
-					$line['appended']++;
-					$title = WidgetTexts::resolve(value: $appended->columnText(field: 'customTitle'), language: $language, primary: $primary);
-					$line['widgets'][] = $language . ' ' . $appended->getWidgetId() . ' ' . $title;
-					if ($dryRun === false) {
-						$live[] = $this->placements->insert(entity: $appended);
-					}
-
-					continue;
-				}
-
-				$folded = $this->foldTexts(live: $match, copy: $copy, language: $language, primary: $primary);
-				if ($folded > 0) {
-					$line['folded'] += $folded;
-					$changed[spl_object_id($match)] = $match;
-				}
+			foreach (FoldTexts::copies(json: (string)$row->getWidgetTreeJson()) as $copy) {
+				$this->foldCopy(copy: $copy, language: $language, state: $state);
 			}
 		}
 
 		if ($dryRun === false) {
-			foreach ($changed as $placement) {
+			foreach ($state['changed'] as $placement) {
 				$this->placements->update(entity: $placement);
 			}
 		}
 
-		return $line;
+		return $state['line'];
 	}//end foldDashboard()
+
+	/**
+	 * Fold one copied placement: its texts onto the live match, or the copy
+	 * appended hidden when nothing matches.
+	 *
+	 * @param array<string, mixed> $copy     The copied placement.
+	 * @param string               $language The copy's language.
+	 * @param array<string, mixed> $state    The dashboard's fold state, updated in place.
+	 *
+	 * @return void
+	 */
+	private function foldCopy(array $copy, string $language, array &$state): void {
+		$match = $this->match(copy: $copy, live: $state['live'], language: $language);
+		if ($match !== null) {
+			$folded = $this->foldTexts(live: $match, copy: $copy, language: $language, primary: $state['primary']);
+			if ($folded > 0) {
+				$state['line']['folded'] += $folded;
+				$state['changed'][spl_object_id($match)] = $match;
+			}
+
+			return;
+		}
+
+		$appended = $this->appended(copy: $copy, dashboardId: $state['dashboardId'], language: $language, live: $state['live']);
+		$title    = WidgetTexts::resolve(value: $appended->columnText(field: 'customTitle'), language: $language, primary: $state['primary']);
+		$state['line']['appended']++;
+		$state['line']['widgets'][] = $language . ' ' . $appended->getWidgetId() . ' ' . $title;
+		if ($state['dryRun'] === false) {
+			$state['live'][] = $this->placements->insert(entity: $appended);
+		}
+	}//end foldCopy()
 
 	/**
 	 * The live placement a copied one belongs to: by id, then by uuid, then
@@ -194,32 +217,32 @@ class LanguageFold {
 	private function foldTexts(WidgetPlacement $live, array $copy, string $language, string $primary): int {
 		$folded = 0;
 		foreach (WidgetTexts::COLUMN_FIELDS as $field) {
-			$text = self::copiedText(value: $copy[$field] ?? null, language: $language);
+			$text = FoldTexts::copiedText(value: $copy[$field] ?? null, language: $language);
 			$now  = $live->columnText(field: $field);
-			if ($text === '' || self::alreadyThere(value: $now, text: $text, language: $language, primary: $primary) === true) {
+			if ($text === '' || FoldTexts::alreadyThere(value: $now, text: $text, language: $language, primary: $primary) === true) {
 				continue;
 			}
 
-			$map = self::withLanguage(value: $now, language: $language, primary: $primary, text: $text);
+			$map = FoldTexts::withLanguage(value: $now, language: $language, primary: $primary, text: $text);
 			$live->setColumnText(field: $field, value: $map, primary: $primary);
 			$folded++;
 		}
 
-		$copyContent = self::contentOf(copy: $copy);
+		$copyContent = FoldTexts::contentOf(copy: $copy);
 		$content     = $live->getContentArray();
 		$paths       = $this->texts->paths(type: (string)$live->getWidgetId());
 		foreach (WidgetTexts::concreteLeaves(content: $copyContent, paths: $paths) as $path => $value) {
-			$text = self::copiedText(value: $value, language: $language);
+			$text = FoldTexts::copiedText(value: $value, language: $language);
 			if ($text === '' || WidgetTexts::hasPath(content: $content, path: $path) === false) {
 				continue;
 			}
 
-			$now = WidgetTexts::at(content: $content, path: $path);
-			if (self::alreadyThere(value: $now, text: $text, language: $language, primary: $primary) === true) {
+			$now = WidgetTexts::valueAt(content: $content, path: $path);
+			if (FoldTexts::alreadyThere(value: $now, text: $text, language: $language, primary: $primary) === true) {
 				continue;
 			}
 
-			$map     = self::withLanguage(value: $now, language: $language, primary: $primary, text: $text);
+			$map     = FoldTexts::withLanguage(value: $now, language: $language, primary: $primary, text: $text);
 			$content = WidgetTexts::setAt(content: $content, path: $path, value: $map);
 			$folded++;
 		}
@@ -267,16 +290,16 @@ class LanguageFold {
 		$placement->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		foreach (WidgetTexts::COLUMN_FIELDS as $field) {
-			$text = self::copiedText(value: $copy[$field] ?? null, language: $language);
+			$text = FoldTexts::copiedText(value: $copy[$field] ?? null, language: $language);
 			if ($text !== '') {
 				$placement->setColumnText(field: $field, value: [$language => $text]);
 			}
 		}
 
 		$content = WidgetTexts::mapLeaves(
-			content: self::contentOf(copy: $copy),
+			content: FoldTexts::contentOf(copy: $copy),
 			paths: $this->texts->paths(type: $widgetId),
-			fn: static function (mixed $leaf) use ($language): mixed {
+			transform: static function (mixed $leaf) use ($language): mixed {
 				if (is_string($leaf) === true && $leaf !== '') {
 					return [$language => $leaf];
 				}
@@ -313,93 +336,4 @@ class LanguageFold {
 		return $text;
 	}//end reportLine()
 
-	/**
-	 * The content blob of a copied placement, [] when it has none.
-	 *
-	 * @param array<string, mixed> $copy The copied placement.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function contentOf(array $copy): array {
-		if (is_array($copy['content'] ?? null) === true) {
-			return $copy['content'];
-		}
-
-		return [];
-	}//end contentOf()
-
-	/**
-	 * The placements of a tree copy: a list, or `{placements: [...]}`.
-	 *
-	 * @param string $json The stored tree.
-	 *
-	 * @return list<array<string, mixed>> The copied placements.
-	 */
-	public static function copies(string $json): array {
-		$decoded = json_decode(json: $json, associative: true);
-		if (is_array($decoded) === true && array_is_list($decoded) === false) {
-			$decoded = $decoded['placements'] ?? $decoded['widgets'] ?? [];
-		}
-
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($decoded, static fn (mixed $item): bool => is_array($item) === true));
-	}//end copies()
-
-	/**
-	 * The text a copy holds for its language: a plain string, or that
-	 * language's entry of a map.
-	 *
-	 * @param mixed  $value    The copied value.
-	 * @param string $language The copy's language.
-	 *
-	 * @return string The text, '' for none.
-	 */
-	private static function copiedText(mixed $value, string $language): string {
-		if (is_string($value) === true) {
-			return trim($value);
-		}
-
-		return trim(WidgetTexts::textIn(value: $value, language: $language, primary: ''));
-	}//end copiedText()
-
-	/**
-	 * Whether the live value already reads the copied text: as the primary
-	 * value (identical texts add nothing) or as the language's value.
-	 *
-	 * @param mixed  $value    The live value.
-	 * @param string $text     The copied text.
-	 * @param string $language The copy's language.
-	 * @param string $primary  The primary language.
-	 *
-	 * @return bool
-	 */
-	private static function alreadyThere(mixed $value, string $text, string $language, string $primary): bool {
-		return trim(WidgetTexts::textIn(value: $value, language: $primary, primary: $primary)) === $text
-			|| trim(WidgetTexts::textIn(value: $value, language: $language, primary: $primary)) === $text;
-	}//end alreadyThere()
-
-	/**
-	 * The live value with the language's text added.
-	 *
-	 * @param mixed  $value    The live value.
-	 * @param string $language The language.
-	 * @param string $primary  The primary language.
-	 * @param string $text     The text.
-	 *
-	 * @return array<string, string> The map.
-	 */
-	private static function withLanguage(mixed $value, string $language, string $primary, string $text): array {
-		$map = [];
-		if (is_string($value) === true && $value !== '' && $primary !== '') {
-			$map[$primary] = $value;
-		} else if (WidgetTexts::isMap(value: $value) === true) {
-			$map = WidgetTexts::normaliseMap(map: $value);
-		}
-
-		$map[$language] = $text;
-		return $map;
-	}//end withLanguage()
 }//end class

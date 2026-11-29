@@ -33,6 +33,8 @@ use OCP\IDBConnection;
  * Mapper for DashboardTranslation entities.
  *
  * @extends QBMapper<DashboardTranslation>
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) A mapper is its table's query surface: one public method per query.
  */
 class DashboardTranslationMapper extends QBMapper {
 	use ColumnMatchQueries;

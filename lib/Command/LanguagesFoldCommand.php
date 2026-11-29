@@ -33,6 +33,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Runs the language fold from the command line.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) LanguageFold::reportLine() is a pure formatter of one report entry.
  */
 class LanguagesFoldCommand extends Command {
 	/**
@@ -56,7 +58,7 @@ class LanguagesFoldCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:languages:fold')
-			->setDescription(description: 'Fold the widget tree copies of each dashboard language into the one widget tree.')
+			->setDescription(description: 'Fold the language widget tree copies into the one tree.')
 			->addOption(
 				name: 'dry-run',
 				shortcut: null,

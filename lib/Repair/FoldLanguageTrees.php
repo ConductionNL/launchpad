@@ -29,6 +29,8 @@ use OCP\Migration\IRepairStep;
  * Folds the language tree copies on upgrade and logs one line per dashboard.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) LanguageFold::reportLine() is a pure formatter of one report entry.
  */
 class FoldLanguageTrees implements IRepairStep {
 

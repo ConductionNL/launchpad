@@ -2156,6 +2156,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/admin/GroupPriorityOrder.vue | saveButton": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/ProfileFieldForm.vue | modelValue": {
 		"type": "Object",
 		"required": true,

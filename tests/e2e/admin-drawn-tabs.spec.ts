@@ -71,6 +71,24 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 		}
 	})
 
+	// @e2e admin-settings::no-orange-button-on-the-admin-page
+	test('every tab opens by its fragment inside its tabpanel, without a buildiq control', async ({ page }) => {
+		for (const id of DRAWN) {
+			await page.goto(`${ADMIN_PAGE}#${id}`)
+			await expect(adminTab(page, id), `tab ${id}`).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+			await expect(page.getByRole('tabpanel').first(), `tabpanel of ${id}`).toBeVisible()
+			await expect(page.locator('a[href*="cn_edit"]'), `no edit link on ${id}`).toHaveCount(0)
+		}
+	})
+
+	// @e2e admin-settings::the-old-organisation-menu-address
+	test('the old organisation menu address opens General and says where the menu went', async ({ page }) => {
+		await page.goto(`${ADMIN_PAGE}#org-navigation`)
+		await expect(adminTab(page, 'general')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+		await expect(page.getByRole('tab', { name: /Organisation menu/i })).toHaveCount(0)
+		await expect(page.locator('[data-admin-section="org-navigation"]')).toContainText('The organisation menu is now the Menu widget')
+	})
+
 	// @e2e admin-settings::a-link-into-the-embeds-keeps-its-pre-selection
 	test('a link into the embeds keeps the dashboard pre-selection', async ({ page }) => {
 		const query = new URLSearchParams({

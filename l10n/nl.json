@@ -3374,6 +3374,10 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versie {number} teruggezet als concept. Publiceer het concept om het aan collega's te tonen.",
         "read-only": "alleen-lezen",
         "Publish all copies": "Alle kopieën publiceren",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Collega's zien de update meteen. Anders krijgt elke kopie een concept dat de eigenaar publiceert."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Collega's zien de update meteen. Anders krijgt elke kopie een concept dat de eigenaar publiceert.",
+        "Inactive": "Inactief",
+        "Move {group} up": "{group} omhoog verplaatsen",
+        "If someone is in several groups, they get the group dashboard of the top group. Drag to order.": "Zit iemand in meer groepen, dan krijgt die het groepsdashboard van de bovenste groep. Sleep om te ordenen.",
+        "No active groups yet.": "Nog geen actieve groepen."
     }
 }

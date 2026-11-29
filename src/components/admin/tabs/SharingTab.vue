@@ -11,9 +11,9 @@
 		<DashboardSharingPolicy :groups="groups" />
 		<CnSettingsSection
 			:name="t('launchpad', 'Order of groups')"
-			:description="t('launchpad', 'Drag groups between the columns to control which Nextcloud groups LaunchPad uses, and in what order. The first active group becomes the user\'s primary workspace.')"
+			:description="t('launchpad', 'If someone is in several groups, they get the group dashboard of the top group. Drag to order.')"
 			data-test="sharing-group-priority">
-			<GroupPriorityOrder :initialActive="configuredGroups" hideHeading />
+			<GroupPriorityOrder :initialActive="configuredGroups" hideHeading saveButton />
 		</CnSettingsSection>
 		<DashboardRegistrySettings />
 		<PublicStartPageSettings />

@@ -157,17 +157,12 @@ describe('GroupPriorityOrder drag and drop', () => {
 	})
 })
 
-describe('GroupPriorityOrder rendered columns', () => {
+describe('GroupPriorityOrder rendered list', () => {
 	const ButtonStub = { emits: ['click'], template: '<button class="move-stub" @click="$emit(\'click\')"><slot /></button>' }
-	const FieldStub = {
-		props: ['modelValue'],
-		emits: ['update:modelValue'],
-		template: '<input class="filter-stub" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
-	}
 
 	async function mountRendered() {
 		api.getAdminGroups.mockResolvedValue({ data: GROUPS })
-		const wrapper = mount(GroupPriorityOrder, { global: { stubs: { NcButton: ButtonStub, NcTextField: FieldStub } } })
+		const wrapper = mount(GroupPriorityOrder, { global: { stubs: { NcButton: ButtonStub } } })
 		await flushPromises()
 		return wrapper
 	}
@@ -202,19 +197,8 @@ describe('GroupPriorityOrder rendered columns', () => {
 		expect(wrapper.vm.inactive).toEqual(['a', 'z'])
 
 		await items(wrapper, 'inactive')[1].find('.move-stub').trigger('click')
-		await items(wrapper, 'active')[0].find('.move-stub').trigger('click')
+		await items(wrapper, 'active')[0].findAll('.move-stub').at(-1).trigger('click')
 		expect(wrapper.vm.active).toEqual(['c', 'x', 'z'])
-	})
-
-	it('filters each column from its search field', async () => {
-		const wrapper = await mountRendered()
-		const [activeFilter, inactiveFilter] = wrapper.findAll('.filter-stub')
-
-		await activeFilter.setValue('GAM')
-		await inactiveFilter.setValue('zu')
-
-		expect(labels(wrapper, 'active')).toEqual(['Gamma'])
-		expect(items(wrapper, 'inactive').map((li) => li.text())).toEqual([expect.stringContaining('Zulu')])
 	})
 })
 

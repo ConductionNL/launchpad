@@ -2723,6 +2723,11 @@
         "Most used apps after the pinned ones (0 shows all)": "App più usate dopo quelle fissate (0 le mostra tutte)",
         "Show a search field above the apps": "Mostra un campo di ricerca sopra le app",
         "Publish all copies": "Pubblica tutte le copie",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "I colleghi vedono subito l'aggiornamento. Altrimenti ogni copia riceve una bozza che il proprietario pubblica."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "I colleghi vedono subito l'aggiornamento. Altrimenti ogni copia riceve una bozza che il proprietario pubblica.",
+        "Inactive": "Inattivo",
+        "Move {group} up": "Sposta {group} in alto",
+        "If someone is in several groups, they get the group dashboard of the top group. Drag to order.": "Se qualcuno è in più gruppi, riceve la dashboard del gruppo più in alto. Trascina per ordinare.",
+        "No active groups yet.": "Ancora nessun gruppo attivo.",
+        "Order of groups": "Ordine dei gruppi"
     }
 }

@@ -196,18 +196,19 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 	}//end testSeedDefaultsInsertsThreeTilesAndFilesWidget()
 
 	/**
-	 * The starter seed set MUST insert the six first-run starter widgets of
-	 * board LpEersteKeer, each with the content it needs to work unconfigured.
+	 * The starter seed set MUST insert the first-run starter widgets of board
+	 * LpEersteKeer, each with the content it needs to work unconfigured; with
+	 * no app menu the apps are single App or link tiles, never a well.
 	 *
 	 * @return void
 	 */
-	public function testStarterSeedSetInsertsTheSixStarterWidgets(): void {
+	public function testStarterSeedSetInsertsTheStarterWidgets(): void {
 		$dashboard = $this->makeDashboard();
 		$this->dashboardFactory->method('create')->willReturn($dashboard);
 		$this->dashboardMapper->method('insert')->willReturn($dashboard);
 
 		$captured = [];
-		$this->placementMapper->expects($this->exactly(count: 6))
+		$this->placementMapper->expects($this->exactly(count: 9))
 			->method('insert')
 			->willReturnCallback(
 				static function (WidgetPlacement $placement) use (&$captured) {
@@ -226,18 +227,18 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['container', 'calendar', 'nc-widget', 'files', 'weather', 'announcements'],
+			expected: ['tile', 'tile', 'tile', 'tile', 'calendar', 'nc-widget', 'files', 'weather', 'announcements'],
 			actual: array_map(static fn (WidgetPlacement $p): string => $p->getWidgetId(), $captured)
 		);
-		$this->assertSame(expected: ['launchpad'], actual: $captured[0]->getContentArray()['appList']['exclude']);
-		$this->assertSame(expected: ['personal'], actual: $captured[1]->getContentArray()['internalCalendars']);
-		$this->assertSame(expected: 'mail', actual: $captured[2]->getContentArray()['widgetId']);
-		$this->assertSame(expected: [], actual: $captured[3]->getContentArray());
+		$this->assertSame(expected: 'app', actual: $captured[0]->getContentArray()['mode']);
+		$this->assertSame(expected: ['personal'], actual: $captured[4]->getContentArray()['internalCalendars']);
+		$this->assertSame(expected: 'mail', actual: $captured[5]->getContentArray()['widgetId']);
+		$this->assertSame(expected: [], actual: $captured[6]->getContentArray());
 		foreach ($captured as $placement) {
 			$this->assertNull(actual: $placement->getTileType());
 			$this->assertLessThanOrEqual(expected: 12, actual: $placement->getGridX() + $placement->getGridWidth());
 		}
-	}//end testStarterSeedSetInsertsTheSixStarterWidgets()
+	}//end testStarterSeedSetInsertsTheStarterWidgets()
 
 	/**
 	 * With the user's app menu, the starter set opens with one app tile per
@@ -340,7 +341,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 			->method('insert')
 			->willReturn($dashboard);
 		$inserted = [];
-		$this->placementMapper->expects($this->exactly(count: 16))
+		$this->placementMapper->expects($this->exactly(count: 21))
 			->method('insert')
 			->willReturnCallback(
 				static function (WidgetPlacement $placement) use (&$inserted) {
@@ -412,7 +413,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$start = $this->makeDashboard();
 		$this->dashboardFactory->expects($this->once())->method('create')->willReturn($start);
 		$this->dashboardMapper->expects($this->once())->method('insert')->willReturn($start);
-		$this->placementMapper->expects($this->exactly(count: 16))->method('insert')->willReturnArgument(0);
+		$this->placementMapper->expects($this->exactly(count: 21))->method('insert')->willReturnArgument(0);
 
 		$this->assertSame(expected: $start, actual: $this->service->ensureDefaultDashboard());
 		$this->assertSame(expected: 0, actual: $previous->getIsDefault());

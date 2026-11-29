@@ -100,7 +100,8 @@
       "icon": "FileReplaceOutline",
       "href": "/index.php/settings/admin/launchpad#templates",
       "section": "settings",
-      "permission": "admin"
+      "permission": "admin",
+      "order": 93
     },
     {
       "id": "FlowsMenu",
@@ -123,7 +124,7 @@
       "label": "Marketplace",
       "icon": "StoreOutline",
       "route": "Store",
-      "section": "footer",
+      "section": "settings",
       "order": 92
     },
     {
@@ -206,7 +207,8 @@
         "testPayload": true,
         "app": "launchpad"
       },
-      "_note": "The shared CnFlowDetail canvas over the same single engine. Controls render in the NC app sidebar so the canvas keeps full width."
+      "_note": "The shared CnFlowDetail canvas over the same single engine. Controls render in the NC app sidebar so the canvas keeps full width.",
+      "menuEntry": "FlowsMenu"
     },
     {
       "id": "Reports",
@@ -443,7 +445,8 @@
             "showTitle": true
           }
         ]
-      }
+      },
+      "menuEntry": "ReportsMenu"
     },
     {
       "id": "FeaturesRoadmap",
@@ -465,7 +468,10 @@
         "id": "launchpad:getting-started",
         "title": "Getting started",
         "trigger": "first-visit",
-        "startOn": ["Workspace", "dashboard-detail"],
+        "startOn": [
+          "Workspace",
+          "dashboard-detail"
+        ],
         "steps": [
           {
             "id": "dashboards",

@@ -59,7 +59,8 @@
 						"errorMessage": "The report could not be saved as a dashboard. An unavailable report cannot be saved."
 					}
 				]
-			}
+			},
+			"menuEntry": "ReportsMenu"
 		},
 		{
 			"id": "ReportRun",
@@ -130,7 +131,8 @@
 						"gridHeight": 8
 					}
 				]
-			}
+			},
+			"menuEntry": "ReportsMenu"
 		}
 	]
 }

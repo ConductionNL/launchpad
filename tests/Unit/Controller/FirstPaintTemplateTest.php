@@ -241,6 +241,41 @@ class FirstPaintTemplateTest extends TestCase {
 	}//end testTheMetaLineCarriesTheRightsAndTheLastChange()
 
 	/**
+	 * The meta line holds the boxes DashboardPageHeader prints at mount: the
+	 * kind chip with its icon, no empty description box, and no line at all
+	 * when there is nothing to say; a launcher tile is a frame without card
+	 * chrome that waits as one block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+	 */
+	public function testTheMetaLineAndTheTilesMatchTheMountedPage(): void {
+		$tile = ['id' => 9, 'widgetId' => 'tile', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 4, 'gridHeight' => 3];
+		$page = self::page(dashboard: ['updatedAt' => '2026-01-02 10:00:00'], placements: [$tile]);
+		$page['dashboardSource'] = 'user';
+
+		$html = $this->render(params: FirstPaintPage::params(page: $page, context: []));
+
+		$this->assertMatchesRegularExpression(
+			pattern: '#<span class="lp-fp__k"><svg class="lp-fp__ki" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+				.'<path\s+d="M12,4A4,4[^"]*"/></svg>Personal dashboard</span>#',
+			string: $html
+		);
+		$this->assertStringNotContainsString(needle: "<span>\u{00a0}</span>", haystack: $html);
+		$this->assertStringContainsString(needle: '<span class="lp-fp__mr">Last changed January 2</span>', haystack: $html);
+		$this->assertStringContainsString(needle: 'class="lp-fp__f lp-fp__f--block lp-fp__f--tile" data-placement-id="9"', haystack: $html);
+		$this->assertStringContainsString(needle: '.lp-fp__f--tile .lp-fp__d{padding:0;border:0}', haystack: $html);
+
+		$bare = self::page(dashboard: [], placements: []);
+		$bare['dashboardSource'] = 'default';
+		$this->assertStringNotContainsString(
+			needle: 'class="lp-fp__m"',
+			haystack: $this->render(params: FirstPaintPage::params(page: $bare, context: []))
+		);
+	}//end testTheMetaLineAndTheTilesMatchTheMountedPage()
+
+	/**
 	 * The phone's install offer has its place between the header and the
 	 * grid, with the banner's own text, hidden from screen readers, and a
 	 * nonce'd script that drops it within 30 days of "Not now"; the kiosk

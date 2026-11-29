@@ -134,4 +134,35 @@ class FirstPaintMetaTest extends TestCase {
 		$this->assertSame(expected: '', actual: FirstPaintMeta::rest(l: $this->l10n(), input: self::input(updatedAt: 'not a date')));
 		$this->assertSame(expected: '', actual: FirstPaintMeta::rest(l: $this->l10n(), input: ['permissionLevel' => 'full']));
 	}//end testRightsAndAMissingTime()
+
+	/**
+	 * The kind chip says what DashboardPageHeader's kindLabel says, with the
+	 * same icon, so the chip is there in the first paint and nothing moves.
+	 *
+	 * @return void
+	 */
+	public function testTheKindChipIsWordedAsThePageHeaderWordsIt(): void {
+		$l = $this->l10n();
+
+		$this->assertSame(expected: 'Personal dashboard', actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'user']));
+		$this->assertSame(
+			expected: 'Personal dashboard · opens first',
+			actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'user', 'isDefault' => true])
+		);
+		$this->assertSame(expected: 'Shared with you', actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'shared']));
+		$this->assertSame(
+			expected: 'Group dashboard of Team Noord',
+			actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'group', 'dashboard' => ['groupId' => 'noord', 'groupDisplayName' => 'Team Noord']])
+		);
+		$this->assertSame(
+			expected: 'Group dashboard of noord',
+			actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'group', 'dashboard' => ['groupId' => 'noord']])
+		);
+		$this->assertSame(expected: '', actual: FirstPaintMeta::kind(l: $l, input: ['source' => 'group', 'dashboard' => ['groupId' => 'default']]));
+		$this->assertSame(expected: '', actual: FirstPaintMeta::kind(l: $l, input: ['source' => '']));
+
+		$this->assertStringStartsWith(prefix: 'M12,4A4,4', string: FirstPaintMeta::kindIcon(source: 'user'));
+		$this->assertStringStartsWith(prefix: 'M12,5A3.5', string: FirstPaintMeta::kindIcon(source: 'group'));
+		$this->assertStringStartsWith(prefix: 'M18,16.08', string: FirstPaintMeta::kindIcon(source: 'shared'));
+	}//end testTheKindChipIsWordedAsThePageHeaderWordsIt()
 }//end class

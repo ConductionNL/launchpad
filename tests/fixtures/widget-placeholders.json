@@ -21,7 +21,7 @@
 		{ "name": "attention waits in rows, as LpLaden draws Vandaag eerst", "widgetId": "attention", "expected": "rows" },
 		{ "name": "wiki pages wait in rows, as LpLaden draws the Wiki card", "widgetId": "wiki-pages", "expected": "rows" },
 		{ "name": "weather waits as a counter, as LpLaden draws the temperature", "widgetId": "weather", "expected": "counter" },
-		{ "name": "a launcher tile from the tile endpoint is the tile type", "widgetId": "tile-6b0aa10cab55d", "expected": "tiles" },
+		{ "name": "a launcher tile from the tile endpoint is the tile type, one block", "widgetId": "tile-6b0aa10cab55d", "expected": "block" },
 		{ "name": "an unknown type draws the default", "widgetId": "never-heard-of", "expected": "rows" }
 	]
 }

@@ -189,7 +189,7 @@ class FirstPaintPage {
 			'dashboard'       => $dashboard,
 			'permissionLevel' => self::permissionLevel(page: $page, uuid: $uuid),
 			'source'          => (string) ($page['dashboardSource'] ?? ''),
-			'isDefault'       => (int) ($dashboard['isDefault'] ?? 0) === 1,
+			'isDefault'       => self::isDefault(page: $page, uuid: $uuid, dashboard: $dashboard),
 			'reader'          => [
 				'name'     => self::displayName(user: $reader['user'] ?? null),
 				'timezone' => (string) ($reader['timezone'] ?? ''),
@@ -242,6 +242,28 @@ class FirstPaintPage {
 
 		return '';
 	}//end permissionLevel()
+
+	/**
+	 * Whether the opened dashboard is the reader's start dashboard, as the
+	 * page header reads it at mount: the pinned uuid the boot reads carry,
+	 * else the dashboard's own flag.
+	 *
+	 * @param array<string, mixed> $page      The page's values (`defaultDashboardUuid`, null when not read).
+	 * @param string               $uuid      The opened dashboard.
+	 * @param array<string, mixed> $dashboard The opened dashboard's fields.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	private static function isDefault(array $page, string $uuid, array $dashboard): bool {
+		$pinned = $page['defaultDashboardUuid'] ?? null;
+		if (is_string($pinned) === true) {
+			return $pinned !== '' && $pinned === $uuid;
+		}
+
+		return (int) ($dashboard['isDefault'] ?? 0) === 1;
+	}//end isDefault()
 
 	/**
 	 * The reader's display name, '' without a user.

@@ -7,7 +7,7 @@
  * embed page (grid-layout REQ-GRID-012). jsdom lays nothing out, so the
  * component's own style rules are read.
  *
- * @spec openspec/changes/grid-row-pitch-follows-the-boards/specs/grid-layout/spec.md#requirement-cell-geometry-constants-req-grid-012
+ * @spec openspec/changes/archive/2026-11-29-grid-row-pitch-follows-the-boards/specs/grid-layout/spec.md#requirement-cell-geometry-constants-req-grid-012
  */
 
 import { readFileSync } from 'node:fs'

@@ -79,6 +79,7 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 	 * @param IDBConnection              $db DB connection.
 	 * @param LoggerInterface            $logger PSR-3 logger. @SuppressWarnings(PHPMD.ExcessiveParameterList)
 	 *                                           Top-level orchestrator must wire every collaborator.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList)
 	 */
@@ -87,6 +88,7 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 		private readonly ConfluenceDashboardWriters $writers,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -369,6 +371,7 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 		);
 
 		$this->writers->placementMapper->insert(entity: $placement);
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 
 		return (string)$persisted->getUuid();
 	}//end insertWithPlaceholderWidget()

@@ -1051,13 +1051,16 @@ export const api = {
 	 *   layout; `merge` keeps user-added widgets.
 	 * @param {boolean} options.dryRun When true the backend reports what
 	 *   WOULD change without writing anything.
+	 * @param {boolean} [options.publishCopies] When true every changed copy
+	 *   publishes its new version; otherwise each copy gets a draft.
 	 * @return {Promise} Axios response resolving to the affected-copy plan.
 	 * @spec openspec/specs/admin-templates/spec.md
 	 */
-	resyncAdminTemplate(id, { strategy, dryRun }) {
+	resyncAdminTemplate(id, { strategy, dryRun, publishCopies = false }) {
 		return axios.post(`${baseUrl}/api/admin/templates/${id}/resync`, {
 			strategy,
 			dryRun,
+			publishCopies,
 		})
 	},
 

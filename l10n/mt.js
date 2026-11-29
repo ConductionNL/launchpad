@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Verżjoni {number} minn {total}",
     "This version could not be opened." : "Din il-verżjoni ma setgħetx tinfetaħ.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verżjoni {number} irrestawrata bħala abbozz. Ippubblika l-abbozz biex turih lill-kollegi.",
-    "read-only" : "għall-qari biss"
+    "read-only" : "għall-qari biss",
+    "Publish all copies" : "Ippubblika l-kopji kollha",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Il-kollegi jaraw l-aġġornament minnufih. Inkella kull kopja tieħu abbozz li jippubblikah sidha."
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

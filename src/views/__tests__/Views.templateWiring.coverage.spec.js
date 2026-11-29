@@ -265,6 +265,18 @@ afterEach(() => {
 	document.body.innerHTML = ''
 })
 
+/**
+ * The widget wrapper of one placement; the page also shows the title widget
+ * a dashboard without one opens with (REQ-TTL-002).
+ *
+ * @param {object} wrapper The mounted page.
+ * @param {number} id The placement id.
+ * @return {object} The wrapper stub.
+ */
+function widgetWrapperOf(wrapper, id) {
+	return wrapper.findAllComponents({ name: 'WidgetWrapper' }).find((stub) => stub.props('placement')?.id === id)
+}
+
 describe('Views — the Meer menu wiring', () => {
 	it('has no Dashboards panel any more, and the Meer menu\'s Download prints the dashboard (review items 4, 8)', async () => {
 		const { wrapper } = await mountViews()
@@ -527,8 +539,9 @@ describe('Views — grid items', () => {
 	}, 90000)
 
 	it('a widget\'s remove, style and edit reach the store and the style editor', async () => {
-		const { wrapper, dashStore } = await mountViews({ widgetPlacements: [tile, widget] })
-		const wrapperStub = wrapper.findComponent({ name: 'WidgetWrapper' })
+		const title = { id: 10, widgetId: 'title', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, content: {} }
+		const { wrapper, dashStore } = await mountViews({ widgetPlacements: [title, tile, widget] })
+		const wrapperStub = widgetWrapperOf(wrapper, widget.id)
 		expect(wrapperStub.props('placement')).toEqual(widget)
 
 		await wrapperStub.vm.$emit('remove')
@@ -561,7 +574,7 @@ describe('Views — grid items', () => {
 		const { wrapper, dashStore } = await mountViews({ widgetPlacements: [news] })
 		dashStore.refreshPlacementVisibility = vi.fn()
 
-		await wrapper.findComponent({ name: 'WidgetWrapper' }).vm.$emit('whoSees', news)
+		await widgetWrapperOf(wrapper, news.id).vm.$emit('whoSees', news)
 		await flushPromises()
 
 		const modal = wrapper.findComponent({ name: 'VisibilityRulesModal' })

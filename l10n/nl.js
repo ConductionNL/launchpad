@@ -3362,7 +3362,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versie {number} van {total}",
     "This version could not be opened." : "Deze versie kon niet worden geopend.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versie {number} teruggezet als concept. Publiceer het concept om het aan collega's te tonen.",
-    "read-only" : "alleen-lezen"
+    "read-only" : "alleen-lezen",
+    "Publish all copies" : "Alle kopieën publiceren",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Collega's zien de update meteen. Anders krijgt elke kopie een concept dat de eigenaar publiceert."
 },
 "nplurals=2; plural=(n != 1);"
 );

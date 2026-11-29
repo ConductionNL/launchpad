@@ -180,7 +180,8 @@ class ResyncDiffer {
 
 		$toAdd = $this->unmatchedTemplatePlacements(
 			templatePlacements: $templatePlacements,
-			matchedTemplateIds: $matchedTemplateIds
+			matchedTemplateIds: $matchedTemplateIds,
+			copyHasTitle: array_filter($copyPlacements, static fn (WidgetPlacement $cp): bool => $cp->isTitleWidget()) !== []
 		);
 
 		$addSpots = [];
@@ -255,6 +256,11 @@ class ResyncDiffer {
 	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
 	 */
 	private function classifyCopyPlacement(WidgetPlacement $copy, array $templateById): array {
+		if ($copy->isTitleWidget() === true) {
+			// REQ-TTL-003: a resync never removes the copy's title widget.
+			return ['toPreserve', $copy];
+		}
+
 		$originId = $copy->getTemplatePlacementId();
 		if ($originId === null) {
 			return [null, $copy];
@@ -335,13 +341,15 @@ class ResyncDiffer {
 	 * @param array<int, boolean> $matchedTemplateIds Set of template placement IDs
 	 *                                                already matched to a copy
 	 *                                                placement, keyed by ID.
+	 * @param bool                $copyHasTitle       Whether the copy has its title widget, so the template's is not added.
 	 *
 	 * @return WidgetPlacement[] The unmatched template placements, in input order.
 	 */
-	private function unmatchedTemplatePlacements(array $templatePlacements, array $matchedTemplateIds): array {
+	private function unmatchedTemplatePlacements(array $templatePlacements, array $matchedTemplateIds, bool $copyHasTitle): array {
 		$toAdd = [];
 		foreach ($templatePlacements as $tp) {
-			if (isset($matchedTemplateIds[$tp->getId()]) === false) {
+			// REQ-TTL-002: a copy keeps exactly one title widget.
+			if (isset($matchedTemplateIds[$tp->getId()]) === false && ($copyHasTitle === false || $tp->isTitleWidget() === false)) {
 				$toAdd[] = $tp;
 			}
 		}

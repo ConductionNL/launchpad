@@ -48,7 +48,9 @@ OC.L10N.register(
     "_You have hidden %n widget on shared dashboards_::_You have hidden %n widgets on shared dashboards_" : ["You have hidden %n widget on shared dashboards","You have hidden %n widgets on shared dashboards"],
     "_refreshes every minute_::_refreshes every %n minutes_" : ["refreshes every minute", "refreshes every %n minutes"],
     "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"],
-    "_{count} change since the published version_::_{count} changes since the published version_" : ["{count} change since the published version", "{count} changes since the published version"]
+    "_{count} change since the published version_::_{count} changes since the published version_" : ["{count} change since the published version", "{count} changes since the published version"],
+    "Publish all copies" : "Publish all copies",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes."
 },
 "nplurals=2; plural=(n != 1);"
 );

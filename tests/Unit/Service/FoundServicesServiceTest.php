@@ -36,6 +36,7 @@ use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[Small]
@@ -110,7 +111,8 @@ class FoundServicesServiceTest extends TestCase {
 			appConfig: $config,
 			clientService: $clients,
 			cacheFactory: $caches,
-			timeFactory: $time
+			timeFactory: $time,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end service()
 
@@ -198,6 +200,23 @@ class FoundServicesServiceTest extends TestCase {
 		self::assertFalse(condition: $this->lastOptions['http_errors']);
 		self::assertTrue(condition: $this->lastOptions['nextcloud']['allow_local_address']);
 	}//end testAServiceThatAnswersIsFound()
+
+	/**
+	 * The egress guard exempts only the listed addresses: an address that is
+	 * not on the list is refused before a request is sent (REQ-ASET-022).
+	 *
+	 * @return void
+	 */
+	public function testAnAddressNotOnTheListIsNeverAsked(): void {
+		$service = $this->service();
+		$service->setServices(services: [['name' => 'Grafana', 'url' => 'http://localhost:3000']]);
+
+		$stateOf = new \ReflectionMethod(objectOrMethod: $service, method: 'stateOf');
+		$state   = $stateOf->invoke($service, 'http://127.0.0.1:3001');
+
+		self::assertSame(expected: 'not_responding', actual: $state);
+		self::assertSame(expected: [], actual: $this->asked);
+	}//end testAnAddressNotOnTheListIsNeverAsked()
 
 	/**
 	 * The first-found time is kept; a found service that stops answering stays listed as not responding.

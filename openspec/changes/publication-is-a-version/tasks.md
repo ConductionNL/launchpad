@@ -8,20 +8,20 @@ feat/launchpad-publication-is-a-version) merge.
       that gives every dashboard a version and maps the old status onto the pointers; snapshots carry
       `translations`. Verify: PHPUnit on the mapping of published, scheduled and draft rows, on a dashboard with no
       version, and on a snapshot holding two languages.
-- [ ] 2. `DashboardPublicationService` (REQ-PUB-001..004): publish, unpublish, schedule, cancel schedule, lazy
+- [x] 2. (local, launchpad#2716) `DashboardPublicationService` (REQ-PUB-001..004): publish, unpublish, schedule, cancel schedule, lazy
       materialisation, the invariants, `publicationStatus` derived. Verify: PHPUnit on each transition, idempotent
       publish, a past go-live refused, comes-down passing, one published and one scheduled at most.
-- [ ] 3. `PlacementReader::forViewer()` and `DashboardAudience::hasReaders()` (REQ-PUB-003, REQ-PUB-002): readers,
+- [x] 3. (local, launchpad#2725; template copy and language texts from the snapshot follow in a later PR) `PlacementReader::forViewer()` and `DashboardAudience::hasReaders()` (REQ-PUB-003, REQ-PUB-002): readers,
       start page, kiosk, public share, embed and template copy get the published snapshot; editors the working copy;
       a dashboard without readers publishes on Save. Verify: PHPUnit per reader route (unpublished answers nothing,
       a draft is not shown, the published snapshot is), and a Newman run of the kiosk, share and embed routes.
-- [ ] 4. Save and publish (REQ-PUB-007): `PUT /api/dashboard/{id}` with `draft: true, publish: true` inside one
+- [x] 4. (local, launchpad#2721) Save and publish (REQ-PUB-007): `PUT /api/dashboard/{id}` with `draft: true, publish: true` inside one
       transaction, guarded by `assertMayPublish()` before any write. Verify: PHPUnit on success, on a member who may
       save but not publish (403, nothing written).
-- [ ] 5. Versions (REQ-VERSUI-001, REQ-VERSUI-003, REQ-VERS-006): `state` per version in the list, restore writes a
+- [x] 5. (local: VersionStates, pruning keeps published and scheduled, restore writes a "Restored version {n}" draft) Versions (REQ-VERSUI-001, REQ-VERSUI-003, REQ-VERS-006): `state` per version in the list, restore writes a
       draft with note "Restored version {n}", pruning skips published, scheduled and newest. Verify: PHPUnit on the
       list states, on restore not publishing, on pruning with 60 versions where the published one is the oldest.
-- [ ] 6. Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
+- [x] 6. (local, launchpad#2734 server guard for owner, admin and editors; Versions tab offered to editors, Vitest on the read-only state and the gate) Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
       snapshot, 403 for a plain reader, 404 for a pruned number. Verify: PHPUnit on the guard, Vitest on the read-only
       state (no edit entry, no widget actions).
 - [x] 7. (local, launchpad#2703: built with Vitest per state; the live compare against the boards runs with task 10, once tasks 2-3 send the version fields) `PublicationTab.vue` to `LpPublicatie`, `VersionsTab.vue` and `RestoreVersionDialog.vue` to `LpVersies` and

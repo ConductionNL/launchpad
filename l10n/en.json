@@ -2681,6 +2681,8 @@
         "Version {number} of {total}": "Version {number} of {total}",
         "This version could not be opened.": "This version could not be opened.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} restored as a draft. Publish the draft to show it to colleagues.",
-        "read-only": "read-only"
+        "read-only": "read-only",
+        "Publish all copies": "Publish all copies",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes."
     }
 }

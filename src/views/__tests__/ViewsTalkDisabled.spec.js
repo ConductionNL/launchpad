@@ -317,7 +317,8 @@ describe('Views — a collaborative dashboard with Talk disabled', () => {
 
 		expect(wrapper.find('[data-testid="launchpad-dashboard-region"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="launchpad-dashboard-region"]').attributes('data-dashboard-uuid')).toBe('g-7')
-		expect(wrapper.findComponent({ name: 'CnDashboardGrid' }).props('layout').map((p) => p.id)).toEqual([11])
+		// The page adds the title widget a dashboard without one opens with (REQ-TTL-002).
+		expect(wrapper.findComponent({ name: 'CnDashboardGrid' }).props('layout').map((p) => p.widgetId === 'title' ? 'title' : p.id)).toEqual(['title', 11])
 		expect(wrapper.find('[data-testid="dashboard-discussion"]').exists()).toBe(false)
 		expect(wrapper.find('.stub-talk-leaf').exists()).toBe(false)
 

@@ -131,6 +131,9 @@ class DashboardVersionService {
 	 * @param ICacheFactory   $cacheFactory NC cache factory supplying the debounce backing store.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param SnapshotChangeDescriber $changeDescriber Writes the "What changed" note of automatic snapshots.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param VersionStates   $states The state of a version in the list and the fields a restore puts back.
+	 * @param PermissionService|null $permissions Lets a person who may change the dashboard open its versions.
 	 */
 	public function __construct(
 		private readonly VersionStores $stores,
@@ -138,6 +141,9 @@ class DashboardVersionService {
 		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
+		private readonly ?TitlePlacementService $titles = null,
+		private readonly VersionStates $states=new VersionStates(),
+		private readonly ?PermissionService $permissions=null,
 	) {
 	}//end __construct()
 
@@ -401,7 +407,8 @@ class DashboardVersionService {
 		// retention limit by more than the single in-flight insert.
 		$this->stores->versionMapper->pruneOldVersions(
 			dashboardUuid: $uuid,
-			keepCount: self::RETENTION_LIMIT
+			keepCount: self::RETENTION_LIMIT,
+			protectedIds: $this->stores->protectedVersionIds(uuid: $uuid)
 		);
 
 		// Refresh the debounce key on EVERY successful insert (explicit
@@ -436,7 +443,7 @@ class DashboardVersionService {
 		Dashboard $dashboard,
 		string $requestingUser,
 	): array {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -456,8 +463,8 @@ class DashboardVersionService {
 			limit: self::RETENTION_LIMIT
 		);
 		$versions = [];
-		foreach ($rows as $row) {
-			$versions[] = $row->jsonSerialize();
+		foreach ($rows as $index => $row) {
+			$versions[] = $row->jsonSerialize() + ['state' => $this->states->stateOf(dashboard: $dashboard, version: $row, newest: $index === 0)];
 		}
 
 		return [
@@ -485,7 +492,7 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $requestingUser,
 	): DashboardVersion {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -523,7 +530,7 @@ class DashboardVersionService {
 		string $requestingUser,
 		?string $note = null,
 	): DashboardVersion {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
@@ -581,7 +588,7 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $restoringUser,
 	): array {
-		$this->assertOwnerOrAdmin(
+		$this->assertMayOpenVersions(
 			dashboard: $dashboard,
 			actorUserId: $restoringUser
 		);
@@ -608,13 +615,20 @@ class DashboardVersionService {
 		}
 
 		$snapshotJson = $this->inRestoreTransaction(
-			restore: function () use ($dashboard, $target, $restoringUser): string {
-				// Capture pre-restore state as a new snapshot so the restore
-				// itself is reversible (REQ-VERS-005 design D3).
-				$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
-				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
+			restore: function () use ($dashboard, $target, $restoringUser, $versionNumber): string {
+				// The working copy is kept first only when the newest version is not it (REQ-VERS-005 D3).
+				$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: (string)$dashboard->getUuid(), limit: 1)[0] ?? null;
+				if ($newest === null || $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === false) {
+					$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
+					$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
+				}
 
-				return $this->applyVersion(dashboard: $dashboard, target: $target);
+				$snapshot = $this->applyVersion(dashboard: $dashboard, target: $target);
+				// REQ-TTL-002: a version from before the title widget gets one.
+				$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+				$restored = ['note' => 'Restored version ' . $versionNumber, 'explicit' => true];
+				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $restored);
+				return $snapshot;
 			}
 		);
 
@@ -637,37 +651,8 @@ class DashboardVersionService {
 		$current = json_decode($this->buildDefaultSnapshot(dashboard: $dashboard), associative: true);
 		$stored  = json_decode((string)$target->getSnapshotJson(), associative: true);
 
-		return $this->comparablePlacements(payload: $current) === $this->comparablePlacements(payload: $stored);
+		return $this->states->comparablePlacements(payload: $current) === $this->states->comparablePlacements(payload: $stored);
 	}//end holdsCurrentPlacements()
-
-	/**
-	 * The placements of a decoded snapshot as sorted JSON strings without
-	 * id, dashboardId, createdAt and updatedAt.
-	 *
-	 * @param mixed $payload The decoded snapshot.
-	 *
-	 * @return string[] One string per placement, sorted.
-	 */
-	private function comparablePlacements(mixed $payload): array {
-		$placements = [];
-		if (is_array($payload) === true && is_array($payload['placements'] ?? null) === true) {
-			$placements = $payload['placements'];
-		}
-
-		$comparable = [];
-		foreach ($placements as $placement) {
-			if (is_array($placement) === false) {
-				continue;
-			}
-
-			unset($placement['id'], $placement['dashboardId'], $placement['createdAt'], $placement['updatedAt']);
-			ksort($placement);
-			$comparable[] = (string)json_encode($placement);
-		}
-
-		sort($comparable);
-		return $comparable;
-	}//end comparablePlacements()
 
 	/**
 	 * Run a restore inside one DB transaction, rolled back and logged on failure.
@@ -742,6 +727,7 @@ class DashboardVersionService {
 				dashboard: $dashboard,
 				payload: $payload
 			);
+			$this->states->applyFields(dashboard: $dashboard, stored: $payload['dashboard'] ?? null, stores: $this->stores, payload: $payload);
 		}
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -1070,16 +1056,20 @@ class DashboardVersionService {
 	}//end hydratePlacement()
 
 	/**
-	 * Owner-or-admin guard used by every public endpoint.
+	 * The guard of every public endpoint: whoever may open the Versions tab,
+	 * the owner, an administrator or a person who may change the dashboard
+	 * (REQ-VERSUI-001, REQ-VERSUI-006). A plain reader is refused.
 	 *
 	 * @param Dashboard $dashboard The dashboard being acted upon.
 	 * @param string $actorUserId The acting user ID.
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the actor is neither owner nor admin.
+	 * @throws Exception When the actor may not open the versions.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 	 */
-	private function assertOwnerOrAdmin(
+	private function assertMayOpenVersions(
 		Dashboard $dashboard,
 		string $actorUserId,
 	): void {
@@ -1095,6 +1085,12 @@ class DashboardVersionService {
 		} catch (Throwable) {
 			// Defensive — fall through to the denial path so a flaky
 			// group manager never silently authorises a caller.
+		}
+
+		if ($this->permissions !== null && $dashboard->getId() !== null
+			&& $this->permissions->canEditDashboard(userId: $actorUserId, dashboardId: (int)$dashboard->getId()) === true
+		) {
+			return;
 		}
 
 		throw new Exception(

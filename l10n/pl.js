@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Wersja {number} z {total}",
     "This version could not be opened." : "Nie udało się otworzyć tej wersji.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Wersja {number} przywrócona jako wersja robocza. Opublikuj wersję roboczą, aby pokazać ją współpracownikom.",
-    "read-only" : "tylko do odczytu"
+    "read-only" : "tylko do odczytu",
+    "Publish all copies" : "Opublikuj wszystkie kopie",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Współpracownicy od razu widzą aktualizację. W przeciwnym razie każda kopia otrzymuje wersję roboczą, którą publikuje jej właściciel."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

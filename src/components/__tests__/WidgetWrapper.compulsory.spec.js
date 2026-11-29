@@ -55,3 +55,24 @@ describe('WidgetWrapper compulsory indicator', () => {
 		expect(lock(mountWidget({ editMode: true, placement: { id: 9, widgetId: 'text', isCompulsory: '1' } })).exists()).toBe(true)
 	})
 })
+
+describe('WidgetWrapper title widget (REQ-TTL-003)', () => {
+	it('says Fixed beside a menu with Configure and the note only', () => {
+		const wrapper = mountWidget({ editMode: true, placement: { id: 10, widgetId: 'title', isCompulsory: 1 }, embedHref: '/embed/10' })
+		expect(wrapper.find('[data-testid="widget-fixed-pill"]').text()).toContain('Fixed')
+		expect(lock(wrapper).exists()).toBe(false)
+		const menu = wrapper.findComponent({ name: 'WidgetEditMenu' })
+		expect(menu.props('editLabel')).toBe('Configure')
+		expect(menu.props('removeLocked')).toBe(true)
+		expect(menu.props('hideDuplicate')).toBe(true)
+		expect(menu.props('showWhoSees')).toBe(false)
+		expect(menu.props('embedHref')).toBe('')
+		expect(menu.props('note')).toBe('The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.')
+	})
+
+	it('keeps the full menu on any other widget', () => {
+		const menu = mountWidget({ editMode: true, placement: { id: 11, widgetId: 'text', isCompulsory: 0 } }).findComponent({ name: 'WidgetEditMenu' })
+		expect(menu.props('hideDuplicate')).toBe(false)
+		expect(menu.props('note')).toBe('')
+	})
+})

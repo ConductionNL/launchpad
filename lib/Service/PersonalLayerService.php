@@ -335,14 +335,15 @@ class PersonalLayerService implements PersonalLayerServiceInterface {
 	}//end layerFor()
 
 	/**
-	 * Whether the administrator marked this placement compulsory.
+	 * Whether the administrator marked this placement compulsory, or it is
+	 * the title widget, which no one hides (REQ-TTL-003).
 	 *
 	 * @param WidgetPlacement $placement The placement.
 	 *
 	 * @return bool
 	 */
 	private function isCompulsory(WidgetPlacement $placement): bool {
-		return ((int)$placement->getIsCompulsory() === 1);
+		return ((int)$placement->getIsCompulsory() === 1) || $placement->isTitleWidget();
 	}//end isCompulsory()
 
 	/**

@@ -1,0 +1,208 @@
+<?php
+
+/**
+ * TitlePlacementService
+ *
+ * The dashboard's title widget: exactly one per dashboard, at the top at the
+ * dashboard's full width when it is added (dashboard-title-widget REQ-TTL-002).
+ *
+ * @category  Service
+ * @package   OCA\LaunchPad\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Service;
+
+use DateTime;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use Throwable;
+
+/**
+ * Adds the title widget to a dashboard that has none.
+ *
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+ */
+class TitlePlacementService {
+	/**
+	 * The widget type of the title.
+	 *
+	 * @var string
+	 */
+	public const WIDGET_ID = WidgetPlacement::TITLE_WIDGET_ID;
+
+	/**
+	 * The rows a new title takes, and the rows every other widget moves down.
+	 *
+	 * @var int
+	 */
+	public const HEIGHT = 2;
+
+	/**
+	 * Subline: greeting, date and week.
+	 *
+	 * @var string
+	 */
+	public const SUBLINE_GREETING = 'greeting';
+
+	/**
+	 * Subline: the description, kind of dashboard and last change.
+	 *
+	 * @var string
+	 */
+	public const SUBLINE_DESCRIPTION = 'description';
+
+	/**
+	 * Subline: none.
+	 *
+	 * @var string
+	 */
+	public const SUBLINE_NONE = 'none';
+
+	/**
+	 * Constructor
+	 *
+	 * @param WidgetPlacementMapper $placementMapper The placements.
+	 * @param DashboardMapper       $dashboardMapper Reads the dashboard's column count.
+	 */
+	public function __construct(
+		private readonly WidgetPlacementMapper $placementMapper,
+		private readonly DashboardMapper $dashboardMapper,
+	) {
+	}//end __construct()
+
+	/**
+	 * The title widget's content: the subline mode and the three switches
+	 * of greeting mode (`greeting`, `showDate`, `showWeek`), each on unless
+	 * the switches say false.
+	 *
+	 * @param string              $subline  `greeting`, `description` or `none`.
+	 * @param array<string, mixed> $switches The greeting switches to take over.
+	 *
+	 * @return array{subline: string, greeting: bool, showDate: bool, showWeek: bool}
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 */
+	public static function content(string $subline=self::SUBLINE_GREETING, array $switches=[]): array {
+		if (in_array(needle: $subline, haystack: [self::SUBLINE_GREETING, self::SUBLINE_DESCRIPTION, self::SUBLINE_NONE], strict: true) === false) {
+			$subline = self::SUBLINE_GREETING;
+		}
+
+		return [
+			'subline'  => $subline,
+			'greeting' => ($switches['greeting'] ?? true) !== false,
+			'showDate' => ($switches['showDate'] ?? true) !== false,
+			'showWeek' => ($switches['showWeek'] ?? true) !== false,
+		];
+	}//end content()
+
+	/**
+	 * Whether a list of placements holds a title widget.
+	 *
+	 * @param iterable<WidgetPlacement> $placements The placements.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+	 */
+	private static function holdsTitle(iterable $placements): bool {
+		foreach ($placements as $placement) {
+			if ($placement->isTitleWidget() === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holdsTitle()
+
+	/**
+	 * Give a dashboard its title widget when it has none: at the top, the
+	 * dashboard's column count wide and two rows high, with every other
+	 * widget moved down by two rows so none overlaps it. Callers run it after
+	 * their own placements are written.
+	 *
+	 * @param int    $dashboardId The dashboard.
+	 * @param string $subline     The subline mode of a new title.
+	 *
+	 * @return WidgetPlacement|null The new title, or null when it had one.
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+	 */
+	public function ensure(int $dashboardId, string $subline=self::SUBLINE_GREETING): ?WidgetPlacement {
+		$placements = $this->placementMapper->findByDashboardId(dashboardId: $dashboardId);
+		if (self::holdsTitle(placements: $placements) === true) {
+			return null;
+		}
+
+		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		foreach ($placements as $placement) {
+			$placement->setGridY((int) $placement->getGridY() + self::HEIGHT);
+			$placement->setUpdatedAt($now);
+			$this->placementMapper->update(entity: $placement);
+		}
+
+		return $this->placementMapper->insert(
+			entity: self::newTitle(
+				dashboardId: $dashboardId,
+				columns: $this->columnsOf(dashboardId: $dashboardId),
+				content: self::content(subline: $subline),
+				now: $now
+			)
+		);
+	}//end ensure()
+
+	/**
+	 * A new, unsaved title placement at the top of the grid.
+	 *
+	 * @param int                  $dashboardId The dashboard.
+	 * @param int                  $columns     Its column count, the title's width.
+	 * @param array<string, mixed> $content     The title's content.
+	 * @param string               $now         The time stamp.
+	 *
+	 * @return WidgetPlacement
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+	 */
+	public static function newTitle(int $dashboardId, int $columns, array $content, string $now): WidgetPlacement {
+		$title = new WidgetPlacement();
+		$title->setDashboardId($dashboardId);
+		$title->setWidgetId(self::WIDGET_ID);
+		$title->setGridX(0);
+		$title->setGridY(0);
+		$title->setGridWidth(max(1, $columns));
+		$title->setGridHeight(self::HEIGHT);
+		$title->setIsCompulsory(1);
+		$title->setIsVisible(1);
+		$title->setShowTitle(0);
+		$title->setContentArray(content: $content);
+		$title->setCreatedAt($now);
+		$title->setUpdatedAt($now);
+
+		return $title;
+	}//end newTitle()
+
+	/**
+	 * The dashboard's grid column count; 12 when it cannot be read.
+	 *
+	 * @param int $dashboardId The dashboard.
+	 *
+	 * @return int
+	 */
+	private function columnsOf(int $dashboardId): int {
+		try {
+			return max(1, (int) $this->dashboardMapper->find(id: $dashboardId)->getGridColumns());
+		} catch (Throwable) {
+			return 12;
+		}
+	}//end columnsOf()
+}//end class

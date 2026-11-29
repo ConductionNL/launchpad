@@ -1247,6 +1247,39 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/Renderers/TitleWidget.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/TitleWidget.vue | placement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/TitleWidget.vue | now": {
+		"type": "Date",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/TitleWidgetForm.vue | editingWidget": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Widgets/Renderers/TitleWidgetForm.vue | value": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
 	"../../components/Widgets/Renderers/VideoHost.vue | content": {
 		"type": "Object",
 		"required": false,
@@ -1459,6 +1492,18 @@
 		"default": ""
 	},
 	"../../components/Widgets/WidgetEditMenu.vue | deleteLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | hideDuplicate": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | note": {
 		"type": "String",
 		"required": false,
 		"validator": false,
@@ -1681,6 +1726,12 @@
 		"type": "Object",
 		"required": true,
 		"validator": false
+	},
+	"../../components/Workspace/DashboardPageHeader.vue | titleInGrid": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Workspace/DashboardPageHeader.vue | source": {
 		"type": "String",

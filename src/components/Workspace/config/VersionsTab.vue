@@ -172,6 +172,7 @@ import {
 	NcLoadingIcon,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
+import { showSuccess } from '@nextcloud/dialogs'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import Restore from 'vue-material-design-icons/Restore.vue'
 import RestoreVersionDialog from '../../../dialogs/RestoreVersionDialog.vue'
@@ -421,6 +422,7 @@ export default {
 				this.error = t('launchpad', 'The version could not be restored.')
 				return
 			}
+			showSuccess(t('launchpad', 'Version {number} restored as a draft. Publish the draft to show it to colleagues.', { number: target.versionNumber }))
 			this.$emit('restored', target)
 			await this.load()
 		},

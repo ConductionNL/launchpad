@@ -47,12 +47,15 @@ class WidgetFormatter {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface|null $logger Notes a dropped placeholder declaration at debug level.
+	 * @param LoggerInterface|null  $logger Notes a dropped placeholder declaration at debug level.
+	 * @param WidgetTitleCache|null $titles Remembers titles per language, so a title does not load its app's l10n.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	public function __construct(
 		private readonly ?LoggerInterface $logger = null,
+		private readonly ?WidgetTitleCache $titles = null,
 	) {
 	}//end __construct()
 
@@ -92,11 +95,12 @@ class WidgetFormatter {
 	 *
 	 * @spec openspec/changes/archive/2026-05-24-retrofit-widgets/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-1
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	private function buildBaseData(IWidget $widget): array {
 		$data = [
 			'id' => $widget->getId(),
-			'title' => $widget->getTitle(),
+			'title' => ($this->titles?->title(widget: $widget) ?? $widget->getTitle()),
 			'order' => $widget->getOrder(),
 			'iconClass' => $widget->getIconClass(),
 			'iconUrl' => null,

@@ -136,12 +136,13 @@ class WeatherControllerTest extends TestCase {
 	}//end testAuthorizedCallerGetsReadingWithoutCredentials()
 
 	/**
-	 * A resolution error (no reading, no cache) surfaces as 502, not a
-	 * 200 with a broken body.
+	 * No reading available (nothing set up, or the upstream failed with no
+	 * cache) answers 200 with the error shape the widget draws as its error
+	 * state: an expected state, not a failed request (review item 30).
 	 *
 	 * @return void
 	 */
-	public function testResolutionErrorSurfacesAs502(): void {
+	public function testNoReadingAnswersTheErrorShapeWith200(): void {
 		$this->loginAs('alice');
 		$this->permissionService->method('canViewPlacement')->willReturn(true);
 		$this->weatherService->method('resolveForPlacement')->willReturn(
@@ -150,9 +151,27 @@ class WeatherControllerTest extends TestCase {
 
 		$response = $this->controller()->show(placementId: 7);
 
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['status' => 'error', 'error' => 'weather_unavailable'], $response->getData());
+	}//end testNoReadingAnswersTheErrorShapeWith200()
+
+	/**
+	 * Any other resolution error still surfaces as 502.
+	 *
+	 * @return void
+	 */
+	public function testOtherResolutionErrorSurfacesAs502(): void {
+		$this->loginAs('alice');
+		$this->permissionService->method('canViewPlacement')->willReturn(true);
+		$this->weatherService->method('resolveForPlacement')->willReturn(
+			['error' => 'placement_not_found']
+		);
+
+		$response = $this->controller()->show(placementId: 7);
+
 		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
-		$this->assertSame('weather_unavailable', $response->getData()['error']);
-	}//end testResolutionErrorSurfacesAs502()
+		$this->assertSame('placement_not_found', $response->getData()['error']);
+	}//end testOtherResolutionErrorSurfacesAs502()
 
 	/**
 	 * An unexpected throwable is caught and reported as 500 — the

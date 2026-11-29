@@ -25,6 +25,7 @@
  *   @e2e dashboard-kiosk-mode::the-administrator-switches-screen-links-off
  *   @e2e dashboard-kiosk-mode::not-set-means-on
  *   @e2e dashboard-kiosk-mode::noor-finds-the-canteen-screen
+ *   @e2e dashboard-kiosk-mode::noor-revokes-it
  *   @e2e dashboard-kiosk-mode::deleting-the-dashboard-revokes-its-screen-link
  *
  * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/specs/dashboard-kiosk-mode/spec.md
@@ -232,14 +233,47 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 	const page = await browser.newPage({ baseURL: BASE_URL })
 	try {
 		await page.goto(`${APP}/admin/kiosk`)
-		const screenRow = page.locator('[data-testid="kiosk-screen-link-row"]').filter({ hasText: pieter!.username })
+		// Board LpBeheerKiosk: the screen link sits in the Screen links card, by
+		// dashboard title and maker, never by uuid, and never among the playlists.
+		const screenRow = page.getByTestId('kiosk-screen-links-table').getByTestId('kiosk-screen-link-row').filter({ hasText: kantine!.name })
 		await expect(screenRow).toBeVisible({ timeout: 30_000 })
-		await expect(screenRow.locator('[data-testid="kiosk-screen-link-label"]')).toBeVisible()
-		await expect(screenRow.locator('[data-testid="kiosk-edit"]')).toHaveCount(0)
+		await expect(screenRow.getByTestId('kiosk-screen-link-maker')).toHaveText(pieter!.username)
+		await expect(screenRow).not.toContainText(kantine!.uuid)
+		await expect(screenRow.getByTestId('kiosk-copy')).toBeVisible()
+		await expect(screenRow.getByTestId('kiosk-revoke')).toBeVisible()
+		await expect(screenRow.getByTestId('kiosk-edit')).toHaveCount(0)
+		await expect(page.getByTestId('kiosk-row').filter({ hasText: kantine!.name })).toHaveCount(0)
+		await expect(page.getByTestId('kiosk-screen-display-card')).toContainText('Screen display')
+		await expect(page.getByTestId('kiosk-playlists-card')).toContainText('Playlists')
+		await expect(page.getByTestId('kiosk-screen-links-card')).toContainText('Screen links')
 		await expect(page.locator('[data-testid="kiosk-screen-links-allowed"]')).toBeVisible()
+		await expect(page.getByTestId('kiosk-screen-display-save')).toBeVisible()
 	} finally {
 		await page.close()
 	}
+})
+
+// @e2e dashboard-kiosk-mode::noor-revokes-it
+test('the administrator revokes a screen link on the Kiosk tab after a question', async ({ browser }) => {
+	const made = await pieter!.api.post(linkUrl(kantine!.uuid))
+	expect(made.status()).toBeLessThan(300)
+	const token = (await made.json()).token
+	expect(await playAnonymously(token)).toBe(200)
+
+	const page = await browser.newPage({ baseURL: BASE_URL })
+	try {
+		await page.goto(`${APP}/admin/kiosk`)
+		const screenRow = page.getByTestId('kiosk-screen-link-row').filter({ hasText: kantine!.name })
+		await expect(screenRow).toBeVisible({ timeout: 30_000 })
+		await screenRow.getByTestId('kiosk-revoke').click()
+		const question = page.getByRole('dialog')
+		await expect(question).toBeVisible()
+		await question.getByRole('button', { name: 'Revoke' }).click()
+		await expect(screenRow).toHaveCount(0)
+	} finally {
+		await page.close()
+	}
+	expect(await playAnonymously(token)).toBe(404)
 })
 
 // @e2e dashboard-kiosk-mode::deleting-the-dashboard-revokes-its-screen-link

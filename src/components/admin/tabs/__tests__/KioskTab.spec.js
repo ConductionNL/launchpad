@@ -21,8 +21,14 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name', 'description'],
+		template: '<section :data-name="name"><slot /></section>',
+	},
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
@@ -93,6 +99,42 @@ describe('KioskTab', () => {
 				.findComponent({ name: 'KioskPlaylistDialog' })
 				.props('dashboards'),
 		).toEqual([{ uuid: 'n', name: 'Nieuws' }])
+	})
+
+	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	it('REQ-KIOSK-008: a playlist row names its dashboards in order, its transition and its refresh', async () => {
+		axios.get.mockImplementation((url) =>
+			Promise.resolve({
+				data: url.includes('/api/kiosk/playlists')
+					? [{
+						...lobby,
+						transition: 'build',
+						refreshSeconds: 600,
+						entries: [
+							{ dashboardUuid: 'v', dwellSeconds: 30, title: 'Vandaag' },
+							{ dashboardUuid: 'gone', dwellSeconds: 30, title: null },
+							{ dashboardUuid: 'n', dwellSeconds: 30, title: 'Nieuws' },
+						],
+					}]
+					: [{ uuid: 'n', name: 'Nieuws' }],
+			}),
+		)
+		const wrapper = mountTab()
+		await flushPromises()
+		const row = wrapper.find('[data-testid="kiosk-row"]')
+		expect(row.find('[data-testid="kiosk-row-dashboards"]').text()).toBe('Vandaag · Deleted dashboard · Nieuws')
+		expect(row.find('[data-testid="kiosk-row-transition"]').text()).toBe('Build')
+		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe('Every 10 minutes')
+		expect(row.text()).not.toContain('gone')
+	})
+
+	it('REQ-KIOSK-008: a playlist without a transition or refresh shows the defaults', async () => {
+		const wrapper = mountTab()
+		await flushPromises()
+		const row = wrapper.find('[data-testid="kiosk-row"]')
+		expect(row.find('[data-testid="kiosk-row-transition"]').text()).toBe('Fade')
+		expect(row.find('[data-testid="kiosk-row-refresh"]').text()).toBe('Every 5 minutes')
+		expect(wrapper.find('[data-testid="kiosk-screen-links-empty"]').exists()).toBe(true)
 	})
 
 	it('REQ-KIOSKUI-001: saving a new playlist posts it', async () => {

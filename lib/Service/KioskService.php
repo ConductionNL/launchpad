@@ -39,6 +39,7 @@ use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
+use OCP\IUserManager;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 
@@ -111,6 +112,7 @@ class KioskService {
 	 * @param ISecureRandom   $secureRandom CSPRNG for token generation.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
+	 * @param IUserManager|null $userManager Display name of a screen link's maker.
 	 */
 	public function __construct(
 		private readonly KioskStores $stores,
@@ -118,6 +120,7 @@ class KioskService {
 		private readonly ISecureRandom $secureRandom,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConditionalServiceInterface $visibility = null,
+		private readonly ?IUserManager $userManager = null,
 	) {
 	}//end __construct()
 
@@ -278,13 +281,15 @@ class KioskService {
 	/**
 	 * A playlist as the API returns it: its JSON shape with each entry's
 	 * dashboard title next to its uuid, so no client has to show a uuid
-	 * (REQ-KIOSK-002). A deleted dashboard's entry has a null title.
+	 * (REQ-KIOSK-002). A deleted dashboard's entry has a null title. A
+	 * screen link also carries `createdByName` for the Kiosk tab (REQ-KIOSK-008).
 	 *
 	 * @param KioskPlaylist $playlist The playlist.
 	 *
 	 * @return array The playlist payload.
 	 *
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
 	 */
 	public function playlistPayload(KioskPlaylist $playlist): array {
 		$payload = $playlist->jsonSerialize();
@@ -298,8 +303,30 @@ class KioskService {
 			$payload['entries'][$index]['title'] = $titles[$uuid];
 		}
 
+		if ($playlist->getScreenDashboardUuid() !== null) {
+			$payload['createdByName'] = $this->displayName(userId: (string)$playlist->getCreatedBy());
+		}
+
 		return $payload;
 	}//end playlistPayload()
+
+	/**
+	 * The display name of a user, or the user id when it cannot be read.
+	 *
+	 * @param string $userId The user id.
+	 *
+	 * @return string The name to show.
+	 *
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	 */
+	private function displayName(string $userId): string {
+		$name = $this->userManager?->getDisplayName(uid: $userId);
+		if ($name === null || $name === '') {
+			return $userId;
+		}
+
+		return $name;
+	}//end displayName()
 
 	/**
 	 * Soft-revoke a playlist.

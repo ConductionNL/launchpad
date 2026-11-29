@@ -9,23 +9,23 @@
 	     right, the cards in two columns under three headings; Cancel and
 	     Add widget at the foot. A card is chosen by a click and placed with
 	     Add widget. -->
-	<NcModal
+	<!-- REVIEW-LAUNCHPAD 37 (dialog-shell 3.3): the picker runs in the
+	     dialog shell (CnDialog) at the browse width, 1120px: the
+	     dashboard's name is the kicker above "Add widget", Cancel and Add
+	     widget are the footer (left out while the tile form shows, which
+	     draws its own). -->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal widget-picker-modal"
+		class="widget-picker-modal"
 		:class="{ 'widget-picker-modal--tray': tray }"
-		size="large"
 		:name="t('launchpad', 'Add widget')"
-		@close="$emit('close')">
+		:kicker="dashboardName"
+		size="large"
+		width="browse"
+		data-testid="widget-picker-dialog"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="widget-picker">
-			<div class="widget-picker__heading">
-				<p v-if="dashboardName" class="widget-picker__dashboard">
-					{{ dashboardName }}
-				</p>
-				<h2 class="widget-picker__title">
-					{{ t('launchpad', 'Add widget') }}
-				</h2>
-			</div>
-
 			<!-- REQ-WDG-045: the assistant line, only when the server has a
 			     text-to-text assistant; its proposal is one of the cards. -->
 			<form
@@ -330,20 +330,20 @@
 				</div>
 			</div>
 
-			<div v-if="!tileForm" class="widget-picker__actions">
-				<NcButton data-testid="widget-picker-cancel" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="widget-picker-add"
-					:disabled="!chosenCard"
-					@click="place(chosenCard)">
-					{{ t('launchpad', 'Add widget') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template v-if="!tileForm" #actions>
+			<NcButton data-cn-dialog-cancel data-testid="widget-picker-cancel" @click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				data-testid="widget-picker-add"
+				:disabled="!chosenCard"
+				@click="place(chosenCard)">
+				{{ t('launchpad', 'Add widget') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 	<!-- REQ-WDG-051, board LpWidgetSlepen: while a card is dragged (or placed
 	     by keyboard) the window steps aside into a slim tray at the bottom. -->
 	<Teleport v-if="open && tray" to="body">
@@ -391,9 +391,9 @@
 </template>
 
 <script>
-import { appTileColourValue } from '@conduction/nextcloud-vue'
+import { appTileColourValue, CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcButton, NcEmptyContent, NcModal, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcEmptyContent, NcTextField } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
 import Check from 'vue-material-design-icons/Check.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
@@ -427,8 +427,8 @@ export default {
 	name: 'WidgetPickerModal',
 
 	components: {
+		CnDialog,
 		NcButton,
-		NcModal,
 		NcTextField,
 		NcEmptyContent,
 		Magnify,
@@ -697,6 +697,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		/**
 		 * The icon a widget card draws: the widget type's own icon from the
 		 * registry (board LpWidgetKiezen), else the generic widget icon.
@@ -1149,19 +1163,25 @@ export default {
 /* REQ-WDG-040: the dialog is 1120 px wide (narrower on a small screen), room
    for the miniatures (REQ-WDG-048), and as tall as the viewport allows. Only
    the body scrolls: the search above it and the actions below stay in view. */
+/* The shell's browse width is the board's 1120px; the frame stays inside the
+   viewport, and its body is a column so the cards scroll inside the picker
+   while the search, the kinds and the footer stay put. */
 .widget-picker-modal :deep(.modal-container) {
-	width: 1120px;
-	max-width: calc(100vw - 32px);
 	max-height: calc(100vh - 32px);
+}
+
+.widget-picker-modal :deep(.dialog__content) {
+	display: flex;
+	flex-direction: column;
 	overflow: hidden;
 }
 
 .widget-picker {
-	padding: 24px;
+	flex: 1;
+	min-height: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-height: calc(100vh - 32px);
 	box-sizing: border-box;
 	overflow: hidden;
 }
@@ -1174,23 +1194,6 @@ export default {
 	max-width: 100%;
 	height: auto;
 	margin: 0;
-}
-
-.widget-picker__heading {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.widget-picker__dashboard {
-	margin: 0;
-	color: var(--color-text-maxcontrast);
-}
-
-.widget-picker__title {
-	margin: 0;
-	font-size: 20px;
-	font-weight: 600;
 }
 
 .widget-picker__assistant {
@@ -1548,13 +1551,6 @@ export default {
 
 .widget-picker__request-message--error {
 	color: var(--color-error-text);
-}
-
-.widget-picker__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	flex-shrink: 0;
 }
 
 /* WCAG 2.2 AA SC 2.3.3 (Animation from Interactions). Honour the OS-level

@@ -217,6 +217,23 @@ export function refreshLabel(seconds) {
 }
 
 /**
+ * The name of a transition, as the dialog's cards and the Kiosk tab show it.
+ *
+ * @param {string} value One of TRANSITIONS.
+ * @return {string} "Instant", "Fade", "Scroll" or "Build"; an unknown value as given.
+ * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+ */
+export function transitionLabel(value) {
+	const labels = {
+		instant: t('launchpad', 'Instant'),
+		fade: t('launchpad', 'Fade'),
+		scroll: t('launchpad', 'Scroll'),
+		build: t('launchpad', 'Build'),
+	}
+	return labels[value] ?? String(value ?? '')
+}
+
+/**
  * The length of one round of the playlist.
  *
  * @param {number} total Seconds of all entries together.
@@ -296,10 +313,10 @@ export default {
 		 */
 		transitionOptions() {
 			return [
-				{ value: 'instant', label: t('launchpad', 'Instant'), hint: t('launchpad', 'The next dashboard replaces this one at once.') },
-				{ value: 'fade', label: t('launchpad', 'Fade'), hint: t('launchpad', 'The page cross-fades to the next dashboard.') },
-				{ value: 'scroll', label: t('launchpad', 'Scroll'), hint: t('launchpad', 'The next dashboard slides in from the right.') },
-				{ value: 'build', label: t('launchpad', 'Build'), hint: t('launchpad', 'The widgets fade out and in one after another.') },
+				{ value: 'instant', label: transitionLabel('instant'), hint: t('launchpad', 'The next dashboard replaces this one at once.') },
+				{ value: 'fade', label: transitionLabel('fade'), hint: t('launchpad', 'The page cross-fades to the next dashboard.') },
+				{ value: 'scroll', label: transitionLabel('scroll'), hint: t('launchpad', 'The next dashboard slides in from the right.') },
+				{ value: 'build', label: transitionLabel('build'), hint: t('launchpad', 'The widgets fade out and in one after another.') },
 			]
 		},
 

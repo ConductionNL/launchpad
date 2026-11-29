@@ -6,7 +6,8 @@
  * The numbers on the admin page's tab pills (board LpBeheerAlgemeen and the
  * other LpBeheer* boards: Announcements 4, Templates 4, Roles 4). Each pill
  * counts the rows its tab lists: the live announcements, the admin dashboard
- * templates and the role widget rules. Only tabs the viewer holds get a
+ * templates, the role widget rules and the kiosk playlists (screen links not
+ * counted, LpBeheerKiosk). Only tabs the viewer holds get a
  * number, and a count that cannot be read is left out, so a failing table
  * never breaks the page.
  *
@@ -31,6 +32,8 @@ namespace OCA\LaunchPad\Settings;
 use DateTime;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\KioskPlaylist;
+use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,12 +48,14 @@ class AdminTabCounts {
 	 * @param AnnouncementMapper          $announcements The announcements.
 	 * @param DashboardMapper             $dashboards    The dashboards (admin templates).
 	 * @param RoleFeaturePermissionMapper $roleRules     The role widget rules.
+	 * @param KioskPlaylistMapper         $playlists     The kiosk playlists.
 	 * @param LoggerInterface             $logger        Where a failed count is noted.
 	 */
 	public function __construct(
 		private readonly AnnouncementMapper $announcements,
 		private readonly DashboardMapper $dashboards,
 		private readonly RoleFeaturePermissionMapper $roleRules,
+		private readonly KioskPlaylistMapper $playlists,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -63,12 +68,19 @@ class AdminTabCounts {
 	 * @return array<string, int> Tab id to count.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
 	 */
 	public function counts(array $tabs): array {
 		$readers = [
 			'announcements'     => fn (): int => count($this->announcements->findLive(now: new DateTime())),
 			'templates'         => fn (): int => count($this->dashboards->findAdminTemplates()),
 			'roles-permissions' => fn (): int => count($this->roleRules->findAll()),
+			'kiosk'             => fn (): int => count(
+				array_filter(
+					array: $this->playlists->findAllActive(),
+					callback: fn (KioskPlaylist $playlist): bool => $playlist->getScreenDashboardUuid() === null
+				)
+			),
 		];
 
 		$counts = [];

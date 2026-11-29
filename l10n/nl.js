@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Security" : "Beveiliging",
     "The name on the Kiosk tab." : "De naam op het tabblad Kiosk.",
     "Order" : "Volgorde",
     "Dashboard {n}" : "Dashboard {n}",

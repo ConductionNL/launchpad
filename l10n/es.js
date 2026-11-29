@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Embed tokens" : "Tokens de inserción",
+    "Security" : "Seguridad",
     "{widget} goes here" : "{widget} va aquí",
     "Column {column}, row {row} · {width} wide, {height} high" : "Columna {column}, fila {row} · {width} de ancho, {height} de alto",
     "widgets below move down" : "los widgets de abajo bajan",

@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Security" : "Security",
     "_Every minute_::_Every %n minutes_" : ["Every minute", "Every %n minutes"],
     "_Every %n second_::_Every %n seconds_" : ["Every %n second", "Every %n seconds"],
     "_%n minute_::_%n minutes_" : ["%n minute", "%n minutes"],

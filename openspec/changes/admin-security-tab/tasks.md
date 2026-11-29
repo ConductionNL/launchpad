@@ -3,12 +3,16 @@
 Spec only. The build is one change per group below after this change and board `LpBeheerBeveiliging` are merged, after
 the tabs of `admin-sections-one-pattern`.
 
-- [ ] 1. Tab and anchors (REQ-ADM-032, REQ-ADM-036, REQ-ADM-039): `security` in `AdminTabs::TABS` after `sharing`,
+- [x] 1. Tab and anchors (REQ-ADM-032, REQ-ADM-036, REQ-ADM-039): `security` in `AdminTabs::TABS` after `sharing`,
       `embeds` and `app-catalogue` folded into it, `AdminSecurityTab.vue` mounting the cards in the board's order,
       General and Controls no longer mounting them, `/apps/launchpad/admin/embeds?embedType=...` landing on the Embeds
       card with its pre-selection. Verify: Vitest on the tab list and fragment mapping; Playwright opens `#security`,
       `#embeds` and `#app-catalogue` and asserts the tab, the card in view and the absence of the cards on `#general`
       and `#controls`.
+      (`AdminSecurityTab.vue` mounts Allowed websites, Services to discover, App catalogue, Program and sign-on tiles,
+      Embed tokens, Embed usage and the new `OfficeNetworksSettings.vue` card, which stores on its own Save; General and
+      Controls no longer mount them. External image hosts stays on Controls until task 4 folds it. The e2e specs that
+      opened these cards on General or Controls open Security; not run live.)
 - [ ] 2. Mode (REQ-ASET-021): `allowedSitesMode` in `GET`/`PUT /api/admin/settings`, default `all`, the repair step
       that writes `list` on upgrade, `AllowedSitesService::permits()` answering per mode, the radios on the card and the
       list shown in list mode only. Verify: PHPUnit on the service per mode and on the repair step (fresh, upgraded,

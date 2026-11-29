@@ -29,6 +29,14 @@ export default {
 
 	methods: {
 		t,
+		/**
+		 * Nothing to set, so the widget can always be added.
+		 *
+		 * @return {Array<string>} No errors.
+		 */
+		validate() {
+			return []
+		},
 	},
 }
 </script>

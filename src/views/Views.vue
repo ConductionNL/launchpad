@@ -260,7 +260,7 @@
 				:editable="isEditMode"
 				:fillHeight="fillsHeight"
 				:columns="activeDashboard.gridColumns || 12"
-				:cellHeight="60"
+				:cellHeight="68"
 				:margin="8"
 				:columnOpts="dashboardColumnOpts"
 				cellHeightCssVar="--launchpad-cell-height"
@@ -677,7 +677,7 @@ import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
 /** The workspace grid's row height in pixels; matches `:cellHeight` above. */
-const GRID_ROW_HEIGHT = 60
+const GRID_ROW_HEIGHT = 68
 
 /**
  * A pathname without the `/index.php` front controller or a trailing slash,

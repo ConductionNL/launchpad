@@ -1600,6 +1600,19 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/Workspace/ActiveFiltersPanel.vue | valueNames": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Workspace/ActiveFiltersPanel.vue | card": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Workspace/CoEditorsBanner.vue | editors": {
 		"type": "Array",
 		"required": false,
@@ -1935,6 +1948,19 @@
 		"validator": false,
 		"default": {},
 		"fresh": true
+	},
+	"../../components/Workspace/FilterBreadcrumb.vue | valueNames": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
+		"fresh": true
+	},
+	"../../components/Workspace/FilterBreadcrumb.vue | inline": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Workspace/HiddenWidgetsControl.vue | hiddenPlacements": {
 		"type": "Array",

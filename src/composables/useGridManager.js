@@ -59,7 +59,7 @@ import { reactive } from 'vue'
  *
  * @type {number}
  */
-export const CELL_HEIGHT = 60
+export const CELL_HEIGHT = 68
 
 /**
  * Inter-cell margin in pixels. Applied uniformly to all four sides by

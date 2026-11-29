@@ -1214,9 +1214,9 @@ test.describe.serial('the Tiles report in administration (REQ-TILEUI-001/002)', 
 		// nothing, so leave the page first to read the setting again.
 		await page.goto('about:blank')
 		await page.goto(ADMIN_PAGE)
-		const select = page.locator('#launchpad-analytics-period')
-		await expect(select).toBeVisible({ timeout: 30_000 })
-		await select.selectOption(period)
+		const radio = page.locator(`[data-testid="analytics-period-${period}"] input`)
+		await expect(page.locator('[data-testid="analytics-period"]')).toBeVisible({ timeout: 30_000 })
+		await radio.check({ force: true })
 		await expect(page.locator('[data-testid="tile-click-report"]')).toBeVisible()
 	}
 

@@ -11,29 +11,23 @@
 			:name="t('launchpad', 'Views per dashboard')"
 			:description="t('launchpad', 'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.')"
 			data-testid="admin-analytics-views">
-			<!-- Period selector -->
-			<div class="launchpad-analytics__field">
-				<label
-					for="launchpad-analytics-period"
-					class="launchpad-analytics__label">
+			<!-- Board LpBeheerAnalyse: the period is a group of radios. -->
+			<fieldset class="launchpad-analytics__field" data-testid="analytics-period">
+				<legend class="launchpad-analytics__label">
 					{{ t('launchpad', 'Period') }}
-				</label>
-				<select
-					id="launchpad-analytics-period"
-					v-model="period"
-					class="launchpad-analytics__select"
-					@change="reload">
-					<option value="7d">
-						{{ t('launchpad', 'Last 7 days') }}
-					</option>
-					<option value="30d">
-						{{ t('launchpad', 'Last 30 days') }}
-					</option>
-					<option value="90d">
-						{{ t('launchpad', 'Last 90 days') }}
-					</option>
-				</select>
-			</div>
+				</legend>
+				<NcCheckboxRadioSwitch
+					v-for="choice in periodChoices"
+					:key="choice.id"
+					:modelValue="period"
+					:value="choice.id"
+					type="radio"
+					name="launchpad-analytics-period"
+					:data-testid="`analytics-period-${choice.id}`"
+					@update:modelValue="choosePeriod">
+					{{ choice.label }}
+				</NcCheckboxRadioSwitch>
+			</fieldset>
 
 			<div v-if="loading" class="launchpad-analytics__loading">
 				{{ t('launchpad', 'Loading analytics…') }}
@@ -128,7 +122,7 @@
 </template>
 
 <script>
-import { CnSettingsSection } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import TileClickReport from './TileClickReport.vue'
 import { api } from '../../services/api.js'
@@ -139,6 +133,7 @@ export default {
 
 	components: {
 		CnSettingsSection,
+		NcCheckboxRadioSwitch,
 		TileClickReport,
 	},
 
@@ -160,11 +155,38 @@ export default {
 		}
 	},
 
+	computed: {
+		/**
+		 * The period radios of board LpBeheerAnalyse.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 */
+		periodChoices() {
+			return [
+				{ id: '7d', label: t('launchpad', '7 days') },
+				{ id: '30d', label: t('launchpad', '30 days') },
+				{ id: '90d', label: t('launchpad', '90 days') },
+			]
+		},
+	},
+
 	created() {
 		this.reload()
 	},
 
 	methods: {
+		/**
+		 * Choose a period and load its figures.
+		 *
+		 * @param {string} period `7d`, `30d` or `90d`.
+		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 */
+		choosePeriod(period) {
+			this.period = period
+			this.reload()
+		},
+
 		t,
 		/**
 		 * REQ-ANLT-006 / REQ-ANLT-008 — fetch the summary + top 10
@@ -249,18 +271,17 @@ export default {
 }
 
 .launchpad-analytics__field {
-	margin: 12px 0;
+	margin: 12px 0 0;
+	padding: 0;
+	border: 0;
 	display: flex;
-	align-items: center;
-	gap: 8px;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .launchpad-analytics__label {
+	padding: 0 0 8px;
 	font-weight: 600;
-}
-
-.launchpad-analytics__select {
-	min-width: 160px;
 }
 
 .launchpad-analytics__summary {

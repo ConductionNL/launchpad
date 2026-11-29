@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCP\AppFramework\Services\IInitialState;
 use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
 use OCA\LaunchPad\Service\AllowedSitesService;
 use OCA\LaunchPad\Service\HostAllowList;
@@ -307,4 +308,20 @@ class AllowedSitesServiceTest extends TestCase {
 		$images = new ImageHostService(appConfig: $config);
 		$this->assertSame(expected: ['images.example.com', 'www.zuiddrecht.nl', 'app.powerbi.com'], actual: $images->getPermittedHosts());
 	}//end testEmbedAndImageHostsIncludeTheEmbedSites()
+
+	/**
+	 * The image sites reach the page as `imageSites` (REQ-IMG-006).
+	 *
+	 * @return void
+	 */
+	public function testImageSitesReachThePage(): void {
+		$values = [];
+		$config = $this->configWith(values: $values);
+		$images = new ImageHostService(appConfig: $config);
+		$state  = $this->createMock(originalClassName: IInitialState::class);
+		$state->expects($this->once())->method('provideInitialState')->with('imageSites', $images->imageSites());
+
+		(new ImageHostService(appConfig: $config, initialState: $state))->provideImageSites();
+		$images->provideImageSites();
+	}//end testImageSitesReachThePage()
 }//end class

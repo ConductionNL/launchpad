@@ -37,15 +37,17 @@
 		</p>
 
 		<form class="discoverable-services__add" @submit.prevent="add">
-			<NcTextField
-				v-model="newName"
-				:label="t('launchpad', 'Name')"
-				data-testid="admin-discoverable-service-name" />
-			<NcTextField
-				v-model="newUrl"
-				:label="t('launchpad', 'Web address')"
-				:helperText="t('launchpad', 'For example http://localhost:3000')"
-				data-testid="admin-discoverable-service-url" />
+			<div class="discoverable-services__add-fields">
+				<NcTextField
+					v-model="newName"
+					:label="t('launchpad', 'Name')"
+					data-testid="admin-discoverable-service-name" />
+				<NcTextField
+					v-model="newUrl"
+					:label="t('launchpad', 'Web address')"
+					:helperText="t('launchpad', 'For example http://localhost:3000')"
+					data-testid="admin-discoverable-service-url" />
+			</div>
 			<NcButton
 				type="submit"
 				:disabled="newName.trim() === '' || newUrl.trim() === '' || saving"
@@ -192,12 +194,30 @@ export default {
 	margin-bottom: 16px;
 }
 
-.discoverable-services__item,
-.discoverable-services__add {
+.discoverable-services__item {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
+}
+
+.discoverable-services__add {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.discoverable-services__add-fields {
+	align-self: stretch;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.discoverable-services__add-fields > * {
+	flex: 1 1 180px;
+	min-width: 0;
 }
 
 .discoverable-services__name {

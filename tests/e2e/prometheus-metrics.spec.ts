@@ -403,36 +403,35 @@ test('overlapping scrapes all complete with the same metrics', async () => {
 })
 
 // @e2e prometheus-metrics::a-healthy-app
-test('the Operations tab says Healthy when the health check answers ok', async ({ page }) => {
-	const health = await admin.get(HEALTH)
-	expect((await health.json()).status).toBe('ok')
+test('the Health card shows the check time and the database in order', async ({ page }) => {
+	const health = await admin.get(`${API}/admin/health`)
+	expect(health.status(), await health.text()).toBe(200)
+	expect((await health.json()).database).toBe(true)
 
 	await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
-	const badge = page.locator('[data-test="health-panel"] [data-test="health-badge"]')
-	await expect(badge).toHaveText('Healthy', { timeout: 30_000 })
+	const panel = page.locator('[data-test="health-panel"]')
+	await expect(panel).toContainText(/Checked today at /, { timeout: 30_000 })
+	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText('in order')
+	await expect(panel.locator('[data-test="health-storage"] dt')).toHaveText('Widget file storage')
 })
 
 // @e2e prometheus-metrics::a-degraded-app
-test('the Operations tab says Degraded when the health check reports the database unreachable', async ({ page }) => {
-	// The database cannot be taken down under a shared instance, so the panel
-	// is handed the answer the health check gives when it is: HTTP 503 with a
-	// failing database check. The panel, its request and its wording are real.
-	await page.route('**/apps/launchpad/api/health', (route) =>
+test('the Health card says the database cannot be reached', async ({ page }) => {
+	// The database cannot be taken down under a shared instance, so the card
+	// is handed the figures the check gives when it is. The card, its request
+	// and its wording are real.
+	await page.route('**/apps/launchpad/api/admin/health', (route) =>
 		route.fulfill({
-			status: 503,
+			status: 200,
 			contentType: 'application/json',
-			body: JSON.stringify({
-				status: 'error',
-				app: 'launchpad',
-				version: 'e2e',
-				checks: { database: 'error' },
-			}),
+			body: JSON.stringify({ checkedAt: Math.floor(Date.now() / 1000), database: false, lastCron: null, feeds: { total: 6, failing: 1 }, storageBytes: 0 }),
 		}),
 	)
 
 	await page.goto(SETTINGS_PAGE, { waitUntil: 'domcontentloaded' })
 	await adminTab(page, 'controls').click({ timeout: 30_000 })
-	const badge = page.locator('[data-test="health-panel"] [data-test="health-badge"]')
-	await expect(badge).toHaveText('Degraded', { timeout: 30_000 })
+	const panel = page.locator('[data-test="health-panel"]')
+	await expect(panel.locator('[data-test="health-database"] dd')).toHaveText('cannot be reached', { timeout: 30_000 })
+	await expect(panel.locator('[data-test="health-feeds"] dd')).toHaveText('1 of 6 does not answer')
 })

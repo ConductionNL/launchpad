@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Kernel\Contracts\SearchShortcutServiceInterface;
 
@@ -35,12 +36,14 @@ class AdminSettingsSources {
 	 *
 	 * @param AdminSettingsService           $settingsService Persisted-settings service.
 	 * @param SearchShortcutServiceInterface $shortcuts The search shortcut list.
+	 * @param DashboardMapper|null           $dashboardMapper The group dashboards Order of groups names.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	public function __construct(
 		public readonly AdminSettingsService $settingsService,
 		public readonly SearchShortcutServiceInterface $shortcuts,
+		public readonly ?DashboardMapper $dashboardMapper=null,
 	) {
 	}//end __construct()
 }//end class

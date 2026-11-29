@@ -84,6 +84,23 @@ describe('GroupPriorityOrder', () => {
 		expect(wrapper.vm.inactive).toEqual(['mkt'])
 	})
 
+	it('REQ-ASET-012: each active group shows the name of the dashboard it gets', async () => {
+		const wrapper = mountWith({
+			active: ['kcc', 'eng'],
+			inactive: [],
+			allKnown: [
+				{ id: 'kcc', displayName: 'KCC' },
+				{ id: 'eng', displayName: 'Engineering' },
+			],
+			dashboards: { kcc: 'KCC-wachtrij' },
+		})
+		await flush()
+
+		const rows = wrapper.findAll('[data-test="group-priority-active"] li')
+		expect(rows[0].find('[data-test="group-priority-dashboard"]').text()).toBe('KCC-wachtrij')
+		expect(rows[1].find('[data-test="group-priority-dashboard"]').exists()).toBe(false)
+	})
+
 	it('REQ-ASET-013: stale active IDs render with "(removed)" affix', async () => {
 		const wrapper = mountWith({
 			active: ['deleted-group', 'eng'],

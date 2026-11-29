@@ -333,17 +333,17 @@ class ProfileFieldServiceTest extends TestCase {
 	 */
 	public function testMirroringUnchangedAccountFieldsWritesNothing(): void {
 		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_FEDERATED);
-		$this->assertSame(1, $this->values->replaced);
+		$this->assertSame(expected: 1, actual: $this->values->replaced);
 
 		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_FEDERATED);
-		$this->assertSame(1, $this->values->replaced, 'an unchanged mirror rewrote the rows');
+		$this->assertSame(expected: 1, actual: $this->values->replaced, message: 'an unchanged mirror rewrote the rows');
 
 		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_PRIVATE);
-		$this->assertSame(2, $this->values->replaced, 'a scope change must be mirrored');
+		$this->assertSame(expected: 2, actual: $this->values->replaced, message: 'a scope change must be mirrored');
 
 		$this->mirrorBiography(uid: 'karin', text: '', scope: IAccountManager::SCOPE_PRIVATE);
-		$this->assertSame(3, $this->values->replaced, 'a cleared biography must be mirrored');
-		$this->assertSame([], $this->values->findGroupedByField(userId: 'karin'));
+		$this->assertSame(expected: 3, actual: $this->values->replaced, message: 'a cleared biography must be mirrored');
+		$this->assertSame(expected: [], actual: $this->values->findGroupedByField(userId: 'karin'));
 	}//end testMirroringUnchangedAccountFieldsWritesNothing()
 
 	private function mirrorBiography(string $uid, string $text, string $scope): void {

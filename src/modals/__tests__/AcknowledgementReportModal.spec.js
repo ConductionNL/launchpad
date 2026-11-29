@@ -26,7 +26,12 @@ vi.mock('../../services/announcementsApi.js', () => ({
 }))
 
 const stubs = {
-	NcModal: { props: ['name'], emits: ['close'], template: '<div class="nc-modal-stub" :data-name="name"><slot /></div>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="cn-dialog-stub" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
+	},
 	NcButton: {
 		props: ['href', 'variant'],
 		emits: ['click'],
@@ -71,7 +76,7 @@ describe('AcknowledgementReportModal', () => {
 
 		expect(api.getAcknowledgementReport).toHaveBeenCalledWith('policy-2026')
 		expect(wrapper.find('h2').text()).toBe('Read confirmations: New procedure for Woo requests')
-		expect(wrapper.find('[data-testid="ack-report-eyebrow"]').text()).toBe('Announcement · Intranet Zuiddrecht')
+		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('Announcement · Intranet Zuiddrecht')
 		const summary = wrapper.find('[data-testid="ack-summary"]').text()
 		expect(summary).toContain('1 of 3 confirmed')
 		expect(summary).toContain('2 to go')
@@ -110,15 +115,15 @@ describe('AcknowledgementReportModal', () => {
 		const wrapper = mountModal({ title: '', dashboardName: '' })
 		await flushPromises()
 		expect(wrapper.find('h2').text()).toBe('Read confirmations')
-		expect(wrapper.find('[data-testid="ack-report-eyebrow"]').text()).toBe('Announcement')
+		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('Announcement')
 		expect(wrapper.find('thead').text()).toContain('Department')
 		expect(wrapper.find('[data-testid="ack-summary"]').text()).toBe('0 of 0 confirmed · 0 to go')
 	})
 
 	it('names a widget\'s read confirmations "Widget · <dashboard>" (REQ-ACK-010)', async () => {
 		api.getAcknowledgementReport.mockResolvedValue({ data: { rows: [] } })
-		expect(mountModal({ widget: true }).find('[data-testid="ack-report-eyebrow"]').text()).toBe('Widget · Intranet Zuiddrecht')
-		expect(mountModal({ widget: true, dashboardName: '' }).find('[data-testid="ack-report-eyebrow"]').text()).toBe('Widget')
+		expect(mountModal({ widget: true }).find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('Widget · Intranet Zuiddrecht')
+		expect(mountModal({ widget: true, dashboardName: '' }).find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('Widget')
 		await flushPromises()
 	})
 
@@ -160,5 +165,24 @@ describe('AcknowledgementReportModal', () => {
 		await wrapper.setProps({ announcementUuid: 'u-2' })
 		await flushPromises()
 		expect(announcementsApi.receipts).toHaveBeenLastCalledWith('u-2')
+	})
+})
+
+describe('AcknowledgementReportModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('passes the heading as the shell title and the eyebrow as its kicker, the testid on the dialog', () => {
+		const wrapper = mountModal({ widget: true })
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('kicker')).toBe('Widget · Intranet Zuiddrecht')
+		expect(shell.attributes('data-testid')).toBe('acknowledgement-report')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+	})
+
+	it('closes when the shell closes or reports itself closed', () => {
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

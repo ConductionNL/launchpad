@@ -5,17 +5,24 @@
 
 <template>
 	<div class="sharing-tab" data-test="sharing-tab">
+		<!-- Board LpBeheerDelen: every block is a card of the board look
+		     (CnSettingsSection with its title and hint), as on the other tabs;
+		     no bare h3 blocks with spacers between them (REVIEW-LAUNCHPAD 53). -->
 		<DashboardSharingPolicy :groups="groups" />
-		<div class="sharing-tab__spacer" />
-		<GroupPriorityOrder :initialActive="configuredGroups" />
-		<div class="sharing-tab__spacer" />
+		<CnSettingsSection
+			:name="t('launchpad', 'Order of groups')"
+			:description="t('launchpad', 'Drag groups between the columns to control which Nextcloud groups LaunchPad uses, and in what order. The first active group becomes the user\'s primary workspace.')"
+			data-test="sharing-group-priority">
+			<GroupPriorityOrder :initialActive="configuredGroups" hideHeading />
+		</CnSettingsSection>
 		<DashboardRegistrySettings />
-		<div class="sharing-tab__spacer" />
 		<PublicStartPageSettings />
 	</div>
 </template>
 
 <script>
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
+import { t } from '@nextcloud/l10n'
 import DashboardRegistrySettings from '../DashboardRegistrySettings.vue'
 import DashboardSharingPolicy from '../DashboardSharingPolicy.vue'
 import GroupPriorityOrder from '../GroupPriorityOrder.vue'
@@ -33,6 +40,7 @@ export default {
 	name: 'SharingTab',
 
 	components: {
+		CnSettingsSection,
 		DashboardRegistrySettings,
 		DashboardSharingPolicy,
 		GroupPriorityOrder,
@@ -52,11 +60,17 @@ export default {
 			default: () => [],
 		},
 	},
+
+	methods: {
+		t,
+	},
 }
 </script>
 
 <style scoped>
-.sharing-tab__spacer {
-	height: 32px;
+.sharing-tab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 </style>

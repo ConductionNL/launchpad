@@ -708,6 +708,11 @@
 	background-color: color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background));
 }
 
+.cn-look-board .launchpad-container .cn-links-widget__link--card-row .cn-links-widget__label {
+	color: var(--color-main-text);
+	line-height: 1.2;
+}
+
 /* The counter pads itself; its card adds no inset. */
 .cn-look-board .launchpad-container .launchpad-widget:has(.cn-stat-widget) .cn-widget-wrapper__content {
 	padding: 0;

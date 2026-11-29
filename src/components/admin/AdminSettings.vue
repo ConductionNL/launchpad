@@ -322,6 +322,15 @@
 					<AllowedSitesSettings />
 				</LazyMount>
 
+				<!-- Board LpBeheerAlgemeen: Custom CSS follows Allowed websites; the
+				     undrawn cards come after. -->
+				<!-- Administrator CSS, cleaned and scoped on save (REQ-THM-003). -->
+				<CnSettingsSection :name="t('launchpad', 'Custom CSS')">
+					<LazyMount rootMargin="0px" :eager="opensOnSection">
+						<AdminCustomCss />
+					</LazyMount>
+				</CnSettingsSection>
+
 				<!-- REQ-TILE-044: the services on the server Add tiles may list. -->
 				<LazyMount rootMargin="0px" :eager="opensOnSection">
 					<DiscoverableServicesSettings />
@@ -434,23 +443,6 @@
 				</div>
 				</CnSettingsSection>
 
-				<CnSettingsSection :name="t('launchpad', 'Setting as default app')">
-				<p>
-					{{
-						t(
-							'launchpad',
-							'To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app.',
-						)
-					}}
-				</p>
-				</CnSettingsSection>
-
-				<!-- Administrator CSS, cleaned and scoped on save (REQ-THM-003). -->
-				<CnSettingsSection :name="t('launchpad', 'Custom CSS')">
-					<LazyMount rootMargin="0px" :eager="opensOnSection">
-						<AdminCustomCss />
-					</LazyMount>
-				</CnSettingsSection>
 
 				<!-- REQ-ADM-032: embeds and search shortcuts are cards of
 				     Algemeen, not tabs of their own (boards LpBeheer*). -->

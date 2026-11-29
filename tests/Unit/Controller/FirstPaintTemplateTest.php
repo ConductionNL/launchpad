@@ -39,6 +39,8 @@ require_once __DIR__.'/fixtures/template-functions.php';
  * @uses   \OCA\LaunchPad\Service\FirstPaintFill
  * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
  * @uses   \OCA\LaunchPad\Service\DashboardLook
+ * @uses   \OCA\LaunchPad\Service\FirstPaintMeta
+ * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
  */
 class FirstPaintTemplateTest extends TestCase {
 
@@ -239,6 +241,29 @@ class FirstPaintTemplateTest extends TestCase {
 		$full = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__mr', haystack: $full);
 	}//end testTheMetaLineCarriesTheRightsAndTheLastChange()
+
+	/**
+	 * The title widget prints as the page's one h1 in its frame, escaped,
+	 * with its subline; the row above the grid holds the actions only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/first-paint-shell/spec.md
+	 */
+	public function testTheTitleWidgetIsTheOnlyH1(): void {
+		$title = ['id' => 5, 'widgetId' => 'title', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 2, 'isVisible' => 1, 'showTitle' => 0,
+			'content' => ['subline' => 'description']];
+		$page  = self::page(dashboard: ['name' => 'Team <b>', 'description' => 'Ons team'], placements: [$title]);
+
+		$html = $this->render(params: FirstPaintPage::params(page: $page, context: []));
+
+		$this->assertSame(expected: 1, actual: substr_count($html, '<h1'));
+		$this->assertStringContainsString(needle: '<h1>Team &lt;b&gt;</h1>', haystack: $html);
+		$this->assertStringContainsString(needle: 'lp-fp__f--tt', haystack: $html);
+		$this->assertStringContainsString(needle: '<p class="lp-fp__tx">Ons team', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'class="lp-fp__m"', haystack: $html);
+		$this->assertStringContainsString(needle: 'class="lp-fp__a"', haystack: $html);
+	}//end testTheTitleWidgetIsTheOnlyH1()
 
 	/**
 	 * The meta line holds the boxes DashboardPageHeader prints at mount: the

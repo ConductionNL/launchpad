@@ -18,6 +18,7 @@ import {
 	heldTab,
 	heldTabs,
 	parseAdminFragment,
+	renamedAdminFragment,
 } from '../../utils/adminPage.js'
 
 vi.mock('@nextcloud/router', async (importOriginal) => ({
@@ -40,7 +41,9 @@ describe('admin page address', () => {
 	it('reads the tab and section from the fragment', () => {
 		expect(parseAdminFragment('#sharing')).toEqual({ tab: 'sharing', section: '' })
 		expect(parseAdminFragment('#embeds')).toEqual({ tab: 'general', section: 'embeds' })
-		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'operations', section: 'app-catalogue' })
+		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'controls', section: 'app-catalogue' })
+		expect(parseAdminFragment('#operations')).toEqual({ tab: 'controls', section: '' })
+		expect(parseAdminFragment('#versioning-audit')).toEqual({ tab: 'versions-analytics', section: '' })
 		expect(parseAdminFragment('#announcements/abc/receipts')).toEqual({ tab: 'announcements', section: '' })
 		expect(parseAdminFragment('')).toEqual({ tab: 'general', section: '' })
 		expect(parseAdminFragment('#constructor')).toEqual({ tab: 'general', section: '' })
@@ -91,20 +94,43 @@ describe('AdminRoot', () => {
 		expect(manager.currentTab).toBe('announcements')
 	})
 
-	it('puts an opened tab in the fragment as a new history entry', () => {
+	it('names the fragments after the tabs, the former names still opening them (REQ-ADM-036)', () => {
+		expect(ADMIN_TABS).toContain('versions-analytics')
+		expect(ADMIN_TABS).toContain('controls')
+		expect(ADMIN_TABS).not.toContain('operations')
+		expect(renamedAdminFragment('#operations')).toBe('#controls')
+		expect(renamedAdminFragment('versioning-audit/section-x')).toBe('#versions-analytics/section-x')
+		expect(renamedAdminFragment('#sharing/section-dashboard-registry')).toBe('#sharing/section-dashboard-registry')
+		expect(renamedAdminFragment('')).toBe('')
+	})
+
+	it('leaves writing the open tab to the shell and only follows it', () => {
 		const pushState = vi.spyOn(globalThis.history, 'pushState')
 		const c = ctx('#general')
-		AdminRoot.methods.openTab.call(c, 'kiosk')
+		AdminRoot.methods.onTabChange.call(c, 'kiosk')
 		expect(c.hash).toBe('#kiosk')
-		expect(pushState).toHaveBeenCalledWith(null, '', '#kiosk')
-		pushState.mockClear()
-		const same = ctx('#kiosk')
-		AdminRoot.methods.openTab.call(same, 'kiosk')
 		expect(pushState).not.toHaveBeenCalled()
+		expect(AdminRoot.methods.openTab).toBeUndefined()
+	})
+
+	it('puts a former tab name in the address under its current one', () => {
+		const replaceState = vi.spyOn(globalThis.history, 'replaceState')
+		globalThis.location.hash = '#operations'
+		const c = {}
+		AdminRoot.methods.renameFragment.call(c)
+		expect(c.hash).toBe('#controls')
+		expect(replaceState).toHaveBeenCalledWith(globalThis.history.state, '', '#controls')
+		replaceState.mockClear()
+		globalThis.location.hash = '#sharing'
+		AdminRoot.methods.renameFragment.call(c)
+		expect(c.hash).toBe('#sharing')
+		expect(replaceState).not.toHaveBeenCalled()
+		globalThis.location.hash = ''
 	})
 
 	it('follows the fragment on Back and Forward', () => {
 		const c = { hash: '' }
+		c.renameFragment = AdminRoot.methods.renameFragment.bind(c)
 		globalThis.location.hash = '#templates'
 		AdminRoot.methods.onHashChange.call(c)
 		expect(c.hash).toBe('#templates')

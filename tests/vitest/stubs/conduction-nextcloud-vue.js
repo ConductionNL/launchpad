@@ -70,6 +70,14 @@ export const CnIconBrowser = stub('CnIconBrowser')
 // the seen-version persistence. A spec that needs the real behaviour mocks
 // the module with the library's own composable (see adminWalkthrough.spec.js).
 export const CnWalkthrough = stub('CnWalkthrough')
+// Renders its action and fact slots, so a page's own buttons in the card mount.
+export const CnVersionInfoCard = {
+	name: 'CnVersionInfoCard',
+	props: ['appName', 'appVersion', 'configuredVersion', 'isUpToDate', 'look', 'description', 'showAppName', 'inlineUpToDate', 'compact'],
+	render() {
+		return h('div', [this.$slots.actions?.(), this.$slots['additional-items']?.()])
+	},
+}
 export const loadWalkthroughSeenVersion = async () => ''
 export const persistWalkthroughSeenVersion = async () => false
 // Bundled NL-government icon catalogues (self-contained data URIs in the real

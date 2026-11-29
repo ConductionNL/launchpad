@@ -11,6 +11,7 @@
 
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import AdminSettings from '../AdminSettings.vue'
 import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
@@ -38,9 +39,19 @@ const GROUP_ROWS = {
 	staff: [{ uuid: 's1', isDefault: 1 }, { uuid: 's2', isDefault: 0 }],
 }
 
+/** The admin shell, rendering General's panel, where General's cards live (D8). */
+const stubs = {
+	CnAdminSettingsShell: {
+		name: 'CnAdminSettingsShell',
+		render() {
+			return h('div', this.$slots['tab-general']?.())
+		},
+	},
+}
+
 async function mountSettings(provide = { configuredGroups: ['staff'] }) {
 	const wrapper = shallowMount(AdminSettings, {
-		global: { provide, mocks: { t } },
+		global: { provide, mocks: { t }, stubs },
 	})
 	await flushPromises()
 	return wrapper
@@ -276,7 +287,7 @@ describe('AdminSettings: title and breadcrumbs', () => {
 			return t(app, text, vars)
 		}
 		const wrapper = shallowMount(AdminSettings, {
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t: spy } },
+			global: { provide: { configuredGroups: ['staff'] }, mocks: { t: spy }, stubs },
 		})
 		await flushPromises()
 		void wrapper.vm.pageTitle
@@ -291,7 +302,7 @@ describe('AdminSettings: first reads', () => {
 		const pending = new Promise((resolve) => { release = resolve })
 		api.getAdminSettings.mockReturnValueOnce(pending.then(() => ({ data: {} })))
 		const wrapper = shallowMount(AdminSettings, {
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t } },
+			global: { provide: { configuredGroups: ['staff'] }, mocks: { t }, stubs },
 		})
 		await Promise.resolve()
 
@@ -325,9 +336,10 @@ describe('AdminSettings: General cards below the fold', () => {
 	it('mounts them at once when the page opens on a named section', async () => {
 		const wrapper = shallowMount(AdminSettings, {
 			props: { section: 'embeds' },
-			global: { provide: { configuredGroups: ['staff'] }, mocks: { t } },
+			global: { provide: { configuredGroups: ['staff'] }, mocks: { t }, stubs },
 		})
 		await flushPromises()
+		expect(lazyHosts(wrapper)).toHaveLength(DEFERRED.length)
 		expect(lazyHosts(wrapper).every((host) => host.props('eager') === true)).toBe(true)
 	})
 })

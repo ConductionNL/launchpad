@@ -161,7 +161,12 @@ test('the start page shows "My apps" as a well of the viewer\'s apps, and Add wi
 		await own.page.goto(`${APP}/${dashboard!.slug}`)
 		await enterEditMode(own.page)
 		await own.page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
-		await expect(own.page.getByText('Widgets grouped under tabs.')).toBeVisible()
+		// The card's own line: since REQ-WDG-040 every card also carries its
+		// full line in a hover overlay (aria-hidden, shown on hover/focus), so
+		// a page-wide getByText finds the text twice.
+		await expect(
+			own.page.locator('.widget-picker__widget-line', { hasText: 'Widgets grouped under tabs.' }),
+		).toBeVisible()
 		await expect(own.page.getByText('Tiles for several apps at once.')).toHaveCount(0)
 	} finally {
 		await own.context.close()

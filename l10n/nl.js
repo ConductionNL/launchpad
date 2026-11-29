@@ -2923,6 +2923,8 @@ OC.L10N.register(
     "The tiles could not be added." : "De tegels konden niet worden toegevoegd.",
     "{app}, outage since {time}" : "{app}, storing sinds {time}",
     "Own colour" : "Eigen kleur",
+    "Own tile colour" : "Eigen tegelkleur",
+    "Own text colour" : "Eigen tekstkleur",
     "Primary, dark" : "Primair, donker",
     "Accent" : "Accent",
     "Accent, dark" : "Accent, donker",

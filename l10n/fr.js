@@ -1977,6 +1977,8 @@ OC.L10N.register(
     "Search results" : "Résultats de recherche",
     "{app}, outage since {time}" : "{app}, panne depuis {time}",
     "Own colour" : "Couleur personnalisée",
+    "Own tile colour" : "Couleur de tuile personnalisée",
+    "Own text colour" : "Couleur de texte personnalisée",
     "Primary, dark" : "Primaire, foncé",
     "Accent" : "Accent",
     "Accent, dark" : "Accent, foncé",

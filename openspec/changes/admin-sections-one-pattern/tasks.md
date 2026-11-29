@@ -20,6 +20,12 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       `LpAankondiging` and `AnnouncementDialog.vue` in `src/dialogs/` with the preview, the footer and the fragment;
       General's cards unchanged. Verify: Vitest on the dialog (open from Edit and New, primary label per state,
       discard prompt); Playwright edits an announcement without the list changing.
+      (Part 1: `AnnouncementDialog.vue` in `src/dialogs/` is the form in the dialog shell (kicker Announcements, 960
+      px, form left and preview right, stacked under 760 px), opened over the list by New announcement and Edit; the
+      footer holds End now and Delete at the left for a stored one, Cancel and Save, Publish or Schedule at the right;
+      `#announcements/<uuid>` stays the address. Vitest on the primary label, the footer and the close; the e2e
+      end-now-and-delete spec asserts the dialog over the list, not run live. Left: the discard prompt, and the
+      Announcements tables as LpAankondiging draws them.)
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.

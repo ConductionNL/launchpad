@@ -1,0 +1,116 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The announcement form edits a stored announcement on the Announcements tab
+ * (announcements-managed-in-settings REQ-ANN-006).
+ *
+ * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+ * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+ */
+
+import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('../../services/announcementsApi.js', () => ({
+	announcementsApi: { groups: vi.fn(async () => []), reach: vi.fn(async () => 0), reachFor: vi.fn(), publish: vi.fn(), create: vi.fn(), update: vi.fn() },
+}))
+vi.mock('../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+
+import AnnouncementDialog, { formFromAnnouncement, toLocalInput } from '../AnnouncementDialog.vue'
+
+describe('AnnouncementDialog editing', () => {
+	it('turns a stored time into a datetime-local value and back', () => {
+		const local = toLocalInput('2026-12-01T08:30:00Z')
+		expect(local).toMatch(/^2026-12-0[12]T\d\d:30$/)
+		expect(new Date(local).toISOString()).toBe('2026-12-01T08:30:00.000Z')
+		expect(toLocalInput(null)).toBe('')
+		expect(toLocalInput('nonsense')).toBe('')
+	})
+
+	it('fills the form from a stored announcement', () => {
+		const form = formFromAnnouncement({
+			kind: 'notice',
+			title: 'Onderhoud',
+			body: 'Zaterdag',
+			category: null,
+			targetGroups: ['Burgerzaken'],
+			level: 'warning',
+			allowComments: false,
+			expiresAt: '2026-12-01T12:00:00Z',
+			requiresConfirmation: 1,
+			confirmBefore: '2026-11-30T22:59:00Z',
+		})
+		expect(form.kind).toBe('notice')
+		expect(form.title).toBe('Onderhoud')
+		expect(form.category).toBe('')
+		expect(form.targetGroups).toEqual(['Burgerzaken'])
+		expect(form.requiresConfirmation).toBe(true)
+		expect(form.confirmBefore).toMatch(/^2026-1[12]-\d\d$/)
+		expect(form.publishAt).toBe('')
+	})
+
+	it('starts from the stored announcement and names the heading', () => {
+		const t = (_app, text) => text
+		const stored = { uuid: 'abc', title: 'X', expiresAt: null }
+		const data = AnnouncementDialog.data.call({ announcement: stored })
+		expect(data.uuid).toBe('abc')
+		expect(data.form.title).toBe('X')
+		expect(AnnouncementDialog.data.call({ announcement: null }).uuid).toBe('')
+		expect(AnnouncementDialog.computed.heading.call({ announcement: stored, t })).toBe('Edit announcement')
+	})
+
+	it('reads Save for a stored announcement, Publish or Schedule for a new one', () => {
+		const label = (announcement, scheduled) => AnnouncementDialog.computed.primaryLabel.call({ announcement, scheduled })
+		expect(label({ uuid: 'abc' }, true)).toBe('Save')
+		expect(label(null, false)).toBe('Publish')
+		expect(label(null, true)).toBe('Schedule')
+	})
+})
+
+describe('AnnouncementDialog in the dialog shell (board LpAankondigingBewerken)', () => {
+	const source = readFileSync(join(__dirname, '../AnnouncementDialog.vue'), 'utf8')
+
+	it('is a CnDialog with the Announcements kicker, never a form in the page', () => {
+		expect(source).toContain('<CnDialog')
+		expect(source).toContain(":kicker=\"t('launchpad', 'Announcements')\"")
+		expect(source).not.toContain('inline:')
+		expect(source).not.toContain('NcModal')
+	})
+
+	const stubs = {
+		CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div><slot /><slot name="footer" /></div>' },
+		NcButton: { props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+		NcSelect: true,
+		NcTextField: true,
+		NcTextArea: true,
+		NcCheckboxRadioSwitch: true,
+		AnnouncementCard: true,
+		NoticeBanner: true,
+	}
+	const mountDialog = (announcement) => mount(AnnouncementDialog, {
+		props: { announcement },
+		global: { stubs, mocks: { t: (_app, text) => text, n: (_app, one, many, count) => (count === 1 ? one : many) } },
+	})
+
+	it('puts End now and Delete in the footer of a stored announcement, and closes on the shell\'s close', async () => {
+		vi.useFakeTimers({ now: new Date('2026-11-29T12:00:00Z') })
+		const stored = { uuid: 'abc', title: 'X', status: 'published', publishAt: '2026-11-01T00:00:00Z', expiresAt: '2026-12-31T00:00:00Z' }
+		const wrapper = mountDialog(stored)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit announcement')
+		expect(wrapper.find('[data-test="editor-end"]').exists()).toBe(true)
+		await wrapper.find('[data-test="editor-delete"]').trigger('click')
+		expect(wrapper.emitted('delete')).toHaveLength(1)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
+		expect(wrapper.emitted('close')).toHaveLength(1)
+		vi.useRealTimers()
+	})
+
+	it('has no End now or Delete for a new announcement', () => {
+		const wrapper = mountDialog(null)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('New announcement')
+		expect(wrapper.find('[data-test="editor-delete"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="editor-end"]').exists()).toBe(false)
+	})
+})

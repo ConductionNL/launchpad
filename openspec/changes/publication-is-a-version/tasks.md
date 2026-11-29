@@ -1,0 +1,39 @@
+# Tasks: publication-is-a-version
+
+Spec only. The build is a separate change after this one and the boards (design-system
+feat/launchpad-publication-is-a-version) merge.
+
+- [ ] 1. Storage (REQ-PUB-001, REQ-PUB-006): migration adding `published_version_id` and `scheduled_version_id` to
+      the dashboard, `publish_at`, `published_at`, `published_by`, `unpublish_at` to the version; the upgrade step
+      that gives every dashboard a version and maps the old status onto the pointers; snapshots carry
+      `translations`. Verify: PHPUnit on the mapping of published, scheduled and draft rows, on a dashboard with no
+      version, and on a snapshot holding two languages.
+- [ ] 2. `DashboardPublicationService` (REQ-PUB-001..004): publish, unpublish, schedule, cancel schedule, lazy
+      materialisation, the invariants, `publicationStatus` derived. Verify: PHPUnit on each transition, idempotent
+      publish, a past go-live refused, comes-down passing, one published and one scheduled at most.
+- [ ] 3. `PlacementReader::forViewer()` and `DashboardAudience::hasReaders()` (REQ-PUB-003, REQ-PUB-002): readers,
+      start page, kiosk, public share, embed and template copy get the published snapshot; editors the working copy;
+      a dashboard without readers publishes on Save. Verify: PHPUnit per reader route (unpublished answers nothing,
+      a draft is not shown, the published snapshot is), and a Newman run of the kiosk, share and embed routes.
+- [ ] 4. Save and publish (REQ-PUB-007): `PUT /api/dashboard/{id}` with `draft: true, publish: true` inside one
+      transaction, guarded by `assertMayPublish()` before any write. Verify: PHPUnit on success, on a member who may
+      save but not publish (403, nothing written).
+- [ ] 5. Versions (REQ-VERSUI-001, REQ-VERSUI-003, REQ-VERS-006): `state` per version in the list, restore writes a
+      draft with note "Restored version {n}", pruning skips published, scheduled and newest. Verify: PHPUnit on the
+      list states, on restore not publishing, on pruning with 60 versions where the published one is the oldest.
+- [ ] 6. Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
+      snapshot, 403 for a plain reader, 404 for a pruned number. Verify: PHPUnit on the guard, Vitest on the read-only
+      state (no edit entry, no widget actions).
+- [ ] 7. `PublicationTab.vue` to `LpPublicatie`, `VersionsTab.vue` and `RestoreVersionDialog.vue` to `LpVersies` and
+      `LpVersieTerugzetten`; `DraftBar.vue` to `LpConcept` (four states); `VersionViewBar.vue` to `LpVersieBekijken`.
+      Verify: Vitest per state; compdiff against the four boards.
+- [ ] 8. Strings in nl and en, then every shipped locale.
+- [ ] 9. Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
+      admin-templates delta in the build change). Verify: PHPUnit on both paths.
+- [ ] 10. Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
+      version and shows the bar; Publish now switches them; Schedule shows the scheduled bar; a member without the
+      right sees the bar without buttons; Versions tab shows Published and Draft; View this version opens the page
+      read-only with the bar, Restore makes a draft, Back returns; kiosk and public share show the published version
+      only. Live on the reference stack before archive.
+- [ ] 11. Docs: docs/dashboards/publication.md (what a draft is, who sees what, scheduling, viewing and restoring a
+      version); screens.md of dashboards and dashboard-versioning list the new boards.

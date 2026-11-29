@@ -611,6 +611,22 @@
 	padding: 0;
 }
 
+/* One tile spacing everywhere (review item 29, board LpVandaag): every tile
+   fills its own cell, so the only space between two tiles is the grid's 16px
+   gutter, as between the tiles in a well. An App/Link tile (`tile`) kept the
+   renderer's 16px padding, so two tiles side by side stood 48px apart
+   ('Working together') and were 32px smaller than their cell; and its 4px
+   corners differed from the app tiles' 8px, which the board draws. */
+.launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .widget-renderer {
+	padding: 0;
+}
+
+.launchpad-container .cn-dash-tile-widget,
+.launchpad-container .cn-dash-tile-widget__link {
+	border-radius: 8px;
+}
+
 /* The organisation menu as LpWerkplek draws it: each group a small uppercase
    label and its links in a flat list on the card's inset, no carets. The
    board's menu opens fully (expandedByDefault); a tree that starts closed

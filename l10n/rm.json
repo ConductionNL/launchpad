@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Stizzar l'annunzia",
+        "Delete template": "Stizzar il model",
+        "Sign in to see this": "S'annunzia per vesair quai",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Quest widget mussa las datas da quel che è annunzià. Sin in visur senza annunzia resta el vid.",
         "Loading widgets": "Chargiar widgets",
         "All widgets loaded": "Tut ils widgets chargiads",
         "The page could not load": "La pagina n'ha betg pudì vegnir chargiada",
@@ -1460,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Lura s'avra Voss plaz da lavur cun in tip, sco ina app",
         "In your browser, choose Share and then Add to Home Screen.": "Tschernai en Voss navigatur Cundivider e lura Agiuntar al visur da partenza.",
         "Not now": "Betg ussa",
-        "{index} of {total} · next in {seconds} s": "{index} da {total} · proxim en {seconds} s",
         "Now showing {name}": "Ussa vesaivel: {name}",
         "Own look": "Agen aspect",
         "view only": "mo guardar",
@@ -1920,10 +1923,6 @@
         "Group dashboard of {group}": "Dashboard da la gruppa {group}",
         "Last changed {when}": "Midà la davosa giada {when}",
         "Last changed today {time}": "Midà la davosa giada oz {time}",
-        "You searched for {query}": "Ti has tschertgà {query}",
-        "No results": "Nagins resultats",
-        "Show all results": "Mussar tut ils resultats",
-        "Tip: type {prefix} to search {name} directly": "Tip: tippa {prefix} per tschertgar directamain en {name}",
         "Hidden widgets": "Widgets zuppads",
         "Your hidden widgets could not be loaded.": "Ils widgets zuppads n'han betg pudì vegnir chargiads.",
         "You have not hidden any widgets on shared dashboards.": "Ti n'has zuppà nagin widget sin dashboards cundividids.",

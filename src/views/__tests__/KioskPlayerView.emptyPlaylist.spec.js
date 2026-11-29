@@ -14,7 +14,7 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text }))
+vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text, t: (_app, text) => text, getCanonicalLocale: () => 'en-US' }))
 
 beforeEach(() => {
 	vi.useFakeTimers()

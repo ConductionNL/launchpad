@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Izbriši obavijest",
+        "Delete template": "Izbriši predložak",
+        "Sign in to see this": "Prijavite se da biste ovo vidjeli",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Ovaj widget prikazuje podatke osobe koja je prijavljena. Na zaslonu bez prijave ostaje prazan.",
         "Loading widgets": "Učitavanje widgeta",
         "All widgets loaded": "Svi widgeti su učitani",
         "The page could not load": "Stranicu nije bilo moguće učitati",
@@ -1462,7 +1466,6 @@
         "Then your workplace opens with one tap, like an app": "Tada se vaše radno mjesto otvara jednim dodirom, kao aplikacija",
         "In your browser, choose Share and then Add to Home Screen.": "U pregledniku odaberite Dijeli, a zatim Dodaj na početni zaslon.",
         "Not now": "Ne sada",
-        "{index} of {total} · next in {seconds} s": "{index} od {total} · sljedeće za {seconds} s",
         "Now showing {name}": "Sada se prikazuje: {name}",
         "Own look": "Vlastiti izgled",
         "view only": "samo pregled",
@@ -1923,10 +1926,6 @@
         "Group dashboard of {group}": "Grupna nadzorna ploča grupe {group}",
         "Last changed {when}": "Zadnja izmjena {when}",
         "Last changed today {time}": "Zadnja izmjena danas {time}",
-        "You searched for {query}": "Tražili ste {query}",
-        "No results": "Nema rezultata",
-        "Show all results": "Prikaži sve rezultate",
-        "Tip: type {prefix} to search {name} directly": "Savjet: upišite {prefix} za izravno pretraživanje u {name}",
         "Hidden widgets": "Skriveni widgeti",
         "Your hidden widgets could not be loaded.": "Vaši skriveni widgeti nisu se mogli učitati.",
         "You have not hidden any widgets on shared dashboards.": "Niste sakrili nijedan widget na dijeljenim nadzornim pločama.",

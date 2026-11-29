@@ -193,7 +193,8 @@ class FirstPaintPageTest extends TestCase {
 			$this->assertFalse(condition: FirstPaintPage::isAppPage(deepLink: $deepLink), message: $deepLink);
 		}
 
-		$this->assertNotNull(actual: FirstPaintPage::params(page: self::page(), context: ['user' => null, 'deepLink' => 'team'])['firstPaint']);
+		$team = FirstPaintPage::params(page: self::page(), context: ['user' => null, 'deepLink' => 'team']);
+		$this->assertNotNull(actual: $team['firstPaint']);
 	}//end testNoShellOnTheAppPages()
 
 	/**

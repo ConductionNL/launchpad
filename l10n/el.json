@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Διαγραφή ανακοίνωσης",
+        "Delete template": "Διαγραφή προτύπου",
+        "Sign in to see this": "Συνδεθείτε για να το δείτε",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Αυτό το γραφικό στοιχείο δείχνει τα δεδομένα του συνδεδεμένου χρήστη. Σε οθόνη χωρίς σύνδεση μένει κενό.",
         "Loading widgets": "Φόρτωση γραφικών στοιχείων",
         "All widgets loaded": "Όλα τα γραφικά στοιχεία φορτώθηκαν",
         "The page could not load": "Δεν ήταν δυνατή η φόρτωση της σελίδας",
@@ -1460,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Τότε ο χώρος εργασίας σας ανοίγει με ένα πάτημα, σαν εφαρμογή",
         "In your browser, choose Share and then Add to Home Screen.": "Στο πρόγραμμα περιήγησης επιλέξτε Κοινοποίηση και μετά Προσθήκη στην οθόνη Αφετηρίας.",
         "Not now": "Όχι τώρα",
-        "{index} of {total} · next in {seconds} s": "{index} από {total} · επόμενο σε {seconds} s",
         "Now showing {name}": "Τώρα εμφανίζεται: {name}",
         "Own look": "Δική του εμφάνιση",
         "view only": "μόνο προβολή",
@@ -1920,10 +1923,6 @@
         "Group dashboard of {group}": "Ομαδικός πίνακας ελέγχου της ομάδας {group}",
         "Last changed {when}": "Τελευταία αλλαγή {when}",
         "Last changed today {time}": "Τελευταία αλλαγή σήμερα {time}",
-        "You searched for {query}": "Αναζητήσατε {query}",
-        "No results": "Κανένα αποτέλεσμα",
-        "Show all results": "Εμφάνιση όλων των αποτελεσμάτων",
-        "Tip: type {prefix} to search {name} directly": "Συμβουλή: πληκτρολογήστε {prefix} για αναζήτηση απευθείας στο {name}",
         "Hidden widgets": "Κρυφά γραφικά στοιχεία",
         "Your hidden widgets could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των κρυφών γραφικών στοιχείων σας.",
         "You have not hidden any widgets on shared dashboards.": "Δεν έχετε κρύψει κανένα γραφικό στοιχείο σε κοινόχρηστους πίνακες.",

@@ -26,7 +26,6 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnCredentials: { name: 'CnCredentials', template: '<div />' },
 	CnNotificationPreferences: { name: 'CnNotificationPreferences', template: '<div />' },
 }))
-vi.mock('../customComponents.js', () => ({ default: {} }))
 vi.mock('../services/iconCatalogue.js', () => ({ ICON_CATALOGUE: [], LAZY_ICON_CATALOGUE: [], loadIconCatalogue: () => Promise.resolve([]) }))
 vi.mock('../utils/kioskMode.js', async (importOriginal) => ({
 	...(await importOriginal()),

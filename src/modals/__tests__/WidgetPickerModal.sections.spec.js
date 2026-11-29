@@ -70,7 +70,8 @@ describe('WidgetPickerModal sections', () => {
 			'widget-picker-section-apps',
 		])
 		expect(wrapper.findAll('section h3').map((h) => h.text())).toEqual(['Widgets from Launchpad', 'From other Nextcloud apps'])
-		expect(wrapper.find('[data-testid="widget-picker-section-launchpad"] [data-testid="widget-picker-office-pack"]').exists()).toBe(true)
+		// Office documents are App or link tiles: no Office card of its own.
+		expect(wrapper.find('[data-testid="widget-picker-office-pack"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="widget-picker-section-apps"]').text()).toContain('Notes')
 		expect(wrapper.find('.nc-empty').exists()).toBe(false)
 	})
@@ -78,9 +79,6 @@ describe('WidgetPickerModal sections', () => {
 	it('places what each section offers through its own event', async () => {
 		const wrapper = mountPicker()
 
-		await place(wrapper, wrapper.find('[data-testid="widget-picker-office-pack"]'))
-
-		expect(wrapper.emitted('addOfficePack')).toHaveLength(1)
 		expect(wrapper.find('[data-testid="widget-picker-app-tile-files"]').exists()).toBe(false)
 	})
 

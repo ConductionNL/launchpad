@@ -46,7 +46,8 @@ interface WeatherServiceInterface {
 	 * @param integer $placementId The widget placement id.
 	 * @param string $userId The viewing user's UID (drives locale-derived units/language).
 	 *
-	 * @return array<string,mixed> `{location, tempValue, units, condition, conditionText, language, fetchedAt, stale}` or `{error: string}`.
+	 * @return array<string,mixed> `{location, tempValue, units, condition, conditionText, language, fetchedAt, stale}`,
+	 *                              `{configured: false}` when no weather source is set up, or `{error: string}`.
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */

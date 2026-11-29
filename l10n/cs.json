@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Odstranit oznámení",
+        "Delete template": "Odstranit šablonu",
+        "Sign in to see this": "Přihlaste se, abyste to viděli",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Tento widget zobrazuje údaje přihlášené osoby. Na obrazovce bez přihlášení zůstane prázdný.",
         "Loading widgets": "Načítání widgetů",
         "All widgets loaded": "Všechny widgety načteny",
         "The page could not load": "Stránku se nepodařilo načíst",
@@ -1462,7 +1466,6 @@
         "Then your workplace opens with one tap, like an app": "Vaše pracoviště se pak otevře jedním klepnutím, jako aplikace",
         "In your browser, choose Share and then Add to Home Screen.": "V prohlížeči zvolte Sdílet a potom Přidat na plochu.",
         "Not now": "Teď ne",
-        "{index} of {total} · next in {seconds} s": "{index} z {total} · další za {seconds} s",
         "Now showing {name}": "Nyní zobrazeno: {name}",
         "Own look": "Vlastní vzhled",
         "view only": "jen zobrazení",
@@ -1923,10 +1926,6 @@
         "Group dashboard of {group}": "Skupinová nástěnka skupiny {group}",
         "Last changed {when}": "Naposledy změněno {when}",
         "Last changed today {time}": "Naposledy změněno dnes {time}",
-        "You searched for {query}": "Hledali jste {query}",
-        "No results": "Žádné výsledky",
-        "Show all results": "Zobrazit všechny výsledky",
-        "Tip: type {prefix} to search {name} directly": "Tip: napište {prefix} a hledejte přímo v {name}",
         "Hidden widgets": "Skryté widgety",
         "Your hidden widgets could not be loaded.": "Vaše skryté widgety se nepodařilo načíst.",
         "You have not hidden any widgets on shared dashboards.": "Na sdílených nástěnkách jste neskryli žádný widget.",

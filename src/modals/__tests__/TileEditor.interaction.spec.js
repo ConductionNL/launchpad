@@ -66,8 +66,8 @@ function button(wrapper, text) {
 
 describe('TileEditor form bindings', () => {
 	it('titles the editor by whether a tile is being edited', () => {
-		expect(mountEditor().find('h2').text()).toBe('New tile')
-		expect(mountEditor({ id: 1, title: 'Files' }).find('h2').text()).toBe('Edit tile: Files')
+		expect(mountEditor().find('h2').text()).toBe('Set up widget: App or link tile')
+		expect(mountEditor({ id: 1, title: 'Files' }).find('h2').text()).toBe('Set up widget: App or link tile')
 	})
 
 	it('writes the title and URL fields back and shows the title in the preview', async () => {
@@ -160,7 +160,7 @@ describe('TileEditor actions', () => {
 		modal.vm.$emit('update:show', false)
 		modal.vm.$emit('close')
 		expect(wrapper.emitted('close')).toHaveLength(2)
-		expect(modal.props('name')).toBe('New tile')
+		expect(modal.props('name')).toBe('Set up widget: App or link tile')
 	})
 })
 

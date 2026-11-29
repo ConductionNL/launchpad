@@ -216,7 +216,7 @@ A visual separator between sections. Three styles:
 
 Inline Files browser pinned to a folder or single file. Supports search, sort, optional upload/delete, and a mime-type filter.
 
-**Renderer**: [`FilesWidget.vue`](../../src/components/Widgets/Renderers/FilesWidget.vue) · **Form**: [`FilesForm.vue`](../../src/components/Widgets/Forms/FilesForm.vue) · **Spec**: `openspec/specs/files-widget/spec.md`
+**Renderer**: `CnFilesWidget` (`@conduction/nextcloud-vue`) · **Form**: [`FilesForm.vue`](../../src/components/Widgets/Forms/FilesForm.vue) · **Spec**: `openspec/specs/files-widget/spec.md`
 
 | Field | Default | Notes |
 |---|---|---|

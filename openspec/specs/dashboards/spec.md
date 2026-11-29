@@ -107,18 +107,20 @@ Users MUST be able to retrieve a list of all their dashboards, scoped to their u
 Users MUST be able to retrieve their currently active dashboard along with its placements and effective permission level in a single request.
 
 #### Scenario: Get the active dashboard
-- GIVEN user "alice" has dashboard "Work" marked as active
+- GIVEN user "alice" has dashboard "Work" and chose Set as default on it (her start dashboard, REQ-DASH-018 step 1)
 - WHEN she sends GET /api/dashboard
 - THEN the system MUST return HTTP 200 with an object containing:
-  - `dashboard`: the "Work" dashboard object (with `isActive: 1`)
+  - `dashboard`: the "Work" dashboard object, resolved by the REQ-DASH-018 chain in the same order as the page shell
   - `placements`: array of all widget placements on this dashboard
   - `permissionLevel`: the effective permission level string (resolved via `PermissionService::getEffectivePermissionLevel()`)
 
 #### Scenario: No active dashboard exists but user has dashboards
-- GIVEN user "bob" has 2 dashboards but none is marked as active
+- GIVEN user "bob" has 2 personal dashboards, none marked as active, and no start dashboard of his own
+- AND the `default` group's default is the start page Vandaag
 - WHEN he sends GET /api/dashboard
-- THEN the system MUST activate the first existing dashboard via `DashboardResolver::tryActivateExistingDashboard()`
-- AND return that dashboard as the active one
+- THEN the system MUST return the start page (REQ-DASH-018 step 3), not one of his own dashboards (step 6)
+- AND it MUST NOT activate any of his dashboards; the last-used dashboard never decides (REQ-DASH-019)
+- NOTE: until 28 Nov 2026 (#2522) this read returned the active dashboard first and otherwise activated the first existing one
 
 #### Scenario: First-time user triggers template distribution
 - GIVEN user "carol" has no dashboards
@@ -209,7 +211,7 @@ Users MUST be able to delete their own dashboards with proper cascade deletion o
 - WHEN she sends DELETE /api/dashboard/5
 - THEN the system MUST delete dashboard 5
 - AND the system does NOT automatically activate dashboard 6
-- NOTE: Auto-activation after delete is NOT currently implemented. The user will have no active dashboard until the next GET /api/dashboard triggers `tryActivateExistingDashboard()`.
+- NOTE: Auto-activation after delete is NOT currently implemented. The next GET /api/dashboard resolves the dashboard to open per REQ-DASH-018.
 
 #### Scenario: Delete another user's dashboard
 - GIVEN user "alice" has dashboard id 5
@@ -307,26 +309,27 @@ The `type` field MUST distinguish between user-created dashboards and admin temp
 
 ### Requirement: Dashboard Resolution Chain (REQ-DASH-009)
 
-The system MUST resolve the effective dashboard through a defined chain when GET /api/dashboard is called.
+The system MUST resolve the effective dashboard of GET /api/dashboard through the chain of REQ-DASH-018, in the same order as the workspace page. REQ-DASH-018 supersedes the earlier active-first chain of this requirement.
 
 #### Scenario: Active dashboard found immediately
-- GIVEN user "alice" has an active dashboard
+- GIVEN user "alice" chose Set as default on a dashboard she can still see
+- AND a template exists that would apply to her
 - WHEN GET /api/dashboard is called
-- THEN `DashboardResolver::tryGetActiveDashboard()` MUST find and return it immediately
+- THEN that dashboard MUST be returned (REQ-DASH-018 step 1)
 - AND no template distribution or default creation logic MUST be triggered
 
 #### Scenario: No active dashboard but existing dashboards
-- GIVEN user "alice" has dashboards but none is active
+- GIVEN user "alice" has personal dashboards, none active, and no start dashboard
+- AND her primary group or the `default` group has a default group-shared dashboard
 - WHEN GET /api/dashboard is called
-- THEN `DashboardResolver::tryActivateExistingDashboard()` MUST activate the first found dashboard
-- AND return it as the active dashboard
+- THEN that group-shared dashboard MUST be returned (REQ-DASH-018 steps 2-3), not her last-used one
 
 #### Scenario: No dashboards at all with template available
 - GIVEN user "alice" has no dashboards
 - AND a matching admin template exists
 - WHEN GET /api/dashboard is called
-- THEN `DashboardService::tryCreateFromTemplate()` MUST be called
-- AND a template copy MUST be created and set as active
+- THEN the template rung (REQ-DASH-018 step 1b, admin-templates REQ-TMPL-019) MUST apply
+- AND a template copy MUST be created and returned
 
 ### Requirement: Dashboard Serialization (REQ-DASH-010)
 
@@ -1794,12 +1797,12 @@ was stored before edit mode began.
 **Fully implemented:**
 - REQ-DASH-001 (Create Personal Dashboard): `DashboardService::createDashboard()` delegates to `DashboardFactory::create()`. Default placements created via `createDefaultPlacements()` during first-time access.
 - REQ-DASH-002 (List User Dashboards): `DashboardService::getUserDashboards()` calls `DashboardMapper::findByUserId()`. User-scoped, templates filtered out.
-- REQ-DASH-003 (Get Active Dashboard): `DashboardService::getEffectiveDashboard()` chains `tryGetActiveDashboard` -> `tryActivateExistingDashboard` -> `tryCreateFromTemplate`.
+- REQ-DASH-003 (Get Active Dashboard): `DashboardService::getEffectiveDashboard()` follows the REQ-DASH-018 chain (start dashboard, template, group and start-page rungs, then own dashboards, then shared or template).
 - REQ-DASH-004 (Update Dashboard): `DashboardService::updateDashboard()` with `applyDashboardUpdates()` handles name, description, gridColumns, placements.
 - REQ-DASH-005 (Delete Dashboard): `DashboardService::deleteDashboard()` deletes placements then dashboard.
 - REQ-DASH-006 (Activate Dashboard): `DashboardService::activateDashboard()` via `DashboardMapper::setActive()`.
 - REQ-DASH-008 (Dashboard Type Enforcement): Admin templates via `AdminController`, user dashboards via `DashboardFactory`.
-- REQ-DASH-009 (Dashboard Resolution Chain): Full chain implemented in `DashboardService::getEffectiveDashboard()`.
+- REQ-DASH-009 (Dashboard Resolution Chain): `DashboardService::getEffectiveDashboard()` walks the REQ-DASH-018 order, the same as `resolveActiveDashboard()` for the page shell.
 - REQ-DASH-018 (Active-dashboard resolution chain — multi-scope): `DashboardService::resolveActiveDashboard()` + 7-step chain, called from `PageController::index` and mirrored client-side in `useDashboardStore.resolveActive`.
 - REQ-DASH-019 (Persist active-dashboard preference): `POST /api/dashboards/active` → `DashboardApiController::setActiveDashboard()` → `DashboardService::setActivePreference()`. Preference stored under `oc_preferences` key `active_dashboard_uuid`.
 - REQ-DASH-020 (Fork as Personal): `DashboardService::forkAsPersonal()` wraps `WidgetPlacementMapper::cloneToDashboard()` in a single `IDBConnection::beginTransaction` — gated via `assertPersonalDashboardsAllowed()` (REQ-ASET-003) and resolved against the visible-to-user chain (REQ-DASH-013). Endpoint: `POST /api/dashboards/{uuid}/fork` on `DashboardApiController::fork`.

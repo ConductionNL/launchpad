@@ -339,8 +339,8 @@ import { pickerIconFor } from './widgetPickerIcons.js'
  * cards in two columns under "Widgets from Launchpad", "App tiles" and
  * "From other Nextcloud apps", a grey card for what the role may not add and
  * Cancel and Add widget at the foot. Each card still places through the
- * event it always did (`add`, `addCustom`, `addApp`, `addCatalogueApp`,
- * `addOfficePack`), now when Add widget is pressed.
+ * event it always did (`add`, `addCustom`, `addApp`, `addCatalogueApp`),
+ * now when Add widget is pressed.
  *
  * @spec openspec/specs/widgets/spec.md
  * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
@@ -425,7 +425,7 @@ export default {
 		},
 	},
 
-	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'addOfficePack', 'tileForm', 'tileSave', 'addApps', 'importBookmarks'],
+	emits: ['close', 'add', 'addApp', 'addCatalogueApp', 'addCustom', 'tileForm', 'tileSave', 'addApps', 'importBookmarks'],
 
 	data() {
 		return {
@@ -470,7 +470,6 @@ export default {
 		cards() {
 			return pickerCards({
 				customTypes: this.customTypes,
-				officePack: true,
 				catalogueApps: this.catalogueApps,
 				discoveredApps: this.discoveredApps,
 				widgets: this.widgets,
@@ -629,8 +628,8 @@ export default {
 
 		/**
 		 * Place a card through its own event. The picker closes after a
-		 * Nextcloud widget or an app tile; for a Launchpad type or the office
-		 * pack the host opens the form or closes it itself.
+		 * Nextcloud widget or an app tile; for a Launchpad type the host opens
+		 * the form or closes it itself.
 		 *
 		 * @param {object|null} card The card.
 		 * @return {void}

@@ -11,6 +11,12 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
+import { restartAdminTour } from '../../../utils/adminWalkthrough.js'
+
+vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
+	...(await importOriginal()),
+	restartAdminTour: vi.fn(),
+}))
 
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -120,6 +126,7 @@ describe('AdminSettings tabs', () => {
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
 		expect(source).toMatch(/\n\t\t\tcompact\n/)
 		const ctx = {
+			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',
 			adminTourMounted: true,
 			adminTourSeen: '1.0.0',
@@ -130,6 +137,7 @@ describe('AdminSettings tabs', () => {
 		AdminSettings.methods.startAdminTour.call(ctx)
 		expect(ctx.adminTourSeen).toBe('')
 		expect(ctx.adminTourMounted).toBe(true)
+		expect(restartAdminTour).toHaveBeenCalledWith(ctx.adminTour)
 		expect(ctx.onTabChange).toHaveBeenCalledWith('general')
 		expect(ctx.showTab).toHaveBeenCalledWith('general')
 	})

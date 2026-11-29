@@ -703,8 +703,13 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 				await page.getByTestId('launchpad-edit-bar-cancel').click()
 				await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
 			} else {
-				await card.getByRole('button', { name: /finish/i }).click()
+				// Edit is not here (a dashboard this person may not change): its
+				// step is skipped, so leaving the last control present ends the tour.
+				await card.getByRole('button', { name: /next|finish/i }).click()
 				await expect(page.locator(TOUR)).toHaveCount(0)
+				await expect
+					.poll(() => readPreference(admin, WORKSPACE_TOUR_KEY))
+					.toBeTruthy()
 			}
 		} finally {
 			await context.close()

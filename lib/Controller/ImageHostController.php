@@ -24,7 +24,7 @@ namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
-use OCA\LaunchPad\Service\AllowedSitesService;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,12 +42,12 @@ class ImageHostController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest            $request The request.
-	 * @param AllowedSitesService $sites   Reads and stores the allowed websites.
+	 * @param IRequest         $request    The request.
+	 * @param ImageHostService $imageHosts Reads and stores the Embed hosts.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly AllowedSitesService $sites,
+		private readonly ImageHostService $imageHosts,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -61,7 +61,7 @@ class ImageHostController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): JSONResponse {
-		return new JSONResponse(['hosts' => $this->sites->hostsFor(purpose: AllowedSitesService::PURPOSE_EMBED)]);
+		return new JSONResponse(['hosts' => $this->imageHosts->getEmbedHosts()]);
 	}//end show()
 
 	/**
@@ -76,7 +76,7 @@ class ImageHostController extends Controller {
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function update(mixed $hosts = []): JSONResponse {
 		try {
-			return new JSONResponse(['hosts' => $this->sites->setHostsFor(hosts: $hosts, purpose: AllowedSitesService::PURPOSE_EMBED)]);
+			return new JSONResponse(['hosts' => $this->imageHosts->setEmbedHosts(hosts: $hosts)]);
 		} catch (InvalidAllowedSiteException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

@@ -22,6 +22,7 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\ImageHostController;
 use OCA\LaunchPad\Service\AllowedSitesService;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IAppConfig;
@@ -74,7 +75,7 @@ class ImageHostControllerTest extends TestCase {
 
 		$this->controller = new ImageHostController(
 			request: $this->createMock(originalClassName: IRequest::class),
-			sites: new AllowedSitesService(appConfig: $config),
+			imageHosts: new ImageHostService(appConfig: $config),
 		);
 	}//end setUp()
 

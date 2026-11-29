@@ -120,7 +120,7 @@ class AllowedSitesService {
 	 *
 	 * @var string
 	 */
-	private const HOST_PATTERN = '~^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$~';
+	public const HOST_PATTERN = '~^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$~';
 
 	/**
 	 * Constructor.
@@ -348,71 +348,6 @@ class AllowedSitesService {
 
 		return $added;
 	}//end addHosts()
-
-	/**
-	 * Replace the hosts that carry one purpose, keeping the other purpose of
-	 * every site; a site left with no purpose leaves the list. This backs the
-	 * `/api/admin/image-hosts` alias of the Embed list (REQ-IMG-006), so an
-	 * entry must be a bare host name: a scheme, path, port, wildcard or space
-	 * is refused rather than stripped.
-	 *
-	 * @param mixed  $hosts   The submitted host names.
-	 * @param string $purpose `embed` or `fetch`.
-	 *
-	 * @return string[] The hosts that carry the purpose after the change.
-	 *
-	 * @throws InvalidAllowedSiteException When the list or an entry is not a host name.
-	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
-	 */
-	public function setHostsFor(mixed $hosts, string $purpose): array {
-		if (is_array(value: $hosts) === false
-			|| in_array(needle: $purpose, haystack: [self::PURPOSE_EMBED, self::PURPOSE_FETCH], strict: true) === false
-		) {
-			throw new InvalidAllowedSiteException(message: 'The hosts must be a list of host names.');
-		}
-
-		$wanted = [];
-		foreach ($hosts as $raw) {
-			if (is_string(value: $raw) === false) {
-				throw new InvalidAllowedSiteException(message: 'The hosts must be a list of host names.');
-			}
-
-			$host = strtolower(string: trim(string: $raw));
-			if ($host === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: self::HOST_PATTERN, subject: $host) !== 1) {
-				throw new InvalidAllowedSiteException(
-					message: sprintf('"%s" is not a host name. Enter a host such as www.example.com, without https:// or a path.', trim(string: $raw))
-				);
-			}
-
-			$wanted[$host] = true;
-		}//end foreach
-
-		$sites = [];
-		foreach ($this->getSites() as $site) {
-			$site[$purpose] = isset($wanted[$site['host']]);
-			unset($wanted[$site['host']]);
-			if ($site['embed'] === true || $site['fetch'] === true) {
-				$sites[] = $site;
-			}
-		}
-
-		foreach (array_keys(array: $wanted) as $host) {
-			$sites[] = [
-				'host'  => $host,
-				'embed' => $purpose === self::PURPOSE_EMBED,
-				'fetch' => $purpose === self::PURPOSE_FETCH,
-			];
-		}
-
-		$this->store(sites: $sites);
-
-		return $this->hostsFor(purpose: $purpose);
-	}//end setHostsFor()
 
 	/**
 	 * Normalise an entered host: trimmed, lower case, without scheme, path,

@@ -33,7 +33,6 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Exception\BlockedSiteException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -346,10 +345,13 @@ class FoundServicesService {
 			if ((int)$response->getStatusCode() < 500) {
 				$state = 'running';
 			}
-		} catch (BlockedSiteException $blocked) {
-			$this->logger->info(message: $blocked->getMessage());
-		} catch (Throwable) {
-			$state = 'not_responding';
+		} catch (Throwable $failure) {
+			// The host only: a refusal by the egress guard or a transport
+			// error, never the address's path or query.
+			$this->logger->info(
+				message: 'Service to discover not reached: '.(string)parse_url(url: $url, component: PHP_URL_HOST),
+				context: ['app' => Application::APP_ID, 'reason' => $failure::class]
+			);
 		}
 
 		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);

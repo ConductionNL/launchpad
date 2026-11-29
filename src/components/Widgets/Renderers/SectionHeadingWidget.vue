@@ -66,11 +66,18 @@ export default {
 
 <style scoped>
 /* Board LpWerkplek: the title over its one line, on the grid's line, the
-   rule under both; the one-row cell holds them without clipping the line. */
+   rule under both; the one-row cell holds them without clipping the line.
+   The one-row cell is 44px: 4px under the line and the 1px rule leave 39px,
+   so the title (22px) and its line (17px) fit it exactly. With the looser
+   line heights (25 + 18px) the column overflowed by 4px, and flex-end pushed
+   that overflow out at the top, where the wrapper's overflow cut off the top
+   of every heading (review item 23). `safe` keeps the title in the cell even
+   when a narrower row or a larger font does not fit: the overflow then goes
+   down, past the line, never past the title. */
 .lp-section-heading {
 	display: flex;
 	flex-direction: column;
-	justify-content: flex-end;
+	justify-content: safe flex-end;
 	gap: 0;
 	box-sizing: border-box;
 	width: 100%;
@@ -84,7 +91,7 @@ export default {
 	color: var(--color-main-text);
 	font-size: 20px;
 	font-weight: 700;
-	line-height: 1.25;
+	line-height: 22px;
 }
 
 .lp-section-heading__description {
@@ -92,7 +99,7 @@ export default {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
-	line-height: 1.3;
+	line-height: 17px;
 	flex: none;
 	text-overflow: ellipsis;
 	white-space: nowrap;

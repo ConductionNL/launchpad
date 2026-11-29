@@ -99,6 +99,13 @@ const WORKSPACE_GRID = '.grid-stack'
 const PUBLIC_GRID = '.public-share-view__grid'
 const PUBLIC_WIDGET_TEXT = '.public-share-view__widget-text'
 
+/**
+ * A widget's text on the kiosk screen: in the layer on screen only, not in
+ * the next dashboard the player preloads hidden (REQ-KIOSK-004) nor in the
+ * one leaving during a transition (REQ-KIOSK-010).
+ */
+const ON_SCREEN_WIDGET_TEXT = `[data-testid="kiosk-layer-current"] ${PUBLIC_WIDGET_TEXT}`
+
 /** Words that would mean the screen is showing a technical error. */
 const TECHNICAL =
 	/exception|stack ?trace|traceback|fatal error|internal server error|\.php|\b500\b|undefined/i
@@ -382,7 +389,7 @@ async function freeze(page: Page): Promise<void> {
  * @return the heading.
  */
 function onScreen(page: Page): Locator {
-	return page.getByTestId('kiosk-dashboard').locator('h1')
+	return page.getByTestId('kiosk-layer-current').locator('h1')
 }
 
 /**
@@ -1139,7 +1146,7 @@ test.describe('REQ-KIOSK-003 public playlist render', () => {
 		const { context, page } = await openPlayer(browser, playlist.token)
 		try {
 			await expect(onScreen(page)).toHaveText(a.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			await after(page, 40_000, a)
 			await after(page, 10_000, b) // 50 s
 			await after(page, 80_000, b) // 130 s
@@ -1259,17 +1266,17 @@ test.describe('REQ-KIOSK-004 in-place refresh', () => {
 					marker
 			}, RUN)
 			const before = a.text
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(before)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(before)
 			const readsBefore = reads.length
 
 			await setWidgetText(alice!.api, a, `refreshed ${stamp()}`)
 
 			// CONTROL: not yet refreshed before the interval.
 			await page.clock.runFor(280_000)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(before)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(before)
 
 			await page.clock.runFor(25_000)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			expect(reads.length).toBeGreaterThan(readsBefore)
 
 			expect(navigations, 'no navigation or reload').toBe(0)
@@ -1326,9 +1333,105 @@ test.describe('REQ-KIOSK-004 in-place refresh', () => {
 
 			await page.clock.runFor(5_000)
 			await expect(onScreen(page)).toHaveText(b.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(b.text)
 			await expect(page.locator('.kiosk-player__message')).toHaveCount(0)
 			await expect(page.locator('.loading-icon')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+})
+
+test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition', () => {
+	/**
+	 * A two-entry playlist of alice's with the given transition.
+	 *
+	 * @param label a word for the names.
+	 * @param transition the playlist's transition.
+	 * @return the dashboards and the playlist.
+	 */
+	async function twoEntryPlaylist(label: string, transition: string) {
+		const a = await createDashboard(alice!.api, `${label} A`)
+		const b = await createDashboard(alice!.api, `${label} B`)
+		const res = await postPlaylist(alice!.api, {
+			name: `${label} ${stamp()}`,
+			entries: [
+				{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+			],
+			refreshSeconds: 3600,
+			transition,
+		})
+		expect(res.status(), await res.text()).toBe(201)
+		return { a, b, playlist: (await res.json()) as Playlist }
+	}
+
+	// @e2e kiosk-playlist-transitions::the-next-dashboard-is-preloaded
+	test('B is mounted hidden before its turn and appears complete at the switch, with no loading state', async ({
+		browser,
+	}) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Preload', 'fade')
+		const { context, page } = await openPlayer(browser, playlist.token)
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			const preload = page.getByTestId('kiosk-layer-preload')
+			await expect(preload).toHaveCount(0)
+
+			// About 5 s before the switch B is read and mounted, hidden and inert.
+			await page.clock.runFor(27_000)
+			await expect(preload).toHaveCount(1)
+			await expect(preload).toBeHidden()
+			await expect(preload).toHaveAttribute('inert', /.*/)
+			await expect(preload.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await preload.evaluate((el) => {
+				el.dataset.e2ePreloaded = 'yes'
+			})
+			await expect(onScreen(page)).toHaveText(a.name)
+
+			await page.clock.runFor(3_000)
+			const current = page.getByTestId('kiosk-layer-current')
+			await expect(onScreen(page)).toHaveText(b.name)
+			await expect(current, 'the preloaded layer itself came in').toHaveAttribute('data-e2e-preloaded', 'yes')
+			await expect(current.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await expect(current.locator('.loading-icon')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboard-kiosk-mode::reduced-motion-is-instant
+	test('under prefers-reduced-motion a build switch is instant: nothing leaves on top', async ({
+		browser,
+	}) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Still', 'build')
+		const { context, page } = await openPlayer(browser, playlist.token, {
+			before: (p) => p.emulateMedia({ reducedMotion: 'reduce' }),
+		})
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			await page.clock.runFor(30_000)
+			await expect(onScreen(page)).toHaveText(b.name)
+			await expect(page.getByTestId('kiosk-layer-outgoing')).toHaveCount(0)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboard-kiosk-mode::build-staggers-the-widgets
+	test('build fades A out and B in and is done within 3 s', async ({ browser }) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Build', 'build')
+		const { context, page } = await openPlayer(browser, playlist.token)
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			await page.clock.runFor(30_000)
+			await expect(onScreen(page)).toHaveText(b.name)
+			const outgoing = page.getByTestId('kiosk-layer-outgoing')
+			await expect(outgoing).toHaveClass(/kiosk-player__layer--build-out/)
+			await expect(page.getByTestId('kiosk-layer-current')).toHaveClass(/kiosk-player__layer--build-in/)
+			await page.clock.runFor(3_000)
+			await expect(outgoing).toHaveCount(0)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
 		} finally {
 			await context.close()
 		}
@@ -1428,7 +1531,7 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 			await expect.poll(() => reads.length).toBeGreaterThan(1)
 
 			await expect(onScreen(page), 'the last content stays').toHaveText(a.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			const indicator = page.getByRole('status')
 			await expect(indicator, 'a reconnect indicator shows').toBeVisible()
 			const box = await indicator.boundingBox()
@@ -1503,7 +1606,7 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 			await page.unroute(`**/kiosk/${playlist.token}`)
 			await page.clock.runFor(35_000)
 			await expect(onScreen(page)).toHaveText(a.name, { timeout: 15_000 })
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 		} finally {
 			await context.close()
 		}

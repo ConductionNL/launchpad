@@ -13,7 +13,7 @@ Spec only. The build is a separate change, after this one and `admin-sections-on
 - [ ] 3. Kiosk tab (REQ-KIOSK-008): the three cards of `LpBeheerKiosk`, titles joined by " · ", Transition and
       Refresh columns, the screen links table, the tab badge. Verify: Playwright against the board's card titles and
       the absence of uuids.
-- [ ] 4. Player (REQ-KIOSK-004, REQ-KIOSK-010): the off-screen preload layer with paused widgets, the four
+- [ ] 4. (BUILT, cloud b-launchpad 29 Nov: src/utils/kioskTransition.js + keyed layers in KioskPlayerView, Vitest on the scheduler and the layer swap; Playwright preload / reduced-motion / build written in dashboard-kiosk-mode.spec.ts, not yet run live, so not ticked) Player (REQ-KIOSK-004, REQ-KIOSK-010): the off-screen preload layer with paused widgets, the four
       transitions, the reduced-motion path, the 3 s cap, the descriptor re-read on the refresh tick. Verify: Vitest on
       the transition scheduler (stagger, cap, reduced motion) and on the layer swap; Playwright with a two-entry
       playlist asserting no loading state at the switch and the instant path under `reducedMotion: 'reduce'`.

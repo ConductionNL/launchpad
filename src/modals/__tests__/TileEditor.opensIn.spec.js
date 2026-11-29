@@ -18,7 +18,7 @@ vi.mock('../../services/healthPingClient.js', () => ({ validateHealthPingConfig:
 vi.mock('../../services/iframeClient.js', () => ({ validateIframeUrl: vi.fn() }))
 
 const stubs = {
-	NcModal: { name: 'NcModal', template: '<div><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],

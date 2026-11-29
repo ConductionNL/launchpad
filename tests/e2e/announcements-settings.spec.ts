@@ -335,11 +335,14 @@ test('the list shows Active by default, and End now and Delete work from the ann
 		const endedRow = page.getByTestId('announcement-row').filter({ hasText: title })
 		await expect(endedRow.getByTestId('announcement-status')).toContainText('Ended')
 
-		// Delete from the form, after the question.
-		page.once('dialog', (dialog) => dialog.accept())
+		// Delete from the form, after the question. The question is the app's
+		// own confirm dialog since REVIEW-LAUNCHPAD 37, not the browser's confirm().
 		await endedRow.getByTestId('announcement-edit').click()
 		const removed = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'DELETE')
 		await page.locator('[data-test="announcement-editor"] [data-test="editor-delete"]').click()
+		const question = page.getByRole('dialog', { name: 'Delete announcement' })
+		await expect(question).toContainText(title)
+		await question.getByRole('button', { name: 'Delete' }).click()
 		expect((await removed).status()).toBeLessThan(300)
 		await page.getByTestId('announcement-filter-all').locator('input').check()
 		await expect(page.getByTestId('announcement-row').filter({ hasText: title })).toHaveCount(0)

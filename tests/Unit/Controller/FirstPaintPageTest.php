@@ -259,4 +259,26 @@ class FirstPaintPageTest extends TestCase {
 		$deep  = FirstPaintPage::model(page: ['firstLoad' => ['visible' => [], 'active' => $other]] + self::page(), reader: []);
 		$this->assertSame(expected: '', actual: $deep['permissionLevel']);
 	}//end testThePermissionLevelOfTheEnvelope()
+
+	/**
+	 * REQ-WTL-003: the first paint prints a title in the reader's language,
+	 * the primary when the reader's language has none.
+	 *
+	 * @return void
+	 */
+	public function testTitlesFollowTheReadersLanguage(): void {
+		$placement = ['customTitle' => ['nl' => 'Wachttijd KCC', 'en' => 'KCC waiting time']] + self::placement(id: 1, widgetId: 'text');
+		$envelope  = [
+			'dashboard'  => ['uuid' => 'u-1', 'name' => 'Vandaag', 'gridColumns' => 12],
+			'placements' => [$placement],
+			'languages'  => ['primaryLanguage' => 'nl', 'availableLanguages' => ['nl', 'en']],
+		];
+		$page = ['firstLoad' => ['visible' => [], 'active' => $envelope]] + self::page();
+
+		$english = FirstPaintPage::model(page: ['language' => 'en'] + $page, reader: []);
+		$german  = FirstPaintPage::model(page: ['language' => 'de'] + $page, reader: []);
+
+		$this->assertStringContainsString(needle: 'KCC waiting time', haystack: (string)json_encode($english['frames']));
+		$this->assertStringContainsString(needle: 'Wachttijd KCC', haystack: (string)json_encode($german['frames']));
+	}//end testTitlesFollowTheReadersLanguage()
 }//end class

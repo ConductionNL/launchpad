@@ -246,6 +246,8 @@ class PageController extends Controller {
 			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening),
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
+			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
+			'language'    => $this->userLanguage(userId: $userId),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
 			// The kiosk view shows no install offer, so the shell leaves its box out.
 			'kiosk'       => $this->request->getParam(key: 'kiosk') === '1',
@@ -376,6 +378,24 @@ class PageController extends Controller {
 			'name' => $primaryGroupName,
 		];
 	}//end resolveRoutingGroup()
+
+	/**
+	 * The viewer's Nextcloud language, in which the first paint prints the
+	 * widget texts, or '' when it is unknown.
+	 *
+	 * @param string $userId The user, or '' when nobody is logged in.
+	 *
+	 * @return string The language code, or ''.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	private function userLanguage(string $userId): string {
+		if ($userId === '' || $this->settings->config === null) {
+			return '';
+		}
+
+		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '');
+	}//end userLanguage()
 
 	/**
 	 * The viewer's Nextcloud timezone, which a clock without its own zone

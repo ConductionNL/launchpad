@@ -27,6 +27,7 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
+import { orApi } from './support/orApiPath.ts'
 
 const ADMIN = {
 	user: process.env.NEXTCLOUD_USER || 'admin',
@@ -69,7 +70,7 @@ test.afterAll(async () => {
 
 test('the connections widget lists Live tiles with its state and not the weather provider', async ({ page }) => {
 	test.skip(!integriq, 'integriq is not on this instance, so the widget is not shown')
-	await page.route('**/apps/openregister/api/objects/integriq/app_connection**', (route) =>
+	await page.route(orApi('objects/integriq/app_connection'), (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',

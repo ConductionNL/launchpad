@@ -27,6 +27,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
 
 const ADMIN = {
@@ -35,7 +36,7 @@ const ADMIN = {
 }
 
 const API = '/index.php/apps/launchpad/api'
-const SEARCH = '**/apps/openregister/api/integrations/xwiki/search**'
+const SEARCH = orApi('integrations/xwiki/search')
 
 const PAGES = [
 	{ reference: 'Kennisbank.Termijnen', title: 'Termijnen Omgevingswet', space: 'Kennisbank Zuiddrecht', url: 'https://wiki.zuiddrecht.example/termijnen' },

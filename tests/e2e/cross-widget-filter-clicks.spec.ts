@@ -37,6 +37,7 @@ import { hierarchy, PERF_OBJECT_COUNT, PERF_REGISTER, PERF_SCHEMA, seededCount }
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { chip, currentFilterParam, decodeFilterParam, OBJECTS, putAdminSettings } from './support/filterBus.ts'
 import { NL_ADMINISTRATIVE, storeHierarchies } from './support/hierarchies.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { adminApi, gridItem, LP_API, openWorkspace, Seeds } from './support/widgetPlacements.ts'
 
 const SOURCE = { register: PERF_REGISTER, schema: PERF_SCHEMA }
@@ -159,7 +160,7 @@ function gemeenteInUrl(page: Page): unknown {
 function aggregationRequests(page: Page): string[] {
 	const urls: string[] = []
 	page.on('request', (req) => {
-		if (req.url().includes('/apps/openregister/api/objects/aggregations/')) {
+		if (isOrApi(req.url(), 'objects/aggregations/')) {
 			urls.push(decodeURIComponent(req.url()))
 		}
 	})

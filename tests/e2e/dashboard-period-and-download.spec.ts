@@ -63,6 +63,7 @@ import {
 	writeSettings,
 } from './support/dashboardsSpec.ts'
 import { downloadFromMore } from './support/dashboardSwitcher.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { isOrListUrl, OR_REGISTER, OR_SCHEMA, setLanguage } from './support/orWidget.ts'
 import {
 	addToGroup,
@@ -191,7 +192,7 @@ async function standInRegister(page: Page): Promise<Request[]> {
 		})
 	})
 	await page.route(
-		(url) => url.pathname.endsWith(`/apps/openregister/api/schemas/${OR_SCHEMA}`),
+		(url) => isOrApi(url.pathname, `schemas/${OR_SCHEMA}`, { exact: true }),
 		(route) => route.fulfill({
 			status: 200,
 			contentType: 'application/json',

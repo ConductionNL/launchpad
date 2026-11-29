@@ -45,6 +45,7 @@ import { loginAs } from './fixtures/secondary-user.ts'
 import { clearSeededWidgets, removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 import { MORE_MENU, openSettingsGroup } from './support/dashboardSwitcher.ts'
 import { quietFirstVisit } from './support/firstVisit.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
 import {
 	activate,
@@ -112,7 +113,7 @@ async function stageDossiq(context: BrowserContext): Promise<void> {
 			body: JSON.stringify({ userId: pieter!.username, sources: [DOSSIQ_SOURCE], invalid: [] }),
 		}),
 	)
-	await context.route((url) => url.pathname.endsWith('/apps/openregister/api/objects/dossiq/zaak'), (route) => {
+	await context.route((url) => isOrApi(url.pathname, 'objects/dossiq/zaak', { exact: true }), (route) => {
 		const limit = Number(new URL(route.request().url()).searchParams.get('_limit') ?? '1')
 		route.fulfill({
 			status: 200,

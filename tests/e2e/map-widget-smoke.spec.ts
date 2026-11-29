@@ -29,6 +29,7 @@ import type { OwnDashboard } from './support/ownDashboard.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 import { solidPng } from './support/pngFixture.ts'
 import { adminContext, API } from './support/principals.ts'
@@ -146,7 +147,7 @@ test('the map draws the register objects and a clicked one opens its detail link
 		const { page } = session
 		await page.setViewportSize({ width: 1600, height: 1000 })
 		const read = page.waitForResponse((res) =>
-			res.url().includes(`/apps/openregister/api/objects/${SLUG}/${SLUG}`)
+			isOrApi(res.url(), `objects/${SLUG}/${SLUG}`)
 			&& res.request().method() === 'GET', { timeout: 30_000 })
 		await page.goto('/index.php/apps/launchpad/')
 		expect((await read).status()).toBe(200)

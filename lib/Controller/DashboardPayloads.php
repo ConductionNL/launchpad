@@ -245,6 +245,30 @@ class DashboardPayloads {
 	}//end mayChange()
 
 	/**
+	 * The placements and dashboard fields a caller gets: a reader the
+	 * published version's, an editor the working copy's.
+	 *
+	 * @param Dashboard $dashboard       The dashboard.
+	 * @param array     $placements      The working copy's placement entities.
+	 * @param string    $permissionLevel The caller's rights on it.
+	 * @param string    $userId          The caller.
+	 *
+	 * @return array{placements: array, fields: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function forCaller(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
+		if ($this->services->reader === null || $this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
+			return ['placements' => $placements, 'fields' => []];
+		}
+
+		return [
+			'placements' => $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+			'fields'     => $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
+		];
+	}//end forCaller()
+
+	/**
 	 * The dashboard payload with its publication fields: the published, draft
 	 * and scheduled version as this user reads them (publication-is-a-version).
 	 *

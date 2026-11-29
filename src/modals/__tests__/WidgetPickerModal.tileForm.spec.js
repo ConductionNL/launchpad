@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
 
 const stubs = {
-	NcModal: { name: 'NcModal', template: '<div class="nc-modal"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: { name: 'NcTextField', props: ['modelValue'], template: '<input class="nc-text" />' },
 	NcButton: { name: 'NcButton', props: ['disabled'], emits: ['click'], template: '<button class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcEmptyContent: { template: '<div class="nc-empty"><slot /></div>' },

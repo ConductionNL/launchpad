@@ -19,7 +19,7 @@ import WidgetPickerModal from '../WidgetPickerModal.vue'
 vi.mock('../../services/api.js', () => ({ api: { widgetAssistant: vi.fn().mockResolvedValue({ data: { available: false } }) } }))
 
 const stubs = {
-	NcModal: { props: ['name'], emits: ['close'], template: '<div class="nc-modal" :data-name="name"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: { props: ['modelValue', 'label'], template: '<input class="nc-text" />' },
 	NcEmptyContent: { props: ['description'], template: '<div class="nc-empty">{{ description }}</div>' },
 	NcButton: { props: ['disabled'], emits: ['click'], template: '<button type="button" class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },

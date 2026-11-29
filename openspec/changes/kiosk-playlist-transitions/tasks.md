@@ -5,7 +5,7 @@ Spec only. The build is a separate change, after this one and `admin-sections-on
 - [x] 1. Storage and API (REQ-KIOSK-002): migration adding `transition` with default `fade`; validation of the enum;
       entries returned with `title`; order taken from the array. Verify: PHPUnit on create, update with a new order,
       refused transition, default transition.
-- [ ] 2. Playlist dialog (REQ-KIOSKUI-001): `KioskPlaylistDialog.vue` in `src/dialogs/` in the dialog shell with the
+- [ ] 2. (BUILT, cloud b-launchpad 29 Nov: dialog, store and Vitest done; Playwright keyboard-only reorder and save written in dashboard-kiosk-mode.spec.ts, not yet run live, so not ticked) Playlist dialog (REQ-KIOSKUI-001): `KioskPlaylistDialog.vue` in `src/dialogs/` in the dialog shell with the
       ordered list (handle, number, title select, seconds, Up, Down, Remove, Alt+arrow, live announcement), Add a
       dashboard with the round length, the four transition cards, the refresh select and the preload line. Verify:
       Vitest on reorder by button, by key and by drop, on the announced text, on the minimum dwell and on the payload;

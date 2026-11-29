@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace Unit\Listener;
 
 use OCA\LaunchPad\Listener\CspListener;
+use OCA\LaunchPad\Service\AllowedSitesService;
 use OCA\LaunchPad\Service\IframeService;
 use OCA\LaunchPad\Service\ImageHostService;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
@@ -70,6 +71,51 @@ class CspListenerTest extends TestCase {
 			request: $request,
 		);
 	}//end listenerFor()
+
+	/**
+	 * REQ-IFRAME-003 / REQ-IMG-006 modified: Allow all adds the scheme source
+	 * https: to frame-src and img-src, never `*` or `http:`.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 *
+	 * @return void
+	 */
+	public function testAllowAllAddsHttpsSchemeOnly(): void {
+		$this->iframeService->method('getAllowedHosts')->willReturn(value: []);
+		$this->iframeService->method('sitesMode')->willReturn(value: 'all');
+		$captured = [];
+		$this->listenerFor(path: '/apps/launchpad/')->handle(event: $this->makeEvent(captured: $captured));
+
+		$this->assertCount(expectedCount: 1, haystack: $captured);
+		$policy = $captured[0]->buildPolicy();
+		$this->assertMatchesRegularExpression(pattern: '~frame-src[^;]* https:(;| )~', string: $policy);
+		$this->assertMatchesRegularExpression(pattern: '~img-src[^;]* https:(;| )~', string: $policy);
+		$this->assertStringNotContainsString(needle: 'http:', haystack: $policy);
+		$this->assertDoesNotMatchRegularExpression(pattern: '~(frame|img)-src[^;]* \*~', string: $policy);
+	}//end testAllowAllAddsHttpsSchemeOnly()
+
+	/**
+	 * Allow none adds no host (both lists read empty under it), and Allow all
+	 * stays scoped to LaunchPad pages.
+	 *
+	 * @return void
+	 */
+	public function testAllowNoneAddsNothingAndAllowAllStaysScoped(): void {
+		$this->iframeService->method('getAllowedHosts')->willReturn(value: []);
+		$this->imageHosts->method('getPermittedHosts')->willReturn(value: []);
+		$mode = 'none';
+		$this->iframeService->method('sitesMode')->willReturnCallback(callback: static function () use (&$mode): string {
+			return $mode;
+		});
+
+		$captured = [];
+		$this->listenerFor(path: '/apps/launchpad/')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame(expected: [], actual: $captured);
+
+		$mode = 'all';
+		$this->listenerFor(path: '/apps/files/')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame(expected: [], actual: $captured);
+	}//end testAllowNoneAddsNothingAndAllowAllStaysScoped()
 
 	/**
 	 * REQ-IFRAME-003: the hosts go into frame-src on LaunchPad pages only;

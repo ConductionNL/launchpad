@@ -107,6 +107,17 @@ const subjects = [
 	{ type: 'widget', id: '41', label: 'KPI' },
 ]
 
+// The dialog shell with its head: the tab strip renders in the `tabs` slot.
+const DialogStub = {
+	name: 'CnDialog',
+	props: ['name', 'kicker', 'size', 'width'],
+	emits: ['closing', 'update:open'],
+	render() {
+		return h('div', { class: 'cn-dialog-stub' }, [this.$slots.tabs?.(), this.$slots.default?.(), this.$slots.actions?.()])
+	},
+}
+
+
 /**
  * @param {object} props Props on top of an open, owned dashboard.
  * @return {object} The wrapper.
@@ -115,6 +126,7 @@ function mountModal(props = {}) {
 	return mount(DashboardConfigModal, {
 		attachTo: document.body,
 		props: { open: true, dashboard, ...props },
+		global: { stubs: { CnDialog: DialogStub } },
 	})
 }
 

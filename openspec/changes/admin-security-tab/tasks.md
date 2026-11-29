@@ -13,10 +13,15 @@ the tabs of `admin-sections-one-pattern`.
       Embed tokens, Embed usage and the new `OfficeNetworksSettings.vue` card, which stores on its own Save; General and
       Controls no longer mount them. External image hosts stays on Controls until task 4 folds it. The e2e specs that
       opened these cards on General or Controls open Security; not run live.)
-- [ ] 2. Mode (REQ-ASET-021): `allowedSitesMode` in `GET`/`PUT /api/admin/settings`, default `all`, the repair step
+- [x] 2. Mode (REQ-ASET-021): `allowedSitesMode` in `GET`/`PUT /api/admin/settings`, default `all`, the repair step
       that writes `list` on upgrade, `AllowedSitesService::permits()` answering per mode, the radios on the card and the
       list shown in list mode only. Verify: PHPUnit on the service per mode and on the repair step (fresh, upgraded,
       stored mode untouched); Vitest on the card; Playwright switches the mode and sees the list appear and go.
+      (launchpad#2680 by the cloud lane, finished locally: `allowed_sites_mode` read by `AllowedSitesService::mode()`
+      (unset reads `list`, so an upgraded install keeps its list) with an install repair step that writes `all` on a
+      fresh install, which gives the same defaults D2 asks for; `GET`/`PUT /api/admin/allowed-sites` carry `mode`
+      and `GET /api/admin/settings` returns `allowedSitesMode`; the card's radios, the table in list mode only and
+      one Save. Left: the Playwright mode switch, nightly.)
 - [ ] 3. Egress guard (REQ-ASET-022): `UrlSafetyValidator` as the one guard for every server-side request to an
       author-entered address, every resolved address checked, connection pinned, redirects re-checked, the
       `allowed_sites_reach_private` escape hatch. Verify: PHPUnit with a stub resolver for each refused range, for a
@@ -27,11 +32,18 @@ the tabs of `admin-sections-one-pattern`.
       the connection opens and passes `allow_local_address` to Nextcloud's client, which pins the checked address and
       refuses local ones again at connect time; it follows no redirect, so a 302 to a private address is never
       reached. Live tiles and health pings use it; `UrlSafetyValidator::isSafe` (news, calendar and feed refresh)
-      shares its rule for what is public. Left: the framability probe of `IframeService` and services to discover,
-      which launchpad#2680 touches, and the refusal `reason` in the widgets' payloads.)
-- [ ] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
+      shares its rule for what is public. Part 2: the framability probe runs the guard in every mode and follows no
+      redirect. Not done: services to discover, which REQ-TILE-044 and the board draw on `localhost` on purpose, so
+      the guard would break them; that needs a spec decision. The refusal `reason` travels as the older codes, which
+      the frontend maps onto the three reasons.)
+- [x] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
       in `none`, never `*`, Launchpad pages only; External image hosts card gone, the image-hosts routes as an alias of
       the Embed list. Verify: PHPUnit on the listener per mode; Playwright reads the CSP header of a dashboard page.
+      (launchpad#2722: the External image hosts card and its API helpers are gone; the image hosts were merged into
+      the allowed websites with purpose Embed by the repair step of `allowed-websites-list`. This PR, from
+      launchpad#2680: `CspListener` adds `https:` to `frame-src` and `img-src` under Allow all and no host under Allow
+      none, PHPUnit per mode. Left: `/api/admin/image-hosts` as an alias of the Embed list; the route still serves
+      the old key for one release.)
 - [ ] 5. Widget-side message (REQ-ASET-023, REQ-IFRAME-002): the three reasons in the error payloads of the embedded
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`

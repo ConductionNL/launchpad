@@ -46,12 +46,15 @@ class DashboardOutlets {
 	 *                                                    location.
 	 * @param DashboardActivityEmitter|null $activity Sends dashboard_published and dashboard_updated to the
 	 *                                                audience (#713).
+	 * @param DashboardPublicationService|null $publication Moves the published and scheduled version
+	 *                                                      pointers (publication-is-a-version).
 	 */
 	public function __construct(
 		public readonly LoggerInterface $logger,
 		public readonly ?IEventDispatcher $eventDispatcher=null,
 		public readonly ?IURLGenerator $urlGenerator=null,
 		public readonly ?DashboardActivityEmitter $activity=null,
+		public readonly ?DashboardPublicationService $publication=null,
 	) {
 	}//end __construct()
 }//end class

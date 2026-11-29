@@ -23,6 +23,7 @@ use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingKey;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
+use OCP\IAppConfig;
 
 /**
  * Service for managing admin settings.
@@ -41,12 +42,14 @@ class AdminSettingsService {
 	 * @param TileLaunchSettings|null   $tileLaunch     Checks the program schemes and SSO launch templates; built when not injected.
 	 * @param DefaultAppSetting|null    $defaultApp     Sets or gives back the instance default app (REQ-PSP-003); without it the toggle is only stored.
 	 * @param OfficeNetworkService|null $officeNetworks Checks the office network ranges (REQ-TIA-001).
+	 * @param IAppConfig|null           $appConfig      Reads the allowed websites mode (REQ-ASET-021).
 	 */
 	public function __construct(
 		private readonly AdminSettingMapper $settingMapper,
 		?TileLaunchSettings $tileLaunch = null,
 		private readonly ?DefaultAppSetting $defaultApp = null,
 		private readonly ?OfficeNetworkService $officeNetworks = null,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
 		$this->tileLaunch = ($tileLaunch ?? new TileLaunchSettings());
 	}//end __construct()
@@ -179,8 +182,25 @@ class AdminSettingsService {
 			// REQ-COMM-003: the pinned Talk conversations; an entry that is not a token is dropped.
 			'pinnedCommunities' => $this->readPinnedCommunities(stored: $settings[AdminSetting::KEY_PINNED_COMMUNITIES] ?? null),
 			'defaultAppEnabled' => ($settings[AdminSettingKey::DEFAULT_APP_ENABLED->value] ?? true) !== false,
+			// Admin-security-tab REQ-ASET-021: the allowed websites mode next to the list.
+			'allowedSitesMode' => $this->allowedSitesMode(),
 		];
 	}//end getSettings()
+
+	/**
+	 * The allowed websites mode (REQ-ASET-021); Only this list without an app config.
+	 *
+	 * @return string `all`, `none` or `list`.
+	 *
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+	 */
+	private function allowedSitesMode(): string {
+		if ($this->appConfig === null) {
+			return AllowedSitesService::MODE_LIST;
+		}
+
+		return (new AllowedSitesService(appConfig: $this->appConfig))->mode();
+	}//end allowedSitesMode()
 
 	/**
 	 * The office networks as CIDR ranges, none by default so no tile changes

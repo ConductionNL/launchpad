@@ -58,7 +58,6 @@ const CONTROLS_CARDS = [
 	['.launchpad-confluence-import', 'Import from Confluence'],
 	['[data-test="legacy-widget-bridge-toggle"]', 'Legacy Nextcloud widgets'],
 	['[data-test="leaver-handover"]', 'Clean up'],
-	['[data-test="image-host-settings"]', 'External image hosts'],
 ] as const
 
 async function openTab(page: Page, id: string): Promise<void> {
@@ -201,5 +200,21 @@ test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
 		await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(label)
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
 		await expect(dialog).toBeHidden()
+	})
+})
+
+test.describe('REQ-ADM-037 Demo data is a table, not a grid of pictures', () => {
+	test('the showcases are rows of one table in one card, each with a status pill and its actions', async ({ page }) => {
+		await openTab(page, 'demo-data')
+		const card = page.getByTestId('admin-demo-showcases')
+		await expect(card).toBeVisible({ timeout: 60_000 })
+		await expect(card.getByRole('heading', { name: 'Demo data showcases', exact: true, level: 2 })).toHaveCount(1)
+		await expect(card.locator('img')).toHaveCount(0)
+		const rows = card.locator('tbody tr')
+		await expect(rows.first()).toBeVisible()
+		for (const row of await rows.all()) {
+			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveCount(1)
+			await expect(row.getByRole('button')).not.toHaveCount(0)
+		}
 	})
 })

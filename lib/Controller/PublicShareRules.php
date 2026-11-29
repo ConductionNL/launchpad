@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCA\LaunchPad\Service\SharingLimits;
 
 /**
@@ -39,12 +40,14 @@ class PublicShareRules {
 	 *
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
 	 * @param SharingLimits|null               $limits     Whether public links may be created, by whom, and that they expire.
+	 * @param ReaderTexts|null                 $readerTexts Resolves the widget texts to the visitor's language (REQ-WTL-003).
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
 	 */
 	public function __construct(
 		public readonly ?ConditionalServiceInterface $visibility = null,
 		public readonly ?SharingLimits $limits = null,
+		public readonly ?ReaderTexts $readerTexts = null,
 	) {
 	}//end __construct()
 }//end class

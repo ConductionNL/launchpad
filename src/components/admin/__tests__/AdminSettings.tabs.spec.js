@@ -66,7 +66,6 @@ describe('AdminSettings tabs', () => {
 			'roles-permissions',
 			'sharing',
 			'security',
-			'org-navigation',
 			'kiosk',
 			'versions-analytics',
 			'controls',

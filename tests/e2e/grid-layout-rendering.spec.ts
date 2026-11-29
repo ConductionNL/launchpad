@@ -209,7 +209,7 @@ test('in edit mode a tile shows its edit control, and choosing Edit opens the ti
 		const before = page.url()
 		await cog.click()
 		await page.getByRole('menuitem', { name: 'Edit tile' }).click()
-		const editor = page.getByRole('dialog', { name: 'Edit Tile' })
+		const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
 		await expect(editor).toBeVisible()
 		await expect(editor.getByLabel('Name', { exact: true })).toHaveValue(TILE_TITLE)
 		expect(page.url()).toBe(before)

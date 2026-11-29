@@ -1,0 +1,28 @@
+# Tasks: widget-texts-per-language
+
+Spec only. The build follows after nextcloud-vue `translatable-widget-text-fields` ships its field, switch and
+resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboardInstellingen) merged.
+
+- [ ] 1. Storage (REQ-WTL-001): `text_translations` column, the split and join in `PlacementPayloadHydrator` and
+      `WidgetPlacement::jsonSerialize()`, the 400 on a map outside a translatable path, the MCP tool schema. Verify:
+      PHPUnit round-trip per column text and per content path, refusal case.
+- [ ] 2. Primary language (REQ-WTL-002): `primaryLanguage` and `availableLanguages` on every dashboard payload; the
+      pin of plain strings before a promotion. Verify: PHPUnit on promotion with plain and mapped texts.
+- [ ] 3. Resolution per path (REQ-WTL-003): first paint, workspace (maps + reader language to the nc-vue resolver),
+      quick search, kiosk, public share and start page, embed and SDK, exports, MCP; the primary-language note rule.
+      Verify: PHPUnit per server path with a reader in and out of the languages; Vitest on the workspace and search;
+      Playwright on one dashboard in two Nextcloud languages and one public share with `?lang=`.
+- [ ] 4. The fold (REQ-WTL-004): repair step and `occ launchpad:languages:fold [--dry-run]`, report lines. Verify:
+      PHPUnit with a fixture of differing texts, identical texts, an unmatched widget, and a second run.
+- [ ] 5. Retirement (REQ-WTL-005, REQ-DASH-038/040/041): reads omit the tree, writes answer 410, `copyFrom` copies
+      name and description only; the column-drop migration prepared for the next release. Verify: PHPUnit on the 410
+      and the read shape.
+- [ ] 6. Languages tab (REQ-WTL-006, REQ-LANGUI-001): `textsFilled` and `textsTotal` on the variants endpoint, the tab
+      as the board draws it, the remove confirmation that also clears the language's widget texts. Verify: PHPUnit on
+      the counts and the clear; Vitest on the tab; Playwright add, fill, remove.
+- [ ] 7. Versions (REQ-WTL-007): `translations[]` in the snapshot and in restore. Verify: PHPUnit restore brings both
+      languages and the names back.
+- [ ] 8. Launchpad registry declarations and forms (REQ-WTL-008). Verify: the registry completeness test.
+- [ ] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
+- [ ] 10. Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
+      and `openspec/specs/dashboard-language-content/spec.md`.

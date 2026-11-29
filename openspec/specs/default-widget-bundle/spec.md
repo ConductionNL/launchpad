@@ -178,20 +178,23 @@ upgrade; a tile its owner changed is kept.
 
 The dashboard everyone starts on (the `default` group's default dashboard, provisioned on install and upgrade) MUST be
 the start page of board LpVandaag, not the four-widget bundle of REQ-DWB-001. It is named "Today" in the instance
-language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: the greeting
-header with the weather; the attention widget ("First thing today"); a heading "At work today" over unread mail,
-today's calendar and recent work; a heading "News and colleagues" over the announcements and the people widget; and
-the headings "My apps" and "Working together", each over one row of square tiles that are each their own widget (no
-well): under "My apps" one App or link tile in app mode per enabled default app (files, mail, calendar, talk,
-contacts, deck, tasks, notes, in that order, without Launchpad, at most six), under "Working together" the default
-bundle's brand tiles (whose look REQ-DWB-007 sets). No seed names a register, a wiki space or an organisation's own
+language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: a first row
+with the welcome banner (a header with `banner: true`, seven columns, drawn as board LpIntranet's "Welkom": the brand
+colour with the skyline, the organisation's name as kicker, the greeting as heading and the date and week as its line),
+the default bundle's brand tiles beside it as square single-cell tiles (whose look REQ-DWB-007 sets) and the weather;
+the attention widget ("First thing today"); a heading "At work today" over unread mail, today's calendar and recent
+work; a heading "News and colleagues" over the announcements and the people widget; and the heading "My apps" over one
+row of square tiles that are each their own widget (no well): one App or link tile in app mode per enabled default app
+(files, mail, calendar, talk, contacts, deck, tasks, notes, in that order, without Launchpad, at most six). Neither the
+banner nor the weather card shows an inner scrollbar. No seed names a register, a wiki space or an organisation's own
 text, and no seed places the multi-tile widget or a well, so the page works on a plain Nextcloud.
 
 An install whose `default` group default is still the previous seed, unchanged (named "Dashboard", exactly the
 Conduction, Sendent and Nextcloud tiles and the Files widget), MUST get the start page as its new default on upgrade;
 the old dashboard stays, no longer the default. A changed dashboard, or an install that already has the start page, is
-left alone, except that a multi-tile widget on it becomes a well of tiles (app-tile-widget REQ-APPTILE-007) and a
-seeded "My apps" well becomes single tiles (below). A user's own choice of start dashboard still wins (dashboards
+left alone, except that a multi-tile widget on it becomes a well of tiles (app-tile-widget REQ-APPTILE-007), a
+seeded "My apps" well becomes single tiles (below), and a start page whose greeting header is still exactly as seeded
+gets the welcome banner row (below). A user's own choice of start dashboard still wins (dashboards
 REQ-DASH-018); the bundle for a new dashboard (REQ-DWB-001) is unchanged.
 
 A seeded "My apps" well (a well without a title whose dynamic app list leaves Launchpad out, as the start page and the
@@ -234,6 +237,29 @@ titled well is left alone.
   tiles of their own on the same row, and the added tile MUST follow as a widget of its own
 
 @e2e exclude a repair step runs only on upgrade, and an e2e run cannot downgrade the instance under test to seed the old well; the unpacking (place, kept id, pinned first, added widgets kept, wrapping, titled wells left alone, idempotence) is asserted by tests/Unit/Repair/UnpackMyAppsWellTest.php
+
+A start page (slug `start`) whose header is still the seeded greeting (ten columns on the first row, with exactly the
+seeded greeting, date, week and greeting-line switches) MUST get the welcome banner on upgrade: the header becomes the
+seven-column banner with its title kept, each brand tile still on its seeded row under "Working together" moves beside
+the banner, and the "Working together" heading is removed only when nothing is left under it. A changed or moved
+header, tile or heading is kept as it is.
+
+#### Scenario: The start page opens on the welcome banner row
+
+- **GIVEN** the start page as the install seeded it
+- **WHEN** a person opens it
+- **THEN** the welcome banner MUST show the organisation, the greeting and the date line at fewer than the full
+  columns, with the Conduction, Sendent and Nextcloud tiles and the weather beside it in the same row, and neither the
+  banner nor the weather card MUST show an inner scrollbar
+
+#### Scenario: An existing start page gets the welcome banner and keeps what was changed
+
+- **GIVEN** a start page with the seeded greeting header and one tile a person added under "Working together"
+- **WHEN** the post-migration repair step runs
+- **THEN** the header MUST be the banner, the seeded brand tiles MUST stand beside it, and the added tile and the
+  heading over it MUST stay where they were
+
+@e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test to the old seed; moving the header and tiles, keeping changed placements and idempotence are asserted by tests/Unit/Repair/ShowWelcomeBannerOnStartPageTest.php
 
 ## Test coverage
 

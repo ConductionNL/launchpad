@@ -348,6 +348,7 @@
 			:officeTiles="officeTiles"
 			:placements="widgetPlacements"
 			@close="onWidgetPickerClose"
+			@spot="pendingSpot = $event"
 			@add="addWidget"
 			@addCustom="onPickCustomWidget"
 			@addApp="addDiscoveredApp"
@@ -996,6 +997,12 @@ export default {
 			kiosk: isKioskMode(),
 			stopKiosk: null,
 			kioskRefresh: null,
+			/**
+			 * REQ-WDG-051/052: where the next widget from Add widget lands,
+			 * `{x, y, w, h, makeRoom}`, set by a drop or an Add at… choice and
+			 * taken by the add that follows; null places it as before.
+			 */
+			pendingSpot: null,
 			isEditMode: false,
 			/** REQ-EDIT-003/004: the open leave or cancel question, with its answer callback. */
 			draftPrompt: null,
@@ -3112,7 +3119,7 @@ export default {
 		 */
 		async addDiscoveredApp(app) {
 			try {
-				await this.addWidgetToDashboard(appTileFromDiscoveredApp(app))
+				await this.addWidgetToDashboard(appTileFromDiscoveredApp(app), this.takeSpot())
 			} catch (error) {
 				logger.error('[Views] Failed to place a discovered app:', error)
 			}
@@ -3145,7 +3152,7 @@ export default {
 		async addCatalogueApp(app) {
 			try {
 				// REQ-WDG-042: an app tile from the picker is one cell.
-				await this.addTileToDashboard(tileFromCatalogueApp(app), { w: 1, h: 1 })
+				await this.addTileToDashboard(tileFromCatalogueApp(app), this.takeSpot({ w: 1, h: 1 }))
 			} catch (error) {
 				logger.error('[Views] Failed to place a catalogue app:', error)
 			}
@@ -3329,6 +3336,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onWidgetPickerClose() {
+			this.pendingSpot = null
 			this.closeWidgetModal()
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3390,6 +3398,8 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		closeCustomWidgetModal() {
+			// REQ-WDG-051: Cancel in the set-up form after a drop adds nothing.
+			this.pendingSpot = null
 			this.isCustomWidgetModalOpen = false
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
@@ -3429,12 +3439,13 @@ export default {
 					// Create the placement, then apply the chrome (title /
 					// background / icon) from the same modal as a follow-up
 					// patch against the new id.
+					// REQ-WDG-051: a widget set up after a drop lands where it was dropped.
 					const created = await this.addWidgetToDashboard(
 						{
 							type: payload.type,
 							content: payload.content,
 						},
-						newWidgetSize(payload, this.activeDashboard?.gridColumns, GRID_ROW_HEIGHT),
+						this.takeSpot(newWidgetSize(payload, this.activeDashboard?.gridColumns, GRID_ROW_HEIGHT)),
 					)
 					if (created?.id) {
 						await this.updateWidgetPlacement(
@@ -3580,7 +3591,25 @@ export default {
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async addWidget(widgetId) {
-			await this.addWidgetToDashboard(widgetId)
+			await this.addWidgetToDashboard(widgetId, this.takeSpot())
+		},
+
+		/**
+		 * The spot a drop or an Add at… choice set for the next widget, once:
+		 * it is cleared as it is taken. A size given (a set-up form's) wins
+		 * over the spot's default size; the corner stays where it was dropped.
+		 *
+		 * @param {{w: number, h: number}|null} [size] The widget's own size.
+		 * @return {object|null} The position for the store, or the size alone, or null.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		takeSpot(size = null) {
+			const spot = this.pendingSpot
+			this.pendingSpot = null
+			if (spot === null) {
+				return size
+			}
+			return { ...spot, ...(size ? { w: size.w, h: size.h } : {}) }
 		},
 
 		/**

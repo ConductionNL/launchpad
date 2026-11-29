@@ -1450,7 +1450,7 @@ test.describe('search shortcuts (REQ-SPX-001..003)', () => {
 		).toBeVisible()
 
 		await addRow(tab, TOPDESK)
-		await tab.getByRole('button', { name: 'Save search shortcuts' }).click()
+		await tab.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(tab.getByRole('status')).toHaveText('Search shortcuts saved.')
 		await expect(tab.getByRole('alert')).toHaveCount(0)
 
@@ -1484,7 +1484,7 @@ test.describe('search shortcuts (REQ-SPX-001..003)', () => {
 				r.request().method() === 'PUT'
 				&& r.url().includes('/api/admin/search-shortcuts'),
 		)
-		await tab.getByRole('button', { name: 'Save search shortcuts' }).click()
+		await tab.getByRole('button', { name: 'Save', exact: true }).click()
 		expect((await put).status(), 'the server must refuse the entry').toBe(400)
 
 		await expect(tab.getByRole('alert')).toContainText(

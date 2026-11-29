@@ -4,17 +4,21 @@
 -->
 
 <template>
-	<NcModal
-		v-model:show="isOpen"
-		class="launchpad-modal"
+	<!--
+		In the dialog shell (CnDialog): the title is the dialog's accessible
+		name, the hint its subtitle, the close button in line, and the footer
+		reads Cancel, then Import bookmarks (REVIEW-LAUNCHPAD 37, dialog-shell
+		3.3). `data-testid` falls through to the dialog element, so it holds
+		the footer as well as the body. Every way out ends in
+		`update:open(false)`, which `isOpen` turns into a close.
+	-->
+	<CnDialog
+		v-model:open="isOpen"
 		:name="t('launchpad', 'Import bookmarks')"
+		:subtitle="t('launchpad', 'Choose the bookmarks file your browser exported, then tick what to add.')"
 		size="normal"
-		@close="$emit('close')">
-		<div class="bookmark-import" data-testid="bookmark-import">
-			<h2>{{ t('launchpad', 'Import bookmarks') }}</h2>
-			<p class="bookmark-import__hint">
-				{{ t('launchpad', 'Choose the bookmarks file your browser exported, then tick what to add.') }}
-			</p>
+		data-testid="bookmark-import">
+		<div class="bookmark-import">
 
 			<input
 				type="file"
@@ -70,25 +74,26 @@
 				{{ t('launchpad', '{count} skipped: only web addresses can become tiles', { count: skipped.length }) }}
 			</p>
 
-			<div class="bookmark-import__actions">
-				<NcButton @click="close">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!canImport"
-					data-testid="bookmark-import-confirm"
-					@click="submit">
-					{{ t('launchpad', 'Import bookmarks') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel @click="close">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!canImport"
+				data-testid="bookmark-import-confirm"
+				@click="submit">
+				{{ t('launchpad', 'Import bookmarks') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { chosenBookmarks, readBookmarkFile } from '../utils/bookmarkFile.js'
 
 /**
@@ -105,7 +110,7 @@ import { chosenBookmarks, readBookmarkFile } from '../utils/bookmarkFile.js'
 export default {
 	name: 'BookmarkImportModal',
 
-	components: { NcButton, NcModal },
+	components: { CnDialog, NcButton },
 
 	props: {
 		/** Whether the dialog is open. */
@@ -326,10 +331,8 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 16px;
 }
 
-.bookmark-import__hint,
 .bookmark-import__note {
 	color: var(--color-text-maxcontrast);
 }
@@ -353,11 +356,5 @@ export default {
 	display: flex;
 	gap: 8px;
 	align-items: center;
-}
-
-.bookmark-import__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
 }
 </style>

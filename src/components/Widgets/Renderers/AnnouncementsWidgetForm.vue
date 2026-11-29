@@ -77,6 +77,17 @@ export default {
 			this.emitUpdate()
 		},
 
+		/**
+		 * The add-widget modal's submit gate. Every value is valid: the
+		 * category may be empty and the limit is clamped to 1-50.
+		 *
+		 * @return {string[]} No errors.
+		 * @spec openspec/changes/engagement-announcements/tasks.md#task-7
+		 */
+		validate() {
+			return []
+		},
+
 		/** @spec openspec/changes/engagement-announcements/tasks.md#task-7 */
 		emitUpdate() {
 			this.$emit('update:content', { category: this.category, limit: this.limit })

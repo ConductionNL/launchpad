@@ -64,4 +64,24 @@ describe('Views and the widget picker', () => {
 		expect(Views.methods.takeSpot.call(host, { w: 12, h: 2 })).toEqual({ w: 12, h: 2 })
 		expect(Views.methods.takeSpot.call(host)).toBeNull()
 	})
+
+	it('lands a widget set up after a drop where it was dropped, and Cancel in the form adds nothing', async () => {
+		const host = {
+			pendingSpot: { x: 6, y: 2, w: 4, h: 3, makeRoom: false },
+			takeSpot: Views.methods.takeSpot,
+			customWidgetEditing: null,
+			activeDashboard: { gridColumns: 12 },
+			addWidgetToDashboard: vi.fn(async () => ({ id: 11, styleConfig: {} })),
+			updateWidgetPlacement: vi.fn(),
+			chromePatch: () => ({}),
+			closeCustomWidgetModal: vi.fn(),
+		}
+		await Views.methods.saveCustomWidget.call(host, { type: 'text', content: { text: 'Hi' } })
+		expect(host.addWidgetToDashboard).toHaveBeenCalledWith({ type: 'text', content: { text: 'Hi' } }, { x: 6, y: 2, w: 4, h: 3, makeRoom: false })
+
+		const cancelled = { pendingSpot: { x: 6, y: 2, w: 4, h: 3 }, isCustomWidgetModalOpen: true, widgetDialogOpener: null }
+		Views.methods.closeCustomWidgetModal.call(cancelled)
+		expect(cancelled.pendingSpot).toBeNull()
+		expect(cancelled.isCustomWidgetModalOpen).toBe(false)
+	})
 })

@@ -83,7 +83,8 @@ class DashboardTranslationTest extends TestCase {
 		$this->assertSame('de', $serialized['languageCode']);
 		$this->assertSame('Mein Dashboard', $serialized['name']);
 		$this->assertSame('Beschreibung', $serialized['description']);
-		$this->assertSame('{}', $serialized['widgetTreeJson']);
+		// REQ-WTL-005: a read carries no widget tree.
+		$this->assertArrayNotHasKey('widgetTreeJson', $serialized);
 		$this->assertSame(1, $serialized['isPrimary']);
 		$this->assertSame('2026-01-01 00:00:00', $serialized['createdAt']);
 		$this->assertSame('2026-01-02 00:00:00', $serialized['updatedAt']);

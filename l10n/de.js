@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Share with" : "Teilen mit",
+    "Everyone in the organisation" : "Allen in der Organisation",
+    "Only their own groups" : "Nur eigenen Gruppen",
     "{count} of {total}" : "{count} von {total}",
     "Your changes are not saved yet." : "Ihre Änderungen sind noch nicht gespeichert.",
     "Discard" : "Verwerfen",

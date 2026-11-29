@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Share with" : "Delen met",
+    "Everyone in the organisation" : "Iedereen in de organisatie",
+    "Only their own groups" : "Alleen eigen groepen",
     "{count} of {total}" : "{count} van {total}",
     "Your changes are not saved yet." : "Je wijzigingen zijn nog niet opgeslagen.",
     "Security" : "Beveiliging",

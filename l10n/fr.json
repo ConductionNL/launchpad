@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Share with": "Partager avec",
+        "Everyone in the organisation": "Tout le monde dans l’organisation",
+        "Only their own groups": "Seulement ses propres groupes",
         "{count} of {total}": "{count} sur {total}",
         "Your changes are not saved yet.": "Vos modifications ne sont pas encore enregistrées.",
         "Discard": "Abandonner",

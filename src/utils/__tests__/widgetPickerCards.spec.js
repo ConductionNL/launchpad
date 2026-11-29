@@ -75,7 +75,7 @@ describe('pickerCards', () => {
 		// add-widget-dialog-with-miniatures REQ-WDG-048: what each card's miniature draws.
 		expect(cards.find((card) => card.key === 'type:clock').miniature).toEqual({ type: 'clock' })
 		expect(cards.find((card) => card.key === 'office-pack').miniature).toMatchObject({ type: 'tile', content: { title: 'Word' } })
-		expect(cards.find((card) => card.key === 'widget:notes').miniature).toEqual({ ncWidget: { iconUrl: '', iconClass: '' } })
+		expect(cards.find((card) => card.key === 'widget:notes').miniature).toEqual({ ncWidget: { iconUrl: '', iconClass: '', title: 'Notes' } })
 	})
 
 	it('greys out what the role may not add, as the server decides it', () => {

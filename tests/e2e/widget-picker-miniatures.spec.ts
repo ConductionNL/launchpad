@@ -150,3 +150,72 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 	await page.waitForTimeout(1000)
 	expect(miniatureRequests).toEqual([])
 })
+
+test('Add widget: an even grid of cards, one scroll, no sideways overflow, each app widget its own miniature (review items 31-33)', async ({ page }) => {
+	await page.setViewportSize({ width: 900, height: 860 })
+	await gotoLaunchPad(page)
+	await enterEditMode(page)
+	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	const picker = page.locator('.widget-picker')
+	const cards = page.locator('.widget-picker__widget')
+	await expect(cards.first()).toBeVisible()
+	await page.waitForTimeout(1000)
+
+	// Item 31: the cards in a row share their top and their height.
+	const boxes = await cards.evaluateAll((els) => els.map((el) => {
+		const r = el.getBoundingClientRect()
+		return { section: el.closest('section')?.getAttribute('data-testid'), top: Math.round(r.top), height: Math.round(r.height), width: Math.round(r.width) }
+	}))
+	const rows = new Map<string, Array<{ height: number, width: number }>>()
+	for (const box of boxes) {
+		const key = `${box.section}:${box.top}`
+		rows.set(key, [...(rows.get(key) ?? []), box])
+	}
+	for (const [key, row] of rows) {
+		expect(new Set(row.map((b) => b.height)).size, `row ${key} shares one height`).toBe(1)
+		expect(new Set(row.map((b) => b.width)).size, `row ${key} shares one width`).toBe(1)
+	}
+
+	// No horizontal overflow anywhere in the dialog, and no scroll box but the body (item 32).
+	const scrollers = await picker.evaluate((root) => {
+		const out = { sideways: [] as string[], vertical: [] as string[] }
+		for (const el of [root, ...root.querySelectorAll('*')]) {
+			if (el.closest('.widget-miniature')) {
+				continue
+			}
+			const cs = getComputedStyle(el)
+			if (el.scrollWidth > el.clientWidth + 1 && ['auto', 'scroll'].includes(cs.overflowX)) {
+				out.sideways.push(String(el.className))
+			}
+			if (el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(cs.overflowY)) {
+				out.vertical.push(String(el.className))
+			}
+		}
+		return out
+	})
+	expect(scrollers.sideways).toEqual([])
+	expect(scrollers.vertical).toEqual(['widget-picker__body'])
+	// The footer stays in view.
+	await expect(page.getByTestId('widget-picker-add')).toBeInViewport()
+
+	// Item 33: hovering a card shows its full description.
+	const first = cards.first()
+	const line = (await first.locator('.widget-picker__widget-line').textContent())?.trim() ?? ''
+	await first.hover()
+	await expect(first.getByTestId('widget-picker-card-full')).toBeVisible()
+	await expect(first.getByTestId('widget-picker-card-full')).toHaveAttribute('data-full', line)
+	expect(await first.getByTestId('widget-picker-card-full').evaluate((el) => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(line))
+	expect(await first.getAttribute('title')).toContain(line)
+
+	// Item 32: each app widget's miniature carries its own name.
+	const apps = page.locator('[data-testid="widget-picker-section-apps"] .widget-picker__widget')
+	if (await apps.count() > 0) {
+		const names = await apps.evaluateAll((els) => els.map((el) => ({
+			title: el.querySelector('.widget-picker__widget-title')?.textContent?.trim(),
+			drawn: el.querySelector('.widget-miniature__nc-name')?.textContent?.trim(),
+		})))
+		for (const name of names) {
+			expect(name.drawn).toBe(name.title)
+		}
+	}
+})

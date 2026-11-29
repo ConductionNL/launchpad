@@ -164,6 +164,7 @@
 								:aria-pressed="chosenKey === card.key ? 'true' : 'false'"
 								:aria-disabled="card.disabled ? 'true' : 'false'"
 								:data-testid="card.testid"
+								:title="cardTooltip(card)"
 								@click="choose(card)"
 								@dblclick="place(card)">
 								<!-- REQ-WDG-048: the widget itself, scaled down, above its icon, name and line. -->
@@ -177,6 +178,16 @@
 										<component :is="typeIcon(card)" :size="32" />
 									</template>
 								</WidgetMiniature>
+								<!-- Review item 33: the description is clamped on the card;
+								     hovering or focusing it shows it in full, over the miniature. -->
+								<!-- The text is drawn from data-full by CSS, so it adds no second
+								     copy of the description to the card's text or its name. -->
+								<span
+									v-if="card.line"
+									class="widget-picker__widget-full"
+									aria-hidden="true"
+									:data-full="card.line"
+									data-testid="widget-picker-card-full" />
 								<span class="widget-picker__widget-row">
 								<span
 									v-if="card.icon.kind === 'tile' || card.icon.kind === 'own'"
@@ -559,6 +570,17 @@ export default {
 
 	methods: {
 		/**
+		 * The card's tooltip: its name and its full description (review item 33).
+		 *
+		 * @param {object} card The card.
+		 * @return {string} The tooltip.
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
+		 */
+		cardTooltip(card) {
+			return card.line ? `${card.title}: ${card.line}` : card.title
+		},
+
+		/**
 		 * The icon a widget card draws: the widget type's own icon from the
 		 * registry (board LpWidgetKiezen), else the generic widget icon.
 		 *
@@ -779,6 +801,9 @@ export default {
 .widget-picker-modal :deep(.modal-container) {
 	width: 1120px;
 	max-width: calc(100vw - 32px);
+	/* Review item 32: as tall as the window allows; the picker inside fits
+	   it exactly, so the container itself never scrolls. */
+	max-height: calc(100vh - 32px);
 }
 
 .widget-picker {
@@ -786,7 +811,8 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-height: 80vh;
+	/* Review item 32: as tall as the window allows (the container's height). */
+	max-height: calc(100vh - 32px);
 	box-sizing: border-box;
 }
 
@@ -848,16 +874,22 @@ export default {
 .widget-picker__body {
 	flex: 1;
 	min-height: 0;
+	/* Review item 32: ONE scroll for the kinds and the cards together, not
+	   two scroll boxes; the heading, search and footer stay in view. */
+	overflow-x: hidden;
+	overflow-y: auto;
 	display: flex;
 	gap: 16px;
 }
 
 .widget-picker__kinds {
 	flex: 0 0 168px;
+	position: sticky;
+	top: 0;
+	align-self: flex-start;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	overflow-y: auto;
 }
 
 .widget-picker__kind {
@@ -907,7 +939,6 @@ export default {
 .widget-picker__list {
 	flex: 1;
 	min-width: 0;
-	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -933,8 +964,10 @@ export default {
 
 .widget-picker__grid {
 	display: grid;
-	/* Board LpWidgetKiezen: four cards a row in the 1120 px dialog. */
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	/* Board LpWidgetKiezen: four cards a row in the 1120 px dialog, fewer in
+	   a narrower one; every card the same width and height (review item 31). */
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	grid-auto-rows: 1fr;
 	gap: 8px;
 }
 
@@ -944,6 +977,7 @@ export default {
 	}
 
 	.widget-picker__kinds {
+		position: static;
 		flex: 0 0 auto;
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -969,7 +1003,39 @@ export default {
 	transition: background var(--animation-quick) ease, border-color var(--animation-quick) ease;
 	text-align: start;
 	width: 100%;
+	height: 100%;
 	min-width: 0;
+}
+
+/* Review item 33: the full description over the miniature on hover/focus. */
+.widget-picker__widget-full {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	box-sizing: border-box;
+	aspect-ratio: 200 / 112;
+	overflow: hidden;
+	padding: 10px 12px;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 13px;
+	line-height: 1.4;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity var(--animation-quick) ease;
+}
+
+.widget-picker__widget-full::before {
+	content: attr(data-full);
+}
+
+.widget-picker__widget:hover .widget-picker__widget-full,
+.widget-picker__widget:focus-visible .widget-picker__widget-full {
+	opacity: 1;
+	visibility: visible;
 }
 
 .widget-picker__widget:hover,
@@ -1047,15 +1113,28 @@ export default {
 }
 
 .widget-picker__widget-title {
+	overflow: hidden;
 	font-weight: 600;
 	color: var(--color-main-text);
-	overflow-wrap: anywhere;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .widget-picker__widget-line,
 .widget-picker__widget-badge {
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* Review item 31: the description stays on its two lines, with an ellipsis. */
+.widget-picker__widget-line {
+	display: -webkit-box;
+	overflow: hidden;
+	min-height: calc(2 * 1.4em);
+	line-height: 1.4;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 }
 
 .widget-picker__widget-badge--refused {
@@ -1114,7 +1193,8 @@ export default {
    dropped. `0.01ms` rather than `0` keeps `transitionend` firing for any
    listener that depends on it. */
 @media (prefers-reduced-motion: reduce) {
-	.widget-picker__widget {
+	.widget-picker__widget,
+	.widget-picker__widget-full {
 		transition-duration: 0.01ms;
 	}
 }

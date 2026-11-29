@@ -12,7 +12,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import WidgetMiniature from '../WidgetMiniature.vue'
+import WidgetMiniature, { STAGE_HEIGHT, STAGE_WIDTH } from '../WidgetMiniature.vue'
 
 const Renderer = {
 	name: 'SampleRenderer',
@@ -109,6 +109,46 @@ describe('WidgetMiniature', () => {
 		expect(wrapper.find('[data-testid="widget-miniature-nc"] img').attributes('src')).toBe('/apps/deck/img/deck.svg')
 		expect(wrapper.findAll('.widget-miniature__nc-row')).toHaveLength(3)
 		expect(wrapper.find('.widget-miniature').attributes('data-state')).toBe('nc')
+	})
+
+	it('draws another app\'s widget with its own title, so the cards tell apart (review item 32)', () => {
+		const wrapper = mountMiniature({ ncWidget: { iconUrl: '/apps/deck/img/deck.svg', title: 'Upcoming cards' } })
+		expect(wrapper.find('.widget-miniature__nc-name').text()).toBe('Upcoming cards')
+		expect(wrapper.find('.widget-miniature__nc-title').exists()).toBe(false)
+	})
+
+	it('scales its fixed stage to fit the card, whatever the card\'s width (review item 31)', async () => {
+		let resize = null
+		vi.stubGlobal('IntersectionObserver', FakeObserver)
+		vi.stubGlobal('ResizeObserver', class {
+			constructor(callback) {
+				resize = callback
+			}
+
+			observe() {}
+
+			disconnect() {}
+		})
+		const wrapper = mountMiniature({ type: 'label', entry: { renderer: Renderer }, content: { text: 'Welcome' } })
+		observers[0].trigger(true)
+		await flushPromises()
+		const card = wrapper.find('.widget-miniature__card').element
+		Object.defineProperty(card, 'clientWidth', { configurable: true, value: 216 })
+		Object.defineProperty(card, 'clientHeight', { configurable: true, value: 101 })
+		resize()
+		await flushPromises()
+		const stage = wrapper.find('.widget-miniature__stage').element.style
+		expect(stage.width).toBe(`${STAGE_WIDTH}px`)
+		expect(stage.height).toBe(`${STAGE_HEIGHT}px`)
+		// The smaller ratio wins (here the height), so nothing is cropped.
+		const scaleOf = (style) => Number.parseFloat(style.transform.replace('scale(', ''))
+		expect(scaleOf(stage)).toBeCloseTo(Math.min(216 / STAGE_WIDTH, 101 / STAGE_HEIGHT), 5)
+
+		Object.defineProperty(card, 'clientWidth', { configurable: true, value: 150 })
+		Object.defineProperty(card, 'clientHeight', { configurable: true, value: 120 })
+		resize()
+		await flushPromises()
+		expect(scaleOf(wrapper.find('.widget-miniature__stage').element.style)).toBeCloseTo(150 / STAGE_WIDTH, 5)
 	})
 
 	it('gives the people widget a sample data source, so it reads no server', async () => {

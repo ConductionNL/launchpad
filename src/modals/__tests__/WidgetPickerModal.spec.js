@@ -138,3 +138,18 @@ describe('WidgetPickerModal widget list', () => {
 		expect(wrapper.vm.searchQuery).toBe('deck')
 	})
 })
+
+describe('WidgetPickerModal card text (review items 31 and 33)', () => {
+	it('gives every card its name and full description as tooltip, and the full description to show on hover or focus', () => {
+		const wrapper = mountPicker()
+		const card = rowsOf(wrapper)[0]
+		const title = card.find('.widget-picker__widget-title').text()
+		const line = card.find('.widget-picker__widget-line').text()
+		expect(line).not.toBe('')
+		expect(card.attributes('title')).toBe(`${title}: ${line}`)
+		const full = card.find('[data-testid="widget-picker-card-full"]')
+		expect(full.attributes('aria-hidden')).toBe('true')
+		expect(full.attributes('data-full')).toBe(line)
+		expect(full.text()).toBe('')
+	})
+})

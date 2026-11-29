@@ -30,14 +30,16 @@
 					v-else-if="ncWidget.iconClass"
 					:class="ncWidget.iconClass"
 					class="widget-miniature__nc-icon" />
-				<span class="widget-miniature__nc-title" />
+				<span v-if="ncWidget.title" class="widget-miniature__nc-name">{{ ncWidget.title }}</span>
+				<span v-else class="widget-miniature__nc-title" />
 			</div>
 			<span v-for="row in 3" :key="row" class="widget-miniature__nc-row" />
 		</div>
 		<div
 			v-else-if="renderer && !showFallback"
+			ref="card"
 			class="widget-miniature__card">
-			<div class="widget-miniature__stage">
+			<div class="widget-miniature__stage" :style="stageStyle">
 				<component
 					:is="renderer"
 					v-bind="sampleProps"
@@ -60,6 +62,15 @@ import { SAMPLE_PROPS, sampleContentOf } from '../constants/widgetSamples.js'
 
 /** A renderer chunk that has not loaded after this long shows the icon. */
 const LOAD_TIMEOUT = 10000
+
+/**
+ * The size the renderer draws at, in CSS pixels, before it is scaled down to
+ * fit the card's frame (the frame's ratio, 200 / 112). One fixed stage, so
+ * every miniature shows the same part of its widget at any card width
+ * (review item 31): scaled to fit, never cropped by a narrower card.
+ */
+export const STAGE_WIDTH = 432
+export const STAGE_HEIGHT = Math.round(STAGE_WIDTH * 112 / 200)
 
 /**
  * WidgetMiniature — the miniature of a widget type on its card in Add widget
@@ -96,6 +107,8 @@ export default {
 			renderer: null,
 			failed: false,
 			observer: null,
+			resizer: null,
+			scale: 0.5,
 		}
 	},
 
@@ -114,6 +127,18 @@ export default {
 		 */
 		sampleProps() {
 			return (!this.content && SAMPLE_PROPS[this.type]) || {}
+		},
+
+		/**
+		 * @return {object} The stage at its fixed size, scaled to fit the card.
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
+		 */
+		stageStyle() {
+			return {
+				width: `${STAGE_WIDTH}px`,
+				height: `${STAGE_HEIGHT}px`,
+				transform: `scale(${this.scale})`,
+			}
 		},
 
 		/**
@@ -167,6 +192,7 @@ export default {
 	/** @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048 */
 	beforeUnmount() {
 		this.observer?.disconnect()
+		this.resizer?.disconnect()
 	},
 
 	/**
@@ -204,8 +230,36 @@ export default {
 					return
 				}
 				this.renderer = markRaw(renderer)
+				this.$nextTick(() => this.fitStage())
 			} catch {
 				this.failed = true
+			}
+		},
+
+		/**
+		 * Scale the stage to fit the card, now and whenever the card is
+		 * resized (the dialog's grid reflows with the window).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
+		 */
+		fitStage() {
+			const card = this.$refs.card
+			if (!card) {
+				return
+			}
+			// The smaller of the two ratios, so the whole stage fits: never cropped.
+			const measure = () => {
+				const width = card.clientWidth
+				const height = card.clientHeight
+				if (width > 0 && height > 0) {
+					this.scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT)
+				}
+			}
+			measure()
+			if (typeof ResizeObserver === 'function' && this.resizer === null) {
+				this.resizer = new ResizeObserver(measure)
+				this.resizer.observe(card)
 			}
 		},
 	},
@@ -241,12 +295,24 @@ export default {
 .widget-miniature__stage {
 	position: absolute;
 	inset: 0 auto auto 0;
+	/* The size and scale come from the component (STAGE_WIDTH, fitted to
+	   the card); the fallbacks keep the old half scale before it measures. */
 	width: 200%;
 	height: 200%;
 	transform: scale(0.5);
 	transform-origin: top left;
 	padding: 8px;
 	box-sizing: border-box;
+	overflow: hidden;
+}
+
+/* Review item 32: no scrollbars of the drawn widget inside its miniature. */
+.widget-miniature__stage :deep(*) {
+	scrollbar-width: none;
+}
+
+.widget-miniature__stage :deep(*::-webkit-scrollbar) {
+	display: none;
 }
 
 .widget-miniature__icon {
@@ -291,6 +357,16 @@ export default {
 
 .widget-miniature__nc-title {
 	width: 45%;
+}
+
+.widget-miniature__nc-name {
+	overflow: hidden;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--color-main-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .widget-miniature__nc-row {

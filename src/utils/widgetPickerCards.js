@@ -286,7 +286,8 @@ function appWidgetCards(input, t) {
 			title: widget.title,
 			line: t('launchpad', 'A widget from another Nextcloud app.'),
 			icon: { kind: 'image', url: widget.iconUrl || '', className: widget.iconClass || '' },
-			miniature: { ncWidget: { iconUrl: widget.iconUrl || '', iconClass: widget.iconClass || '' } },
+			// Review item 32: drawn with its own icon and title, so the cards tell apart.
+			miniature: { ncWidget: { iconUrl: widget.iconUrl || '', iconClass: widget.iconClass || '', title: widget.title || '' } },
 			disabled: !roleAllows(widget.id, allowedWidgets),
 			legacy: isLegacyWidget(widget),
 			badge: placed(widget) ? t('launchpad', 'Already added') : '',

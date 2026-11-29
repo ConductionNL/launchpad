@@ -48,18 +48,54 @@ class StartPageWidgetSeedsTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'header', 'weather', 'attention', 'section-heading', 'nc-widget', 'calendar', 'recent-work',
-				'section-heading', 'announcements', 'people', 'section-heading', 'section-heading', 'container',
+				'section-heading', 'announcements', 'people', 'section-heading', 'section-heading',
+				'tile', 'tile', 'tile', 'tile', 'tile', 'tile',
 				'tile', 'tile', 'tile',
 			],
 			actual: array_column($seeds, 'widgetId')
 		);
-		$this->assertSame(expected: range(0, 15), actual: array_column($seeds, 'sortOrder'));
+		$this->assertSame(expected: range(0, 20), actual: array_column($seeds, 'sortOrder'));
 		$this->assertSame(expected: 'mail-unread', actual: $seeds[4]['content']['widgetId']);
 		$this->assertSame(
 			expected: ['Conduction', 'Sendent', 'Nextcloud'],
-			actual: array_column(array_column(array_slice($seeds, 13), 'tile'), 'title')
+			actual: array_column(array_column(array_slice($seeds, 18), 'tile'), 'title')
 		);
 	}//end testTheStartPageFollowsTheBoard()
+
+	/**
+	 * "My apps" is one row of square single App or link tiles, no well
+	 * (board LpVandaag), each in its own column under the heading.
+	 *
+	 * @return void
+	 */
+	public function testMyAppsIsOneRowOfSingleAppTiles(): void {
+		$tiles = array_slice($this->seeds(), 12, 6);
+
+		$this->assertNotContains(needle: 'container', haystack: array_column($this->seeds(), 'widgetId'));
+		$apps = array_column(array_column($tiles, 'content'), 'appId');
+		$this->assertSame(expected: ['files', 'mail', 'calendar', 'spreed', 'contacts', 'deck'], actual: $apps);
+		$this->assertSame(expected: range(0, 5), actual: array_column($tiles, 'gridX'));
+		$this->assertSame(expected: [20], actual: array_values(array_unique(array_column($tiles, 'gridY'))));
+		foreach ($tiles as $tile) {
+			$this->assertSame(expected: 'tile', actual: $tile['widgetId']);
+			$this->assertSame(expected: 'app', actual: $tile['content']['mode']);
+			$this->assertSame(expected: [1, 2], actual: [$tile['gridWidth'], $tile['gridHeight']]);
+		}
+	}//end testMyAppsIsOneRowOfSingleAppTiles()
+
+	/**
+	 * Only enabled apps get a tile; LaunchPad never does.
+	 *
+	 * @return void
+	 */
+	public function testMyAppsOnlyNamesEnabledApps(): void {
+		$enabled = ['files', 'deck', 'launchpad', 'notes'];
+		$apps = StartPageWidgetSeeds::myApps(isEnabled: static fn (string $id): bool => in_array($id, $enabled, true));
+
+		$this->assertSame(expected: ['files', 'deck', 'notes'], actual: $apps);
+		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [], appIds: $apps);
+		$this->assertSame(expected: ['files', 'deck', 'notes'], actual: array_values(array_filter(array_column(array_column($seeds, 'content'), 'appId'))));
+	}//end testMyAppsOnlyNamesEnabledApps()
 
 	/**
 	 * Every placement sits inside the 12 columns and none overlaps another.
@@ -115,8 +151,8 @@ class StartPageWidgetSeedsTest extends TestCase {
 	public function testWithoutBrandTilesTheRestStays(): void {
 		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [['widgetId' => 'files', 'tile' => null]]);
 
-		$this->assertCount(expectedCount: 13, haystack: $seeds);
-		$this->assertNotContains(needle: 'tile', haystack: array_column($seeds, 'widgetId'));
+		$this->assertCount(expectedCount: 18, haystack: $seeds);
+		$this->assertSame(expected: [], actual: array_filter(array_column($seeds, 'tile')));
 	}//end testWithoutBrandTilesTheRestStays()
 
 	/**

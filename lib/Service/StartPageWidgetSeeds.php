@@ -36,6 +36,8 @@ use OCP\IL10N;
  * The brand tiles are the default bundle's own tiles, so a change to their
  * look (REQ-DWB-007) reaches the start page as well.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) MyAppsTiles is a stateless helper of pure functions.
+ *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 final class StartPageWidgetSeeds {
@@ -47,21 +49,30 @@ final class StartPageWidgetSeeds {
 	public const SLUG = 'start';
 
 	/**
+	 * How many app tiles "My apps" places: one row in its six columns.
+	 *
+	 * @var int
+	 */
+	public const MY_APPS_COUNT = 6;
+
+	/**
 	 * The start page seeds on a 12-column grid, in sort order.
 	 *
 	 * @param IL10N                            $l10n       Translates the titles into the instance language.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's tile seeds (their `tile` set).
+	 * @param array<int, string>|null          $appIds     The apps of "My apps", null for {@see self::myApps()} without an enabled check.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public static function seeds(IL10N $l10n, array $brandTiles): array {
+	public static function seeds(IL10N $l10n, array $brandTiles, ?array $appIds=null): array {
+		$appIds ??= self::myApps();
 		$seeds = array_merge(
 			self::today(l10n: $l10n),
 			self::workingDay(l10n: $l10n),
 			self::newsAndColleagues(l10n: $l10n),
-			self::apps(l10n: $l10n, brandTiles: $brandTiles)
+			self::apps(l10n: $l10n, brandTiles: $brandTiles, appIds: $appIds)
 		);
 		foreach (array_keys($seeds) as $order) {
 			$seeds[$order]['sortOrder'] = $order;
@@ -160,28 +171,36 @@ final class StartPageWidgetSeeds {
 	}//end newsAndColleagues()
 
 	/**
-	 * The app tiles beside the organisation's brand tiles.
+	 * The apps "My apps" gives a tile: the default apps, at most one row.
+	 *
+	 * @param callable(string): bool|null $isEnabled Whether an app is enabled, null to take every app.
+	 *
+	 * @return array<int, string> The app ids.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	public static function myApps(?callable $isEnabled=null): array {
+		return MyAppsTiles::appIds(pinned: [], exclude: [], limit: self::MY_APPS_COUNT, isEnabled: $isEnabled);
+	}//end myApps()
+
+	/**
+	 * The app tiles beside the organisation's brand tiles: one row of square
+	 * App or link tiles, each its own widget (board LpVandaag).
 	 *
 	 * @param IL10N                            $l10n       Translates the titles.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
+	 * @param array<int, string>               $appIds     The apps of "My apps".
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function apps(IL10N $l10n, array $brandTiles): array {
-		$seeds = [
-			self::heading(grid: [0, 19, 6, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app')),
-			self::heading(grid: [6, 19, 6, 1], title: $l10n->t('Working together'), description: $l10n->t('The organisation\'s tiles')),
-			// Layout-widgets-replace-multi-tile D3: "My apps" is a well of each viewer's apps.
-			self::widget(type: 'container', grid: [0, 20, 6, 4], content: [
-				'placements' => [],
-				'appList' => [
-					'pinned' => [],
-					'exclude' => ['launchpad'],
-					'mostUsedLimit' => 6,
-					'showFilter' => false,
-				],
-			]),
-		];
+	private static function apps(IL10N $l10n, array $brandTiles, array $appIds): array {
+		$seeds = array_merge(
+			[
+				self::heading(grid: [0, 19, 6, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app')),
+				self::heading(grid: [6, 19, 6, 1], title: $l10n->t('Working together'), description: $l10n->t('The organisation\'s tiles')),
+			],
+			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 20)
+		);
 
 		$column = 6;
 		foreach ($brandTiles as $brand) {

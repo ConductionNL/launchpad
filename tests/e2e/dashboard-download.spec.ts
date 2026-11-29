@@ -21,6 +21,7 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { setTitleWidget } from './support/dashboardFixture.ts'
 import { downloadFromMore } from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
@@ -63,6 +64,8 @@ async function recordPrints(page: Page): Promise<void> {
 test.beforeAll(async () => {
 	admin = await adminContext()
 	const seeded = await seedDashboardWithWidget(admin, NAME)
+	// What the reader may do is the title widget's subline in description mode (REQ-TTL-005).
+	await setTitleWidget(admin, seeded.id, { subline: 'description' })
 	await publishForRecipients(admin, seeded.id)
 	reader = await createPrincipal(admin, 'pieter')
 	await shareWith(admin, seeded.id, reader.username, 'view_only')
@@ -91,9 +94,8 @@ test('a view-only reader downloads the dashboard from More, and nothing is sent 
 			}
 		})
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		const header = page.getByTestId('dashboard-page-header')
-		await expect(header.locator('h1')).toHaveText(NAME, { timeout: 30_000 })
-		await expect(header).toContainText('view only')
+		await expect(page.locator('h1:not(.hidden-visually)')).toHaveText(NAME, { timeout: 30_000 })
+		await expect(page.getByTestId('title-widget-subline')).toContainText('view only')
 
 		await downloadFromMore(page)
 
@@ -112,9 +114,10 @@ test('the printed page leaves out the top bar and the More menu', async ({ brows
 	try {
 		await page.goto(`${APP}/${dashboard!.slug}`)
 		const header = page.getByTestId('dashboard-page-header')
-		await expect(header.locator('h1')).toHaveText(NAME, { timeout: 30_000 })
+		const title = page.locator('h1:not(.hidden-visually)')
+		await expect(title).toHaveText(NAME, { timeout: 30_000 })
 		await page.emulateMedia({ media: 'print' })
-		await expect(header.locator('h1')).toBeVisible()
+		await expect(title).toBeVisible()
 		await expect(header.getByTestId('dashboard-download')).toHaveCount(0)
 		await expect(page.getByTestId('launchpad-more-menu')).toBeHidden()
 		await expect(page.locator('#header')).toBeHidden()

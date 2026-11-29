@@ -23,6 +23,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { installBundleOverride } from './support/bundleOverride.ts'
 import { publishForRecipients } from './support/principals.ts'
 
 const ADMIN = {
@@ -167,6 +168,7 @@ test('a reader opens a news item and likes and comments on it in its view, which
 
 	const { context, page } = await loginAs(browser, member!.username, member!.password)
 	try {
+		await installBundleOverride(context)
 		await page.goto('/index.php/apps/launchpad/')
 		const card = page.locator('[data-test="announcement-card"]').filter({ hasText: title })
 		await expect(card).toBeVisible({ timeout: 30_000 })

@@ -1,6 +1,16 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Vast",
+    "Configure" : "Instellen",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Vaste widget: elk dashboard heeft precies één titel. Hij kan niet weg en niet dubbel.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "De titel hoort bij het dashboard. Verplaatsen en vergroten kan, verwijderen en dupliceren niet.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "De titel is de naam van het dashboard, in de taal van de lezer. Je wijzigt hem onder Dashboardinstellingen.",
+    "Under the title" : "Onder de titel",
+    "Greeting, date and week" : "Begroeting, datum en week",
+    "Description, kind of dashboard and last change" : "Beschrijving, soort dashboard en laatste wijziging",
+    "Greeting with first name" : "Begroeting met voornaam",
+    "Week number" : "Weeknummer",
     "Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first." : "Elke Nextcloud-groep kan een of meer groepsdashboards hebben. Zit iemand in meer groepen, dan bepaalt de volgorde op het tabblad Delen welk dashboard als eerste opent.",
     "Search group" : "Groep zoeken",
     "No group matches this search." : "Geen groep past bij deze zoekopdracht.",

@@ -45,6 +45,7 @@
 import { dashboardWidgetRegistry } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { isContentLinkTile } from './linkTileFields.js'
+import { readerText } from './readerLanguage.js'
 
 /**
  * Resolve the human-readable title of a widget placement.
@@ -92,13 +93,13 @@ export function resolveWidgetTitle(placement, availableWidgets) {
  */
 function ownTitle(placement) {
 	if (placement.tileType === 'custom') {
-		return placement.tileTitle || t('launchpad', 'Tile')
+		return readerText(placement.tileTitle) || t('launchpad', 'Tile')
 	}
 	// REQ-TILE-PLACEMENT: a link tile made with the form keeps its title in content.
 	if (isContentLinkTile(placement)) {
-		return placement.content?.title || t('launchpad', 'Tile')
+		return readerText(placement.content?.title) || t('launchpad', 'Tile')
 	}
-	return placement.customTitle || null
+	return readerText(placement.customTitle) || null
 }
 
 /**

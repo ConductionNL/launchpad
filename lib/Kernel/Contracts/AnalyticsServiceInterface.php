@@ -84,6 +84,18 @@ interface AnalyticsServiceInterface {
 	public function getRetentionDays(): int;
 
 	/**
+	 * Store a retention window in days, clamped to the legal bounds
+	 * (REQ-ANLT-009).
+	 *
+	 * @param int $days The proposed retention window.
+	 *
+	 * @return int The clamped value that was stored.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	public function setRetentionDays(int $days): int;
+
+	/**
 	 * Record a view event for `$dashboardUuid` by `$userId`
 	 * (REQ-ANLT-002, REQ-ANLT-003, REQ-ANLT-004, REQ-ANLT-005).
 	 *

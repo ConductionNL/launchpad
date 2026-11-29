@@ -104,7 +104,7 @@ class VersionAndViewMapperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
 	 */
 	public function testPruneKeepsThePublishedAndScheduledVersions(): void {
 		$recorder = new QueryRecorder($this);

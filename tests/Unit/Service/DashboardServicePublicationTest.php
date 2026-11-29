@@ -516,7 +516,7 @@ class DashboardServicePublicationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function testThePublicationServiceMovesThePointers(): void {
 		$dashboard = $this->makeDraftDashboard(userId: 'alice');
@@ -550,7 +550,7 @@ class DashboardServicePublicationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function testCancellingWithoutThePublicationService(): void {
 		$dashboard = $this->makeDraftDashboard(userId: 'alice');

@@ -1700,7 +1700,7 @@ export default {
 		 * change the dashboard (REQ-VERSUI-001); the server checks again.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 		 */
 		canViewVersions() {
 			return this.canManagePublication
@@ -1761,7 +1761,7 @@ export default {
 		 * The version colleagues see, for the version bar.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		publishedVersionOfActive() {
 			return publicationState(this.activeDashboard).published
@@ -1771,7 +1771,7 @@ export default {
 		 * "Version 12 of 15 · read-only" under the title while a version is shown.
 		 *
 		 * @return {string} The line, or empty.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		viewedVersionLabel() {
 			if (this.viewedVersion === null) {
@@ -1788,7 +1788,7 @@ export default {
 		 * the draft bar and the Publication tab then take over the note.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		isLegacyPublication() {
 			return publicationState(this.activeDashboard).legacy
@@ -1999,7 +1999,7 @@ export default {
 		 * Another dashboard ends the view of a version (REQ-VERSUI-006).
 		 *
 		 * @param {string|undefined} uuid The active dashboard's uuid.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		'activeDashboard.uuid': function(uuid) {
 			if (this.viewedVersion !== null && this.viewedVersion.dashboardUuid !== uuid) {
@@ -2925,7 +2925,7 @@ export default {
 		 * @param {{publish?: boolean}} [options] Whether to publish as well.
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		async onSaveEdit(options) {
 			if (this.savingDraft) {
@@ -3821,7 +3821,7 @@ export default {
 		 *
 		 * @param {number} versionNumber The version.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		async viewVersion(versionNumber) {
 			const uuid = this.activeDashboard?.uuid
@@ -3851,7 +3851,7 @@ export default {
 		 * @param {string} uuid The dashboard.
 		 * @param {number} versionNumber The version.
 		 * @return {Promise<{version: object, placements: Array<object>, newest: number}|null>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		async loadVersionForView(uuid, versionNumber) {
 			try {
@@ -3876,7 +3876,7 @@ export default {
 		/**
 		 * Back to the current version: nothing is written.
 		 *
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		backToCurrentVersion() {
 			this.viewedVersion = null
@@ -3888,7 +3888,7 @@ export default {
 		 * Restore the shown version as a draft, then show the current version.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		async restoreViewedVersion() {
 			const viewed = this.viewedVersion
@@ -3915,7 +3915,7 @@ export default {
 		 * Put `?version=` in the address, or take it out, without a new history entry.
 		 *
 		 * @param {number|null} versionNumber The version, or null.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		writeVersionToAddress(versionNumber) {
 			const url = new URL(window.location.href)
@@ -3932,7 +3932,7 @@ export default {
 		 * on the Publication tab.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		openPublicationTab() {
 			this.configModalMode = 'edit'
@@ -3944,7 +3944,7 @@ export default {
 		 * The draft bar's Publish now: the draft becomes the published version.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		async onDraftPublish() {
 			const uuid = this.activeDashboard?.uuid

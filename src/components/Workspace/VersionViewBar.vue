@@ -46,7 +46,7 @@ import { versionDay, versionMoment } from '../../utils/publication.js'
 /**
  * VersionViewBar: says which version the page shows and what colleagues see.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
  */
 export default {
 	name: 'VersionViewBar',
@@ -68,7 +68,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The bold first sentence.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		lead() {
 			return t('launchpad', 'You are viewing the version of {when} by {name}.', {
@@ -79,7 +79,7 @@ export default {
 
 		/**
 		 * @return {string} Who sees this view and what colleagues see.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 		 */
 		detail() {
 			if (!this.published) {

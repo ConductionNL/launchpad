@@ -121,7 +121,7 @@ class DashboardVersionMapper extends QBMapper {
 	 *
 	 * @throws DoesNotExistException When the row does not exist.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function findById(int $id): DashboardVersion {
 		return $this->findEntity(query: $this->selectWhere(match: ['id' => $id]));
@@ -200,7 +200,7 @@ class DashboardVersionMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows deleted.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
 	 */
 	public function pruneOldVersions(
 		string $dashboardUuid,
@@ -262,7 +262,7 @@ class DashboardVersionMapper extends QBMapper {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
 	 */
 	private function countProtectedBelow(string $dashboardUuid, ?int $cutoff, array $protectedIds): int {
 		if ($cutoff === null || $protectedIds === []) {

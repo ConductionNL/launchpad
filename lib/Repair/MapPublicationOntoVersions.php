@@ -57,7 +57,7 @@ use Throwable;
  * Nothing is deleted; the old columns keep the old state until a later
  * migration drops them.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
  */
 class MapPublicationOntoVersions implements IRepairStep {
 
@@ -86,7 +86,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -101,7 +101,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
@@ -145,7 +145,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	public function mapDashboard(Dashboard $dashboard): void {
 		$uuid = (string)$dashboard->getUuid();
@@ -200,7 +200,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 *
 	 * @return DashboardVersion|null The version, or null when it has none.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	private function newestVersion(string $uuid): ?DashboardVersion {
 		$rows = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: $uuid, limit: 1);
@@ -218,7 +218,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 *
 	 * @throws RuntimeException When there is no database to read.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	private function dashboardIds(): array {
 		$db = $this->stores->db;

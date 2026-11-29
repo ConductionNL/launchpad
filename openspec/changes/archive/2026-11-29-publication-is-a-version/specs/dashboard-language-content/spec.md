@@ -27,3 +27,5 @@ publication, one draft and one published version cover every language.
 - **GIVEN** "Intranet" is published and Femke renames the Dutch variant in the Languages tab and saves
 - **WHEN** Jan opens it before she publishes
 - **THEN** he sees the published Dutch name, and the new name after she publishes
+
+@e2e exclude a reader page in another language needs a second dashboard language set up through the language tabs; pinned by PHPUnit on PlacementReader::languagesForViewer and DashboardPayloads

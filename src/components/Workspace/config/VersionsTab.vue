@@ -381,7 +381,7 @@ export default {
 		/**
 		 * @param {object} version A version row.
 		 * @return {'published'|'draft'|'scheduled'|'history'} Its state.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 		 */
 		stateOf(version) {
 			return versionState(version, this.dashboard, this.currentNumber)
@@ -390,7 +390,7 @@ export default {
 		/**
 		 * @param {object} version A version row.
 		 * @return {string} When a scheduled draft goes live, or empty.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 		 */
 		goesLive(version) {
 			if (this.stateOf(version) !== 'scheduled') {

@@ -84,7 +84,7 @@ class DashboardApiControllerScheduleTest extends TestCase {
 	/**
 	 * publication-is-a-version REQ-PUB-004: DELETE on the schedule cancels it.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function testCancellingTheSchedule(): void {
 		$dashboard = new Dashboard();
@@ -104,7 +104,7 @@ class DashboardApiControllerScheduleTest extends TestCase {
 	/**
 	 * publication-is-a-version REQ-PUB-005: a member who may not publish gets 403; a past take-down 400.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function testPublishRefusals(): void {
 		$this->dashboardService = $this->createMock(DashboardService::class);

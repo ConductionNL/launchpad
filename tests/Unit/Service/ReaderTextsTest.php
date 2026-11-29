@@ -111,7 +111,7 @@ class ReaderTextsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function testAReaderReadsThePublishedLanguages(): void {
 		$languages = $this->createMock(originalClassName: DashboardLanguages::class);

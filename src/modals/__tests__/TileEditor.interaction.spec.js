@@ -20,11 +20,11 @@ vi.mock('../../services/healthPingClient.js', () => ({
 }))
 
 const stubs = {
-	NcModal: {
-		name: 'NcModal',
-		props: ['show', 'name'],
-		emits: ['close', 'update:show'],
-		template: '<div class="nc-modal-stub"><slot /></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
@@ -66,8 +66,8 @@ function button(wrapper, text) {
 
 describe('TileEditor form bindings', () => {
 	it('titles the editor by whether a tile is being edited', () => {
-		expect(mountEditor().find('h2').text()).toBe('Set up widget: App or link tile')
-		expect(mountEditor({ id: 1, title: 'Files' }).find('h2').text()).toBe('Set up widget: App or link tile')
+		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
+		expect(mountEditor({ id: 1, title: 'Files' }).findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
 	})
 
 	it('writes the title and URL fields back and shows the title in the preview', async () => {
@@ -151,13 +151,13 @@ describe('TileEditor actions', () => {
 
 	it('forwards the modal closing as close, and ignores it opening', async () => {
 		const wrapper = mountEditor()
-		const modal = wrapper.findComponent({ name: 'NcModal' })
+		const modal = wrapper.findComponent({ name: 'CnDialog' })
 
-		modal.vm.$emit('update:show', true)
+		modal.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toBeUndefined()
 
-		modal.vm.$emit('update:show', false)
-		modal.vm.$emit('close')
+		modal.vm.$emit('update:open', false)
+		modal.vm.$emit('closing')
 		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(modal.props('name')).toBe('Set up widget: App or link tile')
 	})

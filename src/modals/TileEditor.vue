@@ -11,22 +11,16 @@
 	     renders empty and never writes back. Use `v-model` throughout. -->
 	<!-- add-widget-dialog-with-miniatures REQ-WDG-040: embedded, the form is
 	     drawn inside the Add widget dialog instead of a dialog of its own. -->
+	<!-- REVIEW-LAUNCHPAD 37 (dialog-shell 3.3): on its own the form runs in
+	     the dialog shell (CnDialog, the board's 640px form width), with
+	     "<group> · <dashboard>" as the kicker above the title and Delete
+	     tile, Cancel and Save as the footer. Embedded, a plain block draws
+	     the same footer under the form. -->
 	<component
-		:is="embedded ? 'div' : 'NcModal'"
-		v-bind="frameProps"
-		@close="$emit('close')">
+		:is="embedded ? 'TileEditorBlock' : 'CnDialog'"
+		v-bind="frameProps">
 		<!-- tile-form-board-sync REQ-TILE-040: one 640 px form, in the board's order. -->
 		<div class="tile-editor">
-			<template v-if="!embedded">
-				<!-- Board LpWidgetInstellen: the kicker above a left-aligned title. -->
-				<p class="tile-editor__where" data-testid="tile-editor-where">
-					{{ whereLine }}
-				</p>
-				<h2 class="tile-editor__heading" data-testid="tile-editor-heading">
-					{{ heading }}
-				</h2>
-			</template>
-
 			<div class="tile-editor__form">
 				<!-- app-link-tile-widget REQ-APPTILE-004: first the choice. A
 				     placed tile keeps its mode. -->
@@ -580,36 +574,38 @@
 					</aside>
 				</div>
 
-				<div class="tile-editor__actions">
-					<NcButton v-if="tile" variant="error" @click="$emit('delete')">
-						{{ t('launchpad', 'Delete tile') }}
-					</NcButton>
-					<span v-else />
-					<div class="tile-editor__actions-right">
-						<NcButton @click="$emit('close')">
-							{{ t('launchpad', 'Cancel') }}
-						</NcButton>
-						<NcButton
-							variant="primary"
-							data-testid="tile-editor-save"
-							:disabled="isAppMode && !tile && chosenApps.length === 0"
-							@click="saveTile">
-							{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
-						</NcButton>
-					</div>
-				</div>
 			</div>
 		</div>
+		<template #actions>
+			<div class="tile-editor__actions">
+				<NcButton v-if="tile" variant="error" @click="$emit('delete')">
+					{{ t('launchpad', 'Delete tile') }}
+				</NcButton>
+				<span v-else />
+				<div class="tile-editor__actions-right">
+					<NcButton data-cn-dialog-cancel @click="$emit('close')">
+						{{ t('launchpad', 'Cancel') }}
+					</NcButton>
+					<NcButton
+						variant="primary"
+						data-testid="tile-editor-save"
+						:disabled="isAppMode && !tile && chosenApps.length === 0"
+						@click="saveTile">
+						{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
+					</NcButton>
+				</div>
+			</div>
+		</template>
 	</component>
 </template>
 
 <script>
 import {
+	CnDialog,
 	CnIconBrowser,
 	isCustomIconUrl,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcModal,
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
@@ -618,6 +614,7 @@ import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
+import TileEditorBlock from '../components/TileEditorBlock.vue'
 import { FLAG_PROP, LIST_PROP, NULLABLE_OBJECT_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { fetchHealthPingBadge, validateHealthPingConfig } from '../services/healthPingClient.js'
 import { ICON_CATALOGUE, loadIconCatalogue, normaliseIconValue } from '../services/iconCatalogue.js'
@@ -658,7 +655,8 @@ export default {
 	name: 'TileEditor',
 
 	components: {
-		NcModal,
+		CnDialog,
+		TileEditorBlock,
 		NcButton,
 		NcTextField,
 			NcCheckboxRadioSwitch,
@@ -1136,12 +1134,18 @@ export default {
 				return { class: 'tile-editor-embedded', 'data-testid': 'tile-editor-embedded' }
 			}
 			return {
-				show: this.isOpen,
-				class: 'launchpad-modal tile-editor-modal',
+				open: this.isOpen,
 				name: this.heading,
+				kicker: this.whereLine,
 				size: 'large',
-				'onUpdate:show': (value) => {
+				class: 'tile-editor-modal',
+				'data-testid': 'tile-editor-dialog',
+				'onUpdate:open': (value) => {
 					this.isOpen = value
+				},
+
+				onClosing: () => {
+					this.$emit('close')
 				},
 			}
 		},
@@ -1739,8 +1743,11 @@ export default {
 	background: var(--color-warning-hover, var(--color-background-hover));
 }
 
-/* Boards LpTegelToevoegen / LpTegelBewerken: fields left, Appearance right. */
+/* Boards LpTegelToevoegen / LpTegelBewerken: fields left, Appearance right,
+   1000px wide. The shell's board look sizes its frame from --cn-dialog-width,
+   so the frame takes the board width through that variable too. */
 .tile-editor-modal :deep(.modal-container) {
+	--cn-dialog-width: 1000px;
 	width: 1000px;
 	max-width: calc(100vw - 32px);
 }
@@ -1811,19 +1818,23 @@ export default {
 }
 
 .tile-editor {
-	padding: 20px;
 	box-sizing: border-box;
 }
 
-.tile-editor__heading {
-	margin: 0 0 16px !important;
-	text-align: start;
+/* Inside Add widget the form has no dialog body around it. */
+.tile-editor-embedded .tile-editor {
+	padding: 20px;
 }
 
-.tile-editor__where {
-	margin: 0 0 2px;
-	color: var(--color-text-maxcontrast);
-	text-align: start;
+/* Embedded under the form: the rule and room the dialog's footer would give. */
+.tile-editor-embedded .tile-editor__actions {
+	margin-top: 20px;
+	padding-top: 20px;
+}
+
+/* In the dialog's footer, the row spans it: Delete left, Cancel and Save right. */
+.tile-editor-modal .tile-editor__actions {
+	flex: 1 1 auto;
 }
 
 .tile-editor__label {
@@ -2024,8 +2035,6 @@ export default {
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
-	margin-top: 20px;
-	padding-top: 20px;
 }
 
 .tile-editor__actions-right {

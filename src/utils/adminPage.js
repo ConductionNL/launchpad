@@ -35,8 +35,8 @@ export const ADMIN_TABS = [
 	'sharing',
 	'org-navigation',
 	'kiosk',
-	'versioning-audit',
-	'operations',
+	'versions-analytics',
+	'controls',
 	'demo-data',
 	'group-dashboards',
 	'detail-fields',
@@ -53,7 +53,18 @@ export const FOLDED_ADMIN_TABS = Object.freeze({
 	embeds: 'general',
 	'search-shortcuts': 'general',
 	communities: 'group-dashboards',
-	'app-catalogue': 'operations',
+	'app-catalogue': 'controls',
+})
+
+/**
+ * Former tab ids, and the tab each now is: `#versioning-audit` and
+ * `#operations` keep opening Versions and analytics and Controls.
+ *
+ * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+ */
+export const RENAMED_ADMIN_TABS = Object.freeze({
+	'versioning-audit': 'versions-analytics',
+	operations: 'controls',
 })
 
 /**
@@ -67,6 +78,9 @@ export const FOLDED_ADMIN_TABS = Object.freeze({
 export function adminTab(tab) {
 	if (ADMIN_TABS.includes(tab)) {
 		return tab
+	}
+	if (Object.hasOwn(RENAMED_ADMIN_TABS, tab ?? '')) {
+		return RENAMED_ADMIN_TABS[tab]
 	}
 	return Object.hasOwn(FOLDED_ADMIN_TABS, tab ?? '') ? FOLDED_ADMIN_TABS[tab] : DEFAULT_ADMIN_TAB
 }
@@ -91,6 +105,24 @@ export function parseAdminFragment(hash) {
 		section = rest
 	}
 	return { tab: adminTab(name), section }
+}
+
+/**
+ * The fragment under the tab's current name: `#operations` becomes
+ * `#controls`, `#versioning-audit/section-x` becomes
+ * `#versions-analytics/section-x`; any other fragment stays as it is.
+ *
+ * @param {string} [hash] The fragment, with or without its `#`.
+ * @return {string} The fragment with its `#`, or '' for none.
+ * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+ */
+export function renamedAdminFragment(hash) {
+	const [name, ...rest] = String(hash ?? '').replace(/^#/, '').split('/')
+	if (name === '') {
+		return ''
+	}
+	const current = Object.hasOwn(RENAMED_ADMIN_TABS, name) ? RENAMED_ADMIN_TABS[name] : name
+	return `#${[current, ...rest].join('/')}`
 }
 
 /**

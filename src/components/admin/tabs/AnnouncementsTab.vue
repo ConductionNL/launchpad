@@ -5,12 +5,12 @@
 
 <template>
 	<div class="announcements-tab" data-testid="announcements-tab">
-		<!-- The form section replaces the list while one announcement is
-		     written or edited (board LpAankondiging). -->
-		<AnnouncementEditorModal
+		<!-- Board LpAankondigingBewerken (REQ-ANN-006): New announcement and
+		     Edit open the form in the dialog shell over the list, which stays
+		     as it is. -->
+		<AnnouncementDialog
 			v-if="editing"
 			:key="editing.uuid || 'new'"
-			inline
 			:announcement="editing.uuid ? editing : null"
 			@close="closeForm"
 			@published="onSaved"
@@ -18,7 +18,7 @@
 			@delete="removeFromForm" />
 
 		<CnSettingsSection
-			v-else-if="receiptsOf"
+			v-if="receiptsOf"
 			:name="t('launchpad', 'Seen and confirmed: {title}', { title: receiptsOf.title })"
 			:description="receiptsIntro"
 			data-testid="admin-announcement-receipts">
@@ -146,7 +146,7 @@
 		<!-- REQ-ACK-008: the widgets that ask readers to confirm, each opening
 		     its read confirmations (REQ-ACK-010). -->
 		<CnSettingsSection
-			v-if="!editing && !receiptsOf"
+			v-if="!receiptsOf"
 			:name="t('launchpad', 'Widgets that ask for confirmation')"
 			:description="t('launchpad', 'Widgets on dashboards that ask their readers to confirm they have read them.')"
 			data-testid="admin-acknowledged-widgets">
@@ -224,8 +224,8 @@
 import { CnConfirmDialog, CnSettingsSection } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
+import AnnouncementDialog from '../../../dialogs/AnnouncementDialog.vue'
 import AcknowledgementReportModal from '../../../modals/AcknowledgementReportModal.vue'
-import AnnouncementEditorModal from '../../../modals/AnnouncementEditorModal.vue'
 import AnnouncementReceipts from './AnnouncementReceipts.vue'
 import { announcementsApi } from '../../../services/announcementsApi.js'
 import { logger } from '../../../utils/logger.js'
@@ -302,7 +302,7 @@ export default {
 
 	components: {
 		AcknowledgementReportModal,
-		AnnouncementEditorModal,
+		AnnouncementDialog,
 		AnnouncementReceipts,
 		CnConfirmDialog,
 		CnSettingsSection,

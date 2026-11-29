@@ -23,7 +23,7 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 const { default: TileEditor } = await import('../TileEditor.vue')
 
 const stubs = {
-	NcModal: { name: 'NcModal', props: ['show', 'name'], template: '<div><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
@@ -239,16 +239,16 @@ describe('TileEditor as the App or link tile form', () => {
 	it('draws the form without a dialog of its own when embedded', async () => {
 		const wrapper = mountEditor(null, { embedded: true })
 		expect(wrapper.find('[data-testid="tile-editor-embedded"]').exists()).toBe(true)
-		expect(wrapper.findComponent({ name: 'NcModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).exists()).toBe(false)
 		expect(wrapper.find('[data-testid="tile-mode"]').exists()).toBe(true)
 		await wrapper.findAll('button.button').find((b) => b.text() === 'Cancel').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
 	it('is a dialog of its own otherwise', () => {
-		const modal = mountEditor().findComponent({ name: 'NcModal' })
+		const modal = mountEditor().findComponent({ name: 'CnDialog' })
 		expect(modal.exists()).toBe(true)
-		modal.vm.$emit('update:show', false)
+		modal.vm.$emit('update:open', false)
 		expect(mountEditor().find('[data-testid="tile-editor-embedded"]').exists()).toBe(false)
 	})
 
@@ -263,8 +263,10 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(saveButton(wrapper).text()).toBe('Add tile')
 	})
 
-	it('leaves out its own heading when embedded', () => {
-		expect(mountEditor(null, { embedded: true }).find('.tile-editor__heading').exists()).toBe(false)
-		expect(mountEditor().find('.tile-editor__heading').exists()).toBe(true)
+	it('leaves out the dialog heading when embedded, and draws the footer under the form', () => {
+		const embedded = mountEditor(null, { embedded: true })
+		expect(embedded.find('h2').exists()).toBe(false)
+		expect(embedded.find('[data-testid="tile-editor-embedded"] .tile-editor__actions').exists()).toBe(true)
+		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
 	})
 })

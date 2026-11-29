@@ -9,10 +9,23 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       settings in nextcloud-vue and no `cn_edit` link remains on any Conduction admin settings page. Verify: Vitest on
       the tab list and fragment mapping; Playwright opens every fragment and asserts the tab, the `tabpanel` and the
       absence of the buildiq control.
+      (Part 1: nextcloud-vue ^2.259.0 and the shell's `tabInFragment` keep the open tab in the fragment, AdminRoot only
+      redirects former and renamed fragments; `#versions-analytics` and `#controls` are the tab ids, `#versioning-audit`
+      and `#operations` redirect in the page and in `AdminTabs::fragment()`; General's version card, banner and cards
+      render inside its own `tabpanel`. Left: the Organisation menu tab and `#org-navigation` (menu-widget lane), and
+      the buildiq square, which nextcloud-vue#2486 removes from every admin page and launchpad picks up with the next
+      library release. The shell writes the fragment with replaceState, so Back leaves the page instead of returning
+      to the previous tab.)
 - [ ] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
       `LpAankondiging` and `AnnouncementDialog.vue` in `src/dialogs/` with the preview, the footer and the fragment;
       General's cards unchanged. Verify: Vitest on the dialog (open from Edit and New, primary label per state,
       discard prompt); Playwright edits an announcement without the list changing.
+      (Part 1: `AnnouncementDialog.vue` in `src/dialogs/` is the form in the dialog shell (kicker Announcements, 960
+      px, form left and preview right, stacked under 760 px), opened over the list by New announcement and Edit; the
+      footer holds End now and Delete at the left for a stored one, Cancel and Save, Publish or Schedule at the right;
+      `#announcements/<uuid>` stays the address. Vitest on the primary label, the footer and the close; the e2e
+      end-now-and-delete spec asserts the dialog over the list, not run live. Left: the discard prompt, and the
+      Announcements tables as LpAankondiging draws them.)
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.

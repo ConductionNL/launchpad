@@ -99,6 +99,13 @@ const WORKSPACE_GRID = '.grid-stack'
 const PUBLIC_GRID = '.public-share-view__grid'
 const PUBLIC_WIDGET_TEXT = '.public-share-view__widget-text'
 
+/**
+ * A widget's text on the kiosk screen: in the layer on screen only, not in
+ * the next dashboard the player preloads hidden (REQ-KIOSK-004) nor in the
+ * one leaving during a transition (REQ-KIOSK-010).
+ */
+const ON_SCREEN_WIDGET_TEXT = `[data-testid="kiosk-layer-current"] ${PUBLIC_WIDGET_TEXT}`
+
 /** Words that would mean the screen is showing a technical error. */
 const TECHNICAL =
 	/exception|stack ?trace|traceback|fatal error|internal server error|\.php|\b500\b|undefined/i
@@ -117,8 +124,9 @@ type Playlist = {
 	name: string
 	token: string
 	url: string | null
-	entries: Array<{ dashboardUuid: string; dwellSeconds: number }>
+	entries: Array<{ dashboardUuid: string; dwellSeconds: number; title?: string | null }>
 	refreshSeconds: number
+	transition?: string
 	createdBy?: string
 	revokedAt: string | null
 }
@@ -382,7 +390,7 @@ async function freeze(page: Page): Promise<void> {
  * @return the heading.
  */
 function onScreen(page: Page): Locator {
-	return page.getByTestId('kiosk-dashboard').locator('h1')
+	return page.getByTestId('kiosk-layer-current').locator('h1')
 }
 
 /**
@@ -879,11 +887,13 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 		expect(body.name).toBe(name)
 		expect(body.token).toMatch(/^[A-Za-z0-9_-]{64}$/)
 		expect(body.createdBy).toBe(alice!.username)
+		// The entries name their dashboards, so no client shows a uuid.
 		expect(body.entries).toEqual([
-			{ dashboardUuid: a.uuid, dwellSeconds: 45 },
-			{ dashboardUuid: b.uuid, dwellSeconds: 90 },
+			{ dashboardUuid: a.uuid, dwellSeconds: 45, title: a.name },
+			{ dashboardUuid: b.uuid, dwellSeconds: 90, title: b.name },
 		])
 		expect(body.refreshSeconds).toBe(300)
+		expect(body.transition, 'a playlist without a transition fades').toBe('fade')
 		expect(body.revokedAt).toBeNull()
 
 		// A second playlist gets a different token: it is generated, not derived.
@@ -992,7 +1002,7 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 		)
 		expect(unchanged?.name).toBe(name)
 		expect(unchanged?.entries).toEqual([
-			{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+			{ dashboardUuid: a.uuid, dwellSeconds: 30, title: a.name },
 		])
 		expect(unchanged?.refreshSeconds).toBe(300)
 
@@ -1102,6 +1112,76 @@ test.describe('REQ-KIOSK-002 playlist management API', () => {
 	})
 })
 
+test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => {
+	// @e2e dashboard-kiosk-mode::an-unknown-transition-is-refused
+	test('POST with transition "wipe" is a 400 naming transition and creates nothing', async () => {
+		const a = await createDashboard(alice!.api, 'A')
+		const name = `Wipe ${stamp()}`
+		const res = await postPlaylist(alice!.api, {
+			name,
+			entries: [{ dashboardUuid: a.uuid, dwellSeconds: 30 }],
+			refreshSeconds: 300,
+			transition: 'wipe',
+		})
+		expect(res.status(), await res.text()).toBe(400)
+		expect(await res.text()).toContain('transition')
+		expect((await listPlaylists(alice!.api)).filter((p) => p.name === name)).toHaveLength(0)
+
+		// CONTROL: the same body with build is created with build.
+		const ok = await postPlaylist(alice!.api, {
+			name,
+			entries: [{ dashboardUuid: a.uuid, dwellSeconds: 30 }],
+			refreshSeconds: 300,
+			transition: 'build',
+		})
+		expect(ok.status(), await ok.text()).toBe(201)
+		expect((await ok.json()).transition).toBe('build')
+	})
+
+	// @e2e dashboard-kiosk-mode::update-reorders
+	test('PUT with the entries reversed stores the new order and keeps the transition', async () => {
+		const a = await createDashboard(alice!.api, 'A')
+		const b = await createDashboard(alice!.api, 'B')
+		const res = await postPlaylist(alice!.api, {
+			name: `Order ${stamp()}`,
+			entries: [
+				{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+			],
+			refreshSeconds: 300,
+			transition: 'scroll',
+		})
+		expect(res.status(), await res.text()).toBe(201)
+		const playlist: Playlist = await res.json()
+
+		const put = await alice!.api.put(`${PLAYLISTS}/${playlist.id}`, {
+			data: {
+				name: playlist.name,
+				entries: [
+					{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+					{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				],
+				refreshSeconds: 300,
+			},
+		})
+		expect(put.status(), await put.text()).toBe(200)
+		const listed = (await listPlaylists(alice!.api)).find((p) => p.id === playlist.id)
+		expect(listed?.entries.map((e) => e.dashboardUuid)).toEqual([b.uuid, a.uuid])
+		expect(listed?.transition, 'no transition in the PUT keeps the stored one').toBe('scroll')
+
+		// The screen plays B first.
+		const anon = await anonymousApi()
+		try {
+			const screen = await kioskJson(anon, playlist.token)
+			expect(screen.status()).toBe(200)
+			const rendered = await screen.json()
+			expect(rendered.entries.map((e: { dashboard: { uuid: string } }) => e.dashboard.uuid)).toEqual([b.uuid, a.uuid])
+		} finally {
+			await anon.dispose()
+		}
+	})
+})
+
 test.describe('REQ-KIOSK-003 public playlist render', () => {
 	// @e2e dashboard-kiosk-mode::render-a-valid-playlist-token
 	test('an anonymous client gets the descriptor and read-only payload, and the screen rotates 45 s / 90 s and loops', async ({
@@ -1139,7 +1219,7 @@ test.describe('REQ-KIOSK-003 public playlist render', () => {
 		const { context, page } = await openPlayer(browser, playlist.token)
 		try {
 			await expect(onScreen(page)).toHaveText(a.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			await after(page, 40_000, a)
 			await after(page, 10_000, b) // 50 s
 			await after(page, 80_000, b) // 130 s
@@ -1259,17 +1339,17 @@ test.describe('REQ-KIOSK-004 in-place refresh', () => {
 					marker
 			}, RUN)
 			const before = a.text
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(before)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(before)
 			const readsBefore = reads.length
 
 			await setWidgetText(alice!.api, a, `refreshed ${stamp()}`)
 
 			// CONTROL: not yet refreshed before the interval.
 			await page.clock.runFor(280_000)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(before)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(before)
 
 			await page.clock.runFor(25_000)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			expect(reads.length).toBeGreaterThan(readsBefore)
 
 			expect(navigations, 'no navigation or reload').toBe(0)
@@ -1326,9 +1406,105 @@ test.describe('REQ-KIOSK-004 in-place refresh', () => {
 
 			await page.clock.runFor(5_000)
 			await expect(onScreen(page)).toHaveText(b.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(b.text)
 			await expect(page.locator('.kiosk-player__message')).toHaveCount(0)
 			await expect(page.locator('.loading-icon')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+})
+
+test.describe('REQ-KIOSK-004/010 the preloaded next dashboard and the transition', () => {
+	/**
+	 * A two-entry playlist of alice's with the given transition.
+	 *
+	 * @param label a word for the names.
+	 * @param transition the playlist's transition.
+	 * @return the dashboards and the playlist.
+	 */
+	async function twoEntryPlaylist(label: string, transition: string) {
+		const a = await createDashboard(alice!.api, `${label} A`)
+		const b = await createDashboard(alice!.api, `${label} B`)
+		const res = await postPlaylist(alice!.api, {
+			name: `${label} ${stamp()}`,
+			entries: [
+				{ dashboardUuid: a.uuid, dwellSeconds: 30 },
+				{ dashboardUuid: b.uuid, dwellSeconds: 30 },
+			],
+			refreshSeconds: 3600,
+			transition,
+		})
+		expect(res.status(), await res.text()).toBe(201)
+		return { a, b, playlist: (await res.json()) as Playlist }
+	}
+
+	// @e2e kiosk-playlist-transitions::the-next-dashboard-is-preloaded
+	test('B is mounted hidden before its turn and appears complete at the switch, with no loading state', async ({
+		browser,
+	}) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Preload', 'fade')
+		const { context, page } = await openPlayer(browser, playlist.token)
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			const preload = page.getByTestId('kiosk-layer-preload')
+			await expect(preload).toHaveCount(0)
+
+			// About 5 s before the switch B is read and mounted, hidden and inert.
+			await page.clock.runFor(27_000)
+			await expect(preload).toHaveCount(1)
+			await expect(preload).toBeHidden()
+			await expect(preload).toHaveAttribute('inert', /.*/)
+			await expect(preload.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await preload.evaluate((el) => {
+				el.dataset.e2ePreloaded = 'yes'
+			})
+			await expect(onScreen(page)).toHaveText(a.name)
+
+			await page.clock.runFor(3_000)
+			const current = page.getByTestId('kiosk-layer-current')
+			await expect(onScreen(page)).toHaveText(b.name)
+			await expect(current, 'the preloaded layer itself came in').toHaveAttribute('data-e2e-preloaded', 'yes')
+			await expect(current.locator(PUBLIC_WIDGET_TEXT)).toHaveText(b.text)
+			await expect(current.locator('.loading-icon')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboard-kiosk-mode::reduced-motion-is-instant
+	test('under prefers-reduced-motion a build switch is instant: nothing leaves on top', async ({
+		browser,
+	}) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Still', 'build')
+		const { context, page } = await openPlayer(browser, playlist.token, {
+			before: (p) => p.emulateMedia({ reducedMotion: 'reduce' }),
+		})
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			await page.clock.runFor(30_000)
+			await expect(onScreen(page)).toHaveText(b.name)
+			await expect(page.getByTestId('kiosk-layer-outgoing')).toHaveCount(0)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboard-kiosk-mode::build-staggers-the-widgets
+	test('build fades A out and B in and is done within 3 s', async ({ browser }) => {
+		const { a, b, playlist } = await twoEntryPlaylist('Build', 'build')
+		const { context, page } = await openPlayer(browser, playlist.token)
+		try {
+			await expect(onScreen(page)).toHaveText(a.name)
+			await page.clock.runFor(30_000)
+			await expect(onScreen(page)).toHaveText(b.name)
+			const outgoing = page.getByTestId('kiosk-layer-outgoing')
+			await expect(outgoing).toHaveClass(/kiosk-player__layer--build-out/)
+			await expect(page.getByTestId('kiosk-layer-current')).toHaveClass(/kiosk-player__layer--build-in/)
+			await page.clock.runFor(3_000)
+			await expect(outgoing).toHaveCount(0)
+			await expect(page.getByTestId('kiosk-layer-current')).not.toHaveClass(/build-in/)
 		} finally {
 			await context.close()
 		}
@@ -1428,7 +1604,7 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 			await expect.poll(() => reads.length).toBeGreaterThan(1)
 
 			await expect(onScreen(page), 'the last content stays').toHaveText(a.name)
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 			const indicator = page.getByRole('status')
 			await expect(indicator, 'a reconnect indicator shows').toBeVisible()
 			const box = await indicator.boundingBox()
@@ -1503,7 +1679,7 @@ test.describe('REQ-KIOSK-005 unattended resilience', () => {
 			await page.unroute(`**/kiosk/${playlist.token}`)
 			await page.clock.runFor(35_000)
 			await expect(onScreen(page)).toHaveText(a.name, { timeout: 15_000 })
-			await expect(page.locator(PUBLIC_WIDGET_TEXT)).toHaveText(a.text)
+			await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(a.text)
 		} finally {
 			await context.close()
 		}
@@ -1604,7 +1780,13 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await expect(rows).toHaveCount(2)
 		await chooseDashboard(page, rows.nth(1), kantine)
 		await rows.nth(1).getByTestId('kiosk-dwell').fill('20')
-		await dialog.getByTestId('kiosk-refresh').fill('300')
+		// Page refresh is a select that starts at every 5 minutes; Build is a card.
+		await expect(dialog.getByTestId('kiosk-refresh')).toContainText('Every 5 minutes')
+		// The card is a label around a visually hidden radio (ChoiceCards): click the card, as a user does.
+		const build = dialog.getByRole('radio', { name: /Build/ })
+		await dialog.locator('label', { has: page.getByRole('radio', { name: /Build/ }) }).click()
+		await expect(build).toBeChecked()
+		await expect(dialog.getByTestId('kiosk-round')).toHaveText('One round takes 50 seconds')
 		await expect(dialog.getByTestId('kiosk-problem')).toHaveCount(0)
 
 		const posted = page.waitForResponse(
@@ -1618,15 +1800,21 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		const created: Playlist = await response.json()
 		createdPlaylists.push(created.id)
 		expect(created.entries).toEqual([
-			{ dashboardUuid: nieuws.uuid, dwellSeconds: 30 },
-			{ dashboardUuid: kantine.uuid, dwellSeconds: 20 },
+			{ dashboardUuid: nieuws.uuid, dwellSeconds: 30, title: nieuws.name },
+			{ dashboardUuid: kantine.uuid, dwellSeconds: 20, title: kantine.name },
 		])
+		expect(created.transition).toBe('build')
 		expect(created.refreshSeconds).toBe(300)
 		await expect(dialog).toBeHidden()
 
 		const row = page.getByTestId('kiosk-row').filter({ hasText: name })
 		await expect(row).toHaveCount(1)
-		await expect(row.locator('td').nth(1), 'two dashboards').toHaveText('2')
+		// Board LpBeheerKiosk: the dashboards by title, joined by " · ", and the
+		// transition and refresh by name; never a uuid.
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
+		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText('Every 5 minutes')
+		await expect(row).not.toContainText(nieuws.uuid)
 		// The link is the instance's own URL for the kiosk route: with pretty
 		// URLs on, Nextcloud leaves `/index.php` out of it.
 		const link = await page.evaluate(
@@ -1640,7 +1828,9 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			created.token,
 		)
 		expect(link).toMatch(new RegExp(`/apps/launchpad/kiosk/${created.token}$`))
-		await expect(row.locator('.kiosk-tab__link')).toHaveText(link)
+		// Board LpBeheerKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
+		await expect(row.locator('.kiosk-tab__link')).toHaveText(`launchpad/kiosk/${created.token.slice(0, 4)}…`)
+		await expect(row.locator('.kiosk-tab__link')).toHaveAttribute('title', link)
 
 		await row.getByTestId('kiosk-copy').click()
 		await expect
@@ -1651,6 +1841,40 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			)
 			.toEqual([link])
 		await expect(page.locator('.kiosk-tab__error')).toHaveCount(0)
+	})
+
+	// @e2e kiosk-playlist-transitions::reorder-without-a-mouse
+	test('Alt+ArrowUp on the Kantine row moves it to position 1, announces it, and Save stores that order', async ({
+		page,
+	}) => {
+		const playlist = await createPlaylist(admin, `Keys ${stamp()}`, [[nieuws, 30], [kantine, 20]], 300)
+		await page.goto(SETTINGS_URL)
+		const tab = adminTab(page, 'kiosk')
+		await expect(tab).toBeVisible({ timeout: 30_000 })
+		await tab.click()
+		const listed = page.getByTestId('kiosk-row').filter({ hasText: playlist.name })
+		await listed.getByRole('button', { name: 'Edit' }).focus()
+		await page.keyboard.press('Enter')
+		const dialog = page.getByRole('dialog', { name: 'Edit playlist' })
+		await expect(dialog).toBeVisible()
+		const rows = dialog.getByTestId('kiosk-entry')
+		await expect(rows.nth(0)).toContainText(nieuws.name)
+		await expect(dialog).not.toContainText(nieuws.uuid)
+
+		await rows.nth(1).focus()
+		await page.keyboard.press('Alt+ArrowUp')
+		await expect(rows.nth(0)).toContainText(kantine.name)
+		await expect(rows.nth(0)).toBeFocused()
+		await expect(dialog.getByTestId('kiosk-announcement')).toHaveText('Moved to position 1 of 2')
+
+		const saved = page.waitForResponse(
+			(r) => r.url().includes(`/api/kiosk/playlists/${playlist.id}`) && r.request().method() === 'PUT',
+		)
+		await dialog.getByTestId('kiosk-save').focus()
+		await page.keyboard.press('Enter')
+		expect((await saved).status()).toBe(200)
+		const after = (await listPlaylists(admin)).find((p) => p.id === playlist.id)
+		expect(after?.entries.map((e) => e.dashboardUuid)).toEqual([kantine.uuid, nieuws.uuid])
 	})
 
 	// @e2e dashboard-kiosk-mode::dwell-below-the-minimum

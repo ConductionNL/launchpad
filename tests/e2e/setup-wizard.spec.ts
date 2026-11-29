@@ -715,7 +715,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 			'true',
 		)
 		await expect(adminTab(page, 'templates')).toBeVisible()
-		await expect(adminTab(page, 'operations')).toBeVisible()
+		await expect(adminTab(page, 'controls')).toBeVisible()
 	})
 
 	test('the state endpoint reports complete=true', async () => {

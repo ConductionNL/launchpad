@@ -153,6 +153,12 @@ class MapPublicationOntoVersions implements IRepairStep {
 			return;
 		}
 
+		// A rerun after a partial failure leaves dashboards that were mapped,
+		// or published since, as they are: the old columns no longer follow them.
+		if ($dashboard->getPublishedVersionId() !== null || $dashboard->getScheduledVersionId() !== null) {
+			return;
+		}
+
 		$status = $dashboard->getPublicationStatus();
 		$live   = in_array($status, [Dashboard::STATUS_PUBLISHED, Dashboard::STATUS_SCHEDULED], true);
 		$newest = $this->newestVersion(uuid: $uuid);

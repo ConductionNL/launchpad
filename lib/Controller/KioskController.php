@@ -91,16 +91,19 @@ class KioskController extends Controller {
 	 * @param string|null $name Playlist name.
 	 * @param array|null $entries Entries [{dashboardUuid, dwellSeconds}, ...].
 	 * @param int|null $refreshSeconds Requested refresh interval.
+	 * @param string|null $transition Requested transition; none fades.
 	 *
-	 * @return DataResponse HTTP 201 with playlist payload, 403, or 401.
+	 * @return DataResponse HTTP 201 with playlist payload, 400 for an unknown transition, 403, or 401.
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-4
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	#[NoAdminRequired]
 	public function create(
 		?string $name = null,
 		?array $entries = null,
 		?int $refreshSeconds = null,
+		?string $transition = null,
 	): DataResponse {
 		if ($this->userId === null) {
 			return $this->notLoggedIn();
@@ -108,14 +111,17 @@ class KioskController extends Controller {
 
 		return $this->respond(
 			operation: fn (): DataResponse => new DataResponse(
-				data: $this->kioskService->createPlaylist(
-					draft: new KioskPlaylistDraft(
-						name: (string)($name ?? ''),
-						entries: ($entries ?? []),
-						refresh: (int)($refreshSeconds ?? KioskService::REFRESH_DEFAULT)
-					),
-					callerId: $this->userId
-				)->jsonSerialize(),
+				data: $this->kioskService->playlistPayload(
+					playlist: $this->kioskService->createPlaylist(
+						draft: new KioskPlaylistDraft(
+							name: (string)($name ?? ''),
+							entries: ($entries ?? []),
+							refresh: (int)($refreshSeconds ?? KioskService::REFRESH_DEFAULT),
+							transition: $transition
+						),
+						callerId: $this->userId
+					)
+				),
 				statusCode: Http::STATUS_CREATED
 			)
 		);
@@ -129,6 +135,7 @@ class KioskController extends Controller {
 	 * @return DataResponse HTTP 200 array of playlists or 401.
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-4
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	#[NoAdminRequired]
 	public function index(): DataResponse {
@@ -139,7 +146,7 @@ class KioskController extends Controller {
 		$playlists = $this->kioskService->listPlaylists(callerId: $this->userId);
 		return new DataResponse(
 			data: array_map(
-				callback: static fn ($playlist) => $playlist->jsonSerialize(),
+				callback: fn ($playlist) => $this->kioskService->playlistPayload(playlist: $playlist),
 				array: $playlists
 			)
 		);
@@ -149,15 +156,18 @@ class KioskController extends Controller {
 	 * Update a kiosk playlist.
 	 *
 	 * Owner-or-admin, re-validates every referenced dashboard (REQ-KIOSK-002).
+	 * The body's `transition` (instant, fade, scroll or build) is read from
+	 * the request; none keeps the stored one.
 	 *
 	 * @param int $id Playlist primary key.
 	 * @param string|null $name Playlist name.
 	 * @param array|null $entries Entries [{dashboardUuid, dwellSeconds}, ...].
 	 * @param int|null $refreshSeconds Requested refresh interval.
 	 *
-	 * @return DataResponse HTTP 200 with playlist payload, 403, 404, or 401.
+	 * @return DataResponse HTTP 200 with playlist payload, 400 for an unknown transition, 403, 404, or 401.
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-4
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	#[NoAdminRequired]
 	public function update(
@@ -170,17 +180,25 @@ class KioskController extends Controller {
 			return $this->notLoggedIn();
 		}
 
+		$transition = $this->request->getParam(key: 'transition');
+		if ($transition !== null) {
+			$transition = (string)$transition;
+		}
+
 		return $this->respond(
 			operation: fn (): DataResponse => new DataResponse(
-				data: $this->kioskService->updatePlaylist(
-					id: $id,
-					callerId: $this->userId,
-					draft: new KioskPlaylistDraft(
-						name: (string)($name ?? ''),
-						entries: ($entries ?? []),
-						refresh: (int)($refreshSeconds ?? KioskService::REFRESH_DEFAULT)
+				data: $this->kioskService->playlistPayload(
+					playlist: $this->kioskService->updatePlaylist(
+						id: $id,
+						callerId: $this->userId,
+						draft: new KioskPlaylistDraft(
+							name: (string)($name ?? ''),
+							entries: ($entries ?? []),
+							refresh: (int)($refreshSeconds ?? KioskService::REFRESH_DEFAULT),
+							transition: $transition
+						)
 					)
-				)->jsonSerialize()
+				)
 			)
 		);
 	}//end update()
@@ -399,7 +417,8 @@ class KioskController extends Controller {
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		} catch (InvalidArgumentException $e) {
-			// REQ-KIOSK-006: a screen link cannot be edited into a rotation.
+			// REQ-KIOSK-006: a screen link cannot be edited into a rotation;
+			// REQ-KIOSK-002: an unknown transition is refused, naming it.
 			return new DataResponse(
 				data: ['error' => $e->getMessage()],
 				statusCode: Http::STATUS_BAD_REQUEST

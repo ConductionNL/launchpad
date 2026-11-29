@@ -77,6 +77,26 @@ describe('PreviewModal', () => {
 		URL.revokeObjectURL = originalRevoke
 	})
 
+	it('renders in the dialog shell: the export name as kicker, Preview as title, the hint as subtitle (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mountPreview()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('Preview')
+		expect(shell.props('kicker')).toBe('CBS return')
+		expect(shell.props('subtitle')).toBe('The preview is made the way a recipient would get it, but nothing is sent.')
+		expect(shell.props('size')).toBe('large')
+		expect(wrapper.find('.launchpad-modal__kicker').exists()).toBe(false)
+		expect(wrapper.find('.launchpad-modal__title').exists()).toBe(false)
+	})
+
+	it('closes when the shell closes or reports itself closed', () => {
+		const wrapper = mountPreview()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
+	})
+
 	it("starts on the export's first format and offers each recipient", () => {
 		const wrapper = mountPreview()
 		const format = wrapper.find('[data-testid="preview-format"]')

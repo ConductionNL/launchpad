@@ -4,8 +4,10 @@
 -->
 
 <template>
-	<div class="app-catalogue-tab" data-testid="app-catalogue-tab">
-		<h3>{{ t('launchpad', 'App catalogue') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'App catalogue')"
+		class="app-catalogue-tab"
+		data-testid="app-catalogue-tab">
 		<p class="app-catalogue-tab__intro">
 			{{
 				t(
@@ -192,10 +194,11 @@
 					@update:modelValue="saveManagerGroup" />
 			</section>
 		</template>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -233,7 +236,7 @@ function emptyForm(name = '') {
 export default {
 	name: 'AppCatalogueTab',
 
-	components: { NcButton, NcSelect, NcTextField },
+	components: { CnSettingsSection,NcButton, NcSelect, NcTextField },
 
 	props: {
 		/** The server's groups, as `{ id, displayName }`. */

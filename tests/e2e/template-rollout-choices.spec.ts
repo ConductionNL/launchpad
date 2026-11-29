@@ -169,7 +169,7 @@ test.describe('the rollout window (REQ-RESYNC-008, REQ-RESYNC-006)', () => {
 		await row.getByTestId('admin-resync-template').click()
 
 		const dialog = page.getByTestId('template-resync-dialog')
-		await expect(dialog.getByTestId('template-resync-title')).toHaveText(
+		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText(
 			'Push changes to 1 dashboards',
 		)
 		await expect(dialog.getByTestId('template-resync-choice-merge')).toBeChecked()

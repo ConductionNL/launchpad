@@ -17,18 +17,25 @@
  *   @e2e dashboard-kiosk-mode::a-widget-for-everyone-keeps-its-content
  *   @e2e dashboard-kiosk-mode::the-layout-does-not-shift
  *
+ * The tile and logo boxes of the starter tiles a new dashboard carries are
+ * compared against the page's content container at 1920 x 1080 and 1440 x 900, so a different inset, tile renderer or logo
+ * size shows up even when the grids agree with each other (review item 44).
+ * Run it against a branch build with LAUNCHPAD_BUNDLE_DIR (support/bundleOverride.ts).
+ *
  * @e2e openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { installBundleOverride } from './support/bundleOverride.ts'
 import { adminContext, API } from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
 const STAMP = Date.now()
 const LOGGED_OUT = { cookies: [], origins: [] }
 const SCREEN = { width: 1920, height: 1080 }
+const SCREENS = [SCREEN, { width: 1440, height: 900 }]
 
 type Box = { left: number; top: number; width: number; height: number }
 
@@ -60,11 +67,12 @@ test.beforeAll(async () => {
 		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, { data: placement })
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		// The create call does not take a custom title; the update call does.
-		if (placement.customTitle) {
+		const { widgetId, gridX, gridY, gridWidth, gridHeight, content, ...rest } = placement as Record<string, unknown>
+		if (Object.keys(rest).length > 0) {
 			const made = await res.json()
 			const id = made.id ?? made.data?.id ?? made.placement?.id
-			const titled = await admin.put(`${API}/widgets/${id}`, { data: { customTitle: placement.customTitle } })
-			expect(titled.status(), await titled.text()).toBeLessThan(300)
+			const updated = await admin.put(`${API}/widgets/${id}`, { data: rest })
+			expect(updated.status(), await updated.text()).toBeLessThan(300)
 		}
 	}
 	const link = await admin.post(`${API}/dashboards/${dashboard.uuid}/screen-link`)
@@ -110,6 +118,8 @@ async function boxes(page: Page, grid: string, cell: string): Promise<Array<{ id
 test('the screen link shows the dashboard page without a top bar, widgets at the same place', async ({ browser }) => {
 	const own = await browser.newContext({ viewport: SCREEN })
 	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+	await installBundleOverride(own)
+	await installBundleOverride(screen)
 	try {
 		const page = await own.newPage()
 		await page.goto(`${APP}/${dashboard!.slug}`)
@@ -147,6 +157,7 @@ test('the screen link shows the dashboard page without a top bar, widgets at the
 // @e2e dashboard-kiosk-mode::a-widget-for-everyone-keeps-its-content
 test('a widget that needs a login shows its sign-in state under its own heading', async ({ browser }) => {
 	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+	await installBundleOverride(screen)
 	try {
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
@@ -164,3 +175,74 @@ test('a widget that needs a login shows its sign-in state under its own heading'
 		await screen.close()
 	}
 })
+
+/**
+ * The boxes that make a dashboard look like itself, relative to the page's
+ * content container: the title, every tile, its logo and its name.
+ *
+ * @param page The page.
+ * @param cell The selector of one widget's cell, carrying `data-placement-id`.
+ * @return The boxes, by name.
+ */
+async function looks(page: Page, cell: string): Promise<Record<string, Box>> {
+	return page.evaluate((cell) => {
+		const root = document.querySelector('.launchpad-container')!.getBoundingClientRect()
+		const out: Record<string, { left: number; top: number; width: number; height: number }> = {}
+		const put = (name: string, el: Element | null) => {
+			if (el === null) {
+				return
+			}
+			const box = el.getBoundingClientRect()
+			out[name] = { left: box.left - root.left, top: box.top - root.top, width: box.width, height: box.height }
+		}
+		put('page title', document.querySelector('.launchpad-page-header__title'))
+		for (const el of document.querySelectorAll(cell)) {
+			const tile = el.querySelector('.cn-dash-tile-widget')
+			if (tile === null) {
+				continue
+			}
+			const id = (el as HTMLElement).dataset.placementId
+			put(`tile ${id}`, tile)
+			put(`tile ${id} logo`, tile.querySelector('img'))
+			put(`tile ${id} name`, tile.querySelector('.cn-dash-tile-widget__title'))
+		}
+		return out
+	}, cell)
+}
+
+for (const size of SCREENS) {
+	// @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
+	test(`at ${size.width} x ${size.height} the tiles, logos and title sit and size as on the dashboard page`, async ({ browser }) => {
+		const own = await browser.newContext({ viewport: size })
+		const screen = await browser.newContext({ viewport: size, storageState: LOGGED_OUT })
+		await installBundleOverride(own)
+		await installBundleOverride(screen)
+		try {
+			const page = await own.newPage()
+			await page.goto(`${APP}/${dashboard!.slug}`)
+			const tileOnPage = page.locator('.launchpad-grid-item[data-placement-id] .cn-dash-tile-widget img')
+			await expect(tileOnPage.first()).toBeVisible({ timeout: 30_000 })
+			const onPage = await looks(page, '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
+
+			const player = await screen.newPage()
+			await player.goto(`${APP}/kiosk/${token}`)
+			await expect(player.locator('.public-share-view__cell .cn-dash-tile-widget img').first()).toBeVisible({ timeout: 30_000 })
+			const onScreen = await looks(player, '.public-share-view__cell[data-placement-id]')
+
+			const logo = Object.entries(onPage).find(([name]) => name.endsWith(' logo'))
+			expect(logo, 'the dashboard shows a tile logo').toBeDefined()
+			expect(logo![1].height, 'a tile logo is 64 px tall on the page').toBeCloseTo(64, 0)
+			expect(Object.keys(onScreen).sort(), 'the same tiles, logos and title').toEqual(Object.keys(onPage).sort())
+			for (const [name, expected] of Object.entries(onPage)) {
+				// The page's title shares its row with More, which the screen does not have.
+				const sides = name === 'page title' ? ['left', 'top', 'height'] as const : ['left', 'top', 'width', 'height'] as const
+				for (const side of sides) {
+					expect(Math.abs(onScreen[name][side] - expected[side]), `${name} ${side}`).toBeLessThanOrEqual(1)
+				}
+			}
+		} finally {
+			await own.close()
+			await screen.close()
+		}
+	})
+}

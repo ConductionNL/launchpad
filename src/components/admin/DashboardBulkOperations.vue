@@ -13,8 +13,10 @@
   -->
 
 <template>
-	<div class="launchpad-bulk-ops" data-test="bulk-ops">
-		<h3>{{ t('launchpad', 'Bulk actions') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Bulk actions')"
+		class="launchpad-bulk-ops"
+		data-test="bulk-ops">
 		<p class="launchpad-bulk-ops__hint">
 			{{
 				t(
@@ -226,10 +228,11 @@
 			data-test="bulk-ops-error">
 			{{ errorMessage }}
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { api } from '../../services/api.js'
 
 const CHANGED_COUNT_KEYS = [
@@ -284,6 +287,10 @@ function bulkResultSummary(data) {
 
 export default {
 	name: 'DashboardBulkOperations',
+
+	components: {
+		CnSettingsSection,
+	},
 
 	data() {
 		return {

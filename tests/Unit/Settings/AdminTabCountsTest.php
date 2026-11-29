@@ -28,6 +28,8 @@ use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\KioskPlaylist;
+use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Settings\AdminTabCounts;
@@ -56,6 +58,11 @@ class AdminTabCountsTest extends TestCase {
 	private RoleFeaturePermissionMapper $roleRules;
 
 	/**
+	 * @var KioskPlaylistMapper&MockObject
+	 */
+	private KioskPlaylistMapper $playlists;
+
+	/**
 	 * @var LoggerInterface&MockObject
 	 */
 	private LoggerInterface $logger;
@@ -69,12 +76,14 @@ class AdminTabCountsTest extends TestCase {
 		$this->announcements = $this->createMock(originalClassName: AnnouncementMapper::class);
 		$this->dashboards    = $this->createMock(originalClassName: DashboardMapper::class);
 		$this->roleRules     = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$this->playlists     = $this->createMock(originalClassName: KioskPlaylistMapper::class);
 		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
 
 		return new AdminTabCounts(
 			announcements: $this->announcements,
 			dashboards: $this->dashboards,
 			roleRules: $this->roleRules,
+			playlists: $this->playlists,
 			logger: $this->logger,
 		);
 	}//end counter()
@@ -126,4 +135,20 @@ class AdminTabCountsTest extends TestCase {
 			actual: $counter->counts(tabs: ['announcements', 'roles-permissions'])
 		);
 	}//end testAFailingCountIsLeftOut()
+
+	/**
+	 * The Kiosk pill counts the playlists and leaves the screen links out (LpBeheerKiosk).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	 */
+	public function testTheKioskPillCountsPlaylistsNotScreenLinks(): void {
+		$counter    = $this->counter();
+		$screenLink = new KioskPlaylist();
+		$screenLink->setScreenDashboardUuid('dash-1');
+		$this->playlists->method('findAllActive')->willReturn([new KioskPlaylist(), $screenLink, new KioskPlaylist()]);
+
+		$this->assertSame(expected: ['kiosk' => 2], actual: $counter->counts(tabs: ['kiosk']));
+	}//end testTheKioskPillCountsPlaylistsNotScreenLinks()
 }//end class

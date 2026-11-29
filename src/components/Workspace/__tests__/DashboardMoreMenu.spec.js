@@ -223,7 +223,7 @@ describe('DashboardMoreMenu', () => {
 			permissionLevel: 'view_only',
 			sharedDashboards: [],
 		})
-		expect(menu.props('notice')).toBe('This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
 		expect(ids('actions')).toEqual(['copy-link', 'duplicate', 'download'])
 	})
 
@@ -236,12 +236,17 @@ describe('DashboardMoreMenu', () => {
 			canEdit: false,
 			permissionLevel: 'view_only',
 		})
-		expect(menu.props('notice')).toBe('This dashboard was shared with you to view.')
+		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. It was shared with you to view. Make a copy to create your own version.')
 	})
 
 	it('names the dashboard the administrator provides as pinned (REQ-SHELL-021)', () => {
 		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'default', sharedDashboards: [], canEdit: false, permissionLevel: 'view_only' })
-		expect(menu.props('notice')).toBe('Your administrator has pinned this dashboard.')
+		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Your administrator provides it for everyone. Make a copy to create your own version.')
+	})
+
+	it('leaves out the copy hint when duplicating is not offered (REVIEW-LAUNCHPAD 47)', () => {
+		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'group', sharedDashboards: [], canEdit: false, canDuplicate: false, permissionLevel: 'view_only' })
+		expect(menu.props('notice')).toBe('You don\'t have permission to change this dashboard. Only the group\'s managers can change it.')
 	})
 
 	it('shows the owner no notice and the full list (REQ-SHELL-021)', () => {

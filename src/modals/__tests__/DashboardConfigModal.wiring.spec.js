@@ -54,6 +54,20 @@ vi.mock('@nextcloud/vue', async () => {
 	}
 })
 
+const DialogStub = defineComponent({
+	name: 'CnDialog',
+	props: ['name', 'kicker', 'size', 'width'],
+	emits: ['closing', 'update:open'],
+	render() {
+		return h('div', { class: 'cn-dialog-stub' }, [
+			h('p', { 'data-testid': 'cn-dialog-eyebrow' }, this.kicker),
+			h('h2', { 'data-testid': 'cn-dialog-title' }, this.name),
+			this.$slots.default?.(),
+			h('div', { class: 'footer' }, this.$slots.actions?.()),
+		])
+	},
+})
+
 const IconBrowserStub = defineComponent({
 	name: 'CnIconBrowser',
 	render() {
@@ -91,6 +105,7 @@ async function mountModal(props = {}) {
 				DetailsTab: true,
 				LanguagesTab: true,
 				CnIconBrowser: IconBrowserStub,
+				CnDialog: DialogStub,
 			},
 		},
 	})
@@ -248,7 +263,7 @@ describe('DashboardConfigModal wiring: actions', () => {
 	it('emits close from the modal and from Cancel', async () => {
 		const wrapper = await mountModal()
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		await button(wrapper, 'Cancel').trigger('click')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
@@ -271,5 +286,38 @@ describe('DashboardConfigModal wiring: actions', () => {
 
 		expect(wrapper.emitted('save')).toHaveLength(1)
 		expect(wrapper.emitted('save')[0][0]).toMatchObject({ id: 3, name: 'Marketing' })
+	})
+})
+
+describe('DashboardConfigModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('passes the title, the dashboard name as kicker, the board width and the testid to the shell', async () => {
+		const wrapper = await mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('Dashboard settings')
+		expect(shell.props('kicker')).toBe('Marketing')
+		expect(shell.props('width')).toBe('wizard')
+		expect(shell.attributes('data-testid')).toBe('dashboard-config-dialog')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+		expect(wrapper.find('.footer [data-testid="dashboard-save-button"]').exists()).toBe(true)
+	})
+
+	it('has no kicker while creating a dashboard', async () => {
+		const wrapper = await mountModal({ mode: 'create', dashboard: null })
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('kicker')).toBe('')
+		expect(shell.props('name')).toBe('Create dashboard')
+	})
+
+	it('draws the delete button in the footer when allowed', async () => {
+		const wrapper = await mountModal({ canDelete: true })
+		expect(wrapper.find('.footer [data-testid="dashboard-delete-button"]').exists()).toBe(true)
+	})
+
+	it('closes when the shell reports itself closed, not when it stays open', async () => {
+		const wrapper = await mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 })

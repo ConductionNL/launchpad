@@ -4,30 +4,21 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): the export's name is the kicker above
+		the title "Preview", the hint is the subtitle, and the close button
+		sits in line (REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal launchpad-modal--wide"
-		size="large"
 		:name="t('launchpad', 'Preview')"
-		@close="$emit('close')">
+		:kicker="exportData?.name ?? ''"
+		:subtitle="t('launchpad', 'The preview is made the way a recipient would get it, but nothing is sent.')"
+		size="large"
+		width="wizard"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="export-preview" data-testid="export-preview">
-			<header>
-				<p class="launchpad-modal__kicker">
-					{{ exportData?.name ?? '' }}
-				</p>
-				<h2 class="launchpad-modal__title">
-					{{ t('launchpad', 'Preview') }}
-				</h2>
-				<p class="export-preview__hint">
-					{{
-						t(
-							'launchpad',
-							'The preview is made the way a recipient would get it, but nothing is sent.',
-						)
-					}}
-				</p>
-			</header>
-
 			<div class="export-preview__choices">
 				<NcSelect
 					v-model="format"
@@ -94,14 +85,14 @@
 				</p>
 			</template>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcLoadingIcon,
-	NcModal,
 	NcSelect,
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
@@ -129,9 +120,9 @@ export default {
 	name: 'PreviewModal',
 
 	components: {
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
-		NcModal,
 		NcSelect,
 	},
 
@@ -209,6 +200,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/scheduled-exports/tasks.md#task-16
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
 
 		/**
@@ -267,15 +272,9 @@ export default {
 
 <style scoped>
 .export-preview {
-	padding: 24px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-}
-
-.export-preview__hint {
-	color: var(--color-text-maxcontrast);
-	margin: 0;
 }
 
 .export-preview__choices {

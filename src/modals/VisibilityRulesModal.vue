@@ -4,27 +4,20 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		The dialog shell (CnDialog) draws the header as LpZichtbaarheid does:
+		"<widget> · <dashboard>" as the kicker above the title "Who sees this
+		widget?", which is the dialog's accessible name, and the close button
+		in line (REQ-CVUI-006; REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal"
-		size="normal"
 		:name="t('launchpad', 'Who sees this widget?')"
-		@close="$emit('close')">
+		:kicker="subtitle"
+		size="normal"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="visibility-rules" data-test="visibility-rules-modal">
-			<!-- LpZichtbaarheid: "<widget> · <dashboard>" small above the title
-			     (REQ-CVUI-006), as the other launchpad dialogs draw it. -->
-			<header class="visibility-rules__head">
-				<p
-					v-if="subtitle"
-					class="visibility-rules__subtitle launchpad-modal__kicker"
-					data-test="visibility-rules-subtitle">
-					{{ subtitle }}
-				</p>
-				<h2 class="visibility-rules__title launchpad-modal__title" data-test="visibility-rules-title">
-					{{ t('launchpad', 'Who sees this widget?') }}
-				</h2>
-			</header>
-
 			<ConditionalVisibilityEditor
 				:placementId="placementId"
 				:availableGroups="offeredGroups"
@@ -36,11 +29,11 @@
 				@ruleRemoved="$emit('ruleRemoved')"
 				@ruleMatchChanged="$emit('ruleMatchChanged', $event)" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
-import { NcModal } from '@conduction/nextcloud-vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import ConditionalVisibilityEditor from '../components/Widgets/ConditionalVisibilityEditor.vue'
 import { FLAG_PROP, LIST_PROP } from '../constants/propDefinitions.js'
@@ -58,7 +51,7 @@ export default {
 	name: 'VisibilityRulesModal',
 
 	components: {
-		NcModal,
+		CnDialog,
 		ConditionalVisibilityEditor,
 	},
 
@@ -110,7 +103,7 @@ export default {
 
 	computed: {
 		/**
-		 * The line under the title: "<widget> · <dashboard>", or whichever
+		 * The kicker above the title: "<widget> · <dashboard>", or whichever
 		 * of the two is known.
 		 *
 		 * @return {string} the line, empty when neither is known.
@@ -148,6 +141,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
 
 		/**
@@ -172,14 +179,6 @@ export default {
 
 <style scoped>
 .visibility-rules {
-	padding: 24px;
-}
-
-.visibility-rules__head {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	margin: 0 0 20px;
-	padding-inline-end: 32px;
+	padding: 0;
 }
 </style>

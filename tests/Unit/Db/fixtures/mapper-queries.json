@@ -4135,7 +4135,7 @@
                 "qb1.setMaxResults(1)",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned OCA\\LaunchPad\\Db\\KioskPlaylist {\"id\":5,\"name\":null,\"token\":null,\"url\":null,\"entries\":[],\"refreshSeconds\":300,\"createdBy\":null,\"createdAt\":null,\"revokedAt\":null,\"screenDashboardUuid\":null}"
+            "outcome": "returned OCA\\LaunchPad\\Db\\KioskPlaylist {\"id\":5,\"name\":null,\"token\":null,\"url\":null,\"entries\":[],\"refreshSeconds\":300,\"transition\":\"fade\",\"createdBy\":null,\"createdAt\":null,\"revokedAt\":null,\"screenDashboardUuid\":null}"
         },
         "revokeScreenLinksOf all": {
             "calls": [
@@ -4203,7 +4203,7 @@
                 "qb1.orderBy(\"created_at\", \"DESC\")",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":5,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":6,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\"]"
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":5,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"transition\\\":\\\"fade\\\",\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":6,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"transition\\\":\\\"fade\\\",\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\"]"
         },
         "findAllActive all": {
             "calls": [
@@ -4229,7 +4229,7 @@
                 "qb1.orderBy(\"created_at\", \"DESC\")",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":5,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":6,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\"]"
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":5,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"transition\\\":\\\"fade\\\",\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\KioskPlaylist {\\\"id\\\":6,\\\"name\\\":null,\\\"token\\\":null,\\\"url\\\":null,\\\"entries\\\":[],\\\"refreshSeconds\\\":300,\\\"transition\\\":\\\"fade\\\",\\\"createdBy\\\":null,\\\"createdAt\\\":null,\\\"revokedAt\\\":null,\\\"screenDashboardUuid\\\":null}\"]"
         },
         "softRevoke all": {
             "calls": [

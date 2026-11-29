@@ -20,7 +20,7 @@ vi.mock('../../utils/loadInitialState.js', () => ({ loadInitialState: () => ({ .
 const { default: TileEditor } = await import('../TileEditor.vue')
 
 const stubs = {
-	NcModal: { name: 'NcModal', props: ['show', 'name'], template: '<div><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['open', 'name', 'kicker', 'size'], emits: ['closing', 'update:open'], template: '<div class="modal" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'helperText'],

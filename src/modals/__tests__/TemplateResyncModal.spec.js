@@ -26,9 +26,11 @@ vi.mock('../../services/api.js', () => ({
 }))
 
 const stubs = {
-	NcModal: {
-		props: ['name'],
-		template: '<div class="nc-modal" :data-name="name"><slot /></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="cn-dialog-stub" :data-name="name"><p data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		emits: ['click'],
@@ -100,7 +102,7 @@ describe('TemplateResyncModal (rollout window)', () => {
 		const wrapper = mountModal()
 		await flush(wrapper)
 
-		expect(wrapper.find('[data-testid="template-resync-title"]').text()).toBe(
+		expect(wrapper.find('[data-testid="cn-dialog-title"]').text()).toBe(
 			'Push changes to 212 dashboards',
 		)
 		expect(wrapper.find('[data-testid="template-resync-template"]').text()).toBe(
@@ -206,5 +208,35 @@ describe('TemplateResyncModal (rollout window)', () => {
 		const wrapper = mountModal()
 		await wrapper.find('[data-testid="template-resync-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toBeTruthy()
+	})
+})
+
+describe('TemplateResyncModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('passes the title to the shell, the template name as its kicker and the testid on the dialog', () => {
+		resyncAdminTemplateMock.mockReturnValueOnce(new Promise(() => {}))
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('kicker')).toBe('Intranet medewerkers')
+		expect(shell.props('name')).toBe(wrapper.vm.title)
+		expect(shell.attributes('data-testid')).toBe('template-resync-dialog')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+		expect(wrapper.find('.footer [data-testid="template-resync-apply"]').exists()).toBe(true)
+		expect(wrapper.find('.footer [data-testid="template-resync-cancel"]').exists()).toBe(true)
+	})
+
+	it('has an empty kicker without a template', () => {
+		resyncAdminTemplateMock.mockReturnValue(new Promise(() => {}))
+		const wrapper = mountModal({ template: null })
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('kicker')).toBe('')
+	})
+
+	it('closes when the shell closes or reports itself closed', () => {
+		resyncAdminTemplateMock.mockReturnValueOnce(new Promise(() => {}))
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

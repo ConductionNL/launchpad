@@ -9,12 +9,19 @@
  * @spec openspec/specs/dashboard-kiosk-mode/spec.md
  */
 
+// The shared widget catalog, so a card on the screen carries the name the
+// dashboard page gives it (resolveWidgetTitle). See public.js.
+import { registerBuiltinDashboardWidgets } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
 import KioskPlayerView from './views/KioskPlayerView.vue'
 
 import './publicPath.js'
 import './styles/kiosk.css'
+// The dashboard page's card and tile rules, so the screen draws them alike.
+import './styles/workspace.css'
+
+registerBuiltinDashboardWidgets()
 
 const pathSegments = window.location.pathname.replace(/\/+$/, '').split('/')
 const token = pathSegments[pathSegments.length - 1] || ''

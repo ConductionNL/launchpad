@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "_Every minute_::_Every %n minutes_" : ["Every minute", "Every %n minutes"],
+    "_Every %n second_::_Every %n seconds_" : ["Every %n second", "Every %n seconds"],
+    "_%n minute_::_%n minutes_" : ["%n minute", "%n minutes"],
+    "_%n second_::_%n seconds_" : ["%n second", "%n seconds"],
     "_Still loading %n widget_::_Still loading %n widgets_" : ["Still loading %n widget", "Still loading %n widgets"],
     "_%n more dashboard_::_%n more dashboards_" : ["%n more dashboard", "%n more dashboards"],
     "_%s and %n more change_::_%s and %n more changes_" : ["%s and %n more change", "%s and %n more changes"],

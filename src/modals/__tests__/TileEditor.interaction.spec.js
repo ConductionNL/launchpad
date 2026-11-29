@@ -20,11 +20,11 @@ vi.mock('../../services/healthPingClient.js', () => ({
 }))
 
 const stubs = {
-	NcModal: {
-		name: 'NcModal',
-		props: ['show', 'name'],
-		emits: ['close', 'update:show'],
-		template: '<div class="nc-modal-stub"><slot /></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name', 'kicker', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="nc-modal-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
@@ -66,8 +66,8 @@ function button(wrapper, text) {
 
 describe('TileEditor form bindings', () => {
 	it('titles the editor by whether a tile is being edited', () => {
-		expect(mountEditor().find('h2').text()).toBe('Set up widget: App or link tile')
-		expect(mountEditor({ id: 1, title: 'Files' }).find('h2').text()).toBe('Set up widget: App or link tile')
+		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
+		expect(mountEditor({ id: 1, title: 'Files' }).findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
 	})
 
 	it('writes the title and URL fields back and shows the title in the preview', async () => {
@@ -83,9 +83,8 @@ describe('TileEditor form bindings', () => {
 
 	it('writes the own colour and the text colour back into the form and the preview', async () => {
 		const wrapper = mountEditor()
-		const [background] = wrapper.findAllComponents({ name: 'NcColorPicker' })
-
-		background.vm.$emit('update:modelValue', '#123456')
+		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
+		await wrapper.find('[data-testid="tile-editor-tile-picker"]').setValue('#123456')
 		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
 		await flushPromises()
 
@@ -152,13 +151,13 @@ describe('TileEditor actions', () => {
 
 	it('forwards the modal closing as close, and ignores it opening', async () => {
 		const wrapper = mountEditor()
-		const modal = wrapper.findComponent({ name: 'NcModal' })
+		const modal = wrapper.findComponent({ name: 'CnDialog' })
 
-		modal.vm.$emit('update:show', true)
+		modal.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toBeUndefined()
 
-		modal.vm.$emit('update:show', false)
-		modal.vm.$emit('close')
+		modal.vm.$emit('update:open', false)
+		modal.vm.$emit('closing')
 		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(modal.props('name')).toBe('Set up widget: App or link tile')
 	})
@@ -178,12 +177,16 @@ describe('TileEditor theme colours (REQ-ICT-004)', () => {
 		await wrapper.find('[data-test="tile-editor-swatch--sc-primary"]').trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('--sc-primary')
 		expect(wrapper.find('.tile-preview').attributes('style')).toContain('var(--sc-primary')
-		// The hex pickers make way for the token.
-		expect(wrapper.findAllComponents({ name: 'NcColorPicker' })).toHaveLength(0)
+		// The own colour's picker and field make way for the token.
+		expect(wrapper.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(false)
 
 		await wrapper.find('[data-test="tile-editor-swatch-own"]').trigger('change')
 		expect(wrapper.vm.form.colourToken).toBe('')
-		expect(wrapper.findAllComponents({ name: 'NcColorPicker' })).toHaveLength(1)
+		// The picker sits on the radio's row, beside its hex field.
+		const own = wrapper.find('[data-testid="tile-editor-tile-own"]')
+		expect(own.find('[data-test="tile-editor-swatch-own"]').exists()).toBe(true)
+		expect(own.find('[data-testid="tile-editor-tile-picker"]').exists()).toBe(true)
+		expect(own.find('input.text-field[data-label="Own tile colour"]').exists()).toBe(true)
 	})
 
 	it('seeds a stored token and ignores one that is not a token', async () => {

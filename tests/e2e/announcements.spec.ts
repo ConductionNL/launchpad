@@ -125,8 +125,8 @@ test('a notice without an end time is not published', async () => {
 })
 
 // @e2e announcements::maintenance-banner
-// @e2e announcements::the-check-keeps-the-banner-the-x-hides-it
-test('a published notice is a banner above the reader\'s dashboard; every notice has the check and the x, and the x closes it', async ({ browser }) => {
+// @e2e announcements::the-check-hides-the-banner
+test('a published notice is a banner above the reader\'s dashboard; every notice has the check and the x, and both close it', async ({ browser }) => {
 	const fixed = `Onderhoud zaaksysteem ${STAMP}`
 	const closable = `Nieuwe koffieautomaat ${STAMP}`
 	// A stored "may not be dismissed" is ignored: that notice gets the x too.
@@ -142,15 +142,17 @@ test('a published notice is a banner above the reader\'s dashboard; every notice
 		await expect(warning.locator('.notice-banner__level')).not.toHaveText('')
 		await expect(warning.locator('[data-test="notice-dismiss"]')).toHaveCount(1)
 		await warning.locator('[data-test="notice-confirm"]').click()
-		await expect(warning.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-label', 'Read')
+		await expect(warning).toHaveCount(0)
 
 		const info = region.locator('.notice-banner').filter({ hasText: closable })
 		await info.locator('[data-test="notice-dismiss"]').click()
 		await expect(info).toHaveCount(0)
 
+		const readState = page.waitForResponse((res) => res.url().endsWith('/api/announcements/read-state'), { timeout: 30_000 })
 		await page.reload()
-		await expect(region.locator('.notice-banner').filter({ hasText: fixed })).toBeVisible({ timeout: 30_000 })
-		await expect(region.locator('.notice-banner').filter({ hasText: closable })).toHaveCount(0)
+		expect((await readState).status()).toBe(200)
+		await expect(page.locator('.notice-banner').filter({ hasText: fixed })).toHaveCount(0)
+		await expect(page.locator('.notice-banner').filter({ hasText: closable })).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

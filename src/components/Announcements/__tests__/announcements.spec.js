@@ -11,7 +11,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import AnnouncementEditorModal, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../modals/AnnouncementEditorModal.vue'
+import AnnouncementDialog, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../dialogs/AnnouncementDialog.vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementsWidget, { readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
 import AnnouncementsWidgetForm from '../../Widgets/Renderers/AnnouncementsWidgetForm.vue'
@@ -71,6 +71,7 @@ const stubs = {
 	NcTextArea: field('nc-text-area'),
 	NcCheckboxRadioSwitch: { props: ['modelValue'], emits: ['update:modelValue'], template: '<label><slot /></label>' },
 	NcModal: { emits: ['close'], template: '<div class="nc-modal-stub"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div class="cn-dialog-stub"><slot /><slot name="footer" /></div>' },
 	AcknowledgementReportModal: { name: 'AcknowledgementReportModal', props: ['open', 'announcementUuid', 'title'], template: '<div class="report-stub" />' },
 }
 const mountWith = (component, props = {}) => mount(component, { props, global: { stubs } })
@@ -206,9 +207,9 @@ describe('NoticeBanner', () => {
 		warning.find('[data-test="notice-dismiss"]').trigger('click')
 		expect(warning.emitted('confirm')).toEqual([['n', 'check'], ['n', 'x']])
 
-		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' }, read: true })
+		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' } })
 		expect(info.find('.notice-banner__level').text()).toBe('Information')
-		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Read')
+		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Mark as read')
 
 		const preview = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', dismissible: true }, preview: true })
 		expect(preview.find('[data-test="notice-dismiss"]').exists()).toBe(false)
@@ -216,31 +217,13 @@ describe('NoticeBanner', () => {
 	})
 })
 
-describe('NoticeBanner confirmed state (review item 25)', () => {
-	it('labels the check Read as the board draws it, and turns the bar to its confirmed state once read', () => {
+describe('NoticeBanner check (review item 41)', () => {
+	it('labels the check Read as the board draws it and has no confirmed state of its own', () => {
 		const open = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud', level: 'warning' } })
 		const check = open.find('[data-test="notice-confirm"]')
 		expect(check.text()).toBe('Read')
-		expect(check.attributes('aria-pressed')).toBe('false')
+		expect(check.attributes('aria-pressed')).toBeUndefined()
 		expect(open.classes()).not.toContain('notice-banner--read')
-
-		const read = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud', level: 'warning' }, read: true })
-		expect(read.classes()).toContain('notice-banner--read')
-		expect(read.find('[data-test="notice-confirm"]').attributes('aria-pressed')).toBe('true')
-		expect(read.find('[data-test="notice-confirm"]').classes()).toContain('notice-banner__confirm--read')
-	})
-
-	it('does not confirm a notice twice', async () => {
-		const read = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud' }, read: true })
-		await read.find('[data-test="notice-confirm"]').trigger('click')
-		expect(read.emitted('confirm')).toBeUndefined()
-		await read.find('[data-test="notice-dismiss"]').trigger('click')
-		expect(read.emitted('confirm')).toEqual([['n', 'x']])
-	})
-
-	it('never draws the confirmed state on a preview', () => {
-		const preview = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud' }, preview: true, read: true })
-		expect(preview.classes()).not.toContain('notice-banner--read')
 	})
 })
 
@@ -253,18 +236,17 @@ describe('NoticeBannerRegion', () => {
 		NEWS[0],
 	]
 
-	it('hides closed notices, marks read ones, records the unseen rest as seen, and drops one at its end time', async () => {
+	it('hides confirmed and closed notices, records the unseen rest as seen, and drops one at its end time', async () => {
 		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
 		vi.setSystemTime(new Date('2026-11-13T18:00:00Z'))
 		announcementsApi.list.mockResolvedValue({ announcements: notices() })
 		announcementsApi.dismissedNotices.mockResolvedValue(['x', 'gone'])
-		announcementsApi.readState.mockResolvedValue({ seen: ['w'], confirmed: ['w', 'c'], closed: ['c'], receipts: [] })
+		announcementsApi.readState.mockResolvedValue({ seen: ['w'], confirmed: ['p', 'c'], closed: ['c'], receipts: [] })
 		const wrapper = mountWith(NoticeBannerRegion)
 		await flushPromises()
 
 		expect(wrapper.findAll('[data-test="notice-banner"]').map((b) => b.find('.notice-banner__title').text()))
 			.toEqual(['Onderhoud zaaksysteem', 'Nieuwe printer'])
-		expect(wrapper.findAllComponents(NoticeBanner).map((b) => b.props('read'))).toEqual([true, false])
 		expect(announcementsApi.markSeen).toHaveBeenCalledTimes(1)
 		// 'w' is seen already: only 'd' is recorded.
 		expect(announcementsApi.markSeen).toHaveBeenCalledWith(['d'])
@@ -278,7 +260,7 @@ describe('NoticeBannerRegion', () => {
 		wrapper.unmount()
 	})
 
-	it('the check confirms and keeps the banner, the x confirms and hides it', async () => {
+	it('the check and the x both confirm the notice and hide its banner at once', async () => {
 		announcementsApi.list.mockResolvedValue({ announcements: [{ uuid: 'd', kind: 'notice', title: 'Nieuwe printer', level: 'info' }, { uuid: 'e', kind: 'notice', title: 'Brandoefening', level: 'info' }] })
 		announcementsApi.dismissedNotices.mockResolvedValue([])
 		announcementsApi.confirmRead.mockResolvedValue({ confirmed: true })
@@ -288,13 +270,12 @@ describe('NoticeBannerRegion', () => {
 		await wrapper.find('[data-test="notice-confirm"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('d', 'check')
-		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(2)
-		expect(wrapper.findAllComponents(NoticeBanner)[0].props('read')).toBe(true)
+		expect(wrapper.findAll('[data-test="notice-banner"]').map((b) => b.find('.notice-banner__title').text())).toEqual(['Brandoefening'])
 
-		await wrapper.findAll('[data-test="notice-dismiss"]')[1].trigger('click')
+		await wrapper.find('[data-test="notice-dismiss"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('e', 'x')
-		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(1)
+		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(0)
 		expect(announcementsApi.saveDismissedNotices).not.toHaveBeenCalled()
 		wrapper.unmount()
 	})
@@ -372,14 +353,14 @@ describe('NoticeBannerRegion', () => {
 	})
 })
 
-describe('AnnouncementEditorModal', () => {
+describe('AnnouncementDialog', () => {
 	beforeEach(() => {
 		announcementsApi.groups.mockResolvedValue([{ id: 'burgerzaken', displayName: 'Burgerzaken' }])
 		announcementsApi.reach.mockResolvedValue(4)
 	})
 
 	it('refuses a notice without an end time before any call', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { kind: 'notice', title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00' })
 		await wrapper.vm.submit()
 
@@ -389,7 +370,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	it('requires "Show until" for news too, and explains it', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		const input = wrapper.find('[data-test="editor-expires-at"]')
 		expect(input.attributes('required')).toBeDefined()
 		expect(wrapper.text()).toContain('Show until')
@@ -402,7 +383,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('refuses an end time before the publish time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', publishAt: '2099-11-02T08:00', expiresAt: '2099-11-01T17:00' })
 		await wrapper.vm.submit()
 		expect(wrapper.find('[data-test="editor-error"]').text()).toBe('The end time must be after the publish time')
@@ -411,7 +392,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('shows the form and "This is how it looks" side by side, the kind as two choice cards', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 
 		const columns = wrapper.find('.announcement-editor__columns')
@@ -431,7 +412,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('Write a news item: the preview shows the title at once, without saving', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		await wrapper.find('[data-test="editor-title"]').setValue('Nieuwe werkplekken op de 3e verdieping')
 		await wrapper.find('[data-test="editor-body"]').setValue('Vanaf maandag')
@@ -447,7 +428,7 @@ describe('AnnouncementEditorModal', () => {
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('offers the groups and counts the reach again when the target group changes', async () => {
 		announcementsApi.reach.mockResolvedValueOnce(120).mockResolvedValueOnce(42)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.vm.groupOptions).toEqual([{ id: 'burgerzaken', displayName: 'Burgerzaken' }])
 		expect(wrapper.find('[data-test="editor-reach"]').text()).toBe('Reaches 120 people')
@@ -461,7 +442,7 @@ describe('AnnouncementEditorModal', () => {
 	it('keeps the preview working when the groups or reach cannot be loaded', async () => {
 		announcementsApi.groups.mockRejectedValueOnce(new Error('x'))
 		announcementsApi.reach.mockRejectedValueOnce(new Error('y'))
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.vm.groups).toEqual([])
 		expect(wrapper.find('[data-test="editor-reach"]').text()).toBe('Reaches 0 people')
@@ -470,7 +451,7 @@ describe('AnnouncementEditorModal', () => {
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	it('says only the author sees the preview until the publication time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		expect(wrapper.find('[data-test="editor-preview-note"]').text()).toBe('Only you see this preview until you publish the announcement.')
 		wrapper.vm.form.publishAt = '2099-11-02T08:00'
 		await wrapper.vm.$nextTick()
@@ -478,7 +459,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('names the end time in the preview and reads Schedule for a future publish time', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', publishAt: '2099-11-02T08:00', expiresAt: '2099-11-06T17:00' })
 		await wrapper.vm.$nextTick()
 		const until = wrapper.find('[data-test="editor-visible-until"]').text()
@@ -490,7 +471,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('reads Publish when the publish time is empty or past', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', expiresAt: '2099-11-06T17:00' })
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('[data-test="editor-publish"]').text()).toBe('Publish')
@@ -500,7 +481,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('Cancel closes without saving', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await wrapper.find('[data-test="editor-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(announcementsApi.create).not.toHaveBeenCalled()
@@ -511,7 +492,7 @@ describe('AnnouncementEditorModal', () => {
 		announcementsApi.create.mockResolvedValue({ uuid: 'u1' })
 		announcementsApi.reachFor.mockResolvedValue({ reach: 42, reachesUser: false })
 		announcementsApi.publish.mockResolvedValue({ uuid: 'u1', status: 'published' })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, {
 			kind: 'notice',
 			title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00',
@@ -544,7 +525,7 @@ describe('AnnouncementEditorModal', () => {
 		announcementsApi.create.mockResolvedValue({ uuid: 'u2' })
 		announcementsApi.update.mockResolvedValue({ uuid: 'u2' })
 		announcementsApi.publish.mockRejectedValueOnce({ response: { data: { message: 'The end time has already passed' } } })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		wrapper.vm.form.title = 'Nieuwe werkplekken op de 3e verdieping'
 		wrapper.vm.form.expiresAt = '2099-11-06T17:00'
 		await wrapper.vm.submit()
@@ -561,7 +542,7 @@ describe('AnnouncementEditorModal', () => {
 	})
 
 	it('does nothing without a title', async () => {
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		wrapper.vm.form.expiresAt = '2099-11-06T17:00'
 		await wrapper.vm.submit()
 		expect(announcementsApi.create).not.toHaveBeenCalled()
@@ -688,7 +669,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 	it('the form asks for it with a date, and the preview shows the check and "Confirm before"', async () => {
 		announcementsApi.groups.mockResolvedValue([])
 		announcementsApi.reach.mockResolvedValue(4)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
 		expect(wrapper.text()).toContain('Ask for read confirmation')
 		expect(wrapper.find('[data-test="editor-confirm-before"]').exists()).toBe(false)
@@ -715,7 +696,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 	it('refuses a confirm-before date that is not after the publish time, before any call', async () => {
 		announcementsApi.groups.mockResolvedValue([])
 		announcementsApi.reach.mockResolvedValue(4)
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, {
 			title: 'New procedure',
 			publishAt: '2099-11-02T08:00',
@@ -741,7 +722,7 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 		announcementsApi.reach.mockResolvedValue(4)
 		announcementsApi.create.mockResolvedValue({ uuid: 'new' })
 		announcementsApi.publish.mockResolvedValue({ uuid: 'new', status: 'published' })
-		const wrapper = mountWith(AnnouncementEditorModal)
+		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'New procedure', expiresAt: '2099-11-30T17:00', requiresConfirmation: true, confirmBefore: '2099-11-20' })
 		await wrapper.vm.submit()
 
@@ -761,8 +742,8 @@ describe('NoticeBannerRegion seen once', () => {
 	})
 })
 
-describe('NoticeBannerRegion confirm failure (review item 25)', () => {
-	it('rolls the check back when the server refuses the confirmation', async () => {
+describe('NoticeBannerRegion confirm failure', () => {
+	it('brings the banner back when the server refuses the check', async () => {
 		announcementsApi.list.mockResolvedValue({ announcements: [{ uuid: 'd', kind: 'notice', title: 'Nieuwe printer', level: 'info' }] })
 		announcementsApi.dismissedNotices.mockResolvedValue([])
 		announcementsApi.readState.mockResolvedValue({ seen: [], confirmed: [], closed: [] })
@@ -773,8 +754,7 @@ describe('NoticeBannerRegion confirm failure (review item 25)', () => {
 		await wrapper.find('[data-test="notice-confirm"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('d', 'check')
-		expect(wrapper.findComponent(NoticeBanner).props('read')).toBe(false)
-		expect(wrapper.find('[data-test="notice-banner"]').classes()).not.toContain('notice-banner--read')
+		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(1)
 		wrapper.unmount()
 	})
 })

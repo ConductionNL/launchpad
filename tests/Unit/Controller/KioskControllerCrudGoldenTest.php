@@ -125,6 +125,8 @@ class KioskControllerCrudGoldenTest extends TestCase {
 		$service->method('createPlaylist')->willReturnCallback(fn (...$args) => $answer('createPlaylist', $args));
 		$service->method('listPlaylists')->willReturnCallback(fn (...$args) => $answer('listPlaylists', $args));
 		$service->method('updatePlaylist')->willReturnCallback(fn (...$args) => $answer('updatePlaylist', $args));
+		// The API shape of a playlist (REQ-KIOSK-002): its JSON, untraced.
+		$service->method('playlistPayload')->willReturnCallback(static fn (KioskPlaylist $p) => $p->jsonSerialize());
 		$service->method('revokePlaylist')->willReturnCallback(
 			function (...$args) use ($answer): void {
 				$answer('revokePlaylist', $args);

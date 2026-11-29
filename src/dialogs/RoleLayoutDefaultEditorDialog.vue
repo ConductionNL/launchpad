@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			row.id
 				? t('launchpad', 'Edit layout default')
@@ -113,14 +113,14 @@
 				{{ saving ? t('launchpad', 'Saving…') : t('launchpad', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
 
@@ -138,7 +138,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

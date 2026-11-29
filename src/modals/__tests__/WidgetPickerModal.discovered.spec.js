@@ -15,7 +15,7 @@ import WidgetPickerModal from '../WidgetPickerModal.vue'
 import { appTileFromDiscoveredApp, discoveredAppIdsOnDashboard } from '../../utils/discoveredTile.js'
 
 const stubs = {
-	NcModal: { template: '<div class="nc-modal"><slot /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
 	NcTextField: {
 		props: ['modelValue'],
 		emits: ['update:modelValue'],

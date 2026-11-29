@@ -22,6 +22,7 @@ vi.mock('../../../services/api.js', () => ({
 	api: { getAnalyticsRetention: vi.fn(), updateAnalyticsRetention: vi.fn() },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
 	NcButton: { name: 'NcButton', emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { name: 'NcTextField', props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
 }))

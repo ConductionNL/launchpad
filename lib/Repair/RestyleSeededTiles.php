@@ -4,11 +4,11 @@
  * RestyleSeededTiles Repair Step
  *
  * Older versions seeded the Conduction and Sendent tiles with a white PNG on a
- * white tile and the Nextcloud tile with a CSS class no stylesheet defines, so
- * none of the three showed a logo. A seeded brand tile is now its white SVG
- * logo on the brand colour (REQ-DWB-007). This step gives every placement that
- * still carries the old seed the new look; a tile whose owner changed its
- * icon is kept.
+ * white tile, later with home-drawn stand-ins for their logos, and the
+ * Nextcloud tile with a CSS class no stylesheet defines. A seeded brand tile
+ * is now the brand's own white logo on the brand colour (REQ-DWB-007). This
+ * step gives every placement that still carries an old seed the new look; a
+ * tile whose owner changed its icon is kept.
  *
  * @category Repair
  * @package  OCA\LaunchPad\Repair
@@ -79,11 +79,9 @@ class RestyleSeededTiles implements IRepairStep {
 		$restyled = 0;
 		try {
 			foreach (SeedTileBrands::BRANDS as $title => $brand) {
-				$restyled += $this->restyle(
-					title: $title,
-					legacyIcon: SeedTileBrands::LEGACY_ICONS[$title],
-					brand: $brand
-				);
+				foreach (SeedTileBrands::LEGACY_ICONS[$title] as $legacyIcon) {
+					$restyled += $this->restyle(title: $title, legacyIcon: $legacyIcon, brand: $brand);
+				}
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(message: '[RestyleSeededTiles] could not restyle the seeded tiles: ' . $e->getMessage());

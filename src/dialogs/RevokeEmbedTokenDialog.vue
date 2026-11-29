@@ -4,8 +4,9 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('launchpad', 'Revoke embed token')"
+		variant="danger"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
@@ -26,7 +27,10 @@
 				data-test="revoke-embed-token-notes" />
 		</template>
 		<template #actions>
-			<NcButton variant="tertiary" @click="$emit('update:open', false)">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('update:open', false)">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton
@@ -36,11 +40,11 @@
 				{{ t('launchpad', 'Revoke') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextArea } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcSelect, NcTextArea } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { REVOKE_REASONS } from '../utils/embedToken.js'
@@ -57,7 +61,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextArea,
 	},

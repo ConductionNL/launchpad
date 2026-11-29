@@ -48,10 +48,13 @@ const STAMP = `E2E ReadOnly ${Date.now()}`
 const NOTICE = '[data-testid="launchpad-more-menu-read-only-notice"]'
 const THIS_DASHBOARD = '[data-testid="launchpad-more-menu-group-this-dashboard"]'
 
+// REVIEW-LAUNCHPAD 47: every notice leads with the permission sentence, then
+// says why; the copy hint follows only when Duplicate is offered.
+const LEAD = 'You don\'t have permission to change this dashboard.'
 const TEXT = {
-	group: 'This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.',
-	shared: 'This dashboard was shared with you to view.',
-	pinned: 'Your administrator has pinned this dashboard.',
+	group: new RegExp(`^${LEAD} Only the group's managers can change it\\.( Make a copy to create your own version\\.)?$`),
+	shared: new RegExp(`^${LEAD} It was shared with you to view\\.( Make a copy to create your own version\\.)?$`),
+	pinned: new RegExp(`^${LEAD} Your administrator provides it for everyone\\.( Make a copy to create your own version\\.)?$`),
 }
 
 /**

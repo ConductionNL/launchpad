@@ -4,16 +4,11 @@
 -->
 
 <template>
-	<div class="cv-overview" data-test="conditional-visibility-overview">
-		<h3>{{ t('launchpad', 'Widgets with visibility rules') }}</h3>
-		<p class="cv-overview__hint">
-			{{
-				t(
-					'launchpad',
-					'Every widget placement that has at least one conditional visibility rule, across all dashboards.',
-				)
-			}}
-		</p>
+	<CnSettingsSection
+		:name="t('launchpad', 'Widgets with visibility rules')"
+		:description="t('launchpad', 'Every widget placement that has at least one conditional visibility rule, across all dashboards.')"
+		class="cv-overview"
+		data-test="conditional-visibility-overview">
 
 		<div v-if="loading" class="cv-overview__loading">
 			<NcLoadingIcon :size="32" />
@@ -60,11 +55,11 @@
 				</tr>
 			</tbody>
 		</table>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcEmptyContent, NcLoadingIcon } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcEmptyContent, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import { api } from '../../services/api.js'
@@ -80,6 +75,7 @@ export default {
 	name: 'ConditionalVisibilityOverview',
 
 	components: {
+		CnSettingsSection,
 		NcEmptyContent,
 		NcLoadingIcon,
 		EyeOff,

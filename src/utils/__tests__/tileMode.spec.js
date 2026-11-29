@@ -12,7 +12,7 @@ vi.mock('@nextcloud/router', () => ({
 	imagePath: (app, file) => `/apps/${app}/img/${file}`,
 }))
 
-const { appTileAsTileContent, appTileColourKey, appTileContent, asAppOrLinkTile, brandDefaults, tileMode } = await import('../tileMode.js')
+const { appTileAsTileContent, appTileColourKey, appTileContent, asAppOrLinkTile, brandDefaults, isBrandLogo, tileMode } = await import('../tileMode.js')
 
 describe('tileMode', () => {
 	it('is app only when the tile says so', () => {
@@ -59,6 +59,16 @@ describe('the retired app tile', () => {
 		expect(asAppOrLinkTile(null)).toBeNull()
 		expect(appTileAsTileContent(null)).toEqual({ mode: 'app' })
 		expect(appTileAsTileContent({ colour: 'primary', colourToken: '--sc-accent' }).colourToken).toBe('--sc-accent')
+	})
+})
+
+describe('isBrandLogo', () => {
+	it('knows the bundled brand logos whatever web root serves them', () => {
+		expect(isBrandLogo('/custom_apps/launchpad/img/conduction-logo-white.svg')).toBe(true)
+		expect(isBrandLogo('/apps/launchpad/img/sendent-logo-white.svg?v=2')).toBe(true)
+		expect(isBrandLogo('/apps/launchpad/img/app.svg')).toBe(false)
+		expect(isBrandLogo('/apps/launchpad/img/nextcloud-white.svg')).toBe(false)
+		expect(isBrandLogo('')).toBe(false)
 	})
 })
 

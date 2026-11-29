@@ -215,9 +215,9 @@ test('a reader presses the check in the widget, and the manager sees 1 seen and 
 	expect((await counts.json()).counts[uuid]).toEqual({ seen: expect.any(Number), confirmed: expect.any(Number) })
 })
 
-// @e2e announcements::the-check-keeps-the-banner-the-x-hides-it
+// @e2e announcements::the-check-hides-the-banner
 // @e2e announcements::the-x-on-a-notice-confirms-it
-test('on a notice the check keeps the banner, marked read (also after a reload), and the x closes it', async ({ browser }) => {
+test('on a notice the check hides the banner at once (also after a reload), and the x closes it', async ({ browser }) => {
 	const title = `Onderhoud zaaksysteem ${STAMP}`
 	const uuid = await publishNow({ kind: 'notice', title, level: 'warning' })
 	const sanne = await readerWithWidget('e2e-ann-sanne')
@@ -227,22 +227,14 @@ test('on a notice the check keeps the banner, marked read (also after a reload),
 	try {
 		const banner = first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })
 		await expect(banner).toBeVisible({ timeout: 60_000 })
-		await expect(banner).not.toHaveClass(/notice-banner--read/)
-		const before = await banner.evaluate((el) => getComputedStyle(el).backgroundColor)
 		const confirmed = first.page.waitForResponse((res) => res.url().endsWith(`/api/announcements/${uuid}/confirm`))
 		await banner.locator('[data-test="notice-confirm"]').click()
-		// Review item 25: the bar changes at once to its confirmed state.
-		await expect(banner.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-label', 'Read')
-		await expect(banner.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-pressed', 'true')
-		await expect(banner).toHaveClass(/notice-banner--read/)
-		expect(await banner.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before)
+		// Review item 41: the bar goes at once, with no read state left in its place.
+		await expect(banner).toHaveCount(0)
 		expect((await confirmed).status()).toBe(200)
 		await first.page.reload()
-		const reloaded = first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })
-		await expect(reloaded).toBeVisible({ timeout: 60_000 })
-		// ...and stays confirmed after a reload.
-		await expect(reloaded).toHaveClass(/notice-banner--read/)
-		await expect(reloaded.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-pressed', 'true')
+		await expect(first.page.locator('[data-test="announcements-widget"]')).toBeVisible({ timeout: 60_000 })
+		await expect(first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })).toHaveCount(0)
 	} finally {
 		await first.close()
 	}
@@ -294,7 +286,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 		const listed = widgets.getByTestId('acknowledged-widget-row').filter({ hasText: text })
 		await expect(listed).toBeVisible({ timeout: 60_000 })
 		await listed.getByTestId('acknowledged-widget-open').click()
-		await expect(manager.getByTestId('ack-report-eyebrow')).toContainText('Widget')
+		await expect(manager.getByTestId('acknowledgement-report').getByTestId('cn-dialog-eyebrow')).toContainText('Widget')
 	} finally {
 		await context.close()
 	}
@@ -313,6 +305,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 // Board LpAankondiging: a row offers Edit and Seen and confirmed only; End now
 // and Delete live in the announcement's form (REQ-ANN-006, REQ-ANN-008).
 // @e2e announcements::end-now-and-delete-from-the-form
+// @e2e announcements::edit-opens-the-dialog-over-the-list
 test('the list shows Active by default, and End now and Delete work from the announcement\'s form', async ({ browser }) => {
 	const title = `Formulier beëindigen ${STAMP}`
 	const uuid = await publishNow({ kind: 'news', title, body: 'Een bericht om te beëindigen.' })
@@ -329,6 +322,10 @@ test('the list shows Active by default, and End now and Delete work from the ann
 		// End now from the form: the announcement leaves the Active list and is under Ended.
 		await row.getByTestId('announcement-edit').click()
 		const editor = page.locator('[data-test="announcement-editor"]')
+		// The form opens in the dialog shell over the list, which stays (board LpAankondigingBewerken).
+		await expect(page.getByRole('dialog').filter({ hasText: 'Edit announcement' })).toBeVisible()
+		await expect(row).toBeVisible()
+		await expect(page).toHaveURL(new RegExp(`#announcements/${uuid}$`))
 		const ended = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'PUT')
 		await editor.locator('[data-test="editor-end"]').click()
 		expect((await ended).status()).toBeLessThan(300)

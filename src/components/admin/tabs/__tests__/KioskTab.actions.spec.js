@@ -23,8 +23,14 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	n: (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name', 'description'],
+		template: '<section :data-name="name"><slot /></section>',
+	},
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
@@ -37,6 +43,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		template: '<div class="revoke-stub">{{ message }}</div>',
 	},
 	// The playlist dialog is stubbed per mount; these keep its import resolvable.
+	CnDialog: { name: 'CnDialog', template: '<div />' },
 	NcDialog: { name: 'NcDialog', template: '<div />' },
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<div />' },

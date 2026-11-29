@@ -8,19 +8,12 @@
 	     links the Dashboard registry row to (adopt-connection-registry). Keep the
 	     id stable. The link also carries ?tab=sharing, because the admin page
 	     only mounts the open tab's content. -->
-	<div
+	<CnSettingsSection
 		id="section-dashboard-registry"
+		:name="t('launchpad', 'Dashboard register')"
+		:description="t('launchpad', 'Connect a registry to install dashboards that other organisations published.')"
 		class="registry-settings"
 		data-test="dashboard-registry-settings">
-		<h3>{{ t('launchpad', 'Dashboard register') }}</h3>
-		<p class="registry-settings__hint">
-			{{
-				t(
-					'launchpad',
-					'Connect a registry to install dashboards that other organisations published.',
-				)
-			}}
-		</p>
 
 		<NcNoteCard
 			v-if="loaded && !available"
@@ -114,11 +107,12 @@
 				</NcButton>
 			</div>
 		</form>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
 import {
+	CnSettingsSection,
 	NcButton,
 	NcNoteCard,
 	NcPasswordField,
@@ -147,6 +141,7 @@ export default {
 	name: 'DashboardRegistrySettings',
 
 	components: {
+		CnSettingsSection,
 		NcButton,
 		NcNoteCard,
 		NcPasswordField,

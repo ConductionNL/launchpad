@@ -38,25 +38,26 @@ final class SeedTileBrands {
 	public const TEXT_COLOR = '#ffffff';
 
 	/**
-	 * Per tile title: the white logo under `img/` and the brand colour.
+	 * Per tile title: the white logo under `img/` and the brand colour. The
+	 * Conduction and Sendent logos are the brands' own files (REUSE.toml).
 	 *
 	 * @var array<string, array{icon: string, backgroundColor: string}>
 	 */
 	public const BRANDS = [
-		'Conduction' => ['icon' => 'conduction-white.svg', 'backgroundColor' => '#21468B'],
-		'Sendent'    => ['icon' => 'sendent-white.svg', 'backgroundColor' => '#141B62'],
+		'Conduction' => ['icon' => 'conduction-logo-white.svg', 'backgroundColor' => '#21468B'],
+		'Sendent'    => ['icon' => 'sendent-logo-white.svg', 'backgroundColor' => '#141B62'],
 		'Nextcloud'  => ['icon' => 'nextcloud-white.svg', 'backgroundColor' => '#0082C9'],
 	];
 
 	/**
-	 * Per tile title: the icon older versions seeded, as a SQL LIKE pattern.
-	 * A tile that still carries it was never changed by its owner.
+	 * Per tile title: the icons older versions seeded, as SQL LIKE patterns.
+	 * A tile that still carries one was never changed by its owner.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, list<string>>
 	 */
 	public const LEGACY_ICONS = [
-		'Conduction' => '%conduction-logo.png',
-		'Sendent'    => '%sendent-logo.png',
-		'Nextcloud'  => 'icon-nextcloud',
+		'Conduction' => ['%/conduction-logo.png', '%/conduction-white.svg'],
+		'Sendent'    => ['%/sendent-logo.png', '%/sendent-white.svg'],
+		'Nextcloud'  => ['icon-nextcloud'],
 	];
 }//end class

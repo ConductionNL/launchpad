@@ -4,16 +4,11 @@
 -->
 
 <template>
-	<div class="sharing-policy" data-test="dashboard-sharing-policy">
-		<h3>{{ t('launchpad', 'Who may share, and with whom') }}</h3>
-		<p class="sharing-policy__hint">
-			{{
-				t(
-					'launchpad',
-					'Set the default permission level applied to new shares and the groups every dashboard is automatically shared with.',
-				)
-			}}
-		</p>
+	<CnSettingsSection
+		:name="t('launchpad', 'Who may share, and with whom')"
+		:description="t('launchpad', 'Set the default permission level applied to new shares and the groups every dashboard is automatically shared with.')"
+		class="sharing-policy"
+		data-test="dashboard-sharing-policy">
 
 		<div class="sharing-policy__field">
 			<NcSelect
@@ -125,11 +120,11 @@
 				}}
 			</p>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcCheckboxRadioSwitch, NcSelect, NcSelectTags } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcCheckboxRadioSwitch, NcSelect, NcSelectTags } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
@@ -162,6 +157,7 @@ export default {
 	name: 'DashboardSharingPolicy',
 
 	components: {
+		CnSettingsSection,
 		NcCheckboxRadioSwitch,
 		NcSelect,
 		NcSelectTags,

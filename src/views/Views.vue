@@ -289,7 +289,7 @@
 							@duplicate="duplicateWidget"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)"
-							@style="openStyleEditor(item)"
+							@style="handleContextMenuEdit(item)"
 							@edit="handleContextMenuEdit(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
 							@acknowledged="onWidgetAcknowledged"
@@ -5002,8 +5002,14 @@ export default {
 </script>
 
 <style scoped>
+/* The page scrolls in one place, the workspace grid around it: the app
+   fills that height and the container grows with its content, so no inner
+   scrollbar appears beside the page's. */
 #launchpad-app {
+	display: flex;
+	flex-direction: column;
 	width: 100%;
+	min-height: 100%;
 	background: transparent;
 }
 
@@ -5138,6 +5144,11 @@ export default {
 	   leaves the line where it was (REQ-FPS-003). */
 	box-sizing: border-box;
 	min-width: 100%;
+	/* A text longer than the held slot grows to the left: as a flex item
+	   that does not shrink, the slot's flex-end puts its overflow at the
+	   start. A shrinking line kept the slot's width and its text ran out
+	   to the right, under More. */
+	flex-shrink: 0;
 	margin: 0;
 	text-align: end;
 	font-size: 13px;
@@ -5213,12 +5224,8 @@ export default {
 }
 
 .launchpad-container {
-	flex: 1;
+	flex: 1 0 auto;
 	padding: 8px 0 0;
-	overflow: auto;
-	min-height: calc(
-		100vh - var(--header-height, 50px) - var(--body-container-margin, 8px)
-	);
 }
 
 .launchpad-empty,

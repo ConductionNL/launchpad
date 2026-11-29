@@ -18,7 +18,12 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 }))
 
 const stubs = {
-	NcModal: { name: 'NcModal', props: ['name'], emits: ['close'], template: '<div class="nc-modal-stub"><slot /></div>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'subtitle', 'open', 'size'],
+		emits: ['update:open'],
+		template: '<div v-if="open" class="cn-dialog-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
+	},
 	NcButton: { props: ['disabled'], emits: ['click'], template: '<button class="btn" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 }
 
@@ -120,5 +125,29 @@ describe('BookmarkImportModal', () => {
 		const wrapper = mountModal()
 		await choose(wrapper, { size: 6 * 1024 * 1024, text: () => { throw new Error('read') } })
 		expect(wrapper.find('[data-testid="bookmark-import-error"]').text()).toBe('This file is larger than 5 MB. Export one folder at a time.')
+	})
+})
+
+describe('BookmarkImportModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('is titled Import bookmarks with the hint as subtitle and the testid on the dialog', () => {
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('Import bookmarks')
+		expect(shell.props('subtitle')).toBe('Choose the bookmarks file your browser exported, then tick what to add.')
+		expect(shell.attributes('data-testid')).toBe('bookmark-import')
+		expect(wrapper.find('h2').exists()).toBe(false)
+	})
+
+	it('puts Cancel then Import bookmarks in the footer, Cancel marked as the cancel button', () => {
+		const wrapper = mountModal()
+		const footer = wrapper.find('.footer').findAll('button.btn')
+		expect(footer.map((b) => b.text())).toEqual(['Cancel', 'Import bookmarks'])
+		expect(footer[0].attributes()).toHaveProperty('data-cn-dialog-cancel')
+	})
+
+	it('closes when the shell reports itself closed', () => {
+		const wrapper = mountModal()
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 })

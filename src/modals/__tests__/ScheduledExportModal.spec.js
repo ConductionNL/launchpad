@@ -298,3 +298,37 @@ describe('ScheduledExportModal', () => {
 		])
 	})
 })
+
+describe('ScheduledExportModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+		setActivePinia(createPinia())
+	})
+
+	it('passes the title to the shell, the testid on the dialog and Cancel/Save as its footer', () => {
+		const wrapper = mountEditor()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('New scheduled export')
+		expect(shell.props('kicker')).toBe('')
+		expect(shell.attributes('data-testid')).toBe('export-editor')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+		const buttons = shell.findAll('form ~ button')
+		expect(buttons.map((b) => b.text())).toEqual(['Cancel', 'Save'])
+	})
+
+	it('names an edited export in the kicker', () => {
+		const wrapper = mountEditor({ exportData: { id: 'e1', name: 'Weekly bezwaren' } })
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.props('name')).toBe('Edit scheduled export')
+		expect(shell.props('kicker')).toBe('Weekly bezwaren')
+	})
+
+	it('closes when the shell closes or reports itself closed', () => {
+		const wrapper = mountEditor()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
+	})
+})

@@ -237,7 +237,7 @@ export default {
 				source: shared ? 'shared' : this.source,
 				permissionLevel: this.permissionLevel,
 				screenView: this.screenView,
-			}))
+			}), { canDuplicate: this.canDuplicate })
 		},
 
 		/**

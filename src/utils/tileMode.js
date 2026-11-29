@@ -105,10 +105,23 @@ export function asAppOrLinkTile(item) {
  * without payoff, with white text (REQ-DWB-007; lib/Support/SeedTileBrands.php).
  */
 const BRANDS = Object.freeze([
-	{ name: 'Conduction', hosts: ['conduction.nl'], icon: 'conduction-white.svg', backgroundColor: '#21468B' },
-	{ name: 'Sendent', hosts: ['sendent.com', 'sendent.nl'], icon: 'sendent-white.svg', backgroundColor: '#141B62' },
+	{ name: 'Conduction', hosts: ['conduction.nl'], icon: 'conduction-logo-white.svg', backgroundColor: '#21468B', asProvided: true },
+	{ name: 'Sendent', hosts: ['sendent.com', 'sendent.nl'], icon: 'sendent-logo-white.svg', backgroundColor: '#141B62', asProvided: true },
 	{ name: 'Nextcloud', hosts: ['nextcloud.com'], icon: 'nextcloud-white.svg', backgroundColor: '#0082C9' },
 ])
+
+/**
+ * Whether an icon is one of the press kit logos (`asProvided`), which are
+ * shown as the brand made them and never repainted in a text colour.
+ *
+ * @param {string} icon The tile's icon URL.
+ * @return {boolean} True for a press kit logo under the app's img/.
+ * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
+ */
+export function isBrandLogo(icon) {
+	const file = String(icon || '').split(/[?#]/)[0].split('/').pop()
+	return BRANDS.some((brand) => brand.asProvided === true && brand.icon === file)
+}
 
 /**
  * The brand defaults for a web address or a title: the white logo, the

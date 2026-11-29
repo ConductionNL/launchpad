@@ -4,12 +4,20 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): "Move widget" is the left-aligned title
+		and the dialog's accessible name with the close button in line; the
+		keyboard panel is the body and Cancel, then Confirm are the footer
+		(REVIEW-LAUNCHPAD 37, dialog-shell 3.3). The panel keeps its own
+		`data-test`, focus and key handling.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal"
-		size="small"
 		:name="t('launchpad', 'Move widget')"
-		@close="onCancel">
+		size="small"
+		data-test="widget-move-dialog"
+		@closing="onCancel"
+		@update:open="onOpenChange">
 		<div
 			ref="panel"
 			class="widget-move-panel"
@@ -18,9 +26,6 @@
 			role="group"
 			:aria-label="t('launchpad', 'Move and resize widget with the keyboard')"
 			@keydown="onKeydown">
-			<h2 class="widget-move-panel__title">
-				{{ t('launchpad', 'Move widget') }}
-			</h2>
 			<p class="widget-move-panel__hint">
 				{{
 					t(
@@ -109,21 +114,20 @@
 					</div>
 				</div>
 			</div>
-
-			<div class="widget-move-panel__actions">
-				<NcButton data-test="move-cancel" @click="onCancel">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" data-test="move-save" @click="onSave">
-					{{ t('launchpad', 'Confirm') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel data-test="move-cancel" @click="onCancel">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" data-test="move-save" @click="onSave">
+				{{ t('launchpad', 'Confirm') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcModal } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { nudgePlacement } from '../composables/useGridManager.js'
 import {
@@ -163,7 +167,7 @@ export default {
 	name: 'WidgetMovePanel',
 
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 	},
 
@@ -333,13 +337,26 @@ export default {
 		onCancel() {
 			this.$emit('close')
 		},
+
+		/**
+		 * Cancel when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/grid-layout/spec.md
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.onCancel()
+			}
+		},
 	},
 }
 </script>
 
 <style scoped>
 .widget-move-panel {
-	padding: 16px;
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -350,12 +367,6 @@ export default {
 	outline: 2px solid var(--color-primary-element);
 	outline-offset: 2px;
 	border-radius: var(--border-radius-large);
-}
-
-.widget-move-panel__title {
-	margin: 0;
-	font-size: 1.2em;
-	font-weight: 600;
 }
 
 .widget-move-panel__hint {
@@ -390,12 +401,5 @@ export default {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
-}
-
-.widget-move-panel__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 8px;
 }
 </style>

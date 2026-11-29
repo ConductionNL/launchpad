@@ -62,12 +62,6 @@
 		"validator": false,
 		"default": false
 	},
-	"../../components/Announcements/NoticeBanner.vue | read": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
 	"../../components/ChoiceCards.vue | label": {
 		"type": "String",
 		"required": false,
@@ -2004,8 +1998,8 @@
 			"sharing",
 			"org-navigation",
 			"kiosk",
-			"versioning-audit",
-			"operations",
+			"versions-analytics",
+			"controls",
 			"demo-data",
 			"group-dashboards",
 			"detail-fields",
@@ -2036,6 +2030,12 @@
 		"validator": false,
 		"default": [],
 		"fresh": true
+	},
+	"../../components/admin/GroupPriorityOrder.vue | hideHeading": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/admin/OrgNavigationEditor.vue | groups": {
 		"type": "Array",
@@ -2077,6 +2077,17 @@
 		"validator": false,
 		"default": [],
 		"fresh": true
+	},
+	"../../components/admin/ProfileFieldForm.vue | modelValue": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../components/admin/ProfileFieldForm.vue | autoKey": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/admin/TileClickReport.vue | period": {
 		"type": "String",
@@ -2173,6 +2184,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../dialogs/AnnouncementDialog.vue | announcement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../dialogs/CreateGroupDashboardModal.vue | group": {
 		"type": "Object",
 		"required": true,
@@ -2264,6 +2281,29 @@
 		"required": true,
 		"validator": true
 	},
+	"../../dialogs/MetadataFieldDialog.vue | field": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | saving": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../dialogs/MetadataFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/MetadataFieldDialog.vue | typeName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../dialogs/OfficeFileDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,
@@ -2286,6 +2326,23 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | field": {
+		"type": "Object",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | saving": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../dialogs/ProfileFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../dialogs/PublicSharePasswordDialog.vue | error": {
 		"type": "String",
@@ -2383,18 +2440,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../modals/AnnouncementEditorModal.vue | inline": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../modals/AnnouncementEditorModal.vue | announcement": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
 	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",

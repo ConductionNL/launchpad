@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		data-test="create-group-dashboard-modal"
 		:name="t('launchpad', 'Create group dashboard')"
 		:open="true"
@@ -69,16 +69,15 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnIconBrowser } from '@conduction/nextcloud-vue'
+import { CnDialog, CnIconBrowser } from '@conduction/nextcloud-vue'
 import { mdiViewDashboard } from '@mdi/js'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -86,7 +85,7 @@ import { DASHBOARD_ICON_CATALOGUE } from '../services/iconCatalogue.js'
 import { useGroupDashboardsStore } from '../stores/groupDashboards.js'
 
 /**
- * CreateGroupDashboardModal — NcDialog-based create form for group-shared
+ * CreateGroupDashboardModal — CnDialog-based create form for group-shared
  * dashboards (admin-group-management Task 4). POSTs to
  * `/api/dashboards/group/{groupId}` via `groupDashboardsStore.create`.
  *
@@ -98,7 +97,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 		CnIconBrowser,

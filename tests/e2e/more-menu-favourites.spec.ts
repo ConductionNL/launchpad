@@ -335,15 +335,52 @@ test('a long dashboard title is cut off with an ellipsis, no horizontal scroll (
 	}
 })
 
+test('in All dashboards a long title ends in an ellipsis and its star stays fully inside the menu (review item 49)', async ({ browser }) => {
+	const long = `My copy of Demo drill-down: 50.000 meldingen, a title far too long for the menu ${RUN}`
+	const created = await (member as Principal).api.post(`${API}/dashboard`, { data: { name: long } })
+	expect(created.status(), await created.text()).toBeLessThan(300)
+	const body = await created.json()
+	const dash = body.dashboard ?? body.data?.dashboard ?? body
+	const { context, page } = await memberSession(browser)
+	try {
+		await openMore(page)
+		await page.locator(UNFOLD).click()
+		await expect(page.locator(TITLE)).toHaveText('All dashboards')
+		const item = page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${dash.id}"]`)
+		await item.scrollIntoViewIfNeeded()
+		await expect(item).toHaveAttribute('title', long)
+		const label = item.locator('.lp-more-menu__label')
+		expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth), 'the title ends in an ellipsis').toBe(true)
+
+		const panel = await page.locator('[data-testid="launchpad-more-menu-panel"]').boundingBox()
+		const list = await page.locator(LIST).boundingBox()
+		const rows = page.locator(`${LIST} .lp-more-menu__row`)
+		for (let index = 0; index < await rows.count(); index++) {
+			const star = rows.nth(index).locator('.lp-more-menu__star')
+			if (await star.count() === 0) {
+				continue
+			}
+			const box = await star.boundingBox()
+			expect(box!.width, 'the star keeps its full width').toBeGreaterThanOrEqual(31.5)
+			expect(box!.x + box!.width, 'the star is not clipped by the list').toBeLessThanOrEqual(list!.x + list!.width + 0.5)
+			expect(box!.x + box!.width, 'the star is inside the menu').toBeLessThanOrEqual(panel!.x + panel!.width + 0.5)
+		}
+	} finally {
+		await context.close()
+		await (member as Principal).api.delete(`${API}/dashboard/${dash.id}`)
+	}
+})
+
 test('both Powered by logos load, folded and unfolded (review item 26)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
 		await openMore(page)
-		const logos = page.locator('[data-testid="launchpad-more-menu-panel"] [data-testid="more-menu-footer"] img')
+		// The theme shows one set: sendent, and Conduction's hex mark and wordmark (review item 48).
+		const logos = page.locator('[data-testid="launchpad-more-menu-panel"] [data-testid="more-menu-footer"] img:visible')
 		const loaded = async (): Promise<number[]> => logos.evaluateAll((imgs) =>
 			(imgs as HTMLImageElement[]).map((img) => (img.complete ? img.naturalWidth : 0)))
-		await expect(logos).toHaveCount(2)
-		await expect.poll(loaded).toEqual([expect.any(Number), expect.any(Number)])
+		await expect(logos).toHaveCount(3)
+		await expect.poll(loaded).toEqual([expect.any(Number), expect.any(Number), expect.any(Number)])
 		expect((await loaded()).every((width) => width > 0), 'folded: both logos load').toBe(true)
 
 		await page.locator(UNFOLD).click()

@@ -17,17 +17,23 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): the template's name is the kicker above
+		the title "Push changes to N dashboards", which is the dialog's
+		accessible name with the close button in line; Close and the push are
+		the footer (REVIEW-LAUNCHPAD 37, dialog-shell 3.3). `data-testid`
+		falls through to the dialog element, so it holds the header and the
+		footer as well as the plan.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal"
-		size="normal"
 		:name="title"
-		@close="handleClose">
-		<div class="launchpad-resync" data-testid="template-resync-dialog">
-			<h2 data-testid="template-resync-title">
-				{{ title }}
-			</h2>
-
+		:kicker="kicker"
+		size="normal"
+		data-testid="template-resync-dialog"
+		@closing="handleClose"
+		@update:open="onOpenChange">
+		<div class="launchpad-resync">
 			<p
 				v-if="plan"
 				class="launchpad-resync__hint"
@@ -141,31 +147,31 @@
 					}}
 				</span>
 			</div>
-
-			<div class="launchpad-resync__actions">
-				<NcButton
-					variant="secondary"
-					data-testid="template-resync-cancel"
-					@click="handleClose">
-					{{ t('launchpad', 'Close') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="template-resync-apply"
-					:disabled="!canApply"
-					@click="apply">
-					{{ pushLabel }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				data-testid="template-resync-cancel"
+				@click="handleClose">
+				{{ t('launchpad', 'Close') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				data-testid="template-resync-apply"
+				:disabled="!canApply"
+				@click="apply">
+				{{ pushLabel }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcLoadingIcon,
-	NcModal,
 } from '@conduction/nextcloud-vue'
 import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
@@ -182,7 +188,7 @@ export default {
 	name: 'TemplateResyncModal',
 
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 	},
@@ -233,6 +239,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The kicker above the title: the template's name (REVIEW-LAUNCHPAD 37).
+		 *
+		 * @return {string} The template's name, or '' while none is set.
+		 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-008-the-rollout-window-says-what-will-happen
+		 */
+		kicker() {
+			return this.template?.name ?? ''
+		},
+
 		/**
 		 * The push button applies only a plan computed for the choice on
 		 * screen (REQ-RESYNC-002).
@@ -431,15 +447,25 @@ export default {
 		handleClose() {
 			this.$emit('close')
 		},
+
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-008-the-rollout-window-says-what-will-happen
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.handleClose()
+			}
+		},
 	},
 }
 </script>
 
 <style scoped>
-.launchpad-resync {
-	padding: 16px;
-}
-
 .launchpad-resync__hint {
 	color: var(--color-text-maxcontrast);
 	margin-bottom: 8px;
@@ -517,12 +543,5 @@ export default {
 	color: var(--color-success);
 	padding: 8px 0;
 	font-weight: 600;
-}
-
-.launchpad-resync__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 12px;
-	margin-top: 24px;
 }
 </style>

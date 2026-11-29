@@ -57,8 +57,8 @@ final class AdminTabs {
 		'sharing',
 		'org-navigation',
 		'kiosk',
-		'versioning-audit',
-		'operations',
+		'versions-analytics',
+		'controls',
 		'demo-data',
 		'group-dashboards',
 		'detail-fields',
@@ -72,13 +72,21 @@ final class AdminTabs {
 		'embeds'           => 'general',
 		'search-shortcuts' => 'general',
 		'communities'      => 'group-dashboards',
-		'app-catalogue'    => 'operations',
+		'app-catalogue'    => 'controls',
+	];
+
+	/**
+	 * Former tab ids and the tab each now is (REQ-ADM-036).
+	 */
+	public const RENAMED_TABS = [
+		'versioning-audit' => 'versions-analytics',
+		'operations'       => 'controls',
 	];
 
 	/**
 	 * The fragment an address naming a tab opens: the tab itself when it
 	 * exists, a former tab as it is (the page opens its host tab at that
-	 * section), anything else General.
+	 * section), a renamed tab under its current name, anything else General.
 	 *
 	 * @param string $tab The tab an address names.
 	 *
@@ -93,6 +101,10 @@ final class AdminTabs {
 
 		if (array_key_exists(key: $tab, array: self::FOLDED_TABS) === true) {
 			return $tab;
+		}
+
+		if (array_key_exists(key: $tab, array: self::RENAMED_TABS) === true) {
+			return self::RENAMED_TABS[$tab];
 		}
 
 		return self::DEFAULT_TAB;

@@ -30,6 +30,13 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		template:
 			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['open', 'name'],
+		emits: ['update:open'],
+		template:
+			'<div v-if="open" class="dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['open', 'name'],

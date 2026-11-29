@@ -809,7 +809,7 @@ test.describe('REQ-VIS-012 admin overview of widgets with visibility rules', () 
 		expect(apiRows).toHaveLength(12)
 
 		await page.goto(SETTINGS_URL)
-		const tab = adminTab(page, 'versioning-audit')
+		const tab = adminTab(page, 'versions-analytics')
 		await expect(tab).toBeVisible({ timeout: 20_000 })
 		await tab.click()
 		const overview = page.locator(
@@ -863,7 +863,7 @@ test.describe('REQ-VIS-012 admin overview of widgets with visibility rules', () 
 			}),
 		)
 		await page.goto(SETTINGS_URL)
-		await adminTab(page, 'versioning-audit').click()
+		await adminTab(page, 'versions-analytics').click()
 		const overview = page.locator(
 			'[data-test="conditional-visibility-overview"]',
 		)
@@ -876,7 +876,7 @@ test.describe('REQ-VIS-012 admin overview of widgets with visibility rules', () 
 
 		await page.unroute('**/apps/launchpad/api/admin/widgets/with-rules')
 		await page.reload()
-		await adminTab(page, 'versioning-audit').click()
+		await adminTab(page, 'versions-analytics').click()
 		await expect(
 			overview.locator('[data-test="cv-overview-table"]'),
 		).toBeVisible({ timeout: 15_000 })

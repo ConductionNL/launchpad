@@ -8,9 +8,7 @@
 		<!-- Board LpBeheerAnalyse: the view analytics first, the widgets with
 		     visibility rules last. -->
 		<AdminAnalytics />
-		<div class="versioning-audit-tab__spacer" />
 		<AnalyticsRetentionSettings />
-		<div class="versioning-audit-tab__spacer" />
 		<ConditionalVisibilityOverview />
 	</div>
 </template>
@@ -37,7 +35,9 @@ export default {
 </script>
 
 <style scoped>
-.versioning-audit-tab__spacer {
-	height: 32px;
+.versioning-audit-tab {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 </style>

@@ -127,9 +127,11 @@ describe('RunDetailModal', () => {
 		const wrapper = await mountDetail(run('failed-permanent'))
 
 		expect(axios.get).toHaveBeenCalledWith(`${BASE}/e1/runs/run-1`)
-		expect(wrapper.find('[data-testid="run-detail-export"]').text()).toBe(
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('kicker')).toBe(
 			'Weekly bezwaren',
 		)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Run details')
+		expect(wrapper.find('.launchpad-modal__kicker').exists()).toBe(false)
 		expect(wrapper.text()).toContain('By hand by sanne')
 
 		const deliveries = wrapper.findAll('[data-testid="run-detail-delivery"]')
@@ -205,5 +207,16 @@ describe('RunDetailModal', () => {
 		expect(wrapper.find('[data-testid="run-detail-error"]').text()).toBe(
 			'Run not found',
 		)
+	})
+})
+
+describe('RunDetailModal in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('closes when the shell closes or reports itself closed', async () => {
+		const wrapper = await mountDetail(run('failed-permanent'))
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

@@ -13,10 +13,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import WidgetMovePanel from '../WidgetMovePanel.vue'
 
 const stubs = {
-	NcModal: {
-		name: 'NcModal',
-		emits: ['close'],
-		template: '<div class="nc-modal-stub"><slot /></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="cn-dialog-stub"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: {
 		emits: ['click'],
@@ -78,13 +79,16 @@ describe('WidgetMovePanel buttons', () => {
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
-	it('Cancel and the modal close emit close without save', async () => {
+	it('Cancel and the shell closing emit close without save', async () => {
 		const wrapper = mountPanel()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
 
 		await wrapper.find('[data-test="move-cancel"]').trigger('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
 
-		expect(wrapper.emitted('close')).toHaveLength(2)
+		expect(wrapper.emitted('close')).toHaveLength(3)
 		expect(wrapper.emitted('save')).toBeUndefined()
 	})
 
@@ -119,5 +123,19 @@ describe('WidgetMovePanel reset', () => {
 		await wrapper.setProps({ placement: { id: 'p2', gridX: 1, gridY: 'x' } })
 
 		expect(rect(wrapper)).toEqual({ gridX: 1, gridY: 0, gridWidth: 2, gridHeight: 2 })
+	})
+})
+
+describe('WidgetMovePanel in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+	it('names the shell "Move widget", draws one title and puts Cancel and Confirm in its footer', () => {
+		const wrapper = mountPanel()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+
+		expect(shell.props('name')).toBe('Move widget')
+		expect(shell.attributes('data-test')).toBe('widget-move-dialog')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+		expect(wrapper.find('.footer [data-test="move-cancel"]').exists()).toBe(true)
+		expect(wrapper.find('.footer [data-test="move-save"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="widget-move-panel"] [data-test="move-save"]').exists()).toBe(false)
 	})
 })

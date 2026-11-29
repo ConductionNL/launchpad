@@ -632,9 +632,10 @@ test('an announcements manager opens the widget\'s read confirmations on the Ann
 
 		const report = page.locator('[data-testid="acknowledgement-report"]')
 		await expect(report).toBeVisible({ timeout: 15_000 })
-		await expect(report.locator('h2')).toHaveText(/^Read confirmations/)
+		// The dialog shell draws the title and the kicker above it.
+		await expect(report.locator('[data-testid="cn-dialog-title"]')).toHaveText(/^Read confirmations/)
 		await expect(
-			report.locator('[data-testid="ack-report-eyebrow"]'),
+			report.locator('[data-testid="cn-dialog-eyebrow"]'),
 		).toHaveText(`Widget · Intranet ${RUN}`)
 		// THEN: 3 confirmed (alice, carol, dave) of the live audience of 7 …
 		const summary = report.locator('[data-testid="ack-summary"]')

@@ -334,32 +334,42 @@ LpWerkplek, LpVandaag).
 
 ### Requirement: REQ-SHELL-010 First-visit tour
 
-LaunchPad MUST declare one guided tour in `src/manifest.json` (`walkthrough`), and the shell MUST hand that manifest to the shared library's `CnAppRoot` (`src/App.vue`), which draws the tour with `CnWalkthrough`. The tour SHALL be `launchpad:getting-started`, titled "Getting started", triggered on a user's first visit, with two steps in this order, both pointing at the More menu (`launchpad-more-menu`):
+LaunchPad MUST declare one guided tour in `src/manifest.json` (`walkthrough`), and the shell MUST hand that manifest to the shared library's `CnAppRoot` (`src/App.vue`), which draws the tour with `CnWalkthrough`. The tour SHALL be `launchpad:getting-started`, titled "Getting started", triggered on a user's first visit. It teaches the four things a person does with dashboards, each step anchored on the real control in the More menu (REQ-SHELL-013), in this order (en / nl):
 
-1. As board LpEersteKeer draws step 1: the title "Here you switch between dashboards" (nl "Hier wisselt u tussen dashboards") and the body "Your own dashboards, what colleagues share with you and the organisation's group dashboards are under More, next to the marketplace and the settings. Pick one to open it." (nl "Uw eigen dashboards, wat collega's met u delen en de groepsdashboards van de organisatie staan onder Meer, naast de marktplaats en de instellingen. Kies er een om hem te openen."). It moves on with Next.
-2. "Reports and Flows are under More as well.", which asks the user to open Flows from More, moves on when the Flows route matches and may be skipped.
+1. **Open More**, on the More button (`launchpad-more-menu`): "Your dashboards are under More" / "Uw dashboards staan onder Meer", "Open More to switch, star, create and edit dashboards." / "Open Meer om dashboards te wisselen, een ster te geven, te maken en te bewerken.", task "Open More" / "Open Meer". It moves on when the person opens More and offers no Next before that.
+2. **Switch**, on the dashboard list (`launchpad-more-menu-dashboard-list`): "Switch dashboards" / "Wissel van dashboard", "Choose a dashboard in this list to open it. The open one is marked." / "Kies een dashboard in deze lijst om het te openen. Het open dashboard is gemarkeerd."
+3. **Favourite**, on the first star (`launchpad-more-menu-star`, REQ-SHELL-016): "Star your favourites" / "Geef uw favorieten een ster", "Choose the star next to a dashboard. Starred dashboards come first in this list." / "Kies de ster naast een dashboard. Dashboards met een ster staan bovenaan in deze lijst."
+4. **Create**, on New dashboard (`launchpad-more-menu-item-new-dashboard`, REQ-SHELL-015): "Create a dashboard" / "Maak een dashboard", "Choose New dashboard to start a dashboard of your own." / "Kies Nieuw dashboard om een eigen dashboard te beginnen."
+5. **Edit**, on Edit in This dashboard (`launchpad-more-menu-item-edit`): "Edit a dashboard" / "Bewerk een dashboard", "Choose Edit to add, move and resize widgets. Save dashboard ends editing." / "Kies Bewerken om widgets toe te voegen, te verplaatsen en van formaat te veranderen. Met Dashboard opslaan stopt u met bewerken.", task "Choose Edit" / "Kies Bewerken". Choosing Edit enters edit mode and ends the tour; Finish ends it too.
 
-The More menu is the target with or without an active dashboard: `DashboardMoreMenu` carries `data-testid="launchpad-more-menu"` and the empty state's `StartPageMenu` carries `data-walkthrough-id="launchpad-more-menu"`. With no navigation panel (REQ-SHELL-009) the tour has no menu items to point at. Completion MUST be stored per user under `walkthrough_completed_version` against the declared tour `version` (2), so raising the version shows the tour again. The version went from 1 to 2 when the tour moved from the side bar to More, so a person who finished the old tour sees the new one once. Drawing, dimming, skipping and reopening the tour belong to the library; this requirement covers only what LaunchPad declares.
+Steps 2 to 5 move on with Next. Steps 3, 4 and 5 are optional: a person who lacks the control (no star on any row, creating not allowed, the open dashboard cannot be changed) skips that step. While a tour is on screen, the More menu MUST stay open on a click outside it (the tour's Next) and MUST open with the full dashboard list, so New dashboard is there; without a tour it folds and closes as REQ-SHELL-013 and REQ-SHELL-015 say. Escape and the More button still close it.
 
-Written on 2026-10-07 after the fact, from the code on `development`; covers parity row `d-tour`. The tour does not visit the admin settings.
+Completion MUST be stored per user under `walkthrough_completed_version` against the declared tour `version` (3), so raising the version shows the tour again. The version went from 2 to 3 when the tour changed from "dashboards and Flows" to these steps, so a person who finished the old tour sees the new one once. Drawing, dimming, skipping and reopening the tour belong to the library; this requirement covers only what LaunchPad declares and how its More menu behaves during the tour. The tour does not visit the admin settings.
+
+Rewritten on 29 November 2026 (change user-tour-teaches-the-dashboards, REVIEW-LAUNCHPAD 50): the two-step tour (dashboards, then Flows) did not teach a person how to use their dashboards.
 
 #### Scenario: A first visit starts the tour
 - GIVEN Pieter has never completed the LaunchPad tour
 - WHEN he opens LaunchPad
-- THEN step 1, "Here you switch between dashboards", MUST open on the Workspace page
+- THEN step 1, "Your dashboards are under More", MUST open on the Workspace page
 
 #### Scenario: The tour points at More
 - GIVEN the tour shows step 1
 - WHEN Pieter reads it
-- THEN the step MUST ring the More menu, not the centre of the page, and say the dashboards are under More
+- THEN the step MUST ring the More button, not the centre of the page, and offer no Next until he opens More
 
-#### Scenario: Opening Flows from More ends the tour
-- GIVEN the tour shows the Flows step
-- WHEN Pieter opens Flows from More and the Flows route matches
-- THEN the tour MUST end
+#### Scenario: The tour walks switch, star, create and edit
+- GIVEN Pieter may create dashboards and is on a dashboard he can edit
+- WHEN he opens More from step 1 and chooses Next on each step
+- THEN the tour MUST ring, in order, the dashboard list, a star, New dashboard and Edit, and More MUST stay open throughout
+
+#### Scenario: Choosing Edit ends the tour
+- GIVEN the tour shows the Edit step
+- WHEN Pieter chooses Edit
+- THEN the dashboard MUST be in edit mode and the tour MUST end
 
 #### Scenario: A finished tour stays closed
-- GIVEN Pieter completed tour version 2
+- GIVEN Pieter completed tour version 3
 - WHEN he opens LaunchPad again
 - THEN the tour MUST NOT start
 
@@ -517,9 +527,12 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 ### Requirement: The More menu ends in the Powered by footer (REQ-SHELL-017)
 
 Under both columns of More MUST run a footer, behind a rule, with "Powered by" and the logos of sendent and Conduction
-from the brand assets (board LpMeer). Each logo MUST link to its company's site with `target="_blank"
-rel="noopener noreferrer"` and have the company name as its accessible name. The footer MUST show on every page that
-shows More.
+from the brand assets (board LpMeer). The logos are the brands' own files, bundled in the app: sendent's primary logo
+and Conduction's full logo, its cobalt hex mark beside its cobalt wordmark, on a light theme, their white versions on
+a dark theme (Conduction's gold wordmark is for Conduction Certified partners only), at their own proportions with
+clear space around each; Conduction's hex mark stands as high as the sendent logo. Each logo MUST link to
+its company's site with `target="_blank" rel="noopener noreferrer"` and have the company name as its accessible name.
+The footer MUST show on every page that shows More.
 
 #### Scenario: The logos are in the menu
 
@@ -577,17 +590,20 @@ More (REQ-SHELL-013) MUST open, directly under its heading and before its action
 why (board `launchpad/LpMeerAlleenLezen`). The notice MUST be in the information style (light primary background,
 information icon), MUST be a note (`role="note"`), not a menu item, and the arrow keys MUST NOT stop on it.
 
-The notice MUST name the first reason that applies, in this order, with these texts (en / nl):
+The notice MUST lead with what matters to the person: "You don't have permission to change this dashboard." / "Je
+hebt geen rechten om dit dashboard aan te passen." It MUST then name the first reason that applies, in this order,
+with these texts (en / nl):
 
-1. Screen view: "This dashboard is in screen view and can only be viewed." / "Dit dashboard staat in schermweergave
-   en is alleen te bekijken."
-2. Shared with view rights only (the share's `permissionLevel` is `view_only`): "This dashboard was shared with you
-   to view." / "Dit dashboard is met je gedeeld om te bekijken."
-3. A dashboard the administrator provides for everyone (source `default`): "Your administrator has pinned this
-   dashboard." / "Je beheerder heeft dit dashboard vastgezet."
-4. A group dashboard (source `group`): "This is a group dashboard. Only the group's managers can change it. Make a
-   copy to create your own version." / "Dit is een groepsdashboard. Alleen de beheerders van de groep kunnen het
-   aanpassen. Maak een kopie om je eigen versie te maken."
+1. Screen view: "It is open in screen view." / "Het staat open in schermweergave."
+2. Shared with view rights only (the share's `permissionLevel` is `view_only`): "It was shared with you to view." /
+   "Het is met je gedeeld om te bekijken."
+3. A dashboard the administrator provides for everyone (source `default`): "Your administrator provides it for
+   everyone." / "Je beheerder stelt het voor iedereen beschikbaar."
+4. A group dashboard (source `group`): "Only the group's managers can change it." / "Alleen de beheerders van de groep
+   kunnen het aanpassen."
+
+When Duplicate as new dashboard is offered and the page is not the screen view, the notice MUST end with what the
+person can do instead: "Make a copy to create your own version." / "Maak een kopie om je eigen versie te maken."
 
 Below the notice This dashboard MUST list only the actions that do not change the dashboard: Copy link to this
 dashboard, Duplicate as new dashboard (under its own rule: personal dashboards allowed and the quota not reached) and
@@ -598,14 +614,15 @@ A person who can change the dashboard MUST see no notice and the full list of RE
 what the page already holds (initial state and the active dashboard); opening More MUST NOT send a request for it.
 
 **Why.** Ruben's review of 29 Nov 2026, launchpad item 28: actions disappeared without a word. Board
-LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list.
+LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list. Item 47 of the same review: the notice
+leads with the permission sentence, since that is what matters to the person, and the reason follows it.
 
 #### Scenario: A group dashboard says why
 
 - **GIVEN** Pieter, not an administrator, on the group dashboard Vandaag
 - **WHEN** he opens More
-- **THEN** directly under This dashboard MUST stand "This is a group dashboard. Only the group's managers can change
-  it. Make a copy to create your own version."
+- **THEN** directly under This dashboard MUST stand "You don't have permission to change this dashboard. Only the
+  group's managers can change it. Make a copy to create your own version."
 - **AND** This dashboard MUST list Copy link to this dashboard, Duplicate as new dashboard and Download, in that
   order, and no Edit, Add widget, Sharing, Set as default or Delete
 
@@ -613,13 +630,15 @@ LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list.
 
 - **GIVEN** Noor opens a dashboard Femke shared with her with view rights only
 - **WHEN** she opens More
-- **THEN** the notice MUST read "This dashboard was shared with you to view."
+- **THEN** the notice MUST start with "You don't have permission to change this dashboard. It was shared with you to
+  view."
 
 #### Scenario: The dashboard the administrator provides
 
 - **GIVEN** Pieter on the dashboard the administrator provides for everyone
 - **WHEN** he opens More
-- **THEN** the notice MUST read "Your administrator has pinned this dashboard."
+- **THEN** the notice MUST start with "You don't have permission to change this dashboard. Your administrator provides
+  it for everyone."
 
 #### Scenario: The owner sees no notice
 

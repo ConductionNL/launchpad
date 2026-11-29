@@ -4,20 +4,25 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): an edited export's name is the kicker
+		above the title, which is the dialog's accessible name with the close
+		button in line; the fields are the body and the footer reads Cancel,
+		then Save (REVIEW-LAUNCHPAD 37, dialog-shell 3.3). `data-testid` falls
+		through to the dialog element, so it holds the header and the footer
+		as well as the form.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal launchpad-modal--wide"
-		size="large"
 		:name="title"
-		@close="$emit('close')">
+		:kicker="kicker"
+		size="large"
+		data-testid="export-editor"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<form
 			class="export-editor"
-			data-testid="export-editor"
 			@submit.prevent="save">
-			<h2 class="launchpad-modal__title">
-				{{ title }}
-			</h2>
-
 			<NcNoteCard
 				v-if="error"
 				type="error"
@@ -335,28 +340,27 @@
 					{{ t('launchpad', 'Add a recipient') }}
 				</NcButton>
 			</section>
-
-			<div class="export-editor__actions">
-				<NcButton variant="tertiary" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="saving"
-					data-testid="export-save"
-					@click="save">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
-			</div>
 		</form>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="saving"
+				data-testid="export-save"
+				@click="save">
+				{{ t('launchpad', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcModal,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -450,11 +454,11 @@ export default {
 	name: 'ScheduledExportModal',
 
 	components: {
+		CnDialog,
 		Delete,
 		ExportOptionFields,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcModal,
 		NcNoteCard,
 		NcSelect,
 		NcTextArea,
@@ -487,6 +491,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The kicker above the title: the edited export's name, empty for a
+		 * new export (REVIEW-LAUNCHPAD 37).
+		 *
+		 * @return {string} The export's name, or ''.
+		 * @spec openspec/changes/scheduled-exports/tasks.md#task-12
+		 */
+		kicker() {
+			return this.exportData?.name ?? ''
+		},
+
 		/**
 		 * @return {string} The dialog title.
 		 * @spec openspec/changes/scheduled-exports/tasks.md#task-12
@@ -638,6 +653,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/scheduled-exports/tasks.md#task-12
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
 
 		/**
@@ -1242,7 +1271,6 @@ export default {
 
 <style scoped>
 .export-editor {
-	padding: 24px;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
@@ -1305,11 +1333,5 @@ export default {
 .export-editor__summary {
 	color: var(--color-text-maxcontrast);
 	margin: 0;
-}
-
-.export-editor__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
 }
 </style>

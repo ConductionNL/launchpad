@@ -20,6 +20,12 @@ vi.mock('@nextcloud/l10n', () => {
 	}
 })
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open'],
+		emits: ['update:open'],
+		template: '<div class="dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['name', 'open'],
@@ -56,7 +62,7 @@ describe('EditDraftLeaveDialog', () => {
 
 	it('keeps editing when it is closed', async () => {
 		const wrapper = mount(EditDraftLeaveDialog, { props: { open: true } })
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		expect(wrapper.emitted('choose')).toEqual([['keep']])
 	})
 })

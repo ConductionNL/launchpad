@@ -4,9 +4,9 @@
 -->
 
 <template>
-	<div class="launchpad-export-import">
-		<h3>{{ t('launchpad', 'Export and import') }}</h3>
-
+	<CnSettingsSection
+		:name="t('launchpad', 'Export and import')"
+		class="launchpad-export-import">
 		<p class="launchpad-export-import__hint">
 			{{
 				t(
@@ -102,11 +102,11 @@
 				{{ importError }}
 			</span>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import { api } from '../../services/api.js'
@@ -116,6 +116,7 @@ export default {
 	name: 'DashboardExportImport',
 
 	components: {
+		CnSettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		Download,

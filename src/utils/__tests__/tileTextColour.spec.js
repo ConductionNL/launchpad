@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	contrastRatio,
 	DEFAULT_TEXT_COLOUR,
+	isOwnTextColour,
 	isTextColour,
 	parseColour,
 	resolveColour,
@@ -20,9 +21,10 @@ import {
 } from '../tileTextColour.js'
 
 describe('text colour', () => {
-	it('offers the eight tile tokens, white and black, white by default', () => {
+	it('offers white and black, then the eight tile tokens, white by default', () => {
 		expect(TEXT_COLOURS).toHaveLength(10)
-		expect(TEXT_COLOURS.slice(-2)).toEqual(['white', 'black'])
+		expect(TEXT_COLOURS.slice(0, 2)).toEqual(['white', 'black'])
+		expect(TEXT_COLOURS[2]).toBe('--sc-primary')
 		expect(DEFAULT_TEXT_COLOUR).toBe('white')
 	})
 
@@ -33,7 +35,12 @@ describe('text colour', () => {
 		expect(tileTextColour({})).toBe('white')
 		expect(tileTextColour(null)).toBe('white')
 		expect(isTextColour('--sc-accent')).toBe(true)
-		expect(isTextColour('#fff')).toBe(false)
+		expect(isTextColour('#fff')).toBe(true)
+		expect(isTextColour('#12345')).toBe(false)
+		expect(tileTextColour({ textColour: '#FF8800' })).toBe('#FF8800')
+		expect(isOwnTextColour('#ff8800')).toBe(true)
+		expect(isOwnTextColour('ff8800')).toBe(false)
+		expect(isOwnTextColour('--sc-accent')).toBe(false)
 	})
 
 	it('draws a token through the theme and white and black as they are', () => {
@@ -42,6 +49,7 @@ describe('text colour', () => {
 		expect(textColourValue('black')).toBe('#000000')
 		expect(textColourValue('white')).toBe('#ffffff')
 		expect(textColourValue('nonsense')).toBe('#ffffff')
+		expect(textColourValue('#FF8800')).toBe('#ff8800')
 	})
 })
 

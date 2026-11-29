@@ -23,9 +23,11 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 /**
- * Name, raw entries and refresh interval of a playlist being created or
- * updated. The entries are validated and the interval clamped by
- * KioskService.
+ * Name, raw entries, refresh interval and transition of a playlist being
+ * created or updated. The entries are validated, the interval clamped and
+ * the transition checked by KioskService.
+ *
+ * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
  */
 final class KioskPlaylistDraft {
 	/**
@@ -33,12 +35,14 @@ final class KioskPlaylistDraft {
 	 *
 	 * @param string $name    The playlist name.
 	 * @param array  $entries Raw entries [{dashboardUuid, dwellSeconds}, ...].
-	 * @param int    $refresh Requested refresh interval in seconds.
+	 * @param int         $refresh    Requested refresh interval in seconds.
+	 * @param string|null $transition Requested transition; null keeps the stored one (fade for a new playlist).
 	 */
 	public function __construct(
 		public readonly string $name,
 		public readonly array $entries,
 		public readonly int $refresh,
+		public readonly ?string $transition = null,
 	) {
 	}//end __construct()
 }//end class

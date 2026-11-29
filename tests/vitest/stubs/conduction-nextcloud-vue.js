@@ -70,6 +70,14 @@ export const CnIconBrowser = stub('CnIconBrowser')
 // the seen-version persistence. A spec that needs the real behaviour mocks
 // the module with the library's own composable (see adminWalkthrough.spec.js).
 export const CnWalkthrough = stub('CnWalkthrough')
+// Renders its action and fact slots, so a page's own buttons in the card mount.
+export const CnVersionInfoCard = {
+	name: 'CnVersionInfoCard',
+	props: ['appName', 'appVersion', 'configuredVersion', 'isUpToDate', 'look', 'description', 'showAppName', 'inlineUpToDate', 'compact'],
+	render() {
+		return h('div', [this.$slots.actions?.(), this.$slots['additional-items']?.()])
+	},
+}
 export const loadWalkthroughSeenVersion = async () => ''
 export const persistWalkthroughSeenVersion = async () => false
 // Bundled NL-government icon catalogues (self-contained data URIs in the real
@@ -272,6 +280,11 @@ export const CnLinksWidgetForm = stub('CnLinksWidgetForm')
 export const CnMenuWidgetForm = stub('CnMenuWidgetForm')
 export const CnContainerWidgetForm = stub('CnContainerWidgetForm')
 export const CnDashTileWidget = stub('CnDashTileWidget')
+
+// The board look's stylesheet switch; nothing to switch in jsdom.
+export function enableBoardLookStyle() {
+	return false
+}
 export const CnDashTileWidgetForm = stub('CnDashTileWidgetForm')
 export const CnSpendAnalyticsWidgetForm = stub('CnSpendAnalyticsWidgetForm')
 // Analytics widgets (OpenBuild parity) — renderers + config forms.

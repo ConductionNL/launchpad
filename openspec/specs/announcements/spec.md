@@ -91,8 +91,9 @@ The editor MUST offer a preview that renders the announcement with the same comp
 A notice MUST have an end time. While it is visible it MUST show as a banner above the dashboard grid on the Workspace
 page of everyone it targets, whichever dashboard they open, with its level shown by icon and text, not colour alone, and
 with the read row of REQ-ANN-007 (boards LpIntranet, LpVandaag), with the same meaning as in the widget: the check MUST
-confirm the notice and keep the banner shown, marked read, until its end time, and the x MUST confirm it and hide the
-banner for that reader. Every notice MUST show both; a stored "may not be dismissed" setting MUST be ignored.
+confirm the notice and hide the banner for that reader at once, with no read remnant left in its place, and the x
+MUST confirm it and hide the banner the same way. A confirmed notice MUST stay hidden after a reload and MUST stay
+listed as read in the Announcements widget. Every notice MUST show both; a stored "may not be dismissed" setting MUST be ignored.
 
 #### Scenario: Maintenance banner
 
@@ -107,11 +108,12 @@ banner for that reader. Every notice MUST show both; a stored "may not be dismis
 - **WHEN** she tries to publish it without an end time
 - **THEN** publishing fails with "A notice needs an end time"
 
-#### Scenario: The check keeps the banner, the x hides it
+#### Scenario: The check hides the banner
 
 - **GIVEN** a notice for everyone
 - **WHEN** Sanne presses its check
-- **THEN** the banner stays, marked read, and Sanne is counted as confirmed via check
+- **THEN** the banner disappears at once, with no read state left in its place, and Sanne is counted as confirmed via check
+- **AND** after a reload the banner stays gone
 
 #### Scenario: The x on a notice confirms it
 

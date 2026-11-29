@@ -17,6 +17,7 @@ import {
 	adminTourStorage,
 	loadAdminTourSeen,
 	persistAdminTourSeen,
+	restartAdminTour,
 } from '../adminWalkthrough.js'
 
 // The suite aliases the library to a stub; this spec runs the library's own
@@ -99,6 +100,20 @@ describe('adminTourManifest', () => {
 
 		const done = useWalkthrough('launchpad-admin-done', adminTourManifest(manifest), { seenVersion: manifest.version })
 		expect(done.autoStartTour.value).toBeNull()
+	})
+
+	it('runs again from its first step when restarted after it was seen', () => {
+		__resetWalkthroughCacheForTests()
+		const tour = adminTourManifest(manifest)
+		const seen = useWalkthrough(ADMIN_TOUR_WALKTHROUGH_KEY, tour, { seenVersion: manifest.version })
+		expect(seen.autoStartTour.value).toBeNull()
+
+		restartAdminTour(tour)
+		expect(seen.running.value).toBe(true)
+		expect(seen.activeTour.value.id).toBe(ADMIN_TOUR_ID)
+		expect(seen.activeTour.value.steps).toHaveLength(6)
+		expect(seen.currentStep.value.id).toBe('general')
+		seen.dismiss()
 	})
 
 	it('starts on the admin page while the shell runs the Workspace walkthrough under the app id', () => {

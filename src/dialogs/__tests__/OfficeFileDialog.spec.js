@@ -13,6 +13,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: { name: 'CnDialog', props: ['name', 'open'], template: '<div class="dialog"><slot /><slot name="actions" /></div>' },
 	NcDialog: { name: 'NcDialog', props: ['name', 'open'], template: '<div class="dialog"><slot /><slot name="actions" /></div>' },
 	NcButton: { name: 'NcButton', props: ['disabled', 'variant'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: {

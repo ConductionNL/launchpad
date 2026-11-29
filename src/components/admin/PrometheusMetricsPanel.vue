@@ -4,9 +4,12 @@
 -->
 
 <template>
-	<div class="metrics-panel" data-test="prometheus-metrics-panel">
-		<div class="metrics-panel__header">
-			<h3>{{ t('launchpad', 'Prometheus metrics') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Prometheus metrics')"
+		actionsInTitle
+		class="metrics-panel"
+		data-test="prometheus-metrics-panel">
+		<template #actions>
 			<NcButton
 				variant="secondary"
 				:disabled="!body"
@@ -17,7 +20,7 @@
 				</template>
 				{{ copied ? t('launchpad', 'Copied') : t('launchpad', 'Copy') }}
 			</NcButton>
-		</div>
+		</template>
 
 		<div v-if="loading" class="metrics-panel__loading">
 			<NcLoadingIcon :size="24" />
@@ -28,11 +31,11 @@
 		<pre v-else class="metrics-panel__pre" data-test="metrics-body">{{
 			body
 		}}</pre>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import { api } from '../../services/api.js'
@@ -46,6 +49,7 @@ export default {
 	name: 'PrometheusMetricsPanel',
 
 	components: {
+		CnSettingsSection,
 		NcButton,
 		NcLoadingIcon,
 		ContentCopy,
@@ -102,17 +106,6 @@ export default {
 </script>
 
 <style scoped>
-.metrics-panel__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 12px;
-}
-
-.metrics-panel__header h3 {
-	margin: 0;
-}
-
 .metrics-panel__loading {
 	padding: 16px 0;
 }

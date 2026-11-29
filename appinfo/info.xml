@@ -183,6 +183,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<step>OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage</step>
 		</post-migration>
 		<install>
+			<!-- REQ-ASET-022: a new install starts the allowed websites on
+			     Allow all; an upgrade keeps reading Only this list. -->
+			<step>OCA\LaunchPad\Repair\StartAllowedSitesOnAllowAll</step>
 			<step>OCA\LaunchPad\Repair\InitializeActions</step>
 			<!-- ADR-023: broaden pristine admin-only entries to the shipped
 			     non-admin baseline so a fresh install is usable by ordinary

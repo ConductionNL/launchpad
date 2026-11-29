@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Listener;
 
+use OCA\LaunchPad\Service\AllowedSitesService;
 use OCA\LaunchPad\Service\IframeService;
 use OCA\LaunchPad\Service\ImageHostService;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
@@ -62,12 +63,14 @@ class CspListener implements IEventListener {
 	 *                                contribution failure must never
 	 *                                break page rendering.
 	 * @param IRequest $request The request whose response the policy is for.
+	 * @param AllowedSitesService|null $allowedSites The allowed websites mode (REQ-ASET-022).
 	 */
 	public function __construct(
 		private readonly IframeService $iframeService,
 		private readonly ImageHostService $imageHosts,
 		private readonly LoggerInterface $logger,
 		private readonly IRequest $request,
+		private readonly ?AllowedSitesService $allowedSites = null,
 	) {
 	}//end __construct()
 
@@ -81,6 +84,8 @@ class CspListener implements IEventListener {
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
 	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 * @spec openspec/changes/allowed-websites-mode/specs/image-widget/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof AddContentSecurityPolicyEvent) === false || $this->isLaunchPadRequest() === false) {
@@ -88,6 +93,17 @@ class CspListener implements IEventListener {
 		}
 
 		try {
+			if ($this->allowedSites?->mode() === AllowedSitesService::MODE_ALL) {
+				// Allow all: the scheme source https:, never `*` or `http:`
+				// (REQ-IFRAME-003, REQ-IMG-006 modified).
+				$policy = new EmptyContentSecurityPolicy();
+				$policy->addAllowedFrameDomain(domain: 'https:');
+				$policy->addAllowedImageDomain(domain: 'https:');
+				$event->addPolicy(csp: $policy);
+				return;
+			}
+
+			// Allow none: both lists read empty, so nothing is added.
 			$frameHosts = $this->iframeService->getAllowedHosts();
 			$imageHosts = $this->imageHosts->getPermittedHosts();
 			if ($frameHosts === [] && $imageHosts === []) {

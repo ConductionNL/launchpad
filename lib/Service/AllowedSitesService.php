@@ -60,6 +60,55 @@ class AllowedSitesService {
 	public const PURPOSE_FETCH = 'fetch';
 
 	/**
+	 * IAppConfig key: the mode of the allowed websites (REQ-ASET-022).
+	 *
+	 * @var string
+	 */
+	public const MODE_KEY = 'allowed_sites_mode';
+
+	/**
+	 * Mode: every https host is allowed, within the public address guard.
+	 *
+	 * @var string
+	 */
+	public const MODE_ALL = 'all';
+
+	/**
+	 * Mode: no outside host is allowed, listed or not.
+	 *
+	 * @var string
+	 */
+	public const MODE_NONE = 'none';
+
+	/**
+	 * Mode: only the hosts on the list (REQ-ASET-021). Unset reads this.
+	 *
+	 * @var string
+	 */
+	public const MODE_LIST = 'list';
+
+	/**
+	 * Refusal reason: the mode is Allow none (REQ-ASET-024).
+	 *
+	 * @var string
+	 */
+	public const REASON_SITES_NONE = 'sites_none';
+
+	/**
+	 * Refusal reason: the host is not on the list for the purpose.
+	 *
+	 * @var string
+	 */
+	public const REASON_HOST_NOT_ALLOWED = 'host_not_allowed';
+
+	/**
+	 * Refusal reason: the host is on the server's own network (REQ-ASET-023).
+	 *
+	 * @var string
+	 */
+	public const REASON_PRIVATE_ADDRESS = 'private_address';
+
+	/**
 	 * A bare lower-case hostname: no scheme, path, port or wildcard.
 	 *
 	 * @var string
@@ -75,6 +124,57 @@ class AllowedSitesService {
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
+
+	/**
+	 * The mode of the allowed websites. No stored mode (every install from
+	 * before REQ-ASET-022) and an unknown value read Only this list, so an
+	 * upgrade changes nothing.
+	 *
+	 * @return string `all`, `none` or `list`.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 */
+	public function mode(): string {
+		$mode = $this->appConfig->getValueString(app: Application::APP_ID, key: self::MODE_KEY, default: '');
+		if (in_array(needle: $mode, haystack: [self::MODE_ALL, self::MODE_NONE], strict: true) === true) {
+			return $mode;
+		}
+
+		return self::MODE_LIST;
+	}//end mode()
+
+	/**
+	 * Whether a mode has been stored at all (the install step only sets one
+	 * on an install that has none).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 */
+	public function hasStoredMode(): bool {
+		return $this->appConfig->getValueString(app: Application::APP_ID, key: self::MODE_KEY, default: '') !== '';
+	}//end hasStoredMode()
+
+	/**
+	 * Store the mode. The list is kept whatever the mode.
+	 *
+	 * @param mixed $mode `all`, `none` or `list`.
+	 *
+	 * @return string The stored mode.
+	 *
+	 * @throws InvalidAllowedSiteException When the mode is not one of the three.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 */
+	public function setMode(mixed $mode): string {
+		if (in_array(needle: $mode, haystack: [self::MODE_ALL, self::MODE_NONE, self::MODE_LIST], strict: true) === false) {
+			throw new InvalidAllowedSiteException(message: 'Choose Allow all, Allow none or Only this list.');
+		}
+
+		$this->appConfig->setValueString(app: Application::APP_ID, key: self::MODE_KEY, value: $mode);
+
+		return $mode;
+	}//end setMode()
 
 	/**
 	 * The stored sites, each `{host, embed, fetch}`. Entries that are not a
@@ -132,18 +232,53 @@ class AllowedSitesService {
 	 * @param string $url     The URL to check.
 	 * @param string $purpose `embed` or `fetch`.
 	 *
-	 * @return bool True only when the host is on the list for that purpose.
+	 * @return bool True when the mode allows the URL for that purpose.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function permits(string $url, string $purpose): bool {
+		return $this->refusal(url: $url, purpose: $purpose) === null;
+	}//end permits()
+
+	/**
+	 * Why the allowed websites refuse a URL for a purpose, or null when they
+	 * allow it (REQ-ASET-024). Under Allow all every `https` URL with a host
+	 * passes here; a server-side request also runs {@see PublicAddressGuard}
+	 * (REQ-ASET-023, done by {@see HostAllowList::refusal()}).
+	 *
+	 * @param string $url     The URL to check.
+	 * @param string $purpose `embed` or `fetch`; anything else allows nothing.
+	 *
+	 * @return string|null `sites_none`, `host_not_allowed`, or null.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 */
+	public function refusal(string $url, string $purpose): ?string {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
-		if (is_string(value: $host) === false || $host === '') {
-			return false;
+		if (is_string(value: $host) === false || $host === ''
+			|| in_array(needle: $purpose, haystack: [self::PURPOSE_EMBED, self::PURPOSE_FETCH], strict: true) === false
+		) {
+			return self::REASON_HOST_NOT_ALLOWED;
 		}
 
-		return in_array(needle: strtolower(string: $host), haystack: $this->hostsFor(purpose: $purpose), strict: true);
-	}//end permits()
+		$mode = $this->mode();
+		if ($mode === self::MODE_NONE) {
+			return self::REASON_SITES_NONE;
+		}
+
+		if ($mode === self::MODE_ALL) {
+			$scheme = strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME));
+			return $scheme === 'https' ? null : self::REASON_HOST_NOT_ALLOWED;
+		}
+
+		if (in_array(needle: strtolower(string: $host), haystack: $this->hostsFor(purpose: $purpose), strict: true) === true) {
+			return null;
+		}
+
+		return self::REASON_HOST_NOT_ALLOWED;
+	}//end refusal()
 
 	/**
 	 * Replace the list. Every host is normalised (lower case, scheme, path and

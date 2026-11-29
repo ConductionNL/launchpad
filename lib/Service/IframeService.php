@@ -88,11 +88,13 @@ class IframeService {
 	 * @param IAppConfig $appConfig Admin config: allow-listed hosts.
 	 * @param IClientService $clientService HTTP client used for the server-side framability probe.
 	 * @param LoggerInterface $logger Logger for probe failures.
+	 * @param PublicAddressGuard|null $guard The public address check for the probe under Allow all; null uses DNS.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IClientService $clientService,
 		private readonly LoggerInterface $logger,
+		private readonly ?PublicAddressGuard $guard = null,
 	) {
 	}//end __construct()
 
@@ -117,10 +119,23 @@ class IframeService {
 	 * @return array{framable: bool, reason: string} Whether the URL may be framed and why.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
 		if ($this->isHostAllowed(url: $url) === false) {
 			return ['framable' => false, 'reason' => 'host_not_allowed'];
+		}
+
+		// The probe is a server-side request: under Allow all an unlisted
+		// host must be public (REQ-ASET-023).
+		$refusal = (new HostAllowList(
+			appConfig: $this->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_EMBED,
+			guard: $this->guard
+		))->refusal(url: $url);
+		if ($refusal !== null) {
+			return ['framable' => false, 'reason' => $refusal];
 		}
 
 		try {
@@ -252,11 +267,18 @@ class IframeService {
 	 * @return boolean True only when the host is explicitly allow-listed.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function isHostAllowed(string $url): bool {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
 		if (is_string(value: $host) === false || $host === '') {
 			return false;
+		}
+
+		// Allow all embeds every https page; the frame loads in the reader's
+		// browser, so no address check applies here (REQ-ASET-022).
+		if ((new AllowedSitesService(appConfig: $this->appConfig))->mode() === AllowedSitesService::MODE_ALL) {
+			return strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME)) === 'https';
 		}
 
 		$needle = strtolower(string: $host);

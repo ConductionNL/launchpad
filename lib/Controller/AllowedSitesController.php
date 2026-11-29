@@ -55,28 +55,43 @@ class AllowedSitesController extends Controller {
 	/**
 	 * The allowed websites.
 	 *
-	 * @return DataResponse `{sites: [{host, embed, fetch}]}`.
+	 * @return DataResponse `{mode, sites: [{host, embed, fetch}]}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): DataResponse {
-		return new DataResponse(['sites' => $this->allowedSites->getSites()]);
+		return new DataResponse(['mode' => $this->allowedSites->mode(), 'sites' => $this->allowedSites->getSites()]);
 	}//end show()
 
 	/**
-	 * Replace the list; an entry that is not a host, or has no purpose, is refused with 400.
+	 * Replace the list, and the mode when one is sent; an entry that is not
+	 * a host, one without a purpose, or an unknown mode is refused with 400
+	 * and nothing is stored.
 	 *
 	 * @param mixed $sites The sites, each `{host, embed, fetch}`.
+	 * @param mixed $mode  `all`, `none` or `list`; null keeps the stored mode.
 	 *
-	 * @return DataResponse `{sites}` as stored, or `{message}` with 400.
+	 * @return DataResponse `{mode, sites}` as stored, or `{message}` with 400.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function update(mixed $sites = []): DataResponse {
+	public function update(mixed $sites = [], mixed $mode = null): DataResponse {
 		try {
-			return new DataResponse(['sites' => $this->allowedSites->setSites(sites: $sites)]);
+			if ($mode !== null && in_array(needle: $mode, haystack: [AllowedSitesService::MODE_ALL, AllowedSitesService::MODE_NONE, AllowedSitesService::MODE_LIST], strict: true) === false) {
+				// Refuse before anything is stored.
+				$this->allowedSites->setMode(mode: $mode);
+			}
+
+			$stored = $this->allowedSites->setSites(sites: $sites);
+			if ($mode !== null) {
+				$this->allowedSites->setMode(mode: $mode);
+			}
+
+			return new DataResponse(['mode' => $this->allowedSites->mode(), 'sites' => $stored]);
 		} catch (InvalidAllowedSiteException $e) {
 			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

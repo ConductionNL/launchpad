@@ -596,8 +596,24 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function checkAllowList(string $url): bool {
+		$mode = (new AllowedSitesService(appConfig: $this->appConfig))->mode();
+		if ($mode === AllowedSitesService::MODE_NONE) {
+			return false;
+		}
+
+		if ($mode === AllowedSitesService::MODE_ALL) {
+			// Listed hosts pass; any other https feed only on a public
+			// address, never through the open own-list rule (REQ-ASET-023).
+			return (new HostAllowList(
+				appConfig: $this->appConfig,
+				configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+				purpose: AllowedSitesService::PURPOSE_FETCH
+			))->permits(url: $url);
+		}
+
 		$ownListPasses = $this->fetch->urlValidator->checkAllowList(
 			url: $url,
 			appId: Application::APP_ID,

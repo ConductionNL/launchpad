@@ -277,7 +277,7 @@ class IframeService {
 
 		// Allow all embeds every https page; the frame loads in the reader's
 		// browser, so no address check applies here (REQ-ASET-022).
-		if ((new AllowedSitesService(appConfig: $this->appConfig))->mode() === AllowedSitesService::MODE_ALL) {
+		if ($this->sitesMode() === AllowedSitesService::MODE_ALL) {
 			return strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME)) === 'https';
 		}
 
@@ -311,6 +311,17 @@ class IframeService {
 			purpose: AllowedSitesService::PURPOSE_EMBED
 		))->hosts();
 	}//end getAllowedHosts()
+
+	/**
+	 * The allowed websites mode (REQ-ASET-022), for the CSP.
+	 *
+	 * @return string `all`, `none` or `list`.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 */
+	public function sitesMode(): string {
+		return (new AllowedSitesService(appConfig: $this->appConfig))->mode();
+	}//end sitesMode()
 
 	/**
 	 * Strip any forbidden token (defence-in-depth — the config form never

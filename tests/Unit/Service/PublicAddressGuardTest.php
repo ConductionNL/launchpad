@@ -80,9 +80,9 @@ class PublicAddressGuardTest extends TestCase {
 	public function testRefusesNonPublicAddresses(string $address): void {
 		$guard = $this->guardWith(dns: ['inward.example.com' => [$address]]);
 
-		$this->assertFalse(PublicAddressGuard::isPublicAddress(address: $address));
-		$this->assertFalse($guard->isPublicHost(host: $address));
-		$this->assertFalse($guard->permitsUrl(url: 'https://inward.example.com/status'));
+		$this->assertFalse(condition: PublicAddressGuard::isPublicAddress(address: $address));
+		$this->assertFalse(condition: $guard->isPublicHost(host: $address));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://inward.example.com/status'));
 	}//end testRefusesNonPublicAddresses()
 
 	/**
@@ -109,8 +109,8 @@ class PublicAddressGuardTest extends TestCase {
 	 */
 	#[DataProvider('publicAddresses')]
 	public function testAllowsPublicAddresses(string $address): void {
-		$this->assertTrue(PublicAddressGuard::isPublicAddress(address: $address));
-		$this->assertTrue($this->guardWith(dns: ['www.example.com' => [$address]])->permitsUrl(url: 'https://www.example.com/'));
+		$this->assertTrue(condition: PublicAddressGuard::isPublicAddress(address: $address));
+		$this->assertTrue(condition: $this->guardWith(dns: ['www.example.com' => [$address]])->permitsUrl(url: 'https://www.example.com/'));
 	}//end testAllowsPublicAddresses()
 
 	/**
@@ -121,9 +121,9 @@ class PublicAddressGuardTest extends TestCase {
 	public function testRefusesLiteralsInUrls(): void {
 		$guard = $this->guardWith(dns: []);
 
-		$this->assertFalse($guard->permitsUrl(url: 'http://169.254.169.254/latest/meta-data'));
-		$this->assertFalse($guard->permitsUrl(url: 'https://[::1]/x'));
-		$this->assertTrue($guard->permitsUrl(url: 'https://93.184.216.34/x'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'http://169.254.169.254/latest/meta-data'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://[::1]/x'));
+		$this->assertTrue(condition: $guard->permitsUrl(url: 'https://93.184.216.34/x'));
 	}//end testRefusesLiteralsInUrls()
 
 	/**
@@ -134,10 +134,10 @@ class PublicAddressGuardTest extends TestCase {
 	public function testRefusesUnresolvableHosts(): void {
 		$guard = $this->guardWith(dns: []);
 
-		$this->assertFalse($guard->permitsUrl(url: 'https://nowhere.invalid/'));
-		$this->assertFalse($guard->permitsUrl(url: 'not a url'));
-		$this->assertFalse($guard->isPublicHost(host: ''));
-		$this->assertFalse(PublicAddressGuard::isPublicAddress(address: 'not-an-ip'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://nowhere.invalid/'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'not a url'));
+		$this->assertFalse(condition: $guard->isPublicHost(host: ''));
+		$this->assertFalse(condition: PublicAddressGuard::isPublicAddress(address: 'not-an-ip'));
 	}//end testRefusesUnresolvableHosts()
 
 	/**
@@ -148,6 +148,6 @@ class PublicAddressGuardTest extends TestCase {
 	public function testRefusesAHostWithOneInwardAddress(): void {
 		$guard = $this->guardWith(dns: ['mixed.example.com' => ['93.184.216.34', '10.0.0.5']]);
 
-		$this->assertFalse($guard->permitsUrl(url: 'https://mixed.example.com/'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://mixed.example.com/'));
 	}//end testRefusesAHostWithOneInwardAddress()
 }//end class

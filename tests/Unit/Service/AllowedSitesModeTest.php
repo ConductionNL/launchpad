@@ -108,18 +108,18 @@ class AllowedSitesModeTest extends TestCase {
 	public function testModeReadsListUnlessSet(): void {
 		$values  = [];
 		$service = new AllowedSitesService(appConfig: $this->configWith(values: $values));
-		$this->assertSame('list', $service->mode());
-		$this->assertFalse($service->hasStoredMode());
+		$this->assertSame(expected: 'list', actual: $service->mode());
+		$this->assertFalse(condition: $service->hasStoredMode());
 
 		$values[AllowedSitesService::MODE_KEY] = 'everything';
-		$this->assertSame('list', $service->mode());
+		$this->assertSame(expected: 'list', actual: $service->mode());
 
 		foreach (['all', 'none', 'list'] as $mode) {
-			$this->assertSame($mode, $service->setMode(mode: $mode));
-			$this->assertSame($mode, $service->mode());
+			$this->assertSame(expected: $mode, actual: $service->setMode(mode: $mode));
+			$this->assertSame(expected: $mode, actual: $service->mode());
 		}
 
-		$this->assertTrue($service->hasStoredMode());
+		$this->assertTrue(condition: $service->hasStoredMode());
 	}//end testModeReadsListUnlessSet()
 
 	/**
@@ -131,11 +131,11 @@ class AllowedSitesModeTest extends TestCase {
 		$values  = [];
 		$service = new AllowedSitesService(appConfig: $this->configWith(values: $values));
 
-		$this->expectException(InvalidAllowedSiteException::class);
+		$this->expectException(exception: InvalidAllowedSiteException::class);
 		try {
 			$service->setMode(mode: 'some');
 		} finally {
-			$this->assertArrayNotHasKey(AllowedSitesService::MODE_KEY, $values);
+			$this->assertArrayNotHasKey(key: AllowedSitesService::MODE_KEY, array: $values);
 		}
 	}//end testSetModeRefusesUnknownValues()
 
@@ -173,8 +173,8 @@ class AllowedSitesModeTest extends TestCase {
 		$values  = self::valuesFor(mode: $mode);
 		$service = new AllowedSitesService(appConfig: $this->configWith(values: $values));
 
-		$this->assertSame($reason, $service->refusal(url: $url, purpose: $purpose));
-		$this->assertSame($reason === null, $service->permits(url: $url, purpose: $purpose));
+		$this->assertSame(expected: $reason, actual: $service->refusal(url: $url, purpose: $purpose));
+		$this->assertSame(expected: $reason === null, actual: $service->permits(url: $url, purpose: $purpose));
 	}//end testServiceRefusalFollowsTheMode()
 
 	/**
@@ -216,8 +216,8 @@ class AllowedSitesModeTest extends TestCase {
 			guard: $this->guard()
 		);
 
-		$this->assertSame($reason, $list->refusal(url: $url));
-		$this->assertSame($reason === null, $list->permits(url: $url));
+		$this->assertSame(expected: $reason, actual: $list->refusal(url: $url));
+		$this->assertSame(expected: $reason === null, actual: $list->permits(url: $url));
 	}//end testHostAllowListFollowsTheMode()
 
 	/**
@@ -230,9 +230,9 @@ class AllowedSitesModeTest extends TestCase {
 			$values = self::valuesFor(mode: $mode);
 			$list   = new HostAllowList(appConfig: $this->configWith(values: $values), configKey: self::OWN_KEY, guard: $this->guard());
 
-			$this->assertTrue($list->permits(url: 'https://status.example.com/'), $mode);
-			$this->assertFalse($list->permits(url: 'https://www.example.com/'), $mode);
-			$this->assertSame(['status.example.com'], $list->hosts(), $mode);
+			$this->assertTrue(condition: $list->permits(url: 'https://status.example.com/'), message: $mode);
+			$this->assertFalse(condition: $list->permits(url: 'https://www.example.com/'), message: $mode);
+			$this->assertSame(expected: ['status.example.com'], actual: $list->hosts(), message: $mode);
 		}
 	}//end testAListWithoutPurposeIgnoresTheMode()
 
@@ -245,10 +245,10 @@ class AllowedSitesModeTest extends TestCase {
 		$values = self::valuesFor(mode: 'none');
 		$config = $this->configWith(values: $values);
 		$list   = new HostAllowList(appConfig: $config, configKey: self::OWN_KEY, purpose: AllowedSitesService::PURPOSE_FETCH);
-		$this->assertSame([], $list->hosts());
+		$this->assertSame(expected: [], actual: $list->hosts());
 
 		(new AllowedSitesService(appConfig: $config))->setMode(mode: 'list');
-		$this->assertSame(['status.example.com', 'kcc-api.zuiddrecht.nl', 'intranet.example.com'], $list->hosts());
+		$this->assertSame(expected: ['status.example.com', 'kcc-api.zuiddrecht.nl', 'intranet.example.com'], actual: $list->hosts());
 	}//end testAllowNoneEmptiesTheHostsAndKeepsTheList()
 
 	/**
@@ -268,21 +268,22 @@ class AllowedSitesModeTest extends TestCase {
 			guard: $this->guard()
 		);
 
-		$this->assertTrue($iframe->isHostAllowed(url: 'https://www.example.com/'));
-		$this->assertTrue($iframe->isHostAllowed(url: 'https://intranet.example.com/'));
-		$this->assertFalse($iframe->isHostAllowed(url: 'http://www.example.com/'));
-		$this->assertSame([], $iframe->validateConfig(config: ['url' => 'https://www.example.com/', 'title' => 'Page']));
+		$this->assertTrue(condition: $iframe->isHostAllowed(url: 'https://www.example.com/'));
+		$this->assertTrue(condition: $iframe->isHostAllowed(url: 'https://intranet.example.com/'));
+		$this->assertFalse(condition: $iframe->isHostAllowed(url: 'http://www.example.com/'));
+		$this->assertSame(expected: [], actual: $iframe->validateConfig(config: ['url' => 'https://www.example.com/', 'title' => 'Page']));
 		$this->assertSame(
-			['framable' => false, 'reason' => 'private_address'],
-			$iframe->checkFramable(url: 'https://intranet.example.com/')
+			expected: ['framable' => false, 'reason' => 'private_address'],
+			actual: $iframe->checkFramable(url: 'https://intranet.example.com/')
 		);
 
 		$values[AllowedSitesService::MODE_KEY] = 'none';
-		$this->assertFalse($iframe->isHostAllowed(url: 'https://app.powerbi.com/x'));
-		$this->assertSame(['host_not_allowed'], $iframe->validateConfig(config: ['url' => 'https://app.powerbi.com/x', 'title' => 'Page']));
+		$this->assertFalse(condition: $iframe->isHostAllowed(url: 'https://app.powerbi.com/x'));
+		$embed = ['url' => 'https://app.powerbi.com/x', 'title' => 'Page'];
+		$this->assertSame(expected: ['host_not_allowed'], actual: $iframe->validateConfig(config: $embed));
 
 		$values[AllowedSitesService::MODE_KEY] = 'list';
-		$this->assertTrue($iframe->isHostAllowed(url: 'https://app.powerbi.com/x'));
-		$this->assertFalse($iframe->isHostAllowed(url: 'https://www.example.com/'));
+		$this->assertTrue(condition: $iframe->isHostAllowed(url: 'https://app.powerbi.com/x'));
+		$this->assertFalse(condition: $iframe->isHostAllowed(url: 'https://www.example.com/'));
 	}//end testEmbeddedPageFollowsTheMode()
 }//end class

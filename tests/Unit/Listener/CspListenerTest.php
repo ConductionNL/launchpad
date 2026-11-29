@@ -28,7 +28,6 @@ use OCA\LaunchPad\Service\IframeService;
 use OCA\LaunchPad\Service\ImageHostService;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\EventDispatcher\Event;
-use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\Attributes\Small;
@@ -61,7 +60,7 @@ class CspListenerTest extends TestCase {
 	 *
 	 * @return CspListener
 	 */
-	private function listenerFor(string $path, string $mode = ''): CspListener {
+	private function listenerFor(string $path): CspListener {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 
@@ -70,25 +69,8 @@ class CspListenerTest extends TestCase {
 			imageHosts: $this->imageHosts,
 			logger: $this->logger,
 			request: $request,
-			allowedSites: $this->sitesInMode(mode: $mode),
 		);
 	}//end listenerFor()
-
-	/**
-	 * The allowed websites with a stored mode ('' for none).
-	 *
-	 * @param string $mode The mode.
-	 *
-	 * @return AllowedSitesService
-	 */
-	private function sitesInMode(string $mode): AllowedSitesService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $key === AllowedSitesService::MODE_KEY ? $mode : $default
-		);
-
-		return new AllowedSitesService(appConfig: $config);
-	}//end sitesInMode()
 
 	/**
 	 * REQ-IFRAME-003 / REQ-IMG-006 modified: Allow all adds the scheme source
@@ -99,16 +81,17 @@ class CspListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllowAllAddsHttpsSchemeOnly(): void {
-		$this->iframeService->method('getAllowedHosts')->willReturn([]);
+		$this->iframeService->method('getAllowedHosts')->willReturn(value: []);
+		$this->iframeService->method('sitesMode')->willReturn(value: 'all');
 		$captured = [];
-		$this->listenerFor(path: '/apps/launchpad/', mode: 'all')->handle(event: $this->makeEvent(captured: $captured));
+		$this->listenerFor(path: '/apps/launchpad/')->handle(event: $this->makeEvent(captured: $captured));
 
-		$this->assertCount(1, $captured);
+		$this->assertCount(expectedCount: 1, haystack: $captured);
 		$policy = $captured[0]->buildPolicy();
-		$this->assertMatchesRegularExpression('~frame-src[^;]* https:(;| )~', $policy);
-		$this->assertMatchesRegularExpression('~img-src[^;]* https:(;| )~', $policy);
-		$this->assertStringNotContainsString('http:', $policy);
-		$this->assertDoesNotMatchRegularExpression('~(frame|img)-src[^;]* \*~', $policy);
+		$this->assertMatchesRegularExpression(pattern: '~frame-src[^;]* https:(;| )~', string: $policy);
+		$this->assertMatchesRegularExpression(pattern: '~img-src[^;]* https:(;| )~', string: $policy);
+		$this->assertStringNotContainsString(needle: 'http:', haystack: $policy);
+		$this->assertDoesNotMatchRegularExpression(pattern: '~(frame|img)-src[^;]* \*~', string: $policy);
 	}//end testAllowAllAddsHttpsSchemeOnly()
 
 	/**
@@ -118,15 +101,20 @@ class CspListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllowNoneAddsNothingAndAllowAllStaysScoped(): void {
-		$this->iframeService->method('getAllowedHosts')->willReturn([]);
-		$this->imageHosts->method('getPermittedHosts')->willReturn([]);
+		$this->iframeService->method('getAllowedHosts')->willReturn(value: []);
+		$this->imageHosts->method('getPermittedHosts')->willReturn(value: []);
+		$mode = 'none';
+		$this->iframeService->method('sitesMode')->willReturnCallback(callback: static function () use (&$mode): string {
+			return $mode;
+		});
 
 		$captured = [];
-		$this->listenerFor(path: '/apps/launchpad/', mode: 'none')->handle(event: $this->makeEvent(captured: $captured));
-		$this->assertSame([], $captured);
+		$this->listenerFor(path: '/apps/launchpad/')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame(expected: [], actual: $captured);
 
-		$this->listenerFor(path: '/apps/files/', mode: 'all')->handle(event: $this->makeEvent(captured: $captured));
-		$this->assertSame([], $captured);
+		$mode = 'all';
+		$this->listenerFor(path: '/apps/files/')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame(expected: [], actual: $captured);
 	}//end testAllowNoneAddsNothingAndAllowAllStaysScoped()
 
 	/**

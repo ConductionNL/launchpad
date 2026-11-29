@@ -63,14 +63,12 @@ class CspListener implements IEventListener {
 	 *                                contribution failure must never
 	 *                                break page rendering.
 	 * @param IRequest $request The request whose response the policy is for.
-	 * @param AllowedSitesService|null $allowedSites The allowed websites mode (REQ-ASET-022).
 	 */
 	public function __construct(
 		private readonly IframeService $iframeService,
 		private readonly ImageHostService $imageHosts,
 		private readonly LoggerInterface $logger,
 		private readonly IRequest $request,
-		private readonly ?AllowedSitesService $allowedSites = null,
 	) {
 	}//end __construct()
 
@@ -93,7 +91,7 @@ class CspListener implements IEventListener {
 		}
 
 		try {
-			if ($this->allowedSites?->mode() === AllowedSitesService::MODE_ALL) {
+			if ($this->iframeService->sitesMode() === AllowedSitesService::MODE_ALL) {
 				// Allow all: the scheme source https:, never `*` or `http:`
 				// (REQ-IFRAME-003, REQ-IMG-006 modified).
 				$policy = new EmptyContentSecurityPolicy();

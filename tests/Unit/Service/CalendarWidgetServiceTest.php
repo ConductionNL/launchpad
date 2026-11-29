@@ -146,12 +146,12 @@ class CalendarWidgetServiceTest extends TestCase {
 			}
 		);
 		$svc = $this->makeServiceWithRealValidator();
-		$this->assertFalse($svc->checkAllowList('https://calendar.example.com/cal.ics'));
+		$this->assertFalse(condition: $svc->checkAllowList('https://calendar.example.com/cal.ics'));
 
 		$mode = 'all';
-		$this->assertTrue($svc->checkAllowList('https://calendar.example.com/cal.ics'));
-		$this->assertFalse($svc->checkAllowList('https://127.0.0.1/cal.ics'));
-		$this->assertFalse($svc->checkAllowList('https://10.0.0.8/cal.ics'));
+		$this->assertTrue(condition: $svc->checkAllowList('https://calendar.example.com/cal.ics'));
+		$this->assertFalse(condition: $svc->checkAllowList('https://127.0.0.1/cal.ics'));
+		$this->assertFalse(condition: $svc->checkAllowList('https://10.0.0.8/cal.ics'));
 	}
 
 	public function testAllowListRejectsNonMatchingHost(): void {

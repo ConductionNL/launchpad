@@ -61,7 +61,7 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 			allowedSites: new AllowedSitesService(appConfig: $config),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
-		$this->assertNotSame('', $step->getName());
+		$this->assertNotSame(expected: '', actual: $step->getName());
 		$step->run(output: $this->createMock(originalClassName: IOutput::class));
 
 		return $values;
@@ -73,7 +73,7 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 	 * @return void
 	 */
 	public function testNewInstallStartsOnAllowAll(): void {
-		$this->assertSame('all', $this->runOver(values: ['iframe_allowed_hosts' => '[]'])[AllowedSitesService::MODE_KEY] ?? null);
+		$this->assertSame(expected: 'all', actual: $this->runOver(values: ['iframe_allowed_hosts' => '[]'])[AllowedSitesService::MODE_KEY] ?? null);
 	}//end testNewInstallStartsOnAllowAll()
 
 	/**
@@ -96,7 +96,7 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 	 */
 	#[DataProvider('installsThatKeepTheirMode')]
 	public function testAnInstallWithAModeOrAListIsLeftAlone(array $values): void {
-		$this->assertSame($values, $this->runOver(values: $values));
+		$this->assertSame(expected: $values, actual: $this->runOver(values: $values));
 	}//end testAnInstallWithAModeOrAListIsLeftAlone()
 
 	/**
@@ -106,7 +106,7 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 	 */
 	public function testAFailureIsAWarning(): void {
 		$config = $this->createMock(originalClassName: IAppConfig::class);
-		$config->method('getValueString')->willThrowException(new RuntimeException('db down'));
+		$config->method('getValueString')->willThrowException(exception: new RuntimeException('db down'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 

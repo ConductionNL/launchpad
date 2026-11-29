@@ -294,6 +294,7 @@ class TemplateService {
 		$placement->setCustomTitle(
 			$source->getCustomTitle()
 		);
+		$placement->setTextTranslations($source->getTextTranslations());
 		$placement->setCustomIcon($source->getCustomIcon());
 		$placement->setShowTitle($source->getShowTitle());
 		$placement->setSortOrder($source->getSortOrder());

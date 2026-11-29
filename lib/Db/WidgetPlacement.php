@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Db;
 
 use JsonSerializable;
+use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\AppFramework\Db\Entity;
 use stdClass;
 
@@ -52,6 +53,8 @@ use stdClass;
  * @method void setStyleConfig(?string $styleConfig)
  * @method string|null getCustomTitle()
  * @method void setCustomTitle(?string $customTitle)
+ * @method string|null getTextTranslations()
+ * @method void setTextTranslations(?string $textTranslations)
  * @method int getShowTitle()
  * @method void setShowTitle(int $showTitle)
  * @method int getSortOrder()
@@ -238,6 +241,15 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 * @var string|null
 	 */
 	protected ?string $customTitle = null;
+
+	/**
+	 * The language maps of the column texts (`customTitle`, `tileTitle`,
+	 * `acknowledgementPrompt`), JSON keyed by field then language; the column
+	 * itself keeps the primary language's value.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $textTranslations = null;
 
 	/**
 	 * The custom icon.
@@ -653,6 +665,92 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	}//end setCalculatedFieldsArray()
 
 	/**
+	 * The language maps of the column texts, keyed by field.
+	 *
+	 * @return array<string, array<string, string>> The maps.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public function getTextTranslationsArray(): array {
+		if (empty($this->textTranslations) === true) {
+			return [];
+		}
+
+		$decoded = json_decode(json: $this->textTranslations, associative: true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		$maps = [];
+		foreach ($decoded as $field => $map) {
+			if (in_array($field, WidgetTexts::COLUMN_FIELDS, true) === true && is_array($map) === true) {
+				$maps[$field] = WidgetTexts::normaliseMap(map: $map);
+			}
+		}
+
+		return array_filter($maps, static fn (array $map): bool => $map !== []);
+	}//end getTextTranslationsArray()
+
+	/**
+	 * A column text in the API's one shape: its language map when it has one,
+	 * else the plain column value.
+	 *
+	 * @param string $field `customTitle`, `tileTitle` or `acknowledgementPrompt`.
+	 *
+	 * @return string|array<string, string>|null The value.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public function columnText(string $field): string|array|null {
+		$maps = $this->getTextTranslationsArray();
+		if (isset($maps[$field]) === true) {
+			return $maps[$field];
+		}
+
+		return $this->{$field};
+	}//end columnText()
+
+	/**
+	 * Store a column text given as a plain string or a language map: the
+	 * column gets the primary language's value (the first filled entry when
+	 * the primary is unknown or empty), the map the other column keeps.
+	 *
+	 * @param string $field   `customTitle`, `tileTitle` or `acknowledgementPrompt`.
+	 * @param mixed  $value   A plain string, a language map or null.
+	 * @param string $primary The dashboard's primary language, '' when unknown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public function setColumnText(string $field, mixed $value, string $primary=''): void {
+		$maps = $this->getTextTranslationsArray();
+		unset($maps[$field]);
+		$column = null;
+		if (is_array($value) === true) {
+			$map = WidgetTexts::normaliseMap(map: $value);
+			$column = WidgetTexts::resolve(value: $map, language: $primary, primary: $primary);
+			if (count($map) > 1 || ($map !== [] && isset($map[WidgetTexts::baseLanguage(code: $primary)]) === false)) {
+				$maps[$field] = $map;
+			}
+		} else if ($value !== null) {
+			$column = (string)$value;
+		}
+
+		// Entity setters resolve via __call which uses $args[0]; named args
+		// would break the magic forwarding (see project memory).
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->{'set' . ucfirst($field)}($column);
+		$encoded = null;
+		if ($maps !== []) {
+			$encoded = json_encode($maps);
+		}
+
+		$this->setTextTranslations($encoded);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+	}//end setColumnText()
+
+	/**
 	 * Properties whose DB column deliberately differs from the derived name.
 	 *
 	 * Nextcloud rejects any identifier longer than 30 characters during app
@@ -777,7 +875,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 			'isCompulsory' => $this->isCompulsory,
 			'isVisible' => $this->isVisible,
 			'styleConfig' => self::wireObject(blob: $this->getStyleConfigArray()),
-			'customTitle' => $this->customTitle,
+			'customTitle' => $this->columnText(field: 'customTitle'),
 			'customIcon' => $this->customIcon,
 			'content' => self::wireObject(blob: $this->getContentArray()),
 			'calculatedFields' => $this->getCalculatedFieldsArray(),
@@ -816,7 +914,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	private function acknowledgementFields(): array {
 		return [
 			'requiresAcknowledgement' => $this->requiresAcknowledgement,
-			'acknowledgementPrompt' => $this->acknowledgementPrompt,
+			'acknowledgementPrompt' => $this->columnText(field: 'acknowledgementPrompt'),
 			'acknowledgementDeadline' => $this->acknowledgementDeadline,
 			'reacknowledgeOnChange' => $this->reacknowledgeOnChange,
 			'acknowledgementContentVersion' => $this->acknowledgementContentVersion,
@@ -832,7 +930,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	private function tileFields(): array {
 		return [
 			'tileType' => $this->tileType,
-			'tileTitle' => $this->tileTitle,
+			'tileTitle' => $this->columnText(field: 'tileTitle'),
 			'tileIcon' => $this->tileIcon,
 			'tileIconType' => $this->tileIconType,
 			'tileBackgroundColor' => $this->tileBackgroundColor,

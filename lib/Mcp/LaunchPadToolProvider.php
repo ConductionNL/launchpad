@@ -309,7 +309,8 @@ class LaunchPadToolProvider implements IMcpToolProvider {
 					'version' => ['type' => 'integer'],
 					'isVisible' => ['type' => 'boolean'],
 					'showTitle' => ['type' => 'boolean'],
-					'customTitle' => ['type' => 'string'],
+					// A plain string, or one value per dashboard language (REQ-WTL-001).
+					'customTitle' => ['type' => ['string', 'object'], 'additionalProperties' => ['type' => 'string']],
 					'customIcon' => ['type' => 'string'],
 					'styleConfig' => ['type' => 'object'],
 					'content' => ['type' => 'object'],

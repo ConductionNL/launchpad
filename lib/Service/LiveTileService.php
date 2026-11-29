@@ -633,7 +633,12 @@ class LiveTileService {
 	private function sendTileRequest(string $url): ?IResponse {
 		try {
 			$client = $this->sources->clientService->newClient();
-			return (new NoRedirectGet(connectTimeout: self::CONNECT_TIMEOUT, timeout: self::REQUEST_TIMEOUT))
+			return (new NoRedirectGet(
+				connectTimeout: self::CONNECT_TIMEOUT,
+				timeout: self::REQUEST_TIMEOUT,
+				guard: new EgressGuard(),
+				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+			))
 				->send(client: $client, url: $url);
 		} catch (Throwable $exception) {
 			$this->settings->logger->info(

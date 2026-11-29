@@ -525,7 +525,12 @@ class HealthPingService {
 
 		try {
 			$client = $this->transport->clientService->newClient();
-			$response = (new NoRedirectGet(connectTimeout: self::CONNECT_TIMEOUT, timeout: self::REQUEST_TIMEOUT))
+			$response = (new NoRedirectGet(
+				connectTimeout: self::CONNECT_TIMEOUT,
+				timeout: self::REQUEST_TIMEOUT,
+				guard: new EgressGuard(),
+				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+			))
 				->send(client: $client, url: $url);
 		} catch (Throwable $exception) {
 			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000);

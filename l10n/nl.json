@@ -1,5 +1,13 @@
 {
     "translations": {
+        "Share dashboard": "Dashboard delen",
+        "Add widgets": "Widgets toevoegen",
+        "Edit layout": "Indeling bewerken",
+        "Manage templates": "Sjablonen beheren",
+        "Set on the Sharing tab": "In te stellen op het tabblad Delen",
+        "Set on the Templates tab": "In te stellen op het tabblad Sjablonen",
+        "Show every action": "Alle acties tonen",
+        "Hide every action": "Alle acties verbergen",
         "Footer": "Voettekst",
         "Shown under every dashboard.": "Staat onder elk dashboard.",
         "Contact": "Contact",

@@ -40,7 +40,7 @@ const ncButtonStub = {
 
 const checkboxStub = {
 	name: 'NcCheckboxRadioSwitch',
-	props: ['modelValue', 'disabled', 'ariaLabel'],
+	props: ['modelValue', 'disabled', 'ariaLabel', 'indeterminate'],
 	emits: ['update:modelValue'],
 	template: `
 		<input
@@ -130,5 +130,59 @@ describe('ActionAuthMatrix', () => {
 		})
 
 		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all', 'editors'])
+	})
+
+	describe('drawn label rows (REQ-ACT-003, board LpBeheerRollen)', () => {
+		const labelled = {
+			actions: ['dashboard.create', 'widget.add-widget', 'widget.add-tile', 'tile.create', 'dashboard.list'],
+			groups: ['admin', 'editors'],
+			matrix: {
+				'dashboard.create': ['admin', '@all'],
+				'widget.add-widget': ['admin', 'editors'],
+				'widget.add-tile': ['admin'],
+				'tile.create': ['admin'],
+				'dashboard.list': ['admin', '@all'],
+			},
+		}
+
+		it('shows the labels first and folds the per-id grid away', async () => {
+			const wrapper = await mountWith(labelled)
+
+			expect(wrapper.find('[data-testid="admin-action-label-create-dashboard"]').exists()).toBe(true)
+			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').exists()).toBe(false)
+			await wrapper.find('[data-testid="admin-action-matrix-fold"]').trigger('click')
+			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').exists()).toBe(true)
+			expect(wrapper.find('[data-testid="admin-action-matrix-every"]').text()).toContain('dashboard.list')
+		})
+
+		it('half-ticks a label whose ids a group holds only partly', async () => {
+			const wrapper = await mountWith(labelled)
+			const row = wrapper.vm.labelRows.find((r) => r.key === 'add-widgets')
+
+			expect(wrapper.vm.labelChecked(row, 'editors')).toBe(false)
+			expect(wrapper.vm.labelPartial(row, 'editors')).toBe(true)
+			expect(wrapper.vm.labelChecked(row, 'admin')).toBe(true)
+		})
+
+		it('ticks every id of a label together and saves them', async () => {
+			const wrapper = await mountWith(labelled)
+			const row = wrapper.vm.labelRows.find((r) => r.key === 'add-widgets')
+
+			wrapper.vm.toggleLabel(row, 'editors', true)
+			await wrapper.vm.save()
+
+			const sent = api.updateActionMatrix.mock.calls[0][0]
+			expect(sent['widget.add-widget']).toEqual(['admin', 'editors'])
+			expect(sent['widget.add-tile']).toEqual(['admin', 'editors'])
+			expect(sent['tile.create']).toEqual(['admin'])
+			expect(sent['dashboard.list']).toEqual(['admin', '@all'])
+		})
+
+		it('names the tab for a label the grid does not hold', async () => {
+			const wrapper = await mountWith(labelled)
+
+			expect(wrapper.find('[data-testid="admin-action-label-share-dashboard"]').text()).toContain('Set on the Sharing tab')
+			expect(wrapper.find('[data-testid="admin-action-label-manage-templates"]').text()).toContain('Set on the Templates tab')
+		})
 	})
 })

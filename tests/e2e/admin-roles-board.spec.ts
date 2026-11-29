@@ -5,8 +5,13 @@
  * The Roles and permissions admin tab as board LpBeheerRollen draws it: four
  * cards in the drawn order, and the 'Allowed widgets per group' card that
  * names the widgets, finds one by search, and stores the change on Save.
+ * 'Who may do what' shows the drawn action labels, with every action id
+ * behind a fold (REQ-ACT-003).
  *
  * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-007-admin-crud-for-role-feature-permissions
+ * @spec openspec/specs/action-authorization/spec.md
+ *   @e2e action-authorization::a-drawn-label-grants-its-actions-together
+ *   @e2e action-authorization::the-admin-column-cannot-be-unticked
  */
 
 import { expect, test } from '@playwright/test'
@@ -61,5 +66,53 @@ test.describe('Roles and permissions follows board LpBeheerRollen', () => {
 		await expect(page.locator('[data-testid="admin-role-widgets-allowed"]')).toContainText('Clock')
 		const rows = await page.request.get(PERMS, { headers: { 'OCS-APIREQUEST': 'true' } })
 		expect(rows.ok()).toBeTruthy()
+	})
+
+	// @e2e action-authorization::a-drawn-label-grants-its-actions-together
+	test('Who may do what shows the drawn labels; a label grants its ids together on Save', async ({ page }) => {
+		const card = page.locator('[data-testid="admin-action-auth-section"]')
+		const labels = card.locator('[data-testid="admin-action-matrix-labels"] tr')
+		await expect(labels).toHaveCount(7)
+		await expect(card.locator('[data-testid="admin-action-label-share-dashboard"]')).toContainText(/Sharing|Delen/)
+		await expect(card.locator('[data-testid="admin-action-matrix-every"]')).toHaveCount(0)
+
+		// Column 2 is "All logged-in users" (@all); its cell sits after the label and the admin cell.
+		const row = card.locator('[data-testid="admin-action-label-add-widgets"]')
+		const allCell = row.locator('td').nth(1).locator('input[type="checkbox"]')
+		const before = await allCell.isChecked()
+
+		const toggleAndSave = async () => {
+			await row.locator('td').nth(1).locator('.checkbox-radio-switch, label').first().click()
+			const put = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/api/admin/action-matrix'))
+			await card.locator('[data-testid="admin-action-matrix-save"]').click()
+			return (await put).postDataJSON()
+		}
+		const first = await toggleAndSave()
+		const sent = first.matrix
+		for (const id of ['widget.add-widget', 'widget.add-tile']) {
+			expect(sent[id].includes('@all'), id).toBe(!before)
+		}
+		// Put the instance back as found.
+		const second = await toggleAndSave()
+		const restored = second.matrix
+		for (const id of ['widget.add-widget', 'widget.add-tile']) {
+			expect(restored[id].includes('@all'), id).toBe(before)
+		}
+
+		await card.locator('[data-testid="admin-action-matrix-fold"]').click()
+		await expect(card.locator('[data-testid="admin-action-matrix-every"]')).toContainText('dashboard.list')
+	})
+
+	// @e2e action-authorization::the-admin-column-cannot-be-unticked
+	test('the admin column is ticked and disabled in both tables', async ({ page }) => {
+		const card = page.locator('[data-testid="admin-action-auth-section"]')
+		await card.locator('[data-testid="admin-action-matrix-fold"]').click()
+		const adminCells = card.locator('table tbody tr td:first-of-type input[type="checkbox"]')
+		const count = await adminCells.count()
+		expect(count).toBeGreaterThan(7)
+		for (let i = 0; i < count; i++) {
+			await expect(adminCells.nth(i)).toBeChecked()
+			await expect(adminCells.nth(i)).toBeDisabled()
+		}
 	})
 })

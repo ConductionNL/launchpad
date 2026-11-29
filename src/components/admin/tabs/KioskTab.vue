@@ -82,30 +82,34 @@
 						<td data-testid="kiosk-row-refresh">
 							{{ refreshLabel(playlist.refreshSeconds || DEFAULT_REFRESH) }}
 						</td>
-						<td class="kiosk-tab__link-cell">
-							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-							<NcButton
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
-								data-testid="kiosk-copy"
-								@click="copyLink(playlist)">
-								{{ t('launchpad', 'Copy') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
 						</td>
-						<td class="kiosk-tab__actions">
-							<NcButton
-								variant="secondary"
-								data-testid="kiosk-edit"
-								@click="openForm(playlist)">
-								{{ t('launchpad', 'Edit') }}
-							</NcButton>
-							<NcButton
-								variant="secondary"
-								class="kiosk-tab__revoke"
-								data-testid="kiosk-revoke"
-								@click="revokeTarget = playlist">
-								{{ t('launchpad', 'Revoke') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									data-testid="kiosk-edit"
+									@click="openForm(playlist)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -159,24 +163,28 @@
 							{{ playlist.createdByName || playlist.createdBy || '' }}
 						</td>
 						<td>{{ sinceLabel(playlist.createdAt) }}</td>
-						<td class="kiosk-tab__link-cell">
-							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-							<NcButton
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
-								data-testid="kiosk-copy"
-								@click="copyLink(playlist)">
-								{{ t('launchpad', 'Copy') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
 						</td>
-						<td class="kiosk-tab__actions">
-							<NcButton
-								variant="secondary"
-								class="kiosk-tab__revoke"
-								data-testid="kiosk-revoke"
-								@click="revokeTarget = playlist">
-								{{ t('launchpad', 'Revoke') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -506,12 +514,17 @@ export default {
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--color-border);
 	vertical-align: middle;
+	/* The admin page's table styles set nowrap; the dashboards' titles wrap
+	   as on board LpBeheerKiosk, so the table fits its card. */
+	white-space: normal;
 }
 
 .kiosk-tab__name {
 	font-weight: 600;
 }
 
+/* Flex on an inner box: a flex td leaves the table layout and pushed the
+   Link and action columns past the card (board LpBeheerKiosk). */
 .kiosk-tab__link-cell {
 	display: flex;
 	align-items: center;

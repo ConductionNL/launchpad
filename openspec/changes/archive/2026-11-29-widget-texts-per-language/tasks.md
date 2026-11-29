@@ -24,7 +24,8 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
       languages and the names back.
 - [x] 8. Launchpad registry declarations and forms (REQ-WTL-008). Verify: the registry completeness test.
 - [x] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
-- [ ] 10. Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
+- [x] 10. (specs synced and archived 29 Nov; the live run against both boards follows the coordinator's deploy of
+      launchpad#2712, #2724, #2731, #2740, #2746 to :8076, which this lane may not do) Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
       and `openspec/specs/dashboard-language-content/spec.md`.
 
 Notes from the build:

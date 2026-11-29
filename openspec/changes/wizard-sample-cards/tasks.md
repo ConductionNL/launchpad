@@ -1,0 +1,11 @@
+# Tasks: wizard-sample-cards
+
+Do not build before this change is merged (Ruben reviews the spec first; coordinator 28 Nov 2026 19:40Z).
+
+- [ ] Backend: `GET /api/admin/demo-showcases` adds `dashboardCount` and `widgetCount` counted from the archive, and `wizardSample` with the wizard samples first in REQ-DEMO-012's order (PHPUnit in the showcase list service/controller tests; Newman's list request asserts the new keys)
+- [ ] Bundle the `zuiddrecht-kcc` showcase (queue, live waiting time, knowledge base links; widget types per REQ-DEMO-005), with its name and description in en and nl
+- [ ] `SetupWizardModal.vue` step 3: intro line and sample cards per REQ-WIZ-005 (Load / busy / Loaded pill / error on the card), in its own component under `src/components/`; drop `AdminDemoData` and `demoChoice` from the wizard and the install on Next
+- [ ] Translations (en, nl and every shipped locale) for the intro line, Load, Loaded and the count line (plural forms)
+- [ ] Vitest: the cards render from the list, Load installs and shows Loaded, a failure stays on its card, Next installs nothing (`src/modals/__tests__/SetupWizardModal.spec.js` and the new component's spec)
+- [ ] Playwright `tests/e2e/setup-wizard.spec.ts`: step 3 cards, Load then Loaded, Back keeps Loaded, Next installs nothing
+- [ ] Live check against board LpInstellen (pixel pass of step 3) and the speed rule

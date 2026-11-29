@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "S'annunzia per vesair quai",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Quest widget mussa las datas da quel che è annunzià. Sin in visur senza annunzia resta el vid.",
     "Loading widgets" : "Chargiar widgets",
     "All widgets loaded" : "Tut ils widgets chargiads",
     "The page could not load" : "La pagina n'ha betg pudì vegnir chargiada",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "mo guardar",
     "you may add widgets" : "Vus dastgais agiuntar widgets",
     "Own look" : "Agen aspect",
-    "{index} of {total} · next in {seconds} s" : "{index} da {total} · proxim en {seconds} s",
     "Now showing {name}" : "Ussa vesaivel: {name}",
     "Put LaunchPad on your home screen" : "Agiuntai LaunchPad al visur da partenza",
     "Then your workplace opens with one tap, like an app" : "Lura s'avra Voss plaz da lavur cun in tip, sco ina app",

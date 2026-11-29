@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Влезте, за да видите това",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Тази джаджа показва данните на влезлия потребител. На екран без вход тя остава празна.",
     "Loading widgets" : "Зареждане на уиджети",
     "All widgets loaded" : "Всички уиджети са заредени",
     "The page could not load" : "Страницата не можа да се зареди",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "само преглед",
     "you may add widgets" : "можете да добавяте уиджети",
     "Own look" : "Собствен облик",
-    "{index} of {total} · next in {seconds} s" : "{index} от {total} · следващо след {seconds} s",
     "Now showing {name}" : "Сега се показва: {name}",
     "Put LaunchPad on your home screen" : "Добавете LaunchPad към началния екран",
     "Then your workplace opens with one tap, like an app" : "Тогава работното ви място се отваря с едно докосване, като приложение",

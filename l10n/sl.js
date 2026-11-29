@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Prijavite se, da to vidite",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ta gradnik prikazuje podatke prijavljene osebe. Na zaslonu brez prijave ostane prazen.",
     "Loading widgets" : "Nalaganje gradnikov",
     "All widgets loaded" : "Vsi gradniki so naloženi",
     "The page could not load" : "Strani ni bilo mogoče naložiti",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "samo ogled",
     "you may add widgets" : "lahko dodajate gradnike",
     "Own look" : "Lasten videz",
-    "{index} of {total} · next in {seconds} s" : "{index} od {total} · naslednja čez {seconds} s",
     "Now showing {name}" : "Zdaj prikazano: {name}",
     "Put LaunchPad on your home screen" : "Dodajte LaunchPad na začetni zaslon",
     "Then your workplace opens with one tap, like an app" : "Vaše delovno mesto se nato odpre z enim dotikom, kot aplikacija",

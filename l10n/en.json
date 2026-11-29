@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Sign in to see this",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.",
         "All widgets loaded": "All widgets loaded",
         "_Still loading %n widget_::_Still loading %n widgets_": ["Still loading %n widget", "Still loading %n widgets"],
         "Save your changes first to choose who sees this new widget.": "Save your changes first to choose who sees this new widget.",
@@ -1799,7 +1801,6 @@
         "Then your workplace opens with one tap, like an app": "Then your workplace opens with one tap, like an app",
         "In your browser, choose Share and then Add to Home Screen.": "In your browser, choose Share and then Add to Home Screen.",
         "Not now": "Not now",
-        "{index} of {total} · next in {seconds} s": "{index} of {total} · next in {seconds} s",
         "Now showing {name}": "Now showing {name}",
         "Own look": "Own look",
         "view only": "view only",

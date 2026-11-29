@@ -6,13 +6,17 @@
 <template>
 	<div
 		class="public-dashboard-grid"
-		:class="{ 'public-dashboard-grid--embed': embedContext !== null }"
+		:class="{
+			'public-dashboard-grid--embed': embedContext !== null,
+			'public-dashboard-grid--screen': screen,
+		}"
 		:data-embed-mode="embedContext ? embedMode : undefined">
 		<div v-if="items.length > 0" class="public-share-view__grid">
 			<div
 				v-for="item in items"
 				:key="item.id"
 				class="public-share-view__cell"
+				:data-placement-id="item.id"
 				:style="cellStyle(item)">
 				<!-- Tile — icon + label linking to its target. -->
 				<a
@@ -86,6 +90,23 @@
 						:href="item.url">
 						{{ item.title || item.url }}
 					</a>
+					<!-- REQ-KIOSK-009: on a screen a widget that needs a login
+					     keeps its card and heading and says so calmly. -->
+					<div
+						v-else-if="screen"
+						class="public-share-view__widget-signin"
+						role="status"
+						data-testid="kiosk-signin-state">
+						<span class="public-share-view__widget-signin-icon">
+							<AccountIcon :size="24" />
+						</span>
+						<strong class="public-share-view__widget-signin-title">
+							{{ t('launchpad', 'Sign in to see this') }}
+						</strong>
+						<span class="public-share-view__widget-signin-text">
+							{{ t('launchpad', 'This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.') }}
+						</span>
+					</div>
 					<p v-else class="public-share-view__widget-restricted">
 						{{
 							t(
@@ -107,6 +128,7 @@
 import { CnTextWidget } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { defineAsyncComponent } from 'vue'
+import AccountIcon from 'vue-material-design-icons/Account.vue'
 import { LIST_PROP } from '../constants/propDefinitions.js'
 
 // The live widgets load only when a shared dashboard has one, so a public
@@ -222,7 +244,7 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { CnTextWidget, LiveTileWidget, PublicNewsWidget, WeatherWidget },
+	components: { AccountIcon, CnTextWidget, LiveTileWidget, PublicNewsWidget, WeatherWidget },
 
 	props: {
 		placements: LIST_PROP,
@@ -248,6 +270,17 @@ export default {
 		readWidget: {
 			type: Function,
 			default: null,
+		},
+
+		/**
+		 * Set by the kiosk player: the grid takes the dashboard page's
+		 * geometry (12 columns of 60 px rows with 16 px between the cards,
+		 * as CnDashboardGrid lays them out) and a widget that needs a login
+		 * shows its sign-in state (REQ-KIOSK-001, REQ-KIOSK-009).
+		 */
+		screen: {
+			type: Boolean,
+			default: false,
 		},
 	},
 
@@ -323,16 +356,20 @@ export default {
 		/**
 		 * Where a cell sits: at its column and row when the placement has
 		 * them, so a narrow column beside a wide card stacks as on the
-		 * dashboard (boards LpPubliek, LpKiosk); else it flows by its width.
+		 * dashboard (boards LpPubliek, LpKiosk); else it flows by its width,
+		 * and on a screen by its height too.
 		 *
 		 * @param {object} item The display item.
 		 * @return {object} The cell's grid style.
 		 * @spec openspec/specs/dashboard-public-share/spec.md
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
 		 */
 		cellStyle(item) {
 			const width = Math.min(item.gridWidth, 12)
 			if (item.gridX === null || item.gridY === null) {
-				return { gridColumn: 'span ' + width }
+				return this.screen
+					? { gridColumn: 'span ' + width, gridRow: 'span ' + item.gridHeight }
+					: { gridColumn: 'span ' + width }
 			}
 			return {
 				gridColumn: (Math.min(item.gridX, 11) + 1) + ' / span ' + width,
@@ -494,5 +531,60 @@ export default {
 .public-share-view__empty {
 	color: var(--color-text-maxcontrast);
 	font-style: italic;
+}
+/* REQ-KIOSK-001: on a screen the grid is the dashboard page's grid. Each card
+   sits as CnDashboardGrid places it: 60 px rows and 8 px around every card, so
+   16 px between cards, and the cell fills its rows. */
+.public-dashboard-grid--screen .public-share-view__grid {
+	grid-auto-rows: 44px;
+	gap: 16px;
+	align-items: stretch;
+	max-width: none;
+	padding: 8px;
+}
+
+.public-dashboard-grid--screen .public-share-view__cell {
+	min-height: 0;
+}
+
+.public-dashboard-grid--screen .public-share-view__widget {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	border-radius: var(--border-radius-large);
+}
+
+.public-share-view__widget-signin {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 24px 12px;
+	text-align: center;
+}
+
+.public-share-view__widget-signin-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 24px;
+	background: var(--color-background-dark);
+	color: var(--color-text-maxcontrast);
+}
+
+.public-share-view__widget-signin-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.public-share-view__widget-signin-text {
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--color-text-maxcontrast);
 }
 </style>

@@ -37,6 +37,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		template: '<div class="revoke-stub">{{ message }}</div>',
 	},
 	// The playlist dialog is stubbed per mount; these keep its import resolvable.
+	CnDialog: { name: 'CnDialog', template: '<div />' },
 	NcDialog: { name: 'NcDialog', template: '<div />' },
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<div />' },

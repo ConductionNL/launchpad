@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('launchpad', 'Update template')"
 		:open="open"
 		data-testid="shipped-template-update-dialog"
@@ -97,11 +97,11 @@
 				{{ t('launchpad', 'Update') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import {
 	NULLABLE_OBJECT_PROP,
@@ -126,7 +126,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

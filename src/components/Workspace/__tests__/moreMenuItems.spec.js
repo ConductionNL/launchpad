@@ -366,13 +366,27 @@ describe('readOnlyReason', () => {
 })
 
 describe('readOnlyNotice', () => {
-	it('names each reason with the board\'s text, and nothing without one', async () => {
+	const LEAD = 'You don\'t have permission to change this dashboard.'
+
+	it('leads every reason with the permission sentence, then says why (REVIEW-LAUNCHPAD 47)', async () => {
 		const { readOnlyNotice } = await import('../moreMenuItems.js')
-		expect(readOnlyNotice('screen')).toBe('This dashboard is in screen view and can only be viewed.')
-		expect(readOnlyNotice('shared')).toBe('This dashboard was shared with you to view.')
-		expect(readOnlyNotice('pinned')).toBe('Your administrator has pinned this dashboard.')
-		expect(readOnlyNotice('group')).toBe('This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		expect(readOnlyNotice('screen')).toBe(`${LEAD} It is open in screen view.`)
+		expect(readOnlyNotice('shared')).toBe(`${LEAD} It was shared with you to view.`)
+		expect(readOnlyNotice('pinned')).toBe(`${LEAD} Your administrator provides it for everyone.`)
+		expect(readOnlyNotice('group')).toBe(`${LEAD} Only the group's managers can change it.`)
 		expect(readOnlyNotice(null)).toBe('')
+		expect(readOnlyNotice(null, { canDuplicate: true })).toBe('')
+	})
+
+	it('adds what the person can do when duplicating is offered, except in screen view', async () => {
+		const { readOnlyNotice } = await import('../moreMenuItems.js')
+		const hint = 'Make a copy to create your own version.'
+		for (const reason of ['shared', 'pinned', 'group']) {
+			const text = readOnlyNotice(reason, { canDuplicate: true })
+			expect(text.startsWith(LEAD)).toBe(true)
+			expect(text.endsWith(hint)).toBe(true)
+		}
+		expect(readOnlyNotice('screen', { canDuplicate: true })).toBe(`${LEAD} It is open in screen view.`)
 	})
 })
 

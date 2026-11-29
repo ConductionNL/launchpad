@@ -788,6 +788,22 @@ export default {
 	min-width: 0;
 }
 
+/* Review item 49: a theme that gives every button `min-width: max-content`
+   (nldesign) stretched a row's item to its full title, so the title never
+   ellipsized and pushed the star past the menu's edge. The raised selector
+   keeps the item shrinkable and the star a fixed end column. */
+.lp-more-menu__row > .lp-more-menu__item:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+}
+
+.lp-more-menu__row > .lp-more-menu__star:not(#lp-more-menu-a):not(#lp-more-menu-b) {
+	flex: none !important;
+	width: 32px !important;
+	min-width: 32px !important;
+}
+
 .lp-more-menu__star {
 	display: inline-flex;
 	flex: none;

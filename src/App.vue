@@ -64,6 +64,7 @@ import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
+import { readerLanguage } from './utils/readerLanguage.js'
 import { isKioskMode } from './utils/kioskMode.js'
 import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
@@ -183,6 +184,9 @@ export default {
 			// people-new-colleagues REQ-PPL-014: the people widget form asks
 			// whether a start date field exists; placements re-provide their own.
 			cnPeopleSource: buildPeopleSource(),
+			// widget-texts-per-language REQ-WTL-003: nextcloud-vue renderers resolve
+			// widget texts to the reader's language with the dashboard's primary as fallback.
+			cnWidgetReaderLanguage: readerLanguage,
 		}
 	},
 

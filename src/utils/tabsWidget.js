@@ -10,6 +10,8 @@
  * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
  */
 
+import { asWidgetText } from '@conduction/nextcloud-vue'
+
 let tabCounter = 0
 
 /**
@@ -29,7 +31,7 @@ export function normaliseTabs(tabs) {
 		.map((tab, index) => ({
 			...tab,
 			id: typeof tab.id === 'string' && tab.id !== '' ? tab.id : `tab-${index + 1}`,
-			title: typeof tab.title === 'string' ? tab.title : '',
+			title: asWidgetText(tab.title),
 			placements: Array.isArray(tab.placements) ? tab.placements : [],
 		}))
 }

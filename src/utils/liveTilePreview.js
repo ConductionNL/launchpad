@@ -7,6 +7,7 @@
  * tested without mounting it.
  */
 
+import { isLanguageMap, resolveWidgetText } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 
 /** The refresh choices the form offers, in seconds. */
@@ -24,6 +25,9 @@ export const COLOUR_TOKENS = Object.freeze(['', 'primary', 'success', 'warning',
  * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/live-data-tile-widget/spec.md#requirement-the-live-data-form-as-lpwidgetinstellen-draws-it-req-livetile-020
  */
 export function unitToSuffix(unit) {
+	if (isLanguageMap(unit)) {
+		return Object.fromEntries(Object.entries(unit).map(([language, text]) => [language, unitToSuffix(text)]))
+	}
 	const trimmed = String(unit ?? '').trim()
 	if (trimmed === '') {
 		return ''
@@ -39,6 +43,9 @@ export function unitToSuffix(unit) {
  * @spec openspec/changes/archive/2026-11-25-widget-content-forms-board-sync/specs/live-data-tile-widget/spec.md#requirement-the-live-data-form-as-lpwidgetinstellen-draws-it-req-livetile-020
  */
 export function suffixToUnit(suffix) {
+	if (isLanguageMap(suffix)) {
+		return Object.fromEntries(Object.entries(suffix).map(([language, text]) => [language, suffixToUnit(text)]))
+	}
 	return String(suffix ?? '').trim()
 }
 
@@ -109,5 +116,5 @@ export function previewValue(reading, format) {
 	} else if (typeof raw === 'string' && raw !== '') {
 		body = raw
 	}
-	return `${format.prefix ?? ''}${body}${format.suffix ?? ''}`
+	return `${format.prefix ?? ''}${body}${resolveWidgetText(format.suffix, '', '')}`
 }

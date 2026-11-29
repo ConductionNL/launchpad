@@ -33,7 +33,7 @@
 			{{ t('launchpad', 'This host is allow-listed.') }}
 		</p>
 
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="title"
 			:label="t('launchpad', 'Title')"
 			:placeholder="t('launchpad', 'e.g. Status page')"
@@ -89,6 +89,7 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
+import { asWidgetText, CnTranslatableTextField, hasWidgetText } from '@conduction/nextcloud-vue'
 import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	NULLABLE_OBJECT_PROP,
@@ -141,6 +142,7 @@ export default {
 	name: 'IframeWidgetForm',
 
 	components: {
+		CnTranslatableTextField,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
@@ -168,7 +170,7 @@ export default {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
 			url: initial.url ?? DEFAULT_CONTENT.url,
-			title: initial.title ?? DEFAULT_CONTENT.title,
+			title: asWidgetText(initial.title, DEFAULT_CONTENT.title),
 			height: initial.height ?? DEFAULT_CONTENT.height,
 			aspect: initial.aspect ?? DEFAULT_CONTENT.aspect,
 			sandbox: this.sanitiseInitialSandbox(initial.sandbox),
@@ -348,7 +350,7 @@ export default {
 		validate() {
 			const errors = urlFieldErrors(this.url, this.urlAllowListError)
 
-			if (typeof this.title !== 'string' || this.title.trim() === '') {
+			if (!hasWidgetText(this.title)) {
 				errors.push(t('launchpad', 'Title is required'))
 			}
 

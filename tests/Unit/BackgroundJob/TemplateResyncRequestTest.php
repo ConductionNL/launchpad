@@ -51,6 +51,11 @@ class TemplateResyncRequestTest extends TestCase {
 		];
 	}
 
+	public function testPublishCopiesIsReadAndDefaultsToADraft(): void {
+		$this->assertTrue((new TemplateResyncRequest(['templateId' => 1, 'strategy' => 'merge', 'actingAdminId' => 'admin', 'publishCopies' => true]))->publishCopies);
+		$this->assertFalse((new TemplateResyncRequest(['templateId' => 1, 'strategy' => 'merge', 'actingAdminId' => 'admin']))->publishCopies);
+	}
+
 	public function testMissingKeysDefaultToEmptyValues(): void {
 		$request = new TemplateResyncRequest(null);
 

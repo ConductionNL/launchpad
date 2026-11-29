@@ -509,6 +509,7 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 	async function chooseDelete(title: string): Promise<void> {
 		await openWidgetMenu(title)
 		await session!.page.getByRole('menuitem', { name: 'Delete widget' }).click()
+		await session!.page.getByTestId('remove-widget-confirm').click()
 	}
 
 	// @e2e admin-templates::delete-widget-on-a-compulsory-widget

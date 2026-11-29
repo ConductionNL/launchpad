@@ -6,12 +6,18 @@
 <template>
 	<CnDialog
 		:name="mode === 'cancel' ? t('launchpad', 'Discard changes?') : t('launchpad', 'Save changes?')"
+		:kicker="dashboardName"
 		:open="open"
 		size="small"
 		data-testid="edit-draft-leave-dialog"
 		@update:open="onOpen">
 		<p>
 			{{ n('launchpad', 'This dashboard has {count} unsaved change.', 'This dashboard has {count} unsaved changes.', count, { count }) }}
+		</p>
+		<p class="edit-draft-leave__note" data-testid="edit-draft-note">
+			{{ mode === 'cancel'
+				? t('launchpad', 'Discard puts the dashboard back the way it was before you started. This cannot be undone.')
+				: t('launchpad', 'You are leaving edit mode. Don\'t save puts the dashboard back the way it was before you started.') }}
 		</p>
 		<template #actions>
 			<NcButton
@@ -77,6 +83,12 @@ export default {
 			type: Number,
 			default: 0,
 		},
+
+		/** The dashboard being edited, the kicker above the title. */
+		dashboardName: {
+			type: String,
+			default: '',
+		},
 	},
 
 	emits: ['choose'],
@@ -99,3 +111,9 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+.edit-draft-leave__note {
+	color: var(--color-text-maxcontrast);
+}
+</style>

@@ -21,14 +21,14 @@ feat/launchpad-publication-is-a-version) merge.
 - [x] 5. (local: VersionStates, pruning keeps published and scheduled, restore writes a "Restored version {n}" draft) Versions (REQ-VERSUI-001, REQ-VERSUI-003, REQ-VERS-006): `state` per version in the list, restore writes a
       draft with note "Restored version {n}", pruning skips published, scheduled and newest. Verify: PHPUnit on the
       list states, on restore not publishing, on pruning with 60 versions where the published one is the oldest.
-- [ ] 6. Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
+- [x] 6. (local, launchpad#2734 server guard for owner, admin and editors; Versions tab offered to editors, Vitest on the read-only state and the gate) Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
       snapshot, 403 for a plain reader, 404 for a pruned number. Verify: PHPUnit on the guard, Vitest on the read-only
       state (no edit entry, no widget actions).
 - [x] 7. (local, launchpad#2703: built with Vitest per state; the live compare against the boards runs with task 10, once tasks 2-3 send the version fields) `PublicationTab.vue` to `LpPublicatie`, `VersionsTab.vue` and `RestoreVersionDialog.vue` to `LpVersies` and
       `LpVersieTerugzetten`; `DraftBar.vue` to `LpConcept` (four states); `VersionViewBar.vue` to `LpVersieBekijken`.
       Verify: Vitest per state; compdiff against the four boards.
 - [x] 8. (local, launchpad#2703: 57 keys in nl, en and the 35 other shipped locales) Strings in nl and en, then every shipped locale.
-- [ ] 9. Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
+- [x] 9. (local: `publishCopies` on the resync endpoint, the job and ResyncFollowUps -> afterSave; admin-templates delta added) Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
       admin-templates delta in the build change). Verify: PHPUnit on both paths.
 - [ ] 10. Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
       version and shows the bar; Publish now switches them; Schedule shows the scheduled bar; a member without the

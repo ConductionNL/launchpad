@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versioon {number} / {total}",
     "This version could not be opened." : "Seda versiooni ei saanud avada.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioon {number} taastati mustandina. Avalda mustand, et kolleegid seda näeksid.",
-    "read-only" : "kirjutuskaitstud"
+    "read-only" : "kirjutuskaitstud",
+    "Publish all copies" : "Avalda kõik koopiad",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegid näevad uuendust kohe. Muidu saab iga koopia mustandi, mille omanik avaldab."
 },
 "nplurals=2; plural=(n != 1);"
 );

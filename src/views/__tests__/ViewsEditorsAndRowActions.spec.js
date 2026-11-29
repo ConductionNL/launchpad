@@ -156,7 +156,7 @@ describe('Views style editor', () => {
 	})
 
 	it('deletes the edited placement and closes, and does nothing without one', async () => {
-		const removeWidget = vi.fn().mockResolvedValue(undefined)
+		const removeWidget = vi.fn().mockResolvedValue(true)
 		const host = makeHost({ removeWidget, editingPlacement: { id: 8 }, isStyleEditorOpen: true })
 
 		await host.deleteWidget()
@@ -168,6 +168,10 @@ describe('Views style editor', () => {
 		await idle.deleteWidget()
 		expect(removeWidget).not.toHaveBeenCalled()
 		expect(idle.isStyleEditorOpen).toBe(true)
+
+		const declined = makeHost({ removeWidget: vi.fn().mockResolvedValue(false), editingPlacement: { id: 8 }, isStyleEditorOpen: true })
+		await declined.deleteWidget()
+		expect(declined.isStyleEditorOpen).toBe(true)
 	})
 })
 
@@ -290,7 +294,7 @@ describe('Views tile editor', () => {
 	})
 
 	it('deletes the edited tile and closes, and does nothing for a new tile', async () => {
-		const removeWidget = vi.fn().mockResolvedValue(undefined)
+		const removeWidget = vi.fn().mockResolvedValue(true)
 		const host = makeHost({ removeWidget, isTileEditorOpen: true, editingTile: { id: 21 } })
 
 		await host.deleteTile()

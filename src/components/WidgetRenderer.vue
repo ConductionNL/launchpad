@@ -101,6 +101,7 @@ import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
 import { placementContent } from '../utils/placementContent.js'
+import { readerContent } from '../utils/readerLanguage.js'
 import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
 import { settleWhenRendered } from '../utils/widgetLoaded.js'
 
@@ -233,13 +234,24 @@ export default {
 		 */
 		periodContent() {
 			if (isWelcomeBanner(this.placement)) {
-				return welcomeBannerContent(this.normalizedContent)
+				return welcomeBannerContent(this.readerContent)
 			}
 			const period = unref(this.dashboardPeriod)
 			if (!period) {
-				return this.normalizedContent
+				return this.readerContent
 			}
-			return contentWithPeriod(this.normalizedContent, period, new Date())
+			return contentWithPeriod(this.readerContent, period, new Date())
+		},
+
+		/**
+		 * The content with its widget texts in the reader's language, so a
+		 * renderer never gets a language map (REQ-WTL-003).
+		 *
+		 * @return {object} the content.
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+		 */
+		readerContent() {
+			return readerContent(this.registryEntry, this.normalizedContent)
 		},
 
 		/**

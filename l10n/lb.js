@@ -2024,7 +2024,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versioun {number} vun {total}",
     "This version could not be opened." : "Dës Versioun konnt net opgemaach ginn.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioun {number} gouf als Entworf restauréiert. Publizéiert den Entworf, fir en de Kolleegen ze weisen.",
-    "read-only" : "just liesbar"
+    "read-only" : "just liesbar",
+    "Publish all copies" : "All Kopie publizéieren",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegen gesinn d'Aktualiséierung direkt. Soss kritt all Kopie en Entworf, deen hire Besëtzer publizéiert."
 },
 "nplurals=2; plural=(n != 1);"
 );

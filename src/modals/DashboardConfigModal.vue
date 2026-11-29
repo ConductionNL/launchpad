@@ -4,25 +4,24 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog), 720px as boards LpDashboardInstellingen
+		and LpVersies draw it (width role `wizard`): the dashboard's name is the
+		kicker above the title, which is the dialog's accessible name with the
+		close button in line; Delete, Cancel and Save are the footer
+		(REVIEW-LAUNCHPAD 37, dialog-shell 3.3). `data-testid` falls through to
+		the dialog element.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal launchpad-modal--wide"
-		size="normal"
 		:name="modalTitle"
-		@close="$emit('close')">
+		:kicker="kicker"
+		size="normal"
+		width="wizard"
+		data-testid="dashboard-config-dialog"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="dashboard-config">
-			<header class="dashboard-config__head">
-				<p
-					v-if="!isCreate && dashboard?.name"
-					class="launchpad-modal__kicker"
-					data-testid="dashboard-config-kicker">
-					{{ dashboard.name }}
-				</p>
-				<h2 class="dashboard-config__title launchpad-modal__title">
-					{{ modalTitle }}
-				</h2>
-			</header>
-
 			<!-- Tab strip (dashboard-sharing spec). Sharing is no longer a
 			     free-floating field set in the modal body — it lives in its
 			     own Sharing tab. Tabs are hidden in create mode (nothing to
@@ -653,52 +652,52 @@
 					@close="$emit('close')" />
 			</div>
 
-			<!-- The Versions tab ends in its own Close and Restore this version
-			     (LpVersies); the dialog's Save does not apply there. -->
-			<div v-if="currentTab !== 'versions' || isCreate" class="dashboard-config__actions">
-				<NcButton
-					v-if="canDelete && !isCreate"
-					variant="error"
-					:disabled="saving"
-					data-testid="dashboard-delete-button"
-					@click="onDelete">
-					<template #icon>
-						<Delete :size="20" />
-					</template>
-					{{ t('launchpad', 'Delete dashboard') }}
-				</NcButton>
-				<div class="dashboard-config__actions-right">
-					<NcButton
-						variant="tertiary"
-						:disabled="saving"
-						@click="$emit('close')">
-						{{ t('launchpad', 'Cancel') }}
-					</NcButton>
-					<NcButton
-						variant="primary"
-						:disabled="!canSave || saving"
-						data-testid="dashboard-save-button"
-						@click="onSave">
-						<template #icon>
-							<Plus v-if="isCreate" :size="20" />
-							<ContentSave v-else :size="20" />
-						</template>
-						{{ primaryButtonLabel }}
-					</NcButton>
-				</div>
-			</div>
 		</div>
-	</NcModal>
+
+		<!-- The Versions tab ends in its own Close and Restore this version
+		     (LpVersies); the dialog's Save does not apply there. -->
+		<template v-if="currentTab !== 'versions' || isCreate" #actions>
+			<NcButton
+				v-if="canDelete && !isCreate"
+				class="dashboard-config__delete"
+				variant="error"
+				:disabled="saving"
+				data-testid="dashboard-delete-button"
+				@click="onDelete">
+				<template #icon>
+					<Delete :size="20" />
+				</template>
+				{{ t('launchpad', 'Delete dashboard') }}
+			</NcButton>
+			<NcButton
+				variant="tertiary"
+				data-cn-dialog-cancel
+				:disabled="saving"
+				@click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!canSave || saving"
+				data-testid="dashboard-save-button"
+				@click="onSave">
+				<template #icon>
+					<Plus v-if="isCreate" :size="20" />
+					<ContentSave v-else :size="20" />
+				</template>
+				{{ primaryButtonLabel }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { CnIconBrowser, DEFAULT_ICON } from '@conduction/nextcloud-vue'
+import { CnDialog, CnIconBrowser, DEFAULT_ICON } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcModal,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -770,7 +769,7 @@ export default {
 		SharingScreenLink,
 		PublicationTab,
 		VersionsTab,
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -1082,6 +1081,18 @@ export default {
 			)
 		},
 
+		/**
+		 * The kicker above the dialog title: the dashboard's name while
+		 * editing one, none while creating (REVIEW-LAUNCHPAD 37, board
+		 * LpDashboardInstellingen).
+		 *
+		 * @return {string} The dashboard's name, or ''.
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		kicker() {
+			return this.isCreate ? '' : (this.dashboard?.name ?? '')
+		},
+
 		/** @spec openspec/specs/dashboards/spec.md */
 		modalTitle() {
 			return this.isCreate
@@ -1301,6 +1312,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		/**
 		 * The conversation switch was stored: let the open page follow it.
 		 *
@@ -1710,7 +1735,6 @@ export default {
 
 <style scoped>
 .dashboard-config {
-	padding: 24px;
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
@@ -1810,12 +1834,6 @@ export default {
 	color: var(--color-main-text);
 }
 
-.dashboard-config__title {
-	margin: 0;
-	font-size: 20px;
-	font-weight: 600;
-}
-
 /* Tabs as boards LpDashboardInstellingen and LpDelen draw them: words on
    the strip's rule, 44px high, the active one bold over a 3px primary line. */
 .dashboard-config__tabs {
@@ -1871,7 +1889,7 @@ export default {
 }
 
 /*
- * Phone width (NcModal's own breakpoint): four labelled tabs need more room
+ * Phone width (the dialog's own breakpoint): four labelled tabs need more room
  * than the screen has, so the strip scrolls inside its own row instead of
  * widening the modal body.
  */
@@ -2017,19 +2035,9 @@ export default {
 	margin-top: 4px;
 }
 
-.dashboard-config__actions {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 8px;
-}
-
-.dashboard-config__actions-right {
-	display: flex;
-	gap: 8px;
-	margin-left: auto;
+/* Board LpDashboardInstellingen: Delete stands alone on the footer's left. */
+.dashboard-config__delete {
+	margin-inline-end: auto;
 }
 
 .dashboard-config__shares {

@@ -144,4 +144,37 @@ class AnalyticsControllerCoverageTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
+	/**
+	 * The retention read answers the window and its bounds (REQ-ANLT-009).
+	 *
+	 * @return void
+	 */
+	public function testRetentionAnswersTheWindowAndItsBounds(): void {
+		$this->actionAuth->expects($this->once())
+			->method('requireAction')
+			->with($this->isInstanceOf(className: IUser::class), 'analytics.get-retention');
+		$this->analytics->method('getRetentionDays')->willReturn(90);
+
+		$response = $this->controller->retention();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['days' => 90, 'min' => 30, 'max' => 3650], actual: $response->getData());
+	}//end testRetentionAnswersTheWindowAndItsBounds()
+
+	/**
+	 * The retention write stores the value and answers what is now in force.
+	 *
+	 * @return void
+	 */
+	public function testUpdateRetentionStoresAndAnswersTheStoredWindow(): void {
+		$this->actionAuth->expects($this->once())
+			->method('requireAction')
+			->with($this->isInstanceOf(className: IUser::class), 'analytics.set-retention');
+		$this->analytics->expects($this->once())->method('setRetentionDays')->with(10)->willReturn(30);
+		$this->analytics->method('getRetentionDays')->willReturn(30);
+
+		$response = $this->controller->updateRetention(days: 10);
+
+		$this->assertSame(expected: ['days' => 30, 'min' => 30, 'max' => 3650], actual: $response->getData());
+	}//end testUpdateRetentionStoresAndAnswersTheStoredWindow()
 }//end class

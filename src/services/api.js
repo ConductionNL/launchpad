@@ -528,6 +528,28 @@ export const api = {
 	},
 
 	/**
+	 * The view-data retention window and its bounds (REQ-ANLT-009).
+	 *
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	getAnalyticsRetention() {
+		return axios.get(`${baseUrl}/api/admin/analytics/retention`)
+	},
+
+	/**
+	 * Store the view-data retention window; the server clamps it to its
+	 * bounds and answers what is now in force (REQ-ANLT-009).
+	 *
+	 * @param {number} days The retention window in days.
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	updateAnalyticsRetention(days) {
+		return axios.put(`${baseUrl}/api/admin/analytics/retention`, { days })
+	},
+
+	/**
 	 * Download dashboard analytics as CSV (REQ-ANLT-010). Returns the raw
 	 * blob response so the caller can stream it to disk or hand it to
 	 * `URL.createObjectURL` for an in-browser download.

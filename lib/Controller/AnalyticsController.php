@@ -12,6 +12,8 @@
  *   - `GET /api/admin/analytics/summary` — instance-wide totals +
  *     top-5.
  *   - `GET /api/admin/analytics/export` — CSV export download.
+ *   - `GET|PUT /api/admin/analytics/retention` — the retention window
+ *     in days (REQ-ANLT-009, the Retention card of board LpBeheerAnalyse).
  *
  * Every endpoint applies a runtime admin guard via
  * {@see \OCP\IGroupManager::isAdmin()} — the framework attribute is
@@ -38,6 +40,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Kernel\Contracts\AnalyticsServiceInterface;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\AnalyticsService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -206,6 +209,61 @@ class AnalyticsController extends Controller {
 			contentType: 'text/csv'
 		);
 	}//end exportCsv()
+
+	/**
+	 * Handle `GET /api/admin/analytics/retention` (REQ-ANLT-009): the
+	 * retention window and its bounds.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
+	public function retention(): JSONResponse {
+		$refusal = $this->actionRefusal(action: 'analytics.get-retention');
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->context->responseHelper->success(data: $this->retentionBody());
+	}//end retention()
+
+	/**
+	 * Handle `PUT /api/admin/analytics/retention` (REQ-ANLT-009): store a
+	 * retention window, clamped into its bounds.
+	 *
+	 * @param int $days The proposed retention window in days.
+	 *
+	 * @return JSONResponse The response, with the stored value.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
+	public function updateRetention(int $days): JSONResponse {
+		$refusal = $this->actionRefusal(action: 'analytics.set-retention');
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->analyticsService->setRetentionDays(days: $days);
+
+		return $this->context->responseHelper->success(data: $this->retentionBody());
+	}//end updateRetention()
+
+	/**
+	 * The retention answer: the effective window and its bounds.
+	 *
+	 * @return array{days: int, min: int, max: int} The body.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	private function retentionBody(): array {
+		return [
+			'days' => $this->analyticsService->getRetentionDays(),
+			'min'  => AnalyticsService::MIN_RETENTION_DAYS,
+			'max'  => AnalyticsService::MAX_RETENTION_DAYS,
+		];
+	}//end retentionBody()
 
 	/**
 	 * The caller guard: no session user → 401, a denied ADR-023 action → 403; NULL to proceed.

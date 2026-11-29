@@ -53,6 +53,7 @@ const TagsStub = {
 }
 
 const stubs = {
+	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
 	NcButton: ButtonStub,
 	NcLoadingIcon: { template: '<span class="loading-stub" />' },
 	ContentCopy: true,

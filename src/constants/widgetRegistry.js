@@ -583,6 +583,9 @@ registerDashboardWidget('announcements', {
 	},
 	displayName: 'Announcements',
 	icon: 'BullhornOutline',
+	// The renderer draws sample content under `preview`, so the configure
+	// window shows it in its Preview section (board LpWidgetInstellen).
+	preview: true,
 })
 
 // `news` — RSS/Atom headlines fetched server-side

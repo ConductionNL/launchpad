@@ -289,7 +289,7 @@
 							@duplicate="duplicateWidget"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)"
-							@style="openStyleEditor(item)"
+							@style="handleContextMenuEdit(item)"
 							@edit="handleContextMenuEdit(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
 							@acknowledged="onWidgetAcknowledged"

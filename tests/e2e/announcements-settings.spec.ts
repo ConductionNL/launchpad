@@ -286,7 +286,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 		const listed = widgets.getByTestId('acknowledged-widget-row').filter({ hasText: text })
 		await expect(listed).toBeVisible({ timeout: 60_000 })
 		await listed.getByTestId('acknowledged-widget-open').click()
-		await expect(manager.getByTestId('ack-report-eyebrow')).toContainText('Widget')
+		await expect(manager.getByTestId('acknowledgement-report').getByTestId('cn-dialog-eyebrow')).toContainText('Widget')
 	} finally {
 		await context.close()
 	}

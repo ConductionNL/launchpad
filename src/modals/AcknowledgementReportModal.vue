@@ -15,20 +15,22 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): "Announcement · <dashboard>" (or
+		"Widget · ...") is the kicker above the heading, which is the dialog's
+		accessible name; Download and Close are the footer (REVIEW-LAUNCHPAD 37,
+		dialog-shell 3.3). `data-testid` falls through to the dialog element,
+		so it holds the header and the footer as well as the report.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal"
-		size="large"
 		:name="heading"
-		@close="$emit('close')">
-		<div class="launchpad-ack-report" data-testid="acknowledgement-report">
-			<p class="launchpad-ack-report__eyebrow" data-testid="ack-report-eyebrow">
-				{{ eyebrow }}
-			</p>
-			<h2 class="launchpad-ack-report__title">
-				{{ heading }}
-			</h2>
-
+		:kicker="eyebrow"
+		size="large"
+		data-testid="acknowledgement-report"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
+		<div class="launchpad-ack-report">
 			<div v-if="loading" class="launchpad-ack-report__loading">
 				<NcLoadingIcon :size="32" />
 			</div>
@@ -106,25 +108,25 @@
 				</p>
 			</template>
 
-			<div class="launchpad-ack-report__actions">
-				<NcButton
-					v-if="report && csvUrl"
-					:href="csvUrl"
-					download
-					variant="secondary"
-					data-testid="acknowledgement-report-csv">
-					{{ t('launchpad', 'Download') }}
-				</NcButton>
-				<NcButton variant="primary" data-testid="acknowledgement-report-close" @click="$emit('close')">
-					{{ t('launchpad', 'Close') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton
+				v-if="report && csvUrl"
+				:href="csvUrl"
+				download
+				variant="secondary"
+				data-testid="acknowledgement-report-csv">
+				{{ t('launchpad', 'Download') }}
+			</NcButton>
+			<NcButton variant="primary" data-testid="acknowledgement-report-close" @click="$emit('close')">
+				{{ t('launchpad', 'Close') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcLoadingIcon, NcModal } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { api } from '../services/api.js'
@@ -134,7 +136,7 @@ export default {
 	name: 'AcknowledgementReportModal',
 
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 	},
@@ -316,6 +318,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		initialsOf,
 
 		/**
@@ -361,19 +377,6 @@ export default {
 </script>
 
 <style scoped>
-.launchpad-ack-report {
-	padding: 16px;
-}
-
-.launchpad-ack-report__eyebrow {
-	margin: 0;
-	color: var(--color-text-maxcontrast);
-}
-
-.launchpad-ack-report__title {
-	margin: 0 0 12px;
-}
-
 .launchpad-ack-report__loading {
 	display: flex;
 	justify-content: center;
@@ -456,12 +459,5 @@ export default {
 .launchpad-ack-report__note {
 	color: var(--color-text-maxcontrast);
 	margin-top: 12px;
-}
-
-.launchpad-ack-report__actions {
-	margin-top: 16px;
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
 }
 </style>

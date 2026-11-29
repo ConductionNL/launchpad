@@ -12,13 +12,7 @@
   -->
 
 <template>
-	<div class="workspace-shell" :class="orgNavWrapperClass">
-		<!-- Org-wide navigation rail (REQ-ONAV-005, REQ-ONAV-008).
-		     Rendered above the shell when position='top', otherwise as
-		     a side rail. The component itself decides whether to
-		     render anything based on the empty-state + position rules. -->
-		<OrgNavigationPanel v-if="orgNavStore.shouldRender" />
-
+	<div class="workspace-shell">
 		<!-- Region 3 (edit toolbar) removed: editing actions (Edit/Save
 		     dashboard, Add widget) live in the per-dashboard cog
 		     menu (DashboardRowActions) so the page chrome stays clean. -->
@@ -133,12 +127,10 @@ import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import WeatherPartlyCloudy from 'vue-material-design-icons/WeatherPartlyCloudy.vue'
 import NoticeBannerRegion from '../components/Announcements/NoticeBannerRegion.vue'
 import DashboardFooter from '../components/DashboardFooter.vue'
-import OrgNavigationPanel from '../components/OrgNavigationPanel.vue'
 import StartPageMenu from '../components/Workspace/StartPageMenu.vue'
 import TileSidePanel from '../components/Workspace/TileSidePanel.vue'
 import Views from './Views.vue'
 import { useDashboardStore } from '../stores/dashboard.js'
-import { useOrgNavigationStore } from '../stores/orgNavigation.js'
 import { logger } from '../utils/logger.js'
 
 /**
@@ -185,7 +177,6 @@ export default {
 		ViewDashboardOutline,
 		Views,
 		DashboardFooter,
-		OrgNavigationPanel,
 		StartPageMenu,
 		TileSidePanel,
 	},
@@ -338,32 +329,6 @@ export default {
 			}
 			return this.injectedEffectiveFooter
 		},
-
-		/**
-		 * REQ-ONAV-005 — exposed so the template can check `shouldRender`
-		 * AND read `position` to drive the wrapper layout class.
-		 *
-		 * @return {object}
-		 */
-		orgNavStore() {
-			return useOrgNavigationStore()
-		},
-
-		/**
-		 * REQ-ONAV-005 — flex direction follows the rail position.
-		 *
-		 * @spec openspec/specs/navigation-editor-org/spec.md#req-onav-005
-		 * @return {string[]}
-		 */
-		orgNavWrapperClass() {
-			if (!this.orgNavStore.shouldRender) {
-				return []
-			}
-			return [
-				'workspace-shell--org-nav-'
-					+ (this.orgNavStore.position || 'hidden'),
-			]
-		},
 	},
 
 	watch: {
@@ -409,13 +374,6 @@ export default {
 				store.openDashboard(id)
 			},
 		},
-	},
-
-	/** @spec openspec/changes/archive/2026-11-25-org-navigation-from-initial-state/tasks.md#task-3 */
-	mounted() {
-		// The rail mounts only once a position and a non-empty tree are in
-		// the store, so the shell loads both rather than the rail itself.
-		this.orgNavStore.loadFirst()
 	},
 
 	methods: {
@@ -467,20 +425,6 @@ export default {
 	min-height: 0;
 	width: 100%;
 	display: flex;
-	flex-direction: column;
-}
-
-/* REQ-ONAV-005 — rail position drives the outer layout. */
-.workspace-shell--org-nav-left,
-.workspace-shell--org-nav-right {
-	flex-direction: row;
-}
-
-.workspace-shell--org-nav-right {
-	flex-direction: row-reverse;
-}
-
-.workspace-shell--org-nav-top {
 	flex-direction: column;
 }
 

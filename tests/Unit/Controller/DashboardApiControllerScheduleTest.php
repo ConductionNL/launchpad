@@ -81,6 +81,47 @@ class DashboardApiControllerScheduleTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 
+	/**
+	 * publication-is-a-version REQ-PUB-004: DELETE on the schedule cancels it.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function testCancellingTheSchedule(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('open-day');
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->dashboardService->expects($this->once())
+			->method('cancelSchedule')
+			->with(uuid: 'open-day', userId: 'sanne')
+			->willReturn($dashboard);
+
+		$response = $this->controller()->cancelSchedule(uuid: 'open-day');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('open-day', $response->getData()['dashboard']['uuid'] ?? $response->getData()['data']['dashboard']['uuid'] ?? null);
+	}
+
+	/**
+	 * publication-is-a-version REQ-PUB-005: a member who may not publish gets 403; a past take-down 400.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 */
+	public function testPublishRefusals(): void {
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->dashboardService->method('publishDashboard')->willReturnCallback(
+			static function (string $uuid, string $userId, ?string $unpublishAt) {
+				if ($unpublishAt !== null) {
+					throw new \InvalidArgumentException(DashboardService::ERR_SCHEDULE_PAST_DATE);
+				}
+
+				throw new \Exception(DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
+			}
+		);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->publish(uuid: 'open-day')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->publish(uuid: 'open-day', unpublishAt: '2020-01-01 00:00:00')->getStatus());
+	}
+
 	public function testNeitherTimeIsRefused(): void {
 		$response = $this->controller()->schedule(uuid: 'open-day');
 

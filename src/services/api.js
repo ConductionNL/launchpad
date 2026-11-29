@@ -1533,61 +1533,20 @@ export const api = {
 		)
 	},
 
-	// Org-wide navigation editor (REQ-ONAV-001..012). The GET endpoint
-	// is accessible to any logged-in user (the backend filters the tree
-	// by group visibility); the PUT endpoint is admin-only on the
-	// server. The position endpoints follow the same pattern. The lang
-	// query parameter selects which per-language JSON file is read or
-	// written; defaults to 'nl' on the backend.
-	getOrgNavigation(lang = 'nl') {
-		return axios.get(`${baseUrl}/api/admin/org-navigation`, { params: { lang } })
-	},
-
 	/**
-	 * Read the whole org-navigation tree for the editor, nodes in groups the
-	 * administrator is not in included, so its Save never drops them.
-	 * Administrators only on the server.
+	 * Where the former organisation menu went: the former read answers 410
+	 * Gone with the dashboard its Menu widget is on (menu-widget task 6).
 	 *
-	 * @param {string} [lang] Which per-language tree to read.
-	 * @return {Promise} Axios response resolving to `{tree, language}`.
-	 * @spec openspec/specs/navigation-editor-org/spec.md#requirement-req-onav-007-admin-editor
+	 * @return {Promise<{dashboardUuid: string, dashboardName: string, dashboardSlug: string}>} The dashboard, '' when none.
+	 * @spec openspec/changes/menu-widget/tasks.md#task-6
 	 */
-	getEditableOrgNavigation(lang = 'nl') {
-		return axios.get(`${baseUrl}/api/admin/org-navigation/editor`, { params: { lang } })
-	},
-
-	/**
-	 * Replace the org-wide navigation tree for one language
-	 * (REQ-ONAV-001..012). Admin-only server-side.
-	 *
-	 * @param {Array<object>} tree Nested navigation entries to store.
-	 * @param {string} [lang] Which per-language JSON file to write.
-	 * @return {Promise} Axios response resolving to the stored tree.
-	 * @spec openspec/specs/dashboards/spec.md
-	 */
-	updateOrgNavigation(tree, lang = 'nl') {
-		return axios.put(
-			`${baseUrl}/api/admin/org-navigation`,
-			{ tree },
-			{ params: { lang } },
-		)
-	},
-
-	getOrgNavigationPosition() {
-		return axios.get(`${baseUrl}/api/admin/org-navigation/position`)
-	},
-
-	/**
-	 * Set where the org navigation rail is rendered (REQ-ONAV-001..012).
-	 *
-	 * @param {string} position Placement keyword for the rail.
-	 * @return {Promise} Axios response resolving to the stored position.
-	 * @spec openspec/specs/dashboards/spec.md
-	 */
-	updateOrgNavigationPosition(position) {
-		return axios.put(`${baseUrl}/api/admin/org-navigation/position`, {
-			position,
-		})
+	async getOrgMenuDashboard() {
+		const { data } = await axios.get(`${baseUrl}/api/admin/org-navigation`, { validateStatus: (status) => status === 410 })
+		return {
+			dashboardUuid: String(data?.dashboardUuid ?? ''),
+			dashboardName: String(data?.dashboardName ?? ''),
+			dashboardSlug: String(data?.dashboardSlug ?? ''),
+		}
 	},
 
 	// Dashboard bulk operations (REQ-BULK-001..011). All four endpoints

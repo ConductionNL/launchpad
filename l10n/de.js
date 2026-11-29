@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first." : "Jede Nextcloud-Gruppe kann ein oder mehrere Gruppendashboards haben. Ist jemand in mehreren Gruppen, entscheidet die Reihenfolge auf dem Tab Teilen, welches Dashboard zuerst öffnet.",
+    "Search group" : "Gruppe suchen",
+    "No group matches this search." : "Keine Gruppe passt zu dieser Suche.",
+    "The organisation menu is now the Menu widget on the dashboard {name}" : "Das Organisationsmenü ist jetzt das Menü-Widget auf dem Dashboard {name}",
     "Share with" : "Teilen mit",
     "Everyone in the organisation" : "Allen in der Organisation",
     "Only their own groups" : "Nur eigenen Gruppen",

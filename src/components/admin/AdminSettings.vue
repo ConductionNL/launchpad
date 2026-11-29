@@ -366,6 +366,12 @@
 						<SearchShortcutsTab />
 					</LazyMount>
 				</CnSettingsSection>
+				<!-- menu-widget task 6: the Footer card of the former Organisation
+				     menu tab, and where that menu went. -->
+				<div class="launchpad-admin__folded" data-admin-section="org-navigation">
+					<OrgMenuMovedNotice />
+					<FooterSettings />
+				</div>
 			</template>
 			<template #tab-templates>
 				<TemplatesPage />
@@ -391,9 +397,6 @@
 			</template>
 			<template #tab-kiosk>
 				<KioskTab />
-			</template>
-			<template #tab-org-navigation>
-				<OrgNavigationTab :groups="injectedAllGroups" />
 			</template>
 			<template #tab-demo-data>
 				<DemoDataTab />
@@ -471,7 +474,8 @@ const DemoDataTab = defineAsyncComponent(() => import('./tabs/DemoDataTab.vue'))
 const GroupDashboardsTab = defineAsyncComponent(() => import('./tabs/GroupDashboardsTab.vue'))
 const KioskTab = defineAsyncComponent(() => import('./tabs/KioskTab.vue'))
 const OperationsTab = defineAsyncComponent(() => import('./tabs/OperationsTab.vue'))
-const OrgNavigationTab = defineAsyncComponent(() => import('./tabs/OrgNavigationTab.vue'))
+const FooterSettings = defineAsyncComponent(() => import('./FooterSettings.vue'))
+const OrgMenuMovedNotice = defineAsyncComponent(() => import('./OrgMenuMovedNotice.vue'))
 const ProfileFieldsTab = defineAsyncComponent(() => import('./tabs/ProfileFieldsTab.vue'))
 const RolesPermissionsTab = defineAsyncComponent(() => import('./tabs/RolesPermissionsTab.vue'))
 const SharingTab = defineAsyncComponent(() => import('./tabs/SharingTab.vue'))
@@ -509,7 +513,8 @@ export default {
 		ProfileFieldsTab,
 		SearchShortcutsTab,
 		SharingTab,
-		OrgNavigationTab,
+		FooterSettings,
+		OrgMenuMovedNotice,
 		DemoDataTab,
 		GroupDashboardsTab,
 	},
@@ -727,7 +732,6 @@ export default {
 				'roles-permissions': this.t('launchpad', 'Roles and permissions'),
 				sharing: this.t('launchpad', 'Sharing'),
 				security: this.t('launchpad', 'Security'),
-				'org-navigation': this.t('launchpad', 'Organisation menu'),
 				kiosk: this.t('launchpad', 'Kiosk'),
 				'versions-analytics': this.t('launchpad', 'Versions and analytics'),
 				controls: this.t('launchpad', 'Controls'),

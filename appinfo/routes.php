@@ -96,6 +96,8 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
 		['name' => 'dashboardApi#schedule', 'url' => '/api/dashboards/{uuid}/schedule', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
+		['name' => 'dashboardApi#cancelSchedule', 'url' => '/api/dashboards/{uuid}/schedule', 'verb' => 'DELETE',
+		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
 		// REQ-DASH-038..044: per-language dashboard content variants.
 		// All routes are anchored under `/api/dashboards/{uuid}/translations`
 		// and registered BEFORE the wildcard / group-scoped routes so the
@@ -792,16 +794,8 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'tenantThemeApi#update', 'url' => '/api/tenant-themes/{id}', 'verb' => 'PUT'],
 		['name' => 'tenantThemeApi#destroy', 'url' => '/api/tenant-themes/{id}', 'verb' => 'DELETE'],
 
-		// Org-wide navigation editor (REQ-ONAV-001..012). The /position
-		// routes MUST precede the bare /org-navigation routes so the
-		// literal `position` suffix is matched before the wildcard
-		// {lang} query string is parsed.
-		['name' => 'adminOrgNavigation#getPosition',
-		 'url' => '/api/admin/org-navigation/position', 'verb' => 'GET'],
-		['name' => 'adminOrgNavigation#updatePosition',
-		 'url' => '/api/admin/org-navigation/position', 'verb' => 'PUT'],
-		['name' => 'adminOrgNavigation#getEditableOrgNavigation',
-		 'url' => '/api/admin/org-navigation/editor', 'verb' => 'GET'],
+		// The former organisation menu: 410 Gone for one release, naming the
+		// dashboard its Menu widget is on (menu-widget, REQ-MENU-013).
 		['name' => 'adminOrgNavigation#getOrgNavigation',
 		 'url' => '/api/admin/org-navigation', 'verb' => 'GET'],
 		['name' => 'adminOrgNavigation#updateOrgNavigation',

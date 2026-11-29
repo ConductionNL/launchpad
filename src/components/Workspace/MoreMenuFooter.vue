@@ -22,6 +22,19 @@
 				target="_blank"
 				rel="noopener noreferrer"
 				:aria-label="brand.name">
+				<template v-if="brand.mark">
+					<img
+						:src="brand.mark.light"
+						alt=""
+						aria-hidden="true"
+						class="lp-more-menu-footer__image lp-more-menu-footer__image--on-light lp-more-menu-footer__mark"
+						:data-testid="`more-menu-footer-mark-${brand.id}`">
+					<img
+						:src="brand.mark.dark"
+						alt=""
+						aria-hidden="true"
+						class="lp-more-menu-footer__image lp-more-menu-footer__image--on-dark lp-more-menu-footer__mark">
+				</template>
 				<img
 					:src="brand.light"
 					:alt="brand.name"
@@ -44,7 +57,9 @@ import { t } from '@nextcloud/l10n'
 // folder: a URL built at runtime depends on where the instance serves the
 // app from (apps/ or a custom apps directory such as apps-extra/). The files
 // are the brands' own (REUSE.toml): sendent's primary logo from its press
-// kit, Conduction's wordmark from identity.conduction.nl/downloads.
+// kit, Conduction's hex avatar and wordmark from identity.conduction.nl/downloads.
+import conductionAvatar from '../../../img/conduction-avatar.svg'
+import conductionAvatarWhite from '../../../img/conduction-logo-white.svg'
 import conductionWordmarkWhite from '../../../img/conduction-wordmark-white.svg'
 import conductionWordmark from '../../../img/conduction-wordmark.svg'
 import sendentLogoWhite from '../../../img/sendent-logo-white.svg'
@@ -52,11 +67,12 @@ import sendentLogo from '../../../img/sendent-logo.png'
 
 /**
  * The Powered by logos: the full-colour file for a light theme and the white
- * one for a dark theme, which the stylesheet picks between.
+ * one for a dark theme, which the stylesheet picks between. Conduction's logo
+ * is its hex mark beside its wordmark.
  */
 const BRANDS = Object.freeze([
 	{ id: 'sendent', name: 'sendent', href: 'https://sendent.com', light: sendentLogo, dark: sendentLogoWhite },
-	{ id: 'conduction', name: 'Conduction', href: 'https://conduction.nl', light: conductionWordmark, dark: conductionWordmarkWhite },
+	{ id: 'conduction', name: 'Conduction', href: 'https://conduction.nl', light: conductionWordmark, dark: conductionWordmarkWhite, mark: { light: conductionAvatar, dark: conductionAvatarWhite } },
 ])
 
 export default {
@@ -64,7 +80,7 @@ export default {
 
 	computed: {
 		/**
-		 * @return {Array<{id: string, name: string, href: string, light: string, dark: string}>} The logos, as data URIs.
+		 * @return {Array<{id: string, name: string, href: string, light: string, dark: string, mark?: {light: string, dark: string}}>} The logos, as data URIs.
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-the-more-menu-ends-in-the-powered-by-footer-req-shell-017
 		 */
 		brands() {
@@ -125,6 +141,12 @@ export default {
 
 .lp-more-menu-footer__image--sendent {
 	height: 15px;
+}
+
+/* The hex stands as high as the sendent logo, the wordmark beside it. */
+.lp-more-menu-footer__mark {
+	height: 15px;
+	margin-inline-end: 5px;
 }
 
 .lp-more-menu-footer__image--on-dark {

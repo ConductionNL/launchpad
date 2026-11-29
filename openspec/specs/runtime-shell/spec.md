@@ -518,8 +518,9 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 
 Under both columns of More MUST run a footer, behind a rule, with "Powered by" and the logos of sendent and Conduction
 from the brand assets (board LpMeer). The logos are the brands' own files, bundled in the app: sendent's primary logo
-and Conduction's cobalt wordmark on a light theme, their white versions on a dark theme (Conduction's gold wordmark is
-for Conduction Certified partners only), at their own proportions with clear space around each. Each logo MUST link to
+and Conduction's full logo, its cobalt hex mark beside its cobalt wordmark, on a light theme, their white versions on
+a dark theme (Conduction's gold wordmark is for Conduction Certified partners only), at their own proportions with
+clear space around each; Conduction's hex mark stands as high as the sendent logo. Each logo MUST link to
 its company's site with `target="_blank" rel="noopener noreferrer"` and have the company name as its accessible name.
 The footer MUST show on every page that shows More.
 
@@ -579,17 +580,20 @@ More (REQ-SHELL-013) MUST open, directly under its heading and before its action
 why (board `launchpad/LpMeerAlleenLezen`). The notice MUST be in the information style (light primary background,
 information icon), MUST be a note (`role="note"`), not a menu item, and the arrow keys MUST NOT stop on it.
 
-The notice MUST name the first reason that applies, in this order, with these texts (en / nl):
+The notice MUST lead with what matters to the person: "You don't have permission to change this dashboard." / "Je
+hebt geen rechten om dit dashboard aan te passen." It MUST then name the first reason that applies, in this order,
+with these texts (en / nl):
 
-1. Screen view: "This dashboard is in screen view and can only be viewed." / "Dit dashboard staat in schermweergave
-   en is alleen te bekijken."
-2. Shared with view rights only (the share's `permissionLevel` is `view_only`): "This dashboard was shared with you
-   to view." / "Dit dashboard is met je gedeeld om te bekijken."
-3. A dashboard the administrator provides for everyone (source `default`): "Your administrator has pinned this
-   dashboard." / "Je beheerder heeft dit dashboard vastgezet."
-4. A group dashboard (source `group`): "This is a group dashboard. Only the group's managers can change it. Make a
-   copy to create your own version." / "Dit is een groepsdashboard. Alleen de beheerders van de groep kunnen het
-   aanpassen. Maak een kopie om je eigen versie te maken."
+1. Screen view: "It is open in screen view." / "Het staat open in schermweergave."
+2. Shared with view rights only (the share's `permissionLevel` is `view_only`): "It was shared with you to view." /
+   "Het is met je gedeeld om te bekijken."
+3. A dashboard the administrator provides for everyone (source `default`): "Your administrator provides it for
+   everyone." / "Je beheerder stelt het voor iedereen beschikbaar."
+4. A group dashboard (source `group`): "Only the group's managers can change it." / "Alleen de beheerders van de groep
+   kunnen het aanpassen."
+
+When Duplicate as new dashboard is offered and the page is not the screen view, the notice MUST end with what the
+person can do instead: "Make a copy to create your own version." / "Maak een kopie om je eigen versie te maken."
 
 Below the notice This dashboard MUST list only the actions that do not change the dashboard: Copy link to this
 dashboard, Duplicate as new dashboard (under its own rule: personal dashboards allowed and the quota not reached) and
@@ -600,14 +604,15 @@ A person who can change the dashboard MUST see no notice and the full list of RE
 what the page already holds (initial state and the active dashboard); opening More MUST NOT send a request for it.
 
 **Why.** Ruben's review of 29 Nov 2026, launchpad item 28: actions disappeared without a word. Board
-LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list.
+LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list. Item 47 of the same review: the notice
+leads with the permission sentence, since that is what matters to the person, and the reason follows it.
 
 #### Scenario: A group dashboard says why
 
 - **GIVEN** Pieter, not an administrator, on the group dashboard Vandaag
 - **WHEN** he opens More
-- **THEN** directly under This dashboard MUST stand "This is a group dashboard. Only the group's managers can change
-  it. Make a copy to create your own version."
+- **THEN** directly under This dashboard MUST stand "You don't have permission to change this dashboard. Only the
+  group's managers can change it. Make a copy to create your own version."
 - **AND** This dashboard MUST list Copy link to this dashboard, Duplicate as new dashboard and Download, in that
   order, and no Edit, Add widget, Sharing, Set as default or Delete
 
@@ -615,13 +620,15 @@ LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list.
 
 - **GIVEN** Noor opens a dashboard Femke shared with her with view rights only
 - **WHEN** she opens More
-- **THEN** the notice MUST read "This dashboard was shared with you to view."
+- **THEN** the notice MUST start with "You don't have permission to change this dashboard. It was shared with you to
+  view."
 
 #### Scenario: The dashboard the administrator provides
 
 - **GIVEN** Pieter on the dashboard the administrator provides for everyone
 - **WHEN** he opens More
-- **THEN** the notice MUST read "Your administrator has pinned this dashboard."
+- **THEN** the notice MUST start with "You don't have permission to change this dashboard. Your administrator provides
+  it for everyone."
 
 #### Scenario: The owner sees no notice
 

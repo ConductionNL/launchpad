@@ -112,6 +112,22 @@ class DashboardVersionMapper extends QBMapper {
 	}//end findByDashboardAndVersion()
 
 	/**
+	 * Find a single version row by its id (publication-is-a-version: the
+	 * dashboard's published and scheduled pointers hold version ids).
+	 *
+	 * @param integer $id The version id.
+	 *
+	 * @return DashboardVersion The version row.
+	 *
+	 * @throws DoesNotExistException When the row does not exist.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function findById(int $id): DashboardVersion {
+		return $this->findEntity(query: $this->selectWhere(match: ['id' => $id]));
+	}//end findById()
+
+	/**
 	 * Find the highest versionNumber currently stored for a dashboard.
 	 *
 	 * Used by {@see DashboardVersionService::captureSnapshot()} to allocate

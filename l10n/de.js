@@ -2,6 +2,9 @@ OC.L10N.register(
     "launchpad",
     {
     "The organisation menu is now the Menu widget on the dashboard {name}" : "Das Organisationsmenü ist jetzt das Menü-Widget auf dem Dashboard {name}",
+    "Share with" : "Teilen mit",
+    "Everyone in the organisation" : "Allen in der Organisation",
+    "Only their own groups" : "Nur eigenen Gruppen",
     "Your organisation allows no websites in widgets" : "Ihre Organisation erlaubt keine Websites in Widgets",
     "{host} is not on the list of allowed websites for embedding" : "{host} steht nicht auf der Liste der erlaubten Websites zum Einbetten",
     "{host} is not on the list of allowed websites for fetching" : "{host} steht nicht auf der Liste der erlaubten Websites zum Abrufen",

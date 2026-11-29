@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Kernel\Contracts\QuotaServiceInterface;
+use OCA\LaunchPad\Service\DashboardPublicationService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCA\LaunchPad\Service\MetadataService;
@@ -46,6 +47,7 @@ class DashboardApiServices {
 	 *                                                             language.
 	 * @param MetadataService|null             $metadataService Filters the visible list by detail fields.
 	 * @param DashboardApiWidgets              $widgets The widget visibility, role filter and draft save.
+	 * @param DashboardPublicationService|null $publication Describes the published, draft and scheduled version.
 	 */
 	public function __construct(
 		public readonly DashboardService $dashboardService,
@@ -53,6 +55,7 @@ class DashboardApiServices {
 		public readonly ?DashboardTranslationService $translationService=null,
 		public readonly ?MetadataService $metadataService=null,
 		public readonly DashboardApiWidgets $widgets=new DashboardApiWidgets(),
+		public readonly ?DashboardPublicationService $publication=null,
 	) {
 	}//end __construct()
 }//end class

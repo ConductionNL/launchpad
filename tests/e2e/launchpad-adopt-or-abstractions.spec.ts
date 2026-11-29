@@ -33,6 +33,7 @@ import {
 	putAdminSettings,
 	removeUser,
 } from './support/filterBus.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import {
 	addObjectList,
 	isOrListUrl,
@@ -187,7 +188,7 @@ test.describe('an OR-backed widget', () => {
 					}),
 			)
 			await page.route(
-				(url) => url.pathname.endsWith(`/apps/openregister/api/schemas/${OR_SCHEMA}`),
+				(url) => isOrApi(url.pathname, `schemas/${OR_SCHEMA}`, { exact: true }),
 				(route) =>
 					route.fulfill({
 						status: 200,

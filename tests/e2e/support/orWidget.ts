@@ -33,6 +33,7 @@ import { expect } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import { API, apiAs } from './filterBus.ts'
+import { isOrApi } from './orApiPath.ts'
 
 /** The register the object-list reads: LaunchPad's own. */
 export const OR_REGISTER = 'launchpad'
@@ -50,7 +51,7 @@ export const OR_LIST_PATH = `/apps/openregister/api/objects/${OR_REGISTER}/${OR_
  * @return true for `GET .../objects/launchpad/dashboard[?...]`.
  */
 export function isOrListUrl(url: URL): boolean {
-	return url.pathname.endsWith(OR_LIST_PATH)
+	return isOrApi(url.pathname, `objects/${OR_REGISTER}/${OR_SCHEMA}`, { exact: true })
 }
 
 /**
@@ -61,7 +62,7 @@ export function isOrListUrl(url: URL): boolean {
  * @return true for `.../objects/launchpad/dashboard/{id}`.
  */
 export function isOrObjectUrl(url: URL, id: string): boolean {
-	return url.pathname.endsWith(`${OR_LIST_PATH}/${encodeURIComponent(id)}`)
+	return isOrApi(url.pathname, `objects/${OR_REGISTER}/${OR_SCHEMA}/${encodeURIComponent(id)}`, { exact: true })
 }
 
 /**

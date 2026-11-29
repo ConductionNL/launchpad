@@ -663,8 +663,13 @@ test.describe('what the page shows on a first visit (REQ-TMPL-019)', () => {
 			targetGroups: [g],
 		})
 
+		// Neither is moved to the template (REQ-TMPL-019). Which non-template
+		// page each opens is REQ-DASH-018's chain: Lotte's chosen start
+		// dashboard; for Pieter, who owns a dashboard but chose no start
+		// dashboard, the group start page the shell draws ahead of his own
+		// (step 3 before step 6, #2522). His own dashboard stays his.
 		for (const [who, expected] of [
-			[pieter, pieterOwn],
+			[pieter, everyone!.id],
 			[lotte, everyone!.id],
 		] as const) {
 			const { context, page } = await loginAs(
@@ -684,8 +689,11 @@ test.describe('what the page shows on a first visit (REQ-TMPL-019)', () => {
 			}
 			const shown = await activeDashboard(who.api)
 			expect(shown.dashboard.id).toBe(expected)
+			expect(shown.dashboard.id).not.toBe(tpl.id)
 			expect(await copiesOf(who.api, tpl.id)).toHaveLength(0)
 		}
+		const kept = await pieter.api.get(`${API}/dashboard/${pieterOwn}`)
+		expect(kept.status(), 'Pieter keeps his own dashboard').toBe(200)
 	})
 })
 

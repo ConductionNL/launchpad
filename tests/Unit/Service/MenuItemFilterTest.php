@@ -16,13 +16,11 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\MenuItemFilter;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\VisibilityChecker;
-use OCP\IGroupManager;
-use OCP\IUser;
-use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 class MenuItemFilterTest extends TestCase {
 
 	/**
-	 * The filter under test: sanne is in KCC, piet in no group.
+	 * The filter under test: sanne is in KCC, piet in no group, gone has no account any more.
 	 *
 	 * @var MenuItemFilter
 	 */
@@ -49,22 +47,10 @@ class MenuItemFilterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$sanne = $this->createMock(originalClassName: IUser::class);
-		$piet  = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturnMap(valueMap: [['sanne', $sanne], ['piet', $piet], ['gone', null]]);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
-		$groups->method('getUserGroupIds')->willReturnCallback(
-			callback: static function (IUser $user) use ($sanne): array {
-				if ($user === $sanne) {
-					return ['kcc'];
-				}
+		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates->method('getUserGroupIdsFor')->willReturnMap(valueMap: [['sanne', ['kcc']], ['piet', []], ['gone', []]]);
 
-				return [];
-			}
-		);
-
-		$this->filter = new MenuItemFilter(userManager: $users, groupManager: $groups);
+		$this->filter = new MenuItemFilter(templates: $templates);
 	}//end setUp()
 
 	/**

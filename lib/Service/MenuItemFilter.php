@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use OCP\IGroupManager;
-use OCP\IUserManager;
 
 /**
  * Filters menu widget items by the reader's groups.
@@ -48,12 +46,10 @@ class MenuItemFilter {
 	/**
 	 * Constructor
 	 *
-	 * @param IUserManager  $userManager  Resolves the reader's account.
-	 * @param IGroupManager $groupManager Resolves the reader's groups.
+	 * @param AdminTemplateService $templates Resolves the reader's groups (the one group resolver, REQ-TMPL-013).
 	 */
 	public function __construct(
-		private readonly IUserManager $userManager,
-		private readonly IGroupManager $groupManager,
+		private readonly AdminTemplateService $templates,
 	) {
 	}//end __construct()
 
@@ -251,11 +247,6 @@ class MenuItemFilter {
 			return null;
 		}
 
-		$user = $this->userManager->get(uid: $userId);
-		if ($user === null) {
-			return null;
-		}
-
-		return array_values(array_map(callback: 'strval', array: $this->groupManager->getUserGroupIds(user: $user)));
+		return array_values(array_map(callback: 'strval', array: $this->templates->getUserGroupIdsFor(userId: $userId)));
 	}//end groupIdsOf()
 }//end class

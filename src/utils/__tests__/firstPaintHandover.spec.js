@@ -26,23 +26,30 @@ beforeEach(() => {
 	document.body.innerHTML = ''
 })
 
+/** The mount point held out of sight and out of the accessibility tree. */
+const hidden = (mount) => mount.style.opacity === '0' && mount.getAttribute('aria-hidden') === 'true'
+
+/** The mount point shown, with nothing of the hold left on it. */
+const shown = (mount) => mount.style.opacity === '' && !mount.hasAttribute('aria-hidden')
+
+
 describe('firstPaintHandover', () => {
 	it('hides the mount point while the shell shows, then swaps in one frame', () => {
 		page(true)
 		expect(holdMountWhileShellShows()).toBe(true)
 		const mount = document.getElementById(MOUNT_ID)
-		expect(mount.style.visibility).toBe('hidden')
+		expect(hidden(mount)).toBe(true)
 
 		const frames = []
 		expect(handOver(document, (callback) => frames.push(callback))).toBe(true)
 		// Nothing changes before the frame: the page never shows both or neither.
 		expect(document.getElementById(SHELL_ID)).not.toBeNull()
-		expect(mount.style.visibility).toBe('hidden')
+		expect(hidden(mount)).toBe(true)
 
 		expect(frames).toHaveLength(1)
 		frames[0]()
 		expect(document.getElementById(SHELL_ID)).toBeNull()
-		expect(mount.style.visibility).toBe('')
+		expect(shown(mount)).toBe(true)
 	})
 
 	it('does nothing without a shell, and makes sure the page shows', () => {
@@ -51,7 +58,7 @@ describe('firstPaintHandover', () => {
 		const frame = vi.fn()
 		expect(handOver(document, frame)).toBe(false)
 		expect(frame).not.toHaveBeenCalled()
-		expect(document.getElementById(MOUNT_ID).style.visibility).toBe('')
+		expect(shown(document.getElementById(MOUNT_ID))).toBe(true)
 	})
 
 	it('can be called twice, and swaps at once without requestAnimationFrame', () => {
@@ -60,7 +67,7 @@ describe('firstPaintHandover', () => {
 		expect(handOver(document, null)).toBe(true)
 		expect(document.getElementById(SHELL_ID)).toBeNull()
 		expect(handOver(document, null)).toBe(false)
-		expect(document.getElementById(MOUNT_ID).style.visibility).toBe('')
+		expect(shown(document.getElementById(MOUNT_ID))).toBe(true)
 	})
 })
 
@@ -82,7 +89,7 @@ describe('handOverOffTheWorkspace', () => {
 		holdMountWhileShellShows()
 		expect(handOverOffTheWorkspace({ name: 'Store' }, workspacePageIds(manifest), document, now)).toBe(true)
 		expect(document.getElementById(SHELL_ID)).toBeNull()
-		expect(document.getElementById(MOUNT_ID).style.visibility).toBe('')
+		expect(shown(document.getElementById(MOUNT_ID))).toBe(true)
 	})
 
 	it('leaves the shell to the grid on the dashboard view', () => {
@@ -90,7 +97,7 @@ describe('handOverOffTheWorkspace', () => {
 		holdMountWhileShellShows()
 		expect(handOverOffTheWorkspace({ name: 'Workspace' }, workspacePageIds(manifest), document, now)).toBe(false)
 		expect(document.getElementById(SHELL_ID)).not.toBeNull()
-		expect(document.getElementById(MOUNT_ID).style.visibility).toBe('hidden')
+		expect(hidden(document.getElementById(MOUNT_ID))).toBe(true)
 	})
 
 	it('does nothing without a shell', () => {

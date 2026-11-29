@@ -54,6 +54,7 @@
 <script>
 import { CnDialog, NcCheckboxRadioSwitch, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import { FLAG_PROP, REQUIRED_OBJECT_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
 /**
  * MetadataFieldDialog — edits one detail field in the dialog shell. It owns a
@@ -69,28 +70,16 @@ export default {
 
 	props: {
 		/** The field as it is stored. */
-		field: {
-			type: Object,
-			required: true,
-		},
+		field: REQUIRED_OBJECT_PROP,
 
 		/** The field's type, by name. */
-		typeName: {
-			type: String,
-			default: '',
-		},
+		typeName: TEXT_PROP,
 
 		/** Whether the tab is storing the change. */
-		saving: {
-			type: Boolean,
-			default: false,
-		},
+		saving: FLAG_PROP,
 
 		/** The message of a failed save. */
-		error: {
-			type: String,
-			default: '',
-		},
+		error: TEXT_PROP,
 	},
 
 	emits: ['save', 'close'],

@@ -30,7 +30,7 @@ feat/launchpad-publication-is-a-version) merge.
 - [x] 8. (local, launchpad#2703: 57 keys in nl, en and the 35 other shipped locales) Strings in nl and en, then every shipped locale.
 - [x] 9. (local: `publishCopies` on the resync endpoint, the job and ResyncFollowUps -> afterSave; admin-templates delta added) Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
       admin-templates delta in the build change). Verify: PHPUnit on both paths.
-- [ ] 10. Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
+- [x] 10. (local: 10 tests green on a sandbox NC 34 + PostgreSQL stack; GET /api/dashboard/{id} now gives a reader the published version too) Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
       version and shows the bar; Publish now switches them; Schedule shows the scheduled bar; a member without the
       right sees the bar without buttons; Versions tab shows Published and Draft; View this version opens the page
       read-only with the bar, Restore makes a draft, Back returns; kiosk and public share show the published version

@@ -6,10 +6,14 @@
  * (first-paint-skeleton D4). The shell lives in `#launchpad-first-paint`,
  * beside the mount point `#workspace-vue`, not inside it, so mounting Vue
  * does not empty it. While the shell shows, the mount point is laid out but
- * hidden (and so out of the accessibility tree); once the grid has laid out,
+ * transparent and aria-hidden, under the shell; once the grid has laid out,
  * the mount point becomes visible and the shell goes, in one animation frame,
  * so the page never shows both or neither. Without a shell (the template
  * printed none) both steps do nothing.
+ *
+ * Opacity and aria-hidden, not visibility or inert: both of those inherit, so
+ * lifting them restyles every element of the mounted page (~670 on the
+ * Workspace, 10-30 ms), where opacity and aria-hidden restyle the mount point.
  *
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
@@ -33,7 +37,8 @@ export function holdMountWhileShellShows(doc = document) {
 	if (!shell || !mount) {
 		return false
 	}
-	mount.style.visibility = 'hidden'
+	mount.style.opacity = '0'
+	mount.setAttribute('aria-hidden', 'true')
 	return true
 }
 
@@ -54,7 +59,8 @@ export function handOver(doc = document, frame = globalThis.requestAnimationFram
 	const mount = doc.getElementById(MOUNT_ID)
 	const swap = () => {
 		if (mount) {
-			mount.style.visibility = ''
+			mount.style.opacity = ''
+			mount.removeAttribute('aria-hidden')
 		}
 		doc.getElementById(SHELL_ID)?.remove()
 	}

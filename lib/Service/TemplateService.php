@@ -31,6 +31,8 @@ use OCP\IAppConfig;
  * Service for managing admin dashboard templates.
  *
  * @spec openspec/specs/admin-templates/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A copy reads the template, its placements and its published version.
  */
 class TemplateService {
 	/**
@@ -45,12 +47,14 @@ class TemplateService {
 	 *                                                   (REQ-TMPL-013).
 	 * @param IAppConfig $appConfig Says which template is the installed
 	 *                              copy of a shipped one (REQ-TMPL-021).
+	 * @param PlacementReader|null $reader Gives a copy the template's published version (REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly IAppConfig $appConfig,
+		private readonly ?PlacementReader $reader=null,
 	) {
 	}//end __construct()
 
@@ -175,7 +179,7 @@ class TemplateService {
 
 		// Copy widget placements from template.
 		$this->copyTemplatePlacements(
-			templateId: $template->getId(),
+			template: $template,
 			dashboardId: $dashboard->getId()
 		);
 
@@ -196,11 +200,12 @@ class TemplateService {
 		Dashboard $template,
 	): Dashboard {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$published = $this->reader?->dashboardFieldsForViewer(dashboard: $template, mayChange: false) ?? [];
 		$dashboard = new Dashboard();
 		$dashboard->setUuid(UuidV4::generate());
-		$dashboard->setName($template->getName());
+		$dashboard->setName($published['name'] ?? $template->getName());
 		$dashboard->setDescription(
-			$template->getDescription()
+			$published['description'] ?? $template->getDescription()
 		);
 		$dashboard->setType(Dashboard::TYPE_USER);
 		$dashboard->setUserId($userId);
@@ -208,7 +213,7 @@ class TemplateService {
 			$template->getId()
 		);
 		$dashboard->setGridColumns(
-			$template->getGridColumns()
+			$published['gridColumns'] ?? $template->getGridColumns()
 		);
 		$dashboard->setPermissionLevel(
 			$template->getPermissionLevel()
@@ -223,20 +228,20 @@ class TemplateService {
 	}//end buildDashboardFromTemplate()
 
 	/**
-	 * Copy widget placements from a template to a new dashboard.
+	 * Copy widget placements from a template to a new dashboard: those of
+	 * the template's published version (publication-is-a-version REQ-PUB-003).
 	 *
-	 * @param int $templateId The template dashboard ID.
+	 * @param Dashboard $template The template.
 	 * @param int $dashboardId The target dashboard ID.
 	 *
 	 * @return void
 	 */
 	private function copyTemplatePlacements(
-		int $templateId,
+		Dashboard $template,
 		int $dashboardId,
 	): void {
-		$templatePlacements = $this->placementMapper->findByDashboardId(
-			dashboardId: $templateId
-		);
+		$templatePlacements = $this->reader?->forTemplateCopy(template: $template)
+			?? $this->placementMapper->findByDashboardId(dashboardId: $template->getId());
 
 		foreach ($templatePlacements as $templatePlacement) {
 			$placement = $this->clonePlacement(

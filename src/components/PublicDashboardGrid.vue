@@ -18,10 +18,15 @@
 				class="public-share-view__cell"
 				:data-placement-id="item.id"
 				:style="cellStyle(item)">
+				<!-- REQ-TTL-007: the title widget, as on the dashboard page. -->
+				<TitleWidget
+					v-if="item.kind === 'title'"
+					:content="placementOf(item).content || {}"
+					:placement="placementOf(item)" />
 				<!-- REQ-KIOSK-001: on a screen a tile is the dashboard's own tile
 				     (CnDashTileWidget), so its logo, title and radius match. -->
 				<CnDashTileWidget
-					v-if="screen && item.kind === 'tile'"
+					v-else-if="screen && item.kind === 'tile'"
 					:content="tileContentOf(item)"
 					:placement="placementOf(item)" />
 				<!-- REQ-KIOSK-009: on a screen a widget that needs a login keeps
@@ -143,9 +148,10 @@
 <script>
 import { CnDashTileWidget, CnTextWidget, CnWidgetWrapper } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import AccountIcon from 'vue-material-design-icons/Account.vue'
-import { LIST_PROP } from '../constants/propDefinitions.js'
+import TitleWidget from './Widgets/Renderers/TitleWidget.vue'
+import { LIST_PROP, NULLABLE_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { isContentLinkTile, linkTileFields } from '../utils/linkTileFields.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -155,7 +161,7 @@ const LiveTileWidget = defineAsyncComponent(() => import('./Widgets/Renderers/Li
 const PublicNewsWidget = defineAsyncComponent(() => import('./PublicNewsWidget.vue'))
 const WeatherWidget = defineAsyncComponent(() => import('./Widgets/Renderers/WeatherWidget.vue'))
 
-const STATIC_WIDGET_KINDS = ['label', 'header', 'text', 'image', 'link', 'divider']
+const STATIC_WIDGET_KINDS = ['title', 'label', 'header', 'text', 'image', 'link', 'divider']
 
 /** The live widgets that read their data through the link's or playlist's token (REQ-PSHR-011). */
 const LIVE_WIDGET_KINDS = ['announcements', 'weather', 'livetile']
@@ -262,10 +268,22 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, WeatherWidget },
+	components: { AccountIcon, CnDashTileWidget, CnTextWidget, CnWidgetWrapper, LiveTileWidget, PublicNewsWidget, TitleWidget, WeatherWidget },
+
+	/** @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
+	provide() {
+		return {
+			// The title widget names the shown dashboard; a visitor has no
+			// rights or kind of their own to read.
+			dashboardTitleContext: computed(() => ({ dashboard: this.dashboard ?? {}, source: 'default', permissionLevel: 'full' })),
+		}
+	},
 
 	props: {
 		placements: LIST_PROP,
+
+		/** The shown dashboard (`name`, `description`), which the title widget names. */
+		dashboard: NULLABLE_OBJECT_PROP,
 
 		/**
 		 * embedded-analytics task 13: set when the grid renders inside an embed,

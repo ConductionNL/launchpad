@@ -516,7 +516,7 @@ class NewsWidgetService {
 		$reasons = new BlockedSiteReason(appConfig: $this->appConfig);
 		$blocked = [];
 		foreach ($failedUrls as $url) {
-			$entry = $reasons->of(url: $url, listPasses: $this->checkAllowList(url: $url));
+			$entry = $reasons->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
 			if ($entry !== null) {
 				$blocked[] = $entry;
 			}

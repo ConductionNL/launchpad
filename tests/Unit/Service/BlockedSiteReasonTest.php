@@ -65,11 +65,11 @@ class BlockedSiteReasonTest extends TestCase {
 	public function testTheListAndTheModeNameTheirReason(): void {
 		$this->assertSame(
 			expected: ['host' => 'feeds.example.net', 'reason' => 'blocked-list'],
-			actual: $this->reasons(mode: 'list', addresses: ['203.0.113.10'])->of(url: 'https://feeds.example.net/ics', listPasses: false)
+			actual: $this->reasons(mode: 'list', addresses: ['203.0.113.10'])->reasonFor(url: 'https://feeds.example.net/ics', listPasses: false)
 		);
 		$this->assertSame(
 			expected: ['host' => 'feeds.example.net', 'reason' => 'blocked-none'],
-			actual: $this->reasons(mode: 'none', addresses: ['203.0.113.10'])->of(url: 'https://feeds.example.net/ics', listPasses: false)
+			actual: $this->reasons(mode: 'none', addresses: ['203.0.113.10'])->reasonFor(url: 'https://feeds.example.net/ics', listPasses: false)
 		);
 	}//end testTheListAndTheModeNameTheirReason()
 
@@ -81,10 +81,10 @@ class BlockedSiteReasonTest extends TestCase {
 	public function testTheGuardNamesAPrivateAddress(): void {
 		$this->assertSame(
 			expected: ['host' => 'inside.example.net', 'reason' => 'blocked-private'],
-			actual: $this->reasons(mode: 'all', addresses: ['203.0.113.10', '10.0.0.5'])->of(url: 'https://inside.example.net/rss', listPasses: true)
+			actual: $this->reasons(mode: 'all', addresses: ['203.0.113.10', '10.0.0.5'])->reasonFor(url: 'https://inside.example.net/rss', listPasses: true)
 		);
 		$this->assertNull(
-			actual: $this->reasons(mode: 'all', addresses: ['203.0.113.10'])->of(url: 'https://feeds.example.net/rss', listPasses: true)
+			actual: $this->reasons(mode: 'all', addresses: ['203.0.113.10'])->reasonFor(url: 'https://feeds.example.net/rss', listPasses: true)
 		);
 	}//end testTheGuardNamesAPrivateAddress()
 }//end class

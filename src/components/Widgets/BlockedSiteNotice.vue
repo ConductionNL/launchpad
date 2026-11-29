@@ -40,17 +40,20 @@ export default {
 			type: [String, Object],
 			default: '',
 		},
+
 		/** The refused URL or host. */
 		url: {
 			type: String,
 			default: '',
 		},
+
 		/** What the widget does with the website. */
 		purpose: {
 			type: String,
 			default: 'fetch',
 			validator: (value) => ['embed', 'fetch'].includes(value),
 		},
+
 		/** The icon size in pixels. */
 		iconSize: {
 			type: Number,

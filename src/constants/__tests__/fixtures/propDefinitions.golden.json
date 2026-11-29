@@ -444,6 +444,33 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/BlockedSiteNotice.vue | reason": {
+		"type": [
+			"String",
+			"Object"
+		],
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | url": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | purpose": {
+		"type": "String",
+		"required": false,
+		"validator": true,
+		"default": "fetch"
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | iconSize": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 32
+	},
 	"../../components/Widgets/CalculatedFields/CalculatedValues.vue | placement": {
 		"type": "Object",
 		"required": false,
@@ -910,6 +937,13 @@
 			],
 			"allowListChecked": false
 		},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/ImageHost.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
 		"fresh": true
 	},
 	"../../components/Widgets/Renderers/ImageWidgetForm.vue | editingWidget": {

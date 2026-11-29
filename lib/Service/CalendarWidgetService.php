@@ -515,7 +515,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			$refusal = $this->externalUrlRefusal(url: $url);
 			if ($refusal !== null) {
 				$failures[] = $refusal;
-				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->of(url: $url, listPasses: $this->checkAllowList(url: $url));
+				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
 				if ($entry !== null) {
 					$blocked[] = $entry;
 				}

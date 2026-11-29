@@ -129,13 +129,13 @@ import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import CloudOffOutline from 'vue-material-design-icons/CloudOffOutline.vue'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	OBJECT_PROP,
 } from '../../../constants/propDefinitions.js'
 import { fetchLiveTileValue } from '../../../services/liveTileClient.js'
 import { blockedReason } from '../../../utils/allowedSites.js'
-import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import { knownColour } from '../../../utils/liveTilePreview.js'
 import { loadPlacementReading } from '../../../utils/placementReading.js'
 

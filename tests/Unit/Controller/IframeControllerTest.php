@@ -103,7 +103,7 @@ class IframeControllerTest extends TestCase {
 		$response = $this->controller->validateUrl();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['valid' => false, 'errors' => ['host_not_allowed'], 'reason' => 'blocked-list'], $response->getData());
+		$this->assertSame(expected: ['valid' => false, 'errors' => ['host_not_allowed'], 'reason' => 'blocked-list'], actual: $response->getData());
 	}//end testValidateUrlReturnsErrorsForDisallowedHost()
 
 	public function testValidateUrlTreatsNonArrayConfigAsEmpty(): void {

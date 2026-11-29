@@ -153,7 +153,7 @@
 				class="calendar-widget__blocked"
 				:reason="feed.reason"
 				:url="feed.host"
-				:icon-size="20"
+				:iconSize="20"
 				purpose="fetch" />
 
 			<p v-if="otherFailureCount > 0" class="calendar-widget__failures">
@@ -166,8 +166,8 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import BlockedSiteNotice from '../BlockedSiteNotice.vue'
+import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 const VIEW_MODES = ['month', 'week', 'agenda']
 

@@ -19,7 +19,7 @@
 				class="news-widget__blocked"
 				:reason="feed.reason"
 				:url="feed.host"
-				:icon-size="20"
+				:iconSize="20"
 				purpose="fetch" />
 		</template>
 
@@ -160,8 +160,8 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import RssIcon from 'vue-material-design-icons/Rss.vue'
-import WidgetRowFilter from '../WidgetRowFilter.vue'
 import BlockedSiteNotice from '../BlockedSiteNotice.vue'
+import WidgetRowFilter from '../WidgetRowFilter.vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	OBJECT_PROP,

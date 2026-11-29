@@ -15,10 +15,10 @@
 
 <script>
 import { CnImageWidget } from '@conduction/nextcloud-vue'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { imageBlockedReason } from '../../../utils/allowedSites.js'
 import { imageSites } from '../../../utils/loadInitialState.js'
-import BlockedSiteNotice from '../BlockedSiteNotice.vue'
 
 /**
  * ImageHost — LaunchPad wrapper around CnImageWidget. An external image the

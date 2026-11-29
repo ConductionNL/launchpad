@@ -929,7 +929,8 @@ class DashboardVersionService {
 	 *
 	 * @param Dashboard $dashboard The dashboard.
 	 *
-	 * @return array<int, array{language: string|null, name: string|null, description: string|null, widgetTreeJson: string|null, isPrimary: bool}> The variants.
+	 * @return array<int, array<string, string|bool|null>> The variants: language, name, description,
+	 *                                                   widgetTreeJson, isPrimary.
 	 *
 	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */

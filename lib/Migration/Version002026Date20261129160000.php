@@ -109,7 +109,11 @@ class Version002026Date20261129160000 extends SimpleMigrationStep {
 			}
 
 			if ($table->hasColumn('published_by') === false) {
-				$table->addColumn('published_by', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null, 'comment' => 'Who made this version the published version.']);
+				$table->addColumn(
+					'published_by',
+					Types::STRING,
+					['notnull' => false, 'length' => 64, 'default' => null, 'comment' => 'Who made this version the published version.']
+				);
 				$changed = true;
 			}
 		}

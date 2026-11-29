@@ -2280,12 +2280,6 @@
 		"required": true,
 		"validator": false
 	},
-	"../../dialogs/MetadataFieldDialog.vue | typeName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
 	"../../dialogs/MetadataFieldDialog.vue | saving": {
 		"type": "Boolean",
 		"required": false,
@@ -2293,6 +2287,12 @@
 		"default": false
 	},
 	"../../dialogs/MetadataFieldDialog.vue | error": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/MetadataFieldDialog.vue | typeName": {
 		"type": "String",
 		"required": false,
 		"validator": false,

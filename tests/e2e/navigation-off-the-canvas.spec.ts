@@ -12,9 +12,9 @@
  */
 import type { Locator, Page } from '@playwright/test'
 
+import { expect, test } from '@playwright/test'
 import { readFileSync } from 'fs'
 import path from 'path'
-import { expect, test } from '@playwright/test'
 import {
 	deprovisionUser,
 	loginAs,

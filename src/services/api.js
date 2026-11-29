@@ -1119,11 +1119,13 @@ export const api = {
 	 * not a host, or has no purpose, answers 400 with `{ message }` (REQ-ASET-021).
 	 *
 	 * @param {Array<{host: string, embed: boolean, fetch: boolean}>} sites The sites.
-	 * @return {Promise} Axios response resolving to the stored `{ sites }`.
+	 * @param {string} [mode] `all`, `none` or `list`; left out keeps the stored mode.
+	 * @return {Promise} Axios response resolving to the stored `{ mode, sites }`.
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
-	updateAllowedSites(sites) {
-		return axios.put(`${baseUrl}/api/admin/allowed-sites`, { sites })
+	updateAllowedSites(sites, mode) {
+		return axios.put(`${baseUrl}/api/admin/allowed-sites`, mode ? { sites, mode } : { sites })
 	},
 	/**
 	 * The services an administrator allowed for discovery (REQ-TILE-044).

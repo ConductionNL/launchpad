@@ -16,10 +16,19 @@ built under `kiosk-playlist-transitions`, the Organisation menu removal under `m
       the buildiq square, which nextcloud-vue#2486 removes from every admin page and launchpad picks up with the next
       library release. The shell writes the fragment with replaceState, so Back leaves the page instead of returning
       to the previous tab.)
-- [ ] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
+- [x] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
       `LpAankondiging` and `AnnouncementDialog.vue` in `src/dialogs/` with the preview, the footer and the fragment;
       General's cards unchanged. Verify: Vitest on the dialog (open from Edit and New, primary label per state,
       discard prompt); Playwright edits an announcement without the list changing.
+      (Part 1: `AnnouncementDialog.vue` in `src/dialogs/` is the form in the dialog shell (kicker Announcements, 960
+      px, form left and preview right, stacked under 760 px), opened over the list by New announcement and Edit; the
+      footer holds End now and Delete at the left for a stored one, Cancel and Save, Publish or Schedule at the right;
+      `#announcements/<uuid>` stays the address. Vitest on the primary label, the footer and the close; the e2e
+      end-now-and-delete spec asserts the dialog over the list, not run live. Part 2: Cancel, Escape and the close
+      button ask "Discard changes?" (`DiscardChangesDialog.vue`) when the form changed, and close at once when it did
+      not; the Seen column reads "151 of 164" with the reach from `receipt-counts` (`audience`, counted once per set of
+      target groups), the confirmations table "19 of 23". An ended row keeps Edit, because Delete lives in the
+      dialog.)
 - [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
       where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
       Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.

@@ -134,6 +134,18 @@ class FirstPaintPageTest extends TestCase {
 	}//end testTheShellDrawsWhatTheStoreRenders()
 
 	/**
+	 * "Opens first" follows the reader's pinned start dashboard when the boot
+	 * reads carry it, as the page header compares it at mount.
+	 *
+	 * @return void
+	 */
+	public function testOpensFirstFollowsThePinnedStartDashboard(): void {
+		$this->assertTrue(condition: FirstPaintPage::model(page: ['defaultDashboardUuid' => 'u-1'] + self::page(), reader: [])['isDefault']);
+		$this->assertFalse(condition: FirstPaintPage::model(page: ['defaultDashboardUuid' => 'u-2'] + self::page(), reader: [])['isDefault']);
+		$this->assertFalse(condition: FirstPaintPage::model(page: ['defaultDashboardUuid' => ''] + self::page(), reader: [])['isDefault']);
+	}//end testOpensFirstFollowsThePinnedStartDashboard()
+
+	/**
 	 * A widget that reads through an app the viewer lacks is left out, as
 	 * the mounted page's offeredForViewer does; a renamed fleet app counts.
 	 *

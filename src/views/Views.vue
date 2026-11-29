@@ -5144,6 +5144,11 @@ export default {
 	   leaves the line where it was (REQ-FPS-003). */
 	box-sizing: border-box;
 	min-width: 100%;
+	/* A text longer than the held slot grows to the left: as a flex item
+	   that does not shrink, the slot's flex-end puts its overflow at the
+	   start. A shrinking line kept the slot's width and its text ran out
+	   to the right, under More. */
+	flex-shrink: 0;
 	margin: 0;
 	text-align: end;
 	font-size: 13px;

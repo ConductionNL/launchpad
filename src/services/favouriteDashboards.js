@@ -149,13 +149,16 @@ export const favouriteDashboardsMixin = {
 		},
 
 		/**
-		 * Back to the favourites (the menu opened again).
+		 * Back to the favourites (the menu opened again). Opened for a tour,
+		 * the menu lists every dashboard instead, so New dashboard is there.
 		 *
+		 * @param {{forTour?: boolean}} [opened] What the menu said when it opened.
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-010-first-visit-tour
 		 */
-		foldDashboards() {
-			this.dashboardsExpanded = false
+		foldDashboards(opened) {
+			this.dashboardsExpanded = opened?.forTour === true
 		},
 
 		/**

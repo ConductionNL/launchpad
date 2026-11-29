@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.1.28-unstable.20261129130000</version>
+	<version>1.1.28-unstable.20261129160000</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -177,6 +177,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     of its own, so an embed token can name it. Idempotent; runs after
 			     the tile conversion so converted children are keyed too. -->
 			<step>OCA\LaunchPad\Repair\KeyContainerChildren</step>
+			<!-- REQ-DWB-008: a start page whose greeting header is still as
+			     seeded gets the welcome banner, with the brand tiles that are
+			     still in place beside it. Anything changed is kept. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage</step>
+			<!-- REQ-PUB-006: every dashboard gets a version to point at and the
+			     old publication status becomes the published or scheduled
+			     pointer. Runs once (app config marker). -->
+			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
 		</post-migration>
 		<install>
 			<step>OCA\LaunchPad\Repair\InitializeActions</step>

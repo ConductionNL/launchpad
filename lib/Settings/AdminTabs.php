@@ -55,6 +55,7 @@ final class AdminTabs {
 		'templates',
 		'roles-permissions',
 		'sharing',
+		'security',
 		'org-navigation',
 		'kiosk',
 		'versions-analytics',
@@ -69,10 +70,10 @@ final class AdminTabs {
 	 * Former tabs that are a section of a drawn tab, and the tab holding each.
 	 */
 	public const FOLDED_TABS = [
-		'embeds'           => 'general',
+		'embeds'           => 'security',
 		'search-shortcuts' => 'general',
 		'communities'      => 'group-dashboards',
-		'app-catalogue'    => 'controls',
+		'app-catalogue'    => 'security',
 	];
 
 	/**

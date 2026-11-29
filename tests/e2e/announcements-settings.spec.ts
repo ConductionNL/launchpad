@@ -305,6 +305,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 // Board LpAankondiging: a row offers Edit and Seen and confirmed only; End now
 // and Delete live in the announcement's form (REQ-ANN-006, REQ-ANN-008).
 // @e2e announcements::end-now-and-delete-from-the-form
+// @e2e announcements::edit-opens-the-dialog-over-the-list
 test('the list shows Active by default, and End now and Delete work from the announcement\'s form', async ({ browser }) => {
 	const title = `Formulier beëindigen ${STAMP}`
 	const uuid = await publishNow({ kind: 'news', title, body: 'Een bericht om te beëindigen.' })
@@ -321,6 +322,10 @@ test('the list shows Active by default, and End now and Delete work from the ann
 		// End now from the form: the announcement leaves the Active list and is under Ended.
 		await row.getByTestId('announcement-edit').click()
 		const editor = page.locator('[data-test="announcement-editor"]')
+		// The form opens in the dialog shell over the list, which stays (board LpAankondigingBewerken).
+		await expect(page.getByRole('dialog').filter({ hasText: 'Edit announcement' })).toBeVisible()
+		await expect(row).toBeVisible()
+		await expect(page).toHaveURL(new RegExp(`#announcements/${uuid}$`))
 		const ended = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'PUT')
 		await editor.locator('[data-test="editor-end"]').click()
 		expect((await ended).status()).toBeLessThan(300)

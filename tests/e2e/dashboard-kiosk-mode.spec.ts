@@ -1782,7 +1782,10 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await rows.nth(1).getByTestId('kiosk-dwell').fill('20')
 		// Page refresh is a select that starts at every 5 minutes; Build is a card.
 		await expect(dialog.getByTestId('kiosk-refresh')).toContainText('Every 5 minutes')
-		await dialog.getByRole('radio', { name: /Build/ }).check()
+		// The card is a label around a visually hidden radio (ChoiceCards): click the card, as a user does.
+		const build = dialog.getByRole('radio', { name: /Build/ })
+		await dialog.locator('label', { has: page.getByRole('radio', { name: /Build/ }) }).click()
+		await expect(build).toBeChecked()
 		await expect(dialog.getByTestId('kiosk-round')).toHaveText('One round takes 50 seconds')
 		await expect(dialog.getByTestId('kiosk-problem')).toHaveCount(0)
 
@@ -1806,7 +1809,12 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 
 		const row = page.getByTestId('kiosk-row').filter({ hasText: name })
 		await expect(row).toHaveCount(1)
-		await expect(row.locator('td').nth(1), 'two dashboards').toHaveText('2')
+		// Board LpBeheerKiosk: the dashboards by title, joined by " · ", and the
+		// transition and refresh by name; never a uuid.
+		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
+		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
+		await expect(row.getByTestId('kiosk-row-refresh')).toHaveText('Every 5 minutes')
+		await expect(row).not.toContainText(nieuws.uuid)
 		// The link is the instance's own URL for the kiosk route: with pretty
 		// URLs on, Nextcloud leaves `/index.php` out of it.
 		const link = await page.evaluate(
@@ -1820,7 +1828,9 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			created.token,
 		)
 		expect(link).toMatch(new RegExp(`/apps/launchpad/kiosk/${created.token}$`))
-		await expect(row.locator('.kiosk-tab__link')).toHaveText(link)
+		// Board LpBeheerKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
+		await expect(row.locator('.kiosk-tab__link')).toHaveText(`launchpad/kiosk/${created.token.slice(0, 4)}…`)
+		await expect(row.locator('.kiosk-tab__link')).toHaveAttribute('title', link)
 
 		await row.getByTestId('kiosk-copy').click()
 		await expect

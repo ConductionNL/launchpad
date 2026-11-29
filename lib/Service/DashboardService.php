@@ -383,13 +383,15 @@ class DashboardService {
 				'dashboard' => $dashboard,
 				'placements' => $layered,
 				'permissionLevel' => $sharedLevel,
+				'source' => Dashboard::SOURCE_SHARED,
 			];
 		}
 
+		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $dashboard,
 			placements: $layered
-		);
+		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
 
 	/**

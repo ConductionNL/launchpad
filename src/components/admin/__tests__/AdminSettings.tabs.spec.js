@@ -11,6 +11,12 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
+import { restartAdminTour } from '../../../utils/adminWalkthrough.js'
+
+vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
+	...(await importOriginal()),
+	restartAdminTour: vi.fn(),
+}))
 
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -52,13 +58,14 @@ describe('AdminSettings tabs', () => {
 		expect(tabs[1].id).toBe('announcements')
 	})
 
-	it('hands the thirteen drawn tabs to the admin shell in the boards\' order (REQ-ADM-032)', () => {
+	it('hands the drawn tabs to the admin shell in the boards\' order, Security after Sharing (REQ-ADM-032, REQ-ADM-039)', () => {
 		expect(tabs.map((tab) => tab.id)).toEqual([
 			'general',
 			'announcements',
 			'templates',
 			'roles-permissions',
 			'sharing',
+			'security',
 			'org-navigation',
 			'kiosk',
 			'versions-analytics',
@@ -120,6 +127,7 @@ describe('AdminSettings tabs', () => {
 		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
 		expect(source).toMatch(/\n\t\t\tcompact\n/)
 		const ctx = {
+			adminTour: { walkthrough: {} },
 			activeTab: 'kiosk',
 			adminTourMounted: true,
 			adminTourSeen: '1.0.0',
@@ -130,6 +138,7 @@ describe('AdminSettings tabs', () => {
 		AdminSettings.methods.startAdminTour.call(ctx)
 		expect(ctx.adminTourSeen).toBe('')
 		expect(ctx.adminTourMounted).toBe(true)
+		expect(restartAdminTour).toHaveBeenCalledWith(ctx.adminTour)
 		expect(ctx.onTabChange).toHaveBeenCalledWith('general')
 		expect(ctx.showTab).toHaveBeenCalledWith('general')
 	})
@@ -144,9 +153,9 @@ describe('AdminSettings tabs', () => {
 		const data = (tab) => AdminSettings.data.call({ t, tab }).activeTab
 		expect(data('sharing')).toBe('sharing')
 		expect(data('nonsense')).toBe('general')
-		expect(data('embeds')).toBe('general')
+		expect(data('embeds')).toBe('security')
 		expect(data('communities')).toBe('group-dashboards')
-		expect(data('app-catalogue')).toBe('controls')
+		expect(data('app-catalogue')).toBe('security')
 		expect(data('operations')).toBe('controls')
 		expect(data('versioning-audit')).toBe('versions-analytics')
 		expect(data('')).toBe('general')
@@ -165,11 +174,11 @@ describe('AdminSettings tabs', () => {
 			const start = source.indexOf(`<template #tab-${id}>`)
 			return source.slice(start, source.indexOf('</template>', start))
 		}
-		expect(slot('controls')).toContain('data-admin-section="app-catalogue"')
-		expect(slot('controls')).toContain('<AppCatalogueTab')
+		expect(slot('controls')).not.toContain('<AppCatalogueTab')
+		expect(slot('security')).toContain('<AdminSecurityTab')
 		expect(slot('group-dashboards')).toContain('data-admin-section="communities"')
 		expect(slot('group-dashboards')).toContain('<CommunitiesTab')
-		expect(source).toContain('data-admin-section="embeds"')
+		expect(source).not.toContain('data-admin-section="embeds"')
 		expect(source).toContain('data-admin-section="search-shortcuts"')
 		for (const id of ['embeds', 'communities', 'search-shortcuts', 'app-catalogue']) {
 			expect(source).not.toContain(`<template #tab-${id}>`)

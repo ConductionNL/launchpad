@@ -242,10 +242,18 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$items = [];
 		$addressed = [];
 
+		// One read for the placements that ask for an acknowledgement on all of
+		// these dashboards, instead of every placement of each dashboard (this
+		// runs on every Workspace render). Grouped back per dashboard, each in its
+		// placement order, so the first dashboard to carry a key still names it.
+		$byDashboard = [];
+		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
+		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
+			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
+		}
+
 		foreach ($dashboards as $dashboard) {
-			$placements = $this->placementMapper->findByDashboardId(
-				dashboardId: (int)$dashboard->getId()
-			);
+			$placements = ($byDashboard[(int)$dashboard->getId()] ?? []);
 			foreach ($placements as $placement) {
 				if ($this->isOutstanding(placement: $placement, userId: $userId) === false) {
 					continue;

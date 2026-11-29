@@ -39,6 +39,7 @@ use OCP\IDBConnection;
  * @spec    openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
  */
 class WidgetPlacementMapper extends QBMapper {
+	use AcknowledgeablePlacementQueries;
 	use ColumnMatchQueries;
 
 	/**

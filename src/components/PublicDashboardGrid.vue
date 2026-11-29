@@ -15,15 +15,14 @@
 			v-if="items.length > 0"
 			class="public-share-view__grid"
 			:style="pageGeometry ? gridStyle : undefined"
-			data-testid="public-dashboard-grid">
+			:data-testid="pageGeometry ? 'public-dashboard-grid' : undefined">
 			<div
 				v-for="item in items"
 				:key="item.id"
 				class="public-share-view__cell"
-				:class="{ 'public-share-view__cell--tile': item.kind === 'tile' }"
 				:style="pageGeometry ? pageCellStyle(item) : cellStyle(item)"
-				:data-placement-id="item.id"
-				data-testid="public-dashboard-cell">
+				:data-placement-id="pageGeometry ? item.id : undefined"
+				:data-testid="pageGeometry ? 'public-dashboard-cell' : undefined">
 				<!-- Tile — icon + label linking to its target. -->
 				<a
 					v-if="item.kind === 'tile'"

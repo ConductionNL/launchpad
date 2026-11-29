@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "{number} versija iš {total}",
     "This version could not be opened." : "Šios versijos nepavyko atidaryti.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "{number} versija atkurta kaip juodraštis. Paskelbkite juodraštį, kad kolegos jį matytų.",
-    "read-only" : "tik skaitymui"
+    "read-only" : "tik skaitymui",
+    "Publish all copies" : "Paskelbti visas kopijas",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegos atnaujinimą mato iš karto. Kitaip kiekviena kopija gauna juodraštį, kurį paskelbia jos savininkas."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

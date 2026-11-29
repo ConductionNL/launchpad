@@ -2038,6 +2038,8 @@
         "Version {number} of {total}": "Verzia {number} z {total}",
         "This version could not be opened.": "Túto verziu sa nepodarilo otvoriť.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Verzia {number} bola obnovená ako koncept. Publikujte koncept, aby ho kolegovia videli.",
-        "read-only": "iba na čítanie"
+        "read-only": "iba na čítanie",
+        "Publish all copies": "Zverejniť všetky kópie",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolegovia uvidia aktualizáciu hneď. Inak každá kópia dostane koncept, ktorý zverejní jej vlastník."
     }
 }

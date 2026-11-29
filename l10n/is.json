@@ -2035,6 +2035,8 @@
         "Version {number} of {total}": "Útgáfa {number} af {total}",
         "This version could not be opened.": "Ekki tókst að opna þessa útgáfu.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Útgáfa {number} endurheimt sem drög. Birtu drögin til að sýna samstarfsmönnum þau.",
-        "read-only": "skrifvarið"
+        "read-only": "skrifvarið",
+        "Publish all copies": "Birta öll afrit",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Samstarfsfólk sér uppfærsluna strax. Annars fær hvert afrit drög sem eigandinn birtir."
     }
 }

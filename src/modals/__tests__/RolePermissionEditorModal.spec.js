@@ -24,7 +24,12 @@ const ButtonStub = {
 }
 
 const stubs = {
-	NcModal: { emits: ['close'], template: '<div class="nc-modal-stub"><slot /></div>' },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="cn-dialog-stub"><slot /><div class="footer"><slot name="actions" /></div></div>',
+	},
 	NcTextField: TextFieldStub,
 	NcButton: ButtonStub,
 }
@@ -44,9 +49,27 @@ function button (wrapper, label) {
 }
 
 describe('RolePermissionEditorModal', () => {
-	it('titles a new row "Add" and an existing one "Edit"', () => {
-		expect(mountModal().find('h3').text()).toBe('Add role permission')
-		expect(mountModal({ row: { id: 3, name: 'a', groupId: 'g' } }).find('h3').text()).toBe('Edit role permission')
+	it('titles a new row "Add" and an existing one "Edit", in the dialog shell (REVIEW-LAUNCHPAD 37)', () => {
+		const shell = (wrapper) => wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell(mountModal()).props('name')).toBe('Add role permission')
+		expect(shell(mountModal({ row: { id: 3, name: 'a', groupId: 'g' } })).props('name')).toBe('Edit role permission')
+		expect(mountModal().find('h3').exists()).toBe(false)
+	})
+
+	it('puts Cancel then Save in the footer, Cancel marked as the cancel button', () => {
+		const wrapper = mountModal()
+		const footer = wrapper.find('.footer').findAll('button.btn')
+		expect(footer.map((b) => b.text())).toEqual(['Cancel', 'Save'])
+		expect(footer[0].attributes()).toHaveProperty('data-cn-dialog-cancel')
+	})
+
+	it('closes when the shell closes or reports itself closed', () => {
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('closing')
+		shell.vm.$emit('update:open', true)
+		shell.vm.$emit('update:open', false)
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 
 	it('emits a copy of the row with the edited field, leaving the prop untouched', () => {

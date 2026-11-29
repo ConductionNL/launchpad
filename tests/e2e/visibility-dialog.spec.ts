@@ -132,8 +132,10 @@ async function openFromTheMenu(page: Page): Promise<void> {
 test('the widget menu in edit mode opens the dialog for that widget', async ({ page }) => {
 	await openFromTheMenu(page)
 
-	await expect(page.locator('[data-test="visibility-rules-title"]')).toHaveText('Who sees this widget?')
-	await expect(page.locator('[data-test="visibility-rules-subtitle"]')).toContainText(` · E2E Who sees ${STAMP}`)
+	// The dialog shell draws the header: the title names the dialog, the kicker sits above it.
+	const rulesDialog = page.getByRole('dialog', { name: 'Who sees this widget?' })
+	await expect(rulesDialog.locator('[data-testid="cn-dialog-title"]')).toHaveText('Who sees this widget?')
+	await expect(rulesDialog.locator('[data-testid="cn-dialog-eyebrow"]')).toContainText(` · E2E Who sees ${STAMP}`)
 	await expect(page.locator('[data-test="rule-match-all"]')).toHaveText('If all rules match')
 	await expect(page.locator('[data-test="rule-match-any"]')).toHaveAttribute('aria-checked', 'true')
 

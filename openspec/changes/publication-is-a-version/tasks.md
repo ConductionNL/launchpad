@@ -28,7 +28,7 @@ feat/launchpad-publication-is-a-version) merge.
       `LpVersieTerugzetten`; `DraftBar.vue` to `LpConcept` (four states); `VersionViewBar.vue` to `LpVersieBekijken`.
       Verify: Vitest per state; compdiff against the four boards.
 - [x] 8. (local, launchpad#2703: 57 keys in nl, en and the 35 other shipped locales) Strings in nl and en, then every shipped locale.
-- [ ] 9. Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
+- [x] 9. (local: `publishCopies` on the resync endpoint, the job and ResyncFollowUps -> afterSave; admin-templates delta added) Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
       admin-templates delta in the build change). Verify: PHPUnit on both paths.
 - [ ] 10. Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
       version and shows the bar; Publish now switches them; Schedule shows the scheduled bar; a member without the

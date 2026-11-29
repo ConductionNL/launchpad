@@ -51,6 +51,7 @@ interface TemplateResyncServiceInterface {
 	 *                     without mutating anything.
 	 * @param string $actingAdminId The acting admin's NC user ID (for the
 	 *                              audit record).
+	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> The dry-run report, the applied result,
 	 *                              or the async-accepted envelope.
@@ -65,6 +66,7 @@ interface TemplateResyncServiceInterface {
 		string $strategy,
 		bool $dryRun,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array;
 
 	/**
@@ -83,6 +85,7 @@ interface TemplateResyncServiceInterface {
 	 * @param int $templateId The admin template's dashboard ID.
 	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
 	 * @param string $actingAdminId The acting admin's NC user ID.
+	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> `{templateId, strategy, dryRun: false,
 	 *                              async: false, totalCopies,
@@ -94,5 +97,6 @@ interface TemplateResyncServiceInterface {
 		int $templateId,
 		string $strategy,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array;
 }//end interface

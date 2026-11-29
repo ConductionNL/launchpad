@@ -33,10 +33,14 @@ final class TemplateResyncRequest {
 	 *
 	 * @param integer $templateId The template dashboard id.
 	 * @param string  $strategy   The resync strategy.
+	 * @param bool    $publishCopies Whether every changed copy publishes its new version.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 */
 	public function __construct(
 		public readonly int $templateId,
 		public readonly string $strategy,
+		public readonly bool $publishCopies=false,
 	) {
 	}//end __construct()
 }//end class

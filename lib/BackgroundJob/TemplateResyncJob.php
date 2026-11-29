@@ -93,7 +93,8 @@ class TemplateResyncJob extends QueuedJob {
 			$result = $this->resyncService->applyResync(
 				templateId: $request->templateId,
 				strategy: $request->strategy,
-				actingAdminId: $request->actingAdminId
+				actingAdminId: $request->actingAdminId,
+				publishCopies: $request->publishCopies
 			);
 			$this->logCompleted(request: $request, result: $result);
 		} catch (Throwable $t) {

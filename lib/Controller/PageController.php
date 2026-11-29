@@ -220,7 +220,9 @@ class PageController extends Controller {
 	 * dashboard's background image as dashboardLook.js does.
 	 *
 	 * The page's API reads (WorkspaceApiReads) come along too: the shell
-	 * prints the notice banners from them.
+	 * prints the notice banners from them. An app page (Marketplace,
+	 * Reports, Flows) draws no shell and mounts no dashboard, so it carries
+	 * none.
 	 *
 	 * The opened dashboard (`active`) and its described state come along,
 	 * so the template reads everything from one array.
@@ -250,7 +252,12 @@ class PageController extends Controller {
 			// The kiosk view shows no install offer, so the shell leaves its box out.
 			'kiosk'       => $this->request->getParam(key: 'kiosk') === '1',
 			'resourceUrl' => substr($resource, 0, -1),
-			'apiReads'    => $this->sources->dashboards->payloads?->apiReads?->firstLoad(userId: $userId, opening: ($active ?? []) + $state),
+			'apiReads'    => $this->sources->dashboards->payloads?->apiReads?->firstLoad(
+				userId: $userId,
+				opening: ($active ?? []) + $state + [
+					'appPage' => FirstPaintPage::isAppPage(deepLink: (string) $this->request->getParam(key: 'deepLink', default: '')),
+				]
+			),
 			'active'      => $active,
 		] + $state;
 	}//end firstPaintInputs()

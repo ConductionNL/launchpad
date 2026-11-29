@@ -2,18 +2,19 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Where the kiosk playlist is (kiosk-position-indicator, REQ-KIOSKUI-003):
- * a two-dashboard playlist shows "1 van 2" (or "1 of 2"), then "2 van 2"
- * once the first dwell time is over; a playlist of one dashboard shows no
- * position line. Language-neutral: the visitor's language decides the word.
+ * Where the kiosk playlist is (REQ-KIOSKUI-003 as kiosk-looks-like-the-dashboard
+ * changed it, board LpKiosk): a two-dashboard playlist shows two dots in the
+ * bottom right corner, the first one current, then the second once the first
+ * dwell time is over; no position text and no countdown anywhere; a playlist
+ * of one dashboard shows no dots.
  *
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
  *
- * @e2e openspec/changes/archive/2026-11-24-kiosk-position-indicator/specs/dashboard-kiosk-mode/spec.md
+ * @e2e openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md
  */
 
-import type { APIRequestContext, Locator } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { adminContext, API } from './support/principals.ts'
@@ -95,48 +96,42 @@ test.afterAll(async () => {
 })
 
 /**
- * The seconds the position line says are left on the current dashboard
- * ("1 van 2 · volgende over 7 s").
+ * Which dot is current (0-based), or -1 when none is.
  *
- * @param position the position line.
- * @return the number of seconds.
+ * @param page The screen.
+ * @return The index of the current dot.
  */
-async function secondsLeft(position: Locator): Promise<number> {
-	const text = (await position.textContent()) ?? ''
-	const match = text.match(/(?:volgende over|next in) (\d+) s/)
-	expect(match, `a countdown in "${text}"`).not.toBeNull()
-	return Number(match![1])
+async function currentDot(page: Page): Promise<number> {
+	return page.getByTestId('kiosk-dot').evaluateAll((dots) =>
+		dots.findIndex((dot) => dot.classList.contains('kiosk-player__dot--current')),
+	)
 }
 
 // @e2e dashboard-kiosk-mode::the-canteen-screen
-test('a two-dashboard playlist shows 1 van 2 and then 2 van 2', async ({ browser }) => {
+test('a two-dashboard playlist shows two dots, the current one moving on, and no text', async ({ browser }) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
 		await page.goto(`${APP}/kiosk/${twoToken}`)
-		const position = page.getByTestId('kiosk-position')
-		await expect(position).toHaveText(/^\s*1 (van|of) 2 · /, { timeout: 30_000 })
-		await expect(position).toHaveAttribute('aria-hidden', 'true')
+		const dots = page.getByTestId('kiosk-dots')
+		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, { timeout: 30_000 })
+		await expect.poll(() => currentDot(page)).toBe(0)
+		await expect(dots).toHaveAttribute('aria-hidden', 'true')
 
-		// The seconds until the next dashboard: within the dwell, and counting
-		// down every second (a frozen or missing number would read the same
-		// prefix).
-		const first = await secondsLeft(position)
-		expect(first).toBeGreaterThanOrEqual(1)
-		expect(first).toBeLessThanOrEqual(DWELL)
-		await expect
-			.poll(() => secondsLeft(position), { timeout: 5_000, message: 'the countdown is updated every second' })
-			.toBeLessThan(first)
+		// No words: the position line and its countdown are gone.
+		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
+		await expect(dots).toHaveText('')
+		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/\b1 (van|of) 2\b/)
+		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/(volgende over|next in) \d+ s/)
 
-		// In the bottom right corner of the screen.
-		const box = (await position.boundingBox())!
+		// In the bottom right corner of the screen, and not a control.
+		const box = (await dots.boundingBox())!
 		const viewport = page.viewportSize()!
 		expect(box.x + box.width / 2, 'right half').toBeGreaterThan(viewport.width / 2)
 		expect(box.y + box.height / 2, 'bottom half').toBeGreaterThan(viewport.height / 2)
-		// Not a control: it never takes focus.
-		expect(await position.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(-1)
+		expect(await dots.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(-1)
 
-		await expect(position).toHaveText(/^\s*2 (van|of) 2 · /, { timeout: (DWELL + 10) * 1000 })
+		await expect.poll(() => currentDot(page), { timeout: (DWELL + 10) * 1000 }).toBe(1)
 		await expect(page.getByTestId('kiosk-announcement')).toContainText('Tweede')
 	} finally {
 		await context.close()
@@ -145,26 +140,27 @@ test('a two-dashboard playlist shows 1 van 2 and then 2 van 2', async ({ browser
 
 // @e2e dashboard-kiosk-mode::one-dashboard
 //
-// An absent line alone proves nothing: `positionText` is also empty while no
-// entry is current, so a playlist that never loaded would pass. The test
-// therefore (1) shows on the same build that the line renders for two
-// dashboards, so the selector is live; (2) requires the band to name the one
-// dashboard, so its entry IS current; and (3) waits out a dwell time, so a
-// line that appears on the first rotation tick is caught too.
-test('a playlist of one dashboard shows no position line', async ({ browser }) => {
+// Absent dots alone prove nothing: a playlist that never loaded shows none
+// either. The test therefore (1) shows on the same build that the dots render
+// for two dashboards, so the selector is live; (2) requires the dashboard's
+// own header to name the one dashboard, so its entry IS current; and (3)
+// waits out a dwell time, so dots that appear on the first rotation are
+// caught too.
+test('a playlist of one dashboard shows no dots and no position text', async ({ browser }) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
 		await page.goto(`${APP}/kiosk/${twoToken}`)
-		await expect(page.getByTestId('kiosk-position')).toHaveText(/^\s*1 (van|of) 2 · /, { timeout: 30_000 })
+		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, { timeout: 30_000 })
 
 		await page.goto(`${APP}/kiosk/${oneToken}`)
 		const title = page.getByTestId('kiosk-dashboard').getByRole('heading', { level: 1 })
 		await expect(title).toHaveText(`E2E Positie Eerste ${STAMP}`, { timeout: 30_000 })
-		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
+		await expect(page.getByTestId('kiosk-dots')).toHaveCount(0)
 
 		await page.waitForTimeout((DWELL + 2) * 1000)
 		await expect(title).toHaveText(`E2E Positie Eerste ${STAMP}`)
+		await expect(page.getByTestId('kiosk-dots')).toHaveCount(0)
 		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
 	} finally {
 		await context.close()

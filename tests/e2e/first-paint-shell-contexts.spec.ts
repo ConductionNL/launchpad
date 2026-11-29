@@ -194,7 +194,8 @@ test.afterAll(async () => {
 test('a view-only share draws a frame per widget the viewer gets, in its shape, and none for a hidden widget', async ({ browser }) => {
 	const frames = await shellFrames(browser, viewer)
 	expect(frames.has(anchorId), 'CONTROL: the rule-free tile has a frame').toBe(true)
-	expect(frames.get(anchorId)).toBe('tiles')
+	// REVIEW-LAUNCHPAD 61 (#2673): an app or link tile waits as one block the size of the tile.
+	expect(frames.get(anchorId)).toBe('block')
 	expect(frames.has(subjectId), 'the widget the rule hides has no frame').toBe(false)
 	for (const entry of NC_WIDGETS) {
 		expect(frames.get(entry.id as number), `nc-widget ${entry.ncId}`).toBe(entry.shape)
@@ -205,7 +206,7 @@ test('a view-only share draws a frame per widget the viewer gets, in its shape, 
 // @e2e first-paint-shell::a-group-template-dashboard-draws-its-frames
 test('a group template dashboard draws its frames for a member', async ({ browser }) => {
 	const frames = await shellFrames(browser, member)
-	expect(frames.get(templateTileId), 'the template tile').toBe('tiles')
+	expect(frames.get(templateTileId), 'the template tile').toBe('block')
 	expect(frames.get(templateNcId), 'the template Nextcloud widget').toBe('rows')
 	await handsOver(browser, member, TEMPLATE_TILE)
 })

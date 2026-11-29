@@ -14,7 +14,7 @@
  * else ever sees it.
  */
 
-import { loadWalkthroughSeenVersion, persistWalkthroughSeenVersion } from '@conduction/nextcloud-vue'
+import { loadWalkthroughSeenVersion, persistWalkthroughSeenVersion, useWalkthrough } from '@conduction/nextcloud-vue'
 
 /**
  * The admin tour's id in `manifest.walkthrough.tours`.
@@ -130,4 +130,17 @@ function browserStorage() {
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Run the admin tour again from its first step, every step shown. The tour
+ * engine is kept per walkthrough key with the seen version it was created
+ * with, so remounting the tour with an empty seen version does not start it.
+ *
+ * @param {object} tourManifest The admin tour manifest ({@link adminTourManifest}).
+ * @return {void}
+ * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+ */
+export function restartAdminTour(tourManifest) {
+	useWalkthrough(ADMIN_TOUR_WALKTHROUGH_KEY, tourManifest).restart(ADMIN_TOUR_ID)
 }

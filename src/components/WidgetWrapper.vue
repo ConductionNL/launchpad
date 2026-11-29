@@ -21,6 +21,7 @@
 			'launchpad-widget--editing': editMode,
 			'launchpad-widget--announcement': asksForConfirmation,
 			'launchpad-widget--list-head': drawsListHead,
+			'launchpad-widget--banner': isBanner,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -173,6 +174,7 @@ import {
 } from '../constants/propDefinitions.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
+import { isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -300,6 +302,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the placement is the welcome banner, which the page styles
+		 * as board LpIntranet's "Welkom" (REQ-DWB-008).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+		 */
+		isBanner() {
+			return isWelcomeBanner(this.placement)
+		},
+
 		/**
 		 * Whether the card draws the hairline under its title that a list
 		 * card has on the board look (files, calendar, announcements, status

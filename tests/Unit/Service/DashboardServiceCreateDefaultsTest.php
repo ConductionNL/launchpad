@@ -341,7 +341,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 			->method('insert')
 			->willReturn($dashboard);
 		$inserted = [];
-		$this->placementMapper->expects($this->exactly(count: 21))
+		$this->placementMapper->expects($this->exactly(count: 20))
 			->method('insert')
 			->willReturnCallback(
 				static function (WidgetPlacement $placement) use (&$inserted) {
@@ -360,7 +360,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$this->assertSame(expected: 'Home', actual: $dashboard->getIcon());
 		$this->assertSame(expected: 'header', actual: $inserted[0]->getWidgetId());
 		$this->assertSame(expected: 0, actual: $inserted[0]->getShowTitle());
-		$this->assertSame(expected: 'Unread mail', actual: $inserted[4]->getCustomTitle());
+		$this->assertSame(expected: 'Unread mail', actual: $inserted[7]->getCustomTitle());
 		$this->assertSame(
 			expected: ['Conduction', 'Sendent', 'Nextcloud'],
 			actual: array_values(array_filter(array_map(static fn (WidgetPlacement $p): ?string => $p->getTileTitle(), $inserted)))
@@ -413,7 +413,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$start = $this->makeDashboard();
 		$this->dashboardFactory->expects($this->once())->method('create')->willReturn($start);
 		$this->dashboardMapper->expects($this->once())->method('insert')->willReturn($start);
-		$this->placementMapper->expects($this->exactly(count: 21))->method('insert')->willReturnArgument(0);
+		$this->placementMapper->expects($this->exactly(count: 20))->method('insert')->willReturnArgument(0);
 
 		$this->assertSame(expected: $start, actual: $this->service->ensureDefaultDashboard());
 		$this->assertSame(expected: 0, actual: $previous->getIsDefault());

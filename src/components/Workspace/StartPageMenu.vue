@@ -138,11 +138,12 @@ export default {
 		 * Read the dashboards and the default one the first time the menu
 		 * opens, when the page has not read them yet.
 		 *
+		 * @param {{forTour?: boolean}} [opened] What the menu said when it opened.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
-		async onOpen() {
-			this.foldDashboards()
+		async onOpen(opened) {
+			this.foldDashboards(opened)
 			if (!this.loadedOnce) {
 				await useDashboardStore().loadDashboards()
 			}

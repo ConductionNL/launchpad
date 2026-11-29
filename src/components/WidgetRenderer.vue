@@ -101,6 +101,7 @@ import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
 import { placementContent } from '../utils/placementContent.js'
+import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
 import { settleWhenRendered } from '../utils/widgetLoaded.js'
 
 /** How many times a legacy widget mount is retried before giving up. */
@@ -231,6 +232,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
 		 */
 		periodContent() {
+			if (isWelcomeBanner(this.placement)) {
+				return welcomeBannerContent(this.normalizedContent)
+			}
 			const period = unref(this.dashboardPeriod)
 			if (!period) {
 				return this.normalizedContent

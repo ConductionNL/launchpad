@@ -415,6 +415,70 @@
 	min-height: 0;
 }
 
+/* Every header fills its cell and no more: the library's 120px banner
+   minimum stood taller than a two-row cell (104px), and the card scrolled.
+   The weather card's content is clipped the same way, so neither shows an
+   inner scrollbar (REQ-DWB-008). */
+.launchpad-container .launchpad-widget[data-widget-id='header'] .cn-header-widget {
+	min-height: 0;
+}
+
+.launchpad-container .launchpad-widget[data-widget-id='header'] .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget[data-widget-id='weather'] .cn-widget-wrapper__content {
+	overflow: hidden;
+}
+
+/* The welcome banner (board LpIntranet "Welkom", REQ-DWB-008): the brand
+   colour running from deep to light, the skyline along its foot, the
+   organisation as an upper-case kicker over the greeting and its line. */
+.launchpad-container .launchpad-widget--banner .cn-widget-wrapper {
+	border: none;
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget {
+	border-radius: 12px;
+	background-color: var(--color-primary-element) !important;
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.22' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E"),
+		linear-gradient(
+			120deg,
+			color-mix(in srgb, var(--color-primary-element) 65%, #000000) 0%,
+			var(--color-primary-element) 70%,
+			var(--color-primary-element-light) 140%
+		) !important;
+	background-repeat: no-repeat !important;
+	background-position: left bottom, center !important;
+	background-size: 100% 60%, cover !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__content {
+	gap: 4px;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__date {
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__title {
+	margin: 0;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--color-primary-element-text) !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__subtitle {
+	margin: 0;
+	font-size: 16px;
+	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
 .launchpad-container .cn-header-widget--ground .cn-header-widget__cta {
 	position: absolute;
 	inset-inline-end: 0;

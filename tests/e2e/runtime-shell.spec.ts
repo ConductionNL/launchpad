@@ -35,7 +35,8 @@
  *   @e2e runtime-shell::an-administrators-first-visit-keeps-the-note
  *   @e2e runtime-shell::a-first-visit-starts-the-tour
  *   @e2e runtime-shell::the-tour-points-at-more
- *   @e2e runtime-shell::opening-flows-from-more-ends-the-tour
+ *   @e2e runtime-shell::the-tour-walks-switch-star-create-and-edit
+ *   @e2e runtime-shell::choosing-edit-ends-the-tour
  *   @e2e runtime-shell::a-finished-tour-stays-closed
  *   @e2e runtime-shell::an-administrators-first-visit-to-the-admin-page
  *   @e2e runtime-shell::the-tour-visits-the-six-tabs-in-order
@@ -69,6 +70,7 @@ import {
 	readPreference,
 	SUPPORT_NOTE_KEY,
 	WORKSPACE_TOUR_KEY,
+	writePreference,
 } from './support/firstVisit.ts'
 import {
 	addToGroup,
@@ -89,11 +91,19 @@ const CONTEXT_MENU = '[data-testid="widget-context-menu"]'
 const TOUR = '.cn-walkthrough'
 const TOUR_CARD = '.cn-walkthrough__card'
 
-/** The title of the tour's first step, which rings More (board LpEersteKeer). */
-const FIRST_STEP_TITLE = 'Here you switch between dashboards'
+/** The title of the tour's first step, which rings the More button. */
+const FIRST_STEP_TITLE = 'Your dashboards are under More'
 
-/** The body of the tour's second step, the Flows task. */
-const FLOWS_STEP_BODY = 'Reports and Flows are under More as well.'
+/** The steps after More opens: title and the control each one rings (src/manifest.json). */
+const MORE_STEPS: Array<[string, string]> = [
+	['Switch dashboards', '[data-testid="launchpad-more-menu-dashboard-list"]'],
+	['Star your favourites', '[data-walkthrough-id="launchpad-more-menu-star"]'],
+	['Create a dashboard', '[data-testid="launchpad-more-menu-item-new-dashboard"]'],
+	['Edit a dashboard', '[data-testid="launchpad-more-menu-item-edit"]'],
+]
+
+/** The Workspace tour's saved place, beside its completion key. */
+const WORKSPACE_TOUR_PROGRESS_KEY = `${WORKSPACE_TOUR_KEY}-progress`
 
 /** The admin tour's six stops, in order (src/manifest.json, board LpBeheerAlgemeen). */
 const ADMIN_TOUR_STOPS = [
@@ -539,11 +549,35 @@ test.describe('REQ-SHELL-008: the support note is for administrators', () => {
  * @return nothing.
  */
 async function finishWorkspaceTour(page: Page): Promise<void> {
-	const card = page.locator(TOUR_CARD)
-	await card.getByRole('button', { name: /next/i }).click()
-	await expect(card).toContainText(FLOWS_STEP_BODY)
-	await card.getByRole('button', { name: /finish/i }).click()
+	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+	const next = page.locator(TOUR_CARD).getByRole('button', { name: /next|finish/i })
+	for (let step = 0; step < MORE_STEPS.length && await page.locator(TOUR).count() > 0; step++) {
+		await next.click()
+	}
 	await expect(page.locator(TOUR)).toHaveCount(0)
+}
+
+/**
+ * Check that the tour's ring is drawn around a control: the ring's box holds
+ * the control's centre.
+ *
+ * @param page the page.
+ * @param selector the control.
+ * @return nothing.
+ */
+async function expectRingAround(page: Page, selector: string): Promise<void> {
+	const control = page.locator(selector).first()
+	await expect(control).toBeVisible()
+	await expect.poll(async () => {
+		const ring = await page.locator('.cn-walkthrough__ring').boundingBox()
+		const box = await control.boundingBox()
+		if (!ring || !box) {
+			return false
+		}
+		const x = box.x + box.width / 2
+		const y = box.y + box.height / 2
+		return x >= ring.x && x <= ring.x + ring.width && y >= ring.y && y <= ring.y + ring.height
+	}, { timeout: 10_000 }).toBe(true)
 }
 
 test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
@@ -610,34 +644,77 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 		}
 	})
 
-	// @e2e runtime-shell::opening-flows-from-more-ends-the-tour
-	test('the step after the dashboards step asks for Flows, and opening Flows there ends the tour', async ({
+	// @e2e runtime-shell::the-tour-walks-switch-star-create-and-edit
+	// @e2e runtime-shell::choosing-edit-ends-the-tour
+	test('the tour walks open More, switch, star, create and edit on the real controls', async ({
 		browser,
 	}) => {
-		const pieter = await freshMember()
-		const { context, page } = await sessionOf(browser, pieter)
+		// The administrator may create dashboards and edit their own, so every
+		// step shows. Only the admin's own tour preferences are reset, and
+		// put back afterwards.
+		const saved = {
+			done: await readPreference(admin, WORKSPACE_TOUR_KEY),
+			progress: await readPreference(admin, WORKSPACE_TOUR_PROGRESS_KEY),
+		}
+		const adminUser = process.env.NC_ADMIN_USER ?? 'admin'
+		await writePreference(admin, WORKSPACE_TOUR_KEY, '')
+		await writePreference(admin, WORKSPACE_TOUR_PROGRESS_KEY, '')
+		const { context, page } = await loginAs(
+			browser,
+			adminUser,
+			process.env.NC_ADMIN_PASS ?? 'admin',
+			{ tour: true },
+		)
 		try {
 			await page.goto(APP_URL)
 			const card = page.locator(TOUR_CARD)
-			await expect(card.locator('.cn-walkthrough__title')).toHaveText(
-				FIRST_STEP_TITLE,
-				{ timeout: 30_000 },
-			)
-			// CONTROL: the first step does not carry the Flows text.
-			await expect(card).not.toContainText(FLOWS_STEP_BODY)
-			await card.getByRole('button', { name: /next/i }).click()
-			await expect(card).toContainText(FLOWS_STEP_BODY)
-			await expect(page.locator(MORE_MENU)).toBeVisible()
+			const title = card.locator('.cn-walkthrough__title')
+			await expect(title).toHaveText(FIRST_STEP_TITLE, { timeout: 30_000 })
+			await expectRingAround(page, `${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
+			// Step 1 waits for More to open: no Next yet.
+			await expect(card.getByRole('button', { name: /next/i })).toHaveCount(0)
+			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
 
-			await page
-				.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
-				.click()
-			await openSettingsGroup(page)
-			await page.locator('[data-testid="launchpad-more-menu-item-FlowsMenu"]').click()
-			await expect(page).toHaveURL(/\/apps\/launchpad\/flows(\?|$)/)
-			await expect(page.locator(TOUR)).toHaveCount(0)
+			const panel = page.getByTestId('launchpad-more-menu-panel')
+			await expect(panel).toBeVisible()
+			// The star, create and edit steps show only when the person has that
+			// control here; the list and every control present must be walked.
+			const steps: Array<[string, string]> = []
+			for (const [stepTitle, control] of MORE_STEPS) {
+				if (stepTitle === 'Switch dashboards' || await page.locator(control).count() > 0) {
+					steps.push([stepTitle, control])
+				}
+			}
+			for (const [index, [stepTitle, control]] of steps.entries()) {
+				await expect(title).toHaveText(stepTitle)
+				// The tour's Next did not close More.
+				await expect(panel).toBeVisible()
+				await expectRingAround(page, control)
+				if (index < steps.length - 1) {
+					await card.getByRole('button', { name: /next/i }).click()
+				}
+			}
+
+			if (steps[steps.length - 1][0] === 'Edit a dashboard') {
+				await page.getByTestId('launchpad-more-menu-item-edit').click()
+				await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
+				await expect(page.locator(TOUR)).toHaveCount(0)
+				// Leave edit mode without saving anything.
+				await page.getByTestId('launchpad-edit-bar-cancel').click()
+				await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
+			} else {
+				// Edit is not here (a dashboard this person may not change): its
+				// step is skipped, so leaving the last control present ends the tour.
+				await card.getByRole('button', { name: /next|finish/i }).click()
+				await expect(page.locator(TOUR)).toHaveCount(0)
+				await expect
+					.poll(() => readPreference(admin, WORKSPACE_TOUR_KEY))
+					.toBeTruthy()
+			}
 		} finally {
 			await context.close()
+			await writePreference(admin, WORKSPACE_TOUR_KEY, saved.done ?? '')
+			await writePreference(admin, WORKSPACE_TOUR_PROGRESS_KEY, saved.progress ?? '')
 		}
 	})
 

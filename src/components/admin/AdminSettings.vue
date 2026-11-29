@@ -610,6 +610,15 @@ export default {
 			type: Array,
 			default: () => [...ADMIN_TABS],
 		},
+
+		/**
+		 * The number on a tab's pill, by tab id: the rows the tab lists
+		 * (board LpBeheerAlgemeen: Announcements, Templates, Roles).
+		 */
+		tabCounts: {
+			type: Object,
+			default: () => ({}),
+		},
 	},
 
 	emits: ['tabChange'],
@@ -795,7 +804,10 @@ export default {
 			const held = Array.isArray(this.heldTabs) ? this.heldTabs : ADMIN_TABS
 			return ADMIN_TABS
 				.filter((id) => held.includes(id))
-				.map((id) => ({ id, label: labels[id] }))
+				.map((id) => {
+					const count = this.tabCounts?.[id]
+					return Number.isInteger(count) ? { id, label: labels[id], count } : { id, label: labels[id] }
+				})
 		},
 
 		/**

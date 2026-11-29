@@ -149,6 +149,8 @@ const PAGE_KEYS = {
 		adminTabs: [],
 		// REQ-ADM-032: the running app version for the version card. Optional key.
 		version: '',
+		// The tab pills (board LpBeheerAlgemeen): tab id -> the rows it lists. Optional key.
+		adminTabCounts: {},
 	},
 	// sharing-public-start-page D3 (version 3): the public link the start
 	// page at /apps/launchpad/start shows. Absent on /s/{token}, where the

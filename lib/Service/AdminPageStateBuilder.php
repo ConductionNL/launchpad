@@ -47,4 +47,19 @@ class AdminPageStateBuilder extends InitialStateBuilder {
 		$this->values['version']   = $version;
 		return $this;
 	}//end setAdminPage()
+
+	/**
+	 * The numbers on the admin page's tab pills, keyed by tab id (an
+	 * object, so an empty set stays `{}` for the frontend).
+	 *
+	 * @param array<string, int> $counts Tab id to count.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+	 */
+	public function setAdminTabCounts(array $counts): self {
+		$this->values['adminTabCounts'] = (object) $counts;
+		return $this;
+	}//end setAdminTabCounts()
 }//end class

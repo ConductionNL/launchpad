@@ -32,7 +32,7 @@ describe('widgetRegistry — the live-data form owns its title', () => {
 })
 
 describe('widgetRegistry — the live-data form is its own Appearance section', () => {
-	// @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 	it('declares ownsBackground and ownsIcon so the modal adds no second Appearance section', async () => {
 		const { widgetRegistry } = await import('../widgetRegistry.js')
 		expect(widgetRegistry.livetile.ownsBackground).toBe(true)

@@ -268,7 +268,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 	})
 
 	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
-	// @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select, in create and edit mode', async ({
 		page,
 	}) => {

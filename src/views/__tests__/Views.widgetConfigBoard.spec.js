@@ -5,7 +5,7 @@
  * The widget configure window follows board LpWidgetInstellen: the dashboard's
  * name is its kicker and it never shows a type select (REQ-WDG-010).
  *
- * @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+ * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
  */
 
 import fs from 'node:fs'

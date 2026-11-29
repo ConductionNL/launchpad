@@ -1123,7 +1123,7 @@ export default {
 		 * dashboard the widget is set up on (board LpWidgetInstellen).
 		 *
 		 * @return {string} the dashboard name, or '' without an active dashboard.
-		 * @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
 		customWidgetKicker() {
 			return this.activeDashboard?.name || ''
@@ -3359,7 +3359,7 @@ export default {
 		 * @param {string|null} type registry key, or null for picker flow
 		 * @param {string|null} initialType registry key the form opens on; the
 		 *   window never shows a type select (board LpWidgetInstellen)
-		 * @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
 		async openCustomWidgetModal(type = null, initialType = null) {
 			if (!(await this.enterEditMode())) {

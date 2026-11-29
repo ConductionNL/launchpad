@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Hyni për ta parë këtë",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Ky widget shfaq të dhënat e personit që ka hyrë. Në një ekran pa hyrje mbetet bosh.",
     "Loading widgets" : "Po ngarkohen widget-et",
     "All widgets loaded" : "Të gjitha widget-et u ngarkuan",
     "The page could not load" : "Faqja nuk mund të ngarkohej",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "vetëm shikim",
     "you may add widgets" : "mund të shtoni widget-e",
     "Own look" : "Pamje e vetë",
-    "{index} of {total} · next in {seconds} s" : "{index} nga {total} · tjetra pas {seconds} s",
     "Now showing {name}" : "Tani shfaqet: {name}",
     "Put LaunchPad on your home screen" : "Vendoseni LaunchPad në ekranin bazë",
     "Then your workplace opens with one tap, like an app" : "Atëherë vendi juaj i punës hapet me një prekje, si një aplikacion",

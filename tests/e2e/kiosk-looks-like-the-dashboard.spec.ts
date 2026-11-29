@@ -1,0 +1,156 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The screen link renders the dashboard page itself (REQ-KIOSK-001, board
+ * LpKiosk): the same widgets in the same order and at the same place on the
+ * grid as on the dashboard page, without the Nextcloud top bar and without a
+ * bar of the player's own. A widget that needs a login keeps its card and its
+ * heading and shows its sign-in state (REQ-KIOSK-009).
+ *
+ * The admin owns the dashboard this file creates; it and its screen link are
+ * removed in afterAll.
+ *
+ * Gate-19 @e2e traceability:
+ *   @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
+ *   @e2e dashboard-kiosk-mode::mail-and-my-cases-on-the-canteen-screen
+ *   @e2e dashboard-kiosk-mode::a-widget-for-everyone-keeps-its-content
+ *   @e2e dashboard-kiosk-mode::the-layout-does-not-shift
+ *
+ * @e2e openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md
+ */
+
+import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { adminContext, API } from './support/principals.ts'
+
+const APP = '/index.php/apps/launchpad'
+const STAMP = Date.now()
+const LOGGED_OUT = { cookies: [], origins: [] }
+const SCREEN = { width: 1920, height: 1080 }
+
+type Box = { left: number; top: number; width: number; height: number }
+
+let admin: APIRequestContext
+let dashboard: { id: number; uuid: string; slug: string; name: string } | null = null
+let token = ''
+
+/** The placements: a label for everyone and a mail widget that needs a login. */
+const PLACEMENTS = [
+	{ widgetId: 'label', gridX: 0, gridY: 0, gridWidth: 6, gridHeight: 2, content: { label: 'Kantine vandaag' } },
+	{ widgetId: 'nc-widget', customTitle: 'Ongelezen mail', gridX: 0, gridY: 2, gridWidth: 3, gridHeight: 7, content: { widgetId: 'mail-unread' } },
+	{ widgetId: 'label', gridX: 3, gridY: 2, gridWidth: 3, gridHeight: 2, content: { label: 'Na de mail' } },
+]
+
+test.describe.configure({ mode: 'serial' })
+test.setTimeout(120_000)
+
+test.beforeAll(async () => {
+	admin = await adminContext()
+	const name = `E2E Scherm ${STAMP}`
+	const created = await admin.post(`${API}/dashboard`, {
+		data: { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') },
+	})
+	expect(created.status(), await created.text()).toBeLessThan(300)
+	const body = await created.json()
+	const dash = body.dashboard ?? body.data?.dashboard ?? body
+	dashboard = { id: Number(dash.id), uuid: String(dash.uuid), slug: String(dash.slug), name }
+	for (const placement of PLACEMENTS) {
+		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, { data: placement })
+		expect(res.status(), await res.text()).toBeLessThan(300)
+	}
+	const link = await admin.post(`${API}/dashboards/${dashboard.uuid}/screen-link`)
+	expect(link.status(), await link.text()).toBeLessThan(300)
+	token = String((await link.json()).token)
+	expect(token).not.toBe('')
+})
+
+test.afterAll(async () => {
+	if (dashboard !== null) {
+		await admin.delete(`${API}/dashboards/${dashboard.uuid}/screen-link`)
+		await admin.delete(`${API}/dashboard/${dashboard.id}`)
+	}
+	await admin.dispose()
+})
+
+/**
+ * Every widget's box relative to the grid, in DOM order, by placement id.
+ *
+ * @param page The page.
+ * @param grid The grid selector.
+ * @param cell The selector of one widget's card, carrying `data-placement-id`.
+ * @return The boxes.
+ */
+async function boxes(page: Page, grid: string, cell: string): Promise<Array<{ id: string } & Box>> {
+	return page.evaluate(({ grid, cell }) => {
+		const root = document.querySelector(grid)!.getBoundingClientRect()
+		return [...document.querySelectorAll(cell)].map((el) => {
+			const box = el.getBoundingClientRect()
+			return {
+				id: (el as HTMLElement).dataset.placementId ?? '',
+				left: box.left - root.left,
+				top: box.top - root.top,
+				width: box.width,
+				height: box.height,
+			}
+		})
+	}, { grid, cell })
+}
+
+// @e2e dashboard-kiosk-mode::the-screen-link-renders-the-dashboard-page-without-the-top-bar
+// @e2e dashboard-kiosk-mode::the-layout-does-not-shift
+test('the screen link shows the dashboard page without a top bar, widgets at the same place', async ({ browser }) => {
+	const own = await browser.newContext({ viewport: SCREEN })
+	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+	try {
+		const page = await own.newPage()
+		await page.goto(`${APP}/${dashboard!.slug}`)
+		await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(PLACEMENTS.length, { timeout: 30_000 })
+		const onPage = await boxes(page, '.cn-dashboard-grid .grid-stack', '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
+
+		const player = await screen.newPage()
+		await player.goto(`${APP}/kiosk/${token}`)
+		const kiosk = player.getByTestId('kiosk-dashboard')
+		await expect(kiosk.locator('.public-share-view__cell')).toHaveCount(PLACEMENTS.length, { timeout: 30_000 })
+		const onScreen = await boxes(player, '.public-share-view__grid', '.public-share-view__cell[data-placement-id]')
+
+		await expect(player.locator('#header')).toHaveCount(0)
+		await expect(player.locator('.kiosk-player__band, [data-testid="kiosk-clock"], [data-testid="kiosk-position"]')).toHaveCount(0)
+		await expect(kiosk.getByRole('heading', { level: 1 })).toHaveText(dashboard!.name)
+		await expect(player.getByTestId('kiosk-dots')).toHaveCount(0)
+
+		expect(onScreen.map((b) => b.id), 'the same widgets in the same order').toEqual(onPage.map((b) => b.id))
+		onPage.forEach((expected, i) => {
+			const actual = onScreen[i]
+			for (const side of ['left', 'top', 'width', 'height'] as const) {
+				expect(Math.abs(actual[side] - expected[side]), `placement ${expected.id} ${side}`).toBeLessThanOrEqual(1)
+			}
+		})
+	} finally {
+		await own.close()
+		await screen.close()
+	}
+})
+
+// @e2e dashboard-kiosk-mode::mail-and-my-cases-on-the-canteen-screen
+// @e2e dashboard-kiosk-mode::a-widget-for-everyone-keeps-its-content
+test('a widget that needs a login shows its sign-in state under its own heading', async ({ browser }) => {
+	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
+	try {
+		const player = await screen.newPage()
+		await player.goto(`${APP}/kiosk/${token}`)
+		const mail = player.locator('.public-share-view__cell').filter({ hasText: 'Ongelezen mail' })
+		await expect(mail).toHaveCount(1, { timeout: 30_000 })
+		await expect(mail.getByRole('heading', { name: 'Ongelezen mail' })).toBeVisible()
+		const state = mail.getByTestId('kiosk-signin-state')
+		await expect(state).toBeVisible()
+		await expect(state).toContainText(/Meld je aan om dit te zien|Sign in to see this/)
+		await expect(mail.locator('button, form, input')).toHaveCount(0)
+
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Kantine vandaag')
+		await expect(player.getByTestId('kiosk-dashboard')).toContainText('Na de mail')
+	} finally {
+		await screen.close()
+	}
+})

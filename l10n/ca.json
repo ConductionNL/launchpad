@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Inicia la sessió per veure això",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Aquest giny mostra les dades de qui ha iniciat la sessió. En una pantalla sense sessió queda buit.",
         "Loading widgets": "S'estan carregant els ginys",
         "All widgets loaded": "Tots els ginys carregats",
         "The page could not load": "No s'ha pogut carregar la pàgina",
@@ -1460,7 +1462,6 @@
         "Then your workplace opens with one tap, like an app": "Així el vostre lloc de treball s'obre amb un toc, com una aplicació",
         "In your browser, choose Share and then Add to Home Screen.": "Al navegador, trieu Comparteix i després Afegeix a la pantalla d'inici.",
         "Not now": "Ara no",
-        "{index} of {total} · next in {seconds} s": "{index} de {total} · el següent d'aquí a {seconds} s",
         "Now showing {name}": "Ara es mostra: {name}",
         "Own look": "Aspecte propi",
         "view only": "només visualització",

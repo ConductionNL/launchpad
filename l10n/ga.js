@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Sínigh isteach chun é seo a fheiceáil",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Taispeánann an ghiuirléid seo sonraí an té atá sínithe isteach. Ar scáileán gan síniú isteach fanann sí folamh.",
     "Loading widgets" : "Giuirléidí á lódáil",
     "All widgets loaded" : "Gach giuirléid lódáilte",
     "The page could not load" : "Níorbh fhéidir an leathanach a lódáil",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "féachaint amháin",
     "you may add widgets" : "is féidir leat giuirléidí a chur leis",
     "Own look" : "Cuma féin",
-    "{index} of {total} · next in {seconds} s" : "{index} as {total} · an chéad cheann eile i gceann {seconds} s",
     "Now showing {name}" : "Á thaispeáint anois: {name}",
     "Put LaunchPad on your home screen" : "Cuir LaunchPad ar do scáileán baile",
     "Then your workplace opens with one tap, like an app" : "Ansin osclaíonn d'ionad oibre le tapáil amháin, díreach cosúil le haip",

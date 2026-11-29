@@ -16,42 +16,31 @@
 			v-else-if="current"
 			class="kiosk-player__dashboard"
 			data-testid="kiosk-dashboard">
-			<!-- Board LpKiosk: a band in the house colour with the emblem, the
-			     dashboard's name and the time, over the cards. -->
-			<header class="kiosk-player__band">
-				<img
-					v-if="emblem"
-					class="kiosk-player__emblem"
-					:src="emblem"
-					alt="" />
-				<h1 class="kiosk-player__title">
-					{{ current.dashboard?.name || current.dashboard?.title || '' }}
-				</h1>
-				<p class="kiosk-player__clock" data-testid="kiosk-clock">
-					<span class="kiosk-player__time">{{ clockTime }}</span>
-					<span class="kiosk-player__date">{{ clockDate }}</span>
-				</p>
-			</header>
+			<!-- REQ-KIOSK-001: the dashboard page itself, without the Nextcloud
+			     top bar and without a bar of the screen's own (board LpKiosk). -->
+			<DashboardPageHeader
+				v-if="!hasGroundHeader"
+				:dashboard="current.dashboard || {}"
+				source="" />
 			<PublicDashboardGrid
 				class="kiosk-player__grid"
 				:placements="current.placements || []"
-				:readWidget="readWidget" />
-			<!-- REQ-KIOSKUI-003: where the playlist is, as text, not a control;
-			     hidden from screen readers, which hear the change below. -->
-			<p
-				v-if="positionText"
-				class="kiosk-player__position"
+				:readWidget="readWidget"
+				screen />
+			<!-- REQ-KIOSKUI-003: one quiet dot per dashboard, no text, not a
+			     control; screen readers hear the change below. -->
+			<span
+				v-if="entries.length > 1"
+				class="kiosk-player__dots"
 				aria-hidden="true"
-				data-testid="kiosk-position">
-				<span class="kiosk-player__dots">
-					<span
-						v-for="(entry, i) in entries"
-						:key="i"
-						class="kiosk-player__dot"
-						:class="{ 'kiosk-player__dot--current': i === index }" />
-				</span>
-				{{ positionText }}
-			</p>
+				data-testid="kiosk-dots">
+				<span
+					v-for="(entry, i) in entries"
+					:key="i"
+					class="kiosk-player__dot"
+					:class="{ 'kiosk-player__dot--current': i === index }"
+					data-testid="kiosk-dot" />
+			</span>
 			<p
 				class="kiosk-player__announce"
 				aria-live="polite"
@@ -61,7 +50,7 @@
 			<p
 				v-if="offline"
 				class="kiosk-player__reconnect"
-				:class="{ 'kiosk-player__reconnect--above': positionText !== '' }"
+				:class="{ 'kiosk-player__reconnect--above': entries.length > 1 }"
 				role="status"
 				data-testid="kiosk-reconnecting">
 				{{ t('launchpad', 'Reconnecting…') }}
@@ -78,21 +67,10 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import PublicDashboardGrid from '../components/PublicDashboardGrid.vue'
+import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
 import { REQUIRED_TEXT_PROP } from '../constants/propDefinitions.js'
 import { kioskWidgetReader } from '../services/publicWidgetClient.js'
-import { houseEmblem } from '../utils/houseEmblem.js'
 import { hideCursorWhenIdle } from '../utils/kioskMode.js'
-
-/**
- * The locale Nextcloud renders the page in (`<html data-locale>`), for the
- * band's clock; undefined lets the browser choose.
- *
- * @return {string|undefined}
- */
-function pageLocale() {
-	const locale = document.documentElement?.dataset?.locale || ''
-	return locale === '' ? undefined : locale.replace('_', '-')
-}
 
 /** A network failure is retried this soon, whatever the refresh interval. */
 const RETRY_MS = 30 * 1000
@@ -123,6 +101,7 @@ export default {
 	name: 'KioskPlayerView',
 
 	components: {
+		DashboardPageHeader,
 		PublicDashboardGrid,
 	},
 
@@ -148,13 +127,7 @@ export default {
 			prefetched: null,
 			advancing: false,
 			stopCursor: null,
-			shownAt: 0,
-			dwellMs: 0,
-			nowMs: Date.now(),
-			tickTimer: null,
 			announcement: '',
-			clockMs: Date.now(),
-			clockTimer: null,
 		}
 	},
 
@@ -170,32 +143,6 @@ export default {
 		},
 
 		/**
-		 * The emblem of the house style, else Nextcloud's logo.
-		 *
-		 * @return {string} The image address, or ''.
-		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
-		 */
-		emblem() {
-			return houseEmblem()
-		},
-
-		/**
-		 * @return {string} The time in the band, hours and minutes.
-		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
-		 */
-		clockTime() {
-			return new Date(this.clockMs).toLocaleTimeString(pageLocale(), { hour: '2-digit', minute: '2-digit' })
-		},
-
-		/**
-		 * @return {string} The date in the band, weekday, day and month.
-		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
-		 */
-		clockDate() {
-			return new Date(this.clockMs).toLocaleDateString(pageLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
-		},
-
-		/**
 		 * @return {object|null} The entry on screen now.
 		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 		 */
@@ -204,40 +151,16 @@ export default {
 		},
 
 		/**
-		 * The position line: "2 of 4 · next in 18 s", or '' for a playlist
-		 * of one dashboard or none.
+		 * Whether the dashboard opens with a greeting row on the page ground,
+		 * which takes the place of the page header, as on the dashboard page.
 		 *
-		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-24-kiosk-position-indicator/specs/dashboard-kiosk-mode/spec.md#requirement-the-kiosk-screen-shows-where-the-playlist-is-req-kioskui-003
+		 * @return {boolean}
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
 		 */
-		positionText() {
-			if (this.entries.length <= 1 || !this.current) {
-				return ''
-			}
-			const seconds = Math.max(0, Math.ceil((this.shownAt + this.dwellMs - this.nowMs) / 1000))
-			return t('launchpad', '{index} of {total} · next in {seconds} s', {
-				index: this.index + 1,
-				total: this.entries.length,
-				seconds,
-			})
-		},
-	},
-
-	watch: {
-		/**
-		 * The band's clock runs while a dashboard shows.
-		 *
-		 * @param {object|null} entry The entry on screen.
-		 * @return {void}
-		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
-		 */
-		current(entry) {
-			if (entry && this.clockTimer === null) {
-				this.clockMs = Date.now()
-				this.clockTimer = setInterval(() => {
-					this.clockMs = Date.now()
-				}, 15000)
-			}
+		hasGroundHeader() {
+			return (this.current?.placements || []).some(
+				(p) => p?.widgetId === 'header' && p?.content?.ground === true,
+			)
 		},
 	},
 
@@ -256,8 +179,6 @@ export default {
 	 */
 	beforeUnmount() {
 		this.stopCursor?.()
-		clearInterval(this.tickTimer)
-		clearInterval(this.clockTimer)
 		clearTimeout(this.dwellTimer)
 		clearTimeout(this.prefetchTimer)
 		clearTimeout(this.refreshTimer)
@@ -336,14 +257,10 @@ export default {
 			clearTimeout(this.dwellTimer)
 			clearTimeout(this.prefetchTimer)
 			this.dwellTimer = null
-			this.syncTick()
 			if (this.entries.length === 0) {
 				return
 			}
 			const dwellMs = Math.max(10, Number(this.current?.dwellSeconds) || 10) * 1000
-			this.dwellMs = dwellMs
-			this.shownAt = Date.now()
-			this.nowMs = this.shownAt
 			const next = (this.index + 1) % this.entries.length
 			this.prefetchTimer = setTimeout(
 				() => this.prefetch(next),
@@ -439,24 +356,6 @@ export default {
 		},
 
 		/**
-		 * Count the seconds down only while a playlist of more than one
-		 * dashboard plays; a single dashboard or none needs no clock.
-		 *
-		 * @return {void}
-		 * @spec openspec/changes/archive/2026-11-24-kiosk-position-indicator/specs/dashboard-kiosk-mode/spec.md#requirement-the-kiosk-screen-shows-where-the-playlist-is-req-kioskui-003
-		 */
-		syncTick() {
-			if (this.entries.length > 1 && this.tickTimer === null) {
-				this.tickTimer = setInterval(() => {
-					this.nowMs = Date.now()
-				}, 1000)
-			} else if (this.entries.length <= 1 && this.tickTimer !== null) {
-				clearInterval(this.tickTimer)
-				this.tickTimer = null
-			}
-		},
-
-		/**
 		 * Tell screen readers, politely, which dashboard now shows.
 		 *
 		 * @param {object} entry The entry now on screen.
@@ -479,115 +378,29 @@ export default {
 			this.dwellTimer = null
 			this.prefetched = null
 			this.entries = []
-			this.syncTick()
 		},
 	},
 }
 </script>
 
 <style scoped>
-/* Board LpKiosk: a canteen screen at 1920 x 1080 seen from across the room. */
+/* REQ-KIOSK-001, board LpKiosk: the dashboard page on the whole screen, on the
+   page ground (REQ-SHELL-012), with no bar of its own. */
 .kiosk-player {
 	/* The whole screen, whatever frame the page puts around the app. */
 	position: fixed;
 	inset: 0;
 	z-index: 10000;
-	overflow: auto;
+	overflow: hidden;
 	min-height: 100vh;
-	background: var(--color-background-hover, var(--color-main-background));
+	background: var(--nldesign-component-content-surface-background-color, var(--color-background-hover, var(--color-main-background)));
 	color: var(--color-main-text);
 }
 
-.kiosk-player__band {
-	display: flex;
-	align-items: center;
-	gap: 24px;
-	height: 128px;
-	padding: 0 56px;
-	background: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-}
-
-.kiosk-player__emblem {
+.kiosk-player__dashboard {
 	box-sizing: border-box;
-	width: 72px;
-	height: 72px;
-	padding: 8px;
-	border-radius: 14px;
-	background: #ffffff;
-	object-fit: contain;
-}
-
-.kiosk-player__title {
-	flex: 1 1 auto;
-	margin: 0;
-	font-size: 48px !important;
-	font-weight: 700 !important;
-	line-height: 1.1;
-	color: inherit !important;
-}
-
-.kiosk-player__clock {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	margin: 0;
-	line-height: 1.1;
-}
-
-/* The house style colours every paragraph with !important; the band and the
-   pill keep their own light text. */
-.kiosk-player__clock,
-.kiosk-player__clock span {
-	color: inherit !important;
-}
-
-.kiosk-player__time {
-	font-size: 48px;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
-}
-
-.kiosk-player__date {
-	font-size: 22px;
-}
-
-.kiosk-player__grid {
-	padding: 36px 56px;
-}
-
-.kiosk-player__grid :deep(.public-share-view__grid) {
-	max-width: none;
-	gap: 28px;
-}
-
-.kiosk-player__grid :deep(.public-share-view__widget) {
-	padding: 32px 36px;
-	border: 0;
-	border-radius: 18px;
-	font-size: 22px;
-}
-
-.kiosk-player__grid :deep(.public-share-view__widget-title) {
-	margin: 0 0 24px;
-	padding-bottom: 20px;
-	border-bottom: 2px solid var(--color-border);
-	font-size: 34px !important;
-	line-height: 1.2;
-}
-
-/* Board LpKiosk: a text card reads at the screen's size like every other
-   card, with its list bullets kept. The text widget writes its font size
-   (14px by default) inline on its content; on a screen read from across the
-   room the kiosk size wins, as it does for the card titles above. */
-.kiosk-player__grid :deep(.cn-text-widget__content) {
-	font-size: inherit !important;
-	line-height: 1.45;
-}
-
-.kiosk-player__grid :deep(.cn-text-widget__content ul) {
-	padding-inline-start: 1.2em;
-	list-style: disc;
+	min-height: 100vh;
+	padding: 8px calc(var(--default-grid-baseline, 4px) * 2) 0;
 }
 
 .kiosk-player__reconnect {
@@ -612,42 +425,30 @@ export default {
 }
 
 .kiosk-player__reconnect--above {
-	inset-block-end: 72px;
+	inset-block-end: 40px;
 }
 
-/* REQ-KIOSKUI-003: a quiet pill in the corner, text and not a control; white
-   text on the dark pill keeps AA contrast whatever the dashboard draws. */
-.kiosk-player__position {
+/* REQ-KIOSKUI-003: small dots in the bottom right corner, the current one
+   darker, in a muted shade of the text colour; no strip behind them. */
+.kiosk-player__dots {
 	position: fixed;
-	inset-inline-end: 40px;
-	inset-block-end: 32px;
+	inset-inline-end: 28px;
+	inset-block-end: 16px;
 	display: flex;
-	align-items: center;
-	gap: 14px;
-	margin: 0;
-	padding: 10px 22px;
-	border-radius: 999px;
-	background: rgba(27, 28, 29, 0.82);
-	color: #ffffff !important;
-	font-size: 20px;
-	font-variant-numeric: tabular-nums;
+	gap: 6px;
 	pointer-events: none;
 }
 
-.kiosk-player__dots {
-	display: inline-flex;
-	gap: 8px;
-}
-
 .kiosk-player__dot {
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.45);
+	width: 8px;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--color-main-text);
+	opacity: 0.2;
 }
 
 .kiosk-player__dot--current {
-	background: #ffffff;
+	opacity: 0.55;
 }
 
 .kiosk-player__message {

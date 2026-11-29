@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Prijavite se, da to vidite",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Ta gradnik prikazuje podatke prijavljene osebe. Na zaslonu brez prijave ostane prazen.",
         "Loading widgets": "Nalaganje gradnikov",
         "All widgets loaded": "Vsi gradniki so naloženi",
         "The page could not load": "Strani ni bilo mogoče naložiti",
@@ -1464,7 +1466,6 @@
         "Then your workplace opens with one tap, like an app": "Vaše delovno mesto se nato odpre z enim dotikom, kot aplikacija",
         "In your browser, choose Share and then Add to Home Screen.": "V brskalniku izberite Deli in nato Dodaj na začetni zaslon.",
         "Not now": "Ne zdaj",
-        "{index} of {total} · next in {seconds} s": "{index} od {total} · naslednja čez {seconds} s",
         "Now showing {name}": "Zdaj prikazano: {name}",
         "Own look": "Lasten videz",
         "view only": "samo ogled",

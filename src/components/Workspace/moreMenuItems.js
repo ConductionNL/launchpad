@@ -243,6 +243,12 @@ export function readChrome(provided) {
 	}
 }
 
+/**
+ * The This dashboard actions a read-only dashboard keeps (REQ-SHELL-021,
+ * board LpMeerAlleenLezen): none of them changes the dashboard.
+ */
+const READ_ONLY_ACTIONS = ['copy-link', 'duplicate', 'download']
+
 /** Icons of the destinations under Settings, by menu entry id. */
 const DESTINATION_ICONS = {
 	StoreMenu: StoreOutline,
@@ -709,12 +715,6 @@ export function dashboardActionItems(options) {
 			...(destructive ? { destructive } : {}),
 		}))
 }
-
-/**
- * The This dashboard actions a read-only dashboard keeps (REQ-SHELL-021,
- * board LpMeerAlleenLezen): none of them changes the dashboard.
- */
-const READ_ONLY_ACTIONS = ['copy-link', 'duplicate', 'download']
 
 /**
  * Why the person cannot change the open dashboard (REQ-SHELL-021), from

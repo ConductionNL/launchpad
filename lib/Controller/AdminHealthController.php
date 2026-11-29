@@ -32,7 +32,7 @@ use OCP\IRequest;
 /**
  * The Health card figures, for LaunchPad administrators only.
  *
- * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
  */
 class AdminHealthController extends Controller {
 	/**
@@ -53,7 +53,7 @@ class AdminHealthController extends Controller {
 	 *
 	 * @return JSONResponse `{checkedAt, database, lastCron, feeds, storageBytes}`.
 	 *
-	 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): JSONResponse {

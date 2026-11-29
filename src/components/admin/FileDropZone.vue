@@ -104,7 +104,7 @@ export default {
 		 * Take the first chosen file.
 		 *
 		 * @param {Event} event The change event of the native input.
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		onChange(event) {
 			this.take(event.target?.files?.[0] ?? null)
@@ -114,7 +114,7 @@ export default {
 		 * Take the first dropped file.
 		 *
 		 * @param {DragEvent} event The drop event.
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		onDrop(event) {
 			this.dragging = false

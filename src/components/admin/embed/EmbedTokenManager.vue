@@ -279,7 +279,7 @@ export default {
 		 * Open the edit form of a token straight from its row.
 		 *
 		 * @param {object} token The token.
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		editToken(token) {
 			this.selected = token
@@ -291,7 +291,7 @@ export default {
 		 *
 		 * @param {object} token The token.
 		 * @return {string}
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		sitesLabel(token) {
 			return (token.hostOrigins || []).map((origin) => String(origin).replace(/^https?:\/\//, '')).join(', ')

@@ -66,7 +66,7 @@ export default {
 		 * The line under the title: checking, failed, or the check time.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		checkedLine() {
 			if (this.loading) {
@@ -82,7 +82,7 @@ export default {
 		 * The four figures, each with a label, a value in words and whether it is bad.
 		 *
 		 * @return {Array<{key: string, label: string, value: string, bad: boolean}>}
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		figures() {
 			const r = this.report
@@ -125,7 +125,7 @@ export default {
 	methods: {
 		t,
 
-		/** @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md */
+		/** @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md */
 		async load() {
 			this.loading = true
 			this.failed = false

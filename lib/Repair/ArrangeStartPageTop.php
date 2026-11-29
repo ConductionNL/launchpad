@@ -29,8 +29,8 @@ use DateTime;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\StartPageTopLayout as Layout;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
-use OCA\LaunchPad\Service\TitlePlacementService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -52,28 +52,12 @@ use Throwable;
  * tile whose new cell is taken stays where it is. Idempotent: a banner of
  * TOP_HEIGHT rows no longer matches.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) TitlePlacementService names the title widget.
+ * @SuppressWarnings(PHPMD.StaticAccess) StartPageTopLayout answers the grid questions.
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-existing-dashboards-get-the-title-widget-on-upgrade-req-ttl-008
+ * @spec openspec/changes/title-widget-holds-more/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 class ArrangeStartPageTop implements IRepairStep {
-
-	/**
-	 * The brand tiles in the order the row shows them.
-	 */
-	private const BRAND_ORDER = ['Conduction', 'Sendent', 'Nextcloud'];
-
-	/**
-	 * The banner's seeded size before the row grew.
-	 */
-	private const OLD_HEIGHT = 2;
-
-	/**
-	 * Where the weather stands on the row.
-	 */
-	private const WEATHER_COLUMN = 10;
-
 	/**
 	 * Constructor.
 	 *
@@ -138,37 +122,20 @@ class ArrangeStartPageTop implements IRepairStep {
 		}
 
 		$placements = $this->placements->findByDashboardId(dashboardId: (int) $banner->getDashboardId());
-		$row        = $this->titleBottom(placements: $placements);
+		$row        = Layout::titleBottom(placements: $placements);
 		if ($row === null
-			|| $this->grid(placement: $banner) !== [0, $row, StartPageWidgetSeeds::BANNER_WIDTH, self::OLD_HEIGHT]
+			|| Layout::grid(placement: $banner) !== [0, $row, StartPageWidgetSeeds::BANNER_WIDTH, Layout::OLD_HEIGHT]
 			|| $this->dashboards->find(id: (int) $banner->getDashboardId())->getSlug() !== StartPageWidgetSeeds::SLUG
 		) {
 			return 0;
 		}
 
-		$appsRow = $this->myAppsRow(placements: $placements);
-		$members    = [$banner];
-		$tiles   = [];
-		foreach ($placements as $placement) {
-			if ($placement->getWidgetId() === 'weather'
-				&& $this->grid(placement: $placement) === [self::WEATHER_COLUMN, $row, 2, self::OLD_HEIGHT]
-			) {
-				$members[] = $placement;
-				continue;
-			}
-
-			$order = $this->brandOrder(placement: $placement);
-			if ($order !== null && isset($tiles[$order]) === false
-				&& $this->isSeededBrandPlace(placement: $placement, row: $row, appsRow: $appsRow) === true
-			) {
-				$tiles[$order] = $placement;
-			}
-		}
-
-		ksort($tiles);
-		$now   = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$moved = $this->placeTiles(tiles: $tiles, placements: $placements, row: $row, members: $members);
-		$members  = array_merge($members, $moved);
+		$appsRow = Layout::myAppsRow(placements: $placements);
+		$members = array_merge([$banner], $this->seededWeather(placements: $placements, row: $row));
+		$tiles   = $this->seededBrandTiles(placements: $placements, row: $row, appsRow: $appsRow);
+		$moved   = $this->placeTiles(tiles: $tiles, placements: $placements, row: $row, members: $members);
+		$members = array_merge($members, $moved);
+		$now     = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$this->lowerTheRest(placements: $placements, row: $row, members: $members, now: $now);
 
 		foreach ($members as $placement) {
@@ -178,91 +145,58 @@ class ArrangeStartPageTop implements IRepairStep {
 			$this->placements->update(entity: $placement);
 		}
 
-		$this->removeEmptyWorkingTogether(placements: $placements, appsRow: $appsRow, moved: $moved);
+		if ($appsRow !== null && $moved !== []) {
+			$this->removeEmptyWorkingTogether(placements: $placements, appsRow: $appsRow, moved: $moved);
+		}
 
 		return 1;
 	}//end arrange()
 
 	/**
-	 * The row under a title widget at the top left, or null when the title
-	 * stands elsewhere (someone moved it: the page is theirs).
+	 * The weather when it still stands at its seeded place on the row.
 	 *
 	 * @param array<int, WidgetPlacement> $placements The page.
+	 * @param int                         $row        The row under the title.
 	 *
-	 * @return int|null
+	 * @return array<int, WidgetPlacement> The weather, or nothing.
 	 */
-	private function titleBottom(array $placements): ?int {
-		foreach ($placements as $placement) {
-			if ($placement->getWidgetId() === TitlePlacementService::WIDGET_ID) {
-				if ((int) $placement->getGridX() !== 0 || (int) $placement->getGridY() !== 0) {
-					return null;
-				}
+	private function seededWeather(array $placements, int $row): array {
+		$seeded = [Layout::WEATHER_COLUMN, $row, 2, Layout::OLD_HEIGHT];
 
-				return (int) $placement->getGridHeight();
+		return array_values(
+			array_filter(
+				$placements,
+				static fn (WidgetPlacement $placement): bool => $placement->getWidgetId() === 'weather'
+					&& Layout::grid(placement: $placement) === $seeded
+			)
+		);
+	}//end seededWeather()
+
+	/**
+	 * The brand tiles still where a seed or repair step put them, one per
+	 * brand, in the row's order.
+	 *
+	 * @param array<int, WidgetPlacement> $placements The page.
+	 * @param int                         $row        The row under the title.
+	 * @param int|null                    $appsRow    The row of the "My apps" heading.
+	 *
+	 * @return array<int, WidgetPlacement>
+	 */
+	private function seededBrandTiles(array $placements, int $row, ?int $appsRow): array {
+		$tiles = [];
+		foreach ($placements as $placement) {
+			$order = Layout::brandOrder(placement: $placement);
+			if ($order !== null && isset($tiles[$order]) === false
+				&& Layout::isSeededBrandPlace(placement: $placement, row: $row, appsRow: $appsRow) === true
+			) {
+				$tiles[$order] = $placement;
 			}
 		}
 
-		return null;
-	}//end titleBottom()
+		ksort($tiles);
 
-	/**
-	 * The row of the "My apps" heading (the left section heading lowest on
-	 * the page), or null when there is none.
-	 *
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 *
-	 * @return int|null
-	 */
-	private function myAppsRow(array $placements): ?int {
-		$row = null;
-		foreach ($placements as $placement) {
-			if ($placement->getWidgetId() === 'section-heading' && (int) $placement->getGridX() === 0) {
-				$row = max($row ?? 0, (int) $placement->getGridY());
-			}
-		}
-
-		return $row;
-	}//end myAppsRow()
-
-	/**
-	 * The place of a brand tile in BRAND_ORDER, or null for any other widget.
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 *
-	 * @return int|null
-	 */
-	private function brandOrder(WidgetPlacement $placement): ?int {
-		if ($placement->getWidgetId() !== 'tile') {
-			return null;
-		}
-
-		$order = array_search($placement->getTileTitle(), self::BRAND_ORDER, true);
-		if ($order === false) {
-			return null;
-		}
-
-		return $order;
-	}//end brandOrder()
-
-	/**
-	 * Whether a brand tile is still where a seed or a repair step put it:
-	 * beside the banner on its row, or under "Working together".
-	 *
-	 * @param WidgetPlacement $placement The tile.
-	 * @param int             $row       The row under the title.
-	 * @param int|null        $appsRow   The row of the "My apps" heading.
-	 *
-	 * @return bool
-	 */
-	private function isSeededBrandPlace(WidgetPlacement $placement, int $row, ?int $appsRow): bool {
-		$x = (int) $placement->getGridX();
-		$y = (int) $placement->getGridY();
-		if ($y === $row && $x >= StartPageWidgetSeeds::BANNER_WIDTH && $x < self::WEATHER_COLUMN) {
-			return true;
-		}
-
-		return $appsRow !== null && $y >= $appsRow && $x >= 6;
-	}//end isSeededBrandPlace()
+		return array_values($tiles);
+	}//end seededBrandTiles()
 
 	/**
 	 * Put the brand tiles in the columns between the banner and the weather,
@@ -272,26 +206,26 @@ class ArrangeStartPageTop implements IRepairStep {
 	 * @param array<int, WidgetPlacement> $tiles      The brand tiles, in order.
 	 * @param array<int, WidgetPlacement> $placements The page.
 	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $members       The banner and weather.
+	 * @param array<int, WidgetPlacement> $members    The banner and weather.
 	 *
 	 * @return array<int, WidgetPlacement> The tiles that moved.
 	 */
 	private function placeTiles(array $tiles, array $placements, int $row, array $members): array {
-		$free = [];
-		for ($column = StartPageWidgetSeeds::BANNER_WIDTH; $column < self::WEATHER_COLUMN; $column++) {
-			if ($this->isTaken(placements: $placements, column: $column, row: $row, except: array_merge($members, array_values($tiles))) === false) {
-				$free[] = $column;
-			}
-		}
+		$except = array_merge($members, $tiles);
+		$free   = array_values(
+			array_filter(
+				range(StartPageWidgetSeeds::BANNER_WIDTH, Layout::WEATHER_COLUMN - 1),
+				static fn (int $column): bool => Layout::isTaken(placements: $placements, column: $column, row: $row, except: $except) === false
+			)
+		);
 
 		$moved = [];
-		foreach ($tiles as $tile) {
-			$column = array_shift($free);
-			if ($column === null) {
+		foreach ($tiles as $index => $tile) {
+			if (isset($free[$index]) === false) {
 				break;
 			}
 
-			$tile->setGridX($column);
+			$tile->setGridX($free[$index]);
 			$tile->setGridWidth(1);
 			$tile->setContentArray(content: array_merge($tile->getContentArray(), ['iconOnly' => true]));
 			$moved[] = $tile;
@@ -301,48 +235,19 @@ class ArrangeStartPageTop implements IRepairStep {
 	}//end placeTiles()
 
 	/**
-	 * Whether another widget covers a cell of the row (what stands lower
-	 * moves down with the rest).
-	 *
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int                         $column     The column.
-	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $except     The widgets that move into the row.
-	 *
-	 * @return bool
-	 */
-	private function isTaken(array $placements, int $column, int $row, array $except): bool {
-		foreach ($placements as $placement) {
-			if (in_array($placement, $except, true) === true) {
-				continue;
-			}
-
-			$x = (int) $placement->getGridX();
-			$y = (int) $placement->getGridY();
-			if ($column >= $x && $column < $x + (int) $placement->getGridWidth()
-				&& $y < $row + self::OLD_HEIGHT && $row < $y + (int) $placement->getGridHeight()
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isTaken()
-
-	/**
 	 * Move every widget below the row down by the rows the row grows.
 	 *
 	 * @param array<int, WidgetPlacement> $placements The page.
 	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $members       The widgets of the row.
+	 * @param array<int, WidgetPlacement> $members    The widgets of the row.
 	 * @param string                      $now        The time stamp.
 	 *
 	 * @return void
 	 */
 	private function lowerTheRest(array $placements, int $row, array $members, string $now): void {
-		$grow = StartPageWidgetSeeds::TOP_HEIGHT - self::OLD_HEIGHT;
+		$grow = StartPageWidgetSeeds::TOP_HEIGHT - Layout::OLD_HEIGHT;
 		foreach ($placements as $placement) {
-			if (in_array($placement, $members, true) === true || (int) $placement->getGridY() < $row + self::OLD_HEIGHT) {
+			if (in_array($placement, $members, true) === true || (int) $placement->getGridY() < $row + Layout::OLD_HEIGHT) {
 				continue;
 			}
 
@@ -353,56 +258,34 @@ class ArrangeStartPageTop implements IRepairStep {
 	}//end lowerTheRest()
 
 	/**
-	 * Remove the "Working together" heading (right of "My apps" on its row)
-	 * when a tile moved out from under it and nothing is left there.
+	 * Remove the "Working together" heading (a section heading over the right
+	 * half) when nothing is left under it after the tiles moved out.
 	 *
 	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int|null                    $appsRow    The row of "My apps" before lowering.
+	 * @param int                         $appsRow    The row of "My apps" before lowering.
 	 * @param array<int, WidgetPlacement> $moved      The tiles that moved.
 	 *
 	 * @return void
 	 */
-	private function removeEmptyWorkingTogether(array $placements, ?int $appsRow, array $moved): void {
-		if ($appsRow === null || $moved === []) {
-			return;
-		}
-
-		$heading = null;
-		$left    = 0;
-		foreach ($placements as $placement) {
-			if (in_array($placement, $moved, true) === true) {
+	private function removeEmptyWorkingTogether(array $placements, int $appsRow, array $moved): void {
+		$headings = [];
+		$under    = 0;
+		$rest     = array_filter($placements, static fn (WidgetPlacement $placement): bool => in_array($placement, $moved, true) === false);
+		foreach ($rest as $placement) {
+			$heading = $placement->getWidgetId() === 'section-heading'
+				&& Layout::grid(placement: $placement)[0] === Layout::RIGHT_HALF
+				&& Layout::grid(placement: $placement)[2] === Layout::RIGHT_HALF;
+			if ($heading === true) {
+				$headings[] = $placement;
 				continue;
 			}
 
-			$x = (int) $placement->getGridX();
-			if ($placement->getWidgetId() === 'section-heading' && $x === 6 && (int) $placement->getGridWidth() === 6) {
-				$heading = $placement;
-				continue;
-			}
-
-			if ($x >= 6 && (int) $placement->getGridY() > $appsRow) {
-				$left++;
-			}
+			[$column, $top] = Layout::grid(placement: $placement);
+			$under         += (int) ($column >= Layout::RIGHT_HALF && $top > $appsRow);
 		}
 
-		if ($heading !== null && $left === 0) {
-			$this->placements->delete(entity: $heading);
+		if ($under === 0) {
+			array_map(fn (WidgetPlacement $heading) => $this->placements->delete(entity: $heading), $headings);
 		}
 	}//end removeEmptyWorkingTogether()
-
-	/**
-	 * A placement's grid as [x, y, w, h].
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 *
-	 * @return array{0: int, 1: int, 2: int, 3: int}
-	 */
-	private function grid(WidgetPlacement $placement): array {
-		return [
-			(int) $placement->getGridX(),
-			(int) $placement->getGridY(),
-			(int) $placement->getGridWidth(),
-			(int) $placement->getGridHeight(),
-		];
-	}//end grid()
 }//end class

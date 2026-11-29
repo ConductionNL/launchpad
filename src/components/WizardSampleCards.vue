@@ -14,7 +14,8 @@
 			{{ loadError }}
 		</p>
 		<ul class="wizard-samples__grid">
-			<li v-for="sample in samples"
+			<li
+v-for="sample in samples"
 				:key="sample.id"
 				class="wizard-samples__card"
 				:class="{ 'wizard-samples__card--loaded': sample.isInstalled }"
@@ -28,13 +29,15 @@
 				<p class="wizard-samples__count" data-test="wizard-sample-count">
 					{{ countLine(sample) }}
 				</p>
-				<span v-if="sample.isInstalled"
+				<span
+v-if="sample.isInstalled"
 					class="wizard-samples__pill"
 					data-test="wizard-sample-loaded">
 					<Check :size="14" />
 					{{ t('launchpad', 'Loaded') }}
 				</span>
-				<NcButton v-else
+				<NcButton
+v-else
 					variant="secondary"
 					:disabled="busy[sample.id] === true"
 					:aria-busy="busy[sample.id] === true ? 'true' : 'false'"
@@ -42,7 +45,8 @@
 					@click="load(sample)">
 					{{ busy[sample.id] === true ? t('launchpad', 'Loading…') : t('launchpad', 'Load') }}
 				</NcButton>
-				<p v-if="errors[sample.id]"
+				<p
+v-if="errors[sample.id]"
 					class="wizard-samples__error"
 					role="alert"
 					data-test="wizard-sample-error">

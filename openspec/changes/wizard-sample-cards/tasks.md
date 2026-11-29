@@ -7,5 +7,5 @@ Do not build before this change is merged (Ruben reviews the spec first; coordin
 - [x] `SetupWizardModal.vue` step 3: intro line and sample cards per REQ-WIZ-005 (Load / busy / Loaded pill / error on the card), in its own component under `src/components/`; drop `AdminDemoData` and `demoChoice` from the wizard and the install on Next
 - [x] Translations (en, nl and every shipped locale) for the intro line, Load, Loaded and the count line (plural forms)
 - [x] Vitest: the cards render from the list, Load installs and shows Loaded, a failure stays on its card, Next installs nothing (`src/modals/__tests__/SetupWizardModal.spec.js` and the new component's spec)
-- [ ] Playwright `tests/e2e/setup-wizard.spec.ts`: step 3 cards, Load then Loaded, Back keeps Loaded, Next installs nothing
+- [ ] Playwright `tests/e2e/setup-wizard.spec.ts`: step 3 cards, Load then Loaded, Back keeps Loaded, Next installs nothing (written, runs live below)
 - [ ] Live check against board LpInstellen (pixel pass of step 3) and the speed rule

@@ -28,12 +28,14 @@ const ncButtonStub = {
 	template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 }
 
-const rows = () => [
+function rows () {
+  return [
 	{ id: 'zuiddrecht-intranet', name: 'Municipal intranet', description: 'News', wizardSample: true, dashboardCount: 1, widgetCount: 6, isInstalled: true },
 	{ id: 'zuiddrecht-kcc', name: 'KCC', description: 'The queue', wizardSample: true, dashboardCount: 4, widgetCount: 31, isInstalled: false },
 	{ id: 'zuiddrecht-management', name: 'Management', description: 'Figures', wizardSample: true, dashboardCount: 1, widgetCount: 11, isInstalled: false },
 	{ id: 'de-bron', name: 'De Bron', description: '', wizardSample: false, dashboardCount: 1, widgetCount: 4, isInstalled: false },
 ]
+}
 
 async function flush() {
 	await new Promise((resolve) => setTimeout(resolve, 0))

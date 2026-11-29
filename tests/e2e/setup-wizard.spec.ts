@@ -79,10 +79,12 @@
  *   @e2e setup-wizard::step-2-embeds-existing-group-priority-order-admin-component
  *   @e2e setup-wizard::group-order-choice-persists-immediately
  *   @e2e setup-wizard::step-2-allows-drag-and-drop-reordering-existing-ui-behavior
- *   @e2e setup-wizard::step-3-embeds-demo-data-showcases-admin-component
- *   @e2e setup-wizard::demo-data-installation-is-optional
- *   @e2e setup-wizard::checked-demos-are-installed-on-next
- *   @e2e setup-wizard::demo-selection-is-persisted
+ *   @e2e setup-wizard::the-card-shows-what-the-board-draws
+ *   @e2e setup-wizard::step-3-shows-the-sample-cards-as-drawn
+ *   @e2e setup-wizard::load-installs-the-sample-at-once
+ *   @e2e setup-wizard::a-failed-load-says-so-on-its-card
+ *   @e2e setup-wizard::an-installed-sample-shows-loaded-when-the-step-opens
+ *   @e2e setup-wizard::next-and-skip-step-install-nothing
  *   @e2e setup-wizard::step-4-shows-group-selector-for-admin-role
  *   @e2e setup-wizard::admin-can-select-one-group-for-dashboard-admin-role
  *   @e2e setup-wizard::step-4-is-skippable
@@ -156,7 +158,15 @@ type WizardState = {
 	stepStatuses: Record<string, string>
 }
 
-type Showcase = { id: string; name: string; isInstalled: boolean }
+type Showcase = {
+	id: string
+	name: string
+	description: string
+	dashboardCount: number
+	widgetCount: number
+	wizardSample: boolean
+	isInstalled: boolean
+}
 type RoleRow = {
 	id: number
 	groupId?: string | null
@@ -439,6 +449,39 @@ async function uninstallNewShowcases(before: Showcase[]): Promise<void> {
 			await admin.delete(`${SHOWCASES_API}/${encodeURIComponent(showcase.id)}`)
 		}
 	}
+}
+
+/**
+ * The wizard samples (REQ-DEMO-012), in the list endpoint's order.
+ *
+ * @param showcases the showcase list.
+ * @return the samples.
+ */
+function samplesOf(showcases: Showcase[]): Showcase[] {
+	return showcases.filter((s) => s.wizardSample)
+}
+
+/**
+ * A wizard sample that is not installed yet.
+ *
+ * @param showcases the showcase list.
+ * @return the first sample not installed.
+ */
+function oneUnloadedSample(showcases: Showcase[]): Showcase {
+	const free = samplesOf(showcases).filter((s) => !s.isInstalled)
+	expect(free.length, 'a wizard sample that is not installed yet').toBeGreaterThan(0)
+	return free[0]
+}
+
+/**
+ * A sample's card on Step 3.
+ *
+ * @param root the wizard root.
+ * @param sample the sample.
+ * @return its card.
+ */
+function sampleCard(root: Locator, sample: Showcase): Locator {
+	return root.locator(`[data-test="wizard-sample-${sample.id}"]`)
 }
 
 /**
@@ -794,17 +837,12 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		expect((await saved).status()).toBe(200)
 		expect(await readGroupOrder()).toEqual([GROUP_A, GROUP_B])
 
-		// Step 3 shows the stored demo-data state: an installed demo is checked.
+		// Step 3 shows the stored sample state: an installed sample is Loaded.
 		await goToStep(root, 3)
-		for (const showcase of await readJson<Showcase[]>(SHOWCASES_API)) {
-			const card = root.locator(`[data-test="showcase-card-${showcase.id}"]`)
+		for (const sample of samplesOf(await readJson<Showcase[]>(SHOWCASES_API))) {
+			const card = sampleCard(root, sample)
 			await expect(card).toBeVisible()
-			const box = card.getByRole('checkbox')
-			if (showcase.isInstalled) {
-				await expect(box).toBeChecked()
-			} else {
-				await expect(box).not.toBeChecked()
-			}
+			await expect(card.locator('[data-test="wizard-sample-loaded"]')).toHaveCount(sample.isInstalled ? 1 : 0)
 		}
 	})
 
@@ -999,10 +1037,10 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const showcasesBefore = await readJson<Showcase[]>(SHOWCASES_API)
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 3)
-		const panel = root.locator('[data-test="demo-data-panel"]')
+		const panel = root.locator('[data-test="wizard-samples-step"]')
 		await expect(panel).toBeVisible()
 		const cardsBefore = await panel
-			.locator('[data-test^="showcase-card-"]')
+			.locator('li[data-test^="wizard-sample-"]')
 			.evaluateAll((cards) => cards.map((c) => c.textContent?.trim() ?? ''))
 
 		const writes = await writesDuring(page, async () => {
@@ -1013,12 +1051,12 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 		await root.locator('[data-test="setup-wizard-next"]').click()
 		await expectStep(root, 3)
-		await expect(panel.locator('[data-test^="showcase-card-"]')).toHaveCount(
+		await expect(panel.locator('li[data-test^="wizard-sample-"]')).toHaveCount(
 			cardsBefore.length,
 		)
 		expect(
 			await panel
-				.locator('[data-test^="showcase-card-"]')
+				.locator('li[data-test^="wizard-sample-"]')
 				.evaluateAll((cards) =>
 					cards.map((c) => c.textContent?.trim() ?? ''),
 				),
@@ -1026,24 +1064,47 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		expect(await readJson<Showcase[]>(SHOWCASES_API)).toEqual(showcasesBefore)
 	})
 
-	test('Step 3 embeds the demo showcases with a checkbox each', async ({
-		page,
-	}) => {
-		// @e2e setup-wizard::step-3-embeds-demo-data-showcases-admin-component
+	test('Step 3 shows the sample cards as drawn', async ({ page }) => {
+		// @e2e setup-wizard::step-3-shows-the-sample-cards-as-drawn
+		// @e2e setup-wizard::the-card-shows-what-the-board-draws
+		const samples = samplesOf(await readJson<Showcase[]>(SHOWCASES_API))
+		expect(samples.map((s) => s.id)).toEqual([
+			'zuiddrecht-intranet',
+			'zuiddrecht-kcc',
+			'zuiddrecht-management',
+		])
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 3)
-		await expect(root.locator('[data-test="demo-data-panel"]')).toBeVisible()
-		const showcases = await readJson<Showcase[]>(SHOWCASES_API)
-		expect(showcases.length).toBeGreaterThan(0)
-		for (const showcase of showcases) {
-			const card = root.locator(`[data-test="showcase-card-${showcase.id}"]`)
-			await expect(card).toBeVisible()
-			await expect(card.getByRole('checkbox')).toHaveCount(1)
+		const step = root.locator('[data-test="wizard-samples-step"]')
+		await expect(step).toContainText(
+			'Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.',
+		)
+		await expect(step.locator('li[data-test^="wizard-sample-"]')).toHaveCount(samples.length)
+		expect(
+			await step.locator('li[data-test^="wizard-sample-"]').evaluateAll(
+				(cards) => cards.map((c) => c.getAttribute('data-test')),
+			),
+		).toEqual(samples.map((s) => `wizard-sample-${s.id}`))
+		for (const sample of samples) {
+			const card = sampleCard(root, sample)
+			await expect(card).toContainText(sample.name)
+			await expect(card).toContainText(sample.description)
+			await expect(card.locator('[data-test="wizard-sample-count"]')).toHaveText(
+				new RegExp(`^${sample.dashboardCount} dashboards? · ${sample.widgetCount} widgets?$`),
+			)
+			expect((await card.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(190)
+			if (sample.isInstalled) {
+				await expect(card).toHaveClass(/wizard-samples__card--loaded/)
+				await expect(card.locator('[data-test="wizard-sample-loaded"]')).toHaveText('Loaded')
+			} else {
+				await expect(card.locator('[data-test="wizard-sample-load"]')).toBeVisible()
+			}
 		}
+		await expect(step.getByRole('checkbox')).toHaveCount(0)
 	})
 
-	test('Step 3 can be passed with nothing installed', async ({ page }) => {
-		// @e2e setup-wizard::demo-data-installation-is-optional
+	test('Next and Skip step on Step 3 install nothing', async ({ page }) => {
+		// @e2e setup-wizard::next-and-skip-step-install-nothing
 		const before = await readJson<Showcase[]>(SHOWCASES_API)
 		const root = await openWizard(page, 'rerun')
 		await goToStep(root, 3)
@@ -1051,27 +1112,73 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const writes = await writesDuring(page, async () => {
 			await root.locator('[data-test="setup-wizard-next"]').click()
 			await expectStep(root, 4)
+			await root.locator('[data-test="setup-wizard-back"]').click()
+			await expectStep(root, 3)
+			await root.locator('[data-test="setup-wizard-skip"]').click()
+			await expectStep(root, 4)
 		})
 		expect(writes.filter((w) => w.includes('/demo-showcases'))).toEqual([])
 		expect(await readJson<Showcase[]>(SHOWCASES_API)).toEqual(before)
 	})
 
-	/**
-	 * Two showcases not installed yet, for the demo-checkbox scenarios. The
-	 * scenarios' "Engineering Demo" and "Sales Demo" are examples; any two
-	 * shipped showcases stand in for them.
-	 *
-	 * @param showcases the current showcase list.
-	 * @return the first two that are not installed.
-	 */
-	function twoUninstalled(showcases: Showcase[]): Showcase[] {
-		const free = showcases.filter((s) => !s.isInstalled)
-		expect(
-			free.length,
-			'two showcases that are not installed yet',
-		).toBeGreaterThanOrEqual(2)
-		return free.slice(0, 2)
-	}
+	test('Load installs the sample at once, and Back keeps it Loaded', async ({
+		page,
+	}) => {
+		// @e2e setup-wizard::load-installs-the-sample-at-once
+		// @e2e setup-wizard::an-installed-sample-shows-loaded-when-the-step-opens
+		const before = await readJson<Showcase[]>(SHOWCASES_API)
+		const sample = oneUnloadedSample(before)
+		try {
+			const root = await openWizard(page, 'rerun')
+			await goToStep(root, 3)
+			const card = sampleCard(root, sample)
+			const installed = page.waitForResponse(
+				(r) => r.request().method() === 'POST'
+					&& r.url().includes(`/demo-showcases/${sample.id}/install`),
+			)
+			await card.locator('[data-test="wizard-sample-load"]').click()
+			expect((await installed).status()).toBe(201)
+			await expect(card.locator('[data-test="wizard-sample-loaded"]')).toBeVisible({ timeout: 60_000 })
+			await expect(card).toHaveClass(/wizard-samples__card--loaded/)
+			await expectStep(root, 3)
+			expect(
+				(await readJson<Showcase[]>(SHOWCASES_API)).find((s) => s.id === sample.id)?.isInstalled,
+			).toBe(true)
+
+			const writes = await writesDuring(page, async () => {
+				await root.locator('[data-test="setup-wizard-back"]').click()
+				await expectStep(root, 2)
+				await root.locator('[data-test="setup-wizard-next"]').click()
+				await expectStep(root, 3)
+			})
+			await expect(sampleCard(root, sample).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
+			expect(writes.filter((w) => w.endsWith('/install'))).toEqual([])
+		} finally {
+			await uninstallNewShowcases(before)
+		}
+	})
+
+	test('a failed load says so on its card and leaves the others', async ({
+		page,
+	}) => {
+		// @e2e setup-wizard::a-failed-load-says-so-on-its-card
+		const before = await readJson<Showcase[]>(SHOWCASES_API)
+		const sample = oneUnloadedSample(before)
+		await page.route(`**/demo-showcases/${sample.id}/install**`, (route) =>
+			route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"failed"}' }),
+		)
+		const root = await openWizard(page, 'rerun')
+		await goToStep(root, 3)
+		const card = sampleCard(root, sample)
+		await card.locator('[data-test="wizard-sample-load"]').click()
+		await expect(card.locator('[data-test="wizard-sample-error"]')).toBeVisible()
+		await expect(card.locator('[data-test="wizard-sample-load"]')).toBeVisible()
+		for (const other of samplesOf(before).filter((s) => s.id !== sample.id)) {
+			await expect(sampleCard(root, other).locator('[data-test="wizard-sample-error"]')).toHaveCount(0)
+		}
+		await expectStep(root, 3)
+		expect(await readJson<Showcase[]>(SHOWCASES_API)).toEqual(before)
+	})
 
 	/**
 	 * A group in the Step 4 picker, by its exact text. The select splits a
@@ -1087,80 +1194,11 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		return page.getByRole('option').filter({ hasText: exact })
 	}
 
-	/**
-	 * The checkbox on a showcase's card in Step 3.
-	 *
-	 * @param root the wizard root.
-	 * @param showcase the showcase.
-	 * @return its checkbox.
-	 */
-	function demoCheckbox(root: Locator, showcase: Showcase): Locator {
-		return root
-			.locator(`[data-test="showcase-card-${showcase.id}"]`)
-			.getByRole('checkbox')
-	}
-
-	test('checked demos are installed on Next', async ({ page }) => {
-		// @e2e setup-wizard::checked-demos-are-installed-on-next
-		const before = await readJson<Showcase[]>(SHOWCASES_API)
-		const picked = twoUninstalled(before)
-		try {
-			const root = await openWizard(page, 'rerun')
-			await goToStep(root, 3)
-			for (const showcase of picked) {
-				await demoCheckbox(root, showcase).check({ force: true })
-			}
-			// Checking alone installs nothing; Next does.
-			expect(
-				(await readJson<Showcase[]>(SHOWCASES_API))
-					.filter((s) => s.isInstalled)
-					.map((s) => s.id),
-			).toEqual(before.filter((s) => s.isInstalled).map((s) => s.id))
-
-			await root.locator('[data-test="setup-wizard-next"]').click()
-			await expectStep(root, 4)
-			await expect
-				.poll(
-					async () =>
-						(await readJson<Showcase[]>(SHOWCASES_API))
-							.filter((s) => picked.some((p) => p.id === s.id))
-							.every((s) => s.isInstalled),
-					{ timeout: 60_000 },
-				)
-				.toBe(true)
-		} finally {
-			await uninstallNewShowcases(before)
-		}
-	})
-
-	test('the demo selection survives Back without a second install', async ({
-		page,
-	}) => {
-		// @e2e setup-wizard::demo-selection-is-persisted
-		const before = await readJson<Showcase[]>(SHOWCASES_API)
-		const [first] = twoUninstalled(before)
-		try {
-			const root = await openWizard(page, 'rerun')
-			await goToStep(root, 3)
-			await demoCheckbox(root, first).check({ force: true })
-			await root.locator('[data-test="setup-wizard-next"]').click()
-			await expectStep(root, 4)
-			const writes = await writesDuring(page, async () => {
-				await root.locator('[data-test="setup-wizard-back"]').click()
-				await expectStep(root, 3)
-			})
-			await expect(demoCheckbox(root, first)).toBeChecked()
-			expect(writes.filter((w) => w.endsWith('/install'))).toEqual([])
-		} finally {
-			await uninstallNewShowcases(before)
-		}
-	})
-
 	test('a re-run does not re-install an installed demo', async ({ page }) => {
 		// @e2e setup-wizard::re-running-does-not-re-install-demo-packages
 		const before = await readJson<Showcase[]>(SHOWCASES_API)
 		const installed =
-			before.find((s) => s.isInstalled) ?? twoUninstalled(before)[0]
+			samplesOf(before).find((s) => s.isInstalled) ?? oneUnloadedSample(before)
 		try {
 			if (!installed.isInstalled) {
 				const install = await admin.post(
@@ -1172,7 +1210,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 
 			const root = await openWizard(page, 'rerun')
 			await goToStep(root, 3)
-			await demoCheckbox(root, installed).uncheck({ force: true })
+			await expect(sampleCard(root, installed).locator('[data-test="wizard-sample-loaded"]')).toBeVisible()
 			const writes = await writesDuring(page, async () => {
 				await root.locator('[data-test="setup-wizard-next"]').click()
 				await expectStep(root, 4)

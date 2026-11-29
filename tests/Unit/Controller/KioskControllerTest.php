@@ -26,8 +26,10 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\KioskController;
 use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Exception\PlaylistNotFoundException;
+use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareContext;
+use InvalidArgumentException;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -161,6 +163,67 @@ class KioskControllerTest extends TestCase {
 		);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
+
+	// -------------------------------------------------------------------------
+	// transition and titles (kiosk-playlist-transitions task 1)
+	// -------------------------------------------------------------------------
+
+	/**
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
+	 */
+	public function testCreateAndUpdateHandTheTransitionToTheService(): void {
+		$drafts = [];
+		$this->kioskService->method('createPlaylist')->willReturnCallback(
+			function (KioskPlaylistDraft $draft) use (&$drafts) {
+				$drafts[] = $draft->transition;
+				return $this->playlist();
+			}
+		);
+		$this->kioskService->method('updatePlaylist')->willReturnCallback(
+			function (int $id, KioskPlaylistDraft $draft) use (&$drafts) {
+				$drafts[] = $draft->transition;
+				return $this->playlist();
+			}
+		);
+		$this->kioskService->method('playlistPayload')->willReturn(['transition' => 'build']);
+
+		$created = $this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300, transition: 'build');
+		$this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300);
+		$this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300, transition: 'instant');
+
+		$this->assertSame(['build', null, 'instant'], $drafts);
+		$this->assertSame(['transition' => 'build'], $created->getData());
+	}
+
+	/**
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
+	 */
+	public function testAnUnknownTransitionIsA400NamingIt(): void {
+		$refusal = new InvalidArgumentException('transition must be one of: instant, fade, scroll, build');
+		$this->kioskService->method('createPlaylist')->willThrowException($refusal);
+		$this->kioskService->method('updatePlaylist')->willThrowException($refusal);
+
+		$created = $this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300, transition: 'wipe');
+		$updated = $this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300, transition: 'wipe');
+
+		foreach ([$created, $updated] as $response) {
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			$this->assertStringContainsString('transition', $response->getData()['error']);
+		}
+	}
+
+	/**
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
+	 */
+	public function testTheListAnswersEachPlaylistWithItsTitles(): void {
+		$this->kioskService->method('listPlaylists')->willReturn([$this->playlist(), $this->playlist()]);
+		$this->kioskService->method('playlistPayload')->willReturn(['entries' => [['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 45, 'title' => 'Vandaag']]]);
+
+		$data = $this->makeController()->index()->getData();
+
+		$this->assertCount(2, $data);
+		$this->assertSame('Vandaag', $data[1]['entries'][0]['title']);
 	}
 
 	// -------------------------------------------------------------------------

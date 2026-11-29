@@ -53,7 +53,6 @@ import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
 import { handOverOffTheWorkspace, holdMountWhileShellShows, workspacePageIds } from './utils/firstPaintHandover.js'
-import { mountHeaderSearch } from './utils/headerSearchMount.js'
 import { loadInitialState } from './utils/loadInitialState.js'
 import { logger } from './utils/logger.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
@@ -277,11 +276,5 @@ app.provide('manifestLoading', manifestLoading)
 // is laid out but hidden; the grid's first layout hands over (Views.vue).
 holdMountWhileShellShows()
 app.mount('#workspace-vue')
-
-// header-search-dropdown REQ-SRCH-013: the top bar's search field shows its
-// results under the field on LaunchPad pages, with the first search shortcut
-// as the tip.
-// @spec openspec/changes/archive/2026-11-25-header-search-dropdown/specs/nc-unified-search-integration/spec.md#requirement-req-srch-013-the-top-bar-search-shows-its-results-under-the-field
-mountHeaderSearch(initialState.searchShortcuts)
 
 export default app

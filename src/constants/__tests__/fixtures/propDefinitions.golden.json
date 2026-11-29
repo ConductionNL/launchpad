@@ -193,6 +193,18 @@
 		"validator": false,
 		"default": null
 	},
+	"../../components/PublicDashboardGrid.vue | pageGeometry": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/PublicDashboardGrid.vue | columns": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 12
+	},
 	"../../components/PublicNewsWidget.vue | placementId": {
 		"type": [
 			"Number",
@@ -1930,12 +1942,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../components/admin/AdminDemoData.vue | choice": {
-		"type": "Object",
-		"required": false,
-		"validator": false,
-		"default": null
 	},
 	"../../components/admin/AdminSettings.vue | tab": {
 		"type": "String",

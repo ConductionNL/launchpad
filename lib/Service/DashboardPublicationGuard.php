@@ -26,6 +26,8 @@ namespace OCA\LaunchPad\Service;
 
 use Exception;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 
 /**
@@ -38,12 +40,14 @@ class DashboardPublicationGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param IGroupManager $groupManager Answers whether the actor is an administrator.
+	 * @param IGroupManager        $groupManager Answers whether the actor is an administrator.
+	 * @param DashboardMapper|null $dashboards   Finds a dashboard by id for {@see self::mayPublishDashboard()}.
 	 *
 	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function __construct(
 		private readonly IGroupManager $groupManager,
+		private readonly ?DashboardMapper $dashboards=null,
 	) {
 	}//end __construct()
 
@@ -69,6 +73,30 @@ class DashboardPublicationGuard {
 
 		return $this->groupManager->isAdmin(userId: $actorUserId);
 	}//end mayPublish()
+
+	/**
+	 * Whether the user may publish the dashboard with this id; an unknown id may not.
+	 *
+	 * @param int    $dashboardId The dashboard.
+	 * @param string $userId      The actor.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 */
+	public function mayPublishDashboard(int $dashboardId, string $userId): bool {
+		if ($this->dashboards === null) {
+			return false;
+		}
+
+		try {
+			$dashboard = $this->dashboards->find(id: $dashboardId);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+
+		return $this->mayPublish(dashboard: $dashboard, actorUserId: $userId);
+	}//end mayPublishDashboard()
 
 	/**
 	 * Refuse an actor who may not publish, with the message the controller maps to 403.

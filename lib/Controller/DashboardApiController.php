@@ -26,6 +26,7 @@ namespace OCA\LaunchPad\Controller;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Exception\ContrastTooLowException;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Exception\DraftConflictException;
@@ -842,13 +843,21 @@ class DashboardApiController extends Controller {
 			return $this->context->responseHelper->unauthorized();
 		}
 
+		// REQ-PUB-005: Save and publish is refused as one, before anything is written.
+		$publish = $this->request->getParam(key: 'publish') === true;
+		$refusal = $this->publishRefusal(dashboardId: $dashboardId, publish: $publish);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		try {
 			$saved = $this->services->widgets->draftSave->save(
 				draft: new DashboardDraft(
 					dashboardId: $dashboardId,
 					userId: $this->context->userId,
 					gridColumns: $fields['gridColumns'],
-					placements: array_values($fields['placements'])
+					placements: array_values($fields['placements']),
+					afterVersion: $this->publishStep(publish: $publish)
 				)
 			);
 		} catch (DraftConflictException $e) {
@@ -870,7 +879,7 @@ class DashboardApiController extends Controller {
 		}//end try
 
 		$body = [
-			'dashboard'  => $saved['dashboard']->jsonSerialize(),
+			'dashboard'  => $this->payloads()->dashboardJson(dashboard: $saved['dashboard'], userId: $this->context->userId),
 			'placements' => array_map(static fn ($placement): array => $placement->jsonSerialize(), $saved['placements']),
 		];
 		$warnings = $this->cleanupRemovedFields(removed: $saved['removed'] ?? []);
@@ -880,6 +889,56 @@ class DashboardApiController extends Controller {
 
 		return $this->context->responseHelper->success(data: $body);
 	}//end saveDraft()
+
+	/**
+	 * The step a save runs after writing its version: publish it when asked
+	 * (Save and publish, already checked by the guard) or when nobody else can
+	 * see the dashboard (REQ-PUB-002, REQ-PUB-007).
+	 *
+	 * @param bool $publish Whether the save asked to publish.
+	 *
+	 * @return \Closure|null The step, or null without the publication service.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 */
+	private function publishStep(bool $publish): ?\Closure {
+		$publication = $this->services->publication;
+		$userId      = (string)$this->context->userId;
+		if ($publication === null || $userId === '') {
+			return null;
+		}
+
+		return static fn (Dashboard $dashboard, DashboardVersion $version): Dashboard => $publication->afterSave(
+			dashboard: $dashboard,
+			version: $version,
+			userId: $userId,
+			publish: $publish
+		);
+	}//end publishStep()
+
+	/**
+	 * The 403 for a Save and publish by someone who may not publish, or null
+	 * (REQ-PUB-005). Without the publication service nobody publishes through a save.
+	 *
+	 * @param int  $dashboardId The dashboard.
+	 * @param bool $publish     Whether the save asks to publish.
+	 *
+	 * @return JSONResponse|null The refusal, or null to go on.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 */
+	private function publishRefusal(int $dashboardId, bool $publish): ?JSONResponse {
+		if ($publish === false) {
+			return null;
+		}
+
+		$guard = $this->services->publication?->guard;
+		if ($guard !== null && $guard->mayPublishDashboard(dashboardId: $dashboardId, userId: (string)$this->context->userId) === true) {
+			return null;
+		}
+
+		return $this->context->responseHelper->forbidden(message: DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
+	}//end publishRefusal()
 
 	/**
 	 * Take the calculated fields of the widgets a draft Save removed off
@@ -2044,11 +2103,15 @@ class DashboardApiController extends Controller {
 			return $refusal;
 		}
 
+		if ($this->isBlank(value: $unpublishAt) === true) {
+			$unpublishAt = null;
+		}
+
 		return $this->publicationResponse(
 			operation: fn (): Dashboard => $this->services->dashboardService->publishDashboard(
 				uuid: $uuid,
 				userId: $this->context->userId,
-				unpublishAt: $this->isBlank(value: $unpublishAt) === true ? null : $unpublishAt
+				unpublishAt: $unpublishAt
 			)
 		);
 	}//end publish()
@@ -2617,7 +2680,8 @@ class DashboardApiController extends Controller {
 		return $this->access->history->versionService->saveWithVersion(
 			dashboardId: $dashboardId,
 			createdBy: $this->context->userId,
-			save: $save
+			save: $save,
+			afterVersion: $this->publishStep(publish: false)
 		);
 	}//end saveWithVersion()
 }//end class

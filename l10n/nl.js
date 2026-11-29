@@ -2,6 +2,9 @@ OC.L10N.register(
     "launchpad",
     {
     "{widget} goes here" : "{widget} komt hier",
+    "About this Launchpad installation." : "Over deze Launchpad-installatie.",
+    "Support" : "Ondersteuning",
+    "for an SLA" : "voor een SLA",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolom {column}, rij {row} · {width} breed, {height} hoog",
     "widgets below move down" : "widgets eronder schuiven omlaag",
     "nothing shifts" : "niets schuift",

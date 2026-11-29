@@ -61,8 +61,8 @@ describe('AdminSettings tabs', () => {
 			'sharing',
 			'org-navigation',
 			'kiosk',
-			'versioning-audit',
-			'operations',
+			'versions-analytics',
+			'controls',
 			'demo-data',
 			'group-dashboards',
 			'detail-fields',
@@ -77,7 +77,7 @@ describe('AdminSettings tabs', () => {
 		expect(held).toEqual([{ id: 'announcements', label: 'Announcements' }])
 		expect(AdminSettings.computed.showsVersionCard.call({ heldTabs: ['announcements'] })).toBe(false)
 		expect(AdminSettings.computed.showsVersionCard.call({ heldTabs: ['general', 'announcements'] })).toBe(true)
-		expect(source).toContain(':showVersionCard="showsVersionCard"')
+		expect(source).toContain('v-if="showsVersionCard"')
 	})
 
 	it('puts the row count on the Announcements, Templates and Roles pills (board LpBeheerAlgemeen)', () => {
@@ -134,8 +134,9 @@ describe('AdminSettings tabs', () => {
 		expect(ctx.showTab).toHaveBeenCalledWith('general')
 	})
 
-	it('keeps the open tab out of ?tab= and browser storage (the fragment is AdminRoot\'s)', () => {
-		expect(render).toContain('tabQueryKey: ""')
+	it('lets the shell keep the open tab in the fragment, not in ?tab= or browser storage (REQ-ADM-036)', () => {
+		expect(render).toContain('tabInFragment: ""')
+		expect(source).not.toContain('tabQueryKey')
 		expect(source).not.toContain('tabStorageKey')
 	})
 
@@ -145,7 +146,9 @@ describe('AdminSettings tabs', () => {
 		expect(data('nonsense')).toBe('general')
 		expect(data('embeds')).toBe('general')
 		expect(data('communities')).toBe('group-dashboards')
-		expect(data('app-catalogue')).toBe('operations')
+		expect(data('app-catalogue')).toBe('controls')
+		expect(data('operations')).toBe('controls')
+		expect(data('versioning-audit')).toBe('versions-analytics')
 		expect(data('')).toBe('general')
 	})
 
@@ -162,8 +165,8 @@ describe('AdminSettings tabs', () => {
 			const start = source.indexOf(`<template #tab-${id}>`)
 			return source.slice(start, source.indexOf('</template>', start))
 		}
-		expect(slot('operations')).toContain('data-admin-section="app-catalogue"')
-		expect(slot('operations')).toContain('<AppCatalogueTab')
+		expect(slot('controls')).toContain('data-admin-section="app-catalogue"')
+		expect(slot('controls')).toContain('<AppCatalogueTab')
 		expect(slot('group-dashboards')).toContain('data-admin-section="communities"')
 		expect(slot('group-dashboards')).toContain('<CommunitiesTab')
 		expect(source).toContain('data-admin-section="embeds"')
@@ -289,11 +292,16 @@ describe('AdminSettings tabs', () => {
 		expect(banner).toBeLessThan(templates)
 	})
 
-	it('draws the defaults as a card of General only', () => {
-		const general = source.indexOf('v-if="activeTab === \'general\'"')
+	it('draws the version card and the defaults inside General\'s own panel (D8)', () => {
+		const general = source.indexOf('<template #tab-general>')
+		const card = source.indexOf('data-testid="admin-version-card"')
 		const defaults = source.indexOf('data-testid="admin-default-settings"')
+		const templates = source.indexOf('<template #tab-templates>')
 		expect(general).toBeGreaterThan(-1)
-		expect(defaults).toBeGreaterThan(general)
+		expect(card).toBeGreaterThan(general)
+		expect(defaults).toBeGreaterThan(card)
+		expect(defaults).toBeLessThan(templates)
+		expect(source).not.toContain('v-if="activeTab === \'general\'"')
 	})
 })
 
@@ -301,7 +309,7 @@ describe('AdminSettings page header', () => {
 	it('draws in the board look of the admin shell', () => {
 		expect(source).toContain('<CnAdminSettingsShell')
 		expect(source).toContain('look="board"')
-		expect(source).toContain(':showVersionCard="showsVersionCard"')
+		expect(source).toContain(':showVersionCard="false"')
 	})
 
 	it('names the open tab in the title', () => {

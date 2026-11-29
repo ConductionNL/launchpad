@@ -60,7 +60,7 @@ async function openOperationsTab(page: Page): Promise<void> {
 		waitUntil: 'domcontentloaded',
 		timeout: 60_000,
 	})
-	await adminTab(page, 'operations').click({ timeout: 30_000 })
+	await adminTab(page, 'controls').click({ timeout: 30_000 })
 	await expect(page.locator('[data-test="import-file-input"]')).toBeVisible({
 		timeout: 20_000,
 	})

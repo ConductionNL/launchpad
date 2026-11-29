@@ -106,7 +106,7 @@ test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General'
 		await expect(general).toBeVisible({ timeout: 60_000 })
 		const expected = await cardLook(general)
 
-		await openTab(page, 'versioning-audit')
+		await openTab(page, 'versions-analytics')
 		for (const [selector, title] of ANALYTICS_CARDS) {
 			const card = page.locator(selector)
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
@@ -125,7 +125,7 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 		await expect(general).toBeVisible({ timeout: 60_000 })
 		const expected = await cardLook(general)
 
-		await openTab(page, 'operations')
+		await openTab(page, 'controls')
 		for (const [selector, title] of CONTROLS_CARDS) {
 			const card = page.locator(selector).first()
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
@@ -135,7 +135,7 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 	})
 
 	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
-		await openTab(page, 'operations')
+		await openTab(page, 'controls')
 		for (const [card, save] of [
 			['[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
 			['[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],

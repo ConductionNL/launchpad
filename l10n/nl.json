@@ -1,5 +1,8 @@
 {
     "translations": {
+        "About this Launchpad installation.": "Over deze Launchpad-installatie.",
+        "Support": "Ondersteuning",
+        "for an SLA": "voor een SLA",
         "{widget} goes here": "{widget} komt hier",
         "Column {column}, row {row} · {width} wide, {height} high": "Kolom {column}, rij {row} · {width} breed, {height} hoog",
         "widgets below move down": "widgets eronder schuiven omlaag",

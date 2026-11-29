@@ -20,6 +20,7 @@ import { BASE_URL as BASE } from './support/baseUrl.ts'
 
 const ADMIN_URL = `${BASE}/index.php/settings/admin/launchpad`
 const PERMS = `${BASE}/index.php/apps/launchpad/api/role-feature-permissions`
+const MATRIX = `${BASE}/index.php/apps/launchpad/api/admin/action-matrix`
 const SEARCH = 'input[data-testid="admin-role-widgets-search"], [data-testid="admin-role-widgets-search"] input'
 
 test.describe('Roles and permissions follows board LpBeheerRollen', () => {
@@ -81,22 +82,35 @@ test.describe('Roles and permissions follows board LpBeheerRollen', () => {
 		const allCell = row.locator('td').nth(1).locator('input[type="checkbox"]')
 		const before = await allCell.isChecked()
 
-		const toggleAndSave = async () => {
-			await row.locator('td').nth(1).locator('.checkbox-radio-switch, label').first().click()
+		const setAndSave = async (checked: boolean) => {
+			await allCell.setChecked(checked, { force: true })
 			const put = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/api/admin/action-matrix'))
 			await card.locator('[data-testid="admin-action-matrix-save"]').click()
-			return (await put).postDataJSON()
+			const body = (await put).postDataJSON()
+			await expect(card.locator('[data-testid="admin-action-matrix-save"]')).toBeEnabled()
+			return body.matrix
 		}
-		const first = await toggleAndSave()
-		const sent = first.matrix
-		for (const id of ['widget.add-widget', 'widget.add-tile']) {
-			expect(sent[id].includes('@all'), id).toBe(!before)
-		}
-		// Put the instance back as found.
-		const second = await toggleAndSave()
-		const restored = second.matrix
-		for (const id of ['widget.add-widget', 'widget.add-tile']) {
-			expect(restored[id].includes('@all'), id).toBe(before)
+		try {
+			const sent = await setAndSave(!before)
+			for (const id of ['widget.add-widget', 'widget.add-tile']) {
+				expect(sent[id].includes('@all'), id).toBe(!before)
+			}
+			// Put the instance back as found.
+			const restored = await setAndSave(before)
+			for (const id of ['widget.add-widget', 'widget.add-tile']) {
+				expect(restored[id].includes('@all'), id).toBe(before)
+			}
+		} finally {
+			// Whatever happened above, leave both ids as they were: a run that
+			// stops half-way must not take Add widgets away from every user.
+			const res = await page.request.get(MATRIX, { headers: { 'OCS-APIREQUEST': 'true' } })
+			const body = await res.json()
+			const matrix = body.matrix ?? body.data?.matrix ?? body
+			for (const id of ['widget.add-widget', 'widget.add-tile']) {
+				const groups = (matrix[id] ?? ['admin']).filter((g: string) => g !== '@all')
+				matrix[id] = before ? [...groups, '@all'] : groups
+			}
+			await page.request.put(MATRIX, { headers: { 'OCS-APIREQUEST': 'true', 'Content-Type': 'application/json' }, data: { matrix } })
 		}
 
 		await card.locator('[data-testid="admin-action-matrix-fold"]').click()

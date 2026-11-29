@@ -2031,6 +2031,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/admin/GroupPriorityOrder.vue | hideHeading": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/OrgNavigationEditor.vue | groups": {
 		"type": "Array",
 		"required": false,

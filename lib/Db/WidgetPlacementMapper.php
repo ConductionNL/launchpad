@@ -193,6 +193,37 @@ class WidgetPlacementMapper extends QBMapper {
 	}//end findByDashboardId()
 
 	/**
+	 * The placements of the given dashboards that require an acknowledgement
+	 * and name their announcement, in each dashboard's placement order
+	 * (sort order, then row, then column), in one query per 1000 dashboards.
+	 *
+	 * @param list<int> $dashboardIds The dashboard ids.
+	 *
+	 * @return WidgetPlacement[] The matching placements.
+	 * @spec   openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findAcknowledgeableByDashboardIds(array $dashboardIds): array {
+		$dashboardIds = array_values(array_unique(array_map('intval', $dashboardIds)));
+		$placements = [];
+		foreach (array_chunk($dashboardIds, 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from($this->getTableName())
+				->where($qb->expr()->in('dashboard_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->eq('requires_acknowledgement', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+				->andWhere($qb->expr()->isNotNull('announcement_key'))
+				->andWhere($qb->expr()->neq('announcement_key', $qb->createNamedParameter('')))
+				->orderBy('sort_order', 'ASC')
+				->addOrderBy('grid_y', 'ASC')
+				->addOrderBy('grid_x', 'ASC')
+				->addOrderBy('id', 'ASC');
+			$placements = array_merge($placements, $this->findEntities(query: $qb));
+		}
+
+		return $placements;
+	}//end findAcknowledgeableByDashboardIds()
+
+	/**
 	 * Find all placements that reference a given widget id across the
 	 * entire instance — used by {@see \OCA\LaunchPad\Service\FeedRefreshService::discoverFeedUrls()}
 	 * to pull every news-widget placement before each refresh tick

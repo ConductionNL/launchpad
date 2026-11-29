@@ -543,6 +543,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$outCopy = $this->makePlacement(key: 'ak-out', dashboardId: 2);
 		$this->dashboardMapper->method('findByUserId')->with('alice')->willReturn([$own]);
 		$this->placementMapper->method('findByDashboardId')->with(2)->willReturn([$inCopy, $outCopy]);
+		$this->acknowledgeablePlacements(byDashboard: [2 => [$inCopy, $outCopy]]);
 		$this->placementMapper->method('findByAnnouncementKey')->willReturnMap([
 			['ak-in', [$this->makePlacement(key: 'ak-in', dashboardId: 1, version: 4), $inCopy]],
 			['ak-out', [$this->makePlacement(key: 'ak-out', dashboardId: 3), $outCopy]],
@@ -665,6 +666,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->dashboardMapper->method('findByUserId')->with('alice')->willReturn([$own]);
 		$ownCopies = array_map(static fn (array $pair): WidgetPlacement => $pair[1], array_values($copies));
 		$this->placementMapper->method('findByDashboardId')->with(2)->willReturn($ownCopies);
+		$this->acknowledgeablePlacements(byDashboard: [2 => $ownCopies]);
 		$this->placementMapper->method('findByAnnouncementKey')->willReturnCallback(static fn (string $key): array => $copies[$key] ?? []);
 		$done = [$this->makeReceipt(key: 'ak-done', userId: 'alice', version: 1)];
 		$this->ackMapper->method('findByUserForAnnouncement')->willReturnMap([
@@ -845,10 +847,12 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->placementMapper->method('findByAnnouncementKey')->willReturnMap([
 			['ak-s', [$this->makePlacement(key: 'ak-s', dashboardId: 4), $original]],
 		]);
+		$onFour = $this->makePlacement(key: 'ak-s', dashboardId: 4);
 		$this->placementMapper->method('findByDashboardId')->willReturnMap([
 			[2, [$original]],
-			[4, [$this->makePlacement(key: 'ak-s', dashboardId: 4)]],
+			[4, [$onFour]],
 		]);
+		$this->acknowledgeablePlacements(byDashboard: [2 => [$original], 4 => [$onFour]]);
 		$toPieter = $this->makeShare(dashboardId: 2, type: DashboardShare::SHARE_TYPE_USER, with: 'pieter');
 		$toTeam = $this->makeShare(dashboardId: 2, type: DashboardShare::SHARE_TYPE_GROUP, with: 'g-team');
 		$this->shareMapper->method('findByDashboardId')->willReturnMap([
@@ -921,4 +925,29 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $pending['count']);
 		$this->assertSame(expected: 'd-4', actual: $pending['items'][0]['dashboardUuid']);
 	}
+
+	/**
+	 * The mapper's read of the acknowledgeable placements of a set of
+	 * dashboards, over the given placements per dashboard: those that require
+	 * an acknowledgement and name their announcement, for the asked ids only.
+	 *
+	 * @param array<int, list<WidgetPlacement>> $byDashboard Placements per dashboard id.
+	 *
+	 * @return void
+	 */
+	private function acknowledgeablePlacements(array $byDashboard): void {
+		$this->placementMapper->expects($this->atMost(1))->method('findAcknowledgeableByDashboardIds')->willReturnCallback(
+			static function (array $dashboardIds) use ($byDashboard): array {
+				$found = [];
+				foreach ($dashboardIds as $id) {
+					foreach (($byDashboard[$id] ?? []) as $placement) {
+						if ($placement->getRequiresAcknowledgement() === 1 && (string)$placement->getAnnouncementKey() !== '') {
+							$found[] = $placement;
+						}
+					}
+				}
+				return $found;
+			}
+		);
+	}//end acknowledgeablePlacements()
 }

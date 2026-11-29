@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for WidgetPlacementMapper::findAcknowledgeableByDashboardIds().
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
+ * @covers \OCA\LaunchPad\Db\AcknowledgeablePlacementQueries
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
 class WidgetPlacementMapperAcknowledgeableTest extends TestCase {
@@ -43,9 +44,12 @@ class WidgetPlacementMapperAcknowledgeableTest extends TestCase {
 	 */
 	public function testOneQueryForTheAcknowledgeablePlacementsOfTheDashboards(): void {
 		$recorder = new QueryRecorder(test: $this);
-		$recorder->rows = [['id' => 20, 'dashboard_id' => 2, 'widget_id' => 'launchpad_text', 'requires_acknowledgement' => 1, 'announcement_key' => 'ak-in']];
+		$recorder->rows = [
+			['id' => 20, 'dashboard_id' => 2, 'widget_id' => 'launchpad_text', 'requires_acknowledgement' => 1, 'announcement_key' => 'ak-in'],
+		];
 
-		$found = (new WidgetPlacementMapper($recorder->connection()))->findAcknowledgeableByDashboardIds(dashboardIds: [2, 5, 2]);
+		$mapper = new WidgetPlacementMapper($recorder->connection());
+		$found = $mapper->findAcknowledgeableByDashboardIds(dashboardIds: [2, 5, 2]);
 
 		$this->assertCount(expectedCount: 1, haystack: $found);
 		$this->assertSame(expected: 20, actual: $found[0]->getId());
@@ -68,7 +72,8 @@ class WidgetPlacementMapperAcknowledgeableTest extends TestCase {
 	public function testNoDashboardsSendNoQuery(): void {
 		$recorder = new QueryRecorder(test: $this);
 
-		$this->assertSame(expected: [], actual: (new WidgetPlacementMapper($recorder->connection()))->findAcknowledgeableByDashboardIds(dashboardIds: []));
+		$mapper = new WidgetPlacementMapper($recorder->connection());
+		$this->assertSame(expected: [], actual: $mapper->findAcknowledgeableByDashboardIds(dashboardIds: []));
 		$this->assertSame(expected: [], actual: preg_grep('/^qb1\./', $recorder->calls), message: 'no query builder at all');
 	}//end testNoDashboardsSendNoQuery()
 }//end class

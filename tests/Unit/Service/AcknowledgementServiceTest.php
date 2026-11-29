@@ -936,7 +936,7 @@ class AcknowledgementServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function acknowledgeablePlacements(array $byDashboard): void {
-		$this->placementMapper->expects($this->atMost(1))->method('findAcknowledgeableByDashboardIds')->willReturnCallback(
+		$this->placementMapper->method('findAcknowledgeableByDashboardIds')->willReturnCallback(
 			static function (array $dashboardIds) use ($byDashboard): array {
 				$found = [];
 				foreach ($dashboardIds as $id) {

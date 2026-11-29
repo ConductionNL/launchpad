@@ -74,8 +74,8 @@
 
 				<!-- Step 3 — Sample dashboards (REQ-WIZ-005, board LpInstellen):
 				     each card installs its sample on Load; Next installs nothing. -->
-				<div v-else-if="currentStep === 3" class="setup-wizard__step">
-					<WizardSampleCards data-test="wizard-samples-step" />
+				<div v-else-if="currentStep === 3" class="setup-wizard__step" data-test="wizard-samples-step">
+					<WizardSampleCards />
 				</div>
 
 				<!-- Step 4 — Admin roles (REQ-WIZ-006): one group gets the admin role on Next. -->

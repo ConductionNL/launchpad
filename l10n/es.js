@@ -2715,7 +2715,12 @@ OC.L10N.register(
     "Most used apps after the pinned ones (0 shows all)" : "Aplicaciones más usadas después de las fijadas (0 muestra todas)",
     "Show a search field above the apps" : "Mostrar un campo de búsqueda encima de las aplicaciones",
     "Publish all copies" : "Publicar todas las copias",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Los compañeros ven la actualización al instante. Si no, cada copia recibe un borrador que publica su propietario."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Los compañeros ven la actualización al instante. Si no, cada copia recibe un borrador que publica su propietario.",
+    "Inactive" : "Inactivo",
+    "Move {group} up" : "Subir {group}",
+    "If someone is in several groups, they get the group dashboard of the top group. Drag to order." : "Si alguien está en varios grupos, recibe el panel del grupo superior. Arrastre para ordenar.",
+    "No active groups yet." : "Todavía no hay grupos activos.",
+    "Order of groups" : "Orden de los grupos"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -2683,6 +2683,11 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} restored as a draft. Publish the draft to show it to colleagues.",
         "read-only": "read-only",
         "Publish all copies": "Publish all copies",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.",
+        "Inactive": "Inactive",
+        "Move {group} up": "Move {group} up",
+        "If someone is in several groups, they get the group dashboard of the top group. Drag to order.": "If someone is in several groups, they get the group dashboard of the top group. Drag to order.",
+        "No active groups yet.": "No active groups yet.",
+        "Order of groups": "Order of groups"
     }
 }

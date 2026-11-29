@@ -751,7 +751,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 			visible: [['dashboard' => $showcase, 'source' => Dashboard::SOURCE_DEFAULT]]
 		);
 
-		$this->assertSame($expected, $result);
+		$this->assertSame(expected: $expected, actual: $result);
 	}//end testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList()
 
 	/**

@@ -110,7 +110,8 @@ test('dragging a card onto the grid shows the tray and the outline, and drops it
 	await page.mouse.move(grid.x + grid.width * 6.5 / 12, grid.y + 60 * 2 + 30, { steps: 15 })
 
 	await expect(page.getByTestId('widget-picker-tray')).toBeVisible()
-	await expect(page.getByTestId('widget-picker-tray')).toContainText(/Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
+	await expect(page.getByTestId('widget-picker-tray')).toHaveAttribute('aria-label', /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
+	await expect(page.getByTestId('widget-picker-tray-slot')).toContainText(/is on the dashboard|ligt op het dashboard/)
 	await expect(page.getByTestId('widget-picker-tray-slot')).toHaveCount(1)
 	const outline = page.getByTestId('drop-outline')
 	await expect(outline).toBeVisible()

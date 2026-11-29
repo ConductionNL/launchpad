@@ -6,6 +6,8 @@
         "nothing shifts": "mikään ei siirry",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Nuolet valitsevat, Enter sijoittaa, Esc palaa kortille.",
         "Add widget, collapsed while dragging": "Lisää pienoisohjelma, pienennetty vedettäessä",
+        "{widget} is on the dashboard": "{widget} on kojelaudalla",
+        "{widget}, being dragged": "{widget}, raahataan",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Vedä kortti kojelaudalle. Ikkuna palaa, kun päästät irti tai painat Esc.",
         "Add at…": "Lisää kohtaan…",
         "Open window": "Avaa ikkuna",

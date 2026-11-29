@@ -68,7 +68,10 @@ test('Tabs is added through Add widget, Layout, with a second tab from its form'
 		await enterEditMode(page)
 		await page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
 		await page.getByRole('button', { name: /^Layout/ }).first().click()
-		await page.getByText('Widgets grouped under tabs.').click()
+		// The Tabs card itself: since REQ-WDG-040 every card also repeats its
+		// line in an aria-hidden hover overlay, so the line's text is on the
+		// page twice.
+		await page.getByTestId('widget-picker-type-tabs').click()
 		await page.getByRole('button', { name: 'Add widget', exact: true }).last().click()
 		await expect(page.locator('[data-testid="tabs-widget-form"]')).toBeVisible()
 		await page.locator('[data-testid="tabs-widget-form-add"]').click()

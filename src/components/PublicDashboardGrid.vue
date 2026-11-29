@@ -91,11 +91,12 @@
 						{{ item.title || item.url }}
 					</a>
 					<!-- REQ-KIOSK-009: on a screen a widget that needs a login
-					     keeps its card and heading and says so calmly. -->
+					     keeps its card and heading and says so calmly. Plain text,
+					     not a live region: it never changes, and the screen's only
+					     status is the reconnect note (REQ-KIOSK-005). -->
 					<div
 						v-else-if="screen"
 						class="public-share-view__widget-signin"
-						role="status"
 						data-testid="kiosk-signin-state">
 						<span class="public-share-view__widget-signin-icon">
 							<AccountIcon :size="24" />
@@ -362,7 +363,7 @@ export default {
 		 * @param {object} item The display item.
 		 * @return {object} The cell's grid style.
 		 * @spec openspec/specs/dashboard-public-share/spec.md
-		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 * @spec openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
 		 */
 		cellStyle(item) {
 			const width = Math.min(item.gridWidth, 12)

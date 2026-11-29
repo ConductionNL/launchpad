@@ -7,7 +7,7 @@
  * sign-in state (dashboard-kiosk-mode REQ-KIOSK-001, REQ-KIOSK-009, board
  * LpKiosk).
  *
- * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
+ * @spec openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
  */
 
 import { mount } from '@vue/test-utils'
@@ -36,7 +36,8 @@ describe('PublicDashboardGrid on a screen', () => {
 		expect(cell.find('.public-share-view__widget-title').text()).toBe('Ongelezen mail')
 		const state = cell.find('[data-testid="kiosk-signin-state"]')
 		expect(state.exists()).toBe(true)
-		expect(state.attributes('role')).toBe('status')
+		// Plain text, not a live region: the screen's only status is the reconnect note.
+		expect(state.attributes('role')).toBeUndefined()
 		expect(state.text()).toContain('Sign in to see this')
 		expect(state.findAll('button, a, input, form')).toHaveLength(0)
 		expect(cell.text()).not.toContain('only visible to signed-in users')

@@ -22,7 +22,6 @@ const INPUT = {
 		{ type: 'container', title: 'Container' },
 		{ type: 'work-packages', title: 'My work packages' },
 	],
-	officePack: true,
 	catalogueApps: [{ uuid: 'z1', name: 'Case system', description: 'Cases for the front office', icon: '/z.svg', iconType: 'url' }],
 	discoveredApps: [{ appId: 'deck', name: 'Deck', icon: '/deck.svg' }],
 	widgets: [
@@ -36,9 +35,9 @@ const INPUT = {
 
 describe('widget picker kinds', () => {
 	// add-widget-dialog-with-miniatures REQ-WDG-041: Layout sits after Tiles and links.
-	it('lists the eight kinds of the board in order, with their labels', () => {
-		expect(KINDS).toEqual(['all', 'content', 'tiles', 'layout', 'people', 'data', 'apps', 'office'])
-		expect(KINDS.map((kind) => kindLabel(kind, t))).toEqual(['All', 'Content', 'Tiles and links', 'Layout', 'People', 'Data and charts', 'From other apps', 'Office'])
+	it('lists the kinds of the board in order, with their labels, without Office', () => {
+		expect(KINDS).toEqual(['all', 'content', 'tiles', 'layout', 'people', 'data', 'apps'])
+		expect(KINDS.map((kind) => kindLabel(kind, t))).toEqual(['All', 'Content', 'Tiles and links', 'Layout', 'People', 'Data and charts', 'From other apps'])
 		expect(kindLabel('unknown', t)).toBe('unknown')
 	})
 
@@ -66,15 +65,14 @@ describe('pickerCards', () => {
 	it('makes one card per offer, in section order, without an App tiles section (REQ-WDG-042 removed)', () => {
 		const cards = pickerCards(INPUT, t)
 		expect(cards.map((card) => card.section)).toEqual([
-			'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad',
+			'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad', 'launchpad',
 			'apps', 'apps',
 		])
 		expect(cards.some((card) => card.key === 'own-tile' || card.key.startsWith('catalogue:') || card.key.startsWith('app:'))).toBe(false)
-		expect(cards.find((card) => card.key === 'office-pack')).toMatchObject({ kind: 'office', action: { event: 'addOfficePack' } })
+		expect(cards.some((card) => card.key === 'office-pack' || card.kind === 'office')).toBe(false)
 		expect(typeLine('tile', t)).toBe('One app or web address as a tile.')
 		// add-widget-dialog-with-miniatures REQ-WDG-048: what each card's miniature draws.
 		expect(cards.find((card) => card.key === 'type:clock').miniature).toEqual({ type: 'clock' })
-		expect(cards.find((card) => card.key === 'office-pack').miniature).toMatchObject({ type: 'tile', content: { title: 'Word' } })
 		expect(cards.find((card) => card.key === 'widget:notes').miniature).toEqual({ ncWidget: { iconUrl: '', iconClass: '' } })
 	})
 
@@ -85,12 +83,9 @@ describe('pickerCards', () => {
 		expect(disabled['type:iframe']).toBe(true)
 		expect(disabled['widget:notes']).toBe(false)
 		expect(disabled['widget:oldie']).toBe(true)
-		// The office pack follows `container`.
-		expect(disabled['office-pack']).toBe(true)
 	})
 
-	it('leaves the office pack out when it is not offered', () => {
-		expect(pickerCards({ ...INPUT, officePack: false }, t).some((card) => card.key === 'office-pack')).toBe(false)
+	it('offers nothing when it is given nothing', () => {
 		expect(pickerCards({}, t).map((card) => card.key)).toEqual([])
 	})
 })
@@ -99,7 +94,7 @@ describe('counting and filtering', () => {
 	const cards = pickerCards(INPUT, t)
 
 	it('counts the cards of each kind, and every card under All', () => {
-		expect(countByKind(cards)).toEqual({ all: 10, content: 2, tiles: 0, layout: 1, people: 1, data: 2, apps: 3, office: 1 })
+		expect(countByKind(cards)).toEqual({ all: 9, content: 2, tiles: 0, layout: 1, people: 1, data: 2, apps: 3 })
 	})
 
 	it('filters to the chosen kind, and searches within it by title or line', () => {

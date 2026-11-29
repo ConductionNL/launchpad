@@ -18,12 +18,13 @@
 		<!-- tile-form-board-sync REQ-TILE-040: one 640 px form, in the board's order. -->
 		<div class="tile-editor">
 			<template v-if="!embedded">
-				<h2 class="tile-editor__heading">
-					{{ heading }}
-				</h2>
+				<!-- Board LpWidgetInstellen: the kicker above a left-aligned title. -->
 				<p class="tile-editor__where" data-testid="tile-editor-where">
 					{{ whereLine }}
 				</p>
+				<h2 class="tile-editor__heading" data-testid="tile-editor-heading">
+					{{ heading }}
+				</h2>
 			</template>
 
 			<div class="tile-editor__form">
@@ -252,9 +253,16 @@
 							</p>
 						</div>
 
-						<!-- The icon with its preview, a picker on demand and an upload. -->
+						<!-- The icon type (Icon / URL / File) decides the picker under it. -->
 						<div v-if="!isAppMode" class="tile-editor__field tile-editor__icon">
-							<span class="tile-editor__label">{{ t('launchpad', 'Icon') }}</span>
+							<ChoiceCards
+								:modelValue="iconSource"
+								:options="iconSourceOptions"
+								:label="t('launchpad', 'Icon type')"
+								:columns="3"
+								name="tile-icon-source"
+								data-testid="tile-icon-source"
+								@update:modelValue="iconSourceChoice = $event" />
 							<div class="tile-editor__icon-row">
 								<div
 									class="tile-preview"
@@ -278,28 +286,39 @@
 								</div>
 								<div class="tile-editor__icon-actions">
 									<NcButton
+										v-if="iconSource === 'icon'"
 										data-testid="tile-icon-choose"
 										:aria-expanded="iconBrowserOpen ? 'true' : 'false'"
 										@click="iconBrowserOpen = !iconBrowserOpen">
 										{{ iconBrowserOpen ? t('launchpad', 'Close the icon list') : t('launchpad', 'Choose an icon') }}
 									</NcButton>
-									<NcButton
-										data-testid="tile-icon-upload"
-										:disabled="iconUploading"
-										@click="pickIconFile">
-										{{ t('launchpad', 'Upload another icon') }}
-									</NcButton>
-									<input
-										ref="iconFile"
-										class="tile-editor__file"
-										type="file"
-										accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
-										tabindex="-1"
-										aria-hidden="true"
-										@change="onIconFile">
-									<p v-if="iconUploadError" class="tile-editor__warning" role="alert">
-										{{ iconUploadError }}
-									</p>
+									<NcTextField
+										v-else-if="iconSource === 'url'"
+										:modelValue="isUrlIcon ? form.icon : ''"
+										:label="t('launchpad', 'Icon address')"
+										placeholder="https://example.com/icon.svg"
+										type="url"
+										data-testid="tile-icon-url"
+										@update:modelValue="onIconUrl" />
+									<template v-else>
+										<NcButton
+											data-testid="tile-icon-upload"
+											:disabled="iconUploading"
+											@click="pickIconFile">
+											{{ t('launchpad', 'Choose a file') }}
+										</NcButton>
+										<input
+											ref="iconFile"
+											class="tile-editor__file"
+											type="file"
+											accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+											tabindex="-1"
+											aria-hidden="true"
+											@change="onIconFile">
+										<p v-if="iconUploadError" class="tile-editor__warning" role="alert">
+											{{ iconUploadError }}
+										</p>
+									</template>
 									<p class="tile-editor__hint-small" data-testid="tile-icon-colour-note">
 										{{ t('launchpad', 'An SVG icon is drawn in the text colour; an uploaded colour image is shown as it is.') }}
 									</p>
@@ -307,10 +326,10 @@
 							</div>
 							<!-- No `url-icon-groups`: CnIconBrowser ships the NL Design sets
 							     (Gemeente / Den Haag / RVO) by default and fetches RVO's
-							     1.9 MB only when its tab is opened. Passing them explicitly,
-							     as this used to, forced the whole pack into the eager bundle. -->
+							     1.9 MB only when its tab is opened. Passing them explicitly
+							     forced the whole pack into the eager bundle. -->
 							<CnIconBrowser
-								v-if="iconBrowserOpen"
+								v-if="iconSource === 'icon' && iconBrowserOpen"
 								inline
 								:label="t('launchpad', 'Icon')"
 								:value="displayIcon"
@@ -591,6 +610,9 @@ const MIN_PING_INTERVAL = 15
 const DEFAULT_PING_INTERVAL = 60
 const DEFAULT_EXPECTED_STATUS = 200
 
+/** The path an uploaded icon is served from (ResourceServeController). */
+const RESOURCE_PATH = '/apps/launchpad/resource/'
+
 /**
  * The admin's allowed program schemes and the sign-on template names.
  *
@@ -698,6 +720,8 @@ export default {
 			// REQ-APPTILE-004: the brand whose defaults the form filled in.
 			brand: '',
 			iconBrowserOpen: false,
+			// The icon type the editor picked; null follows the stored icon.
+			iconSourceChoice: null,
 			iconUploading: false,
 			iconUploadError: '',
 			// REQ-TILE-042: the last health ping reading of the tile.
@@ -957,10 +981,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
 		 */
 		heading() {
-			if (!this.tile) {
-				return t('launchpad', 'New tile')
-			}
-			return t('launchpad', 'Edit tile: {name}', { name: this.tile.title || '' })
+			return t('launchpad', 'Set up widget: {type}', { type: t('launchpad', 'App or link tile') })
 		},
 
 		/**
@@ -1093,6 +1114,37 @@ export default {
 			},
 		},
 
+		/**
+		 * The icon type: `icon` (the icon set), `url` (an address) or `file`
+		 * (an uploaded file, served as a Launchpad resource).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
+		 */
+		iconSource() {
+			if (this.iconSourceChoice) {
+				return this.iconSourceChoice
+			}
+			if (!isCustomIconUrl(this.form.icon)) {
+				return 'icon'
+			}
+			return this.form.icon.includes(RESOURCE_PATH) ? 'file' : 'url'
+		},
+
+		/**
+		 * The three icon types the editor chooses from.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
+		 */
+		iconSourceOptions() {
+			return [
+				{ value: 'icon', label: t('launchpad', 'Icon') },
+				{ value: 'url', label: t('launchpad', 'URL') },
+				{ value: 'file', label: t('launchpad', 'File') },
+			]
+		},
+
 		/** @spec openspec/specs/tiles/spec.md */
 		isUrlIcon() {
 			return isCustomIconUrl(this.form.icon)
@@ -1223,6 +1275,7 @@ export default {
 					}
 				}
 				this.lastReading = null
+				this.iconSourceChoice = null
 				this.targetGroupId = null
 				this.chosenApps = []
 				this.brand = ''
@@ -1319,6 +1372,18 @@ export default {
 		onIcon(value) {
 			this.form.icon = value
 			this.form.iconType = isCustomIconUrl(value) ? 'url' : 'svg'
+		},
+
+		/**
+		 * Store a typed icon address.
+		 *
+		 * @param {string} value The address.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-the-tile-form-as-lptegelbewerken-draws-it-req-tile-040
+		 */
+		onIconUrl(value) {
+			this.form.icon = String(value || '').trim()
+			this.form.iconType = 'url'
 		},
 
 
@@ -1656,12 +1721,14 @@ export default {
 }
 
 .tile-editor__heading {
-	margin-bottom: 2px !important;
+	margin: 0 0 16px !important;
+	text-align: start;
 }
 
 .tile-editor__where {
-	margin: 0 0 16px;
+	margin: 0 0 2px;
 	color: var(--color-text-maxcontrast);
+	text-align: start;
 }
 
 .tile-editor__label {

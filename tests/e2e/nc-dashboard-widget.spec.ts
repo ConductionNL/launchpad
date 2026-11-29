@@ -68,7 +68,7 @@ test.afterAll(async () => {
  */
 async function addNcWidget(page: Page): Promise<boolean> {
 	await openAddWidgetModal(page, 'nc-widget')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 	// The grid picker lists discovered Nextcloud dashboard widgets.
 	const cards = dialog.locator('.cn-nc-widget-grid-picker__card')
@@ -79,7 +79,7 @@ async function addNcWidget(page: Page): Promise<boolean> {
 	}
 	await cards.first().click()
 
-	const addBtn = dialog.getByRole('button', { name: /^add$/i })
+	const addBtn = dialog.getByRole('button', { name: /^save$/i })
 	await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 	await addBtn.click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })

@@ -271,9 +271,10 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 			.click()
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-nc-widget"]'))
 
-		const dialog = page.getByRole('dialog', { name: 'Add Widget' })
+		// The window opens on the type picked in the picker, without a type select (REQ-WDG-010).
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveValue('nc-widget')
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
 		const picker = dialog.getByRole('radiogroup', { name: 'Pick a widget' })
 		await expect(picker.getByRole('radio')).toHaveCount(2)

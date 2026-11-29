@@ -288,8 +288,26 @@ export async function closeSwitcher(page: Page): Promise<void> {
 }
 
 /**
- * Open the Add Widget modal for one dashboard, through that dashboard's row
- * cog in the switcher ("Add widget" → "Custom widget"), the way a person does.
+ * Open the widget picker ("Add widget") for one dashboard, through More.
+ *
+ * @param page the page, on LaunchPad.
+ * @param dashboardName the seeded dashboard's name.
+ * @return the picker dialog.
+ */
+export async function openWidgetPicker(
+	page: Page,
+	dashboardName: string,
+): Promise<Locator> {
+	await switchToDashboard(page, dashboardName)
+	await addWidgetFromMore(page)
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	return picker
+}
+
+/**
+ * Open the "Set up widget" window for one dashboard (More → "Add widget" →
+ * the Links type in the widget picker), the way a person does.
  *
  * @param page the page, on LaunchPad.
  * @param dashboardName the seeded dashboard's name.
@@ -299,16 +317,15 @@ export async function openAddWidget(
 	page: Page,
 	dashboardName: string,
 ): Promise<Locator> {
-	await switchToDashboard(page, dashboardName)
-	await addWidgetFromMore(page)
-	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-links"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const picker = await openWidgetPicker(page, dashboardName)
+	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-links"]'))
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
 
 /**
- * Open the Add Widget modal and pick the Links type.
+ * Open the "Set up widget" window on the Links type, with its form showing.
  *
  * @param page the page, on LaunchPad.
  * @param dashboardName the seeded dashboard's name.
@@ -380,7 +397,7 @@ export async function typeSection(
 }
 
 /**
- * The modal's primary button ("Add" in create mode, "Save" in edit mode).
+ * The modal's primary button ("Save" in create and edit mode, REQ-WDG-010).
  *
  * @param dialog the dialog.
  * @return the button.
@@ -458,7 +475,7 @@ export async function openEditForm(
 	const item = page.locator(`[data-placement-id="${placementId}"]`)
 	await item.getByRole('button', { name: 'Widget menu' }).click()
 	await page.getByRole('menuitem', { name: 'Edit widget' }).click()
-	const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-links-form')
 	await expect(form).toBeVisible()

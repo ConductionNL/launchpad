@@ -83,7 +83,7 @@ test('configure the KCC waiting time live tile', async ({ page }) => {
 
 	await gotoLaunchPad(page)
 	await openAddWidgetModal(page, 'livetile')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 	await expect(dialog.getByText('Where does the value come from?')).toBeVisible()
 	await dialog.getByTestId('live-tile-source-connector').check()
@@ -108,12 +108,12 @@ test('configure the KCC waiting time live tile', async ({ page }) => {
 test('an image without alternative text is refused and the field is named', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await openAddWidgetModal(page, 'image')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 	await dialog.getByTestId('image-source-url').check()
 	await dialog.getByLabel('Image URL').fill('https://example.org/team.png')
 	// The dialog's submit button carries the first error as its title.
-	const add = dialog.getByRole('button', { name: /^add$/i })
+	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add).toBeDisabled()
 	await expect(add).toHaveAttribute('title', 'Alternative text is required')
 
@@ -124,7 +124,7 @@ test('an image without alternative text is refused and the field is named', asyn
 test('add an external calendar with 7 days', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await openAddWidgetModal(page, 'calendar')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 	await dialog.getByLabel('External calendar (ICS address)').fill('https://calendar.example.org/holidays.ics')
 	await dialog.getByRole('button', { name: /^add$/i }).first().click()
@@ -132,6 +132,6 @@ test('add an external calendar with 7 days', async ({ page }) => {
 	await dialog.getByTestId('calendar-period-week').check()
 	await expect(dialog.getByTestId('calendar-period-week')).toBeChecked()
 
-	// The form is valid: the dialog's own Add button is enabled.
-	await expect(dialog.getByRole('button', { name: /^add$/i }).last()).toBeEnabled()
+	// The form is valid: the dialog's own Save button is enabled.
+	await expect(dialog.getByRole('button', { name: /^save$/i })).toBeEnabled()
 })

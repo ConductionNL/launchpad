@@ -74,8 +74,7 @@ test.describe('image widget — real popup click-through', () => {
 		context,
 		page,
 	}) => {
-		const dialog = await openAddWidgetDialog(page)
-		await dialog.getByLabel(/widget type/i).selectOption({ label: 'Image' })
+		const dialog = await openAddWidgetDialog(page, 'image')
 
 		// The drawn form (REQ-IMG-020) asks where the image comes from first.
 		// Use a SAME-ORIGIN image asset so the cell renders without depending
@@ -88,7 +87,7 @@ test.describe('image widget — real popup click-through', () => {
 		await dialog.getByLabel(/text for who does not see the image/i).fill('Nextcloud logo')
 		await dialog.getByLabel(/link \(optional\)/i).fill('https://example.com')
 
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(dialog).not.toBeVisible({ timeout: 8_000 })

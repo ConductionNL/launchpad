@@ -197,7 +197,8 @@ export async function ensureEditMode(page: Page): Promise<void> {
 }
 
 /**
- * Open More → "Add widget" → "Custom widget" and pick the Text type.
+ * Open More → "Add widget" and pick the Text type in the widget picker,
+ * which opens the "Set up widget: Text" window.
  *
  * @param page the page, on the seeded active dashboard.
  * @return the dialog and the text sub-form.
@@ -210,7 +211,7 @@ export async function openAddTextForm(
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-text"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-text-widget-form')
 	await expect(form).toBeVisible({ timeout: 5_000 })
@@ -228,7 +229,7 @@ export async function openAddTextForm(
  *
  * @param page the page.
  * @param placementId the placement.
- * @return the Edit Widget dialog and the text sub-form.
+ * @return the "Set up widget" dialog and the text sub-form.
  */
 export async function openEditTextForm(
 	page: Page,
@@ -240,7 +241,7 @@ export async function openEditTextForm(
 	await item.dispatchEvent('contextmenu')
 	await expect(page.getByTestId('widget-context-menu')).toBeVisible({ timeout: 5_000 })
 	await page.getByTestId('ctx-edit').click()
-	const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-text-widget-form')
 	await expect(form).toBeVisible({ timeout: 5_000 })
@@ -327,11 +328,11 @@ async function saveDraft(page: Page): Promise<{ sent: Record<string, any>; statu
 }
 
 /**
- * Press the dialog's Add button, store the edit-mode draft with Save, and
+ * Press the dialog's Save button, store the edit-mode draft with Save, and
  * wait for the new placement to be stored.
  *
  * @param page the page.
- * @param dialog the Add Widget dialog.
+ * @param dialog the "Set up widget" dialog.
  * @param api an admin context.
  * @param dashboardId the dashboard the placement lands on.
  * @return the new placement id and the Save request's HTTP status.
@@ -362,11 +363,11 @@ export async function submitAdd(
 }
 
 /**
- * Press the Edit dialog's Save button, then store the edit-mode draft with
+ * Press the edit-mode window's Save button, then store the edit-mode draft with
  * the edit bar's Save.
  *
  * @param page the page.
- * @param dialog the Edit Widget dialog.
+ * @param dialog the "Set up widget" dialog.
  * @param placementId the placement being edited.
  * @return what the Save sent for this placement (its `content` among it) and the HTTP status.
  */

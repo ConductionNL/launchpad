@@ -76,14 +76,15 @@ test.afterAll(async () => {
 })
 
 /**
- * Open the Add Widget modal with the People type chosen.
+ * Open the "Set up widget" window with the People type picked in the widget
+ * picker.
  *
  * @param page the page, on the workspace.
  * @return the dialog.
  */
 async function openPeopleForm(page: Page): Promise<Locator> {
 	await openAddWidgetModal(page, 'people')
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog.getByLabel(/group filter/i)).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
@@ -175,12 +176,13 @@ test.describe('REQ-PPL-001 / REQ-PPL-002: adding and configuring', () => {
 	})
 
 	// @e2e people-widget::widget-can-be-added-to-a-dashboard
-	test('the widget picker offers People, and Add creates a `people` placement', async ({ page }) => {
-		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await expect(typeSelect.locator('option').filter({ hasText: /^\s*People\s*$/ })).toHaveCount(1)
-		await typeSelect.selectOption({ label: 'People' })
+	test('the widget picker offers People, and Save creates a `people` placement', async ({ page }) => {
+		// The type is picked in the widget picker; the window names it and
+		// has no type select (REQ-WDG-010).
+		await openAddWidgetModal(page, 'people')
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: People$/ })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
 		let placement: Record<string, unknown> | null = null
 		try {
@@ -223,8 +225,8 @@ test.describe('REQ-PPL-001 / REQ-PPL-002: adding and configuring', () => {
 		await dialog.getByLabel(/birthday window/i).fill('50')
 		await expect(dialog.getByText('Must be between 0 and 30')).toBeVisible({ timeout: 5_000 })
 
-		// The save MUST NOT proceed: the modal's submit gate is the Add button.
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		// The save MUST NOT proceed: the modal's submit gate is the Save button.
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeDisabled({ timeout: 5_000 })
 		expect(posts).toHaveLength(0)
 
@@ -257,7 +259,7 @@ test.describe('REQ-PPL-002: stored configuration', () => {
 		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const dialog = page.getByRole('dialog', { name: /(edit|add) widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// Change something, so a save is being attempted rather than a no-op.
 		await pick(page, selectLabelled(page, dialog, /^Layout$/), /^\s*Card\s*$/)

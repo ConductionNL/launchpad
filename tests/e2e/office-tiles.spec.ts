@@ -187,7 +187,7 @@ test('the pack is placed from the add flow and a document created twice gives tw
 		await expect(more).toBeVisible({ timeout: 30_000 })
 		await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		const picker = page.getByRole('dialog', { name: /add widget/i }).first()
+		const picker = page.getByRole('dialog', { name: /^add widget$/i })
 		await expect(picker).toBeVisible({ timeout: 10_000 })
 		const placed = page.waitForResponse((res) =>
 			/\/api\/dashboard\/\d+\//.test(res.url()) && res.request().method() === 'POST',

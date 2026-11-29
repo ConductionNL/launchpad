@@ -253,9 +253,11 @@ async function loginInZone(
 }
 
 /**
- * Open the Add Widget modal for the active dashboard from the More menu.
+ * Open the "Set up widget" window for the active dashboard from the More
+ * menu, with `type` picked in the widget picker.
  *
  * @param page A page on the LaunchPad workspace.
+ * @param type The registry key picked in the picker.
  */
 async function openAddCustomWidget(page: Page, type = 'clock') {
 	const more = page.locator(MORE_MENU)
@@ -265,7 +267,7 @@ async function openAddCustomWidget(page: Page, type = 'clock') {
 		.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 		.click()
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
@@ -308,7 +310,7 @@ async function submitClock(
 	dashboardId: number,
 ): Promise<Record<string, unknown>> {
 	const before = (await placementsOf(admin, dashboardId)).map((p) => p.id)
-	// Add keeps the clock in the edit-mode draft; Save stores it (REQ-EDIT-002).
+	// Save in the window keeps the clock in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
 	const saved = await addAndSaveDraft(page, dialog)
 	expect(saved.dashboardId).toBe(dashboardId)
 
@@ -360,11 +362,17 @@ test.describe('clock widget', () => {
 		page.on('request', (r) => requested.push(r.url()))
 
 		await gotoLaunchPad(page)
-		const dialog = await openAddCustomWidget(page)
-		const type = dialog.getByLabel(/widget type/i)
-		await expect(type.locator('option', { hasText: 'Clock' })).toHaveCount(1)
-		await expect(type.locator('option', { hasText: 'Weather' })).toHaveCount(1)
-		await type.selectOption({ label: 'Clock' })
+		// The type is picked in the widget picker (REQ-WDG-010); the window
+		// that opens names it and offers no type select.
+		await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
+		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		const picker = page.getByRole('dialog', { name: /^add widget$/i })
+		await expect(picker.locator('[data-testid="widget-picker-type-clock"]')).toHaveCount(1)
+		await expect(picker.locator('[data-testid="widget-picker-type-weather"]')).toHaveCount(1)
+		await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-clock"]'))
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 		await expect(dialog.getByLabel('Timezone', { exact: true })).toBeVisible()
 		expect(
 			requested.filter((u) => /clock/i.test(new URL(u).pathname)),

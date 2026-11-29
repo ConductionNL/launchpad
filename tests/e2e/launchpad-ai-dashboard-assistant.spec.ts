@@ -192,7 +192,7 @@ test.afterAll(async () => {
 })
 
 // @e2e launchpad-ai-dashboard-assistant::widget-registered-and-discoverable
-test('REQ-ADA-001: ai-assistant is a listed widget type the Add Widget modal offers with a form and a renderer', async ({
+test('REQ-ADA-001: ai-assistant is a listed widget type the widget picker offers with a form and a renderer', async ({
 	page,
 }) => {
 	// lib/widget-types.json is the list the PHP side reads (it is not served),
@@ -212,11 +212,11 @@ test('REQ-ADA-001: ai-assistant is a listed widget type the Add Widget modal off
 		await hermiqHealthy(page)
 		await gotoLaunchPad(page)
 
-		// listWidgetTypes() is what the modal's type picker offers.
+		// listWidgetTypes() is what the widget picker offers.
 		await switchToDashboard(page, name)
 		await addWidgetFromMore(page)
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-ai-assistant"]'))
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 
 		// ...with a form: the assistant's own settings form appears.
@@ -225,7 +225,7 @@ test('REQ-ADA-001: ai-assistant is a listed widget type the Add Widget modal off
 			"Leave empty to use Hermiq's default agent.",
 		)
 
-		const add = dialog.getByRole('button', { name: /^add$/i })
+		const add = dialog.getByRole('button', { name: /^save$/i })
 		await expect(add).toBeEnabled({ timeout: 5_000 })
 		await add.click()
 		await expect(dialog).not.toBeVisible({ timeout: 10_000 })

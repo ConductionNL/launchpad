@@ -82,10 +82,9 @@ async function uploadedImagePlacements(): Promise<Array<Record<string, unknown>>
 		.filter((placement) => placement.widgetId === 'image' && !String((placement.content as Record<string, unknown> | undefined)?.url ?? '').startsWith('http'))
 }
 
-/** Open the Add Widget modal on the active dashboard with the "Image" type already chosen. */
+/** Open the "Set up widget" window on the active dashboard with "Image" picked in the widget picker. */
 async function openImageForm(page: Page) {
-	const dialog = await openAddWidgetDialog(page)
-	await dialog.getByLabel(/widget type/i).selectOption({ label: 'Image' })
+	const dialog = await openAddWidgetDialog(page, 'image')
 	return dialog
 }
 
@@ -107,7 +106,7 @@ async function addUrlImage(page: Page, link: string) {
 		await dialog.getByLabel(/link \(optional\)/i).fill(link)
 	}
 
-	const addBtn = dialog.getByRole('button', { name: /^add$/i })
+	const addBtn = dialog.getByRole('button', { name: /^save$/i })
 	await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 	await addBtn.click()
 	await expect(dialog).not.toBeVisible({ timeout: 8_000 })
@@ -148,7 +147,7 @@ test.describe('image widget', () => {
 			timeout: 15_000,
 		})
 
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(dialog).not.toBeVisible({ timeout: 8_000 })
@@ -185,7 +184,7 @@ test.describe('image widget', () => {
 		// UI-observable half of REQ-IMG-002 (empty URL is non-savable); the
 		// camera-placeholder rendering for an already-seeded empty cell is
 		// covered by the ImageWidget Vitest unit test.
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeDisabled({ timeout: 5_000 })
 	})
 
@@ -212,7 +211,7 @@ test.describe('image widget', () => {
 		// A typed URL with its required alternative text is enough to save:
 		// the counterpart of the empty-URL validation above.
 		await dialog.getByLabel(/text for who does not see the image/i).fill('Nextcloud logo')
-		await expect(dialog.getByRole('button', { name: /^add$/i })).toBeEnabled({
+		await expect(dialog.getByRole('button', { name: /^save$/i })).toBeEnabled({
 			timeout: 5_000,
 		})
 	})
@@ -274,7 +273,7 @@ test.describe('image widget', () => {
 			timeout: 15_000,
 		})
 
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 

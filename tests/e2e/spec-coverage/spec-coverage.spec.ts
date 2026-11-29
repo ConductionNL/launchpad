@@ -90,14 +90,13 @@ async function gotoLaunchPad(
 	}
 }
 
-// Open the Add-Widget modal of the open dashboard through More → Add widget,
-// pick the widget type in the picker, then wait for the dialog.
+// Open the "Set up widget" window of the open dashboard through More → Add
+// widget, picking the widget type in the picker, then wait for the dialog.
 async function openAddWidgetModal(page: any, type = 'label') {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
-	// Two elements carry role="dialog" for this modal (outer mask + inner pane).
 	await expect(
-		page.getByRole('dialog', { name: /add widget/i }).first(),
+		page.getByRole('dialog', { name: /set up widget/i }),
 	).toBeVisible({ timeout: 10_000 })
 }
 
@@ -193,7 +192,7 @@ test.describe('grid layout initialisation and edit mode', () => {
 	}) => {
 		await addWidgetFromMore(page)
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-label"]'))
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 8_000 })
 	})
 
@@ -218,10 +217,16 @@ test.describe('label widget – additional scenarios', () => {
 
 	// @e2e label-widget::registry-exposes-label-as-a-selectable-widget-type
 	// @e2e label-widget::newly-added-label-uses-registry-defaults
-	test('label widget is listed in the Add-Widget modal', async ({ page }) => {
-		await openAddWidgetModal(page)
-		const labelOption = page.getByRole('option', { name: /^label$/i })
-		await expect(labelOption).toBeAttached({ timeout: 5_000 })
+	test('label widget is listed in the widget picker and opens its window', async ({ page }) => {
+		await addWidgetFromMore(page)
+		const picker = page.getByRole('dialog', { name: /^add widget$/i })
+		const card = picker.locator('[data-testid="widget-picker-type-label"]')
+		await expect(card).toBeVisible({ timeout: 5_000 })
+		// Picking it opens the window on the type: titled with it, no select (REQ-WDG-010).
+		await chooseAndAdd(card)
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: Label$/ })
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 	})
 
 	// @e2e label-widget::defaults-applied-to-bare-content
@@ -229,13 +234,11 @@ test.describe('label widget – additional scenarios', () => {
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		const textInput = dialog.getByLabel(/label text/i).first()
 		await textInput.fill(`${TS}-defaults`)
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
@@ -251,9 +254,7 @@ test.describe('label widget – additional scenarios', () => {
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		await dialog
 			.getByLabel(/label text/i)
@@ -263,7 +264,7 @@ test.describe('label widget – additional scenarios', () => {
 		if (await fontInput.isVisible().catch(() => false)) {
 			await fontInput.fill('22px')
 		}
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
@@ -280,13 +281,11 @@ test.describe('label widget – additional scenarios', () => {
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		const textInput = dialog.getByLabel(/label text/i).first()
 		await textInput.fill('')
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		const isDisabled = await addBtn.isDisabled().catch(() => false)
 		const hasError =
 			(await dialog.locator('[class*="error"], [class*="validation"]').count())
@@ -295,19 +294,17 @@ test.describe('label widget – additional scenarios', () => {
 	})
 
 	// @e2e label-widget::form-rejects-empty-text
-	test('label form disables the Add button when label text is empty', async ({
+	test('label form disables the Save button when label text is empty', async ({
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		await dialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill('')
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeDisabled()
 	})
 
@@ -316,16 +313,14 @@ test.describe('label widget – additional scenarios', () => {
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		const longWord = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 		await dialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill(longWord)
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 
@@ -354,15 +349,13 @@ test.describe('label widget – additional scenarios', () => {
 		page,
 	}) => {
 		await openAddWidgetModal(page)
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const typeSelect = dialog.getByLabel(/widget type/i)
-		await typeSelect.selectOption({ label: 'Label' })
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
 		await dialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill(`${TS}-centred`)
-		const addBtn = dialog.getByRole('button', { name: /^add$/i })
+		const addBtn = dialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 3_000 })
 		await addBtn.click()
 

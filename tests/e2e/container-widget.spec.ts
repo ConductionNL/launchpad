@@ -7,7 +7,7 @@
  * Written for e2e-coverage-programme task 4.23. The spec used to sit behind
  * one blanket ("inner GridStack instances cannot be reliably driven
  * headlessly"). That holds for nothing here: the picker and the form are the
- * Add Widget modal, the inner grid is a real GridStack instance the page
+ * widget picker and its "Set up widget" window, the inner grid is a real GridStack instance the page
  * exposes on its element, children render into the DOM like any widget, and
  * the depth limit is an HTTP contract.
  *
@@ -237,14 +237,15 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.describe('the Add Widget modal', () => {
+test.describe('the Set up widget window', () => {
 	test.beforeEach(async ({ page }) => {
 		await gotoLaunchPad(page)
-		await openAddWidgetModal(page)
+		// The type is picked in the widget picker (REQ-WDG-010).
+		await openAddWidgetModal(page, 'container')
 	})
 
 	test.afterEach(async ({ page }) => {
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		if (await dialog.isVisible().catch(() => false)) {
 			await dialog.getByRole('button', { name: /^cancel$/i }).click()
 		}
@@ -252,20 +253,18 @@ test.describe('the Add Widget modal', () => {
 	})
 
 	// @e2e container-widget::container-appears-in-picker
-	test('the type picker offers Container and mounts its form', async ({
+	test('the widget picker offers Container and its window mounts its form', async ({
 		page,
 	}) => {
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		const picker = dialog.getByLabel(/widget type/i)
-		await expect(picker).toBeVisible()
-		await expect(picker.locator('option[value="container"]')).toHaveCount(1)
+		// Picked in the picker, the window names the type and has no select.
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: .*container/i })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(dialog.getByLabel(/widget type/i)).toHaveCount(0)
 
-		await expect(dialog.locator('.container-widget-form')).toHaveCount(0)
-		await picker.selectOption('container')
-		await expect(picker).toHaveValue('container')
-		const form = dialog.locator(
-			'.cn-add-widget-modal__form .container-widget-form',
-		)
+		const form = dialog
+			.getByTestId('cn-add-widget-modal-content')
+			.locator('.container-widget-form')
 		await expect(form).toBeVisible()
 		await expect(form.locator('.cn-container-form')).toBeVisible()
 	})
@@ -274,8 +273,7 @@ test.describe('the Add Widget modal', () => {
 	test('the container form has the three communal fields, Sort tiles, and nothing for children', async ({
 		page,
 	}) => {
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		await dialog.getByLabel(/widget type/i).selectOption('container')
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		const form = dialog.locator('.container-widget-form')
 		await expect(form).toBeVisible()
 

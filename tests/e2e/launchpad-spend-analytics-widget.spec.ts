@@ -211,23 +211,19 @@ test.afterAll(async () => {
 })
 
 // @e2e launchpad-spend-analytics-widget::widget-appears-in-unified-add-modal
-test('REQ-SAW-001: the Add Widget type picker offers Spend analytics and mounts its form', async ({
+test('REQ-SAW-001: the widget picker offers Spend analytics and its window mounts its form', async ({
 	page,
 }) => {
 	await gotoLaunchPad(page)
-	await openAddWidgetModal(page)
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
-	const typePicker = dialog.getByLabel(/widget type/i)
-
-	await expect(
-		typePicker.locator('option', { hasText: /^\s*Spend analytics\s*$/ }),
-		'the picker lists Spend analytics as a type',
-	).toHaveCount(1)
-
-	await typePicker.selectOption({ label: 'Spend analytics' })
+	// The picker lists Spend analytics as a Launchpad type; picking it opens
+	// the "Set up widget" window on that type, without a type select (REQ-WDG-010).
+	await openAddWidgetModal(page, 'spend-analytics')
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: Spend analytics$/ })
+	await expect(dialog, 'the window names the picked type').toBeVisible()
+	await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 
 	const form = dialog.locator('.cn-spend-analytics-widget-form')
-	await expect(form, 'selecting the type mounts its sub-form').toBeVisible({
+	await expect(form, 'picking the type mounts its sub-form').toBeVisible({
 		timeout: 8_000,
 	})
 	await expect(form.getByText('View mode', { exact: true })).toBeVisible()

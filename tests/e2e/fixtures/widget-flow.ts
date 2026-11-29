@@ -5,7 +5,7 @@
  * Shared e2e helpers for driving the LaunchPad runtime-shell widget flow.
  *
  * Widgets are added to the open dashboard through More → Add widget → the
- * type in the picker → the Add Widget modal. These helpers encapsulate that
+ * type in the picker → the "Set up widget" window. These helpers encapsulate that
  * flow so individual specs stay readable. (The dashboards sidebar and its
  * per-row menus are gone, more-menu-favourites.)
  */
@@ -44,14 +44,14 @@ export async function closeSidebar(page: Page): Promise<void> {
 }
 
 /**
- * Open the Add Widget modal of the open dashboard through More → Add widget,
- * picking `type` in the widget picker. Leaves the modal visible, opened on
- * that type.
+ * Open the configure window ("Set up widget: <type>") of the open dashboard
+ * through More → Add widget, picking `type` in the widget picker. Leaves the
+ * window visible, opened on that type.
  */
 export async function openAddWidgetModal(page: Page, type = 'label'): Promise<void> {
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 	await expect(
-		page.getByRole('dialog', { name: /add widget/i }).first(),
+		page.getByRole('dialog', { name: /set up widget/i }),
 	).toBeVisible({ timeout: 10_000 })
 }

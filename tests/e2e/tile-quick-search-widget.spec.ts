@@ -949,7 +949,7 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 	})
 
 	// @e2e tile-quick-search::default-content-on-add
-	test('a search widget added through Add Widget defaults to empty placeholder and inherited fallback', async ({
+	test('a search widget added through the widget picker defaults to empty placeholder and inherited fallback', async ({
 		page,
 	}) => {
 		let addedId = 0
@@ -958,17 +958,17 @@ test.describe('tile quick-search — widget configuration (REQ-QSEARCH-005)', ()
 			await instrument(page)
 			await openWorkspace(page, TILES[0], 1)
 
-			// Add Widget flow on THIS dashboard's row (widget-flow.ts opens
+			// Add widget flow on THIS dashboard's row (widget-flow.ts opens
 			// the first personal row, which need not be this one).
 			await switchToDashboard(page, MAIN_NAME)
 			await addWidgetFromMore(page)
 			await chooseAndAdd(page.locator('[data-testid="widget-picker-type-search"]'))
-			const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+			const dialog = page.getByRole('dialog', { name: /set up widget/i })
 			await expect(dialog).toBeVisible({ timeout: 10_000 })
 
 			await expect(dialog.locator('.search-widget-form')).toBeVisible()
 
-			// Add keeps it in the edit-mode draft; Save stores it (REQ-EDIT-002).
+			// Save in the window keeps it in the edit-mode draft; the edit bar's Save stores it (REQ-EDIT-002).
 			const { dashboardId, placement } = await addAndSaveDraft(page, dialog)
 			expect(dashboardId).toBe(main.id)
 			addedId = Number(placement?.id)

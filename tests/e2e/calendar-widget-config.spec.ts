@@ -7,8 +7,8 @@
  * persistence scenario of REQ-CAL-008), written for e2e-coverage-programme.
  *
  * Every configuration is made the way a person makes it: More → "Add custom
- * widget…" → the Add Widget modal → widget type "Calendar" → the calendar
- * form. What the form stored is then read back from the dashboard API, and
+ * widget…" → "Calendar" in the widget picker → the "Set up widget: Calendar"
+ * window → the calendar form. What the form stored is then read back from the dashboard API, and
  * where the scenario is about an effect (days-ahead, view mode) the rendered
  * widget is read too. Each test seeds its own calendar over CalDAV and its own
  * active dashboard, and removes both.
@@ -100,22 +100,37 @@ async function prepare(
 }
 
 /**
- * Open the Add Widget modal for the active dashboard from the More menu.
+ * Open the widget picker ("Add widget") for the active dashboard from the
+ * More menu.
+ *
+ * @param page the page.
+ * @return the picker dialog.
+ */
+async function openPicker(page: Page): Promise<Locator> {
+	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	return picker
+}
+
+/**
+ * Pick "Calendar" in the widget picker and return the "Set up widget" window
+ * it opens (REQ-WDG-010: the type is chosen in the picker, not in the window).
  *
  * @param page the page.
  * @return the dialog.
  */
 async function openAddWidget(page: Page): Promise<Locator> {
-	await page.locator(MORE_MENU).locator('[data-testid="launchpad-more-menu-trigger"]').click()
-	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-calendar"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const picker = await openPicker(page)
+	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-calendar"]'))
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
 
 /**
- * Open the modal and pick the Calendar widget type.
+ * Open the "Set up widget" window on the Calendar widget type.
  *
  * @param page the page.
  * @return the dialog, showing the calendar form.
@@ -205,18 +220,22 @@ test.describe('REQ-CAL-001 widget registration', () => {
 	// @e2e calendar-widget::widget-appears-in-picker
 	test('"Calendar" is offered in the picker, can be placed, and shows an icon', async ({ page }) => {
 		const { calendar, dashboard } = await prepare(page, 'Picker')
-		const dialog = await openAddWidget(page)
+		const picker = await openPicker(page)
 
-		const option = dialog.locator('[data-testid="widget-type-option-calendar"]')
-		await expect(option).toHaveCount(1)
-		await expect(option).toHaveText('Calendar')
-
-		// Selectable for placement.
-		await dialog.locator('[data-testid="widget-type-select"]').selectOption('calendar')
-		await expect(dialog.locator(FORM)).toBeVisible()
-		// The picker shows the type with an icon.
-		await expect(dialog.locator('.cn-add-widget-modal__type').locator('svg, img, .material-design-icon'))
+		const card = picker.locator('[data-testid="widget-picker-type-calendar"]')
+		await expect(card).toHaveCount(1)
+		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Calendar')
+		// The picker shows the type with an icon (its miniature).
+		await expect(card.locator('svg, img, .material-design-icon, [data-testid^="widget-miniature-"]'))
 			.not.toHaveCount(0)
+
+		// Selectable for placement: the window opens on the type, names it,
+		// and offers no type select (REQ-WDG-010).
+		await chooseAndAdd(card)
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: Calendar$/ })
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(dialog.locator(FORM)).toBeVisible()
 
 		await pickCalendar(dialog, calendar.name)
 		await save(dialog)
@@ -264,15 +283,17 @@ test.describe('REQ-CAL-001 widget registration', () => {
 	// @e2e calendar-widget::widget-registration-survives-app-reload
 	test('the Calendar type is still in the picker after the app reloads', async ({ page }) => {
 		await prepare(page, 'Reload')
-		let dialog = await openAddWidget(page)
-		await expect(dialog.locator('[data-testid="widget-type-option-calendar"]')).toHaveText('Calendar')
-		await dialog.getByRole('button', { name: /cancel/i }).click()
-		await expect(dialog).not.toBeVisible()
+		let picker = await openPicker(page)
+		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
+			.toHaveText('Calendar')
+		await picker.getByRole('button', { name: /cancel/i }).click()
+		await expect(picker).not.toBeVisible()
 
 		await page.reload()
 		await page.waitForSelector(MORE_MENU, { timeout: 30_000 })
-		dialog = await openAddWidget(page)
-		await expect(dialog.locator('[data-testid="widget-type-option-calendar"]')).toHaveText('Calendar')
+		picker = await openPicker(page)
+		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
+			.toHaveText('Calendar')
 	})
 })
 

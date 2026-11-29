@@ -73,7 +73,10 @@ class LaunchPadAdminTest extends TestCase {
 		$apps->method('getAppVersion')->with('launchpad')->willReturn('1.2.3');
 		$test = $this;
 		$counts = $this->createMock(originalClassName: AdminTabCounts::class);
-		$counts->method('counts')->willReturnCallback(static fn (array $held): array => in_array('templates', $held, true) ? ['templates' => 2] : []);
+		$counts->method('counts')->willReturnMap([
+			[AdminTabs::TABS, ['templates' => 2]],
+			[['announcements'], []],
+		]);
 
 		return new class($this->formState, $this->access, $apps, $test, $counts) extends AdminSettingsForm {
 			/**
@@ -83,7 +86,13 @@ class LaunchPadAdminTest extends TestCase {
 			 * @param LaunchPadAdminTest $test     The test, counting assets.
 			 * @param AdminTabCounts     $counts   The tab pill counts.
 			 */
-			public function __construct(AdminFormState $formState, AdminPageAccess $access, IAppManager $apps, private readonly LaunchPadAdminTest $test, AdminTabCounts $counts) {
+			public function __construct(
+				AdminFormState $formState,
+				AdminPageAccess $access,
+				IAppManager $apps,
+				private readonly LaunchPadAdminTest $test,
+				AdminTabCounts $counts,
+			) {
 				parent::__construct(formState: $formState, access: $access, appManager: $apps, tabCounts: $counts);
 			}
 

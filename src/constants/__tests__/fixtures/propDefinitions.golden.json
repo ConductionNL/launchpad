@@ -1996,6 +1996,7 @@
 			"templates",
 			"roles-permissions",
 			"sharing",
+			"security",
 			"org-navigation",
 			"kiosk",
 			"versions-analytics",

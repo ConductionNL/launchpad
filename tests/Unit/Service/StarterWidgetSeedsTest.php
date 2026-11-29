@@ -65,18 +65,19 @@ class StarterWidgetSeedsTest extends TestCase {
 	}//end testOtherAppsFillTheRowUpToFour()
 
 	/**
-	 * Without an app menu the apps are one app grid.
+	 * Without an app menu the tiles are the enabled most-used apps, single
+	 * tiles and never a well.
 	 *
 	 * @return void
 	 */
-	public function testNoMenuFallsBackToTheAppGrid(): void {
-		$seeds = StarterWidgetSeeds::seeds(menuAppIds: []);
-		// Layout-widgets-replace-multi-tile D3: a well that lists each viewer's apps.
-		$this->assertSame(expected: 'container', actual: $seeds[0]['widgetId']);
-		$this->assertSame(expected: ['launchpad'], actual: $seeds[0]['content']['appList']['exclude']);
-		$this->assertSame(expected: [], actual: self::tileApps(seeds: $seeds));
-		$this->assertCount(expectedCount: 6, haystack: $seeds);
-	}//end testNoMenuFallsBackToTheAppGrid()
+	public function testNoMenuSeedsSingleTilesOfTheEnabledApps(): void {
+		$enabled = ['mail', 'deck', 'notes', 'tasks', 'contacts'];
+		$seeds = StarterWidgetSeeds::seeds(menuAppIds: [], isEnabled: static fn (string $id): bool => in_array($id, $enabled, true));
+
+		$this->assertNotContains(needle: 'container', haystack: array_column($seeds, 'widgetId'));
+		$this->assertSame(expected: ['mail', 'contacts', 'deck', 'tasks'], actual: self::tileApps(seeds: $seeds));
+		$this->assertCount(expectedCount: 9, haystack: $seeds);
+	}//end testNoMenuSeedsSingleTilesOfTheEnabledApps()
 
 	/**
 	 * Every seed fits the 12-column grid and the tiles share the top row.

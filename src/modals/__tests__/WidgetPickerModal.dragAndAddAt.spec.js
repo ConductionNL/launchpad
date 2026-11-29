@@ -92,12 +92,31 @@ describe('WidgetPickerModal drag and Add at…', () => {
 		await card.trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
 		await wrapper.setProps({ tray: true })
 		expect(wrapper.find('[data-testid="widget-picker-tray"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="widget-picker-tray-slot"]').text()).toBe('Notes')
+		// Board LpWidgetSlepen: the visible title is Add widget, the tray is named for what it is,
+		// and the dragged card's slot says the widget is on the dashboard.
+		const tray = wrapper.find('[data-testid="widget-picker-tray"]')
+		expect(tray.attributes('aria-label')).toBe('Add widget, collapsed while dragging')
+		expect(tray.find('.widget-picker-tray__title').text()).toBe('Add widget')
+		const slot = wrapper.find('[data-testid="widget-picker-tray-slot"]')
+		expect(slot.text()).toBe('Notes is on the dashboard')
+		expect(slot.attributes('aria-label')).toBe('Notes, being dragged')
+		expect(wrapper.find('[data-testid="widget-picker-tray-close"]').attributes('aria-label')).toBe('Close')
 
 		const notes = wrapper.vm.cards.find((c) => c.key === wrapper.vm.dragKey)
 		wrapper.vm.placeAt(notes, { x: 6, y: 2, w: 4, h: 3, makeRoom: false }, true)
 		expect(wrapper.emitted('spot')[0][0]).toEqual({ x: 6, y: 2, w: 4, h: 3, makeRoom: false })
 		expect(wrapper.emitted('add')[0]).toEqual(['notes'])
 		expect(wrapper.emitted('close')).toBeUndefined()
+	})
+
+	it('ticks the first free spot in Add at… and shows the keyboard hint under the choices', async () => {
+		const wrapper = await mountPicker()
+		await wrapper.find('[data-testid="widget-picker-widget-notes"]').trigger('keydown', { key: 'Enter' })
+		const items = wrapper.findAll('[role="menuitem"]')
+		expect(items[0].attributes('aria-current')).toBe('true')
+		expect(items[0].classes()).toContain('widget-picker__add-at-item--current')
+		expect(items.slice(1).every((item) => item.attributes('aria-current') === undefined)).toBe(true)
+		expect(wrapper.find('[data-testid="widget-picker-add-at-choose"]').attributes('aria-haspopup')).toBe('dialog')
+		expect(wrapper.find('.widget-picker__add-at-hint').text()).toBe('Arrow keys choose, Enter places, Esc goes back to the card.')
 	})
 })

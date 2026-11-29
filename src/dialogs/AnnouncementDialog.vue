@@ -13,7 +13,7 @@
 		size="large"
 		class="announcement-dialog"
 		data-test="announcement-editor"
-		@closing="$emit('close')">
+		@closing="requestClose">
 		<div class="announcement-editor">
 			<div class="announcement-editor__columns">
 				<form
@@ -154,7 +154,7 @@
 						{{ t('launchpad', 'Delete') }}
 					</NcButton>
 				</div>
-				<NcButton variant="tertiary" :disabled="busy" data-test="editor-cancel" @click="$emit('close')">
+				<NcButton variant="tertiary" :disabled="busy" data-test="editor-cancel" @click="requestClose">
 					{{ t('launchpad', 'Cancel') }}
 				</NcButton>
 				<NcButton
@@ -166,6 +166,10 @@
 				</NcButton>
 			</div>
 		</template>
+		<DiscardChangesDialog
+			v-if="askDiscard"
+			@discard="$emit('close')"
+			@keep="askDiscard = false" />
 	</CnDialog>
 </template>
 
@@ -175,6 +179,7 @@ import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
 import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
+import DiscardChangesDialog from './DiscardChangesDialog.vue'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { logger } from '../utils/logger.js'
 
@@ -371,7 +376,7 @@ export function groupChoices(groups, chosen) {
 export default {
 	name: 'AnnouncementDialog',
 
-	components: { AnnouncementCard, CnDialog, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField, NoticeBanner },
+	components: { AnnouncementCard, CnDialog, DiscardChangesDialog, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField, NoticeBanner },
 
 	props: {
 		/** A stored announcement to edit; null writes a new one. */
@@ -391,6 +396,8 @@ export default {
 			error: '',
 			uuid: stored?.uuid ?? '',
 			reach: 0,
+			askDiscard: false,
+			initialForm: '',
 			previewAs: '',
 			previewAsUser: '',
 			previewAsAnswer: null,
@@ -550,6 +557,7 @@ export default {
 
 	/** @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006 */
 	mounted() {
+		this.initialForm = JSON.stringify(this.form)
 		this.loadGroups()
 		this.loadReach()
 	},
@@ -557,6 +565,24 @@ export default {
 	methods: {
 		n,
 		t,
+
+		/**
+		 * Close on Cancel, Escape or the close button; with unsaved changes
+		 * ask first whether to discard them (REQ-ANN-006).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		requestClose() {
+			if (this.busy) {
+				return
+			}
+			if (JSON.stringify(this.form) !== this.initialForm) {
+				this.askDiscard = true
+				return
+			}
+			this.$emit('close')
+		},
 
 		/**
 		 * Save the announcement and publish it, or schedule it for its

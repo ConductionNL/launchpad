@@ -6,6 +6,8 @@
         "nothing shifts": "xejn ma jiċċaqlaq",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Il-vleġeġ jagħżlu, Enter ipoġġi, Esc lura għall-karta.",
         "Add widget, collapsed while dragging": "Żid widget, mitwi waqt il-ġbid",
+        "{widget} is on the dashboard": "{widget} jinsab fuq id-dashboard",
+        "{widget}, being dragged": "{widget}, qed jiġi mkaxkar",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Iġbed karta fuq id-dashboard. It-tieqa terġa' lura meta titlaq jew tagħfas Esc.",
         "Add at…": "Żid f'…",
         "Open window": "Iftaħ it-tieqa",

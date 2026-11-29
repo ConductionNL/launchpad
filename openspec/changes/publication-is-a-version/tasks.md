@@ -3,7 +3,7 @@
 Spec only. The build is a separate change after this one and the boards (design-system
 feat/launchpad-publication-is-a-version) merge.
 
-- [ ] 1. Storage (REQ-PUB-001, REQ-PUB-006): migration adding `published_version_id` and `scheduled_version_id` to
+- [x] 1. (cloud b-launchpad 29 Nov: Version002026Date20261129160000, repair step MapPublicationOntoVersions runs once, VersionStores::translationsOf in every snapshot; PHPUnit + live occ upgrade on NC 34 + MariaDB) Storage (REQ-PUB-001, REQ-PUB-006): migration adding `published_version_id` and `scheduled_version_id` to
       the dashboard, `publish_at`, `published_at`, `published_by`, `unpublish_at` to the version; the upgrade step
       that gives every dashboard a version and maps the old status onto the pointers; snapshots carry
       `translations`. Verify: PHPUnit on the mapping of published, scheduled and draft rows, on a dashboard with no

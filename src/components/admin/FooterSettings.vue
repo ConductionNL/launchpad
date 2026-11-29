@@ -63,7 +63,7 @@ import { NcButton, NcTextField } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
-import { footerConfigFromForm, footerFormFromConfig, footerHasContent, footerPreview } from '../../utils/footerForm.js'
+import { footerConfigFromForm, footerFormFromConfig, footerHasContent, footerPreview, footerSettingsState } from '../../utils/footerForm.js'
 import { logger } from '../../utils/logger.js'
 
 /**
@@ -107,10 +107,10 @@ export default {
 	async mounted() {
 		try {
 			const { data } = await api.getFooterSettings()
-			const settings = data?.data ?? data ?? {}
-			this.stored = settings.footerConfig && typeof settings.footerConfig === 'object' ? settings.footerConfig : null
+			const state = footerSettingsState(data)
+			this.stored = state.stored
+			this.htmlFooter = state.htmlFooter
 			this.form = footerFormFromConfig(this.stored)
-			this.htmlFooter = typeof settings.footerHtml === 'string' ? settings.footerHtml.trim() !== '' : Boolean(settings.footerHtml && Object.keys(settings.footerHtml).length)
 		} catch (error) {
 			logger.error('Failed to load the footer settings', error)
 		} finally {

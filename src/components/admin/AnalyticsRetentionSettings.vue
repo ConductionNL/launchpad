@@ -85,14 +85,10 @@ export default {
 		 */
 		apply(body) {
 			const answer = body?.data ?? body ?? {}
-			if (Number.isInteger(answer.min)) {
-				this.min = answer.min
-			}
-			if (Number.isInteger(answer.max)) {
-				this.max = answer.max
-			}
-			if (Number.isInteger(answer.days)) {
-				this.days = answer.days
+			for (const key of ['min', 'max', 'days']) {
+				if (Number.isInteger(answer[key])) {
+					this[key] = answer[key]
+				}
 			}
 		},
 

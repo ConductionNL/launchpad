@@ -17,21 +17,28 @@
  * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-003-structured-mode-form-based-configuration
  */
 export function parseFooterLinks(text) {
-	const links = []
-	for (const raw of String(text ?? '').split('\n')) {
-		const line = raw.trim()
-		if (line === '') {
-			continue
-		}
-		const bar = line.lastIndexOf('|')
-		const label = bar >= 0 ? line.slice(0, bar).trim() : ''
-		const url = (bar >= 0 ? line.slice(bar + 1) : line).trim()
-		if (!/^https?:\/\/\S+$/i.test(url)) {
-			continue
-		}
-		links.push({ label: label || url, url })
+	return String(text ?? '')
+		.split('\n')
+		.map(parseFooterLink)
+		.filter((link) => link !== null)
+}
+
+/**
+ * One 'Label | URL' line as a link, or null when it holds no web address.
+ *
+ * @param {string} raw The line.
+ * @return {{label: string, url: string}|null} The link.
+ * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-003-structured-mode-form-based-configuration
+ */
+export function parseFooterLink(raw) {
+	const line = raw.trim()
+	const bar = line.lastIndexOf('|')
+	const url = line.slice(bar + 1).trim()
+	if (!/^https?:\/\/\S+$/i.test(url)) {
+		return null
 	}
-	return links
+	const label = bar >= 0 ? line.slice(0, bar).trim() : ''
+	return { label: label || url, url }
 }
 
 /**
@@ -75,20 +82,72 @@ export function footerFormFromConfig(config) {
  * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-003-structured-mode-form-based-configuration
  */
 export function footerConfigFromForm(form, stored = null) {
-	const config = {
-		organisation: String(form.contact ?? '').trim(),
-		address: String(form.email ?? '').trim(),
+	return {
+		organisation: trimmed(form.contact),
+		address: trimmed(form.email),
 		links: parseFooterLinks(form.links),
-		legal: String(form.disclaimer ?? '').trim(),
+		legal: trimmed(form.disclaimer),
 		layoutMode: 'inline',
+		...keptFooterKeys(stored),
 	}
-	if (stored && typeof stored.logoUrl === 'string' && stored.logoUrl !== '') {
-		config.logoUrl = stored.logoUrl
+}
+
+/**
+ * A form value as trimmed text.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function trimmed(value) {
+	return String(value ?? '').trim()
+}
+
+/**
+ * The stored keys the form does not show: the logo and the year.
+ *
+ * @param {object|null} stored The stored `footerConfig`.
+ * @return {object} The kept keys.
+ * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-003-structured-mode-form-based-configuration
+ */
+export function keptFooterKeys(stored) {
+	const kept = {}
+	if (typeof stored?.logoUrl === 'string' && stored.logoUrl !== '') {
+		kept.logoUrl = stored.logoUrl
 	}
-	if (stored && Number.isInteger(stored.copyrightYear)) {
-		config.copyrightYear = stored.copyrightYear
+	if (Number.isInteger(stored?.copyrightYear)) {
+		kept.copyrightYear = stored.copyrightYear
 	}
-	return config
+	return kept
+}
+
+/**
+ * Read the footer settings answer into the card's state: the stored config
+ * and whether an HTML footer (which keeps precedence) is set.
+ *
+ * @param {object} body The settings answer, possibly wrapped in `data`.
+ * @return {{stored: object|null, htmlFooter: boolean}} The state.
+ * @spec openspec/specs/footer-customization/spec.md#requirement-req-ftr-002-html-mode--raw-html-input-and-sanitisation
+ */
+export function footerSettingsState(body) {
+	const settings = body?.data ?? body ?? {}
+	const config = settings.footerConfig
+	return {
+		stored: config && typeof config === 'object' ? config : null,
+		htmlFooter: hasHtml(settings.footerHtml),
+	}
+}
+
+/**
+ * Whether a stored footer HTML (a string or a language map) holds anything.
+ *
+ * @param {unknown} html The stored footer HTML.
+ * @return {boolean} True when set.
+ */
+function hasHtml(html) {
+	if (typeof html === 'string') {
+		return html.trim() !== ''
+	}
+	return html !== null && typeof html === 'object' && Object.keys(html).length > 0
 }
 
 /**

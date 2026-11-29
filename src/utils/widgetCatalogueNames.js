@@ -40,18 +40,37 @@ export async function loadWidgetCatalogueNames() {
  */
 export function catalogueNames(registry, ncWidgets) {
 	const byId = new Map()
-	if (registry) {
-		for (const type of registry.listWidgetTypes()) {
-			const entry = registry.getWidgetTypeEntry(type)
-			byId.set(type, { id: type, name: entry?.displayName || nameFromId(type) })
-		}
-	}
-	for (const widget of Array.isArray(ncWidgets) ? ncWidgets : []) {
-		if (widget && widget.id && !byId.has(widget.id)) {
-			byId.set(widget.id, { id: widget.id, name: widget.title || nameFromId(widget.id) })
+	for (const widget of [...registryNames(registry), ...ncWidgetNames(ncWidgets)]) {
+		if (!byId.has(widget.id)) {
+			byId.set(widget.id, widget)
 		}
 	}
 	return disambiguate([...byId.values()])
+}
+
+/**
+ * LaunchPad's widget types with their localised names.
+ *
+ * @param {{listWidgetTypes: function(): string[], getWidgetTypeEntry: function(string): ?{displayName: string}}|null} registry The widget registry module.
+ * @return {Array<{id: string, name: string}>} The widgets.
+ */
+function registryNames(registry) {
+	if (!registry) {
+		return []
+	}
+	return registry.listWidgetTypes().map((type) => ({ id: type, name: registry.getWidgetTypeEntry(type)?.displayName || nameFromId(type) }))
+}
+
+/**
+ * The Nextcloud dashboard widgets with their titles.
+ *
+ * @param {Array<{id: string, title: string}>|null} ncWidgets The widget list.
+ * @return {Array<{id: string, name: string}>} The widgets.
+ */
+function ncWidgetNames(ncWidgets) {
+	return (Array.isArray(ncWidgets) ? ncWidgets : [])
+		.filter((widget) => widget && widget.id)
+		.map((widget) => ({ id: widget.id, name: widget.title || nameFromId(widget.id) }))
 }
 
 /**

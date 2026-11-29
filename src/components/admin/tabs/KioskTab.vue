@@ -82,30 +82,34 @@
 						<td data-testid="kiosk-row-refresh">
 							{{ refreshLabel(playlist.refreshSeconds || DEFAULT_REFRESH) }}
 						</td>
-						<td class="kiosk-tab__link-cell">
-							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-							<NcButton
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
-								data-testid="kiosk-copy"
-								@click="copyLink(playlist)">
-								{{ t('launchpad', 'Copy') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ shortLinkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
 						</td>
-						<td class="kiosk-tab__actions">
-							<NcButton
-								variant="secondary"
-								data-testid="kiosk-edit"
-								@click="openForm(playlist)">
-								{{ t('launchpad', 'Edit') }}
-							</NcButton>
-							<NcButton
-								variant="secondary"
-								class="kiosk-tab__revoke"
-								data-testid="kiosk-revoke"
-								@click="revokeTarget = playlist">
-								{{ t('launchpad', 'Revoke') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									data-testid="kiosk-edit"
+									@click="openForm(playlist)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -159,24 +163,28 @@
 							{{ playlist.createdByName || playlist.createdBy || '' }}
 						</td>
 						<td>{{ sinceLabel(playlist.createdAt) }}</td>
-						<td class="kiosk-tab__link-cell">
-							<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ linkFor(playlist) }}</code>
-							<NcButton
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
-								data-testid="kiosk-copy"
-								@click="copyLink(playlist)">
-								{{ t('launchpad', 'Copy') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ shortLinkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
 						</td>
-						<td class="kiosk-tab__actions">
-							<NcButton
-								variant="secondary"
-								class="kiosk-tab__revoke"
-								data-testid="kiosk-revoke"
-								@click="revokeTarget = playlist">
-								{{ t('launchpad', 'Revoke') }}
-							</NcButton>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -406,6 +414,20 @@ export default {
 					`/apps/launchpad/kiosk/${encodeURIComponent(playlist.token)}`,
 				)
 			)
+		},
+
+		/**
+		 * The link as the table shows it (board LpBeheerKiosk): the app path and the
+		 * first characters of the token, without the host. The full link stays in the
+		 * tooltip and on the clipboard.
+		 *
+		 * @param {object} playlist Playlist row.
+		 * @return {string} Short label such as "launchpad/kiosk/k7Qx…".
+		 * @spec openspec/changes/kiosk-playlist-transitions/specs/dashboard-kiosk-mode/spec.md
+		 */
+		shortLinkFor(playlist) {
+			const token = String(playlist.token || '')
+			return `launchpad/kiosk/${token.length > 4 ? token.slice(0, 4) + '…' : token}`
 		},
 
 		/**

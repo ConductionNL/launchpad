@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Security" : "Beveiliging",
+    "seconds" : "seconden",
+    "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Sleep een rij aan het handvat, of zet de focus op een rij en gebruik Alt met de pijl omhoog of omlaag. De knoppen Omhoog en Omlaag doen hetzelfde.",
+    "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "Het scherm laadt het volgende dashboard met zijn widgets terwijl het huidige nog staat, zodat de wissel geen laadmoment heeft.",
     "The name on the Kiosk tab." : "De naam op het tabblad Kiosk.",
     "Order" : "Volgorde",
     "Dashboard {n}" : "Dashboard {n}",

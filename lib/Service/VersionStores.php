@@ -24,10 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\IDBConnection;
+use Throwable;
 
 /**
  * Where dashboard versions are stored: the version, dashboard and placement mappers and the
@@ -52,4 +55,58 @@ class VersionStores {
 		public readonly ?IDBConnection $db=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The language variants of a dashboard, as a snapshot carries them, so a
+	 * version holds the dashboard in every language (publication-is-a-version).
+	 * Empty without a database or when the variants cannot be read.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return array<int, array<string, string|bool|null>> The variants: language, name, description,
+	 *                                                   widgetTreeJson, isPrimary.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function translationsOf(Dashboard $dashboard): array {
+		$mapper = $this->translationMapper();
+		$uuid   = (string)$dashboard->getUuid();
+		if ($mapper === null || $uuid === '') {
+			return [];
+		}
+
+		try {
+			$rows = $mapper->findByDashboardUuid(dashboardUuid: $uuid);
+		} catch (Throwable) {
+			return [];
+		}
+
+		$variants = [];
+		foreach ($rows as $row) {
+			$variants[] = [
+				'language' => $row->getLanguageCode(),
+				'name' => $row->getName(),
+				'description' => $row->getDescription(),
+				'widgetTreeJson' => $row->getWidgetTreeJson(),
+				'isPrimary' => (bool)$row->getIsPrimary(),
+			];
+		}
+
+		return $variants;
+	}//end translationsOf()
+
+	/**
+	 * The translations mapper, on the same database.
+	 *
+	 * @return DashboardTranslationMapper|null The mapper, or null without a database.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	protected function translationMapper(): ?DashboardTranslationMapper {
+		if ($this->db === null) {
+			return null;
+		}
+
+		return new DashboardTranslationMapper(db: $this->db);
+	}//end translationMapper()
 }//end class

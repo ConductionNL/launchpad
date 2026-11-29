@@ -93,12 +93,33 @@ describe('KioskTab', () => {
 		const rows = wrapper.findAll('[data-testid="kiosk-row"]')
 		expect(rows).toHaveLength(1)
 		expect(rows[0].text()).toContain('Lobby')
-		expect(rows[0].text()).toContain('/index.php/apps/launchpad/kiosk/abc123')
+		// Board LpBeheerKiosk: a short label in the cell, the full link in its tooltip.
+		const link = rows[0].find('.kiosk-tab__link')
+		expect(link.text()).toBe('launchpad/kiosk/abc1…')
+		expect(link.attributes('title')).toContain('/index.php/apps/launchpad/kiosk/abc123')
 		expect(
 			wrapper
 				.findComponent({ name: 'KioskPlaylistDialog' })
 				.props('dashboards'),
 		).toEqual([{ uuid: 'n', name: 'Nieuws' }])
+	})
+
+	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	it('REQ-KIOSK-008: link and actions stay in their own table cells, one row per playlist', async () => {
+		const wrapper = mountTab()
+		await flushPromises()
+		const cells = wrapper.find('[data-testid="kiosk-row"]').findAll('td')
+		expect(cells).toHaveLength(6)
+		cells.forEach((cell) => expect(cell.classes()).not.toContain('kiosk-tab__actions'))
+		expect(cells[4].find('.kiosk-tab__link-cell [data-testid="kiosk-copy"]').exists()).toBe(true)
+		expect(cells[5].find('.kiosk-tab__actions [data-testid="kiosk-edit"]').exists()).toBe(true)
+	})
+
+	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	it('REQ-KIOSK-008: a short token is shown whole, a long one cut after four characters', () => {
+		const wrapper = mountTab()
+		expect(wrapper.vm.shortLinkFor({ token: 'ab' })).toBe('launchpad/kiosk/ab')
+		expect(wrapper.vm.shortLinkFor({ token: 'k7Qxyz' })).toBe('launchpad/kiosk/k7Qx…')
 	})
 
 	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3

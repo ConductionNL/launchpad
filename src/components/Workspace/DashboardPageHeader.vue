@@ -26,7 +26,12 @@
 				<div :class="dockClass" />
 			</div>
 		</div>
-		<p v-if="kindLabel || metaLine" class="launchpad-page-header__meta">
+		<p v-if="versionLabel" class="launchpad-page-header__meta" data-testid="dashboard-page-header-version">
+			<span v-if="metaDescription" class="launchpad-page-header__description">{{ metaDescription }}</span>
+			<span class="launchpad-page-header__version">{{ versionLabel }}</span>
+			<span class="launchpad-page-header__rest">{{ t('launchpad', 'read-only') }}</span>
+		</p>
+		<p v-else-if="kindLabel || metaLine" class="launchpad-page-header__meta">
 			<span v-if="kindLabel" class="launchpad-page-header__kind" data-testid="dashboard-page-header-kind">
 				<component :is="kindIcon" :size="18" />
 				{{ kindLabel }}
@@ -120,6 +125,12 @@ export default {
 	components: { CnSegmentedControl },
 
 	props: {
+		/** "Version 12 of 15" while an older version is shown read-only (REQ-VERSUI-006). */
+		versionLabel: {
+			type: String,
+			default: '',
+		},
+
 		/** The active dashboard (`name`, `description`, `updatedAt`). */
 		dashboard: {
 			type: Object,
@@ -272,6 +283,15 @@ export default {
 </script>
 
 <style scoped>
+.launchpad-page-header__version {
+	padding: 2px 10px;
+	border-radius: var(--border-radius-pill);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 600;
+}
+
 /* The title starts on the grid's 28px line (the container's 20px inset plus
    8px here) and the meta line sits 14px under it (LpWerkplek). */
 .launchpad-page-header {

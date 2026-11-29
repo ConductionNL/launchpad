@@ -911,6 +911,7 @@ class DashboardVersionService {
 		$payload = [
 			'dashboard' => $dashboard->jsonSerialize(),
 			'placements' => $placements,
+			'translations' => $this->stores->translationsOf(dashboard: $dashboard),
 		];
 
 		$encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);

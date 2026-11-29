@@ -945,7 +945,7 @@ export default {
 				return
 			}
 			const result = await validateLiveTileSource(this.assembledContent)
-			this.urlAllowListError = allowListMessage(result)
+			this.urlAllowListError = allowListMessage(result, this.url.trim(), 'fetch')
 		},
 
 		/**

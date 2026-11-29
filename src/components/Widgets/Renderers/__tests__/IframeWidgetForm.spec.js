@@ -154,7 +154,7 @@ describe('IframeWidgetForm — REQ-IFRAME-002 URL + title validation', () => {
 		})
 		await wrapper.vm.checkUrlAllowed()
 		expect(wrapper.vm.validate()).toContain(
-			'The host blocked.example.com is not on the allow-list.',
+			'blocked.example.com is not on the list of allowed websites for embedding. An administrator changes this under Security.',
 		)
 	})
 

@@ -90,7 +90,7 @@
 					{{ t('launchpad', 'Add shortcut') }}
 				</NcButton>
 				<NcButton type="submit" variant="primary" :disabled="saving">
-					{{ t('launchpad', 'Save search shortcuts') }}
+					{{ t('launchpad', 'Save') }}
 				</NcButton>
 			</div>
 		</form>

@@ -6,10 +6,13 @@
 <template>
 	<div class="org-navigation-tab" data-test="org-navigation-tab">
 		<OrgNavigationEditor :groups="groups" />
+		<!-- Board LpBeheerNavigatie: the Footer card under the menu editor. -->
+		<FooterSettings class="org-navigation-tab__footer" />
 	</div>
 </template>
 
 <script>
+import FooterSettings from '../FooterSettings.vue'
 import OrgNavigationEditor from '../OrgNavigationEditor.vue'
 import { LIST_PROP } from '../../../constants/propDefinitions.js'
 
@@ -22,6 +25,7 @@ export default {
 	name: 'OrgNavigationTab',
 
 	components: {
+		FooterSettings,
 		OrgNavigationEditor,
 	},
 
@@ -31,3 +35,9 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+.org-navigation-tab__footer {
+	margin-top: 32px;
+}
+</style>

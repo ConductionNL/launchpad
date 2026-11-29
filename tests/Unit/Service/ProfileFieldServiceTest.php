@@ -324,6 +324,28 @@ class ProfileFieldServiceTest extends TestCase {
 		$this->assertSame([], $this->values->rows);
 	}//end testDeletingAUserRemovesTheirValues()
 
+	/**
+	 * Mirroring the same account fields again (every login; every request of an app-password client) writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	public function testMirroringUnchangedAccountFieldsWritesNothing(): void {
+		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_FEDERATED);
+		$this->assertSame(expected: 1, actual: $this->values->replaced);
+
+		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_FEDERATED);
+		$this->assertSame(expected: 1, actual: $this->values->replaced, message: 'an unchanged mirror rewrote the rows');
+
+		$this->mirrorBiography(uid: 'karin', text: 'Subsidies', scope: IAccountManager::SCOPE_PRIVATE);
+		$this->assertSame(expected: 2, actual: $this->values->replaced, message: 'a scope change must be mirrored');
+
+		$this->mirrorBiography(uid: 'karin', text: '', scope: IAccountManager::SCOPE_PRIVATE);
+		$this->assertSame(expected: 3, actual: $this->values->replaced, message: 'a cleared biography must be mirrored');
+		$this->assertSame(expected: [], actual: $this->values->findGroupedByField(userId: 'karin'));
+	}//end testMirroringUnchangedAccountFieldsWritesNothing()
+
 	private function mirrorBiography(string $uid, string $text, string $scope): void {
 		$account = $this->createMock(IAccount::class);
 		$account->method('getProperty')->willReturnCallback(

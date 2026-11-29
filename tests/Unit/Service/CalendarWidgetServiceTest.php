@@ -146,7 +146,7 @@ class CalendarWidgetServiceTest extends TestCase {
 	 * REQ-ASET-022/023: Allow none refuses every feed; Allow all no longer
 	 * lets the open own-list rule reach the server's own network.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 *
 	 * @return void
 	 */

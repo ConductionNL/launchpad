@@ -119,7 +119,7 @@ class IframeService {
 	 * @return array{framable: bool, reason: string} Whether the URL may be framed and why.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
 		$listRefusal = $this->refusalOf(url: $url);
@@ -281,7 +281,7 @@ class IframeService {
 	 * @return boolean True only when the host is explicitly allow-listed.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function isHostAllowed(string $url): bool {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
@@ -314,7 +314,7 @@ class IframeService {
 	 *
 	 * @return string|null `blocked-none`, `blocked-list`, or null.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function refusalOf(string $url): ?string {
 		if ($this->isHostAllowed(url: $url) === true) {
@@ -354,7 +354,7 @@ class IframeService {
 	 *
 	 * @return string `all`, `none` or `list`.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
 	 */
 	public function sitesMode(): string {
 		return (new AllowedSitesService(appConfig: $this->appConfig))->mode();

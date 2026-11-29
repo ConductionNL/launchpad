@@ -64,7 +64,7 @@ final class NoRedirectGet {
 	 * @throws BlockedSiteException When the guard refuses the URL.
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function send(IClient $client, string $url): IResponse {
 		$reason = $this->guard?->refusal(url: $url, reachPrivate: $this->reachPrivate);

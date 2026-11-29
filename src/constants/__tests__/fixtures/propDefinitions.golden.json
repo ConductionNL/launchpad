@@ -2253,6 +2253,12 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/admin/embed/EmbedTokenManager.vue | hideHeading": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/embed/EmbedUsageReport.vue | tokenId": {
 		"type": "String",
 		"required": true,

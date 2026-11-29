@@ -36,7 +36,7 @@ import { t } from '@nextcloud/l10n'
  * closed by Cancel, Escape or the close button. Discard closes the form,
  * Keep editing (or closing this dialog) returns to it.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
  */
 export default {
 	name: 'DiscardChangesDialog',

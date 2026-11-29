@@ -5,12 +5,7 @@
 
 <template>
 	<div class="embeds-tab" data-test="embeds-tab">
-		<p class="embeds-tab__intro">
-			{{ t('launchpad', 'Embed tokens let other websites show a dashboard or widget without a Nextcloud login. Each token names what it shows, which sites may frame it and what viewers may do.') }}
-		</p>
-		<div class="embeds-tab__section">
-			<EmbedTokenManager :defaults="defaults" />
-		</div>
+		<EmbedTokenManager :defaults="defaults" hideHeading />
 		<div class="embeds-tab__section">
 			<TenantThemeManager />
 		</div>
@@ -58,13 +53,14 @@ export default {
 	gap: 24px;
 }
 
-.embeds-tab__intro {
-	color: var(--color-text-maxcontrast);
-	max-width: 760px;
-}
-
 .embeds-tab__section {
 	border-top: 1px solid var(--color-border);
 	padding-top: 16px;
+}
+
+.embeds-tab :deep(h3) {
+	margin: 0 0 4px;
+	font-size: var(--default-font-size);
+	font-weight: bold;
 }
 </style>

@@ -268,7 +268,7 @@ export default {
 		 * tile then says why instead of showing a value or an error.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 		 */
 		blockedSite() {
 			return blockedReason(this.reading) !== ''

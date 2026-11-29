@@ -2,6 +2,10 @@
 
 Spec first (this PR), then the build.
 
+Superseded by `admin-security-tab` (archived the same day), which carries the mode as REQ-ASET-021 to REQ-ASET-023
+and builds the open tasks below. Archived on 29 Nov 2026 without syncing its spec: its REQ-ASET-022 to REQ-ASET-024
+ids clash with admin-security-tab's (coordinator decision 29 Nov).
+
 - [x] 1. Mode (REQ-ASET-022): `AllowedSitesService::mode()`/`setMode()` on `allowed_sites_mode` (unset reads `list`),
       an install repair step that writes `all` on a fresh install, `HostAllowList::permits()`/`hosts()` and
       `AllowedSitesService::permits()` follow the mode for a list with a purpose; `GET`/`PUT /api/admin/allowed-sites`

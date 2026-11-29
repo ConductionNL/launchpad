@@ -162,7 +162,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function getEvents(array $config, string $from, string $to): array {
 		$internalCalendars = (array)($config['internalCalendars'] ?? []);
@@ -502,7 +502,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function fetchExternalIcsEvents(array $urls, string $from, string $to): array {
 		$events = [];
@@ -614,7 +614,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function checkAllowList(string $url): bool {
 		$mode = (new AllowedSitesService(appConfig: $this->appConfig))->mode();

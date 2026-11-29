@@ -9,12 +9,13 @@
 	<div class="admin-security-tab" data-testid="admin-security-tab">
 		<AllowedSitesSettings />
 		<DiscoverableServicesSettings />
-		<div data-admin-section="app-catalogue">
-			<AppCatalogueTab :groups="groups" />
-		</div>
+		<!-- A section is a card only as a direct child of the tab's wrapper
+		     (nextcloud-vue look-board), so the anchors sit on the cards. -->
+		<AppCatalogueTab :groups="groups" data-admin-section="app-catalogue" />
 		<TileLaunchSettings />
 		<CnSettingsSection
 			:name="t('launchpad', 'Embed tokens')"
+			:description="t('launchpad', 'Embed tokens let other websites show a dashboard or widget without a Nextcloud login. Each token names what it shows, which sites may frame it and what viewers may do.')"
 			data-admin-section="embeds">
 			<EmbedsTab />
 		</CnSettingsSection>
@@ -39,7 +40,7 @@ import EmbedsTab from './EmbedsTab.vue'
  * Services to discover, App catalogue, Program and sign-on tiles, Embed
  * tokens, Embed usage and Office networks.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
  */
 export default {
 	name: 'AdminSecurityTab',

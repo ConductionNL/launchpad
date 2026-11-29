@@ -28,7 +28,7 @@ namespace OCA\LaunchPad\Service;
  * passes here (the server-side address check is the caller's); everything
  * else is `blocked-list`.
  *
- * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
+ * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
  */
 final class SiteRefusal {
 
@@ -41,8 +41,8 @@ final class SiteRefusal {
 	 *
 	 * @return string|null `blocked-none`, `blocked-list`, or null.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function forMode(string $mode, string $url, bool $listed): ?string {
 		if ($this->hostOf(url: $url) === '') {
@@ -73,7 +73,7 @@ final class SiteRefusal {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
 	 */
 	public function hostOf(string $url): string {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);

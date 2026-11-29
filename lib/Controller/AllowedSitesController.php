@@ -58,7 +58,7 @@ class AllowedSitesController extends Controller {
 	 * @return DataResponse `{mode, sites: [{host, embed, fetch}]}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): DataResponse {
@@ -76,7 +76,7 @@ class AllowedSitesController extends Controller {
 	 * @return DataResponse `{mode, sites}` as stored, or `{message}` with 400.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function update(mixed $sites = [], mixed $mode = null): DataResponse {

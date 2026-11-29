@@ -95,7 +95,7 @@ class AllowedSitesControllerTest extends TestCase {
 	 * REQ-ASET-022: the mode is saved with the list, and an unknown mode
 	 * stores nothing.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 *
 	 * @return void
 	 */

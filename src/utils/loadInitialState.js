@@ -333,7 +333,7 @@ export function isOnOfficeNetwork() {
  * with purpose Embed; null when the page does not say.
  *
  * @return {{mode: string, hosts: string[]}|null}
- * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
 export function imageSites() {
 	const sites = readKey('imageSites', null)

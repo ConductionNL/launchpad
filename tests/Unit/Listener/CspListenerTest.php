@@ -76,7 +76,7 @@ class CspListenerTest extends TestCase {
 	 * REQ-IFRAME-003 / REQ-IMG-006 modified: Allow all adds the scheme source
 	 * https: to frame-src and img-src, never `*` or `http:`.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
 	 *
 	 * @return void
 	 */

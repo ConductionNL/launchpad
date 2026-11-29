@@ -86,7 +86,7 @@ export default {
 		 * Store the switch's state: the card's Save stores this card's
 		 * setting and nothing else (REQ-ADM-037, REQ-ASET-008).
 		 *
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		async save() {
 			this.saving = true

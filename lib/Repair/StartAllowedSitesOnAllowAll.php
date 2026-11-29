@@ -36,7 +36,7 @@ use Throwable;
  * (reinstalled over leftover settings) keeps reading Only this list, as an
  * upgrade does.
  *
- * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+ * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
  */
 class StartAllowedSitesOnAllowAll implements IRepairStep {
 
@@ -59,7 +59,7 @@ class StartAllowedSitesOnAllowAll implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[Override]
 	public function getName(): string {
@@ -74,7 +74,7 @@ class StartAllowedSitesOnAllowAll implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	#[Override]
 	public function run(IOutput $output): void {

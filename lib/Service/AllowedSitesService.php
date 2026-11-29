@@ -139,7 +139,7 @@ class AllowedSitesService {
 	 *
 	 * @return string `all`, `none` or `list`.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function mode(): string {
 		$mode = $this->appConfig->getValueString(app: Application::APP_ID, key: self::MODE_KEY, default: '');
@@ -156,7 +156,7 @@ class AllowedSitesService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function hasStoredMode(): bool {
 		return $this->appConfig->getValueString(app: Application::APP_ID, key: self::MODE_KEY, default: '') !== '';
@@ -171,7 +171,7 @@ class AllowedSitesService {
 	 *
 	 * @throws InvalidAllowedSiteException When the mode is not one of the three.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function setMode(mixed $mode): string {
 		if (in_array(needle: $mode, haystack: self::MODES, strict: true) === false) {
@@ -242,7 +242,7 @@ class AllowedSitesService {
 	 * @return bool True when the mode allows the URL for that purpose.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function permits(string $url, string $purpose): bool {
 		return $this->refusal(url: $url, purpose: $purpose) === null;
@@ -259,8 +259,8 @@ class AllowedSitesService {
 	 *
 	 * @return string|null `blocked-none`, `blocked-list`, or null.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-a-refused-website-says-why-req-aset-024
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function refusal(string $url, string $purpose): ?string {
 		if (in_array(needle: $purpose, haystack: [self::PURPOSE_EMBED, self::PURPOSE_FETCH], strict: true) === false) {

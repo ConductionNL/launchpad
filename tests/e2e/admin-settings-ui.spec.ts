@@ -206,7 +206,7 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 	})
 
 	// @e2e admin-settings::settings-form-layout
-	test('the form shows the four settings with their current values and no Save button', async ({
+	test('the form shows the four settings with their current values and a Save button per card', async ({
 		page,
 	}) => {
 		await writeSettings(admin, {
@@ -245,12 +245,16 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		await expect(options).toHaveText(['6', '8', '12'])
 		await page.keyboard.press('Escape')
 
-		// AND: no Save button, since every change is saved at once.
-		await expect(form.getByRole('button', { name: /^Save$/ })).toHaveCount(0)
+		// AND: the card ends in its Save button, and the default-app switch
+		// is a card of its own with its own Save (board LpBeheerAlgemeen).
+		await expect(form.getByTestId('admin-default-settings-save')).toBeVisible()
+		const defaultApp = page.getByTestId('admin-default-app')
+		await expect(defaultApp.getByTestId('admin-default-app-enabled')).toBeVisible()
+		await expect(defaultApp.getByTestId('admin-default-app-save')).toBeVisible()
 	})
 
-	// @e2e admin-settings::each-change-is-saved-at-once
-	test('switching "Allow user dashboards" off is saved at once and is stored', async ({
+	// @e2e admin-settings::a-change-is-stored-with-its-cards-save
+	test('switching "Allow user dashboards" off is stored when the card is saved', async ({
 		page,
 	}) => {
 		await writeSettings(admin, { allowUserDash: true })
@@ -262,14 +266,28 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 			}),
 		).toBeChecked()
 
-		const put = nextSettingsPut(page)
+		let early = false
+		const watch = (req: { url: () => string, method: () => string }) => {
+			if (req.url().includes('/api/admin/settings') && req.method() === 'PUT') {
+				early = true
+			}
+		}
+		page.on('request', watch)
 		await form
 			.getByText('Allow users to create custom dashboards', { exact: true })
 			.click()
-		// THEN: the switch alone sends the change, with no Save step.
+		await page.waitForTimeout(500)
+		page.off('request', watch)
+		// THEN: the switch alone sends nothing.
+		expect(early).toBe(false)
+
+		// WHEN the card's Save is pressed, the card's settings are sent.
+		const put = nextSettingsPut(page)
+		await form.getByTestId('admin-default-settings-save').click()
 		const res = await put
 		expect(res.status()).toBe(200)
 		expect(res.request().postDataJSON()).toMatchObject({ allowUserDash: false })
+		expect(res.request().postDataJSON()).not.toHaveProperty('defaultAppEnabled')
 
 		expect((await readSettings(admin)).allowUserDashboards).toBe(false)
 	})

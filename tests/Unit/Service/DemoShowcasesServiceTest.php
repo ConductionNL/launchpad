@@ -231,6 +231,87 @@ class DemoShowcasesServiceTest extends TestCase {
 	}
 
 	/**
+	 * REQ-CWF-011: an archive's drill-down hierarchies arrive on the
+	 * installed dashboard; an invalid list is left out and the install
+	 * still succeeds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	public function testInstallCarriesTheArchiveHierarchies(): void {
+		$stored = [];
+		$this->dashboardManager->method('getWidgets')->willReturn([]);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->dashboardMapper->method('insert')->willReturnCallback(function (Dashboard $entity) use (&$stored): Dashboard {
+			$stored[] = $entity->getHierarchiesArray();
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$entity->setId(count($stored));
+			return $entity;
+		});
+
+		$hierarchy = [
+			'id' => 'nl-administrative',
+			'levels' => [
+				['dimension' => 'provincieCode', 'label' => 'Provincie', 'parentDimension' => null],
+				['dimension' => 'gemeenteCode', 'label' => 'Gemeente', 'parentDimension' => 'provincieCode'],
+			],
+		];
+		foreach (['drilldown' => [$hierarchy], 'de-bron' => 'not a list'] as $showcaseId => $hierarchies) {
+			$payload = $this->validDashboardPayload(uuid: 'src-' . $showcaseId, widgets: []);
+			$payload['hierarchies'] = $hierarchies;
+			$this->writeFixtureZip(
+				showcaseId: $showcaseId,
+				manifest: ['schemaVersion' => 1, 'showcaseName' => $showcaseId, 'showcaseLanguage' => 'nl'],
+				dashboardPayload: $payload,
+			);
+			$this->service->installShowcase(showcaseId: $showcaseId, lang: 'nl');
+		}
+
+		$this->assertSame(expected: 'nl-administrative', actual: $stored[0][0]['id']);
+		$this->assertSame(expected: ['provincieCode', 'gemeenteCode'], actual: array_column($stored[0][0]['levels'], 'dimension'));
+		$this->assertSame(expected: [], actual: $stored[1]);
+	}
+
+	/**
+	 * An intranet archive that asks for reactions (board LpIntranet's
+	 * reaction bar) installs with reactions on; an archive without the flag
+	 * leaves the dashboard's own default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testInstallTurnsOnReactionsWhenTheArchiveAsks(): void {
+		$stored = [];
+		$this->dashboardManager->method('getWidgets')->willReturn([]);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->dashboardMapper->method('insert')->willReturnCallback(function (Dashboard $entity) use (&$stored): Dashboard {
+			$stored[] = $entity->getReactionsEnabled();
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$entity->setId(count($stored));
+			return $entity;
+		});
+
+		foreach (['gemeente-duin' => 1, 'de-bron' => null] as $showcaseId => $flag) {
+			$payload = $this->validDashboardPayload(uuid: 'src-' . $showcaseId, widgets: []);
+			if ($flag !== null) {
+				$payload['reactionsEnabled'] = $flag;
+			}
+
+			$this->writeFixtureZip(
+				showcaseId: $showcaseId,
+				manifest: ['schemaVersion' => 1, 'showcaseName' => $showcaseId, 'showcaseLanguage' => 'nl'],
+				dashboardPayload: $payload,
+			);
+			$this->service->installShowcase(showcaseId: $showcaseId, lang: 'nl');
+		}
+
+		$this->assertSame(expected: 1, actual: $stored[0]);
+		$this->assertNull(actual: $stored[1]);
+	}
+
+	/**
 	 * REQ-DEMO-001: an archive that says add_only (a shared intranet) keeps
 	 * it on install; any other level installs as view_only.
 	 *
@@ -461,7 +542,8 @@ class DemoShowcasesServiceTest extends TestCase {
 
 	/**
 	 * REQ-DEMO-005: installing the REAL bundled `case-handler` archive places
-	 * all four of its widgets, configured.
+	 * all its widgets, configured: the title and three counters of board
+	 * LpDemoZaakbehandelaar, then the four working widgets.
 	 *
 	 * This runs the install path, not just the zip. The earlier archive tests
 	 * opened `case-handler.zip` and checked its shape, which is how a showcase
@@ -512,23 +594,23 @@ class DemoShowcasesServiceTest extends TestCase {
 			message: 'the case-handler install dropped widgets it can render'
 		);
 		$this->assertSame(
-			expected: ['object-list', 'nc-widget', 'calendar', 'nc-widget'],
+			expected: ['header', 'stat', 'stat', 'stat', 'object-list', 'nc-widget', 'calendar', 'nc-widget'],
 			actual: array_map(
 				callback: static fn (WidgetPlacement $p): string => (string)$p->getWidgetId(),
 				array: $placed
 			),
-			message: 'the install must write the four case-handler widgets, in order'
+			message: 'the install must write the title, the three counters and the four case-handler widgets, in order'
 		);
 
 		$contents = array_map(
 			callback: static fn (WidgetPlacement $p): array => $p->getContentArray(),
 			array: $placed
 		);
-		$this->assertSame(expected: 'dossiq', actual: $contents[0]['register'] ?? null);
-		$this->assertSame(expected: 'case', actual: $contents[0]['schema'] ?? null);
-		$this->assertSame(expected: 'tasks', actual: $contents[1]['widgetId'] ?? null);
-		$this->assertArrayHasKey(key: 'internalCalendars', array: $contents[2]);
-		$this->assertSame(expected: 'mail-unread', actual: $contents[3]['widgetId'] ?? null);
+		$this->assertSame(expected: 'dossiq', actual: $contents[4]['register'] ?? null);
+		$this->assertSame(expected: 'case', actual: $contents[4]['schema'] ?? null);
+		$this->assertSame(expected: 'tasks', actual: $contents[5]['widgetId'] ?? null);
+		$this->assertArrayHasKey(key: 'internalCalendars', array: $contents[6]);
+		$this->assertSame(expected: 'mail-unread', actual: $contents[7]['widgetId'] ?? null);
 	}//end testInstallingTheRealCaseHandlerArchivePlacesAllFourWidgets()
 
 	/**
@@ -687,7 +769,8 @@ class DemoShowcasesServiceTest extends TestCase {
 
 	/**
 	 * REQ-DEMO-001: the role showcase installs as a read-only group
-	 * dashboard, and places the four widgets a case handler works from.
+	 * dashboard, and places the four widgets a case handler works from
+	 * under its title and counters.
 	 *
 	 * A showcase is authored on somebody's instance as their PERSONAL
 	 * dashboard. Shipping that shape would hand every installing admin a
@@ -725,16 +808,18 @@ class DemoShowcasesServiceTest extends TestCase {
 			callback: static fn (array $w) => $w['widgetId'] ?? '',
 			array: ($payload['widgets'] ?? [])
 		);
-		$this->assertCount(expectedCount: 4, haystack: $types);
+		$this->assertCount(expectedCount: 8, haystack: $types);
 		$this->assertSame(
-			expected: ['object-list', 'nc-widget', 'calendar', 'nc-widget'],
+			expected: ['header', 'stat', 'stat', 'stat', 'object-list', 'nc-widget', 'calendar', 'nc-widget'],
 			actual: $types,
-			message: 'the case handler dashboard places cases, tasks, today and mail'
+			message: 'the case handler dashboard places its title, three counters, cases, tasks, today and mail (board LpDemoZaakbehandelaar)'
 		);
 
-		// The calendar widget must ship with NO calendar chosen: the ids on
-		// the authoring instance mean nothing anywhere else, and pointing a
-		// stranger's widget at calendar "1" is worse than asking them.
+		// The calendar widget names the reader's default calendar by its uri,
+		// `personal`, which every Nextcloud account has. A numeric id from the
+		// authoring instance means nothing anywhere else; with no calendar the
+		// widget only asks the reader to pick one (board LpDemoZaakbehandelaar
+		// draws today's appointments).
 		$calendar = null;
 		foreach (($payload['widgets'] ?? []) as $widget) {
 			if (($widget['widgetId'] ?? '') === 'calendar') {
@@ -744,7 +829,7 @@ class DemoShowcasesServiceTest extends TestCase {
 		}
 
 		$this->assertIsArray(actual: $calendar);
-		$this->assertSame(expected: [], actual: $calendar['content']['internalCalendars'] ?? null);
+		$this->assertSame(expected: ['personal'], actual: $calendar['content']['internalCalendars'] ?? null);
 	}//end testCaseHandlerShowcaseIsAReadOnlyGroupDashboard()
 
 	/**

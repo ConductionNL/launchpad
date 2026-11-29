@@ -327,4 +327,10 @@ describe('TileWidget text colour', () => {
 		const unset = mount(TileWidget, { props: { tile: tile({ iconType: 'url', icon: '/logo.svg' }), content: {} } })
 		expect(unset.find('img').exists()).toBe(true)
 	})
+
+	it('shows a bundled brand logo as the brand made it, never repainted (review item 43)', () => {
+		const sendent = mount(TileWidget, { props: { tile: tile({ iconType: 'url', icon: '/apps/launchpad/img/sendent-logo-white.svg' }), content: { textColour: 'white' } } })
+		expect(sendent.find('[data-testid="tile-icon-mask"]').exists()).toBe(false)
+		expect(sendent.find('img').attributes('src')).toBe('/apps/launchpad/img/sendent-logo-white.svg')
+	})
 })

@@ -600,18 +600,7 @@ export default {
 				const ready = this.prefetched?.index === index && this.prefetched.uuid === entry?.dashboard?.uuid
 				const fresh = await this.withinEntryTimeout(ready ? this.prefetched.result : this.fetchEntry(entry))
 				if (fresh !== null && this.entries[index]?.dashboard?.uuid === fresh.dashboard?.uuid) {
-					const moved = index !== this.index
-					const leaving = { key: this.currentKey, entry: this.current }
-					const preloaded = ready && this.preloaded?.index === index && this.preloaded.entry?.dashboard?.uuid === fresh.dashboard?.uuid ? this.preloaded : null
-					this.entries.splice(index, 1, fresh)
-					this.index = index
-					if (moved) {
-						// The preloaded layer is the one that comes in (REQ-KIOSK-010).
-						this.currentKey = preloaded ? preloaded.key : nextLayerKey++
-						this.preloaded = null
-						this.announce(fresh)
-						this.startSwitch(leaving)
-					}
+					this.show(index, fresh, ready)
 					break
 				}
 			}
@@ -619,6 +608,33 @@ export default {
 			this.prefetched = null
 			this.advancing = false
 			this.scheduleNext()
+		},
+
+		/**
+		 * Put a freshly read entry on screen. Moving to another entry passes
+		 * with the playlist's transition, and the preloaded layer is the one
+		 * that comes in (REQ-KIOSK-010); the same entry refreshes in place.
+		 *
+		 * @param {number} index The entry's position.
+		 * @param {object} fresh The entry as just read.
+		 * @param {boolean} ready Whether it is the prefetched read.
+		 * @return {void}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-4
+		 */
+		show(index, fresh, ready) {
+			const moved = index !== this.index
+			const leaving = { key: this.currentKey, entry: this.current }
+			const preloaded = ready && this.preloaded?.index === index && this.preloaded.entry?.dashboard?.uuid === fresh.dashboard?.uuid
+			const preloadedKey = preloaded ? this.preloaded.key : null
+			this.entries.splice(index, 1, fresh)
+			this.index = index
+			if (!moved) {
+				return
+			}
+			this.currentKey = preloadedKey ?? nextLayerKey++
+			this.preloaded = null
+			this.announce(fresh)
+			this.startSwitch(leaving)
 		},
 
 		/**
@@ -764,9 +780,15 @@ export default {
 /* Whoever asks for reduced motion gets instant switches: the player plans no
    transition then, and this keeps any that slipped through still. */
 @media (prefers-reduced-motion: reduce) {
-	.kiosk-player__layer,
-	.kiosk-player__layer * {
-		animation: none !important;
+	.kiosk-player__layer--fade-out,
+	.kiosk-player__layer--fade-in,
+	.kiosk-player__layer--scroll-out,
+	.kiosk-player__layer--scroll-in,
+	.kiosk-player__layer--build-out > :not(.kiosk-player__grid),
+	.kiosk-player__layer--build-out :deep([data-placement-id]),
+	.kiosk-player__layer--build-in > :not(.kiosk-player__grid),
+	.kiosk-player__layer--build-in :deep([data-placement-id]) {
+		animation: none;
 	}
 }
 

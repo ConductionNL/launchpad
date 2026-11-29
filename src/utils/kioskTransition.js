@@ -58,6 +58,47 @@ function delays(count, stagger, offset = 0) {
 }
 
 /**
+ * The plan of a build: the leaving widgets fade out one by one, then the
+ * coming ones fade in, at the full stagger or less so it fits 3 s.
+ *
+ * @param {number} out Widgets that leave.
+ * @param {number} inn Widgets that come.
+ * @return {{kind: string, durationMs: number, widgetMs: number, outDelays: number[], inDelays: number[]}} The plan.
+ * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-4
+ */
+function buildPlan(out, inn) {
+	const phases = Number(out > 0) + Number(inn > 0)
+	if (phases === 0) {
+		return { kind: 'build', durationMs: 0, widgetMs: 0, outDelays: [], inDelays: [] }
+	}
+	const gaps = Math.max(0, out - 1) + Math.max(0, inn - 1)
+	const room = MAX_TRANSITION_MS - phases * BUILD_WIDGET_MS
+	const stagger = gaps === 0 ? 0 : Math.min(BUILD_STAGGER_MS, room / gaps)
+	const outPhase = phaseLength(out, stagger)
+	return {
+		kind: 'build',
+		durationMs: Math.round(outPhase + phaseLength(inn, stagger)),
+		widgetMs: BUILD_WIDGET_MS,
+		outDelays: delays(out, stagger),
+		inDelays: delays(inn, stagger, outPhase),
+	}
+}
+
+/**
+ * How long one phase of a build takes.
+ *
+ * @param {number} count   Widgets in the phase.
+ * @param {number} stagger ms between two widgets.
+ * @return {number} ms from its first start to its last end.
+ */
+function phaseLength(count, stagger) {
+	return count > 0 ? (count - 1) * stagger + BUILD_WIDGET_MS : 0
+}
+
+/** The fixed-length transitions, in ms. */
+const FIXED_MS = { fade: FADE_MS, scroll: SCROLL_MS }
+
+/**
  * The plan of one switch.
  *
  * `kind` is the transition that runs (instant under reduced motion or for an
@@ -77,30 +118,8 @@ export function transitionPlan(transition, outCount = 0, inCount = 0, reducedMot
 	if (reducedMotion || !TRANSITIONS.includes(transition) || transition === 'instant') {
 		return none
 	}
-	if (transition === 'fade') {
-		return { ...none, kind: 'fade', durationMs: FADE_MS }
+	if (transition in FIXED_MS) {
+		return { ...none, kind: transition, durationMs: FIXED_MS[transition] }
 	}
-	if (transition === 'scroll') {
-		return { ...none, kind: 'scroll', durationMs: SCROLL_MS }
-	}
-
-	const out = Math.max(0, outCount)
-	const inn = Math.max(0, inCount)
-	const phases = (out > 0 ? 1 : 0) + (inn > 0 ? 1 : 0)
-	if (phases === 0) {
-		return { ...none, kind: 'build' }
-	}
-	// Both phases at the full stagger, shrunk until the whole switch fits 3 s.
-	const gaps = Math.max(0, out - 1) + Math.max(0, inn - 1)
-	const room = MAX_TRANSITION_MS - phases * BUILD_WIDGET_MS
-	const stagger = gaps === 0 ? 0 : Math.min(BUILD_STAGGER_MS, room / gaps)
-	const outPhase = out > 0 ? (out - 1) * stagger + BUILD_WIDGET_MS : 0
-	const inPhase = inn > 0 ? (inn - 1) * stagger + BUILD_WIDGET_MS : 0
-	return {
-		kind: 'build',
-		durationMs: Math.round(outPhase + inPhase),
-		widgetMs: BUILD_WIDGET_MS,
-		outDelays: delays(out, stagger),
-		inDelays: delays(inn, stagger, outPhase),
-	}
+	return buildPlan(Math.max(0, outCount), Math.max(0, inCount))
 }

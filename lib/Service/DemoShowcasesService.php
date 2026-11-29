@@ -95,6 +95,21 @@ class DemoShowcasesService {
 		'horizon-labs',
 		'van-der-berg',
 		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
+		'zuiddrecht-management',
+	];
+
+	/**
+	 * The showcases the setup wizard offers as its sample cards, in the
+	 * order board `launchpad/LpInstellen` draws them (REQ-DEMO-012). The
+	 * list endpoint puts them first, flagged `wizardSample`; every other
+	 * showcase stays in the Demo data tab only.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WIZARD_SAMPLE_IDS = [
+		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
 		'zuiddrecht-management',
 	];
 
@@ -176,15 +191,16 @@ class DemoShowcasesService {
 	 * List every bundled showcase with installation status.
 	 *
 	 * Iterates the manifest set rather than scanning the directory so
-	 * the returned list is stable and predictable for the admin UI.
+	 * the returned list is stable and predictable for the admin UI. The
+	 * wizard samples come first, in their drawn order (REQ-DEMO-012).
 	 *
 	 * @return array<int, array<string, mixed>> Showcase descriptors.
 	 *
-	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	public function getAvailableShowcases(): array {
 		$result = [];
-		foreach (self::BUNDLED_IDS as $id) {
+		foreach (self::listOrder() as $id) {
 			$descriptor = $this->describeShowcase(showcaseId: $id);
 			if ($descriptor === null) {
 				continue;
@@ -195,6 +211,19 @@ class DemoShowcasesService {
 
 		return $result;
 	}//end getAvailableShowcases()
+
+	/**
+	 * The bundled ids in listing order: the wizard samples first, in
+	 * their drawn order, then every other showcase in `BUNDLED_IDS` order.
+	 *
+	 * @return array<int, string> The ordered ids.
+	 *
+	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 */
+	public static function listOrder(): array {
+		$rest = array_diff(self::BUNDLED_IDS, self::WIZARD_SAMPLE_IDS);
+		return array_values(array: array_merge(self::WIZARD_SAMPLE_IDS, $rest));
+	}//end listOrder()
 
 	/**
 	 * Resolve a single descriptor with installation status.
@@ -243,20 +272,113 @@ class DemoShowcasesService {
 	 * @param array<string, mixed> $manifest   The decoded manifest.
 	 *
 	 * @return array<string, mixed> The descriptor.
+	 *
+	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
 	private function descriptorFor(string $showcaseId, array $manifest): array {
 		$installedUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
+		$texts = ShowcaseTexts::forLanguage(
+			manifest: $manifest,
+			language: $this->userLanguage(),
+			fallbackName: $showcaseId
+		);
+		$counts = $this->archiveCounts(zipPath: $this->getZipPath(showcaseId: $showcaseId));
 
 		return [
 			'id' => $showcaseId,
-			'name' => (string)($manifest['showcaseName'] ?? $showcaseId),
-			'description' => (string)($manifest['showcaseDescription'] ?? ''),
+			'name' => $texts['name'],
+			'description' => $texts['description'],
 			'language' => (string)($manifest['showcaseLanguage'] ?? 'nl'),
 			'thumbnailUrl' => $this->thumbnailUrl(showcaseId: $showcaseId),
+			'dashboardCount' => $counts['dashboardCount'],
+			'widgetCount' => $counts['widgetCount'],
+			'wizardSample' => in_array(needle: $showcaseId, haystack: self::WIZARD_SAMPLE_IDS, strict: true),
 			'isInstalled' => $installedUuid !== '',
 			'installedDashboardUuid' => $this->installedDashboardUuid(installedUuid: $installedUuid),
 		];
 	}//end descriptorFor()
+
+	/**
+	 * The language the listing is shown in, null when no L10N factory is
+	 * wired (the descriptor then keeps the manifest's own texts).
+	 *
+	 * @return string|null The user's language code, e.g. `en` or `nl`.
+	 */
+	private function userLanguage(): ?string {
+		if ($this->platform->l10nFactory === null) {
+			return null;
+		}
+
+		return $this->platform->l10nFactory->findLanguage(Application::APP_ID);
+	}//end userLanguage()
+
+	/**
+	 * Count the dashboards and widget placements an archive holds, read
+	 * from the archive itself on every listing (REQ-DEMO-002): a stored
+	 * number could drift from what an install actually creates.
+	 *
+	 * @param string $zipPath The ZIP path.
+	 *
+	 * @return array{dashboardCount:int, widgetCount:int} The counts; zero when unreadable.
+	 *
+	 * @spec openspec/changes/wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 */
+	private function archiveCounts(string $zipPath): array {
+		$counts = ['dashboardCount' => 0, 'widgetCount' => 0];
+		$zip = new ZipArchive();
+		if ($zip->open(filename: $zipPath, flags: ZipArchive::RDONLY) !== true) {
+			return $counts;
+		}
+
+		try {
+			for ($i = 0; $i < $zip->numFiles; $i++) {
+				$payload = $this->dashboardEntryAt(zip: $zip, index: $i);
+				if ($payload === null) {
+					continue;
+				}
+
+				$counts['dashboardCount']++;
+				$counts['widgetCount'] += self::widgetCountOf(payload: $payload);
+			}
+		} finally {
+			$zip->close();
+		}
+
+		return $counts;
+	}//end archiveCounts()
+
+	/**
+	 * The decoded dashboard payload at an archive index, null when the
+	 * entry is not a `dashboards/*.json` entry or does not decode.
+	 *
+	 * @param ZipArchive $zip   The open archive.
+	 * @param integer    $index The entry index.
+	 *
+	 * @return array<string, mixed>|null The payload, or null.
+	 */
+	private function dashboardEntryAt(ZipArchive $zip, int $index): ?array {
+		if ($this->isDashboardEntryName(name: (string)$zip->getNameIndex(index: $index)) === false) {
+			return null;
+		}
+
+		return $this->decodeZipEntry(zip: $zip, index: $index);
+	}//end dashboardEntryAt()
+
+	/**
+	 * The number of widget placements in one dashboard payload.
+	 *
+	 * @param array<string, mixed> $payload The decoded dashboard payload.
+	 *
+	 * @return integer The placement count.
+	 */
+	private static function widgetCountOf(array $payload): int {
+		$widgets = $payload['widgets'] ?? [];
+		if (is_array($widgets) === false) {
+			return 0;
+		}
+
+		return count($widgets);
+	}//end widgetCountOf()
 
 	/**
 	 * The showcase's preview image URL, null (logged) when it is absent.

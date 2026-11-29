@@ -10,7 +10,7 @@ Spec only. The build is a separate change, after this one and `admin-sections-on
       dashboard with the round length, the four transition cards, the refresh select and the preload line. Verify:
       Vitest on reorder by button, by key and by drop, on the announced text, on the minimum dwell and on the payload;
       Playwright keyboard-only reorder and save.
-- [ ] 3. Kiosk tab (REQ-KIOSK-008): the three cards of `LpBeheerKiosk`, titles joined by " · ", Transition and
+- [ ] 3. (BUILT, fast lane 29 Nov: three cards, both tables, badge, maker name, Vitest and PHPUnit done; Playwright written in dashboard-show-on-a-screen.spec.ts, not yet run live, so not ticked) Kiosk tab (REQ-KIOSK-008): the three cards of `LpBeheerKiosk`, titles joined by " · ", Transition and
       Refresh columns, the screen links table, the tab badge. Verify: Playwright against the board's card titles and
       the absence of uuids.
 - [ ] 4. Player (REQ-KIOSK-004, REQ-KIOSK-010): the off-screen preload layer with paused widgets, the four

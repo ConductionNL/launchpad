@@ -22,6 +22,7 @@ external image says why on the workspace only; on a share link, a kiosk screen a
   radios).
 - prometheus-metrics: REQ-PROM-011 modified to the board's Health card.
 - image-widget: REQ-IMG-006 modified: every page that renders a dashboard carries `imageSites`.
+- initial-state-contract: REQ-INIT-013, the reader page (share link, start page, kiosk, embed) with key `imageSites`.
 
 ## Impact
 

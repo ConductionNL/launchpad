@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
+use OCA\LaunchPad\Service\InitialState\Page;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 
@@ -66,7 +67,13 @@ class ImageHostService {
 	 * @spec openspec/changes/admin-board-differences/specs/image-widget/spec.md
 	 */
 	public function provideImageSites(): void {
-		$this->initialState?->provideInitialState('imageSites', $this->imageSites());
+		if ($this->initialState === null) {
+			return;
+		}
+
+		(new InitialStateBuilder(initialState: $this->initialState, page: Page::READER))
+			->setImageSites($this->imageSites())
+			->apply();
 	}//end provideImageSites()
 
 	/**

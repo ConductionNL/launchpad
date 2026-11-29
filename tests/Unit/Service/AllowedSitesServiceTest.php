@@ -319,9 +319,16 @@ class AllowedSitesServiceTest extends TestCase {
 		$config = $this->configWith(values: $values);
 		$images = new ImageHostService(appConfig: $config);
 		$state  = $this->createMock(originalClassName: IInitialState::class);
-		$state->expects($this->once())->method('provideInitialState')->with('imageSites', $images->imageSites());
+		$provided = [];
+		$state->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
 
 		(new ImageHostService(appConfig: $config, initialState: $state))->provideImageSites();
 		$images->provideImageSites();
+
+		$this->assertSame(expected: $images->imageSites(), actual: $provided['imageSites']);
 	}//end testImageSitesReachThePage()
 }//end class

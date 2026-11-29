@@ -2203,6 +2203,29 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/admin/FileDropZone.vue | text": {
+		"type": "String",
+		"required": true,
+		"validator": false
+	},
+	"../../components/admin/FileDropZone.vue | accept": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/admin/FileDropZone.vue | inputId": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/admin/FileDropZone.vue | inputTest": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/admin/GroupPriorityOrder.vue | initialActive": {
 		"type": "Array",
 		"required": false,

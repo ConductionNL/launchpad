@@ -2057,6 +2057,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Verze {number} obnovena jako koncept. Publikujte koncept, aby ho kolegové viděli.",
         "read-only": "jen pro čtení",
         "Publish all copies": "Zveřejnit všechny kopie",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolegové uvidí aktualizaci hned. Jinak každá kopie dostane koncept, který zveřejní její vlastník."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolegové uvidí aktualizaci hned. Jinak každá kopie dostane koncept, který zveřejní její vlastník.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Čtenáři vidí nástěnku v jazyce svého Nextcloudu. Pokud text v tom jazyce není, vidí hlavní jazyk. Texty widgetů překládáš v okně každého widgetu.",
+        "Primary language": "Hlavní jazyk",
+        "Make primary language": "Nastavit jako hlavní jazyk",
+        "Remove language": "Odebrat jazyk",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Odebrání po potvrzení odstraní i texty widgetů v jazyce {language}.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Nový jazyk začíná prázdný: čtenáři v tom jazyce vidí hlavní jazyk, dokud texty nevyplníš.",
+        "Remove {language}?": "Odebrat {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Název, popis a všechny texty widgetů v jazyce {language} této nástěnky budou odstraněny. Čtenáři v jazyce {language} pak uvidí hlavní jazyk.",
+        "All {total} widget texts filled": "Všech {total} textů widgetů vyplněno",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} z {total} textů widgetů, {missing} se vrací k {primary}"
     }
 }

@@ -2052,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "La versiun {number} è vegnida restaurada sco concept. Publitgescha il concept, per ch’ils collegas til vesian.",
     "read-only" : "be per leger",
     "Publish all copies" : "Publitgar tut las copias",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Collegas vesan l'actualisaziun immediatamain. Uschiglio retschaiva mintga copia in sboz che ses possessur publitgescha."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Collegas vesan l'actualisaziun immediatamain. Uschiglio retschaiva mintga copia in sboz che ses possessur publitgescha.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Las lecturas e lecturs vesan il tabla da bord en la lingua da lur Nextcloud. Sch'in text n'è betg en quella lingua, vesan els la lingua principala. Ils texts dals widgets translateschas ti en la fanestra da mintga widget.",
+    "Primary language" : "Lingua principala",
+    "Make primary language" : "Far lingua principala",
+    "Remove language" : "Allontanar la lingua",
+    "Removing also removes the {language} widget texts, after a confirmation." : "L'allontanament stizza er ils texts dals widgets en {language}, suenter ina conferma.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Ina nova lingua cumenza vida: las lecturas e lecturs en quella lingua vesan la lingua principala fin che ti emplenas ils texts.",
+    "Remove {language}?" : "Allontanar {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Il num, la descripziun e tut ils texts dals widgets en {language} da quest tabla da bord vegnan allontanads. Las lecturas e lecturs en {language} vesan lura la lingua principala.",
+    "All {total} widget texts filled" : "Tut ils {total} texts dals widgets emplenids",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} da {total} texts dals widgets, {missing} returnan a {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

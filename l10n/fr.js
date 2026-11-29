@@ -2730,7 +2730,17 @@ OC.L10N.register(
     "Move {group} up" : "Monter {group}",
     "If someone is in several groups, they get the group dashboard of the top group. Drag to order." : "Si une personne fait partie de plusieurs groupes, elle reçoit le tableau de bord du groupe le plus haut. Faites glisser pour ordonner.",
     "No active groups yet." : "Aucun groupe actif pour le moment.",
-    "Order of groups" : "Ordre des groupes"
+    "Order of groups" : "Ordre des groupes",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Les lecteurs voient le tableau de bord dans la langue de leur Nextcloud. Si un texte n'existe pas dans cette langue, ils voient la langue principale. Les textes des widgets se traduisent dans la fenêtre de chaque widget.",
+    "Primary language" : "Langue principale",
+    "Make primary language" : "Définir comme langue principale",
+    "Remove language" : "Supprimer la langue",
+    "Removing also removes the {language} widget texts, after a confirmation." : "La suppression retire aussi les textes de widgets en {language}, après confirmation.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Une nouvelle langue commence vide : les lecteurs dans cette langue voient la langue principale jusqu'à ce que vous remplissiez les textes.",
+    "Remove {language}?" : "Supprimer {language} ?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Le nom, la description et tous les textes de widgets en {language} de ce tableau de bord sont supprimés. Les lecteurs en {language} voient ensuite la langue principale.",
+    "All {total} widget texts filled" : "Les {total} textes de widgets sont remplis",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} textes de widgets sur {total}, {missing} reviennent à {primary}"
 },
 "nplurals=2; plural=(n > 1);"
 );

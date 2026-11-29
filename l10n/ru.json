@@ -2057,6 +2057,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Версия {number} восстановлена как черновик. Опубликуйте черновик, чтобы коллеги его увидели.",
         "read-only": "только для чтения",
         "Publish all copies": "Опубликовать все копии",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Коллеги сразу видят обновление. Иначе каждая копия получает черновик, который публикует её владелец."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Коллеги сразу видят обновление. Иначе каждая копия получает черновик, который публикует её владелец.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Читатели видят панель на языке своего Nextcloud. Если текста на этом языке нет, они видят основной язык. Тексты виджетов переводятся в окне каждого виджета.",
+        "Primary language": "Основной язык",
+        "Make primary language": "Сделать основным языком",
+        "Remove language": "Удалить язык",
+        "Removing also removes the {language} widget texts, after a confirmation.": "При удалении после подтверждения удаляются и тексты виджетов на языке {language}.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Новый язык начинается пустым: читатели на этом языке видят основной язык, пока вы не заполните тексты.",
+        "Remove {language}?": "Удалить {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Название, описание и все тексты виджетов на языке {language} этой панели будут удалены. Читатели на языке {language} затем увидят основной язык.",
+        "All {total} widget texts filled": "Заполнены все {total} текстов виджетов",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} из {total} текстов виджетов, {missing} показываются на {primary}"
     }
 }

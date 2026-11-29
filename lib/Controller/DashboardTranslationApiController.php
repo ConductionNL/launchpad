@@ -94,11 +94,8 @@ class DashboardTranslationApiController extends Controller {
 			return $denied;
 		}
 
-		$variants = $this->translations->translationService->listVariants(
-			dashboardUuid: $uuid
-		);
-
-		$serialized = $this->context->responseHelper->serializeList(entities: $variants);
+		// REQ-WTL-006: each language says how many widget texts it has.
+		$serialized = $this->translations->translationService->listVariantsWithCompleteness(dashboardUuid: $uuid);
 
 		return $this->context->responseHelper->success(
 			data: ['translations' => $serialized]

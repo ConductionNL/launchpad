@@ -2054,6 +2054,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Sürüm {number} taslak olarak geri yüklendi. Meslektaşlarınıza göstermek için taslağı yayımlayın.",
         "read-only": "salt okunur",
         "Publish all copies": "Tüm kopyaları yayımla",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Meslektaşlar güncellemeyi hemen görür. Aksi halde her kopya, sahibinin yayımlayacağı bir taslak alır."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Meslektaşlar güncellemeyi hemen görür. Aksi halde her kopya, sahibinin yayımlayacağı bir taslak alır.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Okuyucular panoyu Nextcloud'larının dilinde görür. Bir metin o dilde yoksa ana dili görürler. Widget metinlerini her widget'ın penceresinde çevirirsin.",
+        "Primary language": "Ana dil",
+        "Make primary language": "Ana dil yap",
+        "Remove language": "Dili kaldır",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Kaldırma işlemi, onaydan sonra {language} widget metinlerini de siler.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Yeni bir dil boş başlar: o dildeki okuyucular sen metinleri doldurana kadar ana dili görür.",
+        "Remove {language}?": "{language} kaldırılsın mı?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Bu panonun adı, açıklaması ve tüm {language} widget metinleri kaldırılır. {language} okuyucuları ardından ana dili görür.",
+        "All {total} widget texts filled": "{total} widget metninin tamamı dolduruldu",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{total} widget metninden {filled} tanesi, {missing} tanesi {primary} diline döner"
     }
 }

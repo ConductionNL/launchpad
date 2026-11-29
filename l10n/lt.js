@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fiksuotas",
+    "Configure" : "Nustatyti",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Fiksuotas valdiklis: kiekvienas skydelis turi lygiai vieną pavadinimą. Jo negalima pašalinti ar padvigubinti.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Pavadinimas priklauso skydeliui. Jį galite perkelti ir keisti jo dydį, bet ne pašalinti ar dubliuoti.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Pavadinimas yra skydelio vardas skaitytojo kalba. Jį keičiate skydelio nustatymuose.",
+    "Under the title" : "Po pavadinimu",
+    "Greeting, date and week" : "Pasisveikinimas, data ir savaitė",
+    "Description, kind of dashboard and last change" : "Aprašymas, skydelio rūšis ir paskutinis pakeitimas",
+    "Greeting with first name" : "Pasisveikinimas su vardu",
+    "Week number" : "Savaitės numeris",
+    "Good morning, {name}" : "Labas rytas, {name}",
+    "Good morning" : "Labas rytas",
+    "Good afternoon, {name}" : "Laba diena, {name}",
+    "Good afternoon" : "Laba diena",
+    "Good evening, {name}" : "Labas vakaras, {name}",
+    "Good evening" : "Labas vakaras",
+    "week {number}" : "{number} savaitė",
     "{widget} goes here" : "{widget} bus čia",
     "Column {column}, row {row} · {width} wide, {height} high" : "Stulpelis {column}, eilutė {row} · {width} pločio, {height} aukščio",
     "widgets below move down" : "žemiau esantys valdikliai pasislenka žemyn",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "{number} versija atkurta kaip juodraštis. Paskelbkite juodraštį, kad kolegos jį matytų.",
     "read-only" : "tik skaitymui",
     "Publish all copies" : "Paskelbti visas kopijas",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegos atnaujinimą mato iš karto. Kitaip kiekviena kopija gauna juodraštį, kurį paskelbia jos savininkas."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegos atnaujinimą mato iš karto. Kitaip kiekviena kopija gauna juodraštį, kurį paskelbia jos savininkas.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Skaitytojai mato skydelį savo Nextcloud kalba. Jei teksto ta kalba nėra, jie mato pagrindinę kalbą. Valdiklių tekstus verti kiekvieno valdiklio lange.",
+    "Primary language" : "Pagrindinė kalba",
+    "Make primary language" : "Padaryti pagrindine kalba",
+    "Remove language" : "Pašalinti kalbą",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Pašalinus po patvirtinimo pašalinami ir valdiklių tekstai kalba {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nauja kalba prasideda tuščia: tos kalbos skaitytojai mato pagrindinę kalbą, kol užpildai tekstus.",
+    "Remove {language}?" : "Pašalinti {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Pašalinami šio skydelio pavadinimas, aprašymas ir visi valdiklių tekstai kalba {language}. Skaitytojai kalba {language} tada mato pagrindinę kalbą.",
+    "All {total} widget texts filled" : "Užpildyti visi {total} valdiklių tekstai",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} iš {total} valdiklių tekstų, {missing} naudoja {primary}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

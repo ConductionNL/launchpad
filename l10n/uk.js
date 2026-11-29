@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Закріплено",
+    "Configure" : "Налаштувати",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Закріплений віджет: кожна панель має рівно один заголовок. Його не можна вилучити чи подвоїти.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Заголовок належить панелі. Його можна переміщувати й змінювати розмір, але не вилучати чи дублювати.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Заголовок — це назва панелі мовою читача. Ви змінюєте її в налаштуваннях панелі.",
+    "Under the title" : "Під заголовком",
+    "Greeting, date and week" : "Привітання, дата й тиждень",
+    "Description, kind of dashboard and last change" : "Опис, тип панелі та остання зміна",
+    "Greeting with first name" : "Привітання з ім'ям",
+    "Week number" : "Номер тижня",
+    "Good morning, {name}" : "Доброго ранку, {name}",
+    "Good morning" : "Доброго ранку",
+    "Good afternoon, {name}" : "Добрий день, {name}",
+    "Good afternoon" : "Добрий день",
+    "Good evening, {name}" : "Добрий вечір, {name}",
+    "Good evening" : "Добрий вечір",
+    "week {number}" : "тиждень {number}",
     "{widget} goes here" : "{widget} буде тут",
     "Column {column}, row {row} · {width} wide, {height} high" : "Стовпець {column}, рядок {row} · ширина {width}, висота {height}",
     "widgets below move down" : "віджети нижче зсунуться вниз",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версію {number} відновлено як чернетку. Опублікуйте чернетку, щоб колеги її побачили.",
     "read-only" : "лише для читання",
     "Publish all copies" : "Опублікувати всі копії",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Читачі бачать панель мовою свого Nextcloud. Якщо тексту цією мовою немає, вони бачать основну мову. Тексти віджетів перекладаються у вікні кожного віджета.",
+    "Primary language" : "Основна мова",
+    "Make primary language" : "Зробити основною мовою",
+    "Remove language" : "Вилучити мову",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Під час вилучення після підтвердження вилучаються й тексти віджетів мовою {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Нова мова починається порожньою: читачі цією мовою бачать основну мову, доки ви не заповните тексти.",
+    "Remove {language}?" : "Вилучити {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Назву, опис і всі тексти віджетів мовою {language} цієї панелі буде вилучено. Читачі мовою {language} потім бачитимуть основну мову.",
+    "All {total} widget texts filled" : "Заповнено всі {total} текстів віджетів",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} з {total} текстів віджетів, {missing} показуються мовою {primary}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

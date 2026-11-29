@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fiksno",
+        "Configure": "Nastavi",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Fiksni gradnik: vsaka nadzorna plošča ima natanko en naslov. Ni ga mogoče odstraniti ali podvojiti.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Naslov pripada nadzorni plošči. Lahko ga premaknete in mu spremenite velikost, ne pa odstranite ali podvojite.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Naslov je ime nadzorne plošče v jeziku bralca. Spremenite ga v nastavitvah nadzorne plošče.",
+        "Under the title": "Pod naslovom",
+        "Greeting, date and week": "Pozdrav, datum in teden",
+        "Description, kind of dashboard and last change": "Opis, vrsta nadzorne plošče in zadnja sprememba",
+        "Greeting with first name": "Pozdrav z imenom",
+        "Week number": "Številka tedna",
+        "Good morning, {name}": "Dobro jutro, {name}",
+        "Good morning": "Dobro jutro",
+        "Good afternoon, {name}": "Dober dan, {name}",
+        "Good afternoon": "Dober dan",
+        "Good evening, {name}": "Dober večer, {name}",
+        "Good evening": "Dober večer",
+        "week {number}": "teden {number}",
         "{widget} goes here": "{widget} gre sem",
         "Column {column}, row {row} · {width} wide, {height} high": "Stolpec {column}, vrstica {row} · {width} širok, {height} visok",
         "widgets below move down": "gradniki spodaj se pomaknejo navzdol",
@@ -2043,6 +2060,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Različica {number} je obnovljena kot osnutek. Objavite osnutek, da ga bodo videli sodelavci.",
         "read-only": "samo za branje",
         "Publish all copies": "Objavi vse kopije",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Bralci vidijo nadzorno ploščo v jeziku svojega Nextclouda. Če besedila v tem jeziku ni, vidijo glavni jezik. Besedila pripomočkov prevedeš v oknu vsakega pripomočka.",
+        "Primary language": "Glavni jezik",
+        "Make primary language": "Nastavi kot glavni jezik",
+        "Remove language": "Odstrani jezik",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Odstranitev po potrditvi izbriše tudi besedila pripomočkov v jeziku {language}.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Nov jezik se začne prazen: bralci v tem jeziku vidijo glavni jezik, dokler ne izpolniš besedil.",
+        "Remove {language}?": "Odstranim {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Ime, opis in vsa besedila pripomočkov v jeziku {language} te nadzorne plošče bodo odstranjeni. Bralci v jeziku {language} nato vidijo glavni jezik.",
+        "All {total} widget texts filled": "Vseh {total} besedil pripomočkov izpolnjenih",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} od {total} besedil pripomočkov, {missing} uporablja {primary}"
     }
 }

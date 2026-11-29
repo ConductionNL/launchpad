@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fiksēts",
+        "Configure": "Iestatīt",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Fiksēts logrīks: katram informācijas panelim ir tieši viens virsraksts. To nevar noņemt vai dublēt.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Virsraksts pieder informācijas panelim. To var pārvietot un mainīt izmēru, bet ne noņemt vai dublēt.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Virsraksts ir informācijas paneļa nosaukums lasītāja valodā. To maina paneļa iestatījumos.",
+        "Under the title": "Zem virsraksta",
+        "Greeting, date and week": "Sveiciens, datums un nedēļa",
+        "Description, kind of dashboard and last change": "Apraksts, paneļa veids un pēdējās izmaiņas",
+        "Greeting with first name": "Sveiciens ar vārdu",
+        "Week number": "Nedēļas numurs",
+        "Good morning, {name}": "Labrīt, {name}",
+        "Good morning": "Labrīt",
+        "Good afternoon, {name}": "Labdien, {name}",
+        "Good afternoon": "Labdien",
+        "Good evening, {name}": "Labvakar, {name}",
+        "Good evening": "Labvakar",
+        "week {number}": "{number}. nedēļa",
         "{widget} goes here": "{widget} būs šeit",
         "Column {column}, row {row} · {width} wide, {height} high": "Kolonna {column}, rinda {row} · {width} plats, {height} augsts",
         "widgets below move down": "logrīki zemāk pārvietojas uz leju",
@@ -2040,6 +2057,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versija {number} atjaunota kā melnraksts. Publicējiet melnrakstu, lai kolēģi to redzētu.",
         "read-only": "tikai lasīšanai",
         "Publish all copies": "Publicēt visas kopijas",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolēģi atjauninājumu redz uzreiz. Citādi katra kopija saņem melnrakstu, ko publicē tās īpašnieks."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolēģi atjauninājumu redz uzreiz. Citādi katra kopija saņem melnrakstu, ko publicē tās īpašnieks.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Lasītāji redz informācijas paneli sava Nextcloud valodā. Ja teksta nav šajā valodā, viņi redz galveno valodu. Logrīku tekstus tulko katra logrīka logā.",
+        "Primary language": "Galvenā valoda",
+        "Make primary language": "Padarīt par galveno valodu",
+        "Remove language": "Noņemt valodu",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Noņemot tiek dzēsti arī logrīku teksti valodā {language}, pēc apstiprinājuma.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Jauna valoda sākas tukša: lasītāji šajā valodā redz galveno valodu, līdz tu aizpildi tekstus.",
+        "Remove {language}?": "Noņemt {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Šī informācijas paneļa nosaukums, apraksts un visi logrīku teksti valodā {language} tiek noņemti. Lasītāji valodā {language} pēc tam redz galveno valodu.",
+        "All {total} widget texts filled": "Aizpildīti visi {total} logrīku teksti",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} no {total} logrīku tekstiem, {missing} izmanto {primary}"
     }
 }

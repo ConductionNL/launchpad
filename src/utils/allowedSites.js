@@ -173,3 +173,40 @@ export function blockedMessage(reason, url, purpose = 'embed') {
 	}
 	return { sentence, line: t('launchpad', 'An administrator changes this under Security') }
 }
+
+/**
+ * Why the page's `img-src` refuses an image (REQ-IMG-006, REQ-ASET-023), from
+ * the mode and the Embed hosts the page carries; '' when it loads, when the
+ * image is on this server, or when the page does not say.
+ *
+ * @param {string} url The image URL.
+ * @param {{mode: string, hosts: string[]}|null} sites What image widgets may load from.
+ * @param {string} [origin] This page's origin.
+ * @return {''|'blocked-none'|'blocked-list'}
+ * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+ */
+export function imageBlockedReason(url, sites, origin = window.location.origin) {
+	if (!sites || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
+		return ''
+	}
+	let parsed
+	try {
+		parsed = new URL(url.trim())
+	} catch {
+		return ''
+	}
+	if (parsed.origin === origin) {
+		return ''
+	}
+	if (sites.mode === 'none') {
+		return 'blocked-none'
+	}
+	if (parsed.protocol !== 'https:') {
+		return 'blocked-list'
+	}
+	if (sites.mode === 'all') {
+		return ''
+	}
+	const host = parsed.hostname.toLowerCase()
+	return sites.hosts.some((entry) => String(entry).toLowerCase() === host) ? '' : 'blocked-list'
+}

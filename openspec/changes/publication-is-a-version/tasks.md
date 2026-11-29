@@ -11,7 +11,7 @@ feat/launchpad-publication-is-a-version) merge.
 - [x] 2. (local, launchpad#2716) `DashboardPublicationService` (REQ-PUB-001..004): publish, unpublish, schedule, cancel schedule, lazy
       materialisation, the invariants, `publicationStatus` derived. Verify: PHPUnit on each transition, idempotent
       publish, a past go-live refused, comes-down passing, one published and one scheduled at most.
-- [x] 3. (local, launchpad#2725; template copy and language texts from the snapshot follow in a later PR) `PlacementReader::forViewer()` and `DashboardAudience::hasReaders()` (REQ-PUB-003, REQ-PUB-002): readers,
+- [x] 3. (local, launchpad#2725; template copy and reader languages from the published snapshot in a follow-up PR) `PlacementReader::forViewer()` and `DashboardAudience::hasReaders()` (REQ-PUB-003, REQ-PUB-002): readers,
       start page, kiosk, public share, embed and template copy get the published snapshot; editors the working copy;
       a dashboard without readers publishes on Save. Verify: PHPUnit per reader route (unpublished answers nothing,
       a draft is not shown, the published snapshot is), and a Newman run of the kiosk, share and embed routes.

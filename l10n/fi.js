@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Kiinteä",
+    "Configure" : "Määritä",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Kiinteä pienoissovellus: jokaisella kojelaudalla on täsmälleen yksi otsikko. Sitä ei voi poistaa eikä monistaa.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Otsikko kuuluu kojelautaan. Voit siirtää sitä ja muuttaa sen kokoa, mutta et poistaa tai monistaa.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Otsikko on kojelaudan nimi lukijan kielellä. Muutat sen kojelaudan asetuksissa.",
+    "Under the title" : "Otsikon alla",
+    "Greeting, date and week" : "Tervehdys, päivämäärä ja viikko",
+    "Description, kind of dashboard and last change" : "Kuvaus, kojelaudan tyyppi ja viimeisin muutos",
+    "Greeting with first name" : "Tervehdys etunimellä",
+    "Week number" : "Viikkonumero",
+    "Good morning, {name}" : "Hyvää huomenta, {name}",
+    "Good morning" : "Hyvää huomenta",
+    "Good afternoon, {name}" : "Hyvää iltapäivää, {name}",
+    "Good afternoon" : "Hyvää iltapäivää",
+    "Good evening, {name}" : "Hyvää iltaa, {name}",
+    "Good evening" : "Hyvää iltaa",
+    "week {number}" : "viikko {number}",
     "{widget} goes here" : "{widget} tulee tähän",
     "Column {column}, row {row} · {width} wide, {height} high" : "Sarake {column}, rivi {row} · {width} leveä, {height} korkea",
     "widgets below move down" : "alla olevat pienoisohjelmat siirtyvät alas",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versio {number} palautettiin luonnoksena. Julkaise luonnos, jotta kollegat näkevät sen.",
     "read-only" : "vain luku",
     "Publish all copies" : "Julkaise kaikki kopiot",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lukijat näkevät kojelaudan Nextcloudinsa kielellä. Jos tekstiä ei ole sillä kielellä, he näkevät pääkielen. Pienoisohjelmien tekstit käännetään kunkin pienoisohjelman ikkunassa.",
+    "Primary language" : "Pääkieli",
+    "Make primary language" : "Tee pääkieleksi",
+    "Remove language" : "Poista kieli",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Poisto poistaa vahvistuksen jälkeen myös pienoisohjelmien tekstit kielellä {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Uusi kieli alkaa tyhjänä: sen kielen lukijat näkevät pääkielen, kunnes täytät tekstit.",
+    "Remove {language}?" : "Poistetaanko {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Tämän kojelaudan nimi, kuvaus ja kaikki pienoisohjelmien tekstit kielellä {language} poistetaan. Kielen {language} lukijat näkevät sen jälkeen pääkielen.",
+    "All {total} widget texts filled" : "Kaikki {total} pienoisohjelmien tekstiä täytetty",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled}/{total} pienoisohjelmien tekstiä, {missing} käyttää kieltä {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

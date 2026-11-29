@@ -749,6 +749,36 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	}//end setColumnText()
 
 	/**
+	 * Set a field a snapshot or an export carries decoded: a JSON blob column
+	 * from its array (the plain setter would store "Array"), or a text with a
+	 * value per language through the split of {@see setColumnText()}.
+	 *
+	 * @param string $field The field.
+	 * @param mixed  $value Its decoded value.
+	 *
+	 * @return bool Whether the field is one of these; the caller sets any other.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-per-language-values-are-part-of-the-one-versioned-tree-req-wtl-007
+	 */
+	public function setDecodedField(string $field, mixed $value): bool {
+		if (in_array($field, WidgetTexts::COLUMN_FIELDS, true) === true && is_array($value) === true) {
+			$this->setColumnText(field: $field, value: $value);
+			return true;
+		}
+
+		$blobSetters = ['styleConfig' => 'setStyleConfigArray', 'content' => 'setContentArray', 'calculatedFields' => 'setCalculatedFieldsArray'];
+		if (isset($blobSetters[$field]) === false) {
+			return false;
+		}
+
+		if (is_array($value) === true) {
+			$this->{$blobSetters[$field]}($value);
+		}
+
+		return true;
+	}//end setDecodedField()
+
+	/**
 	 * Properties whose DB column deliberately differs from the derived name.
 	 *
 	 * Nextcloud rejects any identifier longer than 30 characters during app

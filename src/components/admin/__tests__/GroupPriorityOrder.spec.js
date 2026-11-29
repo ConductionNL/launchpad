@@ -10,8 +10,8 @@
  *    "(removed)" affix and remain in the active column
  *  - move-to-active / move-to-inactive arrow buttons rebuild the lists
  *    correctly and trigger a debounced auto-save (300ms)
- *  - filter inputs perform case-insensitive substring match on
- *    displayName OR raw id
+ *  - Up moves a group one place up; with `saveButton` the card stores
+ *    on its Save only
  *  - persist sends the full active list to the POST endpoint
  *
  * The `api` module is mocked at the import boundary so no HTTP traffic
@@ -42,12 +42,6 @@ const ncButtonStub = {
 	emits: ['click'],
 	template: '<button @click="$emit(\'click\')"><slot /></button>',
 }
-const ncTextFieldStub = {
-	name: 'NcTextField',
-	props: ['value', 'label', 'placeholder'],
-	template:
-		'<input :value="value" @input="$emit(\'update:value\', $event.target.value)" />',
-}
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
@@ -62,7 +56,6 @@ function mountWith(payload) {
 	return mount(GroupPriorityOrder, {
 		stubs: {
 			NcButton: ncButtonStub,
-			NcTextField: ncTextFieldStub,
 		},
 	})
 }
@@ -151,25 +144,56 @@ describe('GroupPriorityOrder', () => {
 		expect(wrapper.vm.inactive).toEqual(['eng', 'mkt'])
 	})
 
-	it('REQ-ASET-013: filter performs case-insensitive substring match on displayName OR id', async () => {
+	it('Up moves a group one place up; the first row has no Up', async () => {
 		const wrapper = mountWith({
-			active: ['eng', 'mkt'],
-			inactive: [],
+			active: ['a', 'b', 'c'],
+			inactive: ['d'],
 			allKnown: [
-				{ id: 'eng', displayName: 'Engineering' },
-				{ id: 'mkt', displayName: 'Marketing' },
+				{ id: 'a', displayName: 'KCC' },
+				{ id: 'b', displayName: 'Teamleiders' },
+				{ id: 'c', displayName: 'Communicatie' },
+				{ id: 'd', displayName: 'Oud team' },
 			],
 		})
 		await flush()
 
-		wrapper.vm.activeFilter = 'MARK'
+		wrapper.vm.moveUp(2)
+		expect(wrapper.vm.active).toEqual(['a', 'c', 'b'])
+		wrapper.vm.moveUp(0)
+		expect(wrapper.vm.active).toEqual(['a', 'c', 'b'])
 		await wrapper.vm.$nextTick()
-		expect(wrapper.vm.filteredActive).toEqual(['mkt'])
 
-		// Match on raw id when displayName missed.
-		wrapper.vm.activeFilter = 'eng'
-		await wrapper.vm.$nextTick()
-		expect(wrapper.vm.filteredActive).toEqual(['eng'])
+		const rows = wrapper.findAll('[data-test="group-priority-active"] li')
+		expect(rows.map((row) => row.find('.group-priority__position').text())).toEqual(['1 ·', '2 ·', '3 ·'])
+		expect(wrapper.find('.group-priority__divider').text()).toBe('Inactive')
+		expect(wrapper.findAll('[data-test="group-priority-inactive"] li').map((row) => row.attributes('data-test-id'))).toEqual(['d'])
+	})
+
+	it('with saveButton the order is stored on Save only', async () => {
+		vi.useFakeTimers()
+		try {
+			api.getAdminGroups.mockResolvedValue({
+				data: { active: ['a', 'b'], inactive: [], allKnown: [{ id: 'a', displayName: 'A' }, { id: 'b', displayName: 'B' }] },
+			})
+			const wrapper = mount(GroupPriorityOrder, {
+				props: { saveButton: true },
+				stubs: { NcButton: ncButtonStub },
+			})
+			await vi.runAllTimersAsync()
+
+			expect(wrapper.vm.dirty).toBe(false)
+			wrapper.vm.moveUp(1)
+			await vi.advanceTimersByTimeAsync(1000)
+			expect(api.updateAdminGroupOrder).not.toHaveBeenCalled()
+			expect(wrapper.vm.dirty).toBe(true)
+
+			await wrapper.find('[data-testid="group-priority-save"]').trigger('click')
+			await vi.runAllTimersAsync()
+			expect(api.updateAdminGroupOrder).toHaveBeenCalledWith(['b', 'a'])
+			expect(wrapper.vm.dirty).toBe(false)
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 
 	it('REQ-ASET-014: persist sends current active list as the wholesale payload', async () => {

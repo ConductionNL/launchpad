@@ -25,9 +25,11 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Support\WidgetTexts;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Rewrites and counts the widget texts of a dashboard.
@@ -42,10 +44,12 @@ class PlacementTexts {
 	 *
 	 * @param WidgetPlacementMapper $placementMapper The placements.
 	 * @param WidgetTexts           $texts           The translatable paths per type.
+	 * @param DashboardMapper|null  $dashboardMapper Reads the dashboard id of a uuid.
 	 */
 	public function __construct(
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly WidgetTexts $texts=new WidgetTexts(),
+		private readonly ?DashboardMapper $dashboardMapper=null,
 	) {
 	}//end __construct()
 
@@ -147,6 +151,82 @@ class PlacementTexts {
 
 		return ['filled' => $filled, 'total' => $total];
 	}//end count()
+
+	/**
+	 * {@see pinPlainTexts()} for a dashboard named by its uuid; nothing when
+	 * the dashboard is not found.
+	 *
+	 * @param string $dashboardUuid The dashboard uuid.
+	 * @param string $oldPrimary    The primary language before the promotion.
+	 * @param string $newPrimary    The primary language after it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	public function pinForDashboard(string $dashboardUuid, string $oldPrimary, string $newPrimary): void {
+		$dashboardId = $this->dashboardIdOf(dashboardUuid: $dashboardUuid);
+		if ($dashboardId !== null) {
+			$this->pinPlainTexts(dashboardId: $dashboardId, oldPrimary: $oldPrimary, newPrimary: $newPrimary);
+		}
+	}//end pinForDashboard()
+
+	/**
+	 * {@see removeLanguage()} for a dashboard named by its uuid.
+	 *
+	 * @param string $dashboardUuid The dashboard uuid.
+	 * @param string $language      The language removed.
+	 * @param string $primary       The primary language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
+	 */
+	public function removeForDashboard(string $dashboardUuid, string $language, string $primary): void {
+		$dashboardId = $this->dashboardIdOf(dashboardUuid: $dashboardUuid);
+		if ($dashboardId !== null) {
+			$this->removeLanguage(dashboardId: $dashboardId, language: $language, primary: $primary);
+		}
+	}//end removeForDashboard()
+
+	/**
+	 * {@see count()} for a dashboard named by its uuid; zero when it is not found.
+	 *
+	 * @param string $dashboardUuid The dashboard uuid.
+	 * @param string $language      The language counted.
+	 * @param string $primary       The primary language.
+	 *
+	 * @return array{filled: int, total: int}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
+	 */
+	public function countForDashboard(string $dashboardUuid, string $language, string $primary): array {
+		$dashboardId = $this->dashboardIdOf(dashboardUuid: $dashboardUuid);
+		if ($dashboardId === null) {
+			return ['filled' => 0, 'total' => 0];
+		}
+
+		return $this->count(dashboardId: $dashboardId, language: $language, primary: $primary);
+	}//end countForDashboard()
+
+	/**
+	 * The id of a dashboard, null without a dashboard mapper or a dashboard.
+	 *
+	 * @param string $dashboardUuid The dashboard uuid.
+	 *
+	 * @return int|null
+	 */
+	private function dashboardIdOf(string $dashboardUuid): ?int {
+		if ($this->dashboardMapper === null) {
+			return null;
+		}
+
+		try {
+			return (int)$this->dashboardMapper->findByUuid(uuid: $dashboardUuid)->getId();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end dashboardIdOf()
 
 	/**
 	 * Every text of one placement: its content texts and its column texts.

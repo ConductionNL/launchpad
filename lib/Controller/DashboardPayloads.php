@@ -156,9 +156,16 @@ class DashboardPayloads {
 		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: (string)$result['permissionLevel'], userId: $userId);
 		$placements = $result['placements'];
 		$fields     = [];
+		$languages  = $this->languages(uuid: (string)$dashboard->getUuid());
+		$variants   = $this->hasVariants(uuid: (string)$dashboard->getUuid());
 		if ($this->services->reader !== null && $mayChange === false) {
 			$placements = $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false);
 			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
+			$published  = $this->services->reader->languagesForViewer(dashboard: $dashboard, mayChange: false);
+			if ($published !== null) {
+				$languages = ['primaryLanguage' => $published['primary'], 'availableLanguages' => $published['available']];
+				$variants  = count($published['available']) > 1;
+			}
 		}
 
 		return [
@@ -171,8 +178,8 @@ class DashboardPayloads {
 			'permissionLevel' => $result['permissionLevel'],
 			'isOwner' => $isOwner,
 			'sharedBy' => $sharedBy,
-			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
-			'languages' => $this->languages(uuid: (string)$dashboard->getUuid()),
+			'hasVariants' => $variants,
+			'languages' => $languages,
 		];
 	}//end active()
 

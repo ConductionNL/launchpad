@@ -4,51 +4,22 @@
 -->
 
 <template>
-	<NcModal
+	<!-- In the dialog shell (CnDialog): category and date are the kicker
+	     above the left-aligned title, the read row is the footer. -->
+	<CnDialog
 		v-if="announcement"
 		size="normal"
 		:name="announcement.title"
+		:kicker="kicker"
 		data-test="announcement-modal"
-		@close="$emit('close')">
+		@closing="$emit('close')">
 		<article class="announcement-modal">
-			<header class="announcement-modal__header">
-				<span v-if="announcement.category" class="announcement-modal__category">{{ announcement.category }}</span>
-				<time v-if="announcement.publishAt" :datetime="announcement.publishAt">{{ formattedDate }}</time>
-			</header>
-			<h2 class="announcement-modal__title">
-				{{ announcement.title }}
-			</h2>
 			<p v-if="announcement.body" class="announcement-modal__body" data-test="announcement-modal-body">
 				{{ announcement.body }}
 			</p>
-
-			<!-- REQ-ANN-007: the read row, as in the widget. -->
-			<div class="announcement-modal__read-row">
-				<p v-if="announcement.requiresConfirmation && confirmBeforeText" class="announcement-modal__deadline">
-					{{ confirmBeforeText }}
-				</p>
-				<NcButton
-					:variant="confirmed ? 'secondary' : 'primary'"
-					:pressed="confirmed"
-					data-test="announcement-modal-check"
-					@click="$emit('confirm', announcement.uuid, 'check')">
-					<template #icon>
-						<CheckCircle v-if="confirmed" :size="20" />
-						<CheckCircleOutline v-else :size="20" />
-					</template>
-					{{ confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read') }}
-				</NcButton>
-				<NcButton variant="tertiary" data-test="announcement-modal-x" @click="$emit('confirm', announcement.uuid, 'x')">
-					<template #icon>
-						<Close :size="20" />
-					</template>
-					{{ t('launchpad', 'Close') }}
-				</NcButton>
-				<span class="announcement-modal__spacer" />
-				<NcButton v-if="manageUrl" variant="tertiary" :href="manageUrl" data-test="announcement-modal-manage">
-					{{ t('launchpad', 'Manage') }}
-				</NcButton>
-			</div>
+			<p v-if="announcement.requiresConfirmation && confirmBeforeText" class="announcement-modal__deadline">
+				{{ confirmBeforeText }}
+			</p>
 
 			<!-- REQ-ANN-002, REQ-ANN-003: likes, comments and follow, when the author allowed them. -->
 			<section v-if="announcement.allowComments" class="announcement-modal__social" data-test="announcement-modal-social">
@@ -94,12 +65,36 @@
 				</form>
 			</section>
 		</article>
-	</NcModal>
+
+		<!-- REQ-ANN-007: the read row, as in the widget. -->
+		<template #actions>
+			<NcButton v-if="manageUrl" variant="tertiary" :href="manageUrl" data-test="announcement-modal-manage">
+				{{ t('launchpad', 'Manage') }}
+			</NcButton>
+			<NcButton variant="secondary" data-test="announcement-modal-x" @click="$emit('confirm', announcement.uuid, 'x')">
+				<template #icon>
+					<Close :size="20" />
+				</template>
+				{{ t('launchpad', 'Close') }}
+			</NcButton>
+			<NcButton
+				:variant="confirmed ? 'secondary' : 'primary'"
+				:pressed="confirmed"
+				data-test="announcement-modal-check"
+				@click="$emit('confirm', announcement.uuid, 'check')">
+				<template #icon>
+					<CheckCircle v-if="confirmed" :size="20" />
+					<CheckCircleOutline v-else :size="20" />
+				</template>
+				{{ confirmed ? t('launchpad', 'Read') : t('launchpad', 'Mark as read') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcTextField } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -124,7 +119,7 @@ import { logger } from '../utils/logger.js'
 export default {
 	name: 'AnnouncementModal',
 
-	components: { CheckCircle, CheckCircleOutline, Close, CommentOutline, NcButton, NcModal, NcTextField, ThumbUp, ThumbUpOutline },
+	components: { CheckCircle, CheckCircleOutline, Close, CnDialog, CommentOutline, NcButton, NcTextField, ThumbUp, ThumbUpOutline },
 
 	props: {
 		/** The announcement, or null when the view is closed. */
@@ -175,6 +170,14 @@ export default {
 		formattedDate() {
 			const date = new Date(this.announcement?.publishAt ?? '')
 			return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString()
+		},
+
+		/**
+		 * @return {string} The kicker above the title: category and publish date.
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-has-its-own-view-req-ann-011
+		 */
+		kicker() {
+			return [this.announcement?.category, this.formattedDate].filter(Boolean).join(' · ')
 		},
 
 		/**
@@ -288,30 +291,12 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	padding: 20px;
-}
-
-.announcement-modal__header {
-	display: flex;
-	justify-content: space-between;
-	gap: 8px;
-	font-size: 12px;
-	color: var(--color-text-maxcontrast);
-}
-
-.announcement-modal__category {
-	font-weight: bold;
-}
-
-.announcement-modal__title {
-	margin: 0;
 }
 
 .announcement-modal__body {
 	white-space: pre-line;
 }
 
-.announcement-modal__read-row,
 .announcement-modal__actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -320,13 +305,8 @@ export default {
 }
 
 .announcement-modal__deadline {
-	flex-basis: 100%;
 	margin: 0;
 	font-weight: bold;
-}
-
-.announcement-modal__spacer {
-	flex: 1;
 }
 
 .announcement-modal__count {

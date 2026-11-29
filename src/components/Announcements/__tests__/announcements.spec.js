@@ -71,7 +71,7 @@ const stubs = {
 	NcTextArea: field('nc-text-area'),
 	NcCheckboxRadioSwitch: { props: ['modelValue'], emits: ['update:modelValue'], template: '<label><slot /></label>' },
 	NcModal: { emits: ['close'], template: '<div class="nc-modal-stub"><slot /></div>' },
-	CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div class="cn-dialog-stub"><slot /><slot name="footer" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div class="cn-dialog-stub"><slot /><slot name="actions" /><slot name="footer" /></div>' },
 	AcknowledgementReportModal: { name: 'AcknowledgementReportModal', props: ['open', 'announcementUuid', 'title'], template: '<div class="report-stub" />' },
 }
 const mountWith = (component, props = {}) => mount(component, { props, global: { stubs } })
@@ -644,6 +644,8 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 	it('the view shows the full text and the read row, and the social part only when allowed', async () => {
 		const modal = mountWith(AnnouncementModal, { announcement: { ...ASKING, body: 'Lange tekst', allowComments: false }, manageUrl: '/x' })
 		await flushPromises()
+		expect(modal.findComponent({ name: 'CnDialog' }).props('name')).toBe(ASKING.title)
+		expect(modal.findComponent({ name: 'CnDialog' }).props('kicker')).toBe(new Date(ASKING.publishAt).toLocaleDateString())
 		expect(modal.find('[data-test="announcement-modal-body"]').text()).toBe('Lange tekst')
 		expect(modal.find('[data-test="announcement-modal-social"]').exists()).toBe(false)
 		expect(modal.find('[data-test="announcement-modal-manage"]').exists()).toBe(true)

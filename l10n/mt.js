@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fiss",
+    "Configure" : "Issettja",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Widget fiss: kull dashboard għandu titlu wieħed biss. Ma jistax jitneħħa jew jiġi duplikat.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "It-titlu jappartjeni lid-dashboard. Tista' tċaqilqu u tbiddel id-daqs tiegħu, mhux tneħħih jew tidduplikah.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "It-titlu huwa l-isem tad-dashboard, bil-lingwa tal-qarrej. Tbiddlu fl-issettjar tad-dashboard.",
+    "Under the title" : "Taħt it-titlu",
+    "Greeting, date and week" : "Tislima, data u ġimgħa",
+    "Description, kind of dashboard and last change" : "Deskrizzjoni, tip ta' dashboard u l-aħħar bidla",
+    "Greeting with first name" : "Tislima bl-ewwel isem",
+    "Week number" : "Numru tal-ġimgħa",
+    "Good morning, {name}" : "Bonġu, {name}",
+    "Good morning" : "Bonġu",
+    "Good afternoon, {name}" : "Wara nofsinhar it-tajjeb, {name}",
+    "Good afternoon" : "Wara nofsinhar it-tajjeb",
+    "Good evening, {name}" : "Bonswa, {name}",
+    "Good evening" : "Bonswa",
+    "week {number}" : "ġimgħa {number}",
     "{widget} goes here" : "{widget} imur hawn",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolonna {column}, ringiela {row} · {width} wiesgħa, {height} għoli",
     "widgets below move down" : "il-widgets t'isfel jinżlu",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verżjoni {number} irrestawrata bħala abbozz. Ippubblika l-abbozz biex turih lill-kollegi.",
     "read-only" : "għall-qari biss",
     "Publish all copies" : "Ippubblika l-kopji kollha",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Il-kollegi jaraw l-aġġornament minnufih. Inkella kull kopja tieħu abbozz li jippubblikah sidha."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Il-kollegi jaraw l-aġġornament minnufih. Inkella kull kopja tieħu abbozz li jippubblikah sidha.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Il-qarrejja jaraw id-dashboard fil-lingwa tan-Nextcloud tagħhom. Jekk test ma jkunx f'dik il-lingwa, jaraw il-lingwa ewlenija. It-testi tal-widgets tittraduċihom fit-tieqa ta' kull widget.",
+    "Primary language" : "Lingwa ewlenija",
+    "Make primary language" : "Agħmilha l-lingwa ewlenija",
+    "Remove language" : "Neħħi l-lingwa",
+    "Removing also removes the {language} widget texts, after a confirmation." : "It-tneħħija tħassar ukoll it-testi tal-widgets bil-{language}, wara konferma.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Lingwa ġdida tibda vojta: il-qarrejja f'dik il-lingwa jaraw il-lingwa ewlenija sakemm timla t-testi.",
+    "Remove {language}?" : "Tneħħi {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "L-isem, id-deskrizzjoni u t-testi kollha tal-widgets bil-{language} ta' din id-dashboard jitneħħew. Il-qarrejja bil-{language} imbagħad jaraw il-lingwa ewlenija.",
+    "All {total} widget texts filled" : "It-{total} testi kollha tal-widgets mimlija",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} minn {total} testi tal-widgets, {missing} jaqgħu lura għal {primary}"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

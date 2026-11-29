@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Rögzített",
+    "Configure" : "Beállítás",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Rögzített modul: minden irányítópultnak pontosan egy címe van. Nem törölhető és nem kettőzhető.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "A cím az irányítópulthoz tartozik. Áthelyezheted és átméretezheted, de nem törölheted és nem másolhatod.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "A cím az irányítópult neve az olvasó nyelvén. Az irányítópult beállításaiban módosíthatod.",
+    "Under the title" : "A cím alatt",
+    "Greeting, date and week" : "Köszöntés, dátum és hét",
+    "Description, kind of dashboard and last change" : "Leírás, az irányítópult fajtája és az utolsó módosítás",
+    "Greeting with first name" : "Köszöntés keresztnévvel",
+    "Week number" : "A hét száma",
+    "Good morning, {name}" : "Jó reggelt, {name}",
+    "Good morning" : "Jó reggelt",
+    "Good afternoon, {name}" : "Jó napot, {name}",
+    "Good afternoon" : "Jó napot",
+    "Good evening, {name}" : "Jó estét, {name}",
+    "Good evening" : "Jó estét",
+    "week {number}" : "{number}. hét",
     "{widget} goes here" : "{widget} ide kerül",
     "Column {column}, row {row} · {width} wide, {height} high" : "{column}. oszlop, {row}. sor · {width} széles, {height} magas",
     "widgets below move down" : "az alatta lévő widgetek lejjebb csúsznak",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "A(z) {number}. verzió vázlatként visszaállítva. Tegye közzé a vázlatot, hogy a munkatársak lássák.",
     "read-only" : "csak olvasható",
     "Publish all copies" : "Az összes másolat közzététele",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Az olvasók a Nextcloudjuk nyelvén látják az irányítópultot. Ha egy szöveg nincs meg azon a nyelven, a fő nyelvet látják. A widgetek szövegeit az egyes widgetek ablakában fordítod le.",
+    "Primary language" : "Fő nyelv",
+    "Make primary language" : "Legyen a fő nyelv",
+    "Remove language" : "Nyelv eltávolítása",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Az eltávolítás megerősítés után a(z) {language} widgetszövegeket is törli.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Egy új nyelv üresen indul: az adott nyelvű olvasók a fő nyelvet látják, amíg ki nem töltöd a szövegeket.",
+    "Remove {language}?" : "Eltávolítod: {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Az irányítópult neve, leírása és minden {language} widgetszövege törlődik. A(z) {language} nyelvű olvasók ezután a fő nyelvet látják.",
+    "All {total} widget texts filled" : "Mind a {total} widgetszöveg kitöltve",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} / {total} widgetszöveg, {missing} a(z) {primary} nyelvre esik vissza"
 },
 "nplurals=2; plural=(n != 1);"
 );

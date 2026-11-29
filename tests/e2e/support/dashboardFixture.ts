@@ -113,7 +113,6 @@ export async function removeSeededDashboard(
  * `POST /api/dashboard` places the default bundle (three tiles and a files
  * widget) on every dashboard a person creates. A spec that counts or compares
  * placements starts from an empty grid by calling this right after creating.
- * The title widget stays: it belongs to the dashboard and cannot be removed.
  *
  * @param api a context that may edit the dashboard.
  * @param dashboardId the dashboard.
@@ -124,8 +123,38 @@ export async function clearSeededWidgets(api: APIRequestContext, dashboardId: nu
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
 	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number, widgetId?: string }>
+	// The title widget stays: every dashboard has it and no one removes it (REQ-TTL-003).
 	for (const placement of placements.filter((p) => p.widgetId !== 'title')) {
 		const removed = await api.delete(`/index.php/apps/launchpad/api/widgets/${placement.id}`)
 		expect(removed.status(), await removed.text()).toBeLessThan(300)
 	}
+}
+
+/**
+ * Set the dashboard's title widget (REQ-TTL-001): its subline mode and
+ * switches, and optionally its place and size.
+ *
+ * @param api a context that may edit the dashboard.
+ * @param dashboardId the dashboard.
+ * @param content the title's content, e.g. `{subline: 'description'}`.
+ * @param layout optional `gridX`, `gridY`, `gridWidth`, `gridHeight`.
+ * @return the title placement's id.
+ */
+export async function setTitleWidget(
+	api: APIRequestContext,
+	dashboardId: number,
+	content: Record<string, unknown>,
+	layout: Record<string, number> = {},
+): Promise<number> {
+	const res = await api.get(`${DASHBOARDS}/${dashboardId}`)
+	expect(res.status(), await res.text()).toBe(200)
+	const body = await res.json()
+	const placements = ((body.data ?? body).placements ?? []) as Array<{ id: number, widgetId?: string }>
+	const title = placements.find((p) => p.widgetId === 'title')
+	expect(title, 'the dashboard has its title widget').toBeDefined()
+	const updated = await api.put(`/index.php/apps/launchpad/api/widgets/${title!.id}`, {
+		data: { content: { subline: 'greeting', greeting: true, showDate: true, showWeek: true, ...content }, ...layout },
+	})
+	expect(updated.status(), await updated.text()).toBeLessThan(300)
+	return title!.id
 }

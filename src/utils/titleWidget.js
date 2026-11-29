@@ -33,6 +33,17 @@ export function isTitlePlacement(placement) {
 }
 
 /**
+ * Whether placements hold the title widget.
+ *
+ * @param {Array<object>|null|undefined} placements The placements.
+ * @return {boolean}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
+ */
+export function hasTitlePlacement(placements) {
+	return Array.isArray(placements) && placements.some(isTitlePlacement)
+}
+
+/**
  * The title's content with every key set: an unknown subline is greeting,
  * a switch that is not false is on.
  *

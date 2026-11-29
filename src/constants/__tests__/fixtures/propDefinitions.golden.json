@@ -145,6 +145,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/PublicDashboardGrid.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/PublicDashboardGrid.vue | embedContext": {
 		"type": "Object",
 		"required": false,
@@ -443,6 +449,33 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | reason": {
+		"type": [
+			"String",
+			"Object"
+		],
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | url": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | purpose": {
+		"type": "String",
+		"required": false,
+		"validator": true,
+		"default": "fetch"
+	},
+	"../../components/Widgets/BlockedSiteNotice.vue | iconSize": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 32
 	},
 	"../../components/Widgets/CalculatedFields/CalculatedValues.vue | placement": {
 		"type": "Object",
@@ -910,6 +943,13 @@
 			],
 			"allowListChecked": false
 		},
+		"fresh": true
+	},
+	"../../components/Widgets/Renderers/ImageHost.vue | content": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {},
 		"fresh": true
 	},
 	"../../components/Widgets/Renderers/ImageWidgetForm.vue | editingWidget": {
@@ -2150,6 +2190,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/admin/GroupPriorityOrder.vue | saveButton": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/ProfileFieldForm.vue | modelValue": {
 		"type": "Object",
 		"required": true,
@@ -2312,6 +2358,12 @@
 		"validator": false,
 		"default": 0
 	},
+	"../../dialogs/EditDraftLeaveDialog.vue | dashboardName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../dialogs/GroupDashboardRenameDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,
@@ -2431,6 +2483,31 @@
 		"required": false,
 		"validator": false,
 		"default": null
+	},
+	"../../dialogs/RemoveWidgetDialog.vue | kind": {
+		"type": "String",
+		"required": false,
+		"validator": true,
+		"default": "widget"
+	},
+	"../../dialogs/RemoveWidgetDialog.vue | name": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/RemoveWidgetDialog.vue | dashboardName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../dialogs/RemoveWidgetDialog.vue | tiles": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
 	},
 	"../../dialogs/RestoreVersionDialog.vue | open": {
 		"type": "Boolean",

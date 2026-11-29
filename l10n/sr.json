@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Фиксно",
+        "Configure": "Подеси",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Фиксни виџет: свака контролна табла има тачно један наслов. Не може да се уклони нити удвостручи.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Наслов припада контролној табли. Можете да га померите и промените му величину, али не и да га уклоните или дуплирате.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Наслов је назив контролне табле на језику читаоца. Мењате га у подешавањима контролне табле.",
+        "Under the title": "Испод наслова",
+        "Greeting, date and week": "Поздрав, датум и недеља",
+        "Description, kind of dashboard and last change": "Опис, врста контролне табле и последња измена",
+        "Greeting with first name": "Поздрав са именом",
+        "Week number": "Број недеље",
+        "Good morning, {name}": "Добро јутро, {name}",
+        "Good morning": "Добро јутро",
+        "Good afternoon, {name}": "Добар дан, {name}",
+        "Good afternoon": "Добар дан",
+        "Good evening, {name}": "Добро вече, {name}",
+        "Good evening": "Добро вече",
+        "week {number}": "недеља {number}",
         "{widget} goes here": "{widget} иде овде",
         "Column {column}, row {row} · {width} wide, {height} high": "Колона {column}, ред {row} · {width} широк, {height} висок",
         "widgets below move down": "виџети испод померају се надоле",
@@ -2040,6 +2057,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Верзија {number} враћена је као скица. Објавите скицу да би је колеге виделе.",
         "read-only": "само за читање",
         "Publish all copies": "Објави све копије",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Колеге одмах виде ажурирање. У супротном свака копија добија нацрт који објављује њен власник."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Колеге одмах виде ажурирање. У супротном свака копија добија нацрт који објављује њен власник.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Читаоци виде контролну таблу на језику свог Nextcloud-а. Ако текст не постоји на том језику, виде главни језик. Текстове виџета преводиш у прозору сваког виџета.",
+        "Primary language": "Главни језик",
+        "Make primary language": "Постави као главни језик",
+        "Remove language": "Уклони језик",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Уклањање након потврде брише и текстове виџета на језику {language}.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Нови језик почиње празан: читаоци на том језику виде главни језик док не попуниш текстове.",
+        "Remove {language}?": "Уклонити {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Назив, опис и сви текстови виџета на језику {language} ове контролне табле се уклањају. Читаоци на језику {language} тада виде главни језик.",
+        "All {total} widget texts filled": "Свих {total} текстова виџета попуњено",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} од {total} текстова виџета, {missing} користи {primary}"
     }
 }

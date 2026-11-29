@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Pevný",
+    "Configure" : "Nastaviť",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Pevný widget: každý prehľad má práve jeden nadpis. Nedá sa odstrániť ani zdvojiť.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Nadpis patrí k prehľadu. Môžete ho presunúť a zmeniť jeho veľkosť, nie odstrániť ani duplikovať.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Nadpis je názov prehľadu v jazyku čitateľa. Zmeníte ho v nastaveniach prehľadu.",
+    "Under the title" : "Pod nadpisom",
+    "Greeting, date and week" : "Pozdrav, dátum a týždeň",
+    "Description, kind of dashboard and last change" : "Popis, druh prehľadu a posledná zmena",
+    "Greeting with first name" : "Pozdrav s krstným menom",
+    "Week number" : "Číslo týždňa",
+    "Good morning, {name}" : "Dobré ráno, {name}",
+    "Good morning" : "Dobré ráno",
+    "Good afternoon, {name}" : "Dobré popoludnie, {name}",
+    "Good afternoon" : "Dobré popoludnie",
+    "Good evening, {name}" : "Dobrý večer, {name}",
+    "Good evening" : "Dobrý večer",
+    "week {number}" : "týždeň {number}",
     "{widget} goes here" : "{widget} pôjde sem",
     "Column {column}, row {row} · {width} wide, {height} high" : "Stĺpec {column}, riadok {row} · {width} široký, {height} vysoký",
     "widgets below move down" : "widgety nižšie sa posunú nadol",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verzia {number} bola obnovená ako koncept. Publikujte koncept, aby ho kolegovia videli.",
     "read-only" : "iba na čítanie",
     "Publish all copies" : "Zverejniť všetky kópie",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegovia uvidia aktualizáciu hneď. Inak každá kópia dostane koncept, ktorý zverejní jej vlastník."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegovia uvidia aktualizáciu hneď. Inak každá kópia dostane koncept, ktorý zverejní jej vlastník.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Čitatelia vidia nástenku v jazyku svojho Nextcloudu. Ak text v tom jazyku nie je, vidia hlavný jazyk. Texty miniaplikácií prekladáš v okne každej miniaplikácie.",
+    "Primary language" : "Hlavný jazyk",
+    "Make primary language" : "Nastaviť ako hlavný jazyk",
+    "Remove language" : "Odstrániť jazyk",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Odstránenie po potvrdení vymaže aj texty miniaplikácií v jazyku {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nový jazyk začína prázdny: čitatelia v tom jazyku vidia hlavný jazyk, kým texty nevyplníš.",
+    "Remove {language}?" : "Odstrániť {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Názov, popis a všetky texty miniaplikácií v jazyku {language} tejto nástenky sa odstránia. Čitatelia v jazyku {language} potom uvidia hlavný jazyk.",
+    "All {total} widget texts filled" : "Všetkých {total} textov miniaplikácií vyplnených",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} z {total} textov miniaplikácií, {missing} sa vracia k {primary}"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

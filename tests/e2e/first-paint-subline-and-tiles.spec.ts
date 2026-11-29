@@ -22,6 +22,7 @@ import {
 	clearSeededWidgets,
 	removeSeededDashboard,
 	seedActiveDashboard,
+	setTitleWidget,
 } from './support/dashboardFixture.ts'
 import { adminContext, API } from './support/principals.ts'
 
@@ -44,6 +45,8 @@ test.beforeAll(async () => {
 	admin = await adminContext()
 	dashboard = await seedActiveDashboard(admin, `E2E Loading tiles ${Date.now()}`)
 	await clearSeededWidgets(admin, dashboard.id)
+	// The subline of REQ-DPD-001 is the title widget's in description mode (REQ-TTL-005).
+	await setTitleWidget(admin, dashboard.id, { subline: 'description' })
 	const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, {
 		data: { widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 3 },
 	})
@@ -93,11 +96,10 @@ test('the subline and a launcher tile are the same at first paint and after load
 	await page.route(BUNDLE, (route) => route.abort())
 	await page.goto('/index.php/apps/launchpad/')
 	const shell = page.locator('#launchpad-first-paint')
-	await expect(shell.locator('.lp-fp__k')).toHaveText('Personal dashboard · opens first')
-	await expect(shell.locator('.lp-fp__k svg')).toHaveCount(1)
-	const shellText = oneLine(await shell.locator('.lp-fp__m').innerText())
-	const shellKind = await boxOf(page, '#launchpad-first-paint .lp-fp__k')
-	const shellRest = await boxOf(page, '#launchpad-first-paint .lp-fp__mr')
+	await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toHaveText(/^Personal dashboard · opens first · /)
+	const shellText = oneLine(await shell.locator('.lp-fp__f--tt .lp-fp__tx').innerText())
+	const shellTitle = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt h1')
+	const shellLine = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt .lp-fp__tx')
 
 	const frame = shell.locator(`[data-placement-id="${tileId}"]`)
 	await expect(frame.locator('.cn-widget-placeholder')).toHaveAttribute('data-shape', 'block')
@@ -114,13 +116,13 @@ test('the subline and a launcher tile are the same at first paint and after load
 	await page.unroute(BUNDLE)
 	await page.goto('/index.php/apps/launchpad/')
 	await expect(page.locator('#launchpad-first-paint')).toHaveCount(0, { timeout: 30_000 })
-	const meta = page.locator('[data-testid="dashboard-page-header"] .launchpad-page-header__meta')
+	const meta = page.getByTestId('title-widget-subline')
 	await expect(meta).toBeVisible()
 	expect(oneLine(await meta.innerText())).toBe(shellText)
 
 	const pairs: Array<[string, Box | null, string]> = [
-		['kind chip', shellKind, '[data-testid="dashboard-page-header-kind"]'],
-		['last changed', shellRest, '[data-testid="dashboard-page-header"] .launchpad-page-header__rest'],
+		['title', shellTitle, '[data-testid="title-widget-title"]'],
+		['subline', shellLine, '[data-testid="title-widget-subline"]'],
 		['tile', shellTile, `[data-testid="widget-placement-${tileId}"]`],
 	]
 	for (const [name, before, selector] of pairs) {

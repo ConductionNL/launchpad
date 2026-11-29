@@ -25,7 +25,9 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Support\WidgetTexts;
+use Throwable;
 
 /**
  * Picks the reader's language and resolves serialised placements for it.
@@ -36,16 +38,67 @@ use OCA\LaunchPad\Support\WidgetTexts;
  */
 class ReaderTexts {
 	/**
+	 * The languages per dashboard id a reader gets, read once.
+	 *
+	 * @var array<int, array{primary: string, available: list<string>}>
+	 */
+	private array $languagesById = [];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DashboardLanguages $languages The dashboard's languages.
-	 * @param WidgetTexts        $texts     The translatable paths per type.
+	 * @param DashboardLanguages   $languages  The dashboard's languages.
+	 * @param WidgetTexts          $texts      The translatable paths per type.
+	 * @param PlacementReader|null $reader     The published version's languages (publication-is-a-version REQ-PUB-003).
+	 * @param DashboardMapper|null $dashboards Finds the dashboard for the published version.
 	 */
 	public function __construct(
 		private readonly DashboardLanguages $languages,
 		private readonly WidgetTexts $texts=new WidgetTexts(),
+		private readonly ?PlacementReader $reader=null,
+		private readonly ?DashboardMapper $dashboards=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The languages a reader of the dashboard gets: the published version's,
+	 * else the dashboard's own.
+	 *
+	 * @param int $dashboardId The dashboard id.
+	 *
+	 * @return array{primary: string, available: list<string>}
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	private function languagesOf(int $dashboardId): array {
+		if (isset($this->languagesById[$dashboardId]) === false) {
+			$this->languagesById[$dashboardId] = $this->publishedLanguagesOf(dashboardId: $dashboardId) ?? [
+				'primary'   => $this->languages->primaryFor(dashboardId: $dashboardId),
+				'available' => $this->languages->availableFor(dashboardId: $dashboardId),
+			];
+		}
+
+		return $this->languagesById[$dashboardId];
+	}//end languagesOf()
+
+	/**
+	 * The published version's languages, null when there are none to read.
+	 *
+	 * @param int $dashboardId The dashboard id.
+	 *
+	 * @return array{primary: string, available: list<string>}|null
+	 */
+	private function publishedLanguagesOf(int $dashboardId): ?array {
+		if ($this->reader === null || $this->dashboards === null) {
+			return null;
+		}
+
+		try {
+			return $this->reader->languagesForViewer(dashboard: $this->dashboards->find(id: $dashboardId), mayChange: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end publishedLanguagesOf()
 
 	/**
 	 * The language a reader reads a dashboard in: the first requested
@@ -61,14 +114,14 @@ class ReaderTexts {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 	 */
 	public function readerLanguage(int $dashboardId, ?string $requested, ?string $acceptLanguage=null): string {
-		$available = $this->languages->availableFor(dashboardId: $dashboardId);
+		$available = $this->languagesOf(dashboardId: $dashboardId)['available'];
 		foreach (self::candidates(requested: $requested, acceptLanguage: $acceptLanguage) as $candidate) {
 			if (in_array($candidate, $available, true) === true) {
 				return $candidate;
 			}
 		}
 
-		return $this->languages->primaryFor(dashboardId: $dashboardId);
+		return $this->languagesOf(dashboardId: $dashboardId)['primary'];
 	}//end readerLanguage()
 
 	/**
@@ -106,8 +159,8 @@ class ReaderTexts {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public function payloadLanguages(int $dashboardId, string $language): array {
-		$available = $this->languages->availableFor(dashboardId: $dashboardId);
-		$primary   = $this->languages->primaryFor(dashboardId: $dashboardId);
+		$available = $this->languagesOf(dashboardId: $dashboardId)['available'];
+		$primary   = $this->languagesOf(dashboardId: $dashboardId)['primary'];
 		$asked     = WidgetTexts::baseLanguage(code: $language);
 		$current   = $primary;
 		if (in_array($asked, $available, true) === true) {
@@ -134,7 +187,7 @@ class ReaderTexts {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 	 */
 	public function placements(array $placements, int $dashboardId, string $language): array {
-		$primary = $this->languages->primaryFor(dashboardId: $dashboardId);
+		$primary = $this->languagesOf(dashboardId: $dashboardId)['primary'];
 		return array_map(
 			fn (array $placement): array => $this->placement(placement: $placement, language: $language, primary: $primary),
 			$placements

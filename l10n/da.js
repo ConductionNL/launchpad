@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fast",
+    "Configure" : "Indstil",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Fast widget: hvert dashboard har præcis én titel. Den kan ikke fjernes eller fordobles.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Titlen hører til dashboardet. Du kan flytte den og ændre størrelsen, ikke fjerne eller duplikere den.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Titlen er dashboardets navn på læserens sprog. Du ændrer den under dashboardindstillinger.",
+    "Under the title" : "Under titlen",
+    "Greeting, date and week" : "Hilsen, dato og uge",
+    "Description, kind of dashboard and last change" : "Beskrivelse, type dashboard og seneste ændring",
+    "Greeting with first name" : "Hilsen med fornavn",
+    "Week number" : "Ugenummer",
+    "Good morning, {name}" : "Godmorgen, {name}",
+    "Good morning" : "Godmorgen",
+    "Good afternoon, {name}" : "God eftermiddag, {name}",
+    "Good afternoon" : "God eftermiddag",
+    "Good evening, {name}" : "Godaften, {name}",
+    "Good evening" : "Godaften",
+    "week {number}" : "uge {number}",
     "{widget} goes here" : "{widget} kommer her",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolonne {column}, række {row} · {width} bred, {height} høj",
     "widgets below move down" : "widgets nedenunder rykker ned",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Version {number} gendannet som udkast. Udgiv udkastet for at vise det til kolleger.",
     "read-only" : "skrivebeskyttet",
     "Publish all copies" : "Udgiv alle kopier",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleger ser opdateringen med det samme. Ellers får hver kopi et udkast, som ejeren udgiver."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleger ser opdateringen med det samme. Ellers får hver kopi et udkast, som ejeren udgiver.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Læsere ser dashboardet på sproget i deres Nextcloud. Findes en tekst ikke på det sprog, ser de hovedsproget. Widgetteksterne oversætter du i vinduet for hver widget.",
+    "Primary language" : "Hovedsprog",
+    "Make primary language" : "Gør til hovedsprog",
+    "Remove language" : "Fjern sprog",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Når du fjerner det, fjernes widgetteksterne på {language} også, efter en bekræftelse.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Et nyt sprog starter tomt: læsere på det sprog ser hovedsproget, indtil du udfylder teksterne.",
+    "Remove {language}?" : "Fjern {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Navnet, beskrivelsen og alle widgettekster på {language} i dette dashboard fjernes. Læsere på {language} ser derefter hovedsproget.",
+    "All {total} widget texts filled" : "Alle {total} widgettekster udfyldt",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} af {total} widgettekster, {missing} falder tilbage til {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

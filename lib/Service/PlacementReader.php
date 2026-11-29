@@ -140,6 +140,87 @@ class PlacementReader {
 	}//end dashboardFieldsForViewer()
 
 	/**
+	 * The languages a reader gets: those of the published version's language
+	 * variants, the primary first. Null for an editor, when nothing is
+	 * published, or for a snapshot written before versions held languages.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param bool      $mayChange Whether the viewer may change the dashboard.
+	 *
+	 * @return array{primary: string, available: list<string>}|null
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function languagesForViewer(Dashboard $dashboard, bool $mayChange): ?array {
+		if ($mayChange === true) {
+			return null;
+		}
+
+		$variants = $this->publishedSnapshot(dashboard: $dashboard)['translations'] ?? null;
+		if (is_array($variants) === false || $variants === []) {
+			return null;
+		}
+
+		return self::variantLanguages(variants: $variants);
+	}//end languagesForViewer()
+
+	/**
+	 * The language codes of a snapshot's variants, the primary first. The
+	 * first code stands in for the primary when no variant is marked as one.
+	 *
+	 * @param array<mixed> $variants The snapshot's `translations`.
+	 *
+	 * @return array{primary: string, available: list<string>}|null Null when no variant names a language.
+	 */
+	private static function variantLanguages(array $variants): ?array {
+		$primary   = '';
+		$available = [];
+		foreach ($variants as $variant) {
+			$code = strtolower((string)($variant['language'] ?? ''));
+			if ($code === '' || in_array($code, $available, true) === true) {
+				continue;
+			}
+
+			if ((bool)($variant['isPrimary'] ?? false) === true) {
+				$primary = $code;
+				array_unshift($available, $code);
+				continue;
+			}
+
+			$available[] = $code;
+		}
+
+		if ($available === []) {
+			return null;
+		}
+
+		if ($primary === '') {
+			$primary = $available[0];
+		}
+
+		return ['primary' => $primary, 'available' => $available];
+	}//end variantLanguages()
+
+	/**
+	 * The widgets a new copy of a template starts with: those of the
+	 * template's published version, or its working copy when it has never
+	 * been tied to a version.
+	 *
+	 * @param Dashboard $template The template.
+	 *
+	 * @return list<WidgetPlacement>
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function forTemplateCopy(Dashboard $template): array {
+		if ($this->publishedSnapshot(dashboard: $template) === null) {
+			return array_values($this->placements->findByDashboardId(dashboardId: (int)$template->getId()));
+		}
+
+		return $this->forViewer(dashboard: $template, mayChange: false);
+	}//end forTemplateCopy()
+
+	/**
 	 * The decoded snapshot of the published version, after applying a passed
 	 * go-live or take-down; null when nothing is published.
 	 *

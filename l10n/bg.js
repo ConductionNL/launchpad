@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Фиксиран",
+    "Configure" : "Настройка",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Фиксиран уиджет: всяко табло има точно едно заглавие. То не може да бъде премахнато или дублирано.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Заглавието принадлежи на таблото. Можете да го местите и преоразмерявате, но не и да го премахвате или дублирате.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Заглавието е името на таблото на езика на читателя. Променяте го в настройките на таблото.",
+    "Under the title" : "Под заглавието",
+    "Greeting, date and week" : "Поздрав, дата и седмица",
+    "Description, kind of dashboard and last change" : "Описание, вид табло и последна промяна",
+    "Greeting with first name" : "Поздрав с първо име",
+    "Week number" : "Номер на седмицата",
+    "Good morning, {name}" : "Добро утро, {name}",
+    "Good morning" : "Добро утро",
+    "Good afternoon, {name}" : "Добър ден, {name}",
+    "Good afternoon" : "Добър ден",
+    "Good evening, {name}" : "Добър вечер, {name}",
+    "Good evening" : "Добър вечер",
+    "week {number}" : "седмица {number}",
     "{widget} goes here" : "{widget} отива тук",
     "Column {column}, row {row} · {width} wide, {height} high" : "Колона {column}, ред {row} · {width} широк, {height} висок",
     "widgets below move down" : "джаджите отдолу се преместват надолу",
@@ -2035,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версия {number} е възстановена като чернова. Публикувайте черновата, за да я покажете на колегите.",
     "read-only" : "само за четене",
     "Publish all copies" : "Публикуване на всички копия",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колегите виждат актуализацията веднага. Иначе всяко копие получава чернова, която собственикът публикува."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колегите виждат актуализацията веднага. Иначе всяко копие получава чернова, която собственикът публикува.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Читателите виждат таблото на езика на своя Nextcloud. Ако текстът го няма на този език, виждат основния език. Текстовете на джаджите превеждаш в прозореца на всяка джаджа.",
+    "Primary language" : "Основен език",
+    "Make primary language" : "Направи основен език",
+    "Remove language" : "Премахни езика",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Премахването след потвърждение изтрива и текстовете на джаджите на {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Нов език започва празен: читателите на този език виждат основния език, докато не попълниш текстовете.",
+    "Remove {language}?" : "Да се премахне ли {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Името, описанието и всички текстове на джаджите на {language} в това табло се премахват. След това читателите на {language} виждат основния език.",
+    "All {total} widget texts filled" : "Попълнени са всички {total} текста на джаджите",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} от {total} текста на джаджите, {missing} се връщат към {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

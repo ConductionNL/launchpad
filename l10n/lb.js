@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fix",
+    "Configure" : "Astellen",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Fixe Widget: all Dashboard huet genee een Titel. En kann net ewechgeholl oder verduebelt ginn.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Den Titel gehéiert zum Dashboard. Du kanns en réckelen a vergréisseren, awer net ewechhuelen oder duplizéieren.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Den Titel ass den Numm vum Dashboard an der Sprooch vum Lieser. Du änners en ënner den Dashboard-Astellungen.",
+    "Under the title" : "Ënnert dem Titel",
+    "Greeting, date and week" : "Begréissung, Datum a Woch",
+    "Description, kind of dashboard and last change" : "Beschreiwung, Zort Dashboard a lescht Ännerung",
+    "Greeting with first name" : "Begréissung mam Virnumm",
+    "Week number" : "Wochennummer",
+    "Good morning, {name}" : "Gudde Moien, {name}",
+    "Good morning" : "Gudde Moien",
+    "Good afternoon, {name}" : "Gudde Mëtteg, {name}",
+    "Good afternoon" : "Gudde Mëtteg",
+    "Good evening, {name}" : "Gudden Owend, {name}",
+    "Good evening" : "Gudden Owend",
+    "week {number}" : "Woch {number}",
     "{widget} goes here" : "{widget} kënnt heihinner",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolonn {column}, Rei {row} · {width} breet, {height} héich",
     "widgets below move down" : "Widgeten drënner rutschen erof",
@@ -2026,7 +2043,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioun {number} gouf als Entworf restauréiert. Publizéiert den Entworf, fir en de Kolleegen ze weisen.",
     "read-only" : "just liesbar",
     "Publish all copies" : "All Kopie publizéieren",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegen gesinn d'Aktualiséierung direkt. Soss kritt all Kopie en Entworf, deen hire Besëtzer publizéiert."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegen gesinn d'Aktualiséierung direkt. Soss kritt all Kopie en Entworf, deen hire Besëtzer publizéiert.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lieser gesinn den Dashboard an der Sprooch vun hirer Nextcloud. Gëtt et en Text net an där Sprooch, gesinn se d'Haaptsprooch. D'Widget-Texter iwwersetz du an der Fënster vun all Widget.",
+    "Primary language" : "Haaptsprooch",
+    "Make primary language" : "Zur Haaptsprooch maachen",
+    "Remove language" : "Sprooch ewechhuelen",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Beim Ewechhuelen ginn no enger Bestätegung och d'Widget-Texter op {language} geläscht.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Eng nei Sprooch fänkt eidel un: Lieser an där Sprooch gesinn d'Haaptsprooch, bis du d'Texter ausfëlls.",
+    "Remove {language}?" : "{language} ewechhuelen?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Den Numm, d'Beschreiwung an all Widget-Texter op {language} vun dësem Dashboard ginn ewechgeholl. Lieser op {language} gesinn duerno d'Haaptsprooch.",
+    "All {total} widget texts filled" : "All {total} Widget-Texter ausgefëllt",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} vun {total} Widget-Texter, {missing} falen op {primary} zréck"
 },
 "nplurals=2; plural=(n != 1);"
 );

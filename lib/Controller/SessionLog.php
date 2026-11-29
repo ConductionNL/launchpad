@@ -152,16 +152,20 @@ class SessionLog {
 	/**
 	 * The answer of a config validation endpoint.
 	 *
-	 * @param string[] $errors The validation errors.
+	 * @param string[]    $errors The validation errors.
+	 * @param string|null $reason Why the website is refused (REQ-ASET-023), when it is.
 	 *
-	 * @return JSONResponse `{valid: bool, errors: string[]}`.
+	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`.
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
-	public function validationResponse(array $errors): JSONResponse {
-		return new JSONResponse(
-			data: ['valid' => ($errors === []), 'errors' => $errors],
-			statusCode: Http::STATUS_OK
-		);
+	public function validationResponse(array $errors, ?string $reason=null): JSONResponse {
+		$data = ['valid' => ($errors === []), 'errors' => $errors];
+		if ($reason !== null) {
+			$data['reason'] = $reason;
+		}
+
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
 	}//end validationResponse()
 }//end class

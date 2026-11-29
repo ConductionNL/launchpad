@@ -250,3 +250,22 @@ describe('CalendarWidget: views', () => {
 		expect(wrapper.vm.eventsByDay['2026-03-11']).toHaveLength(2)
 	})
 })
+
+describe('CalendarWidget — REQ-ASET-023 a refused feed says why', () => {
+	it('shows one notice per refused feed and counts only the other failures', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				events: [],
+				failures: ['external: not in allow-list https://feeds.example.net/a.ics', 'external: fetch failed https://b.example/x.ics'],
+				blocked: [{ host: 'feeds.example.net', reason: 'blocked-list' }],
+			},
+		})
+		const wrapper = mountWidget()
+		await flushPromises()
+
+		const notices = wrapper.findAll('[data-testid="blocked-site-notice"]')
+		expect(notices).toHaveLength(1)
+		expect(notices[0].text()).toContain('An administrator changes this under Security')
+		expect(wrapper.vm.otherFailureCount).toBe(1)
+	})
+})

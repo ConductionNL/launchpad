@@ -38,7 +38,10 @@ test.describe.configure({ mode: 'serial' })
  * @return Its output.
  */
 async function loadSeed(...args: string[]): Promise<string> {
-	const run = await runOcc('launchpad:demo:load', ...args)
+	// The scenarios read the boards' Dutch names (Vandaag, Mijn werkplek). Without
+	// --lang the command picks the first user's, then the server's language, so an
+	// instance installed in English stores "Today" and every name check fails.
+	const run = await runOcc('launchpad:demo:load', '--lang', 'nl', ...args)
 	expect(run.code, `${run.stdout}\n${run.stderr}`).toBe(0)
 	return run.stdout
 }

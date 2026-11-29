@@ -1104,6 +1104,87 @@
                 }
             }
         },
+        "/admin/analytics/retention": {
+            "get": {
+                "operationId": "analytics-retention",
+                "x-launchpad-stability": "internal",
+                "summary": "Handle `GET /api/admin/analytics/retention` (REQ-ANLT-009): the retention window and its bounds",
+                "description": "Handle `GET /api/admin/analytics/retention` (REQ-ANLT-009): the retention window and its bounds. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "analytics-update-retention",
+                "x-launchpad-stability": "internal",
+                "summary": "Handle `PUT /api/admin/analytics/retention` (REQ-ANLT-009): store a retention window, clamped into its bounds",
+                "description": "Handle `PUT /api/admin/analytics/retention` (REQ-ANLT-009): store a retention window, clamped into its bounds. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "analytics"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "days": {
+                                        "type": "integer",
+                                        "description": "The proposed retention window in days."
+                                    }
+                                },
+                                "required": [
+                                    "days"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/admin/analytics/summary": {
             "get": {
                 "operationId": "analytics-instance-summary",

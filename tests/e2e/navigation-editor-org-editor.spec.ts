@@ -429,7 +429,7 @@ test.describe.serial('navigation-editor-org — translations (REQ-ONAV-012)', ()
 		)
 		try {
 			const editor = await openEditor(page)
-			await expect(editor.locator('h3')).toHaveText('Organisatienavigatie')
+			await expect(editor.locator('h3')).toHaveText('Organisatiemenu')
 			await expect(
 				page.locator('[data-test="org-nav-add-section"]'),
 			).toHaveText('Sectie toevoegen')

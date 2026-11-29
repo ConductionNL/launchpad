@@ -876,7 +876,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		const component = root.locator('.group-priority')
 		await expect(component).toBeVisible()
 		await expect(component.locator('.group-priority__header h3')).toHaveText(
-			'Group priority order',
+			'Order of groups',
 		)
 		await expect(
 			root.locator('[data-test="group-priority-active"]'),

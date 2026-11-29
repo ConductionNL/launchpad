@@ -14,7 +14,7 @@
 
 <template>
 	<div class="launchpad-bulk-ops" data-test="bulk-ops">
-		<h3>{{ t('launchpad', 'Bulk dashboard operations') }}</h3>
+		<h3>{{ t('launchpad', 'Bulk actions') }}</h3>
 		<p class="launchpad-bulk-ops__hint">
 			{{
 				t(

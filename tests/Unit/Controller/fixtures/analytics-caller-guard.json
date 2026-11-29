@@ -114,6 +114,72 @@
             "analytics.export-csv"
         ]
     },
+    "AnalyticsController::retention / anonymous": {
+        "status": 200,
+        "body": {
+            "days": 0,
+            "min": 30,
+            "max": 3650
+        },
+        "asked": [
+            "analytics.get-retention"
+        ]
+    },
+    "AnalyticsController::retention / no session user": {
+        "status": 401,
+        "body": {
+            "error": "Not authenticated"
+        },
+        "asked": []
+    },
+    "AnalyticsController::retention / action denied": {
+        "status": 403,
+        "body": {
+            "error": "Forbidden"
+        },
+        "asked": [
+            "analytics.get-retention"
+        ]
+    },
+    "AnalyticsController::retention / allowed": {
+        "status": 200,
+        "asked": [
+            "analytics.get-retention"
+        ]
+    },
+    "AnalyticsController::updateRetention / anonymous": {
+        "status": 200,
+        "body": {
+            "days": 0,
+            "min": 30,
+            "max": 3650
+        },
+        "asked": [
+            "analytics.set-retention"
+        ]
+    },
+    "AnalyticsController::updateRetention / no session user": {
+        "status": 401,
+        "body": {
+            "error": "Not authenticated"
+        },
+        "asked": []
+    },
+    "AnalyticsController::updateRetention / action denied": {
+        "status": 403,
+        "body": {
+            "error": "Forbidden"
+        },
+        "asked": [
+            "analytics.set-retention"
+        ]
+    },
+    "AnalyticsController::updateRetention / allowed": {
+        "status": 200,
+        "asked": [
+            "analytics.set-retention"
+        ]
+    },
     "TileAnalyticsController::recordClick / anonymous": {
         "status": 204,
         "body": [],

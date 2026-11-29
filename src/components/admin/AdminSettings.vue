@@ -164,6 +164,7 @@
 			<template v-if="activeTab === 'general'">
 				<CnSettingsSection
 					:name="t('launchpad', 'Default settings')"
+					:description="t('launchpad', 'Apply to everyone, unless a role says otherwise.')"
 					data-testid="admin-default-settings">
 
 				<div class="launchpad-admin__field">
@@ -173,24 +174,21 @@
 						:options="permissionOptions"
 						label="label"
 						trackBy="id"
-						:clearable="false"
-						@update:modelValue="saveSettings" />
+						:clearable="false" />
 				</div>
 
 				<NcCheckboxRadioSwitch
 					type="switch"
 					:modelValue="settings.allowUserDashboards"
 					data-testid="admin-allow-user-dashboards"
-					@update:modelValue="
-						updateSetting('allowUserDashboards', $event)
-					">
+					@update:modelValue="settings.allowUserDashboards = $event">
 					{{ t('launchpad', 'Allow users to create custom dashboards') }}
 				</NcCheckboxRadioSwitch>
 				<p class="launchpad-admin__hint launchpad-admin__hint--inline">
 					{{
 						t(
 							'launchpad',
-							'Disabling this only blocks creating new personal dashboards. Existing personal dashboards remain visible and editable.',
+							'Off: everyone works from the dashboards the administration prepares. Existing personal dashboards remain visible and editable.',
 						)
 					}}
 				</p>
@@ -198,31 +196,9 @@
 				<NcCheckboxRadioSwitch
 					type="switch"
 					:modelValue="settings.allowMultipleDashboards"
-					@update:modelValue="
-						updateSetting('allowMultipleDashboards', $event)
-					">
+					@update:modelValue="settings.allowMultipleDashboards = $event">
 					{{ t('launchpad', 'Allow users to have multiple dashboards') }}
 				</NcCheckboxRadioSwitch>
-
-				<!-- REQ-PSP-003: on by default; switching it off gives the
-				     default app back. -->
-				<NcCheckboxRadioSwitch
-					type="switch"
-					:modelValue="settings.defaultAppEnabled"
-					data-testid="admin-default-app-enabled"
-					@update:modelValue="
-						updateSetting('defaultAppEnabled', $event)
-					">
-					{{ t('launchpad', 'Open LaunchPad after signing in') }}
-				</NcCheckboxRadioSwitch>
-				<p class="launchpad-admin__hint launchpad-admin__hint--inline">
-					{{
-						t(
-							'launchpad',
-							'When on, LaunchPad is the default app, so people land on their Workspace page after signing in. A default app chosen by the administrator is kept. Switching this off restores Nextcloud\'s own default.',
-						)
-					}}
-				</p>
 
 				<!-- drill-down-cross-widget-filter REQ-CWF-010: off by default;
 				     only later filter changes are recorded. -->
@@ -230,9 +206,7 @@
 					type="switch"
 					:modelValue="settings.filterTelemetryEnabled"
 					data-testid="admin-filter-telemetry-enabled"
-					@update:modelValue="
-						updateSetting('filterTelemetryEnabled', $event)
-					">
+					@update:modelValue="settings.filterTelemetryEnabled = $event">
 					{{ t('launchpad', 'Record how dashboard filters are used') }}
 				</NcCheckboxRadioSwitch>
 				<p class="launchpad-admin__hint launchpad-admin__hint--inline">
@@ -249,8 +223,7 @@
 						v-model="settings.defaultGridColumns"
 						:inputLabel="t('launchpad', 'Default grid columns')"
 						:options="gridColumnOptions"
-						:clearable="false"
-						@update:modelValue="saveSettings" />
+						:clearable="false" />
 				</div>
 
 				<!-- dashboard-quota-limits REQ-QUOTA-001: numeric governance
@@ -301,6 +274,47 @@
 					</p>
 				</div>
 				</div>
+				<div class="launchpad-admin__card-actions">
+					<NcButton
+						variant="primary"
+						data-testid="admin-default-settings-save"
+						:disabled="savingDefaults"
+						@click="saveDefaults">
+						{{ t('launchpad', 'Save') }}
+					</NcButton>
+				</div>
+				</CnSettingsSection>
+
+				<!-- Board LpBeheerAlgemeen: 'Launchpad as default app' is its own
+				     card with its own Save (REQ-PSP-003: on by default; switching
+				     it off gives the default app back). -->
+				<CnSettingsSection
+					:name="t('launchpad', 'Launchpad as default app')"
+					data-testid="admin-default-app">
+					<NcCheckboxRadioSwitch
+						type="switch"
+						:modelValue="settings.defaultAppEnabled"
+						data-testid="admin-default-app-enabled"
+						@update:modelValue="settings.defaultAppEnabled = $event">
+						{{ t('launchpad', 'Open LaunchPad after signing in') }}
+					</NcCheckboxRadioSwitch>
+					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
+						{{
+							t(
+								'launchpad',
+								'Instead of the Nextcloud dashboard. The start page is Today, unless someone chose another start dashboard. A default app chosen by the administrator is kept.',
+							)
+						}}
+					</p>
+					<div class="launchpad-admin__card-actions">
+						<NcButton
+							variant="primary"
+							data-testid="admin-default-app-save"
+							:disabled="savingDefaultApp"
+							@click="saveDefaultApp">
+							{{ t('launchpad', 'Save') }}
+						</NcButton>
+					</div>
 				</CnSettingsSection>
 
 				<!-- REQ-ASET-021: the outside websites widgets may embed or fetch from. -->
@@ -489,6 +503,7 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { defineAsyncComponent } from 'vue'
 import LazyMount from '../LazyMount.vue'
@@ -628,6 +643,8 @@ export default {
 	data() {
 		return {
 			loading: true,
+			savingDefaults: false,
+			savingDefaultApp: false,
 			settings: {
 				defaultPermissionLevel: {
 					id: 'add_only',
@@ -1059,30 +1076,89 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/admin-settings/spec.md */
+		/**
+		 * The 'Default settings' card's values as the settings PUT takes
+		 * them (board LpBeheerAlgemeen: everything in the card but the
+		 * default-app switch, which has its own card).
+		 *
+		 * @return {object} The payload.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+		 */
+		defaultsPayload() {
+			return {
+				defaultPermLevel: this.settings.defaultPermissionLevel?.id,
+				allowUserDash: this.settings.allowUserDashboards,
+				allowMultiDash: this.settings.allowMultipleDashboards,
+				filterTelemetryEnabled:
+					this.settings.filterTelemetryEnabled === true,
+
+				defaultGridCols: this.settings.defaultGridColumns,
+				// dashboard-quota-limits REQ-QUOTA-001 — sent as integers;
+				// the server clamps into [0, 10000].
+				maxDashboardsPerUser: this.clampQuota(
+					this.settings.maxDashboardsPerUser,
+				),
+
+				maxWidgetsPerDashboard: this.clampQuota(
+					this.settings.maxWidgetsPerDashboard,
+				),
+			}
+		},
+
+		/**
+		 * Persist every General setting at once (both cards).
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
 		async saveSettings() {
 			try {
 				await api.updateAdminSettings({
-					defaultPermLevel: this.settings.defaultPermissionLevel?.id,
-					allowUserDash: this.settings.allowUserDashboards,
-					allowMultiDash: this.settings.allowMultipleDashboards,
-					filterTelemetryEnabled:
-						this.settings.filterTelemetryEnabled === true,
+					...this.defaultsPayload(),
 					defaultAppEnabled: this.settings.defaultAppEnabled !== false,
-					defaultGridCols: this.settings.defaultGridColumns,
-					// dashboard-quota-limits REQ-QUOTA-001 — sent as integers;
-					// the server clamps into [0, 10000].
-					maxDashboardsPerUser: this.clampQuota(
-						this.settings.maxDashboardsPerUser,
-					),
-					maxWidgetsPerDashboard: this.clampQuota(
-						this.settings.maxWidgetsPerDashboard,
-					),
 				})
 			} catch (error) {
 				logger.error('Failed to save settings:', error)
 			}
 		},
+
+		/**
+		 * The 'Default settings' card's Save: stores that card's values only.
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+		 */
+		async saveDefaults() {
+			this.savingDefaults = true
+			try {
+				await api.updateAdminSettings(this.defaultsPayload())
+				showSuccess(this.t('launchpad', 'Settings saved'))
+			} catch (error) {
+				logger.error('Failed to save settings:', error)
+				showError(this.t('launchpad', 'The settings could not be saved'))
+			} finally {
+				this.savingDefaults = false
+			}
+		},
+
+		/**
+		 * The 'Launchpad as default app' card's Save (REQ-PSP-003).
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+		 */
+		async saveDefaultApp() {
+			this.savingDefaultApp = true
+			try {
+				await api.updateAdminSettings({
+					defaultAppEnabled: this.settings.defaultAppEnabled !== false,
+				})
+				showSuccess(this.t('launchpad', 'Settings saved'))
+			} catch (error) {
+				logger.error('Failed to save settings:', error)
+				showError(this.t('launchpad', 'The settings could not be saved'))
+			} finally {
+				this.savingDefaultApp = false
+			}
+		},
+
 
 		/**
 		 * Save the office networks, one range per line, and show the server's
@@ -1159,7 +1235,6 @@ export default {
 		 */
 		onQuotaInput(key, value) {
 			this.settings[key] = this.clampQuota(value)
-			this.saveSettings()
 		},
 
 		/**
@@ -1318,6 +1393,15 @@ export default {
 </script>
 
 <style scoped>
+/* Board LpBeheerAlgemeen: a Save button at the foot of a card, on the right. */
+.launchpad-admin__card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 12px;
+}
+
 /* Under the version card's buttons, one muted line on what a restart does. */
 .launchpad-admin__restart-hint {
 	flex-basis: 100%;

@@ -19,6 +19,7 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (path) => `/index.php${path}`,
 }))
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('../../../services/api.js', () => ({
 	api: {
 		getAdminSettings: vi.fn(),
@@ -132,12 +133,14 @@ describe('AdminSettings: general settings', () => {
 		expect(wrapper.vm.clampQuota(value)).toBe(clamped)
 	})
 
-	it('stores the clamped quota on input and saves', async () => {
+	it('stores the clamped quota on input, saved with the card', async () => {
 		const wrapper = await mountSettings()
 		wrapper.vm.onQuotaInput('maxDashboardsPerUser', '-1')
 		await flushPromises()
 
 		expect(wrapper.vm.settings.maxDashboardsPerUser).toBe(0)
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
+		await wrapper.vm.saveDefaults()
 		expect(api.updateAdminSettings.mock.calls[0][0].maxDashboardsPerUser).toBe(0)
 	})
 

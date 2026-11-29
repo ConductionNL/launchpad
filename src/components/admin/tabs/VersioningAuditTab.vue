@@ -5,14 +5,19 @@
 
 <template>
 	<div class="versioning-audit-tab" data-test="versioning-audit-tab">
-		<ConditionalVisibilityOverview />
-		<div class="versioning-audit-tab__spacer" />
+		<!-- Board LpBeheerAnalyse: the view analytics first, the widgets with
+		     visibility rules last. -->
 		<AdminAnalytics />
+		<div class="versioning-audit-tab__spacer" />
+		<AnalyticsRetentionSettings />
+		<div class="versioning-audit-tab__spacer" />
+		<ConditionalVisibilityOverview />
 	</div>
 </template>
 
 <script>
 import AdminAnalytics from '../AdminAnalytics.vue'
+import AnalyticsRetentionSettings from '../AnalyticsRetentionSettings.vue'
 import ConditionalVisibilityOverview from '../ConditionalVisibilityOverview.vue'
 
 /**
@@ -26,6 +31,7 @@ export default {
 	components: {
 		ConditionalVisibilityOverview,
 		AdminAnalytics,
+		AnalyticsRetentionSettings,
 	},
 }
 </script>

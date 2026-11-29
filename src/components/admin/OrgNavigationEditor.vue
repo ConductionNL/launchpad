@@ -6,7 +6,7 @@
 <template>
 	<div class="org-nav-editor">
 		<div class="org-nav-editor__header">
-			<h3>{{ t('launchpad', 'Organization navigation') }}</h3>
+			<h3>{{ t('launchpad', 'Organisation menu') }}</h3>
 			<p class="org-nav-editor__hint">
 				{{
 					t(

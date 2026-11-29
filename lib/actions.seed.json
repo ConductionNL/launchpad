@@ -12,6 +12,8 @@
     "analytics.dashboard-detail": ["admin"],
     "analytics.instance-summary": ["admin"],
     "analytics.export-csv": ["admin"],
+    "analytics.get-retention": ["admin"],
+    "analytics.set-retention": ["admin"],
     "catalogue.list": ["admin", "@all"],
     "catalogue.request": ["admin", "@all"],
     "catalogue.manage": ["admin"],

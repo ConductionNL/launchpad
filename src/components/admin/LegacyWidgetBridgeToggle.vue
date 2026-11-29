@@ -5,7 +5,7 @@
 
 <template>
 	<div class="bridge-toggle" data-test="legacy-widget-bridge-toggle">
-		<h3>{{ t('launchpad', 'Legacy widget bridge') }}</h3>
+		<h3>{{ t('launchpad', 'Legacy Nextcloud widgets') }}</h3>
 		<NcCheckboxRadioSwitch
 			:modelValue="enabled"
 			:disabled="loading"

@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Versiun dals {date}",
     "What changed" : "Tge è sa midà",
     "When is the widget visible?" : "Cura è il widget visibel?",
-    "Check for one person whether the rules do what you mean, before you save." : "Controllescha per ina persuna sche las reglas fan quai che ti manegias, avant che memorisar."
+    "Check for one person whether the rules do what you mean, before you save." : "Controllescha per ina persuna sche las reglas fan quai che ti manegias, avant che memorisar.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Tscherna exempels per vesair co che Launchpad funcziuna. Ti pos stizzar els pli tard en il tab Datas da demonstraziun.",
+    "The samples could not be loaded." : "Ils exempels n'han betg pudì vegnir chargads.",
+    "Loaded" : "Chargià",
+    "Load" : "Chargiar",
+    "This sample could not be loaded. Try again." : "Quest exempel n'ha betg pudì vegnir chargià. Emprova anc ina giada.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"]
 },
 "nplurals=2; plural=(n != 1);"
 );

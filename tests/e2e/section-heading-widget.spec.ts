@@ -128,4 +128,27 @@ test('a section heading heads a group', async ({ page }) => {
 	await expect(wrapper).toHaveCSS('border-top-width', '0px')
 	await expect(wrapper).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 	await expect(wrapper.locator('.cn-widget-wrapper__title')).toHaveCount(0)
+
+	// Review item 23: the title is not clipped. The wrapper hides what leaves
+	// its one-row cell, so the heading's box must lie fully inside the cell
+	// (the 25 + 18px line heights pushed it 4px out at the top).
+	const cell = await page
+		.locator('.launchpad-widget[data-widget-id="section-heading"]')
+		.first()
+		.locator('xpath=ancestor::*[contains(@class, "grid-stack-item-content")][1]')
+		.boundingBox()
+	const shown = await title.boundingBox()
+	expect(shown!.y, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.y - 0.5)
+	expect(shown!.x, 'the title starts inside its cell').toBeGreaterThanOrEqual(cell!.x - 0.5)
+	expect(
+		shown!.y + shown!.height,
+		'the title ends inside its cell',
+	).toBeLessThanOrEqual(cell!.y + cell!.height + 0.5)
+	expect(
+		await title.evaluate((el) => {
+			const clip = el.closest('.cn-widget-wrapper') as HTMLElement
+			return el.getBoundingClientRect().top >= clip.getBoundingClientRect().top - 0.5
+		}),
+		'the wrapper does not cut the top of the title',
+	).toBe(true)
 })

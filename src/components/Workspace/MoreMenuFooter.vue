@@ -39,27 +39,33 @@
 
 <script>
 import { t } from '@nextcloud/l10n'
-import { generateFilePath } from '@nextcloud/router'
+// Bundled as data URIs (asset/inline), not fetched from the app's img/
+// folder: a URL built at runtime depends on where the instance serves the
+// app from (apps/ or a custom apps directory such as apps-extra/), and a
+// wrong one showed as a broken Conduction logo in the unfolded menu
+// (Ruben's review item 26). An inline image always loads, in every state.
+import conductionLogo from '../../../img/conduction-wordmark-gold.svg'
+import sendentLogo from '../../../img/sendent-logo.png'
 
 export default {
 	name: 'MoreMenuFooter',
 
 	computed: {
 		/**
-		 * @return {string} The sendent logo.
+		 * @return {string} The sendent logo, as a data URI.
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
 		 */
 		sendentLogo() {
-			return generateFilePath('launchpad', 'img', 'sendent-logo.png')
+			return sendentLogo
 		},
 
 		/**
 		 * @return {string} The Conduction logo: the gold wordmark board LpMeer
-		 *   draws, readable on light and dark themes alike.
+		 *   draws, readable on light and dark themes alike, as a data URI.
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
 		 */
 		conductionLogo() {
-			return generateFilePath('launchpad', 'img', 'conduction-wordmark-gold.svg')
+			return conductionLogo
 		},
 	},
 

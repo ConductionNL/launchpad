@@ -343,6 +343,31 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
+	it('gives a dashboard row its full title as tooltip, and other items none (review item 27)', async () => {
+		const wrapper = await openMenu()
+		const rows = wrapper.findAll('[data-testid="launchpad-more-menu-dashboard-list"] .lp-more-menu__item')
+		expect(rows.length).toBeGreaterThan(0)
+		for (const row of rows) {
+			expect(row.attributes('title')).toBe(row.find('.lp-more-menu__label').text())
+		}
+		const action = wrapper.find('[data-testid="launchpad-more-menu-group-this-dashboard"] .lp-more-menu__item')
+		expect(action.attributes('title')).toBeUndefined()
+		wrapper.unmount()
+	})
+
+	it('bundles both Powered by logos instead of building an app URL (review item 26)', async () => {
+		// The router mock above answers /apps/launchpad/img/<file>: a source of
+		// that shape would mean the logo is fetched from a built app URL again.
+		const wrapper = await openMenu()
+		const sources = wrapper.findAll('[data-testid="more-menu-footer"] img').map((img) => img.attributes('src'))
+		expect(sources).toHaveLength(2)
+		for (const src of sources) {
+			expect(src).toBeTruthy()
+			expect(src).not.toContain('/apps/launchpad/')
+		}
+		wrapper.unmount()
+	})
+
 	it('ends in the Powered by footer under both columns, unless left out (review item 7)', async () => {
 		const wrapper = await openMenu()
 		const footer = wrapper.find('[data-testid="more-menu-footer"]')

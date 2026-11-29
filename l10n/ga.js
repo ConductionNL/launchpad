@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Leagan ó {date}",
     "What changed" : "Cad a d'athraigh",
     "When is the widget visible?" : "Cathain a bhíonn an giuirléid le feiceáil?",
-    "Check for one person whether the rules do what you mean, before you save." : "Seiceáil do dhuine amháin an ndéanann na rialacha an rud atá i gceist agat, sula sábhálann tú."
+    "Check for one person whether the rules do what you mean, before you save." : "Seiceáil do dhuine amháin an ndéanann na rialacha an rud atá i gceist agat, sula sábhálann tú.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Roghnaigh samplaí le feiceáil conas a oibríonn Launchpad. Is féidir leat iad a scriosadh níos déanaí sa chluaisín Sonraí taispeána.",
+    "The samples could not be loaded." : "Níorbh fhéidir na samplaí a lódáil.",
+    "Loaded" : "Lódáilte",
+    "Load" : "Lódáil",
+    "This sample could not be loaded. Try again." : "Níorbh fhéidir an sampla seo a lódáil. Bain triail eile as.",
+    "_%n widget_::_%n widgets_" : ["%n giuirléid", "%n ghiuirléid", "%n ghiuirléid", "%n ngiuirléid", "%n giuirléid"]
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

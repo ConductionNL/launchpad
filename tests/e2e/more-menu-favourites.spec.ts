@@ -307,6 +307,58 @@ test('Powered by is the menu footer, and Download is in This dashboard between D
 	}
 })
 
+test('a long dashboard title is cut off with an ellipsis, no horizontal scroll (review item 27)', async ({ browser }) => {
+	const long = `A very long dashboard title that does not fit the More menu at all, not even close ${RUN}`
+	const created = await (member as Principal).api.post(`${API}/dashboard`, { data: { name: long } })
+	expect(created.status(), await created.text()).toBeLessThan(300)
+	const body = await created.json()
+	const dash = body.dashboard ?? body.data?.dashboard ?? body
+	const { context, page } = await memberSession(browser)
+	try {
+		await openMore(page)
+		await page.locator(UNFOLD).click()
+		await expect(page.locator(TITLE)).toHaveText('All dashboards')
+		const item = page.locator(`[data-testid="launchpad-more-menu-item-dashboard-${dash.id}"]`)
+		await expect(item).toBeVisible()
+		await expect(item).toHaveAttribute('title', long)
+		await expect(item).toHaveAccessibleName(new RegExp(`^${long}`))
+		const label = item.locator('.lp-more-menu__label')
+		expect(await label.evaluate((el) => getComputedStyle(el).textOverflow)).toBe('ellipsis')
+		expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth), 'the title is cut off').toBe(true)
+		for (const selector of ['[data-testid="launchpad-more-menu-panel"]', LIST]) {
+			const sizes = await page.locator(selector).evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }))
+			expect(sizes.scroll, `${selector} scrolls sideways`).toBeLessThanOrEqual(sizes.client)
+		}
+	} finally {
+		await context.close()
+		await (member as Principal).api.delete(`${API}/dashboard/${dash.id}`)
+	}
+})
+
+test('both Powered by logos load, folded and unfolded (review item 26)', async ({ browser }) => {
+	const { context, page } = await memberSession(browser)
+	try {
+		await openMore(page)
+		const logos = page.locator('[data-testid="launchpad-more-menu-panel"] [data-testid="more-menu-footer"] img')
+		const loaded = async (): Promise<number[]> => logos.evaluateAll((imgs) =>
+			(imgs as HTMLImageElement[]).map((img) => (img.complete ? img.naturalWidth : 0)))
+		await expect(logos).toHaveCount(2)
+		await expect.poll(loaded).toEqual([expect.any(Number), expect.any(Number)])
+		expect((await loaded()).every((width) => width > 0), 'folded: both logos load').toBe(true)
+
+		await page.locator(UNFOLD).click()
+		await expect(page.locator(TITLE)).toHaveText('All dashboards')
+		await expect.poll(async () => (await loaded()).every((width) => width > 0), {
+			message: 'unfolded: both logos load',
+		}).toBe(true)
+		for (const box of await logos.evaluateAll((imgs) => imgs.map((img) => img.getBoundingClientRect().width))) {
+			expect(box).toBeGreaterThan(0)
+		}
+	} finally {
+		await context.close()
+	}
+})
+
 /**
  * Open More's Settings group and list its item test ids.
  *

@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Версія від {date}",
     "What changed" : "Що змінилося",
     "When is the widget visible?" : "Коли віджет видно?",
-    "Check for one person whether the rules do what you mean, before you save." : "Перед збереженням перевірте для однієї людини, чи правила роблять те, що ви задумали."
+    "Check for one person whether the rules do what you mean, before you save." : "Перед збереженням перевірте для однієї людини, чи правила роблять те, що ви задумали.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Виберіть приклади, щоб побачити, як працює Launchpad. Пізніше їх можна видалити на вкладці «Демодані».",
+    "The samples could not be loaded." : "Не вдалося завантажити приклади.",
+    "Loaded" : "Завантажено",
+    "Load" : "Завантажити",
+    "This sample could not be loaded. Try again." : "Не вдалося завантажити цей приклад. Спробуйте ще раз.",
+    "_%n widget_::_%n widgets_" : ["%n віджет", "%n віджети", "%n віджетів"]
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

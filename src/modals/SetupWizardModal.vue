@@ -72,12 +72,10 @@
 					<GroupPriorityOrder :initialActive="[]" />
 				</div>
 
-				<!-- Step 3 — Demo data (REQ-WIZ-005; delivered by demo-data-showcases sibling). -->
-				<div v-else-if="currentStep === 3" class="setup-wizard__step">
-					<AdminDemoData
-						data-test="demo-data-panel"
-						:choice="demoChoice"
-						@choose="onDemoChoose" />
+				<!-- Step 3 — Sample dashboards (REQ-WIZ-005, board LpInstellen):
+				     each card installs its sample on Load; Next installs nothing. -->
+				<div v-else-if="currentStep === 3" class="setup-wizard__step" data-test="wizard-samples-step">
+					<WizardSampleCards />
 				</div>
 
 				<!-- Step 4 — Admin roles (REQ-WIZ-006): one group gets the admin role on Next. -->
@@ -156,8 +154,8 @@
 import { NcButton, NcModal, NcSelect } from '@conduction/nextcloud-vue'
 import Check from 'vue-material-design-icons/Check.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
-import AdminDemoData from '../components/admin/AdminDemoData.vue'
 import GroupPriorityOrder from '../components/admin/GroupPriorityOrder.vue'
+import WizardSampleCards from '../components/WizardSampleCards.vue'
 import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 
@@ -166,11 +164,11 @@ import { logger } from '../utils/logger.js'
  * Welcome, Groups, Examples, Roles, Done.
  *
  * The shell owns navigation state; per-step bodies inline simple UI for
- * Welcome / Done and embed canonical sibling components for the group
- * order and the demo data. The storage step was retired (decision 131)
- * and the footer step too: the footer is set on its own admin tab. Step 3
- * keeps the checked demos and installs them on Next; Step 4 gives the one
- * selected group the admin role on Next.
+ * Welcome / Done and embed components for the group order and the sample
+ * cards. The storage step was retired (decision 131) and the footer step
+ * too: the footer is set on its own admin tab. Step 3's cards install a
+ * sample on Load and Next installs nothing (REQ-WIZ-005); Step 4 gives the
+ * one selected group the admin role on Next.
  *
  * @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
  */
@@ -178,13 +176,13 @@ export default {
 	name: 'SetupWizardModal',
 
 	components: {
-		AdminDemoData,
 		Check,
 		ChevronRight,
 		GroupPriorityOrder,
 		NcButton,
 		NcModal,
 		NcSelect,
+		WizardSampleCards,
 	},
 
 	emits: ['close', 'completed'],
@@ -196,8 +194,6 @@ export default {
 			totalSteps: 5,
 			loading: false,
 			completed: false,
-			// Step 3: `{ [showcaseId]: boolean }`, kept here so Back keeps it.
-			demoChoice: {},
 			// Step 4: the group ids, and the one chosen for the admin role.
 			roleGroups: [],
 			roleGroupsLoading: false,
@@ -291,9 +287,7 @@ export default {
 					this.$emit('close')
 					return
 				}
-				if (this.currentStep === 3) {
-					await this.installChosenDemos()
-				} else if (this.currentStep === 4 && this.roleGroup) {
+				if (this.currentStep === 4 && this.roleGroup) {
 					await this.assignRoleGroup()
 				}
 				this.currentStep += 1
@@ -301,40 +295,6 @@ export default {
 				logger.error('Wizard step failed', error)
 			} finally {
 				this.loading = false
-			}
-		},
-
-		/**
-		 * Record a demo checkbox.
-		 *
-		 * @param {string} id The showcase id.
-		 * @param {boolean} chosen Whether it is checked.
-		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-005
-		 */
-		onDemoChoose(id, chosen) {
-			this.demoChoice = { ...this.demoChoice, [id]: chosen }
-		},
-
-		/**
-		 * Install the checked showcases that are not installed yet. An
-		 * unchecked installed showcase stays installed.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-005
-		 */
-		async installChosenDemos() {
-			const wanted = Object.keys(this.demoChoice).filter((id) => this.demoChoice[id] === true)
-			if (wanted.length === 0) {
-				return
-			}
-			const { data } = await api.listDemoShowcases()
-			const installed = new Set((data || []).filter((showcase) => showcase.isInstalled).map((showcase) => showcase.id))
-			for (const id of wanted.filter((candidate) => !installed.has(candidate))) {
-				try {
-					await api.installDemoShowcase(id)
-				} catch (error) {
-					logger.error('Demo install failed', error)
-				}
 			}
 		},
 

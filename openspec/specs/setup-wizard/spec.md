@@ -81,35 +81,50 @@ Step 2 MUST embed the existing `group-priority-order` admin UI component, allowi
 - THEN the reorder MUST be reflected in the UI
 - NOTE: Exact interaction (drag, arrow buttons, etc.) is determined by the embedded component's design
 
-### Requirement: REQ-WIZ-005 Step 3 — Demo Data Installation (Embedded Component Reuse)
+### Requirement: REQ-WIZ-005 Step 3 — Sample dashboards
 
-Step 3 MUST embed the existing `demo-data-showcases` admin UI component, allowing the admin to optionally select and install demo packages.
+Step 3 MUST follow board `launchpad/LpInstellen`: one intro line and one compact sample card per wizard sample (REQ-DEMO-012), each with a Load button or, once installed, a "Loaded" pill. The step MUST NOT embed the Demo data tab's showcase component and MUST NOT show checkboxes; the Demo data tab keeps the full showcase UI.
 
-#### Scenario: Step 3 embeds demo-data-showcases admin component
-- GIVEN Step 3 is displayed
+#### Scenario: The card shows what the board draws
+- GIVEN the wizard is on step 3
 - WHEN the admin views the step
-- THEN the existing `demo-data-showcases` admin UI MUST be visible within the wizard modal
-- AND the component displays all available demo packages with checkboxes
-- NOTE: The component is the canonical admin UI; wizard embeds it without duplication
+- THEN the intro line MUST read "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab."
+- AND the cards MUST sit in a grid of cards at least 190 px wide
+- AND each card MUST show the sample's name, its description and a count line from `dashboardCount` and `widgetCount` ("4 dashboards · 31 widgets", singular and plural translated)
+- AND a loaded card MUST carry the primary border and the light primary background with a green "Loaded" pill
 
-#### Scenario: Demo data installation is optional
-- GIVEN Step 3 is displayed with zero demo packages selected
-- WHEN the admin clicks "Skip" or "Next"
-- THEN the wizard MUST advance without requiring any demo to be installed
-- NOTE: Step 3 is not skippable via a Skip button; all steps are traversed. However, selecting zero demos and clicking Next is equivalent to skipping.
+#### Scenario: Step 3 shows the sample cards as drawn
+- GIVEN the wizard is on step 3
+- WHEN the admin views the step
+- THEN the intro line and one card per wizard sample MUST be visible, in the order the list endpoint gives
+- AND each card MUST show the name, the description and the count line
+- AND a sample that is not installed MUST show a Load button
+- AND there MUST be no checkbox and no uninstall action on the step
 
-#### Scenario: Checked demos are installed on Next
-- GIVEN the admin selects checkboxes for "Engineering Demo" and "Sales Demo" on Step 3
-- WHEN the admin clicks "Next"
-- THEN the system MUST trigger the installation of both demo packages
-- AND the wizard advances to Step 4 (installation happens asynchronously or blocks until done, implementation choice)
-- NOTE: The demo-data-showcases component handles the actual installation logic
+#### Scenario: Load installs the sample at once
+- GIVEN the KCC card shows Load
+- WHEN the admin presses Load
+- THEN the system MUST install that showcase through `POST /api/admin/demo-showcases/{id}/install`
+- AND while it installs, the button MUST show a busy state and refuse a second press
+- AND when it is installed the card MUST show the "Loaded" pill in the loaded card style
+- AND the wizard MUST stay on step 3
 
-#### Scenario: Demo selection is persisted
-- GIVEN the admin selected "Engineering Demo" on Step 3 and advanced to Step 4
-- WHEN the admin navigates Back to Step 3
-- THEN the "Engineering Demo" checkbox MUST remain checked
-- AND no re-installation happens (idempotent)
+#### Scenario: A failed load says so on its card
+- GIVEN the install of a sample fails
+- WHEN the admin pressed Load
+- THEN the card MUST keep its Load button and show the error message on the card
+- AND the other cards MUST stay as they were
+
+#### Scenario: An installed sample shows Loaded when the step opens
+- GIVEN the showcase `zuiddrecht-intranet` is already installed
+- WHEN the admin reaches step 3, or returns to it with Back
+- THEN the Municipal intranet card MUST show "Loaded"
+- AND nothing is installed again
+
+#### Scenario: Next and Skip step install nothing
+- GIVEN step 3 is displayed and no sample was loaded
+- WHEN the admin presses "Next" or "Skip step"
+- THEN the wizard MUST advance to step 4 without installing anything
 
 ### Requirement: REQ-WIZ-006 Step 4 — Admin Roles (Optional, Depends on admin-roles Capability)
 

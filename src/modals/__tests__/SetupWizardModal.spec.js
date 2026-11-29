@@ -62,8 +62,8 @@ beforeEach(() => {
 		.mockResolvedValue({ data: { complete: true } })
 	api.listDemoShowcases.mockReset().mockResolvedValue({
 		data: [
-			{ id: 'engineering', name: 'Engineering', language: 'en', description: '', isInstalled: false },
-			{ id: 'sales', name: 'Sales', language: 'en', description: '', isInstalled: true },
+			{ id: 'engineering', name: 'Engineering', language: 'en', description: '', wizardSample: true, dashboardCount: 1, widgetCount: 2, isInstalled: false },
+			{ id: 'sales', name: 'Sales', language: 'en', description: '', wizardSample: false, dashboardCount: 1, widgetCount: 3, isInstalled: true },
 		],
 	})
 	api.installDemoShowcase.mockReset().mockResolvedValue({ data: {} })
@@ -197,46 +197,59 @@ describe('SetupWizardModal', () => {
 
 		expect(wrapper.vm.currentStep).toBe(5)
 	})
-	it('REQ-WIZ-005: Next on Step 3 installs only the checked demos that are not installed', async () => {
+	it('REQ-WIZ-005: Step 3 shows the sample cards, not the Demo data panel', async () => {
 		const wrapper = mountWizard()
 		await flush()
 		wrapper.vm.currentStep = 3
 		await flush()
-		wrapper.vm.onDemoChoose('engineering', true)
-		wrapper.vm.onDemoChoose('sales', false)
-		expect(api.installDemoShowcase).not.toHaveBeenCalled()
+		expect(wrapper.find('[data-test="wizard-samples-step"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="demo-data-panel"]').exists()).toBe(false)
+		expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+	})
 
+	it('REQ-WIZ-005: Next on Step 3 installs nothing and advances', async () => {
+		const wrapper = mountWizard()
+		await flush()
+		wrapper.vm.currentStep = 3
+		await flush()
 		await wrapper.find('[data-test="setup-wizard-next"]').trigger('click')
 		await flush()
-		expect(api.installDemoShowcase).toHaveBeenCalledTimes(1)
-		expect(api.installDemoShowcase).toHaveBeenCalledWith('engineering')
+		expect(api.installDemoShowcase).not.toHaveBeenCalled()
 		expect(wrapper.vm.currentStep).toBe(4)
 	})
 
-	it('REQ-WIZ-005: the demo choice survives Back from Step 4', async () => {
+	it('REQ-WIZ-005: Skip step on Step 3 installs nothing and advances', async () => {
 		const wrapper = mountWizard()
 		await flush()
 		wrapper.vm.currentStep = 3
 		await flush()
-		wrapper.vm.onDemoChoose('engineering', true)
+		await wrapper.find('[data-test="setup-wizard-skip"]').trigger('click')
+		await flush()
+		expect(api.installDemoShowcase).not.toHaveBeenCalled()
+		expect(wrapper.vm.currentStep).toBe(4)
+	})
+
+	it('REQ-WIZ-005: a sample loaded on Step 3 still shows Loaded after Back', async () => {
+		const wrapper = mountWizard()
+		await flush()
+		wrapper.vm.currentStep = 3
+		await flush()
+		await wrapper.find('[data-test="wizard-sample-load"]').trigger('click')
+		await flush()
+		expect(api.installDemoShowcase).toHaveBeenCalledWith('engineering')
+		// The server now reports it installed; Back re-reads the list.
+		api.listDemoShowcases.mockResolvedValue({
+			data: [
+				{ id: 'engineering', name: 'Engineering', description: '', wizardSample: true, dashboardCount: 1, widgetCount: 2, isInstalled: true },
+			],
+		})
 		await wrapper.find('[data-test="setup-wizard-next"]').trigger('click')
 		await flush()
 		await wrapper.find('[data-test="setup-wizard-back"]').trigger('click')
 		await flush()
 		expect(wrapper.vm.currentStep).toBe(3)
-		expect(wrapper.vm.demoChoice).toEqual({ engineering: true })
+		expect(wrapper.find('[data-test="wizard-sample-loaded"]').exists()).toBe(true)
 		expect(api.installDemoShowcase).toHaveBeenCalledTimes(1)
-	})
-
-	it('REQ-WIZ-005: Next with nothing checked installs nothing', async () => {
-		const wrapper = mountWizard()
-		await flush()
-		wrapper.vm.currentStep = 3
-		await flush()
-		await wrapper.find('[data-test="setup-wizard-next"]').trigger('click')
-		await flush()
-		expect(api.installDemoShowcase).not.toHaveBeenCalled()
-		expect(wrapper.vm.currentStep).toBe(4)
 	})
 
 	it('REQ-WIZ-006: Step 4 offers every group and gives the chosen one the admin role on Next', async () => {

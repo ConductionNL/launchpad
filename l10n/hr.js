@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Verzija od {date}",
     "What changed" : "Što se promijenilo",
     "When is the widget visible?" : "Kada je widget vidljiv?",
-    "Check for one person whether the rules do what you mean, before you save." : "Prije spremanja provjerite za jednu osobu rade li pravila ono što želite."
+    "Check for one person whether the rules do what you mean, before you save." : "Prije spremanja provjerite za jednu osobu rade li pravila ono što želite.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Odaberite primjere da vidite kako Launchpad radi. Kasnije ih možete izbrisati na kartici Demo podaci.",
+    "The samples could not be loaded." : "Primjere nije bilo moguće učitati.",
+    "Loaded" : "Učitano",
+    "Load" : "Učitaj",
+    "This sample could not be loaded. Try again." : "Ovaj primjer nije bilo moguće učitati. Pokušajte ponovno.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgeta", "%n widgeta"]
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

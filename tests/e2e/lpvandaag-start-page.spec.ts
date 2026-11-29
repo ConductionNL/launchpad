@@ -209,7 +209,7 @@ test('the header greets Pieter after lunch with the date, and holds only More', 
 	try {
 		const greetingRow = placement(page, header).locator('[data-testid="title-widget"]')
 		await expect(greetingRow).toBeVisible({ timeout: 30_000 })
-		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(dashboard!.name)
+		await expect(greetingRow.getByRole('heading', { level: 1 })).toHaveText(`Vandaag ${RUN}`)
 
 		// THEN: "Good afternoon, Pieter · Monday, October 5, 2026", as text.
 		const line = greetingRow.locator('[data-testid="title-widget-subline"]')

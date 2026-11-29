@@ -177,7 +177,10 @@ export default {
 	},
 
 	computed: {
-		/** @return {Array<{id: string, label: string}>} The field types. */
+		/**
+		 * @return {Array<{id: string, label: string}>} The field types.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		typeOptions() {
 			return [
 				{ id: 'text', label: t('launchpad', 'Text') },
@@ -186,7 +189,10 @@ export default {
 			]
 		},
 
-		/** @return {Array<{id: string, label: string}>} Who fills the field. */
+		/**
+		 * @return {Array<{id: string, label: string}>} Who fills the field.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		sourceOptions() {
 			return [
 				{ id: 'self', label: t('launchpad', 'The person') },
@@ -194,7 +200,10 @@ export default {
 			]
 		},
 
-		/** @return {Array<{id: string, label: string}>} Who may see the field. */
+		/**
+		 * @return {Array<{id: string, label: string}>} Who may see the field.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		visibilityOptions() {
 			return [
 				{ id: 'everyone', label: t('launchpad', 'Everyone') },
@@ -210,6 +219,7 @@ export default {
 		 * @param {Array<{id: string}>} options The options of a select.
 		 * @param {string} id The stored value.
 		 * @return {object|null} The option for the value.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		option(options, id) {
 			return options.find((entry) => entry.id === id) ?? null
@@ -222,6 +232,7 @@ export default {
 		 * @param {string} name The property.
 		 * @param {string|boolean} value Its new value.
 		 * @return {void}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		set(name, value) {
 			const next = { ...this.modelValue, [name]: value }
@@ -231,7 +242,10 @@ export default {
 			this.$emit('update:modelValue', next)
 		},
 
-		/** @param {string} value The typed label. */
+		/**
+		 * @param {string} value The typed label.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		setLabel(value) {
 			const next = { ...this.modelValue, label: value }
 			if (this.autoKey && !this.keyTyped) {
@@ -240,7 +254,10 @@ export default {
 			this.$emit('update:modelValue', next)
 		},
 
-		/** @param {string} value The typed key. */
+		/**
+		 * @param {string} value The typed key.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		setKey(value) {
 			this.keyTyped = true
 			this.set('key', value)

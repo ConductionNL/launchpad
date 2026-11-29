@@ -23,23 +23,8 @@
 				<table v-if="fields.length > 0" class="profile-fields-tab__table" data-testid="profile-fields-table">
 					<thead>
 						<tr>
-							<th scope="col">
-								{{ t('launchpad', 'Label') }}
-							</th>
-							<th scope="col">
-								{{ t('launchpad', 'Key') }}
-							</th>
-							<th scope="col">
-								{{ t('launchpad', 'Type') }}
-							</th>
-							<th scope="col">
-								{{ t('launchpad', 'Filled by') }}
-							</th>
-							<th scope="col">
-								{{ t('launchpad', 'Visible to') }}
-							</th>
-							<th scope="col">
-								{{ t('launchpad', 'In widget') }}
+							<th v-for="column in columns" :key="column" scope="col">
+								{{ column }}
 							</th>
 							<th scope="col">
 								<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
@@ -202,12 +187,33 @@ export default {
 	},
 
 	computed: {
-		/** @return {boolean} Whether the add form has what the server needs. */
+		/**
+		 * @return {Array<string>} The table's column headings, as the board draws them.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
+		columns() {
+			return [
+				t('launchpad', 'Label'),
+				t('launchpad', 'Key'),
+				t('launchpad', 'Type'),
+				t('launchpad', 'Filled by'),
+				t('launchpad', 'Visible to'),
+				t('launchpad', 'In widget'),
+			]
+		},
+
+		/**
+		 * @return {boolean} Whether the add form has what the server needs.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		newFieldComplete() {
 			return isCompleteField(this.newField)
 		},
 
-		/** @return {string} The question of the remove confirmation. */
+		/**
+		 * @return {string} The question of the remove confirmation.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		removeQuestion() {
 			const field = this.fields[this.removeIndex]
 			return t('launchpad', 'Remove the profile field "{label}"? What people filled in for it is no longer shown.', { label: field?.label ?? '' })
@@ -232,6 +238,7 @@ export default {
 		/**
 		 * @param {string} type The field type.
 		 * @return {string} Its label.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		typeLabel(type) {
 			return { text: t('launchpad', 'Text'), tags: t('launchpad', 'Tags'), date: t('launchpad', 'Date') }[type] ?? type
@@ -240,6 +247,7 @@ export default {
 		/**
 		 * @param {object} field The field.
 		 * @return {string} Who fills it, with the LDAP attribute.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		sourceLabel(field) {
 			return field.source === 'ldap'
@@ -250,6 +258,7 @@ export default {
 		/**
 		 * @param {string} visibility The stored visibility.
 		 * @return {string} Who may see the field.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		visibilityLabel(visibility) {
 			return visibility === 'groups' ? t('launchpad', 'Same group') : t('launchpad', 'Everyone')
@@ -258,6 +267,7 @@ export default {
 		/**
 		 * @param {object} field The field.
 		 * @return {string} How the people widget uses it, as one line.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		widgetUse(field) {
 			const uses = []
@@ -297,7 +307,10 @@ export default {
 			}
 		},
 
-		/** Add the new field at the end and store the list at once. */
+		/**
+		 * Add the new field at the end and store the list at once.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		async add() {
 			if (this.fields.length >= MAX_FIELDS || !this.newFieldComplete) {
 				return
@@ -308,7 +321,10 @@ export default {
 			}
 		},
 
-		/** @param {object} field The edited field from the dialog. */
+		/**
+		 * @param {object} field The edited field from the dialog.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		async saveEdit(field) {
 			this.dialogError = await this.store(placeField(this.fields, this.editIndex, field))
 			if (this.dialogError === '') {
@@ -316,12 +332,16 @@ export default {
 			}
 		},
 
+		/** @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037 */
 		closeEdit() {
 			this.editIndex = null
 			this.dialogError = ''
 		},
 
-		/** Remove the asked-for field and store the list at once. */
+		/**
+		 * Remove the asked-for field and store the list at once.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		async confirmRemove() {
 			const index = this.removeIndex
 			this.removeIndex = null

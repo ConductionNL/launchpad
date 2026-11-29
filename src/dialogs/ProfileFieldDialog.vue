@@ -70,7 +70,10 @@ export default {
 	},
 
 	computed: {
-		/** @return {boolean} Whether the field has what the server needs. */
+		/**
+		 * @return {boolean} Whether the field has what the server needs.
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		valid() {
 			return isCompleteField(this.draft)
 		},

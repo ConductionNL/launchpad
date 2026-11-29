@@ -258,4 +258,44 @@ class DashboardPayloadsTest extends TestCase {
 		self::assertNull(actual: $this->payloads(withActor: false)->firstLoad(userId: 'alice', visible: []));
 		self::assertNull(actual: $this->payloads()->firstLoad(userId: '', visible: []));
 	}//end testFirstLoadIsNullWithoutActorOrUser()
+
+	/**
+	 * REQ-PUB-003: a colleague with view rights gets the published version's widgets
+	 * and name; someone who may change it gets the working copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function testAReaderGetsThePublishedVersion(): void {
+		$working = $this->createMock(originalClassName: WidgetPlacement::class);
+		$working->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'draft']);
+		$published = $this->createMock(originalClassName: WidgetPlacement::class);
+		$published->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'live']);
+		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->method('forViewer')->willReturn([$published]);
+		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Published name']);
+		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$publication->method('describe')->willReturn([]);
+		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$guardGroups->method('isAdmin')->willReturn(false);
+		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
+		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, publication: $publication, reader: $reader),
+			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth)
+		);
+
+		foreach ([[Dashboard::PERMISSION_VIEW_ONLY, 'live', 'Published name'], ['full', 'draft', null]] as [$level, $widget, $name]) {
+			$envelope = $payloads->active(userId: 'alice', opening: [
+				'dashboard' => $this->dashboard(uuid: 'g', userId: 'bob'),
+				'placements' => [$working],
+				'permissionLevel' => $level,
+			]);
+			self::assertSame(expected: $widget, actual: $envelope['placements'][0]['widgetId']);
+			if ($name !== null) {
+				self::assertSame(expected: $name, actual: $envelope['dashboard']['name']);
+			}
+		}
+	}//end testAReaderGetsThePublishedVersion()
 }//end class

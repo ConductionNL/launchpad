@@ -155,6 +155,8 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 *                     without mutating anything.
 	 * @param string $actingAdminId The acting admin's NC user ID (for the
 	 *                              audit record).
+	 * @param bool $publishCopies Whether every changed copy publishes its
+	 *                            new version; otherwise it is a draft.
 	 *
 	 * @return array<string, mixed> The dry-run report, the applied result,
 	 *                              or the async-accepted envelope.
@@ -163,16 +165,19 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 *                                  dashboard is not an admin template.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function resync(
 		int $templateId,
 		string $strategy,
 		bool $dryRun,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array {
 		$this->assertValidStrategy(strategy: $strategy);
 		$this->getValidatedTemplate(templateId: $templateId);
-		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy);
+		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy, publishCopies: $publishCopies);
 
 		if ($dryRun === true) {
 			return $this->dryRunPlan(request: $request);
@@ -220,7 +225,12 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			return $this->acceptedReport(request: $request, totalCopies: $totalCopies) + ['affectedCount' => $affectedCount];
 		}
 
-		return $this->applyResync(templateId: $request->templateId, strategy: $request->strategy, actingAdminId: $actingAdminId);
+		return $this->applyResync(
+			templateId: $request->templateId,
+			strategy: $request->strategy,
+			actingAdminId: $actingAdminId,
+			publishCopies: $request->publishCopies
+		);
 	}//end resyncNow()
 
 	/**
@@ -243,6 +253,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 				'templateId' => $request->templateId,
 				'strategy' => $request->strategy,
 				'actingAdminId' => $actingAdminId,
+				'publishCopies' => $request->publishCopies,
 			]
 		);
 
@@ -368,21 +379,25 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 * @param int $templateId The admin template's dashboard ID.
 	 * @param string $strategy `'overwrite'` or `'merge'`.
 	 * @param string $actingAdminId The acting admin's NC user ID.
+	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> `{templateId, strategy, dryRun: false,
 	 *                              async: false, totalCopies,
 	 *                              affectedCount, copies: [...]}`.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-005-re-sync-is-idempotent-audited-async-capable-and-notifies-users
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function applyResync(
 		int $templateId,
 		string $strategy,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array {
-		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy);
+		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy, publishCopies: $publishCopies);
 		$template = $this->getValidatedTemplate(templateId: $templateId);
-		$tally = $this->resyncCopiesOf(template: $template, request: $request);
+		$tally = $this->resyncCopiesOf(template: $template, request: $request, actingAdminId: $actingAdminId);
 
 		$this->emitAuditEvent(
 			template: $template,
@@ -399,16 +414,19 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 *
 	 * @param Dashboard             $template The validated template.
 	 * @param TemplateResyncRequest $request  The resync.
+	 * @param string                $actingAdminId The administrator running it.
 	 *
 	 * @return TemplateResyncTally The per-copy outcome.
 	 */
-	private function resyncCopiesOf(Dashboard $template, TemplateResyncRequest $request): TemplateResyncTally {
+	private function resyncCopiesOf(Dashboard $template, TemplateResyncRequest $request, string $actingAdminId): TemplateResyncTally {
 		$tally = new TemplateResyncTally(
 			templatePlacements: $this->stores->placementMapper->findByDashboardId(
 				dashboardId: $template->getId()
 			),
 			strategy: $request->strategy,
-			templateName: (string)$template->getName()
+			templateName: (string)$template->getName(),
+			publishCopies: $request->publishCopies,
+			publisherId: $actingAdminId
 		);
 
 		foreach ($this->stores->dashboardMapper->findByBasedOnTemplate(templateId: $request->templateId) as $copy) {
@@ -442,24 +460,31 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		if ($changed === true && $error === null) {
 			$tally->affected[] = $copy;
 			$this->pruneLayers(copy: $copy, diff: $diff);
-			$this->recordTemplateVersion(copy: $copy, templateName: $tally->templateName);
+			$this->recordTemplateVersion(copy: $copy, tally: $tally);
 		}
 	}//end resyncCopy()
 
 	/**
-	 * Write the version a re-synced copy gets, by the template. A failure is
-	 * logged; the resync itself already landed.
+	 * Write the version a re-synced copy gets, by the template, as a draft
+	 * or published as the run asks. A failure is logged; the resync itself
+	 * already landed.
 	 *
-	 * @param Dashboard $copy         The copy that took the change.
-	 * @param string    $templateName The template's name.
+	 * @param Dashboard           $copy  The copy that took the change.
+	 * @param TemplateResyncTally $tally The run.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-version-change-notes/specs/dashboard-versioning/spec.md#requirement-a-template-update-is-noted-as-such-req-versui-005
+	 * @spec openspec/changes/publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 */
-	private function recordTemplateVersion(Dashboard $copy, string $templateName): void {
+	private function recordTemplateVersion(Dashboard $copy, TemplateResyncTally $tally): void {
 		try {
-			$this->followUps->recordTemplateVersion(copy: $copy, templateName: $templateName);
+			$this->followUps->recordTemplateVersion(
+				copy: $copy,
+				templateName: $tally->templateName,
+				publish: $tally->publishCopies,
+				publisherId: $tally->publisherId
+			);
 		} catch (Throwable $t) {
 			$this->logger->warning(
 				message: 'launchpad.template_resync.version_failed',
@@ -528,6 +553,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			'async' => false,
 			'totalCopies' => count($tally->reports),
 			'affectedCount' => count($tally->affected),
+			'publishCopies' => $tally->publishCopies,
 			'copies' => $tally->reports,
 		];
 	}//end appliedReport()

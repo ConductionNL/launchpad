@@ -101,48 +101,27 @@ final class HostAllowList {
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function refusal(string $url): ?string {
-		$host = parse_url(url: $url, component: PHP_URL_HOST);
-		if (is_string(value: $host) === false || $host === '') {
-			return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
-		}
-
-		$sites = new AllowedSitesService(appConfig: $this->appConfig);
-		$mode  = AllowedSitesService::MODE_LIST;
-		if ($this->purpose !== '') {
-			$mode = $sites->mode();
-		}
-
-		if ($mode === AllowedSitesService::MODE_NONE) {
-			return AllowedSitesService::REASON_SITES_NONE;
-		}
-
-		// FAIL-CLOSED — no configured list means no host is allowed.
-		$decoded = json_decode(json: $this->rawList(), associative: true);
-		if (is_array(value: $decoded) === true && $this->listsHost(allowed: $decoded, host: $host) === true) {
-			return null;
-		}
-
+		$host = (new SiteRefusal())->hostOf(url: $url);
 		if ($this->purpose === '') {
+			// FAIL-CLOSED — no configured list means no host is allowed.
+			if ($this->ownListHolds(host: $host) === true) {
+				return null;
+			}
+
 			return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
 		}
 
-		if (in_array(needle: strtolower(string: $host), haystack: $sites->hostsFor(purpose: $this->purpose), strict: true) === true) {
-			return null;
-		}
-
-		if ($mode !== AllowedSitesService::MODE_ALL) {
-			return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
-		}
-
-		if (strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME)) !== 'https') {
-			return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
-		}
-
-		if (($this->guard ?? new PublicAddressGuard())->isPublicHost(host: $host) === false) {
+		$sites  = new AllowedSitesService(appConfig: $this->appConfig);
+		$listed = $this->ownListHolds(host: $host)
+			|| in_array(needle: $host, haystack: $sites->hostsFor(purpose: $this->purpose), strict: true);
+		$reason = (new SiteRefusal())->forMode(mode: $sites->mode(), url: $url, listed: $listed);
+		if ($reason === null && $listed === false
+			&& ($this->guard ?? new PublicAddressGuard())->isPublicHost(host: $host) === false
+		) {
 			return AllowedSitesService::REASON_PRIVATE_ADDRESS;
 		}
 
-		return null;
+		return $reason;
 	}//end refusal()
 
 	/**
@@ -193,6 +172,18 @@ final class HostAllowList {
 
 		return $hosts;
 	}//end ownHosts()
+
+	/**
+	 * Whether this list's own config key holds the host.
+	 *
+	 * @param string $host The host, '' never matches.
+	 *
+	 * @return bool
+	 */
+	private function ownListHolds(string $host): bool {
+		$decoded = json_decode(json: $this->rawList(), associative: true);
+		return $host !== '' && is_array(value: $decoded) === true && $this->listsHost(allowed: $decoded, host: $host) === true;
+	}//end ownListHolds()
 
 	/**
 	 * The stored JSON list, '' when unset.

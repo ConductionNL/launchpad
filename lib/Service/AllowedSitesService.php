@@ -88,6 +88,13 @@ class AllowedSitesService {
 	public const MODE_LIST = 'list';
 
 	/**
+	 * The three modes.
+	 *
+	 * @var string[]
+	 */
+	public const MODES = [self::MODE_ALL, self::MODE_NONE, self::MODE_LIST];
+
+	/**
 	 * Refusal reason: the mode is Allow none (REQ-ASET-024).
 	 *
 	 * @var string
@@ -167,7 +174,7 @@ class AllowedSitesService {
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function setMode(mixed $mode): string {
-		if (in_array(needle: $mode, haystack: [self::MODE_ALL, self::MODE_NONE, self::MODE_LIST], strict: true) === false) {
+		if (in_array(needle: $mode, haystack: self::MODES, strict: true) === false) {
 			throw new InvalidAllowedSiteException(message: 'Choose Allow all, Allow none or Only this list.');
 		}
 
@@ -256,28 +263,13 @@ class AllowedSitesService {
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function refusal(string $url, string $purpose): ?string {
-		$host = parse_url(url: $url, component: PHP_URL_HOST);
-		if (is_string(value: $host) === false || $host === ''
-			|| in_array(needle: $purpose, haystack: [self::PURPOSE_EMBED, self::PURPOSE_FETCH], strict: true) === false
-		) {
+		if (in_array(needle: $purpose, haystack: [self::PURPOSE_EMBED, self::PURPOSE_FETCH], strict: true) === false) {
 			return self::REASON_HOST_NOT_ALLOWED;
 		}
 
-		$mode = $this->mode();
-		if ($mode === self::MODE_NONE) {
-			return self::REASON_SITES_NONE;
-		}
+		$listed = in_array(needle: (new SiteRefusal())->hostOf(url: $url), haystack: $this->hostsFor(purpose: $purpose), strict: true);
 
-		if ($mode === self::MODE_ALL) {
-			$scheme = strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME));
-			return $scheme === 'https' ? null : self::REASON_HOST_NOT_ALLOWED;
-		}
-
-		if (in_array(needle: strtolower(string: $host), haystack: $this->hostsFor(purpose: $purpose), strict: true) === true) {
-			return null;
-		}
-
-		return self::REASON_HOST_NOT_ALLOWED;
+		return (new SiteRefusal())->forMode(mode: $this->mode(), url: $url, listed: $listed);
 	}//end refusal()
 
 	/**

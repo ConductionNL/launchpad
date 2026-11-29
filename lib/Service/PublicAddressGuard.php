@@ -81,7 +81,7 @@ final class PublicAddressGuard {
 	 *                                                 null uses DNS.
 	 */
 	public function __construct(?Closure $resolver=null) {
-		$this->resolver = $resolver ?? Closure::fromCallable(callback: [self::class, 'resolveDns']);
+		$this->resolver = $resolver ?? static fn (string $host): array => self::resolveDns(host: $host);
 	}//end __construct()
 
 	/**
@@ -146,10 +146,11 @@ final class PublicAddressGuard {
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public static function isPublicAddress(string $address): bool {
-		$packed = @inet_pton($address);
-		if ($packed === false) {
+		if (filter_var(value: $address, filter: FILTER_VALIDATE_IP) === false) {
 			return false;
 		}
+
+		$packed = (string)inet_pton($address);
 
 		foreach (self::BLOCKED as $cidr) {
 			if (self::inBlock(packed: $packed, cidr: $cidr) === true) {
@@ -198,7 +199,14 @@ final class PublicAddressGuard {
 	 * @return string[]
 	 */
 	private static function resolveDns(string $host): array {
-		$records = @dns_get_record($host, DNS_A | DNS_AAAA);
+		// A failed lookup warns; it is a refusal here, not an error.
+		set_error_handler(callback: static fn (): bool => true);
+		try {
+			$records = dns_get_record($host, DNS_A | DNS_AAAA);
+		} finally {
+			restore_error_handler();
+		}
+
 		if (is_array(value: $records) === false) {
 			return [];
 		}

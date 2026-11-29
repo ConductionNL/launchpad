@@ -81,7 +81,7 @@ class AllowedSitesController extends Controller {
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function update(mixed $sites = [], mixed $mode = null): DataResponse {
 		try {
-			if ($mode !== null && in_array(needle: $mode, haystack: [AllowedSitesService::MODE_ALL, AllowedSitesService::MODE_NONE, AllowedSitesService::MODE_LIST], strict: true) === false) {
+			if ($mode !== null && in_array(needle: $mode, haystack: AllowedSitesService::MODES, strict: true) === false) {
 				// Refuse before anything is stored.
 				$this->allowedSites->setMode(mode: $mode);
 			}

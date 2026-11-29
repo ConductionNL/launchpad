@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Unit\Service\Embed;
 
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
@@ -235,6 +236,20 @@ class EmbedRenderServiceTest extends TestCase {
 		$headers = (new ReflectionProperty(Response::class, 'headers'))->getValue($response);
 		$this->assertSame(expected: 'strict-origin', actual: $headers['Referrer-Policy']);
 	}//end testThePageNeverSendsItsTokenUrlAsReferer()
+
+	public function testThePageCarriesTheImageSites(): void {
+		$imageHosts = $this->createMock(ImageHostService::class);
+		$imageHosts->expects($this->once())->method('provideImageSites');
+		$service = new EmbedRenderService(
+			dashboards: $this->dashboards,
+			widgets: $this->widgets,
+			themes: $this->themes,
+			scopes: new ScopeEnforcementService(),
+			imageHosts: $imageHosts
+		);
+
+		$service->page(subjectType: 'widget', subjectId: '42', token: self::token());
+	}//end testThePageCarriesTheImageSites()
 
 	private function service(): EmbedRenderService {
 		return new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService());

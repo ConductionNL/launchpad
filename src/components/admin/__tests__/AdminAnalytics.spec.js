@@ -23,6 +23,12 @@ vi.mock('../../../services/api.js', () => ({
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
+const RadioStub = {
+	name: 'NcCheckboxRadioSwitch',
+	props: ['modelValue', 'value', 'type', 'name'],
+	emits: ['update:modelValue'],
+	template: '<label class="radio-stub"><slot /></label>',
+}
 const TileClickReportStub = { name: 'TileClickReport', props: ['period'], template: '<div class="tile-report-stub" />' }
 
 const SUMMARY = { totalViewCount: 120, totalUniqueViewers: 30, dashboardCount: 4 }
@@ -32,7 +38,7 @@ const TOP = [
 ]
 
 function mountAnalytics() {
-	return mount(AdminAnalytics, { global: { stubs: { TileClickReport: TileClickReportStub } } })
+	return mount(AdminAnalytics, { global: { stubs: { TileClickReport: TileClickReportStub, NcCheckboxRadioSwitch: RadioStub } } })
 }
 
 beforeEach(() => {
@@ -65,7 +71,10 @@ describe('AdminAnalytics', () => {
 		const wrapper = mountAnalytics()
 		await flushPromises()
 
-		await wrapper.find('select').setValue('7d')
+		const radios = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		expect(radios.map((r) => r.text())).toEqual(['7 days', '30 days', '90 days'])
+		expect(radios[1].props('modelValue')).toBe('30d')
+		radios[0].vm.$emit('update:modelValue', '7d')
 		await flushPromises()
 
 		expect(api.getAnalyticsInstanceSummary).toHaveBeenLastCalledWith('7d')

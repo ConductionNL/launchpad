@@ -32,94 +32,92 @@
 				{{ notice }}
 			</p>
 
-			<section class="app-catalogue-tab__section" data-testid="app-catalogue-requests">
-				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Open requests') }}</h3>
-				<p v-if="requests.length === 0" class="app-catalogue-tab__empty">
-					{{ t('launchpad', 'There are no open requests.') }}
-				</p>
-				<ul v-else class="app-catalogue-tab__list">
-					<li
-						v-for="request in requests"
-						:key="request.uuid"
-						class="app-catalogue-tab__item"
-						data-testid="app-catalogue-request">
-						<div class="app-catalogue-tab__item-text">
-							<strong>{{ request.appName }}</strong>
-							<span>{{ askedBy(request) }}</span>
-							<span v-if="request.purpose">{{ request.purpose }}</span>
-						</div>
-						<form
-							v-if="declining === request.uuid"
-							class="app-catalogue-tab__decline"
-							@submit.prevent="decline(request)">
-							<NcTextField
-								v-model="declineNote"
-								:label="t('launchpad', 'Why is it declined?')"
-								:required="true" />
-							<div class="app-catalogue-tab__actions">
-								<NcButton
-									type="submit"
-									variant="error"
-									:disabled="busy || declineNote.trim() === ''">
-									{{ t('launchpad', 'Decline request') }}
-								</NcButton>
-								<NcButton variant="tertiary" @click="cancelDecline">
-									{{ t('launchpad', 'Cancel') }}
-								</NcButton>
-							</div>
-						</form>
-						<div v-else class="app-catalogue-tab__actions">
-							<NcButton
-								variant="primary"
-								:disabled="busy"
-								@click="startApprove(request)">
-								{{ t('launchpad', 'Approve') }}
-							</NcButton>
-							<NcButton :disabled="busy" @click="startDecline(request)">
-								{{ t('launchpad', 'Decline') }}
-							</NcButton>
-						</div>
-					</li>
-				</ul>
-			</section>
-
 			<section class="app-catalogue-tab__section" data-testid="app-catalogue-entries">
-				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Approved apps') }}</h3>
 				<p v-if="apps.length === 0" class="app-catalogue-tab__empty">
 					{{ t('launchpad', 'The catalogue is empty.') }}
 				</p>
-				<ul v-else class="app-catalogue-tab__list">
-					<li
+				<AdminTable
+					v-else
+					:columns="[t('launchpad', 'App'), t('launchpad', 'Address'), t('launchpad', 'Visible to')]">
+					<tr
 						v-for="app in apps"
 						:key="app.uuid"
-						class="app-catalogue-tab__item"
 						data-testid="app-catalogue-entry">
-						<div class="app-catalogue-tab__item-text">
-							<strong>{{ app.name }}</strong>
-							<span>{{ app.linkValue }}</span>
-							<span data-testid="app-catalogue-entry-groups">
-								{{ groupNames(app.targetGroups) }}
-							</span>
-						</div>
-						<div class="app-catalogue-tab__actions">
-							<NcButton :disabled="busy" @click="startEdit(app)">
-								{{ t('launchpad', 'Edit') }}
-							</NcButton>
-							<NcButton
-								variant="tertiary"
-								:disabled="busy"
-								@click="remove(app)">
-								{{ t('launchpad', 'Remove') }}
-							</NcButton>
-						</div>
-					</li>
-				</ul>
+						<td><strong>{{ app.name }}</strong></td>
+						<td class="app-catalogue-tab__address">{{ app.linkValue }}</td>
+						<td data-testid="app-catalogue-entry-groups">{{ groupNames(app.targetGroups) }}</td>
+						<td class="app-catalogue-tab__row-actions">
+							<div class="app-catalogue-tab__actions">
+								<NcButton :disabled="busy" @click="startEdit(app)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton
+									variant="tertiary"
+									:disabled="busy"
+									@click="remove(app)">
+									{{ t('launchpad', 'Remove') }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</AdminTable>
 				<NcButton
 					v-if="!form"
 					data-testid="app-catalogue-add"
 					@click="startCreate">
 					{{ t('launchpad', 'Add app') }}
 				</NcButton>
+			</section>
+			<section class="app-catalogue-tab__section" data-testid="app-catalogue-requests">
+				<h3 class="app-catalogue-tab__heading">{{ t('launchpad', 'Open requests') }}</h3>
+				<p v-if="requests.length === 0" class="app-catalogue-tab__empty">
+					{{ t('launchpad', 'There are no open requests.') }}
+				</p>
+				<AdminTable
+					v-else
+					:columns="[t('launchpad', 'Asked by'), t('launchpad', 'App'), t('launchpad', 'Note')]">
+					<tr
+						v-for="request in requests"
+						:key="request.uuid"
+						data-testid="app-catalogue-request">
+						<td>{{ request.requestedBy }}</td>
+						<td><strong>{{ request.appName }}</strong></td>
+						<td>{{ request.purpose }}</td>
+						<td class="app-catalogue-tab__row-actions">
+							<form
+								v-if="declining === request.uuid"
+								class="app-catalogue-tab__decline"
+								@submit.prevent="decline(request)">
+								<NcTextField
+									v-model="declineNote"
+									:label="t('launchpad', 'Why is it declined?')"
+									:required="true" />
+								<div class="app-catalogue-tab__actions">
+									<NcButton
+										type="submit"
+										variant="error"
+										:disabled="busy || declineNote.trim() === ''">
+										{{ t('launchpad', 'Decline request') }}
+									</NcButton>
+									<NcButton variant="tertiary" @click="cancelDecline">
+										{{ t('launchpad', 'Cancel') }}
+									</NcButton>
+								</div>
+							</form>
+							<div v-else class="app-catalogue-tab__actions">
+								<NcButton
+									variant="primary"
+									:disabled="busy"
+									@click="startApprove(request)">
+									{{ t('launchpad', 'Approve') }}
+								</NcButton>
+								<NcButton :disabled="busy" @click="startDecline(request)">
+									{{ t('launchpad', 'Decline') }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</AdminTable>
 			</section>
 
 			<form
@@ -203,6 +201,7 @@ import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import AdminTable from '../AdminTable.vue'
 
 const BASE = '/apps/launchpad/api/admin/catalogue'
 
@@ -236,7 +235,7 @@ function emptyForm(name = '') {
 export default {
 	name: 'AppCatalogueTab',
 
-	components: { CnSettingsSection,NcButton, NcSelect, NcTextField },
+	components: { AdminTable, CnSettingsSection, NcButton, NcSelect, NcTextField },
 
 	props: {
 		/** The server's groups, as `{ id, displayName }`. */
@@ -344,17 +343,6 @@ export default {
 			return ids
 				.map((id) => this.groupOptions.find((group) => group.id === id)?.displayName || id)
 				.join(', ')
-		},
-
-		/**
-		 * Who asked for an app.
-		 *
-		 * @param {object} request The open request.
-		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-8
-		 */
-		askedBy(request) {
-			return t('launchpad', 'Asked by {user}', { user: request.requestedBy })
 		},
 
 		/** @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-8 */
@@ -589,31 +577,12 @@ export default {
 	border-radius: var(--border-radius-large);
 }
 
-.app-catalogue-tab__list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 0;
-	margin: 0;
-	list-style: none;
-}
-
-.app-catalogue-tab__item {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 8px 12px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-}
-
-.app-catalogue-tab__item-text {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
+.app-catalogue-tab__address {
 	overflow-wrap: anywhere;
+}
+
+.app-catalogue-tab__row-actions .app-catalogue-tab__actions {
+	justify-content: flex-end;
 }
 
 .app-catalogue-tab__actions {

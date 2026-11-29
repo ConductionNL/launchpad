@@ -68,6 +68,10 @@
             "description": "Admin endpoints for managing bundled demo showcase dashboards."
         },
         {
+            "name": "admin-health",
+            "description": "The Health card figures, for LaunchPad administrators only."
+        },
+        {
             "name": "admin-org-navigation",
             "description": "The organisation menu endpoints that answer 410 Gone for one release."
         },
@@ -2850,6 +2854,38 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/admin/health": {
+            "get": {
+                "operationId": "admin-health-show",
+                "x-launchpad-stability": "internal",
+                "summary": "The Health card figures",
+                "description": "The Health card figures. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "admin-health"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"

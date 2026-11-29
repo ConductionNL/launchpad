@@ -32,6 +32,7 @@ use InvalidArgumentException;
 use Throwable;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Exception\PlaylistNotFoundException;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareContext;
@@ -74,6 +75,7 @@ class KioskController extends Controller {
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param string|null $userId Authenticated user ID (null on public route).
 	 * @param ReaderTexts|null $readerTexts Resolves the widget texts to the screen's `?lang=`, else the primary (REQ-WTL-003).
+	 * @param ImageHostService|null $imageHosts What image widgets may load from (REQ-ASET-023).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,6 +84,7 @@ class KioskController extends Controller {
 		private readonly LoggerInterface $logger,
 		private readonly ?string $userId,
 		private readonly ?ReaderTexts $readerTexts = null,
+		private readonly ?ImageHostService $imageHosts = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -363,6 +366,9 @@ class KioskController extends Controller {
 		$csp->addAllowedImageDomain(domain: 'data:');
 		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
 		$response->setContentSecurityPolicy(csp: $csp);
+
+		// A refused external image says why on the screen too (REQ-ASET-023).
+		$this->imageHosts?->provideImageSites();
 
 		try {
 			$this->kioskService->renderPlaylist(token: $token);

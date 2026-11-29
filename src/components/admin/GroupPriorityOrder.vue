@@ -30,11 +30,16 @@
 				@dragstart="onDragStart($event, id, 'active', index)"
 				@dragover.prevent="onItemDragOver($event, index, 'active')"
 				@drop.prevent.stop="onItemDrop($event, index, 'active')">
-				<span class="group-priority__position">{{ index + 1 }} ·</span>
-				<span class="group-priority__label">{{ displayName(id) }}<span
-					v-if="isStale(id)"
-					class="group-priority__stale-affix">
-					{{ t('launchpad', '(removed)') }}</span></span>
+				<span class="group-priority__text">
+					<span class="group-priority__line"><span class="group-priority__position">{{ index + 1 }} ·&nbsp;</span><span class="group-priority__label">{{ displayName(id) }}<span
+							v-if="isStale(id)"
+							class="group-priority__stale-affix">
+							{{ t('launchpad', '(removed)') }}</span></span></span>
+					<span
+						v-if="dashboards[id]"
+						class="group-priority__dashboard"
+						data-test="group-priority-dashboard">{{ dashboards[id] }}</span>
+				</span>
 				<NcButton
 					variant="secondary"
 					:disabled="index === 0 || loading"
@@ -157,6 +162,8 @@ export default {
 			active: [...this.initialActive],
 			inactive: [],
 			allKnown: [],
+			// Group id → the name of the dashboard that group gets.
+			dashboards: {},
 			savedActive: [],
 			loading: true,
 			saving: false,
@@ -217,6 +224,7 @@ export default {
 				this.savedActive = [...this.active]
 				this.inactive = Array.isArray(data.inactive) ? data.inactive : []
 				this.allKnown = Array.isArray(data.allKnown) ? data.allKnown : []
+				this.dashboards = data.dashboards && typeof data.dashboards === 'object' ? data.dashboards : {}
 			} catch (error) {
 				logger.error('Failed to load admin groups:', error)
 				showError(this.t('launchpad', 'Failed to load group list.'))
@@ -538,6 +546,20 @@ export default {
 
 .group-priority__label {
 	flex: 1;
+}
+
+.group-priority__text {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.group-priority__dashboard {
+	font-size: var(--font-size-small, 13px);
+	color: var(--color-text-maxcontrast);
+	line-height: 1.45;
 }
 
 .group-priority__stale-affix {

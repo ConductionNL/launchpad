@@ -115,9 +115,39 @@ class AdminSettingsController extends Controller {
 				'active' => $active,
 				'inactive' => self::inactiveGroups(allKnown: $allKnown, active: $active),
 				'allKnown' => $allKnown,
+				'dashboards' => $this->groupDashboardNames(),
 			]
 		);
 	}//end listGroups()
+
+	/**
+	 * The name of the dashboard each group gets, keyed by group id: the
+	 * group's default group dashboard, else its oldest one (REQ-ASET-025).
+	 *
+	 * @return array<string, string> Dashboard name per group id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
+	 */
+	private function groupDashboardNames(): array {
+		if ($this->sources->dashboardMapper === null) {
+			return [];
+		}
+
+		$names = [];
+		$isDefault = [];
+		foreach ($this->sources->dashboardMapper->findByGroup(groupId: null) as $dashboard) {
+			$groupId = (string) $dashboard->getGroupId();
+			$default = ($dashboard->getIsDefault() === 1);
+			if (isset($names[$groupId]) === true && ($default === false || $isDefault[$groupId] === true)) {
+				continue;
+			}
+
+			$names[$groupId]     = (string) $dashboard->getName();
+			$isDefault[$groupId] = $default;
+		}
+
+		return $names;
+	}//end groupDashboardNames()
 
 	/**
 	 * Every Nextcloud group as `{id, displayName}`.

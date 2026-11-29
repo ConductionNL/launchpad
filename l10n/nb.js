@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fast",
+    "Configure" : "Still inn",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Fast modul: hvert dashbord har nøyaktig én tittel. Den kan ikke fjernes eller dobles.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Tittelen hører til dashbordet. Du kan flytte den og endre størrelsen, ikke fjerne eller duplisere den.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Tittelen er dashbordets navn på leserens språk. Du endrer den under dashbordinnstillinger.",
+    "Under the title" : "Under tittelen",
+    "Greeting, date and week" : "Hilsen, dato og uke",
+    "Description, kind of dashboard and last change" : "Beskrivelse, type dashbord og siste endring",
+    "Greeting with first name" : "Hilsen med fornavn",
+    "Week number" : "Ukenummer",
+    "Good morning, {name}" : "God morgen, {name}",
+    "Good morning" : "God morgen",
+    "Good afternoon, {name}" : "God ettermiddag, {name}",
+    "Good afternoon" : "God ettermiddag",
+    "Good evening, {name}" : "God kveld, {name}",
+    "Good evening" : "God kveld",
+    "week {number}" : "uke {number}",
     "{widget} goes here" : "{widget} havner her",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolonne {column}, rad {row} · {width} bred, {height} høy",
     "widgets below move down" : "moduler under flyttes ned",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versjon {number} av {total}",
     "This version could not be opened." : "Denne versjonen kunne ikke åpnes.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versjon {number} gjenopprettet som utkast. Publiser utkastet for å vise det til kolleger.",
-    "read-only" : "skrivebeskyttet"
+    "read-only" : "skrivebeskyttet",
+    "Publish all copies" : "Publiser alle kopier",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleger ser oppdateringen med en gang. Ellers får hver kopi et utkast som eieren publiserer."
 },
 "nplurals=2; plural=(n != 1);"
 );

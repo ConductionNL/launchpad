@@ -338,6 +338,8 @@ class AdminController extends Controller {
 	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
 	 * @param bool $dryRun When true (default), report without
 	 *                     mutating.
+	 * @param bool $publishCopies Whether every changed copy publishes its
+	 *                            new version ("Publish all copies").
 	 *
 	 * @return JSONResponse The plan, the applied result, or the
 	 *                      async-accepted envelope. 400 on an invalid
@@ -352,6 +354,7 @@ class AdminController extends Controller {
 		int $id,
 		string $strategy = '',
 		bool $dryRun = true,
+		bool $publishCopies = false,
 	): JSONResponse {
 		$guard = $this->assertAdmin();
 		if ($guard !== null) {
@@ -369,7 +372,8 @@ class AdminController extends Controller {
 				templateId: $id,
 				strategy: $strategy,
 				dryRun: $dryRun,
-				actingAdminId: $actingAdminId
+				actingAdminId: $actingAdminId,
+				publishCopies: $publishCopies
 			);
 
 			return $this->context->responseHelper->success(data: $result);

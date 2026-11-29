@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Замацавана",
+    "Configure" : "Наладзіць",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Замацаваны віджэт: кожная панэль мае роўна адзін загаловак. Яго нельга выдаліць ці падвоіць.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Загаловак належыць панэлі. Яго можна перамяшчаць і змяняць памер, але не выдаляць і не дубляваць.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Загаловак гэта назва панэлі на мове чытача. Вы змяняеце яе ў наладах панэлі.",
+    "Under the title" : "Пад загалоўкам",
+    "Greeting, date and week" : "Прывітанне, дата і тыдзень",
+    "Description, kind of dashboard and last change" : "Апісанне, тып панэлі і апошняя змена",
+    "Greeting with first name" : "Прывітанне з імем",
+    "Week number" : "Нумар тыдня",
+    "Good morning, {name}" : "Добрай раніцы, {name}",
+    "Good morning" : "Добрай раніцы",
+    "Good afternoon, {name}" : "Добры дзень, {name}",
+    "Good afternoon" : "Добры дзень",
+    "Good evening, {name}" : "Добры вечар, {name}",
+    "Good evening" : "Добры вечар",
+    "week {number}" : "тыдзень {number}",
     "{widget} goes here" : "{widget} будзе тут",
     "Column {column}, row {row} · {width} wide, {height} high" : "Слупок {column}, радок {row} · шырыня {width}, вышыня {height}",
     "widgets below move down" : "віджэты ніжэй зрушацца ўніз",
@@ -2024,6 +2041,8 @@ OC.L10N.register(
     "Version {number} of {total}" : "Версія {number} з {total}",
     "This version could not be opened." : "Не ўдалося адкрыць гэту версію.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версію {number} адноўлена як чарнавік. Апублікуйце чарнавік, каб калегі яго ўбачылі.",
-    "read-only" : "толькі для чытання"
+    "read-only" : "толькі для чытання",
+    "Publish all copies" : "Апублікаваць усе копіі",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Калегі адразу бачаць абнаўленне. Інакш кожная копія атрымлівае чарнавік, які публікуе яе ўладальнік."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

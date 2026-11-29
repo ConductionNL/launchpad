@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fix",
+    "Configure" : "Configura",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Giny fix: cada tauler té exactament un títol. No es pot treure ni duplicar.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "El títol pertany al tauler. El pots moure i canviar-ne la mida, però no treure'l ni duplicar-lo.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "El títol és el nom del tauler, en la llengua de qui el llegeix. El canvies a la configuració del tauler.",
+    "Under the title" : "Sota el títol",
+    "Greeting, date and week" : "Salutació, data i setmana",
+    "Description, kind of dashboard and last change" : "Descripció, tipus de tauler i darrer canvi",
+    "Greeting with first name" : "Salutació amb el nom",
+    "Week number" : "Número de setmana",
+    "Good morning, {name}" : "Bon dia, {name}",
+    "Good morning" : "Bon dia",
+    "Good afternoon, {name}" : "Bona tarda, {name}",
+    "Good afternoon" : "Bona tarda",
+    "Good evening, {name}" : "Bona nit, {name}",
+    "Good evening" : "Bona nit",
+    "week {number}" : "setmana {number}",
     "{widget} goes here" : "{widget} va aquí",
     "Column {column}, row {row} · {width} wide, {height} high" : "Columna {column}, fila {row} · {width} d'amplada, {height} d'alçada",
     "widgets below move down" : "els ginys de sota baixen",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versió {number} de {total}",
     "This version could not be opened." : "No s’ha pogut obrir aquesta versió.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versió {number} restaurada com a esborrany. Publiqueu l’esborrany per mostrar-lo als companys.",
-    "read-only" : "només lectura"
+    "read-only" : "només lectura",
+    "Publish all copies" : "Publica totes les còpies",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Els companys veuen l'actualització de seguida. Si no, cada còpia rep un esborrany que publica el seu propietari."
 },
 "nplurals=2; plural=(n != 1);"
 );

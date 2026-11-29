@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fikseeritud",
+        "Configure": "Seadista",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Fikseeritud vidin: igal töölaual on täpselt üks pealkiri. Seda ei saa eemaldada ega dubleerida.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Pealkiri kuulub töölauale. Seda saab liigutada ja suurust muuta, kuid mitte eemaldada ega dubleerida.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Pealkiri on töölaua nimi lugeja keeles. Muudad seda töölaua seadetes.",
+        "Under the title": "Pealkirja all",
+        "Greeting, date and week": "Tervitus, kuupäev ja nädal",
+        "Description, kind of dashboard and last change": "Kirjeldus, töölaua liik ja viimane muudatus",
+        "Greeting with first name": "Tervitus eesnimega",
+        "Week number": "Nädala number",
+        "Good morning, {name}": "Tere hommikust, {name}",
+        "Good morning": "Tere hommikust",
+        "Good afternoon, {name}": "Tere päevast, {name}",
+        "Good afternoon": "Tere päevast",
+        "Good evening, {name}": "Tere õhtust, {name}",
+        "Good evening": "Tere õhtust",
+        "week {number}": "nädal {number}",
         "{widget} goes here": "{widget} tuleb siia",
         "Column {column}, row {row} · {width} wide, {height} high": "Veerg {column}, rida {row} · {width} lai, {height} kõrge",
         "widgets below move down": "allolevad vidinad liiguvad alla",
@@ -2035,6 +2052,8 @@
         "Version {number} of {total}": "Versioon {number} / {total}",
         "This version could not be opened.": "Seda versiooni ei saanud avada.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versioon {number} taastati mustandina. Avalda mustand, et kolleegid seda näeksid.",
-        "read-only": "kirjutuskaitstud"
+        "read-only": "kirjutuskaitstud",
+        "Publish all copies": "Avalda kõik koopiad",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolleegid näevad uuendust kohe. Muidu saab iga koopia mustandi, mille omanik avaldab."
     }
 }

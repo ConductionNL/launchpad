@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Seasta",
+    "Configure" : "Socraigh",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Giuirléid sheasta: tá teideal amháin díreach ag gach deais. Ní féidir é a bhaint ná a dhúbailt.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Is leis an deais an teideal. Is féidir é a bhogadh agus a mhéid a athrú, ach ní é a bhaint ná a dhúbailt.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Is é an teideal ainm an deais, i dteanga an léitheora. Athraíonn tú é faoi shocruithe an deais.",
+    "Under the title" : "Faoin teideal",
+    "Greeting, date and week" : "Beannacht, dáta agus seachtain",
+    "Description, kind of dashboard and last change" : "Cur síos, cineál deais agus an t-athrú is déanaí",
+    "Greeting with first name" : "Beannacht leis an gcéad ainm",
+    "Week number" : "Uimhir na seachtaine",
+    "Good morning, {name}" : "Maidin mhaith, {name}",
+    "Good morning" : "Maidin mhaith",
+    "Good afternoon, {name}" : "Tráthnóna maith, {name}",
+    "Good afternoon" : "Tráthnóna maith",
+    "Good evening, {name}" : "Oíche mhaith, {name}",
+    "Good evening" : "Oíche mhaith",
+    "week {number}" : "seachtain {number}",
     "{widget} goes here" : "Téann {widget} anseo",
     "Column {column}, row {row} · {width} wide, {height} high" : "Colún {column}, ró {row} · {width} ar leithead, {height} ar airde",
     "widgets below move down" : "bogann na giuirléidí thíos síos",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Leagan {number} de {total}",
     "This version could not be opened." : "Níorbh fhéidir an leagan seo a oscailt.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Athchuireadh leagan {number} mar dhréacht. Foilsigh an dréacht chun é a thaispeáint do chomhghleacaithe.",
-    "read-only" : "inléite amháin"
+    "read-only" : "inléite amháin",
+    "Publish all copies" : "Foilsigh gach cóip",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Feiceann comhghleacaithe an nuashonrú láithreach. Seachas sin, faigheann gach cóip dréacht a fhoilsíonn a húinéir."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

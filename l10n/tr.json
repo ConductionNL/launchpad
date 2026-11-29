@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Sabit",
+        "Configure": "Yapılandır",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Sabit pencere öğesi: her panonun tam olarak bir başlığı vardır. Kaldırılamaz ve çoğaltılamaz.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Başlık panoya aittir. Taşıyabilir ve boyutunu değiştirebilirsiniz, ancak kaldıramaz veya çoğaltamazsınız.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Başlık, okuyanın dilinde panonun adıdır. Pano ayarlarından değiştirirsiniz.",
+        "Under the title": "Başlığın altında",
+        "Greeting, date and week": "Selamlama, tarih ve hafta",
+        "Description, kind of dashboard and last change": "Açıklama, pano türü ve son değişiklik",
+        "Greeting with first name": "Adla selamlama",
+        "Week number": "Hafta numarası",
+        "Good morning, {name}": "Günaydın, {name}",
+        "Good morning": "Günaydın",
+        "Good afternoon, {name}": "İyi günler, {name}",
+        "Good afternoon": "İyi günler",
+        "Good evening, {name}": "İyi akşamlar, {name}",
+        "Good evening": "İyi akşamlar",
+        "week {number}": "hafta {number}",
         "{widget} goes here": "{widget} buraya gelir",
         "Column {column}, row {row} · {width} wide, {height} high": "Sütun {column}, satır {row} · {width} geniş, {height} yüksek",
         "widgets below move down": "alttaki araçlar aşağı kayar",
@@ -2035,6 +2052,8 @@
         "Version {number} of {total}": "Sürüm {number} / {total}",
         "This version could not be opened.": "Bu sürüm açılamadı.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Sürüm {number} taslak olarak geri yüklendi. Meslektaşlarınıza göstermek için taslağı yayımlayın.",
-        "read-only": "salt okunur"
+        "read-only": "salt okunur",
+        "Publish all copies": "Tüm kopyaları yayımla",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Meslektaşlar güncellemeyi hemen görür. Aksi halde her kopya, sahibinin yayımlayacağı bir taslak alır."
     }
 }

@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fiksno",
+    "Configure" : "Nastavi",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Fiksni gradnik: vsaka nadzorna plošča ima natanko en naslov. Ni ga mogoče odstraniti ali podvojiti.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Naslov pripada nadzorni plošči. Lahko ga premaknete in mu spremenite velikost, ne pa odstranite ali podvojite.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Naslov je ime nadzorne plošče v jeziku bralca. Spremenite ga v nastavitvah nadzorne plošče.",
+    "Under the title" : "Pod naslovom",
+    "Greeting, date and week" : "Pozdrav, datum in teden",
+    "Description, kind of dashboard and last change" : "Opis, vrsta nadzorne plošče in zadnja sprememba",
+    "Greeting with first name" : "Pozdrav z imenom",
+    "Week number" : "Številka tedna",
+    "Good morning, {name}" : "Dobro jutro, {name}",
+    "Good morning" : "Dobro jutro",
+    "Good afternoon, {name}" : "Dober dan, {name}",
+    "Good afternoon" : "Dober dan",
+    "Good evening, {name}" : "Dober večer, {name}",
+    "Good evening" : "Dober večer",
+    "week {number}" : "teden {number}",
     "{widget} goes here" : "{widget} gre sem",
     "Column {column}, row {row} · {width} wide, {height} high" : "Stolpec {column}, vrstica {row} · {width} širok, {height} visok",
     "widgets below move down" : "gradniki spodaj se pomaknejo navzdol",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Različica {number} od {total}",
     "This version could not be opened." : "Te različice ni bilo mogoče odpreti.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Različica {number} je obnovljena kot osnutek. Objavite osnutek, da ga bodo videli sodelavci.",
-    "read-only" : "samo za branje"
+    "read-only" : "samo za branje",
+    "Publish all copies" : "Objavi vse kopije",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik."
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

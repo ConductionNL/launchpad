@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Закріплено",
+    "Configure" : "Налаштувати",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Закріплений віджет: кожна панель має рівно один заголовок. Його не можна вилучити чи подвоїти.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Заголовок належить панелі. Його можна переміщувати й змінювати розмір, але не вилучати чи дублювати.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Заголовок — це назва панелі мовою читача. Ви змінюєте її в налаштуваннях панелі.",
+    "Under the title" : "Під заголовком",
+    "Greeting, date and week" : "Привітання, дата й тиждень",
+    "Description, kind of dashboard and last change" : "Опис, тип панелі та остання зміна",
+    "Greeting with first name" : "Привітання з ім'ям",
+    "Week number" : "Номер тижня",
+    "Good morning, {name}" : "Доброго ранку, {name}",
+    "Good morning" : "Доброго ранку",
+    "Good afternoon, {name}" : "Добрий день, {name}",
+    "Good afternoon" : "Добрий день",
+    "Good evening, {name}" : "Добрий вечір, {name}",
+    "Good evening" : "Добрий вечір",
+    "week {number}" : "тиждень {number}",
     "{widget} goes here" : "{widget} буде тут",
     "Column {column}, row {row} · {width} wide, {height} high" : "Стовпець {column}, рядок {row} · ширина {width}, висота {height}",
     "widgets below move down" : "віджети нижче зсунуться вниз",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Версія {number} із {total}",
     "This version could not be opened." : "Не вдалося відкрити цю версію.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версію {number} відновлено як чернетку. Опублікуйте чернетку, щоб колеги її побачили.",
-    "read-only" : "лише для читання"
+    "read-only" : "лише для читання",
+    "Publish all copies" : "Опублікувати всі копії",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

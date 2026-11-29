@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fast",
+        "Configure": "Ställ in",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Fast widget: varje instrumentpanel har exakt en titel. Den kan inte tas bort eller dubbleras.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Titeln hör till instrumentpanelen. Du kan flytta den och ändra storlek, inte ta bort eller duplicera den.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Titeln är instrumentpanelens namn på läsarens språk. Du ändrar den under instrumentpanelens inställningar.",
+        "Under the title": "Under titeln",
+        "Greeting, date and week": "Hälsning, datum och vecka",
+        "Description, kind of dashboard and last change": "Beskrivning, typ av instrumentpanel och senaste ändring",
+        "Greeting with first name": "Hälsning med förnamn",
+        "Week number": "Veckonummer",
+        "Good morning, {name}": "God morgon, {name}",
+        "Good morning": "God morgon",
+        "Good afternoon, {name}": "God eftermiddag, {name}",
+        "Good afternoon": "God eftermiddag",
+        "Good evening, {name}": "God kväll, {name}",
+        "Good evening": "God kväll",
+        "week {number}": "vecka {number}",
         "{widget} goes here": "{widget} hamnar här",
         "Column {column}, row {row} · {width} wide, {height} high": "Kolumn {column}, rad {row} · {width} bred, {height} hög",
         "widgets below move down": "widgetar nedanför flyttas ned",
@@ -2035,6 +2052,8 @@
         "Version {number} of {total}": "Version {number} av {total}",
         "This version could not be opened.": "Den här versionen kunde inte öppnas.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} återställd som utkast. Publicera utkastet för att visa det för kollegor.",
-        "read-only": "skrivskyddad"
+        "read-only": "skrivskyddad",
+        "Publish all copies": "Publicera alla kopior",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kollegor ser uppdateringen direkt. Annars får varje kopia ett utkast som ägaren publicerar."
     }
 }

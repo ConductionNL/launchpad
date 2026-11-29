@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Pevný",
+    "Configure" : "Nastavit",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Pevný widget: každý přehled má právě jeden nadpis. Nelze jej odebrat ani zdvojit.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Nadpis patří k přehledu. Můžete jej přesunout a změnit jeho velikost, ne odebrat ani duplikovat.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Nadpis je název přehledu v jazyce čtenáře. Změníte jej v nastavení přehledu.",
+    "Under the title" : "Pod nadpisem",
+    "Greeting, date and week" : "Pozdrav, datum a týden",
+    "Description, kind of dashboard and last change" : "Popis, druh přehledu a poslední změna",
+    "Greeting with first name" : "Pozdrav s křestním jménem",
+    "Week number" : "Číslo týdne",
+    "Good morning, {name}" : "Dobré ráno, {name}",
+    "Good morning" : "Dobré ráno",
+    "Good afternoon, {name}" : "Dobré odpoledne, {name}",
+    "Good afternoon" : "Dobré odpoledne",
+    "Good evening, {name}" : "Dobrý večer, {name}",
+    "Good evening" : "Dobrý večer",
+    "week {number}" : "týden {number}",
     "{widget} goes here" : "{widget} půjde sem",
     "Column {column}, row {row} · {width} wide, {height} high" : "Sloupec {column}, řádek {row} · {width} široký, {height} vysoký",
     "widgets below move down" : "widgety níže se posunou dolů",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Verze {number} z {total}",
     "This version could not be opened." : "Tuto verzi se nepodařilo otevřít.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verze {number} obnovena jako koncept. Publikujte koncept, aby ho kolegové viděli.",
-    "read-only" : "jen pro čtení"
+    "read-only" : "jen pro čtení",
+    "Publish all copies" : "Zveřejnit všechny kopie",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegové uvidí aktualizaci hned. Jinak každá kopie dostane koncept, který zveřejní její vlastník."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

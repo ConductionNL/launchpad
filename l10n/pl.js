@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Stały",
+    "Configure" : "Ustaw",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Stały widżet: każdy pulpit ma dokładnie jeden tytuł. Nie można go usunąć ani zdublować.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Tytuł należy do pulpitu. Możesz go przesuwać i zmieniać jego rozmiar, ale nie usuwać ani duplikować.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Tytuł to nazwa pulpitu w języku czytającego. Zmieniasz ją w ustawieniach pulpitu.",
+    "Under the title" : "Pod tytułem",
+    "Greeting, date and week" : "Powitanie, data i tydzień",
+    "Description, kind of dashboard and last change" : "Opis, rodzaj pulpitu i ostatnia zmiana",
+    "Greeting with first name" : "Powitanie z imieniem",
+    "Week number" : "Numer tygodnia",
+    "Good morning, {name}" : "Dzień dobry, {name}",
+    "Good morning" : "Dzień dobry",
+    "Good afternoon, {name}" : "Dzień dobry, {name}",
+    "Good afternoon" : "Dzień dobry",
+    "Good evening, {name}" : "Dobry wieczór, {name}",
+    "Good evening" : "Dobry wieczór",
+    "week {number}" : "tydzień {number}",
     "{widget} goes here" : "{widget} trafi tutaj",
     "Column {column}, row {row} · {width} wide, {height} high" : "Kolumna {column}, wiersz {row} · {width} szer., {height} wys.",
     "widgets below move down" : "widżety poniżej przesuną się w dół",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Wersja {number} z {total}",
     "This version could not be opened." : "Nie udało się otworzyć tej wersji.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Wersja {number} przywrócona jako wersja robocza. Opublikuj wersję roboczą, aby pokazać ją współpracownikom.",
-    "read-only" : "tylko do odczytu"
+    "read-only" : "tylko do odczytu",
+    "Publish all copies" : "Opublikuj wszystkie kopie",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Współpracownicy od razu widzą aktualizację. W przeciwnym razie każda kopia otrzymuje wersję roboczą, którą publikuje jej właściciel."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

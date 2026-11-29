@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Rögzített",
+    "Configure" : "Beállítás",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Rögzített modul: minden irányítópultnak pontosan egy címe van. Nem törölhető és nem kettőzhető.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "A cím az irányítópulthoz tartozik. Áthelyezheted és átméretezheted, de nem törölheted és nem másolhatod.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "A cím az irányítópult neve az olvasó nyelvén. Az irányítópult beállításaiban módosíthatod.",
+    "Under the title" : "A cím alatt",
+    "Greeting, date and week" : "Köszöntés, dátum és hét",
+    "Description, kind of dashboard and last change" : "Leírás, az irányítópult fajtája és az utolsó módosítás",
+    "Greeting with first name" : "Köszöntés keresztnévvel",
+    "Week number" : "A hét száma",
+    "Good morning, {name}" : "Jó reggelt, {name}",
+    "Good morning" : "Jó reggelt",
+    "Good afternoon, {name}" : "Jó napot, {name}",
+    "Good afternoon" : "Jó napot",
+    "Good evening, {name}" : "Jó estét, {name}",
+    "Good evening" : "Jó estét",
+    "week {number}" : "{number}. hét",
     "{widget} goes here" : "{widget} ide kerül",
     "Column {column}, row {row} · {width} wide, {height} high" : "{column}. oszlop, {row}. sor · {width} széles, {height} magas",
     "widgets below move down" : "az alatta lévő widgetek lejjebb csúsznak",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "{number}. verzió / {total}",
     "This version could not be opened." : "Ezt a verziót nem sikerült megnyitni.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "A(z) {number}. verzió vázlatként visszaállítva. Tegye közzé a vázlatot, hogy a munkatársak lássák.",
-    "read-only" : "csak olvasható"
+    "read-only" : "csak olvasható",
+    "Publish all copies" : "Az összes másolat közzététele",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé."
 },
 "nplurals=2; plural=(n != 1);"
 );

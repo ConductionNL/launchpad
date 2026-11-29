@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fixo",
+    "Configure" : "Configurar",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Widget fixo: cada painel tem exatamente um título. Não pode ser removido nem duplicado.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "O título pertence ao painel. Pode movê-lo e redimensioná-lo, mas não removê-lo nem duplicá-lo.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "O título é o nome do painel, no idioma de quem o lê. Altera-o nas definições do painel.",
+    "Under the title" : "Sob o título",
+    "Greeting, date and week" : "Saudação, data e semana",
+    "Description, kind of dashboard and last change" : "Descrição, tipo de painel e última alteração",
+    "Greeting with first name" : "Saudação com o primeiro nome",
+    "Week number" : "Número da semana",
+    "Good morning, {name}" : "Bom dia, {name}",
+    "Good morning" : "Bom dia",
+    "Good afternoon, {name}" : "Boa tarde, {name}",
+    "Good afternoon" : "Boa tarde",
+    "Good evening, {name}" : "Boa noite, {name}",
+    "Good evening" : "Boa noite",
+    "week {number}" : "semana {number}",
     "{widget} goes here" : "{widget} fica aqui",
     "Column {column}, row {row} · {width} wide, {height} high" : "Coluna {column}, linha {row} · {width} de largura, {height} de altura",
     "widgets below move down" : "os widgets abaixo descem",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versão {number} de {total}",
     "This version could not be opened." : "Não foi possível abrir esta versão.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versão {number} restaurada como rascunho. Publique o rascunho para o mostrar aos colegas.",
-    "read-only" : "só de leitura"
+    "read-only" : "só de leitura",
+    "Publish all copies" : "Publicar todas as cópias",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Os colegas veem a atualização de imediato. Caso contrário, cada cópia recebe um rascunho que o proprietário publica."
 },
 "nplurals=2; plural=(n != 1);"
 );

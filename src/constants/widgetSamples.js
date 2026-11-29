@@ -174,6 +174,7 @@ export const SAMPLE_CONTENT = Object.freeze({
 	iframe: { url: '', title: 'A page from another site', height: 400 },
 	search: { placeholder: 'Search apps, files and people' },
 	'section-heading': { title: 'My apps', description: 'One tile per app' },
+	title: { subline: 'greeting', greeting: true, showDate: true, showWeek: true },
 	'wiki-pages': { space: '', limit: 3 },
 	'work-packages': { scope: 'mine', project: '', limit: 3 },
 	'assigned-cases': { register: 'dossiq', schema: 'case', limit: 3 },

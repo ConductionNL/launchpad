@@ -6,9 +6,9 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
 - [x] 1. Storage (REQ-WTL-001): `text_translations` column, the split and join in `PlacementPayloadHydrator` and
       `WidgetPlacement::jsonSerialize()`, the 400 on a map outside a translatable path, the MCP tool schema. Verify:
       PHPUnit round-trip per column text and per content path, refusal case.
-- [ ] 2. Primary language (REQ-WTL-002): `primaryLanguage` and `availableLanguages` on every dashboard payload; the
+- [x] 2. Primary language (REQ-WTL-002): `primaryLanguage` and `availableLanguages` on every dashboard payload; the
       pin of plain strings before a promotion. Verify: PHPUnit on promotion with plain and mapped texts.
-- [ ] 3. Resolution per path (REQ-WTL-003): first paint, workspace (maps + reader language to the nc-vue resolver),
+- [x] 3. Resolution per path (REQ-WTL-003): first paint, workspace (maps + reader language to the nc-vue resolver),
       quick search, kiosk, public share and start page, embed and SDK, exports, MCP; the primary-language note rule.
       Verify: PHPUnit per server path with a reader in and out of the languages; Vitest on the workspace and search;
       Playwright on one dashboard in two Nextcloud languages and one public share with `?lang=`.
@@ -22,7 +22,7 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
       the counts and the clear; Vitest on the tab; Playwright add, fill, remove.
 - [ ] 7. Versions (REQ-WTL-007): `translations[]` in the snapshot and in restore. Verify: PHPUnit restore brings both
       languages and the names back.
-- [ ] 8. Launchpad registry declarations and forms (REQ-WTL-008). Verify: the registry completeness test.
+- [x] 8. Launchpad registry declarations and forms (REQ-WTL-008). Verify: the registry completeness test.
 - [ ] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
 - [ ] 10. Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
       and `openspec/specs/dashboard-language-content/spec.md`.
@@ -45,3 +45,7 @@ Notes from the build:
 - Tasks 4-5: the fold marks a widget it appends with `content.foldedFrom: {language, id}` so a second run finds
   it. The column-drop migration is not in this release on purpose: a migration runs before the post-migration fold,
   so dropping `widget_tree_json` in the same release would lose the copies. It ships one release later.
+- Tasks 3 and 8 (client): the workspace and quick search resolve through `src/utils/readerLanguage.js` with the
+  nextcloud-vue resolver, the store keeps `languages` on the active dashboard and the widget window gets them. The
+  pure helpers are imported from `@conduction/nextcloud-vue/src/utils/widgetText.js`, so a unit test that mocks
+  the library index keeps working. The Playwright runs of tasks 3 and 6 move to the live check of task 10.

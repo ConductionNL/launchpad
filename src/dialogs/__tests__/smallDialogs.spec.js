@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	n: (_app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
 	translate: (_app, text) => text,
 }))
 
@@ -109,7 +110,9 @@ describe('DeleteDashboardDialog', () => {
 	it('names the dashboard and confirms on Delete', async () => {
 		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team' } })
 
-		expect(wrapper.text()).toContain('Delete Team? This cannot be undone.')
+		expect(wrapper.find('[data-testid="delete-dashboard-message"]').text()).toBe('Team disappears for everyone who sees it.')
+		expect(wrapper.text()).toContain('This cannot be undone.')
+		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe('Delete')
 		expect(wrapper.find('[data-testid="delete-dashboard-children"]').exists()).toBe(false)
 
 		await wrapper.find('[data-testid="delete-dashboard-confirm"]').trigger('click')
@@ -121,6 +124,7 @@ describe('DeleteDashboardDialog', () => {
 
 		expect(wrapper.find('[data-testid="delete-dashboard-children"]').text())
 			.toBe('Dashboards under Team: 3. They are deleted with it.')
+		expect(wrapper.find('[data-testid="delete-dashboard-confirm"]').text()).toBe('Delete with 3 dashboards')
 	})
 
 	it('closes on Cancel without confirming', async () => {

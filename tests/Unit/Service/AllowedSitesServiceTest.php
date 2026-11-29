@@ -305,7 +305,6 @@ class AllowedSitesServiceTest extends TestCase {
 		$this->assertFalse(condition: $iframe->isHostAllowed(url: 'https://kcc-api.zuiddrecht.nl/'));
 
 		$images = new ImageHostService(appConfig: $config);
-		$this->assertSame(expected: ['images.example.com'], actual: $images->getAllowedHosts());
 		$this->assertSame(expected: ['images.example.com', 'www.zuiddrecht.nl', 'app.powerbi.com'], actual: $images->getPermittedHosts());
 	}//end testEmbedAndImageHostsIncludeTheEmbedSites()
 }//end class

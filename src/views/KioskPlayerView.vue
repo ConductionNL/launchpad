@@ -35,14 +35,17 @@
 				:inert="layer.role === 'current' ? undefined : true"
 				:data-testid="`kiosk-layer-${layer.role}`">
 				<!-- REQ-KIOSK-001: the dashboard page itself, without the Nextcloud
-				     top bar and without a bar of the screen's own (board LpKiosk). -->
+				     top bar and without a bar of the screen's own (board LpKiosk).
+				     REQ-TTL-007: with the title widget in the grid there is no
+				     header row: a screen has no More. -->
 				<DashboardPageHeader
-					v-if="!hasGroundHeaderOf(layer.entry)"
+					v-if="!hasGroundHeaderOf(layer.entry) && !hasTitlePlacement(layer.entry.placements)"
 					:dashboard="layer.entry.dashboard || {}"
 					:source="headerSourceOf(layer.entry)" />
 				<PublicDashboardGrid
 					class="kiosk-player__grid"
 					:placements="layer.entry.placements || []"
+					:dashboard="layer.entry.dashboard || null"
 					:readWidget="readWidget"
 					screen />
 			</div>
@@ -92,6 +95,7 @@ import { REQUIRED_TEXT_PROP } from '../constants/propDefinitions.js'
 import { kioskWidgetReader } from '../services/publicWidgetClient.js'
 import { hideCursorWhenIdle } from '../utils/kioskMode.js'
 import { prefersReducedMotion, transitionPlan, TRANSITIONS } from '../utils/kioskTransition.js'
+import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 /** A network failure is retried this soon, whatever the refresh interval. */
 const RETRY_MS = 30 * 1000
@@ -274,6 +278,8 @@ export default {
 				(p) => p?.widgetId === 'header' && p?.content?.ground === true,
 			)
 		},
+
+		hasTitlePlacement,
 
 		/**
 		 * An entry's header kind label source.

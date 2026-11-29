@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Kiinteä",
+    "Configure" : "Määritä",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Kiinteä pienoissovellus: jokaisella kojelaudalla on täsmälleen yksi otsikko. Sitä ei voi poistaa eikä monistaa.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Otsikko kuuluu kojelautaan. Voit siirtää sitä ja muuttaa sen kokoa, mutta et poistaa tai monistaa.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Otsikko on kojelaudan nimi lukijan kielellä. Muutat sen kojelaudan asetuksissa.",
+    "Under the title" : "Otsikon alla",
+    "Greeting, date and week" : "Tervehdys, päivämäärä ja viikko",
+    "Description, kind of dashboard and last change" : "Kuvaus, kojelaudan tyyppi ja viimeisin muutos",
+    "Greeting with first name" : "Tervehdys etunimellä",
+    "Week number" : "Viikkonumero",
+    "Good morning, {name}" : "Hyvää huomenta, {name}",
+    "Good morning" : "Hyvää huomenta",
+    "Good afternoon, {name}" : "Hyvää iltapäivää, {name}",
+    "Good afternoon" : "Hyvää iltapäivää",
+    "Good evening, {name}" : "Hyvää iltaa, {name}",
+    "Good evening" : "Hyvää iltaa",
+    "week {number}" : "viikko {number}",
     "{widget} goes here" : "{widget} tulee tähän",
     "Column {column}, row {row} · {width} wide, {height} high" : "Sarake {column}, rivi {row} · {width} leveä, {height} korkea",
     "widgets below move down" : "alla olevat pienoisohjelmat siirtyvät alas",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versio {number} / {total}",
     "This version could not be opened." : "Tätä versiota ei voitu avata.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versio {number} palautettiin luonnoksena. Julkaise luonnos, jotta kollegat näkevät sen.",
-    "read-only" : "vain luku"
+    "read-only" : "vain luku",
+    "Publish all copies" : "Julkaise kaikki kopiot",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee."
 },
 "nplurals=2; plural=(n != 1);"
 );

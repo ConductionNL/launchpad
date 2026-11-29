@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Σταθερό",
+    "Configure" : "Ρύθμιση",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Σταθερό γραφικό στοιχείο: κάθε πίνακας έχει ακριβώς έναν τίτλο. Δεν μπορεί να αφαιρεθεί ούτε να διπλασιαστεί.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Ο τίτλος ανήκει στον πίνακα. Μπορείτε να τον μετακινήσετε και να αλλάξετε το μέγεθός του, όχι να τον αφαιρέσετε ή να τον αντιγράψετε.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Ο τίτλος είναι το όνομα του πίνακα, στη γλώσσα του αναγνώστη. Τον αλλάζετε στις ρυθμίσεις του πίνακα.",
+    "Under the title" : "Κάτω από τον τίτλο",
+    "Greeting, date and week" : "Χαιρετισμός, ημερομηνία και εβδομάδα",
+    "Description, kind of dashboard and last change" : "Περιγραφή, είδος πίνακα και τελευταία αλλαγή",
+    "Greeting with first name" : "Χαιρετισμός με το μικρό όνομα",
+    "Week number" : "Αριθμός εβδομάδας",
+    "Good morning, {name}" : "Καλημέρα, {name}",
+    "Good morning" : "Καλημέρα",
+    "Good afternoon, {name}" : "Καλό απόγευμα, {name}",
+    "Good afternoon" : "Καλό απόγευμα",
+    "Good evening, {name}" : "Καλησπέρα, {name}",
+    "Good evening" : "Καλησπέρα",
+    "week {number}" : "εβδομάδα {number}",
     "{widget} goes here" : "Το {widget} μπαίνει εδώ",
     "Column {column}, row {row} · {width} wide, {height} high" : "Στήλη {column}, γραμμή {row} · πλάτος {width}, ύψος {height}",
     "widgets below move down" : "τα γραφικά στοιχεία από κάτω μετακινούνται προς τα κάτω",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Έκδοση {number} από {total}",
     "This version could not be opened." : "Δεν ήταν δυνατό το άνοιγμα αυτής της έκδοσης.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Η έκδοση {number} επαναφέρθηκε ως πρόχειρη. Δημοσιεύστε την πρόχειρη έκδοση για να τη δείξετε στους συναδέλφους.",
-    "read-only" : "μόνο για ανάγνωση"
+    "read-only" : "μόνο για ανάγνωση",
+    "Publish all copies" : "Δημοσίευση όλων των αντιγράφων",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Οι συνάδελφοι βλέπουν αμέσως την ενημέρωση. Διαφορετικά κάθε αντίγραφο παίρνει ένα πρόχειρο που δημοσιεύει ο κάτοχός του."
 },
 "nplurals=2; plural=(n != 1);"
 );

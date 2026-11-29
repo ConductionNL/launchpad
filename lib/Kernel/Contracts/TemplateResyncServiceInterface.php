@@ -51,6 +51,7 @@ interface TemplateResyncServiceInterface {
 	 *                     without mutating anything.
 	 * @param string $actingAdminId The acting admin's NC user ID (for the
 	 *                              audit record).
+	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> The dry-run report, the applied result,
 	 *                              or the async-accepted envelope.
@@ -59,12 +60,14 @@ interface TemplateResyncServiceInterface {
 	 *                                  dashboard is not an admin template.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function resync(
 		int $templateId,
 		string $strategy,
 		bool $dryRun,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array;
 
 	/**
@@ -83,16 +86,19 @@ interface TemplateResyncServiceInterface {
 	 * @param int $templateId The admin template's dashboard ID.
 	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
 	 * @param string $actingAdminId The acting admin's NC user ID.
+	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> `{templateId, strategy, dryRun: false,
 	 *                              async: false, totalCopies,
 	 *                              affectedCount, copies: [...]}`.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-005-re-sync-is-idempotent-audited-async-capable-and-notifies-users
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	public function applyResync(
 		int $templateId,
 		string $strategy,
 		string $actingAdminId,
+		bool $publishCopies=false,
 	): array;
 }//end interface

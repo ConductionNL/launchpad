@@ -271,6 +271,8 @@ if (!cnGetWidgetTypeEntry('nc-widget')) {
 // detail-page widget over sibling definitions; a dashboard's Tabs holds its own
 // placements, so LaunchPad registers its own renderer and form for the type.
 registerDashboardWidget('tabs', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title', 'tabs[].title'],
 	renderer: TabsWidget,
 	form: TabsWidgetForm,
 	defaultContent: {
@@ -407,6 +409,8 @@ registerDashboardWidget('weather', {
 // `livetile` — server-fetched, ICache-cached data-bound tile (REQ-LIVETILE-
 // 001..005). Same LaunchPad-only registration pattern as `clock`/`weather`.
 registerDashboardWidget('livetile', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['label', 'format.suffix', 'mapping[].label'],
 	renderer: LiveTileWidget,
 	form: LiveTileWidgetForm,
 	defaultContent: {
@@ -435,6 +439,8 @@ registerDashboardWidget('livetile', {
 // frame (REQ-IFRAME-001..004). Same LaunchPad-only registration pattern as
 // `clock`/`weather`/`livetile`.
 registerDashboardWidget('iframe', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title'],
 	renderer: IframeWidget,
 	form: IframeWidgetForm,
 	defaultContent: {
@@ -456,6 +462,8 @@ registerDashboardWidget('iframe', {
 // sits. Same LaunchPad-only registration pattern as `clock`/`weather`/
 // `livetile`/`iframe`.
 registerDashboardWidget('search', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['placeholder'],
 	renderer: SearchWidget,
 	form: SearchWidgetForm,
 	defaultContent: {
@@ -473,6 +481,8 @@ registerDashboardWidget('search', {
 // the page ground; the label widget's group heading has no line of
 // explanation, so this is a type of its own.
 registerDashboardWidget('section-heading', {
+	// The texts a reader sees, a value per dashboard language (REQ-WTL-008).
+	translatable: ['title', 'description'],
 	renderer: SectionHeadingWidget,
 	form: SectionHeadingWidgetForm,
 	defaultContent: {

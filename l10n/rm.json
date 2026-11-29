@@ -1,5 +1,22 @@
 {
     "translations": {
+        "Fixed": "Fix",
+        "Configure": "Configurar",
+        "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.": "Widget fix: mintga dashboard ha exactamain in titel. El na po betg vegnir allontanà u dublegià.",
+        "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.": "Il titel tutga tar il dashboard. Ti pos al spustar e midar sia grondezza, ma betg al allontanar u dublegiar.",
+        "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings.": "Il titel è il num dal dashboard en la lingua dal lectur. Ti al midas en las configuraziuns dal dashboard.",
+        "Under the title": "Sut il titel",
+        "Greeting, date and week": "Salid, data ed emna",
+        "Description, kind of dashboard and last change": "Descripziun, gener da dashboard e l'ultima midada",
+        "Greeting with first name": "Salid cun il prenum",
+        "Week number": "Numer da l'emna",
+        "Good morning, {name}": "Bun di, {name}",
+        "Good morning": "Bun di",
+        "Good afternoon, {name}": "Buna saira, {name}",
+        "Good afternoon": "Buna saira",
+        "Good evening, {name}": "Buna saira, {name}",
+        "Good evening": "Buna saira",
+        "week {number}": "emna {number}",
         "{widget} goes here": "{widget} vegn qua",
         "Column {column}, row {row} · {width} wide, {height} high": "Colonna {column}, lingia {row} · {width} lad, {height} aut",
         "widgets below move down": "ils widgets sutvart sa spostan engiu",
@@ -2035,6 +2052,8 @@
         "Version {number} of {total}": "Versiun {number} da {total}",
         "This version could not be opened.": "Questa versiun n’ha betg pudì vegnir averta.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "La versiun {number} è vegnida restaurada sco concept. Publitgescha il concept, per ch’ils collegas til vesian.",
-        "read-only": "be per leger"
+        "read-only": "be per leger",
+        "Publish all copies": "Publitgar tut las copias",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Collegas vesan l'actualisaziun immediatamain. Uschiglio retschaiva mintga copia in sboz che ses possessur publitgescha."
     }
 }

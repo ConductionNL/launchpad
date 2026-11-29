@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fix",
+    "Configure" : "Configurează",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Widget fix: fiecare tablou de bord are exact un titlu. Nu poate fi eliminat sau dublat.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Titlul aparține tabloului de bord. Îl poți muta și redimensiona, dar nu elimina sau duplica.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Titlul este numele tabloului de bord, în limba cititorului. Îl schimbi în setările tabloului de bord.",
+    "Under the title" : "Sub titlu",
+    "Greeting, date and week" : "Salut, dată și săptămână",
+    "Description, kind of dashboard and last change" : "Descriere, tipul tabloului de bord și ultima modificare",
+    "Greeting with first name" : "Salut cu prenumele",
+    "Week number" : "Numărul săptămânii",
+    "Good morning, {name}" : "Bună dimineața, {name}",
+    "Good morning" : "Bună dimineața",
+    "Good afternoon, {name}" : "Bună ziua, {name}",
+    "Good afternoon" : "Bună ziua",
+    "Good evening, {name}" : "Bună seara, {name}",
+    "Good evening" : "Bună seara",
+    "week {number}" : "săptămâna {number}",
     "{widget} goes here" : "{widget} vine aici",
     "Column {column}, row {row} · {width} wide, {height} high" : "Coloana {column}, rândul {row} · {width} lățime, {height} înălțime",
     "widgets below move down" : "widgeturile de dedesubt coboară",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versiunea {number} din {total}",
     "This version could not be opened." : "Această versiune nu a putut fi deschisă.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versiunea {number} a fost restaurată ca ciornă. Publică ciorna pentru a o arăta colegilor.",
-    "read-only" : "doar citire"
+    "read-only" : "doar citire",
+    "Publish all copies" : "Publică toate copiile",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Colegii văd actualizarea imediat. Altfel, fiecare copie primește o ciornă pe care o publică proprietarul ei."
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

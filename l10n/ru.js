@@ -1,6 +1,23 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Закреплено",
+    "Configure" : "Настроить",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Закреплённый виджет: у каждой панели ровно один заголовок. Его нельзя удалить или удвоить.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Заголовок принадлежит панели. Его можно перемещать и менять размер, но не удалять и не дублировать.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Заголовок это название панели на языке читателя. Вы меняете его в настройках панели.",
+    "Under the title" : "Под заголовком",
+    "Greeting, date and week" : "Приветствие, дата и неделя",
+    "Description, kind of dashboard and last change" : "Описание, тип панели и последнее изменение",
+    "Greeting with first name" : "Приветствие с именем",
+    "Week number" : "Номер недели",
+    "Good morning, {name}" : "Доброе утро, {name}",
+    "Good morning" : "Доброе утро",
+    "Good afternoon, {name}" : "Добрый день, {name}",
+    "Good afternoon" : "Добрый день",
+    "Good evening, {name}" : "Добрый вечер, {name}",
+    "Good evening" : "Добрый вечер",
+    "week {number}" : "неделя {number}",
     "{widget} goes here" : "{widget} будет здесь",
     "Column {column}, row {row} · {width} wide, {height} high" : "Столбец {column}, строка {row} · ширина {width}, высота {height}",
     "widgets below move down" : "виджеты ниже сдвинутся вниз",
@@ -2033,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Версия {number} из {total}",
     "This version could not be opened." : "Не удалось открыть эту версию.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версия {number} восстановлена как черновик. Опубликуйте черновик, чтобы коллеги его увидели.",
-    "read-only" : "только для чтения"
+    "read-only" : "только для чтения",
+    "Publish all copies" : "Опубликовать все копии",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Коллеги сразу видят обновление. Иначе каждая копия получает черновик, который публикует её владелец."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

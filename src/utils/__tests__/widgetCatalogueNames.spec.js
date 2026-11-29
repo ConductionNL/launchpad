@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { catalogueNames, loadWidgetCatalogueNames } from '../widgetCatalogueNames.js'
+import { catalogueNames, disambiguate, loadWidgetCatalogueNames, nameFromId } from '../widgetCatalogueNames.js'
 
 vi.mock('../../constants/widgetRegistry.js', () => ({
 	listWidgetTypes: () => ['text', 'news'],
@@ -24,9 +24,9 @@ describe('catalogueNames', () => {
 		}
 		expect(catalogueNames(registry, [{ id: 'news', title: 'NC news' }, { id: 'activity', title: 'Activity' }, { id: 'bare' }, null])).toEqual([
 			{ id: 'text', name: 'Text' },
-			{ id: 'news', name: 'news' },
+			{ id: 'news', name: 'News' },
 			{ id: 'activity', name: 'Activity' },
-			{ id: 'bare', name: 'bare' },
+			{ id: 'bare', name: 'Bare' },
 		])
 	})
 
@@ -40,7 +40,7 @@ describe('loadWidgetCatalogueNames', () => {
 		getAvailableWidgets.mockResolvedValue({ data: [{ id: 'activity', title: 'Activity' }] })
 		expect(await loadWidgetCatalogueNames()).toEqual([
 			{ id: 'text', name: 'Text' },
-			{ id: 'news', name: 'news' },
+			{ id: 'news', name: 'News' },
 			{ id: 'activity', name: 'Activity' },
 		])
 	})
@@ -48,5 +48,21 @@ describe('loadWidgetCatalogueNames', () => {
 	it('leaves out a source that fails', async () => {
 		getAvailableWidgets.mockRejectedValue(new Error('x'))
 		expect(await loadWidgetCatalogueNames()).toHaveLength(2)
+	})
+})
+
+describe('nameFromId and disambiguate', () => {
+	it('reads an id as words', () => {
+		expect(nameFromId('stats-block')).toBe('Stats block')
+		expect(nameFromId('user_status')).toBe('User status')
+		expect(nameFromId('--')).toBe('--')
+	})
+
+	it('adds the id to names that repeat', () => {
+		expect(disambiguate([{ id: 'news', name: 'News' }, { id: 'nc-news', name: 'News' }, { id: 'text', name: 'Text' }])).toEqual([
+			{ id: 'news', name: 'News (news)' },
+			{ id: 'nc-news', name: 'News (nc-news)' },
+			{ id: 'text', name: 'Text' },
+		])
 	})
 })

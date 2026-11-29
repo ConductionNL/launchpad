@@ -43,13 +43,42 @@ export function catalogueNames(registry, ncWidgets) {
 	if (registry) {
 		for (const type of registry.listWidgetTypes()) {
 			const entry = registry.getWidgetTypeEntry(type)
-			byId.set(type, { id: type, name: entry?.displayName || type })
+			byId.set(type, { id: type, name: entry?.displayName || nameFromId(type) })
 		}
 	}
 	for (const widget of Array.isArray(ncWidgets) ? ncWidgets : []) {
 		if (widget && widget.id && !byId.has(widget.id)) {
-			byId.set(widget.id, { id: widget.id, name: widget.title || widget.id })
+			byId.set(widget.id, { id: widget.id, name: widget.title || nameFromId(widget.id) })
 		}
 	}
-	return [...byId.values()]
+	return disambiguate([...byId.values()])
+}
+
+/**
+ * A readable name for a widget id the catalogue cannot name: its words,
+ * first letter capital ('stats-block' reads 'Stats block').
+ *
+ * @param {string} id The widget id.
+ * @return {string} The name.
+ * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
+ */
+export function nameFromId(id) {
+	const words = String(id).replace(/[-_.]+/g, ' ').trim()
+	return words === '' ? String(id) : words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/**
+ * Give widgets that share a name their id in brackets, so two 'News'
+ * widgets (LaunchPad's and a Nextcloud app's) can be told apart.
+ *
+ * @param {Array<{id: string, name: string}>} widgets The widgets.
+ * @return {Array<{id: string, name: string}>} The widgets with unique names.
+ * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
+ */
+export function disambiguate(widgets) {
+	const counts = new Map()
+	for (const widget of widgets) {
+		counts.set(widget.name, (counts.get(widget.name) ?? 0) + 1)
+	}
+	return widgets.map((widget) => (counts.get(widget.name) > 1 ? { ...widget, name: `${widget.name} (${widget.id})` } : widget))
 }

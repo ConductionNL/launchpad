@@ -93,6 +93,10 @@
 				"body": "margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-maxcontrast)",
 				"scoped": true
 			},
+			".launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)": {
+				"body": "width: 100%; min-width: 0",
+				"scoped": true
+			},
 			".launchpad-admin__role-widgets-field": {
 				"body": "flex: 1 1 180px; min-width: 0",
 				"scoped": true
@@ -114,7 +118,7 @@
 				"scoped": true
 			}
 		},
-		"count": 28,
+		"count": 29,
 		"order": [
 			".launchpad-admin__chip before .launchpad-admin__chip--denied",
 			".launchpad-admin__editor before .launchpad-admin__editor-actions",
@@ -129,10 +133,12 @@
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-allowed",
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-denied",
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-field",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)",
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-fields",
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-form",
 			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-matches",
-			".launchpad-admin__role-widgets-field after .launchpad-admin__role-widgets-fields"
+			".launchpad-admin__role-widgets-field after .launchpad-admin__role-widgets-fields",
+			".launchpad-admin__role-widgets-field before .launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)"
 		]
 	},
 	"RoleLayoutDefaultsSection.vue": {

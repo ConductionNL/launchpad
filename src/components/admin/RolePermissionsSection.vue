@@ -135,7 +135,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import RolePermissionEditorModal from '../../modals/RolePermissionEditorModal.vue'
 import { useRoleFeaturePermissionStore } from '../../stores/roleFeaturePermissions.js'
 import { logger } from '../../utils/logger.js'
-import { loadWidgetCatalogueNames } from '../../utils/widgetCatalogueNames.js'
+import { disambiguate, loadWidgetCatalogueNames, nameFromId } from '../../utils/widgetCatalogueNames.js'
 
 export default {
 	name: 'RolePermissionsSection',
@@ -221,10 +221,10 @@ export default {
 			const byId = new Map(this.catalogue.map((widget) => [widget.id, widget]))
 			for (const id of [...this.draftAllowed, ...this.draftDenied]) {
 				if (!byId.has(id)) {
-					byId.set(id, { id, name: id })
+					byId.set(id, { id, name: nameFromId(id) })
 				}
 			}
-			return [...byId.values()].sort((x, y) => x.name.localeCompare(y.name))
+			return disambiguate([...byId.values()]).sort((x, y) => x.name.localeCompare(y.name))
 		},
 
 		/**
@@ -582,6 +582,12 @@ export default {
 
 .launchpad-admin__role-widgets-field {
 	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.launchpad-admin__role-widgets-field :deep(.v-select),
+.launchpad-admin__role-widgets-field :deep(.select) {
+	width: 100%;
 	min-width: 0;
 }
 

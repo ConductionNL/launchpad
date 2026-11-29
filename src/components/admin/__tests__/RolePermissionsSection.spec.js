@@ -20,7 +20,8 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 const catalogue = vi.hoisted(() => ({ load: null }))
-vi.mock('../../../utils/widgetCatalogueNames.js', () => ({
+vi.mock('../../../utils/widgetCatalogueNames.js', async (importOriginal) => ({
+	...(await importOriginal()),
 	loadWidgetCatalogueNames: () => catalogue.load(),
 }))
 
@@ -231,7 +232,7 @@ describe('RolePermissionsSection', () => {
 		expect(wrapper.vm.dirty).toBe(false)
 	})
 
-	it('says every widget for an empty allow list, and names an unknown id by its id', async () => {
+	it('says every widget for an empty allow list, and names an unknown id by its words', async () => {
 		store.current.permissions = [{ ...ROW, allowedWidgets: [], deniedWidgets: [] }, { id: 6, name: 'Odd', groupId: 'odd', allowedWidgets: ['legacy-x'], deniedWidgets: [] }]
 		catalogue.load.mockRejectedValue(new Error('x'))
 		const wrapper = await mountSection()
@@ -240,7 +241,7 @@ describe('RolePermissionsSection', () => {
 
 		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', { id: 'odd', label: 'Odd' })
 		await wrapper.vm.$nextTick()
-		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: legacy-x.')
+		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: Legacy x.')
 	})
 
 	it('searches the widgets, toggles one, and saves the lists on the rule', async () => {

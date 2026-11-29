@@ -54,7 +54,7 @@ class MigrateOrgMenuCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:migrate-org-menu')
-			->setDescription(description: 'Turn the organisation menu into a Menu widget on a dashboard.')
+			->setDescription(description: 'Turn the organisation menu into a Menu widget.')
 			->setHelp(help: 'Runs once on upgrade too. A second run creates nothing and names the dashboard the menu is on.');
 	}//end configure()
 

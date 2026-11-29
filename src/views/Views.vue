@@ -157,14 +157,16 @@
 				:sharedWithMe="sharedWithMeDashboards"
 				:currentUserId="currentUserId" />
 			<!-- Every dashboard without a greeting row opens with its name and
-			     the "Meer" menu, its only action (LpWerkplek, LpIntranet). -->
+			     the "Meer" menu, its only action (LpWerkplek, LpIntranet). On a
+			     screen (`?kiosk=1`) the header stays, as part of the dashboard,
+			     without its controls (REQ-KIOSK-001, board LpKiosk). -->
 			<DashboardPageHeader
-				v-if="activeDashboard && !kiosk && !hasGroundHeader && !isEditMode"
+				v-if="activeDashboard && !hasGroundHeader && !isEditMode"
 				:dashboard="activeDashboard"
 				:source="activeDashboardSource"
 				:isDefault="activeDashboard.uuid === defaultDashboardUuid"
 				:permissionLevel="permissionLevel"
-				:showsPeriod="showsPeriod"
+				:showsPeriod="showsPeriod && !kiosk"
 				:period="dashboardPeriod"
 				@update:period="onPeriodChange" />
 			<DashboardLanguageHeading :dashboard="activeDashboard" />

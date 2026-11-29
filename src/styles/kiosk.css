@@ -16,7 +16,9 @@ html.launchpad-kiosk #launchpad-app.launchpad-app--kiosk {
 	inset: 0;
 	z-index: 2000;
 	overflow: hidden;
-	background-color: var(--color-main-background);
+	/* REQ-KIOSK-001: the dashboard page's ground (REQ-SHELL-012), so the
+	   screen is the page minus the top bar. */
+	background-color: var(--color-background-hover, var(--color-main-background));
 }
 
 html.launchpad-kiosk--idle,

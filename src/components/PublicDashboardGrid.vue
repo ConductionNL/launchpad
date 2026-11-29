@@ -6,14 +6,24 @@
 <template>
 	<div
 		class="public-dashboard-grid"
-		:class="{ 'public-dashboard-grid--embed': embedContext !== null }"
+		:class="{
+			'public-dashboard-grid--embed': embedContext !== null,
+			'public-dashboard-grid--page': pageGeometry,
+		}"
 		:data-embed-mode="embedContext ? embedMode : undefined">
-		<div v-if="items.length > 0" class="public-share-view__grid">
+		<div
+			v-if="items.length > 0"
+			class="public-share-view__grid"
+			:style="pageGeometry ? gridStyle : undefined"
+			data-testid="public-dashboard-grid">
 			<div
 				v-for="item in items"
 				:key="item.id"
 				class="public-share-view__cell"
-				:style="cellStyle(item)">
+				:class="{ 'public-share-view__cell--tile': item.kind === 'tile' }"
+				:style="pageGeometry ? pageCellStyle(item) : cellStyle(item)"
+				:data-placement-id="item.id"
+				data-testid="public-dashboard-cell">
 				<!-- Tile — icon + label linking to its target. -->
 				<a
 					v-if="item.kind === 'tile'"
@@ -86,6 +96,24 @@
 						:href="item.url">
 						{{ item.title || item.url }}
 					</a>
+					<!-- REQ-KIOSK-009: on a screen a widget that needs a login
+					     keeps its card and heading and says, calmly, that a
+					     sign-in shows it. -->
+					<div
+						v-else-if="pageGeometry"
+						class="public-share-view__widget-signin"
+						data-testid="public-widget-signin">
+						<AccountOutline
+							class="public-share-view__widget-signin-icon"
+							:size="32"
+							aria-hidden="true" />
+						<p class="public-share-view__widget-signin-line">
+							{{ t('launchpad', 'Sign in to see this') }}
+						</p>
+						<p class="public-share-view__widget-signin-hint">
+							{{ t('launchpad', 'This widget shows the data of whoever is signed in.') }}
+						</p>
+					</div>
 					<p v-else class="public-share-view__widget-restricted">
 						{{
 							t(
@@ -107,6 +135,7 @@
 import { CnTextWidget } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { defineAsyncComponent } from 'vue'
+import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import { LIST_PROP } from '../constants/propDefinitions.js'
 
 // The live widgets load only when a shared dashboard has one, so a public
@@ -114,6 +143,9 @@ import { LIST_PROP } from '../constants/propDefinitions.js'
 const LiveTileWidget = defineAsyncComponent(() => import('./Widgets/Renderers/LiveTileWidget.vue'))
 const PublicNewsWidget = defineAsyncComponent(() => import('./PublicNewsWidget.vue'))
 const WeatherWidget = defineAsyncComponent(() => import('./Widgets/Renderers/WeatherWidget.vue'))
+
+/** The dashboard grid's row height and inset (CnDashboardGrid :cellHeight="60" :margin="8" in Views.vue). */
+export const PAGE_CELL_HEIGHT = 60
 
 const STATIC_WIDGET_KINDS = ['label', 'header', 'text', 'image', 'link', 'divider']
 
@@ -222,7 +254,7 @@ function displayItem(p, live) {
 export default {
 	name: 'PublicDashboardGrid',
 
-	components: { CnTextWidget, LiveTileWidget, PublicNewsWidget, WeatherWidget },
+	components: { AccountOutline, CnTextWidget, LiveTileWidget, PublicNewsWidget, WeatherWidget },
 
 	props: {
 		placements: LIST_PROP,
@@ -249,11 +281,88 @@ export default {
 			type: Function,
 			default: null,
 		},
+
+		/**
+		 * REQ-KIOSK-001: lay the placements out as the dashboard page does
+		 * (its columns, 60 px rows, the same insets and card surfaces) instead
+		 * of the public page's flowing grid. Set by the kiosk player; false
+		 * (the default) keeps the public share page as it is.
+		 */
+		pageGeometry: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** The dashboard's column count, used with `pageGeometry`. */
+		columns: {
+			type: Number,
+			default: 12,
+		},
 	},
 
 	emits: ['drillDown'],
 
 	computed: {
+		/**
+		 * The page grid's column count and height in rows (REQ-KIOSK-001).
+		 *
+		 * @return {object} The grid's custom properties.
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 */
+		gridStyle() {
+			const rows = this.pageItems.reduce((max, item) => Math.max(max, item.y + item.h), 1)
+			return { '--lp-cols': this.pageColumns, '--lp-rows': rows }
+		},
+
+		/**
+		 * @return {number} The column count the page grid draws, 1 to 24.
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 */
+		pageColumns() {
+			const columns = Math.round(Number(this.columns))
+			return Number.isFinite(columns) && columns >= 1 ? Math.min(columns, 24) : 12
+		},
+
+		/**
+		 * Every item at its column and row as the dashboard grid places it;
+		 * a placement without a position goes below the ones that have one,
+		 * left to right, as the grid's float would put it.
+		 *
+		 * @return {Array<object>} `{id, x, y, w, h}` per item.
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 */
+		pageItems() {
+			const cols = this.pageColumns
+			let bottom = 0
+			const placed = this.items.map((item) => {
+				const w = Math.max(1, Math.min(item.gridWidth, cols))
+				const h = Math.max(1, item.gridHeight)
+				if (item.gridX === null || item.gridY === null) {
+					return { id: item.id, x: null, y: null, w, h }
+				}
+				const x = Math.max(0, Math.min(item.gridX, cols - w))
+				bottom = Math.max(bottom, item.gridY + h)
+				return { id: item.id, x, y: Math.max(0, item.gridY), w, h }
+			})
+			let x = 0
+			let rowHeight = 0
+			for (const item of placed) {
+				if (item.x !== null) {
+					continue
+				}
+				if (x + item.w > cols) {
+					bottom += rowHeight
+					x = 0
+					rowHeight = 0
+				}
+				item.x = x
+				item.y = bottom
+				x += item.w
+				rowHeight = Math.max(rowHeight, item.h)
+			}
+			return placed
+		},
+
 		/**
 		 * @return {string} The embed's scope mode, read when unknown.
 		 * @spec openspec/changes/embedded-analytics/tasks.md#task-13
@@ -338,6 +447,20 @@ export default {
 				gridColumn: (Math.min(item.gridX, 11) + 1) + ' / span ' + width,
 				gridRow: (item.gridY + 1) + ' / span ' + item.gridHeight,
 			}
+		},
+
+		/**
+		 * Where a cell sits on the page grid: left and width as a share of the
+		 * columns, top and height in 60 px rows (REQ-KIOSK-001), the geometry
+		 * the dashboard page and its first-paint shell draw.
+		 *
+		 * @param {object} item The display item.
+		 * @return {object} The cell's custom properties.
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 */
+		pageCellStyle(item) {
+			const at = this.pageItems.find((entry) => entry.id === item.id) ?? { x: 0, y: 0, w: 1, h: 1 }
+			return { '--lp-x': at.x, '--lp-y': at.y, '--lp-w': at.w, '--lp-h': at.h }
 		},
 
 		/**
@@ -489,6 +612,96 @@ export default {
 	border: none;
 	border-top: 1px solid var(--color-border);
 	margin: 8px 0;
+}
+
+/* REQ-KIOSK-001: the dashboard page's geometry (CnDashboardGrid with 60 px
+   rows and an 8 px inset, as the first-paint shell draws it in
+   templates/index.php) and its card surface. */
+.public-dashboard-grid--page .public-share-view__grid {
+	position: relative;
+	display: block;
+	max-width: none;
+	height: calc(var(--lp-rows) * 60px);
+}
+
+.public-dashboard-grid--page .public-share-view__cell {
+	position: absolute;
+	box-sizing: border-box;
+	left: calc(var(--lp-x) * 100% / var(--lp-cols));
+	top: calc(var(--lp-y) * 60px);
+	width: calc(var(--lp-w) * 100% / var(--lp-cols));
+	height: calc(var(--lp-h) * 60px);
+	padding: 8px;
+}
+
+.public-dashboard-grid--page .public-share-view__widget {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	padding: 17px 18px;
+	border: 1px solid var(--sc-work-field, var(--color-border-dark));
+	border-radius: 12px;
+	background: var(--color-main-background);
+}
+
+.public-dashboard-grid--page .public-share-view__widget-title {
+	margin: 0 0 12px;
+	overflow: hidden;
+	font-size: 16px !important;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.public-dashboard-grid--page .public-share-view__tile {
+	box-sizing: border-box;
+	min-height: 0;
+	border-radius: 12px;
+}
+
+/* REQ-KIOSK-009: the sign-in state, calm and muted, in the card's body. */
+.public-share-view__widget-signin {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 0;
+	text-align: center;
+	color: var(--color-text-maxcontrast);
+}
+
+.public-share-view__widget-signin-icon {
+	color: var(--color-text-maxcontrast);
+}
+
+.public-share-view__widget-signin-line {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--color-main-text);
+}
+
+.public-share-view__widget-signin-hint {
+	margin: 0;
+	font-size: 14px;
+	color: var(--color-text-maxcontrast);
+}
+
+/* Below a tablet the page grid stacks its cards, as the dashboard does. */
+@media (max-width: 768px) {
+	.public-dashboard-grid--page .public-share-view__grid {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+	}
+
+	.public-dashboard-grid--page .public-share-view__cell {
+		position: static;
+		width: auto;
+		height: calc(var(--lp-h) * 60px);
+	}
 }
 
 .public-share-view__empty {

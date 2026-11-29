@@ -26,6 +26,7 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnTextWidget: { props: ['content'], template: '<div class="text">{{ content.text }}</div>' },
 	CnSegmentedControl: { template: '<div class="segmented" />' },
+	dashboardWidgetRegistry: {},
 }))
 
 const PLAYLIST_URL = '/index.php/apps/launchpad/kiosk/tok'
@@ -127,6 +128,20 @@ describe('KioskPlayerView sign-in state (REQ-KIOSK-009)', () => {
 		}
 		expect(cells[0].find('[data-testid="public-widget-signin"]').exists()).toBe(false)
 		expect(cells[0].text()).toContain('Hallo')
+		wrapper.unmount()
+	})
+
+	it('heads a card without its own title with the catalogue name the server sends', async () => {
+		const named = {
+			...VANDAAG,
+			placements: [{ id: 7, widgetId: 'activity', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4, catalogueTitle: 'Recent activity' }],
+		}
+		serve([named])
+		const wrapper = mount(KioskPlayerView, { props: { token: 'tok' } })
+		await flushPromises()
+		const cell = wrapper.find('[data-testid="public-dashboard-cell"]')
+		expect(cell.find('.public-share-view__widget-title').text()).toBe('Recent activity')
+		expect(cell.find('[data-testid="public-widget-signin"]').exists()).toBe(true)
 		wrapper.unmount()
 	})
 })

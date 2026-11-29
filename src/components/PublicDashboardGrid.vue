@@ -53,10 +53,10 @@
 				<div v-else class="public-share-view__widget">
 					<h2
 						v-if="
-							item.showTitle && item.title && item.kind !== 'divider'
+							item.showTitle && cardTitle(item) && item.kind !== 'divider'
 						"
 						class="public-share-view__widget-title">
-						{{ item.title }}
+						{{ cardTitle(item) }}
 					</h2>
 					<hr
 						v-if="item.kind === 'divider'"
@@ -136,6 +136,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { defineAsyncComponent } from 'vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import { LIST_PROP } from '../constants/propDefinitions.js'
+import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
 // The live widgets load only when a shared dashboard has one, so a public
 // page without them does not download their code (ADR-124).
@@ -449,6 +450,25 @@ export default {
 		},
 
 		/**
+		 * A card's heading: the placement's own title; on the page grid,
+		 * without one, the widget type's name as the dashboard page heads the
+		 * card (REQ-KIOSK-001, REQ-KIOSK-009: a sign-in card keeps its heading).
+		 *
+		 * @param {object} item The display item.
+		 * @return {string} The heading, or ''.
+		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
+		 */
+		cardTitle(item) {
+			// A heading or label is its own words, with no card heading above it.
+			if (item.title || !this.pageGeometry || ['header', 'label', 'divider'].includes(item.kind)) {
+				return item.title
+			}
+			const placement = this.placementOf(item)
+			// The server names the widget type from its catalogue (KioskService).
+			return placement.catalogueTitle || resolveWidgetTitle(placement, [])
+		},
+
+		/**
 		 * Where a cell sits on the page grid: left and width as a share of the
 		 * columns, top and height in 60 px rows (REQ-KIOSK-001), the geometry
 		 * the dashboard page and its first-paint shell draw.
@@ -638,24 +658,54 @@ export default {
 	flex-direction: column;
 	height: 100%;
 	overflow: hidden;
-	padding: 17px 18px;
+	padding: 0 18px 12px;
 	border: 1px solid var(--sc-work-field, var(--color-border-dark));
 	border-radius: 12px;
 	background: var(--color-main-background);
 }
 
+/* The dashboard card's header row (CnWidgetWrapper: 16px 18px 8px, a 40px
+   row, a hairline under it, the body 8px below), measured live. */
 .public-dashboard-grid--page .public-share-view__widget-title {
-	margin: 0 0 12px;
+	display: flex;
+	flex: none;
+	align-items: center;
+	min-height: 40px;
+	margin: 0 -18px 8px;
+	padding: 16px 18px 8px;
 	overflow: hidden;
+	border-bottom: 1px solid var(--sc-work-field, var(--color-border-dark));
 	font-size: 16px !important;
+	line-height: 1.2 !important;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
+/* The text widget starts at the top of the card body, as on the page. */
+.public-dashboard-grid--page .public-share-view__widget-text {
+	height: auto !important;
+	align-items: flex-start !important;
+}
+
+/* The tile as the page draws it: 16px inside its frame, small corners, a
+   64px logo over a 16px title. */
+.public-dashboard-grid--page .public-share-view__cell:has(> .public-share-view__tile) {
+	padding: 24px;
+}
+
 .public-dashboard-grid--page .public-share-view__tile {
 	box-sizing: border-box;
+	gap: 12px;
 	min-height: 0;
-	border-radius: 12px;
+	border-radius: 4px;
+	font-size: 16px;
+	line-height: 1.3;
+}
+
+.public-dashboard-grid--page .public-share-view__tile-icon {
+	width: auto;
+	max-width: 100%;
+	height: 64px;
 }
 
 /* REQ-KIOSK-009: the sign-in state, calm and muted, in the card's body. */

@@ -412,11 +412,12 @@ export default {
 	color: var(--color-main-text);
 }
 
-/* The dashboard page's content inset (the first-paint shell's 8px 20px), so
-   the header and grid sit where they sit on /apps/launchpad/{slug}. */
+/* The dashboard page's content inset, so the header and grid sit where they
+   sit on /apps/launchpad/{slug}: the grid starts 28 px from each side (the
+   page's 20 px plus the grid's own 8 px, measured live at 1920 x 1080). */
 .kiosk-player__page {
 	box-sizing: border-box;
-	padding: 8px 20px 0;
+	padding: 8px 28px 0;
 }
 
 .kiosk-player__reconnect {

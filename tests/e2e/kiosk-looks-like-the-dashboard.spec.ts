@@ -30,9 +30,9 @@ const LOGGED_OUT = { cookies: [], origins: [] }
 
 /** The widgets, in reading order: a text card for everyone, two that need a login. */
 const WIDGETS = [
-	{ widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 4, customTitle: 'Nieuws', content: { text: `Hallo kantine ${STAMP}`, contentMode: 'markdown' } },
-	{ widgetId: 'activity', gridX: 8, gridY: 0, gridWidth: 4, gridHeight: 5, customTitle: 'Mijn activiteit' },
-	{ widgetId: 'user_status', gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 4, customTitle: 'Mijn status' },
+	{ widgetId: 'text', gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 4, content: { text: `Hallo kantine ${STAMP}`, contentMode: 'markdown' } },
+	{ widgetId: 'activity', gridX: 8, gridY: 0, gridWidth: 4, gridHeight: 5 },
+	{ widgetId: 'user_status', gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 4 },
 ]
 
 type Box = { x: number; y: number; width: number; height: number }
@@ -88,9 +88,9 @@ test.afterAll(async () => {
  * @param page The page.
  * @param grid The grid's selector.
  * @param cell The widget cells' selector (carrying `data-placement-id`).
- * @return The placement ids in DOM order and their boxes.
+ * @return The placement ids in DOM order, their boxes and card headings.
  */
-async function relativeBoxes(page: Page, grid: string, cell: string): Promise<Array<{ id: string; box: Box }>> {
+async function relativeBoxes(page: Page, grid: string, cell: string): Promise<Array<{ id: string; box: Box; title: string }>> {
 	return page.evaluate(([gridSel, cellSel]) => {
 		const root = document.querySelector(gridSel)!.getBoundingClientRect()
 		return Array.from(document.querySelectorAll(cellSel)).map((el) => {
@@ -98,6 +98,7 @@ async function relativeBoxes(page: Page, grid: string, cell: string): Promise<Ar
 			return {
 				id: (el as HTMLElement).dataset.placementId ?? el.querySelector('[data-placement-id]')?.getAttribute('data-placement-id') ?? '',
 				box: { x: r.left - root.left, y: r.top - root.top, width: r.width, height: r.height },
+				title: (el.querySelector('.cn-widget-wrapper__title, .public-share-view__widget-title')?.textContent ?? '').trim(),
 			}
 		})
 	}, [grid, cell] as const)
@@ -129,11 +130,18 @@ test('the screen shows the same widgets at the same place as the dashboard page,
 
 		// The same widgets in the same order, each within 1 px of its place.
 		expect(onScreen.map((c) => c.id)).toEqual(onPage.map((c) => c.id))
-		expect(onScreen.map((c) => c.id).sort()).toEqual([...placementIds].sort())
+		// A new dashboard may hold the starter widgets too; ours are among them.
+		for (const id of placementIds) {
+			expect(onScreen.map((c) => c.id), `placement ${id} on the screen`).toContain(id)
+		}
 		for (const [i, cell] of onScreen.entries()) {
 			const expected = onPage[i].box
 			for (const side of ['x', 'y', 'width', 'height'] as const) {
 				expect(Math.abs(cell.box[side] - expected[side]), `placement ${cell.id} ${side}`).toBeLessThanOrEqual(1)
+			}
+			// Every card headed on the page is headed on the screen too.
+			if (onPage[i].title !== '') {
+				expect(cell.title, `placement ${cell.id} heading`).not.toBe('')
 			}
 		}
 	} finally {
@@ -149,18 +157,15 @@ test('a widget that needs a login keeps its card and heading and shows its sign-
 	try {
 		const page = await screen.newPage()
 		await page.goto(`${APP}/kiosk/${token}`)
-		const cells = page.getByTestId('public-dashboard-cell')
-		await expect(cells).toHaveCount(3, { timeout: 30_000 })
-
-		await expect(cells.nth(0)).toContainText(`Hallo kantine ${STAMP}`)
-		await expect(cells.nth(0).getByTestId('public-widget-signin')).toHaveCount(0)
-		for (const [index, title] of [[1, 'Mijn activiteit'], [2, 'Mijn status']] as const) {
-			const cell = cells.nth(index)
-			await expect(cell.locator('.public-share-view__widget-title')).toHaveText(title)
-			const state = cell.getByTestId('public-widget-signin')
+		const cell = (index: number) => page.locator(`[data-testid="public-dashboard-cell"][data-placement-id="${placementIds[index]}"]`)
+		await expect(cell(0)).toContainText(`Hallo kantine ${STAMP}`, { timeout: 30_000 })
+		await expect(cell(0).getByTestId('public-widget-signin')).toHaveCount(0)
+		for (const index of [1, 2]) {
+			await expect(cell(index).locator('.public-share-view__widget-title')).toHaveText(/\S/)
+			const state = cell(index).getByTestId('public-widget-signin')
 			await expect(state).toBeVisible()
 			await expect(state).toContainText(/Meld je aan om dit te zien|Sign in to see this/)
-			await expect(cell.locator('button, form, input')).toHaveCount(0)
+			await expect(cell(index).locator('button, form, input')).toHaveCount(0)
 		}
 	} finally {
 		await screen.close()

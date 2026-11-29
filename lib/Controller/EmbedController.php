@@ -133,7 +133,7 @@ class EmbedController extends Controller {
 			return new JSONResponse(data: ['error' => 'not_found', 'message' => 'The embedded resource no longer exists'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$response = new JSONResponse(data: $payload);
+		$response = new JSONResponse(data: $this->renderer->inReaderLanguage(payload: $payload, language: (string)$this->request->getParam('lang', '')));
 		$this->limitHeaders(response: $response, verdict: $verdict);
 		$this->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_OK);
 
@@ -241,5 +241,4 @@ class EmbedController extends Controller {
 			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000))
 		);
 	}//end record()
-
 }//end class

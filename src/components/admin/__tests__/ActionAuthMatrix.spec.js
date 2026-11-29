@@ -71,6 +71,15 @@ async function mountWith(payload) {
 	return wrapper
 }
 
+describe('ActionAuthMatrix group names', () => {
+	it('heads a column with the group\'s display name, its id when unknown (REQ-ADM-037)', () => {
+		const ctx = { t: (_app, key) => key, knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }] }
+		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, 'kcc')).toBe('Klantcontactcentrum')
+		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, 'ict')).toBe('ict')
+		expect(ActionAuthMatrix.methods.groupLabel.call(ctx, '@all')).toBe('All logged-in users')
+	})
+})
+
 describe('ActionAuthMatrix', () => {
 	const payload = {
 		actions: ['dashboard.list', 'analytics.instance-summary'],

@@ -130,6 +130,14 @@ describe('TemplatesPage list', () => {
 	})
 })
 
+describe('TemplatesPage target names', () => {
+	it('lists a template\'s target groups by display name, the id when unknown (REQ-ADM-037)', () => {
+		const ctx = { knownGroups: [{ id: 'kcc', displayName: 'Klantcontactcentrum' }] }
+		expect(TemplatesPage.methods.formatTargetGroups.call(ctx, ['kcc', 'ict'])).toBe('Klantcontactcentrum, ict')
+		expect(TemplatesPage.methods.formatTargetGroups.call(ctx, [])).toBe('All users')
+	})
+})
+
 describe('TemplatesPage editor', () => {
 	it('opens an empty editor from Create template', async () => {
 		const wrapper = await mountPage()

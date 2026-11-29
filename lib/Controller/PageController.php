@@ -245,6 +245,8 @@ class PageController extends Controller {
 			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening),
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
+			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
+			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
 			// The kiosk view shows no install offer, so the shell leaves its box out.
 			'kiosk'       => $this->request->getParam(key: 'kiosk') === '1',

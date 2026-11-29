@@ -21,18 +21,11 @@
 		data-testid="dashboard-config-dialog"
 		@closing="$emit('close')"
 		@update:open="onOpenChange">
-		<div class="dashboard-config">
-			<!-- Tab strip (dashboard-sharing spec). Sharing is no longer a
-			     free-floating field set in the modal body — it lives in its
-			     own Sharing tab. Tabs are hidden in create mode (nothing to
-			     share / pin until the dashboard exists). Markup + styling
-			     follow the fleet tablist pattern (nc-vue CnTabbedFormDialog /
-			     NC sidebar tabs): justified tabs, icon + label, active
-			     primary underline. -->
-			<!-- cn-look-board keeps the theme's button rules off the tabs,
-			     which are drawn as words on an underline, not as buttons. -->
+		<!-- The tab strip sits in the dialog's head, so it stays put with the
+		     title while the body scrolls (CnDialog `tabs` slot). Hidden in
+		     create mode: nothing to share until the dashboard exists. -->
+		<template v-if="!isCreate" #tabs>
 			<ul
-				v-if="!isCreate"
 				class="dashboard-config__tabs cn-look-board"
 				role="tablist"
 				data-test="config-tabs">
@@ -64,7 +57,8 @@
 					</button>
 				</li>
 			</ul>
-
+		</template>
+		<div class="dashboard-config">
 			<div
 				v-show="isCreate || currentTab === 'general'"
 				id="config-panel-general"
@@ -122,14 +116,12 @@
 						<NcTextField
 							:modelValue="form.slug"
 							:label="t('launchpad', 'Web address name')"
-							:helperText="
-								t(
-									'launchpad',
-									'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.',
-								)
-							"
+							aria-describedby="dashboard-config-slug-hint"
 							data-testid="dashboard-slug-input"
 							@update:modelValue="form.slug = $event" />
+						<span id="dashboard-config-slug-hint" class="dashboard-config__hint" data-testid="dashboard-slug-hint">
+							{{ t('launchpad', 'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.') }}
+						</span>
 					</div>
 					<!-- launcher-tile-open-behaviour D2: how a tile without its
 					     own choice opens on this dashboard. -->
@@ -153,7 +145,6 @@
 							trackBy="id"
 							multiple
 							keepOpen
-							:placeholder="t('launchpad', 'None')"
 							data-testid="dashboard-hierarchies-select" />
 						<span class="dashboard-config__hint">
 							{{ t('launchpad', 'A click on an area in one widget filters the other widgets, and a click on a smaller area also selects the area it belongs to.') }}
@@ -187,14 +178,16 @@
 						:modelValue="form.isDefault"
 						type="switch"
 						@update:modelValue="form.isDefault = $event">
-						<strong>{{ t('launchpad', 'Default dashboard') }}</strong>
-						<span class="dashboard-config__hint">
-							{{
-								t(
-									'launchpad',
-									'Open this dashboard automatically when visiting LaunchPad.',
-								)
-							}}
+						<span class="dashboard-config__switch-text">
+							<strong>{{ t('launchpad', 'Default dashboard') }}</strong>
+							<span class="dashboard-config__hint">
+								{{
+									t(
+										'launchpad',
+										'Open this dashboard automatically when visiting LaunchPad.',
+									)
+								}}
+							</span>
 						</span>
 					</NcCheckboxRadioSwitch>
 				</div>
@@ -1848,8 +1841,9 @@ export default {
 	justify-content: flex-start;
 	gap: 4px;
 	list-style: none;
-	/* Against the dialog's 20px gap: 12px under the title, 16px over the panel. */
-	margin: -8px 0 -4px;
+	/* In the dialog's head: 12px under the title; the head's margin and the
+	   body's gap keep the panel clear of the strip. */
+	margin: 12px 0 0;
 	padding: 0;
 	border-bottom: 1px solid var(--color-border);
 }
@@ -2034,6 +2028,13 @@ export default {
 	margin: 0;
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* The switch's label over its hint, as board LpDashboardInstellingen stacks them. */
+.dashboard-config__switch-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
 }
 
 .dashboard-config__hint--dirty {

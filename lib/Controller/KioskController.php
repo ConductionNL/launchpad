@@ -36,6 +36,7 @@ use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareContext;
 use OCA\LaunchPad\Service\PublicShareService;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -72,6 +73,7 @@ class KioskController extends Controller {
 	 * @param PublicShareContext $shareContext Request-scoped read-only bearer marker.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param string|null $userId Authenticated user ID (null on public route).
+	 * @param ReaderTexts|null $readerTexts Resolves the widget texts to the screen's `?lang=`, else the primary (REQ-WTL-003).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -79,6 +81,7 @@ class KioskController extends Controller {
 		private readonly PublicShareContext $shareContext,
 		private readonly LoggerInterface $logger,
 		private readonly ?string $userId,
+		private readonly ?ReaderTexts $readerTexts = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -257,6 +260,10 @@ class KioskController extends Controller {
 
 		try {
 			$result = $this->kioskService->renderPlaylist(token: $token);
+			$result['entries'] = array_map(
+				fn (array $entry): array => $this->inScreenLanguage(entry: $entry),
+				$result['entries']
+			);
 
 			// Mark the request as a read-only bearer so any mutation service
 			// touched during render-payload hydration trips
@@ -302,7 +309,7 @@ class KioskController extends Controller {
 	#[BruteForceProtection(action: PublicShareService::ACTION_SHARE_ACCESS)]
 	public function renderEntry(string $token, string $uuid): DataResponse {
 		try {
-			$entry = $this->kioskService->renderEntry(token: $token, dashboardUuid: $uuid);
+			$entry = $this->inScreenLanguage(entry: $this->kioskService->renderEntry(token: $token, dashboardUuid: $uuid));
 			$this->shareContext->markBearer(token: $token);
 
 			return new DataResponse(data: $entry);
@@ -431,4 +438,27 @@ class KioskController extends Controller {
 			);
 		}//end try
 	}//end respond()
+
+	/**
+	 * One playlist entry in the screen's language: `?lang=` on the kiosk
+	 * link, else the dashboard's primary language (REQ-WTL-003).
+	 *
+	 * @param array<string, mixed> $entry The entry payload.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	private function inScreenLanguage(array $entry): array {
+		$dashboardId = (int)($entry['dashboard']['id'] ?? 0);
+		if ($this->readerTexts === null || $dashboardId === 0) {
+			return $entry;
+		}
+
+		return $this->readerTexts->resolvePayload(
+			payload: $entry,
+			dashboardId: $dashboardId,
+			requested: (string)$this->request->getParam(key: 'lang', default: '')
+		);
+	}//end inScreenLanguage()
 }//end class

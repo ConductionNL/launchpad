@@ -235,6 +235,10 @@ export default {
 		ShippedTemplateUpdateDialog,
 	},
 
+	inject: {
+		knownGroups: { from: 'allGroups', default: () => [] },
+	},
+
 	data() {
 		return {
 			templates: [],
@@ -473,12 +477,16 @@ export default {
 		 * @return {string} Comma-joined names, or the localised "All users"
 		 *   label when the template is unscoped.
 		 * @spec openspec/specs/admin-templates/spec.md
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		formatTargetGroups(groups) {
 			if (!groups || groups.length === 0) {
 				return t('launchpad', 'All users')
 			}
-			return groups.join(', ')
+			const known = Array.isArray(this.knownGroups) ? this.knownGroups : []
+			return groups
+				.map((id) => known.find((entry) => entry?.id === id)?.displayName || id)
+				.join(', ')
 		},
 	},
 }

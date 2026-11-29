@@ -5,7 +5,7 @@
 
 <template>
 	<div class="sharing-policy" data-test="dashboard-sharing-policy">
-		<h3>{{ t('launchpad', 'Organisation sharing defaults') }}</h3>
+		<h3>{{ t('launchpad', 'Who may share, and with whom') }}</h3>
 		<p class="sharing-policy__hint">
 			{{
 				t(

@@ -1,6 +1,13 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Order of groups" : "Volgorde van groepen",
+    "Dashboard register" : "Dashboardregister",
+    "Views per dashboard" : "Weergaven per dashboard",
+    "Who may share, and with whom" : "Wie mag delen, en met wie",
+    "Export and import" : "Exporteren en importeren",
+    "Bulk actions" : "Bulkbewerkingen",
+    "Legacy Nextcloud widgets" : "Oude Nextcloud-widgets",
     "Apply to everyone, unless a role says otherwise." : "Gelden voor iedereen, tenzij een rol iets anders zegt.",
     "Off: everyone works from the dashboards the administration prepares. Existing personal dashboards remain visible and editable." : "Uit: iedereen werkt vanuit de dashboards die beheer klaarzet. Bestaande persoonlijke dashboards blijven zichtbaar en bewerkbaar.",
     "Launchpad as default app" : "Launchpad als standaardapp",

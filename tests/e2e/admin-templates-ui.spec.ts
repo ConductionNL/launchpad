@@ -180,7 +180,7 @@ test.describe('the Templates page (REQ-TMPL-011)', () => {
 			await expect(
 				page
 					.locator('[data-test="templates-page"]')
-					.getByRole('heading', { name: 'Dashboard templates' }),
+					.getByRole('heading', { name: 'Templates', exact: true }),
 			).toBeVisible()
 
 			const rowA = templateRow(page, a.name)

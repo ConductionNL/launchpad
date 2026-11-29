@@ -6,7 +6,7 @@
 <template>
 	<div class="templates-page" data-test="templates-page">
 		<div class="launchpad-admin__section-header">
-			<h3>{{ t('launchpad', 'Dashboard templates') }}</h3>
+			<h3>{{ t('launchpad', 'Templates') }}</h3>
 			<NcButton
 				variant="primary"
 				data-testid="admin-create-template"

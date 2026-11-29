@@ -30,6 +30,7 @@
 			:configuredVersion="appVersion"
 			:isUpToDate="true"
 			inlineUpToDate
+			compact
 			:showAppName="false"
 			:sectionColumns="1"
 			:showReimport="false"
@@ -39,7 +40,16 @@
 			tabQueryKey=""
 			lazyTabs
 			@tabChange="onTabChange">
-			<!-- REQ-ADM-032: the version card's own actions. -->
+			<!-- Board LpBeheerAlgemeen draws the Nextcloud version among the facts. -->
+			<template v-if="nextcloudVersion" #version-items>
+				<div class="cn-version-info__item" data-testid="admin-version-nextcloud">
+					<span class="cn-version-info__label">{{ t('launchpad', 'Nextcloud') }}</span>
+					<span class="cn-version-info__value">{{ nextcloudVersion }}</span>
+				</div>
+			</template>
+			<!-- REQ-ADM-032: the version card's own actions: Restart setup, the
+			     admin tour and the documentation, with what a restart does
+			     under them (board LpBeheerAlgemeen). -->
 			<template #actions>
 				<NcButton
 					variant="secondary"
@@ -52,8 +62,19 @@
 					variant="secondary"
 					data-testid="admin-version-tour"
 					@click="startAdminTour">
-					{{ t('launchpad', 'Tour') }}
+					{{ t('launchpad', 'Admin tour') }}
 				</NcButton>
+				<NcButton
+					variant="secondary"
+					href="https://launchpad.conduction.nl/docs/intro"
+					target="_blank"
+					rel="noopener noreferrer"
+					data-testid="admin-version-documentation">
+					{{ t('launchpad', 'Documentation') }}
+				</NcButton>
+				<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
+					{{ t('launchpad', 'Restart setup walks through five steps from welcome to done: groups, sample dashboards and roles. Your current dashboards stay.') }}
+				</p>
 			</template>
 			<!-- REQ-ADM-034: the Announcements tab, the one a delegated
 			     announcements manager holds. -->
@@ -644,6 +665,15 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {string} The Nextcloud version the server reports, for the
+		 *   version card's facts (board LpBeheerAlgemeen); '' when unknown.
+		 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+		 */
+		nextcloudVersion() {
+			return window.OC?.config?.versionstring ?? ''
+		},
+
 		/**
 		 * Whether the page opens on a named section: then the General cards
 		 * below the fold mount at once, so the scroll lands where it should
@@ -1275,6 +1305,14 @@ export default {
 </script>
 
 <style scoped>
+/* Under the version card's buttons, one muted line on what a restart does. */
+.launchpad-admin__restart-hint {
+	flex-basis: 100%;
+	margin: 2px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
 .launchpad-admin__hint {
 	color: var(--color-text-maxcontrast);
 	margin-bottom: 16px;

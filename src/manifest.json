@@ -100,7 +100,8 @@
       "icon": "FileReplaceOutline",
       "href": "/index.php/settings/admin/launchpad#templates",
       "section": "settings",
-      "permission": "admin"
+      "permission": "admin",
+      "order": 93
     },
     {
       "id": "FlowsMenu",

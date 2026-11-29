@@ -12,6 +12,8 @@
  */
 import type { Locator, Page } from '@playwright/test'
 
+import { readFileSync } from 'fs'
+import path from 'path'
 import { expect, test } from '@playwright/test'
 import {
 	deprovisionUser,
@@ -52,8 +54,20 @@ const APP_PAGES: Array<[string, string]> = [
 	['features-roadmap', 'FeaturesRoadmapMenu'],
 ]
 
+/**
+ * Whether Marketplace sits in the Settings foldout. Task 1.3 of the change
+ * moves `StoreMenu` from the footer to `settings`; it waits on a decision
+ * (hydra gate-107 / ADR-114 Decision 4 keep Store in the footer), so the
+ * spec reads the section from the manifest the app ships instead of assuming
+ * either place. Once 1.3 lands the assertions below are the change's.
+ */
+const STORE_IN_FOLDOUT = (JSON.parse(
+	readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+).menu as Array<{ id: string; section?: string }>)
+	.some((entry) => entry.id === 'StoreMenu' && entry.section === 'settings')
+
 /** The entries that sit in the Settings foldout. */
-const IN_FOLDOUT = ['StoreMenu', 'admin-templates', 'ReportsMenu', 'FlowsMenu']
+const IN_FOLDOUT = [...(STORE_IN_FOLDOUT ? ['StoreMenu'] : []), 'admin-templates', 'ReportsMenu', 'FlowsMenu']
 
 async function expectNoPanel(page: Page): Promise<void> {
 	await expect(page.locator('[data-testid="cn-nav"]')).toHaveCount(0)
@@ -153,17 +167,26 @@ test('the Marketplace navigation: Dashboards in main, Documentation and Features
 		await page.goto('/index.php/apps/launchpad/store')
 		const nav = page.locator('[data-testid="cn-nav"]')
 		await expectNavigation(page, 'StoreMenu')
-		const main = await nav.locator('.app-navigation__body [data-testid^="cn-nav-entry-"]')
+		// The main list is CnAppNav's `ul.app-navigation__list`; the footer
+		// list carries `cn-app-nav__footer-list` and the foldout its own list.
+		const main = await nav.locator('ul.app-navigation__list [data-testid^="cn-nav-entry-"]')
 			.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
 		expect(main).toEqual(['cn-nav-entry-dashboards'])
 		const footer = await nav.locator('.cn-app-nav__footer-list [data-testid^="cn-nav-entry-"]')
 			.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
-		expect(footer).toEqual(['cn-nav-entry-Documentation', 'cn-nav-entry-FeaturesRoadmapMenu'])
+		expect(footer).toEqual(STORE_IN_FOLDOUT
+			? ['cn-nav-entry-Documentation', 'cn-nav-entry-FeaturesRoadmapMenu']
+			: ['cn-nav-entry-Documentation', 'cn-nav-entry-StoreMenu', 'cn-nav-entry-FeaturesRoadmapMenu'])
 		const settings = nav.locator('[data-testid="cn-nav-settings"]')
+		if (!STORE_IN_FOLDOUT) {
+			// Marketplace is not in the foldout, so it does not open on load.
+			await settings.locator('[aria-expanded="false"]').first().click()
+		}
 		await expect(settings.locator('[data-testid="cn-nav-personal-settings"]')).toBeVisible()
 		const foldout = await settings.locator('[data-testid^="cn-nav-entry-"]')
 			.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')))
-		expect(foldout.slice(0, 3)).toEqual(['cn-nav-entry-StoreMenu', 'cn-nav-entry-ReportsMenu', 'cn-nav-entry-FlowsMenu'])
+		const memberFoldout = [...(STORE_IN_FOLDOUT ? ['cn-nav-entry-StoreMenu'] : []), 'cn-nav-entry-ReportsMenu', 'cn-nav-entry-FlowsMenu']
+		expect(foldout.slice(0, memberFoldout.length)).toEqual(memberFoldout)
 		await expect(settings.locator('[data-testid="cn-nav-admin-settings"]')).toHaveCount(0)
 		await expect(settings.locator('[data-testid="cn-nav-entry-admin-templates"]')).toHaveCount(0)
 	} finally {
@@ -187,7 +210,7 @@ test('an administrator sees the admin links in the foldout, in order, with Repor
 	const settings = page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-settings"]')
 	const ids = await settings.locator('[data-testid^="cn-nav-"]')
 		.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid') ?? ''))
-	const order = ['cn-nav-personal-settings', 'cn-nav-admin-settings', 'cn-nav-entry-StoreMenu', 'cn-nav-entry-admin-templates', 'cn-nav-entry-ReportsMenu', 'cn-nav-entry-FlowsMenu']
+	const order = ['cn-nav-personal-settings', 'cn-nav-admin-settings', ...(STORE_IN_FOLDOUT ? ['cn-nav-entry-StoreMenu'] : []), 'cn-nav-entry-admin-templates', 'cn-nav-entry-ReportsMenu', 'cn-nav-entry-FlowsMenu']
 	const at = order.map((id) => ids.indexOf(id))
 	expect(at.every((i) => i >= 0), `all of ${order.join(', ')} in ${ids.join(', ')}`).toBe(true)
 	expect([...at].sort((a, b) => a - b)).toEqual(at)

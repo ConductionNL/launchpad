@@ -22,7 +22,7 @@ vi.mock('@nextcloud/l10n', () => {
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
-		props: ['name', 'open'],
+		props: ['name', 'open', 'kicker'],
 		emits: ['update:open'],
 		template: '<div class="dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
 	},
@@ -55,8 +55,10 @@ describe('EditDraftLeaveDialog', () => {
 
 	// @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-cancel-discards-the-draft-req-edit-004
 	it('asks to discard on Cancel, with Discard and Keep editing', () => {
-		const wrapper = mount(EditDraftLeaveDialog, { props: { open: true, mode: 'cancel', count: 1 } })
+		const wrapper = mount(EditDraftLeaveDialog, { props: { open: true, mode: 'cancel', count: 1, dashboardName: 'My workplace' } })
 		expect(wrapper.find('h2').text()).toBe('Discard changes?')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('kicker')).toBe('My workplace')
+		expect(wrapper.find('[data-testid="edit-draft-note"]').text()).toBe('Discard puts the dashboard back the way it was before you started. This cannot be undone.')
 		expect(wrapper.findAll('button').map((b) => b.text())).toEqual(['Discard', 'Keep editing'])
 	})
 

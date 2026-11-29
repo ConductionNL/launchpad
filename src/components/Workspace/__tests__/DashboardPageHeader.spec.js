@@ -29,6 +29,14 @@ function mountHeader(props) {
 }
 
 describe('DashboardPageHeader', () => {
+	it('holds the actions only when the title is a widget in the grid (REQ-TTL-007)', () => {
+		const wrapper = mountHeader({ titleInGrid: true, source: 'group', permissionLevel: 'view_only' })
+		expect(wrapper.find('h1').exists()).toBe(false)
+		expect(wrapper.find('.launchpad-page-header__meta').exists()).toBe(false)
+		expect(wrapper.classes()).toContain('launchpad-page-header--actions')
+		expect(wrapper.find('.' + PAGE_HEADER_DOCK_CLASS).exists()).toBe(true)
+	})
+
 	it('shows the dashboard name as the page title and a dock slot for the menu', () => {
 		const wrapper = mountHeader({})
 		expect(wrapper.find('h1').text()).toBe('Mijn werkplek')

@@ -273,6 +273,7 @@ class DashboardService {
 	 * @param DashboardPlatform  $platform The group manager, database connection, config and l10n factory.
 	 * @param DashboardOutlets   $outlets The logger, event dispatcher, URL generator and activity emitter.
 	 * @param DashboardLimits    $limits The optional role-feature, public-share, quota and locking collaborators.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly DashboardStores $stores,
@@ -281,6 +282,7 @@ class DashboardService {
 		private readonly DashboardPlatform $platform,
 		private readonly DashboardOutlets $outlets,
 		private readonly DashboardLimits $limits = new DashboardLimits(),
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -984,6 +986,8 @@ class DashboardService {
 				menuAppIds: array_values(array_filter((array)$options['menuAppIds'], 'is_string'))
 			);
 		}
+
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 	}//end completeNewDashboard()
 
 	/**
@@ -1477,6 +1481,7 @@ class DashboardService {
 		$dashboard->setIsDefault(0);
 
 		$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 		$this->announceAudience(dashboard: $persisted);
 
 		return $persisted;
@@ -3021,6 +3026,7 @@ class DashboardService {
 				sourceDashboardId: (int)$source->getId(),
 				targetDashboardId: (int)$persisted->getId()
 			);
+			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 
 			// REQ-DASH-018 / REQ-DASH-019: also pin the active-dashboard
 			// user-pref so the resolver returns the fork on the next
@@ -3667,6 +3673,8 @@ class DashboardService {
 
 		$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
 		$this->seedDefaultWidgets(dashboardId: $persisted->getId(), seedSet: self::SEED_SET_START);
+		// The welcome banner greets on the start page, so its title describes it.
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
 		$this->announceAudience(dashboard: $persisted);
 
 		return $persisted;

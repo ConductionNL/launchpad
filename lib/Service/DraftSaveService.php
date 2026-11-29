@@ -166,7 +166,13 @@ class DraftSaveService {
 		}
 
 		$plan['change'] = array_filter($plan['change'], static fn (array $changes): bool => $changes !== []);
-		$plan['remove'] = array_values(array_diff(array_keys($stored), array_keys($kept)));
+		// REQ-TTL-003: a draft without the title widget keeps it.
+		$plan['remove'] = array_values(
+			array_filter(
+				array_diff(array_keys($stored), array_keys($kept)),
+				static fn (int $id): bool => $stored[$id]->isTitleWidget() === false
+			)
+		);
 		$plan['rules']  = $this->rulesPlan(placements: $draft->placements);
 
 		return $plan;

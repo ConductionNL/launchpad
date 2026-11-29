@@ -56,12 +56,14 @@ class AdminTemplateService {
 	 * @param AdminSettingsService $settingsService Admin settings reader (provides the `group_order` list).
 	 * @param IGroupManager        $groupManager Nextcloud group manager.
 	 * @param IUserManager         $userManager Nextcloud user manager.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly AdminTemplateStores $stores,
 		private readonly AdminSettingsService $settingsService,
 		private readonly IGroupManager $groupManager,
 		private readonly IUserManager $userManager,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -272,7 +274,10 @@ class AdminTemplateService {
 		$template->setCreatedAt($now);
 		$template->setUpdatedAt($now);
 
-		return $this->stores->dashboardMapper->insert(entity: $template);
+		$persisted = $this->stores->dashboardMapper->insert(entity: $template);
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+
+		return $persisted;
 	}//end createTemplate()
 
 	/**

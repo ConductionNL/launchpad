@@ -190,8 +190,9 @@
 			<!-- Every dashboard without a greeting row opens with its name and
 			     the "Meer" menu, its only action (LpWerkplek, LpIntranet). -->
 			<DashboardPageHeader
-				v-if="activeDashboard && !kiosk && !hasGroundHeader && !isEditMode"
+				v-if="activeDashboard && !kiosk && (hasTitleWidget || !hasGroundHeader) && !isEditMode"
 				:dashboard="activeDashboard"
+				:titleInGrid="hasTitleWidget"
 				:source="activeDashboardSource"
 				:isDefault="activeDashboard.uuid === defaultDashboardUuid"
 				:permissionLevel="permissionLevel"
@@ -655,6 +656,7 @@ import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
+import { isTitlePlacement, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -836,6 +838,36 @@ function viewerPlacementsOf(vm) {
 	)
 }
 
+/**
+ * Whether a placement is a greeting on the page ground (a header with
+ * `ground`), the title row of dashboards from before the title widget.
+ *
+ * @param {object} placement A placement.
+ * @return {boolean}
+ * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+ */
+function isGroundHeader(placement) {
+	return placement?.widgetId === 'header' && placement?.content?.ground === true
+}
+
+/**
+ * The viewer's placements with the title widget at the top when the
+ * dashboard reaches the page without one (REQ-TTL-002). Not in edit mode,
+ * where the draft holds what is stored, and not beside a greeting on the page
+ * ground, which still carries the title until the upgrade converts it.
+ *
+ * @param {object} vm The Views instance.
+ * @param {Array<object>} placements The viewer's placements.
+ * @return {Array<object>}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+ */
+function withViewerTitle(vm, placements) {
+	if (!vm.activeDashboard || vm.isEditMode || placements.some(isGroundHeader)) {
+		return placements
+	}
+	return withTitlePlacement(placements, vm.activeDashboard.gridColumns)
+}
+
 export default {
 	// Multi-word per vue/multi-word-component-names. This is the `name` option
 	// (devtools / findComponent), NOT the registration key — parents still
@@ -936,6 +968,14 @@ export default {
 	provide() {
 		return {
 			openGroupTileEditor: (target) => this.openGroupTileEditor(target),
+			// REQ-TTL-007: the title widget shows the open dashboard's name.
+			dashboardTitleContext: computed(() => ({
+				dashboard: this.activeDashboard,
+				source: this.activeDashboardSource,
+				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
+				permissionLevel: this.permissionLevel,
+			})),
+
 			// REQ-WDG-050: the edit menu of a widget inside a well or tabs widget.
 			launchpadChildActions: {
 				embedHref: (owner, child) => this.childEmbedHref(owner, child),
@@ -1357,7 +1397,7 @@ export default {
 		 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-is-offered-only-with-dossiq-req-cases-004
 		 */
 		shownPlacements() {
-			const viewer = viewerPlacementsOf(this)
+			const viewer = withViewerTitle(this, viewerPlacementsOf(this))
 			if (this.isEditMode || !isPhoneWidth(this.viewportWidth)) {
 				return viewer
 			}
@@ -1399,9 +1439,18 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-start-page-board-sync/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-greets-the-reader
 		 */
 		hasGroundHeader() {
-			return this.shownPlacements.some(
-				(p) => p?.widgetId === 'header' && p?.content?.ground === true,
-			)
+			return this.shownPlacements.some(isGroundHeader)
+		},
+
+		/**
+		 * Whether the title is a widget in the grid (REQ-TTL-007): the row
+		 * above the grid then holds the page's actions only.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
+		 */
+		hasTitleWidget() {
+			return this.shownPlacements.some(isTitlePlacement)
 		},
 
 		/**
@@ -4070,15 +4119,17 @@ export default {
 		},
 
 		/**
-		 * Whether the user may remove a placement: not a compulsory widget
-		 * on a dashboard the user holds with less than full permission.
+		 * Whether the user may remove a placement: not the title widget,
+		 * which no one removes (REQ-TTL-003), and not a compulsory widget on a
+		 * dashboard the user holds with less than full permission.
 		 *
 		 * @param {object|null} placement The placement.
 		 * @return {boolean} True when it may be removed.
 		 * @spec openspec/specs/permissions/spec.md
+		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
 		 */
 		isRemovablePlacement(placement) {
-			return !(
+			return !isTitlePlacement(placement) && !(
 				Number(placement?.isCompulsory) === 1
 				&& this.permissionLevel !== 'full'
 			)

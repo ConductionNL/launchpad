@@ -69,11 +69,12 @@ describe('widgetRegistry completeness (REQ-WDG-023)', () => {
 	})
 
 	it('listWidgetTypes() MUST surface every EXPECTED_TYPES entry with non-null form + renderer', async () => {
-		const { widgetRegistry, listWidgetTypes, RETIRED_TYPES } =
+		const { widgetRegistry, listWidgetTypes, RETIRED_TYPES, COMPULSORY_TYPES } =
 			await import('../widgetRegistry.js')
 		// A retired type (REQ-APPTILE-001: `app-tile`) still renders, so it
-		// stays registered, but the picker no longer offers it.
-		const surfaced = [...listWidgetTypes(), ...RETIRED_TYPES]
+		// stays registered, but the picker no longer offers it; nor does it
+		// offer the title, which every dashboard has (REQ-TTL-002).
+		const surfaced = [...listWidgetTypes(), ...RETIRED_TYPES, ...COMPULSORY_TYPES]
 
 		for (const type of EXPECTED_TYPES) {
 			const entry = widgetRegistry[type]

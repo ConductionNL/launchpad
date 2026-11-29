@@ -131,6 +131,7 @@ class DashboardVersionService {
 	 * @param ICacheFactory   $cacheFactory NC cache factory supplying the debounce backing store.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param SnapshotChangeDescriber $changeDescriber Writes the "What changed" note of automatic snapshots.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly VersionStores $stores,
@@ -138,6 +139,7 @@ class DashboardVersionService {
 		private readonly ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -608,7 +610,11 @@ class DashboardVersionService {
 				$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
 				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
 
-				return $this->applyVersion(dashboard: $dashboard, target: $target);
+				$restored = $this->applyVersion(dashboard: $dashboard, target: $target);
+				// REQ-TTL-002: a version from before the title widget gets one.
+				$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+
+				return $restored;
 			}
 		);
 

@@ -520,7 +520,7 @@ import TileLaunchSettings from './TileLaunchSettings.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
-import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen } from '../../utils/adminWalkthrough.js'
+import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
 import { logger } from '../../utils/logger.js'
 
 // Only General shows on arrival: every other tab (lazyTabs mounts a tab's
@@ -1032,6 +1032,7 @@ export default {
 				this.showTab('general')
 			}
 			this.$nextTick(() => {
+				restartAdminTour(this.adminTour)
 				this.adminTourMounted = true
 			})
 		},

@@ -1,14 +1,9 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <template>
 	<div class="launchpad-admin__section">
-		<h3>{{ t('launchpad', 'Role-based default layouts') }}</h3>
+		<h2>{{ t('launchpad', 'Starting layout per role') }}</h2>
 		<p class="launchpad-admin__hint">
-			{{
-				t(
-					'launchpad',
-					"Define the default grid positions for each group's widgets. New users whose group has no admin template will receive these positions as their starting layout.",
-				)
-			}}
+			{{ t('launchpad', 'New dashboards of someone with this role start with this layout.') }}
 		</p>
 
 		<div v-if="store.error" class="launchpad-admin__error" role="alert">
@@ -29,64 +24,95 @@
 			</template>
 		</NcEmptyContent>
 
-		<div v-else class="launchpad-admin__role-list">
-			<div
-				v-for="row in store.layoutDefaults"
-				:key="row.id"
-				class="launchpad-admin__role-row">
-				<div class="launchpad-admin__role-meta">
-					<strong>{{ row.name }}</strong>
-					<span class="launchpad-admin__role-group"
-						>{{ row.groupId }} / {{ row.widgetId }}</span
-					>
-				</div>
-				<div class="launchpad-admin__role-widgets">
-					<span class="launchpad-admin__chip">
-						{{
-							t('launchpad', '{x},{y} {w}×{h}', {
-								x: row.gridX,
-								y: row.gridY,
-								w: row.gridWidth,
-								h: row.gridHeight,
-							})
-						}}
+		<ul v-else class="launchpad-admin__layout-roles">
+			<li
+				v-for="role in roles"
+				:key="role.groupId"
+				class="launchpad-admin__layout-role"
+				data-testid="admin-layout-role">
+				<div class="launchpad-admin__layout-role-line">
+					<span class="launchpad-admin__layout-role-meta">
+						<span class="launchpad-admin__layout-role-name">{{ role.groupId }}</span>
+						<span class="launchpad-admin__layout-role-summary">{{ layoutSummary(role) }}</span>
 					</span>
-					<span
-						v-if="row.isCompulsory"
-						class="launchpad-admin__chip launchpad-admin__chip--compulsory">
-						{{ t('launchpad', 'Compulsory') }}
-					</span>
-				</div>
-				<div class="launchpad-admin__role-actions">
 					<NcButton
-						variant="tertiary"
-						:aria-label="t('launchpad', 'Edit')"
-						@click="openEdit(row)">
-						<template #icon>
-							<Pencil :size="20" />
-						</template>
-					</NcButton>
-					<NcButton
-						variant="tertiary"
-						:aria-label="t('launchpad', 'Delete')"
-						@click="openDeleteDialog(row)">
-						<template #icon>
-							<Delete :size="20" />
-						</template>
+						variant="secondary"
+						:aria-expanded="expandedRole === role.groupId ? 'true' : 'false'"
+						data-testid="admin-layout-role-edit"
+						@click="toggleRole(role.groupId)">
+						{{ t('launchpad', 'Edit') }}
 					</NcButton>
 				</div>
-			</div>
-		</div>
+				<div v-if="expandedRole === role.groupId" class="launchpad-admin__role-list">
+					<div
+						v-for="row in role.rows"
+						:key="row.id"
+						class="launchpad-admin__role-row">
+						<div class="launchpad-admin__role-meta">
+							<strong>{{ row.name }}</strong>
+							<span class="launchpad-admin__role-group"
+								>{{ row.groupId }} / {{ row.widgetId }}</span
+							>
+						</div>
+						<div class="launchpad-admin__role-widgets">
+							<span class="launchpad-admin__chip">
+								{{
+									t('launchpad', '{x},{y} {w}×{h}', {
+										x: row.gridX,
+										y: row.gridY,
+										w: row.gridWidth,
+										h: row.gridHeight,
+									})
+								}}
+							</span>
+							<span
+								v-if="row.isCompulsory"
+								class="launchpad-admin__chip launchpad-admin__chip--compulsory">
+								{{ t('launchpad', 'Compulsory') }}
+							</span>
+						</div>
+						<div class="launchpad-admin__role-actions">
+							<NcButton
+								variant="tertiary"
+								:aria-label="t('launchpad', 'Edit')"
+								@click="openEdit(row)">
+								<template #icon>
+									<Pencil :size="20" />
+								</template>
+							</NcButton>
+							<NcButton
+								variant="tertiary"
+								:aria-label="t('launchpad', 'Delete')"
+								@click="openDeleteDialog(row)">
+								<template #icon>
+									<Delete :size="20" />
+								</template>
+							</NcButton>
+						</div>
+					</div>
+					<div>
+						<NcButton variant="tertiary" @click="openCreate(role.groupId)">
+							<template #icon>
+								<Plus :size="20" />
+							</template>
+							{{ t('launchpad', 'Add widget position') }}
+						</NcButton>
+					</div>
+				</div>
+			</li>
+		</ul>
 
-		<NcButton
-			variant="primary"
-			data-testid="admin-add-layout-default"
-			@click="openCreate">
-			<template #icon>
-				<Plus :size="20" />
-			</template>
-			{{ t('launchpad', 'Add layout default') }}
-		</NcButton>
+		<div class="launchpad-admin__section-actions">
+			<NcButton
+				variant="secondary"
+				data-testid="admin-add-layout-default"
+				@click="openCreate()">
+				<template #icon>
+					<Plus :size="20" />
+				</template>
+				{{ t('launchpad', 'Add starting layout') }}
+			</NcButton>
+		</div>
 
 		<!-- Editor dialog (extracted per ADR-004 modal-isolation) -->
 		<RoleLayoutDefaultEditorDialog
@@ -113,7 +139,7 @@
 
 <script>
 import { CnConfirmDialog, NcButton, NcEmptyContent } from '@conduction/nextcloud-vue'
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
@@ -148,10 +174,31 @@ export default {
 			showDeleteDialog: false,
 			editorRow: this.emptyRow(),
 			deleteTarget: null,
+			expandedRole: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * The layout defaults grouped per role (Nextcloud group), in the
+		 * order the groups first appear: one line per role on board
+		 * LpBeheerRollen ('Starting layout per role').
+		 *
+		 * @return {Array<{groupId: string, rows: object[]}>} One entry per group.
+		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-008-admin-crud-for-role-layout-defaults
+		 */
+		roles() {
+			const byGroup = new Map()
+			for (const row of this.store.layoutDefaults) {
+				const key = row.groupId ?? ''
+				if (!byGroup.has(key)) {
+					byGroup.set(key, [])
+				}
+				byGroup.get(key).push(row)
+			}
+			return [...byGroup.entries()].map(([groupId, rows]) => ({ groupId, rows }))
+		},
+
 		/**
 		 * The question in the delete confirmation.
 		 *
@@ -197,10 +244,36 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/role-based-content/tasks.md#task-6 */
-		openCreate() {
-			this.editorRow = this.emptyRow()
+		/**
+		 * Open the editor on a blank row, for a role when one is given.
+		 *
+		 * @param {string} groupId The role's group, empty for a new role.
+		 * @spec openspec/changes/role-based-content/tasks.md#task-6
+		 */
+		openCreate(groupId = '') {
+			this.editorRow = { ...this.emptyRow(), groupId }
 			this.showEditor = true
+		},
+
+		/**
+		 * The line under a role's name: its layout's widget count.
+		 *
+		 * @param {{rows: object[]}} role The grouped role.
+		 * @return {string} The translated summary.
+		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-008-admin-crud-for-role-layout-defaults
+		 */
+		layoutSummary(role) {
+			return n('launchpad', 'Custom layout · %n widget', 'Custom layout · %n widgets', role.rows.length)
+		},
+
+		/**
+		 * Open or close a role's widget positions (the role line's Edit).
+		 *
+		 * @param {string} groupId The role's group.
+		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-008-admin-crud-for-role-layout-defaults
+		 */
+		toggleRole(groupId) {
+			this.expandedRole = this.expandedRole === groupId ? null : groupId
 		},
 
 		/**

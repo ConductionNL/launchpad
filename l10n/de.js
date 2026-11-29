@@ -1975,6 +1975,8 @@ OC.L10N.register(
     "Search results" : "Suchergebnisse",
     "{app}, outage since {time}" : "{app}, Störung seit {time}",
     "Own colour" : "Eigene Farbe",
+    "Own tile colour" : "Eigene Kachelfarbe",
+    "Own text colour" : "Eigene Textfarbe",
     "Primary, dark" : "Primär, dunkel",
     "Accent" : "Akzent",
     "Accent, dark" : "Akzent, dunkel",

@@ -53,6 +53,7 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: { ...stubs.dialog, name: 'CnDialog' },
 	NcDialog: stubs.dialog,
 	NcButton: stubs.button,
 	NcTextField: stubs.textField,

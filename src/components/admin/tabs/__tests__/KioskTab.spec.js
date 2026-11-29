@@ -28,6 +28,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		emits: ['click'],
 		template: '<button @click="$emit(\'click\')"><slot /></button>',
 	},
+	CnDialog: { name: 'CnDialog', template: '<div />' },
 	NcDialog: { name: 'NcDialog', template: '<div />' },
 	CnConfirmDialog: {
 		name: 'CnConfirmDialog',

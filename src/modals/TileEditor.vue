@@ -264,26 +264,6 @@
 								data-testid="tile-icon-source"
 								@update:modelValue="iconSourceChoice = $event" />
 							<div class="tile-editor__icon-row">
-								<div
-									class="tile-preview"
-									:style="{
-										background: previewBackground,
-										color: textCss,
-									}">
-									<img
-										v-if="isUrlIcon"
-										class="tile-preview__icon"
-										:src="displayIcon"
-										alt="" />
-									<svg
-										v-else
-										class="tile-preview__icon"
-										:style="{ fill: textCss }"
-										viewBox="0 0 24 24">
-										<path :d="displayIcon" />
-									</svg>
-									<span class="tile-preview__title">{{ form.title }}</span>
-								</div>
 								<div class="tile-editor__icon-actions">
 									<NcButton
 										v-if="iconSource === 'icon'"
@@ -417,7 +397,22 @@
 								data-testid="tile-editor-preview"
 								:style="{ background: previewBackground, color: textCss }">
 								<span v-if="form.pinned" class="tile-preview__pin" aria-hidden="true">•</span>
-								<span class="tile-preview__glyph" aria-hidden="true">{{ previewInitial }}</span>
+								<img
+									v-if="previewIcon === 'url'"
+									class="tile-preview__icon"
+									:src="displayIcon"
+									alt=""
+									data-testid="tile-editor-preview-icon">
+								<svg
+									v-else-if="previewIcon === 'path'"
+									class="tile-preview__icon"
+									:style="{ fill: textCss }"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									data-testid="tile-editor-preview-icon">
+									<path :d="displayIcon" />
+								</svg>
+								<span v-else class="tile-preview__glyph" aria-hidden="true">{{ previewInitial }}</span>
 								<span v-if="form.iconOnly !== true" class="tile-preview__title">{{ previewName }}</span>
 							</div>
 							<p class="tile-editor__hint-small">
@@ -452,33 +447,33 @@
 										@change="form.colourToken = swatch.token">
 									<span class="tile-editor__swatch-icon" :style="{ color: textCss }" aria-hidden="true">A</span>
 								</label>
-								<label v-if="!isAppMode" class="tile-editor__swatch-own">
-									<input
-										type="radio"
-										name="tile-colour"
-										value=""
-										:checked="form.colourToken === ''"
-										data-test="tile-editor-swatch-own"
-										@change="form.colourToken = ''">
-									{{ t('launchpad', 'Own colour') }}
-								</label>
-							</div>
-							<div v-if="form.colourToken === '' && !isAppMode" class="form-row">
-								<div class="form-row__item">
-									<NcColorPicker v-model="form.backgroundColor">
-										<NcButton
-											variant="tertiary"
-											:aria-label="t('launchpad', 'Pick background color')">
-											<template #icon>
-												<div
-													class="color-preview"
-													:style="{
-														backgroundColor: form.backgroundColor,
-													}" />
-											</template>
-											{{ t('launchpad', 'Background') }} {{ form.backgroundColor }}
-										</NcButton>
-									</NcColorPicker>
+								<div v-if="!isAppMode" class="tile-editor__own" data-testid="tile-editor-tile-own">
+									<label class="tile-editor__swatch-own">
+										<input
+											type="radio"
+											name="tile-colour"
+											value=""
+											:checked="form.colourToken === ''"
+											data-test="tile-editor-swatch-own"
+											@change="form.colourToken = ''">
+										{{ t('launchpad', 'Own colour') }}
+									</label>
+									<template v-if="form.colourToken === ''">
+										<input
+											type="color"
+											class="tile-editor__picker"
+											:value="pickerValue(form.backgroundColor)"
+											:aria-label="t('launchpad', 'Tile colour')"
+											data-testid="tile-editor-tile-picker"
+											@input="form.backgroundColor = $event.target.value">
+										<NcTextField
+											class="tile-editor__own-field"
+											:modelValue="form.backgroundColor"
+											:label="t('launchpad', 'Own tile colour')"
+											placeholder="#3669a5"
+											data-testid="tile-editor-tile-hex"
+											@update:modelValue="form.backgroundColor = $event" />
+									</template>
 								</div>
 							</div>
 						</div>
@@ -507,8 +502,41 @@
 										:aria-label="swatch.label"
 										:data-testid="'tile-editor-text-' + swatch.name"
 										@change="form.textColour = swatch.name">
-									<span class="tile-editor__swatch-icon" aria-hidden="true">A</span>
+									<span class="tile-editor__swatch-glyph" aria-hidden="true">A</span>
+									<span
+										class="tile-editor__swatch-chip"
+										:style="{ background: swatch.css }"
+										aria-hidden="true"
+										data-testid="tile-editor-text-chip" />
 								</label>
+								<div class="tile-editor__own" data-testid="tile-editor-text-own">
+									<label class="tile-editor__swatch-own">
+										<input
+											type="radio"
+											name="tile-text-colour"
+											value="own"
+											:checked="textIsOwn"
+											data-testid="tile-editor-text-own-radio"
+											@change="chooseOwnTextColour">
+										{{ t('launchpad', 'Own colour') }}
+									</label>
+									<template v-if="textIsOwn">
+										<input
+											type="color"
+											class="tile-editor__picker"
+											:value="pickerValue(ownTextColour)"
+											:aria-label="t('launchpad', 'Text colour')"
+											data-testid="tile-editor-text-picker"
+											@input="setOwnTextColour($event.target.value)">
+										<NcTextField
+											class="tile-editor__own-field"
+											:modelValue="ownTextColour"
+											:label="t('launchpad', 'Own text colour')"
+											placeholder="#ffffff"
+											data-testid="tile-editor-text-hex"
+											@update:modelValue="setOwnTextColour" />
+									</template>
+								</div>
 							</div>
 							<p
 								class="tile-editor__contrast"
@@ -581,7 +609,6 @@ import {
 	isCustomIconUrl,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcColorPicker,
 	NcModal,
 	NcSelect,
 	NcTextField,
@@ -604,7 +631,7 @@ import { DEFAULT_RDP_PORT, launchFields, LINK_PROGRAM, LINK_REMOTE, LINK_SSO } f
 import { NEW_TAB, SAME_TAB, SIDE_PANEL } from '../utils/tileLinkTarget.js'
 import { brandDefaults } from '../utils/tileMode.js'
 import { normaliseSortMode } from '../utils/tileSort.js'
-import { DEFAULT_TEXT_COLOUR, isTextColour, TEXT_COLOURS, textColourValue, textContrast } from '../utils/tileTextColour.js'
+import { DEFAULT_TEXT_COLOUR, isOwnTextColour, isTextColour, TEXT_COLOURS, textColourValue, textContrast } from '../utils/tileTextColour.js'
 
 const MIN_PING_INTERVAL = 15
 const DEFAULT_PING_INTERVAL = 60
@@ -634,8 +661,7 @@ export default {
 		NcModal,
 		NcButton,
 		NcTextField,
-		NcColorPicker,
-		NcCheckboxRadioSwitch,
+			NcCheckboxRadioSwitch,
 		NcSelect,
 		CnIconBrowser,
 		ChoiceCards,
@@ -720,6 +746,7 @@ export default {
 			// REQ-APPTILE-004: the brand whose defaults the form filled in.
 			brand: '',
 			iconBrowserOpen: false,
+			ownTextColour: '#ffffff',
 			// The icon type the editor picked; null follows the stored icon.
 			iconSourceChoice: null,
 			iconUploading: false,
@@ -810,6 +837,14 @@ export default {
 		 */
 		textCss() {
 			return textColourValue(this.form.textColour)
+		},
+
+		/**
+		 * @return {boolean} Whether the text colour is an own hex colour.
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
+		 */
+		textIsOwn() {
+			return isOwnTextColour(this.form.textColour)
 		},
 
 		/**
@@ -911,6 +946,23 @@ export default {
 		 */
 		previewInitial() {
 			return this.previewName.charAt(0).toUpperCase()
+		},
+
+		/**
+		 * How the preview draws a link tile's icon: as an image ('url'), as an
+		 * SVG path ('path'), or not at all ('') so the initial stands in.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
+		 */
+		previewIcon() {
+			if (this.isAppMode || !this.form.icon) {
+				return ''
+			}
+			if (this.isUrlIcon) {
+				return 'url'
+			}
+			return /^[Mm][\d\s.,-]/.test(String(this.displayIcon || '')) ? 'path' : ''
 		},
 
 		/**
@@ -1267,6 +1319,7 @@ export default {
 						pinned: newTile.pinned === true,
 						showCount: newTile.showCount !== false,
 					}
+					this.ownTextColour = isOwnTextColour(newTile.textColour) ? newTile.textColour : '#ffffff'
 				} else {
 					this.resetForm()
 					// REQ-WDG-045: an app the assistant proposed opens on "An app".
@@ -1317,9 +1370,50 @@ export default {
 		},
 
 		/**
+		 * Choose "Own colour" for the text: the last own colour, white at first.
+		 *
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
+		 */
+		chooseOwnTextColour() {
+			this.form.textColour = isOwnTextColour(this.ownTextColour) ? this.ownTextColour : '#ffffff'
+		},
+
+		/**
+		 * Take an own text colour from its picker or field; the tile takes it
+		 * once it is a hex colour.
+		 *
+		 * @param {string} value The colour as typed or picked.
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
+		 */
+		setOwnTextColour(value) {
+			this.ownTextColour = String(value ?? '').trim()
+			if (isOwnTextColour(this.ownTextColour)) {
+				this.form.textColour = this.ownTextColour
+			}
+		},
+
+		/**
+		 * A colour as the colour picker takes it: `#rrggbb`.
+		 *
+		 * @param {string} value A hex colour.
+		 * @return {string} The six-digit hex, or black when it is not one.
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
+		 */
+		pickerValue(value) {
+			const text = String(value || '').trim().toLowerCase()
+			if (/^#[0-9a-f]{6}$/.test(text)) {
+				return text
+			}
+			if (/^#[0-9a-f]{3}$/.test(text)) {
+				return '#' + text.slice(1).split('').map((digit) => digit + digit).join('')
+			}
+			return '#000000'
+		},
+
+		/**
 		 * The name of a tile or text colour.
 		 *
-		 * @param {string} name The token, white or black.
+		 * @param {string} name The token, white, black or an own hex colour.
 		 * @return {string}
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-text-colour-is-the-tiles-own-and-is-checked-for-contrast-req-apptile-005
 		 */
@@ -1389,6 +1483,7 @@ export default {
 
 		/** @spec openspec/specs/tiles/spec.md */
 		resetForm() {
+			this.ownTextColour = '#ffffff'
 			this.form = {
 				title: '',
 				icon: mdiLink,
@@ -1818,11 +1913,54 @@ export default {
 	cursor: pointer;
 }
 
+/* The text colour swatch: an "A" and a bar in the text colour on the tile colour. */
+.tile-editor__swatch--text {
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tile-editor__swatch-glyph {
+	font-size: 16px;
+	line-height: 1;
+}
+
+.tile-editor__swatch-chip {
+	inline-size: 18px;
+	block-size: 4px;
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.7);
+}
+
+/* "Own colour": its radio, the colour picker and the hex field on one row. */
+.tile-editor__own {
+	display: flex;
+	flex: 1 0 100%;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 44px;
+}
+
 .tile-editor__swatch-own {
 	display: inline-flex;
+	flex: 0 0 auto;
 	gap: 6px;
 	align-items: center;
-	margin-inline-start: 8px;
+}
+
+.tile-editor__picker {
+	flex: 0 0 auto;
+	inline-size: 40px;
+	block-size: 36px;
+	padding: 2px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	cursor: pointer;
+}
+
+.tile-editor__own-field {
+	flex: 1 1 auto;
+	min-inline-size: 0;
 }
 
 .tile-preview {
@@ -1879,13 +2017,6 @@ export default {
 	margin-bottom: 4px;
 	font-weight: 600;
 	font-size: 14px;
-}
-
-.color-preview {
-	width: 20px;
-	height: 20px;
-	border-radius: 4px;
-	border: 1px solid var(--color-border);
 }
 
 .tile-editor__actions {

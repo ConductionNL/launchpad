@@ -20,6 +20,11 @@ vi.mock('@nextcloud/l10n', () => ({
 }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open'],
+		template: '<div v-if="open"><slot /><slot name="actions" /></div>',
+	},
 	NcDialog: {
 		name: 'NcDialog',
 		props: ['name', 'open'],

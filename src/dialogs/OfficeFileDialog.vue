@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
@@ -30,11 +30,11 @@
 				{{ t('launchpad', 'Create') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextField } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { FLAG_PROP, REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
@@ -53,7 +53,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

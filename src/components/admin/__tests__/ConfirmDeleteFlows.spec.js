@@ -76,6 +76,13 @@ vi.mock('@conduction/nextcloud-vue', () => {
 			name: 'CnAdminSettingsShell',
 			template: '<div><slot /></div>',
 		},
+		CnDialog: {
+			name: 'CnDialog',
+			props: ['name', 'open'],
+			emits: ['update:open'],
+			template:
+				'<div v-if="open !== false" class="cn-dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+		},
 		NcDialog: {
 			name: 'NcDialog',
 			props: ['name', 'open'],

@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			playlist
 				? t('launchpad', 'Edit playlist')
@@ -89,11 +89,11 @@
 				{{ t('launchpad', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import {
 	LIST_PROP,
@@ -122,7 +122,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},

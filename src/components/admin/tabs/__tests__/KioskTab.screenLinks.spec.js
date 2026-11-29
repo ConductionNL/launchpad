@@ -36,6 +36,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		template: '<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)"><slot /></label>',
 	},
 	CnConfirmDialog: { name: 'CnConfirmDialog', template: '<div />' },
+	CnDialog: { name: 'CnDialog', template: '<div />' },
 	NcDialog: { name: 'NcDialog', template: '<div />' },
 	NcSelect: { name: 'NcSelect', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<div />' },

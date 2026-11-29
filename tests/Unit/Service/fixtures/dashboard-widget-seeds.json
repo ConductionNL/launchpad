@@ -9,7 +9,7 @@
             "sortOrder": 0,
             "tile": {
                 "title": "Conduction",
-                "icon": "/apps/launchpad/img/conduction-white.svg",
+                "icon": "/apps/launchpad/img/conduction-logo-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#21468B",
                 "textColor": "#ffffff",
@@ -26,7 +26,7 @@
             "sortOrder": 1,
             "tile": {
                 "title": "Sendent",
-                "icon": "/apps/launchpad/img/sendent-white.svg",
+                "icon": "/apps/launchpad/img/sendent-logo-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#141B62",
                 "textColor": "#ffffff",
@@ -71,7 +71,7 @@
             "sortOrder": 0,
             "tile": {
                 "title": "Conduction",
-                "icon": "/custom/launchpad/conduction-white.svg",
+                "icon": "/custom/launchpad/conduction-logo-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#21468B",
                 "textColor": "#ffffff",
@@ -88,7 +88,7 @@
             "sortOrder": 1,
             "tile": {
                 "title": "Sendent",
-                "icon": "/custom/launchpad/sendent-white.svg",
+                "icon": "/custom/launchpad/sendent-logo-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#141B62",
                 "textColor": "#ffffff",

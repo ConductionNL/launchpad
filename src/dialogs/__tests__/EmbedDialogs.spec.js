@@ -21,7 +21,7 @@ vi.mock('@nextcloud/l10n', () => ({
 
 const Select = { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue'], template: '<div class="select" />' }
 const stubs = {
-	NcDialog: { props: ['name', 'open'], template: '<div class="dialog"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name', 'open', 'variant', 'kicker'], template: '<div class="dialog" :data-variant="variant"><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
 	NcSelect: Select,
 	NcTextArea: { props: ['modelValue'], emits: ['update:modelValue'], template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />' },
@@ -42,6 +42,13 @@ describe('RevokeEmbedTokenDialog', () => {
 
 		expect(wrapper.emitted('confirm')).toEqual([[{ reason: 'host_decommissioned', notes: 'site offline' }]])
 	})
+
+	it('is a danger confirm in the dialog shell, with Cancel marked for the first focus (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mount(RevokeEmbedTokenDialog, { props: { open: true, name: 'Zeist WOO' }, global: { stubs } })
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('variant')).toBe('danger')
+		const cancel = wrapper.findAll('button').find((b) => b.text() === 'Cancel')
+		expect(cancel.attributes()).toHaveProperty('data-cn-dialog-cancel')
+	})
 })
 
 describe('DeleteTenantThemeDialog', () => {
@@ -51,5 +58,12 @@ describe('DeleteTenantThemeDialog', () => {
 
 		const unused = mount(DeleteTenantThemeDialog, { props: { open: true, name: 'Zeist' }, global: { stubs } })
 		expect(unused.find('[data-test="delete-theme-in-use"]').exists()).toBe(false)
+	})
+
+	it('is a danger confirm in the dialog shell, with Cancel marked for the first focus (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mount(DeleteTenantThemeDialog, { props: { open: true, name: 'Zeist' }, global: { stubs } })
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('variant')).toBe('danger')
+		const cancel = wrapper.findAll('button').find((b) => b.text() === 'Cancel')
+		expect(cancel.attributes()).toHaveProperty('data-cn-dialog-cancel')
 	})
 })

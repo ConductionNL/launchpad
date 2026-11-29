@@ -53,3 +53,25 @@ path = ["img/news-dark.svg", "img/links-dark.svg"]
 precedence = "override"
 SPDX-FileCopyrightText = "2020 Pictogrammers <https://pictogrammers.com>"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Brand logos, the brands' own files, not CC0: shipped unchanged in shape,
+# colour and proportion under each brand's usage notes. Conduction's from
+# https://identity.conduction.nl/downloads/ (hex avatar, wordmarks);
+# sendent's "Primary logo, white" and "Primary logo, dark" from
+# https://sendent.com/press-kit/ (published as PNG only, so
+# sendent-logo-white.svg carries that PNG as is).
+[[annotations]]
+path = [
+    "img/conduction-logo-white.svg",
+    "img/conduction-wordmark.svg",
+    "img/conduction-wordmark-white.svg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Conduction B.V. <info@conduction.nl>, https://identity.conduction.nl/downloads/"
+SPDX-License-Identifier = "LicenseRef-Brand-Logo"
+
+[[annotations]]
+path = ["img/sendent-logo.png", "img/sendent-logo-white.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "Sendent, https://sendent.com/press-kit/"
+SPDX-License-Identifier = "LicenseRef-Brand-Logo"

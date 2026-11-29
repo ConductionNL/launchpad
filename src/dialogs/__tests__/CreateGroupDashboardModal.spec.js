@@ -33,6 +33,10 @@ vi.mock('../../services/api.js', () => ({
 }))
 
 const stubs = {
+	CnDialog: {
+		template:
+			'<div class="nc-dialog" :data-test="$attrs[\'data-test\']"><slot /><div class="actions"><slot name="actions" /></div></div>',
+	},
 	NcDialog: {
 		template:
 			'<div class="nc-dialog" :data-test="$attrs[\'data-test\']"><slot /><div class="actions"><slot name="actions" /></div></div>',

@@ -44,47 +44,90 @@ class RestyleSeededTilesTest extends TestCase {
 	private array $statements = [];
 
 	/**
-	 * Each brand gets one UPDATE that sets the white SVG and the brand colour
-	 * and only matches a preset tile of that title still carrying the old icon.
+	 * Each old seed icon of a brand gets one UPDATE that sets the brand's own
+	 * white logo and colour and only matches a preset tile of that title still
+	 * carrying that icon.
 	 *
 	 * @return void
 	 */
-	public function testEachBrandIsRestyledOnlyWhereTheOldSeedIsLeft(): void {
+	public function testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft(): void {
 		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->once())->method('info')->with('Restyled 3 seeded brand tile(s).');
+		$output->expects($this->once())->method('info')->with('Restyled 5 seeded brand tile(s).');
 
 		$this->step(db: $this->db(changed: 1))->run($output);
 
-		$this->assertCount(expectedCount: 3, haystack: $this->statements);
-		foreach (array_keys(SeedTileBrands::BRANDS) as $index => $title) {
-			$brand = SeedTileBrands::BRANDS[$title];
-			$this->assertSame(expected: [
-				'tile_icon' => '/apps/launchpad/img/'.$brand['icon'],
-				'tile_icon_type' => 'url',
-				'tile_background_color' => $brand['backgroundColor'],
-				'tile_text_color' => '#ffffff',
-			], actual: $this->statements[$index]['set']);
-			$this->assertSame(expected: [
-				'tile_type = preset',
-				'tile_title = '.$title,
-				'tile_icon LIKE '.SeedTileBrands::LEGACY_ICONS[$title],
-			], actual: $this->statements[$index]['where']);
+		$this->assertCount(expectedCount: 5, haystack: $this->statements);
+		$index = 0;
+		foreach (SeedTileBrands::BRANDS as $title => $brand) {
+			foreach (SeedTileBrands::LEGACY_ICONS[$title] as $legacyIcon) {
+				$this->assertSame(expected: [
+					'tile_icon' => '/apps/launchpad/img/'.$brand['icon'],
+					'tile_icon_type' => 'url',
+					'tile_background_color' => $brand['backgroundColor'],
+					'tile_text_color' => '#ffffff',
+				], actual: $this->statements[$index]['set']);
+				$this->assertSame(expected: [
+					'tile_type = preset',
+					'tile_title = '.$title,
+					'tile_icon LIKE '.$legacyIcon,
+				], actual: $this->statements[$index]['where']);
+				$index++;
+			}
 		}
-	}//end testEachBrandIsRestyledOnlyWhereTheOldSeedIsLeft()
+	}//end testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft()
 
 	/**
-	 * The old Nextcloud seed is an exact CSS class, the PNG seeds match by file
-	 * name whatever web root resolved them.
+	 * The old Nextcloud seed is an exact CSS class, the old Conduction and
+	 * Sendent seeds match by file name whatever web root resolved them, and
+	 * no pattern matches the logo a tile is restyled to.
 	 *
 	 * @return void
 	 */
 	public function testTheLegacyPatternsMatchWhatOlderVersionsSeeded(): void {
-		$this->assertSame(expected: 'icon-nextcloud', actual: SeedTileBrands::LEGACY_ICONS['Nextcloud']);
-		$conduction = str_replace('%', '*', SeedTileBrands::LEGACY_ICONS['Conduction']);
-		$this->assertTrue(condition: fnmatch($conduction, '/custom_apps/launchpad/img/conduction-logo.png'));
-		$this->assertTrue(condition: fnmatch(str_replace('%', '*', SeedTileBrands::LEGACY_ICONS['Sendent']), '/apps/launchpad/img/sendent-logo.png'));
-		$this->assertFalse(condition: fnmatch(str_replace('%', '*', SeedTileBrands::LEGACY_ICONS['Sendent']), '/apps/launchpad/img/sendent-white.svg'));
+		$this->assertSame(expected: ['icon-nextcloud'], actual: SeedTileBrands::LEGACY_ICONS['Nextcloud']);
+		$this->assertTrue(condition: $this->matchesLegacy(title: 'Conduction', icon: '/custom_apps/launchpad/img/conduction-logo.png'));
+		$this->assertTrue(condition: $this->matchesLegacy(title: 'Conduction', icon: '/apps-extra/launchpad/img/conduction-white.svg'));
+		$this->assertTrue(condition: $this->matchesLegacy(title: 'Sendent', icon: '/apps/launchpad/img/sendent-logo.png'));
+		$this->assertTrue(condition: $this->matchesLegacy(title: 'Sendent', icon: '/apps/launchpad/img/sendent-white.svg'));
+		foreach (SeedTileBrands::BRANDS as $title => $brand) {
+			$this->assertFalse(condition: $this->matchesLegacy(title: $title, icon: '/apps/launchpad/img/'.$brand['icon']));
+		}
 	}//end testTheLegacyPatternsMatchWhatOlderVersionsSeeded()
+
+	/**
+	 * Every seeded brand logo is a shipped SVG without script or outside
+	 * reference (the bundled brand files, REQ-DWB-007).
+	 *
+	 * @return void
+	 */
+	public function testEverySeededLogoIsAShippedSelfContainedSvg(): void {
+		foreach (SeedTileBrands::BRANDS as $brand) {
+			$path = __DIR__.'/../../../img/'.$brand['icon'];
+			$this->assertFileExists(filename: $path);
+			$svg = (string) file_get_contents(filename: $path);
+			$this->assertStringStartsWith(prefix: '<', string: ltrim($svg));
+			$this->assertStringContainsString(needle: '<svg', haystack: $svg);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/<script|\son[a-z]+=|href="(?!data:)|url\((?!data:)/i', string: $svg);
+		}
+	}//end testEverySeededLogoIsAShippedSelfContainedSvg()
+
+	/**
+	 * Whether a brand's old seed patterns match an icon, read as SQL LIKE.
+	 *
+	 * @param string $title The tile title.
+	 * @param string $icon  The stored icon.
+	 *
+	 * @return bool
+	 */
+	private function matchesLegacy(string $title, string $icon): bool {
+		foreach (SeedTileBrands::LEGACY_ICONS[$title] as $pattern) {
+			if (fnmatch(str_replace('%', '*', $pattern), $icon) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end matchesLegacy()
 
 	/**
 	 * A database failure is a warning, never a failed upgrade.

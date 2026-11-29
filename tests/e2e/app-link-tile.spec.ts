@@ -131,3 +131,27 @@ test('Black on a dark tile warns, Save stays available, and the tile draws in bl
 	await expect(title).toBeVisible()
 	await expect(title).toHaveCSS('color', 'rgb(0, 0, 0)')
 })
+
+// Review 29 Nov item 46: the text swatches are real text colours, and the tile takes the one chosen.
+test('White text: the preview draws white, and the saved tile draws white', async ({ page }) => {
+	await openTileForm(page)
+	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Wit')
+	await page.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://wit.example.org')
+	await page.locator('[data-test="tile-editor-swatch--sc-primary-deep"]').check()
+
+	// One preview only, in Appearance.
+	await expect(page.locator('.tile-preview')).toHaveCount(1)
+	const preview = page.getByTestId('tile-editor-preview')
+
+	await page.getByTestId('tile-editor-text-black').check()
+	await expect(preview).toHaveCSS('color', 'rgb(0, 0, 0)')
+	await page.getByTestId('tile-editor-text-white').check()
+	await expect(preview).toHaveCSS('color', 'rgb(255, 255, 255)')
+	await expect(page.getByTestId('tile-editor-contrast')).toContainText('meets WCAG AA (4.5:1)')
+
+	await page.getByTestId('tile-editor-save').click()
+	const title = page.getByTestId('launchpad-dashboard-region')
+		.locator('a[href="https://wit.example.org"] .tile-widget__title')
+	await expect(title).toBeVisible()
+	await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)')
+})

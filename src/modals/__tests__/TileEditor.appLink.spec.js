@@ -124,7 +124,7 @@ describe('TileEditor as the App or link tile form', () => {
 
 	it('offers ten text colours, white chosen, and says the contrast meets WCAG AA', () => {
 		const wrapper = mountEditor()
-		expect(wrapper.findAll('[data-testid="tile-editor-text-colours"] input')).toHaveLength(10)
+		expect(wrapper.findAll('[data-testid="tile-editor-text-colours"] input[name="tile-text-colour"]')).toHaveLength(11)
 		expect(wrapper.find('[data-testid="tile-editor-text-white"]').element.checked).toBe(true)
 		wrapper.vm.form.colourToken = '--sc-primary'
 		return wrapper.vm.$nextTick().then(() => {
@@ -132,6 +132,69 @@ describe('TileEditor as the App or link tile form', () => {
 			expect(line.text()).toBe('White on primary: contrast 5.6:1, meets WCAG AA (4.5:1)')
 			expect(line.classes()).not.toContain('tile-editor__warning')
 		})
+	})
+
+	// Review 29 Nov item 46: each swatch shows its text colour on the tile colour.
+	it('draws every text swatch in its own text colour on the current tile colour', async () => {
+		const wrapper = mountEditor()
+		await wrapper.find('[data-test="tile-editor-swatch--sc-accent"]').trigger('change')
+		const swatches = wrapper.findAll('[data-testid="tile-editor-text-colours"] .tile-editor__swatch--text')
+		expect(swatches.map((swatch) => swatch.attributes('title'))).toEqual([
+			'White', 'Black', 'Primary', 'Primary, dark', 'Accent', 'Accent, dark', 'Ink', 'Text grey', 'Muted grey', 'Field grey',
+		])
+		const [white, black, primary] = swatches
+		for (const swatch of swatches) {
+			expect(swatch.attributes('style')).toContain('background: var(--sc-accent, #cc0000)')
+		}
+		expect(white.attributes('style')).toContain('color: rgb(255, 255, 255)')
+		expect(white.find('[data-testid="tile-editor-text-chip"]').attributes('style')).toContain('background: rgb(255, 255, 255)')
+		expect(black.attributes('style')).toContain('color: rgb(0, 0, 0)')
+		expect(black.find('[data-testid="tile-editor-text-chip"]').attributes('style')).toContain('background: rgb(0, 0, 0)')
+		expect(primary.find('[data-testid="tile-editor-text-chip"]').attributes('style')).toContain('var(--sc-primary, #3669a5)')
+		expect(white.attributes('style')).not.toEqual(black.attributes('style'))
+	})
+
+	it('takes an own text colour from the picker beside its field and checks its contrast live', async () => {
+		const wrapper = mountEditor()
+		await wrapper.find('[data-test="tile-editor-swatch--sc-primary"]').trigger('change')
+		expect(wrapper.find('[data-testid="tile-editor-text-picker"]').exists()).toBe(false)
+
+		await wrapper.find('[data-testid="tile-editor-text-own-radio"]').trigger('change')
+		const own = wrapper.find('[data-testid="tile-editor-text-own"]')
+		expect(own.find('[data-testid="tile-editor-text-picker"]').exists()).toBe(true)
+		expect(own.find('.text-field[data-label="Own text colour"]').exists()).toBe(true)
+		expect(wrapper.vm.form.textColour).toBe('#ffffff')
+
+		await own.find('[data-testid="tile-editor-text-picker"]').setValue('#3669a5')
+		expect(wrapper.vm.form.textColour).toBe('#3669a5')
+		expect(wrapper.find('[data-testid="tile-editor-preview"]').attributes('style')).toContain('color: rgb(54, 105, 165)')
+		const line = wrapper.find('[data-testid="tile-editor-contrast"]')
+		expect(line.text()).toContain('below WCAG AA (4.5:1)')
+		expect(line.attributes('role')).toBe('alert')
+
+		await own.find('.text-field[data-label="Own text colour"] input').setValue('#ffff')
+		expect(wrapper.vm.form.textColour).toBe('#3669a5')
+		await own.find('.text-field[data-label="Own text colour"] input').setValue('#FFFFFF')
+		expect(wrapper.vm.form.textColour).toBe('#FFFFFF')
+		expect(wrapper.find('[data-testid="tile-editor-contrast"]').text()).toContain('meets WCAG AA (4.5:1)')
+		expect(wrapper.find('[data-testid="tile-editor-text-picker"]').element.value).toBe('#ffffff')
+
+		await saveButton(wrapper).trigger('click')
+		expect(wrapper.emitted('save')[0][0].textColour).toBe('#FFFFFF')
+	})
+
+	it('reopens a tile with an own text colour on Own colour', () => {
+		const wrapper = mountEditor({ id: 7, title: 'Eigen', textColour: '#ff8800' })
+		expect(wrapper.find('[data-testid="tile-editor-text-own-radio"]').element.checked).toBe(true)
+		expect(wrapper.find('[data-testid="tile-editor-text-white"]').element.checked).toBe(false)
+		expect(wrapper.find('.text-field[data-label="Own text colour"] input').element.value).toBe('#ff8800')
+	})
+
+	it('has one preview only, in Appearance, with the chosen icon', () => {
+		const wrapper = mountEditor()
+		expect(wrapper.findAll('.tile-preview')).toHaveLength(1)
+		expect(wrapper.find('[data-testid="tile-editor-appearance"] .tile-preview').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="tile-editor-preview-icon"]').exists()).toBe(true)
 	})
 
 	it('warns for black on a dark tile and keeps Save available', async () => {

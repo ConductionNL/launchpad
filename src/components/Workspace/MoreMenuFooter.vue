@@ -14,26 +14,27 @@
 		<span class="lp-more-menu-footer__caption">
 			{{ t('launchpad', 'Powered by') }}
 		</span>
-		<a
-			class="lp-more-menu-footer__link"
-			href="https://sendent.com"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="sendent">
-			<img :src="sendentLogo" alt="sendent" class="lp-more-menu-footer__image lp-more-menu-footer__image--sendent">
-		</a>
-		<span class="lp-more-menu-footer__divider" aria-hidden="true" />
-		<a
-			class="lp-more-menu-footer__link"
-			href="https://conduction.nl"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="Conduction">
-			<img
-				:src="conductionLogo"
-				alt="Conduction"
-				class="lp-more-menu-footer__image">
-		</a>
+		<template v-for="(brand, index) in brands" :key="brand.id">
+			<span v-if="index > 0" class="lp-more-menu-footer__divider" aria-hidden="true" />
+			<a
+				class="lp-more-menu-footer__link"
+				:href="brand.href"
+				target="_blank"
+				rel="noopener noreferrer"
+				:aria-label="brand.name">
+				<img
+					:src="brand.light"
+					:alt="brand.name"
+					class="lp-more-menu-footer__image lp-more-menu-footer__image--on-light"
+					:class="`lp-more-menu-footer__image--${brand.id}`">
+				<img
+					:src="brand.dark"
+					alt=""
+					aria-hidden="true"
+					class="lp-more-menu-footer__image lp-more-menu-footer__image--on-dark"
+					:class="`lp-more-menu-footer__image--${brand.id}`">
+			</a>
+		</template>
 	</footer>
 </template>
 
@@ -41,31 +42,33 @@
 import { t } from '@nextcloud/l10n'
 // Bundled as data URIs (asset/inline), not fetched from the app's img/
 // folder: a URL built at runtime depends on where the instance serves the
-// app from (apps/ or a custom apps directory such as apps-extra/), and a
-// wrong one showed as a broken Conduction logo in the unfolded menu
-// (Ruben's review item 26). An inline image always loads, in every state.
-import conductionLogo from '../../../img/conduction-wordmark-gold.svg'
+// app from (apps/ or a custom apps directory such as apps-extra/). The files
+// are the brands' own (REUSE.toml): sendent's primary logo from its press
+// kit, Conduction's wordmark from identity.conduction.nl/downloads.
+import conductionWordmarkWhite from '../../../img/conduction-wordmark-white.svg'
+import conductionWordmark from '../../../img/conduction-wordmark.svg'
+import sendentLogoWhite from '../../../img/sendent-logo-white.svg'
 import sendentLogo from '../../../img/sendent-logo.png'
+
+/**
+ * The Powered by logos: the full-colour file for a light theme and the white
+ * one for a dark theme, which the stylesheet picks between.
+ */
+const BRANDS = Object.freeze([
+	{ id: 'sendent', name: 'sendent', href: 'https://sendent.com', light: sendentLogo, dark: sendentLogoWhite },
+	{ id: 'conduction', name: 'Conduction', href: 'https://conduction.nl', light: conductionWordmark, dark: conductionWordmarkWhite },
+])
 
 export default {
 	name: 'MoreMenuFooter',
 
 	computed: {
 		/**
-		 * @return {string} The sendent logo, as a data URI.
-		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
+		 * @return {Array<{id: string, name: string, href: string, light: string, dark: string}>} The logos, as data URIs.
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-the-more-menu-ends-in-the-powered-by-footer-req-shell-017
 		 */
-		sendentLogo() {
-			return sendentLogo
-		},
-
-		/**
-		 * @return {string} The Conduction logo: the gold wordmark board LpMeer
-		 *   draws, readable on light and dark themes alike, as a data URI.
-		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
-		 */
-		conductionLogo() {
-			return conductionLogo
+		brands() {
+			return BRANDS
 		},
 	},
 
@@ -77,13 +80,15 @@ export default {
 
 <style scoped>
 /* Board LpMeer: "Powered by" in plain 12px muted text, the two logos 15
-   and 13px high with a thin rule between them. */
+   and 13px high with a thin rule between them. Each logo keeps at least
+   its own height free around it (sendent's press kit: clear space equal to
+   the height of the S). */
 .lp-more-menu-footer {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 14px;
-	padding: 10px 10px 12px;
+	gap: 12px;
+	padding: 14px 10px;
 	border-top: 1px solid var(--color-border, #e0e0e0);
 }
 
@@ -122,9 +127,37 @@ export default {
 	height: 15px;
 }
 
+.lp-more-menu-footer__image--on-dark {
+	display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.lp-more-menu-footer__link {
 		transition-duration: 0.01ms;
+	}
+}
+</style>
+
+<style>
+/* Unscoped, since Nextcloud marks the active theme on the body: dark and
+   dark high contrast directly, the system default through the colour scheme. */
+body[data-theme-dark] .lp-more-menu-footer__image--on-light,
+body[data-theme-dark-highcontrast] .lp-more-menu-footer__image--on-light {
+	display: none;
+}
+
+body[data-theme-dark] .lp-more-menu-footer__image--on-dark,
+body[data-theme-dark-highcontrast] .lp-more-menu-footer__image--on-dark {
+	display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+	body[data-theme-default] .lp-more-menu-footer__image--on-light {
+		display: none;
+	}
+
+	body[data-theme-default] .lp-more-menu-footer__image--on-dark {
+		display: inline;
 	}
 }
 </style>

@@ -484,15 +484,17 @@ class DashboardService {
 	 * layer goes on here, once, over whatever the chain settled on, rather
 	 * than at eight places where the ninth would be forgotten.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards as getVisibleToUser() answers
+	 *                            them, when the caller read them already; empty reads them here.
 	 *
 	 * @return array|null The effective dashboard data or null.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
-	public function getEffectiveDashboard(string $userId): ?array {
-		$result = $this->resolveEffectiveDashboard(userId: $userId);
+	public function getEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolveEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result === null || isset($result['placements']) === false) {
 			return $result;
 		}
@@ -509,14 +511,15 @@ class DashboardService {
 	/**
 	 * The resolution chain behind {@see self::getEffectiveDashboard()}.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The effective dashboard data or null.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	private function resolveEffectiveDashboard(string $userId): ?array {
-		$result = $this->resolvePreferredEffectiveDashboard(userId: $userId);
+	private function resolveEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolvePreferredEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result !== null) {
 			return $result;
 		}
@@ -550,23 +553,25 @@ class DashboardService {
 	 * the same way. A stale pref (UUID no longer visible) falls through to
 	 * the legacy chain.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The built result, or null when no visible start dashboard is chosen.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
-	private function resolvePreferredEffectiveDashboard(string $userId): array|null {
+	private function resolvePreferredEffectiveDashboard(string $userId, array $visible=[]): array|null {
 		$startUuid = $this->getDefaultPreference(userId: $userId);
 		if ($startUuid === '') {
 			return null;
 		}
 
-		$entry = $this->findVisibleByUuid(
-			visible: $this->getVisibleToUser(userId: $userId),
-			uuid: $startUuid
-		);
+		if ($visible === []) {
+			$visible = $this->getVisibleToUser(userId: $userId);
+		}
+
+		$entry = $this->findVisibleByUuid(visible: $visible, uuid: $startUuid);
 		if ($entry === null) {
 			return null;
 		}

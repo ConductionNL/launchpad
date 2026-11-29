@@ -113,6 +113,11 @@ describe('AdminSettings tabs', () => {
 		// Board LpBeheerAlgemeen: the compact card with Documentation and the restart line.
 		expect(source).toContain('data-testid="admin-version-documentation"')
 		expect(source).toContain('data-testid="admin-version-restart-hint"')
+		// The hint sits next to the Admin tour button, so it names no step count
+		// that could be read as the tour's.
+		const hint = source.match(/data-testid="admin-version-restart-hint">\s*\{\{ t\('launchpad', '([^']+)'\) \}\}/)
+		expect(hint).not.toBeNull()
+		expect(hint[1]).not.toMatch(/\b(steps?|five|six)\b/i)
 		expect(source).toMatch(/\n\t\t\tcompact\n/)
 		const ctx = {
 			activeTab: 'kiosk',

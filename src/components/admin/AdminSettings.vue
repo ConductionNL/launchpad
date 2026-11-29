@@ -73,7 +73,7 @@
 					{{ t('launchpad', 'Documentation') }}
 				</NcButton>
 				<p class="launchpad-admin__restart-hint" data-testid="admin-version-restart-hint">
-					{{ t('launchpad', 'Restart setup walks through five steps from welcome to done: groups, sample dashboards and roles. Your current dashboards stay.') }}
+					{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
 				</p>
 			</template>
 			<!-- REQ-ADM-034: the Announcements tab, the one a delegated

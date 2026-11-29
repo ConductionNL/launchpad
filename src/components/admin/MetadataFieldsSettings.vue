@@ -21,16 +21,7 @@
 		</p>
 
 		<table v-if="fields.length" class="metadata-fields__table">
-			<thead>
-				<tr>
-					<th v-for="column in columns" :key="column" scope="col">
-						{{ column }}
-					</th>
-					<th scope="col">
-						<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
-					</th>
-				</tr>
-			</thead>
+			<AdminTableHead :columns="columns" />
 			<tbody>
 				<tr
 					v-for="field in fields"
@@ -153,6 +144,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import MetadataFieldDialog, { splitOptions } from '../../dialogs/MetadataFieldDialog.vue'
+import AdminTableHead from './AdminTableHead.vue'
 import { keyFromLabel } from './ProfileFieldForm.vue'
 import { api } from '../../services/api.js'
 
@@ -170,6 +162,7 @@ export default {
 	name: 'MetadataFieldsSettings',
 
 	components: {
+		AdminTableHead,
 		CnConfirmDialog,
 		CnSettingsSection,
 		MetadataFieldDialog,

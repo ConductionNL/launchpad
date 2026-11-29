@@ -30,16 +30,7 @@
 			</NcNoteCard>
 
 			<table class="launchpad-demo-showcases__table">
-				<thead>
-					<tr>
-						<th v-for="column in columns" :key="column" scope="col">
-							{{ column }}
-						</th>
-						<th scope="col">
-							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
-						</th>
-					</tr>
-				</thead>
+				<AdminTableHead :columns="columns" />
 				<tbody>
 					<tr
 						v-for="showcase in showcases"
@@ -135,12 +126,14 @@
 import { CnConfirmDialog, CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcNoteCard } from '@nextcloud/vue'
+import AdminTableHead from './AdminTableHead.vue'
 import { api } from '../../services/api.js'
 
 export default {
 	name: 'AdminDemoData',
 
 	components: {
+		AdminTableHead,
 		NcButton,
 		CnConfirmDialog,
 		CnSettingsSection,

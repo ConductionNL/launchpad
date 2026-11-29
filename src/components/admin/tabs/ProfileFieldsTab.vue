@@ -21,16 +21,7 @@
 				</p>
 
 				<table v-if="fields.length > 0" class="profile-fields-tab__table" data-testid="profile-fields-table">
-					<thead>
-						<tr>
-							<th v-for="column in columns" :key="column" scope="col">
-								{{ column }}
-							</th>
-							<th scope="col">
-								<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
-							</th>
-						</tr>
-					</thead>
+					<AdminTableHead :columns="columns" />
 					<tbody>
 						<tr
 							v-for="(field, index) in fields"
@@ -115,6 +106,7 @@ import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import ProfileFieldDialog, { isCompleteField } from '../../../dialogs/ProfileFieldDialog.vue'
+import AdminTableHead from '../AdminTableHead.vue'
 import ProfileFieldForm from '../ProfileFieldForm.vue'
 
 const MAX_FIELDS = 10
@@ -170,7 +162,7 @@ export function placeField(fields, index, field) {
 export default {
 	name: 'ProfileFieldsTab',
 
-	components: { CnConfirmDialog, CnSettingsSection, NcButton, ProfileFieldDialog, ProfileFieldForm },
+	components: { AdminTableHead, CnConfirmDialog, CnSettingsSection, NcButton, ProfileFieldDialog, ProfileFieldForm },
 
 	data() {
 		return {

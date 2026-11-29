@@ -6,6 +6,8 @@
         "nothing shifts": "nič se ne premakne",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Puščice izbirajo, Enter postavi, Esc nazaj na kartico.",
         "Add widget, collapsed while dragging": "Dodaj gradnik, strnjeno med vlečenjem",
+        "{widget} is on the dashboard": "{widget} je na nadzorni plošči",
+        "{widget}, being dragged": "{widget}, se vleče",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Povlecite kartico na nadzorno ploščo. Okno se vrne, ko spustite ali pritisnete Esc.",
         "Add at…": "Dodaj na…",
         "Open window": "Odpri okno",

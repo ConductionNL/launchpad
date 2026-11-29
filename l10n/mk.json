@@ -6,6 +6,8 @@
         "nothing shifts": "ништо не се поместува",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Стрелките избираат, Enter поставува, Esc назад на картичката.",
         "Add widget, collapsed while dragging": "Додај виџет, собрано при влечење",
+        "{widget} is on the dashboard": "{widget} е на контролната табла",
+        "{widget}, being dragged": "{widget}, се влече",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Повлечете картичка на таблата. Прозорецот се враќа кога ќе пуштите или притиснете Esc.",
         "Add at…": "Додај на…",
         "Open window": "Отвори прозорец",

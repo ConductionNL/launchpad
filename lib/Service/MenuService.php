@@ -96,8 +96,13 @@ class MenuService {
 	 * @throws InvalidArgumentException When a field value is outside its allowed set.
 	 *
 	 * @spec openspec/specs/menu-widget/spec.md
+	 * @spec openspec/changes/menu-widget/tasks.md#task-1
 	 */
 	public function validateMenuConfig(array $content): void {
+		if (array_key_exists(key: 'title', array: $content) === true && is_string($content['title']) === false) {
+			throw new InvalidArgumentException(message: 'Menu title must be a string');
+		}
+
 		if (isset($content['style']) === true
 			&& in_array(needle: $content['style'], haystack: self::ALLOWED_STYLES, strict: true) === false
 		) {
@@ -138,7 +143,9 @@ class MenuService {
 	 * @param integer $depth Current depth (1-indexed).
 	 *
 	 * @return void
-	 * @throws InvalidArgumentException When the depth cap is exceeded.
+	 * @throws InvalidArgumentException When the depth cap is exceeded or an item field has the wrong type.
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-1
 	 */
 	private function validateLevel(array $items, int $depth): void {
 		if ($depth > self::MAX_DEPTH) {
@@ -154,6 +161,8 @@ class MenuService {
 				);
 			}
 
+			$this->validateItemFields(item: $item);
+
 			if (isset($item['children']) === true && is_array($item['children']) === true
 				&& count($item['children']) > 0
 			) {
@@ -161,4 +170,60 @@ class MenuService {
 			}
 		}
 	}//end validateLevel()
+
+	/**
+	 * Validate the per-item fields of REQ-MENU-001: `id` a non-empty
+	 * string, `openInNewTab` a boolean, `groupVisibility` null or a list
+	 * of group ids. A field that is absent is accepted, so content saved
+	 * before these fields existed keeps validating.
+	 *
+	 * @param array $item One menu item.
+	 *
+	 * @return void
+	 * @throws InvalidArgumentException When a field has the wrong type.
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 */
+	private function validateItemFields(array $item): void {
+		if (array_key_exists(key: 'id', array: $item) === true
+			&& (is_string($item['id']) === false || trim(string: $item['id']) === '')
+		) {
+			throw new InvalidArgumentException(message: 'Menu item id must be a non-empty string');
+		}
+
+		if (array_key_exists(key: 'openInNewTab', array: $item) === true && is_bool($item['openInNewTab']) === false) {
+			throw new InvalidArgumentException(message: 'Menu item openInNewTab must be true or false');
+		}
+
+		if (self::isGroupList(groups: ($item['groupVisibility'] ?? null)) === false) {
+			throw new InvalidArgumentException(message: 'Menu item groupVisibility must be null or a list of group ids');
+		}
+	}//end validateItemFields()
+
+	/**
+	 * Whether a `groupVisibility` value is null or a list of non-empty group ids.
+	 *
+	 * @param mixed $groups The value.
+	 *
+	 * @return bool True when the value is valid.
+	 *
+	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 */
+	private static function isGroupList(mixed $groups): bool {
+		if ($groups === null) {
+			return true;
+		}
+
+		if (is_array($groups) === false || array_is_list($groups) === false) {
+			return false;
+		}
+
+		foreach ($groups as $groupId) {
+			if (is_string($groupId) === false || $groupId === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isGroupList()
 }//end class

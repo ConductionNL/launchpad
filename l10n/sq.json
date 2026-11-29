@@ -6,6 +6,8 @@
         "nothing shifts": "asgjë nuk lëviz",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Shigjetat zgjedhin, Enter vendos, Esc kthehet te karta.",
         "Add widget, collapsed while dragging": "Shto widget, i palosur gjatë tërheqjes",
+        "{widget} is on the dashboard": "{widget} është në panel",
+        "{widget}, being dragged": "{widget}, po zvarritet",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Tërhiq një kartë në panel. Dritarja kthehet kur e lëshon ose shtyp Esc.",
         "Add at…": "Shto në…",
         "Open window": "Hap dritaren",

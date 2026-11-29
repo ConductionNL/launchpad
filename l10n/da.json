@@ -6,6 +6,8 @@
         "nothing shifts": "intet flytter sig",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Piletaster vælger, Enter placerer, Esc tilbage til kortet.",
         "Add widget, collapsed while dragging": "Tilføj widget, foldet sammen under træk",
+        "{widget} is on the dashboard": "{widget} er på dashboardet",
+        "{widget}, being dragged": "{widget}, trækkes",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Træk et kort til dashboardet. Vinduet kommer tilbage, når du slipper eller trykker Esc.",
         "Add at…": "Tilføj ved…",
         "Open window": "Åbn vindue",

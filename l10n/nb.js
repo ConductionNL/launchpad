@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "ingenting flyttes",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Piltaster velger, Enter plasserer, Esc tilbake til kortet.",
     "Add widget, collapsed while dragging" : "Legg til modul, sammenfoldet under dra",
+    "{widget} is on the dashboard" : "{widget} ligger på dashbordet",
+    "{widget}, being dragged" : "{widget}, dras",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Dra et kort til dashbordet. Vinduet kommer tilbake når du slipper eller trykker Esc.",
     "Add at…" : "Legg til ved…",
     "Open window" : "Åpne vinduet",

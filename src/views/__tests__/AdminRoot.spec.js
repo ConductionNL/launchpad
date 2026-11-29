@@ -30,8 +30,9 @@ vi.mock('../../components/admin/AdminSettings.vue', () => ({ default: { name: 'A
 const { default: AdminRoot } = await import('../AdminRoot.vue')
 
 describe('admin page address', () => {
-	it('lists the thirteen tabs in the boards\' order, Announcements second', () => {
-		expect(ADMIN_TABS).toHaveLength(13)
+	it('lists the tabs in the boards\' order, Announcements second and Security after Sharing', () => {
+		expect(ADMIN_TABS).toHaveLength(14)
+		expect(ADMIN_TABS.indexOf('security')).toBe(ADMIN_TABS.indexOf('sharing') + 1)
 		expect(ADMIN_TABS.slice(0, 3)).toEqual(['general', 'announcements', 'templates'])
 		for (const host of Object.values(FOLDED_ADMIN_TABS)) {
 			expect(ADMIN_TABS).toContain(host)
@@ -40,8 +41,8 @@ describe('admin page address', () => {
 
 	it('reads the tab and section from the fragment', () => {
 		expect(parseAdminFragment('#sharing')).toEqual({ tab: 'sharing', section: '' })
-		expect(parseAdminFragment('#embeds')).toEqual({ tab: 'general', section: 'embeds' })
-		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'controls', section: 'app-catalogue' })
+		expect(parseAdminFragment('#embeds')).toEqual({ tab: 'security', section: 'embeds' })
+		expect(parseAdminFragment('#app-catalogue')).toEqual({ tab: 'security', section: 'app-catalogue' })
 		expect(parseAdminFragment('#operations')).toEqual({ tab: 'controls', section: '' })
 		expect(parseAdminFragment('#versioning-audit')).toEqual({ tab: 'versions-analytics', section: '' })
 		expect(parseAdminFragment('#announcements/abc/receipts')).toEqual({ tab: 'announcements', section: '' })
@@ -79,7 +80,7 @@ describe('AdminRoot', () => {
 	it('opens the fragment\'s tab, and a folded tab at its section', () => {
 		expect(ctx('#sharing').currentTab).toBe('sharing')
 		const embeds = ctx('#embeds')
-		expect(embeds.currentTab).toBe('general')
+		expect(embeds.currentTab).toBe('security')
 		expect(embeds.currentSection).toBe('embeds')
 	})
 

@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "ništa se ne pomiče",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Strelice biraju, Enter postavlja, Esc natrag na karticu.",
     "Add widget, collapsed while dragging" : "Dodaj widget, sklopljeno tijekom povlačenja",
+    "{widget} is on the dashboard" : "{widget} je na nadzornoj ploči",
+    "{widget}, being dragged" : "{widget}, povlači se",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Povucite karticu na nadzornu ploču. Prozor se vraća kad pustite ili pritisnete Esc.",
     "Add at…" : "Dodaj na…",
     "Open window" : "Otvori prozor",

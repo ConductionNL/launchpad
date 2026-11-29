@@ -16,9 +16,11 @@
 import { BUILT_IN_FORMATTERS } from '@conduction/nextcloud-vue/dist/esm/utils/builtInFormatters.js'
 import * as fs from 'fs'
 import * as path from 'path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { applyManifestFragments } from '../../utils/mergeManifestFragments.js'
 import * as connectionRegistry from '../connectionRegistry.js'
+
+vi.mock('../../views/WorkspaceApp.vue', () => ({ default: { name: 'WorkspaceApp', render: () => null } }))
 
 const ROOT = path.resolve(__dirname, '../../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -118,20 +120,21 @@ describe('the Integrations page declaration', () => {
 			)
 		}
 
-		// The REAL map CnAppRoot receives, not a fresh copy: CnIndexPage
-		// resolves a handler name against it and silently falls back to
-		// emit-only when the name is missing.
-		const { default: customComponents } =
-			await import('../../customComponents.js')
+		// The REAL registry CnAppRoot receives: CnIndexPage resolves a handler
+		// name against its `kind: 'handler'` entries and silently falls back
+		// to emit-only when the name is missing.
+		const { default: registry } = await import('../../registry.js')
 		for (const action of page.config.headerActions) {
-			expect(typeof customComponents[action.handler], action.handler).toBe(
+			expect(registry[action.handler]?.kind, action.handler).toBe('handler')
+			expect(typeof registry[action.handler].handler, action.handler).toBe(
 				'function',
 			)
 		}
 
+		// ADR-036: no deprecated `customComponents` map next to the v2 registry.
 		const app = read('src', 'App.vue')
-		expect(app).toContain(':customComponents="customComponents"')
-		expect(app).toContain("import customComponents from './customComponents.js'")
+		expect(app).toContain(':registry="registry"')
+		expect(app).not.toContain('customComponents')
 	})
 
 	it('names an icon src/icons.js registers', () => {

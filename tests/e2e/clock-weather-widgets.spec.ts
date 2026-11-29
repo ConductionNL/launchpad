@@ -940,6 +940,39 @@ test.describe('weather widget', () => {
 		}
 	})
 
+	// @e2e clock-weather-widgets::no-weather-source-is-not-an-upstream-failure
+	test('without a provider the endpoint answers 200 configured:false and the tile shows its empty state, not an error', async ({
+		page,
+	}) => {
+		const failed: string[] = []
+		page.on('response', (r) => {
+			if (r.url().includes('/apps/launchpad/api/weather/') && r.status() >= 400) {
+				failed.push(`${r.status()} ${r.url()}`)
+			}
+		})
+		const location = `Leusden-${STAMP}`
+		const id = await weatherTile(location)
+		const before = hitsFor(location).length
+		const providerUrl = await readConfig(PROVIDER_URL_KEY)
+		await writeConfig(PROVIDER_URL_KEY, null)
+		try {
+			const res = await admin.get(`${API}/weather/${id}`)
+			expect(res.status(), await res.text()).toBe(200)
+			expect(await res.json()).toEqual({ configured: false })
+			expect(hitsFor(location).length, 'nothing was fetched').toBe(before)
+
+			await gotoLaunchPad(page)
+			const tile = page.locator(`[data-placement-id="${id}"]`)
+			await expect(tile.locator('.weather-widget__state--empty')).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(tile.locator('.weather-widget__state--error')).toHaveCount(0)
+			expect(failed, 'no weather request failed in the console').toEqual([])
+		} finally {
+			await writeConfig(PROVIDER_URL_KEY, providerUrl)
+		}
+	})
+
 	// @e2e clock-weather-widgets::units-follow-the-user-locale
 	test('a Dutch locale reads metric and a US locale imperial, each stated in the answer', async () => {
 		test.skip(!reachable, UNREACHABLE)

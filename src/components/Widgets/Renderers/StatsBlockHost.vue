@@ -4,7 +4,17 @@
 -->
 
 <template>
+	<NcEmptyContent
+		v-if="!hasSource"
+		class="stats-block-host__empty"
+		:name="t('launchpad', 'No figures yet')"
+		:description="t('launchpad', 'Choose what this card counts in its settings.')">
+		<template #icon>
+			<ChartBoxOutline :size="20" />
+		</template>
+	</NcEmptyContent>
 	<CnStatsBlockWidget
+		v-else
 		:title="title"
 		:data-source="dataSource"
 		:countLabel="props.countLabel"
@@ -19,6 +29,9 @@
 
 <script>
 import { CnStatsBlockWidget } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
+import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
+import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { logger } from '../../../utils/logger.js'
 import { busDeclarationsOf, consumedFilter, filterBusOf, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
@@ -36,11 +49,15 @@ import { validateBusDeclarations } from '../../../utils/widgetBusDeclarations.js
  * `dataSource.filter`, the way a consuming chart does (drill-down-cross-
  * widget-filter REQ-CWF-002); a consumed dimension outside the dashboard's
  * hierarchies keeps it off the bus, with a warning (REQ-CWF-008).
+ *
+ * A block without a `dataSource` (the Add widget miniature, or a new card
+ * before it is configured) shows an empty state; CnStatsBlockWidget refuses
+ * to render without a source.
  */
 export default {
 	name: 'StatsBlockHost',
 
-	components: { CnStatsBlockWidget },
+	components: { CnStatsBlockWidget, NcEmptyContent, ChartBoxOutline },
 
 	inject: {
 		/** The open dashboard's filter bus (a ref to it), or null. */
@@ -61,6 +78,16 @@ export default {
 	emits: ['data', 'loaded'],
 
 	computed: {
+		/**
+		 * Whether the block names a data source to count.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		hasSource() {
+			return !!this.content.dataSource
+		},
+
 		/** The card title. */
 		title() {
 			return this.content.title || ''
@@ -172,7 +199,15 @@ export default {
 		this.refetchClock = refetchClock({ widgetId: () => this.widgetId, warn: (message) => logger.warn(message) })
 	},
 
+	mounted() {
+		if (!this.hasSource) {
+			this.$emit('loaded')
+		}
+	},
+
 	methods: {
+		t,
+
 		/**
 		 * Pass the block's data on, settling a refetch timed since a filter change.
 		 *

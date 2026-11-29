@@ -73,7 +73,8 @@ class WeatherController extends Controller {
 	 * anonymous, 403 when the caller may not view the underlying
 	 * dashboard (REQ-WEATHER-001 "Caller authorization" — the fetch is
 	 * NEVER performed in that case), 502 when resolution failed with no
-	 * cached reading available, else 200 with the reading (possibly
+	 * cached reading available, 200 with `{configured: false}` when no
+	 * weather source is set up, else 200 with the reading (possibly
 	 * `stale: true`).
 	 *
 	 * @param integer $placementId The widget placement id.

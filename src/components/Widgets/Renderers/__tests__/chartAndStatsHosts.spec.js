@@ -124,10 +124,22 @@ describe('StatsBlockHost', () => {
 		})
 	})
 
-	it('defaults to an empty title, no source and no display props', () => {
-		expect(mountStats({}).props()).toEqual({
+	// The library widget refuses to render without a source (console error),
+	// so the Add widget miniature and an unconfigured card show an empty state.
+	it('shows an empty state instead of the stats widget without a source, and settles at once', () => {
+		const wrapper = mount(StatsBlockHost, {
+			props: { content: {}, placement: {} },
+			global: { stubs: { CnStatsBlockWidget: StatsStub } },
+		})
+		expect(wrapper.findComponent(StatsStub).exists()).toBe(false)
+		expect(wrapper.find('.stats-block-host__empty').exists()).toBe(true)
+		expect(wrapper.emitted('loaded')).toHaveLength(1)
+	})
+
+	it('defaults to an empty title and no display props', () => {
+		expect(mountStats({ dataSource: { url: '/count' } }).props()).toEqual({
 			title: '',
-			dataSource: null,
+			dataSource: { url: '/count' },
 			countLabel: undefined,
 			variant: undefined,
 			showZeroCount: undefined,
@@ -336,7 +348,7 @@ describe('hosts forward what the library widget shows (widget-calculated-fields 
 		chart.findComponent(ChartStub).vm.$emit('data', { total: 5 })
 		expect(chart.emitted('data')).toEqual([[{ total: 5 }]])
 
-		const stats = mount(StatsBlockHost, { props: { content: {}, placement: {} }, global: { stubs: { CnStatsBlockWidget: StatsStub } } })
+		const stats = mount(StatsBlockHost, { props: { content: { dataSource: { url: '/count' } }, placement: {} }, global: { stubs: { CnStatsBlockWidget: StatsStub } } })
 		stats.findComponent(StatsStub).vm.$emit('data', { count: 3 })
 		expect(stats.emitted('data')).toEqual([[{ count: 3 }]])
 	})
@@ -358,7 +370,7 @@ describe('the chart and stats hosts pass loaded on (REQ-FPS-004)', () => {
 	it('StatsBlockHost declares loaded and emits it when the block\'s first load settled', async () => {
 		expect(StatsBlockHost.emits).toContain('loaded')
 		const host = mount(StatsBlockHost, {
-			props: { content: {}, placement: {} },
+			props: { content: { dataSource: { url: '/count' } }, placement: {} },
 			global: { stubs: { CnStatsBlockWidget: StatsStub } },
 		})
 		host.findComponent(StatsStub).vm.$emit('loaded')

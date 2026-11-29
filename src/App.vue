@@ -18,7 +18,6 @@
 		:manifest="liveManifest"
 		:registry="registry"
 		:pageTypes="pageTypes"
-		:customComponents="customComponents"
 		:permissions="permissions"
 		:supportDialog="supportNoteForThisAccount"
 		:userSettingsSections="userSettingsSections"
@@ -74,7 +73,6 @@ import DigestSettings from './views/settings/DigestSettings.vue'
 import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
 import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
-import customComponents from './customComponents.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
 import { isKioskMode } from './utils/kioskMode.js'
@@ -244,20 +242,13 @@ export default {
 	},
 
 	/**
-	 * Static component state: the Integrations page's header-action handler.
-	 * The page's formatters are nextcloud-vue built-ins, so none are passed.
+	 * Component state: where the More menu is teleported to.
 	 *
-	 * @return {{customComponents: object}} The map CnAppRoot merges over its built-ins.
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-004-an-admin-reads-the-connections-on-an-integrations-page
+	 * @return {{pageMenuTarget: Element|null}} The initial state.
+	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	data() {
 		return {
-			/**
-			 * The header-action handler map. CnIndexPage resolves a handler
-			 * name against `customComponents` only, never against the v2
-			 * `registry`, so Add integration needs this map.
-			 */
-			customComponents,
 			/**
 			 * The page header action row the More menu sits in, or null
 			 * when the page draws none (REQ-SHELL-009, board LpStore).

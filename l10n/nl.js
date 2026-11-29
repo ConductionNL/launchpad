@@ -1,6 +1,11 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Weather is not set up" : "Het weer is niet ingesteld",
+    "An administrator still has to choose a weather provider." : "Een beheerder moet nog een weerdienst kiezen.",
+    "Set your location in the weather status, or give this widget a location." : "Stel je locatie in bij de weerstatus, of geef deze widget een locatie.",
+    "No figures yet" : "Nog geen cijfers",
+    "Choose what this card counts in its settings." : "Kies in de instellingen wat deze kaart telt.",
     "Tile clicks" : "Tegelklikken",
     "Share dashboard" : "Dashboard delen",
     "Add widgets" : "Widgets toevoegen",

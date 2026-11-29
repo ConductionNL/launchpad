@@ -122,6 +122,12 @@ The system MUST resolve the weather reading via the Nextcloud `weather_status` p
 - THEN the endpoint MUST return the last-known reading with `stale = true`
 - AND WHEN no cached reading exists THEN it MUST return an error shape and the widget MUST render an error state, never crash
 
+#### Scenario: No weather source is not an upstream failure
+- GIVEN a weather placement with an author location and no admin-configured provider URL, or without a location while the viewer has no location in `weather_status`
+- WHEN the widget calls `GET /api/weather/{placementId}` and no fresh cached reading exists
+- THEN the endpoint MUST answer 200 with `{ configured: false }` and MUST NOT perform a fetch
+- AND the widget MUST render its empty state saying what to set up, not the error state, so the browser console shows no failed request
+
 ### Requirement: REQ-WEATHER-003 Locale-aware units and language, WCAG AA
 
 The system MUST derive units and forecast language from the requesting user's Nextcloud locale (with an author override for units), and MUST render the condition accessibly. This guards against the historical Nextcloud weather bug of hardcoded units and English-only strings.

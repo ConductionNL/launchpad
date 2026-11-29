@@ -349,6 +349,13 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 			await showDashboard(alice.api, work.dashboard.id)
 		).placements.map((p) => p.id)
 		expect(placementIds.length).toBeGreaterThan(0)
+		// REQ-DASH-018 (GET /api/dashboard follows the start-page chain): an
+		// owned dashboard opens only as the chosen start dashboard (step 1);
+		// otherwise the `default` group's start page comes first (step 3).
+		const start = await alice.api.post(`${API}/dashboards/default`, {
+			data: { uuid: work.dashboard.uuid },
+		})
+		expect(start.status(), await start.text()).toBeLessThan(300)
 
 		const res = await alice.api.get(`${API}/dashboard`)
 		expect(res.status(), await res.text()).toBe(200)
@@ -372,7 +379,10 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 
 	// @e2e dashboards::no-active-dashboard-exists-but-user-has-dashboards
 	// @e2e dashboards::no-active-dashboard-but-existing-dashboards
-	test('with dashboards but none active, the first one is activated and answered', async () => {
+	// REQ-DASH-018 governs GET /api/dashboard: with no start dashboard, the
+	// `default` group's start page (step 3) opens ahead of the user's own
+	// dashboards (step 6), and the last-used flag decides nothing.
+	test('with dashboards but none active, the start page is answered and nothing is activated', async () => {
 		const bob = await fresh('e2e-dash-noactive')
 		const first = await createPersonal(bob.api, { name: `E2E First ${RUN}` })
 		const second = await createPersonal(bob.api, { name: `E2E Second ${RUN}` })
@@ -391,13 +401,11 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 		const res = await bob.api.get(`${API}/dashboard`)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		expect(body.dashboard.id).toBe(before[0].id)
-		expect(body.dashboard.isActive).toBe(1)
+		expect(body.dashboard.type).toBe('group_shared')
+		expect(before.map((row) => row.id)).not.toContain(body.dashboard.id)
 
 		const after = await listPersonal(bob.api)
-		expect(
-			after.filter((row) => row.isActive === 1).map((row) => row.id),
-		).toEqual([before[0].id])
+		expect(after.map((row) => row.isActive)).toEqual([0, 0])
 		expect(after).toHaveLength(2)
 	})
 
@@ -779,6 +787,12 @@ test.describe('REQ-DASH-009 personal resolution chain', () => {
 		const work = await createPersonal(alice.api, { name: 'Work' })
 		// A template that WOULD apply to her, had the chain gone past step 1.
 		await createTemplate(`E2E Would apply ${RUN}`, { targetGroups: [group] })
+		// Step 1 of REQ-DASH-018 is the chosen start dashboard; without it the
+		// `default` group's start page would open ahead of "Work" (step 3).
+		const start = await alice.api.post(`${API}/dashboards/default`, {
+			data: { uuid: work.dashboard.uuid },
+		})
+		expect(start.status(), await start.text()).toBeLessThan(300)
 
 		const res = await alice.api.get(`${API}/dashboard`)
 		expect(res.status(), await res.text()).toBe(200)

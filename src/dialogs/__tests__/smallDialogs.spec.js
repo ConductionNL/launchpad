@@ -34,7 +34,14 @@ const field = {
 	template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keyup="$emit(\'keyup\', $event)" />',
 }
 
-vi.mock('@conduction/nextcloud-vue', () => ({ NcDialog: dialog, NcButton: button, NcTextField: field }))
+const shellDialog = {
+	name: 'CnDialog',
+	props: ['open', 'name', 'noClose', 'variant', 'kicker'],
+	emits: ['update:open'],
+	template: '<div class="dialog" :data-name="name" :data-variant="variant" :data-kicker="kicker"><slot /><slot name="actions" /></div>',
+}
+
+vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: shellDialog, NcDialog: dialog, NcButton: button, NcTextField: field }))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: dialog }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: button }))
 vi.mock('@nextcloud/vue/components/NcPasswordField', () => ({ default: { ...field, name: 'NcPasswordField' } }))
@@ -123,6 +130,17 @@ describe('DeleteDashboardDialog', () => {
 
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 		expect(wrapper.emitted('confirm')).toBeUndefined()
+	})
+
+	it('is a danger confirm in the dialog shell: kicker, secondary Cancel marked for the first focus (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mount(DeleteDashboardDialog, { props: { open: true, name: 'Team' } })
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+
+		expect(shell.props('variant')).toBe('danger')
+		expect(shell.props('kicker')).toBe('Dashboard settings')
+		const cancel = wrapper.findAll('button').find((b) => b.text() === 'Cancel')
+		expect(cancel.attributes()).toHaveProperty('data-cn-dialog-cancel')
+		expect(cancel.classes()).toContain('secondary')
 	})
 })
 

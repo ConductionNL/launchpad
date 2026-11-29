@@ -4,8 +4,9 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('launchpad', 'Delete theme')"
+		variant="danger"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
@@ -15,7 +16,10 @@
 			</p>
 		</template>
 		<template #actions>
-			<NcButton variant="tertiary" @click="$emit('update:open', false)">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('update:open', false)">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton
@@ -25,11 +29,11 @@
 				{{ t('launchpad', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
@@ -44,7 +48,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

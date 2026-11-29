@@ -48,7 +48,7 @@ function mountPlayer() {
 		global: {
 			stubs: {
 				PublicDashboardGrid: { props: { screen: Boolean }, template: '<div class="grid" :data-screen="String(screen)" />' },
-				DashboardPageHeader: { props: ['dashboard'], template: '<header class="page-header"><h1>{{ dashboard.name }}</h1></header>' },
+				DashboardPageHeader: { props: ['dashboard', 'source'], template: '<header class="page-header" :data-source="source"><h1>{{ dashboard.name }}</h1></header>' },
 			},
 		},
 	})
@@ -86,6 +86,20 @@ describe('KioskPlayerView is the dashboard page (REQ-KIOSK-001)', () => {
 		expect(wrapper.find('[data-testid="kiosk-clock"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="kiosk-position"]').exists()).toBe(false)
 		expect(wrapper.text()).not.toMatch(/next in|of 4/)
+		wrapper.unmount()
+	})
+
+	it('takes the dashboard page\'s board look, container and kind label', async () => {
+		serve([{ ...entry('a', 'Mijn dashboard'), dashboard: { uuid: 'a', name: 'Mijn dashboard', type: 'user' } }, { ...entry('b', 'Kantine'), dashboard: { uuid: 'b', name: 'Kantine', type: 'group' } }])
+		const wrapper = mountPlayer()
+		await flushPromises()
+		expect(wrapper.find('.kiosk-player').classes()).toContain('cn-look-board')
+		expect(wrapper.find('[data-testid="kiosk-dashboard"]').classes()).toContain('launchpad-container')
+		expect(wrapper.find('.page-header').attributes('data-source')).toBe('user')
+		await vi.advanceTimersByTimeAsync(30_000)
+		await flushPromises()
+		expect(wrapper.find('.page-header h1').text()).toBe('Kantine')
+		expect(wrapper.find('.page-header').attributes('data-source')).toBe('')
 		wrapper.unmount()
 	})
 

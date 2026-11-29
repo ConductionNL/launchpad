@@ -280,8 +280,8 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await expect(createDialog).toBeVisible()
 		// The picker ("Add widget") closed when the window opened.
 		await expect(page.getByRole('dialog', { name: /^add widget$/i })).toHaveCount(0)
-		await expect(createDialog.getByTestId('cn-add-widget-modal-title')).toHaveText(/^Set up widget: \S/)
-		const kicker = createDialog.getByTestId('cn-add-widget-modal-kicker')
+		await expect(createDialog.getByTestId('cn-dialog-title')).toHaveText(/^Set up widget: \S/)
+		const kicker = createDialog.getByTestId('cn-dialog-eyebrow')
 		await expect(kicker).toBeVisible()
 		await expect(kicker).toHaveText(seeded!.name)
 		await expect(createDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
@@ -292,7 +292,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		const save = createDialog.getByRole('button', { name: /^save$/i })
 		await expect(save).toBeVisible()
 		await expect(createDialog.getByRole('button', { name: /^add$/i })).toHaveCount(0)
-		const title = (await createDialog.getByTestId('cn-add-widget-modal-title').textContent())?.trim() ?? ''
+		const title = (await createDialog.getByTestId('cn-dialog-title').textContent())?.trim() ?? ''
 
 		await createDialog.getByLabel(/label text/i).first().fill(text)
 		await expect(save).toBeEnabled({ timeout: 5_000 })
@@ -316,12 +316,42 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		const editDialog = page.getByRole('dialog', { name: /^Set up widget: / })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		// Same title as in create mode; no separate "Edit Widget" title.
-		await expect(editDialog.getByTestId('cn-add-widget-modal-title')).toHaveText(title)
+		await expect(editDialog.getByTestId('cn-dialog-title')).toHaveText(title)
 		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(editDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })
 		await expect(editDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
 		await expect(editDialog.getByRole('button', { name: /^save$/i })).toBeVisible()
+	})
+
+	// @e2e add-widget-modal::announcements-window-follows-the-board
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	test('REQ-WDG-010: Announcements opens the board window (kicker, Content, Appearance, Preview) and Save adds it', async ({
+		page,
+	}) => {
+		const before = await page.locator('.grid-stack-item').count()
+		await openAddWidgetModal(page, 'announcements')
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: Announcements$/ })
+		await expect(dialog).toBeVisible()
+		const header = dialog.getByTestId('cn-dialog-header')
+		await expect(header.getByTestId('cn-dialog-title')).toHaveText('Set up widget: Announcements')
+		await expect(header.getByTestId('cn-dialog-eyebrow')).toHaveText(seeded!.name)
+		await expect(header.getByTestId('cn-dialog-close')).toBeVisible()
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		const sections = dialog.locator('section.cn-add-widget-modal__section')
+		await expect(sections).toHaveCount(3)
+		await expect(sections.nth(0)).toHaveAttribute('data-testid', 'cn-add-widget-modal-content')
+		await expect(sections.nth(1)).toHaveAttribute('data-testid', 'cn-add-widget-modal-appearance')
+		await expect(sections.nth(2)).toHaveAttribute('data-testid', 'cn-add-widget-modal-preview')
+		// One title control set: no separate Custom title.
+		await expect(dialog.getByText('Custom title', { exact: true })).toHaveCount(0)
+		await expect(dialog.getByTestId('cn-add-widget-modal-show-title')).toHaveCount(1)
+		await expect(dialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		const save = dialog.getByRole('button', { name: /^save$/i })
+		await expect(save).toBeEnabled({ timeout: 5_000 })
+		await save.click()
+		await expect(dialog).not.toBeVisible({ timeout: 8_000 })
+		await expect(page.locator('.grid-stack-item')).toHaveCount(before + 1, { timeout: 8_000 })
 	})
 })
 

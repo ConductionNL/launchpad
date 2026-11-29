@@ -27,7 +27,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCA\LaunchPad\Service\ShowcasePlatform;
 use OCA\LaunchPad\Service\ShowcaseStores;
-use OCA\LaunchPad\Service\ShowcaseTexts;
+use OCA\LaunchPad\Service\ShowcaseListing;
 use OCP\Dashboard\IManager;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -187,12 +187,15 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	}
 
 	/**
-	 * The listing order holds every bundled id exactly once.
+	 * The listing order holds every bundled id exactly once, samples first.
 	 *
 	 * @return void
 	 */
 	public function testTheListOrderKeepsEveryBundledId(): void {
-		$order = DemoShowcasesService::listOrder();
+		$order = (new ShowcaseListing())->order(
+			bundled: DemoShowcasesService::BUNDLED_IDS,
+			samples: DemoShowcasesService::WIZARD_SAMPLE_IDS
+		);
 
 		$this->assertSame(expected: DemoShowcasesService::WIZARD_SAMPLE_IDS, actual: array_slice(array: $order, offset: 0, length: 3));
 		$sorted = $order;
@@ -200,6 +203,35 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 		$bundled = DemoShowcasesService::BUNDLED_IDS;
 		sort(array: $bundled);
 		$this->assertSame(expected: $bundled, actual: $sorted);
+	}
+
+	/**
+	 * A sample that is not bundled is not listed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnbundledSampleIsNotListed(): void {
+		$this->assertSame(
+			expected: ['b', 'a', 'c'],
+			actual: (new ShowcaseListing())->order(bundled: ['a', 'b', 'c'], samples: ['x', 'b'])
+		);
+	}
+
+	/**
+	 * The texts for a reader's language.
+	 *
+	 * @param string|null $language The reader's language, null for no factory.
+	 *
+	 * @return ShowcaseListing The listing helper
+	 */
+	private function listingIn(?string $language): ShowcaseListing {
+		if ($language === null) {
+			return new ShowcaseListing();
+		}
+
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturn($language);
+		return new ShowcaseListing(l10nFactory: $factory);
 	}
 
 	/**
@@ -217,19 +249,31 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['name' => 'Customer contact', 'description' => 'English'],
-			actual: ShowcaseTexts::forLanguage(manifest: $manifest, language: 'en_GB', fallbackName: 'x')
+			actual: $this->listingIn(language: 'en_GB')->texts(manifest: $manifest, fallbackName: 'x')
 		);
 		$this->assertSame(
 			expected: ['name' => 'Klantcontact', 'description' => 'Nederlands'],
-			actual: ShowcaseTexts::forLanguage(manifest: $manifest, language: 'nl', fallbackName: 'x')
+			actual: $this->listingIn(language: 'nl')->texts(manifest: $manifest, fallbackName: 'x')
 		);
 		$this->assertSame(
 			expected: ['name' => 'Klantcontact', 'description' => 'Nederlands'],
-			actual: ShowcaseTexts::forLanguage(manifest: $manifest, language: null, fallbackName: 'x')
+			actual: $this->listingIn(language: null)->texts(manifest: $manifest, fallbackName: 'x')
 		);
 		$this->assertSame(
 			expected: ['name' => 'x', 'description' => ''],
-			actual: ShowcaseTexts::forLanguage(manifest: [], language: 'en', fallbackName: 'x')
+			actual: $this->listingIn(language: 'en')->texts(manifest: [], fallbackName: 'x')
+		);
+	}
+
+	/**
+	 * An unreadable archive counts nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableArchiveCountsZero(): void {
+		$this->assertSame(
+			expected: ['dashboardCount' => 0, 'widgetCount' => 0],
+			actual: (new ShowcaseListing())->counts(zipPath: $this->fixtureDir . '/missing.zip')
 		);
 	}
 

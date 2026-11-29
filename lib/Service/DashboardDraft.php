@@ -37,12 +37,16 @@ class DashboardDraft {
 	 * @param string                     $userId      The person saving.
 	 * @param int|null                   $gridColumns The draft's grid columns, or null to keep them.
 	 * @param list<array<string, mixed>> $placements  The full placement list of the draft.
+	 * @param \Closure|null              $afterVersion Runs with the saved dashboard and its new version in the
+	 *                                                 save's transaction: it publishes on Save and publish
+	 *                                                 or without readers (publication-is-a-version).
 	 */
 	public function __construct(
 		public readonly int $dashboardId,
 		public readonly string $userId,
 		public readonly ?int $gridColumns,
 		public readonly array $placements,
+		public readonly ?\Closure $afterVersion=null,
 	) {
 	}//end __construct()
 }//end class

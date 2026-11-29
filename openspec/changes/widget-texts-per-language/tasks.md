@@ -3,7 +3,7 @@
 Spec only. The build follows after nextcloud-vue `translatable-widget-text-fields` ships its field, switch and
 resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboardInstellingen) merged.
 
-- [ ] 1. Storage (REQ-WTL-001): `text_translations` column, the split and join in `PlacementPayloadHydrator` and
+- [x] 1. Storage (REQ-WTL-001): `text_translations` column, the split and join in `PlacementPayloadHydrator` and
       `WidgetPlacement::jsonSerialize()`, the 400 on a map outside a translatable path, the MCP tool schema. Verify:
       PHPUnit round-trip per column text and per content path, refusal case.
 - [ ] 2. Primary language (REQ-WTL-002): `primaryLanguage` and `availableLanguages` on every dashboard payload; the
@@ -26,3 +26,19 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
 - [ ] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
 - [ ] 10. Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
       and `openspec/specs/dashboard-language-content/spec.md`.
+
+Notes from the build:
+
+- Task 1: `text_translations` holds the whole language map of a column text (primary included), not only the other
+  languages; the column keeps the primary value. The API join then needs no primary language. A map with only the
+  primary entry is stored as a plain column value. Synced into the spec on archive.
+- Task 2 (part): a promotion pins plain strings to the old primary (`PlacementTexts::pinPlainTexts`). The payload
+  fields `primaryLanguage` / `availableLanguages` land with task 3.
+- Task 3 (server part): public share and public start page (`?lang=`, then `Accept-Language`, then the primary),
+  kiosk (`?lang=` on the kiosk link, then the primary; a screen has no language setting yet), embed (`?lang=`, then
+  the primary) and the first paint (the user's Nextcloud language) resolve on the server through `ReaderTexts` /
+  `WidgetTexts::resolvePlacement`, children of a well or tabs included, and carry `languages`
+  (`primaryLanguage`, `availableLanguages`, `currentLanguage`, `isFallback`). The workspace payloads carry
+  `languages` (`primaryLanguage`, `availableLanguages`) beside the maps. Exports read the column, which holds the
+  primary text. MCP read tools return the maps, which the edit tools need. Workspace and quick search resolve in the
+  client with the nextcloud-vue resolver (next PR).

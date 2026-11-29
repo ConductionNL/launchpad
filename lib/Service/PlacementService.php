@@ -60,6 +60,7 @@ class PlacementService {
 	 * @param FreeSpotFinder          $freeSpots The free-spot search for a new widget.
 	 * @param IDBConnection|null      $db           Wraps a bookmark import in one transaction
 	 *                                              (launcher-bookmark-import REQ-BMI-003).
+	 * @param DashboardLanguages|null $languages    The dashboard's primary language for a title in two languages (REQ-WTL-001).
 	 */
 	public function __construct(
 		private readonly WidgetPlacementMapper $placementMapper,
@@ -69,6 +70,7 @@ class PlacementService {
 		private readonly ?DashboardMapper $dashboardMapper = null,
 		private readonly FreeSpotFinder $freeSpots = new FreeSpotFinder(),
 		private readonly ?IDBConnection $db = null,
+		private readonly ?DashboardLanguages $languages = null,
 	) {
 	}//end __construct()
 
@@ -216,21 +218,26 @@ class PlacementService {
 			unset($data['isVisible']);
 		}
 
+		$primary = (string)$this->languages?->primaryFor(dashboardId: (int)$placement->getDashboardId());
+
 		$this->updaters->placementUpdater->applyGridUpdates(
 			placement: $placement,
 			data: $data
 		);
 		$this->updaters->placementUpdater->applyDisplayUpdates(
 			placement: $placement,
-			data: $data
+			data: $data,
+			primary: $primary
 		);
 		$this->updaters->tileUpdater->applyTileUpdates(
 			placement: $placement,
-			data: $data
+			data: $data,
+			primary: $primary
 		);
 		$this->updaters->placementUpdater->applyAcknowledgementUpdates(
 			placement: $placement,
-			data: $data
+			data: $data,
+			primary: $primary
 		);
 		$this->updaters->placementUpdater->applyRuleMatch(
 			placement: $placement,

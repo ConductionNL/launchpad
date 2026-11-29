@@ -18,7 +18,6 @@
 		<LegacyWidgetBridgeToggle />
 		<!-- REQ-SHARE-016 (board LpBeheerOnderhoud): the Clean up block. -->
 		<LeaverHandoverSettings />
-		<ImageHostSettings />
 	</div>
 </template>
 
@@ -27,7 +26,6 @@ import ConfluenceImport from '../ConfluenceImport.vue'
 import DashboardBulkOperations from '../DashboardBulkOperations.vue'
 import DashboardExportImport from '../DashboardExportImport.vue'
 import HealthPanel from '../HealthPanel.vue'
-import ImageHostSettings from '../ImageHostSettings.vue'
 import LeaverHandoverSettings from '../LeaverHandoverSettings.vue'
 import LegacyWidgetBridgeToggle from '../LegacyWidgetBridgeToggle.vue'
 import PrometheusMetricsPanel from '../PrometheusMetricsPanel.vue'
@@ -47,7 +45,6 @@ export default {
 		HealthPanel,
 		PrometheusMetricsPanel,
 		LegacyWidgetBridgeToggle,
-		ImageHostSettings,
 		DashboardExportImport,
 		DashboardBulkOperations,
 		ConfluenceImport,

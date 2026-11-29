@@ -157,6 +157,15 @@ screenshots stay reusable:
 like on one page.
 - `case-handler`, a case handler's cases, tasks, agenda and unread mail
 
+**Feature showcases** show one capability on its own.
+- `drilldown`, four bar lists over 50,000 reports that filter each other along the
+  province, municipality and district hierarchy (cross-widget filter, board
+  LpDemoDrilldown). The archive carries the dashboard's `hierarchies`; the reports
+  themselves live in the `cwf-perf` register, which is seeded separately.
+
+Every showcase is drawn as a board (LpDemo*, LpIntranet, LpManagement) and the archive
+follows its board.
+
 A role showcase MAY be in English. `case-handler` places the fleet's own widgets (a
 dossiq case list, the Tasks app, a calendar, unread mail) and those carry English
 labels, so a Dutch shell around English content would read as a half-translation.

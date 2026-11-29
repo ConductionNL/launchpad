@@ -150,6 +150,8 @@ class AdminSettingsServiceTest extends TestCase {
 				'pinnedCommunities' => [],
 				// REQ-PSP-003: LaunchPad is the default app until switched off.
 				'defaultAppEnabled' => true,
+				// REQ-ASET-021: the allowed websites mode next to the list.
+				'allowedSitesMode' => 'list',
 			],
 			$this->service->getSettings(),
 			'GET /api/admin/settings no longer matches REQ-ASET-001; update the spec and this list together'
@@ -253,11 +255,12 @@ class AdminSettingsServiceTest extends TestCase {
 		$this->assertArrayHasKey('currentAddressInOfficeNetworks', $settings);
 		// engagement-communities REQ-COMM-003.
 		$this->assertArrayHasKey('pinnedCommunities', $settings);
+		$this->assertArrayHasKey('allowedSitesMode', $settings);
 		// REQ-PSP-003.
 		$this->assertArrayHasKey('defaultAppEnabled', $settings);
 		// REQ-KIOSK-007.
 		$this->assertArrayHasKey(key: 'screenLinksAllowed', array: $settings);
-		$this->assertCount(expectedCount: 26, haystack: $settings);
+		$this->assertCount(expectedCount: 27, haystack: $settings);
 	}//end testGetSettingsReturnsCamelCaseKeys()
 
 	/**

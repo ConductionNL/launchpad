@@ -61,7 +61,7 @@
 				:disabled="!loaded || saving || (enabled && !selected)"
 				data-test="public-start-save"
 				@click="save">
-				{{ t('launchpad', 'Save start page') }}
+				{{ t('launchpad', 'Save') }}
 			</NcButton>
 		</div>
 	</CnSettingsSection>

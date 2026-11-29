@@ -35,6 +35,7 @@ namespace OCA\LaunchPad\Service;
 
 use DateTime;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
@@ -58,6 +59,8 @@ use ZipArchive;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *      Bundled-asset extraction + ZIP parse + DB writes are kept in
  *      one service so callers see a single entry point.
+ * @SuppressWarnings(PHPMD.TooManyMethods)
+ *      Same reason: each step of an install is a small private method.
  */
 class DemoShowcasesService {
 	/**
@@ -91,6 +94,7 @@ class DemoShowcasesService {
 		'case-handler',
 		'de-bron',
 		'de-linden',
+		'drilldown',
 		'gemeente-duin',
 		'horizon-labs',
 		'van-der-berg',
@@ -938,6 +942,11 @@ class DemoShowcasesService {
 		}
 
 		$dashboard->setPermissionLevel($level);
+		// An intranet showcase asks its readers what they think (LpIntranet's reaction bar).
+		if (($payload['reactionsEnabled'] ?? null) === 1) {
+			$dashboard->setReactionsEnabled(1);
+		}
+
 		$dashboard->setIsDefault(0);
 		$dashboard->setIsActive(0);
 		$dashboard->setSlug('showcase-' . $showcaseId);
@@ -946,6 +955,7 @@ class DemoShowcasesService {
 		$dashboard->setCreatedAt($now);
 		$dashboard->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->applyHierarchies(dashboard: $dashboard, payload: $payload, showcaseId: $showcaseId);
 
 		// Surface the showcase + locale in the description tail when the
 		// payload omits one — keeps every install discoverable in
@@ -961,6 +971,36 @@ class DemoShowcasesService {
 
 		return $dashboard;
 	}//end buildDashboardEntity()
+
+	/**
+	 * Carry the archive's drill-down hierarchies onto the dashboard, as the
+	 * importer does (REQ-CWF-011). An invalid list is logged and left out, so
+	 * the showcase still installs.
+	 *
+	 * @param Dashboard            $dashboard  The dashboard being built.
+	 * @param array<string, mixed> $payload    The decoded payload.
+	 * @param string               $showcaseId The showcase ID (for the log).
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private function applyHierarchies(Dashboard $dashboard, array $payload, string $showcaseId): void {
+		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
+			return;
+		}
+
+		try {
+			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+		} catch (InvalidArgumentException $e) {
+			$this->logger->warning(
+				message: 'Showcase {id}: hierarchies left out: {reason}',
+				context: ['id' => $showcaseId, 'reason' => $e->getMessage()]
+			);
+		}
+	}//end applyHierarchies()
 
 	/**
 	 * Persist the per-showcase install marker.

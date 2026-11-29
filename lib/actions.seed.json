@@ -7,7 +7,6 @@
     "announcement.follow": ["admin", "@all"],
     "announcement.comment": ["admin", "@all"],
     "admin-org-navigation.get-org-navigation": ["admin", "@all"],
-    "admin-org-navigation.get-position": ["admin", "@all"],
     "analytics.top-dashboards": ["admin"],
     "analytics.dashboard-detail": ["admin"],
     "analytics.instance-summary": ["admin"],

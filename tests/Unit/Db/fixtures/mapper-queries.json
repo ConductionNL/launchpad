@@ -2157,6 +2157,30 @@
             ],
             "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
         },
+        "findWithScheduledVersion all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.expr.isNotNull(\"scheduled_version_id\")",
+                "qb1.where(\"isNotNull(\\\"scheduled_version_id\\\")\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findWithScheduledVersion rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.expr.isNotNull(\"scheduled_version_id\")",
+                "qb1.where(\"isNotNull(\\\"scheduled_version_id\\\")\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
+        },
         "findAllTemplatesForGallery all": {
             "calls": [
                 "qb1 new",
@@ -3454,6 +3478,34 @@
                 "qb1.createNamedParameter(7, 1, null)",
                 "qb1.expr.eq(\"version_number\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"version_number\\\", \\\":p2\\\", null)\")",
+                "qb1.executeQuery(null)",
+                "qb1.getSQL()"
+            ],
+            "outcome": "threw OCP\\AppFramework\\Db\\MultipleObjectsReturnedException: Did not expect more than one result when executing: query \"sql\"; "
+        },
+        "findById all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_versions\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"id\\\", \\\":p1\\\", null)\")",
+                "qb1.executeQuery(null)",
+                "qb1.getSQL()"
+            ],
+            "outcome": "threw OCP\\AppFramework\\Db\\DoesNotExistException: Did expect one result but found none when executing: query \"sql\"; "
+        },
+        "findById rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_versions\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"id\\\", \\\":p1\\\", null)\")",
                 "qb1.executeQuery(null)",
                 "qb1.getSQL()"
             ],

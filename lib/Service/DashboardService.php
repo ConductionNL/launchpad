@@ -2563,8 +2563,9 @@ class DashboardService {
 	 * sentinel message {@see self::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN}
 	 * so the controller can map to HTTP 403.
 	 *
-	 * @param string $uuid The dashboard UUID to publish.
-	 * @param string $userId The acting user ID.
+	 * @param string      $uuid        The dashboard UUID to publish.
+	 * @param string      $userId      The acting user ID.
+	 * @param string|null $unpublishAt When the published version comes down, or null.
 	 *
 	 * @return Dashboard The updated dashboard entity.
 	 *
@@ -2573,13 +2574,30 @@ class DashboardService {
 	 *                   nor a Nextcloud administrator.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
-	public function publishDashboard(string $uuid, string $userId): Dashboard {
+	public function publishDashboard(string $uuid, string $userId, ?string $unpublishAt=null): Dashboard {
 		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 		$this->assertOwnerOrAdmin(
 			dashboard: $dashboard,
 			actorUserId: $userId
 		);
+
+		// publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
+		$publication = $this->outlets->publication;
+		if ($publication !== null) {
+			if ($unpublishAt !== null) {
+				$unpublishAt = $this->parseFuturePublishAt(publishAt: $unpublishAt);
+			}
+
+			$wasLive = $dashboard->getPublishedVersionId();
+			$saved   = $publication->publish(dashboard: $dashboard, userId: $userId, unpublishAt: $unpublishAt);
+			if ($saved->getPublishedVersionId() !== $wasLive) {
+				$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
+			}
+
+			return $saved;
+		}
 
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
@@ -2641,6 +2659,7 @@ class DashboardService {
 	 *                   admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function unpublish(string $uuid, string $userId): Dashboard {
 		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
@@ -2648,6 +2667,10 @@ class DashboardService {
 			dashboard: $dashboard,
 			actorUserId: $userId
 		);
+
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->unpublish(dashboard: $dashboard);
+		}
 
 		if ($dashboard->getPublicationStatus() === Dashboard::STATUS_DRAFT) {
 			return $dashboard;
@@ -2692,6 +2715,7 @@ class DashboardService {
 	 *                   nor admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function schedule(
 		string $uuid,
@@ -2707,6 +2731,16 @@ class DashboardService {
 
 		$window = $this->parsePublicationWindow(publishAt: $publishAt, unpublishAt: $unpublishAt);
 
+		// publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->schedule(
+				dashboard: $dashboard,
+				userId: $userId,
+				publishAt: $window->publishAt,
+				unpublishAt: $window->unpublishAt
+			);
+		}
+
 		if ($window->publishAt !== null) {
 			$dashboard->setPublicationStatus(Dashboard::STATUS_SCHEDULED);
 			$dashboard->setPublishAt($window->publishAt);
@@ -2719,6 +2753,41 @@ class DashboardService {
 
 		return $this->stores->dashboardMapper->update(entity: $dashboard);
 	}//end schedule()
+
+	/**
+	 * Cancel the scheduled publication of the draft; the draft and the
+	 * published version stay as they are. Owner-or-admin gated.
+	 *
+	 * @param string $uuid   The dashboard UUID.
+	 * @param string $userId The acting user ID.
+	 *
+	 * @return Dashboard The updated dashboard entity.
+	 *
+	 * @throws DoesNotExistException When the UUID does not exist.
+	 * @throws Exception When the actor is neither owner nor admin.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function cancelSchedule(string $uuid, string $userId): Dashboard {
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
+		$this->assertOwnerOrAdmin(
+			dashboard: $dashboard,
+			actorUserId: $userId
+		);
+
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->cancelSchedule(dashboard: $dashboard);
+		}
+
+		if ($dashboard->getPublicationStatus() === Dashboard::STATUS_SCHEDULED) {
+			$dashboard->setPublicationStatus(Dashboard::STATUS_DRAFT);
+		}
+
+		$dashboard->setPublishAt(null);
+		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+
+		return $this->stores->dashboardMapper->update(entity: $dashboard);
+	}//end cancelSchedule()
 
 	/**
 	 * Validate and parse the go-live and take-down times of a schedule request.
@@ -2799,15 +2868,22 @@ class DashboardService {
 	 * @return int The number of dashboards this call flipped.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function materialiseScheduledDashboards(): int {
+		$claimed = 0;
+		// publication-is-a-version REQ-PUB-004: scheduled versions go live first.
+		foreach ($this->outlets->publication?->materialiseDue() ?? [] as $live) {
+			$this->outlets->activity?->surfaced(dashboard: $live);
+			$claimed++;
+		}
+
 		$dueRows = $this->stores->dashboardMapper->findDueScheduled();
 		if (count($dueRows) === 0) {
-			return 0;
+			return $claimed;
 		}
 
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$claimed = 0;
 		foreach ($dueRows as $dashboard) {
 			$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 			if ($dashboard->getPublishedAt() === null) {

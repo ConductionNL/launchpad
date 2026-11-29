@@ -138,23 +138,6 @@
 		"validator": false,
 		"default": "100% 0px"
 	},
-	"../../components/OrgNavigationItem.vue | node": {
-		"type": "Object",
-		"required": true,
-		"validator": false
-	},
-	"../../components/OrgNavigationItem.vue | level": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 1
-	},
-	"../../components/OrgNavigationItem.vue | currentUrl": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
 	"../../components/PublicDashboardGrid.vue | placements": {
 		"type": "Array",
 		"required": false,
@@ -2120,7 +2103,6 @@
 			"roles-permissions",
 			"sharing",
 			"security",
-			"org-navigation",
 			"kiosk",
 			"versions-analytics",
 			"controls",
@@ -2139,6 +2121,13 @@
 		"required": false,
 		"validator": false,
 		"default": {},
+		"fresh": true
+	},
+	"../../components/admin/AdminTable.vue | columns": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
 		"fresh": true
 	},
 	"../../components/admin/DashboardSharingPolicy.vue | groups": {
@@ -2160,47 +2149,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../components/admin/OrgNavigationEditor.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | node": {
-		"type": "Object",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | level": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 1
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | index": {
-		"type": "Number",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | siblings": {
-		"type": "Array",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | maxDepth": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 3
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
 	},
 	"../../components/admin/ProfileFieldForm.vue | modelValue": {
 		"type": "Object",
@@ -2281,13 +2229,6 @@
 		"validator": false
 	},
 	"../../components/admin/tabs/AppCatalogueTab.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../components/admin/tabs/OrgNavigationTab.vue | groups": {
 		"type": "Array",
 		"required": false,
 		"validator": false,

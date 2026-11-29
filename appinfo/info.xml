@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.1.28-unstable.20261129160000</version>
+	<version>1.1.28-unstable.20261129183000</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -185,8 +185,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     old publication status becomes the published or scheduled
 			     pointer. Runs once (app config marker). -->
 			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
+			<!-- REQ-MENU-013: the organisation menu becomes a Menu widget, once; idempotent. -->
+			<step>OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget</step>
 		</post-migration>
 		<install>
+			<!-- REQ-ASET-022: a new install starts the allowed websites on
+			     Allow all; an upgrade keeps reading Only this list. -->
+			<step>OCA\LaunchPad\Repair\StartAllowedSitesOnAllowAll</step>
 			<step>OCA\LaunchPad\Repair\InitializeActions</step>
 			<!-- ADR-023: broaden pristine admin-only entries to the shipped
 			     non-admin baseline so a fresh install is usable by ordinary
@@ -236,6 +241,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		<command>OCA\LaunchPad\Command\TemplateInstallCommand</command>
 		<!-- REQ-WIZ-010: setup wizard via `php occ launchpad:setup`. -->
 		<command>OCA\LaunchPad\Command\SetupCommand</command>
+		<!-- REQ-MENU-013: the organisation menu becomes a Menu widget. -->
+		<command>OCA\LaunchPad\Command\MigrateOrgMenuCommand</command>
 	</commands>
 
 	<settings>

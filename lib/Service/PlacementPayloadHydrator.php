@@ -107,7 +107,7 @@ class PlacementPayloadHydrator {
 		}
 
 		if (isset($payload['customTitle']) === true) {
-			$placement->setCustomTitle((string)$payload['customTitle']);
+			$placement->setColumnText(field: 'customTitle', value: self::text(value: $payload['customTitle']));
 		}
 
 		if (isset($payload['customIcon']) === true) {
@@ -170,7 +170,7 @@ class PlacementPayloadHydrator {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$placement->setTileType((string)$payload['tileType']);
 		// A tile always gets a title, empty if the payload has none.
-		$placement->setTileTitle((string)($payload['tileTitle'] ?? ''));
+		$placement->setColumnText(field: 'tileTitle', value: self::text(value: ($payload['tileTitle'] ?? '')));
 		foreach (self::TILE_FIELDS as $field) {
 			if (isset($payload[$field]) === true) {
 				$placement->{'set' . ucfirst($field)}((string)$payload[$field]);
@@ -207,4 +207,21 @@ class PlacementPayloadHydrator {
 			$placement->setContentArray(content: $payload['content']);
 		}
 	}//end applyBlobs()
+
+	/**
+	 * A column text as sent: a language map stays a map, anything else a string.
+	 *
+	 * @param mixed $value The payload value.
+	 *
+	 * @return string|array<string, mixed> The text.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	private static function text(mixed $value): string|array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return (string)$value;
+	}//end text()
 }//end class

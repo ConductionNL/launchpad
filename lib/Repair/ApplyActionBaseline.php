@@ -150,7 +150,6 @@ class ApplyActionBaseline implements IRepairStep {
 		],
 		8 => [
 			'admin-org-navigation.get-org-navigation',
-			'admin-org-navigation.get-position',
 		],
 		9 => ['people-widget.get-users'],
 	];

@@ -35,7 +35,7 @@ test.describe('Footer card (board LpBeheerNavigatie)', () => {
 
 	test('the filled card is stored as the structured footer, switched on', async ({ page }) => {
 		await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
-		await adminTab(page, 'org-navigation').click()
+		await adminTab(page, 'general').click()
 		const card = page.getByTestId('admin-footer-settings')
 		await expect(card).toBeVisible({ timeout: 15_000 })
 

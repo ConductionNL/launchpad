@@ -18,6 +18,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { installBundleOverride } from './support/bundleOverride.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { headerPlacements, headerSuite, openWorkspace } from './support/headerWidget.ts'
 
@@ -36,6 +37,7 @@ const WELCOME = {
 
 test('an edited banner title is saved and the placement is still a banner with its week line', async ({ page }) => {
 	const id = await suite.place(WELCOME, 0, 2)
+	await installBundleOverride(page.context())
 	await openWorkspace(page)
 	await expect(page.locator(`[data-placement-id="${id}"] .launchpad-widget--banner`)).toBeVisible({ timeout: 30_000 })
 
@@ -46,7 +48,7 @@ test('an edited banner title is saved and the placement is still a banner with i
 	const dialog = page.getByRole('dialog', { name: /set up widget|edit widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 
-	const title = dialog.getByLabel('Title', { exact: true })
+	const title = dialog.getByTestId('cn-add-widget-modal-content').getByLabel('Title', { exact: true })
 	await expect(title).toHaveValue('Today')
 	await title.fill('Welcome to the office')
 	const save = dialog.locator('[data-testid="add-widget-save"]')

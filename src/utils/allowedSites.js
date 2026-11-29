@@ -44,6 +44,21 @@ export function siteFor(host, purpose) {
 	}
 }
 
+/** The modes of the allowed websites (REQ-ASET-021): Allow all, Allow none, Only this list. */
+export const ALLOWED_SITES_MODES = Object.freeze(['all', 'none', 'list'])
+
+/**
+ * The stored mode from the server's answer; 'list', the behaviour of an
+ * install from before the mode, when it names none.
+ *
+ * @param {object} data The `{mode, sites}` answer.
+ * @return {'all'|'none'|'list'}
+ * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+ */
+export function modeFrom(data) {
+	return ALLOWED_SITES_MODES.includes(data?.mode) ? data.mode : 'list'
+}
+
 /**
  * The rows the block edits, from a server answer: `{host, purpose}`.
  *

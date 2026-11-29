@@ -98,6 +98,7 @@ class TileUpdater {
 	 *
 	 * @param WidgetPlacement $placement The placement entity.
 	 * @param array $data The update data.
+	 * @param string $primary The dashboard's primary language, '' when unknown.
 	 *
 	 * @return void
 	 *
@@ -109,11 +110,12 @@ class TileUpdater {
 	public function applyTileUpdates(
 		WidgetPlacement $placement,
 		array $data,
+		string $primary='',
 	): void {
 		$this->checkContentUpdate(content: ($data['content'] ?? null));
 
 		if (isset($data['tileTitle']) === true) {
-			$placement->setTileTitle($data['tileTitle']);
+			$placement->setColumnText(field: 'tileTitle', value: $data['tileTitle'], primary: $primary);
 		}
 
 		if (isset($data['tileIcon']) === true) {

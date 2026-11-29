@@ -4,8 +4,9 @@
 
 - [ ] 1.1 `src/App.vue`: `hideMenu` becomes a computed that is true on `DASHBOARD_ROUTES` (`Workspace`, `dashboard-detail`) and in a kiosk view, false elsewhere
 - [ ] 1.2 `src/App.vue`: remove the `#header-actions` More (`StartPageMenu` in a `Teleport`), `pageMenuTarget`, `watchPageMenuTarget` and the `.launchpad-page-menu` and `#app-content-vue:has(> .launchpad-page-menu)` rules; delete `src/utils/pageMenuTarget.js` if nothing else uses it
-- [ ] 1.3 `src/manifest.json`: move `StoreMenu`, `ReportsMenu` and `FlowsMenu` to `section: "main"` (order Dashboards, Marketplace, Reports, Flows); `Documentation` and `FeaturesRoadmapMenu` stay in `footer`, `admin-templates` in `settings`
+- [ ] 1.3 `src/manifest.json`: move `StoreMenu` from `footer` to `settings`; `ReportsMenu`, `FlowsMenu` and `admin-templates` stay in `settings`, `Documentation` and `FeaturesRoadmapMenu` in `footer`, so `dashboards` is the only main entry; foldout order Personal settings, Admin settings, Marketplace, Templates, Reports, Flows (the More menu's order)
 - [ ] 1.4 Active entry per route: `DashboardsReport` marks Reports, `FlowDetail` marks Flows (child routes or the entry's `activeRoutes`, whichever `CnAppNav` supports; build it in nextcloud-vue if neither exists)
+- [ ] 1.4a The Settings foldout opens on load when the active entry sits in it (Marketplace, Reports, Flows); build it in nextcloud-vue `CnAppNav` if it cannot, with a unit test there
 - [ ] 1.5 `src/components/Workspace/moreMenuItems.js`: More on the canvas keeps the board order of its Settings group after the section move (`LAUNCHPAD_ORDER`, `SECTIONS`); unit test that the item list is unchanged
 - [ ] 1.6 First paint: a cold load of `/store` or `/reports` shows the navigation without a layout shift (first-paint-shell REQ-FPS-003); if the server skeleton has no navigation slot, it paints none for those routes
 - [ ] 1.7 Translations: nl for every entry label (every shipped locale)

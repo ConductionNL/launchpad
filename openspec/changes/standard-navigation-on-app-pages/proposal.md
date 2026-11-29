@@ -42,12 +42,13 @@ The navigation's entries come from the existing routes and menu entries (`src/ma
 | `/flows/:id` | Flow (`FlowDetail`) | Flows |
 | `/features-roadmap` | Features & roadmap (`FeaturesRoadmap`) | Features & roadmap |
 
-The navigation lists, top to bottom: Dashboards (back to the canvas), Marketplace, Reports, Flows; at the bottom the
-footer entries Documentation (external) and Features & roadmap, then the Settings foldout `CnAppNav` always draws:
-Personal settings, Admin settings (administrators, a new tab) and Templates (administrators, the Templates tab of
-LaunchPad's admin page). Marketplace, Reports
-and Flows move from the manifest's `footer` and `settings` sections to `main`, because they are app pages, not
-settings; this is the only manifest menu change.
+The navigation (Ruben, 29 Nov 2026) has one main entry, Dashboards (back to the canvas). At the bottom come the
+footer entries Documentation (external) and Features & roadmap, then the Settings foldout `CnAppNav` always draws,
+grouped as the More menu groups them: Personal settings, Admin settings (administrators, a new tab), Marketplace,
+Templates (administrators, the Templates tab of LaunchPad's admin page), Reports and Flows. On a page whose entry
+sits in the foldout (Marketplace, Reports, Flows) the foldout is open when the page loads, so the active entry is
+visible. Reports and Flows already sit in the manifest's `settings` section; Marketplace moves there from `footer`,
+which is the only manifest menu change.
 
 Templates and the admin pages are not app pages: they live in Nextcloud's settings (`/settings/admin/launchpad`),
 which already shows Nextcloud's settings navigation (admin-settings REQ-ADM-036). They need no change.
@@ -66,7 +67,7 @@ which already shows Nextcloud's settings navigation (admin-settings REQ-ADM-036)
 
 - `src/App.vue`: `hideMenu` only on the dashboard routes (and in a kiosk view); the `#header-actions` More, its
   `Teleport` to the page header, `watchPageMenuTarget` and the `.launchpad-page-menu` padding rules go.
-- `src/manifest.json`: the three entries move to `main`; the More menu builds its Settings group from the same
+- `src/manifest.json`: `StoreMenu` moves from `footer` to `settings`; the More menu builds its Settings group from the same
   entries and keeps its board order (`LAUNCHPAD_ORDER` in `moreMenuItems.js`), so More on the canvas does not change.
 - The first-visit tour (REQ-SHELL-010) runs on the canvas and keeps pointing at More.
 - e2e: `tests/e2e/no-navigation-panel.spec.ts` and `tests/e2e/store-more-menu-placement.spec.ts` change with the

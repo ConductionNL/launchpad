@@ -159,11 +159,12 @@ LpMeerAlle, LpWerkplek, LpVandaag). Ruben's decision of 29 Nov 2026: More lives 
 ### Requirement: The navigation on LaunchPad's app pages (REQ-SHELL-020)
 
 On every page of the app other than the dashboard canvas, LaunchPad MUST render `CnAppNav` from the manifest menu,
-like every Conduction app. The navigation MUST list, from the top: Dashboards (to the `Workspace` route), Marketplace
-(`/store`), Reports (`/reports`) and Flows (`/flows`) in the main section; Documentation (external, new tab) and
-Features & roadmap (`/features-roadmap`) in the footer; and the Settings foldout `CnAppNav` draws, with Personal
-settings, Admin settings for an administrator (`/settings/admin/launchpad`, new tab) and Templates for an administrator
-(the Templates tab of that page). Exactly one entry MUST be active per route:
+like every Conduction app. The main section MUST hold one entry, Dashboards (to the `Workspace` route). The footer
+MUST hold Documentation (external, new tab) and Features & roadmap (`/features-roadmap`). The Settings foldout
+`CnAppNav` draws MUST hold, in the order the More menu groups them: Personal settings, Admin settings for an
+administrator (`/settings/admin/launchpad`, new tab), Marketplace (`/store`), Templates for an administrator (the
+Templates tab of that page), Reports (`/reports`) and Flows (`/flows`). Exactly one entry MUST be active per route,
+and when that entry sits in the Settings foldout the foldout MUST be open when the page loads:
 
 | Route | Active entry |
 |---|---|
@@ -180,20 +181,22 @@ and nextcloud-vue draw for every app, with no LaunchPad rule of its own.
 
 - **GIVEN** Pieter, a member, on `/store`
 - **WHEN** the page renders
-- **THEN** the navigation shows Dashboards, Marketplace, Reports and Flows, with Marketplace active
-- **AND** its footer shows Documentation and Features & roadmap and its Settings foldout shows Personal settings, without Admin settings or Templates
+- **THEN** the navigation's main section shows only Dashboards
+- **AND** its footer shows Documentation and Features & roadmap
+- **AND** its Settings foldout is open and shows Personal settings, Marketplace, Reports and Flows, with Marketplace active and without Admin settings or Templates
 
 #### Scenario: A flow keeps Flows active
 
 - **GIVEN** Pieter on `/flows/12`
 - **WHEN** the page renders
-- **THEN** Flows is the active entry
+- **THEN** the Settings foldout is open and Flows is the active entry
 
 #### Scenario: An administrator sees the admin links
 
 - **GIVEN** Noor, an administrator, on `/reports/dashboards`
 - **WHEN** she opens the Settings foldout
-- **THEN** it shows Personal settings, Admin settings and Templates, Admin settings opens `/settings/admin/launchpad` in a new tab, and Reports is the active entry
+- **THEN** it shows Personal settings, Admin settings, Marketplace, Templates, Reports and Flows in that order
+- **AND** Admin settings opens `/settings/admin/launchpad` in a new tab, and Reports is the active entry
 
 #### Scenario: Dashboards leads back to the canvas
 

@@ -23,6 +23,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\StalePlacementException;
+use OCA\LaunchPad\Exception\TitleWidgetException;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -105,6 +106,7 @@ class PlacementService {
 		// Admin compulsory-widget pushes wrap their call in
 		// QuotaService::runProvisioning() to bypass this (REQ-QUOTA-004).
 		$this->quotaService?->assertCanAddPlacement(dashboardId: $dashboardId);
+		$this->assertNoSecondTitle(dashboardId: $dashboardId, widgetId: $widgetId);
 		$placement = new WidgetPlacement();
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$placement->setDashboardId($dashboardId);
@@ -114,7 +116,13 @@ class PlacementService {
 		$placement->setGridY($spot['gridY']);
 		$placement->setGridWidth($spot['gridWidth']);
 		$placement->setGridHeight($spot['gridHeight']);
-		$placement->setIsCompulsory((int)$layout['isCompulsory']);
+		$compulsory = (int)$layout['isCompulsory'];
+		if ($widgetId === WidgetPlacement::TITLE_WIDGET_ID) {
+			// REQ-TTL-003: the title widget is compulsory for everyone.
+			$compulsory = 1;
+		}
+
+		$placement->setIsCompulsory($compulsory);
 		$placement->setIsVisible(1);
 		$placement->setShowTitle(1);
 
@@ -205,6 +213,11 @@ class PlacementService {
 		$this->publicShareContext?->requireMutable();
 		$placement = $this->placementMapper->find(id: $placementId);
 		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
+		if ($placement->isTitleWidget() === true) {
+			// REQ-TTL-003: the title widget is never hidden.
+			unset($data['isVisible']);
+		}
+
 		$primary = (string)$this->languages?->primaryFor(dashboardId: (int)$placement->getDashboardId());
 
 		$this->updaters->placementUpdater->applyGridUpdates(
@@ -337,8 +350,36 @@ class PlacementService {
 		// Task-7 of dashboard-public-share — bearer cannot mutate placements.
 		$this->publicShareContext?->requireMutable();
 		$placement = $this->placementMapper->find(id: $placementId);
+		if ($placement->isTitleWidget() === true) {
+			throw new TitleWidgetException(message: TitleWidgetException::NOT_REMOVABLE);
+		}
+
 		$this->placementMapper->delete(entity: $placement);
 	}//end removePlacement()
+
+	/**
+	 * Refuse a second title widget on a dashboard (REQ-TTL-002).
+	 *
+	 * @param int    $dashboardId The dashboard.
+	 * @param string $widgetId    The type being added.
+	 *
+	 * @return void
+	 *
+	 * @throws TitleWidgetException When the dashboard has its title already.
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+	 */
+	private function assertNoSecondTitle(int $dashboardId, string $widgetId): void {
+		if ($widgetId !== WidgetPlacement::TITLE_WIDGET_ID) {
+			return;
+		}
+
+		foreach ($this->placementMapper->findByDashboardId(dashboardId: $dashboardId) as $saved) {
+			if ($saved->isTitleWidget() === true) {
+				throw new TitleWidgetException(message: TitleWidgetException::ALREADY_PLACED);
+			}
+		}
+	}//end assertNoSecondTitle()
 
 	/**
 	 * Get placement by ID.

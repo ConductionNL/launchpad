@@ -108,12 +108,14 @@ class ImportService {
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param IDBConnection $db Database connection.
 	 * @param LoggerInterface $logger PSR-3 logger.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 	}//end __construct()
@@ -447,6 +449,7 @@ class ImportService {
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
 		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 
 		return $persisted;
 	}//end persistDashboard()

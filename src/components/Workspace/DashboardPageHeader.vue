@@ -4,9 +4,14 @@
 -->
 
 <template>
-	<header class="launchpad-page-header" data-testid="dashboard-page-header">
+	<header
+		class="launchpad-page-header"
+		:class="{ 'launchpad-page-header--actions': titleInGrid }"
+		data-testid="dashboard-page-header">
 		<div class="launchpad-page-header__row">
-			<h1 class="launchpad-page-header__title">
+			<!-- REQ-TTL-007: with the title widget in the grid this row holds
+			     the page's actions only. -->
+			<h1 v-if="!titleInGrid" class="launchpad-page-header__title">
 				{{ dashboard.name }}
 			</h1>
 			<div class="launchpad-page-header__actions">
@@ -31,7 +36,7 @@
 			<span class="launchpad-page-header__version">{{ versionLabel }}</span>
 			<span class="launchpad-page-header__rest">{{ t('launchpad', 'read-only') }}</span>
 		</p>
-		<p v-else-if="kindLabel || metaLine" class="launchpad-page-header__meta">
+		<p v-else-if="!titleInGrid && (kindLabel || metaLine)" class="launchpad-page-header__meta">
 			<span v-if="kindLabel" class="launchpad-page-header__kind" data-testid="dashboard-page-header-kind">
 				<component :is="kindIcon" :size="18" />
 				{{ kindLabel }}
@@ -56,57 +61,9 @@ import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.v
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { PAGE_HEADER_DOCK_CLASS } from '../../utils/headerActionsDock.js'
+import { dashboardKindText, lastChangedText, rightsText } from '../../utils/titleWidget.js'
 
-/** Milliseconds in a day. */
-const DAY_MS = 86400000
-
-/**
- * When the dashboard was last changed, as the boards word it: the time for
- * today, the weekday within the last week, the date before that.
- *
- * @param {string|null} updatedAt ISO date of the last change.
- * @param {Date} now The current moment.
- * @param {string} locale BCP 47 locale.
- * @return {string} The moment, or '' without a usable date.
- */
-export function lastChangedText(updatedAt, now, locale) {
-	const changed = new Date(updatedAt ?? '')
-	if (Number.isNaN(changed.getTime())) {
-		return ''
-	}
-	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-	if (changed.getTime() >= startOfToday) {
-		return t('launchpad', 'Last changed today {time}', {
-			time: changed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
-		})
-	}
-	if (changed.getTime() >= startOfToday - 6 * DAY_MS) {
-		return t('launchpad', 'Last changed {when}', {
-			when: changed.toLocaleDateString(locale, { weekday: 'long' }),
-		})
-	}
-	return t('launchpad', 'Last changed {when}', {
-		when: changed.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
-	})
-}
-
-/**
- * What the reader may do on the dashboard, for the meta line: "view only"
- * or "you may add widgets"; nothing extra with full rights.
- *
- * @param {string} permissionLevel The reader's level: `full`, `add_only` or `view_only`.
- * @return {string} The words, or '' with full rights.
- * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
- */
-export function rightsText(permissionLevel) {
-	if (permissionLevel === 'view_only') {
-		return t('launchpad', 'view only')
-	}
-	if (permissionLevel === 'add_only') {
-		return t('launchpad', 'you may add widgets')
-	}
-	return ''
-}
+export { lastChangedText, rightsText }
 
 /**
  * DashboardPageHeader: the page title row of a dashboard without a greeting
@@ -135,6 +92,15 @@ export default {
 		dashboard: {
 			type: Object,
 			required: true,
+		},
+
+		/**
+		 * Whether the title is a widget in the grid (REQ-TTL-007): the row then
+		 * holds the actions only, right-aligned, without the name and line.
+		 */
+		titleInGrid: {
+			type: Boolean,
+			default: false,
 		},
 
 		/** Where the dashboard comes from: `user`, `group`, `default` or `shared`. */
@@ -197,35 +163,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
 		 */
 		kindLabel() {
-			if (this.source === 'user') {
-				return this.isDefault
-					? t('launchpad', 'Personal dashboard · opens first')
-					: t('launchpad', 'Personal dashboard')
-			}
-			if (this.source === 'shared') {
-				return t('launchpad', 'Shared with you')
-			}
-			if (this.source === 'group' && this.groupName !== '') {
-				return t('launchpad', 'Group dashboard of {group}', { group: this.groupName })
-			}
-			return ''
-		},
-
-		/**
-		 * The group a group dashboard belongs to: its display name when the
-		 * row carries one, else its group id; '' for the organisation-wide
-		 * `default` sentinel.
-		 *
-		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
-		 */
-		groupName() {
-			const id = String(this.dashboard.groupId ?? '').trim()
-			if (id === '' || id === 'default') {
-				return ''
-			}
-			const display = String(this.dashboard.groupDisplayName ?? '').trim()
-			return display !== '' ? display : id
+			return dashboardKindText(this.dashboard, this.source, this.isDefault)
 		},
 
 		/**
@@ -317,6 +255,10 @@ export default {
 	font-weight: 700;
 	line-height: 1.2;
 	color: var(--color-main-text);
+}
+
+.launchpad-page-header--actions .launchpad-page-header__row {
+	justify-content: flex-end;
 }
 
 .launchpad-page-header__actions {

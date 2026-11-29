@@ -61,6 +61,7 @@ class TranslationsListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->translationMapper->deleteByDashboardUuid(
 			dashboardUuid: $event->getDashboardUuid()

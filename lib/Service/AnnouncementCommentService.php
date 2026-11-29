@@ -109,6 +109,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function countsFor(string $userId, array $announcements): array {
 		$uuids = array_map(static fn (Announcement $announcement): string => $announcement->getUuid(), $announcements);
 		if ($uuids === []) {
@@ -141,6 +142,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function like(string $userId, string $uuid): array {
 		$this->readable(userId: $userId, uuid: $uuid);
 		if ($this->likeOf(userId: $userId, uuid: $uuid) === null) {
@@ -162,6 +164,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function unlike(string $userId, string $uuid): array {
 		$this->readable(userId: $userId, uuid: $uuid);
 		$like = $this->likeOf(userId: $userId, uuid: $uuid);
@@ -184,6 +187,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function commentsOn(string $userId, string $uuid): array {
 		$this->readable(userId: $userId, uuid: $uuid);
 
@@ -208,6 +212,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function comment(string $userId, string $uuid, string $message): array {
 		$announcement = $this->readable(userId: $userId, uuid: $uuid);
 		if ($announcement->getAllowComments() !== 1) {
@@ -231,6 +236,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
+	#[\Override]
 	public function purge(string $uuid): void {
 		$this->comments->deleteCommentsAtObject(self::OBJECT_TYPE, $uuid);
 	}//end purge()

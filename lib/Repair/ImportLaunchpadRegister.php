@@ -131,6 +131,7 @@ class ImportLaunchpadRegister implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import the LaunchPad register (launchpad register + dashboard schema)';
 	}//end getName()
@@ -148,6 +149,7 @@ class ImportLaunchpadRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');

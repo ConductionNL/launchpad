@@ -58,6 +58,7 @@ class ScreenLinksListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-3
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->playlistMapper->revokeScreenLinksOf(
 			dashboardUuid: $event->getDashboardUuid()

@@ -57,6 +57,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getGroupIdentifier() {
 		return self::GROUP_ID;
 	}//end getGroupIdentifier()
@@ -68,6 +69,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getGroupName() {
 		return $this->l10n->t('LaunchPad');
 	}//end getGroupName()
@@ -80,6 +82,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
+	#[\Override]
 	public function canChangeStream() {
 		return false;
 	}//end canChangeStream()
@@ -91,6 +94,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
+	#[\Override]
 	public function isDefaultEnabledStream() {
 		return true;
 	}//end isDefaultEnabledStream()
@@ -102,6 +106,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
+	#[\Override]
 	public function canChangeNotification() {
 		return true;
 	}//end canChangeNotification()
@@ -113,6 +118,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
+	#[\Override]
 	public function isDefaultEnabledNotification() {
 		return $this->isDefaultEnabledMail();
 	}//end isDefaultEnabledNotification()
@@ -124,6 +130,7 @@ abstract class LaunchPadActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/changes/engagement-activity-digest/tasks.md#task-1
 	 */
+	#[\Override]
 	public function canChangeMail() {
 		return true;
 	}//end canChangeMail()

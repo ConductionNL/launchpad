@@ -57,6 +57,7 @@ class MintAnnouncementKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-has-a-key-req-ack-009
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every widget that asks for a read confirmation its announcement key';
 	}//end getName()
@@ -70,6 +71,7 @@ class MintAnnouncementKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-has-a-key-req-ack-009
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$given = 0;

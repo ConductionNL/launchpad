@@ -109,6 +109,7 @@ class ShippedTemplateUpdateService implements ShippedTemplateUpdateServiceInterf
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-020
 	 */
+	#[\Override]
 	public function update(string $templateId, bool $dryRun = false, string $userId = 'cli'): array {
 		$run = $this->updateRunFor(templateId: $templateId);
 

@@ -462,6 +462,7 @@ class FeedRefreshService implements FeedRefreshServiceInterface {
 	 *
 	 * @spec openspec/specs/background-job-feed-refresh/spec.md
 	 */
+	#[\Override]
 	public function refreshAll(?string $onlyUrl = null): array {
 		$startedAt = (int)(microtime(as_float: true) * 1000);
 

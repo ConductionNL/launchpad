@@ -65,6 +65,7 @@ class BroadenShippedGroupWidgetRules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Let the members of the shipped group widget rules keep LaunchPad widgets';
 	}//end getName()
@@ -79,6 +80,7 @@ class BroadenShippedGroupWidgetRules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-011-the-shipped-default-rule-lets-every-user-add-launchpads-own-widgets
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (SeedRolePermissions::SHIPPED_GROUP_RULES as $groupId => $shipped) {
 			try {

@@ -69,6 +69,7 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 	 *
 	 * @spec openspec/specs/tile-quick-search/spec.md
 	 */
+	#[\Override]
 	public function getShortcuts(): array {
 		$raw = $this->settingMapper->getValue(key: AdminSettingKey::SEARCH_SHORTCUTS->value, default: []);
 		if (is_array(value: $raw) === false) {
@@ -93,6 +94,7 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 	 *
 	 * @spec openspec/specs/tile-quick-search/spec.md
 	 */
+	#[\Override]
 	public function saveShortcuts(array $raw): array {
 		$shortcuts = $this->validate(raw: $raw);
 		$this->settingMapper->setSetting(key: AdminSettingKey::SEARCH_SHORTCUTS->value, value: $shortcuts);

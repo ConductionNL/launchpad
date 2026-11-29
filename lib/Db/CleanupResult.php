@@ -168,6 +168,7 @@ class CleanupResult implements JsonSerializable {
 	 *
 	 * @return array The serialized result.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'byCategory' => $this->byCategory,

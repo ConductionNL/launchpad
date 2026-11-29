@@ -88,6 +88,7 @@ class ResourceServeService implements ResourceServeServiceInterface {
 	 *
 	 * @spec openspec/changes/resource-serving/tasks.md#task-1
 	 */
+	#[\Override]
 	public function findFile(string $filename): ?ISimpleFile {
 		try {
 			$folder = $this->appData->getFolder(name: ResourceService::FOLDER);
@@ -113,6 +114,7 @@ class ResourceServeService implements ResourceServeServiceInterface {
 	 *
 	 * @spec openspec/changes/resource-serving/tasks.md#task-3
 	 */
+	#[\Override]
 	public function listFiles(): array {
 		try {
 			$folder = $this->appData->getFolder(name: ResourceService::FOLDER);
@@ -147,6 +149,7 @@ class ResourceServeService implements ResourceServeServiceInterface {
 	 *
 	 * @spec openspec/changes/resource-serving/tasks.md#task-1
 	 */
+	#[\Override]
 	public function contentTypeForFilename(string $filename): string {
 		$position = strrpos(haystack: $filename, needle: '.');
 		if ($position === false) {
@@ -166,6 +169,7 @@ class ResourceServeService implements ResourceServeServiceInterface {
 	 *
 	 * @spec openspec/changes/resource-serving/tasks.md#task-3
 	 */
+	#[\Override]
 	public function formatTimestamp(int $epoch): string {
 		$dateTime = (new DateTimeImmutable(datetime: '@' . $epoch))
 			->setTimezone(timezone: new DateTimeZone(timezone: 'UTC'));

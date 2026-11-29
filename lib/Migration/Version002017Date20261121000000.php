@@ -54,6 +54,7 @@ class Version002017Date20261121000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-36
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

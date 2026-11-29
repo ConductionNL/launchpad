@@ -85,6 +85,7 @@ class CspListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
 	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/image-widget/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof AddContentSecurityPolicyEvent) === false || $this->isLaunchPadRequest() === false) {
 			return;

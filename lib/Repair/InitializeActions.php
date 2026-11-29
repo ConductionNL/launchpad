@@ -55,6 +55,7 @@ class InitializeActions implements IRepairStep {
 	 *
 	 * @spec openspec/architecture/adr-023-action-authorization.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Initialize action-authorization matrix (ADR-023)';
 	}//end getName()
@@ -68,6 +69,7 @@ class InitializeActions implements IRepairStep {
 	 *
 	 * @spec openspec/architecture/adr-023-action-authorization.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$existing = $this->actionAuth->getMatrix();
 		if (count($existing) > 0) {

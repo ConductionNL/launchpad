@@ -228,6 +228,7 @@ class KioskPlaylist extends Entity implements JsonSerializable {
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-1
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

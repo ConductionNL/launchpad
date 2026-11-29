@@ -61,6 +61,7 @@ class RegisterBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Register LaunchPad background jobs';
 	}//end getName()
@@ -74,6 +75,7 @@ class RegisterBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$jobs = [
 			PurgeViewsJob::class,

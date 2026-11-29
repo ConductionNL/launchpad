@@ -119,6 +119,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function scan(array $categoryNames = []): CleanupResult {
 		if (count(value: $categoryNames) === 0) {
 			$cached = $this->getCachedScanResult();
@@ -190,6 +191,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function purge(
 		array $categoryNames = [],
 		bool $dryRun = false,
@@ -351,6 +353,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function getCachedScanResult(): ?CleanupResult {
 		$payload = $this->cache()->get(key: self::CACHE_KEY_SCAN);
 		if (is_array(value: $payload) === false) {

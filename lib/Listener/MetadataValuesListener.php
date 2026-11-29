@@ -59,6 +59,7 @@ class MetadataValuesListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->metadataMapper->deleteByDashboard(
 			dashboardUuid: $event->getDashboardUuid()

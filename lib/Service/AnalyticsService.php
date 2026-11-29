@@ -114,6 +114,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function isGloballyEnabled(): bool {
 		return $this->settings->appConfig->getValueBool(
 			'launchpad',
@@ -132,6 +133,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function isUserOptedOut(string $userId): bool {
 		$value = $this->settings->config->getUserValue(
 			$userId,
@@ -154,6 +156,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/analytics-personal-opt-out/specs/dashboard-view-analytics/spec.md#requirement-a-person-turns-view-counting-off-in-their-own-settings-req-anlt-ui-001
 	 */
+	#[\Override]
 	public function setUserOptedOut(string $userId, bool $optedOut): bool {
 		$value = 'false';
 		if ($optedOut === true) {
@@ -179,6 +182,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getRetentionDays(): int {
 		$days = $this->settings->appConfig->getValueInt(
 			'launchpad',
@@ -207,6 +211,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function setRetentionDays(int $days): int {
 		$clamped = $days;
 		if ($clamped < self::MIN_RETENTION_DAYS) {
@@ -246,6 +251,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function recordViewEvent(
 		string $dashboardUuid,
 		string $userId,
@@ -300,6 +306,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getTopDashboards(string $period, int $limit): array {
 		[$startDate, $endDate] = self::periodToDateRange(period: $period);
 
@@ -351,6 +358,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getDashboardDetail(
 		string $dashboardUuid,
 		string $period,
@@ -393,6 +401,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getInstanceSummary(string $period): array {
 		[$startDate, $endDate] = self::periodToDateRange(period: $period);
 
@@ -423,6 +432,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function generateCsvExport(string $period): string {
 		[$startDate, $endDate] = self::periodToDateRange(period: $period);
 
@@ -488,6 +498,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function csvExportFilename(): string {
 		$today = (new DateTimeImmutable('now'))
 			->setTimezone(timezone: new DateTimeZone(timezone: 'UTC'))
@@ -545,6 +556,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getPurgeCutoffDate(): string {
 		$today = (new DateTimeImmutable('now'))
 			->setTimezone(timezone: new DateTimeZone(timezone: 'UTC'));

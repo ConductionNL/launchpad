@@ -65,6 +65,7 @@ class RetryAfterMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-req-pshr-009-brute-force-protection
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($response->getStatus() !== Http::STATUS_TOO_MANY_REQUESTS) {
 			return $response;

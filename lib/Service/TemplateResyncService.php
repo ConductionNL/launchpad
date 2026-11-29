@@ -168,6 +168,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
+	#[\Override]
 	public function resync(
 		int $templateId,
 		string $strategy,
@@ -389,6 +390,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
+	#[\Override]
 	public function applyResync(
 		int $templateId,
 		string $strategy,

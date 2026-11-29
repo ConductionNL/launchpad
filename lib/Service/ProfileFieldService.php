@@ -122,6 +122,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function getDefinitions(): array {
 		$raw = $this->settingMapper->getValue(key: self::SETTING_KEY, default: []);
 		if (is_array(value: $raw) === false) {
@@ -146,6 +147,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function saveDefinitions(array $raw): array {
 		$definitions = $this->validateDefinitions(raw: $raw);
 		$this->settingMapper->setSetting(key: self::SETTING_KEY, value: $definitions);
@@ -350,6 +352,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function getOwnFields(string $userId): array {
 		$byKey = $this->groupValues(rows: $this->valueMapper->findByUsers(userIds: [$userId]))[$userId] ?? [];
 
@@ -380,6 +383,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function saveOwnValues(string $userId, array $values): array {
 		$clean = $this->cleanOwnValues(definitions: $this->definitionsByKey(), values: $values);
 
@@ -724,6 +728,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function mirrorStandardFields(IUser $user): void {
 		try {
 			$account = $this->sources->accountManager->getAccount(user: $user);
@@ -767,6 +772,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function syncLdapFields(IUser $user): int {
 		$definitions = array_filter(
 			array: $this->getDefinitions(),
@@ -908,6 +914,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
+	#[\Override]
 	public function deleteUser(string $userId): void {
 		$this->valueMapper->deleteByUser(userId: $userId);
 	}//end deleteUser()

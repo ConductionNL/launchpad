@@ -52,6 +52,7 @@ class Version002016Date20261117000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/widget-calculated-fields/tasks.md#task-22
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

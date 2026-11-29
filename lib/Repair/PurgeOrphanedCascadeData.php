@@ -64,6 +64,7 @@ class PurgeOrphanedCascadeData implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Purge orphaned cascade data from deleted dashboards (C4/REQ-CSC-003)';
 	}//end getName()
@@ -81,6 +82,7 @@ class PurgeOrphanedCascadeData implements IRepairStep {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('launchpad: purging orphaned cascade data…');
 

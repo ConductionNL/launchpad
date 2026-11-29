@@ -61,6 +61,7 @@ class WidgetPlacementsListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->placementMapper->deleteByDashboardUuid(
 			dashboardUuid: $event->getDashboardUuid()

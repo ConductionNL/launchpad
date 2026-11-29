@@ -66,6 +66,7 @@ class Version002025Date20261129130000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

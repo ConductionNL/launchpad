@@ -51,6 +51,7 @@ class ServiceDiscoveryService implements ServiceDiscoveryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md#requirement-the-add-flow-lists-the-apps-this-server-runs-for-the-user-req-disc-001
 	 */
+	#[\Override]
 	public function discover(): array {
 		$apps = [];
 		foreach ($this->navigationManager->getAll(type: 'link') as $entry) {

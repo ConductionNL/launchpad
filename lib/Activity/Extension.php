@@ -147,6 +147,7 @@ class Extension implements IProvider {
 	 * @throws UnknownActivityException When the event type is not handled.
 	 * @spec   openspec/specs/activity-feed-integration/spec.md
 	 */
+	#[\Override]
 	public function parse(
 		$language,
 		IEvent $event,

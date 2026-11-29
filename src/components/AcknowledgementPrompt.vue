@@ -18,8 +18,7 @@
 <template>
 	<div
 		class="launchpad-ack-prompt"
-		role="alertdialog"
-		aria-modal="true"
+		role="group"
 		:aria-label="t('launchpad', 'Acknowledgement required')"
 		data-testid="acknowledgement-prompt">
 		<div class="launchpad-ack-prompt__body">

@@ -125,6 +125,7 @@
 			:open="true"
 			:mode="draftPrompt.mode"
 			:count="draftChangeCount"
+			:dashboardName="activeDashboard?.name || ''"
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpWidgetVerwijderen). -->
@@ -2947,12 +2948,11 @@ export default {
 				const children = Array.isArray(placement.content?.placements) ? placement.content.placements : []
 				return {
 					kind: 'container',
-					name: placement.customTitle || placement.content?.title || '',
+					name: placement.customTitle || placement.content?.title || resolveWidgetTitle(placement, this.availableWidgets),
 					tiles: children.map((child) => childTitle(child)).filter((name) => name !== ''),
 				}
 			}
-			const widget = this.getWidget(placement?.widgetId)
-			return { kind: 'widget', name: placement?.customTitle || widget?.title || placement?.widgetId || '', tiles: [] }
+			return { kind: 'widget', name: resolveWidgetTitle(placement, this.availableWidgets), tiles: [] }
 		},
 
 		/**
@@ -4071,8 +4071,8 @@ export default {
 			if (child === null) {
 				return
 			}
-			const widget = this.getWidget(child.type)
-			if (await this.askRemoval({ kind: 'widget', name: childTitle(child) || widget?.title || '' })) {
+			const name = childTitle(child) || resolveWidgetTitle({ widgetId: child.type, content: child.content }, this.availableWidgets)
+			if (await this.askRemoval({ kind: 'widget', name })) {
 				await this.changeChild(ownerId, key, removeChildIn)
 			}
 		},
@@ -4163,9 +4163,11 @@ export default {
 		},
 
 		/**
-		 * Remove a placement from the active dashboard.
+		 * Remove a placement from the active dashboard, after asking (board
+		 * LpWidgetVerwijderen).
 		 *
 		 * @param {number|string} placementId Id of the placement to remove.
+		 * @return {Promise<boolean|undefined>} True when it was removed.
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async removeWidget(placementId) {

@@ -519,6 +519,10 @@ describe('Views — grid items', () => {
 
 		await tileStub.vm.$emit('remove')
 		await flushPromises()
+		expect(dashStore.removeWidgetFromDashboard).not.toHaveBeenCalled()
+		expect(wrapper.vm.removalPrompt).toMatchObject({ kind: 'tile', name: 'Mail' })
+		wrapper.vm.removalPrompt.resolve(true)
+		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(11)
 	}, 90000)
 
@@ -528,6 +532,9 @@ describe('Views — grid items', () => {
 		expect(wrapperStub.props('placement')).toEqual(widget)
 
 		await wrapperStub.vm.$emit('remove')
+		await flushPromises()
+		expect(wrapper.vm.removalPrompt).toMatchObject({ kind: 'widget' })
+		wrapper.vm.removalPrompt.resolve(true)
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(12)
 
@@ -623,6 +630,8 @@ describe('Views — right-click context menu', () => {
 	it('"Remove" deletes the placement through the store', async () => {
 		const { wrapper, dashStore } = await openMenu()
 		await wrapper.findComponent({ name: 'WidgetContextMenu' }).vm.$emit('remove')
+		await flushPromises()
+		wrapper.vm.removalPrompt.resolve(true)
 		await flushPromises()
 
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(21)

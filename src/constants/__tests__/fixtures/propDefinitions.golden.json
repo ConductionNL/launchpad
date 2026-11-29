@@ -138,23 +138,6 @@
 		"validator": false,
 		"default": "100% 0px"
 	},
-	"../../components/OrgNavigationItem.vue | node": {
-		"type": "Object",
-		"required": true,
-		"validator": false
-	},
-	"../../components/OrgNavigationItem.vue | level": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 1
-	},
-	"../../components/OrgNavigationItem.vue | currentUrl": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
 	"../../components/PublicDashboardGrid.vue | placements": {
 		"type": "Array",
 		"required": false,
@@ -1688,6 +1671,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/DashboardPageHeader.vue | versionLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/Workspace/DashboardPageHeader.vue | dashboard": {
 		"type": "Object",
 		"required": true,
@@ -1735,6 +1724,30 @@
 		"validator": false,
 		"default": [],
 		"fresh": true
+	},
+	"../../components/Workspace/DraftBar.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Workspace/DraftBar.vue | inEditMode": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/DraftBar.vue | busy": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/DraftBar.vue | canView": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Workspace/DropOutline.vue | active": {
 		"type": "Boolean",
@@ -1903,6 +1916,30 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/Workspace/VersionViewBar.vue | version": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Workspace/VersionViewBar.vue | published": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Workspace/VersionViewBar.vue | canRestore": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/VersionViewBar.vue | busy": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Workspace/config/DetailsTab.vue | dashboardUuid": {
 		"type": "String",
 		"required": true,
@@ -1931,6 +1968,12 @@
 		"required": false,
 		"validator": false,
 		"default": null
+	},
+	"../../components/Workspace/config/PublicationTab.vue | canView": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Workspace/config/SharingConversation.vue | dashboard": {
 		"type": "Object",
@@ -1961,6 +2004,18 @@
 		"required": false,
 		"validator": false,
 		"default": ""
+	},
+	"../../components/Workspace/config/VersionsTab.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../components/Workspace/config/VersionsTab.vue | canView": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/admin/AdminCardSave.vue | testid": {
 		"type": "String",
@@ -1997,7 +2052,6 @@
 			"roles-permissions",
 			"sharing",
 			"security",
-			"org-navigation",
 			"kiosk",
 			"versions-analytics",
 			"controls",
@@ -2016,6 +2070,13 @@
 		"required": false,
 		"validator": false,
 		"default": {},
+		"fresh": true
+	},
+	"../../components/admin/AdminTable.vue | columns": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
 		"fresh": true
 	},
 	"../../components/admin/DashboardSharingPolicy.vue | groups": {
@@ -2037,47 +2098,6 @@
 		"required": false,
 		"validator": false,
 		"default": false
-	},
-	"../../components/admin/OrgNavigationEditor.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | node": {
-		"type": "Object",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | level": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 1
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | index": {
-		"type": "Number",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | siblings": {
-		"type": "Array",
-		"required": true,
-		"validator": false
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | maxDepth": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 3
-	},
-	"../../components/admin/OrgNavigationEditorRow.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
 	},
 	"../../components/admin/ProfileFieldForm.vue | modelValue": {
 		"type": "Object",
@@ -2158,13 +2178,6 @@
 		"validator": false
 	},
 	"../../components/admin/tabs/AppCatalogueTab.vue | groups": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
-	"../../components/admin/tabs/OrgNavigationTab.vue | groups": {
 		"type": "Array",
 		"required": false,
 		"validator": false,
@@ -2363,6 +2376,17 @@
 		"validator": false
 	},
 	"../../dialogs/ReadConfirmationDialog.vue | placement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../dialogs/RestoreVersionDialog.vue | open": {
+		"type": "Boolean",
+		"required": true,
+		"validator": false
+	},
+	"../../dialogs/RestoreVersionDialog.vue | version": {
 		"type": "Object",
 		"required": false,
 		"validator": false,

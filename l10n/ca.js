@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Inicia la sessió per veure això",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Aquest giny mostra les dades de qui ha iniciat la sessió. En una pantalla sense sessió queda buit.",
     "Loading widgets" : "S'estan carregant els ginys",
     "All widgets loaded" : "Tots els ginys carregats",
     "The page could not load" : "No s'ha pogut carregar la pàgina",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "només visualització",
     "you may add widgets" : "podeu afegir ginys",
     "Own look" : "Aspecte propi",
-    "{index} of {total} · next in {seconds} s" : "{index} de {total} · el següent d'aquí a {seconds} s",
     "Now showing {name}" : "Ara es mostra: {name}",
     "Put LaunchPad on your home screen" : "Afegiu LaunchPad a la pantalla d'inici",
     "Then your workplace opens with one tap, like an app" : "Així el vostre lloc de treball s'obre amb un toc, com una aplicació",

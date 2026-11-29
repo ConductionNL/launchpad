@@ -908,8 +908,10 @@ test.describe('weather widget', () => {
 				1,
 			)
 
+			// No reading and nothing cached is the error shape, answered 200 so
+			// no page load logs a failed request (review item 30).
 			const failed = await admin.get(`${API}/weather/${unknownId}`)
-			expect(failed.status()).toBe(502)
+			expect(failed.status()).toBe(200)
 			expect(await failed.json()).toEqual({
 				status: 'error',
 				error: 'weather_unavailable',

@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Melde dich an, um dies zu sehen",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Dieses Widget zeigt die Daten der angemeldeten Person. Auf einem Bildschirm ohne Anmeldung bleibt es leer.",
     "Loading widgets" : "Widgets werden geladen",
     "All widgets loaded" : "Alle Widgets geladen",
     "The page could not load" : "Die Seite konnte nicht geladen werden",
@@ -131,7 +133,6 @@ OC.L10N.register(
     "view only" : "nur ansehen",
     "you may add widgets" : "Sie dürfen Widgets hinzufügen",
     "Own look" : "Eigenes Aussehen",
-    "{index} of {total} · next in {seconds} s" : "{index} von {total} · nächstes in {seconds} s",
     "Now showing {name}" : "Jetzt zu sehen: {name}",
     "Put LaunchPad on your home screen" : "LaunchPad zum Startbildschirm hinzufügen",
     "Then your workplace opens with one tap, like an app" : "Dann öffnet sich Ihr Arbeitsplatz mit einem Tippen, wie eine App",

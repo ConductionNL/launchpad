@@ -4,17 +4,8 @@
 -->
 
 <template>
-	<NcEmptyContent
-		v-if="!hasSource"
-		class="stats-block-host__empty"
-		:name="t('launchpad', 'No figures yet')"
-		:description="t('launchpad', 'Choose what this card counts in its settings.')">
-		<template #icon>
-			<ChartBoxOutline :size="20" />
-		</template>
-	</NcEmptyContent>
 	<CnStatsBlockWidget
-		v-else
+		v-if="dataSource"
 		:title="title"
 		:data-source="dataSource"
 		:countLabel="props.countLabel"
@@ -25,13 +16,24 @@
 		:iconClass="props.iconClass"
 		@data="onData"
 		@loaded="$emit('loaded')" />
+	<!-- No data source (the Add widget miniature, or a block not set up yet):
+	     the presentational block with the sample figures, so the library
+	     widget is not mounted without a source and logs nothing (review
+	     item 30, console audit L2). -->
+	<CnStatsBlock
+		v-else
+		:title="title"
+		:count="sampleCount"
+		:breakdown="sampleBreakdown"
+		:countLabel="props.countLabel"
+		:variant="props.variant"
+		:showZeroCount="true"
+		:horizontal="props.horizontal"
+		data-test="stats-block-without-source" />
 </template>
 
 <script>
-import { CnStatsBlockWidget } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
-import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
+import { CnStatsBlock, CnStatsBlockWidget } from '@conduction/nextcloud-vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { logger } from '../../../utils/logger.js'
 import { busDeclarationsOf, consumedFilter, filterBusOf, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
@@ -49,15 +51,11 @@ import { validateBusDeclarations } from '../../../utils/widgetBusDeclarations.js
  * `dataSource.filter`, the way a consuming chart does (drill-down-cross-
  * widget-filter REQ-CWF-002); a consumed dimension outside the dashboard's
  * hierarchies keeps it off the bus, with a warning (REQ-CWF-008).
- *
- * A block without a `dataSource` (the Add widget miniature, or a new card
- * before it is configured) shows an empty state; CnStatsBlockWidget refuses
- * to render without a source.
  */
 export default {
 	name: 'StatsBlockHost',
 
-	components: { CnStatsBlockWidget, NcEmptyContent, ChartBoxOutline },
+	components: { CnStatsBlock, CnStatsBlockWidget },
 
 	inject: {
 		/** The open dashboard's filter bus (a ref to it), or null. */
@@ -78,16 +76,6 @@ export default {
 	emits: ['data', 'loaded'],
 
 	computed: {
-		/**
-		 * Whether the block names a data source to count.
-		 *
-		 * @return {boolean}
-		 * @spec openspec/specs/widgets/spec.md
-		 */
-		hasSource() {
-			return !!this.content.dataSource
-		},
-
 		/** The card title. */
 		title() {
 			return this.content.title || ''
@@ -161,6 +149,30 @@ export default {
 			return String(this.placement?.id ?? this.placement?.widgetId ?? 'stats-block')
 		},
 
+		/**
+		 * The sample figures of a block without a data source, `{label: value}`.
+		 *
+		 * @return {object|null} The breakdown, or null when there are none.
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md
+		 */
+		sampleBreakdown() {
+			const items = Array.isArray(this.content.items) ? this.content.items : []
+			if (items.length === 0) {
+				return null
+			}
+			return Object.fromEntries(items.map((item) => [String(item.label ?? ''), Number(item.value) || 0]))
+		},
+
+		/**
+		 * The total of the sample figures; 0 without any.
+		 *
+		 * @return {number} The count.
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md
+		 */
+		sampleCount() {
+			return Object.values(this.sampleBreakdown ?? {}).reduce((sum, value) => sum + value, 0)
+		},
+
 		/** Presentation props (count label, variant, icon, …). */
 		props() {
 			return this.content.props || {}
@@ -199,15 +211,19 @@ export default {
 		this.refetchClock = refetchClock({ widgetId: () => this.widgetId, warn: (message) => logger.warn(message) })
 	},
 
+	/**
+	 * A block without a data source has nothing to load: its card stops
+	 * waiting at once (REQ-FPS-004).
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+	 */
 	mounted() {
-		if (!this.hasSource) {
+		if (!this.dataSource) {
 			this.$emit('loaded')
 		}
 	},
 
 	methods: {
-		t,
-
 		/**
 		 * Pass the block's data on, settling a refetch timed since a filter change.
 		 *

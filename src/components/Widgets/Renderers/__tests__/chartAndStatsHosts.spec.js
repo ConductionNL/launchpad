@@ -124,22 +124,11 @@ describe('StatsBlockHost', () => {
 		})
 	})
 
-	// The library widget refuses to render without a source (console error),
-	// so the Add widget miniature and an unconfigured card show an empty state.
-	it('shows an empty state instead of the stats widget without a source, and settles at once', () => {
-		const wrapper = mount(StatsBlockHost, {
-			props: { content: {}, placement: {} },
-			global: { stubs: { CnStatsBlockWidget: StatsStub } },
-		})
-		expect(wrapper.findComponent(StatsStub).exists()).toBe(false)
-		expect(wrapper.find('.stats-block-host__empty').exists()).toBe(true)
-		expect(wrapper.emitted('loaded')).toHaveLength(1)
-	})
-
 	it('defaults to an empty title and no display props', () => {
-		expect(mountStats({ dataSource: { url: '/count' } }).props()).toEqual({
+		const source = { url: '/count' }
+		expect(mountStats({ dataSource: source }).props()).toEqual({
 			title: '',
-			dataSource: { url: '/count' },
+			dataSource: source,
 			countLabel: undefined,
 			variant: undefined,
 			showZeroCount: undefined,
@@ -147,6 +136,26 @@ describe('StatsBlockHost', () => {
 			route: undefined,
 			iconClass: undefined,
 		})
+	})
+
+	// Review item 30 (console audit L2): the library widget logs an error when
+	// mounted without a source, which the Add widget miniature did.
+	it('without a data source draws the plain block with the sample figures, and is loaded at once', () => {
+		const host = mount(StatsBlockHost, {
+			props: { content: { title: 'Cases', items: [{ label: 'Open', value: 12 }, { label: 'Late', value: 3 }] }, placement: {} },
+			global: { stubs: { CnStatsBlockWidget: StatsStub } },
+		})
+		expect(host.findComponent(StatsStub).exists()).toBe(false)
+		const block = host.findComponent({ name: 'CnStatsBlock' })
+		expect(block.exists()).toBe(true)
+		expect(block.props('title')).toBe('Cases')
+		expect(block.props('count')).toBe(15)
+		expect(block.props('breakdown')).toEqual({ Open: 12, Late: 3 })
+		expect(host.emitted('loaded')).toHaveLength(1)
+
+		const bare = mount(StatsBlockHost, { props: { content: {}, placement: {} }, global: { stubs: { CnStatsBlockWidget: StatsStub } } })
+		expect(bare.findComponent({ name: 'CnStatsBlock' }).props('count')).toBe(0)
+		expect(bare.findComponent({ name: 'CnStatsBlock' }).props('breakdown')).toBeNull()
 	})
 })
 
@@ -373,6 +382,7 @@ describe('the chart and stats hosts pass loaded on (REQ-FPS-004)', () => {
 			props: { content: { dataSource: { url: '/count' } }, placement: {} },
 			global: { stubs: { CnStatsBlockWidget: StatsStub } },
 		})
+		expect(host.emitted('loaded')).toBeUndefined()
 		host.findComponent(StatsStub).vm.$emit('loaded')
 		expect(host.emitted('loaded')).toHaveLength(1)
 	})

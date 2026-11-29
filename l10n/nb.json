@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Logg inn for å se dette",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Denne widgeten viser dataene til den som er logget inn. På en skjerm uten innlogging forblir den tom.",
         "Loading widgets": "Laster inn widgeter",
         "All widgets loaded": "Alle widgeter er lastet inn",
         "The page could not load": "Siden kunne ikke lastes inn",
@@ -1460,7 +1462,6 @@
         "Then your workplace opens with one tap, like an app": "Da åpner arbeidsplassen din med ett trykk, akkurat som en app",
         "In your browser, choose Share and then Add to Home Screen.": "Velg Del i nettleseren og deretter Legg til på Hjem-skjerm.",
         "Not now": "Ikke nå",
-        "{index} of {total} · next in {seconds} s": "{index} av {total} · neste om {seconds} s",
         "Now showing {name}": "Vises nå: {name}",
         "Own look": "Eget utseende",
         "view only": "bare vise",

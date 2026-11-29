@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Logga in för att se detta",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Den här widgeten visar data för den som är inloggad. På en skärm utan inloggning förblir den tom.",
     "Loading widgets" : "Läser in widgetar",
     "All widgets loaded" : "Alla widgetar har lästs in",
     "The page could not load" : "Sidan kunde inte läsas in",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "endast visa",
     "you may add widgets" : "du får lägga till widgetar",
     "Own look" : "Eget utseende",
-    "{index} of {total} · next in {seconds} s" : "{index} av {total} · nästa om {seconds} s",
     "Now showing {name}" : "Visas nu: {name}",
     "Put LaunchPad on your home screen" : "Lägg till LaunchPad på hemskärmen",
     "Then your workplace opens with one tap, like an app" : "Då öppnas din arbetsplats med ett tryck, precis som en app",

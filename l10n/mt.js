@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Sign in to see this" : "Idħol biex tara dan",
+    "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty." : "Dan il-widget juri d-data ta' min ikun dieħel. Fuq skrin mingħajr dħul jibqa' vojt.",
     "Loading widgets" : "Qed jiġu mgħobbija l-widgets",
     "All widgets loaded" : "Il-widgets kollha tgħabbew",
     "The page could not load" : "Il-paġna ma setgħetx titgħabba",
@@ -88,7 +90,6 @@ OC.L10N.register(
     "view only" : "tara biss",
     "you may add widgets" : "tista' żżid widgets",
     "Own look" : "Dehra proprja",
-    "{index} of {total} · next in {seconds} s" : "{index} minn {total} · li jmiss f'{seconds} s",
     "Now showing {name}" : "Qed jintwera issa: {name}",
     "Put LaunchPad on your home screen" : "Poġġi LaunchPad fuq l-iskrin ewlieni tiegħek",
     "Then your workplace opens with one tap, like an app" : "Imbagħad il-post tax-xogħol tiegħek jinfetaħ b'tapp wieħed, bħal app",

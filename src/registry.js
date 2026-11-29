@@ -12,31 +12,29 @@
  * and the manifest names it, so it has to be resolvable by name.
  */
 
-import { generateUrl } from '@nextcloud/router'
 // The dashboard view is the page nearly every visit lands on, so it ships in
 // launchpad-main and renders in the same task as the app mount. As a lazy chunk
 // it evaluated only after Nextcloud's own load handlers, ~100 ms later on
 // screen (first useful content, ADR-124).
 // @spec openspec/specs/runtime-shell/spec.md
+import { generateUrl } from '@nextcloud/router'
 import WorkspaceApp from './views/WorkspaceApp.vue'
 import { createConnectionHandlers } from './services/connectionRegistry.js'
 
-/**
- * Header-action handlers as `kind: 'handler'` entries, which CnIndexPage
- * resolves by name. A function, because Add integration leaves the app for
- * integriq's Connections overview and a `navigate` action only pushes a route
- * inside this app.
- *
- * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-004-an-admin-reads-the-connections-on-an-integrations-page
- */
-const handlers = Object.fromEntries(
-	Object.entries(createConnectionHandlers({
-		generateUrl,
-		assign: (url) => window.location.assign(url),
-	})).map(([name, handler]) => [name, { kind: 'handler', handler }]),
-)
+// Header-action handlers, as `kind: 'handler'` entries (ADR-036): CnIndexPage
+// resolves a manifest `headerActions[].handler` name here first. They used to
+// live in a legacy `customComponents` map, which made CnAppRoot warn on every
+// page load (review item 30, console audit L1). The Integrations page's Add
+// integration is a FUNCTION because it leaves the app for integriq's
+// Connections overview, and a header action's `navigate` only pushes a route
+// inside this app (adopt-connection-registry).
+const connectionHandlers = createConnectionHandlers({
+	generateUrl,
+	assign: (url) => window.location.assign(url),
+})
 
 export default {
 	WorkspaceApp: { kind: 'page', component: WorkspaceApp },
-	...handlers,
+	...Object.fromEntries(Object.entries(connectionHandlers)
+		.map(([name, handler]) => [name, { kind: 'handler', handler }])),
 }

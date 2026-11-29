@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Sign in to see this": "Войдите, чтобы увидеть это",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Этот виджет показывает данные вошедшего пользователя. На экране без входа он остаётся пустым.",
         "Loading widgets": "Загрузка виджетов",
         "All widgets loaded": "Все виджеты загружены",
         "The page could not load": "Не удалось загрузить страницу",
@@ -1462,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Тогда ваше рабочее место открывается одним касанием, как приложение",
         "In your browser, choose Share and then Add to Home Screen.": "В браузере выберите «Поделиться», а затем «На экран «Домой»».",
         "Not now": "Не сейчас",
-        "{index} of {total} · next in {seconds} s": "{index} из {total} · следующий через {seconds} с",
         "Now showing {name}": "Сейчас показывается: {name}",
         "Own look": "Собственный вид",
         "view only": "только просмотр",

@@ -18,7 +18,7 @@
  *
  * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
  */
-export const KINDS = Object.freeze(['all', 'content', 'tiles', 'layout', 'people', 'data', 'apps', 'office'])
+export const KINDS = Object.freeze(['all', 'content', 'tiles', 'layout', 'people', 'data', 'apps'])
 
 /** The card sections, in board order. */
 export const SECTIONS = Object.freeze(['launchpad', 'tiles', 'apps'])
@@ -86,7 +86,6 @@ export function kindLabel(kind, t) {
 		people: t('launchpad', 'People'),
 		data: t('launchpad', 'Data and charts'),
 		apps: t('launchpad', 'From other apps'),
-		office: t('launchpad', 'Office'),
 	}[kind] ?? kind
 }
 
@@ -210,11 +209,6 @@ export function isLegacyWidget(widget) {
 }
 
 /**
- * The office pack's miniature: one ready-made office tile (REQ-WDG-048).
- */
-const OFFICE_SAMPLE = Object.freeze({ mode: 'link', title: 'Word', linkType: 'url', linkValue: '#', icon: 'FileWordBox', iconType: 'mdi', colourToken: '--sc-primary-deep', textColour: 'white' })
-
-/**
  * A card with the fields every card shares.
  *
  * @param {object} fields The card's own fields.
@@ -225,8 +219,7 @@ function card(fields) {
 }
 
 /**
- * The cards under "Widgets from Launchpad": each Launchpad type, then the
- * office pack.
+ * The cards under "Widgets from Launchpad": each Launchpad type.
  *
  * @param {object} input See {@link pickerCards}.
  * @param {function(string, string, object=): string} t The translate function.
@@ -234,8 +227,8 @@ function card(fields) {
  * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
  */
 function launchpadCards(input, t) {
-	const { customTypes = [], officePack = false, allowedWidgets = null } = input
-	const cards = customTypes.map((entry) => card({
+	const { customTypes = [], allowedWidgets = null } = input
+	return customTypes.map((entry) => card({
 		key: `type:${entry.type}`,
 		kind: kindOfType(entry.type),
 		section: 'launchpad',
@@ -248,21 +241,6 @@ function launchpadCards(input, t) {
 		action: { event: 'addCustom', arg: entry.type },
 		testid: `widget-picker-type-${entry.type}`,
 	}))
-	if (officePack) {
-		cards.push(card({
-			key: 'office-pack',
-			kind: 'office',
-			section: 'launchpad',
-			title: t('launchpad', 'Office tiles'),
-			line: t('launchpad', 'A tile for each new document and office app.'),
-			icon: { kind: 'type' },
-			miniature: { type: 'tile', content: OFFICE_SAMPLE },
-			disabled: !roleAllows('container', allowedWidgets),
-			action: { event: 'addOfficePack', arg: undefined },
-			testid: 'widget-picker-office-pack',
-		}))
-	}
-	return cards
 }
 
 /**
@@ -286,7 +264,7 @@ function appWidgetCards(input, t) {
 			title: widget.title,
 			line: t('launchpad', 'A widget from another Nextcloud app.'),
 			icon: { kind: 'image', url: widget.iconUrl || '', className: widget.iconClass || '' },
-			miniature: { ncWidget: { iconUrl: widget.iconUrl || '', iconClass: widget.iconClass || '' } },
+			miniature: { ncWidget: { iconUrl: widget.iconUrl || '', iconClass: widget.iconClass || '', title: widget.title || '', placeholder: widget.placeholder ?? null } },
 			disabled: !roleAllows(widget.id, allowedWidgets),
 			legacy: isLegacyWidget(widget),
 			badge: placed(widget) ? t('launchpad', 'Already added') : '',
@@ -300,7 +278,6 @@ function appWidgetCards(input, t) {
  *
  * @param {object} input What the picker was given.
  * @param {Array<object>} [input.customTypes] `{type, title}` per Launchpad type.
- * @param {boolean} [input.officePack] Whether the office pack is offered.
  * @param {Array<object>} [input.catalogueApps] The reader's tile catalogue.
  * @param {Array<object>} [input.discoveredApps] The apps this server runs for the reader.
  * @param {Array<object>} [input.widgets] The Nextcloud widgets.

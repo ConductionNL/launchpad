@@ -242,9 +242,9 @@ export default {
 	},
 
 	/**
-	 * Component state: where the More menu is teleported to.
+	 * Static component state.
 	 *
-	 * @return {{pageMenuTarget: Element|null}} The initial state.
+	 * @return {{pageMenuTarget: (Element|null)}} The page menu target.
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	data() {

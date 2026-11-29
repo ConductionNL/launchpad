@@ -30,9 +30,12 @@
 					v-else-if="ncWidget.iconClass"
 					:class="ncWidget.iconClass"
 					class="widget-miniature__nc-icon" />
-				<span class="widget-miniature__nc-title" />
+				<span class="widget-miniature__nc-title">{{ ncWidget.title }}</span>
 			</div>
-			<span v-for="row in 3" :key="row" class="widget-miniature__nc-row" />
+			<CnWidgetPlaceholder
+				class="widget-miniature__nc-body"
+				:shape="ncPlaceholder.shape"
+				:count="ncPlaceholder.count || null" />
 		</div>
 		<div
 			v-else-if="renderer && !showFallback"
@@ -54,7 +57,7 @@
 </template>
 
 <script>
-import { loadLazyComponent } from '@conduction/nextcloud-vue'
+import { CnWidgetPlaceholder, loadLazyComponent, resolveWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { markRaw } from 'vue'
 import { SAMPLE_PROPS, sampleContentOf } from '../constants/widgetSamples.js'
 
@@ -68,13 +71,15 @@ const LOAD_TIMEOUT = 10000
  * once the card scrolls into view, scaled down inside a fixed frame. A type
  * without sample content, or one whose renderer fails, shows the type's icon
  * (the `icon` slot) in the frame instead. A Nextcloud dashboard widget of
- * another app shows the frame of such a widget: its app's icon and three
- * neutral rows.
+ * another app shows the frame of such a widget: its icon and title over the
+ * placeholder shape the widget declares (rows when it declares none).
  *
  * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
  */
 export default {
 	name: 'WidgetMiniature',
+
+	components: { CnWidgetPlaceholder },
 
 	props: {
 		/** The widget type, or '' for a card that is no Launchpad type. */
@@ -86,7 +91,7 @@ export default {
 		/** Sample content that replaces the type's own, e.g. for the office pack. */
 		content: { type: Object, default: null },
 
-		/** A Nextcloud dashboard widget: `{iconUrl, iconClass}`. */
+		/** A Nextcloud dashboard widget: `{iconUrl, iconClass, title, placeholder}`. */
 		ncWidget: { type: Object, default: null },
 	},
 
@@ -100,6 +105,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {{shape: string, count?: number}} The placeholder shape another app's widget declares, else rows.
+		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
+		 */
+		ncPlaceholder() {
+			return resolveWidgetPlaceholder({}, undefined, this.ncWidget ?? undefined)
+		},
+
 		/**
 		 * @return {object|null} The content the miniature draws.
 		 * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-a-widgets-miniature-is-the-widget-itself-scaled-down-req-wdg-048
@@ -217,8 +230,11 @@ export default {
 	position: relative;
 	box-sizing: border-box;
 	width: 100%;
+	min-width: 0;
 	aspect-ratio: 200 / 112;
 	overflow: hidden;
+	/* The frame's size comes from the card alone, never from what it draws. */
+	contain: size layout paint;
 	padding: 10px 12px;
 	border-radius: var(--border-radius-large) var(--border-radius-large) 0 0;
 	background: var(--color-background-hover);
@@ -264,37 +280,41 @@ export default {
 	gap: 8px;
 	box-sizing: border-box;
 	height: 100%;
+	overflow: hidden;
 	padding: 10px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
 	background: var(--color-main-background);
+}
+
+.widget-miniature__nc-body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
 }
 
 .widget-miniature__nc-head {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	min-width: 0;
 }
 
 .widget-miniature__nc-icon {
 	display: inline-block;
 	width: 18px;
 	height: 18px;
+	flex-shrink: 0;
 	background-size: contain;
 }
 
-.widget-miniature__nc-title,
-.widget-miniature__nc-row {
-	display: block;
-	height: 8px;
-	border-radius: 4px;
-	background: var(--color-border);
-}
-
 .widget-miniature__nc-title {
-	width: 45%;
-}
-
-.widget-miniature__nc-row {
-	width: 85%;
-	height: 10px;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--color-main-text);
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 </style>

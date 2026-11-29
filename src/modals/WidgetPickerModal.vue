@@ -228,6 +228,14 @@
 									</span>
 								</span>
 								</span>
+								<!-- REQ-WDG-040: the full name and line, shown over the card on hover and focus while the card clamps them. -->
+								<span
+									class="widget-picker__widget-full"
+									aria-hidden="true"
+									data-testid="widget-picker-widget-full">
+									<span class="widget-picker__widget-full-title">{{ card.title }}</span>
+									<span class="widget-picker__widget-full-line">{{ card.line }}</span>
+								</span>
 								<Check
 									v-if="chosenKey === card.key"
 									:size="20"
@@ -775,10 +783,13 @@ export default {
 
 <style scoped>
 /* REQ-WDG-040: the dialog is 1120 px wide (narrower on a small screen), room
-   for the miniatures (REQ-WDG-048). */
+   for the miniatures (REQ-WDG-048), and as tall as the viewport allows. Only
+   the body scrolls: the search above it and the actions below stay in view. */
 .widget-picker-modal :deep(.modal-container) {
 	width: 1120px;
 	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 32px);
+	overflow: hidden;
 }
 
 .widget-picker {
@@ -786,8 +797,19 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-height: 80vh;
+	max-height: calc(100vh - 32px);
 	box-sizing: border-box;
+	overflow: hidden;
+}
+
+/* Theme rules size every button by its content; the picker's own buttons
+   take the width of their grid cell or column. */
+.widget-picker .widget-picker__widget,
+.widget-picker .widget-picker__kind {
+	min-width: 0;
+	max-width: 100%;
+	height: auto;
+	margin: 0;
 }
 
 .widget-picker__heading {
@@ -849,18 +871,23 @@ export default {
 	flex: 1;
 	min-height: 0;
 	display: flex;
+	align-items: flex-start;
 	gap: 16px;
+	overflow: hidden auto;
 }
 
+/* The kinds stay in view while the cards scroll past them. */
 .widget-picker__kinds {
 	flex: 0 0 168px;
+	position: sticky;
+	top: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	overflow-y: auto;
+	background: var(--color-main-background);
 }
 
-.widget-picker__kind {
+.widget-picker .widget-picker__kind {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -876,12 +903,12 @@ export default {
 	cursor: pointer;
 }
 
-.widget-picker__kind:hover,
-.widget-picker__kind:focus-visible {
+.widget-picker .widget-picker__kind:hover,
+.widget-picker .widget-picker__kind:focus-visible {
 	background: var(--color-background-hover);
 }
 
-.widget-picker__kind--chosen {
+.widget-picker .widget-picker__kind--chosen {
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text);
 	font-weight: 600;
@@ -907,7 +934,6 @@ export default {
 .widget-picker__list {
 	flex: 1;
 	min-width: 0;
-	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -935,6 +961,8 @@ export default {
 	display: grid;
 	/* Board LpWidgetKiezen: four cards a row in the 1120 px dialog. */
 	grid-template-columns: repeat(4, minmax(0, 1fr));
+	/* Every row as tall as the tallest, so all cards are one size. */
+	grid-auto-rows: 1fr;
 	gap: 8px;
 }
 
@@ -943,10 +971,15 @@ export default {
 		flex-direction: column;
 	}
 
+	.widget-picker__body {
+		align-items: stretch;
+	}
+
 	.widget-picker__kinds {
 		flex: 0 0 auto;
 		flex-direction: row;
 		flex-wrap: wrap;
+		z-index: 1;
 	}
 
 	.widget-picker__grid {
@@ -954,7 +987,7 @@ export default {
 	}
 }
 
-.widget-picker__widget {
+.widget-picker .widget-picker__widget {
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -968,27 +1001,29 @@ export default {
 	cursor: pointer;
 	transition: background var(--animation-quick) ease, border-color var(--animation-quick) ease;
 	text-align: start;
+	font-weight: normal;
+	white-space: normal;
 	width: 100%;
-	min-width: 0;
+	height: 100%;
 }
 
-.widget-picker__widget:hover,
-.widget-picker__widget:focus-visible {
+.widget-picker .widget-picker__widget:hover,
+.widget-picker .widget-picker__widget:focus-visible {
 	background: var(--color-background-hover);
 }
 
-.widget-picker__widget--chosen {
+.widget-picker .widget-picker__widget--chosen {
 	border-color: var(--color-primary-element);
 }
 
 /* REQ-WDG-043: what the role may not add is a grey card. */
-.widget-picker__widget--disabled {
+.widget-picker .widget-picker__widget--disabled {
 	cursor: not-allowed;
 	opacity: 0.55;
 	filter: grayscale(1);
 }
 
-.widget-picker__widget--disabled:hover {
+.widget-picker .widget-picker__widget--disabled:hover {
 	background: var(--color-main-background);
 }
 
@@ -1047,15 +1082,66 @@ export default {
 }
 
 .widget-picker__widget-title {
+	overflow: hidden;
 	font-weight: 600;
 	color: var(--color-main-text);
-	overflow-wrap: anywhere;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 .widget-picker__widget-line,
 .widget-picker__widget-badge {
 	font-size: 12px;
+	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
+}
+
+/* Board LpWidgetKiezen: the line takes two lines, ending in an ellipsis. */
+.widget-picker__widget-line {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	min-height: calc(2 * 1.4em);
+}
+
+.widget-picker__widget-badge {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.widget-picker__widget-full {
+	position: absolute;
+	inset: auto 0 0;
+	display: none;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 100%;
+	overflow: hidden;
+	box-sizing: border-box;
+	padding: 10px 12px 12px;
+	border-top: 1px solid var(--color-border);
+	background: var(--color-main-background);
+	pointer-events: none;
+}
+
+.widget-picker__widget-full-title {
+	font-weight: 600;
+	color: var(--color-main-text);
+	overflow-wrap: anywhere;
+}
+
+.widget-picker__widget-full-line {
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--color-text-maxcontrast);
+}
+
+.widget-picker__widget:hover .widget-picker__widget-full,
+.widget-picker__widget:focus-visible .widget-picker__widget-full {
+	display: flex;
 }
 
 .widget-picker__widget-badge--refused {
@@ -1114,7 +1200,7 @@ export default {
    dropped. `0.01ms` rather than `0` keeps `transitionend` firing for any
    listener that depends on it. */
 @media (prefers-reduced-motion: reduce) {
-	.widget-picker__widget {
+	.widget-picker .widget-picker__widget {
 		transition-duration: 0.01ms;
 	}
 }

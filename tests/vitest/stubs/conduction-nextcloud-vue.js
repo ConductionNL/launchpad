@@ -462,6 +462,7 @@ export {
 	normalizeWidgetPlaceholder,
 	resolveWidgetPlaceholder,
 } from '@conduction/nextcloud-vue/src/utils/resolveWidgetPlaceholder.js'
+export { default as CnWidgetPlaceholder } from '@conduction/nextcloud-vue/src/components/CnWidgetPlaceholder/CnWidgetPlaceholder.vue'
 export const getWidgetTypeEntry = (type) => dashboardWidgetRegistry[type] || null
 export function getDefaultContent(type) {
 	return {

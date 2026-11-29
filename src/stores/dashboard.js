@@ -472,12 +472,19 @@ function forkFailureText(error) {
  * @spec openspec/specs/dashboards/spec.md
  */
 function publicationFields(dashboard) {
-	return {
+	const fields = {
 		publicationStatus: dashboard.publicationStatus,
 		publishAt: dashboard.publishAt,
 		publishedAt: dashboard.publishedAt,
 		unpublishAt: dashboard.unpublishAt ?? null,
 	}
+	// publication-is-a-version: the version pointers, when the server sends them.
+	for (const key of ['publishedVersion', 'draftVersion', 'scheduledVersion', 'hasDraft', 'canPublish', 'hasReaders']) {
+		if (key in dashboard) {
+			fields[key] = dashboard[key]
+		}
+	}
+	return fields
 }
 
 /**
@@ -1176,6 +1183,25 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
+		 * Cancel the scheduled publication of the draft; the draft stays.
+		 *
+		 * @param {string} uuid The dashboard UUID.
+		 * @return {Promise<object|null>} The updated dashboard or null.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		async cancelSchedule(uuid) {
+			try {
+				const response = await api.cancelSchedule(uuid)
+				this.applyPublicationPatch(response.data?.dashboard)
+				return response.data?.dashboard ?? null
+			} catch (error) {
+				logger.error('Failed to cancel the schedule:', error)
+				showError(t('launchpad', 'The schedule could not be cancelled.'))
+				return null
+			}
+		},
+
+		/**
 		 * Patch the publication-state fields on a dashboard already in the
 		 * store. No-op when the dashboard is not yet loaded — the next
 		 * `loadDashboards()` call will fetch the canonical state.
@@ -1386,25 +1412,41 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * placements replace the draft and the draft ends; a refusal (403, 400)
 		 * or a colleague's newer widget (409) keeps the draft and says why.
 		 *
+		 * With `publish`, the same request asks the server to publish the saved
+		 * draft (Save and publish, REQ-PUB-007); a server that left the draft
+		 * unpublished is asked once more through the publish route.
+		 *
+		 * @param {{publish?: boolean}} [options] Whether to publish as well.
 		 * @return {Promise<{saved: boolean, status: (number|null), conflicts: Array<object>}>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
-		async saveDraft() {
+		async saveDraft({ publish = false } = {}) {
 			const draft = this.draft
 			if (draft === null) {
+				if (publish && this.activeDashboard?.hasDraft === true) {
+					await this.publishDashboard(this.activeDashboard.uuid)
+				}
 				return { saved: true, status: null, conflicts: [] }
 			}
 			const current = { placements: this.widgetPlacements, columns: this.activeDashboard?.gridColumns ?? draft.columns }
+			const body = withDraftRules(draftRequestBody(draft, current), draft)
+			if (publish) {
+				body.publish = true
+			}
 			this.saving = true
 			try {
-				const response = await api.updateDashboard(draft.dashboardId, withDraftRules(draftRequestBody(draft, current), draft))
+				const response = await api.updateDashboard(draft.dashboardId, body)
 				this.takeSavedDraft(draft, response.data?.data ?? response.data ?? {})
-				return { saved: true, status: 200, conflicts: [] }
 			} catch (error) {
 				return draftSaveFailure(error)
 			} finally {
 				this.saving = false
 			}
+			if (publish && this.activeDashboard?.hasDraft === true) {
+				await this.publishDashboard(this.activeDashboard.uuid)
+			}
+			return { saved: true, status: 200, conflicts: [] }
 		},
 
 		/**

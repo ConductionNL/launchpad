@@ -52,6 +52,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { addWidgetFromMore, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
@@ -566,7 +567,7 @@ test('REQ-LIVETILE-002: with the connector capability, the author picks a source
 	// select instead (covered by widget-content-forms.spec.ts), and the source
 	// id field never appears. Answer the connection read with none, so the
 	// scenario holds on either instance.
-	await page.route('**/apps/openregister/api/objects/integriq/app_connection**', (route) =>
+	await page.route(orApi('objects/integriq/app_connection'), (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',

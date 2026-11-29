@@ -32,6 +32,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
+import { orApi } from './support/orApiPath.ts'
 
 const API = '/index.php/apps/launchpad/api'
 const ADMIN = {
@@ -102,7 +103,7 @@ test.afterAll(async () => {
 })
 
 test('app tiles show a live count and the outage dot', async ({ page }) => {
-	await page.route('**/apps/openregister/api/objects/cases/case**', (route) =>
+	await page.route(orApi('objects/cases/case'), (route) =>
 		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ total: 14, results: [] }) }),
 	)
 	await page.route(`**/apps/launchpad/api/health-ping/${raadId}`, (route) =>

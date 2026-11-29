@@ -22,6 +22,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
 
 const ADMIN = {
@@ -121,7 +122,7 @@ test('entered values draw a donut with its total and a graph with bars and a lin
 	try {
 		const registerReads: string[] = []
 		page.on('request', (request) => {
-			if (request.url().includes('/apps/openregister/api/objects/')) {
+			if (isOrApi(request.url(), 'objects/')) {
 				registerReads.push(request.url())
 			}
 		})

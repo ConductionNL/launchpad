@@ -60,6 +60,7 @@ import {
 } from './support/adminTemplates.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -408,10 +409,7 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 			[textWidget(marker, { x: 0, y: 0 }), listWidget(title)],
 			async (context) => {
 				await context.route(
-					(url) =>
-						url.pathname.includes(
-							`/apps/openregister/api/objects/${REGISTER}/`,
-						),
+					(url) => isOrApi(url.pathname, `objects/${REGISTER}/`),
 					(route) =>
 						route.fulfill({
 							status: 500,

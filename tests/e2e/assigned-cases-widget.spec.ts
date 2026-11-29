@@ -24,6 +24,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { orApi } from './support/orApiPath.ts'
 import { contextFor } from './support/principals.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
@@ -33,7 +34,7 @@ const ADMIN = {
 }
 
 const API = '/index.php/apps/launchpad/api'
-const OBJECTS = '**/apps/openregister/api/objects/dossiq/case**'
+const OBJECTS = orApi('objects/dossiq/case')
 
 const TODAY = new Date().toISOString().slice(0, 10)
 const LATER = new Date(Date.now() + 16 * 86_400_000).toISOString().slice(0, 10)

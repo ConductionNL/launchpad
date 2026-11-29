@@ -35,6 +35,7 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
+import { orApi } from './support/orApiPath.ts'
 
 const ADMIN = {
 	user: process.env.NEXTCLOUD_USER || 'admin',
@@ -64,7 +65,7 @@ test('configure the KCC waiting time live tile', async ({ page }) => {
 	await page.route('**/apps/launchpad/api/livetile/connector/status', (route) =>
 		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ available: true }) }),
 	)
-	await page.route('**/apps/openregister/api/objects/integriq/app_connection**', (route) =>
+	await page.route(orApi('objects/integriq/app_connection'), (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',

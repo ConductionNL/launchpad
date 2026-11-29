@@ -40,6 +40,7 @@ import { BASE_URL } from './support/baseUrl.ts'
 import { PERF_OBJECT_COUNT, PERF_REGISTER, PERF_SCHEMA, seededCount } from './support/cwfPerfSeed.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { NL_ADMINISTRATIVE, storeHierarchies } from './support/hierarchies.ts'
+import { isOrApi } from './support/orApiPath.ts'
 import { adminApi, gridItem, openWorkspace, Seeds } from './support/widgetPlacements.ts'
 
 const BOUND_MS = 300
@@ -133,7 +134,7 @@ type Timing = { url: string; start: number; serverMs: number; responseEnd: numbe
  */
 async function aggregationsSince(page: Page, since: number): Promise<Timing[]> {
 	return page.evaluate((from) => (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-		.filter((entry) => entry.name.includes('/apps/openregister/api/objects/aggregations/') && entry.startTime >= from)
+		.filter((entry) => isOrApi(entry.name, 'objects/aggregations/') && entry.startTime >= from)
 		.map((entry) => ({
 			url: decodeURIComponent(entry.name),
 			start: entry.startTime,

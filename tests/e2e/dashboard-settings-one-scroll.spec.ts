@@ -89,6 +89,13 @@ test('the settings window has one scrolling element and the tabs stay in its hea
 	await page.waitForTimeout(300)
 	const after = await strip.boundingBox()
 	expect(after?.y).toBeCloseTo(before?.y ?? 0, 0)
+
+	// The head covers the top of the scroller: nothing scrolls by above the title.
+	const gap = await page.evaluate(() => {
+		const head = document.querySelector('.cn-dialog__head')
+		return head!.getBoundingClientRect().top - head!.parentElement!.getBoundingClientRect().top
+	})
+	expect(gap).toBeLessThanOrEqual(1)
 })
 
 test('the Details tab labels every field and stacks the switch hint under its label', async ({ page }) => {

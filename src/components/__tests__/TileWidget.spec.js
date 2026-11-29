@@ -121,6 +121,18 @@ describe('TileWidget', () => {
 	})
 
 	// @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
+	it('shows the fixed count of a tile without a count source, and the live one over it', async () => {
+		resolveTileCount.mockReset()
+		const fixed = mount(TileWidget, { props: { tile: tile({ title: 'Dossiers' }), content: { iconOnly: true, count: 2 } } })
+		expect(fixed.find('[data-testid="tile-badge"]').text()).toBe('2')
+		expect(fixed.find('a').attributes('aria-label')).toBe('Dossiers, 2 open')
+		expect(resolveTileCount).not.toHaveBeenCalled()
+
+		const live = await mountCounted({ title: 'Mail' }, { count: 2 }, 6)
+		expect(live.find('[data-testid="tile-badge"]').text()).toBe('6')
+	})
+
+	// @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
 	it('ignores the static badge and status of older placements', async () => {
 		const wrapper = await mountCounted({ title: 'Mail' }, { countSource: undefined, badge: 5, status: 'down' }, 9)
 		expect(resolveTileCount).not.toHaveBeenCalled()

@@ -242,21 +242,10 @@ class DemoSeedDashboards {
 	 * @return WidgetPlacement The placement, not yet persisted.
 	 */
 	private function placementFor(int $dashboardId, array $payload): WidgetPlacement {
-		$placement = $this->hydrator->hydrate(dashboardId: $dashboardId, payload: $payload);
-		if ((int)($payload['requiresAcknowledgement'] ?? 0) !== 1) {
-			return $placement;
-		}
-
-		$deadline = (string)($payload['acknowledgementDeadline'] ?? '');
-		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setRequiresAcknowledgement(1);
-		$placement->setAcknowledgementPrompt((string)($payload['acknowledgementPrompt'] ?? ''));
-		if ($deadline !== '') {
-			$placement->setAcknowledgementDeadline((new DateTime($deadline))->format(format: 'Y-m-d H:i:s'));
-		}
-
-		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		return $placement;
+		return $this->hydrator->applyAcknowledgement(
+			placement: $this->hydrator->hydrate(dashboardId: $dashboardId, payload: $payload),
+			payload: $payload
+		);
 	}//end placementFor()
 
 	/**

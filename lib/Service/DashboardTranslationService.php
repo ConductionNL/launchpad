@@ -28,7 +28,6 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -90,15 +89,13 @@ class DashboardTranslationService {
 	 *                        for new
 	 *                        dashboard
 	 *                        auto-seed.
-	 * @param PlacementTexts|null  $placementTexts  Pins the widget texts before a promotion (REQ-WTL-002).
-	 * @param DashboardMapper|null $dashboardMapper Reads the dashboard id of a uuid.
+	 * @param PlacementTexts|null $placementTexts Pins, removes and counts the widget texts per language (REQ-WTL-002, REQ-WTL-006).
 	 */
 	public function __construct(
 		private readonly DashboardTranslationMapper $translationMapper,
 		private readonly IDBConnection $db,
 		private readonly IConfig $config,
 		private readonly ?PlacementTexts $placementTexts=null,
-		private readonly ?DashboardMapper $dashboardMapper=null,
 	) {
 	}//end __construct()
 
@@ -328,7 +325,7 @@ class DashboardTranslationService {
 
 	/**
 	 * Fill a new variant's name, description and widget tree: each given
-	 * value, else the seed's (the primary or the `copyFromLanguage` variant).
+	 * value, else the seed's (the `copyFromLanguage` variant, none without it).
 	 *
 	 * @param DashboardTranslation $translation The new variant.
 	 * @param array<string, mixed> $content     The given content and `copyFromLanguage`.
@@ -438,7 +435,19 @@ class DashboardTranslationService {
 			throw new Exception(message: self::ERR_DELETE_PRIMARY);
 		}
 
-		$this->translationMapper->delete(entity: $translation);
+		$this->db->beginTransaction();
+		try {
+			$this->placementTexts?->removeForDashboard(
+				dashboardUuid: $dashboardUuid,
+				language: (string)$translation->getLanguageCode(),
+				primary: (string)$this->translationMapper->findPrimaryByDashboardUuid(dashboardUuid: $dashboardUuid)?->getLanguageCode()
+			);
+			$this->translationMapper->delete(entity: $translation);
+			$this->db->commit();
+		} catch (Throwable $t) {
+			$this->db->rollBack();
+			throw $t;
+		}
 	}//end deleteVariant()
 
 	/**
@@ -472,7 +481,11 @@ class DashboardTranslationService {
 
 		$this->db->beginTransaction();
 		try {
-			$this->pinTextsToOldPrimary(dashboardUuid: $dashboardUuid, newPrimary: (string)$translation->getLanguageCode());
+			$this->placementTexts?->pinForDashboard(
+				dashboardUuid: $dashboardUuid,
+				oldPrimary: (string)$this->translationMapper->findPrimaryByDashboardUuid(dashboardUuid: $dashboardUuid)?->getLanguageCode(),
+				newPrimary: (string)$translation->getLanguageCode()
+			);
 			$updated = $this->makePrimary(translation: $translation, dashboardUuid: $dashboardUuid);
 			$this->db->commit();
 			return $updated;
@@ -483,33 +496,34 @@ class DashboardTranslationService {
 	}//end promoteVariantToPrimary()
 
 	/**
-	 * Pin every plain string widget text of the dashboard to the current
-	 * primary language, so promoting another language changes no text's
-	 * language (REQ-WTL-002).
+	 * Every language of a dashboard with how complete its widget texts are:
+	 * `textsFilled` of `textsTotal`, the texts with a primary value (REQ-WTL-006).
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
-	 * @param string $newPrimary    The language being promoted.
 	 *
-	 * @return void
+	 * @return list<array<string, mixed>> The serialised rows with the counts.
 	 *
-	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
 	 */
-	private function pinTextsToOldPrimary(string $dashboardUuid, string $newPrimary): void {
-		if ($this->placementTexts === null || $this->dashboardMapper === null) {
-			return;
+	public function listVariantsWithCompleteness(string $dashboardUuid): array {
+		$variants = $this->listVariants(dashboardUuid: $dashboardUuid);
+		$primary  = '';
+		foreach ($variants as $variant) {
+			if ((int)$variant->getIsPrimary() === 1) {
+				$primary = (string)$variant->getLanguageCode();
+			}
 		}
 
-		$old = $this->translationMapper->findPrimaryByDashboardUuid(dashboardUuid: $dashboardUuid);
-		if ($old === null) {
-			return;
+		$rows = [];
+		foreach ($variants as $variant) {
+			$language = (string)$variant->getLanguageCode();
+			$counts   = $this->placementTexts?->countForDashboard(dashboardUuid: $dashboardUuid, language: $language, primary: $primary)
+				?? ['filled' => 0, 'total' => 0];
+			$rows[]   = $variant->jsonSerialize() + ['textsFilled' => $counts['filled'], 'textsTotal' => $counts['total']];
 		}
 
-		$this->placementTexts->pinPlainTexts(
-			dashboardId: (int)$this->dashboardMapper->findByUuid(uuid: $dashboardUuid)->getId(),
-			oldPrimary: (string)$old->getLanguageCode(),
-			newPrimary: $newPrimary
-		);
-	}//end pinTextsToOldPrimary()
+		return $rows;
+	}//end listVariantsWithCompleteness()
 
 	/**
 	 * Clear the other primary rows of the dashboard and flag this one.
@@ -616,8 +630,8 @@ class DashboardTranslationService {
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
 	 * @param string|null $copyFromLanguage The optional source language;
-	 *                                      `null` or `'primary'` ⇒ use
-	 *                                      the primary variant.
+	 *                                      `'primary'` ⇒ the primary
+	 *                                      variant, `null` ⇒ no seed.
 	 *
 	 * @return DashboardTranslation|null The seed variant, or null when
 	 *                                   no candidate exists.
@@ -626,10 +640,13 @@ class DashboardTranslationService {
 		string $dashboardUuid,
 		string|null $copyFromLanguage,
 	): DashboardTranslation|null {
-		if ($copyFromLanguage === null
-			|| $copyFromLanguage === ''
-			|| strtolower($copyFromLanguage) === 'primary'
-		) {
+		// A new language starts empty unless it names a language to copy its
+		// name and description from (REQ-DASH-040, REQ-WTL-006).
+		if ($copyFromLanguage === null || $copyFromLanguage === '') {
+			return null;
+		}
+
+		if (strtolower($copyFromLanguage) === 'primary') {
 			return $this->translationMapper->findPrimaryByDashboardUuid(
 				dashboardUuid: $dashboardUuid
 			);

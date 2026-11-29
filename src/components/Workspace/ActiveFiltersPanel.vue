@@ -5,12 +5,16 @@
 
 <template>
 	<section
-		v-if="clauses.length > 0"
+		v-if="clauses.length > 0 || card"
 		class="active-filters"
+		:class="{ 'active-filters--card': card }"
 		:aria-label="t('launchpad', 'Active filters')"
 		data-testid="active-filters">
 		<span class="active-filters__heading">{{ t('launchpad', 'Active filters') }}</span>
-		<ul class="active-filters__list">
+		<span v-if="clauses.length === 0" class="active-filters__empty" data-testid="active-filters-empty">
+			{{ t('launchpad', 'None yet: choose a bar or a slice to filter this dashboard.') }}
+		</span>
+		<ul v-else class="active-filters__list">
 			<li
 				v-for="clause in clauses"
 				:key="clause.dimension"
@@ -40,12 +44,15 @@
 				</button>
 			</li>
 		</ul>
+		<!-- The drill-down path, in the card beside the chips (LpDemoDrilldown). -->
+		<slot />
 		<NcButton
 			v-if="hasRemovable"
-			variant="tertiary"
+			:variant="card ? 'secondary' : 'tertiary'"
+			class="active-filters__reset"
 			data-testid="reset-filters"
 			@click="$emit('reset')">
-			<template #icon>
+			<template v-if="!card" #icon>
 				<FilterRemove :size="20" />
 			</template>
 			{{ t('launchpad', 'Reset filters') }}
@@ -59,7 +66,7 @@ import { NcButton } from '@nextcloud/vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import FilterRemove from 'vue-material-design-icons/FilterRemove.vue'
 import Lock from 'vue-material-design-icons/Lock.vue'
-import { LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
+import { FLAG_PROP, LIST_PROP, OBJECT_PROP } from '../../constants/propDefinitions.js'
 
 /**
  * ActiveFiltersPanel: the clauses of the dashboard's filter bus as chips
@@ -83,6 +90,10 @@ export default {
 		labels: OBJECT_PROP,
 		/** A display name per widget id, for clauses a widget click made. */
 		widgetNames: OBJECT_PROP,
+		/** Per dimension, a name per value (`{gemeenteCode: {GM0355: 'Zeist'}}`); the value itself when absent. */
+		valueNames: OBJECT_PROP,
+		/** Drawn as a card on the grid (the active-filters widget), shown also while empty. */
+		card: FLAG_PROP,
 	},
 
 	emits: ['remove', 'reset'],
@@ -118,10 +129,12 @@ export default {
 		 * @return {string}
 		 */
 		valueOf(clause) {
+			const names = this.valueNames[clause.dimension] || {}
+			const name = (value) => (typeof names[String(value)] === 'string' ? names[String(value)] : String(value))
 			if (Array.isArray(clause.value)) {
-				return clause.value.join(clause.operator === 'between' ? ' – ' : ', ')
+				return clause.value.map(name).join(clause.operator === 'between' ? ' – ' : ', ')
 			}
-			return clause.value === undefined || clause.value === null ? '' : String(clause.value)
+			return clause.value === undefined || clause.value === null ? '' : name(clause.value)
 		},
 
 		/**
@@ -199,5 +212,48 @@ export default {
 .active-filters__remove:hover,
 .active-filters__remove:focus-visible {
 	background-color: var(--color-background-hover);
+}
+
+/* The active-filters widget (LpDemoDrilldown): one row in its card, the
+   heading, the chips, the drill-down path and Filters wissen at the end. */
+.active-filters--card {
+	height: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 6px 18px;
+	gap: 10px 14px;
+	font-size: 14px;
+}
+
+.active-filters--card .active-filters__chip {
+	height: 30px;
+	box-sizing: border-box;
+	padding: 0 6px 0 10px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.active-filters--card .active-filters__source {
+	display: none;
+}
+
+.active-filters__empty {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+.active-filters--card .active-filters__reset {
+	margin-inline-start: auto;
+}
+
+/* Filters wissen as the board's outlined button. */
+.active-filters--card .active-filters__reset.button-vue {
+	min-height: 32px;
+	height: 32px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 13px;
 }
 </style>

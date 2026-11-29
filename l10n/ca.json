@@ -2054,6 +2054,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versió {number} restaurada com a esborrany. Publiqueu l’esborrany per mostrar-lo als companys.",
         "read-only": "només lectura",
         "Publish all copies": "Publica totes les còpies",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Els companys veuen l'actualització de seguida. Si no, cada còpia rep un esborrany que publica el seu propietari."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Els companys veuen l'actualització de seguida. Si no, cada còpia rep un esborrany que publica el seu propietari.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Els lectors veuen el tauler en l'idioma del seu Nextcloud. Si un text no és en aquest idioma, veuen l'idioma principal. Els textos dels ginys es tradueixen a la finestra de cada giny.",
+        "Primary language": "Idioma principal",
+        "Make primary language": "Fes-lo idioma principal",
+        "Remove language": "Elimina l'idioma",
+        "Removing also removes the {language} widget texts, after a confirmation.": "En eliminar-lo també s'eliminen els textos dels ginys en {language}, després d'una confirmació.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Un idioma nou comença buit: els lectors en aquest idioma veuen l'idioma principal fins que n'omplis els textos.",
+        "Remove {language}?": "Voleu eliminar {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "S'eliminen el nom, la descripció i tots els textos dels ginys en {language} d'aquest tauler. Després, els lectors en {language} veuen l'idioma principal.",
+        "All {total} widget texts filled": "Tots els {total} textos dels ginys omplerts",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} de {total} textos dels ginys, {missing} recorren a {primary}"
     }
 }

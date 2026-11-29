@@ -2052,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioni {number} u rikthye si draft. Publiko draftin që ta shohin kolegët.",
     "read-only" : "vetëm për lexim",
     "Publish all copies" : "Publiko të gjitha kopjet",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegët e shohin përditësimin menjëherë. Përndryshe çdo kopje merr një draft që e publikon pronari i saj."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegët e shohin përditësimin menjëherë. Përndryshe çdo kopje merr një draft që e publikon pronari i saj.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lexuesit e shohin panelin në gjuhën e Nextcloud-it të tyre. Nëse një tekst nuk është në atë gjuhë, shohin gjuhën kryesore. Tekstet e widget-eve i përkthen në dritaren e çdo widget-i.",
+    "Primary language" : "Gjuha kryesore",
+    "Make primary language" : "Bëje gjuhë kryesore",
+    "Remove language" : "Hiq gjuhën",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Heqja fshin edhe tekstet e widget-eve në {language}, pas një konfirmimi.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Një gjuhë e re fillon bosh: lexuesit në atë gjuhë shohin gjuhën kryesore derisa të plotësosh tekstet.",
+    "Remove {language}?" : "Të hiqet {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Emri, përshkrimi dhe të gjitha tekstet e widget-eve në {language} të këtij paneli hiqen. Lexuesit në {language} pastaj shohin gjuhën kryesore.",
+    "All {total} widget texts filled" : "Të {total} tekstet e widget-eve janë plotësuar",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} nga {total} tekste të widget-eve, {missing} kthehen te {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

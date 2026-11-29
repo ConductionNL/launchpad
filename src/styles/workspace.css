@@ -661,6 +661,58 @@
 	font-size: 13px;
 }
 
+/* A counter with its icon in a 40px square at the start (`iconPlacement:
+   "start"`, the LpDemo boards): the square is the card's own, so the body is
+   one column of label and number, the card padded 14px 18px, the number 28px. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) {
+	padding: 14px 18px !important;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__title {
+	display: flex;
+	min-width: 0;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value {
+	font-size: 28px;
+}
+
+/* The active-filters panel is the card itself (LpDemoDrilldown, a section
+   named "Actieve filters"): the wrapper around it draws no frame and no inset. */
+.launchpad-container .launchpad-widget:has(.active-filters--card) :is(.cn-widget-wrapper, .cn-widget-wrapper__content, .widget-renderer) {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.launchpad-container .active-filters--card {
+	border: 1px solid var(--sc-work-line, var(--color-border));
+	border-radius: 12px;
+	background: var(--color-main-background);
+}
+
+/* Link cards in the board look (LpDemoKcc "Kennisbank"): 8px corners, a
+   hairline and a near-white ground. */
+.cn-look-board .launchpad-container .cn-links-widget__link--card-row {
+	border-color: var(--cn-board-hairline, var(--color-border));
+	border-radius: 8px;
+	background-color: color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background));
+}
+
+.cn-look-board .launchpad-container .cn-links-widget__link--card-row .cn-links-widget__label {
+	color: var(--color-main-text);
+	line-height: 1.2;
+}
+
 /* The counter pads itself; its card adds no inset. */
 .cn-look-board .launchpad-container .launchpad-widget:has(.cn-stat-widget) .cn-widget-wrapper__content {
 	padding: 0;

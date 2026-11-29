@@ -2052,7 +2052,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioon {number} taastati mustandina. Avalda mustand, et kolleegid seda näeksid.",
     "read-only" : "kirjutuskaitstud",
     "Publish all copies" : "Avalda kõik koopiad",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegid näevad uuendust kohe. Muidu saab iga koopia mustandi, mille omanik avaldab."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleegid näevad uuendust kohe. Muidu saab iga koopia mustandi, mille omanik avaldab.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lugejad näevad töölauda oma Nextcloudi keeles. Kui teksti selles keeles pole, näevad nad põhikeelt. Vidinate tekstid tõlgid iga vidina aknas.",
+    "Primary language" : "Põhikeel",
+    "Make primary language" : "Tee põhikeeleks",
+    "Remove language" : "Eemalda keel",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Eemaldamine kustutab pärast kinnitust ka vidinate tekstid keeles {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Uus keel algab tühjana: selle keele lugejad näevad põhikeelt, kuni sa tekstid täidad.",
+    "Remove {language}?" : "Kas eemaldada {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Selle töölaua nimi, kirjeldus ja kõik vidinate tekstid keeles {language} eemaldatakse. Keele {language} lugejad näevad seejärel põhikeelt.",
+    "All {total} widget texts filled" : "Kõik {total} vidinate teksti täidetud",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled}/{total} vidinate tekstist, {missing} kasutab keelt {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

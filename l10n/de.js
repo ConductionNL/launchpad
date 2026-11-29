@@ -2730,7 +2730,17 @@ OC.L10N.register(
     "Move {group} up" : "{group} nach oben verschieben",
     "If someone is in several groups, they get the group dashboard of the top group. Drag to order." : "Ist jemand in mehreren Gruppen, erhält er das Gruppendashboard der obersten Gruppe. Zum Ordnen ziehen.",
     "No active groups yet." : "Noch keine aktiven Gruppen.",
-    "Order of groups" : "Reihenfolge der Gruppen"
+    "Order of groups" : "Reihenfolge der Gruppen",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Leser sehen das Dashboard in der Sprache ihrer Nextcloud. Gibt es einen Text nicht in dieser Sprache, sehen sie die Hauptsprache. Die Widget-Texte übersetzt du im Fenster des jeweiligen Widgets.",
+    "Primary language" : "Hauptsprache",
+    "Make primary language" : "Zur Hauptsprache machen",
+    "Remove language" : "Sprache entfernen",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Beim Entfernen werden nach einer Bestätigung auch die Widget-Texte in {language} entfernt.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Eine neue Sprache beginnt leer: Leser in dieser Sprache sehen die Hauptsprache, bis du die Texte ausfüllst.",
+    "Remove {language}?" : "{language} entfernen?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Der Name, die Beschreibung und alle Widget-Texte in {language} dieses Dashboards werden entfernt. Leser in {language} sehen danach die Hauptsprache.",
+    "All {total} widget texts filled" : "Alle {total} Widget-Texte ausgefüllt",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} von {total} Widget-Texten, {missing} fallen auf {primary} zurück"
 },
 "nplurals=2; plural=(n != 1);"
 );

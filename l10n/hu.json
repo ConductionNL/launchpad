@@ -2054,6 +2054,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "A(z) {number}. verzió vázlatként visszaállítva. Tegye közzé a vázlatot, hogy a munkatársak lássák.",
         "read-only": "csak olvasható",
         "Publish all copies": "Az összes másolat közzététele",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "A kollégák azonnal látják a frissítést. Különben minden másolat piszkozatot kap, amelyet a tulajdonosa tesz közzé.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Az olvasók a Nextcloudjuk nyelvén látják az irányítópultot. Ha egy szöveg nincs meg azon a nyelven, a fő nyelvet látják. A widgetek szövegeit az egyes widgetek ablakában fordítod le.",
+        "Primary language": "Fő nyelv",
+        "Make primary language": "Legyen a fő nyelv",
+        "Remove language": "Nyelv eltávolítása",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Az eltávolítás megerősítés után a(z) {language} widgetszövegeket is törli.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Egy új nyelv üresen indul: az adott nyelvű olvasók a fő nyelvet látják, amíg ki nem töltöd a szövegeket.",
+        "Remove {language}?": "Eltávolítod: {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Az irányítópult neve, leírása és minden {language} widgetszövege törlődik. A(z) {language} nyelvű olvasók ezután a fő nyelvet látják.",
+        "All {total} widget texts filled": "Mind a {total} widgetszöveg kitöltve",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} / {total} widgetszöveg, {missing} a(z) {primary} nyelvre esik vissza"
     }
 }

@@ -224,11 +224,12 @@ export const MIN_CELLS = 2
 /**
  * Widget types that may be one row tall, below {@link MIN_CELLS}. A divider
  * is a single line between sections (REQ-DIV-006), a section heading one
- * heading over them (REQ-WDG-031).
+ * heading over them (REQ-WDG-031), the active filters one row of chips
+ * (REQ-CWF-007).
  *
  * @type {ReadonlyArray<string>}
  */
-export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading'])
+export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'active-filters'])
 
 /**
  * New-widget sizes for types whose spec names one other than the default.
@@ -255,7 +256,7 @@ const TYPE_DEFAULT_SIZES = Object.freeze({
  * @spec openspec/specs/quicklinks-widget/spec.md
  */
 export function defaultSizeFor(type, columns = DEFAULT_COLUMNS) {
-	if (type === 'divider' || type === 'section-heading') {
+	if (ONE_ROW_TYPES.includes(type)) {
 		return { w: columns, h: 1 }
 	}
 	const own = TYPE_DEFAULT_SIZES[type]

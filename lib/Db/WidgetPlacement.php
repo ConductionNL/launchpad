@@ -134,6 +134,15 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	public const TITLE_WIDGET_ID = 'title';
 
 	/**
+	 * Widget types no role rule hides: they show no data of their own, only
+	 * the dashboard's name (the title, REQ-TTL-003) or the filters the reader
+	 * set (the active filters, REQ-CWF-007).
+	 *
+	 * @var list<string>
+	 */
+	public const ROLE_EXEMPT_WIDGET_IDS = [self::TITLE_WIDGET_ID, 'active-filters'];
+
+	/**
 	 * The fields a placement update may change: the per-widget update route
 	 * and an edit-mode draft save take the same ones (REQ-EDIT-002).
 	 *
@@ -747,6 +756,36 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 		$this->setTextTranslations(WidgetTexts::encodeColumnMaps(maps: $maps));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end setColumnText()
+
+	/**
+	 * Set a field a snapshot or an export carries decoded: a JSON blob column
+	 * from its array (the plain setter would store "Array"), or a text with a
+	 * value per language through the split of {@see setColumnText()}.
+	 *
+	 * @param string $field The field.
+	 * @param mixed  $value Its decoded value.
+	 *
+	 * @return bool Whether the field is one of these; the caller sets any other.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-per-language-values-are-part-of-the-one-versioned-tree-req-wtl-007
+	 */
+	public function setDecodedField(string $field, mixed $value): bool {
+		if (in_array($field, WidgetTexts::COLUMN_FIELDS, true) === true && is_array($value) === true) {
+			$this->setColumnText(field: $field, value: $value);
+			return true;
+		}
+
+		$blobSetters = ['styleConfig' => 'setStyleConfigArray', 'content' => 'setContentArray', 'calculatedFields' => 'setCalculatedFieldsArray'];
+		if (isset($blobSetters[$field]) === false) {
+			return false;
+		}
+
+		if (is_array($value) === true) {
+			$this->{$blobSetters[$field]}($value);
+		}
+
+		return true;
+	}//end setDecodedField()
 
 	/**
 	 * Properties whose DB column deliberately differs from the derived name.

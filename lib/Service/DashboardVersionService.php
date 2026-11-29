@@ -69,20 +69,6 @@ class DashboardVersionService {
 	public const RETENTION_LIMIT = DashboardVersionMapper::DEFAULT_RETENTION;
 
 	/**
-	 * Snapshot fields whose column holds JSON TEXT rather than a scalar.
-	 *
-	 * Their array setters do the encoding. Handing the decoded array straight to
-	 * the plain setter would store the literal string "Array".
-	 *
-	 * @var array<string, string> Snapshot field => setter name.
-	 */
-	private const BLOB_SETTERS = [
-		'styleConfig' => 'setStyleConfigArray',
-		'content' => 'setContentArray',
-		'calculatedFields' => 'setCalculatedFieldsArray',
-	];
-
-	/**
 	 * Debounce window for automatic snapshots, in seconds (REQ-VERS-001).
 	 *
 	 * @var integer
@@ -1016,16 +1002,7 @@ class DashboardVersionService {
 				continue;
 			}
 
-			// The two JSON-blob columns hold TEXT, while the snapshot carries
-			// them as decoded objects. Their array setters do the encoding;
-			// handing an array to setStyleConfig() would store "Array".
-			if (isset(self::BLOB_SETTERS[$field]) === true) {
-				if (is_array($value) === true) {
-					$blobSetter = self::BLOB_SETTERS[$field];
-					// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-					$entity->$blobSetter($value);
-				}
-
+			if ($entity->setDecodedField(field: (string)$field, value: $value) === true) {
 				continue;
 			}
 

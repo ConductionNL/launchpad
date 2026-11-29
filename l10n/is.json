@@ -2054,6 +2054,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Útgáfa {number} endurheimt sem drög. Birtu drögin til að sýna samstarfsmönnum þau.",
         "read-only": "skrifvarið",
         "Publish all copies": "Birta öll afrit",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Samstarfsfólk sér uppfærsluna strax. Annars fær hvert afrit drög sem eigandinn birtir."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Samstarfsfólk sér uppfærsluna strax. Annars fær hvert afrit drög sem eigandinn birtir.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Lesendur sjá stjórnborðið á tungumáli Nextcloud-sins síns. Ef texti er ekki til á því tungumáli sjá þeir aðaltungumálið. Texta viðmótshluta þýðir þú í glugga hvers viðmótshluta.",
+        "Primary language": "Aðaltungumál",
+        "Make primary language": "Gera að aðaltungumáli",
+        "Remove language": "Fjarlægja tungumál",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Þegar það er fjarlægt hverfa líka textar viðmótshluta á {language}, eftir staðfestingu.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Nýtt tungumál byrjar autt: lesendur á því tungumáli sjá aðaltungumálið þar til þú fyllir út textana.",
+        "Remove {language}?": "Fjarlægja {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Heitið, lýsingin og allir textar viðmótshluta á {language} á þessu stjórnborði eru fjarlægðir. Lesendur á {language} sjá þá aðaltungumálið.",
+        "All {total} widget texts filled": "Allir {total} textar viðmótshluta útfylltir",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} af {total} textum viðmótshluta, {missing} falla aftur á {primary}"
     }
 }

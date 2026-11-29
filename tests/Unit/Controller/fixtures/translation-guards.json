@@ -58,7 +58,9 @@
                     "description": null,
                     "isPrimary": 0,
                     "createdAt": null,
-                    "updatedAt": null
+                    "updatedAt": null,
+                    "textsFilled": 0,
+                    "textsTotal": 0
                 }
             ]
         },
@@ -66,7 +68,7 @@
             "dashboard-translation.list"
         ],
         "reached": [
-            "listVariants"
+            "listVariantsWithCompleteness"
         ]
     },
     "create / anonymous": {

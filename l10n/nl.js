@@ -2373,6 +2373,9 @@ OC.L10N.register(
     "Pinned filter" : "Vastgezet filter",
     "Remove filter: {label}" : "Filter verwijderen: {label}",
     "Reset filters" : "Filters wissen",
+    "None yet: choose a bar or a slice to filter this dashboard." : "Nog geen: kies een staaf of een segment om dit dashboard te filteren.",
+    "Hierarchy {name}:" : "Hiërarchie {name}:",
+    "Shows the filters a click in a chart sets, and the drill-down path. Place it where the dashboard should show them; nothing to set." : "Toont de filters die een klik in een grafiek zet, en het inzoompad. Plaats het waar het dashboard ze moet tonen; er is niets in te stellen.",
     "Drill-down path" : "Inzoompad",
     "Back to {step}" : "Terug naar {step}",
     "Shown in the email and on the cover page of the PDF." : "Staat in de e-mail en op het voorblad van de pdf.",
@@ -3378,7 +3381,17 @@ OC.L10N.register(
     "Inactive" : "Inactief",
     "Move {group} up" : "{group} omhoog verplaatsen",
     "If someone is in several groups, they get the group dashboard of the top group. Drag to order." : "Zit iemand in meer groepen, dan krijgt die het groepsdashboard van de bovenste groep. Sleep om te ordenen.",
-    "No active groups yet." : "Nog geen actieve groepen."
+    "No active groups yet." : "Nog geen actieve groepen.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lezers zien het dashboard in de taal van hun Nextcloud. Staat een tekst niet in die taal, dan zien ze de hoofdtaal. De widgetteksten vertaal je in het venster van elke widget.",
+    "Primary language" : "Hoofdtaal",
+    "Make primary language" : "Hoofdtaal maken",
+    "Remove language" : "Taal verwijderen",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Verwijderen haalt ook de widgetteksten in het {language} weg, na een bevestiging.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Een nieuwe taal begint leeg: lezers in die taal zien de hoofdtaal tot je de teksten invult.",
+    "Remove {language}?" : "{language} verwijderen?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "De naam, de omschrijving en alle widgetteksten in het {language} van dit dashboard worden verwijderd. Lezers in het {language} zien daarna de hoofdtaal.",
+    "All {total} widget texts filled" : "Alle {total} widgetteksten ingevuld",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} van {total} widgetteksten, {missing} vallen terug op {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

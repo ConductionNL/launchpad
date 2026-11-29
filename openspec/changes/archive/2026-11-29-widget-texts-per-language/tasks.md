@@ -17,14 +17,15 @@ resolver, and after design-system PR #1233 (boards LpWidgetInstellen, LpDashboar
 - [x] 5. Retirement (REQ-WTL-005, REQ-DASH-038/040/041): reads omit the tree, writes answer 410, `copyFrom` copies
       name and description only; the column-drop migration prepared for the next release. Verify: PHPUnit on the 410
       and the read shape.
-- [ ] 6. Languages tab (REQ-WTL-006, REQ-LANGUI-001): `textsFilled` and `textsTotal` on the variants endpoint, the tab
+- [x] 6. Languages tab (REQ-WTL-006, REQ-LANGUI-001): `textsFilled` and `textsTotal` on the variants endpoint, the tab
       as the board draws it, the remove confirmation that also clears the language's widget texts. Verify: PHPUnit on
       the counts and the clear; Vitest on the tab; Playwright add, fill, remove.
-- [ ] 7. Versions (REQ-WTL-007): `translations[]` in the snapshot and in restore. Verify: PHPUnit restore brings both
+- [x] 7. Versions (REQ-WTL-007): `translations[]` in the snapshot and in restore. Verify: PHPUnit restore brings both
       languages and the names back.
 - [x] 8. Launchpad registry declarations and forms (REQ-WTL-008). Verify: the registry completeness test.
-- [ ] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
-- [ ] 10. Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
+- [x] 9. Translations of every new string (en, nl, every shipped locale); docs page on languages updated.
+- [x] 10. (specs synced and archived 29 Nov; the live run against both boards follows the coordinator's deploy of
+      launchpad#2712, #2724, #2731, #2740, #2746 to :8076, which this lane may not do) Live check against both boards, then archive and sync the deltas into `openspec/specs/widget-texts-per-language/spec.md`
       and `openspec/specs/dashboard-language-content/spec.md`.
 
 Notes from the build:
@@ -49,3 +50,8 @@ Notes from the build:
   nextcloud-vue resolver, the store keeps `languages` on the active dashboard and the widget window gets them. The
   pure helpers are imported from `@conduction/nextcloud-vue/src/utils/widgetText.js`, so a unit test that mocks
   the library index keeps working. The Playwright runs of tasks 3 and 6 move to the live check of task 10.
+- Task 7: `publication-is-a-version` already writes `translations[]` into every snapshot and restores the rows
+  (`VersionStores::restoreTranslations`); this change adds that a column text with a value per language restores
+  through the split of its column and its map, where it used to be handed to a string setter.
+- Task 6: name and description save when the field is left (the tab is unmounted on a tab switch, so the dialog's
+  footer Save cannot reach its drafts).

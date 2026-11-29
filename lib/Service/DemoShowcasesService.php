@@ -498,8 +498,12 @@ class DemoShowcasesService {
 		try {
 			$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
 			foreach ($valid as $widgetPayload) {
-				$placement = $this->placementHydrator->hydrate(
-					dashboardId: (int)$persisted->getId(),
+				// The shipped showcase may carry a mandatory read (an announcement card).
+				$placement = $this->placementHydrator->applyAcknowledgement(
+					placement: $this->placementHydrator->hydrate(
+						dashboardId: (int)$persisted->getId(),
+						payload: $widgetPayload
+					),
 					payload: $widgetPayload
 				);
 				$this->stores->placementMapper->insert(entity: $placement);

@@ -209,6 +209,38 @@ class PlacementPayloadHydrator {
 	}//end applyBlobs()
 
 	/**
+	 * Give a placement the read receipt its payload asks for.
+	 *
+	 * Not part of `hydrate()`: an import file must not push a mandatory read
+	 * onto an instance. The bundled demo data (seed and showcases) is shipped
+	 * with the app, so it may carry one. A relative deadline (`+4 days`)
+	 * resolves against the run time.
+	 *
+	 * @param WidgetPlacement      $placement The hydrated placement.
+	 * @param array<string, mixed> $payload   The placement payload.
+	 *
+	 * @return WidgetPlacement The same placement.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-003-install-showcase-endpoint
+	 */
+	public function applyAcknowledgement(WidgetPlacement $placement, array $payload): WidgetPlacement {
+		if ((int)($payload['requiresAcknowledgement'] ?? 0) !== 1) {
+			return $placement;
+		}
+
+		$deadline = (string)($payload['acknowledgementDeadline'] ?? '');
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$placement->setRequiresAcknowledgement(1);
+		$placement->setAcknowledgementPrompt((string)($payload['acknowledgementPrompt'] ?? ''));
+		if ($deadline !== '') {
+			$placement->setAcknowledgementDeadline((new DateTime($deadline))->format(format: 'Y-m-d H:i:s'));
+		}
+
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		return $placement;
+	}//end applyAcknowledgement()
+
+	/**
 	 * A column text as sent: a language map stays a map, anything else a string.
 	 *
 	 * @param mixed $value The payload value.

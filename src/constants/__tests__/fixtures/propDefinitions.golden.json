@@ -1919,6 +1919,18 @@
 		"validator": false,
 		"default": ""
 	},
+	"../../components/admin/AdminCardSave.vue | testid": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/admin/AdminCardSave.vue | disabled": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/admin/AdminDemoData.vue | choice": {
 		"type": "Object",
 		"required": false,
@@ -1956,6 +1968,16 @@
 			"detail-fields",
 			"profile-fields"
 		],
+		"fresh": true
+	},
+	"../../components/admin/AdminSettings.vue | tabCounts": {
+		"type": [
+			"Object",
+			"Array"
+		],
+		"required": false,
+		"validator": false,
+		"default": {},
 		"fresh": true
 	},
 	"../../components/admin/DashboardSharingPolicy.vue | groups": {

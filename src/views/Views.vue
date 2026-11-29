@@ -333,10 +333,27 @@
 				:dashboardUuid="activeDashboard.uuid" />
 		</div>
 
+		<!-- REQ-WDG-051/052, board LpWidgetSlepen: the drop outline while a
+		     card from Add widget is dragged or placed by keyboard. -->
+		<DropOutline
+			:active="widgetDrag !== null"
+			:title="widgetDrag?.title || ''"
+			:size="widgetDrag?.size || { w: 4, h: 3 }"
+			:columns="activeDashboard?.gridColumns || 12"
+			:placements="widgetPlacements"
+			:gridElement="dashboardGridElement"
+			:keyboard="widgetDrag?.keyboard === true"
+			:start="widgetDrag?.start || null"
+			@drop="onDropOutlineDrop"
+			@cancel="onDropOutlineCancel" />
+
 		<!-- Widget picker modal -->
 		<WidgetPickerModal
 			v-if="mountedModals.widgetPicker"
+			ref="widgetPicker"
 			:open="isWidgetModalOpen"
+			:columns="activeDashboard?.gridColumns || 12"
+			:tray="pickerTray"
 			:widgets="availableWidgets"
 			:placedWidgetIds="placedWidgetIds"
 			:discoveredApps="discoveredApps"
@@ -350,6 +367,11 @@
 			:officeTiles="officeTiles"
 			:placements="widgetPlacements"
 			@close="onWidgetPickerClose"
+			@spot="pendingSpot = $event"
+			@dragCard="onPickerDragCard"
+			@dragEnd="onPickerDragEnd"
+			@chooseSpot="onPickerChooseSpot"
+			@trayOpen="onDropOutlineCancel"
 			@add="addWidget"
 			@addCustom="onPickCustomWidget"
 			@addApp="addDiscoveredApp"
@@ -555,6 +577,7 @@ const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue')
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
 const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
+const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
@@ -792,6 +815,7 @@ export default {
 		WidgetWrapper,
 		TileWidget,
 		WidgetPickerModal,
+		DropOutline,
 		CnWidgetStyleEditorModal,
 		BookmarkImportModal,
 		TileEditor,
@@ -998,6 +1022,16 @@ export default {
 			kiosk: isKioskMode(),
 			stopKiosk: null,
 			kioskRefresh: null,
+			/**
+			 * REQ-WDG-051/052: where the next widget from Add widget lands,
+			 * `{x, y, w, h, makeRoom}`, set by a drop or an Add at… choice and
+			 * taken by the add that follows; null places it as before.
+			 */
+			pendingSpot: null,
+			/** REQ-WDG-051/052: the card being dragged or placed by keyboard, `{card, title, size, keyboard, start}`. */
+			widgetDrag: null,
+			/** REQ-WDG-051: the Add widget window has stepped aside into its tray. */
+			pickerTray: false,
 			isEditMode: false,
 			/** REQ-EDIT-003/004: the open leave or cancel question, with its answer callback. */
 			draftPrompt: null,
@@ -3114,7 +3148,7 @@ export default {
 		 */
 		async addDiscoveredApp(app) {
 			try {
-				await this.addWidgetToDashboard(appTileFromDiscoveredApp(app))
+				await this.addWidgetToDashboard(appTileFromDiscoveredApp(app), this.takeSpot())
 			} catch (error) {
 				logger.error('[Views] Failed to place a discovered app:', error)
 			}
@@ -3147,7 +3181,7 @@ export default {
 		async addCatalogueApp(app) {
 			try {
 				// REQ-WDG-042: an app tile from the picker is one cell.
-				await this.addTileToDashboard(tileFromCatalogueApp(app), { w: 1, h: 1 })
+				await this.addTileToDashboard(tileFromCatalogueApp(app), this.takeSpot({ w: 1, h: 1 }))
 			} catch (error) {
 				logger.error('[Views] Failed to place a catalogue app:', error)
 			}
@@ -3331,6 +3365,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onWidgetPickerClose() {
+			this.pendingSpot = null
 			this.closeWidgetModal()
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3392,6 +3427,8 @@ export default {
 
 		/** @spec openspec/specs/dashboards/spec.md */
 		closeCustomWidgetModal() {
+			// REQ-WDG-051: Cancel in the set-up form after a drop adds nothing.
+			this.pendingSpot = null
 			this.isCustomWidgetModalOpen = false
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
@@ -3431,12 +3468,13 @@ export default {
 					// Create the placement, then apply the chrome (title /
 					// background / icon) from the same modal as a follow-up
 					// patch against the new id.
+					// REQ-WDG-051: a widget set up after a drop lands where it was dropped.
 					const created = await this.addWidgetToDashboard(
 						{
 							type: payload.type,
 							content: payload.content,
 						},
-						newWidgetSize(payload, this.activeDashboard?.gridColumns, GRID_ROW_HEIGHT),
+						this.takeSpot(newWidgetSize(payload, this.activeDashboard?.gridColumns, GRID_ROW_HEIGHT)),
 					)
 					if (created?.id) {
 						await this.updateWidgetPlacement(
@@ -3582,7 +3620,107 @@ export default {
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async addWidget(widgetId) {
-			await this.addWidgetToDashboard(widgetId)
+			await this.addWidgetToDashboard(widgetId, this.takeSpot())
+		},
+
+		/**
+		 * The dashboard grid's element, for the drop outline's cells.
+		 *
+		 * @return {HTMLElement|null}
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		dashboardGridElement() {
+			const root = this.$refs.dashboardGrid?.$el
+			return root?.querySelector?.('.grid-stack') ?? root ?? null
+		},
+
+		/**
+		 * A card is dragged out of Add widget: show the outline and, a frame
+		 * later (so the browser keeps the drag), collapse the window to its tray.
+		 *
+		 * @param {{card: object, title: string, size: {w: number, h: number}}} drag The card.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onPickerDragCard(drag) {
+			this.widgetDrag = { ...drag, keyboard: false, start: null }
+			setTimeout(() => {
+				if (this.widgetDrag !== null) {
+					this.pickerTray = true
+				}
+			}, 0)
+		},
+
+		/**
+		 * The drag ended (after a drop, or cancelled by Escape or a drop
+		 * outside): the window comes back.
+		 *
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onPickerDragEnd() {
+			setTimeout(() => {
+				if (this.widgetDrag?.keyboard !== true) {
+					this.widgetDrag = null
+					this.pickerTray = false
+				}
+			}, 0)
+		},
+
+		/**
+		 * Add at… > Choose column and row: the outline appears at the first
+		 * free spot and follows the arrow keys; the window steps aside.
+		 *
+		 * @param {{card: object, title: string, size: object, start: object}} drag The card and where the outline starts.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+		 */
+		onPickerChooseSpot(drag) {
+			this.widgetDrag = { ...drag, keyboard: true }
+			this.pickerTray = true
+		},
+
+		/**
+		 * Dropped (or Enter in keyboard mode) on the outlined cells: the
+		 * window comes back and the card is placed there, into the draft.
+		 *
+		 * @param {{x: number, y: number, w: number, h: number, makeRoom: boolean}} spot Where it goes.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onDropOutlineDrop(spot) {
+			const card = this.widgetDrag?.card ?? null
+			this.widgetDrag = null
+			this.pickerTray = false
+			if (card !== null) {
+				// REQ-WDG-051: after a drop the window is back, ready for the next card.
+				this.$refs.widgetPicker?.placeAt(card, spot, true)
+			}
+		},
+
+		/**
+		 * Escape, a drop outside the grid or Open window: nothing is added
+		 * and the window comes back.
+		 *
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		onDropOutlineCancel() {
+			this.widgetDrag = null
+			this.pickerTray = false
+		},
+
+		/**
+		 * The spot a drop or an Add at… choice set for the next widget, once:
+		 * it is cleared as it is taken. A size given (a set-up form's) wins
+		 * over the spot's default size; the corner stays where it was dropped.
+		 *
+		 * @param {{w: number, h: number}|null} [size] The widget's own size.
+		 * @return {object|null} The position for the store, or the size alone, or null.
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		takeSpot(size = null) {
+			const spot = this.pendingSpot
+			this.pendingSpot = null
+			if (!spot) {
+				return size
+			}
+			return { ...spot, ...(size ? { w: size.w, h: size.h } : {}) }
 		},
 
 		/**

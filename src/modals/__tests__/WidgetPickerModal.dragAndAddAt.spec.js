@@ -1,0 +1,103 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The picker's side of dragging a card onto the grid (REQ-WDG-051) and of
+ * Add at… (REQ-WDG-052): a placeable card is draggable and tells the host
+ * what it drags; Enter opens the menu with the spots in the labels; a choice
+ * hands the host the spot and then places the card; after a drop the window
+ * stays open; the tray shows the dragged card's slot.
+ *
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
+ */
+
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import WidgetPickerModal from '../WidgetPickerModal.vue'
+
+vi.mock('../../services/api.js', () => ({ api: { widgetAssistant: vi.fn().mockResolvedValue({ data: { available: false } }) } }))
+
+const stubs = {
+	NcModal: { props: ['name'], emits: ['close'], template: '<div class="nc-modal" :data-name="name"><slot /></div>' },
+	NcTextField: { props: ['modelValue', 'label'], template: '<input class="nc-text" />' },
+	NcEmptyContent: { props: ['description'], template: '<div class="nc-empty">{{ description }}</div>' },
+	NcButton: { props: ['disabled'], emits: ['click'], template: '<button type="button" class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	Teleport: { template: '<div class="teleport"><slot /></div>' },
+}
+
+const PLACEMENTS = [
+	{ id: 1, gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, customTitle: 'Welkom' },
+	{ id: 2, gridX: 0, gridY: 2, gridWidth: 6, gridHeight: 4, customTitle: 'Mijn zaken' },
+]
+
+async function mountPicker(props = {}) {
+	const wrapper = mount(WidgetPickerModal, {
+		props: {
+			open: true,
+			widgets: [{ id: 'notes', title: 'Notes', itemApiVersions: [] }],
+			customTypes: [{ type: 'text', title: 'Text' }],
+			placements: PLACEMENTS,
+			columns: 12,
+			...props,
+		},
+		global: { stubs, mocks: { t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`)) } },
+	})
+	await flushPromises()
+	return wrapper
+}
+
+describe('WidgetPickerModal drag and Add at…', () => {
+	it('lets a placeable card be dragged and tells the host its size', async () => {
+		const wrapper = await mountPicker()
+		const card = wrapper.find('[data-testid="widget-picker-widget-notes"]')
+		expect(card.attributes('draggable')).toBe('true')
+		await card.trigger('dragstart', { dataTransfer: { setData: vi.fn(), effectAllowed: '' } })
+		const [drag] = wrapper.emitted('dragCard')[0]
+		expect(drag.title).toBe('Notes')
+		expect(drag.size.w).toBeGreaterThan(0)
+		await card.trigger('dragend')
+		expect(wrapper.emitted('dragEnd')).toHaveLength(1)
+	})
+
+	it('opens Add at… on Enter with the spots in the labels, and places the card at a choice', async () => {
+		const wrapper = await mountPicker()
+		await wrapper.find('[data-testid="widget-picker-widget-notes"]').trigger('keydown', { key: 'Enter' })
+		const menu = wrapper.find('[data-testid="widget-picker-add-at"]')
+		expect(menu.attributes('role')).toBe('menu')
+		expect(menu.attributes('aria-label')).toBe('Add Notes at')
+		const items = menu.findAll('[role="menuitem"]').map((item) => item.text())
+		expect(items[0]).toMatch(/^First free spot: column \d+, row \d+$/)
+		expect(items[1]).toBe('Top, the dashboard shifts down')
+		expect(items[2]).toBe('Bottom, after Mijn zaken')
+		expect(items[3]).toBe('Choose column and row…')
+
+		await wrapper.find('[data-testid="widget-picker-add-at-bottom"]').trigger('click')
+		expect(wrapper.emitted('spot')[0][0]).toMatchObject({ x: 0, y: 6, makeRoom: false })
+		expect(wrapper.emitted('add')[0]).toEqual(['notes'])
+		expect(wrapper.emitted('close')).toHaveLength(1)
+	})
+
+	it('hands Choose column and row to the host without placing', async () => {
+		const wrapper = await mountPicker()
+		await wrapper.find('[data-testid="widget-picker-widget-notes"]').trigger('keydown', { key: 'Enter' })
+		await wrapper.find('[data-testid="widget-picker-add-at-choose"]').trigger('click')
+		expect(wrapper.emitted('chooseSpot')[0][0]).toMatchObject({ title: 'Notes' })
+		expect(wrapper.emitted('add')).toBeUndefined()
+	})
+
+	it('keeps the window open after a drop and shows the dragged card\'s slot in the tray', async () => {
+		const wrapper = await mountPicker()
+		const card = wrapper.find('[data-testid="widget-picker-widget-notes"]')
+		await card.trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
+		await wrapper.setProps({ tray: true })
+		expect(wrapper.find('[data-testid="widget-picker-tray"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="widget-picker-tray-slot"]').text()).toBe('Notes')
+
+		const notes = wrapper.vm.cards.find((c) => c.key === wrapper.vm.dragKey)
+		wrapper.vm.placeAt(notes, { x: 6, y: 2, w: 4, h: 3, makeRoom: false }, true)
+		expect(wrapper.emitted('spot')[0][0]).toEqual({ x: 6, y: 2, w: 4, h: 3, makeRoom: false })
+		expect(wrapper.emitted('add')[0]).toEqual(['notes'])
+		expect(wrapper.emitted('close')).toBeUndefined()
+	})
+})

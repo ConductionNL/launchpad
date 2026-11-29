@@ -1742,6 +1742,58 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/Workspace/DropOutline.vue | active": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/DropOutline.vue | title": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Workspace/DropOutline.vue | size": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": {
+			"w": 4,
+			"h": 3
+		},
+		"fresh": true
+	},
+	"../../components/Workspace/DropOutline.vue | columns": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 12
+	},
+	"../../components/Workspace/DropOutline.vue | placements": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../components/Workspace/DropOutline.vue | gridElement": {
+		"type": "Function",
+		"required": false,
+		"validator": false
+	},
+	"../../components/Workspace/DropOutline.vue | keyboard": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Workspace/DropOutline.vue | start": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/Workspace/EditLockBanner.vue | status": {
 		"type": "String",
 		"required": true,
@@ -2821,6 +2873,18 @@
 		"required": false,
 		"validator": false,
 		"default": null
+	},
+	"../../modals/WidgetPickerModal.vue | columns": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 12
+	},
+	"../../modals/WidgetPickerModal.vue | tray": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../views/DashboardPublicShareView.vue | token": {
 		"type": "String",

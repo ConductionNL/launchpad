@@ -2,12 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Sharing tab of the admin settings page draws its blocks as the same
- * settings cards as the other tabs (board LpBeheerDelen, REVIEW-LAUNCHPAD 53):
+ * Admin tabs draw their blocks as the same settings cards as General
+ * (REVIEW-LAUNCHPAD 53 and 59). The Sharing tab (board LpBeheerDelen):
  * "Who may share, and with whom", "Order of groups", "Dashboard register" and
  * "Public start page" are each a CnSettingsSection with the title in its card
  * header, not bare h3 blocks with spacers between them, and a card looks the
- * same as a card on General. Runs as the admin (the project's storage state).
+ * same as a card on General. Versions and analytics (board LpBeheerAnalyse):
+ * views per dashboard, tile clicks, retention and widgets with visibility
+ * rules, the same way. Runs as the admin (the project's storage state).
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
@@ -24,6 +26,13 @@ const SHARING_CARDS = [
 	['[data-test="sharing-group-priority"]', 'Order of groups'],
 	['[data-test="dashboard-registry-settings"]', 'Dashboard register'],
 	['[data-test="public-start-settings"]', 'Public start page'],
+] as const
+
+const ANALYTICS_CARDS = [
+	['[data-testid="admin-analytics-views"]', 'Views per dashboard'],
+	['[data-testid="admin-analytics-tile-clicks"]', 'Tile clicks'],
+	['[data-testid="admin-analytics-retention"]', 'Retention'],
+	['[data-test="conditional-visibility-overview"]', 'Widgets with visibility rules'],
 ] as const
 
 /** The card frame of a settings card: what makes two cards look alike. */
@@ -69,6 +78,25 @@ test.describe('REVIEW-LAUNCHPAD 53 the Sharing tab is drawn like the other admin
 		for (const [selector, title] of SHARING_CARDS) {
 			const card = page.locator(selector)
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			expect(await cardLook(card), title).toEqual(expected)
+		}
+	})
+})
+
+test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General', () => {
+	test('every block is a settings card with its title as the card heading, framed like a General card', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'general')
+		const general = page.getByTestId('admin-default-settings')
+		await expect(general).toBeVisible({ timeout: 60_000 })
+		const expected = await cardLook(general)
+
+		await openTab(page, 'versioning-audit')
+		for (const [selector, title] of ANALYTICS_CARDS) {
+			const card = page.locator(selector)
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			await expect(card.getByRole('heading', { name: title, exact: true }), title).toHaveCount(1)
+			await expect(card.locator('h3, h4'), `${title} draws no bare h3/h4 title`).toHaveCount(0)
 			expect(await cardLook(card), title).toEqual(expected)
 		}
 	})

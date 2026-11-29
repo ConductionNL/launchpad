@@ -72,10 +72,7 @@
 					</div>
 				</div>
 
-				<!-- Top dashboards table -->
-				<h4 class="launchpad-analytics__subheader">
-					{{ t('launchpad', 'Top dashboards') }}
-				</h4>
+				<!-- Top dashboards table (board LpBeheerAnalyse draws it without a subheading) -->
 				<table v-if="topDashboards.length" class="launchpad-analytics__table">
 					<thead>
 						<tr>
@@ -291,9 +288,6 @@ export default {
 	margin-top: 4px;
 }
 
-.launchpad-analytics__subheader {
-	margin-top: 16px;
-}
 
 .launchpad-analytics__table {
 	width: 100%;

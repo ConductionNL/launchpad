@@ -105,4 +105,28 @@ class ReaderTextsTest extends TestCase {
 		$this->assertSame('en', $this->texts()->readerLanguage(dashboardId: 1, requested: 'en', acceptLanguage: 'nl'));
 		$this->assertSame('nl', $this->texts()->readerLanguage(dashboardId: 1, requested: 'fr', acceptLanguage: null));
 	}//end testLangParameterWins()
+	/**
+	 * A reader reads the published version's languages: English was added to
+	 * the draft only, so an English browser still sees Dutch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function testAReaderReadsThePublishedLanguages(): void {
+		$languages = $this->createMock(originalClassName: DashboardLanguages::class);
+		$languages->method('primaryFor')->willReturn('nl');
+		$languages->method('availableFor')->willReturn(['nl', 'en']);
+		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->method('languagesForViewer')->willReturn(['primary' => 'nl', 'available' => ['nl']]);
+		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards->method('find')->willReturn(new \OCA\LaunchPad\Db\Dashboard());
+		$texts = new ReaderTexts(languages: $languages, reader: $reader, dashboards: $dashboards);
+
+		$out = $texts->resolvePayload(payload: self::payload(), dashboardId: 1, requested: '', acceptLanguage: 'en-GB,en;q=0.9');
+
+		$this->assertSame(expected: 'Kop', actual: $out['placements'][0]['customTitle']);
+		$this->assertSame(expected: ['nl'], actual: $out['languages']['availableLanguages']);
+		$this->assertTrue(condition: $out['languages']['isFallback']);
+	}//end testAReaderReadsThePublishedLanguages()
 }//end class

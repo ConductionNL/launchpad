@@ -55,6 +55,7 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { setTitleWidget } from './support/dashboardFixture.ts'
 import {
 	allowPersonalDashboardsFreely,
 	createGroupDashboard,
@@ -237,16 +238,26 @@ async function recordPrints(page: Page): Promise<void> {
 }
 
 /**
- * The page header of the open dashboard, once it shows the given name.
+ * The row above the grid of the open dashboard, once its title widget shows
+ * the given name (REQ-TTL-007: the h1 is the title widget in the grid).
  *
  * @param page the reader's page.
  * @param name the dashboard name.
- * @return the header.
+ * @return the header row.
  */
 async function headerOf(page: Page, name: string): Promise<Locator> {
-	const header = page.getByTestId('dashboard-page-header')
-	await expect(header.locator('h1')).toHaveText(name, { timeout: 45_000 })
-	return header
+	await expect(page.locator('h1:not(.hidden-visually)')).toHaveText(name, { timeout: 45_000 })
+	return page.getByTestId('dashboard-page-header')
+}
+
+/**
+ * The title widget's subline: in description mode the line of REQ-DPD-001.
+ *
+ * @param page the reader's page.
+ * @return its locator.
+ */
+function subline(page: Page): Locator {
+	return page.getByTestId('title-widget-subline')
 }
 
 /**
@@ -294,6 +305,8 @@ test.beforeAll(async () => {
 	const name = `Managementinformatie ${stamp}`
 	const row = await createGroupDashboard(admin, groupId, name)
 	management = { id: Number(row.id), uuid: String(row.uuid), name, slug: String(row.slug ?? '') }
+	// REQ-DPD-001 is the title widget's subline in description mode.
+	await setTitleWidget(admin, management.id, { subline: 'description' })
 	await place(management.id, {
 		widgetId: 'object-list',
 		gridX: 0,
@@ -324,6 +337,7 @@ test.beforeAll(async () => {
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const wp = (await created.json()).dashboard
 	workplace = { id: Number(wp.id), uuid: String(wp.uuid), name: wpName }
+	await setTitleWidget(reader.api, workplace.id, { subline: 'description' })
 	const text = await reader.api.post(`${API}/dashboard/${workplace.id}/widgets`, {
 		data: {
 			widgetId: 'text',
@@ -361,16 +375,14 @@ test('a view-only group dashboard names its group, the reader\'s rights and the 
 	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
 	try {
 		await standInRegister(page)
-		const header = await open(page, management!)
-		const meta = header.locator('.launchpad-page-header__meta')
-		await expect(meta).toBeVisible()
-		// The kind of dashboard, naming the group.
-		await expect(header.getByTestId('dashboard-page-header-kind')).toHaveText(
-			`Groepsdashboard van ${groupId}`,
+		await open(page, management!)
+		const meta = subline(page)
+		// The kind of dashboard, naming the group, then what he may do, then
+		// when it last changed: today, so a time.
+		await expect(meta).toHaveText(
+			new RegExp(`^Groepsdashboard van ${groupId} · alleen bekijken · .*\\b\\d{1,2}[:.]\\d{2}$`),
 			{ timeout: 15_000 },
 		)
-		// Then what he may do, then when it last changed: today, so a time.
-		await expect(meta.locator('span').last()).toHaveText(/^alleen bekijken · .*\b\d{1,2}[:.]\d{2}$/)
 		await expect(meta).not.toContainText('opent als eerste')
 	} finally {
 		await context.close()
@@ -381,15 +393,11 @@ test('Pieter\'s own default dashboard says it is personal and opens first', asyn
 	// @e2e dashboards::pieters-own-default-dashboard
 	const { context, page } = await loginAs(browser, reader!.username, reader!.password)
 	try {
-		const header = await open(page, workplace!)
-		await expect(header.getByTestId('dashboard-page-header-kind')).toHaveText(
-			'Persoonlijk dashboard · opent als eerste',
-			{ timeout: 15_000 },
-		)
+		await open(page, workplace!)
 		// Followed by when it last changed (today: a time), and no rights
 		// words: he has full rights on his own dashboard.
-		const line = header.locator('.launchpad-page-header__meta > span').last()
-		await expect(line).toHaveText(/\b\d{1,2}[:.]\d{2}$/)
+		const line = subline(page)
+		await expect(line).toHaveText(/^Persoonlijk dashboard · opent als eerste · .*\b\d{1,2}[:.]\d{2}$/, { timeout: 15_000 })
 		await expect(line).not.toContainText('alleen bekijken')
 		await expect(line).not.toContainText('u mag widgets toevoegen')
 	} finally {
@@ -495,7 +503,7 @@ test('Pieter downloads the quarter: the print carries the quarter\'s figures and
 		})
 
 		const header = await open(page, management!)
-		await expect(header.locator('.launchpad-page-header__meta')).toContainText('alleen bekijken')
+		await expect(subline(page)).toContainText('alleen bekijken')
 		await header.getByTestId('dashboard-period').getByRole('radio', { name: 'Kwartaal' }).click()
 		const quarter = periodStart('quarter')
 		const list = caseList(page)

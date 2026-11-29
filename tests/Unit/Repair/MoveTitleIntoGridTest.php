@@ -19,8 +19,6 @@ namespace Unit\Repair;
 
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
-use OCA\LaunchPad\Db\DashboardTranslation;
-use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\MoveTitleIntoGrid;
@@ -34,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Every dashboard gets its title widget on upgrade, reading as before: a
  * ground greeting becomes the title, anything else gets the title on top
- * with the rest two rows lower, in every language variant, once.
+ * with the rest two rows lower, once.
  *
  * @covers \OCA\LaunchPad\Repair\MoveTitleIntoGrid
  * @uses   \OCA\LaunchPad\Service\TitlePlacementService
@@ -50,12 +48,6 @@ class MoveTitleIntoGridTest extends TestCase {
 	 */
 	private array $stored = [];
 
-	/**
-	 * The language variants of the dashboard.
-	 *
-	 * @var list<DashboardTranslation>
-	 */
-	private array $variants = [];
 
 	/**
 	 * A ground greeting header becomes the title in greeting mode, in place, and nothing else moves.
@@ -82,7 +74,7 @@ class MoveTitleIntoGridTest extends TestCase {
 
 	/**
 	 * A plain dashboard gets the title at the top in description mode, its
-	 * widgets and both language variants' trees two rows lower.
+	 * widgets two rows lower.
 	 *
 	 * @return void
 	 */
@@ -90,10 +82,6 @@ class MoveTitleIntoGridTest extends TestCase {
 		$first  = $this->placement(id: 1, type: 'text', grid: [0, 0, 6, 4]);
 		$second = $this->placement(id: 2, type: 'calendar', grid: [0, 4, 6, 4]);
 		$this->stored   = [7 => [$first, $second]];
-		$this->variants = [
-			$this->variant(tree: [['widgetId' => 'text', 'gridY' => 0], ['widgetId' => 'calendar', 'gridY' => 4]]),
-			$this->variant(tree: [['widgetId' => 'text', 'gridY' => 0], ['widgetId' => 'calendar', 'gridY' => 4]]),
-		];
 
 		$this->step()->run($this->createMock(originalClassName: IOutput::class));
 
@@ -102,11 +90,6 @@ class MoveTitleIntoGridTest extends TestCase {
 		$this->assertSame(expected: 'title', actual: $title->getWidgetId());
 		$this->assertSame(expected: [0, 0, 12, 2], actual: self::grid(placement: $title));
 		$this->assertSame(expected: 'description', actual: $title->getContentArray()['subline']);
-		foreach ($this->variants as $variant) {
-			$tree = json_decode(json: (string) $variant->getWidgetTreeJson(), associative: true);
-			$this->assertSame(expected: ['title', 'text', 'calendar'], actual: array_column($tree, 'widgetId'));
-			$this->assertSame(expected: [0, 2, 6], actual: array_column($tree, 'gridY'));
-		}
 	}//end testAPlainDashboardMovesDownByTwo()
 
 	/**
@@ -126,7 +109,7 @@ class MoveTitleIntoGridTest extends TestCase {
 	}//end testASecondRunChangesNothing()
 
 	/**
-	 * The step over dashboard 7 with the stored placements and variants.
+	 * The step over dashboard 7 with the stored placements.
 	 *
 	 * @return MoveTitleIntoGrid
 	 */
@@ -144,7 +127,6 @@ class MoveTitleIntoGridTest extends TestCase {
 		$dashboard = new Dashboard();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setId(7);
-		$dashboard->setUuid('d-7');
 		$dashboard->setGridColumns(12);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
@@ -158,15 +140,11 @@ class MoveTitleIntoGridTest extends TestCase {
 			return $placement;
 		});
 
-		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
-		$translations->method('findByDashboardUuid')->willReturnCallback(fn (): array => $this->variants);
-		$translations->method('update')->willReturnArgument(0);
 
 		return new MoveTitleIntoGrid(
 			db: $db,
 			dashboards: $dashboards,
 			placements: $placements,
-			translations: $translations,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end step()
@@ -195,20 +173,6 @@ class MoveTitleIntoGridTest extends TestCase {
 		$placement->setContentArray(content: $content);
 		return $placement;
 	}//end placement()
-
-	/**
-	 * A language variant with a widget tree.
-	 *
-	 * @param list<array<string, mixed>> $tree The tree.
-	 *
-	 * @return DashboardTranslation
-	 */
-	private function variant(array $tree): DashboardTranslation {
-		$variant = new DashboardTranslation();
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$variant->setWidgetTreeJson(json_encode($tree));
-		return $variant;
-	}//end variant()
 
 	/**
 	 * A placement's place and size.

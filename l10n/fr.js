@@ -1,6 +1,16 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Fixed" : "Fixe",
+    "Configure" : "Configurer",
+    "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Widget fixe : chaque tableau de bord a exactement un titre. Il ne peut être ni supprimé ni dupliqué.",
+    "The title belongs to the dashboard. You can move and resize it, not remove or duplicate it." : "Le titre appartient au tableau de bord. Vous pouvez le déplacer et l'agrandir, pas le supprimer ni le dupliquer.",
+    "The title is the name of the dashboard, in the reader's language. You change it under Dashboard settings." : "Le titre est le nom du tableau de bord, dans la langue du lecteur. Vous le modifiez dans les paramètres du tableau de bord.",
+    "Under the title" : "Sous le titre",
+    "Greeting, date and week" : "Salutation, date et semaine",
+    "Description, kind of dashboard and last change" : "Description, type de tableau de bord et dernière modification",
+    "Greeting with first name" : "Salutation avec le prénom",
+    "Week number" : "Numéro de semaine",
     "Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first." : "Chaque groupe Nextcloud peut avoir un ou plusieurs tableaux de bord de groupe. Si une personne est dans plusieurs groupes, l’ordre de l’onglet Partage décide quel tableau de bord s’ouvre en premier.",
     "Search group" : "Rechercher un groupe",
     "No group matches this search." : "Aucun groupe ne correspond à cette recherche.",
@@ -2715,7 +2725,12 @@ OC.L10N.register(
     "Most used apps after the pinned ones (0 shows all)" : "Applications les plus utilisées après les épinglées (0 affiche tout)",
     "Show a search field above the apps" : "Afficher un champ de recherche au-dessus des applications",
     "Publish all copies" : "Publier toutes les copies",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Les collègues voient la mise à jour immédiatement. Sinon, chaque copie reçoit un brouillon que son propriétaire publie."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Les collègues voient la mise à jour immédiatement. Sinon, chaque copie reçoit un brouillon que son propriétaire publie.",
+    "Inactive" : "Inactif",
+    "Move {group} up" : "Monter {group}",
+    "If someone is in several groups, they get the group dashboard of the top group. Drag to order." : "Si une personne fait partie de plusieurs groupes, elle reçoit le tableau de bord du groupe le plus haut. Faites glisser pour ordonner.",
+    "No active groups yet." : "Aucun groupe actif pour le moment.",
+    "Order of groups" : "Ordre des groupes"
 },
 "nplurals=2; plural=(n > 1);"
 );

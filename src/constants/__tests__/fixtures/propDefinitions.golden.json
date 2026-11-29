@@ -145,6 +145,12 @@
 		"default": [],
 		"fresh": true
 	},
+	"../../components/PublicDashboardGrid.vue | dashboard": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/PublicDashboardGrid.vue | embedContext": {
 		"type": "Object",
 		"required": false,
@@ -2179,6 +2185,12 @@
 		"fresh": true
 	},
 	"../../components/admin/GroupPriorityOrder.vue | hideHeading": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/admin/GroupPriorityOrder.vue | saveButton": {
 		"type": "Boolean",
 		"required": false,
 		"validator": false,

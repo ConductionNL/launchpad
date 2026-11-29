@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "{date} versija",
     "What changed" : "Kas pasikeitė",
     "When is the widget visible?" : "Kada valdiklis matomas?",
-    "Check for one person whether the rules do what you mean, before you save." : "Prieš išsaugodami patikrinkite vienam asmeniui, ar taisyklės veikia taip, kaip norite."
+    "Check for one person whether the rules do what you mean, before you save." : "Prieš išsaugodami patikrinkite vienam asmeniui, ar taisyklės veikia taip, kaip norite.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Pasirink pavyzdžius ir pamatyk, kaip veikia Launchpad. Vėliau juos galėsi ištrinti skirtuke Demonstraciniai duomenys.",
+    "The samples could not be loaded." : "Pavyzdžių nepavyko įkelti.",
+    "Loaded" : "Įkelta",
+    "Load" : "Įkelti",
+    "This sample could not be loaded. Try again." : "Šio pavyzdžio nepavyko įkelti. Bandyk dar kartą.",
+    "_%n widget_::_%n widgets_" : ["%n valdiklis", "%n valdikliai", "%n valdiklių"]
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

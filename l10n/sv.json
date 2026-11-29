@@ -1951,6 +1951,12 @@
         "Version of {date}": "Version från {date}",
         "What changed": "Vad som ändrades",
         "When is the widget visible?": "När är widgeten synlig?",
-        "Check for one person whether the rules do what you mean, before you save.": "Kontrollera för en person att reglerna gör det du menar innan du sparar."
+        "Check for one person whether the rules do what you mean, before you save.": "Kontrollera för en person att reglerna gör det du menar innan du sparar.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Välj exempel för att se hur Launchpad fungerar. Du kan ta bort dem senare under fliken Demodata.",
+        "The samples could not be loaded." : "Exemplen kunde inte läsas in.",
+        "Loaded" : "Inläst",
+        "Load" : "Läs in",
+        "This sample could not be loaded. Try again." : "Det här exemplet kunde inte läsas in. Försök igen.",
+        "_%n widget_::_%n widgets_" : ["%n widget", "%n widgetar"]
     }
 }

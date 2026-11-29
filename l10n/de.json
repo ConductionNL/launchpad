@@ -2015,6 +2015,12 @@
         "Version of {date}": "Version vom {date}",
         "What changed": "Was sich geändert hat",
         "When is the widget visible?": "Wann ist das Widget sichtbar?",
-        "Check for one person whether the rules do what you mean, before you save.": "Prüfe für eine Person, ob die Regeln tun, was du meinst, bevor du speicherst."
+        "Check for one person whether the rules do what you mean, before you save.": "Prüfe für eine Person, ob die Regeln tun, was du meinst, bevor du speicherst.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Wähle Beispiele, um zu sehen, wie Launchpad funktioniert. Du kannst sie später im Tab Demodaten löschen.",
+        "The samples could not be loaded." : "Die Beispiele konnten nicht geladen werden.",
+        "Loaded" : "Geladen",
+        "Load" : "Laden",
+        "This sample could not be loaded. Try again." : "Dieses Beispiel konnte nicht geladen werden. Versuche es erneut.",
+        "_%n widget_::_%n widgets_" : ["%n Widget", "%n Widgets"]
     }
 }

@@ -1995,7 +1995,13 @@ OC.L10N.register(
     "Version of {date}" : "Versión del {date}",
     "What changed" : "Qué cambió",
     "When is the widget visible?" : "¿Cuándo es visible el widget?",
-    "Check for one person whether the rules do what you mean, before you save." : "Comprueba para una persona si las reglas hacen lo que quieres, antes de guardar."
+    "Check for one person whether the rules do what you mean, before you save." : "Comprueba para una persona si las reglas hacen lo que quieres, antes de guardar.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Elige ejemplos para ver cómo funciona Launchpad. Puedes eliminarlos más tarde en la pestaña Datos de demostración.",
+    "The samples could not be loaded." : "No se pudieron cargar los ejemplos.",
+    "Loaded" : "Cargado",
+    "Load" : "Cargar",
+    "This sample could not be loaded. Try again." : "No se pudo cargar este ejemplo. Inténtalo de nuevo.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"]
 },
 "nplurals=2; plural=(n != 1);"
 );

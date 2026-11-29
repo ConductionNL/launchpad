@@ -2522,6 +2522,12 @@
         "Version of {date}": "Version of {date}",
         "What changed": "What changed",
         "When is the widget visible?": "When is the widget visible?",
-        "Check for one person whether the rules do what you mean, before you save.": "Check for one person whether the rules do what you mean, before you save."
+        "Check for one person whether the rules do what you mean, before you save.": "Check for one person whether the rules do what you mean, before you save.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.": "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.",
+        "The samples could not be loaded.": "The samples could not be loaded.",
+        "Loaded": "Loaded",
+        "Load": "Load",
+        "This sample could not be loaded. Try again.": "This sample could not be loaded. Try again.",
+        "_%n widget_::_%n widgets_": ["%n widget", "%n widgets"]
     }
 }

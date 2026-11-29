@@ -1954,6 +1954,12 @@
         "Version of {date}": "Versiunea din {date}",
         "What changed": "Ce s-a schimbat",
         "When is the widget visible?": "Când este vizibil widgetul?",
-        "Check for one person whether the rules do what you mean, before you save.": "Verificați pentru o persoană dacă regulile fac ce doriți, înainte de a salva."
+        "Check for one person whether the rules do what you mean, before you save.": "Verificați pentru o persoană dacă regulile fac ce doriți, înainte de a salva.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Alege exemple ca să vezi cum funcționează Launchpad. Le poți șterge mai târziu în fila Date demo.",
+        "The samples could not be loaded." : "Exemplele nu au putut fi încărcate.",
+        "Loaded" : "Încărcat",
+        "Load" : "Încarcă",
+        "This sample could not be loaded. Try again." : "Acest exemplu nu a putut fi încărcat. Încearcă din nou.",
+        "_%n widget_::_%n widgets_" : ["%n widget", "%n widgeturi", "%n de widgeturi"]
     }
 }

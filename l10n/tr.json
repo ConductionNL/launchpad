@@ -1951,6 +1951,12 @@
         "Version of {date}": "{date} sürümü",
         "What changed": "Ne değişti",
         "When is the widget visible?": "Bileşen ne zaman görünür?",
-        "Check for one person whether the rules do what you mean, before you save.": "Kaydetmeden önce bir kişi için kuralların istediğinizi yapıp yapmadığını kontrol edin."
+        "Check for one person whether the rules do what you mean, before you save.": "Kaydetmeden önce bir kişi için kuralların istediğinizi yapıp yapmadığını kontrol edin.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Launchpad'in nasıl çalıştığını görmek için örnekler seçin. Bunları daha sonra Demo verileri sekmesinden silebilirsiniz.",
+        "The samples could not be loaded." : "Örnekler yüklenemedi.",
+        "Loaded" : "Yüklendi",
+        "Load" : "Yükle",
+        "This sample could not be loaded. Try again." : "Bu örnek yüklenemedi. Yeniden deneyin.",
+        "_%n widget_::_%n widgets_" : ["%n pencere öğesi", "%n pencere öğesi"]
     }
 }

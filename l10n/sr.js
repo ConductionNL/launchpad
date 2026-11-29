@@ -1940,6 +1940,12 @@ OC.L10N.register(
     "Version of {date}" : "Верзија од {date}",
     "What changed" : "Шта се променило",
     "When is the widget visible?" : "Када је виџет видљив?",
-    "Check for one person whether the rules do what you mean, before you save." : "Пре чувања проверите за једну особу да ли правила раде оно што желите."
+    "Check for one person whether the rules do what you mean, before you save." : "Пре чувања проверите за једну особу да ли правила раде оно што желите.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Изаберите примере да видите како Launchpad ради. Касније их можете обрисати на картици Демо подаци.",
+    "The samples could not be loaded." : "Примере није било могуће учитати.",
+    "Loaded" : "Учитано",
+    "Load" : "Учитај",
+    "This sample could not be loaded. Try again." : "Овај пример није било могуће учитати. Покушајте поново.",
+    "_%n widget_::_%n widgets_" : ["%n виџет", "%n виџета", "%n виџета"]
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

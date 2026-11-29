@@ -1951,6 +1951,12 @@
         "Version of {date}": "Versioun vum {date}",
         "What changed": "Wat geännert huet",
         "When is the widget visible?": "Wéini ass de Widget ze gesinn?",
-        "Check for one person whether the rules do what you mean, before you save.": "Kontrolléier fir eng Persoun, ob d'Reegele maachen, wat s du mengs, ier s du späichers."
+        "Check for one person whether the rules do what you mean, before you save.": "Kontrolléier fir eng Persoun, ob d'Reegele maachen, wat s du mengs, ier s du späichers.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Wiel Beispiller, fir ze gesinn, wéi Launchpad funktionéiert. Du kanns se méi spéit am Tab Demodaten läschen.",
+        "The samples could not be loaded." : "D'Beispiller konnten net gelueden ginn.",
+        "Loaded" : "Gelueden",
+        "Load" : "Lueden",
+        "This sample could not be loaded. Try again." : "Dëst Beispill konnt net gelueden ginn. Prob et nach eng Kéier.",
+        "_%n widget_::_%n widgets_" : ["%n Widget", "%n Widgets"]
     }
 }

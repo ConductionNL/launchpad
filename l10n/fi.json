@@ -1951,6 +1951,12 @@
         "Version of {date}": "Versio {date}",
         "What changed": "Mitä muuttui",
         "When is the widget visible?": "Milloin pienoissovellus näkyy?",
-        "Check for one person whether the rules do what you mean, before you save.": "Tarkista yhden henkilön kohdalla, että säännöt toimivat tarkoitetulla tavalla, ennen kuin tallennat."
+        "Check for one person whether the rules do what you mean, before you save.": "Tarkista yhden henkilön kohdalla, että säännöt toimivat tarkoitetulla tavalla, ennen kuin tallennat.",
+        "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Valitse esimerkkejä nähdäksesi, miten Launchpad toimii. Voit poistaa ne myöhemmin Esittelytiedot-välilehdellä.",
+        "The samples could not be loaded." : "Esimerkkejä ei voitu ladata.",
+        "Loaded" : "Ladattu",
+        "Load" : "Lataa",
+        "This sample could not be loaded. Try again." : "Tätä esimerkkiä ei voitu ladata. Yritä uudelleen.",
+        "_%n widget_::_%n widgets_" : ["%n pienoissovellus", "%n pienoissovellusta"]
     }
 }

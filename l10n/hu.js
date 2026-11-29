@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "{date} verziója",
     "What changed" : "Mi változott",
     "When is the widget visible?" : "Mikor látható a widget?",
-    "Check for one person whether the rules do what you mean, before you save." : "Mentés előtt ellenőrizze egy személyre, hogy a szabályok azt teszik-e, amit szeretne."
+    "Check for one person whether the rules do what you mean, before you save." : "Mentés előtt ellenőrizze egy személyre, hogy a szabályok azt teszik-e, amit szeretne.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Válassz mintákat, hogy lásd, hogyan működik a Launchpad. Később törölheted őket a Bemutató adatok lapon.",
+    "The samples could not be loaded." : "A mintákat nem sikerült betölteni.",
+    "Loaded" : "Betöltve",
+    "Load" : "Betöltés",
+    "This sample could not be loaded. Try again." : "Ezt a mintát nem sikerült betölteni. Próbáld újra.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widget"]
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -1949,7 +1949,13 @@ OC.L10N.register(
     "Version of {date}" : "Verzia z {date}",
     "What changed" : "Čo sa zmenilo",
     "When is the widget visible?" : "Kedy je miniaplikácia viditeľná?",
-    "Check for one person whether the rules do what you mean, before you save." : "Pred uložením overte pre jednu osobu, či pravidlá robia to, čo zamýšľate."
+    "Check for one person whether the rules do what you mean, before you save." : "Pred uložením overte pre jednu osobu, či pravidlá robia to, čo zamýšľate.",
+    "Choose samples to see how Launchpad works. You can delete them later in the Demo data tab." : "Vyberte ukážky a pozrite sa, ako Launchpad funguje. Neskôr ich môžete odstrániť na karte Ukážkové dáta.",
+    "The samples could not be loaded." : "Ukážky sa nepodarilo načítať.",
+    "Loaded" : "Načítané",
+    "Load" : "Načítať",
+    "This sample could not be loaded. Try again." : "Túto ukážku sa nepodarilo načítať. Skúste to znova.",
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgety", "%n widgetov"]
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

@@ -143,7 +143,11 @@ export default {
 			if (!this.notices.some((item) => item.uuid === uuid)) {
 				return
 			}
-			if (!this.confirmed.includes(uuid)) {
+			// The bar changes at once (review item 25). A check the server
+			// refused is rolled back, so the bar never shows a confirmation a
+			// reload would not; the x keeps the notice hidden for this page.
+			const wasConfirmed = this.confirmed.includes(uuid)
+			if (!wasConfirmed) {
 				this.confirmed = [...this.confirmed, uuid]
 			}
 			if (via === 'x' && !this.closed.includes(uuid)) {
@@ -153,6 +157,9 @@ export default {
 				await announcementsApi.confirmRead(uuid, via)
 			} catch (error) {
 				logger.error('Failed to confirm the notice:', error)
+				if (!wasConfirmed && via !== 'x') {
+					this.confirmed = this.confirmed.filter((item) => item !== uuid)
+				}
 			}
 		},
 	},

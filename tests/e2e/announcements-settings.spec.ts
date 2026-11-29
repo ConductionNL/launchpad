@@ -217,7 +217,7 @@ test('a reader presses the check in the widget, and the manager sees 1 seen and 
 
 // @e2e announcements::the-check-keeps-the-banner-the-x-hides-it
 // @e2e announcements::the-x-on-a-notice-confirms-it
-test('on a notice the check keeps the banner, marked read, and the x closes it', async ({ browser }) => {
+test('on a notice the check keeps the banner, marked read (also after a reload), and the x closes it', async ({ browser }) => {
 	const title = `Onderhoud zaaksysteem ${STAMP}`
 	const uuid = await publishNow({ kind: 'notice', title, level: 'warning' })
 	const sanne = await readerWithWidget('e2e-ann-sanne')
@@ -227,10 +227,22 @@ test('on a notice the check keeps the banner, marked read, and the x closes it',
 	try {
 		const banner = first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })
 		await expect(banner).toBeVisible({ timeout: 60_000 })
+		await expect(banner).not.toHaveClass(/notice-banner--read/)
+		const before = await banner.evaluate((el) => getComputedStyle(el).backgroundColor)
+		const confirmed = first.page.waitForResponse((res) => res.url().endsWith(`/api/announcements/${uuid}/confirm`))
 		await banner.locator('[data-test="notice-confirm"]').click()
+		// Review item 25: the bar changes at once to its confirmed state.
 		await expect(banner.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-label', 'Read')
+		await expect(banner.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-pressed', 'true')
+		await expect(banner).toHaveClass(/notice-banner--read/)
+		expect(await banner.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before)
+		expect((await confirmed).status()).toBe(200)
 		await first.page.reload()
-		await expect(first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })).toBeVisible({ timeout: 60_000 })
+		const reloaded = first.page.locator('[data-test="notice-banner"]').filter({ hasText: title })
+		await expect(reloaded).toBeVisible({ timeout: 60_000 })
+		// ...and stays confirmed after a reload.
+		await expect(reloaded).toHaveClass(/notice-banner--read/)
+		await expect(reloaded.locator('[data-test="notice-confirm"]')).toHaveAttribute('aria-pressed', 'true')
 	} finally {
 		await first.close()
 	}
@@ -254,6 +266,9 @@ test('on a notice the check keeps the banner, marked read, and the x closes it',
 	const via = (who: Principal) => (report.rows as Array<{ userId: string, confirmedVia: string | null }>).find((r) => r.userId === who.username)?.confirmedVia
 	expect(via(sanne)).toBe('check')
 	expect(via(kees)).toBe('x')
+	// The Announcements tab's list counts both confirmations.
+	const counts = await (await femke!.api.get(`${API}/announcements/receipt-counts`, { params: { 'uuids[]': uuid } })).json()
+	expect(counts.counts[uuid].confirmed).toBeGreaterThanOrEqual(2)
 })
 
 // @e2e dashboard-acknowledgements::read-the-report

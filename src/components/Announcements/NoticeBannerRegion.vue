@@ -9,7 +9,6 @@
 			v-for="notice in visible"
 			:key="notice.uuid"
 			:notice="notice"
-			:read="confirmed.includes(notice.uuid)"
 			@confirm="confirm" />
 	</div>
 </template>
@@ -28,8 +27,8 @@ export const TICK_MS = 60000
  * already limits the list to the reader's notices inside their period; the
  * region also drops a notice once its end time passes while the page stays
  * open. Every notice has the check and the x (announcements-managed-in-settings
- * D4): the check confirms it and keeps it shown, marked read; the x confirms
- * it and hides it for this reader. Both are stored as the reader's receipt.
+ * D4): the check and the x both confirm it and hide it for this reader at once,
+ * and it stays hidden after a reload. Both are stored as the reader's receipt.
  * Once the notices are on screen they are recorded as seen, in one call after
  * render. Notices closed under the former per-user preference stay hidden.
  *
@@ -53,7 +52,7 @@ export default {
 
 	computed: {
 		/**
-		 * @return {Array<object>} The notices to show now: not ended, not closed.
+		 * @return {Array<object>} The notices to show now: not ended, not confirmed or closed.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-notices-show-above-every-targeted-dashboard-for-their-period-req-ann-005
 		 */
 		visible() {
@@ -62,7 +61,9 @@ export default {
 				if (!Number.isNaN(ends) && ends <= this.now) {
 					return false
 				}
-				return !this.closed.includes(notice.uuid) && !this.dismissed.includes(notice.uuid)
+				return !this.confirmed.includes(notice.uuid)
+					&& !this.closed.includes(notice.uuid)
+					&& !this.dismissed.includes(notice.uuid)
 			})
 		},
 	},
@@ -133,7 +134,7 @@ export default {
 		},
 
 		/**
-		 * The check or the x on a notice: both confirm; the x also hides it.
+		 * The check or the x on a notice: both confirm it and hide it.
 		 *
 		 * @param {string} uuid The notice.
 		 * @param {string} via `check` or `x`.
@@ -143,9 +144,9 @@ export default {
 			if (!this.notices.some((item) => item.uuid === uuid)) {
 				return
 			}
-			// The bar changes at once (review item 25). A check the server
-			// refused is rolled back, so the bar never shows a confirmation a
-			// reload would not; the x keeps the notice hidden for this page.
+			// The bar goes at once. A check the server refused is rolled back,
+			// so the bar returns as a reload would show it; the x keeps the
+			// notice hidden for this page.
 			const wasConfirmed = this.confirmed.includes(uuid)
 			if (!wasConfirmed) {
 				this.confirmed = [...this.confirmed, uuid]

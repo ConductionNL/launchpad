@@ -5002,8 +5002,14 @@ export default {
 </script>
 
 <style scoped>
+/* The page scrolls in one place, the workspace grid around it: the app
+   fills that height and the container grows with its content, so no inner
+   scrollbar appears beside the page's. */
 #launchpad-app {
+	display: flex;
+	flex-direction: column;
 	width: 100%;
+	min-height: 100%;
 	background: transparent;
 }
 
@@ -5213,12 +5219,8 @@ export default {
 }
 
 .launchpad-container {
-	flex: 1;
+	flex: 1 0 auto;
 	padding: 8px 0 0;
-	overflow: auto;
-	min-height: calc(
-		100vh - var(--header-height, 50px) - var(--body-container-margin, 8px)
-	);
 }
 
 .launchpad-empty,

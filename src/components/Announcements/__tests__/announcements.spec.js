@@ -206,9 +206,9 @@ describe('NoticeBanner', () => {
 		warning.find('[data-test="notice-dismiss"]').trigger('click')
 		expect(warning.emitted('confirm')).toEqual([['n', 'check'], ['n', 'x']])
 
-		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' }, read: true })
+		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' } })
 		expect(info.find('.notice-banner__level').text()).toBe('Information')
-		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Read')
+		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Mark as read')
 
 		const preview = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', dismissible: true }, preview: true })
 		expect(preview.find('[data-test="notice-dismiss"]').exists()).toBe(false)
@@ -216,31 +216,13 @@ describe('NoticeBanner', () => {
 	})
 })
 
-describe('NoticeBanner confirmed state (review item 25)', () => {
-	it('labels the check Read as the board draws it, and turns the bar to its confirmed state once read', () => {
+describe('NoticeBanner check (review item 41)', () => {
+	it('labels the check Read as the board draws it and has no confirmed state of its own', () => {
 		const open = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud', level: 'warning' } })
 		const check = open.find('[data-test="notice-confirm"]')
 		expect(check.text()).toBe('Read')
-		expect(check.attributes('aria-pressed')).toBe('false')
+		expect(check.attributes('aria-pressed')).toBeUndefined()
 		expect(open.classes()).not.toContain('notice-banner--read')
-
-		const read = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud', level: 'warning' }, read: true })
-		expect(read.classes()).toContain('notice-banner--read')
-		expect(read.find('[data-test="notice-confirm"]').attributes('aria-pressed')).toBe('true')
-		expect(read.find('[data-test="notice-confirm"]').classes()).toContain('notice-banner__confirm--read')
-	})
-
-	it('does not confirm a notice twice', async () => {
-		const read = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud' }, read: true })
-		await read.find('[data-test="notice-confirm"]').trigger('click')
-		expect(read.emitted('confirm')).toBeUndefined()
-		await read.find('[data-test="notice-dismiss"]').trigger('click')
-		expect(read.emitted('confirm')).toEqual([['n', 'x']])
-	})
-
-	it('never draws the confirmed state on a preview', () => {
-		const preview = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud' }, preview: true, read: true })
-		expect(preview.classes()).not.toContain('notice-banner--read')
 	})
 })
 
@@ -253,18 +235,17 @@ describe('NoticeBannerRegion', () => {
 		NEWS[0],
 	]
 
-	it('hides closed notices, marks read ones, records the unseen rest as seen, and drops one at its end time', async () => {
+	it('hides confirmed and closed notices, records the unseen rest as seen, and drops one at its end time', async () => {
 		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
 		vi.setSystemTime(new Date('2026-11-13T18:00:00Z'))
 		announcementsApi.list.mockResolvedValue({ announcements: notices() })
 		announcementsApi.dismissedNotices.mockResolvedValue(['x', 'gone'])
-		announcementsApi.readState.mockResolvedValue({ seen: ['w'], confirmed: ['w', 'c'], closed: ['c'], receipts: [] })
+		announcementsApi.readState.mockResolvedValue({ seen: ['w'], confirmed: ['p', 'c'], closed: ['c'], receipts: [] })
 		const wrapper = mountWith(NoticeBannerRegion)
 		await flushPromises()
 
 		expect(wrapper.findAll('[data-test="notice-banner"]').map((b) => b.find('.notice-banner__title').text()))
 			.toEqual(['Onderhoud zaaksysteem', 'Nieuwe printer'])
-		expect(wrapper.findAllComponents(NoticeBanner).map((b) => b.props('read'))).toEqual([true, false])
 		expect(announcementsApi.markSeen).toHaveBeenCalledTimes(1)
 		// 'w' is seen already: only 'd' is recorded.
 		expect(announcementsApi.markSeen).toHaveBeenCalledWith(['d'])
@@ -278,7 +259,7 @@ describe('NoticeBannerRegion', () => {
 		wrapper.unmount()
 	})
 
-	it('the check confirms and keeps the banner, the x confirms and hides it', async () => {
+	it('the check and the x both confirm the notice and hide its banner at once', async () => {
 		announcementsApi.list.mockResolvedValue({ announcements: [{ uuid: 'd', kind: 'notice', title: 'Nieuwe printer', level: 'info' }, { uuid: 'e', kind: 'notice', title: 'Brandoefening', level: 'info' }] })
 		announcementsApi.dismissedNotices.mockResolvedValue([])
 		announcementsApi.confirmRead.mockResolvedValue({ confirmed: true })
@@ -288,13 +269,12 @@ describe('NoticeBannerRegion', () => {
 		await wrapper.find('[data-test="notice-confirm"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('d', 'check')
-		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(2)
-		expect(wrapper.findAllComponents(NoticeBanner)[0].props('read')).toBe(true)
+		expect(wrapper.findAll('[data-test="notice-banner"]').map((b) => b.find('.notice-banner__title').text())).toEqual(['Brandoefening'])
 
-		await wrapper.findAll('[data-test="notice-dismiss"]')[1].trigger('click')
+		await wrapper.find('[data-test="notice-dismiss"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('e', 'x')
-		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(1)
+		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(0)
 		expect(announcementsApi.saveDismissedNotices).not.toHaveBeenCalled()
 		wrapper.unmount()
 	})
@@ -761,8 +741,8 @@ describe('NoticeBannerRegion seen once', () => {
 	})
 })
 
-describe('NoticeBannerRegion confirm failure (review item 25)', () => {
-	it('rolls the check back when the server refuses the confirmation', async () => {
+describe('NoticeBannerRegion confirm failure', () => {
+	it('brings the banner back when the server refuses the check', async () => {
 		announcementsApi.list.mockResolvedValue({ announcements: [{ uuid: 'd', kind: 'notice', title: 'Nieuwe printer', level: 'info' }] })
 		announcementsApi.dismissedNotices.mockResolvedValue([])
 		announcementsApi.readState.mockResolvedValue({ seen: [], confirmed: [], closed: [] })
@@ -773,8 +753,7 @@ describe('NoticeBannerRegion confirm failure (review item 25)', () => {
 		await wrapper.find('[data-test="notice-confirm"]').trigger('click')
 		await flushPromises()
 		expect(announcementsApi.confirmRead).toHaveBeenCalledWith('d', 'check')
-		expect(wrapper.findComponent(NoticeBanner).props('read')).toBe(false)
-		expect(wrapper.find('[data-test="notice-banner"]').classes()).not.toContain('notice-banner--read')
+		expect(wrapper.findAll('[data-test="notice-banner"]')).toHaveLength(1)
 		wrapper.unmount()
 	})
 })

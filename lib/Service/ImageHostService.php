@@ -64,7 +64,7 @@ class ImageHostService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-board-differences/specs/image-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/image-widget/spec.md
 	 */
 	public function provideImageSites(): void {
 		if ($this->initialState === null) {

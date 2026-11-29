@@ -32,7 +32,7 @@ use Throwable;
 /**
  * Reads the Health card figures (REQ-ASET-026).
  *
- * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
  */
 class AdminHealthService {
 	/**
@@ -58,7 +58,7 @@ class AdminHealthService {
 	 *
 	 * @return array{checkedAt: int, database: bool, lastCron: int|null, feeds: array{total: int, failing: int}, storageBytes: int}
 	 *
-	 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 	 */
 	public function figures(): array {
 		$lastCron = $this->appConfig->getValueInt(app: 'core', key: 'lastcron', default: 0);

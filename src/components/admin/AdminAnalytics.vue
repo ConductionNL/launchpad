@@ -160,7 +160,7 @@ export default {
 		 * The period radios of board LpBeheerAnalyse.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		periodChoices() {
 			return [
@@ -180,7 +180,7 @@ export default {
 		 * Choose a period and load its figures.
 		 *
 		 * @param {string} period `7d`, `30d` or `90d`.
-		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 		 */
 		choosePeriod(period) {
 			this.period = period

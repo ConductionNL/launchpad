@@ -126,7 +126,7 @@ class AdminSettingsController extends Controller {
 	 *
 	 * @return array<string, string> Dashboard name per group id.
 	 *
-	 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
 	 */
 	private function groupDashboardNames(): array {
 		if ($this->sources->dashboardMapper === null) {

@@ -178,7 +178,9 @@ the former `image_allowed_hosts` key was merged into the list by `allowed-websit
 `img-src` directive MUST follow the mode the way `frame-src` does (REQ-IFRAME-003): every Embed host as
 `https://<host>` in list mode, `https:` in Allow all, nothing in Allow none, never `*`. An entry with a scheme, a path,
 a wildcard or a space MUST be refused with 400 and a message naming the entry. The image widget form does not check
-hosts itself; the dashboard shows the REQ-ASET-023 sentence in place of a blocked image.
+hosts itself; the dashboard shows the REQ-ASET-023 sentence in place of a blocked image. Every page that renders a
+dashboard MUST carry what image widgets may load from (`imageSites`), so the sentence shows the same way on the
+workspace, a public share link, the public start page, a kiosk screen and an embed.
 
 #### Scenario: Allow-listed external image loads
 
@@ -213,6 +215,15 @@ hosts itself; the dashboard shows the REQ-ASET-023 sentence in place of a blocke
 - WHEN a dashboard with an image widget on `https://example.com/banner.png` renders
 - THEN no `img-src` source is added and the widget shows "Your organisation allows no websites in widgets" with the
   line about Security
+
+#### Scenario: A blocked image says why on a share link, a kiosk screen and an embed
+@e2e exclude needs a share, a kiosk playlist and an embed token (OpenRegister) with an image on a blocked host; the page side is pinned by PageControllerKioskTest, KioskControllerTest and EmbedRenderServiceTest, the sentence by the workspace scenario above
+
+- GIVEN the mode is Only this list and `example.com` is not listed
+- WHEN a dashboard with an image widget on `https://example.com/banner.png` is opened through a public share link, on
+  a kiosk screen or in an embed
+- THEN the page carries `imageSites` with the mode and the Embed hosts
+- AND the widget shows the REQ-ASET-023 sentence for `blocked-list` in place of the broken-image fallback
 
 ### Requirement: REQ-IMP-001 SourceType field for image-widget config
 

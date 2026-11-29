@@ -184,8 +184,8 @@ final class StartPageWidgetSeeds {
 	}//end myApps()
 
 	/**
-	 * The app tiles beside the organisation's brand tiles: one row of square
-	 * App or link tiles, each its own widget (board LpVandaag).
+	 * The app tiles beside the organisation's brand tiles: two rows of square
+	 * single-cell tiles, each its own widget (board LpVandaag).
 	 *
 	 * @param IL10N                            $l10n       Translates the titles.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
@@ -202,9 +202,12 @@ final class StartPageWidgetSeeds {
 			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 20)
 		);
 
+		// "Working together" is drawn like "My apps": one row of square
+		// single-cell icon tiles, each its own widget (board LpVandaag), so the
+		// brand tiles take the app tiles' size, one per column, at most six.
 		$column = 6;
 		foreach ($brandTiles as $brand) {
-			if (($brand['tile'] ?? null) === null || $column > 10) {
+			if (($brand['tile'] ?? null) === null || $column > 11) {
 				continue;
 			}
 
@@ -212,12 +215,16 @@ final class StartPageWidgetSeeds {
 				'widgetId' => 'tile',
 				'gridX' => $column,
 				'gridY' => 20,
-				'gridWidth' => 2,
-				'gridHeight' => 3,
+				'gridWidth' => MyAppsTiles::TILE_WIDTH,
+				'gridHeight' => MyAppsTiles::TILE_HEIGHT,
 				'sortOrder' => 0,
+				// Icon only, like the app tiles beside them: a single cell has no
+				// room for the name, which stays the tooltip and accessible name
+				// (REQ-ICT-001).
+				'content' => ['iconOnly' => true],
 				'tile' => $brand['tile'],
 			];
-			$column += 2;
+			$column += MyAppsTiles::TILE_WIDTH;
 		}
 
 		return $seeds;

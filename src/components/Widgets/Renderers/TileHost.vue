@@ -19,8 +19,12 @@
 			:placement="placement"
 			v-bind="$attrs" />
 	</div>
+	<!-- An icon-only link tile (REQ-ICT-001, the start page's square brand
+	     tiles) keeps its name as the link text for screen readers only. -->
 	<CnDashTileWidget
 		v-else
+		:class="{ 'tile-host--icon-only': isIconOnly }"
+		:title="isIconOnly ? (linkContent.title || null) : null"
 		:content="linkContent"
 		:placement="placement"
 		v-bind="$attrs" />
@@ -118,6 +122,17 @@ export default {
 		},
 
 		/**
+		 * Whether the link tile shows only its icon (REQ-ICT-001): a single
+		 * square cell has no room for the name.
+		 *
+		 * @return {boolean} True when the content asks for icon only.
+		 * @spec openspec/changes/my-apps-single-tiles/specs/default-widget-bundle/spec.md
+		 */
+		isIconOnly() {
+			return this.tileContent.iconOnly === true
+		},
+
+		/**
 		 * Whether this tile creates a file.
 		 *
 		 * @return {boolean} True for a `create` tile.
@@ -167,6 +182,19 @@ export default {
 
 .tile-host--app :deep(.cn-app-tile__icon) {
 	background-color: var(--lp-tile-text, #fff);
+}
+
+/* Icon only: the name stays in the link for screen readers, out of sight. */
+.tile-host--icon-only :deep(.cn-dash-tile-widget__title) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
 .tile-host--app :deep(.cn-app-tile__count) {

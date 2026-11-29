@@ -84,6 +84,25 @@ class StartPageWidgetSeedsTest extends TestCase {
 	}//end testMyAppsIsOneRowOfSingleAppTiles()
 
 	/**
+	 * "Working together" is drawn like "My apps": the brand tiles are square
+	 * single-cell tiles on one row from column 6 (board LpVandaag).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/my-apps-single-tiles/specs/default-widget-bundle/spec.md
+	 */
+	public function testWorkingTogetherIsOneRowOfSquareTiles(): void {
+		$tiles = array_slice($this->seeds(), 18);
+
+		$this->assertSame(expected: [6, 7, 8], actual: array_column($tiles, 'gridX'));
+		foreach ($tiles as $tile) {
+			$this->assertSame(expected: 20, actual: $tile['gridY']);
+			$this->assertSame(expected: [1, 2], actual: [$tile['gridWidth'], $tile['gridHeight']]);
+			$this->assertSame(expected: ['iconOnly' => true], actual: $tile['content']);
+		}
+	}//end testWorkingTogetherIsOneRowOfSquareTiles()
+
+	/**
 	 * Only enabled apps get a tile; LaunchPad never does.
 	 *
 	 * @return void

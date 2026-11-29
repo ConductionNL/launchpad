@@ -9,6 +9,7 @@
 			:tab="currentTab"
 			:section="currentSection"
 			:heldTabs="tabs"
+			:tabCounts="adminTabCounts"
 			@tabChange="openTab" />
 	</div>
 </template>
@@ -36,6 +37,7 @@ export default {
 
 	inject: {
 		adminTabs: { from: 'adminTabs', default: () => [] },
+		adminTabCounts: { from: 'adminTabCounts', default: () => ({}) },
 	},
 
 	/** @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036 */

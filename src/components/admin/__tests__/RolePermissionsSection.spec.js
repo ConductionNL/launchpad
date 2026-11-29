@@ -19,6 +19,12 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
+const catalogue = vi.hoisted(() => ({ load: null }))
+vi.mock('../../../utils/widgetCatalogueNames.js', async (importOriginal) => ({
+	...(await importOriginal()),
+	loadWidgetCatalogueNames: () => catalogue.load(),
+}))
+
 const store = vi.hoisted(() => ({ current: null }))
 vi.mock('../../../stores/roleFeaturePermissions.js', () => ({
 	useRoleFeaturePermissionStore: () => store.current,
@@ -57,6 +63,9 @@ async function mountSection() {
 				CnConfirmDialog: DialogStub,
 				NcButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
 				NcEmptyContent: { template: '<div class="empty-stub" />' },
+				NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue'], template: '<div class="select-stub">{{ modelValue && modelValue.label }}</div>' },
+				NcTextField: { name: 'NcTextField', props: ['modelValue'], emits: ['update:modelValue'], template: '<input class="search-stub" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
+				NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue'], emits: ['update:modelValue'], template: '<label class="check-stub" :data-checked="String(modelValue)"><slot /></label>' },
 				AccountGroup: true,
 				Plus: true,
 				Pencil: true,
@@ -70,6 +79,12 @@ async function mountSection() {
 
 beforeEach(() => {
 	vi.clearAllMocks()
+	catalogue.load = vi.fn().mockResolvedValue([
+		{ id: 'news', name: 'News' },
+		{ id: 'files', name: 'Files' },
+		{ id: 'weather', name: 'Weather' },
+		{ id: 'text', name: 'Text' },
+	])
 	store.current = reactive({
 		permissions: [ROW],
 		loading: false,
@@ -206,5 +221,70 @@ describe('RolePermissionsSection', () => {
 		expect(wrapper.vm.deleteMessage).toBe('Delete role permission for group ""?')
 		await wrapper.vm.doDelete()
 		expect(store.current.deletePermission).not.toHaveBeenCalled()
+	})
+
+	it('shows the chosen group with its allowed and not-allowed widgets by name (board LpBeheerRollen)', async () => {
+		const wrapper = await mountSection()
+
+		expect(wrapper.find('.select-stub').text()).toBe('Editors (editors)')
+		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: Files, News.')
+		expect(wrapper.find('[data-testid="admin-role-widgets-denied"]').text()).toBe('Not allowed for Editors: Text, Weather.')
+		expect(wrapper.vm.dirty).toBe(false)
+	})
+
+	it('says every widget for an empty allow list, and names an unknown id by its words', async () => {
+		store.current.permissions = [{ ...ROW, allowedWidgets: [], deniedWidgets: [] }, { id: 6, name: 'Odd', groupId: 'odd', allowedWidgets: ['legacy-x'], deniedWidgets: [] }]
+		catalogue.load.mockRejectedValue(new Error('x'))
+		const wrapper = await mountSection()
+		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: every widget.')
+		expect(logger.error).toHaveBeenCalledWith('Failed to load the widget names', expect.any(Error))
+
+		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', { id: 'odd', label: 'Odd' })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: Legacy x.')
+	})
+
+	it('searches the widgets, toggles one, and saves the lists on the rule', async () => {
+		const wrapper = await mountSection()
+		await wrapper.find('.search-stub').setValue('wea')
+		const checks = wrapper.findAll('.check-stub')
+		expect(checks.map((c) => c.text())).toEqual(['Weather'])
+		expect(checks[0].attributes('data-checked')).toBe('false')
+
+		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper.vm.setAllowed('news', false)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.dirty).toBe(true)
+		expect(wrapper.find('[data-testid="admin-role-widgets-allowed"]').text()).toBe('Allowed: Files, Weather.')
+
+		await wrapper.find('[data-testid="admin-role-widgets-save"]').trigger('click')
+		await flushPromises()
+		expect(store.current.savePermission).toHaveBeenCalledWith({
+			name: 'Editors',
+			groupId: 'editors',
+			description: 'Can edit',
+			allowedWidgets: ['files', 'weather'],
+			deniedWidgets: [],
+			priorityWeights: { news: 2 },
+		})
+	})
+
+	it('writes the catalogue out when disallowing from an every-widget rule, and logs a failed save', async () => {
+		store.current.permissions = [{ ...ROW, allowedWidgets: [], deniedWidgets: [] }]
+		store.current.savePermission.mockRejectedValue(new Error('x'))
+		const wrapper = await mountSection()
+		wrapper.vm.setAllowed('text', false)
+		expect(wrapper.vm.draftAllowed).toEqual(['files', 'news', 'weather'])
+		wrapper.vm.setAllowed('text', true)
+		expect(wrapper.vm.draftAllowed).toEqual(['files', 'news', 'weather', 'text'])
+
+		await wrapper.vm.saveAllowed()
+		expect(logger.error).toHaveBeenCalledWith('Failed to save role permission', expect.any(Error))
+	})
+
+	it('shows no match for a search that finds nothing', async () => {
+		const wrapper = await mountSection()
+		await wrapper.find('.search-stub').setValue('zzz')
+		expect(wrapper.find('[data-testid="admin-role-widgets-matches"]').text()).toBe('No widget matches this search.')
 	})
 })

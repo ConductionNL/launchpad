@@ -5,9 +5,9 @@
 
 <template>
 	<div class="launchpad-admin__section announcement-managers" data-testid="admin-announcement-managers">
-		<h3 class="announcement-managers__label">
+		<h2 class="announcement-managers__label">
 			{{ t('launchpad', 'Manage announcements') }}
-		</h3>
+		</h2>
 		<p class="launchpad-admin__hint">
 			{{ t('launchpad', 'Administrators and the groups below manage announcements. Who may is set in Nextcloud\'s Administration privileges.') }}
 		</p>
@@ -25,9 +25,11 @@
 		<p v-else class="launchpad-admin__hint" data-testid="announcement-managers-none">
 			{{ t('launchpad', 'No group yet: only administrators manage announcements.') }}
 		</p>
-		<NcButton variant="secondary" :href="privilegesUrl" data-testid="announcement-managers-link">
-			{{ t('launchpad', 'Open Administration privileges') }}
-		</NcButton>
+		<div class="announcement-managers__actions">
+			<NcButton variant="secondary" :href="privilegesUrl" data-testid="announcement-managers-link">
+				{{ t('launchpad', 'Open Administration privileges') }}
+			</NcButton>
+		</div>
 	</div>
 </template>
 
@@ -98,23 +100,33 @@ export default {
 
 <style scoped>
 .announcement-managers__label {
-	margin: 0 0 4px;
-	font-size: 16px;
+	margin: 0;
 }
 
+/* Board LpBeheerRollen: a bordered list, one line per delegated group. */
 .announcement-managers__groups {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	padding: 0;
-	margin: 8px 0 12px;
 	list-style: none;
+	margin: 10px 0 0;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
 }
 
 .announcement-managers__group {
-	padding: 2px 10px;
-	border-radius: var(--border-radius-pill);
-	background: var(--color-primary-element-light);
-	color: var(--color-primary-element-light-text);
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--color-border);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.announcement-managers__group:last-child {
+	border-bottom: 0;
+}
+
+.announcement-managers__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 10px;
 }
 </style>

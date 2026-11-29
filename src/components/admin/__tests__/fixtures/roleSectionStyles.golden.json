@@ -25,6 +25,38 @@
 				"body": "color: var(--color-text-maxcontrast); margin: 0 0 var(--default-grid-baseline) 0",
 				"scoped": true
 			},
+			".launchpad-admin__layout-role .launchpad-admin__role-list": {
+				"body": "margin: 10px 0 0",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role": {
+				"body": "padding: 10px 12px; border-bottom: 1px solid var(--color-border)",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-line": {
+				"body": "display: flex; align-items: center; gap: 12px",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-meta": {
+				"body": "flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-name": {
+				"body": "font-size: 15px; font-weight: 600",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-summary": {
+				"body": "font-size: 13px; line-height: 1.45; color: var(--color-text-maxcontrast)",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role:last-child": {
+				"body": "border-bottom: 0",
+				"scoped": true
+			},
+			".launchpad-admin__layout-roles": {
+				"body": "list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--color-border); border-radius: 8px",
+				"scoped": true
+			},
 			".launchpad-admin__role-actions": {
 				"body": "display: flex; gap: 4px",
 				"scoped": true
@@ -48,12 +80,65 @@
 			".launchpad-admin__role-widgets": {
 				"body": "flex: 1; display: flex; flex-wrap: wrap; gap: 4px",
 				"scoped": true
+			},
+			".launchpad-admin__role-widgets-actions": {
+				"body": "display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-allowed": {
+				"body": "margin: 0; font-size: 15px; line-height: 1.5",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-denied": {
+				"body": "margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-maxcontrast)",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)": {
+				"body": "width: 100%; min-width: 0",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-field": {
+				"body": "flex: 1 1 180px; min-width: 0",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-fields": {
+				"body": "display: flex; flex-wrap: wrap; gap: 12px",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-form": {
+				"body": "display: flex; flex-direction: column; gap: 16px; margin-top: 10px",
+				"scoped": true
+			},
+			".launchpad-admin__role-widgets-matches": {
+				"body": "list-style: none; margin: 0; padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 8px; max-height: 320px; overflow-y: auto",
+				"scoped": true
+			},
+			".launchpad-admin__section-actions": {
+				"body": "display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px",
+				"scoped": true
 			}
 		},
-		"count": 12,
+		"count": 29,
 		"order": [
 			".launchpad-admin__chip before .launchpad-admin__chip--denied",
-			".launchpad-admin__editor before .launchpad-admin__editor-actions"
+			".launchpad-admin__editor before .launchpad-admin__editor-actions",
+			".launchpad-admin__layout-role after .launchpad-admin__layout-roles",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role .launchpad-admin__role-list",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-line",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-meta",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-name",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-summary",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role:last-child",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-actions",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-allowed",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-denied",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-field",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-fields",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-form",
+			".launchpad-admin__role-widgets before .launchpad-admin__role-widgets-matches",
+			".launchpad-admin__role-widgets-field after .launchpad-admin__role-widgets-fields",
+			".launchpad-admin__role-widgets-field before .launchpad-admin__role-widgets-field :deep(.v-select), .launchpad-admin__role-widgets-field :deep(.select)"
 		]
 	},
 	"RoleLayoutDefaultsSection.vue": {
@@ -86,6 +171,38 @@
 				"body": "color: var(--color-text-maxcontrast); margin: 0 0 var(--default-grid-baseline) 0",
 				"scoped": true
 			},
+			".launchpad-admin__layout-role .launchpad-admin__role-list": {
+				"body": "margin: 10px 0 0",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role": {
+				"body": "padding: 10px 12px; border-bottom: 1px solid var(--color-border)",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-line": {
+				"body": "display: flex; align-items: center; gap: 12px",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-meta": {
+				"body": "flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-name": {
+				"body": "font-size: 15px; font-weight: 600",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role-summary": {
+				"body": "font-size: 13px; line-height: 1.45; color: var(--color-text-maxcontrast)",
+				"scoped": true
+			},
+			".launchpad-admin__layout-role:last-child": {
+				"body": "border-bottom: 0",
+				"scoped": true
+			},
+			".launchpad-admin__layout-roles": {
+				"body": "list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--color-border); border-radius: 8px",
+				"scoped": true
+			},
 			".launchpad-admin__role-actions": {
 				"body": "display: flex; gap: 4px",
 				"scoped": true
@@ -109,14 +226,25 @@
 			".launchpad-admin__role-widgets": {
 				"body": "flex: 1; display: flex; flex-wrap: wrap; gap: 4px",
 				"scoped": true
+			},
+			".launchpad-admin__section-actions": {
+				"body": "display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px",
+				"scoped": true
 			}
 		},
-		"count": 13,
+		"count": 22,
 		"order": [
 			".launchpad-admin__chip before .launchpad-admin__chip--compulsory",
 			".launchpad-admin__editor before .launchpad-admin__editor-row",
 			".launchpad-admin__editor before .launchpad-admin__editor-row > *",
-			".launchpad-admin__editor-row before .launchpad-admin__editor-row > *"
+			".launchpad-admin__editor-row before .launchpad-admin__editor-row > *",
+			".launchpad-admin__layout-role after .launchpad-admin__layout-roles",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role .launchpad-admin__role-list",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-line",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-meta",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-name",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role-summary",
+			".launchpad-admin__layout-role before .launchpad-admin__layout-role:last-child"
 		]
 	}
 }

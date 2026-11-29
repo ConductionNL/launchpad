@@ -81,8 +81,33 @@ beforeEach(() => {
 })
 
 describe('RoleLayoutDefaultsSection', () => {
+	it('lists one line per role with its widget count, and opens its positions on Edit', async () => {
+		store.current.layoutDefaults = [ROW, { ...ROW, id: 3, widgetId: 'files' }, { ...ROW, id: 4, groupId: 'leads' }]
+		const wrapper = await mountSection()
+
+		const roles = wrapper.findAll('[data-testid="admin-layout-role"]')
+		expect(roles.map((r) => r.find('.launchpad-admin__layout-role-name').text())).toEqual(['staff', 'leads'])
+		expect(roles[0].find('.launchpad-admin__layout-role-summary').text()).toBe('Custom layout · 2 widgets')
+		expect(roles[1].find('.launchpad-admin__layout-role-summary').text()).toBe('Custom layout · 1 widget')
+		expect(wrapper.find('.launchpad-admin__role-row').exists()).toBe(false)
+
+		await roles[0].find('[data-testid="admin-layout-role-edit"]').trigger('click')
+		expect(wrapper.findAll('.launchpad-admin__role-row')).toHaveLength(2)
+		await wrapper.find('[data-testid="admin-layout-role-edit"]').trigger('click')
+		expect(wrapper.find('.launchpad-admin__role-row').exists()).toBe(false)
+	})
+
+	it('opens a new position for the expanded role with its group filled in', async () => {
+		const wrapper = await mountSection()
+		await wrapper.find('[data-testid="admin-layout-role-edit"]').trigger('click')
+		wrapper.vm.openCreate('staff')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent(DialogEditorStub).props('row')).toMatchObject({ id: null, groupId: 'staff' })
+	})
+
 	it('loads the defaults and lists them with their chips', async () => {
 		const wrapper = await mountSection()
+		await wrapper.find('[data-testid="admin-layout-role-edit"]').trigger('click')
 
 		expect(store.current.loadLayoutDefaults).toHaveBeenCalledTimes(1)
 		const row = wrapper.find('.launchpad-admin__role-row')
@@ -105,6 +130,7 @@ describe('RoleLayoutDefaultsSection', () => {
 	it('opens a blank row for create and the row for edit', async () => {
 		const wrapper = await mountSection()
 
+		await wrapper.find('[data-testid="admin-layout-role-edit"]').trigger('click')
 		await wrapper.find('[data-testid="admin-add-layout-default"]').trigger('click')
 		expect(wrapper.findComponent(DialogEditorStub).props('row')).toEqual({
 			id: null, name: '', groupId: '', widgetId: '', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 4, sortOrder: 0, isCompulsory: false, description: '',
@@ -144,6 +170,7 @@ describe('RoleLayoutDefaultsSection', () => {
 
 	it('confirms and deletes a default', async () => {
 		const wrapper = await mountSection()
+		await wrapper.find('[data-testid="admin-layout-role-edit"]').trigger('click')
 		await wrapper.find('.launchpad-admin__role-row button[aria-label="Delete"]').trigger('click')
 
 		const confirm = wrapper.findComponent(ConfirmStub)

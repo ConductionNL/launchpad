@@ -28,6 +28,11 @@ the tabs of `admin-sections-one-pattern`.
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`
       mode and reads the sentence.
+      (Part 1, frontend: `blockedReason()` / `blockedMessage()` in `src/utils/allowedSites.js` hold the three texts and
+      read `reason` or the older codes `host_not_allowed`, `sites_none`, `private_address`; the embedded page widget
+      renders the sentence and the Security line, and the embedded page form, the live tile form and the tile health
+      ping field show them at save time. Left: `reason` in the server's error payloads, and the calendar, news, image
+      and live tile render paths.)
 - [ ] 6. Translations of every string of the board and the three messages (en, nl, every shipped locale).
 - [ ] 7. Pixel pass of `#security` against `LpBeheerBeveiliging` and of `#general` and `#controls` against their
       boards, then archive and sync the deltas into `admin-settings`, `iframe-embed-widget`, `image-widget` and

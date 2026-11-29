@@ -1,6 +1,12 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Your organisation allows no websites in widgets" : "Je organisatie staat geen websites toe in widgets",
+    "{host} is not on the list of allowed websites for embedding" : "{host} staat niet op de lijst met toegestane websites voor insluiten",
+    "{host} is not on the list of allowed websites for fetching" : "{host} staat niet op de lijst met toegestane websites voor ophalen",
+    "{host} is a private or local address, which Launchpad never fetches" : "{host} is een privé- of lokaal adres, dat Launchpad nooit ophaalt",
+    "An administrator changes this under Security" : "Een beheerder past dit aan onder Beveiliging",
+    "{sentence}. {line}." : "{sentence}. {line}.",
     "{count} of {total}" : "{count} van {total}",
     "Your changes are not saved yet." : "Je wijzigingen zijn nog niet opgeslagen.",
     "Security" : "Beveiliging",

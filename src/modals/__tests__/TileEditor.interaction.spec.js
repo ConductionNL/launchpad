@@ -121,7 +121,7 @@ describe('TileEditor health-ping fields', () => {
 
 		await field(wrapper, 'Health check URL').trigger('blur')
 		await flushPromises()
-		expect(wrapper.find('.tile-editor__warning').text()).toBe('This host is not on the allow-list.')
+		expect(wrapper.find('.tile-editor__warning').text()).toBe('blocked.example is not on the list of allowed websites for fetching. An administrator changes this under Security.')
 
 		await field(wrapper, 'Health check URL').setValue('https://other.example')
 		expect(wrapper.find('.tile-editor__warning').exists()).toBe(false)

@@ -1,6 +1,12 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Your organisation allows no websites in widgets" : "Your organisation allows no websites in widgets",
+    "{host} is not on the list of allowed websites for embedding" : "{host} is not on the list of allowed websites for embedding",
+    "{host} is not on the list of allowed websites for fetching" : "{host} is not on the list of allowed websites for fetching",
+    "{host} is a private or local address, which Launchpad never fetches" : "{host} is a private or local address, which Launchpad never fetches",
+    "An administrator changes this under Security" : "An administrator changes this under Security",
+    "{sentence}. {line}." : "{sentence}. {line}.",
     "{count} of {total}" : "{count} of {total}",
     "Your changes are not saved yet." : "Your changes are not saved yet.",
     "Discard" : "Discard",

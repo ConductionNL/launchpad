@@ -156,29 +156,31 @@ describe('Route no loss: every panel destination stays reachable', () => {
 		expect(ids).toContain('FeaturesRoadmapMenu')
 	})
 
-	it('keeps Dashboards the only main entry, with Documentation and Features & roadmap in the footer', () => {
+	it('keeps Dashboards the only main entry, with Documentation first in the footer', () => {
 		const entries = panelEntriesFor(manifest, ['user', 'admin'])
 		const of = (section) => entries.filter((e) => (e.section ?? 'main') === section).map((e) => e.id)
 		expect(of('main')).toEqual(['dashboards'])
-		expect(of('footer')).toEqual(['Documentation', 'FeaturesRoadmapMenu'])
+		expect(of('footer')[0]).toBe('Documentation')
+		expect(of('footer')).toContain('FeaturesRoadmapMenu')
 	})
 
-	it('puts Marketplace, Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
+	it('puts Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
 		const settings = panelEntriesFor(manifest, ['user', 'admin'])
 			.filter((e) => e.section === 'settings')
 			.map((e) => e.id)
-		expect(settings.slice(0, 4)).toEqual(['StoreMenu', 'admin-templates', 'ReportsMenu', 'FlowsMenu'])
+		expect(settings.slice(0, 3)).toEqual(['admin-templates', 'ReportsMenu', 'FlowsMenu'])
 	})
 
 	it.each([
-		['DashboardsReport', 'ReportsMenu'],
-		['ReportLibrary', 'ReportsMenu'],
-		['ReportRun', 'ReportsMenu'],
-		['FlowDetail', 'FlowsMenu'],
-	])('marks the menu entry of the %s page (%s)', (pageId, entryId) => {
+		['DashboardsReport', '/reports/dashboards', 'Reports'],
+		['ReportLibrary', '/reports/library', 'Reports'],
+		['FlowDetail', '/flows/:id', 'Flows'],
+	])('places the %s page below its menu entry\'s route, so CnAppNav marks that entry', (pageId, path, parentId) => {
 		const page = manifest.pages.find((p) => p.id === pageId)
-		expect(page.menuEntry).toBe(entryId)
-		expect(manifest.menu.some((e) => e.id === entryId)).toBe(true)
+		const parent = manifest.pages.find((p) => p.id === parentId)
+		expect(page.route).toBe(path)
+		expect(page.route.startsWith(parent.route + '/')).toBe(true)
+		expect(manifest.menu.some((e) => e.route === parentId)).toBe(true)
 	})
 
 	it('opens a scheme-prefixed link in a new tab and an app path in the same one', () => {

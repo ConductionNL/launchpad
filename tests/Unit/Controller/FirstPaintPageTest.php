@@ -183,7 +183,8 @@ class FirstPaintPageTest extends TestCase {
 	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
 	 */
 	public function testNoShellOnTheAppPages(): void {
-		foreach (['store', 'reports', 'reports/dashboards', 'flows', 'flows/abc-123', 'features-roadmap', 'settings/integrations', '/store/'] as $deepLink) {
+		$appPages = ['store', 'reports', 'reports/dashboards', 'flows', 'flows/abc-123', 'features-roadmap', 'settings/integrations', '/store/'];
+		foreach ($appPages as $deepLink) {
 			$this->assertTrue(condition: FirstPaintPage::isAppPage(deepLink: $deepLink), message: $deepLink);
 			$params = FirstPaintPage::params(page: self::page(), context: ['user' => null, 'deepLink' => $deepLink]);
 			$this->assertNull(actual: $params['firstPaint'], message: $deepLink);

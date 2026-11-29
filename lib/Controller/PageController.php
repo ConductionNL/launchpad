@@ -145,15 +145,18 @@ class PageController extends Controller {
 		$active = null;
 		if ($userId !== '') {
 			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			// Active first: resolving it can hand a first-time user their copy
-			// of an admin template (REQ-TMPL-019), and the list read after it
-			// must hold that copy or the switcher opens without it.
+			$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
 			$active = $this->resolveActive(
 				userId: $userId,
 				deepLink: $deepLink,
-				primaryGroupId: $routingGroup['id']
+				primaryGroupId: $routingGroup['id'],
+				visible: $visible
 			);
-			$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
+			// Resolving can hand a first-time user their copy of an admin
+			// template (REQ-TMPL-019); the switcher's list must hold that copy.
+			if (self::listHolds(visible: $visible, active: $active) === false) {
+				$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
+			}
 		}
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
@@ -536,9 +539,10 @@ class PageController extends Controller {
 	 * swallowed so a stale bookmark still opens *something* instead of
 	 * breaking.
 	 *
-	 * @param string $userId The caller's uid (never empty here).
-	 * @param string $deepLink The slug-chain from the URL, or ''.
-	 * @param string $primaryGroupId The resolved primary group id.
+	 * @param string     $userId         The caller's uid (never empty here).
+	 * @param string     $deepLink       The slug-chain from the URL, or ''.
+	 * @param string     $primaryGroupId The resolved primary group id.
+	 * @param array|null $visible        The user's visible dashboards when already read, or null.
 	 *
 	 * @return array{dashboard: Dashboard, source: string}|null The active
 	 *                                                          entry, or
@@ -548,6 +552,7 @@ class PageController extends Controller {
 		string $userId,
 		string $deepLink,
 		string $primaryGroupId,
+		?array $visible=null,
 	): ?array {
 		$active = null;
 		if ($deepLink !== '') {
@@ -561,9 +566,35 @@ class PageController extends Controller {
 
 		return $this->sources->dashboards->dashboardService->resolveActiveDashboard(
 			userId: $userId,
-			primaryGroupId: $primaryGroupId
+			primaryGroupId: $primaryGroupId,
+			visible: $visible
 		);
 	}//end resolveActive()
+
+	/**
+	 * Whether the visible list holds the opened dashboard (true when nothing opened).
+	 *
+	 * @param array      $visible The user's visible dashboards.
+	 * @param array|null $active  The opened dashboard as resolved, or null.
+	 *
+	 * @return bool False when the list was read before the dashboard existed.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private static function listHolds(array $visible, ?array $active): bool {
+		if ($active === null) {
+			return true;
+		}
+
+		$uuid = (string)$active['dashboard']->getUuid();
+		foreach ($visible as $entry) {
+			if ((string)$entry['dashboard']->getUuid() === $uuid) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end listHolds()
 
 	/**
 	 * Resolve a slug-chain to a dashboard the caller may read.

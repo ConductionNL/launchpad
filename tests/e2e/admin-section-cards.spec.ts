@@ -9,7 +9,9 @@
  * header, not bare h3 blocks with spacers between them, and a card looks the
  * same as a card on General. Versions and analytics (board LpBeheerAnalyse):
  * views per dashboard, tile clicks, retention and widgets with visibility
- * rules, the same way. Runs as the admin (the project's storage state).
+ * rules, the same way. Controls (board LpBeheerOnderhoud, REQ-ADM-037): each
+ * block a card, the two booleans switches in cards that end in Save. Runs as
+ * the admin (the project's storage state).
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
@@ -47,6 +49,19 @@ async function cardLook(card: Locator): Promise<Record<string, string>> {
 		}
 	})
 }
+
+const CONTROLS_CARDS = [
+	['[data-test="health-panel"]', 'Health'],
+	['[data-test="prometheus-metrics-panel"]', 'Prometheus metrics'],
+	['.launchpad-export-import', 'Export and import'],
+	['[data-test="bulk-ops"]', 'Bulk actions'],
+	['.launchpad-confluence-import', 'Import from Confluence'],
+	['[data-test="legacy-widget-bridge-toggle"]', 'Legacy Nextcloud widgets'],
+	['[data-test="leaver-handover"]', 'Clean up'],
+	['[data-test="embed-telemetry-toggle"]', 'Embed usage'],
+	['[data-test="image-host-settings"]', 'External image hosts'],
+	['[data-testid="app-catalogue-tab"]', 'App catalogue'],
+] as const
 
 async function openTab(page: Page, id: string): Promise<void> {
 	await page.goto(`${ADMIN_PAGE}#${id}`)
@@ -99,5 +114,47 @@ test.describe('REVIEW-LAUNCHPAD 59 Versions and analytics is drawn like General'
 			await expect(card.locator('h3, h4'), `${title} draws no bare h3/h4 title`).toHaveCount(0)
 			expect(await cardLook(card), title).toEqual(expected)
 		}
+	})
+})
+
+test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
+	test('every Controls block is a card with an h2 title, framed like a General card', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'general')
+		const general = page.getByTestId('admin-default-settings')
+		await expect(general).toBeVisible({ timeout: 60_000 })
+		const expected = await cardLook(general)
+
+		await openTab(page, 'operations')
+		for (const [selector, title] of CONTROLS_CARDS) {
+			const card = page.locator(selector).first()
+			await expect(card, title).toBeVisible({ timeout: 60_000 })
+			await expect(card.getByRole('heading', { name: title, exact: true, level: 2 }), title).toHaveCount(1)
+			expect(await cardLook(card), title).toEqual(expected)
+		}
+	})
+
+	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
+		await openTab(page, 'operations')
+		for (const [card, save] of [
+			['[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
+			['[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],
+		]) {
+			const box = page.locator(card)
+			await expect(box.getByRole('switch')).toHaveCount(1, { timeout: 60_000 })
+			await expect(box.getByTestId(save)).toBeVisible()
+		}
+
+		let writes = 0
+		page.on('request', (request) => {
+			if (request.method() === 'PUT' && /\/api\/(admin\/settings|embed-settings\/telemetry)/.test(request.url())) {
+				writes += 1
+			}
+		})
+		const bridge = page.locator('[data-test="legacy-widget-bridge-toggle"]').getByRole('switch')
+		await bridge.click()
+		await page.waitForTimeout(500)
+		expect(writes, 'a switch alone stores nothing').toBe(0)
+		await bridge.click()
 	})
 })

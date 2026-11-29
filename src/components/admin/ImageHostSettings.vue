@@ -4,8 +4,10 @@
 -->
 
 <template>
-	<div class="image-host-settings" data-test="image-host-settings">
-		<h3>{{ t('launchpad', 'External image hosts') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'External image hosts')"
+		class="image-host-settings"
+		data-test="image-host-settings">
 		<p class="image-host-settings__hint">
 			{{ t('launchpad', 'Image widgets can show pictures from these websites. Enter one host name per line, such as images.example.com. Pictures from any other website are blocked.') }}
 		</p>
@@ -31,11 +33,11 @@
 				{{ t('launchpad', 'Save image hosts') }}
 			</NcButton>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton, NcTextArea } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton, NcTextArea } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
@@ -52,6 +54,7 @@ export default {
 	name: 'ImageHostSettings',
 
 	components: {
+		CnSettingsSection,
 		NcButton,
 		NcTextArea,
 	},

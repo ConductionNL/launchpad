@@ -35,7 +35,7 @@ const GROUND_HEADER_SELECTOR = '.cn-header-widget--ground'
  * as before when the controls float.
  *
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
- * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
+ * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
  * @param {Element|null} container The dashboard grid container.
  * @param {boolean} isEditMode Whether the dashboard is being edited.
  * @return {HTMLElement|null} The element to teleport the controls into.

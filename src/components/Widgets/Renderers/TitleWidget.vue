@@ -102,7 +102,7 @@ export default {
 
 	emits: ['loaded'],
 
-	/** @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
+	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
 		return { dockClass: TITLE_WIDGET_DOCK_CLASS }
 	},
@@ -137,7 +137,7 @@ export default {
 		/**
 		 * @return {string} The kind chip in description mode: personal (and
 		 *   whether it opens first), the group, or shared; '' otherwise.
-		 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
 		 */
 		kindLabel() {
 			if (this.oneLine || titleContent(this.content).subline !== 'description') {
@@ -148,7 +148,7 @@ export default {
 
 		/**
 		 * @return {object} The chip's icon.
-		 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
 		 */
 		kindIcon() {
 			if (this.context.source === 'shared') {

@@ -250,7 +250,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/dashboard-title-widget/specs/first-paint-shell/spec.md
-	 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
+	 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
 	 */
 	public function testTheTitleWidgetIsTheOnlyH1(): void {
 		$title = ['id' => 5, 'widgetId' => 'title', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 2, 'isVisible' => 1, 'showTitle' => 0,

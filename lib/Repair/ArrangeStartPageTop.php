@@ -55,7 +55,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) StartPageTopLayout answers the grid questions.
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @spec openspec/changes/title-widget-holds-more/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 class ArrangeStartPageTop implements IRepairStep {
 	/**

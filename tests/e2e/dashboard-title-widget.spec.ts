@@ -30,7 +30,7 @@
  *   @e2e dashboards::pieters-own-default-dashboard
  *
  * @e2e openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md
- * @e2e openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md
+ * @e2e openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

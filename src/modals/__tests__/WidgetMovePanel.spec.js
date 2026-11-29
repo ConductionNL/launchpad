@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import WidgetMovePanel from '../WidgetMovePanel.vue'
 
 const stubs = {
-	NcModal: { template: '<div class="nc-modal-stub"><slot /></div>' },
+	CnDialog: { template: '<div class="cn-dialog-stub"><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		emits: ['click'],
 		template: '<button @click="$emit(\'click\')"><slot /></button>',

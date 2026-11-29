@@ -896,7 +896,8 @@ test.describe('REQ-DIV-006 sizing', () => {
 			await panel.locator('[data-test="shrink-height"]').click()
 		}
 		await expect(readout).toContainText('8 wide by 1 tall')
-		await panel.locator('[data-test="move-save"]').click()
+		// Confirm sits in the dialog shell's footer, outside the keyboard panel.
+		await page.locator('[data-test="widget-move-dialog"] [data-test="move-save"]').click()
 		await expect(panel).not.toBeVisible({ timeout: 5_000 })
 		// REQ-EDIT-002: the resize is in the draft until Save.
 		await page.getByTestId('launchpad-edit-bar-save').click()

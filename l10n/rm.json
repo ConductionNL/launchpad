@@ -2035,6 +2035,8 @@
         "Version {number} of {total}": "Versiun {number} da {total}",
         "This version could not be opened.": "Questa versiun n’ha betg pudì vegnir averta.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "La versiun {number} è vegnida restaurada sco concept. Publitgescha il concept, per ch’ils collegas til vesian.",
-        "read-only": "be per leger"
+        "read-only": "be per leger",
+        "Publish all copies": "Publitgar tut las copias",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Collegas vesan l'actualisaziun immediatamain. Uschiglio retschaiva mintga copia in sboz che ses possessur publitgescha."
     }
 }

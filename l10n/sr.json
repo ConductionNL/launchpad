@@ -2038,6 +2038,8 @@
         "Version {number} of {total}": "Верзија {number} од {total}",
         "This version could not be opened.": "Ова верзија није могла бити отворена.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Верзија {number} враћена је као скица. Објавите скицу да би је колеге виделе.",
-        "read-only": "само за читање"
+        "read-only": "само за читање",
+        "Publish all copies": "Објави све копије",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Колеге одмах виде ажурирање. У супротном свака копија добија нацрт који објављује њен власник."
     }
 }

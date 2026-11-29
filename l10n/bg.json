@@ -2035,6 +2035,8 @@
         "Version {number} of {total}": "Версия {number} от {total}",
         "This version could not be opened.": "Тази версия не можа да бъде отворена.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Версия {number} е възстановена като чернова. Публикувайте черновата, за да я покажете на колегите.",
-        "read-only": "само за четене"
+        "read-only": "само за четене",
+        "Publish all copies": "Публикуване на всички копия",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Колегите виждат актуализацията веднага. Иначе всяко копие получава чернова, която собственикът публикува."
     }
 }

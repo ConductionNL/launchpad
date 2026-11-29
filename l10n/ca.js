@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versió {number} de {total}",
     "This version could not be opened." : "No s’ha pogut obrir aquesta versió.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versió {number} restaurada com a esborrany. Publiqueu l’esborrany per mostrar-lo als companys.",
-    "read-only" : "només lectura"
+    "read-only" : "només lectura",
+    "Publish all copies" : "Publica totes les còpies",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Els companys veuen l'actualització de seguida. Si no, cada còpia rep un esborrany que publica el seu propietari."
 },
 "nplurals=2; plural=(n != 1);"
 );

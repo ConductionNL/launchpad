@@ -22,7 +22,7 @@ the tabs of `admin-sections-one-pattern`.
       fresh install, which gives the same defaults D2 asks for; `GET`/`PUT /api/admin/allowed-sites` carry `mode`
       and `GET /api/admin/settings` returns `allowedSitesMode`; the card's radios, the table in list mode only and
       one Save. Left: the Playwright mode switch, nightly.)
-- [ ] 3. Egress guard (REQ-ASET-022): `UrlSafetyValidator` as the one guard for every server-side request to an
+- [x] 3. Egress guard (REQ-ASET-022): `UrlSafetyValidator` as the one guard for every server-side request to an
       author-entered address, every resolved address checked, connection pinned, redirects re-checked, the
       `allowed_sites_reach_private` escape hatch. Verify: PHPUnit with a stub resolver for each refused range, for a
       host with one public and one private address, for a redirect to a private address, and for the escape hatch.
@@ -35,15 +35,18 @@ the tabs of `admin-sections-one-pattern`.
       shares its rule for what is public. Part 2: the framability probe runs the guard in every mode and follows no
       redirect. Not done: services to discover, which REQ-TILE-044 and the board draw on `localhost` on purpose, so
       the guard would break them; that needs a spec decision. The refusal `reason` travels as the older codes, which
-      the frontend maps onto the three reasons.)
+      the frontend maps onto the three reasons. Part 3, decision 29 Nov: services to discover ask through the same
+      guarded GET, and the guard exempts exactly the addresses on the administrator's list, so an address that is not
+      on it is refused before a request is sent; the exemption is in REQ-ASET-022.)
 - [x] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
       in `none`, never `*`, Launchpad pages only; External image hosts card gone, the image-hosts routes as an alias of
       the Embed list. Verify: PHPUnit on the listener per mode; Playwright reads the CSP header of a dashboard page.
       (launchpad#2722: the External image hosts card and its API helpers are gone; the image hosts were merged into
       the allowed websites with purpose Embed by the repair step of `allowed-websites-list`. This PR, from
       launchpad#2680: `CspListener` adds `https:` to `frame-src` and `img-src` under Allow all and no host under Allow
-      none, PHPUnit per mode. Left: `/api/admin/image-hosts` as an alias of the Embed list; the route still serves
-      the old key for one release.)
+      none, PHPUnit per mode. Then `GET`/`PUT /api/admin/image-hosts` became the alias of the Embed list:
+      `AllowedSitesService::setHostsFor()` replaces the Embed hosts and keeps Fetch, and an entry with a scheme, path,
+      port or space is refused with 400 naming it; `ImageHostService` keeps only what the CSP reads.)
 - [ ] 5. Widget-side message (REQ-ASET-023, REQ-IFRAME-002): the three reasons in the error payloads of the embedded
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`

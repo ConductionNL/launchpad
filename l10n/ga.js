@@ -2033,7 +2033,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Leagan {number} de {total}",
     "This version could not be opened." : "Níorbh fhéidir an leagan seo a oscailt.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Athchuireadh leagan {number} mar dhréacht. Foilsigh an dréacht chun é a thaispeáint do chomhghleacaithe.",
-    "read-only" : "inléite amháin"
+    "read-only" : "inléite amháin",
+    "Publish all copies" : "Foilsigh gach cóip",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Feiceann comhghleacaithe an nuashonrú láithreach. Seachas sin, faigheann gach cóip dréacht a fhoilsíonn a húinéir."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

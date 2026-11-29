@@ -247,7 +247,10 @@ differ. The client SHALL follow no redirect on its own; each hop SHALL pass the 
 refused request SHALL be logged at info level with the host and the reason, without the full URL's query string, and
 answered to the widget with the reason `blocked-private` (REQ-ASET-023). A deployment that must reach an intranet
 address in Only this list mode SHALL set `allowed_sites_reach_private` through `occ config:app:set`; there is no
-setting for it in the page, and it never applies in Allow all mode.
+setting for it in the page, and it never applies in Allow all mode. The addresses an administrator entered under
+Services to discover (REQ-TILE-044) are exempt from the address ranges: the administrator named them, so services on
+the server itself (`http://localhost:3000`) stay reachable there. The exemption covers exactly the listed addresses,
+fetched without redirects; every other server-side request stays guarded.
 
 #### Scenario: Allow all does not reach the metadata service
 
@@ -266,6 +269,13 @@ setting for it in the page, and it never applies in Allow all mode.
 - **GIVEN** the mode is Allow all and `https://feeds.example.net/ics` answers 302 to `http://127.0.0.1:8080/`
 - **WHEN** the calendar widget fetches the feed
 - **THEN** the redirect is not followed and the widget shows the blocked-private message
+
+#### Scenario: Services to discover reach the server itself
+
+- **GIVEN** the mode is Allow all and Services to discover lists Grafana at `http://localhost:3000`
+- **WHEN** the Add tiles dialog asks which services answer
+- **THEN** launchpad asks `http://localhost:3000`, and a live tile on the same address is still refused with blocked-private
+@e2e exclude a browser test cannot see which addresses the Nextcloud server asked; pinned by tests/Unit/Service/FoundServicesServiceTest.php testAServiceThatAnswersIsFound and testAnAddressNotOnTheListIsNeverAsked
 
 #### Scenario: A listed intranet host needs the escape hatch
 

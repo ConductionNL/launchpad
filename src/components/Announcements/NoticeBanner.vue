@@ -164,6 +164,14 @@ export default {
 	cursor: pointer;
 }
 
+/* Nextcloud core gives every button a 3px margin with a selector that outranks
+   the rule above; the 3px made the banner 4px taller once mounted than its
+   first-paint copy, and every dashboard below it moved (REVIEW-LAUNCHPAD 61). */
+.notice-banner__actions .notice-banner__confirm,
+.notice-banner__actions .notice-banner__dismiss {
+	margin: 0;
+}
+
 .notice-banner__confirm {
 	padding: 0 12px;
 	border: 0;

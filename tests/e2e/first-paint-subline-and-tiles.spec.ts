@@ -121,9 +121,13 @@ test('the subline and a launcher tile are the same at first paint and after load
 	const pairs: Array<[string, Box | null, string]> = [
 		['kind chip', shellKind, '[data-testid="dashboard-page-header-kind"]'],
 		['last changed', shellRest, '[data-testid="dashboard-page-header"] .launchpad-page-header__rest'],
-		['tile', shellTile, `[data-testid="widget-placement-${tileId}"]`],
+		// A tile placement renders TileWidget straight in its grid cell, without
+		// the widget wrapper and its widget-placement test id.
+		['tile', shellTile, `#app-content-vue .launchpad-grid-item[data-placement-id="${tileId}"] .tile-widget`],
 	]
 	for (const [name, before, selector] of pairs) {
+		// The grid mounts its widgets after the header: wait for each box.
+		await expect(page.locator(selector), `${name} after load`).toBeVisible()
 		const after = await boxOf(page, selector)
 		expect(before, `${name} in the first paint`).not.toBeNull()
 		expect(after, `${name} after load`).not.toBeNull()

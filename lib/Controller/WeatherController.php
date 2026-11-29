@@ -72,9 +72,13 @@ class WeatherController extends Controller {
 	 * Returns the weather reading for one placement. Returns 401 when
 	 * anonymous, 403 when the caller may not view the underlying
 	 * dashboard (REQ-WEATHER-001 "Caller authorization" — the fetch is
-	 * NEVER performed in that case), 502 when resolution failed with no
-	 * cached reading available, else 200 with the reading (possibly
-	 * `stale: true`).
+	 * NEVER performed in that case), else 200: the reading (possibly
+	 * `stale: true`); `{configured: false}` when no weather source is set
+	 * up, which the widget draws as its empty state; or, when the upstream
+	 * failed with nothing cached, the error shape
+	 * `{status: 'error', error: 'weather_unavailable'}` the widget draws as
+	 * its error state. Neither leaves a failed request in the console. Any
+	 * other resolution error stays 502.
 	 *
 	 * @param integer $placementId The widget placement id.
 	 *
@@ -101,6 +105,11 @@ class WeatherController extends Controller {
 			return $this->session->resolutionFailure(message: 'Unexpected weather resolution failure', exception: $exception);
 		}
 
-		return $this->session->readingResponse(reading: $reading, errorStatus: Http::STATUS_BAD_GATEWAY);
+		$errorStatus = Http::STATUS_BAD_GATEWAY;
+		if (($reading['error'] ?? null) === 'weather_unavailable') {
+			$errorStatus = Http::STATUS_OK;
+		}
+
+		return $this->session->readingResponse(reading: $reading, errorStatus: $errorStatus);
 	}//end show()
 }//end class

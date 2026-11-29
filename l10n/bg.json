@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Изтриване на съобщение",
+        "Delete template": "Изтриване на шаблон",
+        "Sign in to see this": "Влезте, за да видите това",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Тази джаджа показва данните на влезлия потребител. На екран без вход тя остава празна.",
         "Loading widgets": "Зареждане на уиджети",
         "All widgets loaded": "Всички уиджети са заредени",
         "The page could not load": "Страницата не можа да се зареди",
@@ -1460,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Тогава работното ви място се отваря с едно докосване, като приложение",
         "In your browser, choose Share and then Add to Home Screen.": "В браузъра изберете Споделяне и след това Добавяне към началния екран.",
         "Not now": "Не сега",
-        "{index} of {total} · next in {seconds} s": "{index} от {total} · следващо след {seconds} s",
         "Now showing {name}": "Сега се показва: {name}",
         "Own look": "Собствен облик",
         "view only": "само преглед",
@@ -1920,10 +1923,6 @@
         "Group dashboard of {group}": "Групово табло на {group}",
         "Last changed {when}": "Последна промяна {when}",
         "Last changed today {time}": "Последна промяна днес {time}",
-        "You searched for {query}": "Търсихте {query}",
-        "No results": "Няма резултати",
-        "Show all results": "Покажи всички резултати",
-        "Tip: type {prefix} to search {name} directly": "Съвет: въведете {prefix}, за да търсите директно в {name}",
         "Hidden widgets": "Скрити уиджети",
         "Your hidden widgets could not be loaded.": "Скритите ви уиджети не можаха да бъдат заредени.",
         "You have not hidden any widgets on shared dashboards.": "Не сте скрили уиджети в споделени табла.",

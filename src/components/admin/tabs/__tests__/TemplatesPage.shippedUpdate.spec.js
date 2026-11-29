@@ -17,6 +17,12 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnConfirmDialog: {
+		name: 'CnConfirmDialog',
+		props: ['dialogTitle', 'message', 'confirmLabel', 'variant'],
+		emits: ['confirm', 'close'],
+		template: '<div class="confirm-stub">{{ message }}</div>',
+	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled'],

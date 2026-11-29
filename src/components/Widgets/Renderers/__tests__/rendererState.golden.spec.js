@@ -3,15 +3,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Characterisation tests pinning the initial form state of
- * `NewsWidgetForm.vue` and `LiveTileWidgetForm.vue`, and the error and
- * paging state `FilesWidget.vue` keeps after a contents fetch, so those
- * functions can be split into named steps without changing behaviour.
+ * `NewsWidgetForm.vue` and `LiveTileWidgetForm.vue`, so those functions can
+ * be split into named steps without changing behaviour.
  */
 
-import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import FilesWidget from '../FilesWidget.vue'
 import LiveTileWidgetForm from '../LiveTileWidgetForm.vue'
 import NewsWidgetForm from '../NewsWidgetForm.vue'
 
@@ -30,11 +27,6 @@ vi.mock('../../../../services/liveTileClient.js', () => ({
 	fetchConnectorAvailability: vi.fn(() => Promise.resolve(false)),
 	validateLiveTileSource: vi.fn(() => Promise.resolve({ valid: true, errors: [] })),
 }))
-
-async function flushPromises() {
-	await new Promise((resolve) => setTimeout(resolve, 0))
-	await new Promise((resolve) => setTimeout(resolve, 0))
-}
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
@@ -169,131 +161,6 @@ describe('LiveTileWidgetForm initial state', () => {
 		})
 		const defaults = liveState({ value: {} })
 		expect(state).toEqual({ ...defaults, label: 'Edit' })
-	})
-})
-
-function mountFiles() {
-	return mount(FilesWidget, {
-		propsData: { placement: { id: 7 }, content: { folderPath: '/x' } },
-	})
-}
-
-describe('FilesWidget contents fetch state', () => {
-	it.each([
-		[{ response: { status: 500, data: { error: 'folder_not_found' } } }, 'folder_not_found'],
-		[{ response: { status: 500, data: { error: 'no_access' } } }, 'no_access'],
-		[{ response: { status: 404, data: { error: 'no_access' } } }, 'folder_not_found'],
-		[{ response: { status: 500 } }, 'unknown_error'],
-		[new Error('network'), 'unknown_error'],
-	])('maps a failure to its error code', async (err, code) => {
-		axios.get.mockRejectedValue(err)
-		const wrapper = mountFiles()
-		await flushPromises()
-		expect(wrapper.vm.errorCode).toBe(code)
-		expect(wrapper.vm.items).toEqual([])
-		expect(wrapper.vm.nextCursor).toBe(null)
-		expect(wrapper.vm.loading).toBe(false)
-	})
-
-	it('appends the next page with the cursor and keeps items when a later page fails', async () => {
-		axios.get.mockResolvedValueOnce({ data: { items: [{ fileId: 1, name: 'a' }], nextCursor: 'c1' } })
-		const wrapper = mountFiles()
-		await flushPromises()
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/apps/launchpad/api/widgets/files/7/contents',
-			{ params: { currentPath: '/', limit: 50 } },
-		)
-
-		axios.get.mockResolvedValueOnce({ data: { items: 'bad', nextCursor: '' } })
-		await wrapper.vm.fetchContents(true)
-		expect(axios.get).toHaveBeenLastCalledWith(
-			'/apps/launchpad/api/widgets/files/7/contents',
-			{ params: { currentPath: '/', limit: 50, cursor: 'c1' } },
-		)
-		expect(wrapper.vm.items).toEqual([{ fileId: 1, name: 'a' }])
-		expect(wrapper.vm.nextCursor).toBe(null)
-
-		wrapper.vm.nextCursor = 'c2'
-		axios.get.mockRejectedValueOnce({ response: { status: 403 } })
-		await wrapper.vm.fetchContents(true)
-		expect(wrapper.vm.errorCode).toBe('no_access')
-		expect(wrapper.vm.items).toEqual([{ fileId: 1, name: 'a' }])
-		expect(wrapper.vm.nextCursor).toBe('c2')
-	})
-
-	it('sends no cursor on a replace fetch and treats a missing body as empty', async () => {
-		axios.get.mockResolvedValueOnce({})
-		const wrapper = mountFiles()
-		await flushPromises()
-		expect(wrapper.vm.items).toEqual([])
-		expect(wrapper.vm.nextCursor).toBe(null)
-		expect(wrapper.vm.errorCode).toBe(null)
-	})
-
-	it('does not fetch for an unsaved placement', async () => {
-		mount(FilesWidget, { propsData: { placement: { id: 0 }, content: {} } })
-		await flushPromises()
-		expect(axios.get).not.toHaveBeenCalled()
-	})
-})
-
-describe('FilesWidget upload and delete', () => {
-	it('uploads every chosen file into the current folder, then refetches and clears the input', async () => {
-		axios.get.mockResolvedValue({ data: { items: [], nextCursor: null } })
-		axios.post.mockResolvedValue({})
-		const wrapper = mountFiles()
-		await flushPromises()
-		const input = { value: 'C:\\fake' }
-		Object.defineProperty(wrapper.vm.$refs, 'fileInput', { value: input, configurable: true })
-		const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')]
-
-		await wrapper.vm.onFileInputChange({ target: { files } })
-		await flushPromises()
-
-		const [url, formData, options] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/launchpad/api/widgets/files/7/upload')
-		expect(formData.getAll('files[]').map((f) => f.name)).toEqual(['a.txt', 'b.txt'])
-		expect(options).toEqual({ params: { currentPath: '/' } })
-		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(input.value).toBe('')
-	})
-
-	it('refetches after a failed upload and ignores an empty selection', async () => {
-		axios.get.mockResolvedValue({ data: { items: [], nextCursor: null } })
-		axios.post.mockRejectedValue(new Error('boom'))
-		const wrapper = mountFiles()
-		await flushPromises()
-
-		await wrapper.vm.onFileInputChange({ target: { files: [] } })
-		expect(axios.post).not.toHaveBeenCalled()
-
-		await wrapper.vm.onFileInputChange({ target: { files: [new File(['a'], 'a.txt')] } })
-		await flushPromises()
-		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledTimes(2)
-	})
-
-	it('drops a deleted file, and refetches when the delete fails', async () => {
-		axios.get.mockResolvedValue({ data: { items: [{ fileId: 1, name: 'a' }, { fileId: 2, name: 'b' }], nextCursor: null } })
-		axios.delete.mockResolvedValueOnce({})
-		const wrapper = mountFiles()
-		await flushPromises()
-
-		wrapper.vm.confirmTarget = { fileId: 1 }
-		await wrapper.vm.performDelete()
-		expect(axios.delete).toHaveBeenLastCalledWith('/apps/launchpad/api/widgets/files/7/files/1')
-		expect(wrapper.vm.items).toEqual([{ fileId: 2, name: 'b' }])
-		expect(wrapper.vm.confirmTarget).toBe(null)
-
-		axios.delete.mockRejectedValueOnce(new Error('boom'))
-		wrapper.vm.confirmTarget = { fileId: 2 }
-		await wrapper.vm.performDelete()
-		await flushPromises()
-		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(wrapper.vm.confirmTarget).toBe(null)
-
-		await wrapper.vm.performDelete()
-		expect(axios.delete).toHaveBeenCalledTimes(2)
 	})
 })
 

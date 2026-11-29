@@ -216,3 +216,27 @@ describe('WeatherWidget — REQ-PSHR-011 a public screen passes its own reading 
 		expect(wrapper.text()).toContain('7')
 	})
 })
+
+// @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+describe('WeatherWidget — no weather source set up', () => {
+	it('shows the empty state, not the error state, on {configured: false}', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 5 } },
+		})
+		await flushPromises()
+		expect(wrapper.find('.weather-widget__state--empty').exists()).toBe(true)
+		expect(wrapper.find('.weather-widget__state--error').exists()).toBe(false)
+		expect(wrapper.find('.weather-widget__reading').exists()).toBe(false)
+		expect(wrapper.find('.weather-widget__hint').text()).toContain('weather status')
+	})
+
+	it('points at the admin when the widget has its own location', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: { location: 'Utrecht' }, placement: { id: 5 } },
+		})
+		await flushPromises()
+		expect(wrapper.find('.weather-widget__hint').text()).toContain('administrator')
+	})
+})

@@ -352,7 +352,6 @@
 			@addCustom="onPickCustomWidget"
 			@addApp="addDiscoveredApp"
 			@addCatalogueApp="addCatalogueApp"
-			@addOfficePack="addOfficePack"
 			@tileForm="loadTileFormLists"
 			@tileSave="saveTileFromPicker"
 			@addApps="addAppsFromPicker"
@@ -591,7 +590,6 @@ import { loadInitialState, takeBootRead } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
 import { dashboardGridColumnOpts } from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
-import { officePackContainer } from '../utils/officeTiles.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
@@ -2884,15 +2882,17 @@ export default {
 			// the `widgetId` IS the registry type key, so resolve the type
 			// from the registry and open the content editor (AddWidgetModal)
 			// with `type` set so `loadEditingWidget` can pre-fill the form.
-			// `tile` now resolves to the shared registry entry (CnDashTileWidget
-			// + CnDashTileWidgetForm), so preset/registry tiles open the content
-			// editor below; the form reads their flat tile* columns. Legacy
-			// `custom` tiles are handled earlier via TileEditor (isTilePlacement).
-			// Stock Nextcloud-widget placements still have no registry entry and
+			// Every tile placement opens TileEditor instead. Stock Nextcloud-widget placements still have no registry entry and
 			// fall through to the legacy style editor.
 			// REQ-APPTILE-004: an App or link tile in app mode opens the tile form.
 			if (isAppModeTile(placement)) {
 				this.openTileEditor(appTileFormData(placement))
+				return
+			}
+			// Board LpTegelBewerken: a link tile opens the same tile form as its
+			// pencil, not the generic widget window with a second Appearance block.
+			if (isTilePlacement(placement)) {
+				this.openTileEditorForEdit(placement)
 				return
 			}
 			const resolvedType = this.resolveWidgetType(placement)
@@ -3103,33 +3103,6 @@ export default {
 		 * @param {{appId: string, name: string, href: string, icon: string}} app The discovered app.
 		 * @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md#requirement-one-click-turns-a-discovered-app-into-a-tile-req-disc-002
 		 */
-		/**
-		 * Place the office tile pack as one container titled "Office" at the
-		 * bottom of the dashboard (REQ-OFT-001). A pack with no tiles places
-		 * nothing and says so.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/integrations-office-tiles/specs/office-tiles/spec.md#requirement-the-add-flow-offers-an-office-tile-pack-built-from-what-the-server-has-req-oft-001
-		 */
-		async addOfficePack() {
-			try {
-				const response = await api.officeTilePack()
-				const tiles = Array.isArray(response?.data?.tiles) ? response.data.tiles : []
-				if (tiles.length === 0) {
-					showError(t('launchpad', 'This server has no office apps to make tiles for.'))
-					return
-				}
-				const pack = officePackContainer(tiles, t('launchpad', 'Office'))
-				const created = await this.addWidgetToDashboard({ type: 'container', content: pack.content }, pack.size)
-				if (created?.id) {
-					this.closeWidgetModal()
-				}
-			} catch (error) {
-				logger.error('[Views] Failed to place the office tiles:', error)
-				showError(t('launchpad', 'The office tiles could not be added.'))
-			}
-		},
-
 		/**
 		 * Place a discovered app as its own app tile.
 		 *

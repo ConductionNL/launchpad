@@ -34,6 +34,8 @@ namespace OCA\LaunchPad\Service;
  * own dashboard widget, the weather follows their weather status location and
  * the news is the organisation's announcements.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) MyAppsTiles is a stateless helper of pure functions.
+ *
  * @spec openspec/specs/runtime-shell/spec.md#req-shell-005
  */
 final class StarterWidgetSeeds {
@@ -52,32 +54,6 @@ final class StarterWidgetSeeds {
 	 * @var int
 	 */
 	public const APP_TILE_COUNT = 4;
-
-	/**
-	 * The app grid the starter set falls back to when the person's app menu is
-	 * unknown, such as a dashboard created from the command line.
-	 *
-	 * @var array<string, mixed>
-	 */
-	public const APP_GRID_SEED = [
-		// Layout-widgets-replace-multi-tile D3: a well that lists each viewer's apps.
-		'widgetId' => 'container',
-		'gridX' => 0,
-		'gridY' => 0,
-		'gridWidth' => 8,
-		'gridHeight' => 4,
-		'sortOrder' => 0,
-		'tile' => null,
-		'content' => [
-			'placements' => [],
-			'appList' => [
-				'pinned' => [],
-				'exclude' => ['launchpad'],
-				'mostUsedLimit' => 4,
-				'showFilter' => true,
-			],
-		],
-	];
 
 	/**
 	 * The seeds after the apps, on a 12-column grid.
@@ -146,33 +122,35 @@ final class StarterWidgetSeeds {
 	 * The starter seeds for a person whose app menu holds these apps: a tile
 	 * for each of the most-used apps in it, then the other starter widgets.
 	 * Apps outside {@see self::MOST_USED_APPS} fill the row in menu order.
-	 * With no app menu the apps are one app grid instead.
+	 * With no app menu the tiles are the most-used apps that are enabled:
+	 * single tiles always, never a well (board LpVandaag).
 	 *
-	 * @param array<int, string> $menuAppIds The app ids in the person's app menu, in menu order.
+	 * @param array<int, string>          $menuAppIds The app ids in the person's app menu, in menu order.
+	 * @param callable(string): bool|null $isEnabled  Whether an app is enabled, for when the menu is unknown.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds, in sort order.
 	 *
 	 * @spec openspec/changes/app-tile-widget/specs/app-tile-widget/spec.md#requirement-a-first-dashboard-starts-with-a-tile-per-most-used-app-req-apptile-003
 	 */
-	public static function seeds(array $menuAppIds): array {
+	public static function seeds(array $menuAppIds, ?callable $isEnabled=null): array {
 		$apps = self::tileApps(menuAppIds: $menuAppIds);
+		if ($apps === []) {
+			$apps = MyAppsTiles::appIds(pinned: [], exclude: [], limit: self::APP_TILE_COUNT, isEnabled: $isEnabled);
+		}
 
-		$seeds = [self::APP_GRID_SEED];
-		if ($apps !== []) {
-			$seeds = [];
-			foreach ($apps as $index => $appId) {
-				$seeds[] = [
-					// REQ-APPTILE-001: an App or link tile in app mode.
-					'widgetId' => 'tile',
-					'gridX' => $index * 2,
-					'gridY' => 0,
-					'gridWidth' => 2,
-					'gridHeight' => 2,
-					'sortOrder' => 0,
-					'tile' => null,
-					'content' => ['mode' => 'app', 'appId' => $appId, 'colour' => '', 'textColour' => 'white', 'showCount' => true],
-				];
-			}
+		$seeds = [];
+		foreach ($apps as $index => $appId) {
+			$seeds[] = [
+				// REQ-APPTILE-001: an App or link tile in app mode.
+				'widgetId' => 'tile',
+				'gridX' => $index * 2,
+				'gridY' => 0,
+				'gridWidth' => 2,
+				'gridHeight' => 2,
+				'sortOrder' => 0,
+				'tile' => null,
+				'content' => MyAppsTiles::appTileContent(appId: $appId),
+			];
 		}
 
 		$seeds = array_merge($seeds, self::SEEDS);

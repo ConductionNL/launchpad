@@ -20,6 +20,14 @@
 			</button>
 		</div>
 
+		<div
+			v-else-if="notConfigured"
+			class="weather-widget__state weather-widget__state--empty">
+			<WeatherPartlyCloudy :size="32" />
+			<span>{{ t('launchpad', 'Weather is not set up') }}</span>
+			<span class="weather-widget__hint">{{ notConfiguredHint }}</span>
+		</div>
+
 		<div v-else-if="reading" class="weather-widget__reading">
 			<span v-if="reading.stale" class="weather-widget__badge" role="status">
 				{{ t('launchpad', 'Showing last known reading') }}
@@ -104,8 +112,9 @@ const CONDITION_ICONS = {
  * WeatherWidget — the `weather` dashboard widget type (REQ-WEATHER-001..003).
  *
  * Calls LaunchPad's own `GET /api/weather/{placementId}` endpoint (via
- * `weatherClient.js`, mockable in tests) on mount. Renders one of four
- * states: loading, error (no cached reading available), stale-but-cached
+ * `weatherClient.js`, mockable in tests) on mount. Renders one of five
+ * states: loading, error (no cached reading available), not set up
+ * (`{configured: false}`), stale-but-cached
  * (a `weather-widget__badge` overlays the last-known reading), or a fresh
  * reading. The condition is always conveyed by an icon AND a text label
  * (WCAG AA — REQ-WEATHER-003), and the temperature carries an
@@ -117,6 +126,7 @@ export default {
 	components: {
 		NcLoadingIcon,
 		AlertCircleOutline,
+		WeatherPartlyCloudy,
 	},
 
 	props: {
@@ -168,6 +178,32 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the server answered that no weather source is set up
+		 * (`{configured: false}`): an empty state, not an error.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+		 * @return {boolean}
+		 */
+		notConfigured() {
+			return this.reading?.configured === false
+		},
+
+		/**
+		 * What to do about it: with its own location the widget waits for
+		 * an admin's weather provider, without one for the viewer's
+		 * location in Nextcloud's weather status.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+		 * @return {string}
+		 */
+		notConfiguredHint() {
+			if ((this.content?.location || '').trim() !== '') {
+				return t('launchpad', 'An administrator still has to choose a weather provider.')
+			}
+			return t('launchpad', 'Set your location in the weather status, or give this widget a location.')
+		},
+
 		/**
 		 * Icon component for the current reading's condition code. The icon
 		 * is only ever half of the signal — the template renders

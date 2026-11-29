@@ -50,7 +50,7 @@ export const BUTTON = '.cn-link-button-widget__button'
 export const LIST_ITEM = '.cn-link-button-widget__list-item'
 
 /** The createFile modal LinkButtonHost renders. */
-export const MODAL = '.link-button-host__modal-backdrop'
+export const MODAL = '[role="dialog"]:has(.link-button-host__modal)'
 
 /** A placement content blob, as loose as the scenarios write it. */
 export type LinkContent = Record<string, unknown>

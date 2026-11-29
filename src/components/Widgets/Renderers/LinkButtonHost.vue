@@ -19,28 +19,21 @@
 			@createFile="onCreateFile" />
 
 		<!--
-			`tabindex="-1"` + `@keydown.esc` is what makes this dialog
-			dismissable without a mouse. Escape is the expected way out of any
-			`aria-modal` dialog; before this, closing it required clicking
-			either the backdrop or the Cancel button. The listener sits on the
-			backdrop rather than on `document` because the dialog focuses
-			itself on open (see `focusModal`), so every keystroke while it is
-			up is already inside this subtree — and scoping it here means it
-			cannot swallow Escape from anything else on the page.
+			The create-file dialog runs in the nc-vue dialog shell (CnDialog over
+			NcDialog), so it has the shell's focus trap, Escape and backdrop
+			close, its title as the accessible name and the shell's footer
+			(REVIEW-LAUNCHPAD 37: no inline role="dialog" overlays). The
+			`link-button-host__modal-*` classes stay as hooks for the e2e specs.
 		-->
-		<div
+		<CnDialog
 			v-if="modalOpen"
-			class="link-button-host__modal-backdrop"
-			role="dialog"
-			aria-modal="true"
-			tabindex="-1"
-			:aria-labelledby="modalTitleId"
-			@click.self="closeModal"
-			@keydown.esc="closeModal">
+			:name="t('launchpad', 'Create Document')"
+			:open="modalOpen"
+			:noClose="isExecuting"
+			data-testid="link-button-host-create-dialog"
+			@update:open="onOpenChange"
+			@closing="closeModal">
 			<div class="link-button-host__modal">
-				<h3 :id="modalTitleId" class="link-button-host__modal-title">
-					{{ t('launchpad', 'Create Document') }}
-				</h3>
 				<label class="link-button-host__modal-label">
 					{{ t('launchpad', 'File Name') }}
 					<input
@@ -66,29 +59,29 @@
 						)
 					}}
 				</p>
-				<div class="link-button-host__modal-actions">
-					<button
-						type="button"
-						class="link-button-host__modal-cancel"
-						:disabled="isExecuting"
-						@click="closeModal">
-						{{ t('launchpad', 'Cancel') }}
-					</button>
-					<button
-						type="button"
-						class="link-button-host__modal-create"
-						:disabled="!canCreate || isExecuting"
-						@click="onCreateConfirm">
-						{{ createButtonLabel }}
-					</button>
-				</div>
 			</div>
-		</div>
+			<template #actions>
+				<NcButton
+					class="link-button-host__modal-cancel"
+					variant="tertiary"
+					:disabled="isExecuting"
+					@click="closeModal">
+					{{ t('launchpad', 'Cancel') }}
+				</NcButton>
+				<NcButton
+					class="link-button-host__modal-create"
+					variant="primary"
+					:disabled="!canCreate || isExecuting"
+					@click="onCreateConfirm">
+					{{ createButtonLabel }}
+				</NcButton>
+			</template>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
-import { CnLinkButtonWidget } from '@conduction/nextcloud-vue'
+import { CnDialog, CnLinkButtonWidget, NcButton } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { useInternalActions } from '../../../composables/useInternalActions.js'
 import { FLAG_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -96,8 +89,6 @@ import { FLAG_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
 // `@nextcloud/axios` / `@nextcloud/router` / `@nextcloud/dialogs` are loaded
 // lazily inside `onCreateConfirm()` so the registry import graph doesn't drag
 // in chunks vitest's css-no-op plugin can't transitively intercept.
-
-let modalIdCounter = 0
 
 /**
  * LinkButtonHost — the `link` widget renderer. Delegates all rendering to the
@@ -109,7 +100,7 @@ let modalIdCounter = 0
 export default {
 	name: 'LinkButtonHost',
 
-	components: { CnLinkButtonWidget },
+	components: { CnDialog, CnLinkButtonWidget, NcButton },
 
 	props: {
 		/** The placement content blob (`{label, url, actionType, …}`). */
@@ -126,13 +117,11 @@ export default {
 	},
 
 	data() {
-		modalIdCounter += 1
 		return {
 			modalOpen: false,
 			filenameDraft: '',
 			pendingExtension: '',
 			isExecuting: false,
-			modalTitleId: `link-button-host-modal-${modalIdCounter}`,
 			// Full filename the server reported as existing; while it
 			// matches the draft, Create becomes Replace (issue #712).
 			existingFileWarning: '',
@@ -222,7 +211,26 @@ export default {
 			})
 		},
 
-		/** Close the create-file modal (no-op while a create is in flight). */
+		/**
+		 * Follow the dialog shell's open state: it reports `false` when the
+		 * person closes it with Escape, the backdrop or its close button.
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/link-button-widget/spec.md#requirement-req-lbn-003-createfile-flow
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.closeModal()
+			}
+		},
+
+		/**
+		 * Close the create-file dialog (no-op while a create is in flight).
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/link-button-widget/spec.md#requirement-req-lbn-003-createfile-flow
+		 */
 		closeModal() {
 			if (this.isExecuting) {
 				return
@@ -296,34 +304,9 @@ export default {
 	height: 100%;
 }
 
-.link-button-host__modal-backdrop {
-	position: fixed;
-	inset: 0;
-	background-color: rgba(0, 0, 0, 0.5);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 10000;
-}
-
-.link-button-host__modal {
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	padding: 20px;
-	border-radius: var(--border-radius-large, 8px);
-	min-width: 320px;
-	max-width: 90vw;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
 .link-button-host__modal-warning {
 	margin: 0 0 12px 0;
 	color: var(--color-error-text, var(--color-error));
-}
-
-.link-button-host__modal-title {
-	margin: 0 0 12px 0;
-	font-size: 16px;
 }
 
 .link-button-host__modal-label {
@@ -348,32 +331,4 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.link-button-host__modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-}
-
-.link-button-host__modal-cancel,
-.link-button-host__modal-create {
-	padding: 6px 14px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-background-hover);
-	color: var(--color-main-text);
-	cursor: pointer;
-	font-size: 13px;
-}
-
-.link-button-host__modal-create {
-	background: var(--color-primary);
-	color: var(--color-primary-text);
-	border-color: var(--color-primary);
-}
-
-.link-button-host__modal-create:disabled,
-.link-button-host__modal-cancel:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
 </style>

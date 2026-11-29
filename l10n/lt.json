@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Ištrinti skelbimą",
+        "Delete template": "Ištrinti šabloną",
+        "Sign in to see this": "Prisijunkite, kad tai pamatytumėte",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Šis valdiklis rodo prisijungusio asmens duomenis. Ekrane be prisijungimo jis lieka tuščias.",
         "Loading widgets": "Įkeliami valdikliai",
         "All widgets loaded": "Visi valdikliai įkelti",
         "The page could not load": "Puslapio nepavyko įkelti",
@@ -1462,7 +1466,6 @@
         "Then your workplace opens with one tap, like an app": "Tada jūsų darbo vieta atsidarys vienu palietimu, kaip programėlė",
         "In your browser, choose Share and then Add to Home Screen.": "Naršyklėje pasirinkite Bendrinti, tada Pridėti prie pradžios ekrano.",
         "Not now": "Ne dabar",
-        "{index} of {total} · next in {seconds} s": "{index} iš {total} · kitas po {seconds} s",
         "Now showing {name}": "Dabar rodoma: {name}",
         "Own look": "Sava išvaizda",
         "view only": "tik peržiūra",
@@ -1923,10 +1926,6 @@
         "Group dashboard of {group}": "Grupės {group} skydelis",
         "Last changed {when}": "Paskutinį kartą keista {when}",
         "Last changed today {time}": "Paskutinį kartą keista šiandien {time}",
-        "You searched for {query}": "Ieškojote {query}",
-        "No results": "Rezultatų nėra",
-        "Show all results": "Rodyti visus rezultatus",
-        "Tip: type {prefix} to search {name} directly": "Patarimas: įveskite {prefix}, kad ieškotumėte tiesiai {name}",
         "Hidden widgets": "Paslėpti valdikliai",
         "Your hidden widgets could not be loaded.": "Nepavyko įkelti jūsų paslėptų valdiklių.",
         "You have not hidden any widgets on shared dashboards.": "Bendrinamuose skydeliuose nepaslėpėte nė vieno valdiklio.",

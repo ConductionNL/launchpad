@@ -207,11 +207,21 @@
 			:dashboardName="openWidgetItem ? openWidgetItem.dashboard : ''"
 			:widget="true"
 			@close="openWidgetItem = null" />
+
+		<CnConfirmDialog
+			v-if="deleteTarget !== null"
+			:dialogTitle="t('launchpad', 'Delete announcement')"
+			:message="deleteQuestion"
+			:confirmLabel="t('launchpad', 'Delete')"
+			variant="error"
+			data-testid="announcement-delete-confirm"
+			@confirm="answerDelete(true)"
+			@close="answerDelete(false)" />
 	</div>
 </template>
 
 <script>
-import { CnSettingsSection } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnSettingsSection } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import AcknowledgementReportModal from '../../../modals/AcknowledgementReportModal.vue'
@@ -294,6 +304,7 @@ export default {
 		AcknowledgementReportModal,
 		AnnouncementEditorModal,
 		AnnouncementReceipts,
+		CnConfirmDialog,
 		CnSettingsSection,
 		NcButton,
 	},
@@ -310,10 +321,21 @@ export default {
 			widgetsError: '',
 			filter: 'active',
 			openWidgetItem: null,
+			deleteTarget: null,
+			deleteAnswer: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {string} The question the delete confirm asks.
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		deleteQuestion() {
+			const title = this.deleteTarget ? this.deleteTarget.title : ''
+			return this.t('launchpad', 'Delete the announcement "{title}"?', { title })
+		},
+
 		/**
 		 * @return {Array<{id: string, label: string}>} The Show filter, as LpAankondiging draws it.
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
@@ -595,6 +617,41 @@ export default {
 		},
 
 		/**
+		 * Ask, in a confirm dialog, whether to delete an announcement. Replaces
+		 * the native `confirm()`: the dialog answers on a later tick, so the
+		 * question is a promise that `answerDelete` settles (REVIEW-LAUNCHPAD 37).
+		 *
+		 * @param {object} item The announcement.
+		 * @return {Promise<boolean>} Whether the person chose Delete.
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		askDelete(item) {
+			if (this.deleteAnswer) {
+				this.deleteAnswer(false)
+			}
+			this.deleteTarget = item
+			return new Promise((resolve) => {
+				this.deleteAnswer = resolve
+			})
+		},
+
+		/**
+		 * Settle the open delete question and close its dialog.
+		 *
+		 * @param {boolean} confirmed Whether the person chose Delete.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 */
+		answerDelete(confirmed) {
+			const resolve = this.deleteAnswer
+			this.deleteAnswer = null
+			this.deleteTarget = null
+			if (resolve) {
+				resolve(confirmed)
+			}
+		},
+
+		/**
 		 * Delete an announcement, after asking (REQ-ANN-006).
 		 *
 		 * @param {object} item The announcement.
@@ -602,8 +659,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		async remove(item) {
-			const question = this.t('launchpad', 'Delete the announcement "{title}"?', { title: item.title })
-			if (typeof globalThis.confirm === 'function' && !globalThis.confirm(question)) {
+			if (!(await this.askDelete(item))) {
 				return false
 			}
 			try {

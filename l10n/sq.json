@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Delete announcement": "Fshi njoftimin",
+        "Delete template": "Fshi shabllonin",
+        "Sign in to see this": "Hyni për ta parë këtë",
+        "This widget shows the data of whoever is signed in. On a screen without a sign-in it stays empty.": "Ky widget shfaq të dhënat e personit që ka hyrë. Në një ekran pa hyrje mbetet bosh.",
         "Loading widgets": "Po ngarkohen widget-et",
         "All widgets loaded": "Të gjitha widget-et u ngarkuan",
         "The page could not load": "Faqja nuk mund të ngarkohej",
@@ -1460,7 +1464,6 @@
         "Then your workplace opens with one tap, like an app": "Atëherë vendi juaj i punës hapet me një prekje, si një aplikacion",
         "In your browser, choose Share and then Add to Home Screen.": "Në shfletues zgjidhni Ndaj dhe pastaj Shto në ekranin bazë.",
         "Not now": "Jo tani",
-        "{index} of {total} · next in {seconds} s": "{index} nga {total} · tjetra pas {seconds} s",
         "Now showing {name}": "Tani shfaqet: {name}",
         "Own look": "Pamje e vetë",
         "view only": "vetëm shikim",
@@ -1920,10 +1923,6 @@
         "Group dashboard of {group}": "Paneli i grupit {group}",
         "Last changed {when}": "Ndryshuar së fundi {when}",
         "Last changed today {time}": "Ndryshuar së fundi sot {time}",
-        "You searched for {query}": "Kërkuat për {query}",
-        "No results": "Nuk ka rezultate",
-        "Show all results": "Shfaq të gjitha rezultatet",
-        "Tip: type {prefix} to search {name} directly": "Këshillë: shkruani {prefix} për të kërkuar drejtpërdrejt në {name}",
         "Hidden widgets": "Widget-e të fshehura",
         "Your hidden widgets could not be loaded.": "Widget-et tuaja të fshehura nuk mund të ngarkoheshin.",
         "You have not hidden any widgets on shared dashboards.": "Nuk keni fshehur asnjë widget në panelet e ndara.",

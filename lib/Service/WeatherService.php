@@ -212,7 +212,8 @@ class WeatherService implements WeatherServiceInterface {
 	 * @param integer $placementId The widget placement id.
 	 * @param string $userId The viewing user's UID (drives locale-derived units/language).
 	 *
-	 * @return array<string,mixed> `{location, tempValue, units, condition, conditionText, language, fetchedAt, stale}` or `{error: string}`.
+	 * @return array<string,mixed> `{location, tempValue, units, condition, conditionText, language, fetchedAt, stale}`,
+	 *                              `{configured: false}` or `{error: string}`.
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
@@ -227,6 +228,43 @@ class WeatherService implements WeatherServiceInterface {
 
 		return $this->readingFor(query: $this->queryFor(config: $config, userId: $userId));
 	}//end resolveForPlacement()
+
+	/**
+	 * Whether the query has a weather source to ask: for an author location
+	 * the admin's provider URL, otherwise the viewer's weather_status
+	 * location. No source is a known state, not an upstream failure, so no
+	 * fetch is attempted.
+	 *
+	 * @param WeatherQuery $query The query.
+	 *
+	 * @return bool True when a source is configured.
+	 *
+	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+	 */
+	private function hasSource(WeatherQuery $query): bool {
+		if ($query->location !== '') {
+			if ($this->providerSetting(key: self::CONFIG_KEY_PROVIDER_URL) === '') {
+				$this->connectionReporter?->reportWeatherNotConfigured();
+				return false;
+			}
+
+			return true;
+		}
+
+		try {
+			$service = $this->weatherStatusService();
+			if ($service === null) {
+				return false;
+			}
+
+			$location = $service->getLocation();
+		} catch (Throwable) {
+			// A failing weather_status is an upstream failure; the fetch logs it.
+			return true;
+		}
+
+		return ($location['lat'] ?? '') !== '' && ($location['lon'] ?? '') !== '';
+	}//end hasSource()
 
 	/**
 	 * Build the query for one placement config and viewer: the trimmed
@@ -251,11 +289,12 @@ class WeatherService implements WeatherServiceInterface {
 	/**
 	 * Serve the cached reading while it is fresh, otherwise fetch and
 	 * cache a fresh one, falling back to the stale reading or the error
-	 * shape when the upstream fails.
+	 * shape when the upstream fails. Without a weather source it answers
+	 * `{configured: false}` and fetches nothing.
 	 *
 	 * @param WeatherQuery $query The query.
 	 *
-	 * @return array<string,mixed> The public reading or `{error: string}`.
+	 * @return array<string,mixed> The public reading, `{configured: false}` or `{error: string}`.
 	 */
 	private function readingFor(WeatherQuery $query): array {
 		$cacheKey = $this->buildCacheKey(query: $query);
@@ -263,6 +302,10 @@ class WeatherService implements WeatherServiceInterface {
 		$cached = $this->readCache(cache: $cache, cacheKey: $cacheKey);
 		if ($this->isCacheFresh(cached: $cached) === true) {
 			return $this->publicShape(reading: $cached, stale: false);
+		}
+
+		if ($this->hasSource(query: $query) === false) {
+			return ['configured' => false];
 		}
 
 		$fresh = $this->fetchFresh(query: $query);

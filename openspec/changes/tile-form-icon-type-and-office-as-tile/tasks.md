@@ -1,0 +1,7 @@
+# Tasks: tile-form-icon-type-and-office-as-tile
+
+- [x] 1 Drop the Office kind and the "Office tiles" card from the Add widget dialog (`widgetPickerCards.js`, `WidgetPickerModal.vue`, `Views.vue` `addOfficePack`, `officeTiles.js`); vitest updated
+- [x] 2 Edit from the right-click menu opens the tile form for every tile (`Views.vue` `handleContextMenuEdit`); vitest `ViewsPlacementActions.spec.js`
+- [x] 3 Icon type Icon / URL / File with its own picker (`TileEditor.vue`); vitest `TileEditor.boardSync.spec.js`
+- [x] 4 Title "Set up widget: App or link tile" under the kicker (`TileEditor.vue`); en + nl strings
+- [ ] 5 e2e `tiles-form-board-sync.spec.ts` (icon type, right-click edit) and `office-tiles.spec.ts` (New document through the tile form) green live

@@ -12,6 +12,10 @@
  *   @e2e add-widget-modal::backdrop-click-closes-without-submit
  *   @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
  *   @e2e add-widget-modal::set-up-widget-window-create-and-edit
+ *   @e2e add-widget-modal::cards-align-in-an-even-grid
+ *   @e2e add-widget-modal::one-scroll-search-and-footer-visible
+ *   @e2e add-widget-modal::hover-shows-full-description
+ *   @e2e add-widget-modal::other-app-cards-draw-their-own-widget
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -318,5 +322,75 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })
 		await expect(editDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
 		await expect(editDialog.getByRole('button', { name: /^save$/i })).toBeVisible()
+	})
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Board LpWidgetKiezen: cards align, one scroll, full description on hover
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.describe('add-widget picker layout', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await gotoLaunchPad(page)
+		await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		await expect(page.locator('.widget-picker__widget').first()).toBeVisible({ timeout: 10_000 })
+	})
+
+	// @e2e add-widget-modal::cards-align-in-an-even-grid
+	test('every card in a row shares its top, width and height, and nothing scrolls sideways', async ({ page }) => {
+		const layout = await page.evaluate(() => {
+			const rows: Record<string, string[]> = {}
+			document.querySelectorAll('.widget-picker__grid').forEach((grid, index) => {
+				for (const card of Array.from(grid.children)) {
+					const box = card.getBoundingClientRect()
+					const key = `${index}:${Math.round(box.top)}`
+					;(rows[key] ??= []).push(`${Math.round(box.width)}x${Math.round(box.height)}`)
+				}
+			})
+			const sideways = ['.modal-container', '.widget-picker', '.widget-picker__body', '.widget-picker__list', '.widget-picker__kinds']
+				.map((selector) => document.querySelector(selector))
+				.filter((node): node is Element => node !== null)
+				.filter((node) => node.scrollWidth > node.clientWidth + 1)
+				.map((node) => node.className)
+			return { uneven: Object.values(rows).filter((sizes) => new Set(sizes).size > 1), sideways }
+		})
+		expect(layout.uneven).toEqual([])
+		expect(layout.sideways).toEqual([])
+	})
+
+	// @e2e add-widget-modal::one-scroll-search-and-footer-visible
+	test('only the dialog body scrolls; the search and the footer stay in view', async ({ page }) => {
+		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.widget-picker, .widget-picker *'))
+			.filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1)
+			.map((node) => node.className))
+		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])
+		await page.locator('.widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
+		await expect(page.locator('#widget-picker-search')).toBeInViewport()
+		await expect(page.locator('[data-testid="widget-picker-add"]')).toBeInViewport()
+	})
+
+	// @e2e add-widget-modal::hover-shows-full-description
+	test('hovering or focusing a card shows its full description', async ({ page }) => {
+		const card = page.locator('.widget-picker__widget').first()
+		const full = card.locator('[data-testid="widget-picker-widget-full"]')
+		await expect(full).toBeHidden()
+		await card.hover()
+		await expect(full).toBeVisible()
+		await page.mouse.move(0, 0)
+		await card.focus()
+		await page.keyboard.press('Shift+Tab')
+		await page.keyboard.press('Tab')
+		await expect(full).toBeVisible()
+	})
+
+	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
+	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
+		const miniatures = page.locator('[data-testid="widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
+		const first = miniatures.first()
+		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')
+		await expect(first.locator('.cn-widget-placeholder')).toHaveCount(1)
 	})
 })

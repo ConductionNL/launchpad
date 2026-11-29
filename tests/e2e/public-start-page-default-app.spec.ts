@@ -113,18 +113,25 @@ async function signInFresh(browser: Browser): Promise<Page> {
 	return page
 }
 
-/** Open the admin page on the General tab and return the switch's label. */
+/**
+ * Open the admin page on the General tab and return the switch's card. Board
+ * LpBeheerAlgemeen draws 'Launchpad as default app' as its own card with its
+ * own Save (#2541), so the switch no longer sits in the Default settings card.
+ */
 async function openSwitch(page: Page) {
 	await page.goto(SETTINGS_PAGE)
 	await adminTab(page, 'general').click()
-	const form = page.getByTestId('admin-default-settings')
+	const form = page.getByTestId('admin-default-app')
 	await expect(form).toBeVisible({ timeout: 30_000 })
 	return form
 }
 
-/** Flip the switch through the page and require the 200 of the PUT it sends. */
+/**
+ * Flip the switch through the page, save the card, and require the 200 of the
+ * PUT that Save sends (the card saves on its Save button, not on the toggle).
+ */
 async function flipSwitch(page: Page, to: boolean): Promise<void> {
-	const form = page.getByTestId('admin-default-settings')
+	const form = page.getByTestId('admin-default-app')
 	const box = form.getByLabel(SWITCH_LABEL, { exact: true })
 	if (to) {
 		await expect(box).not.toBeChecked()
@@ -135,6 +142,12 @@ async function flipSwitch(page: Page, to: boolean): Promise<void> {
 		(res) => res.url().includes('/api/admin/settings') && res.request().method() === 'PUT',
 	)
 	await form.getByText(SWITCH_LABEL, { exact: true }).click()
+	if (to) {
+		await expect(box).toBeChecked()
+	} else {
+		await expect(box).not.toBeChecked()
+	}
+	await form.getByTestId('admin-default-app-save').click()
 	const res = await put
 	expect(res.status()).toBe(200)
 	expect(res.request().postDataJSON()).toMatchObject({ defaultAppEnabled: to })

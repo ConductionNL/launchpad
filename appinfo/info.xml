@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.1.28-unstable.20261128184646</version>
+	<version>1.1.28-unstable.20261129084738</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -169,6 +169,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     layout-widgets-replace-multi-tile D2b: every multi-tile becomes
 			     a well that lists each viewer's apps with the same settings. -->
 			<step>OCA\LaunchPad\Repair\ConvertTilesToAppOrLinkTiles</step>
+			<!-- REQ-DWB-008: a seeded My apps well becomes one row of single App
+			     or link tiles at its place (board LpVandaag); the well's row is
+			     the first tile and widgets added to it are kept. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\UnpackMyAppsWell</step>
 			<!-- REQ-WDG-050: every widget inside a well or tabs widget gets a key
 			     of its own, so an embed token can name it. Idempotent; runs after
 			     the tile conversion so converted children are keyed too. -->

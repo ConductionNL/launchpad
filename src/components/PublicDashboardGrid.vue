@@ -626,7 +626,7 @@ export default {
 .public-dashboard-grid--page .public-share-view__cell {
 	position: absolute;
 	box-sizing: border-box;
-	left: calc(var(--lp-x) * 100% / var(--lp-cols));
+	inset-inline-start: calc(var(--lp-x) * 100% / var(--lp-cols));
 	top: calc(var(--lp-y) * 60px);
 	width: calc(var(--lp-w) * 100% / var(--lp-cols));
 	height: calc(var(--lp-h) * 60px);

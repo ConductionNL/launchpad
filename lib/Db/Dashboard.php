@@ -512,6 +512,22 @@ class Dashboard extends Entity implements JsonSerializable {
 	protected ?string $unpublishAt = null;
 
 	/**
+	 * The version readers get (publication-is-a-version REQ-PUB-001). NULL
+	 * when nothing is published.
+	 *
+	 * @var integer|null
+	 */
+	protected ?int $publishedVersionId = null;
+
+	/**
+	 * The version that goes live at its publish_at (REQ-PUB-004). NULL when
+	 * nothing is scheduled.
+	 *
+	 * @var integer|null
+	 */
+	protected ?int $scheduledVersionId = null;
+
+	/**
 	 * Per-dashboard comments toggle (REQ-CMNT-007).
 	 *
 	 * Three legal values:
@@ -689,6 +705,9 @@ class Dashboard extends Entity implements JsonSerializable {
 		// SMALLINT NULL in DB — null means follow global setting (REQ-RXN-006).
 		$this->addType(fieldName: 'conversationEnabled', type: 'integer');
 		// SMALLINT NULL in DB — 0 hides the conversation, null or 1 shows it (REQ-LEAF-006).
+		$this->addType(fieldName: 'publishedVersionId', type: 'integer');
+		$this->addType(fieldName: 'scheduledVersionId', type: 'integer');
+		// BIGINT NULL — the publication pointers (REQ-PUB-001).
 	}//end __construct()
 
 	/**

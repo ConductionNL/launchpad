@@ -61,6 +61,22 @@ class DashboardMapper extends QBMapper {
 	}//end __construct()
 
 	/**
+	 * Every dashboard, oldest first.
+	 *
+	 * @return Dashboard[] The dashboards.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 */
+	public function findAll(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(from: $this->getTableName())
+			->orderBy(sort: 'id', order: 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findAll()
+
+	/**
 	 * Find dashboard by ID.
 	 *
 	 * @param int $id The dashboard ID.

@@ -270,7 +270,7 @@
 							@edit="openTileEditorForEdit(item)"
 							@duplicate="duplicateWidget(item.id)"
 							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)" />
+							@remove="askRemoveWidget(item.id)" />
 						<!-- All other placements render through the widget wrapper. -->
 						<WidgetWrapper
 							v-else
@@ -288,7 +288,7 @@
 							:holdContent="awaitsSourceAnswer(item)"
 							@duplicate="duplicateWidget"
 							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)"
+							@remove="askRemoveWidget(item.id)"
 							@style="handleContextMenuEdit(item)"
 							@edit="handleContextMenuEdit(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
@@ -507,6 +507,16 @@
 			@save="handleMoveSave"
 			@close="closeMovePanel" />
 
+		<!-- "Remove widget?" (board LpWidgetVerwijderen, REQ-WDG-015): the
+		     widget menu, the tile menu and the right-click menu ask first. -->
+		<WidgetRemoveDialog
+			v-if="mountedModals.removeDialog"
+			:open="removalPending !== null"
+			:confirmation="removalConfirmation"
+			:dashboardName="(activeDashboard && activeDashboard.name) || ''"
+			@confirm="confirmRemoval"
+			@close="cancelRemoval" />
+
 		<!-- "Who sees this widget?" (conditional-visibility-editor
 		     REQ-CVUI-006/007). Opened from the widget's menu and its
 		     right-click menu in edit mode. -->
@@ -576,6 +586,7 @@ const DashboardConfigModal = defineAsyncComponent(() => import('../modals/Dashbo
 const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue'))
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
+const WidgetRemoveDialog = defineAsyncComponent(() => import('../modals/WidgetRemoveDialog.vue'))
 const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
 const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
@@ -622,6 +633,7 @@ import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.j
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+import { removeConfirmation } from '../utils/removeConfirmation.js'
 
 /** The workspace grid's row height in pixels; matches `:cellHeight` above. */
 const GRID_ROW_HEIGHT = 60
@@ -823,6 +835,7 @@ export default {
 		CnAddWidgetModal,
 		WidgetContextMenu,
 		WidgetMovePanel,
+		WidgetRemoveDialog,
 		VisibilityRulesModal,
 		DashboardEditBar,
 		DashboardMoreMenu,
@@ -1111,6 +1124,8 @@ export default {
 			// `movePanelPlacement`.
 			movePanelOpen: false,
 			movePanelPlacement: null,
+			// The placement "Remove widget?" asks about (LpWidgetVerwijderen).
+			removalPending: null,
 			// REQ-ANLT-011 — per-uuid debounce ledger. Maps dashboard
 			// UUID → last-send millisecond timestamp so two near-
 			// simultaneous mounts of the same dashboard (multi-tab,
@@ -1215,8 +1230,22 @@ export default {
 				bookmarkImport: this.isBookmarkImportOpen,
 				tileEditor: this.isTileEditorOpen,
 				movePanel: this.movePanelOpen,
+				removeDialog: this.removalPending !== null,
 				visibility: this.isVisibilityModalOpen,
 			}
+		},
+
+		/**
+		 * What "Remove widget?" says about the placement it asks about.
+		 *
+		 * @return {object} `removeConfirmation()` of `removalPending`.
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		removalConfirmation() {
+			return removeConfirmation(this.removalPending, {
+				availableWidgets: this.availableWidgets,
+				isTile: isTilePlacement,
+			})
 		},
 
 		/**
@@ -2978,7 +3007,7 @@ export default {
 				return
 			}
 			try {
-				await this.removeWidget(placement.id)
+				await this.askRemoveWidget(placement.id)
 			} catch (error) {
 				logger.error(
 					'[Views] Failed to remove widget via context menu:',
@@ -3866,6 +3895,49 @@ export default {
 				return
 			}
 			await this.removeWidgetFromDashboard(placementId)
+		},
+
+		/**
+		 * Ask "Remove widget?" before a placement leaves the dashboard (board
+		 * LpWidgetVerwijderen). A placement that cannot be removed says why
+		 * straight away, as `removeWidget` does.
+		 *
+		 * @param {number|string} placementId Id of the placement to remove.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		async askRemoveWidget(placementId) {
+			const placement = (this.widgetPlacements || []).find(
+				(p) => p.id === placementId,
+			)
+			if (!placement || !this.isRemovablePlacement(placement)) {
+				await this.removeWidget(placementId)
+				return
+			}
+			this.removalPending = placement
+		},
+
+		/**
+		 * Remove was chosen in "Remove widget?": the placement leaves.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		async confirmRemoval() {
+			const placement = this.removalPending
+			this.removalPending = null
+			if (placement) {
+				await this.removeWidget(placement.id)
+			}
+		},
+
+		/**
+		 * Cancel in "Remove widget?": nothing changes.
+		 *
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		cancelRemoval() {
+			this.removalPending = null
 		},
 
 		/**

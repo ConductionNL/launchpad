@@ -12,7 +12,7 @@
  * @module utils/firstViewport
  */
 
-/** Height of one workspace grid row including the gap below it, in pixels (cellHeight 60 + margin 8). */
+/** Height of one workspace grid row including the gap below it, in pixels (CnDashboardGrid :cellHeight="68"). */
 export const GRID_ROW_PITCH = 68
 
 /**

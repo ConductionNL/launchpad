@@ -13,11 +13,11 @@
  * drag-resize file's).
  *
  * The height scenario states what GridStack draws: an item `h * cellHeight`
- * tall (Views.vue passes cellHeight 60 and margin 8). A failed layout save is
+ * tall (Views.vue passes cellHeight 68 and margin 8). A failed layout save is
  * reported and retried by src/stores/dashboard.js updatePlacements().
  *
  * Gate-19 @e2e traceability:
- *   @e2e grid-layout::12-col-60px-8px-margin-renders-predictable-height
+ *   @e2e grid-layout::12-col-68px-8px-margin-renders-predictable-height
  *   @e2e grid-layout::save-failure-with-retry
  *
  * @spec openspec/specs/grid-layout/spec.md
@@ -35,7 +35,7 @@ import {
 	tearDownOwnDashboard,
 } from './support/ownDashboard.ts'
 
-const CELL_HEIGHT = 60
+const CELL_HEIGHT = 68
 
 let own: OwnDashboard | undefined
 
@@ -131,8 +131,8 @@ async function openEditing(browser: Browser, count: number) {
 	return session
 }
 
-// @e2e grid-layout::12-col-60px-8px-margin-renders-predictable-height
-test('a four-row widget on the 12-column grid is 4 x 60 = 240 px tall, its content inset by the margin', async ({
+// @e2e grid-layout::12-col-68px-8px-margin-renders-predictable-height
+test('a four-row widget on the 12-column grid is 4 x 68 = 272 px tall, its content inset by the margin', async ({
 	browser,
 }) => {
 	const [tall] = await seed([{ x: 8, y: 0, w: 4, h: 4 }])

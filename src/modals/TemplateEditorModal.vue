@@ -16,25 +16,21 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): the title is the dialog's accessible
+		name with the close button in line, the fields are the body and the
+		footer reads Cancel, then Save (REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+		`data-testid` falls through to the dialog element, so it holds the
+		title and the footer as well as the fields.
+	-->
+	<CnDialog
 		v-if="open"
-		class="launchpad-modal"
-		:name="
-			isEdit
-				? t('launchpad', 'Edit template')
-				: t('launchpad', 'Create template')
-		"
+		:name="title"
 		size="large"
-		@close="$emit('close')">
-		<div class="launchpad-admin__modal" data-testid="admin-template-editor">
-			<h2>
-				{{
-					isEdit
-						? t('launchpad', 'Edit template')
-						: t('launchpad', 'Create template')
-				}}
-			</h2>
-
+		data-testid="admin-template-editor"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
+		<div class="launchpad-admin__modal">
 			<!--
 				The visible text moves from a bare `<label>` onto
 				NcTextField's own `label` prop.
@@ -88,23 +84,23 @@
 				{{ t('launchpad', 'Set as default template') }}
 			</NcCheckboxRadioSwitch>
 
-			<div class="launchpad-admin__modal-actions">
-				<NcButton variant="secondary" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" @click="saveTemplate">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" @click="saveTemplate">
+				{{ t('launchpad', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcModal,
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
@@ -138,7 +134,7 @@ export default {
 		NcSelect,
 		NcTextField,
 		NcCheckboxRadioSwitch,
-		NcModal,
+		CnDialog,
 	},
 
 	props: {
@@ -166,6 +162,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dialog title: Edit for a stored template, Create for a new one.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		title() {
+			return this.isEdit
+				? t('launchpad', 'Edit template')
+				: t('launchpad', 'Create template')
+		},
+
 		/**
 		 * Whether the modal is editing an existing template rather than
 		 * creating one.
@@ -205,6 +213,20 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
 
 		/**
@@ -291,20 +313,5 @@ export default {
 
 .launchpad-admin__target-groups {
 	width: 100%;
-}
-
-.launchpad-admin__modal {
-	padding: 24px;
-}
-
-.launchpad-admin__modal h2 {
-	margin: 0 0 24px;
-}
-
-.launchpad-admin__modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 12px;
-	margin-top: 24px;
 }
 </style>

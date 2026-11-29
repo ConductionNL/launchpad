@@ -31,11 +31,11 @@ const ButtonStub = {
 }
 
 const stubs = {
-	NcModal: {
-		name: 'NcModal',
-		props: ['name'],
-		emits: ['close'],
-		template: '<div class="nc-modal-stub" :data-name="name"><slot /></div>',
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'size'],
+		emits: ['closing', 'update:open'],
+		template: '<div class="cn-dialog-stub" :data-name="name"><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>',
 	},
 	NcButton: ButtonStub,
 	NcTextField: true,
@@ -103,7 +103,7 @@ describe('TemplateEditorModal', () => {
 		})
 		expect(wrapper.vm.isEdit).toBe(true)
 		expect(wrapper.find('h2').text()).toBe('Edit template')
-		expect(wrapper.find('.nc-modal-stub').attributes('data-name')).toBe('Edit template')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit template')
 	})
 
 	it('falls back to add-only for an unknown permission level', () => {
@@ -207,7 +207,26 @@ describe('TemplateEditorModal', () => {
 			isDefault: true,
 		})
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
+		expect(wrapper.emitted('close')).toHaveLength(1)
+	})
+
+	it('runs in the dialog shell: one title, Cancel then Save in the footer, the testid on the dialog (REVIEW-LAUNCHPAD 37)', () => {
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		expect(shell.attributes('data-testid')).toBe('admin-template-editor')
+		expect(wrapper.findAll('h2')).toHaveLength(1)
+		const footer = wrapper.find('.footer').findAll('button.btn')
+		expect(footer.map((b) => b.text())).toEqual(['Cancel', 'Save'])
+		expect(footer[0].attributes()).toHaveProperty('data-cn-dialog-cancel')
+	})
+
+	it('closes when the shell reports itself closed, not when it stays open', () => {
+		const wrapper = mountModal()
+		const shell = wrapper.findComponent({ name: 'CnDialog' })
+		shell.vm.$emit('update:open', true)
+		expect(wrapper.emitted('close')).toBeUndefined()
+		shell.vm.$emit('update:open', false)
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 

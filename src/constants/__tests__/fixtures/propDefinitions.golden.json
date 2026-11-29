@@ -62,12 +62,6 @@
 		"validator": false,
 		"default": false
 	},
-	"../../components/Announcements/NoticeBanner.vue | read": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
 	"../../components/ChoiceCards.vue | label": {
 		"type": "String",
 		"required": false,

@@ -266,7 +266,7 @@ class CspListenerTest extends TestCase {
 	 */
 	public function testFrameAndImageListsStaySeparate(): void {
 		$this->iframeService->method('getAllowedHosts')->willReturn(['status.example.com']);
-		$this->imageHosts->method('getAllowedHosts')->willReturn(['images.example.com']);
+		$this->imageHosts->method('getPermittedHosts')->willReturn(['images.example.com']);
 		$captured = [];
 
 		$this->listener->handle(event: $this->makeEvent(captured: $captured));

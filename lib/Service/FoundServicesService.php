@@ -33,11 +33,13 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Exception\BlockedSiteException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -106,16 +108,18 @@ class FoundServicesService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig     $appConfig     Stores the list and the found times.
-	 * @param IClientService $clientService Asks each address.
-	 * @param ICacheFactory  $cacheFactory  Keeps the answers for five minutes.
-	 * @param ITimeFactory   $timeFactory   The clock.
+	 * @param IAppConfig      $appConfig     Stores the list and the found times.
+	 * @param IClientService  $clientService Asks each address.
+	 * @param ICacheFactory   $cacheFactory  Keeps the answers for five minutes.
+	 * @param ITimeFactory    $timeFactory   The clock.
+	 * @param LoggerInterface $logger        Logs a refused address.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IClientService $clientService,
 		private readonly ICacheFactory $cacheFactory,
 		private readonly ITimeFactory $timeFactory,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -333,21 +337,17 @@ class FoundServicesService {
 
 		$state = 'not_responding';
 		try {
-			$response = $this->clientService->newClient()->get(
-				uri: $url,
-				options: [
-					'connect_timeout' => self::CONNECT_TIMEOUT,
-					'timeout'         => self::REQUEST_TIMEOUT,
-					'http_errors'     => false,
-					'allow_redirects' => false,
-					// The administrator listed this address on purpose; services on
-					// the server itself (localhost:3000) must be reachable.
-					'nextcloud'       => ['allow_local_address' => true],
-				]
-			);
+			$response = (new NoRedirectGet(
+				connectTimeout: self::CONNECT_TIMEOUT,
+				timeout: self::REQUEST_TIMEOUT,
+				guard: new EgressGuard(),
+				reachPrivate: $this->isListed(url: $url)
+			))->send(client: $this->clientService->newClient(), url: $url);
 			if ((int)$response->getStatusCode() < 500) {
 				$state = 'running';
 			}
+		} catch (BlockedSiteException $blocked) {
+			$this->logger->info(message: $blocked->getMessage());
 		} catch (Throwable) {
 			$state = 'not_responding';
 		}
@@ -355,6 +355,19 @@ class FoundServicesService {
 		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
 		return $state;
 	}//end stateOf()
+
+	/**
+	 * Whether an address is on the administrator's list. The egress guard
+	 * exempts exactly those addresses (REQ-ASET-022): the administrator named
+	 * them, so services on the server itself stay reachable.
+	 *
+	 * @param string $url A normalised address.
+	 *
+	 * @return bool
+	 */
+	private function isListed(string $url): bool {
+		return in_array(needle: $url, haystack: array_column(array: $this->getServices(), column_key: 'url'), strict: true);
+	}//end isListed()
 
 	/**
 	 * Read a JSON app config value as an array.

@@ -26,12 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCP\IAppConfig;
 
 /**
- * Reads and stores the external image host allow-list.
+ * Reads the hosts image widgets may load from.
  *
  * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
@@ -45,13 +44,6 @@ class ImageHostService {
 	public const CONFIG_KEY_ALLOWED_HOSTS = 'image_allowed_hosts';
 
 	/**
-	 * A bare hostname with an optional port: no scheme, path or wildcard.
-	 *
-	 * @var string
-	 */
-	private const HOST_PATTERN = '~^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::[0-9]{1,5})?$~i';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig Holds the allow-list.
@@ -62,20 +54,8 @@ class ImageHostService {
 	}//end __construct()
 
 	/**
-	 * The allow-listed hosts; empty when none are configured.
-	 *
-	 * @return string[]
-	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
-	 */
-	public function getAllowedHosts(): array {
-		return (new HostAllowList(appConfig: $this->appConfig, configKey: self::CONFIG_KEY_ALLOWED_HOSTS))->hosts();
-	}//end getAllowedHosts()
-
-	/**
 	 * The hosts images may load from: this list and the allowed websites
-	 * with purpose embed (REQ-ASET-021). The admin editor reads
-	 * {@see self::getAllowedHosts()}; the CSP reads this.
+	 * with purpose embed (REQ-ASET-021). The CSP reads this.
 	 *
 	 * @return string[]
 	 *
@@ -88,51 +68,4 @@ class ImageHostService {
 			purpose: AllowedSitesService::PURPOSE_EMBED
 		))->hosts();
 	}//end getPermittedHosts()
-
-	/**
-	 * Replace the allow-list. Every entry must be a bare hostname, optionally
-	 * with a port; entries are lower-cased, blanks dropped and duplicates merged.
-	 *
-	 * @param mixed $hosts The submitted list.
-	 *
-	 * @return string[] The stored list.
-	 *
-	 * @throws InvalidArgumentException When the list is not an array of hostnames.
-	 *
-	 * @spec openspec/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
-	 */
-	public function setAllowedHosts(mixed $hosts): array {
-		if (is_array(value: $hosts) === false) {
-			throw new InvalidArgumentException(message: 'The allowed image hosts must be a list of host names.');
-		}
-
-		$clean = [];
-		foreach ($hosts as $host) {
-			if (is_string(value: $host) === false) {
-				throw new InvalidArgumentException(message: 'The allowed image hosts must be a list of host names.');
-			}
-
-			$host = strtolower(string: trim(string: $host));
-			if ($host === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: self::HOST_PATTERN, subject: $host) !== 1) {
-				throw new InvalidArgumentException(
-					message: sprintf('"%s" is not a host name. Enter a host such as images.example.com, without https:// or a path.', $host)
-				);
-			}
-
-			$clean[] = $host;
-		}
-
-		$clean = array_values(array: array_unique(array: $clean));
-		$this->appConfig->setValueString(
-			app: Application::APP_ID,
-			key: self::CONFIG_KEY_ALLOWED_HOSTS,
-			value: json_encode(value: $clean, flags: JSON_THROW_ON_ERROR)
-		);
-
-		return $clean;
-	}//end setAllowedHosts()
 }//end class

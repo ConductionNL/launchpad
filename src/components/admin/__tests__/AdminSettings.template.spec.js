@@ -9,6 +9,7 @@
  * contents are rendered here rather than only read as source text.
  */
 
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -29,6 +30,7 @@ vi.mock('../../../services/api.js', () => ({
 	},
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
 const t = (_app, text) => text
 
@@ -204,46 +206,71 @@ describe('AdminSettings setup wizard banner', () => {
 describe('AdminSettings General controls', () => {
 	const savedPayload = () => api.updateAdminSettings.mock.calls.at(-1)[0]
 
-	it('saves the permission level and grid columns picked in the selects', async () => {
+	it('keeps a picked value until Save, then stores the card (board LpBeheerAlgemeen)', async () => {
 		const wrapper = await mountPage()
 		const [permission, columns] = wrapper.findAllComponents({ name: 'NcSelect' })
 
 		permission.vm.$emit('update:modelValue', { id: 'view_only', label: 'View only' })
-		await flushPromises()
-		expect(savedPayload().defaultPermLevel).toBe('view_only')
-
 		columns.vm.$emit('update:modelValue', 8)
 		await flushPromises()
-		expect(savedPayload().defaultGridCols).toBe(8)
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
+
+		await wrapper.find('[data-testid="admin-default-settings-save"]').trigger('click')
+		await flushPromises()
+		expect(savedPayload()).toMatchObject({ defaultPermLevel: 'view_only', defaultGridCols: 8 })
+		expect(savedPayload()).not.toHaveProperty('defaultAppEnabled')
+		expect(showSuccess).toHaveBeenCalled()
 	})
 
-	it('saves each switch under its own setting', async () => {
+	it('saves each switch under its own setting on Save', async () => {
 		const wrapper = await mountPage()
 		const [allowUser, allowMultiple] = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 
 		allowUser.vm.$emit('update:modelValue', true)
-		await flushPromises()
-		expect(savedPayload().allowUserDash).toBe(true)
-
 		allowMultiple.vm.$emit('update:modelValue', false)
 		await flushPromises()
-		expect(savedPayload().allowMultiDash).toBe(false)
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
 
+		await wrapper.vm.saveDefaults()
+		expect(savedPayload()).toMatchObject({ allowUserDash: true, allowMultiDash: false })
 		expect(savedPayload()).not.toHaveProperty('startPageWithoutNavigation')
 	})
 
-	it('clamps and saves each quota field', async () => {
+	it('clamps each quota field at once and stores it on Save', async () => {
 		const wrapper = await mountPage()
 		const [dashboards, widgets] = wrapper.findAllComponents({ name: 'NcTextField' })
 
 		dashboards.vm.$emit('update:modelValue', '25')
-		await flushPromises()
-		expect(savedPayload().maxDashboardsPerUser).toBe(25)
-
 		widgets.vm.$emit('update:modelValue', '99999')
 		await flushPromises()
-		expect(savedPayload().maxWidgetsPerDashboard).toBe(10000)
 		expect(wrapper.vm.settings.maxWidgetsPerDashboard).toBe(10000)
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
+
+		await wrapper.vm.saveDefaults()
+		expect(savedPayload()).toMatchObject({ maxDashboardsPerUser: 25, maxWidgetsPerDashboard: 10000 })
+	})
+
+	it('saves the default-app switch from its own card only', async () => {
+		const wrapper = await mountPage()
+		const card = wrapper.find('[data-section="Launchpad as default app"]')
+		expect(card.exists()).toBe(true)
+		card.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		await flushPromises()
+		expect(api.updateAdminSettings).not.toHaveBeenCalled()
+
+		await card.find('[data-testid="admin-default-app-save"]').trigger('click')
+		await flushPromises()
+		expect(savedPayload()).toEqual({ defaultAppEnabled: false })
+	})
+
+	it('says so when a card cannot be saved', async () => {
+		api.updateAdminSettings.mockRejectedValue(new Error('x'))
+		const wrapper = await mountPage()
+		await wrapper.vm.saveDefaults()
+		await wrapper.vm.saveDefaultApp()
+		expect(showError).toHaveBeenCalledTimes(2)
+		expect(wrapper.vm.savingDefaults).toBe(false)
+		expect(wrapper.vm.savingDefaultApp).toBe(false)
 	})
 })
 

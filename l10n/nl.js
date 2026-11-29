@@ -1,6 +1,12 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Apply to everyone, unless a role says otherwise." : "Gelden voor iedereen, tenzij een rol iets anders zegt.",
+    "Off: everyone works from the dashboards the administration prepares. Existing personal dashboards remain visible and editable." : "Uit: iedereen werkt vanuit de dashboards die beheer klaarzet. Bestaande persoonlijke dashboards blijven zichtbaar en bewerkbaar.",
+    "Launchpad as default app" : "Launchpad als standaardapp",
+    "Instead of the Nextcloud dashboard. The start page is Today, unless someone chose another start dashboard. A default app chosen by the administrator is kept." : "In plaats van het Nextcloud-dashboard. De startpagina is Vandaag, tenzij iemand een ander startdashboard koos. Een standaardapp die de beheerder koos, blijft staan.",
+    "Settings saved" : "Instellingen opgeslagen",
+    "The settings could not be saved" : "De instellingen konden niet worden opgeslagen",
     "Who may do what" : "Wie mag wat",
     "One grid for all actions on dashboards. Nextcloud administrators may always do everything." : "Eén raster voor alle acties op dashboards. Nextcloud-beheerders mogen altijd alles.",
     "Starting layout per role" : "Startindeling per rol",

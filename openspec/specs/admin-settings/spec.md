@@ -374,8 +374,11 @@ Admin settings MUST be persisted across server restarts and app updates.
 ### Requirement: Admin Settings UI (REQ-ASET-008)
 
 The admin settings MUST be the Launchpad entry of Nextcloud's administration settings, `/settings/admin/launchpad`,
-rendered by Nextcloud's settings framework (REQ-ADM-036). The form MUST save each change as soon as it is made; it has
-no Save button.
+rendered by Nextcloud's settings framework (REQ-ADM-036). The General tab follows board LpBeheerAlgemeen (decision 28 Nov
+2026): its settings are cards, each with its own Save button at its foot, and a change is stored only when that card's
+Save is pressed. "Launchpad as default app" is a card of its own. Hints sit under the fields they explain. The two
+specced settings the board does not draw (recording filter use, default grid columns) live in the "Default settings"
+card.
 
 #### Scenario: Admin settings page is registered
 
@@ -401,13 +404,17 @@ no Save button.
   - A dropdown for "Default permission level" (view_only, add_only, full)
   - A select for "Default grid columns" offering 6, 8 and 12
 - **AND** each setting MUST show its current value
-- **AND** the form MUST NOT show a Save button, since every change is saved at once
+- **AND** the "Default settings" card MUST end in a Save button
+- **AND** a separate "Launchpad as default app" card MUST hold the "Open LaunchPad after signing in" switch and its own
+  Save button
 
-#### Scenario: Each change is saved at once
+#### Scenario: A change is stored with its card's Save
 
 - **GIVEN** the admin opens the Launchpad admin settings
 - **WHEN** the admin switches "Allow user dashboards" off
-- **THEN** the page MUST send the change to PUT /api/admin/settings straight away, without a Save step
+- **THEN** the page MUST NOT send anything yet
+- **WHEN** the admin presses the "Default settings" card's Save
+- **THEN** the page MUST send that card's settings to PUT /api/admin/settings, without the default-app switch
 - **AND** GET /api/admin/settings MUST reflect the change
 
 ### Requirement: Settings Impact on Existing Data (REQ-ASET-009)

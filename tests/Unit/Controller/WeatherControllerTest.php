@@ -151,8 +151,8 @@ class WeatherControllerTest extends TestCase {
 
 		$response = $this->controller()->show(placementId: 7);
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['status' => 'error', 'error' => 'weather_unavailable'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['status' => 'error', 'error' => 'weather_unavailable'], actual: $response->getData());
 	}//end testNoReadingAnswersTheErrorShapeWith200()
 
 	/**
@@ -161,7 +161,7 @@ class WeatherControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherResolutionErrorSurfacesAs502(): void {
-		$this->loginAs('alice');
+		$this->loginAs(uid: 'alice');
 		$this->permissionService->method('canViewPlacement')->willReturn(true);
 		$this->weatherService->method('resolveForPlacement')->willReturn(
 			['error' => 'placement_not_found']
@@ -169,8 +169,8 @@ class WeatherControllerTest extends TestCase {
 
 		$response = $this->controller()->show(placementId: 7);
 
-		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
-		$this->assertSame('placement_not_found', $response->getData()['error']);
+		$this->assertSame(expected: Http::STATUS_BAD_GATEWAY, actual: $response->getStatus());
+		$this->assertSame(expected: 'placement_not_found', actual: $response->getData()['error']);
 	}//end testOtherResolutionErrorSurfacesAs502()
 
 	/**

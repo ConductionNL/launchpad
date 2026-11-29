@@ -65,8 +65,10 @@ test('the start page and the Add widget dialog log none of launchpad\'s own cons
 	const dashboard = (await created.json()).dashboard
 	try {
 		const seen = watch(page)
-		await page.goto('/index.php/apps/launchpad/start')
-		await page.waitForLoadState('networkidle')
+		await page.goto('/index.php/apps/launchpad/start', { waitUntil: 'domcontentloaded' })
+		await expect(page.locator('[data-testid="launchpad-more-menu-trigger"]')).toBeVisible({ timeout: 30_000 })
+		// Give the widgets' first requests time to answer (weather, E1).
+		await page.waitForTimeout(3_000)
 
 		// The Add widget dialog, on a dashboard of the admin's own.
 		await page.goto(`/index.php/apps/launchpad/${dashboard.slug}`)

@@ -238,7 +238,7 @@ async function openEditor(page: Page, title: string): Promise<Locator> {
 		.getByRole('button', { name: 'Tile menu' })
 		.click()
 	await page.getByRole('menuitem', { name: 'Edit tile' }).click()
-	const editor = page.getByRole('dialog', { name: 'Edit Tile' })
+	const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
 	await expect(editor).toBeVisible()
 	await expect(editor.getByLabel('Name', { exact: true })).toHaveValue(title)
 	return editor
@@ -328,7 +328,9 @@ test('the single sign-on editor offers a template and an app id, and no address 
 				)
 				.first(),
 		).toHaveValue('a1b2c3')
-		await expect(editor.getByLabel('URL', { exact: true })).toHaveCount(0)
+		// No address field named URL. Since #2580 the icon's type is a choice
+		// Icon / URL / File (REQ-TILE-040), so the radio named URL is not one.
+		await expect(editor.getByRole('textbox', { name: 'URL', exact: true })).toHaveCount(0)
 		await expect(
 			editor.locator(
 				'[data-testid="tile-remote-url"], [data-testid="tile-program-address"]',

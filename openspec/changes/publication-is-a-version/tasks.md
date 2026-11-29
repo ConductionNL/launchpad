@@ -24,10 +24,10 @@ feat/launchpad-publication-is-a-version) merge.
 - [ ] 6. Viewing an older version (REQ-VERSUI-006): `?version=` on the dashboard page, read-only render from the
       snapshot, 403 for a plain reader, 404 for a pruned number. Verify: PHPUnit on the guard, Vitest on the read-only
       state (no edit entry, no widget actions).
-- [ ] 7. `PublicationTab.vue` to `LpPublicatie`, `VersionsTab.vue` and `RestoreVersionDialog.vue` to `LpVersies` and
+- [x] 7. (local, launchpad#2703: built with Vitest per state; the live compare against the boards runs with task 10, once tasks 2-3 send the version fields) `PublicationTab.vue` to `LpPublicatie`, `VersionsTab.vue` and `RestoreVersionDialog.vue` to `LpVersies` and
       `LpVersieTerugzetten`; `DraftBar.vue` to `LpConcept` (four states); `VersionViewBar.vue` to `LpVersieBekijken`.
       Verify: Vitest per state; compdiff against the four boards.
-- [ ] 8. Strings in nl and en, then every shipped locale.
+- [x] 8. (local, launchpad#2703: 57 keys in nl, en and the 35 other shipped locales) Strings in nl and en, then every shipped locale.
 - [ ] 9. Template re-sync writes a draft on each copy and offers "Publish all copies" (REQ-RESYNC-001 amendment,
       admin-templates delta in the build change). Verify: PHPUnit on both paths.
 - [ ] 10. Playwright `tests/e2e/publication-is-a-version.spec.ts`: Save in edit mode leaves colleagues on the published
@@ -35,5 +35,5 @@ feat/launchpad-publication-is-a-version) merge.
       right sees the bar without buttons; Versions tab shows Published and Draft; View this version opens the page
       read-only with the bar, Restore makes a draft, Back returns; kiosk and public share show the published version
       only. Live on the reference stack before archive.
-- [ ] 11. Docs: docs/dashboards/publication.md (what a draft is, who sees what, scheduling, viewing and restoring a
+- [x] 11. (local: docs/dashboards/publication.md, boards listed in both screens.md) Docs: docs/dashboards/publication.md (what a draft is, who sees what, scheduling, viewing and restoring a
       version); screens.md of dashboards and dashboard-versioning list the new boards.

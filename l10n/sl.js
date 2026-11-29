@@ -2050,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Različica {number} od {total}",
     "This version could not be opened." : "Te različice ni bilo mogoče odpreti.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Različica {number} je obnovljena kot osnutek. Objavite osnutek, da ga bodo videli sodelavci.",
-    "read-only" : "samo za branje"
+    "read-only" : "samo za branje",
+    "Publish all copies" : "Objavi vse kopije",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik."
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

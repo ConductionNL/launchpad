@@ -5,13 +5,13 @@
 
 <template>
 	<fieldset class="section-heading-widget-form">
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="title"
 			:label="t('launchpad', 'Heading')"
 			:required="true"
 			data-testid="section-heading-form-title"
 			@update:modelValue="update({ title: String($event) })" />
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="description"
 			:label="t('launchpad', 'Explanation')"
 			:helperText="t('launchpad', 'One line under the heading. Leave empty for none.')"
@@ -21,8 +21,9 @@
 </template>
 
 <script>
+import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText, hasWidgetText, trimWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
-import { NcTextField } from '@nextcloud/vue'
 import { objectProp } from '../../../constants/propDefinitions.js'
 
 /**
@@ -34,7 +35,7 @@ import { objectProp } from '../../../constants/propDefinitions.js'
 export default {
 	name: 'SectionHeadingWidgetForm',
 
-	components: { NcTextField },
+	components: { CnTranslatableTextField },
 
 	props: {
 		/**
@@ -60,8 +61,8 @@ export default {
 	data() {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
-			title: String(initial.title || ''),
-			description: String(initial.description || ''),
+			title: asWidgetText(initial.title),
+			description: asWidgetText(initial.description),
 		}
 	},
 
@@ -77,7 +78,7 @@ export default {
 		 */
 		update(change) {
 			Object.assign(this, change)
-			this.$emit('update:content', { title: this.title.trim(), description: this.description.trim() })
+			this.$emit('update:content', { title: trimWidgetText(this.title), description: trimWidgetText(this.description) })
 		},
 
 		/**
@@ -87,7 +88,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
 		 */
 		validate() {
-			return this.title.trim() === '' ? [t('launchpad', 'Give the heading a title')] : []
+			return hasWidgetText(this.title) ? [] : [t('launchpad', 'Give the heading a title')]
 		},
 	},
 }

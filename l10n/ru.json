@@ -2055,6 +2055,8 @@
         "Version {number} of {total}": "Версия {number} из {total}",
         "This version could not be opened.": "Не удалось открыть эту версию.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Версия {number} восстановлена как черновик. Опубликуйте черновик, чтобы коллеги его увидели.",
-        "read-only": "только для чтения"
+        "read-only": "только для чтения",
+        "Publish all copies": "Опубликовать все копии",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Коллеги сразу видят обновление. Иначе каждая копия получает черновик, который публикует её владелец."
     }
 }

@@ -2723,7 +2723,9 @@ OC.L10N.register(
     "Pinned first" : "Angeheftete zuerst",
     "Leave out" : "Weglassen",
     "Most used apps after the pinned ones (0 shows all)" : "Meistgenutzte Apps nach den angehefteten (0 zeigt alle)",
-    "Show a search field above the apps" : "Suchfeld über den Apps anzeigen"
+    "Show a search field above the apps" : "Suchfeld über den Apps anzeigen",
+    "Publish all copies" : "Alle Kopien veröffentlichen",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleginnen und Kollegen sehen die Aktualisierung sofort. Sonst erhält jede Kopie einen Entwurf, den die Eigentümerin oder der Eigentümer veröffentlicht."
 },
 "nplurals=2; plural=(n != 1);"
 );

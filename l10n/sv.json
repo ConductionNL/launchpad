@@ -2052,6 +2052,8 @@
         "Version {number} of {total}": "Version {number} av {total}",
         "This version could not be opened.": "Den här versionen kunde inte öppnas.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} återställd som utkast. Publicera utkastet för att visa det för kollegor.",
-        "read-only": "skrivskyddad"
+        "read-only": "skrivskyddad",
+        "Publish all copies": "Publicera alla kopior",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kollegor ser uppdateringen direkt. Annars får varje kopia ett utkast som ägaren publicerar."
     }
 }

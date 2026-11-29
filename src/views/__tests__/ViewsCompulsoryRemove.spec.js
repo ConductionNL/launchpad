@@ -28,6 +28,7 @@ let showError
 function makeHost(placements, permissionLevel = 'add_only') {
 	const host = {
 		widgetPlacements: placements,
+		availableWidgets: [],
 		permissionLevel,
 	}
 	for (const [name, fn] of Object.entries(Views.methods)) {
@@ -36,6 +37,7 @@ function makeHost(placements, permissionLevel = 'add_only') {
 	// The store action is mapped into `methods`; the double goes on after
 	// the bind, as ViewsPersonalHide.spec.js does with `switchDashboard`.
 	host.removeWidgetFromDashboard = vi.fn().mockResolvedValue()
+	host.askRemoval = vi.fn().mockResolvedValue(true)
 	return host
 }
 
@@ -73,6 +75,20 @@ describe('Views removes a widget', () => {
 		await host.removeWidget(8)
 		expect(showError).not.toHaveBeenCalled()
 		expect(host.removeWidgetFromDashboard).toHaveBeenCalledWith(8)
+	})
+
+	it('asks first, names the widget, and keeps it when the answer is Cancel', async () => {
+		const host = makeHost([attention, cases])
+		host.askRemoval.mockResolvedValue(false)
+		expect(await host.removeWidget(8)).toBe(false)
+		expect(host.askRemoval).toHaveBeenCalledWith({ kind: 'widget', name: 'Mijn zaken', tiles: [] })
+		expect(host.removeWidgetFromDashboard).not.toHaveBeenCalled()
+	})
+
+	it('names a container and the tiles that go with it', () => {
+		const host = makeHost([])
+		const container = { id: 3, widgetId: 'container', content: { title: 'Werkapps', placements: [{ type: 'tile', content: { title: 'TOPdesk' } }, { type: 'link', content: { label: 'Intranet' } }] } }
+		expect(host.removalSubject(container)).toEqual({ kind: 'container', name: 'Werkapps', tiles: ['TOPdesk', 'Intranet'] })
 	})
 
 	it('lets a full-permission copy remove a compulsory widget', async () => {

@@ -155,4 +155,54 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $snapshot['translations']);
 		$this->assertSame(expected: [], actual: $snapshot['placements']);
 	}//end testNoStoreOrAFailingStoreGivesNoVariants()
+
+	/**
+	 * Restoring puts back every language the version holds; a version without
+	 * languages leaves the current ones (publication-is-a-version REQ-VERS-010).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
+	 */
+	public function testRestoringPutsBackEveryLanguage(): void {
+		$inserted = [];
+		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$translations->expects($this->once())->method('deleteByDashboardUuid')->with(dashboardUuid: 'intranet');
+		$translations->method('insert')->willReturnCallback(static function (DashboardTranslation $row) use (&$inserted): DashboardTranslation {
+			$inserted[] = [$row->getLanguageCode(), $row->getName(), $row->getIsPrimary()];
+			return $row;
+		});
+		$stores = new class(
+			versionMapper: $this->createMock(originalClassName: DashboardVersionMapper::class),
+			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+		) extends VersionStores {
+			/**
+			 * The store under test.
+			 *
+			 * @var DashboardTranslationMapper|null
+			 */
+			public ?DashboardTranslationMapper $store = null;
+
+			/**
+			 * The mapper the test hands in.
+			 *
+			 * @return DashboardTranslationMapper|null The mapper.
+			 */
+			protected function translationMapper(): ?DashboardTranslationMapper {
+				return $this->store;
+			}//end translationMapper()
+		};
+		$stores->store = $translations;
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('intranet');
+
+		$stores->restoreTranslations(dashboard: $dashboard, variants: []);
+		$stores->restoreTranslations(dashboard: $dashboard, variants: [
+			['language' => 'nl', 'name' => 'Intranet', 'isPrimary' => true],
+			['language' => 'en', 'name' => 'Intranet (old English)', 'isPrimary' => false],
+		]);
+
+		$this->assertSame([['nl', 'Intranet', 1], ['en', 'Intranet (old English)', 0]], $inserted);
+	}//end testRestoringPutsBackEveryLanguage()
 }//end class

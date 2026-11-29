@@ -2052,6 +2052,8 @@
         "Version {number} of {total}": "Έκδοση {number} από {total}",
         "This version could not be opened.": "Δεν ήταν δυνατό το άνοιγμα αυτής της έκδοσης.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Η έκδοση {number} επαναφέρθηκε ως πρόχειρη. Δημοσιεύστε την πρόχειρη έκδοση για να τη δείξετε στους συναδέλφους.",
-        "read-only": "μόνο για ανάγνωση"
+        "read-only": "μόνο για ανάγνωση",
+        "Publish all copies": "Δημοσίευση όλων των αντιγράφων",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Οι συνάδελφοι βλέπουν αμέσως την ενημέρωση. Διαφορετικά κάθε αντίγραφο παίρνει ένα πρόχειρο που δημοσιεύει ο κάτοχός του."
     }
 }

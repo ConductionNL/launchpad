@@ -17,6 +17,7 @@ import { pushedBy, shiftedDownBy } from '../utils/dropSpot.js'
 import { clonePlacements, DRAFT_FIELDS, draftChanges, draftRequestBody, draftRulesCount, newDraftId, withDraftRules } from '../utils/editDraft.js'
 import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
+import { setPrimaryLanguage } from '../utils/readerLanguage.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isTitlePlacement } from '../utils/titleWidget.js'
 
@@ -212,7 +213,23 @@ function activeDashboardOf(data) {
 		isOwner: data.isOwner ?? true,
 		sharedBy: data.sharedBy ?? null,
 		hasVariants: data.hasVariants === true,
+		languages: dashboardLanguagesOf(data),
 	}
+}
+
+/**
+ * The languages of a dashboard response, remembered as the reader's
+ * primary so widget texts fall back to it (REQ-WTL-002, REQ-WTL-003).
+ *
+ * @param {object} data A dashboard response body.
+ * @return {{primary: string, available: string[]}} The languages.
+ * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+ */
+function dashboardLanguagesOf(data) {
+	const primary = typeof data?.languages?.primaryLanguage === 'string' ? data.languages.primaryLanguage : ''
+	const available = Array.isArray(data?.languages?.availableLanguages) ? data.languages.availableLanguages : []
+	setPrimaryLanguage(primary)
+	return { primary, available }
 }
 
 /**
@@ -1030,6 +1047,7 @@ export const useDashboardStore = defineStore('dashboard', {
 					isOwner: response.data.isOwner,
 					sharedBy: response.data.sharedBy,
 					hasVariants: response.data.hasVariants === true,
+					languages: dashboardLanguagesOf(response.data),
 				}
 				this.widgetPlacements = response.data.placements || []
 				this.permissionLevel = response.data.permissionLevel || 'full'

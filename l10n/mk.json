@@ -2052,6 +2052,8 @@
         "Version {number} of {total}": "Верзија {number} од {total}",
         "This version could not be opened.": "Оваа верзија не можеше да се отвори.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Верзијата {number} е вратена како нацрт. Објавете го нацртот за да го видат колегите.",
-        "read-only": "само за читање"
+        "read-only": "само за читање",
+        "Publish all copies": "Објави ги сите копии",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Колегите веднаш го гледаат ажурирањето. Инаку секоја копија добива нацрт што го објавува нејзиниот сопственик."
     }
 }

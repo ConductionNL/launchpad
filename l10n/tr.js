@@ -2050,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Sürüm {number} / {total}",
     "This version could not be opened." : "Bu sürüm açılamadı.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Sürüm {number} taslak olarak geri yüklendi. Meslektaşlarınıza göstermek için taslağı yayımlayın.",
-    "read-only" : "salt okunur"
+    "read-only" : "salt okunur",
+    "Publish all copies" : "Tüm kopyaları yayımla",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Meslektaşlar güncellemeyi hemen görür. Aksi halde her kopya, sahibinin yayımlayacağı bir taslak alır."
 },
 "nplurals=2; plural=(n != 1);"
 );

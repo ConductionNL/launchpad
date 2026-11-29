@@ -68,13 +68,13 @@ describe('WidgetRenderer dispatch computeds', () => {
 
 	it('gives a registry renderer its content with the dashboard period on a dated source (REQ-DPD-002)', () => {
 		const content = { label: 'Zaken', source: { register: 'zaken', schema: 'zaak', periodField: 'startDate' } }
-		const dated = computed.periodContent.call({ normalizedContent: content, dashboardPeriod: ref('year') })
+		const dated = computed.periodContent.call({ readerContent: content, dashboardPeriod: ref('year') })
 		expect(Object.keys(dated.source.filter)).toEqual(['startDate[gte]', 'startDate[lte]'])
 		expect(dated.source.filter['startDate[gte]']).toBe(`${new Date().getFullYear()}-01-01`)
 
-		expect(computed.periodContent.call({ normalizedContent: content, dashboardPeriod: null })).toBe(content)
+		expect(computed.periodContent.call({ readerContent: content, dashboardPeriod: null })).toBe(content)
 		const embed = { url: 'https://app.powerbi.com/x' }
-		expect(computed.periodContent.call({ normalizedContent: embed, dashboardPeriod: ref('quarter') })).toBe(embed)
+		expect(computed.periodContent.call({ readerContent: embed, dashboardPeriod: ref('quarter') })).toBe(embed)
 	})
 
 	it('finds a registry renderer only for a known, non-empty string widget id', () => {

@@ -383,8 +383,8 @@ class DashboardVersionServiceTest extends TestCase {
 		// Latest is 5, target is 2 → not idempotent path.
 		$this->versionMapper->method('findMaxVersionNumber')->willReturn(5);
 
-		// Pre-restore snapshot insert MUST fire exactly once.
-		$this->versionMapper->expects($this->once())
+		// The pre-restore snapshot and the restored draft (publication-is-a-version).
+		$this->versionMapper->expects($this->exactly(count: 2))
 			->method('insert')
 			->willReturnArgument(0);
 		$this->versionMapper->method('pruneOldVersions');
@@ -612,7 +612,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->versionMapper->method('findByDashboardAndVersion')->willReturn($target);
 		$this->versionMapper->method('findMaxVersionNumber')->willReturn(6);
 		$this->placementMapper->method('findByDashboardId')->willReturn([$current]);
-		$this->versionMapper->expects($this->once())->method('insert')->willReturnArgument(0);
+		$this->versionMapper->expects($this->exactly(count: 2))->method('insert')->willReturnArgument(0);
 		$this->dashboardMapper->expects($this->once())->method('update');
 		$this->placementMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
@@ -747,7 +747,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->service->createExplicitSnapshot(dashboard: $dashboard, requestingUser: 'alice', note: 'before launch');
 		$this->service->restoreVersion(dashboard: $dashboard, versionNumber: 1, restoringUser: 'alice');
 
-		$this->assertSame([['before launch', 'alice'], ['pre-restore', 'alice']], $notes);
+		$this->assertSame([['before launch', 'alice'], ['pre-restore', 'alice'], ['Restored version 1', 'alice']], $notes);
 	}//end testExplicitAndPreRestoreSnapshotsCarryTheirNotes()
 
 	/**
@@ -1077,4 +1077,80 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->expectException(exception: \RuntimeException::class);
 		$this->serviceWithDb(db: $db)->saveWithVersion(dashboardId: 7, createdBy: 'alice', save: static fn (): Dashboard => $dashboard);
 	}//end testAFailingVersionWriteRollsTheSaveBack()
+
+	/**
+	 * publication-is-a-version REQ-VERSUI-003: when the newest version is the
+	 * working copy no pre-restore copy is written; the restore writes one
+	 * draft noted "Restored version n" and puts back the columns, look and
+	 * languages the version holds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+	 */
+	public function testRestoreMakesOneDraftWithTheVersionsLook(): void {
+		$dashboard = $this->makeDashboard();
+		$notes     = [];
+		$newest = new DashboardVersion();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$newest->setDashboardUuid('d-uuid-1');
+		$newest->setVersionNumber(15);
+		$newest->setSnapshotJson(json_encode(['placements' => []]));
+		$target = new DashboardVersion();
+		$target->setDashboardUuid('d-uuid-1');
+		$target->setVersionNumber(12);
+		$target->setSnapshotJson(json_encode([
+			'dashboard'  => ['gridColumns' => 8, 'themeAccent' => '#123456', 'name' => 'Intranet (12)', 'uuid' => 'other'],
+			'placements' => [],
+		]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->versionMapper->method('findByDashboardAndVersion')->willReturn($target);
+		$this->versionMapper->method('findLatestByDashboard')->willReturn([$newest]);
+		$this->versionMapper->method('findMaxVersionNumber')->willReturn(15);
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->versionMapper->method('insert')->willReturnCallback(
+			static function (DashboardVersion $v) use (&$notes): DashboardVersion {
+				$notes[] = $v->getNote();
+				return $v;
+			}
+		);
+
+		$this->service->restoreVersion(dashboard: $dashboard, versionNumber: 12, restoringUser: 'alice');
+
+		$this->assertSame(['Restored version 12'], $notes);
+		$this->assertSame(8, $dashboard->getGridColumns());
+		$this->assertSame('#123456', $dashboard->getThemeAccent());
+		$this->assertSame('Intranet (12)', $dashboard->getName());
+		$this->assertSame('d-uuid-1', $dashboard->getUuid());
+	}//end testRestoreMakesOneDraftWithTheVersionsLook()
+
+	/**
+	 * publication-is-a-version REQ-VERSUI-001: the list marks the published,
+	 * scheduled and draft version; older ones are history.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+	 */
+	public function testTheListNamesEachVersionsState(): void {
+		$dashboard = $this->makeDashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setPublishedVersionId(14);
+		$rows = [];
+		foreach ([16, 15, 14, 13] as $number) {
+			$row = new DashboardVersion();
+			$row->setId($number);
+			$row->setVersionNumber($number);
+			$rows[] = $row;
+		}
+
+		$this->versionMapper->method('findLatestByDashboard')->willReturn($rows);
+		$states = static fn (array $list): array => array_column($list['versions'], 'state');
+
+		$this->assertSame(['draft', 'history', 'published', 'history'], $states($this->service->listVersions(dashboard: $dashboard, requestingUser: 'alice')));
+
+		$dashboard->setScheduledVersionId(16);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->assertSame(['scheduled', 'history', 'published', 'history'], $states($this->service->listVersions(dashboard: $dashboard, requestingUser: 'alice')));
+	}//end testTheListNamesEachVersionsState()
 }//end class

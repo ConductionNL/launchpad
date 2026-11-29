@@ -38,7 +38,9 @@ function lastEmitted(wrapper) {
 }
 
 function textField(wrapper, label) {
-	return wrapper.findAllComponents(NcTextField).find((field) => field.props('label') === label)
+	// The texts a reader sees are translatable fields (REQ-WTL-008); the rest are plain text fields.
+	return [...wrapper.findAllComponents(NcTextField), ...wrapper.findAllComponents({ name: 'CnTranslatableTextField' })]
+		.find((field) => field.props('label') === label)
 }
 
 function select(wrapper, label) {

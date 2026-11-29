@@ -2052,6 +2052,8 @@
         "Version {number} of {total}": "Version {number} af {total}",
         "This version could not be opened.": "Denne version kunne ikke åbnes.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} gendannet som udkast. Udgiv udkastet for at vise det til kolleger.",
-        "read-only": "skrivebeskyttet"
+        "read-only": "skrivebeskyttet",
+        "Publish all copies": "Udgiv alle kopier",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolleger ser opdateringen med det samme. Ellers får hver kopi et udkast, som ejeren udgiver."
     }
 }

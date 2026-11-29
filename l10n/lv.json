@@ -2055,6 +2055,8 @@
         "Version {number} of {total}": "Versija {number} no {total}",
         "This version could not be opened.": "Šo versiju neizdevās atvērt.",
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versija {number} atjaunota kā melnraksts. Publicējiet melnrakstu, lai kolēģi to redzētu.",
-        "read-only": "tikai lasīšanai"
+        "read-only": "tikai lasīšanai",
+        "Publish all copies": "Publicēt visas kopijas",
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolēģi atjauninājumu redz uzreiz. Citādi katra kopija saņem melnrakstu, ko publicē tās īpašnieks."
     }
 }

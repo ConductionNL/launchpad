@@ -2050,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versio {number} / {total}",
     "This version could not be opened." : "Tätä versiota ei voitu avata.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versio {number} palautettiin luonnoksena. Julkaise luonnos, jotta kollegat näkevät sen.",
-    "read-only" : "vain luku"
+    "read-only" : "vain luku",
+    "Publish all copies" : "Julkaise kaikki kopiot",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee."
 },
 "nplurals=2; plural=(n != 1);"
 );

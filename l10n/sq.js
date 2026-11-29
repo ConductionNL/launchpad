@@ -2050,7 +2050,9 @@ OC.L10N.register(
     "Version {number} of {total}" : "Versioni {number} nga {total}",
     "This version could not be opened." : "Ky version nuk u hap dot.",
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versioni {number} u rikthye si draft. Publiko draftin që ta shohin kolegët.",
-    "read-only" : "vetëm për lexim"
+    "read-only" : "vetëm për lexim",
+    "Publish all copies" : "Publiko të gjitha kopjet",
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegët e shohin përditësimin menjëherë. Përndryshe çdo kopje merr një draft që e publikon pronari i saj."
 },
 "nplurals=2; plural=(n != 1);"
 );

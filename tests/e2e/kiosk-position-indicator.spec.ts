@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Where the kiosk playlist is (REQ-KIOSKUI-003 as kiosk-looks-like-the-dashboard
- * changed it, board LpKiosk): a two-dashboard playlist shows two dots in the
- * bottom right corner, the first one current, then the second once the first
- * dwell time is over; no position text and no countdown anywhere; a playlist
- * of one dashboard shows no dots.
+ * reduced it): a two-dashboard playlist shows two quiet dots, the first one
+ * current, then the second once the first dwell time is over; no position text
+ * and no countdown. A playlist of one dashboard shows no dots.
  *
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
@@ -96,42 +95,41 @@ test.afterAll(async () => {
 })
 
 /**
- * Which dot is current (0-based), or -1 when none is.
+ * Which dot is current, as a list of booleans.
  *
  * @param page The screen.
- * @return The index of the current dot.
+ * @return One entry per dot, true for the current one.
  */
-async function currentDot(page: Page): Promise<number> {
-	return page.getByTestId('kiosk-dot').evaluateAll((dots) =>
-		dots.findIndex((dot) => dot.classList.contains('kiosk-player__dot--current')),
-	)
+async function currentDots(page: Page): Promise<boolean[]> {
+	return page
+		.getByTestId('kiosk-dot')
+		.evaluateAll((dots) => dots.map((d) => d.classList.contains('kiosk-player__dot--current')))
 }
 
 // @e2e dashboard-kiosk-mode::the-canteen-screen
-test('a two-dashboard playlist shows two dots, the current one moving on, and no text', async ({ browser }) => {
+test('a two-dashboard playlist shows two dots and no position text', async ({ browser }) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
 		await page.goto(`${APP}/kiosk/${twoToken}`)
 		const dots = page.getByTestId('kiosk-dots')
 		await expect(page.getByTestId('kiosk-dot')).toHaveCount(2, { timeout: 30_000 })
-		await expect.poll(() => currentDot(page)).toBe(0)
 		await expect(dots).toHaveAttribute('aria-hidden', 'true')
+		expect(await currentDots(page)).toEqual([true, false])
 
-		// No words: the position line and its countdown are gone.
-		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
+		// No words and no countdown: the screen says nothing about the position.
 		await expect(dots).toHaveText('')
-		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/\b1 (van|of) 2\b/)
-		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/(volgende over|next in) \d+ s/)
+		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
+		await expect(page.getByTestId('kiosk-dashboard')).not.toContainText(/(van|of) 2|volgende over|next in/)
 
-		// In the bottom right corner of the screen, and not a control.
+		// In the bottom right corner of the screen, and never focusable.
 		const box = (await dots.boundingBox())!
 		const viewport = page.viewportSize()!
 		expect(box.x + box.width / 2, 'right half').toBeGreaterThan(viewport.width / 2)
 		expect(box.y + box.height / 2, 'bottom half').toBeGreaterThan(viewport.height / 2)
 		expect(await dots.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(-1)
 
-		await expect.poll(() => currentDot(page), { timeout: (DWELL + 10) * 1000 }).toBe(1)
+		await expect.poll(() => currentDots(page), { timeout: (DWELL + 10) * 1000 }).toEqual([false, true])
 		await expect(page.getByTestId('kiosk-announcement')).toContainText('Tweede')
 	} finally {
 		await context.close()
@@ -142,11 +140,10 @@ test('a two-dashboard playlist shows two dots, the current one moving on, and no
 //
 // Absent dots alone prove nothing: a playlist that never loaded shows none
 // either. The test therefore (1) shows on the same build that the dots render
-// for two dashboards, so the selector is live; (2) requires the dashboard's
-// own header to name the one dashboard, so its entry IS current; and (3)
-// waits out a dwell time, so dots that appear on the first rotation are
-// caught too.
-test('a playlist of one dashboard shows no dots and no position text', async ({ browser }) => {
+// for two dashboards, so the selector is live; (2) requires the page header to
+// name the one dashboard, so its entry IS current; and (3) waits out a dwell
+// time, so dots that appear on the first rotation are caught too.
+test('a playlist of one dashboard shows no dots', async ({ browser }) => {
 	const context = await browser.newContext({ storageState: LOGGED_OUT })
 	const page = await context.newPage()
 	try {
@@ -161,7 +158,6 @@ test('a playlist of one dashboard shows no dots and no position text', async ({ 
 		await page.waitForTimeout((DWELL + 2) * 1000)
 		await expect(title).toHaveText(`E2E Positie Eerste ${STAMP}`)
 		await expect(page.getByTestId('kiosk-dots')).toHaveCount(0)
-		await expect(page.getByTestId('kiosk-position')).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

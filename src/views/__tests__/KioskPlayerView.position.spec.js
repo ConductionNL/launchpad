@@ -2,11 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * KioskPlayerView: the dot indicator on a playlist of more than one
- * dashboard, with no position text and no countdown, and the polite
- * announcement when it moves on (dashboard-kiosk-mode REQ-KIOSKUI-003,
- * board LpKiosk as redrawn in design-system#1226).
+ * KioskPlayerView: the screen is the dashboard page without a bar of its own
+ * (REQ-KIOSK-001): no band, clock or position text, only the dashboard's own
+ * page header and grid; a playlist of more than one dashboard shows quiet
+ * dots and politely announces each change (REQ-KIOSKUI-003, board LpKiosk).
  *
+ * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
  * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-the-kiosk-screen-shows-where-the-playlist-is-req-kioskui-003
  */
 
@@ -17,11 +18,10 @@ import KioskPlayerView from '../KioskPlayerView.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/l10n', () => ({
-	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`)),
-	t: (_app, text) => text,
-	getCanonicalLocale: () => 'en-US',
-}))
+vi.mock('@nextcloud/l10n', () => {
+	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
+	return { translate, t: translate, getCanonicalLocale: () => 'en-US' }
+})
 
 const PLAYLIST_URL = '/index.php/apps/launchpad/kiosk/tok'
 
@@ -45,7 +45,12 @@ function serve(entries) {
 function mountPlayer() {
 	return mount(KioskPlayerView, {
 		props: { token: 'tok' },
-		global: { stubs: { PublicDashboardGrid: { template: '<div class="grid" />' } } },
+		global: {
+			stubs: {
+				PublicDashboardGrid: { props: { screen: Boolean }, template: '<div class="grid" :data-screen="String(screen)" />' },
+				DashboardPageHeader: { props: ['dashboard'], template: '<header class="page-header"><h1>{{ dashboard.name }}</h1></header>' },
+			},
+		},
 	})
 }
 
@@ -61,38 +66,49 @@ afterEach(() => {
 })
 
 /**
- * Which dot is current, and how many there are.
+ * The dots of the indicator, true for the current one.
  *
  * @param {object} wrapper The mounted player.
- * @return {{count: number, current: number}}
+ * @return {Array<boolean>}
  */
 function dots(wrapper) {
-	const all = wrapper.findAll('[data-testid="kiosk-dot"]')
-	return { count: all.length, current: all.findIndex((d) => d.classes('kiosk-player__dot--current')) }
+	return wrapper.findAll('[data-testid="kiosk-dot"]').map((d) => d.classes().includes('kiosk-player__dot--current'))
 }
 
-describe('KioskPlayerView dot indicator (REQ-KIOSKUI-003)', () => {
-	it('shows four dots with the second one current while the second dashboard plays', async () => {
+describe('KioskPlayerView is the dashboard page (REQ-KIOSK-001)', () => {
+	it('renders the dashboard page header and the grid in screen mode, and no bar of its own', async () => {
 		serve(CANTEEN)
 		const wrapper = mountPlayer()
 		await flushPromises()
-		expect(dots(wrapper)).toEqual({ count: 4, current: 0 })
-
-		await vi.advanceTimersByTimeAsync(30_000)
-		expect(wrapper.text()).toContain('Kantine')
-		expect(dots(wrapper)).toEqual({ count: 4, current: 1 })
+		expect(wrapper.find('.page-header h1').text()).toBe('Nieuws')
+		expect(wrapper.find('.grid').attributes('data-screen')).toBe('true')
+		expect(wrapper.find('.kiosk-player__band').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="kiosk-clock"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="kiosk-position"]').exists()).toBe(false)
+		expect(wrapper.text()).not.toMatch(/next in|of 4/)
 		wrapper.unmount()
 	})
 
-	it('says nothing in words: no position text and no countdown', async () => {
+	it('leaves the page header out when a greeting row on the page ground takes its place', async () => {
+		serve([{ ...entry('a', 'Vandaag'), placements: [{ id: 1, widgetId: 'header', content: { ground: true } }] }])
+		const wrapper = mountPlayer()
+		await flushPromises()
+		expect(wrapper.find('.page-header').exists()).toBe(false)
+		expect(wrapper.find('.grid').exists()).toBe(true)
+		wrapper.unmount()
+	})
+})
+
+describe('KioskPlayerView dots (REQ-KIOSKUI-003)', () => {
+	it('shows four dots with the second darker while the second of four shows', async () => {
 		serve(CANTEEN)
 		const wrapper = mountPlayer()
 		await flushPromises()
-		await vi.advanceTimersByTimeAsync(12_000)
-		expect(wrapper.find('[data-testid="kiosk-position"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="kiosk-dots"]').text()).toBe('')
-		expect(wrapper.text()).not.toMatch(/\d+ of \d+/)
-		expect(wrapper.text()).not.toMatch(/next in/)
+		expect(dots(wrapper)).toEqual([true, false, false, false])
+
+		await vi.advanceTimersByTimeAsync(30_000)
+		expect(wrapper.find('.page-header h1').text()).toBe('Kantine')
+		expect(dots(wrapper)).toEqual([false, true, false, false])
 		wrapper.unmount()
 	})
 
@@ -105,14 +121,15 @@ describe('KioskPlayerView dot indicator (REQ-KIOSKUI-003)', () => {
 		wrapper.unmount()
 	})
 
-	it('is hidden from screen readers and not a control', async () => {
+	it('is hidden from screen readers and holds no text or control', async () => {
 		serve(CANTEEN)
 		const wrapper = mountPlayer()
 		await flushPromises()
 		const indicator = wrapper.find('[data-testid="kiosk-dots"]')
 		expect(indicator.attributes('aria-hidden')).toBe('true')
 		expect(indicator.attributes('tabindex')).toBeUndefined()
-		expect(indicator.find('button, a, [tabindex]').exists()).toBe(false)
+		expect(indicator.text()).toBe('')
+		expect(indicator.findAll('button, a, [tabindex]')).toHaveLength(0)
 		wrapper.unmount()
 	})
 
@@ -156,17 +173,6 @@ describe('KioskPlayerView dot indicator (REQ-KIOSKUI-003)', () => {
 		const note = wrapper.find('[data-testid="kiosk-reconnecting"]')
 		expect(note.exists()).toBe(true)
 		expect(note.classes()).toContain('kiosk-player__reconnect--above')
-		wrapper.unmount()
-	})
-})
-
-describe('KioskPlayerView timers', () => {
-	it('runs no countdown clock at all', async () => {
-		serve(CANTEEN)
-		const wrapper = mountPlayer()
-		await flushPromises()
-		expect(wrapper.vm.tickTimer).toBeUndefined()
-		expect(wrapper.vm.clockTimer).toBeUndefined()
 		wrapper.unmount()
 	})
 })

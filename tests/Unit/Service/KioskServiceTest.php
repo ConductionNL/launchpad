@@ -35,7 +35,6 @@ use OCA\LaunchPad\Exception\PlaylistNotFoundException;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareService;
-use OCA\LaunchPad\Service\WidgetService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
@@ -505,90 +504,6 @@ class KioskServiceTest extends TestCase {
 
 		$this->assertCount(1, $result['entries'][0]['placements']);
 		$this->assertSame('text', $result['entries'][0]['placements'][0]['widgetId']);
-	}
-
-	/**
-	 * A card on a screen is headed as on the dashboard page: each placement
-	 * carries its widget type's catalogue name; a type the catalogue does
-	 * not know gets none (REQ-KIOSK-001, REQ-KIOSK-009).
-	 *
-	 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
-	 *
-	 * @return void
-	 */
-	public function testRenderPlaylistNamesEachPlacementFromTheWidgetCatalogue(): void {
-		$playlist = new KioskPlaylist();
-		$playlist->setToken('tok');
-		$playlist->setName('Lobby');
-		$playlist->setEntries((string)json_encode([['dashboardUuid' => 'nieuws', 'dwellSeconds' => 30]]));
-		$this->playlistMapper->method('findByToken')->willReturn($playlist);
-		$dashboard = $this->dashboard(owner: 'alice');
-		$dashboard->setId(42);
-		$this->dashMapper->method('findByUuid')->willReturn($dashboard);
-		$activity = new WidgetPlacement();
-		$activity->setWidgetId('activity');
-		$custom = new WidgetPlacement();
-		$custom->setWidgetId('text');
-		$this->placementMapper->method('findByDashboardId')->willReturn([$activity, $custom]);
-
-		$widgets = $this->createMock(originalClassName: WidgetService::class);
-		$widgets->method('getWidgetCatalogue')->willReturn([
-			['id' => 'activity', 'title' => 'Recent activity'],
-			['id' => 'files', 'title' => 'Files'],
-		]);
-		$service = new KioskService(
-			stores: new KioskStores(
-				playlistMapper: $this->playlistMapper,
-				dashMapper: $this->dashMapper,
-				shareService: $this->shareService,
-				placementMapper: $this->placementMapper
-			),
-			groupManager: $this->groupManager,
-			secureRandom: $this->secureRandom,
-			logger: $this->logger,
-			widgets: $widgets
-		);
-
-		$placements = $service->renderPlaylist(token: 'tok')['entries'][0]['placements'];
-		$this->assertSame(expected: 'Recent activity', actual: $placements[0]['catalogueTitle']);
-		$this->assertArrayNotHasKey(key: 'catalogueTitle', array: $placements[1]);
-	}
-
-	/**
-	 * Without a readable catalogue the placements come back as they are.
-	 *
-	 * @return void
-	 */
-	public function testRenderPlaylistWithoutACatalogueLeavesThePlacementsAlone(): void {
-		$playlist = new KioskPlaylist();
-		$playlist->setToken('tok');
-		$playlist->setName('Lobby');
-		$playlist->setEntries((string)json_encode([['dashboardUuid' => 'nieuws', 'dwellSeconds' => 30]]));
-		$this->playlistMapper->method('findByToken')->willReturn($playlist);
-		$dashboard = $this->dashboard(owner: 'alice');
-		$dashboard->setId(42);
-		$this->dashMapper->method('findByUuid')->willReturn($dashboard);
-		$placement = new WidgetPlacement();
-		$placement->setWidgetId('activity');
-		$this->placementMapper->method('findByDashboardId')->willReturn([$placement]);
-
-		$widgets = $this->createMock(originalClassName: WidgetService::class);
-		$widgets->method('getWidgetCatalogue')->willReturn(null);
-		$service = new KioskService(
-			stores: new KioskStores(
-				playlistMapper: $this->playlistMapper,
-				dashMapper: $this->dashMapper,
-				shareService: $this->shareService,
-				placementMapper: $this->placementMapper
-			),
-			groupManager: $this->groupManager,
-			secureRandom: $this->secureRandom,
-			logger: $this->logger,
-			widgets: $widgets
-		);
-
-		$placements = $service->renderPlaylist(token: 'tok')['entries'][0]['placements'];
-		$this->assertArrayNotHasKey(key: 'catalogueTitle', array: $placements[0]);
 	}
 
 	/**

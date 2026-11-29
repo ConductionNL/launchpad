@@ -166,7 +166,8 @@ class WeatherServiceBranchesTest extends TestCase {
 	}//end weatherStatus()
 
 	/**
-	 * A weather_status double with the given forecast and location.
+	 * A weather_status double with the given forecast and location; the
+	 * location has coordinates unless `$location` overrides them.
 	 *
 	 * @param mixed $forecast The forecast answer.
 	 * @param array $location The location answer.
@@ -174,6 +175,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	 * @return object
 	 */
 	private function forecastService(mixed $forecast, array $location): object {
+		$location = array_merge(['lat' => '52.09', 'lon' => '5.12'], $location);
 		return new class($forecast, $location) {
 			public function __construct(
 				private mixed $forecast,
@@ -202,17 +204,17 @@ class WeatherServiceBranchesTest extends TestCase {
 		return [['data' => $data]];
 	}//end timeseries()
 
-	public function testWeatherStatusDisabledGivesUnavailable(): void {
+	public function testWeatherStatusDisabledIsNotConfigured(): void {
 		$this->placementWith([]);
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
 		$this->container->expects($this->never())->method('has');
 
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
-		$this->assertSame(['error' => 'weather_unavailable'], $result);
+		$this->assertSame(['configured' => false], $result);
 	}
 
-	public function testWeatherStatusServiceMissingGivesUnavailable(): void {
+	public function testWeatherStatusServiceMissingIsNotConfigured(): void {
 		$this->placementWith([]);
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
 		$this->container->method('has')->willReturn(false);
@@ -220,10 +222,10 @@ class WeatherServiceBranchesTest extends TestCase {
 
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
-		$this->assertSame(['error' => 'weather_unavailable'], $result);
+		$this->assertSame(['configured' => false], $result);
 	}
 
-	public function testWeatherStatusServiceWithoutForecastMethodGivesUnavailable(): void {
+	public function testWeatherStatusServiceWithoutForecastMethodIsNotConfigured(): void {
 		$this->placementWith([]);
 		$this->weatherStatus(new class() {
 			public function getLocation(): array {
@@ -233,10 +235,10 @@ class WeatherServiceBranchesTest extends TestCase {
 
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
-		$this->assertSame(['error' => 'weather_unavailable'], $result);
+		$this->assertSame(['configured' => false], $result);
 	}
 
-	public function testWeatherStatusServiceWithoutLocationMethodGivesUnavailable(): void {
+	public function testWeatherStatusServiceWithoutLocationMethodIsNotConfigured(): void {
 		$this->placementWith([]);
 		$this->weatherStatus(new class() {
 			public function getForecast(): array {
@@ -246,7 +248,7 @@ class WeatherServiceBranchesTest extends TestCase {
 
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
-		$this->assertSame(['error' => 'weather_unavailable'], $result);
+		$this->assertSame(['configured' => false], $result);
 	}
 
 	/**
@@ -289,6 +291,28 @@ class WeatherServiceBranchesTest extends TestCase {
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
 		$this->assertSame(['error' => 'weather_unavailable'], $result);
+	}
+
+	public function testWeatherStatusWithoutLocationIsNotConfiguredAndNeverFetches(): void {
+		$this->placementWith([]);
+		$service = new class() {
+			public int $forecastCalls = 0;
+
+			public function getForecast(): array {
+				$this->forecastCalls++;
+				return ['success' => false];
+			}
+
+			public function getLocation(): array {
+				return ['lat' => '', 'lon' => '', 'address' => '', 'mode' => 2];
+			}
+		};
+		$this->weatherStatus($service);
+
+		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
+
+		$this->assertSame(['configured' => false], $result);
+		$this->assertSame(0, $service->forecastCalls);
 	}
 
 	public function testWeatherStatusMetricReadingUsesNextHourSymbolAndAddress(): void {
@@ -374,7 +398,7 @@ class WeatherServiceBranchesTest extends TestCase {
 
 		$result = $this->service()->resolveForPlacement(placementId: 1, userId: 'alice');
 
-		$this->assertSame(['error' => 'weather_unavailable'], $result);
+		$this->assertSame(['configured' => false], $result);
 	}
 
 	public function testNonWebSchemeIsLoggedReportedAndRejected(): void {

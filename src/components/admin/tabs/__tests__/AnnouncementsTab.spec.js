@@ -33,7 +33,7 @@ const t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_m, key) => vars[
  * @return {object}
  */
 function context() {
-	const ctx = { t, filter: 'active', items: [], loading: false, error: '', editing: null, receiptsOf: null, receipts: null, widgets: [], widgetsError: '', openWidgetItem: null }
+	const ctx = { t, filter: 'active', items: [], loading: false, error: '', editing: null, receiptsOf: null, receipts: null, widgets: [], widgetsError: '', openWidgetItem: null, deleteTarget: null, deleteAnswer: null }
 	for (const [name, method] of Object.entries(AnnouncementsTab.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -97,12 +97,32 @@ describe('AnnouncementsTab', () => {
 		await ctx.endNow({ uuid: 'abc' })
 		expect(api.update).toHaveBeenCalledWith('abc', { expiresAt: expect.any(String) })
 
-		globalThis.confirm = vi.fn(() => false)
-		await ctx.remove({ uuid: 'abc', title: 'X' })
-		expect(api.remove).not.toHaveBeenCalled()
 		globalThis.confirm = vi.fn(() => true)
-		await ctx.remove({ uuid: 'abc', title: 'X' })
+		let asked = ctx.remove({ uuid: 'abc', title: 'X' })
+		expect(ctx.deleteTarget).toEqual({ uuid: 'abc', title: 'X' })
+		expect(AnnouncementsTab.computed.deleteQuestion.call(ctx)).toBe('Delete the announcement "X"?')
+		ctx.answerDelete(false)
+		expect(await asked).toBe(false)
+		expect(ctx.deleteTarget).toBeNull()
+		expect(api.remove).not.toHaveBeenCalled()
+		expect(globalThis.confirm).not.toHaveBeenCalled()
+
+		asked = ctx.remove({ uuid: 'abc', title: 'X' })
+		ctx.answerDelete(true)
+		expect(await asked).toBe(true)
 		expect(api.remove).toHaveBeenCalledWith('abc')
+	})
+
+	it('settles an open delete question as declined when a second one is asked', async () => {
+		const ctx = context()
+		const first = ctx.remove({ uuid: 'a', title: 'A' })
+		const second = ctx.remove({ uuid: 'b', title: 'B' })
+		expect(await first).toBe(false)
+		expect(ctx.deleteTarget).toEqual({ uuid: 'b', title: 'B' })
+		ctx.answerDelete(true)
+		expect(await second).toBe(true)
+		expect(api.remove).toHaveBeenCalledTimes(1)
+		expect(api.remove).toHaveBeenCalledWith('b')
 	})
 
 	it('keeps active, scheduled, ended or all announcements under Show, a draft under All only (LpAankondiging)', () => {
@@ -140,12 +160,14 @@ describe('AnnouncementsTab', () => {
 		expect(ctx.editing).toBeNull()
 
 		ctx.editing = { uuid: 'abc', title: 'X' }
-		globalThis.confirm = vi.fn(() => false)
-		await ctx.removeFromForm()
+		let asked = ctx.removeFromForm()
+		ctx.answerDelete(false)
+		await asked
 		expect(api.remove).not.toHaveBeenCalled()
 		expect(ctx.editing).not.toBeNull()
-		globalThis.confirm = vi.fn(() => true)
-		await ctx.removeFromForm()
+		asked = ctx.removeFromForm()
+		ctx.answerDelete(true)
+		await asked
 		expect(api.remove).toHaveBeenCalledWith('abc')
 		expect(ctx.editing).toBeNull()
 

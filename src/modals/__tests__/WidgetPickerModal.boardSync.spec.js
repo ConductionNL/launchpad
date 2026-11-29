@@ -71,7 +71,7 @@ describe('WidgetPickerModal as LpWidgetKiezen draws it', () => {
 		const wrapper = mountPicker()
 		expect(wrapper.find('nav.widget-picker__kinds').attributes('aria-label')).toBe('Kinds of widget')
 		expect(wrapper.findAll('.widget-picker__kind').map((node) => `${node.find('.widget-picker__kind-label').text()} ${node.find('.widget-picker__kind-count').text()}`)).toEqual([
-			'All 6', 'Content 2', 'Tiles and links 0', 'Layout 0', 'People 0', 'Data and charts 2', 'From other apps 1', 'Office 1',
+			'All 5', 'Content 2', 'Tiles and links 0', 'Layout 0', 'People 0', 'Data and charts 2', 'From other apps 1',
 		])
 		expect(kind(wrapper, 'all').attributes('aria-pressed')).toBe('true')
 	})
@@ -156,6 +156,22 @@ describe('WidgetPickerModal as LpWidgetKiezen draws it', () => {
 		}
 		expect(wrapper.find('[data-testid="widget-picker-type-clock"] [data-testid="widget-miniature-clock"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="widget-picker-widget-notes"] [data-testid="widget-miniature-nc"]').exists()).toBe(true)
+	})
+
+	// REVIEW-LAUNCHPAD 33: the card clamps its name and line; the full text waits over the card for hover and focus.
+	it('keeps every card\'s full name and line for hover and focus, hidden from assistive technology', () => {
+		const wrapper = mountPicker()
+		const card = wrapper.find('[data-testid="widget-picker-widget-notes"]')
+		const full = card.find('[data-testid="widget-picker-widget-full"]')
+		expect(full.attributes('aria-hidden')).toBe('true')
+		expect(full.find('.widget-picker__widget-full-title').text()).toBe('Notes')
+		expect(full.find('.widget-picker__widget-full-line').text()).toBe(card.find('.widget-picker__widget-line').text())
+	})
+
+	// REVIEW-LAUNCHPAD 32: another app's card draws that widget's own icon and title.
+	it('draws another app\'s card with that widget\'s title in its miniature', () => {
+		const wrapper = mountPicker()
+		expect(wrapper.find('[data-testid="widget-picker-widget-notes"] .widget-miniature__nc-title').text()).toBe('Notes')
 	})
 
 	// app-link-tile-widget REQ-WDG-042 removed: no App tiles section, no Own tile.

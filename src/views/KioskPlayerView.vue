@@ -16,25 +16,19 @@
 			v-else-if="current"
 			class="kiosk-player__dashboard"
 			data-testid="kiosk-dashboard">
-			<!-- REQ-KIOSK-001, board LpKiosk: the dashboard page itself, its own
-			     header and grid on the page ground, without the Nextcloud top
-			     bar and with no bar of the player's own in its place. -->
-			<div class="kiosk-player__page">
-				<DashboardPageHeader
-					v-if="current.dashboard && !hasGroundHeader"
-					:dashboard="current.dashboard"
-					source="default"
-					permissionLevel="full" />
-				<PublicDashboardGrid
-					class="kiosk-player__grid"
-					:placements="current.placements || []"
-					:readWidget="readWidget"
-					:columns="columns"
-					pageGeometry />
-			</div>
-			<!-- REQ-KIOSKUI-003: one quiet dot per dashboard, the current one
-			     darker; no text, no countdown, not a control, and hidden from
-			     screen readers, which hear the change below. -->
+			<!-- REQ-KIOSK-001: the dashboard page itself, without the Nextcloud
+			     top bar and without a bar of the screen's own (board LpKiosk). -->
+			<DashboardPageHeader
+				v-if="!hasGroundHeader"
+				:dashboard="current.dashboard || {}"
+				source="" />
+			<PublicDashboardGrid
+				class="kiosk-player__grid"
+				:placements="current.placements || []"
+				:readWidget="readWidget"
+				screen />
+			<!-- REQ-KIOSKUI-003: one quiet dot per dashboard, no text, not a
+			     control; screen readers hear the change below. -->
 			<span
 				v-if="entries.length > 1"
 				class="kiosk-player__dots"
@@ -157,23 +151,14 @@ export default {
 		},
 
 		/**
-		 * @return {number} The column count of the dashboard on screen.
-		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
-		 */
-		columns() {
-			const columns = Number(this.current?.dashboard?.gridColumns)
-			return Number.isFinite(columns) && columns >= 1 ? columns : 12
-		},
-
-		/**
-		 * Whether the dashboard opens with its own greeting row, which then
-		 * is its page header, as on the dashboard page (Views.vue).
+		 * Whether the dashboard opens with a greeting row on the page ground,
+		 * which takes the place of the page header, as on the dashboard page.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
 		 */
 		hasGroundHeader() {
-			return (this.current?.placements ?? []).some(
+			return (this.current?.placements || []).some(
 				(p) => p?.widgetId === 'header' && p?.content?.ground === true,
 			)
 		},
@@ -399,8 +384,8 @@ export default {
 </script>
 
 <style scoped>
-/* REQ-KIOSK-001, board LpKiosk: the dashboard page at the screen's size, on
-   the page ground, without the top bar and without a bar of its own. */
+/* REQ-KIOSK-001, board LpKiosk: the dashboard page on the whole screen, on the
+   page ground (REQ-SHELL-012), with no bar of its own. */
 .kiosk-player {
 	/* The whole screen, whatever frame the page puts around the app. */
 	position: fixed;
@@ -408,16 +393,14 @@ export default {
 	z-index: 10000;
 	overflow: hidden;
 	min-height: 100vh;
-	background: var(--color-background-hover, var(--color-main-background));
+	background: var(--nldesign-component-content-surface-background-color, var(--color-background-hover, var(--color-main-background)));
 	color: var(--color-main-text);
 }
 
-/* The dashboard page's content inset, so the header and grid sit where they
-   sit on /apps/launchpad/{slug}: the grid starts 28 px from each side (the
-   page's 20 px plus the grid's own 8 px, measured live at 1920 x 1080). */
-.kiosk-player__page {
+.kiosk-player__dashboard {
 	box-sizing: border-box;
-	padding: 8px 28px 0;
+	min-height: 100vh;
+	padding: 8px calc(var(--default-grid-baseline, 4px) * 2) 0;
 }
 
 .kiosk-player__reconnect {
@@ -442,30 +425,30 @@ export default {
 }
 
 .kiosk-player__reconnect--above {
-	inset-block-end: 48px;
+	inset-block-end: 40px;
 }
 
-/* REQ-KIOSKUI-003: four small dots bottom right, a muted shade of the page's
-   text colour, the current one darker; no strip behind them. */
+/* REQ-KIOSKUI-003: small dots in the bottom right corner, the current one
+   darker, in a muted shade of the text colour; no strip behind them. */
 .kiosk-player__dots {
 	position: fixed;
-	inset-inline-end: 24px;
-	inset-block-end: 20px;
-	display: inline-flex;
-	gap: 8px;
+	inset-inline-end: 28px;
+	inset-block-end: 16px;
+	display: flex;
+	gap: 6px;
 	pointer-events: none;
 }
 
 .kiosk-player__dot {
 	width: 8px;
 	height: 8px;
-	border-radius: 50%;
+	border-radius: 4px;
 	background: var(--color-main-text);
 	opacity: 0.2;
 }
 
 .kiosk-player__dot--current {
-	opacity: 0.6;
+	opacity: 0.55;
 }
 
 .kiosk-player__message {

@@ -171,6 +171,19 @@ describe('Views widget context menu', () => {
 		expect(openStyleEditor).not.toHaveBeenCalled()
 	})
 
+	it('edits a link tile in the tile form, not the widget window', () => {
+		registry.tile = { form: {} }
+		const openCustomWidgetEdit = vi.fn()
+		const openTileEditorForEdit = vi.fn()
+		const host = makeHost({ openCustomWidgetEdit, openTileEditorForEdit })
+		const placement = { id: 6, widgetId: 'tile', content: { mode: 'link', title: 'Wiki', linkType: 'url', linkValue: 'https://wiki.example' } }
+
+		host.handleContextMenuEdit(placement)
+
+		expect(openTileEditorForEdit).toHaveBeenCalledWith(placement)
+		expect(openCustomWidgetEdit).not.toHaveBeenCalled()
+	})
+
 	it('edits any other widget in the style editor', () => {
 		const openCustomWidgetEdit = vi.fn()
 		const openStyleEditor = vi.fn()

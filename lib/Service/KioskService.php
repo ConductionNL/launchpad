@@ -104,7 +104,6 @@ class KioskService {
 		private readonly ISecureRandom $secureRandom,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConditionalServiceInterface $visibility = null,
-		private readonly ?WidgetService $widgets = null,
 	) {
 	}//end __construct()
 
@@ -396,53 +395,13 @@ class KioskService {
 			array: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId())
 		);
 
-		// A screen has no viewer who can edit, so a widget the rules hide is left out (REQ-VIS-013).
-		$visible = ($this->visibility?->visiblePlacements(placements: $placements, userId: '', canEdit: false) ?? $placements);
-
 		return [
 			'dwellSeconds' => $entry['dwellSeconds'],
 			'dashboard' => $this->publicDashboardPayload(dashboard: $dashboard),
-			'placements' => $this->withCatalogueTitles(placements: $visible),
+			// A screen has no viewer who can edit, so a widget the rules hide is left out (REQ-VIS-013).
+			'placements' => ($this->visibility?->visiblePlacements(placements: $placements, userId: '', canEdit: false) ?? $placements),
 		];
 	}//end entryPayload()
-
-	/**
-	 * Each placement with the name its widget type has in the widget
-	 * catalogue (`catalogueTitle`), so a card on a screen is headed as on
-	 * the dashboard page, also when it shows its sign-in state
-	 * (REQ-KIOSK-001, REQ-KIOSK-009). The names are the widgets' public
-	 * titles; no widget is loaded and no data is read.
-	 *
-	 * @param array<int, array<string, mixed>> $placements The placements.
-	 *
-	 * @return array<int, array<string, mixed>> The placements, each with a catalogue title where one is known.
-	 *
-	 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
-	 */
-	private function withCatalogueTitles(array $placements): array {
-		$titles = [];
-		foreach (($this->widgets?->getWidgetCatalogue() ?? []) as $widget) {
-			if (is_array($widget) === true && isset($widget['id'], $widget['title']) === true) {
-				$titles[(string) $widget['id']] = (string) $widget['title'];
-			}
-		}
-
-		if ($titles === []) {
-			return $placements;
-		}
-
-		return array_map(
-			callback: static function ($placement) use ($titles) {
-				$widgetId = (string) ($placement['widgetId'] ?? '');
-				if (is_array($placement) === true && isset($titles[$widgetId]) === true) {
-					$placement['catalogueTitle'] = $titles[$widgetId];
-				}
-
-				return $placement;
-			},
-			array: $placements
-		);
-	}//end withCatalogueTitles()
 
 	/**
 	 * Validate and normalise raw playlist entries.

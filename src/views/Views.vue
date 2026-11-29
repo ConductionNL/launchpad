@@ -365,6 +365,8 @@
 			:show="isCustomWidgetModalOpen"
 			:preselectedType="customWidgetPreselectedType"
 			:initialType="customWidgetInitialType"
+			:typeSelect="false"
+			:kicker="customWidgetKicker"
 			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"
@@ -1118,6 +1120,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The line above the widget configure window's title: the name of the
+		 * dashboard the widget is set up on (board LpWidgetInstellen).
+		 *
+		 * @return {string} the dashboard name, or '' without an active dashboard.
+		 * @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+		 */
+		customWidgetKicker() {
+			return this.activeDashboard?.name || ''
+		},
+
 		/**
 		 * The group (container placement) whose tile the tile form edits.
 		 *
@@ -3371,9 +3384,9 @@ export default {
 		 * preselected-type scenario); omit it for the type-picker flow.
 		 *
 		 * @param {string|null} type registry key, or null for picker flow
-		 * @param {string|null} initialType registry key the form opens on while
-		 *   its type select stays visible
-		 * @spec openspec/specs/dashboards/spec.md
+		 * @param {string|null} initialType registry key the form opens on; the
+		 *   window never shows a type select (board LpWidgetInstellen)
+		 * @spec openspec/changes/widget-config-dialog-board/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
 		async openCustomWidgetModal(type = null, initialType = null) {
 			if (!(await this.enterEditMode())) {

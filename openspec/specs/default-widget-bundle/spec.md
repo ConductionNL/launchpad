@@ -178,10 +178,13 @@ upgrade; a tile its owner changed is kept.
 
 The dashboard everyone starts on (the `default` group's default dashboard, provisioned on install and upgrade) MUST be
 the start page of board LpVandaag, not the four-widget bundle of REQ-DWB-001. It is named "Today" in the instance
-language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: a first row
-with the welcome banner (a header with `banner: true`, seven columns, drawn as board LpIntranet's "Welkom": the brand
+language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: the title
+widget across the grid (dashboard-title-widget, in description mode, with More inside it), then a first row of three
+rows high with the welcome banner (a header with `banner: true`, seven columns, drawn as board LpIntranet's "Welkom": the brand
 colour with the skyline, the organisation's name as kicker, the greeting as heading and the date and week as its line),
-the default bundle's brand tiles beside it as square single-cell tiles (whose look REQ-DWB-007 sets) and the weather;
+the default bundle's brand tiles beside it as single-column tiles in the order Conduction, Sendent, Nextcloud (whose
+look REQ-DWB-007 sets) and the weather, all of equal height, with the banner's kicker, greeting and date line fully
+visible;
 the attention widget ("First thing today"); a heading "At work today" over unread mail, today's calendar and recent
 work; a heading "News and colleagues" over the announcements and the people widget; and the heading "My apps" over one
 row of square tiles that are each their own widget (no well): one App or link tile in app mode per enabled default app
@@ -238,10 +241,17 @@ titled well is left alone.
 
 @e2e exclude a repair step runs only on upgrade, and an e2e run cannot downgrade the instance under test to seed the old well; the unpacking (place, kept id, pinned first, added widgets kept, wrapping, titled wells left alone, idempotence) is asserted by tests/Unit/Repair/UnpackMyAppsWellTest.php
 
+A start page whose first row is still as a seed or an earlier repair step left it (the banner seven columns wide and
+two rows high under the title widget) MUST get that row on upgrade: the banner and the weather, if still at their
+seeded place, become three rows high, each brand tile beside the banner or still under "Working together" moves into
+the row in that order as a single-column tile (a tile whose cell someone else's widget takes stays where it is), every
+widget below the row moves down by one, and the "Working together" heading goes only when nothing is left under it. A
+start page whose title or banner someone moved or resized is left alone; a second run changes nothing.
+
 A start page (slug `start`) whose header is still the seeded greeting (ten columns on the first row, with exactly the
 seeded greeting, date, week and greeting-line switches) MUST get the welcome banner on upgrade: the header becomes the
-seven-column banner with its title kept, each brand tile still on its seeded row under "Working together" moves beside
-the banner, and the "Working together" heading is removed only when nothing is left under it. A changed or moved
+seven-column banner with its title kept, each single-cell brand tile still on its seeded row under "Working together" moves
+beside the banner (a wider one waits for the row above), and the "Working together" heading is removed only when nothing is left under it. A changed or moved
 header, tile or heading is kept as it is.
 
 #### Scenario: The start page opens on the welcome banner row
@@ -251,6 +261,23 @@ header, tile or heading is kept as it is.
 - **THEN** the welcome banner MUST show the organisation, the greeting and the date line at fewer than the full
   columns, with the Conduction, Sendent and Nextcloud tiles and the weather beside it in the same row, and neither the
   banner nor the weather card MUST show an inner scrollbar
+
+#### Scenario: The title widget heads the banner row
+
+- **GIVEN** the start page as the install seeded it, or an existing start page after the upgrade
+- **WHEN** a person opens it
+- **THEN** the title widget with More MUST span the grid at the top
+- **AND** under it the banner, Conduction, Sendent, Nextcloud and the weather MUST stand in that order in one row of
+  equal height, with the banner's kicker and date line inside the banner
+
+#### Scenario: An existing start page gets one row under the title
+@e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test; moving only what is still in its seeded place, the move down by one, the heading removal and idempotence are asserted by tests/Unit/Repair/ArrangeStartPageTopTest.php
+
+- **GIVEN** a start page after the title repair, with the banner two rows high and the two-wide brand tiles still under
+  "Working together"
+- **WHEN** the post-migration repair step runs
+- **THEN** the banner, the three brand tiles and the weather MUST stand in one row of three rows under the title, the
+  widgets below MUST move down by one, and the empty "Working together" heading MUST be removed
 
 #### Scenario: An existing start page gets the welcome banner and keeps what was changed
 

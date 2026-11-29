@@ -207,7 +207,7 @@ export function lastChangedText(updatedAt, now, locale) {
  * @param {boolean} [withKind] Whether the kind of dashboard is part of the line.
  * @return {string}
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
- * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+ * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
 export function descriptionLine(context, now, locale, withKind = true) {
 	const dashboard = context?.dashboard ?? {}
@@ -260,7 +260,7 @@ export function withTitlePlacement(placements, columns) {
  * @param {object|null} dashboard The open dashboard.
  * @param {{name?: string, description?: string}|null} translation The resolved translation.
  * @return {object|null}
- * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
+ * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
  */
 export function translatedDashboard(dashboard, translation) {
 	if (!dashboard || !translation) {

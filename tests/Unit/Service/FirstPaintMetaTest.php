@@ -194,7 +194,7 @@ class FirstPaintMetaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
 	 */
 	public function testTheTitleChip(): void {
 		$header = ['height' => 2, 'content' => ['subline' => 'description']];

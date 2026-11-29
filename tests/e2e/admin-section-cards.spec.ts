@@ -58,9 +58,7 @@ const CONTROLS_CARDS = [
 	['.launchpad-confluence-import', 'Import from Confluence'],
 	['[data-test="legacy-widget-bridge-toggle"]', 'Legacy Nextcloud widgets'],
 	['[data-test="leaver-handover"]', 'Clean up'],
-	['[data-test="embed-telemetry-toggle"]', 'Embed usage'],
 	['[data-test="image-host-settings"]', 'External image hosts'],
-	['[data-testid="app-catalogue-tab"]', 'App catalogue'],
 ] as const
 
 async function openTab(page: Page, id: string): Promise<void> {
@@ -135,11 +133,12 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 	})
 
 	test('the two booleans are switches whose card ends in Save; switching alone stores nothing', async ({ page }) => {
-		await openTab(page, 'controls')
-		for (const [card, save] of [
-			['[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
-			['[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],
+		// Embed usage is a card of the Security tab (REQ-ADM-039).
+		for (const [tab, card, save] of [
+			['security', '[data-test="embed-telemetry-toggle"]', 'admin-embed-telemetry-save'],
+			['controls', '[data-test="legacy-widget-bridge-toggle"]', 'admin-legacy-bridge-save'],
 		]) {
+			await openTab(page, tab)
 			const box = page.locator(card)
 			await expect(box.getByRole('switch')).toHaveCount(1, { timeout: 60_000 })
 			await expect(box.getByTestId(save)).toBeVisible()
@@ -202,5 +201,21 @@ test.describe('REQ-ADM-037 Detail fields reads like Profile fields', () => {
 		await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(label)
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
 		await expect(dialog).toBeHidden()
+	})
+})
+
+test.describe('REQ-ADM-037 Demo data is a table, not a grid of pictures', () => {
+	test('the showcases are rows of one table in one card, each with a status pill and its actions', async ({ page }) => {
+		await openTab(page, 'demo-data')
+		const card = page.getByTestId('admin-demo-showcases')
+		await expect(card).toBeVisible({ timeout: 60_000 })
+		await expect(card.getByRole('heading', { name: 'Demo data showcases', exact: true, level: 2 })).toHaveCount(1)
+		await expect(card.locator('img')).toHaveCount(0)
+		const rows = card.locator('tbody tr')
+		await expect(rows.first()).toBeVisible()
+		for (const row of await rows.all()) {
+			await expect(row.locator('.launchpad-demo-showcases__pill')).toHaveCount(1)
+			await expect(row.getByRole('button')).not.toHaveCount(0)
+		}
 	})
 })

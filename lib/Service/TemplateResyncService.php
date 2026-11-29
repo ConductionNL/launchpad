@@ -621,6 +621,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$copy->setIsVisible($template->getIsVisible());
 		$copy->setStyleConfig($template->getStyleConfig());
 		$copy->setCustomTitle($template->getCustomTitle());
+		$copy->setTextTranslations($template->getTextTranslations());
 		$copy->setCustomIcon($template->getCustomIcon());
 		$copy->setShowTitle($template->getShowTitle());
 		$copy->setSortOrder($template->getSortOrder());
@@ -672,6 +673,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$clone->setIsVisible($template->getIsVisible());
 		$clone->setStyleConfig($template->getStyleConfig());
 		$clone->setCustomTitle($template->getCustomTitle());
+		$clone->setTextTranslations($template->getTextTranslations());
 		$clone->setCustomIcon($template->getCustomIcon());
 		$clone->setShowTitle($template->getShowTitle());
 		$clone->setSortOrder($template->getSortOrder());

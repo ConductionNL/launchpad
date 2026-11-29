@@ -24,8 +24,10 @@ vi.mock('../../../services/api.js', () => ({
 }))
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
+vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
 const stubs = {
+	AdminCardSave: { name: 'AdminCardSave', emits: ['save'], template: '<button class="card-save" @click="$emit(\'save\')" />' },
 	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
 	NcSelect: { template: '<div class="nc-select" />' },
 	NcSelectTags: { template: '<div class="nc-select-tags" :data-test="$attrs[\'data-test\']" />' },
@@ -85,10 +87,14 @@ describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 
 		await wrapper.find('[data-test="sharing-policy-allowed-choice-none"]').trigger('click')
 		await flushPromises()
-
-		expect(updateSharingPolicy).toHaveBeenCalledWith({ sharingAllowed: 'none' })
-		expect(updateAdminSettings).not.toHaveBeenCalled()
+		// REQ-ADM-037: a choice alone stores nothing; the card's Save does.
+		expect(updateSharingPolicy).not.toHaveBeenCalled()
 		expect(wrapper.find('.nc-select-tags[data-test="sharing-policy-allowed-groups"]').exists()).toBe(false)
+
+		await wrapper.find('.card-save').trigger('click')
+		await flushPromises()
+		expect(updateSharingPolicy).toHaveBeenCalledWith({ sharingAllowed: 'none', publicLinksAllowed: true })
+		expect(updateAdminSettings).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowedGroups: ['sales'] }))
 	})
 
 	it('switches public links off and says a link always expires', async () => {
@@ -98,9 +104,10 @@ describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 		expect(wrapper.text()).toContain('A link always has an expiry date.')
 
 		await field.trigger('click')
+		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 
-		expect(updateSharingPolicy).toHaveBeenCalledWith({ publicLinksAllowed: false })
+		expect(updateSharingPolicy).toHaveBeenCalledWith(expect.objectContaining({ publicLinksAllowed: false }))
 		expect(wrapper.vm.publicLinksAllowed).toBe(false)
 	})
 
@@ -108,9 +115,10 @@ describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 		const wrapper = await mountPolicy({ sharingAllowed: 'groups', sharingAllowedGroups: ['sales'] })
 
 		await wrapper.find('[data-test="sharing-policy-allowed-choice-everyone"]').trigger('click')
+		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 
-		expect(updateSharingPolicy).toHaveBeenCalledWith({ sharingAllowed: 'everyone' })
+		expect(updateSharingPolicy).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowed: 'everyone' }))
 		expect(updateAdminSettings).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowedGroups: [] }))
 		expect(wrapper.vm.allowedGroups).toEqual([])
 	})

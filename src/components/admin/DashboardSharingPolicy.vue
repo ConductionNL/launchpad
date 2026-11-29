@@ -18,8 +18,7 @@
 				label="label"
 				trackBy="id"
 				:clearable="false"
-				data-test="sharing-policy-permission"
-				@update:modelValue="save" />
+				data-test="sharing-policy-permission" />
 		</div>
 
 		<div class="sharing-policy__field">
@@ -32,8 +31,7 @@
 				:multiple="true"
 				:aria-label-combobox="t('launchpad', 'Forced share groups')"
 				:placeholder="t('launchpad', 'Select groups (leave empty for none)')"
-				data-test="sharing-policy-forced-groups"
-				@update:modelValue="save" />
+				data-test="sharing-policy-forced-groups" />
 			<p class="sharing-policy__hint">
 				{{
 					t(
@@ -57,7 +55,7 @@
 				type="radio"
 				name="launchpad-sharing-allowed"
 				:data-test="`sharing-policy-allowed-choice-${choice.id}`"
-				@update:modelValue="onAllowedChange">
+				@update:modelValue="sharingAllowed = $event">
 				{{ choice.label }}
 			</NcCheckboxRadioSwitch>
 		</fieldset>
@@ -72,8 +70,7 @@
 				:multiple="true"
 				:aria-label-combobox="t('launchpad', 'Groups that may share')"
 				:placeholder="t('launchpad', 'Select groups')"
-				data-test="sharing-policy-allowed-groups"
-				@update:modelValue="saveLimits" />
+				data-test="sharing-policy-allowed-groups" />
 			<p class="sharing-policy__hint">
 				{{
 					t(
@@ -91,24 +88,30 @@
 			{{ t('launchpad', 'Only administrators can share. Existing shares stay.') }}
 		</p>
 
-		<div class="sharing-policy__field">
-			<NcSelect
-				v-model="recipientScope"
-				:inputLabel="t('launchpad', 'Who can receive a share')"
-				:options="scopeOptions"
-				label="label"
-				trackBy="id"
-				:clearable="false"
-				data-test="sharing-policy-recipient-scope"
-				@update:modelValue="saveLimits" />
-		</div>
+		<!-- Board LpBeheerDelen: "Share with" as two radios. -->
+		<fieldset class="sharing-policy__field sharing-policy__choices" data-test="sharing-policy-recipient-scope">
+			<legend class="sharing-policy__label">
+				{{ t('launchpad', 'Share with') }}
+			</legend>
+			<NcCheckboxRadioSwitch
+				v-for="choice in scopeOptions"
+				:key="choice.id"
+				:modelValue="recipientScope"
+				:value="choice.id"
+				type="radio"
+				name="launchpad-sharing-recipient-scope"
+				:data-test="`sharing-policy-recipient-scope-${choice.id}`"
+				@update:modelValue="recipientScope = $event">
+				{{ choice.label }}
+			</NcCheckboxRadioSwitch>
+		</fieldset>
 
 		<div class="sharing-policy__field">
 			<NcCheckboxRadioSwitch
 				:modelValue="publicLinksAllowed"
 				type="switch"
 				data-test="sharing-policy-public-links"
-				@update:modelValue="onPublicLinksChange">
+				@update:modelValue="publicLinksAllowed = $event === true">
 				{{ t('launchpad', 'Allow public links') }}
 			</NcCheckboxRadioSwitch>
 			<p class="sharing-policy__hint">
@@ -120,18 +123,22 @@
 				}}
 			</p>
 		</div>
+		<!-- REQ-ADM-037 / REQ-ASET-008: the card stores on its Save only. -->
+		<AdminCardSave testid="sharing-policy-save" :disabled="!loaded || saving" @save="save" />
 	</CnSettingsSection>
 </template>
 
 <script>
 import { CnSettingsSection, NcCheckboxRadioSwitch, NcSelect, NcSelectTags } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
+import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 const SCOPE_OPTIONS = [
-	{ id: 'everyone', label: 'Everyone' },
-	{ id: 'shared-groups', label: 'Only people who share a group with the sharer' },
+	{ id: 'everyone', label: 'Everyone in the organisation' },
+	{ id: 'shared-groups', label: 'Only their own groups' },
 ]
 
 const ALLOWED_CHOICES = [
@@ -157,6 +164,7 @@ export default {
 	name: 'DashboardSharingPolicy',
 
 	components: {
+		AdminCardSave,
 		CnSettingsSection,
 		NcCheckboxRadioSwitch,
 		NcSelect,
@@ -194,13 +202,15 @@ export default {
 			recipientScope: null,
 			sharingAllowed: 'everyone',
 			publicLinksAllowed: true,
+			loaded: false,
+			saving: false,
 		}
 	},
 
 	/** @spec openspec/specs/dashboard-sharing/spec.md */
 	created() {
 		this.defaultPermission = this.permissionOptions[1]
-		this.recipientScope = this.scopeOptions[0]
+		this.recipientScope = 'everyone'
 		this.load()
 	},
 
@@ -222,83 +232,46 @@ export default {
 				this.allowedGroups = Array.isArray(settings.sharingAllowedGroups)
 					? settings.sharingAllowedGroups
 					: []
-				this.recipientScope =
-					this.scopeOptions.find((o) => o.id === settings.sharingRecipientScope)
-					|| this.scopeOptions[0]
+				this.recipientScope = SCOPE_OPTIONS.some((o) => o.id === settings.sharingRecipientScope)
+					? settings.sharingRecipientScope
+					: 'everyone'
 				this.sharingAllowed = ALLOWED_CHOICES.some((o) => o.id === settings.sharingAllowed)
 					? settings.sharingAllowed
 					: (this.allowedGroups.length > 0 ? 'groups' : 'everyone')
 				this.publicLinksAllowed = settings.publicLinksAllowed !== false
 			} catch (error) {
 				logger.error('Failed to load sharing policy:', error)
+			} finally {
+				this.loaded = true
 			}
 		},
 
-		/** @spec openspec/specs/dashboard-sharing/spec.md */
+		/**
+		 * Store the whole card on its Save (REQ-ADM-037): the share defaults
+		 * and limits, who may share and the public link switch. Choosing
+		 * Everyone clears the groups that may share.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 */
 		async save() {
-			try {
+			this.saving = true
+			if (this.sharingAllowed === 'everyone') {
+				this.allowedGroups = []
+			}
+			await saveWithNotice(async () => {
 				await api.updateAdminSettings({
 					defaultSharePermissionLevel: this.defaultPermission?.id,
 					forcedShareGroups: this.forcedGroups,
-				})
-			} catch (error) {
-				logger.error('Failed to save sharing policy:', error)
-			}
-		},
-
-		/**
-		 * Save who may share and with whom (REQ-SHARE-014). A partial patch:
-		 * the defaults above are left as they are.
-		 *
-		 * @spec openspec/changes/record-parity-requirements/specs/dashboard-sharing/spec.md#requirement-administrators-decide-who-may-share-and-with-whom-req-share-014
-		 */
-		async saveLimits() {
-			try {
-				await api.updateAdminSettings({
 					sharingAllowedGroups: this.allowedGroups,
-					sharingRecipientScope: this.recipientScope?.id,
+					sharingRecipientScope: this.recipientScope,
 				})
-			} catch (error) {
-				logger.error('Failed to save sharing limits:', error)
-			}
-		},
-
-		/**
-		 * "Sharing allowed for" changed (REQ-SHARE-015). Only Nobody is stored
-		 * as an override; Everyone clears the group list, which is what lets
-		 * everyone share (REQ-SHARE-014), and Only these groups uses it.
-		 *
-		 * @param {string} value `everyone`, `groups` or `none`.
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
-		 */
-		async onAllowedChange(value) {
-			this.sharingAllowed = value
-			try {
-				await api.updateSharingPolicy({ sharingAllowed: value })
-				if (value === 'everyone' && this.allowedGroups.length > 0) {
-					this.allowedGroups = []
-					await this.saveLimits()
-				}
-			} catch (error) {
-				logger.error('Failed to save who may share:', error)
-			}
-		},
-
-		/**
-		 * The public-link switch (REQ-SHARE-015).
-		 *
-		 * @param {boolean} value Whether public links may be created.
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
-		 */
-		async onPublicLinksChange(value) {
-			this.publicLinksAllowed = value === true
-			try {
-				await api.updateSharingPolicy({ publicLinksAllowed: this.publicLinksAllowed })
-			} catch (error) {
-				logger.error('Failed to save the public link setting:', error)
-			}
+				await api.updateSharingPolicy({
+					sharingAllowed: this.sharingAllowed,
+					publicLinksAllowed: this.publicLinksAllowed === true,
+				})
+			}, 'Failed to save the sharing policy:')
+			this.saving = false
 		},
 	},
 }

@@ -375,22 +375,14 @@ test.describe('what each LaunchPad role may do', () => {
 	})
 
 	// @e2e admin-roles::dashboard-admin-cannot-edit-organization-navigation
-	test('the admin role is refused the organisation navigation, and the tree stays as it was', async () => {
-		const lang = 'en'
-		const snapshot = await admin.get(`${API}/admin/org-navigation?lang=${lang}`)
-		expect(snapshot.status(), await snapshot.text()).toBe(200)
-		const previous = (await snapshot.json()).tree ?? []
-
+	test('the admin role is refused the former organisation navigation write before it answers Gone', async () => {
 		const res = await alice!.api.put(`${API}/admin/org-navigation`, {
-			data: {
-				lang,
-				tree: [{ id: randomUUID(), label: `E2E role admin nav ${STAMP}`, url: '/apps/files', children: [] }],
-			},
+			data: { lang: 'en', tree: [{ id: randomUUID(), label: `E2E role admin nav ${STAMP}`, url: '/apps/files', children: [] }] },
 		})
 		expect(res.status(), await res.text()).toBe(403)
 
-		const after = await admin.get(`${API}/admin/org-navigation?lang=${lang}`)
-		expect((await after.json()).tree ?? []).toEqual(previous)
+		const gone = await admin.get(`${API}/admin/org-navigation`)
+		expect(gone.status(), await gone.text()).toBe(410)
 	})
 
 	// @e2e admin-roles::dashboard-admin-creates-a-group-dashboard-for-a-group-they-are-not-in

@@ -1,0 +1,114 @@
+{
+	"_comment": [
+		"The content paths of each LaunchPad widget type that hold a text a reader sees (widget-texts-per-language REQ-WTL-008).",
+		"Each holds a plain string (the primary language) or a language map. The column texts customTitle, tileTitle and",
+		"acknowledgementPrompt are translatable on every type and are not listed. src/constants/__tests__/widgetTextPaths.spec.js",
+		"asserts the frontend registry declares the same paths."
+	],
+	"paths": {
+		"activity-report": [],
+		"ai-assistant": [],
+		"announcements": [],
+		"app-tile": [],
+		"app-tiles": [],
+		"assigned-cases": [],
+		"attention": [],
+		"calendar": [],
+		"chart": [],
+		"clock": [],
+		"colleague-activity": [],
+		"communities": [],
+		"connections": [],
+		"container": [
+			"title"
+		],
+		"tabs": [
+			"title",
+			"tabs[].title"
+		],
+		"delta": [
+			"label",
+			"caption"
+		],
+		"divider": [
+			"headingText"
+		],
+		"files": [],
+		"gauge": [
+			"label",
+			"caption"
+		],
+		"graph": [],
+		"header": [
+			"title",
+			"subtitle",
+			"cta.label"
+		],
+		"iframe": [
+			"title"
+		],
+		"image": [
+			"alt"
+		],
+		"label": [
+			"text"
+		],
+		"link": [
+			"label",
+			"links[].label"
+		],
+		"links": [
+			"sections[].title",
+			"sections[].links[].label",
+			"sections[].links[].description"
+		],
+		"livetile": [
+			"label",
+			"format.suffix",
+			"mapping[].label"
+		],
+		"map": [],
+		"menu": [
+			"items[].label",
+			"items[].children[].label",
+			"items[].children[].children[].label"
+		],
+		"nc-widget": [],
+		"news": [],
+		"object-list": [],
+		"people": [],
+		"pie-chart": [],
+		"quicklinks": [
+			"links[].label"
+		],
+		"recent-work": [],
+		"search": [
+			"placeholder"
+		],
+		"section-heading": [
+			"title",
+			"description"
+		],
+		"spend-analytics": [],
+		"stat": [
+			"label",
+			"caption"
+		],
+		"stats-block": [
+			"label",
+			"caption"
+		],
+		"status-report": [],
+		"table": [],
+		"text": [
+			"text"
+		],
+		"tile": [
+			"title"
+		],
+		"video": [],
+		"weather": [],
+		"wiki-pages": [],
+		"work-packages": []
+	}
+}

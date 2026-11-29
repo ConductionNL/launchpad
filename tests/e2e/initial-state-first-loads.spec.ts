@@ -178,22 +178,6 @@ test('a caller refused dashboard.visible gets no dashboardFirstLoad, and the sto
 	})
 })
 
-// @e2e initial-state-contract::a-refused-caller-gets-no-org-navigation
-test('a caller refused the org-navigation position gets no orgNavigation, and the shell meets the same refusal', async ({ browser }) => {
-	await whileRefused('admin-org-navigation.get-position', async () => {
-		const { context, page } = await loginAs(browser, pieter!.username, pieter!.password)
-		try {
-			const refused = page.waitForResponse((res) => isRead(res, '/admin/org-navigation/position'), { timeout: 30_000 })
-			const response = await page.goto(APP)
-			expect(response?.status()).toBe(200)
-			expect(await initialState(page)).not.toHaveProperty('orgNavigation')
-			expect((await refused).status()).toBe(403)
-		} finally {
-			await context.close()
-		}
-	})
-})
-
 // @e2e initial-state-contract::a-refused-part-is-asked-for
 test('a caller refused tile.index gets no tiles part, and the tile store meets the same refusal', async ({ browser }) => {
 	await whileRefused('tile.index', async () => {

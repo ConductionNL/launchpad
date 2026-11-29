@@ -28,7 +28,7 @@
 
 		<template v-else>
 			<p class="launchpad-versions__intro">
-				{{ t('launchpad', 'Every saved version of this dashboard. Pick an older version to restore it; the current version stays in the list.') }}
+				{{ t('launchpad', 'Every saved version of this dashboard. One version is published; newer work is a draft until you publish it. Restoring an older version makes a draft of it.') }}
 			</p>
 
 			<p v-if="sortedVersions.length === 0">
@@ -40,8 +40,8 @@
 						<th v-for="heading in headings" :key="heading" scope="col">
 							{{ heading }}
 						</th>
-						<th scope="col">
-							<span class="hidden-visually">{{ t('launchpad', 'Status') }}</span>
+						<th v-if="canView" scope="col">
+							<span class="hidden-visually">{{ t('launchpad', 'View') }}</span>
 						</th>
 					</tr>
 				</thead>
@@ -59,13 +59,33 @@
 						<td>{{ whenText(version.createdAt) }}</td>
 						<td>{{ version.createdByName || version.createdBy }}</td>
 						<td>{{ noteLabel(version.note) }}</td>
-						<td class="launchpad-versions__status">
+						<td class="launchpad-versions__status" data-testid="version-status">
 							<span
-								v-if="version.versionNumber === currentNumber"
-								class="launchpad-versions__current"
-								data-testid="version-current">
-								{{ t('launchpad', 'Current version') }}
+								v-if="stateOf(version) === 'published'"
+								class="launchpad-versions__badge launchpad-versions__badge--published"
+								data-testid="version-published">
+								{{ t('launchpad', 'Published') }}
 							</span>
+							<span
+								v-else-if="stateOf(version) === 'draft' || stateOf(version) === 'scheduled'"
+								class="launchpad-versions__badge launchpad-versions__badge--draft"
+								data-testid="version-draft">
+								{{ t('launchpad', 'Draft') }}
+							</span>
+							<span
+								v-if="goesLive(version)"
+								class="launchpad-versions__badge launchpad-versions__badge--scheduled"
+								data-testid="version-goes-live">
+								{{ t('launchpad', 'Goes live {when}', { when: goesLive(version) }) }}
+							</span>
+						</td>
+						<td v-if="canView" class="launchpad-versions__view">
+							<NcButton
+								variant="secondary"
+								data-testid="version-view"
+								@click="$emit('view', version.versionNumber)">
+								{{ t('launchpad', 'View') }}
+							</NcButton>
 						</td>
 					</tr>
 				</tbody>
@@ -89,7 +109,7 @@
 				<span class="launchpad-versions__preview-text">
 					<strong>{{ t('launchpad', 'Version of {date}', { date: whenText(selected.createdAt) }) }}</strong>
 					<span>
-						{{ selected.note ? noteLabel(selected.note) + '. ' : '' }}{{ t('launchpad', 'Restoring it drops the changes made after it. The current version stays in this list.') }}
+						{{ selected.note ? noteLabel(selected.note) + '. ' : '' }}{{ t('launchpad', 'Restoring makes a draft of it: colleagues see the published version until you publish. The current draft stays in this list.') }}
 					</span>
 				</span>
 			</div>
@@ -117,6 +137,14 @@
 					{{ t('launchpad', 'Close') }}
 				</NcButton>
 				<NcButton
+					v-if="canView"
+					variant="secondary"
+					:disabled="!selected"
+					data-testid="version-view-selected"
+					@click="$emit('view', selected.versionNumber)">
+					{{ t('launchpad', 'View this version') }}
+				</NcButton>
+				<NcButton
 					variant="primary"
 					:disabled="!selected || selected.versionNumber === currentNumber"
 					data-testid="version-restore"
@@ -129,33 +157,27 @@
 			</div>
 		</template>
 
-		<CnConfirmDialog
+		<RestoreVersionDialog
 			v-if="restoreTarget !== null"
-			:dialogTitle="t('launchpad', 'Restore this version?')"
-			:message="
-				t(
-					'launchpad',
-					'The dashboard goes back to how it was on {date}. How it looks now is saved as a version first, so you can undo this.',
-					{ date: formatDate(restoreTarget.createdAt) },
-				)
-			"
-			:confirmLabel="t('launchpad', 'Restore')"
+			:open="true"
+			:version="restoreTarget"
 			@confirm="confirmRestore"
-			@close="restoreTarget = null" />
+			@update:open="restoreTarget = null" />
 	</div>
 </template>
 
 <script>
 import {
-	CnConfirmDialog,
 	NcButton,
 	NcLoadingIcon,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import Restore from 'vue-material-design-icons/Restore.vue'
-import { TEXT_PROP } from '../../../constants/propDefinitions.js'
+import RestoreVersionDialog from '../../../dialogs/RestoreVersionDialog.vue'
+import { NULLABLE_OBJECT_PROP, TEXT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
+import { versionMoment, versionState } from '../../../utils/publication.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
 /**
@@ -171,18 +193,25 @@ export default {
 	name: 'VersionsTab',
 
 	components: {
-		CnConfirmDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcTextField,
 		Restore,
+		RestoreVersionDialog,
 	},
 
 	props: {
 		dashboardUuid: TEXT_PROP,
+		/** The dashboard, for its published and scheduled version. */
+		dashboard: NULLABLE_OBJECT_PROP,
+		/** Whether the page can show a version (View per row, View this version). */
+		canView: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
-	emits: ['restored', 'close'],
+	emits: ['restored', 'close', 'view'],
 
 	/** @spec openspec/specs/dashboard-versioning/spec.md */
 	data() {
@@ -211,6 +240,7 @@ export default {
 				t('launchpad', 'When'),
 				t('launchpad', 'By'),
 				t('launchpad', 'What changed'),
+				t('launchpad', 'Status'),
 			]
 		},
 
@@ -347,6 +377,28 @@ export default {
 			return `${day}, ${time}`
 		},
 
+		/**
+		 * @param {object} version A version row.
+		 * @return {'published'|'draft'|'scheduled'|'history'} Its state.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 */
+		stateOf(version) {
+			return versionState(version, this.dashboard, this.currentNumber)
+		},
+
+		/**
+		 * @param {object} version A version row.
+		 * @return {string} When a scheduled draft goes live, or empty.
+		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+		 */
+		goesLive(version) {
+			if (this.stateOf(version) !== 'scheduled') {
+				return ''
+			}
+			const at = version.publishAt ?? this.dashboard?.scheduledVersion?.publishAt ?? this.dashboard?.publishAt
+			return versionMoment(at)
+		},
+
 		askRestore(version) {
 			this.restoreTarget = version
 		},
@@ -477,20 +529,35 @@ export default {
 	background: var(--color-primary-element-light);
 }
 
-.launchpad-versions__status {
-	text-align: end;
-}
-
-.launchpad-versions__current {
-	display: inline-flex;
+.launchpad-versions__badge {
+	display: flex;
+	width: fit-content;
 	align-items: center;
+	margin: 2px 0;
 	padding: 3px 10px;
 	border-radius: 12px;
-	background: var(--color-primary-element-light);
-	color: var(--color-primary-element-light-text);
 	font-size: 13px;
 	font-weight: 600;
 	white-space: nowrap;
+}
+
+.launchpad-versions__status {
+	text-align: start;
+}
+
+.launchpad-versions__badge--published {
+	background: var(--color-success-light, color-mix(in srgb, var(--color-success) 14%, transparent));
+	color: var(--color-success-text, var(--color-success));
+}
+
+.launchpad-versions__badge--draft {
+	background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+	color: var(--color-warning-text, var(--color-main-text));
+}
+
+.launchpad-versions__badge--scheduled {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 }
 
 .launchpad-versions__preview {
@@ -547,6 +614,10 @@ export default {
 	gap: 6px;
 	font-size: 14px;
 	line-height: 1.5;
+}
+
+.launchpad-versions__view {
+	text-align: end;
 }
 
 .launchpad-versions__actions {

@@ -28,6 +28,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -89,11 +90,15 @@ class DashboardTranslationService {
 	 *                        for new
 	 *                        dashboard
 	 *                        auto-seed.
+	 * @param PlacementTexts|null  $placementTexts  Pins the widget texts before a promotion (REQ-WTL-002).
+	 * @param DashboardMapper|null $dashboardMapper Reads the dashboard id of a uuid.
 	 */
 	public function __construct(
 		private readonly DashboardTranslationMapper $translationMapper,
 		private readonly IDBConnection $db,
 		private readonly IConfig $config,
+		private readonly ?PlacementTexts $placementTexts=null,
+		private readonly ?DashboardMapper $dashboardMapper=null,
 	) {
 	}//end __construct()
 
@@ -470,6 +475,7 @@ class DashboardTranslationService {
 
 		$this->db->beginTransaction();
 		try {
+			$this->pinTextsToOldPrimary(dashboardUuid: $dashboardUuid, newPrimary: (string)$translation->getLanguageCode());
 			$updated = $this->makePrimary(translation: $translation, dashboardUuid: $dashboardUuid);
 			$this->db->commit();
 			return $updated;
@@ -478,6 +484,35 @@ class DashboardTranslationService {
 			throw $t;
 		}
 	}//end promoteVariantToPrimary()
+
+	/**
+	 * Pin every plain string widget text of the dashboard to the current
+	 * primary language, so promoting another language changes no text's
+	 * language (REQ-WTL-002).
+	 *
+	 * @param string $dashboardUuid The dashboard UUID.
+	 * @param string $newPrimary    The language being promoted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	private function pinTextsToOldPrimary(string $dashboardUuid, string $newPrimary): void {
+		if ($this->placementTexts === null || $this->dashboardMapper === null) {
+			return;
+		}
+
+		$old = $this->translationMapper->findPrimaryByDashboardUuid(dashboardUuid: $dashboardUuid);
+		if ($old === null) {
+			return;
+		}
+
+		$this->placementTexts->pinPlainTexts(
+			dashboardId: (int)$this->dashboardMapper->findByUuid(uuid: $dashboardUuid)->getId(),
+			oldPrimary: (string)$old->getLanguageCode(),
+			newPrimary: $newPrimary
+		);
+	}//end pinTextsToOldPrimary()
 
 	/**
 	 * Clear the other primary rows of the dashboard and flag this one.

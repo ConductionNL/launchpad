@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Exception\BlockedSiteException;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 
@@ -29,6 +30,9 @@ use OCP\Http\Client\IResponse;
  * A GET with a connect and a total timeout that never follows a redirect
  * and never throws on an HTTP error status: a 3xx to an unexpected host
  * would bypass the allow-list / scheme check made before the request.
+ * With a guard, the URL passes the egress guard before the connection
+ * opens (REQ-ASET-022), and Nextcloud's client keeps refusing local
+ * addresses at connect time unless the escape hatch is set.
  *
  * @spec openspec/specs/service-health-ping/spec.md
  */
@@ -36,12 +40,16 @@ final class NoRedirectGet {
 	/**
 	 * Constructor
 	 *
-	 * @param integer $connectTimeout Connect timeout in seconds.
-	 * @param integer $timeout        Total timeout in seconds.
+	 * @param integer          $connectTimeout Connect timeout in seconds.
+	 * @param integer          $timeout        Total timeout in seconds.
+	 * @param EgressGuard|null $guard          The egress guard; none for a fixed, trusted address.
+	 * @param bool             $reachPrivate   Whether a private address is allowed (the escape hatch).
 	 */
 	public function __construct(
 		private readonly int $connectTimeout,
 		private readonly int $timeout,
+		private readonly ?EgressGuard $guard=null,
+		private readonly bool $reachPrivate=false,
 	) {
 	}//end __construct()
 
@@ -53,17 +61,27 @@ final class NoRedirectGet {
 	 *
 	 * @return IResponse The response, whatever its status.
 	 *
+	 * @throws BlockedSiteException When the guard refuses the URL.
+	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
+	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function send(IClient $client, string $url): IResponse {
-		return $client->get(
-			uri: $url,
-			options: [
-				'connect_timeout' => $this->connectTimeout,
-				'timeout' => $this->timeout,
-				'http_errors' => false,
-				'allow_redirects' => false,
-			]
-		);
+		$reason = $this->guard?->refusal(url: $url, reachPrivate: $this->reachPrivate);
+		if ($reason !== null) {
+			throw new BlockedSiteException(reason: $reason, host: (string) parse_url(url: $url, component: PHP_URL_HOST));
+		}
+
+		$options = [
+			'connect_timeout' => $this->connectTimeout,
+			'timeout'         => $this->timeout,
+			'http_errors'     => false,
+			'allow_redirects' => false,
+		];
+		if ($this->guard !== null) {
+			$options['nextcloud'] = ['allow_local_address' => $this->reachPrivate];
+		}
+
+		return $client->get(uri: $url, options: $options);
 	}//end send()
 }//end class

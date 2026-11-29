@@ -33,6 +33,8 @@ use OCA\LaunchPad\Support\WidgetTexts;
  * Rewrites and counts the widget texts of a dashboard.
  *
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
  */
 class PlacementTexts {
 	/**
@@ -207,7 +209,7 @@ class PlacementTexts {
 		$next    = WidgetTexts::mapLeaves(
 			content: $content,
 			paths: $this->texts->paths(type: (string)$placement->getWidgetId()),
-			fn: $leaf
+			transform: $leaf
 		);
 		if ($next !== $content) {
 			$placement->setContentArray(content: $next);

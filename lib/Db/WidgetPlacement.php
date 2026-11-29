@@ -104,6 +104,8 @@ use stdClass;
  * @method void setCreatedAt(?string $createdAt)
  * @method string|null getUpdatedAt()
  * @method void setUpdatedAt(?string $updatedAt)
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
  */
 class WidgetPlacement extends Entity implements JsonSerializable {
 
@@ -123,6 +125,13 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 * @var array<int, string>
 	 */
 	public const RULE_MATCHES = [self::RULE_MATCH_ANY, self::RULE_MATCH_ALL];
+
+	/**
+	 * The widget type of the dashboard's title (dashboard-title-widget REQ-TTL-001).
+	 *
+	 * @var string
+	 */
+	public const TITLE_WIDGET_ID = 'title';
 
 	/**
 	 * The fields a placement update may change: the per-widget update route
@@ -538,6 +547,18 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	}//end setStyleConfigArray()
 
 	/**
+	 * Whether this is the dashboard's title widget, which every dashboard has
+	 * exactly once and no one removes or hides (REQ-TTL-002, REQ-TTL-003).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 */
+	public function isTitleWidget(): bool {
+		return $this->getWidgetId() === self::TITLE_WIDGET_ID;
+	}//end isTitleWidget()
+
+	/**
 	 * Get the custom widget content blob as an associative array.
 	 *
 	 * @return array The decoded content payload, or [] when the column is null
@@ -676,23 +697,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
 	 */
 	public function getTextTranslationsArray(): array {
-		if (empty($this->textTranslations) === true) {
-			return [];
-		}
-
-		$decoded = json_decode(json: $this->textTranslations, associative: true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		$maps = [];
-		foreach ($decoded as $field => $map) {
-			if (in_array($field, WidgetTexts::COLUMN_FIELDS, true) === true && is_array($map) === true) {
-				$maps[$field] = WidgetTexts::normaliseMap(map: $map);
-			}
-		}
-
-		return array_filter($maps, static fn (array $map): bool => $map !== []);
+		return WidgetTexts::decodeColumnMaps(json: $this->textTranslations);
 	}//end getTextTranslationsArray()
 
 	/**
@@ -730,27 +735,16 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	public function setColumnText(string $field, mixed $value, string $primary=''): void {
 		$maps = $this->getTextTranslationsArray();
 		unset($maps[$field]);
-		$column = null;
-		if (is_array($value) === true) {
-			$map = WidgetTexts::normaliseMap(map: $value);
-			$column = WidgetTexts::resolve(value: $map, language: $primary, primary: $primary);
-			if (count($map) > 1 || ($map !== [] && isset($map[WidgetTexts::baseLanguage(code: $primary)]) === false)) {
-				$maps[$field] = $map;
-			}
-		} else if ($value !== null) {
-			$column = (string)$value;
+		[$column, $map] = WidgetTexts::splitColumnText(value: $value, primary: $primary);
+		if ($map !== null) {
+			$maps[$field] = $map;
 		}
 
 		// Entity setters resolve via __call which uses $args[0]; named args
 		// would break the magic forwarding (see project memory).
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->{'set' . ucfirst($field)}($column);
-		$encoded = null;
-		if ($maps !== []) {
-			$encoded = json_encode($maps);
-		}
-
-		$this->setTextTranslations($encoded);
+		$this->setTextTranslations(WidgetTexts::encodeColumnMaps(maps: $maps));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end setColumnText()
 

@@ -165,4 +165,27 @@ class FirstPaintMetaTest extends TestCase {
 		$this->assertStringStartsWith(prefix: 'M12,5A3.5', string: FirstPaintMeta::kindIcon(source: 'group'));
 		$this->assertStringStartsWith(prefix: 'M18,16.08', string: FirstPaintMeta::kindIcon(source: 'shared'));
 	}//end testTheKindChipIsWordedAsThePageHeaderWordsIt()
+	/**
+	 * The title widget's subline per mode, and none at one row (REQ-TTL-005).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+	 */
+	public function testTheTitleSubline(): void {
+		$lines  = ['greeting' => 'Goedemorgen, Pieter · dinsdag 24 november 2026', 'kind' => 'Groepsdashboard van Bedrijfsvoering', 'rest' => 'alleen bekijken'];
+		$header = ['description' => 'Cijfers van deze maand', 'height' => 2, 'content' => ['subline' => 'greeting']];
+
+		$this->assertSame(expected: $lines['greeting'], actual: FirstPaintMeta::titleSubline(header: $header, lines: $lines));
+		$header['content']['subline'] = 'description';
+		$this->assertSame(
+			expected: 'Cijfers van deze maand · Groepsdashboard van Bedrijfsvoering · alleen bekijken',
+			actual: FirstPaintMeta::titleSubline(header: $header, lines: $lines)
+		);
+		$header['content']['subline'] = 'none';
+		$this->assertSame(expected: '', actual: FirstPaintMeta::titleSubline(header: $header, lines: $lines));
+		$header['content']['subline'] = 'greeting';
+		$header['height']             = 1;
+		$this->assertSame(expected: '', actual: FirstPaintMeta::titleSubline(header: $header, lines: $lines));
+	}//end testTheTitleSubline()
 }//end class

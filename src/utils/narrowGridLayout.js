@@ -4,6 +4,7 @@
  */
 
 import { getDashboardColumnOpts } from '@conduction/nextcloud-vue'
+import { TITLE_WIDGET_ID } from './titleWidget.js'
 
 /** Grids this narrow or narrower lay the widgets out in reading order. */
 export const NARROW_COLUMNS = 4
@@ -46,10 +47,23 @@ function isHeading(node) {
 }
 
 /**
- * Reading order on a narrow grid. Every widget is read top to bottom, left to
- * right, except that a tile belongs to the nearest heading above it whose
- * columns it falls in, so two tile groups side by side ("My apps" and
- * "Collaborate") each stay under their own heading.
+ * Whether a node holds the dashboard's title widget.
+ *
+ * @param {{el?: Element, widgetId?: string}} node The GridStack node.
+ * @return {boolean}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-on-a-narrow-screen-the-title-comes-first-req-ttl-006
+ */
+function isTitleNode(node) {
+	return node.widgetId === TITLE_WIDGET_ID
+		|| Boolean(node.el?.querySelector?.(`[data-widget-id="${TITLE_WIDGET_ID}"]`))
+}
+
+/**
+ * Reading order on a narrow grid. The title widget comes first wherever it
+ * stands on the wide grid (REQ-TTL-006); every other widget is read top to
+ * bottom, left to right, except that a tile belongs to the nearest heading
+ * above it whose columns it falls in, so two tile groups side by side ("My
+ * apps" and "Collaborate") each stay under their own heading.
  *
  * @param {Array<{x?: number, y?: number, w?: number, h?: number}>} nodes The nodes in the wider layout.
  * @param {number} fromColumns The column count of that layout.
@@ -59,6 +73,9 @@ function isHeading(node) {
 export function readingOrder(nodes, fromColumns) {
 	const headings = nodes.filter((node) => isHeading(node) && !isCell(node, fromColumns))
 	const keyOf = (node) => {
+		if (isTitleNode(node)) {
+			return [-1, -1, -1, -1]
+		}
 		const y = node.y ?? 0
 		const x = node.x ?? 0
 		if (isCell(node, fromColumns)) {

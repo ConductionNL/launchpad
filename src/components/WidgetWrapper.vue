@@ -125,8 +125,18 @@
 		</span>
 		<!-- REQ-PERM-004: in edit mode a compulsory widget carries a lock, beside
 		     its menu, so the author sees why it has no Delete. Never in view mode. -->
+		<!-- REQ-TTL-003: the title widget, which every dashboard has once,
+		     says "Fixed" beside its menu instead of the lock. -->
 		<span
-			v-if="showCompulsoryIndicator"
+			v-if="showCompulsoryIndicator && isCompulsoryType"
+			class="launchpad-widget__fixed"
+			:title="t('launchpad', 'Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.')"
+			data-testid="widget-fixed-pill">
+			<LockOutline :size="12" />
+			{{ t('launchpad', 'Fixed') }}
+		</span>
+		<span
+			v-else-if="showCompulsoryIndicator"
 			class="launchpad-widget__compulsory"
 			role="img"
 			:aria-label="t('launchpad', 'Required: this widget cannot be removed')"
@@ -135,11 +145,16 @@
 			<LockOutline :size="16" />
 		</span>
 		<div v-if="editMode" class="launchpad-widget__cog">
-			<!-- REQ-CVUI-007: the menu also holds "Who sees this widget?". -->
+			<!-- REQ-CVUI-007: the menu also holds "Who sees this widget?".
+			     REQ-TTL-003: the title's menu holds Configure and a note only. -->
 			<WidgetEditMenu
 				:menuLabel="t('launchpad', 'Widget menu')"
-				:removeLocked="!canRemove"
-				:embedHref="embedHref"
+				:removeLocked="!canRemove || isCompulsoryType"
+				:editLabel="isCompulsoryType ? t('launchpad', 'Configure') : ''"
+				:showWhoSees="!isCompulsoryType"
+				:hideDuplicate="isCompulsoryType"
+				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"
+				:embedHref="isCompulsoryType ? '' : embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit', placement)"
@@ -172,6 +187,7 @@ import {
 	REQUIRED_OBJECT_PROP,
 	TEXT_PROP,
 } from '../constants/propDefinitions.js'
+import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
@@ -435,7 +451,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		isChromelessType() {
-			return ['label', 'section-heading', 'divider', 'header', 'tile', 'app-tile'].includes(
+			return ['label', 'section-heading', 'title', 'divider', 'header', 'tile', 'app-tile'].includes(
 				this.placement?.widgetId,
 			)
 		},
@@ -592,6 +608,17 @@ export default {
 		},
 
 		/**
+		 * Whether the widget's type is one every dashboard has once, the
+		 * title (REQ-TTL-003): no Delete, Duplicate, embed or rules for it.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+		 */
+		isCompulsoryType() {
+			return getWidgetTypeEntry(this.placement?.widgetId)?.compulsory === true
+		},
+
+		/**
 		 * Whether the compulsory lock shows: in edit mode only, on a placement
 		 * flagged compulsory (REQ-PERM-004).
 		 *
@@ -715,6 +742,24 @@ export default {
 	border-radius: 50%;
 	background: var(--color-main-background);
 	color: var(--color-text-maxcontrast);
+}
+
+/* REQ-TTL-003: the "Fixed" pill of the title widget (board LpTitelWidget). */
+.launchpad-widget__fixed {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-end: 52px;
+	z-index: 10;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 24px;
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 12px;
+	font-weight: 600;
 }
 
 /* The shared cog overlays the wrapper's top-right (the header's action area

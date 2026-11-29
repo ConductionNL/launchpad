@@ -48,6 +48,7 @@
 		</NcActionButton>
 		<!-- REQ-WDG-050: Duplicate places a copy below the other widgets. -->
 		<NcActionButton
+			v-if="!hideDuplicate"
 			:closeAfterClick="true"
 			data-testid="widget-duplicate"
 			@click="$emit('duplicate')">
@@ -97,18 +98,25 @@
 			</template>
 			{{ deleteLabel || t('launchpad', 'Delete widget') }}
 		</NcActionButton>
+		<NcActionText v-if="note !== ''" data-testid="widget-menu-note">
+			<template #icon>
+				<LockOutline :size="20" />
+			</template>
+			{{ note }}
+		</NcActionText>
 	</NcActions>
 </template>
 
 <script>
 import { NcActionButton, NcActions } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcActionLink } from '@nextcloud/vue'
+import { NcActionLink, NcActionText } from '@nextcloud/vue'
 import AccountEye from 'vue-material-design-icons/AccountEye.vue'
 import CodeTags from 'vue-material-design-icons/CodeTags.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import DotsVertical from 'vue-material-design-icons/DotsVertical.vue'
+import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 
 export default {
@@ -120,8 +128,10 @@ export default {
 		ContentCopy,
 		Delete,
 		DotsVertical,
+		LockOutline,
 		NcActionButton,
 		NcActionLink,
+		NcActionText,
 		NcActions,
 		Pencil,
 	},
@@ -153,6 +163,18 @@ export default {
 
 		/** Label of the delete item; '' keeps "Delete widget". */
 		deleteLabel: {
+			type: String,
+			default: '',
+		},
+
+		/** Leaves Duplicate out, for a widget a dashboard has only once. */
+		hideDuplicate: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** A line under the items saying why some are missing; '' for none. */
+		note: {
 			type: String,
 			default: '',
 		},

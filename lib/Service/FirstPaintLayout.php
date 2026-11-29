@@ -82,12 +82,13 @@ class FirstPaintLayout {
 	 *
 	 * @param list<array{id: string|int, x?: int, y?: int, w?: int, h?: int}> $nodes   The placements as stored, at the dashboard's columns.
 	 * @param int                                                          $columns The dashboard's column count.
+	 * @param string                                                       $firstId The node first on a narrow grid, the title (REQ-TTL-006).
 	 *
 	 * @return array<int, array<string, array{x: int, y: int, w: int, h: int}>> Column count => node id => position.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
-	public static function positions(array $nodes, int $columns): array {
+	public static function positions(array $nodes, int $columns, string $firstId=''): array {
 		$counts = self::columnCounts(columns: $columns);
 		$wide   = (new FirstPaintGridEngine(column: $counts[0]))->settle(
 			nodes: array_map(static fn (array $node): array => self::normalise(node: $node), $nodes),
@@ -100,7 +101,7 @@ class FirstPaintLayout {
 			if ($count !== $counts[0]) {
 				// GridStack columnChanged(): the layout callback gets the nodes last to first, then the engine adds them back last to first.
 				$placed = $engine->settle(
-					nodes: self::columnLayout(column: $count, oldColumn: $counts[0], nodes: $engine->sorted(nodes: $wide, direction: -1)),
+					nodes: self::columnLayout(column: $count, oldColumn: $counts[0], nodes: $engine->sorted(nodes: $wide, direction: -1), firstId: $firstId),
 					direction: -1
 				);
 			}
@@ -119,13 +120,14 @@ class FirstPaintLayout {
 	 *
 	 * @param list<array<string, mixed>> $nodes   The placements as stored, at the dashboard's columns.
 	 * @param int                        $columns The dashboard's column count.
+	 * @param string                     $firstId The node that comes first on a narrow grid.
 	 *
 	 * @return array<int, array<string, array{x: int, y: int, w: int, h: int}>>
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
-	public function layout(array $nodes, int $columns): array {
-		return self::positions(nodes: $nodes, columns: $columns);
+	public function layout(array $nodes, int $columns, string $firstId=''): array {
+		return self::positions(nodes: $nodes, columns: $columns, firstId: $firstId);
 	}//end layout()
 
 	/**
@@ -135,14 +137,16 @@ class FirstPaintLayout {
 	 * @param int                             $column    The new column count.
 	 * @param int                             $oldColumn The column count the nodes come from.
 	 * @param list<array<string, int|string>> $nodes     The nodes.
+	 * @param string                          $firstId   The node that comes first on a narrow grid.
 	 *
 	 * @return list<array<string, int|string>> The placed nodes.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
-	public static function columnLayout(int $column, int $oldColumn, array $nodes): array {
+	public static function columnLayout(int $column, int $oldColumn, array $nodes, string $firstId=''): array {
 		if ($column <= self::NARROW_COLUMNS && $oldColumn > $column) {
-			return self::flowNarrow(nodes: self::readingOrder(nodes: $nodes, fromColumns: $oldColumn), column: $column, fromColumns: $oldColumn);
+			$ordered = self::readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
+			return self::flowNarrow(nodes: $ordered, column: $column, fromColumns: $oldColumn);
 		}
 
 		$ratio = ($column / $oldColumn);
@@ -155,18 +159,20 @@ class FirstPaintLayout {
 	}//end columnLayout()
 
 	/**
-	 * Reading order on a narrow grid: top to bottom, left to right, except
-	 * that a tile belongs to the nearest heading above it whose columns it
-	 * falls in, so two tile groups side by side each stay under their heading.
+	 * Reading order on a narrow grid: the title widget first (REQ-TTL-006),
+	 * then top to bottom, left to right, except that a tile belongs to the
+	 * nearest heading above it whose columns it falls in, so two tile groups
+	 * side by side each stay under their heading.
 	 *
 	 * @param list<array<string, int|string>> $nodes       The nodes in the wider layout.
 	 * @param int                             $fromColumns The column count of that layout.
+	 * @param string                          $firstId     The node that comes first, '' for none.
 	 *
 	 * @return list<array<string, int|string>> The nodes in reading order.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
 	 */
-	public static function readingOrder(array $nodes, int $fromColumns): array {
+	public static function readingOrder(array $nodes, int $fromColumns, string $firstId=''): array {
 		$headings = array_values(
 			array_filter(
 				$nodes,
@@ -175,7 +181,12 @@ class FirstPaintLayout {
 		);
 		$keyed    = [];
 		foreach ($nodes as $index => $node) {
-			$keyed[] = ['node' => $node, 'key' => self::keyOf(node: $node, headings: $headings, fromColumns: $fromColumns), 'index' => $index];
+			$key = [-1, -1, -1, -1];
+			if ($firstId === '' || (string) $node['id'] !== $firstId) {
+				$key = self::keyOf(node: $node, headings: $headings, fromColumns: $fromColumns);
+			}
+
+			$keyed[] = ['node' => $node, 'key' => $key, 'index' => $index];
 		}
 
 		usort(

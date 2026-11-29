@@ -22,11 +22,14 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\AnnouncementController;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\DashboardPayloads;
 use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageController;
+use OCA\LaunchPad\Controller\PreferencesController;
 use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\WorkspaceApiReads;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Controller\PageSettingsSources;
 use OCA\LaunchPad\Controller\PageSources;
@@ -57,6 +60,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCP\AppFramework\Http\JSONResponse;
+use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\LaunchPad\Controller\PageController
@@ -69,6 +75,8 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Support\FleetAppId
  */
 class PageControllerIndexTest extends TestCase {
+	/** @var array<string, mixed> The request's parameters. */
+	private array $params = [];
 
 	/**
 	 * The initial state the page provided, by key.
@@ -208,8 +216,13 @@ class PageControllerIndexTest extends TestCase {
 		$css = $this->createMock(originalClassName: CustomCssService::class);
 		$css->method('getGlobalCss')->willReturn('.x{}');
 
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			fn (string $key, mixed $default=null): mixed => ($this->params[$key] ?? $default)
+		);
+
 		return new class(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $request,
 			sources: new PageSources(
 				initialState: $initialState,
 				widgetService: $this->widgets,
@@ -665,6 +678,43 @@ class PageControllerIndexTest extends TestCase {
 
 		$this->assertSame(expected: [['id' => 'bridged']], actual: $this->state['widgets']);
 	}//end testTheLegacyBridgeUsesTheAvailableWidgets()
+
+	/**
+	 * The workspace carries its first API reads; an app page (Marketplace,
+	 * Reports, Flows) draws no shell and mounts no dashboard, so it reads
+	 * none of them while it renders.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-2
+	 */
+	public function testAnAppPageCarriesNoWorkspaceApiReads(): void {
+		$this->signIn(uid: 'pieter');
+		$this->adminSettings->method('getSettings')->willReturn([]);
+		$announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$announcements->expects($this->once())->method('index')->willReturn(new JSONResponse(['announcements' => []]));
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->method('getPreference')->willReturn(new JSONResponse(['value' => '[]']));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => [AnnouncementController::class => $announcements, PreferencesController::class => $preferences][$id]
+		);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboards),
+			apiReads: new WorkspaceApiReads(container: $container, logger: new NullLogger())
+		);
+
+		$this->params = ['deepLink' => 'store'];
+		$this->controller(payloads: $payloads)->deepLink(deepLink: 'store');
+		$this->assertArrayNotHasKey(key: 'workspaceApiReads', array: $this->state);
+
+		$this->params = [];
+		$this->controller(payloads: $payloads)->index();
+		$this->assertSame(
+			expected: ['/api/announcements', '/api/preferences/dismissed-notices'],
+			actual: array_column($this->state['workspaceApiReads'], 'path')
+		);
+	}//end testAnAppPageCarriesNoWorkspaceApiReads()
 
 	/**
 	 * A deep link the user can read becomes the active dashboard, and the resolver is not asked.

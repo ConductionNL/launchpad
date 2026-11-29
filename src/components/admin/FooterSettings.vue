@@ -52,12 +52,12 @@
 
 <script>
 import { NcTextField } from '@conduction/nextcloud-vue'
-import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { footerConfigFromForm, footerFormFromConfig, footerHasContent, footerPreview, footerSettingsState } from '../../utils/footerForm.js'
 import { logger } from '../../utils/logger.js'
+import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 /**
  * FooterSettings — the Footer card of board LpBeheerNavigatie: the contact
@@ -123,17 +123,12 @@ export default {
 		async save() {
 			const footerConfig = footerConfigFromForm(this.form, this.stored)
 			this.saving = true
-			try {
+			await saveWithNotice(async () => {
 				await api.updateFooterSettings({ footerConfig, footerEnabled: footerHasContent(footerConfig) })
 				this.stored = footerConfig
 				this.form = footerFormFromConfig(footerConfig)
-				showSuccess(t('launchpad', 'Settings saved'))
-			} catch (error) {
-				logger.error('Failed to save the footer settings', error)
-				showError(t('launchpad', 'The settings could not be saved'))
-			} finally {
-				this.saving = false
-			}
+			}, 'Failed to save the footer settings')
+			this.saving = false
 		},
 	},
 }

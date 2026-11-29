@@ -26,11 +26,12 @@
 
 <script>
 import { NcTextField } from '@conduction/nextcloud-vue'
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
+import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 /**
  * AnalyticsRetentionSettings — the Retention card of board LpBeheerAnalyse:
@@ -97,16 +98,11 @@ export default {
 				return
 			}
 			this.saving = true
-			try {
+			await saveWithNotice(async () => {
 				const { data } = await api.updateAnalyticsRetention(days)
 				this.apply(data)
-				showSuccess(t('launchpad', 'Settings saved'))
-			} catch (error) {
-				logger.error('Failed to save the analytics retention', error)
-				showError(t('launchpad', 'The settings could not be saved'))
-			} finally {
-				this.saving = false
-			}
+			}, 'Failed to save the analytics retention')
+			this.saving = false
 		},
 	},
 }

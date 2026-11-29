@@ -44,6 +44,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @param VisibilityChecker $visibilityChecker The visibility checker.
 	 * @param WidgetPlacementMapper $placementMapper The widget placement mapper.
 	 * @param DashboardMapper $dashboardMapper The dashboard mapper.
+	 * @param MenuItemFilter|null $menuFilter Drops the menu items a viewer's groups do not see.
 	 */
 	public function __construct(
 		private readonly ConditionalRuleMapper $ruleMapper,
@@ -51,6 +52,7 @@ class ConditionalService implements ConditionalServiceInterface {
 		private readonly VisibilityChecker $visibilityChecker,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly DashboardMapper $dashboardMapper,
+		private readonly ?MenuItemFilter $menuFilter=null,
 	) {
 	}//end __construct()
 
@@ -119,7 +121,10 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * flag is 0 (REQ-VIS-010), is left out, unless the
 	 * user may edit the dashboard: then it stays, marked `hiddenForViewers`,
 	 * so the owner and editors still see and edit it. Every other placement
-	 * carries `hiddenForViewers: false`.
+	 * carries `hiddenForViewers: false`. For a viewer who may not edit, a
+	 * menu widget's items are filtered by the viewer's groups, so an item
+	 * meant for other groups never leaves the server (REQ-MENU-012); an
+	 * editor gets the whole tree to edit.
 	 *
 	 * @param array<int, array<string, mixed>> $placements The serialised placements.
 	 * @param string                           $userId     The viewing user, '' for a visitor without an account.
@@ -129,6 +134,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
+	 * @spec openspec/changes/menu-widget/tasks.md#task-2
 	 */
 	public function visiblePlacements(array $placements, string $userId, bool $canEdit): array {
 		$rulesByPlacement = $this->rulesByPlacement(placements: $placements);
@@ -147,7 +153,11 @@ class ConditionalService implements ConditionalServiceInterface {
 			$visible[] = $placement;
 		}
 
-		return $visible;
+		if ($canEdit === true || $this->menuFilter === null) {
+			return $visible;
+		}
+
+		return $this->menuFilter->filterPlacements(placements: $visible, userId: $userId);
 	}//end visiblePlacements()
 
 

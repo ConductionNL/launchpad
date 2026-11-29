@@ -5,9 +5,16 @@ Spec only. The build is a separate change, after this one, `admin-sections-one-p
 - [ ] 1. Content and validation (REQ-MENU-001, REQ-MENU-002): `id`, `openInNewTab` and `groupVisibility` per item,
       `title` on the widget; the server validator accepts them and keeps depth 3. Verify: PHPUnit on the validator,
       Vitest on the registry default.
-- [ ] 2. Server-side filter (REQ-MENU-012): `MenuItemFilter::forUser()` on every render payload (dashboard, kiosk,
+      Server validator done (MenuService::validateItemFields, MenuServiceTest; absent fields still validate so old
+      content saves). Left: the registry default (title, style tree, no orientation) lives in nextcloud-vue
+      CnMenuWidget/index.js, with its Vitest.
+- [x] 2. Server-side filter (REQ-MENU-012): `MenuItemFilter::forUser()` on every render payload (dashboard, kiosk,
       public share, embed, legacy bridge); full tree only through the edit read. Verify: PHPUnit per payload path with a
       reader in and out of the group, and with no user.
+      Done: MenuItemFilter in ConditionalService::visiblePlacements(), the one hook every reader payload passes
+      (DashboardPayloads::renderedPlacements for the dashboard page and first load, KioskService, PublicShareController,
+      EmbedRenderService, PublicWidgetReadService); editors (canEdit) get the full tree. Menus inside containers and
+      tabs are filtered too; content gains `hasGroupItems` for the groups line. MenuItemFilterTest.
 - [ ] 3. Widget (REQ-MENU-001, REQ-MENU-003 to 008): the three styles as `LpMenuWidget` draws them, the title, the
       external-link icon for `openInNewTab`, the groups line. Verify: Vitest render per style; Playwright on the board's
       dashboard.

@@ -162,4 +162,74 @@ class MenuServiceTest extends TestCase {
 		$this->expectExceptionMessage('Menu item must be an object');
 		$svc->validateMenuItems(items: ['not-an-array']);
 	}//end testMalformedItemRejected()
+	/**
+	 * The item fields of the board's shape pass at depth 3, with a title
+	 * (REQ-MENU-001, menu-widget task 1).
+	 *
+	 * @return void
+	 */
+	public function testBoardItemFieldsAreValid(): void {
+		$svc = new MenuService();
+		$svc->validateMenuConfig(content: ['title' => 'Organisation menu', 'style' => 'tree']);
+		$svc->validateMenuItems(
+			items: [
+				[
+					'id' => 'a', 'label' => 'A', 'openInNewTab' => false, 'groupVisibility' => null,
+					'children' => [
+						[
+							'id' => 'b', 'label' => 'B', 'groupVisibility' => ['kcc'],
+							'children' => [['id' => 'c', 'label' => 'C', 'url' => 'https://example.com', 'openInNewTab' => true, 'groupVisibility' => []]],
+						],
+					],
+				],
+				['label' => 'Old item without the new fields'],
+			]
+		);
+		$this->assertTrue(true);
+	}//end testBoardItemFieldsAreValid()
+
+	/**
+	 * Each wrong item field type is refused with its own message.
+	 *
+	 * @return array<string, array{0: array, 1: string}> Item and expected message.
+	 */
+	public static function badItems(): array {
+		return [
+			'empty id'           => [['id' => ' '], 'Menu item id must be a non-empty string'],
+			'numeric id'         => [['id' => 5], 'Menu item id must be a non-empty string'],
+			'openInNewTab text'  => [['openInNewTab' => 'yes'], 'Menu item openInNewTab must be true or false'],
+			'groups as a string' => [['groupVisibility' => 'kcc'], 'Menu item groupVisibility must be null or a list of group ids'],
+			'groups as a map'    => [['groupVisibility' => ['a' => 'kcc']], 'Menu item groupVisibility must be null or a list of group ids'],
+			'empty group id'     => [['groupVisibility' => ['']], 'Menu item groupVisibility must be null or a list of group ids'],
+		];
+	}//end badItems()
+
+	/**
+	 * A wrong item field type is refused, also on a nested item.
+	 *
+	 * @param array  $item    The bad item.
+	 * @param string $message The expected message.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider badItems
+	 */
+	public function testBadItemFieldsAreRejected(array $item, string $message): void {
+		$svc = new MenuService();
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+		$svc->validateMenuItems(items: [['label' => 'Parent', 'children' => [['label' => 'Child'] + $item]]]);
+	}//end testBadItemFieldsAreRejected()
+
+	/**
+	 * A title that is not a string is refused.
+	 *
+	 * @return void
+	 */
+	public function testNonStringTitleRejected(): void {
+		$svc = new MenuService();
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Menu title must be a string');
+		$svc->validateMenuConfig(content: ['title' => ['nl' => 'Menu']]);
+	}//end testNonStringTitleRejected()
 }//end class

@@ -30,7 +30,6 @@ use OCA\LaunchPad\Service\FileService;
 use OCA\LaunchPad\Service\InitialStateBuilder;
 use OCA\LaunchPad\Service\WidgetService;
 use OCA\LaunchPad\Settings\AdminFormState;
-use OCA\LaunchPad\Settings\AdminTabCounts;
 use OCA\LaunchPad\Settings\AdminPageSources;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroup;
@@ -63,13 +62,6 @@ class AdminFormStateTest extends TestCase {
 	private array $provided = [];
 
 	/**
-	 * The tab-count mock.
-	 *
-	 * @var AdminTabCounts&MockObject
-	 */
-	private AdminTabCounts $tabCounts;
-
-	/**
 	 * The widget service mock.
 	 *
 	 * @var WidgetService&MockObject
@@ -92,7 +84,6 @@ class AdminFormStateTest extends TestCase {
 		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
 		$this->settingsService = $this->createMock(originalClassName: AdminSettingsService::class);
 		$this->settingMapper = $this->createMock(originalClassName: AdminSettingMapper::class);
-		$this->tabCounts = $this->createMock(originalClassName: AdminTabCounts::class);
 
 		$widgets = $this->createMock(originalClassName: WidgetService::class);
 		$this->widgets = $widgets;
@@ -111,7 +102,6 @@ class AdminFormStateTest extends TestCase {
 				fileService: $files,
 			),
 			settingsService: $this->settingsService,
-			tabCounts: $this->tabCounts,
 		);
 	}//end state()
 
@@ -147,12 +137,7 @@ class AdminFormStateTest extends TestCase {
 		$this->settingsService->method('getGroupOrder')->willReturn(['staff', 'admin']);
 		$this->settingMapper->expects($this->never())->method('getValue');
 
-		$this->tabCounts->expects($this->once())
-			->method('counts')
-			->with(['announcements'])
-			->willReturn(['announcements' => 4]);
-
-		$state->provide(tabs: ['announcements'], version: '1.2.3');
+		$state->provide(tabs: ['announcements'], version: '1.2.3', tabCounts: ['announcements' => 4]);
 
 		$schema = $this->provided;
 		$this->assertArrayHasKey(key: InitialStateBuilder::KEY_SCHEMA_VERSION, array: $schema);

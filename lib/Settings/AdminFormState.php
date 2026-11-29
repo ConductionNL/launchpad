@@ -49,22 +49,21 @@ class AdminFormState {
 	 * @param AdminPageSources     $sources         The widget service, setting mapper, dashboard service and file service.
 	 * @param AdminSettingsService $settingsService Admin-settings service exposing the `group_order` setting
 	 *                                              (REQ-ASET-012).
-	 * @param AdminTabCounts       $tabCounts       The numbers on the tab pills.
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
 		private readonly IGroupManager $groupManager,
 		private readonly AdminPageSources $sources,
 		private readonly AdminSettingsService $settingsService,
-		private readonly AdminTabCounts $tabCounts,
 	) {
 	}//end __construct()
 
 	/**
 	 * Provide the full admin initial-state contract.
 	 *
-	 * @param list<string> $tabs    The tabs of the admin settings page the viewer may open (REQ-ADM-034).
-	 * @param string       $version The running app version, for the version card (REQ-ADM-032).
+	 * @param list<string>       $tabs      The tabs of the admin settings page the viewer may open (REQ-ADM-034).
+	 * @param string             $version   The running app version, for the version card (REQ-ADM-032).
+	 * @param array<string, int> $tabCounts The numbers on the tab pills, by tab id.
 	 *
 	 * @return void
 	 *
@@ -72,7 +71,7 @@ class AdminFormState {
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
-	public function provide(array $tabs=AdminTabs::TABS, string $version=''): void {
+	public function provide(array $tabs=AdminTabs::TABS, string $version='', array $tabCounts=[]): void {
 		$allGroups = [];
 		foreach ($this->groupManager->search(search: '') as $group) {
 			$allGroups[] = [
@@ -111,7 +110,7 @@ class AdminFormState {
 			// REQ-ADM-034: the page shows only the tabs the viewer holds.
 			->setAdminPage(array_values($tabs), $version)
 			// The tab pills count the rows each tab lists (board LpBeheerAlgemeen).
-			->setAdminTabCounts($this->tabCounts->counts(tabs: array_values($tabs)))
+			->setAdminTabCounts($tabCounts)
 			->setAllGroups($allGroups)
 			->setConfiguredGroups($configuredGroups)
 			->setWidgets($this->widgets())

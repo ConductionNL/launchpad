@@ -26,6 +26,7 @@ namespace Unit\Settings;
 use OCA\LaunchPad\Settings\AdminFormState;
 use OCA\LaunchPad\Settings\AdminPageAccess;
 use OCA\LaunchPad\Settings\AdminSettingsForm;
+use OCA\LaunchPad\Settings\AdminTabCounts;
 use OCA\LaunchPad\Settings\AdminTabs;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCA\LaunchPad\Settings\LaunchPadAdminSection;
@@ -71,16 +72,19 @@ class LaunchPadAdminTest extends TestCase {
 		$apps = $this->createMock(originalClassName: IAppManager::class);
 		$apps->method('getAppVersion')->with('launchpad')->willReturn('1.2.3');
 		$test = $this;
+		$counts = $this->createMock(originalClassName: AdminTabCounts::class);
+		$counts->method('counts')->willReturnCallback(static fn (array $held): array => in_array('templates', $held, true) ? ['templates' => 2] : []);
 
-		return new class($this->formState, $this->access, $apps, $test) extends AdminSettingsForm {
+		return new class($this->formState, $this->access, $apps, $test, $counts) extends AdminSettingsForm {
 			/**
 			 * @param AdminFormState    $formState The state.
 			 * @param AdminPageAccess   $access    The access.
 			 * @param IAppManager       $apps      The app manager.
 			 * @param LaunchPadAdminTest $test     The test, counting assets.
+			 * @param AdminTabCounts     $counts   The tab pill counts.
 			 */
-			public function __construct(AdminFormState $formState, AdminPageAccess $access, IAppManager $apps, private readonly LaunchPadAdminTest $test) {
-				parent::__construct(formState: $formState, access: $access, appManager: $apps);
+			public function __construct(AdminFormState $formState, AdminPageAccess $access, IAppManager $apps, private readonly LaunchPadAdminTest $test, AdminTabCounts $counts) {
+				parent::__construct(formState: $formState, access: $access, appManager: $apps, tabCounts: $counts);
 			}
 
 			/**
@@ -111,7 +115,7 @@ class LaunchPadAdminTest extends TestCase {
 	 */
 	public function testTheWholePageRendersTheSettingsTemplate(): void {
 		$form = $this->form(tabs: AdminTabs::TABS, wholePage: true);
-		$this->formState->expects($this->once())->method('provide')->with(AdminTabs::TABS, '1.2.3');
+		$this->formState->expects($this->once())->method('provide')->with(AdminTabs::TABS, '1.2.3', ['templates' => 2]);
 
 		$response = (new LaunchPadAdmin(form: $form))->getForm();
 
@@ -143,7 +147,7 @@ class LaunchPadAdminTest extends TestCase {
 	 */
 	public function testAnAnnouncementsManagerGetsTheAnnouncementsTab(): void {
 		$form = $this->form(tabs: ['announcements'], wholePage: false);
-		$this->formState->expects($this->once())->method('provide')->with(['announcements'], '1.2.3');
+		$this->formState->expects($this->once())->method('provide')->with(['announcements'], '1.2.3', []);
 
 		$response = $this->announcements(form: $form)->getForm();
 

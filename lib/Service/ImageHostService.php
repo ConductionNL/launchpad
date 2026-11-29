@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\Exception\InvalidAllowedSiteException;
+use OCA\LaunchPad\Service\InitialState\Page;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 
 /**
@@ -46,12 +48,33 @@ class ImageHostService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig Holds the allow-list.
+	 * @param IAppConfig         $appConfig    Holds the allow-list.
+	 * @param IInitialState|null $initialState Hands a page its initial state.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
+		private readonly ?IInitialState $initialState=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Hand the page being rendered what image widgets may load from
+	 * (`imageSites`), so a refused external image says why on every page that
+	 * renders a dashboard (REQ-IMG-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/admin-board-differences/specs/image-widget/spec.md
+	 */
+	public function provideImageSites(): void {
+		if ($this->initialState === null) {
+			return;
+		}
+
+		(new InitialStateBuilder(initialState: $this->initialState, page: Page::READER))
+			->setImageSites($this->imageSites())
+			->apply();
+	}//end provideImageSites()
 
 	/**
 	 * The hosts images may load from: this list and the allowed websites

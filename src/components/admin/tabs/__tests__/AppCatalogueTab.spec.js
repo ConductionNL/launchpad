@@ -112,7 +112,7 @@ describe('AppCatalogueTab', () => {
 		expect(entries[1].find('[data-testid="app-catalogue-entry-groups"]').text()).toBe('Everyone')
 		const request = wrapper.find('[data-testid="app-catalogue-request"]')
 		expect(request.text()).toContain('Kaartviewer')
-		expect(request.text()).toContain('Asked by pieter')
+		expect(request.findAll('td')[0].text()).toBe('pieter')
 	})
 
 	it('labels every group picker', async () => {

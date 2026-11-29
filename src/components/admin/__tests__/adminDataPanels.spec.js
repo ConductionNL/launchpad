@@ -262,7 +262,7 @@ describe('DashboardExportImport', () => {
 		await wrapper.vm.runImport()
 		expect(api.importDashboards).not.toHaveBeenCalled()
 
-		wrapper.vm.onFileSelected({ target: { files: [file] } })
+		wrapper.vm.onFileSelected(file)
 		wrapper.vm.preserveUuids = true
 		await wrapper.vm.runImport()
 
@@ -276,7 +276,7 @@ describe('DashboardExportImport', () => {
 		wrapper.vm.importResult = { imported: 1 }
 		wrapper.vm.importError = 'old'
 
-		wrapper.vm.onFileSelected({ target: { files: [] } })
+		wrapper.vm.onFileSelected(null)
 
 		expect(wrapper.vm.selectedFile).toBeNull()
 		expect(wrapper.vm.importResult).toBeNull()

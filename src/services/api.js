@@ -965,6 +965,10 @@ export const api = {
 		return axios.get(`${baseUrl}/api/health`)
 	},
 
+	getAdminHealth() {
+		return axios.get(`${baseUrl}/api/admin/health`)
+	},
+
 	// Admin endpoints
 	getAdminTemplates() {
 		return axios.get(`${baseUrl}/api/admin/templates`)

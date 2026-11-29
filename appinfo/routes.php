@@ -23,6 +23,8 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// Metrics and health
 		['name' => 'metrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
 		['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
+		// The admin Health card's figures (REQ-ASET-026).
+		['name' => 'adminHealth#show', 'url' => '/api/admin/health', 'verb' => 'GET'],
 
 		// Store plane (ADR-080). LaunchPad declares a `type: "store"` page, which
 		// renders CnStorePage, which calls the item routes on mount and on an install

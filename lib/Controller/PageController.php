@@ -817,6 +817,7 @@ class PageController extends Controller {
 	 */
 	private function publicPage(string $default=TemplateResponse::RENDER_AS_PUBLIC): TemplateResponse {
 		$this->addAssets(script: 'launchpad-public');
+		$this->settings->imageHosts?->provideImageSites();
 
 		$response = new TemplateResponse(
 			appName: Application::APP_ID,

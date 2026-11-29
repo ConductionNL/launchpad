@@ -17,10 +17,18 @@ import PrometheusMetricsPanel from '../PrometheusMetricsPanel.vue'
 import { api } from '../../../services/api.js'
 import { logger } from '../../../utils/logger.js'
 
-vi.mock('@nextcloud/l10n', () => ({ t: (_app, key) => key }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => {
+	const fill = (text, vars = {}) => text.replace(/{(\w+)}/g, (_m, k) => String(vars[k] ?? `{${k}}`))
+	return {
+		...(await importOriginal()),
+		t: (_app, key, vars) => fill(key, vars),
+		n: (_app, one, many, count, vars) => fill(count === 1 ? one : many, vars).replace('%n', String(count)),
+	}
+})
 vi.mock('../../../services/api.js', () => ({
 	api: {
 		getHealth: vi.fn(),
+		getAdminHealth: vi.fn(),
 		getMetrics: vi.fn(),
 		getAdminSettings: vi.fn(),
 		updateAdminSettings: vi.fn(),
@@ -56,7 +64,7 @@ const TagsStub = {
 
 const stubs = {
 	AdminCardSave: { name: 'AdminCardSave', props: ['testid', 'disabled'], emits: ['save'], template: '<button class="card-save" :disabled="disabled" @click="$emit(\'save\')" />' },
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot name="actions" /><slot /></section>' },
+	CnSettingsSection: { name: 'CnSettingsSection', props: ['name', 'description'], template: '<section :data-name="name" v-bind="$attrs"><p class="description-stub">{{ description }}</p><slot name="actions" /><slot /></section>' },
 	NcButton: ButtonStub,
 	NcLoadingIcon: { template: '<span class="loading-stub" />' },
 	ContentCopy: true,
@@ -77,24 +85,45 @@ afterEach(() => {
 })
 
 describe('HealthPanel', () => {
-	it.each([
-		['an ok status', { data: { status: 'ok' } }, 'Healthy'],
-		['a wrapped ok status', { data: { data: { status: 'ok' } } }, 'Healthy'],
-		['another status', { data: { status: 'degraded' } }, 'Degraded'],
-		['no data', { data: null }, 'Degraded'],
-	])('shows %s as %s', async (_case, response, label) => {
-		api.getHealth.mockResolvedValue(response)
+	const figure = (wrapper, key) => wrapper.find(`[data-test="health-${key}"] dd`).text()
+
+	it('shows the four figures of the board after checking', async () => {
+		api.getAdminHealth.mockResolvedValue({
+			data: { checkedAt: 1764412800, database: true, lastCron: 1764412800, feeds: { total: 6, failing: 1 }, storageBytes: 412 * 1024 * 1024 },
+		})
 		const wrapper = mountWith(HealthPanel)
-		expect(wrapper.find('[data-test="health-badge"]').text()).toBe('Checking…')
+		expect(wrapper.find('.description-stub').text()).toBe('Checking…')
 		await flushPromises()
-		expect(wrapper.find('[data-test="health-badge"]').text()).toBe(label)
+		expect(wrapper.find('.description-stub').text()).toMatch(/^Checked today at .+\.$/)
+		expect(figure(wrapper, 'database')).toBe('in order')
+		expect(figure(wrapper, 'jobs')).toMatch(/^last run /)
+		expect(figure(wrapper, 'feeds')).toBe('1 of 6 does not answer')
+		expect(figure(wrapper, 'storage')).toBe('412.0 MB')
+		expect(wrapper.find('.health-panel__value--bad').exists()).toBe(true)
 	})
 
-	it('shows degraded when the check fails', async () => {
-		api.getHealth.mockRejectedValue(new Error('503'))
+	it('says when the database cannot be reached and no job has run', async () => {
+		api.getAdminHealth.mockResolvedValue({
+			data: { checkedAt: 1764412800, database: false, lastCron: null, feeds: { total: 2, failing: 0 }, storageBytes: 0 },
+		})
 		const wrapper = mountWith(HealthPanel)
 		await flushPromises()
-		expect(wrapper.find('.health-panel__badge--bad').exists()).toBe(true)
+		expect(figure(wrapper, 'database')).toBe('cannot be reached')
+		expect(figure(wrapper, 'jobs')).toBe('not run yet')
+		expect(figure(wrapper, 'feeds')).toBe('all 2 answer')
+	})
+
+	it('says the check did not answer, and Check again asks once more', async () => {
+		api.getAdminHealth.mockRejectedValueOnce(new Error('503'))
+		const wrapper = mountWith(HealthPanel)
+		await flushPromises()
+		expect(wrapper.find('.description-stub').text()).toBe('The health check did not answer.')
+		expect(figure(wrapper, 'database')).toBe('unknown')
+		api.getAdminHealth.mockResolvedValue({ data: { checkedAt: 1, database: true, lastCron: 1, feeds: { total: 0, failing: 0 }, storageBytes: 10 } })
+		await wrapper.find('[data-test="health-recheck"]').trigger('click')
+		await flushPromises()
+		expect(api.getAdminHealth).toHaveBeenCalledTimes(2)
+		expect(figure(wrapper, 'feeds')).toBe('none in use')
 	})
 })
 

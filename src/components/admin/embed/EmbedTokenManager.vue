@@ -50,7 +50,7 @@
 				<dt>{{ t('launchpad', 'Scope') }}</dt>
 				<dd>{{ scopeLabel(selected) }}</dd>
 				<dt>{{ t('launchpad', 'Sites') }}</dt>
-				<dd>{{ (selected.hostOrigins || []).join(', ') }}</dd>
+				<dd>{{ sitesLabel(selected) }}</dd>
 				<dt>{{ t('launchpad', 'Expires') }}</dt>
 				<dd>{{ selected.tokenExpiresAt || t('launchpad', 'Never') }}</dd>
 				<dt>{{ t('launchpad', 'Created') }}</dt>
@@ -86,47 +86,66 @@
 		</div>
 
 		<template v-else>
-			<div class="embed-token-manager__row">
-				<NcButton variant="primary" data-test="embed-token-new" @click="startCreate">
-					{{ t('launchpad', 'New embed token') }}
-				</NcButton>
-			</div>
 			<NcLoadingIcon v-if="loading" />
 			<p v-else-if="tokens.length === 0" class="embed-token-manager__empty" data-test="embed-token-empty">
 				{{ t('launchpad', 'No embed tokens yet.') }}
 			</p>
+			<!-- Board LpBeheerBeveiliging: name, what it shows, website, expiry
+			     and status, with Edit and Revoke (or Restore) per row. -->
 			<table v-else class="embed-token-manager__table" data-test="embed-token-table">
 				<thead>
 					<tr>
 						<th scope="col">{{ t('launchpad', 'Name') }}</th>
+						<th scope="col">{{ t('launchpad', 'Shows') }}</th>
+						<th scope="col">{{ t('launchpad', 'Website') }}</th>
+						<th scope="col">{{ t('launchpad', 'Expires') }}</th>
 						<th scope="col">{{ t('launchpad', 'Status') }}</th>
-						<th scope="col">{{ t('launchpad', 'Embeds') }}</th>
-						<th scope="col">{{ t('launchpad', 'Created') }}</th>
-						<th scope="col">{{ t('launchpad', 'Revoked') }}</th>
 						<th scope="col"><span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span></th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr v-for="token in tokens" :key="token.id" :data-test="'embed-token-row-' + token.id">
-						<td>{{ token.name }}</td>
-						<td>
-							<span :class="'embed-token-manager__status--' + statusOf(token)">{{ statusLabel(token) }}</span>
-						</td>
-						<td>{{ subjectLabel(token) }}</td>
-						<td>{{ token.createdAt }}</td>
-						<td>{{ token.revokedAt || '' }}</td>
 						<td>
 							<NcButton
-								variant="tertiary"
+								variant="tertiary-no-background"
+								class="embed-token-manager__name"
 								:aria-label="t('launchpad', 'Open {name}', { name: token.name })"
 								:data-test="'embed-token-open-' + token.id"
 								@click="open(token)">
-								{{ t('launchpad', 'Open') }}
+								{{ token.name }}
+							</NcButton>
+						</td>
+						<td>{{ subjectLabel(token) }}</td>
+						<td class="embed-token-manager__sites">{{ sitesLabel(token) }}</td>
+						<td>{{ token.tokenExpiresAt || t('launchpad', 'Never') }}</td>
+						<td>
+							<span :class="'embed-token-manager__status--' + statusOf(token)">{{ statusLabel(token) }}</span>
+						</td>
+						<td class="embed-token-manager__row-actions">
+							<template v-if="!token.revokedAt">
+								<NcButton :data-test="'embed-token-row-edit-' + token.id" @click="editToken(token)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton :data-test="'embed-token-row-revoke-' + token.id" @click="revoking = token">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</template>
+							<NcButton
+								v-else
+								:disabled="saving"
+								:data-test="'embed-token-row-unrevoke-' + token.id"
+								@click="unrevoke(token)">
+								{{ t('launchpad', 'Restore') }}
 							</NcButton>
 						</td>
 					</tr>
 				</tbody>
 			</table>
+			<div class="embed-token-manager__row">
+				<NcButton data-test="embed-token-new" @click="startCreate">
+					{{ t('launchpad', 'New embed token') }}
+				</NcButton>
+			</div>
 		</template>
 
 		<RevokeEmbedTokenDialog
@@ -254,6 +273,28 @@ export default {
 		open(token) {
 			this.selected = token
 			this.view = 'detail'
+		},
+
+		/**
+		 * Open the edit form of a token straight from its row.
+		 *
+		 * @param {object} token The token.
+		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 */
+		editToken(token) {
+			this.selected = token
+			this.view = 'edit'
+		},
+
+		/**
+		 * The websites that may frame a token, without the scheme.
+		 *
+		 * @param {object} token The token.
+		 * @return {string}
+		 * @spec openspec/changes/admin-board-differences/specs/admin-settings/spec.md
+		 */
+		sitesLabel(token) {
+			return (token.hostOrigins || []).map((origin) => String(origin).replace(/^https?:\/\//, '')).join(', ')
 		},
 
 		/**
@@ -488,6 +529,20 @@ export default {
 	text-align: start;
 	padding: 6px 8px;
 	border-bottom: 1px solid var(--color-border);
+}
+
+.embed-token-manager__table td {
+	vertical-align: middle;
+}
+
+.embed-token-manager__sites {
+	overflow-wrap: anywhere;
+}
+
+.embed-token-manager__row-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
 }
 
 .embed-token-manager__status--active {

@@ -8,7 +8,16 @@ Emits 'unlock' with the submitted password; parent handles the API call.
 @spec openspec/changes/dashboard-public-share/specs/dashboard-public-share/spec.md
 -->
 <template>
-	<NcDialog :name="t('launchpad', 'Password required')" :noClose="true">
+	<!--
+		In the dialog shell (CnDialog): the title is the dialog's accessible
+		name, left-aligned in the board header; the gate has no close button
+		(the dashboard stays hidden until it unlocks) and Unlock is the footer
+		(REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+	-->
+	<CnDialog
+		:name="t('launchpad', 'Password required')"
+		:noClose="true"
+		data-testid="public-share-password-dialog">
 		<template #default>
 			<p>
 				{{
@@ -32,14 +41,14 @@ Emits 'unlock' with the submitted password; parent handles the API call.
 				{{ t('launchpad', 'Unlock') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { defineComponent, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 
@@ -47,8 +56,8 @@ export default defineComponent({
 	name: 'PublicSharePasswordDialog',
 
 	components: {
+		CnDialog,
 		NcButton,
-		NcDialog,
 		NcNoteCard,
 		NcPasswordField,
 	},

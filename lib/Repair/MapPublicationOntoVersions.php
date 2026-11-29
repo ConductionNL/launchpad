@@ -27,10 +27,10 @@ namespace OCA\LaunchPad\Repair;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardVersion;
-use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Service\DashboardVersionService;
+use OCA\LaunchPad\Service\VersionStores;
+use RuntimeException;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -68,15 +68,13 @@ class MapPublicationOntoVersions implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param DashboardMapper         $dashboards The dashboards.
-	 * @param DashboardVersionMapper  $versions   The versions.
+	 * @param VersionStores           $stores     The dashboards, their versions and the database.
 	 * @param DashboardVersionService $versioning Writes a version from a working copy.
 	 * @param IAppConfig              $appConfig  The run-once marker.
 	 * @param LoggerInterface         $logger     PSR-3 logger.
 	 */
 	public function __construct(
-		private readonly DashboardMapper $dashboards,
-		private readonly DashboardVersionMapper $versions,
+		private readonly VersionStores $stores,
 		private readonly DashboardVersionService $versioning,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
@@ -112,7 +110,7 @@ class MapPublicationOntoVersions implements IRepairStep {
 		}
 
 		try {
-			$all = $this->dashboards->findAll();
+			$all = $this->dashboardIds();
 		} catch (Throwable $e) {
 			$this->logger->warning(message: '[MapPublicationOntoVersions] could not read the dashboards: ' . $e->getMessage());
 			$output->warning(message: 'Publication was not tied to versions: ' . $e->getMessage());
@@ -120,14 +118,14 @@ class MapPublicationOntoVersions implements IRepairStep {
 		}
 
 		$failed = 0;
-		foreach ($all as $dashboard) {
+		foreach ($all as $id) {
 			try {
-				$this->mapDashboard(dashboard: $dashboard);
+				$this->mapDashboard(dashboard: $this->stores->dashboardMapper->find(id: $id));
 			} catch (Throwable $e) {
 				$failed++;
 				$this->logger->warning(
-					message: '[MapPublicationOntoVersions] dashboard {uuid}: ' . $e->getMessage(),
-					context: ['uuid' => $dashboard->getUuid()]
+					message: '[MapPublicationOntoVersions] dashboard {id}: ' . $e->getMessage(),
+					context: ['id' => $id]
 				);
 			}
 		}
@@ -174,18 +172,19 @@ class MapPublicationOntoVersions implements IRepairStep {
 		// would break the magic forwarding.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$newest->setUnpublishAt($dashboard->getUnpublishAt());
+		$newest->setPublishAt($dashboard->getPublishAt());
+		$dashboard->setScheduledVersionId($newest->getId());
 		if ($status === Dashboard::STATUS_PUBLISHED) {
+			$newest->setPublishAt(null);
 			$newest->setPublishedAt($dashboard->getPublishedAt() ?? $dashboard->getUpdatedAt());
 			$newest->setPublishedBy($dashboard->getUserId());
+			$dashboard->setScheduledVersionId(null);
 			$dashboard->setPublishedVersionId($newest->getId());
-		} else {
-			$newest->setPublishAt($dashboard->getPublishAt());
-			$dashboard->setScheduledVersionId($newest->getId());
 		}
 
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->versions->update(entity: $newest);
-		$this->dashboards->update(entity: $dashboard);
+		$this->stores->versionMapper->update(entity: $newest);
+		$this->stores->dashboardMapper->update(entity: $dashboard);
 	}//end mapDashboard()
 
 	/**
@@ -198,11 +197,38 @@ class MapPublicationOntoVersions implements IRepairStep {
 	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
 	 */
 	private function newestVersion(string $uuid): ?DashboardVersion {
-		$rows = $this->versions->findLatestByDashboard(dashboardUuid: $uuid, limit: 1);
+		$rows = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: $uuid, limit: 1);
 		if ($rows === []) {
 			return null;
 		}
 
 		return $rows[0];
 	}//end newestVersion()
+
+	/**
+	 * The id of every dashboard, oldest first.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @throws RuntimeException When there is no database to read.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+	 */
+	private function dashboardIds(): array {
+		$db = $this->stores->db;
+		if ($db === null) {
+			throw new RuntimeException(message: 'no database');
+		}
+
+		$qb = $db->getQueryBuilder();
+		$qb->select('id')->from(from: 'launchpad_dashboards')->orderBy(sort: 'id', order: 'ASC');
+		$result = $qb->executeQuery();
+		$ids    = [];
+		while (($row = $result->fetch()) !== false) {
+			$ids[] = (int)$row['id'];
+		}
+
+		$result->closeCursor();
+		return $ids;
+	}//end dashboardIds()
 }//end class

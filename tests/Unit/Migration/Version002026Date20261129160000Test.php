@@ -3,7 +3,7 @@
 /**
  * Version002026Date20261129160000Test
  *
- * publication-is-a-version: the dashboard gets its published and scheduled
+ * Publication-is-a-version: the dashboard gets its published and scheduled
  * version pointers, the version its publication moments; nothing else.
  *
  * @category  Test

@@ -27,8 +27,13 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Repair\MapPublicationOntoVersions;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DashboardVersionService;
+use OCA\LaunchPad\Service\VersionStores;
+use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -78,7 +83,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	 */
 	private static function dashboard(string $uuid, string $status, ?string $at=null): Dashboard {
 		$d = new Dashboard();
-		$d->setId(crc32($uuid));
+		$d->setId(crc32($uuid) % 100000);
 		$d->setUuid($uuid);
 		$d->setUserId('jan');
 		$d->setPublicationStatus($status);
@@ -120,12 +125,30 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	 * @return MapPublicationOntoVersions The step.
 	 */
 	private function step(array $dashboards, bool $failRead=false): MapPublicationOntoVersions {
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
-		if ($failRead === true) {
-			$mapper->method('findAll')->willThrowException(new RuntimeException('db gone'));
-		} else {
-			$mapper->method('findAll')->willReturn($dashboards);
+		$byId = [];
+		foreach ($dashboards as $d) {
+			$byId[$d->getId()] = $d;
 		}
+
+		$rows = array_map(static fn (int $id): array => ['id' => (string)$id], array_keys($byId));
+		$rows[] = false;
+		$result = $this->createMock(originalClassName: IResult::class);
+		$result->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
+		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb->method('select')->willReturnSelf();
+		$qb->method('from')->willReturnSelf();
+		$qb->method('orderBy')->willReturnSelf();
+		if ($failRead === true) {
+			$qb->method('executeQuery')->willThrowException(new RuntimeException('db gone'));
+		} else {
+			$qb->method('executeQuery')->willReturn($result);
+		}
+
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+
+		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper->method('find')->willReturnCallback(static fn (int $id): Dashboard => $byId[$id]);
 
 		$mapper->method('update')->willReturnCallback(function (Dashboard $d) {
 			$this->updated[] = 'dashboard:' . $d->getUuid();
@@ -154,15 +177,21 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		);
 
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => $this->config[$key] ?? $default);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => $this->config[$key] ?? $default
+		);
 		$appConfig->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
 			$this->config[$key] = $value;
 			return true;
 		});
 
 		return new MapPublicationOntoVersions(
-			dashboards: $mapper,
-			versions: $versions,
+			stores: new VersionStores(
+				versionMapper: $versions,
+				dashboardMapper: $mapper,
+				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+				db: $db
+			),
 			versioning: $versioning,
 			appConfig: $appConfig,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)

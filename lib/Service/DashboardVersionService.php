@@ -911,7 +911,7 @@ class DashboardVersionService {
 		$payload = [
 			'dashboard' => $dashboard->jsonSerialize(),
 			'placements' => $placements,
-			'translations' => $this->snapshotTranslations(dashboard: $dashboard),
+			'translations' => $this->stores->translationsOf(dashboard: $dashboard),
 		];
 
 		$encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);
@@ -921,46 +921,6 @@ class DashboardVersionService {
 
 		return $encoded;
 	}//end buildDefaultSnapshot()
-
-	/**
-	 * Every language variant of a dashboard, as a snapshot carries it, so a
-	 * version holds the dashboard in each language (publication-is-a-version).
-	 * Empty when the translations store is not wired or cannot be read.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return array<int, array<string, string|bool|null>> The variants: language, name, description,
-	 *                                                   widgetTreeJson, isPrimary.
-	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
-	 */
-	private function snapshotTranslations(Dashboard $dashboard): array {
-		$mapper = $this->stores->translationMapper;
-		$uuid   = (string)$dashboard->getUuid();
-		if ($mapper === null || $uuid === '') {
-			return [];
-		}
-
-		$variants = [];
-		try {
-			foreach ($mapper->findByDashboardUuid(dashboardUuid: $uuid) as $row) {
-				$variants[] = [
-					'language' => $row->getLanguageCode(),
-					'name' => $row->getName(),
-					'description' => $row->getDescription(),
-					'widgetTreeJson' => $row->getWidgetTreeJson(),
-					'isPrimary' => (bool)$row->getIsPrimary(),
-				];
-			}
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to load translations for snapshot',
-				context: ['exception' => $t]
-			);
-		}
-
-		return $variants;
-	}//end snapshotTranslations()
 
 	/**
 	 * Apply a decoded snapshot payload to the dashboard's child tables.

@@ -3,7 +3,7 @@
 /**
  * DashboardSnapshotTranslationsTest
  *
- * publication-is-a-version: a snapshot holds every language variant of the
+ * Publication-is-a-version: a snapshot holds every language variant of the
  * dashboard, so a version is the whole dashboard in each language.
  *
  * @category  Test
@@ -60,13 +60,31 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn([]);
 
+		$stores = new class(
+			versionMapper: $versions,
+			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $placements
+		) extends VersionStores {
+			/**
+			 * The store under test.
+			 *
+			 * @var DashboardTranslationMapper|null
+			 */
+			public ?DashboardTranslationMapper $store = null;
+
+			/**
+			 * The mapper the test hands in.
+			 *
+			 * @return DashboardTranslationMapper|null The mapper.
+			 */
+			protected function translationMapper(): ?DashboardTranslationMapper {
+				return $this->store;
+			}//end translationMapper()
+		};
+		$stores->store = $translations;
+
 		$service = new DashboardVersionService(
-			stores: new VersionStores(
-				versionMapper: $versions,
-				dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-				placementMapper: $placements,
-				translationMapper: $translations
-			),
+			stores: $stores,
 			groupManager: $this->createMock(originalClassName: IGroupManager::class),
 			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)

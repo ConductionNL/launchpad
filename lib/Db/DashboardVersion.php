@@ -43,6 +43,14 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreatedAt(?string $createdAt)
  * @method string|null getNote()
  * @method void setNote(?string $note)
+ * @method string|null getPublishAt()
+ * @method void setPublishAt(?string $publishAt)
+ * @method string|null getPublishedAt()
+ * @method void setPublishedAt(?string $publishedAt)
+ * @method string|null getPublishedBy()
+ * @method void setPublishedBy(?string $publishedBy)
+ * @method string|null getUnpublishAt()
+ * @method void setUnpublishAt(?string $unpublishAt)
  */
 class DashboardVersion extends Entity implements JsonSerializable {
 

@@ -36,7 +36,8 @@ describe('PublicDashboardGrid on a screen', () => {
 		expect(cell.find('.public-share-view__widget-title').text()).toBe('Ongelezen mail')
 		const state = cell.find('[data-testid="kiosk-signin-state"]')
 		expect(state.exists()).toBe(true)
-		expect(state.attributes('role')).toBe('status')
+		// Plain text, not a live region: the screen's only status is the reconnect note.
+		expect(state.attributes('role')).toBeUndefined()
 		expect(state.text()).toContain('Sign in to see this')
 		expect(state.findAll('button, a, input, form')).toHaveLength(0)
 		expect(cell.text()).not.toContain('only visible to signed-in users')

@@ -59,6 +59,13 @@ test.beforeAll(async () => {
 	for (const placement of PLACEMENTS) {
 		const res = await admin.post(`${API}/dashboard/${dashboard.id}/widgets`, { data: placement })
 		expect(res.status(), await res.text()).toBeLessThan(300)
+		// The create call does not take a custom title; the update call does.
+		if (placement.customTitle) {
+			const made = await res.json()
+			const id = made.id ?? made.data?.id ?? made.placement?.id
+			const titled = await admin.put(`${API}/widgets/${id}`, { data: { customTitle: placement.customTitle } })
+			expect(titled.status(), await titled.text()).toBeLessThan(300)
+		}
 	}
 	const link = await admin.post(`${API}/dashboards/${dashboard.uuid}/screen-link`)
 	expect(link.status(), await link.text()).toBeLessThan(300)
@@ -106,13 +113,16 @@ test('the screen link shows the dashboard page without a top bar, widgets at the
 	try {
 		const page = await own.newPage()
 		await page.goto(`${APP}/${dashboard!.slug}`)
-		await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(PLACEMENTS.length, { timeout: 30_000 })
+		// A new dashboard may also carry the starter widgets; every widget counts.
+		const onPageCells = page.locator('.launchpad-grid-item[data-placement-id]')
+		await expect.poll(() => onPageCells.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(PLACEMENTS.length)
+		const pageCount = await onPageCells.count()
 		const onPage = await boxes(page, '.cn-dashboard-grid .grid-stack', '.grid-stack-item-content .launchpad-grid-item[data-placement-id]')
 
 		const player = await screen.newPage()
 		await player.goto(`${APP}/kiosk/${token}`)
 		const kiosk = player.getByTestId('kiosk-dashboard')
-		await expect(kiosk.locator('.public-share-view__cell')).toHaveCount(PLACEMENTS.length, { timeout: 30_000 })
+		await expect(kiosk.locator('.public-share-view__cell')).toHaveCount(pageCount, { timeout: 30_000 })
 		const onScreen = await boxes(player, '.public-share-view__grid', '.public-share-view__cell[data-placement-id]')
 
 		await expect(player.locator('#header')).toHaveCount(0)

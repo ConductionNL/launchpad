@@ -397,10 +397,14 @@ export default {
 	color: var(--color-main-text);
 }
 
+/* The dashboard page's content inset, so the header and grid sit where they
+   sit on /apps/launchpad/{slug}: the grid starts 28 px from each side (the
+   page's 20 px plus the grid's own 8 px; measured live at 1920 x 1080,
+   REQ-KIOSK-001 "within 1 px"). */
 .kiosk-player__dashboard {
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding: 8px calc(var(--default-grid-baseline, 4px) * 2) 0;
+	padding: 8px 28px 0;
 }
 
 .kiosk-player__reconnect {

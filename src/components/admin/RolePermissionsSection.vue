@@ -72,33 +72,25 @@
 				data-testid="admin-role-widgets-denied">
 				{{ notAllowedLine }}
 			</p>
-
-			<div class="launchpad-admin__role-widgets-actions">
-				<NcButton variant="tertiary" @click="confirmDelete(selectedRow)">
-					{{ t('launchpad', 'Delete rule') }}
-				</NcButton>
-				<NcButton variant="secondary" data-testid="admin-add-role" @click="openCreate">
-					<template #icon>
-						<Plus :size="20" />
-					</template>
-					{{ t('launchpad', 'Add role permission') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="admin-role-widgets-save"
-					:disabled="store.saving || !dirty"
-					@click="saveAllowed">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
 
-		<div v-if="!store.loading && store.permissions.length === 0" class="launchpad-admin__role-widgets-actions">
+		<div v-if="!store.loading" class="launchpad-admin__role-widgets-actions">
+			<NcButton v-if="selectedRow" variant="tertiary" @click="confirmDelete(selectedRow)">
+				{{ t('launchpad', 'Delete rule') }}
+			</NcButton>
 			<NcButton variant="secondary" data-testid="admin-add-role" @click="openCreate">
 				<template #icon>
 					<Plus :size="20" />
 				</template>
 				{{ t('launchpad', 'Add role permission') }}
+			</NcButton>
+			<NcButton
+				v-if="selectedRow"
+				variant="primary"
+				data-testid="admin-role-widgets-save"
+				:disabled="store.saving || !dirty"
+				@click="saveAllowed">
+				{{ t('launchpad', 'Save') }}
 			</NcButton>
 		</div>
 
@@ -619,5 +611,6 @@ export default {
 	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 10px;
+	margin-top: 16px;
 }
 </style>

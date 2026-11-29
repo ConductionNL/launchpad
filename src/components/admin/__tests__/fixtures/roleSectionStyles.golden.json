@@ -82,7 +82,7 @@
 				"scoped": true
 			},
 			".launchpad-admin__role-widgets-actions": {
-				"body": "display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px",
+				"body": "display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px",
 				"scoped": true
 			},
 			".launchpad-admin__role-widgets-allowed": {

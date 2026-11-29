@@ -92,14 +92,9 @@ if (is_array($fp) === false) {
 	}
 
 	$header = $fp['header'];
-	$kind   = '';
-	if ($fp['source'] === 'user' && $fp['isDefault'] === true) {
-		$kind = $l->t('Personal dashboard · opens first');
-	} else if ($fp['source'] === 'user') {
-		$kind = $l->t('Personal dashboard');
-	} else if ($fp['source'] === 'shared') {
-		$kind = $l->t('Shared with you');
-	}
+	$kind   = FirstPaintMeta::kind(l: $l, input: $fp);
+	// The chip's icon as DashboardPageHeader draws it (vue-material-design-icons, 18 px).
+	$kindIcon = FirstPaintMeta::kindIcon(source: (string) ($fp['source'] ?? ''));
 
 	$greeting = $fp['reader'] + ['content' => $header['content'], 'locale' => $l->getLocaleCode()];
 	$rest     = FirstPaintMeta::rest(
@@ -136,8 +131,9 @@ border:2px solid var(--color-border-dark);border-radius:var(--border-radius-elem
 .lp-fp__s{margin:0;font-size:13px;color:var(--color-text-maxcontrast)}
 .lp-fp__m{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
 .lp-fp__mr--j{margin-inline-start:-8px}
-.lp-fp__k{display:inline-flex;align-items:center;padding:3px 12px;border-radius:var(--border-radius-pill);
+.lp-fp__k{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:var(--border-radius-pill,14px);
 background:var(--color-primary-element-light);color:var(--color-primary-element-light-text);font-size:14px;font-weight:600}
+.lp-fp__ki{flex:none}
 .lp-fp__g{position:relative;--c:var(--c0);--r:var(--r0);height:calc(var(--r)*60px)}
 .lp-fp__f{position:absolute;box-sizing:border-box;padding:8px;--x:var(--x0);--w:var(--w0);--y:var(--y0);--h:var(--h0);
 left:calc(var(--x)*100%/var(--c));width:calc(var(--w)*100%/var(--c));top:calc(var(--y)*60px);height:calc(var(--h)*60px)}
@@ -162,7 +158,7 @@ border:1px solid var(--sc-work-field,var(--color-border-dark));border-radius:12p
 .lp-fp__pr ul{padding-left:21px;list-style:disc}
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
 .lp-fp__d>.cn-widget-placeholder{flex:1 1 auto;min-height:0}
-.lp-fp__f--tiles .lp-fp__d{padding:0;border:0}
+.lp-fp__f--tiles .lp-fp__d,.lp-fp__f--tile .lp-fp__d{padding:0;border:0}
 .lp-fp__n{display:flex;flex:none;align-items:center;gap:10px 16px;padding:12px 28px;font-size:15px;
 background:var(--color-primary-element-light);color:var(--color-primary-element-light-text)}
 .lp-fp__n--w{background:var(--color-primary-element-hover);color:var(--color-primary-element-text)}
@@ -211,17 +207,26 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 					<h1 class="lp-fp__t"><?php p($header['name']); ?></h1>
 					<?php $actions(); ?>
 				</div>
+				<?php
+				// The line holds what DashboardPageHeader prints at mount, in its
+				// boxes, so taking the page over moves nothing.
+				$description = trim($header['description']);
+				if ($kind !== '' || $description !== '' || $rest !== '') :
+					?>
 				<p class="lp-fp__m">
 				<?php if ($kind !== '') : ?>
-					<span class="lp-fp__k"><?php p($kind); ?></span>
+					<span class="lp-fp__k"><svg class="lp-fp__ki" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
+						d="<?php p($kindIcon); ?>"/></svg><?php p($kind); ?></span>
 				<?php endif; ?>
-					<span><?php p(trim($header['description']." \u{00a0}")); ?></span>
+				<?php if ($description !== '') : ?>
+					<span><?php p($description); ?></span>
+				<?php endif; ?>
 				<?php if ($rest !== '') :
 					// The rights and the last change follow the description as
 					// DashboardPageHeader prints them (FirstPaintMeta).
 					$restClass = 'lp-fp__mr';
 					$restText  = $rest;
-					if (trim($header['description']) !== '') {
+					if ($description !== '') {
 						$restClass .= ' lp-fp__mr--j';
 						$restText   = ' · '.$rest;
 					}
@@ -229,6 +234,7 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 					<span class="<?php p($restClass); ?>"><?php p($restText); ?></span>
 				<?php endif; ?>
 				</p>
+				<?php endif; ?>
 			</header>
 		<?php endif; ?>
 		<?php if (($fp['installOffer'] ?? false) === true) :
@@ -277,6 +283,10 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 				$classes = 'lp-fp__f lp-fp__f--'.$frame['kind'];
 				if ($ground === true) {
 					$classes .= ' lp-fp__f--ground';
+				}
+
+				if (($frame['tile'] ?? false) === true) {
+					$classes .= ' lp-fp__f--tile';
 				}
 
 				if ($frame['phoneHidden'] === true) {

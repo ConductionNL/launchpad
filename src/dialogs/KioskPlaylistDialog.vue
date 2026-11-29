@@ -32,6 +32,9 @@
 				<h3 id="kiosk-playlist-order" class="kiosk-playlist-form__heading">
 					{{ t('launchpad', 'Order') }}
 				</h3>
+				<p class="kiosk-playlist-form__hint" data-testid="kiosk-order-hint">
+					{{ t('launchpad', 'Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.') }}
+				</p>
 				<ol class="kiosk-playlist-form__entries" data-testid="kiosk-entries">
 					<li
 						v-for="(entry, index) in entries"
@@ -65,8 +68,7 @@
 							label="name"
 							trackBy="uuid"
 							:clearable="false" />
-						<label class="kiosk-playlist-form__number">
-							<span aria-hidden="true">{{ t('launchpad', 'Seconds on screen') }}</span>
+						<span class="kiosk-playlist-form__number">
 							<input
 								v-model.number="entry.dwellSeconds"
 								type="number"
@@ -74,7 +76,8 @@
 								:max="DWELL_MAX"
 								:aria-label="dwellLabel(entry)"
 								data-testid="kiosk-dwell">
-						</label>
+							<span class="kiosk-playlist-form__unit" aria-hidden="true">{{ t('launchpad', 'seconds') }}</span>
+						</span>
 						<span class="kiosk-playlist-form__row-actions">
 							<NcButton
 								variant="tertiary"
@@ -82,7 +85,9 @@
 								:aria-label="t('launchpad', 'Move up')"
 								data-testid="kiosk-entry-up"
 								@click="move(index, index - 1)">
-								{{ t('launchpad', 'Up') }}
+								<template #icon>
+									<ChevronUp :size="20" />
+								</template>
 							</NcButton>
 							<NcButton
 								variant="tertiary"
@@ -90,13 +95,18 @@
 								:aria-label="t('launchpad', 'Move down')"
 								data-testid="kiosk-entry-down"
 								@click="move(index, index + 1)">
-								{{ t('launchpad', 'Down') }}
+								<template #icon>
+									<ChevronDown :size="20" />
+								</template>
 							</NcButton>
 							<NcButton
 								variant="tertiary"
+								:aria-label="t('launchpad', 'Remove')"
 								data-testid="kiosk-entry-remove"
 								@click="removeEntry(index)">
-								{{ t('launchpad', 'Remove') }}
+								<template #icon>
+									<Delete :size="20" />
+								</template>
 							</NcButton>
 						</span>
 					</li>
@@ -112,6 +122,9 @@
 						variant="secondary"
 						data-testid="kiosk-add-entry"
 						@click="addEntry">
+						<template #icon>
+							<Plus :size="20" />
+						</template>
 						{{ t('launchpad', 'Add a dashboard') }}
 					</NcButton>
 					<span class="kiosk-playlist-form__round" data-testid="kiosk-round">{{ roundLength }}</span>
@@ -124,7 +137,7 @@
 					:label="t('launchpad', 'Transition')"
 					name="kiosk-playlist-transition"
 					:options="transitionOptions"
-					:columns="4"
+					:columns="2"
 					data-testid="kiosk-transition" />
 				<p class="kiosk-playlist-form__hint">
 					{{ t('launchpad', 'Whoever set reduced motion always gets Instant.') }}
@@ -133,21 +146,28 @@
 
 			<section class="kiosk-playlist-form__part">
 				<div class="kiosk-playlist-form__refresh">
-					<NcSelect
-						v-model="refreshOption"
-						:inputLabel="t('launchpad', 'Page refresh')"
-						:options="refreshOptions"
-						label="label"
-						trackBy="value"
-						:clearable="false"
-						data-testid="kiosk-refresh" />
-					<span class="kiosk-playlist-form__preload" data-testid="kiosk-preload">
-						{{ t('launchpad', 'Next dashboard: preloaded') }}
-					</span>
+					<div class="kiosk-playlist-form__refresh-column">
+						<NcSelect
+							v-model="refreshOption"
+							:inputLabel="t('launchpad', 'Page refresh')"
+							:options="refreshOptions"
+							label="label"
+							trackBy="value"
+							:clearable="false"
+							data-testid="kiosk-refresh" />
+						<p class="kiosk-playlist-form__hint">
+							{{ t('launchpad', 'The screen re-reads the visible dashboard\'s data and applies changes to the playlist.') }}
+						</p>
+					</div>
+					<div class="kiosk-playlist-form__refresh-column">
+						<span class="kiosk-playlist-form__preload" data-testid="kiosk-preload">
+							{{ t('launchpad', 'Next dashboard: preloaded') }}
+						</span>
+						<p class="kiosk-playlist-form__hint">
+							{{ t('launchpad', 'The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.') }}
+						</p>
+					</div>
 				</div>
-				<p class="kiosk-playlist-form__hint">
-					{{ t('launchpad', 'The screen re-reads the visible dashboard\'s data and applies changes to the playlist.') }}
-				</p>
 			</section>
 
 			<p
@@ -176,6 +196,10 @@
 <script>
 import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
+import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import ChevronUp from 'vue-material-design-icons/ChevronUp.vue'
+import Delete from 'vue-material-design-icons/Delete.vue'
+import Plus from 'vue-material-design-icons/Plus.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import {
 	LIST_PROP,
@@ -264,11 +288,15 @@ export default {
 	name: 'KioskPlaylistDialog',
 
 	components: {
+		ChevronDown,
+		ChevronUp,
 		ChoiceCards,
 		CnDialog,
+		Delete,
 		NcButton,
 		NcSelect,
 		NcTextField,
+		Plus,
 	},
 
 	props: {
@@ -679,7 +707,7 @@ export default {
 .kiosk-playlist-form__entry {
 	display: flex;
 	gap: 8px;
-	align-items: flex-end;
+	align-items: center;
 	padding: 6px 8px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -718,19 +746,62 @@ export default {
 	min-width: 0;
 }
 
+.kiosk-playlist-form__dashboard :deep(.select__label) {
+	/* The row's number names it on screen (board LpKioskAfspeellijst); "Dashboard n" stays for screen readers. */
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .kiosk-playlist-form__number {
 	display: flex;
-	flex-direction: column;
-	width: 8em;
+	flex: 0 0 auto;
+	gap: 8px;
+	align-items: center;
+}
+
+.kiosk-playlist-form__number input {
+	width: 5em;
+	margin: 0;
+}
+
+.kiosk-playlist-form__unit {
+	color: var(--color-text-maxcontrast);
 }
 
 .kiosk-playlist-form__row-actions {
 	display: flex;
+	flex: 0 0 auto;
 	gap: 2px;
 }
 
-.kiosk-playlist-form__under-list,
 .kiosk-playlist-form__refresh {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	align-items: start;
+}
+
+@media (max-width: 600px) {
+	.kiosk-playlist-form__refresh {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.kiosk-playlist-form__refresh-column {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.kiosk-playlist-form__preload {
+	font-weight: 600;
+}
+
+.kiosk-playlist-form__under-list {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
@@ -738,7 +809,6 @@ export default {
 }
 
 .kiosk-playlist-form__round,
-.kiosk-playlist-form__preload,
 .kiosk-playlist-form__hint {
 	margin: 0;
 	color: var(--color-text-maxcontrast);

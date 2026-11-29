@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "seconds" : "segundos",
+    "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Arrastra una fila por el asa, o pon el foco en una fila y usa Alt con la flecha arriba o abajo. Los botones Subir y Bajar hacen lo mismo.",
+    "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "La pantalla carga el siguiente panel con sus widgets mientras el actual sigue visible, así el cambio no tiene momento de carga.",
     "{widget} goes here" : "{widget} va aquí",
     "Column {column}, row {row} · {width} wide, {height} high" : "Columna {column}, fila {row} · {width} de ancho, {height} de alto",
     "widgets below move down" : "los widgets de abajo bajan",

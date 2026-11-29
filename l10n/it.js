@@ -1,6 +1,12 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Your organisation allows no websites in widgets" : "La tua organizzazione non consente siti web nei widget",
+    "{host} is not on the list of allowed websites for embedding" : "{host} non è nell’elenco dei siti consentiti per l’incorporamento",
+    "{host} is not on the list of allowed websites for fetching" : "{host} non è nell’elenco dei siti consentiti per il recupero",
+    "{host} is a private or local address, which Launchpad never fetches" : "{host} è un indirizzo privato o locale, che Launchpad non recupera mai",
+    "An administrator changes this under Security" : "Un amministratore lo cambia in Sicurezza",
+    "{sentence}. {line}." : "{sentence}. {line}.",
     "Embed tokens" : "Token di incorporamento",
     "Security" : "Sicurezza",
     "seconds" : "secondi",

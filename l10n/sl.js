@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Različica {number} je obnovljena kot osnutek. Objavite osnutek, da ga bodo videli sodelavci.",
     "read-only" : "samo za branje",
     "Publish all copies" : "Objavi vse kopije",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Sodelavci posodobitev vidijo takoj. Sicer vsaka kopija dobi osnutek, ki ga objavi njen lastnik.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Bralci vidijo nadzorno ploščo v jeziku svojega Nextclouda. Če besedila v tem jeziku ni, vidijo glavni jezik. Besedila pripomočkov prevedeš v oknu vsakega pripomočka.",
+    "Primary language" : "Glavni jezik",
+    "Make primary language" : "Nastavi kot glavni jezik",
+    "Remove language" : "Odstrani jezik",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Odstranitev po potrditvi izbriše tudi besedila pripomočkov v jeziku {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nov jezik se začne prazen: bralci v tem jeziku vidijo glavni jezik, dokler ne izpolniš besedil.",
+    "Remove {language}?" : "Odstranim {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Ime, opis in vsa besedila pripomočkov v jeziku {language} te nadzorne plošče bodo odstranjeni. Bralci v jeziku {language} nato vidijo glavni jezik.",
+    "All {total} widget texts filled" : "Vseh {total} besedil pripomočkov izpolnjenih",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} od {total} besedil pripomočkov, {missing} uporablja {primary}"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

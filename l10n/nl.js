@@ -3364,7 +3364,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versie {number} teruggezet als concept. Publiceer het concept om het aan collega's te tonen.",
     "read-only" : "alleen-lezen",
     "Publish all copies" : "Alle kopieën publiceren",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Collega's zien de update meteen. Anders krijgt elke kopie een concept dat de eigenaar publiceert."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Collega's zien de update meteen. Anders krijgt elke kopie een concept dat de eigenaar publiceert.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lezers zien het dashboard in de taal van hun Nextcloud. Staat een tekst niet in die taal, dan zien ze de hoofdtaal. De widgetteksten vertaal je in het venster van elke widget.",
+    "Primary language" : "Hoofdtaal",
+    "Make primary language" : "Hoofdtaal maken",
+    "Remove language" : "Taal verwijderen",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Verwijderen haalt ook de widgetteksten in het {language} weg, na een bevestiging.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Een nieuwe taal begint leeg: lezers in die taal zien de hoofdtaal tot je de teksten invult.",
+    "Remove {language}?" : "{language} verwijderen?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "De naam, de omschrijving en alle widgetteksten in het {language} van dit dashboard worden verwijderd. Lezers in het {language} zien daarna de hoofdtaal.",
+    "All {total} widget texts filled" : "Alle {total} widgetteksten ingevuld",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} van {total} widgetteksten, {missing} vallen terug op {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

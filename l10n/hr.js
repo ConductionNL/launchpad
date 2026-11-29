@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verzija {number} vraćena je kao skica. Objavite skicu da je kolege vide.",
     "read-only" : "samo za čitanje",
     "Publish all copies" : "Objavi sve kopije",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolege odmah vide ažuriranje. Inače svaka kopija dobiva nacrt koji objavljuje njezin vlasnik."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolege odmah vide ažuriranje. Inače svaka kopija dobiva nacrt koji objavljuje njezin vlasnik.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Čitatelji vide nadzornu ploču na jeziku svog Nextclouda. Ako tekst ne postoji na tom jeziku, vide glavni jezik. Tekstove widgeta prevodiš u prozoru svakog widgeta.",
+    "Primary language" : "Glavni jezik",
+    "Make primary language" : "Postavi kao glavni jezik",
+    "Remove language" : "Ukloni jezik",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Uklanjanje nakon potvrde briše i tekstove widgeta na jeziku {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Novi jezik počinje prazan: čitatelji na tom jeziku vide glavni jezik dok ne ispuniš tekstove.",
+    "Remove {language}?" : "Ukloniti {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Naziv, opis i svi tekstovi widgeta na jeziku {language} ove nadzorne ploče uklanjaju se. Čitatelji na jeziku {language} tada vide glavni jezik.",
+    "All {total} widget texts filled" : "Svih {total} tekstova widgeta ispunjeno",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} od {total} tekstova widgeta, {missing} koristi {primary}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

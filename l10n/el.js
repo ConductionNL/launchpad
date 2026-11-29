@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Η έκδοση {number} επαναφέρθηκε ως πρόχειρη. Δημοσιεύστε την πρόχειρη έκδοση για να τη δείξετε στους συναδέλφους.",
     "read-only" : "μόνο για ανάγνωση",
     "Publish all copies" : "Δημοσίευση όλων των αντιγράφων",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Οι συνάδελφοι βλέπουν αμέσως την ενημέρωση. Διαφορετικά κάθε αντίγραφο παίρνει ένα πρόχειρο που δημοσιεύει ο κάτοχός του."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Οι συνάδελφοι βλέπουν αμέσως την ενημέρωση. Διαφορετικά κάθε αντίγραφο παίρνει ένα πρόχειρο που δημοσιεύει ο κάτοχός του.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Οι αναγνώστες βλέπουν τον πίνακα ελέγχου στη γλώσσα του Nextcloud τους. Αν ένα κείμενο δεν υπάρχει σε αυτή τη γλώσσα, βλέπουν την κύρια γλώσσα. Τα κείμενα των γραφικών στοιχείων τα μεταφράζεις στο παράθυρο κάθε στοιχείου.",
+    "Primary language" : "Κύρια γλώσσα",
+    "Make primary language" : "Ορισμός ως κύρια γλώσσα",
+    "Remove language" : "Αφαίρεση γλώσσας",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Η αφαίρεση διαγράφει επίσης τα κείμενα των γραφικών στοιχείων στα {language}, μετά από επιβεβαίωση.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Μια νέα γλώσσα ξεκινά κενή: οι αναγνώστες σε αυτή τη γλώσσα βλέπουν την κύρια γλώσσα μέχρι να συμπληρώσεις τα κείμενα.",
+    "Remove {language}?" : "Αφαίρεση {language};",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Το όνομα, η περιγραφή και όλα τα κείμενα των γραφικών στοιχείων στα {language} αυτού του πίνακα αφαιρούνται. Οι αναγνώστες στα {language} βλέπουν στη συνέχεια την κύρια γλώσσα.",
+    "All {total} widget texts filled" : "Συμπληρώθηκαν και τα {total} κείμενα γραφικών στοιχείων",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} από {total} κείμενα γραφικών στοιχείων, {missing} εμφανίζονται στα {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

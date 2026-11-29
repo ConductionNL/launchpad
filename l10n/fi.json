@@ -2037,6 +2037,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versio {number} palautettiin luonnoksena. Julkaise luonnos, jotta kollegat näkevät sen.",
         "read-only": "vain luku",
         "Publish all copies": "Julkaise kaikki kopiot",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kollegat näkevät päivityksen heti. Muuten jokainen kopio saa luonnoksen, jonka omistaja julkaisee.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Lukijat näkevät kojelaudan Nextcloudinsa kielellä. Jos tekstiä ei ole sillä kielellä, he näkevät pääkielen. Pienoisohjelmien tekstit käännetään kunkin pienoisohjelman ikkunassa.",
+        "Primary language": "Pääkieli",
+        "Make primary language": "Tee pääkieleksi",
+        "Remove language": "Poista kieli",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Poisto poistaa vahvistuksen jälkeen myös pienoisohjelmien tekstit kielellä {language}.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Uusi kieli alkaa tyhjänä: sen kielen lukijat näkevät pääkielen, kunnes täytät tekstit.",
+        "Remove {language}?": "Poistetaanko {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Tämän kojelaudan nimi, kuvaus ja kaikki pienoisohjelmien tekstit kielellä {language} poistetaan. Kielen {language} lukijat näkevät sen jälkeen pääkielen.",
+        "All {total} widget texts filled": "Kaikki {total} pienoisohjelmien tekstiä täytetty",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled}/{total} pienoisohjelmien tekstiä, {missing} käyttää kieltä {primary}"
     }
 }

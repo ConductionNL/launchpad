@@ -187,14 +187,19 @@ class DashboardTranslationApiControllerGuardsTest extends TestCase {
 		$variant = new DashboardTranslation();
 		$variant->setLanguageCode('nl');
 		$service = $this->createMock(DashboardTranslationService::class);
-		foreach (['listVariants', 'createVariant', 'updateVariant', 'deleteVariant', 'promoteVariantToPrimary'] as $method) {
+		foreach (['listVariants', 'listVariantsWithCompleteness', 'createVariant', 'updateVariant', 'deleteVariant', 'promoteVariantToPrimary'] as $method) {
 			$service->method($method)->willReturnCallback(
 				function () use ($method, $variant, $failWith) {
 					$this->reached[] = $method;
 					if ($failWith !== null) {
 						throw $failWith;
 					}
-					return ($method === 'listVariants') ? [$variant] : $variant;
+					return match ($method) {
+						'listVariants' => [$variant],
+						// The list answers each language with its widget text counts (REQ-WTL-006).
+						'listVariantsWithCompleteness' => [$variant->jsonSerialize() + ['textsFilled' => 0, 'textsTotal' => 0]],
+						default => $variant,
+					};
 				}
 			);
 		}

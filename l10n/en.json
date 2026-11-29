@@ -2683,6 +2683,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Version {number} restored as a draft. Publish the draft to show it to colleagues.",
         "read-only": "read-only",
         "Publish all copies": "Publish all copies",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.",
+        "Primary language": "Primary language",
+        "Make primary language": "Make primary language",
+        "Remove language": "Remove language",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Removing also removes the {language} widget texts, after a confirmation.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "A new language starts empty: readers in that language see the primary language until you fill in the texts.",
+        "Remove {language}?": "Remove {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.",
+        "All {total} widget texts filled": "All {total} widget texts filled",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} of {total} widget texts, {missing} fall back to {primary}"
     }
 }

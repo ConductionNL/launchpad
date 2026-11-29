@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versão {number} restaurada como rascunho. Publique o rascunho para o mostrar aos colegas.",
     "read-only" : "só de leitura",
     "Publish all copies" : "Publicar todas as cópias",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Os colegas veem a atualização de imediato. Caso contrário, cada cópia recebe um rascunho que o proprietário publica."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Os colegas veem a atualização de imediato. Caso contrário, cada cópia recebe um rascunho que o proprietário publica.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Os leitores veem o painel no idioma do seu Nextcloud. Se um texto não existir nesse idioma, veem o idioma principal. Os textos dos widgets traduzem-se na janela de cada widget.",
+    "Primary language" : "Idioma principal",
+    "Make primary language" : "Tornar idioma principal",
+    "Remove language" : "Remover idioma",
+    "Removing also removes the {language} widget texts, after a confirmation." : "A remoção também retira os textos de widgets em {language}, após uma confirmação.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Um novo idioma começa vazio: os leitores nesse idioma veem o idioma principal até preencheres os textos.",
+    "Remove {language}?" : "Remover {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "O nome, a descrição e todos os textos de widgets em {language} deste painel são removidos. Os leitores em {language} passam a ver o idioma principal.",
+    "All {total} widget texts filled" : "Todos os {total} textos de widgets preenchidos",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} de {total} textos de widgets, {missing} recorrem a {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Verzia {number} bola obnovená ako koncept. Publikujte koncept, aby ho kolegovia videli.",
     "read-only" : "iba na čítanie",
     "Publish all copies" : "Zverejniť všetky kópie",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegovia uvidia aktualizáciu hneď. Inak každá kópia dostane koncept, ktorý zverejní jej vlastník."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolegovia uvidia aktualizáciu hneď. Inak každá kópia dostane koncept, ktorý zverejní jej vlastník.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Čitatelia vidia nástenku v jazyku svojho Nextcloudu. Ak text v tom jazyku nie je, vidia hlavný jazyk. Texty miniaplikácií prekladáš v okne každej miniaplikácie.",
+    "Primary language" : "Hlavný jazyk",
+    "Make primary language" : "Nastaviť ako hlavný jazyk",
+    "Remove language" : "Odstrániť jazyk",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Odstránenie po potvrdení vymaže aj texty miniaplikácií v jazyku {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nový jazyk začína prázdny: čitatelia v tom jazyku vidia hlavný jazyk, kým texty nevyplníš.",
+    "Remove {language}?" : "Odstrániť {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Názov, popis a všetky texty miniaplikácií v jazyku {language} tejto nástenky sa odstránia. Čitatelia v jazyku {language} potom uvidia hlavný jazyk.",
+    "All {total} widget texts filled" : "Všetkých {total} textov miniaplikácií vyplnených",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} z {total} textov miniaplikácií, {missing} sa vracia k {primary}"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Версію {number} відновлено як чернетку. Опублікуйте чернетку, щоб колеги її побачили.",
     "read-only" : "лише для читання",
     "Publish all copies" : "Опублікувати всі копії",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеги одразу бачать оновлення. Інакше кожна копія отримує чернетку, яку публікує її власник.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Читачі бачать панель мовою свого Nextcloud. Якщо тексту цією мовою немає, вони бачать основну мову. Тексти віджетів перекладаються у вікні кожного віджета.",
+    "Primary language" : "Основна мова",
+    "Make primary language" : "Зробити основною мовою",
+    "Remove language" : "Вилучити мову",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Під час вилучення після підтвердження вилучаються й тексти віджетів мовою {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Нова мова починається порожньою: читачі цією мовою бачать основну мову, доки ви не заповните тексти.",
+    "Remove {language}?" : "Вилучити {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Назву, опис і всі тексти віджетів мовою {language} цієї панелі буде вилучено. Читачі мовою {language} потім бачитимуть основну мову.",
+    "All {total} widget texts filled" : "Заповнено всі {total} текстів віджетів",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} з {total} текстів віджетів, {missing} показуються мовою {primary}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

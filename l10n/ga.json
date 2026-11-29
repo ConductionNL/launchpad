@@ -2046,6 +2046,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Athchuireadh leagan {number} mar dhréacht. Foilsigh an dréacht chun é a thaispeáint do chomhghleacaithe.",
         "read-only": "inléite amháin",
         "Publish all copies": "Foilsigh gach cóip",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Feiceann comhghleacaithe an nuashonrú láithreach. Seachas sin, faigheann gach cóip dréacht a fhoilsíonn a húinéir."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Feiceann comhghleacaithe an nuashonrú láithreach. Seachas sin, faigheann gach cóip dréacht a fhoilsíonn a húinéir.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Feiceann léitheoirí an deais i dteanga a Nextcloud. Mura bhfuil téacs sa teanga sin, feiceann siad an phríomhtheanga. Aistríonn tú téacsanna na ngiuirléidí i bhfuinneog gach giuirléide.",
+        "Primary language": "Príomhtheanga",
+        "Make primary language": "Déan príomhtheanga di",
+        "Remove language": "Bain an teanga",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Bainfear téacsanna na ngiuirléidí i {language} freisin, tar éis deimhnithe.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Tosaíonn teanga nua folamh: feiceann léitheoirí sa teanga sin an phríomhtheanga go dtí go líonann tú na téacsanna.",
+        "Remove {language}?": "Bain {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Bainfear an t-ainm, an cur síos agus gach téacs giuirléide i {language} den deais seo. Feicfidh léitheoirí i {language} an phríomhtheanga ansin.",
+        "All {total} widget texts filled": "Líonadh na {total} téacs giuirléide go léir",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} as {total} téacs giuirléide, {missing} ag titim siar ar {primary}"
     }
 }

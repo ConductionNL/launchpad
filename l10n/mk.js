@@ -2026,7 +2026,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Верзијата {number} е вратена како нацрт. Објавете го нацртот за да го видат колегите.",
     "read-only" : "само за читање",
     "Publish all copies" : "Објави ги сите копии",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колегите веднаш го гледаат ажурирањето. Инаку секоја копија добива нацрт што го објавува нејзиниот сопственик."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колегите веднаш го гледаат ажурирањето. Инаку секоја копија добива нацрт што го објавува нејзиниот сопственик.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Читателите ја гледаат контролната табла на јазикот на својот Nextcloud. Ако текстот го нема на тој јазик, го гледаат главниот јазик. Текстовите на виџетите ги преведуваш во прозорецот на секој виџет.",
+    "Primary language" : "Главен јазик",
+    "Make primary language" : "Постави како главен јазик",
+    "Remove language" : "Отстрани јазик",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Отстранувањето по потврда ги брише и текстовите на виџетите на {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Нов јазик почнува празен: читателите на тој јазик го гледаат главниот јазик додека не ги пополниш текстовите.",
+    "Remove {language}?" : "Да се отстрани {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Името, описот и сите текстови на виџетите на {language} од оваа контролна табла се отстрануваат. Читателите на {language} потоа го гледаат главниот јазик.",
+    "All {total} widget texts filled" : "Пополнети се сите {total} текстови на виџетите",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} од {total} текстови на виџетите, {missing} се враќаат на {primary}"
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

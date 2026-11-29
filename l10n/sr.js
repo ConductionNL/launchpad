@@ -2026,6 +2026,16 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Верзија {number} враћена је као скица. Објавите скицу да би је колеге виделе.",
     "read-only" : "само за читање",
     "Publish all copies" : "Објави све копије",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеге одмах виде ажурирање. У супротном свака копија добија нацрт који објављује њен власник."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Колеге одмах виде ажурирање. У супротном свака копија добија нацрт који објављује њен власник.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Читаоци виде контролну таблу на језику свог Nextcloud-а. Ако текст не постоји на том језику, виде главни језик. Текстове виџета преводиш у прозору сваког виџета.",
+    "Primary language" : "Главни језик",
+    "Make primary language" : "Постави као главни језик",
+    "Remove language" : "Уклони језик",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Уклањање након потврде брише и текстове виџета на језику {language}.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Нови језик почиње празан: читаоци на том језику виде главни језик док не попуниш текстове.",
+    "Remove {language}?" : "Уклонити {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Назив, опис и сви текстови виџета на језику {language} ове контролне табле се уклањају. Читаоци на језику {language} тада виде главни језик.",
+    "All {total} widget texts filled" : "Свих {total} текстова виџета попуњено",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} од {total} текстова виџета, {missing} користи {primary}"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

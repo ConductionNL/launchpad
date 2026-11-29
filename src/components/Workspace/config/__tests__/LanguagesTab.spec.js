@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * LanguagesTab (REQ-LANGUI-001): list, add blank or copied, make primary,
- * and the refusals. Shapes are DashboardTranslationApiController's
- * (`{translations: [DashboardTranslation::jsonSerialize]}`, 409
- * `language_exists`, 400 `last_variant` / `primary_variant`).
+ * LanguagesTab as board LpDashboardInstellingen draws it (REQ-WTL-006,
+ * REQ-LANGUI-001): completeness per language, a new language starts empty,
+ * removing a language asks first, name and description save when the field
+ * is left, and the refusals of DashboardTranslationApiController.
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -32,102 +32,138 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template:
-			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
-		props: ['modelValue', 'label'],
-		emits: ['update:modelValue'],
-		template:
-			'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+		props: ['modelValue', 'label', 'placeholder'],
+		emits: ['update:modelValue', 'blur'],
+		template: '<input :value="modelValue" :placeholder="placeholder" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')">',
 	},
 	NcSelect: {
 		name: 'NcSelect',
 		props: ['modelValue', 'options', 'inputLabel'],
 		emits: ['update:modelValue'],
-		template:
-			'<select :aria-label="inputLabel" @change="$emit(\'update:modelValue\', options[$event.target.selectedIndex])"><option v-for="o in options" :key="o.code">{{ o.name }}</option></select>',
+		template: '<select :aria-label="inputLabel" @change="$emit(\'update:modelValue\', options[$event.target.selectedIndex])"><option v-for="o in options" :key="o.code">{{ o.name }}</option></select>',
+	},
+	CnConfirmDialog: {
+		name: 'CnConfirmDialog',
+		props: ['dialogTitle', 'message', 'confirmLabel', 'variant'],
+		emits: ['confirm', 'close'],
+		template: '<div class="confirm"><p>{{ message }}</p><button class="confirm-yes" @click="$emit(\'confirm\')">{{ confirmLabel }}</button></div>',
 	},
 }))
 
-const en = {
-	id: 1,
-	dashboardUuid: 'intra',
-	languageCode: 'en',
-	name: 'Intranet',
-	description: 'News',
-	widgetTreeJson: null,
-	isPrimary: 1,
-}
-const nl = {
-	id: 2,
-	dashboardUuid: 'intra',
-	languageCode: 'nl',
-	name: 'Intranet',
-	description: 'News',
-	widgetTreeJson: null,
-	isPrimary: 0,
+const nl = { id: 1, dashboardUuid: 'intra', languageCode: 'nl', name: 'Intranet', description: 'Nieuws', isPrimary: 1, textsFilled: 14, textsTotal: 14 }
+const en = { id: 2, dashboardUuid: 'intra', languageCode: 'en', name: '', description: '', isPrimary: 0, textsFilled: 9, textsTotal: 14 }
+
+/**
+ * A refused request carrying an error code.
+ *
+ * @param {string} error The error code.
+ * @return {Error} The rejection.
+ */
+function refused(error) {
+	return Object.assign(new Error('x'), { response: { data: { error } } })
 }
 
-beforeEach(() => vi.clearAllMocks())
+/**
+ * Mount the tab and let it load.
+ *
+ * @return {Promise<object>} The wrapper.
+ */
+async function loaded() {
+	const wrapper = mount(LanguagesTab, { props: { dashboardUuid: 'intra' } })
+	await flushPromises()
+	return wrapper
+}
+
+beforeEach(() => {
+	vi.clearAllMocks()
+	api.listTranslations.mockResolvedValue({ data: { translations: [nl, en] } })
+})
 
 describe('LanguagesTab', () => {
-	it('REQ-LANGUI-001: adds Dutch copied from English', async () => {
-		api.listTranslations.mockResolvedValueOnce({ data: { translations: [en] } })
-		api.listTranslations.mockResolvedValue({ data: { translations: [en, nl] } })
-		api.createTranslation.mockResolvedValue({ data: nl })
-		const wrapper = mount(LanguagesTab, { props: { dashboardUuid: 'intra' } })
-		await flushPromises()
-		const [language, from] = wrapper.findAll('select')
-		language.element.selectedIndex = language
-			.findAll('option')
-			.findIndex((o) => o.text() === 'Dutch')
-		await language.trigger('change')
-		from.element.selectedIndex = 1
-		await from.trigger('change')
+	it('REQ-WTL-006: says how complete each language is', async () => {
+		const wrapper = await loaded()
+		const lines = wrapper.findAll('[data-testid="language-completeness"]').map((line) => line.text())
+
+		expect(lines[0]).toBe('All 14 widget texts filled')
+		expect(lines[1]).toBe('9 of 14 widget texts, 5 fall back to Dutch')
+	})
+
+	it('shows the primary name and description as placeholder of an empty language', async () => {
+		const wrapper = await loaded()
+		const [, , enName, enDescription] = wrapper.findAll('input')
+
+		expect(enName.attributes('placeholder')).toBe('Intranet')
+		expect(enDescription.attributes('placeholder')).toBe('Nieuws')
+	})
+
+	it('REQ-WTL-006: adds a language that starts empty', async () => {
+		api.createTranslation.mockResolvedValue({ data: {} })
+		const wrapper = await loaded()
+		wrapper.vm.newLanguage = { code: 'de', name: 'German' }
+		await wrapper.vm.$nextTick()
 		await wrapper.find('[data-testid="language-add"]').trigger('click')
 		await flushPromises()
-		expect(api.createTranslation).toHaveBeenCalledWith('intra', {
-			languageCode: 'nl',
-			copyFrom: 'en',
-		})
-		expect(wrapper.findAll('[data-testid="language-row"]')).toHaveLength(2)
+
+		expect(api.createTranslation).toHaveBeenCalledWith('intra', { languageCode: 'de' })
 	})
 
-	it('REQ-LANGUI-001: makes Dutch primary', async () => {
-		api.listTranslations.mockResolvedValue({ data: { translations: [en, nl] } })
-		api.setPrimaryTranslation.mockResolvedValue({ data: {} })
-		const wrapper = mount(LanguagesTab, { props: { dashboardUuid: 'intra' } })
+	it('saves a name when the field is left, and only when it changed', async () => {
+		api.updateTranslation.mockResolvedValue({ data: {} })
+		const wrapper = await loaded()
+		const [, , enName] = wrapper.findAll('input')
+
+		await enName.trigger('blur')
+		expect(api.updateTranslation).not.toHaveBeenCalled()
+
+		await enName.setValue('Intranet EN')
+		await enName.trigger('blur')
 		await flushPromises()
-		expect(wrapper.findAll('[data-testid="language-row"]')[0].text()).toContain(
-			'Primary',
-		)
+		expect(api.updateTranslation).toHaveBeenCalledWith('intra', 'en', { name: 'Intranet EN', description: '' })
+	})
+
+	it('REQ-WTL-006: removes a language only after the confirmation', async () => {
+		api.deleteTranslation.mockResolvedValue({ data: {} })
+		const wrapper = await loaded()
+
+		expect(wrapper.findAll('[data-testid="language-delete"]')).toHaveLength(1)
+		await wrapper.find('[data-testid="language-delete"]').trigger('click')
+		expect(api.deleteTranslation).not.toHaveBeenCalled()
+		expect(wrapper.find('.confirm').text()).toContain('every English widget text')
+
+		await wrapper.find('.confirm-yes').trigger('click')
+		await flushPromises()
+		expect(api.deleteTranslation).toHaveBeenCalledWith('intra', 'en')
+	})
+
+	it('makes another language primary', async () => {
+		api.setPrimaryTranslation.mockResolvedValue({ data: {} })
+		const wrapper = await loaded()
 		await wrapper.find('[data-testid="language-make-primary"]').trigger('click')
 		await flushPromises()
-		expect(api.setPrimaryTranslation).toHaveBeenCalledWith('intra', 'nl')
+
+		expect(api.setPrimaryTranslation).toHaveBeenCalledWith('intra', 'en')
 	})
 
-	it('shows the refusal to delete the primary', async () => {
-		api.listTranslations.mockResolvedValue({ data: { translations: [en, nl] } })
-		api.deleteTranslation.mockRejectedValue(
-			Object.assign(new Error('x'), {
-				response: {
-					status: 400,
-					data: {
-						status: 'error',
-						error: 'primary_variant',
-						message: 'x',
-					},
-				},
-			}),
-		)
-		const wrapper = mount(LanguagesTab, { props: { dashboardUuid: 'intra' } })
+	it('says when the languages could not be loaded', async () => {
+		api.listTranslations.mockRejectedValue(new Error('down'))
+		const wrapper = await loaded()
+
+		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe('The language versions could not be loaded.')
+		expect(wrapper.findAll('[data-testid="language-row"]')).toHaveLength(0)
+	})
+
+	it('explains a refusal', async () => {
+		api.createTranslation.mockRejectedValue(refused('language_exists'))
+		const wrapper = await loaded()
+		wrapper.vm.newLanguage = { code: 'en', name: 'English' }
+		await wrapper.vm.$nextTick()
+		await wrapper.find('[data-testid="language-add"]').trigger('click')
 		await flushPromises()
-		await wrapper.find('[data-testid="language-delete"]').trigger('click')
-		await flushPromises()
-		expect(wrapper.find('[data-testid="languages-error"]').text()).toContain(
-			'Make another language primary',
-		)
+
+		expect(wrapper.find('[data-testid="languages-error"]').text()).toBe('This dashboard already has that language.')
 	})
 })

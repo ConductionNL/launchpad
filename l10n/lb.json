@@ -2037,6 +2037,16 @@
         "Version {number} restored as a draft. Publish the draft to show it to colleagues.": "Versioun {number} gouf als Entworf restauréiert. Publizéiert den Entworf, fir en de Kolleegen ze weisen.",
         "read-only": "just liesbar",
         "Publish all copies": "All Kopie publizéieren",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolleegen gesinn d'Aktualiséierung direkt. Soss kritt all Kopie en Entworf, deen hire Besëtzer publizéiert."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Kolleegen gesinn d'Aktualiséierung direkt. Soss kritt all Kopie en Entworf, deen hire Besëtzer publizéiert.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Lieser gesinn den Dashboard an der Sprooch vun hirer Nextcloud. Gëtt et en Text net an där Sprooch, gesinn se d'Haaptsprooch. D'Widget-Texter iwwersetz du an der Fënster vun all Widget.",
+        "Primary language": "Haaptsprooch",
+        "Make primary language": "Zur Haaptsprooch maachen",
+        "Remove language": "Sprooch ewechhuelen",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Beim Ewechhuelen ginn no enger Bestätegung och d'Widget-Texter op {language} geläscht.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Eng nei Sprooch fänkt eidel un: Lieser an där Sprooch gesinn d'Haaptsprooch, bis du d'Texter ausfëlls.",
+        "Remove {language}?": "{language} ewechhuelen?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Den Numm, d'Beschreiwung an all Widget-Texter op {language} vun dësem Dashboard ginn ewechgeholl. Lieser op {language} gesinn duerno d'Haaptsprooch.",
+        "All {total} widget texts filled": "All {total} Widget-Texter ausgefëllt",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} vun {total} Widget-Texter, {missing} falen op {primary} zréck"
     }
 }

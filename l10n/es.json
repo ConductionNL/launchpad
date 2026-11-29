@@ -2713,6 +2713,16 @@
         "Most used apps after the pinned ones (0 shows all)": "Aplicaciones más usadas después de las fijadas (0 muestra todas)",
         "Show a search field above the apps": "Mostrar un campo de búsqueda encima de las aplicaciones",
         "Publish all copies": "Publicar todas las copias",
-        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Los compañeros ven la actualización al instante. Si no, cada copia recibe un borrador que publica su propietario."
+        "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes.": "Los compañeros ven la actualización al instante. Si no, cada copia recibe un borrador que publica su propietario.",
+        "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.": "Los lectores ven el panel en el idioma de su Nextcloud. Si un texto no está en ese idioma, ven el idioma principal. Los textos de los widgets se traducen en la ventana de cada widget.",
+        "Primary language": "Idioma principal",
+        "Make primary language": "Hacer idioma principal",
+        "Remove language": "Eliminar idioma",
+        "Removing also removes the {language} widget texts, after a confirmation.": "Al eliminarlo también se quitan los textos de widgets en {language}, tras una confirmación.",
+        "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Un idioma nuevo empieza vacío: los lectores en ese idioma ven el idioma principal hasta que rellenes los textos.",
+        "Remove {language}?": "¿Eliminar {language}?",
+        "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Se eliminan el nombre, la descripción y todos los textos de widgets en {language} de este panel. Después, los lectores en {language} ven el idioma principal.",
+        "All {total} widget texts filled": "Los {total} textos de widgets están rellenados",
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} de {total} textos de widgets, {missing} recurren a {primary}"
     }
 }

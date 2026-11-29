@@ -2035,7 +2035,17 @@ OC.L10N.register(
     "Version {number} restored as a draft. Publish the draft to show it to colleagues." : "Versjon {number} gjenopprettet som utkast. Publiser utkastet for å vise det til kolleger.",
     "read-only" : "skrivebeskyttet",
     "Publish all copies" : "Publiser alle kopier",
-    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleger ser oppdateringen med en gang. Ellers får hver kopi et utkast som eieren publiserer."
+    "Colleagues see the update at once. Otherwise each copy gets a draft its owner publishes." : "Kolleger ser oppdateringen med en gang. Ellers får hver kopi et utkast som eieren publiserer.",
+    "Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget." : "Lesere ser dashbordet på språket i sin Nextcloud. Finnes en tekst ikke på det språket, ser de hovedspråket. Widgettekstene oversetter du i vinduet til hver widget.",
+    "Primary language" : "Hovedspråk",
+    "Make primary language" : "Gjør til hovedspråk",
+    "Remove language" : "Fjern språk",
+    "Removing also removes the {language} widget texts, after a confirmation." : "Når du fjerner det, fjernes også widgettekstene på {language}, etter en bekreftelse.",
+    "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Et nytt språk starter tomt: lesere på det språket ser hovedspråket til du fyller ut tekstene.",
+    "Remove {language}?" : "Fjerne {language}?",
+    "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Navnet, beskrivelsen og alle widgettekster på {language} i dette dashbordet fjernes. Lesere på {language} ser deretter hovedspråket.",
+    "All {total} widget texts filled" : "Alle {total} widgettekster utfylt",
+    "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} av {total} widgettekster, {missing} faller tilbake til {primary}"
 },
 "nplurals=2; plural=(n != 1);"
 );

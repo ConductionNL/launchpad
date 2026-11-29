@@ -99,6 +99,26 @@ class VersionAndViewMapperTest extends TestCase {
 	}//end testPruneDeletesBelowTheCutoff()
 
 	/**
+	 * publication-is-a-version REQ-VERS-006: the published and scheduled versions
+	 * are never deleted, and one below the cutoff moves the cutoff up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	public function testPruneKeepsThePublishedAndScheduledVersions(): void {
+		$recorder = new QueryRecorder($this);
+		$recorder->rows = [['version_number' => 9], ['version_number' => 8], ['version_number' => 7]];
+
+		(new DashboardVersionMapper($recorder->connection()))->pruneOldVersions(dashboardUuid: 'd1', keepCount: 3, protectedIds: [3, 4]);
+
+		$calls = implode("\n", $recorder->calls);
+		$this->assertStringContainsString('expr.in("id"', $calls);
+		$this->assertStringContainsString('expr.notIn("id"', $calls);
+		$this->assertStringContainsString('setMaxResults(1)', $calls);
+	}//end testPruneKeepsThePublishedAndScheduledVersions()
+
+	/**
 	 * Nothing is pruned within the retention, or when fewer rows than kept come back.
 	 *
 	 * @return void

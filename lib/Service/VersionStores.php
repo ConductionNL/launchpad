@@ -24,8 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use DateTime;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -94,6 +96,68 @@ class VersionStores {
 
 		return $variants;
 	}//end translationsOf()
+
+	/**
+	 * The versions pruning never removes: the published and the scheduled one
+	 * (REQ-VERS-006). The newest is never pruned anyway.
+	 *
+	 * @param string $uuid The dashboard uuid.
+	 *
+	 * @return list<int> The version ids.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	public function protectedVersionIds(string $uuid): array {
+		try {
+			$dashboard = $this->dashboardMapper->findByUuid(uuid: $uuid);
+		} catch (Throwable) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				[(int)$dashboard->getPublishedVersionId(), (int)$dashboard->getScheduledVersionId()],
+				static fn (int $id): bool => $id > 0
+			)
+		);
+	}//end protectedVersionIds()
+
+	/**
+	 * Put back the language variants a snapshot carries. A snapshot written
+	 * before versions held languages carries none, and the current variants
+	 * then stay (publication-is-a-version REQ-VERS-010).
+	 *
+	 * @param Dashboard                                   $dashboard The dashboard.
+	 * @param array<int, array<string, string|bool|null>> $variants  The snapshot's variants.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
+	 */
+	public function restoreTranslations(Dashboard $dashboard, array $variants): void {
+		$mapper = $this->translationMapper();
+		$uuid   = (string)$dashboard->getUuid();
+		if ($mapper === null || $uuid === '' || $variants === []) {
+			return;
+		}
+
+		$mapper->deleteByDashboardUuid(dashboardUuid: $uuid);
+		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		foreach ($variants as $variant) {
+			$row = new DashboardTranslation();
+			// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$row->setDashboardUuid($uuid);
+			$row->setLanguageCode((string)($variant['language'] ?? ''));
+			$row->setName($variant['name'] ?? null);
+			$row->setDescription($variant['description'] ?? null);
+			$row->setWidgetTreeJson($variant['widgetTreeJson'] ?? null);
+			$row->setIsPrimary((int)(bool)($variant['isPrimary'] ?? false));
+			$row->setCreatedAt($now);
+			$row->setUpdatedAt($now);
+			// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$mapper->insert(entity: $row);
+		}
+	}//end restoreTranslations()
 
 	/**
 	 * The translations mapper, on the same database.

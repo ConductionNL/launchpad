@@ -153,7 +153,7 @@ class DashboardPayloads {
 		}
 
 		return [
-			'dashboard' => $dashboard->jsonSerialize(),
+			'dashboard' => $this->dashboardJson(dashboard: $dashboard, userId: $userId),
 			'placements' => $this->renderedPlacements(
 				placements: $result['placements'],
 				permissionLevel: (string)$result['permissionLevel'],
@@ -206,6 +206,26 @@ class DashboardPayloads {
 			canEdit: $permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY
 		);
 	}//end renderedPlacements()
+
+	/**
+	 * The dashboard payload with its publication fields: the published, draft
+	 * and scheduled version as this user reads them (publication-is-a-version).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The reader.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function dashboardJson(Dashboard $dashboard, string $userId): array {
+		$json = $dashboard->jsonSerialize();
+		if ($this->services->publication === null) {
+			return $json;
+		}
+
+		return $this->services->publication->describe(dashboard: $dashboard, viewerId: $userId) + $json;
+	}//end dashboardJson()
 
 	/**
 	 * Whether a dashboard has more than one language version, so the page

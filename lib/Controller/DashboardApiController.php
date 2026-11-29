@@ -1672,7 +1672,7 @@ class DashboardApiController extends Controller {
 	 */
 	private function dashboardResponse(Dashboard $dashboard): JSONResponse {
 		return $this->context->responseHelper->success(
-			data: ['dashboard' => $dashboard->jsonSerialize()]
+			data: ['dashboard' => $this->payloads()->dashboardJson(dashboard: $dashboard, userId: (string)$this->context->userId)]
 		);
 	}//end dashboardResponse()
 
@@ -2028,15 +2028,17 @@ class DashboardApiController extends Controller {
 	 * is `#[NoAdminRequired]` because the in-body owner check is the
 	 * actual authorization point (gate-semantic-auth).
 	 *
-	 * @param string $uuid The dashboard UUID from the URL.
+	 * @param string      $uuid        The dashboard UUID from the URL.
+	 * @param string|null $unpublishAt When the published version comes down (request body), or null.
 	 *
 	 * @return JSONResponse The updated dashboard payload.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-req-dash-032-publish-action
 	 */
 	#[NoAdminRequired]
-	public function publish(string $uuid): JSONResponse {
+	public function publish(string $uuid, ?string $unpublishAt=null): JSONResponse {
 		$refusal = $this->actionRefusal(action: 'dashboard.publish');
 		if ($refusal !== null) {
 			return $refusal;
@@ -2045,10 +2047,35 @@ class DashboardApiController extends Controller {
 		return $this->publicationResponse(
 			operation: fn (): Dashboard => $this->services->dashboardService->publishDashboard(
 				uuid: $uuid,
-				userId: $this->context->userId
+				userId: $this->context->userId,
+				unpublishAt: $this->isBlank(value: $unpublishAt) === true ? null : $unpublishAt
 			)
 		);
 	}//end publish()
+
+	/**
+	 * Cancel the scheduled publication of the draft (publication-is-a-version REQ-PUB-004).
+	 *
+	 * @param string $uuid The dashboard UUID from the URL.
+	 *
+	 * @return JSONResponse The updated dashboard payload.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	#[NoAdminRequired]
+	public function cancelSchedule(string $uuid): JSONResponse {
+		$refusal = $this->actionRefusal(action: 'dashboard.schedule');
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->publicationResponse(
+			operation: fn (): Dashboard => $this->services->dashboardService->cancelSchedule(
+				uuid: $uuid,
+				userId: $this->context->userId
+			)
+		);
+	}//end cancelSchedule()
 
 	/**
 	 * Unpublish a dashboard. REQ-DASH-033.
@@ -2134,11 +2161,7 @@ class DashboardApiController extends Controller {
 	 */
 	private function publicationResponse(\Closure $operation): JSONResponse {
 		try {
-			$dashboard = $operation();
-
-			return $this->context->responseHelper->success(
-				data: ['dashboard' => $dashboard->jsonSerialize()]
-			);
+			return $this->dashboardResponse(dashboard: $operation());
 		} catch (DoesNotExistException) {
 			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Exception $e) {
@@ -2342,6 +2365,10 @@ class DashboardApiController extends Controller {
 			return $this->context->responseHelper->forbidden(
 				message: DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN
 			);
+		}
+
+		if ($exception instanceof InvalidArgumentException) {
+			return $this->context->responseHelper->invalidArgument(message: $exception->getMessage());
 		}
 
 		return $this->context->responseHelper->error(exception: $exception);

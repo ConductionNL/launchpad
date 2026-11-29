@@ -119,4 +119,13 @@ for (const rule of webpackConfig.module.rules) {
 		: loader))
 }
 
+// Each minifier worker holds a chunk and its source map in memory. With the
+// default of one worker per core but one, a production build on a 14-core box
+// passed 14 GB; two workers keep it within a few gigabytes.
+for (const minimizer of webpackConfig.optimization?.minimizer ?? []) {
+	if (minimizer.options && 'parallel' in minimizer.options) {
+		minimizer.options.parallel = 2
+	}
+}
+
 module.exports = webpackConfig

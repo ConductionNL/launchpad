@@ -38,6 +38,7 @@ function rectOf(placement) {
  * @param {{x: number, y: number, w: number, h: number}} a One rectangle.
  * @param {{x: number, y: number, w: number, h: number}} b The other.
  * @return {boolean}
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
  */
 export function intersects(a, b) {
 	return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
@@ -64,6 +65,7 @@ function laidOut(placements) {
  * @param {number} columns The grid's column count.
  * @param {{w: number, h: number}} size The widget's size in cells.
  * @return {{x: number, y: number}} The cell, 0-based.
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
  */
 export function cellAt(pointer, gridBox, columns, size) {
 	const cols = Math.max(1, Math.round(Number(columns)) || 12)
@@ -83,6 +85,7 @@ export function cellAt(pointer, gridBox, columns, size) {
  * @param {{x: number, y: number, w: number, h: number}} spot The spot.
  * @param {Array<object>} placements The dashboard's placements.
  * @return {boolean}
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
  */
 export function isTaken(spot, placements) {
 	return laidOut(placements).some((rect) => intersects(rect, spot))
@@ -96,6 +99,7 @@ export function isTaken(spot, placements) {
  * @param {Array<object>} placements The dashboard's placements.
  * @param {number} columns The grid's column count.
  * @return {{x: number, y: number, w: number, h: number}} The spot.
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
  */
 export function firstFreeSpot(size, placements, columns) {
 	const cols = Math.max(1, Math.round(Number(columns)) || 12)
@@ -123,6 +127,7 @@ export function firstFreeSpot(size, placements, columns) {
  * @param {Array<object>} placements The dashboard's placements.
  * @param {number} columns The grid's column count.
  * @return {{x: number, y: number, w: number, h: number, afterId: (string|number|null)}} The spot.
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
  */
 export function bottomSpot(size, placements, columns) {
 	const cols = Math.max(1, Math.round(Number(columns)) || 12)
@@ -147,6 +152,7 @@ export function bottomSpot(size, placements, columns) {
  * @param {{w: number, h: number}} size The widget's size in cells.
  * @param {number} columns The grid's column count.
  * @return {{x: number, y: number, w: number, h: number}} The spot.
+ * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052
  */
 export function topSpot(size, columns) {
 	const cols = Math.max(1, Math.round(Number(columns)) || 12)

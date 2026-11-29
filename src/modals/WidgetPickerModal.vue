@@ -408,6 +408,9 @@ import { assistantOnlyCards, countByKind, filterCards, kindLabel, KINDS, pickerC
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 import { pickerIconFor } from './widgetPickerIcons.js'
 
+/** The add events after which the window closes itself (a Launchpad type opens its form instead). */
+const CLOSING_EVENTS = ['add', 'addApp', 'addCatalogueApp']
+
 /**
  * WidgetPickerModal — "Add widget" as board LpWidgetKiezen draws it
  * (widget-picker-board-sync): the search, the kinds with their counts, the
@@ -909,7 +912,7 @@ export default {
 				this.$emit(event, arg)
 			}
 			this.chosenKey = ''
-			if (!keepOpen && (event === 'add' || event === 'addApp' || event === 'addCatalogueApp')) {
+			if (!keepOpen && CLOSING_EVENTS.includes(event)) {
 				this.$emit('close')
 			}
 		},

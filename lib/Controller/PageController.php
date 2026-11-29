@@ -145,18 +145,10 @@ class PageController extends Controller {
 		$active = null;
 		if ($userId !== '') {
 			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-			$active = $this->resolveActive(
-				userId: $userId,
-				deepLink: $deepLink,
-				primaryGroupId: $routingGroup['id'],
-				visible: $visible
-			);
-			// Resolving can hand a first-time user their copy of an admin
-			// template (REQ-TMPL-019); the switcher's list must hold that copy.
-			if (self::listHolds(visible: $visible, active: $active) === false) {
-				$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-			}
+			$read = fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
+			$visible = $read();
+			$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id'], visible: $visible);
+			$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
 		}
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
@@ -570,31 +562,6 @@ class PageController extends Controller {
 			visible: $visible
 		);
 	}//end resolveActive()
-
-	/**
-	 * Whether the visible list holds the opened dashboard (true when nothing opened).
-	 *
-	 * @param array      $visible The user's visible dashboards.
-	 * @param array|null $active  The opened dashboard as resolved, or null.
-	 *
-	 * @return bool False when the list was read before the dashboard existed.
-	 *
-	 * @spec openspec/specs/dashboards/spec.md
-	 */
-	private static function listHolds(array $visible, ?array $active): bool {
-		if ($active === null) {
-			return true;
-		}
-
-		$uuid = (string)$active['dashboard']->getUuid();
-		foreach ($visible as $entry) {
-			if ((string)$entry['dashboard']->getUuid() === $uuid) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end listHolds()
 
 	/**
 	 * Resolve a slug-chain to a dashboard the caller may read.

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Acest tablou de bord este în vizualizare pe ecran și poate fi doar vizualizat.",
+    "This dashboard was shared with you to view." : "Acest tablou de bord a fost partajat cu tine pentru vizualizare.",
+    "Your administrator has pinned this dashboard." : "Administratorul tău a fixat acest tablou de bord.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Acesta este un tablou de bord de grup. Doar administratorii grupului îl pot modifica. Fă o copie pentru a-ți crea propria versiune.",
     "Delete announcement" : "Șterge anunțul",
     "Delete template" : "Șterge șablonul",
     "Sign in to see this" : "Conectează-te pentru a vedea asta",

@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Оваа контролна табла е во приказ на екран и може само да се прегледува.",
+    "This dashboard was shared with you to view." : "Оваа контролна табла е споделена со вас за преглед.",
+    "Your administrator has pinned this dashboard." : "Вашиот администратор ја закачи оваа контролна табла.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Ова е групна контролна табла. Само управителите на групата можат да ја менуваат. Направете копија за своја верзија.",
     "Delete announcement" : "Избриши соопштение",
     "Delete template" : "Избриши шаблон",
     "Sign in to see this" : "Најавете се за да го видите ова",

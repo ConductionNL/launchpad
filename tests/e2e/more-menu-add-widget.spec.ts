@@ -72,7 +72,7 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('"Add widget" in the More menu opens the picker with the office pack, and the catalogue in the tile form', async ({ page }) => {
+test('"Add widget" in the More menu opens the picker without an office pack, and the catalogue in the tile form', async ({ page }) => {
 	await page.goto('/index.php/apps/launchpad/')
 	await page.locator(`${MORE_MENU} button`).first().click()
 	await page.getByText('Add widget', { exact: true }).first().click()
@@ -80,9 +80,11 @@ test('"Add widget" in the More menu opens the picker with the office pack, and t
 	const picker = page.locator('.widget-picker')
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	// app-link-tile-widget REQ-WDG-042: the picker has no Tiles section any
-	// more; the office pack sits with Launchpad's widgets, and the catalogue's
-	// apps are offered inside the App or link tile's form (board LpTegelToevoegen).
-	await expect(picker.locator('[data-testid="widget-picker-section-launchpad"] [data-testid="widget-picker-office-pack"]')).toBeVisible()
+	// more, and the catalogue's apps are offered inside the App or link tile's
+	// form (board LpTegelToevoegen). REQ-OFT-001 (#2580, review item 34): no
+	// Office kind and no "Office tiles" card either; an office tile is an App or
+	// link tile.
+	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)
 	await expect(picker.locator('[data-testid="widget-picker-section-tiles"]')).toHaveCount(0)
 
 	await picker.locator('[data-testid="widget-picker-type-tile"]').click()

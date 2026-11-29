@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Aquest tauler és en vista de pantalla i només es pot consultar.",
+    "This dashboard was shared with you to view." : "Aquest tauler s'ha compartit amb tu per consultar-lo.",
+    "Your administrator has pinned this dashboard." : "El teu administrador ha fixat aquest tauler.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Aquest és un tauler de grup. Només els gestors del grup el poden canviar. Fes-ne una còpia per crear la teva pròpia versió.",
     "Delete announcement" : "Suprimeix l'anunci",
     "Delete template" : "Suprimeix la plantilla",
     "Sign in to see this" : "Inicia la sessió per veure això",

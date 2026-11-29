@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Este painel está em vista de ecrã e só pode ser visualizado.",
+    "This dashboard was shared with you to view." : "Este painel foi partilhado consigo para visualização.",
+    "Your administrator has pinned this dashboard." : "O seu administrador fixou este painel.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Este é um painel de grupo. Só os gestores do grupo o podem alterar. Faça uma cópia para criar a sua própria versão.",
     "Delete announcement" : "Eliminar anúncio",
     "Delete template" : "Eliminar modelo",
     "Sign in to see this" : "Inicie sessão para ver isto",

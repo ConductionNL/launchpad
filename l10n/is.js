@@ -1,6 +1,10 @@
 OC.L10N.register(
     "launchpad",
     {
+    "This dashboard is in screen view and can only be viewed." : "Þetta mælaborð er í skjáskoðun og er aðeins hægt að skoða það.",
+    "This dashboard was shared with you to view." : "Þessu mælaborði var deilt með þér til skoðunar.",
+    "Your administrator has pinned this dashboard." : "Kerfisstjórinn þinn hefur fest þetta mælaborð.",
+    "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version." : "Þetta er hópmælaborð. Aðeins stjórnendur hópsins geta breytt því. Gerðu afrit til að búa til þína eigin útgáfu.",
     "Delete announcement" : "Eyða tilkynningu",
     "Delete template" : "Eyða sniðmáti",
     "Sign in to see this" : "Skráðu þig inn til að sjá þetta",

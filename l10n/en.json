@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "This dashboard is in screen view and can only be viewed.",
+        "This dashboard was shared with you to view.": "This dashboard was shared with you to view.",
+        "Your administrator has pinned this dashboard.": "Your administrator has pinned this dashboard.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.",
         "Delete announcement": "Delete announcement",
         "Delete template": "Delete template",
         "Sign in to see this": "Sign in to see this",

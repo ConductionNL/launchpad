@@ -1,5 +1,9 @@
 {
     "translations": {
+        "This dashboard is in screen view and can only be viewed.": "Šis informācijas panelis ir ekrāna skatā, un to var tikai skatīt.",
+        "This dashboard was shared with you to view.": "Šis informācijas panelis ar jums kopīgots skatīšanai.",
+        "Your administrator has pinned this dashboard.": "Jūsu administrators ir piesprauzis šo informācijas paneli.",
+        "This is a group dashboard. Only the group's managers can change it. Make a copy to create your own version.": "Šis ir grupas informācijas panelis. To var mainīt tikai grupas pārvaldnieki. Izveidojiet kopiju, lai iegūtu savu versiju.",
         "Delete announcement": "Dzēst paziņojumu",
         "Delete template": "Dzēst veidni",
         "Sign in to see this": "Piesakieties, lai to redzētu",

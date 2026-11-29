@@ -180,6 +180,12 @@
 		"validator": false,
 		"default": null
 	},
+	"../../components/PublicDashboardGrid.vue | screen": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/PublicNewsWidget.vue | placementId": {
 		"type": [
 			"Number",
@@ -887,8 +893,6 @@
 		},
 		"fresh": true
 	},
-
-
 	"../../components/Widgets/Renderers/IframeWidget.vue | content": {
 		"type": "Object",
 		"required": false,
@@ -1672,6 +1676,18 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/DashboardMoreMenu.vue | permissionLevel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "full"
+	},
+	"../../components/Workspace/DashboardMoreMenu.vue | screenView": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Workspace/DashboardMoreMenu.vue | isEditMode": {
 		"type": "Boolean",
 		"required": false,
@@ -1816,6 +1832,12 @@
 		"validator": false,
 		"default": [],
 		"fresh": true
+	},
+	"../../components/Workspace/LaunchpadMoreMenu.vue | notice": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
 	},
 	"../../components/Workspace/LaunchpadMoreMenu.vue | hideFooter": {
 		"type": "Boolean",

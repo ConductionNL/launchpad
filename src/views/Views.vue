@@ -68,6 +68,8 @@
 					:sharedDashboards="sharedWithMeDashboards"
 					:defaultUuid="defaultDashboardUuid"
 					:canEdit="canEdit"
+					:permissionLevel="permissionLevel"
+					:screenView="kiosk"
 					:canShare="canShareActiveDashboard"
 					:canDuplicate="canDuplicateActiveDashboard"
 					:canCreate="canCreatePersonalDashboard"

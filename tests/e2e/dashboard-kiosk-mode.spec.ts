@@ -1782,7 +1782,14 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 		await rows.nth(1).getByTestId('kiosk-dwell').fill('20')
 		// Page refresh is a select that starts at every 5 minutes; Build is a card.
 		await expect(dialog.getByTestId('kiosk-refresh')).toContainText('Every 5 minutes')
-		await dialog.getByRole('radio', { name: /Build/ }).check()
+		// The card is the click target: ChoiceCards keeps the native radio
+		// invisible under the card's title (pointer-events none), as a user
+		// clicks the card, not the hidden input.
+		await dialog
+			.locator('label.choice-cards__card')
+			.filter({ has: page.getByRole('radio', { name: /Build/ }) })
+			.click()
+		await expect(dialog.getByRole('radio', { name: /Build/ })).toBeChecked()
 		await expect(dialog.getByTestId('kiosk-round')).toHaveText('One round takes 50 seconds')
 		await expect(dialog.getByTestId('kiosk-problem')).toHaveCount(0)
 

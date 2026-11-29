@@ -2,35 +2,69 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * runtime-shell REQ-SHELL-010: the first-visit tour opens on the More menu,
- * where the dashboards live (board LpEersteKeer).
+ * runtime-shell REQ-SHELL-010: the first-visit tour teaches the dashboards in
+ * the More menu: open More, switch, star, create, edit.
  */
 
 import { describe, expect, it } from 'vitest'
+import nl from '../../l10n/nl.json'
 import manifest from '../manifest.json'
 
 describe('the Workspace tour in src/manifest.json', () => {
 	const tour = manifest.walkthrough.tours.find((candidate) => candidate.id === 'launchpad:getting-started')
 
-	it('rings the More menu at step 1 and says the dashboards are there', () => {
-		const [first] = tour.steps
-		expect(first.target).toEqual({ kind: 'element', ref: 'launchpad-more-menu' })
-		expect(first.placement).not.toBe('center')
-		expect(first.title).toBe('Here you switch between dashboards')
-		expect(first.body).toMatch(/dashboards are under More/)
-		expect(first.advanceOn).toEqual({ type: 'manual' })
+	it('walks open More, switch, star, create and edit, in that order', () => {
+		expect(tour.steps.map((step) => step.id)).toEqual(['open-more', 'switch', 'favourite', 'create', 'edit'])
 	})
 
-	it('is version 2, so a person who finished the side-bar tour sees the More tour once', () => {
-		expect(manifest.walkthrough.version).toBe(2)
+	it('anchors every step on the real control, never the centre of the page', () => {
+		expect(tour.steps.map((step) => step.target)).toEqual([
+			{ kind: 'element', ref: 'launchpad-more-menu' },
+			{ kind: 'element', ref: 'launchpad-more-menu-dashboard-list' },
+			{ kind: 'element', ref: 'launchpad-more-menu-star' },
+			{ kind: 'element', ref: 'launchpad-more-menu-item-new-dashboard' },
+			{ kind: 'element', ref: 'launchpad-more-menu-item-edit' },
+		])
+		tour.steps.forEach((step) => expect(step.placement).not.toBe('center'))
+	})
+
+	it('moves on from step 1 when More is opened, and offers no Next before that', () => {
+		const [first] = tour.steps
+		expect(first.title).toBe('Your dashboards are under More')
+		expect(first.task).toBe('Open More')
+		expect(first.advanceOn).toEqual({ type: 'click-target' })
+		expect(first.allowManualNext).toBeUndefined()
+	})
+
+	it('skips the star, create and edit steps for a person who lacks that control', () => {
+		const byId = Object.fromEntries(tour.steps.map((step) => [step.id, step]))
+		expect(byId.switch.optional).toBeUndefined()
+		expect(byId.favourite.optional).toBe(true)
+		expect(byId.create.optional).toBe(true)
+		expect(byId.edit.optional).toBe(true)
+	})
+
+	it('ends when the person chooses Edit, or with Finish', () => {
+		const last = tour.steps[tour.steps.length - 1]
+		expect(last.advanceOn).toEqual({ type: 'click-target' })
+		expect(last.allowManualNext).toBe(true)
+	})
+
+	it('is version 3, so a person who finished the old tour sees this one once', () => {
+		expect(manifest.walkthrough.version).toBe(3)
 		expect(manifest.walkthrough.completionConfigKey).toBe('walkthrough_completed_version')
 	})
 
-	it('then asks to open Flows from More', () => {
-		expect(tour.steps.map((step) => step.id)).toEqual(['dashboards', 'more-menu'])
-		const second = tour.steps[1]
-		expect(second.target).toEqual({ kind: 'element', ref: 'launchpad-more-menu' })
-		expect(second.advanceOn).toEqual({ type: 'route-match', route: 'Flows' })
-		expect(second.allowManualNext).toBe(true)
+	it('has a Dutch line for every title, body and task', () => {
+		const strings = tour.steps.flatMap((step) => [step.title, step.body, step.task].filter(Boolean))
+		strings.forEach((text) => expect(nl.translations[text], text).toBeTruthy())
+	})
+
+	it('writes no em-dash and no Title Case', () => {
+		tour.steps.forEach((step) => {
+			const text = [step.title, step.body, step.task].filter(Boolean).join(' ')
+			expect(text).not.toMatch(/[—]|--/)
+			expect(step.title).toMatch(/^[A-Z][^A-Z]*(More)?[^A-Z]*$/)
+		})
 	})
 })

@@ -21,6 +21,7 @@
 		class="lp-more-menu"
 		placement="bottom-end"
 		popupRole="menu"
+		:noCloseOnClickOutside="heldForTour"
 		:setReturnFocus="returnFocus"
 		data-testid="launchpad-more-menu-popover"
 		@afterShow="focusItem(0)">
@@ -106,6 +107,7 @@
 									? t('launchpad', 'Remove from favourites: {name}', { name: item.label })
 									: t('launchpad', 'Add to favourites: {name}', { name: item.label })"
 								tabindex="-1"
+								data-walkthrough-id="launchpad-more-menu-star"
 								:data-testid="`launchpad-more-menu-star-${item.id}`"
 								@click.stop="item.onToggleFavourite()">
 								<Star v-if="item.favourite" :size="18" />
@@ -211,6 +213,7 @@ import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import LaunchpadMoreMenuItem from './LaunchpadMoreMenuItem.vue'
 import MoreMenuFooter from './MoreMenuFooter.vue'
+import { tourIsShowing } from '../../utils/tourHold.js'
 
 let menuCounter = 0
 
@@ -291,6 +294,7 @@ export default {
 		return {
 			open: false,
 			settingsOpen: false,
+			heldForTour: false,
 			domId: `lp-more-menu-${++menuCounter}`,
 		}
 	},
@@ -369,15 +373,19 @@ export default {
 
 	watch: {
 		/**
-		 * Opening folds Settings again and tells the host.
+		 * Opening folds Settings again and tells the host, saying whether a
+		 * tour is on screen. While one is, a click outside the menu (the
+		 * tour's Next) leaves it open.
 		 *
 		 * @param {boolean} isOpen Whether the menu is open.
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-010-first-visit-tour
 		 */
 		open(isOpen) {
+			this.heldForTour = isOpen && tourIsShowing()
 			if (isOpen) {
 				this.settingsOpen = false
-				this.$emit('open')
+				this.$emit('open', { forTour: this.heldForTour })
 			}
 		},
 	},

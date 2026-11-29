@@ -18,8 +18,8 @@
 // screen (first useful content, ADR-124).
 // @spec openspec/specs/runtime-shell/spec.md
 import { generateUrl } from '@nextcloud/router'
-import { createConnectionHandlers } from './services/connectionRegistry.js'
 import WorkspaceApp from './views/WorkspaceApp.vue'
+import { createConnectionHandlers } from './services/connectionRegistry.js'
 
 // Header-action handlers, as `kind: 'handler'` entries (ADR-036): CnIndexPage
 // resolves a manifest `headerActions[].handler` name here first. They used to

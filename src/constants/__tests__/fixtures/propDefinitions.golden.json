@@ -2017,7 +2017,7 @@
 		"default": {},
 		"fresh": true
 	},
-	"../../components/admin/AdminTableHead.vue | columns": {
+	"../../components/admin/AdminTable.vue | columns": {
 		"type": "Array",
 		"required": false,
 		"validator": false,

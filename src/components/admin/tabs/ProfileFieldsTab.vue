@@ -20,41 +20,38 @@
 					{{ error }}
 				</p>
 
-				<table v-if="fields.length > 0" class="profile-fields-tab__table" data-testid="profile-fields-table">
-					<AdminTableHead :columns="columns" />
-					<tbody>
-						<tr
-							v-for="(field, index) in fields"
-							:key="field.key || index"
-							data-testid="profile-field-row">
-							<td class="profile-fields-tab__label">
-								{{ field.label }}
-							</td>
-							<td>{{ field.key }}</td>
-							<td>{{ typeLabel(field.type) }}</td>
-							<td>{{ sourceLabel(field) }}</td>
-							<td>{{ visibilityLabel(field.visibility) }}</td>
-							<td>{{ widgetUse(field) }}</td>
-							<td class="profile-fields-tab__actions">
-								<NcButton
-									variant="secondary"
-									:disabled="saving"
-									data-testid="profile-field-edit"
-									@click="editIndex = index">
-									{{ t('launchpad', 'Edit') }}
-								</NcButton>
-								<NcButton
-									variant="secondary"
-									class="profile-fields-tab__remove"
-									:disabled="saving"
-									data-testid="profile-field-remove"
-									@click="removeIndex = index">
-									{{ t('launchpad', 'Remove') }}
-								</NcButton>
-							</td>
-						</tr>
-					</tbody>
-				</table>
+				<AdminTable v-if="fields.length > 0" class="profile-fields-tab__table" data-testid="profile-fields-table" :columns="columns">
+					<tr
+						v-for="(field, index) in fields"
+						:key="field.key || index"
+						data-testid="profile-field-row">
+						<td class="profile-fields-tab__label">
+							{{ field.label }}
+						</td>
+						<td>{{ field.key }}</td>
+						<td>{{ typeLabel(field.type) }}</td>
+						<td>{{ sourceLabel(field) }}</td>
+						<td>{{ visibilityLabel(field.visibility) }}</td>
+						<td>{{ widgetUse(field) }}</td>
+						<td class="profile-fields-tab__actions">
+							<NcButton
+								variant="secondary"
+								:disabled="saving"
+								data-testid="profile-field-edit"
+								@click="editIndex = index">
+								{{ t('launchpad', 'Edit') }}
+							</NcButton>
+							<NcButton
+								variant="secondary"
+								class="profile-fields-tab__remove"
+								:disabled="saving"
+								data-testid="profile-field-remove"
+								@click="removeIndex = index">
+								{{ t('launchpad', 'Remove') }}
+							</NcButton>
+						</td>
+					</tr>
+				</AdminTable>
 				<p v-else class="profile-fields-tab__empty" data-testid="profile-fields-empty">
 					{{ t('launchpad', 'No profile fields yet.') }}
 				</p>
@@ -106,7 +103,7 @@ import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import ProfileFieldDialog, { isCompleteField } from '../../../dialogs/ProfileFieldDialog.vue'
-import AdminTableHead from '../AdminTableHead.vue'
+import AdminTable from '../AdminTable.vue'
 import ProfileFieldForm from '../ProfileFieldForm.vue'
 
 const MAX_FIELDS = 10
@@ -162,7 +159,7 @@ export function placeField(fields, index, field) {
 export default {
 	name: 'ProfileFieldsTab',
 
-	components: { AdminTableHead, CnConfirmDialog, CnSettingsSection, NcButton, ProfileFieldDialog, ProfileFieldForm },
+	components: { AdminTable, CnConfirmDialog, CnSettingsSection, NcButton, ProfileFieldDialog, ProfileFieldForm },
 
 	data() {
 		return {
@@ -349,24 +346,6 @@ export default {
 </script>
 
 <style scoped>
-.profile-fields-tab__table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.profile-fields-tab__table th {
-	padding: 8px 12px;
-	background: var(--color-background-dark);
-	color: var(--color-text-maxcontrast);
-	font-weight: 600;
-	text-align: start;
-}
-
-.profile-fields-tab__table td {
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--color-border);
-	vertical-align: middle;
-}
 
 .profile-fields-tab__label {
 	font-weight: 600;

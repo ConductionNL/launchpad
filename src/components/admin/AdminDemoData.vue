@@ -29,77 +29,74 @@
 				{{ actionError }}
 			</NcNoteCard>
 
-			<table class="launchpad-demo-showcases__table">
-				<AdminTableHead :columns="columns" />
-				<tbody>
-					<tr
-						v-for="showcase in showcases"
-						:key="showcase.id"
-						class="launchpad-demo-showcases__row"
-						:data-test="'showcase-card-' + showcase.id">
-						<td class="launchpad-demo-showcases__title">
-							{{ showcase.name }}
-						</td>
-						<td>{{ String(showcase.language || '').toUpperCase() }}</td>
-						<td class="launchpad-demo-showcases__desc">
-							{{ showcase.description }}
-							<span
-								v-if="warnings[showcase.id]"
-								class="launchpad-demo-showcases__warning">
-								{{
-									t(
-										'launchpad',
-										'Installed but skipped widgets: {list}',
-										{ list: warnings[showcase.id].join(', ') },
-									)
-								}}
-							</span>
-						</td>
-						<td>
-							<span
-								class="launchpad-demo-showcases__pill"
-								:class="{ 'launchpad-demo-showcases__pill--on': showcase.isInstalled }">
-								{{ showcase.isInstalled ? t('launchpad', 'Installed') : t('launchpad', 'Not installed') }}
-							</span>
-						</td>
-						<td class="launchpad-demo-showcases__actions">
+			<AdminTable class="launchpad-demo-showcases__table" :columns="columns">
+				<tr
+					v-for="showcase in showcases"
+					:key="showcase.id"
+					class="launchpad-demo-showcases__row"
+					:data-test="'showcase-card-' + showcase.id">
+					<td class="launchpad-demo-showcases__title">
+						{{ showcase.name }}
+					</td>
+					<td>{{ String(showcase.language || '').toUpperCase() }}</td>
+					<td class="launchpad-demo-showcases__desc">
+						{{ showcase.description }}
+						<span
+							v-if="warnings[showcase.id]"
+							class="launchpad-demo-showcases__warning">
+							{{
+								t(
+									'launchpad',
+									'Installed but skipped widgets: {list}',
+									{ list: warnings[showcase.id].join(', ') },
+								)
+							}}
+						</span>
+					</td>
+					<td>
+						<span
+							class="launchpad-demo-showcases__pill"
+							:class="{ 'launchpad-demo-showcases__pill--on': showcase.isInstalled }">
+							{{ showcase.isInstalled ? t('launchpad', 'Installed') : t('launchpad', 'Not installed') }}
+						</span>
+					</td>
+					<td class="launchpad-demo-showcases__actions">
+						<NcButton
+							v-if="!showcase.isInstalled"
+							variant="secondary"
+							:disabled="busy[showcase.id]"
+							:data-test="'showcase-install-' + showcase.id"
+							@click="install(showcase)">
+							{{
+								busy[showcase.id]
+									? t('launchpad', 'Installing…')
+									: t('launchpad', 'Install')
+							}}
+						</NcButton>
+						<template v-else>
 							<NcButton
-								v-if="!showcase.isInstalled"
+								v-if="showcase.installedDashboardUuid"
 								variant="secondary"
+								:data-test="'showcase-view-' + showcase.id"
+								@click="view(showcase)">
+								{{ t('launchpad', 'View') }}
+							</NcButton>
+							<NcButton
+								variant="secondary"
+								class="launchpad-demo-showcases__remove"
 								:disabled="busy[showcase.id]"
-								:data-test="'showcase-install-' + showcase.id"
-								@click="install(showcase)">
+								:data-test="'showcase-uninstall-' + showcase.id"
+								@click="confirmUninstall(showcase)">
 								{{
 									busy[showcase.id]
-										? t('launchpad', 'Installing…')
-										: t('launchpad', 'Install')
+										? t('launchpad', 'Uninstalling…')
+										: t('launchpad', 'Remove')
 								}}
 							</NcButton>
-							<template v-else>
-								<NcButton
-									v-if="showcase.installedDashboardUuid"
-									variant="secondary"
-									:data-test="'showcase-view-' + showcase.id"
-									@click="view(showcase)">
-									{{ t('launchpad', 'View') }}
-								</NcButton>
-								<NcButton
-									variant="secondary"
-									class="launchpad-demo-showcases__remove"
-									:disabled="busy[showcase.id]"
-									:data-test="'showcase-uninstall-' + showcase.id"
-									@click="confirmUninstall(showcase)">
-									{{
-										busy[showcase.id]
-											? t('launchpad', 'Uninstalling…')
-											: t('launchpad', 'Remove')
-									}}
-								</NcButton>
-							</template>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+						</template>
+					</td>
+				</tr>
+			</AdminTable>
 			<p class="launchpad-demo-showcases__hint">
 				{{ t('launchpad', 'Install creates the dashboards and their widgets. Remove asks first and only takes away what the showcase made.') }}
 			</p>
@@ -126,14 +123,14 @@
 import { CnConfirmDialog, CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcNoteCard } from '@nextcloud/vue'
-import AdminTableHead from './AdminTableHead.vue'
+import AdminTable from './AdminTable.vue'
 import { api } from '../../services/api.js'
 
 export default {
 	name: 'AdminDemoData',
 
 	components: {
-		AdminTableHead,
+		AdminTable,
 		NcButton,
 		CnConfirmDialog,
 		CnSettingsSection,
@@ -291,30 +288,11 @@ export default {
 			window.location.assign(generateUrl(`/apps/launchpad/${path}`))
 		},
 
-
 	},
 }
 </script>
 
 <style scoped>
-.launchpad-demo-showcases__table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.launchpad-demo-showcases__table th {
-	padding: 8px 12px;
-	background: var(--color-background-dark);
-	color: var(--color-text-maxcontrast);
-	font-weight: 600;
-	text-align: start;
-}
-
-.launchpad-demo-showcases__table td {
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--color-border);
-	vertical-align: middle;
-}
 
 .launchpad-demo-showcases__title {
 	font-weight: 600;

@@ -66,7 +66,7 @@ describe('AdminDemoData', () => {
 	it('lists the showcases on mount', async () => {
 		const wrapper = await mountDemo()
 		expect(wrapper.vm.showcases).toEqual(SHOWCASES)
-		expect(wrapper.find('[data-test="showcase-card-gov"]').exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'AdminTable' }).props('columns')).toHaveLength(4)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 

@@ -20,38 +20,35 @@
 			{{ error }}
 		</p>
 
-		<table v-if="fields.length" class="metadata-fields__table">
-			<AdminTableHead :columns="columns" />
-			<tbody>
-				<tr
-					v-for="field in fields"
-					:key="field.id"
-					data-testid="metadata-field-row">
-					<td class="metadata-fields__label">
-						{{ field.label }}
-					</td>
-					<td>{{ field.key }}</td>
-					<td>{{ typeLabel(field.type) }}</td>
-					<td>{{ Number(field.required) === 1 ? t('launchpad', 'Yes') : t('launchpad', 'No') }}</td>
-					<td>{{ (field.options || []).join(', ') }}</td>
-					<td class="metadata-fields__actions">
-						<NcButton
-							variant="secondary"
-							data-testid="metadata-field-edit"
-							@click="editing = field">
-							{{ t('launchpad', 'Edit') }}
-						</NcButton>
-						<NcButton
-							variant="secondary"
-							class="metadata-fields__remove"
-							data-testid="metadata-field-delete"
-							@click="removing = field">
-							{{ t('launchpad', 'Remove') }}
-						</NcButton>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<AdminTable v-if="fields.length" class="metadata-fields__table" :columns="columns">
+			<tr
+				v-for="field in fields"
+				:key="field.id"
+				data-testid="metadata-field-row">
+				<td class="metadata-fields__label">
+					{{ field.label }}
+				</td>
+				<td>{{ field.key }}</td>
+				<td>{{ typeLabel(field.type) }}</td>
+				<td>{{ Number(field.required) === 1 ? t('launchpad', 'Yes') : t('launchpad', 'No') }}</td>
+				<td>{{ (field.options || []).join(', ') }}</td>
+				<td class="metadata-fields__actions">
+					<NcButton
+						variant="secondary"
+						data-testid="metadata-field-edit"
+						@click="editing = field">
+						{{ t('launchpad', 'Edit') }}
+					</NcButton>
+					<NcButton
+						variant="secondary"
+						class="metadata-fields__remove"
+						data-testid="metadata-field-delete"
+						@click="removing = field">
+						{{ t('launchpad', 'Remove') }}
+					</NcButton>
+				</td>
+			</tr>
+		</AdminTable>
 		<p v-else class="metadata-fields__empty">
 			{{ t('launchpad', 'No detail fields yet.') }}
 		</p>
@@ -144,7 +141,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import MetadataFieldDialog, { splitOptions } from '../../dialogs/MetadataFieldDialog.vue'
-import AdminTableHead from './AdminTableHead.vue'
+import AdminTable from './AdminTable.vue'
 import { keyFromLabel } from './ProfileFieldForm.vue'
 import { api } from '../../services/api.js'
 
@@ -162,7 +159,7 @@ export default {
 	name: 'MetadataFieldsSettings',
 
 	components: {
-		AdminTableHead,
+		AdminTable,
 		CnConfirmDialog,
 		CnSettingsSection,
 		MetadataFieldDialog,
@@ -388,24 +385,6 @@ export default {
 </script>
 
 <style scoped>
-.metadata-fields__table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.metadata-fields__table th {
-	padding: 8px 12px;
-	background: var(--color-background-dark);
-	color: var(--color-text-maxcontrast);
-	font-weight: 600;
-	text-align: start;
-}
-
-.metadata-fields__table td {
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--color-border);
-	vertical-align: middle;
-}
 
 .metadata-fields__label {
 	font-weight: 600;

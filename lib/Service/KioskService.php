@@ -152,9 +152,10 @@ class KioskService {
 			name: $draft->name,
 			entries: $normalised,
 			refresh: $this->clampRefresh(refresh: $draft->refresh),
-			callerId: $callerId,
-			transition: $transition
+			callerId: $callerId
 		);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- Entity setters resolve via __call.
+		$playlist->setTransition($transition);
 
 		$saved = $this->stores->playlistMapper->insert(entity: $playlist);
 
@@ -173,21 +174,14 @@ class KioskService {
 	 * @param string                                                    $name     The playlist name.
 	 * @param array<int, array{dashboardUuid: string, dwellSeconds: int}> $entries  Validated entries.
 	 * @param int                                                       $refresh  Refresh interval in seconds.
-	 * @param string                                                    $callerId   The creator.
-	 * @param string                                                    $transition A checked transition.
+	 * @param string                                                    $callerId The creator.
 	 *
 	 * @return KioskPlaylist The unsaved playlist.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-3
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
-	public function newPlaylist(
-		string $name,
-		array $entries,
-		int $refresh,
-		string $callerId,
-		string $transition = self::TRANSITION_DEFAULT,
-	): KioskPlaylist {
+	public function newPlaylist(string $name, array $entries, int $refresh, string $callerId): KioskPlaylist {
 		$playlist = new KioskPlaylist();
 		// phpcs:disable CustomSn.Functions.NamedParameters -- Entity magic __call breaks with named args.
 		$playlist->setName($name);
@@ -199,7 +193,7 @@ class KioskService {
 		);
 		$playlist->setEntries((string)json_encode($entries));
 		$playlist->setRefreshSeconds($refresh);
-		$playlist->setTransition($transition);
+		$playlist->setTransition(self::TRANSITION_DEFAULT);
 		$playlist->setCreatedBy($callerId);
 		$playlist->setCreatedAt((new DateTime())->format('Y-m-d H:i:s'));
 		// phpcs:enable CustomSn.Functions.NamedParameters

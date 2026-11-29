@@ -156,12 +156,13 @@ class KioskController extends Controller {
 	 * Update a kiosk playlist.
 	 *
 	 * Owner-or-admin, re-validates every referenced dashboard (REQ-KIOSK-002).
+	 * The body's `transition` (instant, fade, scroll or build) is read from
+	 * the request; none keeps the stored one.
 	 *
 	 * @param int $id Playlist primary key.
 	 * @param string|null $name Playlist name.
 	 * @param array|null $entries Entries [{dashboardUuid, dwellSeconds}, ...].
 	 * @param int|null $refreshSeconds Requested refresh interval.
-	 * @param string|null $transition Requested transition; none keeps the stored one.
 	 *
 	 * @return DataResponse HTTP 200 with playlist payload, 400 for an unknown transition, 403, 404, or 401.
 	 *
@@ -174,10 +175,14 @@ class KioskController extends Controller {
 		?string $name = null,
 		?array $entries = null,
 		?int $refreshSeconds = null,
-		?string $transition = null,
 	): DataResponse {
 		if ($this->userId === null) {
 			return $this->notLoggedIn();
+		}
+
+		$transition = $this->request->getParam(key: 'transition');
+		if ($transition !== null) {
+			$transition = (string)$transition;
 		}
 
 		return $this->respond(

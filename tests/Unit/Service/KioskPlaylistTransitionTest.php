@@ -48,20 +48,42 @@ use Psr\Log\LoggerInterface;
  */
 class KioskPlaylistTransitionTest extends TestCase {
 
-	/** @var KioskPlaylistMapper&MockObject */
+	/**
+	 * The playlists mapper.
+	 *
+	 * @var KioskPlaylistMapper&MockObject
+	 */
 	private $playlistMapper;
 
-	/** @var DashboardMapper&MockObject */
+	/**
+	 * The dashboards mapper.
+	 *
+	 * @var DashboardMapper&MockObject
+	 */
 	private $dashMapper;
 
+	/**
+	 * The service under test.
+	 *
+	 * @var KioskService
+	 */
 	private KioskService $service;
 
-	/** @var array<string, string> Dashboard names by uuid; a uuid not listed was deleted. */
+	/**
+	 * Dashboard names by uuid; a uuid not listed was deleted.
+	 *
+	 * @var array<string, string>
+	 */
 	private array $names = ['uuid-A' => 'Vandaag', 'uuid-B' => 'Kantine'];
 
+	/**
+	 * The service over mappers that know two dashboards.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->playlistMapper = $this->createMock(KioskPlaylistMapper::class);
-		$this->dashMapper     = $this->createMock(DashboardMapper::class);
+		$this->playlistMapper = $this->createMock(originalClassName: KioskPlaylistMapper::class);
+		$this->dashMapper     = $this->createMock(originalClassName: DashboardMapper::class);
 		$this->dashMapper->method('findByUuid')->willReturnCallback(
 			function (string $uuid): Dashboard {
 				if (isset($this->names[$uuid]) === false) {
@@ -76,19 +98,19 @@ class KioskPlaylistTransitionTest extends TestCase {
 		);
 		$this->playlistMapper->method('insert')->willReturnArgument(0);
 
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createMock(originalClassName: ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('a', 64));
 
 		$this->service = new KioskService(
 			stores: new KioskStores(
 				playlistMapper: $this->playlistMapper,
 				dashMapper: $this->dashMapper,
-				shareService: $this->createMock(PublicShareService::class),
-				placementMapper: $this->createMock(WidgetPlacementMapper::class)
+				shareService: $this->createMock(originalClassName: PublicShareService::class),
+				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
 			),
-			groupManager: $this->createMock(IGroupManager::class),
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
 			secureRandom: $random,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}
 
@@ -120,38 +142,65 @@ class KioskPlaylistTransitionTest extends TestCase {
 		$playlist = new KioskPlaylist();
 		$playlist->setId(4);
 		$playlist->setCreatedBy('alice');
-		$playlist->setEntries((string)json_encode([['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 45], ['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 90]]));
+		$playlist->setEntries(
+			(string)json_encode(
+				[
+					['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 45],
+					['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 90],
+				]
+			)
+		);
 		$playlist->setTransition($transition);
 		return $playlist;
 	}
 
+	/**
+	 * A playlist without a transition fades.
+	 *
+	 * @return void
+	 */
 	public function testAPlaylistWithoutATransitionFades(): void {
 		$created = $this->service->createPlaylist(draft: $this->draft(transition: null), callerId: 'alice');
 
-		$this->assertSame('fade', $created->getTransition());
-		$this->assertSame('fade', $created->jsonSerialize()['transition']);
+		$this->assertSame(expected: 'fade', actual: $created->getTransition());
+		$this->assertSame(expected: 'fade', actual: $created->jsonSerialize()['transition']);
 	}
 
+	/**
+	 * Every transition can be chosen.
+	 *
+	 * @return void
+	 */
 	public function testEveryTransitionCanBeChosen(): void {
 		foreach (KioskService::TRANSITIONS as $transition) {
 			$created = $this->service->createPlaylist(draft: $this->draft(transition: $transition), callerId: 'alice');
-			$this->assertSame($transition, $created->jsonSerialize()['transition']);
+			$this->assertSame(expected: $transition, actual: $created->jsonSerialize()['transition']);
 		}
 
-		$this->assertSame(['instant', 'fade', 'scroll', 'build'], KioskService::TRANSITIONS);
+		$this->assertSame(expected: ['instant', 'fade', 'scroll', 'build'], actual: KioskService::TRANSITIONS);
 	}
 
+	/**
+	 * An unknown transition is refused and nothing is created.
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownTransitionIsRefusedAndNothingIsCreated(): void {
 		$this->playlistMapper->expects($this->never())->method('insert');
 
 		try {
 			$this->service->createPlaylist(draft: $this->draft(transition: 'wipe'), callerId: 'alice');
-			$this->fail('an unknown transition must be refused');
+			$this->fail(message: 'an unknown transition must be refused');
 		} catch (InvalidArgumentException $e) {
-			$this->assertStringContainsString('transition', $e->getMessage());
+			$this->assertStringContainsString(needle: 'transition', haystack: $e->getMessage());
 		}
 	}
 
+	/**
+	 * An update without a transition keeps the stored one and stores the new order.
+	 *
+	 * @return void
+	 */
 	public function testAnUpdateWithoutATransitionKeepsTheStoredOneAndStoresTheNewOrder(): void {
 		$saved = null;
 		$this->playlistMapper->method('findById')->willReturnCallback(
@@ -168,33 +217,48 @@ class KioskPlaylistTransitionTest extends TestCase {
 
 		$updated = $this->service->updatePlaylist(id: 4, draft: $this->draft(transition: null, order: ['uuid-B', 'uuid-A']), callerId: 'alice');
 
-		$this->assertSame('scroll', $updated->getTransition());
-		$this->assertSame(['uuid-B', 'uuid-A'], array_column($updated->getEntriesArray(), 'dashboardUuid'));
+		$this->assertSame(expected: 'scroll', actual: $updated->getTransition());
+		$this->assertSame(expected: ['uuid-B', 'uuid-A'], actual: array_column($updated->getEntriesArray(), 'dashboardUuid'));
 	}
 
+	/**
+	 * An update with a transition replaces it.
+	 *
+	 * @return void
+	 */
 	public function testAnUpdateWithATransitionReplacesIt(): void {
 		$this->playlistMapper->method('findById')->willReturn($this->stored());
 		$this->playlistMapper->method('update')->willReturnArgument(0);
 
 		$updated = $this->service->updatePlaylist(id: 4, draft: $this->draft(transition: 'build'), callerId: 'alice');
 
-		$this->assertSame('build', $updated->getTransition());
+		$this->assertSame(expected: 'build', actual: $updated->getTransition());
 	}
 
+	/**
+	 * An update with an unknown transition leaves the playlist unchanged.
+	 *
+	 * @return void
+	 */
 	public function testAnUpdateWithAnUnknownTransitionLeavesThePlaylistUnchanged(): void {
 		$stored = $this->stored();
 		$this->playlistMapper->method('findById')->willReturn($stored);
 		$this->playlistMapper->expects($this->never())->method('update');
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 		try {
 			$this->service->updatePlaylist(id: 4, draft: $this->draft(transition: 'wipe', order: ['uuid-B']), callerId: 'alice');
 		} finally {
-			$this->assertSame('scroll', $stored->getTransition());
-			$this->assertCount(2, $stored->getEntriesArray());
+			$this->assertSame(expected: 'scroll', actual: $stored->getTransition());
+			$this->assertCount(expectedCount: 2, haystack: $stored->getEntriesArray());
 		}
 	}
 
+	/**
+	 * The payload names each entrys dashboard and a gone one has no title.
+	 *
+	 * @return void
+	 */
 	public function testThePayloadNamesEachEntrysDashboardAndAGoneOneHasNoTitle(): void {
 		$playlist = $this->stored(transition: null);
 		$playlist->setEntries((string)json_encode([
@@ -207,14 +271,14 @@ class KioskPlaylistTransitionTest extends TestCase {
 		$payload = $this->service->playlistPayload(playlist: $playlist);
 
 		$this->assertSame(
-			[
+			expected: [
 				['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 20, 'title' => 'Kantine'],
 				['dashboardUuid' => 'uuid-gone', 'dwellSeconds' => 20, 'title' => null],
 				['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 30, 'title' => 'Vandaag'],
 				['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 40, 'title' => 'Kantine'],
 			],
-			$payload['entries']
+			actual: $payload['entries']
 		);
-		$this->assertSame('fade', $payload['transition']);
+		$this->assertSame(expected: 'fade', actual: $payload['transition']);
 	}
 }//end class

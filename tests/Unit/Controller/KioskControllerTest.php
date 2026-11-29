@@ -170,6 +170,10 @@ class KioskControllerTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Create and update hand the transition to the service.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function testCreateAndUpdateHandTheTransitionToTheService(): void {
@@ -188,15 +192,21 @@ class KioskControllerTest extends TestCase {
 		);
 		$this->kioskService->method('playlistPayload')->willReturn(['transition' => 'build']);
 
+		$this->request->method('getParam')->willReturnMap([['transition', null, 'instant']]);
+
 		$created = $this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300, transition: 'build');
 		$this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300);
-		$this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300, transition: 'instant');
+		$this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300);
 
-		$this->assertSame(['build', null, 'instant'], $drafts);
-		$this->assertSame(['transition' => 'build'], $created->getData());
+		$this->assertSame(expected: ['build', null, 'instant'], actual: $drafts);
+		$this->assertSame(expected: ['transition' => 'build'], actual: $created->getData());
 	}
 
 	/**
+	 * An unknown transition is a 400 naming it.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function testAnUnknownTransitionIsA400NamingIt(): void {
@@ -205,25 +215,32 @@ class KioskControllerTest extends TestCase {
 		$this->kioskService->method('updatePlaylist')->willThrowException($refusal);
 
 		$created = $this->makeController()->create(name: 'Wall', entries: [], refreshSeconds: 300, transition: 'wipe');
-		$updated = $this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300, transition: 'wipe');
+		$this->request->method('getParam')->willReturn('wipe');
+		$updated = $this->makeController()->update(id: 5, name: 'Wall', entries: [], refreshSeconds: 300);
 
 		foreach ([$created, $updated] as $response) {
-			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-			$this->assertStringContainsString('transition', $response->getData()['error']);
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+			$this->assertStringContainsString(needle: 'transition', haystack: $response->getData()['error']);
 		}
 	}
 
 	/**
+	 * The list answers each playlist with its titles.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function testTheListAnswersEachPlaylistWithItsTitles(): void {
 		$this->kioskService->method('listPlaylists')->willReturn([$this->playlist(), $this->playlist()]);
-		$this->kioskService->method('playlistPayload')->willReturn(['entries' => [['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 45, 'title' => 'Vandaag']]]);
+		$this->kioskService->method('playlistPayload')->willReturn(
+			['entries' => [['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 45, 'title' => 'Vandaag']]]
+		);
 
 		$data = $this->makeController()->index()->getData();
 
-		$this->assertCount(2, $data);
-		$this->assertSame('Vandaag', $data[1]['entries'][0]['title']);
+		$this->assertCount(expectedCount: 2, haystack: $data);
+		$this->assertSame(expected: 'Vandaag', actual: $data[1]['entries'][0]['title']);
 	}
 
 	// -------------------------------------------------------------------------

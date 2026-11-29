@@ -149,6 +149,7 @@ describe('AdminDemoData', () => {
 
 describe('ConditionalVisibilityOverview', () => {
 	const stubs = {
+		CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
 		NcEmptyContent: { props: ['name'], template: '<div class="empty-stub">{{ name }}</div>' },
 		NcLoadingIcon: { template: '<span class="loading-stub" />' },
 		EyeOff: true,

@@ -15,7 +15,7 @@ Spec only. The build is a separate change, after this one merges.
       dropped placement from the draft. Verify: Vitest.
 - [x] 4. Translations of every string of board LpWidgetSlepen (en, nl, every shipped locale), plus "widgets below
       move down".
-- [ ] 5. Live check against board LpWidgetSlepen, then archive and sync the delta into
+- [x] 5. (live 29 Nov cloud b-launchpad on NC 34 + MariaDB: drag-widget-onto-grid.spec.ts 4/4; tray, drop outline and Add at… menu screenshotted against LpWidgetSlepen and matching after the board fixes of the -pixel branch) Live check against board LpWidgetSlepen, then archive and sync the delta into
       `openspec/specs/widgets/spec.md`.
 
 Built by help-launchpad-3 (29 Nov 2026, launchpad#2593): `src/utils/dropSpot.js`, `src/utils/addAtChoices.js`,

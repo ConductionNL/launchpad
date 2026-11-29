@@ -203,7 +203,7 @@ describe('LiveTileWidgetForm — REQ-LIVETILE-002 URL validation', () => {
 		await flushPromises()
 		await wrapper.vm.checkUrlAllowed()
 		expect(wrapper.vm.validate()).toContain(
-			'This host is not on the allow-list.',
+			'blocked.example.com is not on the list of allowed websites for fetching. An administrator changes this under Security.',
 		)
 	})
 

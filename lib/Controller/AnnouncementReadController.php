@@ -170,7 +170,7 @@ class AnnouncementReadController extends Controller {
 	 * GET /api/announcements/receipt-counts: per announcement of `uuids`,
 	 * how many have seen and confirmed it; managers only (REQ-ANN-008).
 	 *
-	 * @return JSONResponse `{counts: {uuid: {seen, confirmed}}}`.
+	 * @return JSONResponse `{counts: {uuid: {seen, confirmed, audience}}}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
 	 */
@@ -185,7 +185,9 @@ class AnnouncementReadController extends Controller {
 		$uuids = array_slice(array_values(array_map('strval', $uuids)), 0, 500);
 
 		return $this->guard->actionRefusal(action: 'announcement.manage') ?? $this->asUser(
-			run: fn (): JSONResponse => new JSONResponse(['counts' => (object) $this->report->countsFor(uuids: $uuids)])
+			run: fn (string $userId): JSONResponse => new JSONResponse(
+				['counts' => (object) $this->report->countsFor(uuids: $uuids, userId: $userId)]
+			)
 		);
 	}//end counts()
 }//end class

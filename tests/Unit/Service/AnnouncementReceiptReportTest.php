@@ -212,6 +212,34 @@ class AnnouncementReceiptReportTest extends TestCase {
 	}//end testCountsFillInZero()
 
 	/**
+	 * With a manager each count carries the people it reaches, counted once
+	 * per set of target groups; an announcement outside the request is skipped.
+	 *
+	 * @return void
+	 */
+	public function testCountsCarryTheAudienceForAManager(): void {
+		$this->receipts->method('countsFor')->willReturn([self::UUID => ['seen' => 3, 'confirmed' => 2]]);
+		$rows = [];
+		foreach ([self::UUID => '["staff","ict"]', 'other' => '["ict","staff"]', 'skipped' => '[]'] as $uuid => $groups) {
+			$row = new Announcement();
+			$row->setUuid($uuid);
+			$row->setTargetGroups($groups);
+			$rows[] = $row;
+		}
+
+		$this->announcements->method('allFor')->with('femke')->willReturn($rows);
+		$this->announcements->expects($this->once())->method('reach')->with(['ict', 'staff'])->willReturn(164);
+
+		$this->assertSame(
+			expected: [
+				self::UUID => ['seen' => 3, 'confirmed' => 2, 'audience' => 164],
+				'other'    => ['seen' => 0, 'confirmed' => 0, 'audience' => 164],
+			],
+			actual: $this->service()->countsFor(uuids: [self::UUID, 'other'], userId: 'femke')
+		);
+	}//end testCountsCarryTheAudienceForAManager()
+
+	/**
 	 * Who has not confirmed: the audience minus the confirmed, also those who only saw it.
 	 *
 	 * @return void

@@ -1,6 +1,19 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Your organisation allows no websites in widgets" : "Your organisation allows no websites in widgets",
+    "{host} is not on the list of allowed websites for embedding" : "{host} is not on the list of allowed websites for embedding",
+    "{host} is not on the list of allowed websites for fetching" : "{host} is not on the list of allowed websites for fetching",
+    "{host} is a private or local address, which Launchpad never fetches" : "{host} is a private or local address, which Launchpad never fetches",
+    "An administrator changes this under Security" : "An administrator changes this under Security",
+    "{sentence}. {line}." : "{sentence}. {line}.",
+    "{count} of {total}" : "{count} of {total}",
+    "Your changes are not saved yet." : "Your changes are not saved yet.",
+    "Discard" : "Discard",
+    "Security" : "Security",
+    "seconds" : "seconds",
+    "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same.",
+    "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment." : "The screen loads the next dashboard with its widgets while the current one is still showing, so the switch has no loading moment.",
     "_Every minute_::_Every %n minutes_" : ["Every minute", "Every %n minutes"],
     "_Every %n second_::_Every %n seconds_" : ["Every %n second", "Every %n seconds"],
     "_%n minute_::_%n minutes_" : ["%n minute", "%n minutes"],
@@ -22,7 +35,8 @@ OC.L10N.register(
     "_All %n open case_::_All %n open cases_" : ["All %n open case", "All %n open cases"],
     "_You have hidden %n widget on shared dashboards_::_You have hidden %n widgets on shared dashboards_" : ["You have hidden %n widget on shared dashboards","You have hidden %n widgets on shared dashboards"],
     "_refreshes every minute_::_refreshes every %n minutes_" : ["refreshes every minute", "refreshes every %n minutes"],
-    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"]
+    "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"],
+    "_{count} change since the published version_::_{count} changes since the published version_" : ["{count} change since the published version", "{count} changes since the published version"]
 },
 "nplurals=2; plural=(n != 1);"
 );

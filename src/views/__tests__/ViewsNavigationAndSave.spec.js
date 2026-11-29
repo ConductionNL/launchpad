@@ -649,7 +649,8 @@ describe('Views saving tiles and custom widgets', () => {
 		await host.saveCustomWidget({ type: 'header', content: { title: 'Hi', height: 'large' } })
 		expect(host.addWidgetToDashboard).toHaveBeenCalledWith(
 			{ type: 'header', content: { title: 'Hi', height: 'large' } },
-			{ w: 12, h: 6 },
+			// 320 px over 68 px rows (REQ-GRID-012) needs 5 rows.
+			{ w: 12, h: 5 },
 		)
 	})
 

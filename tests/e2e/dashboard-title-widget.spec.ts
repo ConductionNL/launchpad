@@ -255,6 +255,11 @@ test('the kiosk screen draws the title at the same place as the page', async ({ 
 	const link = await admin.post(`${API}/dashboards/${dashboard!.uuid}/screen-link`)
 	expect(link.status(), await link.text()).toBeLessThan(300)
 	const token = String((await link.json()).token)
+	// The kiosk draws the published version (REQ-PUB-001): capture the moved title as a version and publish it.
+	const snapshot = await admin.post(`${API}/dashboards/${dashboard!.uuid}/versions`, { data: { note: 'The title beside the counters' } })
+	expect(snapshot.status(), await snapshot.text()).toBeLessThan(300)
+	const published = await admin.post(`${API}/dashboards/${dashboard!.uuid}/publish`)
+	expect(published.status(), await published.text()).toBe(200)
 	const own = await browser.newContext({ viewport: SCREEN })
 	const screen = await browser.newContext({ viewport: SCREEN, storageState: LOGGED_OUT })
 	await installBundleOverride(own)

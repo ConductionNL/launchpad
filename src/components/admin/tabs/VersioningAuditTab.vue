@@ -5,9 +5,11 @@
 
 <template>
 	<div class="versioning-audit-tab" data-test="versioning-audit-tab">
-		<ConditionalVisibilityOverview />
-		<div class="versioning-audit-tab__spacer" />
+		<!-- Board LpBeheerAnalyse: the view analytics first, the widgets with
+		     visibility rules last. -->
 		<AdminAnalytics />
+		<div class="versioning-audit-tab__spacer" />
+		<ConditionalVisibilityOverview />
 	</div>
 </template>
 

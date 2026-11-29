@@ -6,7 +6,7 @@
 <template>
 	<section class="launchpad-analytics">
 		<header class="launchpad-analytics__header">
-			<h3>{{ t('launchpad', 'View analytics') }}</h3>
+			<h3>{{ t('launchpad', 'Views per dashboard') }}</h3>
 			<p class="launchpad-analytics__hint">
 				{{
 					t(

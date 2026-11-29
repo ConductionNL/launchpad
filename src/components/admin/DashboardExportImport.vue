@@ -5,7 +5,7 @@
 
 <template>
 	<div class="launchpad-export-import">
-		<h3>{{ t('launchpad', 'Backup, restore & migrate dashboards') }}</h3>
+		<h3>{{ t('launchpad', 'Export and import') }}</h3>
 
 		<p class="launchpad-export-import__hint">
 			{{

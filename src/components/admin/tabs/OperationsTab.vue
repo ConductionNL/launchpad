@@ -11,15 +11,9 @@
 		<div class="operations-tab__section">
 			<PrometheusMetricsPanel />
 		</div>
-		<div class="operations-tab__section">
-			<LegacyWidgetBridgeToggle />
-		</div>
-		<div class="operations-tab__section">
-			<EmbedTelemetryToggle />
-		</div>
-		<div class="operations-tab__section">
-			<ImageHostSettings />
-		</div>
+		<!-- Board LpBeheerOnderhoud order: Health, Prometheus metrics, Export
+		     and import, Bulk actions, Import from Confluence, Legacy Nextcloud
+		     widgets, Clean-up; the undrawn sections follow. -->
 		<div class="operations-tab__section">
 			<DashboardExportImport />
 		</div>
@@ -29,9 +23,18 @@
 		<div class="operations-tab__section">
 			<ConfluenceImport />
 		</div>
+		<div class="operations-tab__section">
+			<LegacyWidgetBridgeToggle />
+		</div>
 		<!-- REQ-SHARE-016 (board LpBeheerOnderhoud): the Clean up block. -->
 		<div class="operations-tab__section">
 			<LeaverHandoverSettings />
+		</div>
+		<div class="operations-tab__section">
+			<EmbedTelemetryToggle />
+		</div>
+		<div class="operations-tab__section">
+			<ImageHostSettings />
 		</div>
 	</div>
 </template>

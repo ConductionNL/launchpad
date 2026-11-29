@@ -6,7 +6,7 @@
 <template>
 	<div class="group-priority">
 		<div class="group-priority__header">
-			<h3>{{ t('launchpad', 'Group priority order') }}</h3>
+			<h3>{{ t('launchpad', 'Order of groups') }}</h3>
 			<p class="group-priority__hint">
 				{{
 					t(

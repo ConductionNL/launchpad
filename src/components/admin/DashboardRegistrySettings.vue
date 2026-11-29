@@ -12,7 +12,7 @@
 		id="section-dashboard-registry"
 		class="registry-settings"
 		data-test="dashboard-registry-settings">
-		<h3>{{ t('launchpad', 'Dashboard registry') }}</h3>
+		<h3>{{ t('launchpad', 'Dashboard register') }}</h3>
 		<p class="registry-settings__hint">
 			{{
 				t(

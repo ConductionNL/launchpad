@@ -15,9 +15,9 @@
 </template>
 
 <script>
-import { NcNoteCard } from '@nextcloud/vue'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { NcNoteCard } from '@nextcloud/vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -46,20 +46,24 @@ export default {
 		sentence() {
 			return t('launchpad', 'The organisation menu is now the Menu widget on the dashboard {name}', { name: NAME_TOKEN })
 		},
+
 		/** @return {string} The text before the dashboard's name. */
 		before() {
 			const at = this.sentence.indexOf(NAME_TOKEN)
 			return at === -1 ? this.sentence + ' ' : this.sentence.slice(0, at)
 		},
+
 		/** @return {string} The text after the dashboard's name. */
 		after() {
 			const at = this.sentence.indexOf(NAME_TOKEN)
 			return at === -1 ? '' : this.sentence.slice(at + NAME_TOKEN.length)
 		},
+
 		/** @return {string} The dashboard's name, its uuid when it has none. */
 		dashboardLabel() {
 			return this.dashboard.dashboardName || this.dashboard.dashboardUuid
 		},
+
 		/** @return {string} The dashboard's address. */
 		dashboardUrl() {
 			const slug = this.dashboard.dashboardSlug

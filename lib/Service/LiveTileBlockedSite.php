@@ -26,7 +26,7 @@ namespace OCA\LaunchPad\Service;
 /**
  * The refusal of a live tile in `url` mode, as `{reason, host}`.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 final class LiveTileBlockedSite {
 	/**
@@ -48,7 +48,7 @@ final class LiveTileBlockedSite {
 	 *
 	 * @return array{reason: string, host: string}|null
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function byList(array $config): ?array {
 		$url = $this->urlOf(config: $config);
@@ -71,7 +71,7 @@ final class LiveTileBlockedSite {
 	 *
 	 * @return array{reason: string, host: string}|null
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function byGuard(array $config): ?array {
 		$url = $this->urlOf(config: $config);

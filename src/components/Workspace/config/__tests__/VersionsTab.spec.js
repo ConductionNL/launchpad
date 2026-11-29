@@ -109,7 +109,7 @@ describe('VersionsTab', () => {
 		expect(rows[2].find('[data-testid="version-status"]').text()).toBe('')
 	})
 
-	// @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+	// @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 	it('REQ-VERSUI-001: a scheduled draft reads Draft and Goes live; the server state wins', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(3), { ...v(2), state: 'history' }, { ...v(1), state: 'published' }], modeSupported: true } })
 		const wrapper = mountModal({ publishedVersion: { versionNumber: 2 }, scheduledVersion: { versionNumber: 3, publishAt: '2026-10-12 06:00:00' } })
@@ -306,7 +306,7 @@ describe('VersionsTab', () => {
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
-	// @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	// @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 	it('REQ-VERSUI-006: View per row and View this version ask the page to show that version', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2), v(1)], modeSupported: true } })
 		const wrapper = mount(VersionsTab, { props: { dashboardUuid: 'dash-uuid', canView: true } })

@@ -698,7 +698,7 @@ export default {
 		 *
 		 * @param {object} item The announcement.
 		 * @return {string}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		seenOf(item) {
 			const count = item.seenCount ?? 0

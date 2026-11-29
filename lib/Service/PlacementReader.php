@@ -34,7 +34,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
  * share and embed) get the published version's snapshot; a dashboard with
  * nothing published gives them nothing. Editors get the working copy.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
  */
 class PlacementReader {
 
@@ -62,7 +62,7 @@ class PlacementReader {
 	 * @param DashboardPublicationService $publication The published version.
 	 * @param DashboardVersionService     $versioning  Turns a snapshot entry back into a widget.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function __construct(
 		private readonly WidgetPlacementMapper $placements,
@@ -79,7 +79,7 @@ class PlacementReader {
 	 *
 	 * @return list<WidgetPlacement> The widgets, empty for a reader when nothing is published.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function forViewer(Dashboard $dashboard, bool $mayChange): array {
 		$snapshot = null;
@@ -124,7 +124,7 @@ class PlacementReader {
 	 *
 	 * @return array<string, mixed> The fields to lay over the dashboard payload.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function dashboardFieldsForViewer(Dashboard $dashboard, bool $mayChange): array {
 		if ($mayChange === true) {
@@ -149,7 +149,7 @@ class PlacementReader {
 	 *
 	 * @return array{primary: string, available: list<string>}|null
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function languagesForViewer(Dashboard $dashboard, bool $mayChange): ?array {
 		if ($mayChange === true) {
@@ -210,7 +210,7 @@ class PlacementReader {
 	 *
 	 * @return list<WidgetPlacement>
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function forTemplateCopy(Dashboard $template): array {
 		if ($this->publishedSnapshot(dashboard: $template) === null) {

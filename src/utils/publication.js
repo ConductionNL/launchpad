@@ -12,7 +12,7 @@ import { parseServerStamp } from './serverStamp.js'
  * @param {string|null|undefined} value The server's timestamp.
  * @param {Date} [now] The present, for tests.
  * @return {string} The day, or empty when the stamp is unreadable.
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
  */
 export function versionDay(value, now = new Date()) {
 	const parsed = parseServerStamp(value)
@@ -31,7 +31,7 @@ export function versionDay(value, now = new Date()) {
  * @param {string|null|undefined} value The server's timestamp.
  * @param {Date} [now] The present, for tests.
  * @return {string} The moment, or empty when the stamp is unreadable.
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
  */
 export function versionMoment(value, now = new Date()) {
 	const parsed = parseServerStamp(value)
@@ -49,7 +49,7 @@ export function versionMoment(value, now = new Date()) {
  *
  * @param {object} dashboard The dashboard.
  * @return {object} The same shape as publicationState().
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-upgrade-keeps-every-dashboard-as-readers-saw-it-req-pub-006
  */
 function legacyState(dashboard) {
 	const status = dashboard.publicationStatus || 'published'
@@ -73,7 +73,7 @@ function legacyState(dashboard) {
  *
  * @param {object|null|undefined} dashboard The dashboard.
  * @return {{published: (object|null), draft: (object|null), scheduled: (object|null), unpublishAt: (string|null), hasDraft: boolean, canPublish: boolean, hasReaders: boolean, legacy: boolean}}
- * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
  */
 export function publicationState(dashboard) {
 	if (dashboard && typeof dashboard === 'object' && !('publishedVersion' in dashboard)) {
@@ -103,7 +103,7 @@ export function publicationState(dashboard) {
  * @param {object|null|undefined} dashboard The dashboard.
  * @param {number|null} newestNumber The newest version's number.
  * @return {'published'|'draft'|'scheduled'|'history'}
- * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
  */
 export function versionState(version, dashboard, newestNumber) {
 	if (['published', 'draft', 'scheduled', 'history'].includes(version?.state)) {

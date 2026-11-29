@@ -25,7 +25,7 @@ export const ANNOUNCEMENTS_TAB = 'announcements'
  * analytics, Controls, Demo data, Group dashboards, Detail fields, Profile
  * fields.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
  * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export const ADMIN_TABS = [
@@ -62,7 +62,7 @@ export const FOLDED_ADMIN_TABS = Object.freeze({
  * Former tab ids, and the tab each now is: `#versioning-audit` and
  * `#operations` keep opening Versions and analytics and Controls.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export const RENAMED_ADMIN_TABS = Object.freeze({
 	'versioning-audit': 'versions-analytics',
@@ -116,7 +116,7 @@ export function parseAdminFragment(hash) {
  *
  * @param {string} [hash] The fragment, with or without its `#`.
  * @return {string} The fragment with its `#`, or '' for none.
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
  */
 export function renamedAdminFragment(hash) {
 	const [name, ...rest] = String(hash ?? '').replace(/^#/, '').split('/')

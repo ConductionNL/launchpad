@@ -676,7 +676,7 @@ class DashboardMapper extends QBMapper {
 	 *
 	 * @return Dashboard[] The dashboards with a scheduled version.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
 	 */
 	public function findWithScheduledVersion(): array {
 		$qb = $this->db->getQueryBuilder();

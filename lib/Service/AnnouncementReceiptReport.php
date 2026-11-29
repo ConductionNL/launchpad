@@ -136,7 +136,7 @@ class AnnouncementReceiptReport {
 	 * @return array<string, array{seen: int, confirmed: int, audience?: int}> Keyed by uuid; zero for one without receipts.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
-	 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+	 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
 	public function countsFor(array $uuids, string $userId=''): array {
 		$stored    = $this->receipts->countsFor(uuids: $uuids);
@@ -161,7 +161,7 @@ class AnnouncementReceiptReport {
 	 *
 	 * @return array<string, int> Keyed by uuid.
 	 *
-	 * @spec openspec/changes/admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+	 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
 	private function audiencesFor(array $uuids, string $userId): array {
 		if ($userId === '' || $uuids === []) {

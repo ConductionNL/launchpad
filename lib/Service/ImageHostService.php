@@ -74,7 +74,7 @@ class ImageHostService {
 	 *
 	 * @return string[]
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	public function getEmbedHosts(): array {
 		return (new AllowedSitesService(appConfig: $this->appConfig))->hostsFor(purpose: AllowedSitesService::PURPOSE_EMBED);
@@ -87,7 +87,7 @@ class ImageHostService {
 	 *
 	 * @return array{mode: string, hosts: string[]}
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	public function imageSites(): array {
 		$sites = new AllowedSitesService(appConfig: $this->appConfig);
@@ -107,7 +107,7 @@ class ImageHostService {
 	 *
 	 * @throws InvalidAllowedSiteException When the list or an entry is not a host name.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	public function setEmbedHosts(mixed $hosts): array {
 		$wanted = $this->readHosts(hosts: $hosts);

@@ -5,7 +5,7 @@
  * The one set of texts a widget shows when its website is blocked, and the
  * reason a server refusal names (REQ-ASET-023).
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 import { describe, expect, it } from 'vitest'
 import { blockedMessage, blockedReason } from '../allowedSites.js'

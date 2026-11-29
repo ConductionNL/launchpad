@@ -30,7 +30,7 @@ use Closure;
  * is resolved (A and AAAA) and passes only when it resolves and every
  * address is public. FAIL-CLOSED: no address means not public.
  *
- * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
  */
 final class PublicAddressGuard {
 
@@ -91,7 +91,7 @@ final class PublicAddressGuard {
 	 *
 	 * @return bool False for no host, an unresolvable host or any non-public address.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function permitsUrl(string $url): bool {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
@@ -109,7 +109,7 @@ final class PublicAddressGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function isPublicHost(string $host): bool {
 		$host = strtolower(string: trim(string: $host, characters: '[] '));
@@ -143,7 +143,7 @@ final class PublicAddressGuard {
 	 *
 	 * @return bool False for anything that is not an IP address.
 	 *
-	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public static function isPublicAddress(string $address): bool {
 		if (filter_var(value: $address, filter: FILTER_VALIDATE_IP) === false) {

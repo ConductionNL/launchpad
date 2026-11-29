@@ -308,7 +308,7 @@ export default {
 		 * changes it (REQ-ASET-023); '' for any other failure.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 		 */
 		blockedLine() {
 			return blockedMessage(this.failureReason, this.url, 'embed')?.line ?? ''

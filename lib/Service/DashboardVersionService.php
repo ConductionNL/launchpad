@@ -974,7 +974,7 @@ class DashboardVersionService {
 	 * @return WidgetPlacement|null The hydrated entity, or null when the entry
 	 *                              cannot be inserted and must be skipped.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
 		// A snapshot placement with no widget id cannot be inserted — the
@@ -1044,7 +1044,7 @@ class DashboardVersionService {
 	 *
 	 * @throws Exception When the actor may not open the versions.
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 	 */
 	private function assertMayOpenVersions(
 		Dashboard $dashboard,

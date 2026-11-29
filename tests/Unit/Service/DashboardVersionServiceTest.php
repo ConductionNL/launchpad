@@ -1004,7 +1004,7 @@ class DashboardVersionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
 	public function testTheStepAfterTheVersionGetsTheSavedVersion(): void {
 		$dashboard = $this->makeDashboard();
@@ -1086,7 +1086,7 @@ class DashboardVersionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
 	 */
 	public function testRestoreMakesOneDraftWithTheVersionsLook(): void {
 		$dashboard = $this->makeDashboard();
@@ -1130,7 +1130,7 @@ class DashboardVersionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-the-owner-sees-the-version-history-req-versui-001
 	 */
 	public function testTheListNamesEachVersionsState(): void {
 		$dashboard = $this->makeDashboard();

@@ -35,7 +35,7 @@ import { FIELD_DIALOG_PROPS } from './fieldDialogProps.js'
  * owns the list and the save; this dialog owns a copy of the field until
  * Save, so Cancel leaves the row as it was.
  *
- * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+ * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
  */
 export default {
 	name: 'ProfileFieldDialog',
@@ -57,7 +57,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the field has what the server needs.
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
 		valid() {
 			return isCompleteField(this.draft)

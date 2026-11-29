@@ -53,7 +53,7 @@ export const ALLOWED_SITES_MODES = Object.freeze(['all', 'none', 'list'])
  *
  * @param {object} data The `{mode, sites}` answer.
  * @return {'all'|'none'|'list'}
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
  */
 export function modeFrom(data) {
 	return ALLOWED_SITES_MODES.includes(data?.mode) ? data.mode : 'list'
@@ -111,7 +111,7 @@ const LEGACY_REASONS = Object.freeze({
  *
  * @param {{reason?: string, errors?: string[]}|string|null|undefined} refusal The server's answer, or a reason code.
  * @return {''|'blocked-none'|'blocked-list'|'blocked-private'}
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedReason(refusal) {
 	const codes = typeof refusal === 'string'
@@ -151,7 +151,7 @@ function hostOf(url) {
  * @param {string} url The refused URL.
  * @param {'embed'|'fetch'} [purpose] What the widget does with it.
  * @return {{sentence: string, line: string}|null} The texts, or null for another reason.
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function blockedMessage(reason, url, purpose = 'embed') {
 	const host = hostOf(url)
@@ -183,7 +183,7 @@ export function blockedMessage(reason, url, purpose = 'embed') {
  * @param {{mode: string, hosts: string[]}|null} sites What image widgets may load from.
  * @param {string} [origin] This page's origin.
  * @return {''|'blocked-none'|'blocked-list'}
- * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
 export function imageBlockedReason(url, sites, origin = window.location.origin) {
 	if (!sites || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {

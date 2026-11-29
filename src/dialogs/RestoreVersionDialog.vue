@@ -48,7 +48,7 @@ import { versionMoment } from '../utils/publication.js'
  * RestoreVersionDialog: the question before a version is restored (board
  * LpVersieTerugzetten). Restoring makes a draft; it never publishes.
  *
- * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+ * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
  */
 export default {
 	name: 'RestoreVersionDialog',
@@ -66,7 +66,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} Which version the dashboard goes back to.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
 		 */
 		message() {
 			return t('launchpad', 'The dashboard goes back to how it was on {date} (version {number}, {name}).', {

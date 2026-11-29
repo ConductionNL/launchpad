@@ -21,7 +21,7 @@ import { blockedMessage, blockedReason } from './allowedSites.js'
  * @param {'embed'|'fetch'} [purpose] What the widget does with it.
  * @return {string} The message, or `''` when the answer raises none.
  * @spec openspec/specs/iframe-embed-widget/spec.md
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export function allowListMessage(result, url = '', purpose = 'embed') {
 	if (result.valid !== false) {

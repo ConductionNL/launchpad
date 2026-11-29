@@ -57,7 +57,7 @@ class ImageHostController extends Controller {
 	 *
 	 * @return JSONResponse `{hosts}`.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function show(): JSONResponse {
@@ -71,7 +71,7 @@ class ImageHostController extends Controller {
 	 *
 	 * @return JSONResponse `{hosts}` as stored, or `{message}` with 400.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function update(mixed $hosts = []): JSONResponse {

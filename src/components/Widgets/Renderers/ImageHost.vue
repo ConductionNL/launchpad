@@ -26,7 +26,7 @@ import { imageSites } from '../../../utils/loadInitialState.js'
  * REQ-ASET-023 sentence in place of the broken-image fallback; every other
  * image renders through CnImageWidget unchanged.
  *
- * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
  */
 export default {
 	name: 'ImageHost',
@@ -45,7 +45,7 @@ export default {
 		 * The reason the image is refused, or ''.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/image-widget/spec.md#requirement-req-img-006-external-image-hosts-are-allow-listed-by-an-administrator
 		 */
 		blocked() {
 			return imageBlockedReason(this.content?.url, imageSites())

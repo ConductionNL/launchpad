@@ -250,6 +250,8 @@ export default {
 }
 
 .public-start-settings__actions {
+	display: flex;
+	justify-content: flex-end;
 	margin-top: 16px;
 }
 </style>

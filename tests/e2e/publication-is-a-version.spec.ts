@@ -11,8 +11,8 @@
  *
  * The owner is the admin; Jan reads the dashboard and Eva may change it.
  *
- * @e2e openspec/changes/publication-is-a-version/specs/dashboards/spec.md
- * @e2e openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md
+ * @e2e openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md
+ * @e2e openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

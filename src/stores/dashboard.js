@@ -1206,7 +1206,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 *
 		 * @param {string} uuid The dashboard UUID.
 		 * @return {Promise<object|null>} The updated dashboard or null.
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 		 */
 		async cancelSchedule(uuid) {
 			try {
@@ -1438,7 +1438,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @param {{publish?: boolean}} [options] Whether to publish as well.
 		 * @return {Promise<{saved: boolean, status: (number|null), conflicts: Array<object>}>}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
-		 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 		 */
 		async saveDraft({ publish = false } = {}) {
 			const draft = this.draft

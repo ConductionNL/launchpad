@@ -85,7 +85,7 @@ export default {
 	 * Put a former tab name in the address under its current one before the
 	 * shell reads it (`#operations` becomes `#controls`).
 	 *
-	 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+	 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 	 */
 	created() {
 		this.renameFragment()
@@ -115,7 +115,7 @@ export default {
 		 * without a new history entry.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 		 */
 		renameFragment() {
 			const hash = globalThis.location?.hash ?? ''
@@ -133,7 +133,7 @@ export default {
 		 *
 		 * @param {string} id The tab's id.
 		 * @return {void}
-		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 		 */
 		onTabChange(id) {
 			this.hash = `#${id}`

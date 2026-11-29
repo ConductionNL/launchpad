@@ -6,7 +6,7 @@
  * order, with the embeds and the app catalogue as the sections an old
  * address scrolls to.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039
  */
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
@@ -55,7 +55,7 @@ describe('AdminSecurityTab', () => {
 	it('holds the embeds and app catalogue sections an old address opens', () => {
 		const wrapper = mountTab()
 		expect(wrapper.find('[data-admin-section="embeds"][data-section="Embed tokens"] [data-card="EmbedsTab"]').exists()).toBe(true)
-		expect(wrapper.find('[data-admin-section="app-catalogue"] [data-card="AppCatalogueTab"]').exists()).toBe(true)
+		expect(wrapper.find('[data-admin-section="app-catalogue"][data-card="AppCatalogueTab"]').exists()).toBe(true)
 		expect(wrapper.findComponent({ name: 'AppCatalogueTab' }).props('groups')).toEqual(['admin', 'ict'])
 	})
 })

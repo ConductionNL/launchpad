@@ -25,7 +25,7 @@ import { blockedMessage, blockedReason } from '../../utils/allowedSites.js'
  * where an administrator changes it (REQ-ASET-023). Icon and text, never
  * colour alone. Renders nothing for a refusal that names none of the reasons.
  *
- * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+ * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
  */
 export default {
 	name: 'BlockedSiteNotice',
@@ -66,7 +66,7 @@ export default {
 		 * The sentence and the Security line, or null.
 		 *
 		 * @return {{sentence: string, line: string}|null}
-		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 		 */
 		message() {
 			const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(this.url) ? this.url : `https://${this.url}`

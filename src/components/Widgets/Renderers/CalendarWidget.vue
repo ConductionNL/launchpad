@@ -268,7 +268,7 @@ export default {
 		 * which says its own sentence (REQ-ASET-023).
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 		 */
 		otherFailureCount() {
 			return Math.max(0, this.failures.length - this.blocked.length)

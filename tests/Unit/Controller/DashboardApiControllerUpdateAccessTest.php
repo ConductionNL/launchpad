@@ -632,7 +632,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
 	 */
 	public function testSaveAndPublishByAMemberIsRefusedAsOne(): void {
 		$dashboard = new Dashboard();
@@ -656,7 +656,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 	 */
 	public function testSaveAndPublishPublishesTheSavedVersion(): void {
 		$dashboard = new Dashboard();

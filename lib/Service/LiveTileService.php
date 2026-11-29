@@ -236,7 +236,7 @@ class LiveTileService {
 	 *
 	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`, plus `reason` and `host` for a refused website.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	private function valueFor(int $placementId, array $config): array {
 		$blocked = new LiveTileBlockedSite(
@@ -957,7 +957,7 @@ class LiveTileService {
 	 *
 	 * @return string|null `blocked-none`, `blocked-list`, `blocked-private`, or null.
 	 *
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function refusalOf(string $url): ?string {
 		return $this->allowList()->refusal(url: $url);

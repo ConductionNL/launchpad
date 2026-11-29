@@ -434,7 +434,7 @@ export const api = {
 	 * @param {string} uuid UUID of the dashboard.
 	 * @param {number} versionNumber The version.
 	 * @return {Promise} Axios response resolving to `{version, snapshot}`; the snapshot is a JSON string.
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
 	 */
 	fetchVersion(uuid, versionNumber) {
 		return axios.get(
@@ -447,7 +447,7 @@ export const api = {
 	 *
 	 * @param {string} uuid UUID of the dashboard.
 	 * @return {Promise} Axios response resolving to `{dashboard}`.
-	 * @spec openspec/changes/publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 	 */
 	cancelSchedule(uuid) {
 		return axios.delete(
@@ -1125,7 +1125,7 @@ export const api = {
 	 * @param {string} [mode] `all`, `none` or `list`; left out keeps the stored mode.
 	 * @return {Promise} Axios response resolving to the stored `{ mode, sites }`.
 	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
-	 * @spec openspec/changes/admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	updateAllowedSites(sites, mode) {
 		return axios.put(`${baseUrl}/api/admin/allowed-sites`, mode ? { sites, mode } : { sites })

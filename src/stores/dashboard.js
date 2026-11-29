@@ -19,6 +19,7 @@ import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.
 import { logger } from '../utils/logger.js'
 import { setPrimaryLanguage } from '../utils/readerLanguage.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
+import { isTitlePlacement } from '../utils/titleWidget.js'
 
 /**
  * Waits before each automatic retry of a failed layout save: three retries,
@@ -1529,7 +1530,8 @@ export const useDashboardStore = defineStore('dashboard', {
 		 */
 		async duplicatePlacement(placementId) {
 			const original = this.widgetPlacements.find((p) => String(p.id) === String(placementId))
-			if (!original) {
+			// REQ-TTL-003: the title widget is never doubled.
+			if (!original || isTitlePlacement(original)) {
 				return null
 			}
 			const spot = newPlacement(null, {

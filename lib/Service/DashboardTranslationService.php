@@ -350,12 +350,9 @@ class DashboardTranslationService {
 				fallback: $seed?->getDescription()
 			)
 		);
-		$translation->setWidgetTreeJson(
-			$this->coalesce(
-				value: $content['widgetTreeJson'],
-				fallback: $seed?->getWidgetTreeJson()
-			)
-		);
+		// A language holds no widget tree of its own: its widget texts live in
+		// the one tree (REQ-DASH-040, REQ-WTL-005).
+		$translation->setWidgetTreeJson(null);
 	}//end fillVariantContent()
 
 	/**

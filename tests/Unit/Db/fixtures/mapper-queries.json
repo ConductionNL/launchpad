@@ -3153,7 +3153,33 @@
                 "qb1.orderBy(\"language_code\", \"ASC\")",
                 "qb1.executeQuery(null)"
             ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"widgetTreeJson\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"widgetTreeJson\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\"]"
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\"]"
+        },
+        "findWithWidgetTree all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_translations\", null)",
+                "qb1.expr()",
+                "qb1.expr.isNotNull(\"widget_tree_json\")",
+                "qb1.where(\"isNotNull(\\\"widget_tree_json\\\")\")",
+                "qb1.orderBy(\"dashboard_uuid\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findWithWidgetTree rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_translations\", null)",
+                "qb1.expr()",
+                "qb1.expr.isNotNull(\"widget_tree_json\")",
+                "qb1.where(\"isNotNull(\\\"widget_tree_json\\\")\")",
+                "qb1.orderBy(\"dashboard_uuid\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\"]"
         },
         "findByDashboardUuidAndLanguage all": {
             "calls": [

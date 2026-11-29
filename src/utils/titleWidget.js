@@ -1,0 +1,238 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The dashboard's title widget (board LpTitelWidget): the dashboard's name as
+ * the page's h1 with one subline under it, placed in the grid like any widget.
+ * Pure helpers shared by the widget, the page and the narrow layout.
+ */
+
+import { t } from '@nextcloud/l10n'
+
+/** The widget type of the title. */
+export const TITLE_WIDGET_ID = 'title'
+
+/** The rows a title takes when it is added, and the rows the rest moves down. */
+export const TITLE_HEIGHT = 2
+
+/** The subline modes, in the order the settings offer them. */
+export const SUBLINE_MODES = ['greeting', 'description', 'none']
+
+/** Milliseconds in a day. */
+const DAY_MS = 86400000
+
+/**
+ * Whether a placement is the title widget.
+ *
+ * @param {object|null|undefined} placement A placement.
+ * @return {boolean}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
+ */
+export function isTitlePlacement(placement) {
+	return placement?.widgetId === TITLE_WIDGET_ID
+}
+
+/**
+ * The title's content with every key set: an unknown subline is greeting,
+ * a switch that is not false is on.
+ *
+ * @param {object|null|undefined} content The stored content.
+ * @return {{subline: string, greeting: boolean, showDate: boolean, showWeek: boolean}}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+ */
+export function titleContent(content) {
+	const subline = SUBLINE_MODES.includes(content?.subline) ? content.subline : 'greeting'
+	return {
+		subline,
+		greeting: content?.greeting !== false,
+		showDate: content?.showDate !== false,
+		showWeek: content?.showWeek !== false,
+	}
+}
+
+/**
+ * The ISO 8601 week number: weeks start on Monday, week 1 holds the year's
+ * first Thursday.
+ *
+ * @param {Date} date The date.
+ * @return {number} 1 to 53.
+ */
+export function isoWeek(date) {
+	const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+	day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
+	const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
+	return Math.ceil(((day - yearStart) / DAY_MS + 1) / 7)
+}
+
+/**
+ * The greeting for the time of day, with the first name when known.
+ *
+ * @param {Date} now The moment.
+ * @param {string} displayName The reader's display name.
+ * @return {string}
+ */
+function greetingFor(now, displayName) {
+	const name = String(displayName ?? '').trim().split(/\s+/)[0] ?? ''
+	const hour = now.getHours()
+	if (hour < 12) {
+		return name ? t('launchpad', 'Good morning, {name}', { name }) : t('launchpad', 'Good morning')
+	}
+	if (hour < 18) {
+		return name ? t('launchpad', 'Good afternoon, {name}', { name }) : t('launchpad', 'Good afternoon')
+	}
+	return name ? t('launchpad', 'Good evening, {name}', { name }) : t('launchpad', 'Good evening')
+}
+
+/**
+ * The subline in greeting mode: the greeting, the date and the week, each
+ * when switched on, joined by " · " (lpvandaag-start-page).
+ *
+ * @param {object} content The title's content (see {@link titleContent}).
+ * @param {{displayName?: string, now: Date, locale?: string}} reader Who reads it, when and in which locale.
+ * @return {string}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+ */
+export function greetingLine(content, reader) {
+	const { greeting, showDate, showWeek } = titleContent(content)
+	const parts = []
+	if (greeting) {
+		parts.push(greetingFor(reader.now, reader.displayName))
+	}
+	if (showDate) {
+		parts.push(reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+	}
+	if (showWeek) {
+		parts.push(t('launchpad', 'week {number}', { number: isoWeek(reader.now) }))
+	}
+	return parts.join(' · ')
+}
+
+/**
+ * What kind of dashboard this is, for the description line: personal (and
+ * whether it opens first), the group it belongs to, or shared; '' for the
+ * organisation-wide one.
+ *
+ * @param {object} dashboard The dashboard (`groupId`, `groupDisplayName`).
+ * @param {string} source `user`, `group`, `default` or `shared`.
+ * @param {boolean} isDefault Whether it opens first for the reader.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+ */
+export function dashboardKindText(dashboard, source, isDefault) {
+	if (source === 'user') {
+		return isDefault
+			? t('launchpad', 'Personal dashboard · opens first')
+			: t('launchpad', 'Personal dashboard')
+	}
+	if (source === 'shared') {
+		return t('launchpad', 'Shared with you')
+	}
+	const id = String(dashboard?.groupId ?? '').trim()
+	if (source === 'group' && id !== '' && id !== 'default') {
+		const display = String(dashboard?.groupDisplayName ?? '').trim()
+		return t('launchpad', 'Group dashboard of {group}', { group: display !== '' ? display : id })
+	}
+	return ''
+}
+
+/**
+ * What the reader may do on the dashboard: "view only" or "you may add
+ * widgets"; nothing with full rights.
+ *
+ * @param {string} permissionLevel `full`, `add_only` or `view_only`.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+ */
+export function rightsText(permissionLevel) {
+	if (permissionLevel === 'view_only') {
+		return t('launchpad', 'view only')
+	}
+	if (permissionLevel === 'add_only') {
+		return t('launchpad', 'you may add widgets')
+	}
+	return ''
+}
+
+/**
+ * When the dashboard was last changed: the time for today, the weekday
+ * within the last week, the date before that.
+ *
+ * @param {string|null} updatedAt ISO date of the last change.
+ * @param {Date} now The current moment.
+ * @param {string} locale BCP 47 locale.
+ * @return {string} The moment, or '' without a usable date.
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+ */
+export function lastChangedText(updatedAt, now, locale) {
+	const changed = new Date(updatedAt ?? '')
+	if (Number.isNaN(changed.getTime())) {
+		return ''
+	}
+	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+	if (changed.getTime() >= startOfToday) {
+		return t('launchpad', 'Last changed today {time}', {
+			time: changed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+		})
+	}
+	if (changed.getTime() >= startOfToday - 6 * DAY_MS) {
+		return t('launchpad', 'Last changed {when}', {
+			when: changed.toLocaleDateString(locale, { weekday: 'long' }),
+		})
+	}
+	return t('launchpad', 'Last changed {when}', {
+		when: changed.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
+	})
+}
+
+/**
+ * The subline in description mode: the description when there is one, then
+ * the kind of dashboard, what the reader may do and the last change
+ * (dashboards REQ-DPD-001), joined by " · ".
+ *
+ * @param {{dashboard: object, source?: string, isDefault?: boolean, permissionLevel?: string}} context The dashboard and the reader's relation to it.
+ * @param {Date} now The current moment.
+ * @param {string} locale BCP 47 locale.
+ * @return {string}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+ */
+export function descriptionLine(context, now, locale) {
+	const dashboard = context?.dashboard ?? {}
+	return [
+		String(dashboard.description ?? '').trim(),
+		dashboardKindText(dashboard, context?.source ?? 'user', context?.isDefault === true),
+		rightsText(context?.permissionLevel ?? 'full'),
+		lastChangedText(dashboard.updatedAt ?? null, now, locale),
+	].filter((part) => part !== '').join(' · ')
+}
+
+/**
+ * The placements with a title at the top when they hold none, the rest moved
+ * down by its height: a dashboard that reaches the page without one (an old
+ * version, a path that did not add it) still opens with its title, and the
+ * next save stores it. Returns the same array when a title is there.
+ *
+ * @param {Array<object>} placements The placements.
+ * @param {number} columns The grid's column count.
+ * @return {Array<object>}
+ * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-dashboard-has-exactly-one-title-widget-req-ttl-002
+ */
+export function withTitlePlacement(placements, columns) {
+	const list = Array.isArray(placements) ? placements : []
+	if (list.some(isTitlePlacement)) {
+		return list
+	}
+	return [
+		{
+			widgetId: TITLE_WIDGET_ID,
+			gridX: 0,
+			gridY: 0,
+			gridWidth: Math.max(1, Number(columns) || 12),
+			gridHeight: TITLE_HEIGHT,
+			isCompulsory: 1,
+			isVisible: 1,
+			showTitle: 0,
+			content: { subline: 'description', greeting: true, showDate: true, showWeek: true },
+		},
+		...list.map((placement) => ({ ...placement, gridY: (Number(placement.gridY) || 0) + TITLE_HEIGHT })),
+	]
+}

@@ -184,6 +184,26 @@ class DraftSaveServiceTest extends TestCase {
 	}//end testThePlanSortsTheDraft()
 
 	/**
+	 * A draft that leaves the title widget out keeps it: the title is never
+	 * removed (REQ-TTL-003).
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 *
+	 * @return void
+	 */
+	public function testADraftWithoutTheTitleKeepsIt(): void {
+		$title = $this->placement(id: 3, gridY: 0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setWidgetId('title');
+		$this->widgets = $this->createMock(originalClassName: WidgetService::class);
+		$this->widgets->method('getDashboardPlacements')->willReturn([$title, $this->placement(id: 1, gridY: 2)]);
+
+		$plan = $this->service()->plan(draft: $this->draft(placements: []));
+
+		$this->assertSame(expected: [1], actual: $plan['remove']);
+	}//end testADraftWithoutTheTitleKeepsIt()
+
+	/**
 	 * The rules dialog changes the draft only: Save replaces the widget's
 	 * rules inside the version's save, after the placement changes.
 	 *

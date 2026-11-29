@@ -1,19 +1,18 @@
 # Tasks: dashboard-title-widget
 
-Spec only. The build is a separate change after this one and the board (design-system `launchpad/LpTitelWidget`)
-merge.
+Built against board design-system `launchpad/LpTitelWidget`.
 
-- [ ] 1. Widget type `title` (REQ-TTL-001, REQ-TTL-005): registry and catalogue entry with `singleton` and
+- [x] 1. Widget type `title` (REQ-TTL-001, REQ-TTL-005): registry and catalogue entry with `singleton` and
       `compulsory`, `TitleWidget.vue` (title as `h1`, subline per mode, one line at `h: 1`, no card), the settings
       form (subline radio, three switches). Verify: Vitest per mode and per height, snapshot against the board.
-- [ ] 2. Exactly one per dashboard (REQ-TTL-002, REQ-TTL-003): `TitlePlacementService::ensure()` on every create
+- [x] 2. Exactly one per dashboard (REQ-TTL-002, REQ-TTL-003): `TitlePlacementService::ensure()` on every create
       path, 409 on a second one, 409 on delete, duplicate refused, picker hides the type, `PlacementUpdater` ignores
       `isVisible`, `isCompulsory`, `widgetId` on it, personal hide and visibility rules skip it, `forViewer()` adds an
       in-memory title when a dashboard has none. Verify: PHPUnit per path and per refusal, a Newman run of the widget
       routes.
 - [ ] 3. Edit mode (REQ-TTL-004): drag and resize with minimum 3 by 1, the `Vast` pill, a menu with Instellen only and
       the note. Verify: Vitest on the menu items and the pill, e2e move the title beside two counters, save, reload.
-- [ ] 4. Page header row (runtime-shell REQ-SHELL-NOBQ, REQ-TTL-007): `WorkspaceApp.vue` drops the `h1` and meta line,
+- [x] 4. Page header row (runtime-shell REQ-SHELL-NOBQ, REQ-TTL-007): `WorkspaceApp.vue` drops the `h1` and meta line,
       keeps the actions right-aligned, the More icon button on a narrow screen; the `h1` is the widget's title.
       Verify: Vitest asserting one `h1` on the page and that it is inside the grid, axe on the page.
 - [ ] 5. First paint (first-paint-shell REQ-FPS-001): the shell prints the title frame at its grid position with title

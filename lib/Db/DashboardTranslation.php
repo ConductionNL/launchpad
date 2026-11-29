@@ -142,7 +142,6 @@ class DashboardTranslation extends Entity implements JsonSerializable {
 			'languageCode' => $this->languageCode,
 			'name' => $this->name,
 			'description' => $this->description,
-			'widgetTreeJson' => $this->widgetTreeJson,
 			'isPrimary' => $this->isPrimary,
 			'createdAt' => $this->createdAt,
 			'updatedAt' => $this->updatedAt,

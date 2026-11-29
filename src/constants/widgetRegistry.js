@@ -104,6 +104,8 @@ const SectionHeadingWidgetForm = lazyComponent(() => import('../components/Widge
 const StatsBlockHost = lazyComponent(() => import('../components/Widgets/Renderers/StatsBlockHost.vue'), 'StatsBlockHost')
 const StatusReportWidget = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidget.vue'), 'StatusReportWidget')
 const StatusReportWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/StatusReportWidgetForm.vue'), 'StatusReportWidgetForm')
+const TitleWidget = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidget.vue'), 'TitleWidget')
+const TitleWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/TitleWidgetForm.vue'), 'TitleWidgetForm')
 const TileHost = lazyComponent(() => import('../components/Widgets/Renderers/TileHost.vue'), 'TileHost')
 const VideoHost = lazyComponent(() => import('../components/Widgets/Renderers/VideoHost.vue'), 'VideoHost')
 const VideoWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/VideoWidgetForm.vue'), 'VideoWidgetForm')
@@ -220,6 +222,14 @@ const FORM_OVERRIDES = {
  * @type {string[]}
  */
 export const RETIRED_TYPES = ['app-tile', 'app-tiles']
+
+/**
+ * Types every dashboard has exactly one of, created with the dashboard and
+ * never added, duplicated or removed by hand: the title (REQ-TTL-002).
+ *
+ * @type {string[]}
+ */
+export const COMPULSORY_TYPES = ['title']
 
 // REQ-APPTILE-001: one widget, "App or link tile", in place of the App tile
 // and the link tile. It keeps the key `tile`: every link tile already is one.
@@ -487,6 +497,25 @@ registerDashboardWidget('section-heading', {
 	minHeight: 1,
 })
 
+// dashboard-title-widget REQ-TTL-001: the dashboard's name as the page's h1
+// with one subline, in the grid on the page ground (board LpTitelWidget). It
+// stores no title text: the page provides the dashboard.
+registerDashboardWidget('title', {
+	renderer: TitleWidget,
+	form: TitleWidgetForm,
+	defaultContent: {
+		subline: 'greeting',
+		greeting: true,
+		showDate: true,
+		showWeek: true,
+	},
+	displayName: 'Title',
+	icon: 'FormatTitle',
+	minWidth: 3,
+	minHeight: 1,
+	compulsory: true,
+})
+
 // wiki-widget REQ-WIKI-001..004: the wiki through OpenRegister's XWiki
 // integration; offered only where OpenRegister is enabled for the viewer.
 registerDashboardWidget('wiki-pages', {
@@ -709,8 +738,9 @@ export const widgetRegistry = Object.fromEntries(
  * @return {string[]} the offerable type keys.
  */
 export function listWidgetTypes() {
-	// REQ-APPTILE-001: a retired type renders but is not offered.
-	return offerableTypes().filter((type) => !RETIRED_TYPES.includes(type))
+	// REQ-APPTILE-001: a retired type renders but is not offered; REQ-TTL-002:
+	// nor is the title, which every dashboard already has.
+	return offerableTypes().filter((type) => !RETIRED_TYPES.includes(type) && !COMPULSORY_TYPES.includes(type))
 }
 
 /**

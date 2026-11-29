@@ -1825,7 +1825,9 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			created.token,
 		)
 		expect(link).toMatch(new RegExp(`/apps/launchpad/kiosk/${created.token}$`))
-		await expect(row.locator('.kiosk-tab__link')).toHaveText(link)
+		// Board LpBeheerKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
+		await expect(row.locator('.kiosk-tab__link')).toHaveText(`launchpad/kiosk/${created.token.slice(0, 4)}…`)
+		await expect(row.locator('.kiosk-tab__link')).toHaveAttribute('title', link)
 
 		await row.getByTestId('kiosk-copy').click()
 		await expect

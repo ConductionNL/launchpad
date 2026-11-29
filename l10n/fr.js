@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "rien ne bouge",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Les flèches choisissent, Entrée place, Échap revient à la carte.",
     "Add widget, collapsed while dragging" : "Ajouter un widget, replié pendant le glisser",
+    "{widget} is on the dashboard" : "{widget} est sur le tableau de bord",
+    "{widget}, being dragged" : "{widget}, en cours de glissement",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Glissez une carte sur le tableau de bord. La fenêtre revient quand vous relâchez ou appuyez sur Échap.",
     "Add at…" : "Ajouter à…",
     "Open window" : "Ouvrir la fenêtre",

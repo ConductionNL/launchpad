@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "nekas nepārvietojas",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Bultiņas izvēlas, Enter novieto, Esc atpakaļ uz karti.",
     "Add widget, collapsed while dragging" : "Pievienot logrīku, sakļauts vilkšanas laikā",
+    "{widget} is on the dashboard" : "{widget} ir informācijas panelī",
+    "{widget}, being dragged" : "{widget}, tiek vilkts",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Velciet karti uz paneli. Logs atgriežas, kad atlaižat vai nospiežat Esc.",
     "Add at…" : "Pievienot vietā…",
     "Open window" : "Atvērt logu",

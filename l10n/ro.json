@@ -6,6 +6,8 @@
         "nothing shifts": "nimic nu se mută",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Săgețile aleg, Enter plasează, Esc înapoi la card.",
         "Add widget, collapsed while dragging": "Adaugă widget, restrâns în timpul tragerii",
+        "{widget} is on the dashboard": "{widget} este pe tabloul de bord",
+        "{widget}, being dragged": "{widget}, se trage",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Trage un card pe tablou. Fereastra revine când eliberezi sau apeși Esc.",
         "Add at…": "Adaugă la…",
         "Open window": "Deschide fereastra",

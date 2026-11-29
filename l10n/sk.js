@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "nič sa neposunie",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Šípky vyberajú, Enter umiestni, Esc späť na kartu.",
     "Add widget, collapsed while dragging" : "Pridať widget, zbalené počas ťahania",
+    "{widget} is on the dashboard" : "{widget} je na nástenke",
+    "{widget}, being dragged" : "{widget}, presúva sa",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Potiahnite kartu na nástenku. Okno sa vráti, keď pustíte alebo stlačíte Esc.",
     "Add at…" : "Pridať na…",
     "Open window" : "Otvoriť okno",

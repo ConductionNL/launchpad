@@ -6,6 +6,8 @@
         "nothing shifts": "nothing shifts",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Arrow keys choose, Enter places, Esc goes back to the card.",
         "Add widget, collapsed while dragging": "Add widget, collapsed while dragging",
+        "{widget} is on the dashboard": "{widget} is on the dashboard",
+        "{widget}, being dragged": "{widget}, being dragged",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Drag a card onto the dashboard. The window comes back when you drop or press Esc.",
         "Add at…": "Add at…",
         "Open window": "Open window",

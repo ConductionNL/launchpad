@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "нічога не зрушваецца",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Стрэлкі выбіраюць, Enter ставіць, Esc вяртае да карткі.",
     "Add widget, collapsed while dragging" : "Дадаць віджэт, згорнута падчас перацягвання",
+    "{widget} is on the dashboard" : "{widget} на панэлі",
+    "{widget}, being dragged" : "{widget}, перацягваецца",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Перацягніце картку на панэль. Акно вернецца, калі вы адпусціце або націсніце Esc.",
     "Add at…" : "Дадаць у…",
     "Open window" : "Адкрыць акно",

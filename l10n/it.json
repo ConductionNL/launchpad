@@ -6,6 +6,8 @@
         "nothing shifts": "non si sposta nulla",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Le frecce scelgono, Invio posiziona, Esc torna alla scheda.",
         "Add widget, collapsed while dragging": "Aggiungi widget, ridotto durante il trascinamento",
+        "{widget} is on the dashboard": "{widget} è sulla dashboard",
+        "{widget}, being dragged": "{widget}, in trascinamento",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Trascina una scheda sulla dashboard. La finestra torna quando rilasci o premi Esc.",
         "Add at…": "Aggiungi in…",
         "Open window": "Apri finestra",

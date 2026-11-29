@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "no es mou res",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Les fletxes trien, Retorn col·loca, Esc torna a la targeta.",
     "Add widget, collapsed while dragging" : "Afegeix un giny, plegat mentre s'arrossega",
+    "{widget} is on the dashboard" : "{widget} és al tauler",
+    "{widget}, being dragged" : "{widget}, s'està arrossegant",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Arrossegueu una targeta al tauler. La finestra torna quan la deixeu anar o premeu Esc.",
     "Add at…" : "Afegeix a…",
     "Open window" : "Obre la finestra",

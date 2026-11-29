@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "niekas nepasislenka",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Rodyklės renkasi, Enter padeda, Esc grįžta į kortelę.",
     "Add widget, collapsed while dragging" : "Pridėti valdiklį, suskleista tempiant",
+    "{widget} is on the dashboard" : "{widget} yra skydelyje",
+    "{widget}, being dragged" : "{widget}, tempiamas",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Nutempkite kortelę į skydelį. Langas grįžta, kai atleidžiate arba paspaudžiate Esc.",
     "Add at…" : "Pridėti ties…",
     "Open window" : "Atverti langą",

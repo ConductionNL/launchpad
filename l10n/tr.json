@@ -6,6 +6,8 @@
         "nothing shifts": "hiçbir şey kaymaz",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Oklar seçer, Enter yerleştirir, Esc karta döner.",
         "Add widget, collapsed while dragging": "Araç ekle, sürüklerken daraltıldı",
+        "{widget} is on the dashboard": "{widget} panoda",
+        "{widget}, being dragged": "{widget}, sürükleniyor",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Bir kartı panoya sürükleyin. Bıraktığınızda veya Esc tuşuna bastığınızda pencere geri gelir.",
         "Add at…": "Şuraya ekle…",
         "Open window": "Pencereyi aç",

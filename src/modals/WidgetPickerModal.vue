@@ -153,15 +153,22 @@
 							{{ addAtMenu.heading }}
 						</p>
 						<button
-							v-for="choice in addAtMenu.choices"
+							v-for="(choice, index) in addAtMenu.choices"
 							:key="choice.id"
 							type="button"
 							role="menuitem"
 							class="widget-picker__add-at-item"
+							:class="{ 'widget-picker__add-at-item--current': index === 0 }"
+							:aria-current="index === 0 ? 'true' : undefined"
+							:aria-haspopup="choice.id === 'choose' ? 'dialog' : undefined"
 							:data-testid="`widget-picker-add-at-${choice.id}`"
 							@click="chooseAddAt(choice)">
+							<Check v-if="index === 0" :size="18" class="widget-picker__add-at-check" />
 							{{ choice.label }}
 						</button>
+						<p class="widget-picker__add-at-hint" aria-hidden="true">
+							{{ t('launchpad', 'Arrow keys choose, Enter places, Esc goes back to the card.') }}
+						</p>
 					</div>
 					<section
 						v-for="section in visibleSections"
@@ -356,34 +363,57 @@
 					{{ dashboardName }}
 				</p>
 				<h2 class="widget-picker-tray__title">
-					{{ t('launchpad', 'Add widget, collapsed while dragging') }}
+					{{ t('launchpad', 'Add widget') }}
 				</h2>
 				<p class="widget-picker-tray__hint">
 					{{ t('launchpad', 'Drag a card onto the dashboard. The window comes back when you drop or press Esc.') }}
 				</p>
 			</div>
-			<ul class="widget-picker-tray__cards">
+			<ul class="widget-picker-tray__cards" :aria-label="traySectionLabel">
 				<li
 					v-for="card in trayCards"
 					:key="card.key"
 					class="widget-picker-tray__card"
 					:class="{ 'widget-picker-tray__card--slot': card.key === dragKey }"
+					:aria-label="card.key === dragKey ? t('launchpad', '{widget}, being dragged', { widget: card.title }) : undefined"
 					:data-testid="card.key === dragKey ? 'widget-picker-tray-slot' : undefined">
-					{{ card.title }}
+					<template v-if="card.key === dragKey">
+						{{ t('launchpad', '{widget} is on the dashboard', { widget: card.title }) }}
+					</template>
+					<template v-else>
+						<span class="widget-picker-tray__card-title">
+							<component :is="typeIcon(card)" :size="14" class="widget-picker-tray__card-icon" />
+							<span class="widget-picker-tray__card-name">{{ card.title }}</span>
+						</span>
+						<span class="widget-picker-tray__card-line">{{ card.line }}</span>
+					</template>
 				</li>
 			</ul>
 			<div class="widget-picker-tray__actions">
 				<NcButton
 					v-if="dragCard"
+					variant="secondary"
+					aria-haspopup="menu"
 					data-testid="widget-picker-tray-add-at"
 					@click="$emit('trayOpen'); openAddAt(dragCard)">
+					<template #icon>
+						<KeyboardOutline :size="16" />
+					</template>
 					{{ t('launchpad', 'Add at…') }}
+					<ChevronDown :size="18" class="widget-picker-tray__chevron" />
 				</NcButton>
-				<NcButton data-testid="widget-picker-tray-open" @click="$emit('trayOpen')">
+				<NcButton variant="secondary" data-testid="widget-picker-tray-open" @click="$emit('trayOpen')">
 					{{ t('launchpad', 'Open window') }}
 				</NcButton>
-				<NcButton variant="tertiary" data-testid="widget-picker-tray-close" @click="$emit('close')">
-					{{ t('launchpad', 'Close') }}
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('launchpad', 'Close')"
+					:title="t('launchpad', 'Close')"
+					data-testid="widget-picker-tray-close"
+					@click="$emit('close')">
+					<template #icon>
+						<Close :size="20" />
+					</template>
 				</NcButton>
 			</div>
 		</section>
@@ -396,6 +426,9 @@ import { t } from '@nextcloud/l10n'
 import { NcButton, NcEmptyContent, NcModal, NcTextField } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
 import Check from 'vue-material-design-icons/Check.vue'
+import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import Close from 'vue-material-design-icons/Close.vue'
+import KeyboardOutline from 'vue-material-design-icons/KeyboardOutline.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
@@ -434,6 +467,9 @@ export default {
 		Magnify,
 		Plus,
 		Check,
+		ChevronDown,
+		Close,
+		KeyboardOutline,
 		ViewDashboardOutline,
 		WidgetMiniature,
 		TileEditor: defineAsyncComponent(() => import('./TileEditor.vue')),
@@ -560,8 +596,20 @@ export default {
 		trayCards() {
 			const all = this.visibleSections.flatMap((section) => section.cards)
 			const at = Math.max(0, all.findIndex((card) => card.key === this.dragKey))
-			const from = Math.max(0, Math.min(at - 3, all.length - 8))
+			const from = Math.max(0, Math.min(at - 1, all.length - 8))
 			return all.slice(from, from + 8)
+		},
+
+		/**
+		 * The name of the tray's row: the section the dragged card is in
+		 * (board LpWidgetSlepen, "Widgets from other Nextcloud apps").
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
+		 */
+		traySectionLabel() {
+			const section = this.visibleSections.find((candidate) => candidate.cards.some((card) => card.key === this.dragKey))
+			return section ? section.label : t('launchpad', 'Add widget')
 		},
 
 		/**
@@ -1051,92 +1099,162 @@ export default {
 .widget-picker-tray {
 	position: fixed;
 	z-index: 10002;
-	inset-inline-start: 50%;
-	inset-block-end: 16px;
+	inset-inline: 0;
+	inset-block-end: 0;
 	box-sizing: border-box;
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	gap: 12px 20px;
-	width: min(1120px, calc(100vw - 32px));
-	padding: 14px 20px;
-	border-radius: var(--border-radius-container-large, 16px);
+	gap: 20px;
+	padding: 14px 28px 16px;
+	border-top: 1px solid var(--color-border);
 	background: var(--color-main-background);
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-	transform: translateX(-50%);
+	box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.18);
 }
 
 .widget-picker-tray__head {
-	flex: 1 1 260px;
-	min-width: 0;
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 4px;
+	width: 220px;
 }
 
-.widget-picker-tray__kicker,
+.widget-picker-tray__kicker {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	font-weight: 600;
+}
+
 .widget-picker-tray__hint {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
+	line-height: 1.45;
 }
 
 .widget-picker-tray__title {
-	margin: 2px 0;
-	font-size: 16px;
+	margin: 0;
+	font-size: 17px;
 	font-weight: 700;
 }
 
+/* The row of cards fades out at its end, as on the board. */
 .widget-picker-tray__cards {
 	display: flex;
-	flex: 2 1 420px;
-	gap: 8px;
+	flex: 1 1 auto;
+	gap: 10px;
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 	overflow: hidden;
 	list-style: none;
+	mask-image: linear-gradient(to right, #000 92%, transparent);
 }
 
 .widget-picker-tray__card {
+	box-sizing: border-box;
+	display: flex;
 	flex: none;
-	padding: 6px 12px;
-	border: 1px solid var(--color-border-dark);
-	border-radius: var(--border-radius-element);
-	font-size: 14px;
+	flex-direction: column;
+	gap: 4px;
+	width: 168px;
+	height: 84px;
+	padding: 8px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 10px);
+	background: var(--color-main-background);
+}
+
+.widget-picker-tray__card-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.widget-picker-tray__card-icon {
+	flex: none;
+	color: var(--color-primary-element);
+}
+
+.widget-picker-tray__card-name,
+.widget-picker-tray__card-line {
+	min-width: 0;
+	overflow: hidden;
 	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.widget-picker-tray__card-line {
+	display: -webkit-box;
+	color: var(--color-text-maxcontrast);
+	font-size: 11px;
+	line-height: 1.3;
+	white-space: normal;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
 }
 
 .widget-picker-tray__card--slot {
-	border-style: dashed;
-	border-color: var(--color-primary-element);
-	color: var(--color-text-maxcontrast);
+	align-items: center;
+	justify-content: center;
+	padding: 8px;
+	border: 2px dashed var(--color-primary-element);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
 }
 
 .widget-picker-tray__actions {
 	display: flex;
-	gap: 8px;
+	flex: none;
+	align-items: center;
+	gap: 10px;
 }
 
-/* REQ-WDG-052: the Add at… menu over the cards. */
+.widget-picker-tray__chevron {
+	margin-inline-start: 4px;
+}
+
+/* REQ-WDG-052, board LpWidgetSlepen: the Add at… menu, a compact menu with
+   the chosen spot ticked and the keyboard hint under the choices. */
 .widget-picker__add-at {
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
-	margin: 0 0 16px;
-	padding: 8px;
-	border: 1px solid var(--color-border-dark);
-	border-radius: var(--border-radius-large);
+	width: min(360px, 100%);
+	margin: 0 0 16px auto;
+	padding: 6px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 10px);
 	background: var(--color-main-background);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
 }
 
 .widget-picker__add-at-heading {
-	margin: 4px 8px 6px;
-	font-weight: 700;
+	margin: 0;
+	padding: 8px 10px 6px;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	font-weight: 600;
 }
 
 .widget-picker__add-at-item {
-	padding: 10px 12px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 38px;
+	padding: 0 10px;
 	border: 0;
-	border-radius: var(--border-radius-element);
+	border-radius: var(--border-radius-element, 6px);
 	background: none;
+	color: var(--color-main-text);
+	font-size: 14px;
 	text-align: start;
 	cursor: pointer;
 }
@@ -1144,6 +1262,27 @@ export default {
 .widget-picker__add-at-item:hover,
 .widget-picker__add-at-item:focus-visible {
 	background: var(--color-background-hover);
+}
+
+.widget-picker__add-at-item--current,
+.widget-picker__add-at-item--current:hover,
+.widget-picker__add-at-item--current:focus-visible {
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+.widget-picker__add-at-check {
+	flex: none;
+}
+
+.widget-picker__add-at-hint {
+	margin: 4px 0 0;
+	padding: 8px 10px 6px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	line-height: 1.45;
 }
 
 /* REQ-WDG-040: the dialog is 1120 px wide (narrower on a small screen), room

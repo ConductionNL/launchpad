@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "τίποτα δεν μετακινείται",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Τα βέλη επιλέγουν, το Enter τοποθετεί, το Esc επιστρέφει στην κάρτα.",
     "Add widget, collapsed while dragging" : "Προσθήκη γραφικού στοιχείου, συμπτυγμένο κατά τη μεταφορά",
+    "{widget} is on the dashboard" : "Το {widget} είναι στον πίνακα ελέγχου",
+    "{widget}, being dragged" : "{widget}, μεταφέρεται",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Σύρετε μια κάρτα στον πίνακα. Το παράθυρο επιστρέφει όταν αφήσετε ή πατήσετε Esc.",
     "Add at…" : "Προσθήκη σε…",
     "Open window" : "Άνοιγμα παραθύρου",

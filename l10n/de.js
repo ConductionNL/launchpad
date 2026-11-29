@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "nichts verschiebt sich",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Pfeiltasten wählen, Enter platziert, Esc zurück zur Karte.",
     "Add widget, collapsed while dragging" : "Widget hinzufügen, beim Ziehen eingeklappt",
+    "{widget} is on the dashboard" : "{widget} liegt auf dem Dashboard",
+    "{widget}, being dragged" : "{widget}, wird gezogen",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Ziehen Sie eine Karte auf das Dashboard. Das Fenster kommt zurück, wenn Sie loslassen oder Esc drücken.",
     "Add at…" : "Hinzufügen bei…",
     "Open window" : "Fenster öffnen",

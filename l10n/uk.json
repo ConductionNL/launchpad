@@ -6,6 +6,8 @@
         "nothing shifts": "нічого не зсувається",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Стрілки вибирають, Enter ставить, Esc повертає до картки.",
         "Add widget, collapsed while dragging": "Додати віджет, згорнуто під час перетягування",
+        "{widget} is on the dashboard": "{widget} на панелі",
+        "{widget}, being dragged": "{widget}, перетягується",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Перетягніть картку на панель. Вікно повернеться, коли ви відпустите або натиснете Esc.",
         "Add at…": "Додати в…",
         "Open window": "Відкрити вікно",

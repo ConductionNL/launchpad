@@ -313,32 +313,33 @@ export default {
 	position: fixed;
 	box-sizing: border-box;
 	display: flex;
-	align-items: center;
-	justify-content: center;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
+	padding: 12px 14px;
 	border: 2px dashed var(--color-primary-element);
 	border-radius: 12px;
-	background: color-mix(in srgb, var(--color-primary-element) 8%, transparent);
+	background: color-mix(in srgb, var(--color-primary-element-light) 70%, transparent);
 	pointer-events: none;
 }
 
+/* Board LpWidgetSlepen: what goes there and the line, bottom left in the outline. */
 .lp-drop-outline__label {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	align-items: flex-start;
 	gap: 4px;
-	padding: 8px 12px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-	text-align: center;
+	text-align: start;
 }
 
 .lp-drop-outline__title {
-	font-size: 16px;
+	color: var(--color-primary-element-light-text);
+	font-size: 14px;
 }
 
 .lp-drop-outline__line {
-	color: var(--color-text-maxcontrast);
-	font-size: 14px;
+	color: var(--color-main-text);
+	font-size: 12px;
 }
 
 .lp-drop-outline__hint {

@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "semmi sem mozdul",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "A nyilak választanak, az Enter elhelyez, az Esc vissza a kártyához.",
     "Add widget, collapsed while dragging" : "Widget hozzáadása, húzás közben összecsukva",
+    "{widget} is on the dashboard" : "{widget} az irányítópulton van",
+    "{widget}, being dragged" : "{widget}, húzás alatt",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Húzzon egy kártyát az irányítópultra. Az ablak visszajön, amikor elengedi vagy Esc-et nyom.",
     "Add at…" : "Hozzáadás ide…",
     "Open window" : "Ablak megnyitása",

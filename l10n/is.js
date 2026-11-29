@@ -7,6 +7,8 @@ OC.L10N.register(
     "nothing shifts" : "ekkert færist",
     "Arrow keys choose, Enter places, Esc goes back to the card." : "Örvar velja, Enter setur, Esc aftur á spjaldið.",
     "Add widget, collapsed while dragging" : "Bæta við græju, falið á meðan dregið er",
+    "{widget} is on the dashboard" : "{widget} er á mælaborðinu",
+    "{widget}, being dragged" : "{widget}, verið að draga",
     "Drag a card onto the dashboard. The window comes back when you drop or press Esc." : "Dragðu spjald á stjórnborðið. Glugginn kemur aftur þegar þú sleppir eða ýtir á Esc.",
     "Add at…" : "Bæta við á…",
     "Open window" : "Opna glugga",

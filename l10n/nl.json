@@ -6,6 +6,8 @@
         "nothing shifts": "niets schuift",
         "Arrow keys choose, Enter places, Esc goes back to the card.": "Pijltjes kiezen, Enter plaatst, Esc terug naar de kaart.",
         "Add widget, collapsed while dragging": "Widget toevoegen, ingeklapt tijdens het slepen",
+        "{widget} is on the dashboard": "{widget} ligt op het dashboard",
+        "{widget}, being dragged": "{widget}, wordt versleept",
         "Drag a card onto the dashboard. The window comes back when you drop or press Esc.": "Sleep een kaart naar het dashboard. Het venster komt terug als je loslaat of Esc drukt.",
         "Add at…": "Toevoegen op…",
         "Open window": "Venster openen",

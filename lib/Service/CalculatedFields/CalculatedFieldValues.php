@@ -344,7 +344,7 @@ final class CalculatedFieldValues {
 		$target = ($month + $months);
 		$lastDay = (int)gmdate('j', gmmktime(0, 0, 0, ($target + 1), 0, $year));
 
-		return gmmktime($hour, $minute, $second, $target, min($day, $lastDay), $year);
+		return (int)gmmktime($hour, $minute, $second, $target, min($day, $lastDay), $year);
 	}//end addMonths()
 
 	/**

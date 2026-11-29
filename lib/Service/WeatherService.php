@@ -637,7 +637,7 @@ class WeatherService implements WeatherServiceInterface {
 	 */
 	private function celsiusIn(float $celsius, string $units): float {
 		if ($units === 'imperial') {
-			return (($celsius * 9 / 5) + 32);
+			return (($celsius * 9.0 / 5.0) + 32.0);
 		}
 
 		return $celsius;

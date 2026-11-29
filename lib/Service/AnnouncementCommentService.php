@@ -111,7 +111,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 */
 	#[\Override]
 	public function countsFor(string $userId, array $announcements): array {
-		$uuids = array_map(static fn (Announcement $announcement): string => $announcement->getUuid(), $announcements);
+		$uuids = array_map(static fn (Announcement $announcement): string => (string)$announcement->getUuid(), $announcements);
 		if ($uuids === []) {
 			return [];
 		}

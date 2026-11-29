@@ -533,7 +533,7 @@ class HealthPingService {
 			))
 				->send(client: $client, url: $url);
 		} catch (Throwable $exception) {
-			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000);
+			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000.0);
 			$this->settings->logger->info(
 				message: 'HealthPingService: ping transport failure, counting a failed ping',
 				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
@@ -542,7 +542,7 @@ class HealthPingService {
 			return ['state' => 'offline', 'latencyMs' => $latencyMs, 'failed' => true];
 		}//end try
 
-		$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000);
+		$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000.0);
 		$status = (int)$response->getStatusCode();
 		$this->connectionReporter?->reportCall(key: ConnectionReporter::KEY_HEALTH_PING, url: $url, httpStatus: $status);
 

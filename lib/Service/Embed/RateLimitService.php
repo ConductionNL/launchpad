@@ -79,7 +79,7 @@ class RateLimitService {
 	public function checkRateLimit(string $tokenId, ?array $policy, float $now): array {
 		$policy = $this->policy(policy: $policy);
 		$capacity = (float)$policy['burstSize'];
-		$rate = ($policy['requestsPerMinute'] / 60.0);
+		$rate = ((float)$policy['requestsPerMinute'] / 60.0);
 
 		$tokens = $this->refillBucket(tokenId: $tokenId, capacity: $capacity, rate: $rate, now: $now);
 		$allowed = ($tokens >= 1.0);

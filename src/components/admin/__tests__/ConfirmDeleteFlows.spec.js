@@ -28,6 +28,7 @@ vi.mock('@nextcloud/axios', () => ({
 	},
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+vi.mock('../../../utils/widgetCatalogueNames.js', () => ({ loadWidgetCatalogueNames: () => Promise.resolve([]), nameFromId: (id) => id, disambiguate: (w) => w }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (_app, text) => text,

@@ -5,14 +5,9 @@
 
 <template>
 	<div class="launchpad-admin__section" data-testid="admin-action-auth-section">
-		<h3>{{ t('launchpad', 'Action authorization') }}</h3>
+		<h2>{{ t('launchpad', 'Who may do what') }}</h2>
 		<p class="launchpad-admin__hint">
-			{{
-				t(
-					'launchpad',
-					'Decide who may invoke each LaunchPad action (ADR-023). Admins always pass. Administrative actions default to admin-only; the ordinary end-user surface ships granted to "All logged-in users" so non-admins can use the app out of the box. Object-level access (whose dashboard you may edit) is enforced separately and is not affected by this table.',
-				)
-			}}
+			{{ t('launchpad', 'One grid for all actions on dashboards. Nextcloud administrators may always do everything.') }}
 		</p>
 
 		<div v-if="error" class="launchpad-admin__action-error" role="alert">
@@ -74,7 +69,7 @@
 				{{
 					saving
 						? t('launchpad', 'Saving…')
-						: t('launchpad', 'Save action matrix')
+						: t('launchpad', 'Save')
 				}}
 			</NcButton>
 		</div>

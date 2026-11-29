@@ -2,26 +2,26 @@
 
 ## 1. The navigation off the canvas (REQ-SHELL-009, REQ-SHELL-020)
 
-- [ ] 1.1 `src/App.vue`: `hideMenu` becomes a computed that is true on `DASHBOARD_ROUTES` (`Workspace`, `dashboard-detail`) and in a kiosk view, false elsewhere
-- [ ] 1.2 `src/App.vue`: remove the `#header-actions` More (`StartPageMenu` in a `Teleport`), `pageMenuTarget`, `watchPageMenuTarget` and the `.launchpad-page-menu` and `#app-content-vue:has(> .launchpad-page-menu)` rules; delete `src/utils/pageMenuTarget.js` if nothing else uses it
-- [ ] 1.3 `src/manifest.json`: move `StoreMenu` from `footer` to `settings`; `ReportsMenu`, `FlowsMenu` and `admin-templates` stay in `settings`, `Documentation` and `FeaturesRoadmapMenu` in `footer`, so `dashboards` is the only main entry; foldout order Personal settings, Admin settings, Marketplace, Templates, Reports, Flows (the More menu's order)
-- [ ] 1.4 Active entry per route: `DashboardsReport` marks Reports, `FlowDetail` marks Flows (child routes or the entry's `activeRoutes`, whichever `CnAppNav` supports; build it in nextcloud-vue if neither exists)
+- [x] 1.1 `src/App.vue`: `hideMenu` becomes a computed that is true on `DASHBOARD_ROUTES` (`Workspace`, `dashboard-detail`) and in a kiosk view, false elsewhere
+- [x] 1.2 `src/App.vue`: remove the `#header-actions` More (`StartPageMenu` in a `Teleport`), `pageMenuTarget`, `watchPageMenuTarget` and the `.launchpad-page-menu` and `#app-content-vue:has(> .launchpad-page-menu)` rules; delete `src/utils/pageMenuTarget.js` if nothing else uses it
+- [x] 1.3 `src/manifest.json`: move `StoreMenu` from `footer` to `settings`; `ReportsMenu`, `FlowsMenu` and `admin-templates` stay in `settings`, `Documentation` and `FeaturesRoadmapMenu` in `footer`, so `dashboards` is the only main entry; foldout order Personal settings, Admin settings, Marketplace, Templates, Reports, Flows (the More menu's order)
+- [x] 1.4 Active entry per route: `DashboardsReport` marks Reports, `FlowDetail` marks Flows (child routes or the entry's `activeRoutes`, whichever `CnAppNav` supports; build it in nextcloud-vue if neither exists)
 - [ ] 1.4a The Settings foldout opens on load when the active entry sits in it (Marketplace, Reports, Flows); build it in nextcloud-vue `CnAppNav` if it cannot, with a unit test there
-- [ ] 1.5 `src/components/Workspace/moreMenuItems.js`: More on the canvas keeps the board order of its Settings group after the section move (`LAUNCHPAD_ORDER`, `SECTIONS`); unit test that the item list is unchanged
-- [ ] 1.6 First paint: a cold load of `/store` or `/reports` shows the navigation without a layout shift (first-paint-shell REQ-FPS-003); if the server skeleton has no navigation slot, it paints none for those routes
-- [ ] 1.7 Translations: nl for every entry label (every shipped locale)
+- [x] 1.5 `src/components/Workspace/moreMenuItems.js`: More on the canvas keeps the board order of its Settings group after the section move (`LAUNCHPAD_ORDER`, `SECTIONS`); unit test that the item list is unchanged
+- [x] 1.6 First paint: a cold load of `/store` or `/reports` shows the navigation without a layout shift (first-paint-shell REQ-FPS-003); if the server skeleton has no navigation slot, it paints none for those routes
+- [x] 1.7 Translations: nl for every entry label (every shipped locale)
 
 ## 2. Unit tests
 
-- [ ] 2.1 `src/__tests__/App.hideMenu.spec.js`: `hideMenu` per route (canvas routes, the six other routes, kiosk)
-- [ ] 2.2 Delete `src/__tests__/App.pageMenuPlacement.spec.js`
-- [ ] 2.3 Update the REQ-SHELL-009 citations in `src/App.vue` to this change
+- [x] 2.1 `src/__tests__/App.hideMenu.spec.js`: `hideMenu` per route (canvas routes, the six other routes, kiosk)
+- [x] 2.2 Delete `src/__tests__/App.pageMenuPlacement.spec.js`
+- [x] 2.3 Update the REQ-SHELL-009 citations in `src/App.vue` to this change
 
 ## 3. e2e
 
-- [ ] 3.1 `tests/e2e/no-navigation-panel.spec.ts` becomes `tests/e2e/navigation-off-the-canvas.spec.ts`: the canvas routes render no panel and More; `/store`, `/reports`, `/reports/dashboards`, `/flows`, `/flows/:id` and `/features-roadmap` render the navigation with the active entry, no More and no end padding. Cites `runtime-shell::no-route-renders-the-panel`, `::another-page-carries-more-at-its-top`, `::no-destination-is-lost`, `::the-dashboard-view-carries-its-destinations-in-more`, `::more-stays-on-the-canvas`, `::the-marketplace-shows-the-navigation`, `::a-flow-keeps-flows-active`, `::an-administrator-sees-the-admin-links`, `::dashboards-leads-back-to-the-canvas`
-- [ ] 3.2 `tests/e2e/store-more-menu-placement.spec.ts`: Publish is the header's last button and no More (`runtime-shell::more-is-the-last-button-of-the-store-page-header`)
-- [ ] 3.3 `tests/e2e/app-chrome.spec.ts` and `tests/e2e/admin-menu-permissions.spec.ts`: read the destinations from the navigation off the canvas, from More on it
+- [ ] 3.1 (written, runs in nightly) `tests/e2e/no-navigation-panel.spec.ts` becomes `tests/e2e/navigation-off-the-canvas.spec.ts`: the canvas routes render no panel and More; `/store`, `/reports`, `/reports/dashboards`, `/flows`, `/flows/:id` and `/features-roadmap` render the navigation with the active entry, no More and no end padding. Cites `runtime-shell::no-route-renders-the-panel`, `::another-page-carries-more-at-its-top`, `::no-destination-is-lost`, `::the-dashboard-view-carries-its-destinations-in-more`, `::more-stays-on-the-canvas`, `::the-marketplace-shows-the-navigation`, `::a-flow-keeps-flows-active`, `::an-administrator-sees-the-admin-links`, `::dashboards-leads-back-to-the-canvas`
+- [ ] 3.2 (written, runs in nightly) `tests/e2e/store-more-menu-placement.spec.ts`: Publish is the header's last button and no More (`runtime-shell::more-is-the-last-button-of-the-store-page-header`)
+- [ ] 3.3 (written, runs in nightly) `tests/e2e/app-chrome.spec.ts` and `tests/e2e/admin-menu-permissions.spec.ts`: read the destinations from the navigation off the canvas, from More on it
 
 ## 4. Boards and shell checks (follow-ups)
 

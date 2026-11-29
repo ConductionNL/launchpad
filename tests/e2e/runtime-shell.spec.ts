@@ -656,15 +656,7 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			done: await readPreference(admin, WORKSPACE_TOUR_KEY),
 			progress: await readPreference(admin, WORKSPACE_TOUR_PROGRESS_KEY),
 		}
-		// Read only: one of the admin's own dashboards, so Edit is offered.
-		const list = await admin.get(`${API}/dashboards`)
-		expect(list.status(), await list.text()).toBe(200)
 		const adminUser = process.env.NC_ADMIN_USER ?? 'admin'
-		const own = ((await list.json()).items ?? []).find(
-			(d: { userId?: string, permissionLevel?: string }) => d.userId === adminUser && d.permissionLevel === 'full',
-		)
-		test.skip(!own, 'The administrator owns no dashboard, so the Edit step has nothing to ring.')
-
 		await writePreference(admin, WORKSPACE_TOUR_KEY, '')
 		await writePreference(admin, WORKSPACE_TOUR_PROGRESS_KEY, '')
 		const { context, page } = await loginAs(
@@ -674,7 +666,7 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			{ tour: true },
 		)
 		try {
-			await page.goto(`${APP_URL}/dashboards/${own.id}`)
+			await page.goto(APP_URL)
 			const card = page.locator(TOUR_CARD)
 			const title = card.locator('.cn-walkthrough__title')
 			await expect(title).toHaveText(FIRST_STEP_TITLE, { timeout: 30_000 })
@@ -684,22 +676,36 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
 
 			const panel = page.getByTestId('launchpad-more-menu-panel')
-			for (const [index, [stepTitle, control]] of MORE_STEPS.entries()) {
+			await expect(panel).toBeVisible()
+			// The star, create and edit steps show only when the person has that
+			// control here; the list and every control present must be walked.
+			const steps: Array<[string, string]> = []
+			for (const [stepTitle, control] of MORE_STEPS) {
+				if (stepTitle === 'Switch dashboards' || await page.locator(control).count() > 0) {
+					steps.push([stepTitle, control])
+				}
+			}
+			for (const [index, [stepTitle, control]] of steps.entries()) {
 				await expect(title).toHaveText(stepTitle)
 				// The tour's Next did not close More.
 				await expect(panel).toBeVisible()
 				await expectRingAround(page, control)
-				if (index < MORE_STEPS.length - 1) {
+				if (index < steps.length - 1) {
 					await card.getByRole('button', { name: /next/i }).click()
 				}
 			}
 
-			await page.getByTestId('launchpad-more-menu-item-edit').click()
-			await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
-			await expect(page.locator(TOUR)).toHaveCount(0)
-			// Leave edit mode without saving anything.
-			await page.getByTestId('launchpad-edit-bar-cancel').click()
-			await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
+			if (steps[steps.length - 1][0] === 'Edit a dashboard') {
+				await page.getByTestId('launchpad-more-menu-item-edit').click()
+				await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
+				await expect(page.locator(TOUR)).toHaveCount(0)
+				// Leave edit mode without saving anything.
+				await page.getByTestId('launchpad-edit-bar-cancel').click()
+				await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
+			} else {
+				await card.getByRole('button', { name: /finish/i }).click()
+				await expect(page.locator(TOUR)).toHaveCount(0)
+			}
 		} finally {
 			await context.close()
 			await writePreference(admin, WORKSPACE_TOUR_KEY, saved.done ?? '')

@@ -22,8 +22,11 @@
 		placement="bottom-end"
 		popupRole="menu"
 		:noCloseOnClickOutside="heldForTour"
+		:container="popoverContainer"
 		:setReturnFocus="returnFocus"
 		data-testid="launchpad-more-menu-popover"
+		@pointerdown.capture="checkTour"
+		@keydown.capture="checkTour"
 		@afterShow="focusItem(0)">
 		<template #trigger="{ attrs }">
 			<NcButton
@@ -295,11 +298,27 @@ export default {
 			open: false,
 			settingsOpen: false,
 			heldForTour: false,
+			tourShowing: false,
 			domId: `lp-more-menu-${++menuCounter}`,
 		}
 	},
 
 	computed: {
+		/**
+		 * Where the menu is drawn. During a tour it is drawn inside the app
+		 * content, in the tour's stacking context, so the tour's ring and
+		 * coachmark sit above it; otherwise at the end of the page.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-010-first-visit-tour
+		 */
+		popoverContainer() {
+			if (this.tourShowing && document.querySelector('#app-content-vue') !== null) {
+				return '#app-content-vue'
+			}
+			return 'body'
+		},
+
 		/**
 		 * The dashboard rows (and the no-favourites line) inside the scrolling list.
 		 *
@@ -383,6 +402,7 @@ export default {
 		 */
 		open(isOpen) {
 			this.heldForTour = isOpen && tourIsShowing()
+			this.tourShowing = this.heldForTour
 			if (isOpen) {
 				this.settingsOpen = false
 				this.$emit('open', { forTour: this.heldForTour })
@@ -392,6 +412,18 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Note, before the menu opens, whether a tour is on screen.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-010-first-visit-tour
+		 */
+		checkTour() {
+			if (!this.open) {
+				this.tourShowing = tourIsShowing()
+			}
+		},
 
 		/**
 		 * Choose an item: run it, report it and close the menu. An item that

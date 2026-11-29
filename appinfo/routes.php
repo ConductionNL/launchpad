@@ -96,6 +96,8 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
 		['name' => 'dashboardApi#schedule', 'url' => '/api/dashboards/{uuid}/schedule', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
+		['name' => 'dashboardApi#cancelSchedule', 'url' => '/api/dashboards/{uuid}/schedule', 'verb' => 'DELETE',
+		 'requirements' => ['uuid' => '[A-Za-z0-9\-]+']],
 		// REQ-DASH-038..044: per-language dashboard content variants.
 		// All routes are anchored under `/api/dashboards/{uuid}/translations`
 		// and registered BEFORE the wildcard / group-scoped routes so the

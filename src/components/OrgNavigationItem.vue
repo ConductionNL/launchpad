@@ -109,6 +109,17 @@ import { normaliseIconValue } from '../services/iconCatalogue.js'
  * resolves any value the icon picker emits — a URL (→ `<img>`), an SVG
  * path string (→ inline `<svg>`), or a registry key (→ MDI component).
  */
+/**
+ * A path without Nextcloud's front controller prefix (`/index.php`).
+ *
+ * @param {string} path A path or URL.
+ * @return {string} The same path without a leading `/index.php`.
+ * @spec openspec/specs/navigation-editor-org/spec.md
+ */
+function withoutFrontController(path) {
+	return path.replace(/^\/index\.php(?=\/)/, '')
+}
+
 export default {
 	name: 'OrgNavigationItem',
 
@@ -236,13 +247,18 @@ export default {
 			if (!url || !this.currentUrl) {
 				return false
 			}
-			if (url === this.currentUrl) {
+			// A server with pretty URLs serves '/index.php/apps/x' as
+			// '/apps/x': the front controller prefix names the same page, on
+			// either side (Views.vue barePath does the same).
+			const node = withoutFrontController(url)
+			const current = withoutFrontController(this.currentUrl)
+			if (node === current) {
 				return true
 			}
 			// Prefix match — but require a path-segment boundary so
 			// '/foo' doesn't match '/foobar'.
-			if (this.currentUrl.startsWith(url)) {
-				const next = this.currentUrl.charAt(url.length)
+			if (current.startsWith(node)) {
+				const next = current.charAt(node.length)
 				return next === '' || next === '/' || next === '?' || next === '#'
 			}
 			return false

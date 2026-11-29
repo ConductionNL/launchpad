@@ -130,6 +130,16 @@ function trim(path: string): string {
 }
 
 /**
+ * A pathname without the front controller prefix and trailing slashes.
+ *
+ * @param path a pathname.
+ * @return the same page, as a pretty-URL server spells it.
+ */
+function bare(path: string): string {
+	return trim(path.replace(/^\/index\.php(?=\/)/, ''))
+}
+
+/**
  * The pathname one segment up.
  *
  * @param path a pathname.
@@ -151,8 +161,10 @@ function parentOf(path: string): string {
 async function openWith(page: Page, tree: NavNode[], on: string): Promise<void> {
 	await seedTree(admin, tree)
 	await setPosition(admin, 'left')
-	// The GIVEN: the user is on this page.
-	expect(await settledPath(page, on)).toBe(on)
+	// The GIVEN: the user is on this page. A server with pretty URLs drops
+	// the front controller prefix (`/index.php`) from the address; that is
+	// the same page.
+	expect(bare(await settledPath(page, on))).toBe(bare(on))
 	await expect(page.locator(RAIL)).toBeVisible({ timeout: 30_000 })
 }
 

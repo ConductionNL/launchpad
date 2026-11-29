@@ -163,4 +163,14 @@ describe('OrgNavigationItem active detection', () => {
 		expect(active('/other')).toBe(false)
 		expect(active('')).toBe(false)
 	})
+
+	it('treats the front controller prefix as the same page, on either side', () => {
+		const active = (url, currentUrl) => mountItem({ id: 'l', label: 'Launchpad', url, children: [] }, { currentUrl }).classes()
+			.includes('org-nav-item--active')
+
+		expect(active('/index.php/apps/launchpad', '/apps/launchpad/start')).toBe(true)
+		expect(active('/apps/launchpad/start', '/index.php/apps/launchpad/start')).toBe(true)
+		expect(active('/index.php/apps/launchpad/sta', '/apps/launchpad/start')).toBe(false)
+		expect(active('/index.phpx/apps', '/apps')).toBe(false)
+	})
 })

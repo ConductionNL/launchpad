@@ -155,3 +155,48 @@ test('White text: the preview draws white, and the saved tile draws white', asyn
 	await expect(title).toBeVisible()
 	await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
+
+// Review 29 Nov item 46 (b): every text swatch renders in its own text colour on the current
+// tile colour, and 'Own colour' puts a colour picker beside its field on one row; the
+// colour typed there is the one the saved tile draws.
+test('Text colour: the swatches differ, Own colour has a picker beside its field, the tile takes it', async ({ page }) => {
+	await openTileForm(page)
+	await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Eigen kleur')
+	await page.getByRole('textbox', { name: 'Web address', exact: true }).fill('https://eigen.example.org')
+	await page.locator('[data-test="tile-editor-swatch--sc-primary-deep"]').check()
+
+	const swatches = page.getByTestId('tile-editor-text-colours').locator('.tile-editor__swatch--text')
+	await expect(swatches).toHaveCount(10)
+	const drawn = await swatches.evaluateAll((labels) => labels.map((label) => ({
+		text: getComputedStyle(label).color,
+		ground: getComputedStyle(label).backgroundColor,
+	})))
+	// Ten real text colours (white, black and the palette), all on the one tile colour.
+	expect(new Set(drawn.map((swatch) => swatch.text)).size).toBe(drawn.length)
+	expect(new Set(drawn.map((swatch) => swatch.ground)).size).toBe(1)
+	expect(drawn[0].text).toBe('rgb(255, 255, 255)')
+	expect(drawn[1].text).toBe('rgb(0, 0, 0)')
+
+	await expect(page.getByTestId('tile-editor-text-picker')).toHaveCount(0)
+	await page.getByTestId('tile-editor-text-own-radio').check()
+	const picker = page.getByTestId('tile-editor-text-picker')
+	const field = page.getByTestId('tile-editor-text-own').getByRole('textbox', { name: 'Own text colour' })
+	await expect(picker).toBeVisible()
+	await expect(field).toBeVisible()
+	const pickerBox = await picker.boundingBox()
+	const fieldBox = await field.boundingBox()
+	// Beside, not under: the two overlap vertically and the picker sits before the field.
+	expect(pickerBox!.y).toBeLessThan(fieldBox!.y + fieldBox!.height)
+	expect(fieldBox!.y).toBeLessThan(pickerBox!.y + pickerBox!.height)
+	expect(pickerBox!.x + pickerBox!.width).toBeLessThanOrEqual(fieldBox!.x + 1)
+
+	await field.fill('#ffcc00')
+	await expect(page.getByTestId('tile-editor-preview')).toHaveCSS('color', 'rgb(255, 204, 0)')
+	await expect(page.getByTestId('tile-editor-contrast')).toBeVisible()
+
+	await page.getByTestId('tile-editor-save').click()
+	const title = page.getByTestId('launchpad-dashboard-region')
+		.locator('a[href="https://eigen.example.org"] .tile-widget__title')
+	await expect(title).toBeVisible()
+	await expect(title).toHaveCSS('color', 'rgb(255, 204, 0)')
+})

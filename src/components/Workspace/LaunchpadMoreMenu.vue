@@ -138,6 +138,18 @@
 					<span :id="`${domId}-actions`" class="lp-more-menu__title">
 						{{ t('launchpad', 'This dashboard') }}
 					</span>
+					<!-- REQ-SHELL-021 / board LpMeerAlleenLezen: why this dashboard cannot be changed.
+					     A note, not a menu item: the arrow keys never stop on it. -->
+					<p
+						v-if="notice"
+						class="lp-more-menu__notice"
+						role="note"
+						data-testid="launchpad-more-menu-read-only-notice">
+						<span class="lp-more-menu__notice-icon" aria-hidden="true">
+							<InformationOutline :size="18" />
+						</span>
+						<span>{{ notice }}</span>
+					</p>
 					<LaunchpadMoreMenuItem
 						v-for="item in actions"
 						:key="item.id"
@@ -194,6 +206,7 @@ import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
 import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
+import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import LaunchpadMoreMenuItem from './LaunchpadMoreMenuItem.vue'
@@ -212,6 +225,7 @@ export default {
 		ChevronRight,
 		Cog,
 		DotsHorizontal,
+		InformationOutline,
 		LaunchpadMoreMenuItem,
 		NcButton,
 		MoreMenuFooter,
@@ -247,6 +261,17 @@ export default {
 		actions: {
 			type: Array,
 			default: () => [],
+		},
+
+		/**
+		 * Why the open dashboard cannot be changed, shown under the This
+		 * dashboard heading; '' for none.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+		 */
+		notice: {
+			type: String,
+			default: '',
 		},
 
 		/**
@@ -817,6 +842,26 @@ export default {
 	font-size: 13px;
 	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
+}
+
+/* REQ-SHELL-021 / board LpMeerAlleenLezen: the information style. */
+.lp-more-menu__notice {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 2px 0 6px;
+	padding: 8px 10px;
+	border-radius: var(--border-radius-large, 10px);
+	background: var(--color-primary-element-light, var(--color-primary-light));
+	color: var(--color-main-text);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.lp-more-menu__notice-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--color-primary-element, var(--color-primary));
 }
 
 .lp-more-menu__footer {

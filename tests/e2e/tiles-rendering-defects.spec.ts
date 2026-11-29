@@ -150,7 +150,7 @@ test('the tile editor has name, icon, colour, tile type and address fields and s
 		await enterEditMode(page)
 		await tile(page, CLASS).getByRole('button', { name: 'Tile menu' }).click()
 		await page.getByRole('menuitem', { name: 'Edit tile' }).click()
-		const editor = page.getByRole('dialog', { name: 'Edit Tile' })
+		const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
 		await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(CLASS)
 		await expect(editor.getByText('Icon', { exact: true }).first()).toBeVisible()
 		await expect(editor.getByRole('button', { name: 'Choose an icon' })).toBeVisible()

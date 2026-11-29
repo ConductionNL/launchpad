@@ -257,6 +257,42 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
+	it('draws the read-only notice as a note under This dashboard, before the actions (REQ-SHELL-021)', async () => {
+		const wrapper = await openMenu({
+			actions: [{ id: 'copy-link', label: 'Copy link to this dashboard' }],
+			notice: 'This dashboard was shared with you to view.',
+		})
+		const group = wrapper.find('[data-testid="launchpad-more-menu-group-this-dashboard"]')
+		const note = group.find('[data-testid="launchpad-more-menu-read-only-notice"]')
+		expect(note.exists()).toBe(true)
+		expect(note.attributes('role')).toBe('note')
+		expect(note.text()).toBe('This dashboard was shared with you to view.')
+		const children = [...group.element.children]
+		expect(children.indexOf(note.element)).toBe(1)
+		expect(note.element.compareDocumentPosition(group.find('[data-testid="launchpad-more-menu-item-copy-link"]').element)
+			& Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		wrapper.unmount()
+	})
+
+	it('moves the arrow keys from the last dashboard item past the notice to Copy link (REQ-SHELL-021)', async () => {
+		const wrapper = await openMenu({
+			dashboards: DASHBOARDS.slice(0, 1),
+			settings: [],
+			actions: [{ id: 'copy-link', label: 'Copy link to this dashboard' }],
+			notice: 'This is a group dashboard.',
+		})
+		wrapper.find('[data-testid="launchpad-more-menu-item-dashboard-1"]').element.focus()
+		await panel(wrapper).trigger('keydown', { key: 'ArrowDown' })
+		expect(document.activeElement.getAttribute('data-testid')).toBe('launchpad-more-menu-item-copy-link')
+		wrapper.unmount()
+	})
+
+	it('draws no notice without one', async () => {
+		const wrapper = await openMenu()
+		expect(wrapper.find('[data-testid="launchpad-more-menu-read-only-notice"]').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
 	it('draws a star only on a row that carries one', async () => {
 		const wrapper = await openMenu()
 		expect(wrapper.findAll('.lp-more-menu__star')).toHaveLength(0)

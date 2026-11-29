@@ -2037,6 +2037,33 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/admin/KioskLinksTable.vue | columns": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../components/admin/KioskLinksTable.vue | rows": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../components/admin/KioskLinksTable.vue | actions": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../components/admin/KioskLinksTable.vue | rowTestid": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/admin/OrgNavigationEditor.vue | groups": {
 		"type": "Array",
 		"required": false,

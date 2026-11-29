@@ -4,8 +4,10 @@
 -->
 
 <template>
-	<div class="health-panel" data-test="health-panel">
-		<h3>{{ t('launchpad', 'Health') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Health')"
+		class="health-panel"
+		data-test="health-panel">
 		<span
 			v-if="loading"
 			class="health-panel__badge health-panel__badge--loading"
@@ -24,10 +26,11 @@
 			data-test="health-badge">
 			{{ t('launchpad', 'Degraded') }}
 		</span>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../services/api.js'
 
@@ -38,6 +41,10 @@ import { api } from '../../services/api.js'
  */
 export default {
 	name: 'HealthPanel',
+
+	components: {
+		CnSettingsSection,
+	},
 
 	data() {
 		return {

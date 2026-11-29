@@ -4,13 +4,16 @@
 -->
 
 <template>
-	<div class="bridge-toggle" data-test="legacy-widget-bridge-toggle">
-		<h3>{{ t('launchpad', 'Legacy Nextcloud widgets') }}</h3>
+	<CnSettingsSection
+		:name="t('launchpad', 'Legacy Nextcloud widgets')"
+		class="bridge-toggle"
+		data-test="legacy-widget-bridge-toggle">
 		<NcCheckboxRadioSwitch
+			type="switch"
 			:modelValue="enabled"
-			:disabled="loading"
+			:disabled="loading || saving"
 			data-test="bridge-toggle-switch"
-			@update:modelValue="onToggle">
+			@update:modelValue="enabled = $event">
 			{{ t('launchpad', 'Enable the legacy widget bridge') }}
 		</NcCheckboxRadioSwitch>
 		<p class="bridge-toggle__hint">
@@ -21,25 +24,31 @@
 				)
 			}}
 		</p>
-	</div>
+		<!-- REQ-ADM-037 / REQ-ASET-008: the switch is held until the card's Save. -->
+		<AdminCardSave testid="admin-legacy-bridge-save" :disabled="loading || saving" @save="save" />
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import AdminCardSave from './AdminCardSave.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
+import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 /**
  * LegacyWidgetBridgeToggle — Beheer ▸ Operations enable/disable switch for
  * the legacy widget bridge (legacy-widget-bridge spec, Bridge Toggle
- * requirement). Persists via the admin settings API and warns about the
- * impact on existing bridged placements.
+ * requirement). Persists via the admin settings API on the card's Save and
+ * warns about the impact on existing bridged placements.
  */
 export default {
 	name: 'LegacyWidgetBridgeToggle',
 
 	components: {
+		AdminCardSave,
+		CnSettingsSection,
 		NcCheckboxRadioSwitch,
 	},
 
@@ -47,6 +56,7 @@ export default {
 		return {
 			enabled: true,
 			loading: true,
+			saving: false,
 		}
 	},
 
@@ -73,22 +83,18 @@ export default {
 		},
 
 		/**
-		 * Flip the bridge on or off, optimistically updating the switch and
-		 * rolling back to `previous` if the save fails.
+		 * Store the switch's state: the card's Save stores this card's
+		 * setting and nothing else (REQ-ADM-037, REQ-ASET-008).
 		 *
-		 * @param {boolean} value Requested new state.
-		 * @spec openspec/specs/legacy-widget-bridge/spec.md
+		 * @spec openspec/changes/admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037
 		 */
-		async onToggle(value) {
-			const previous = this.enabled
-			this.enabled = value
-			try {
-				await api.updateAdminSettings({ legacyWidgetBridgeEnabled: value })
-			} catch (error) {
-				// Roll back so the switch never lies about the persisted state.
-				this.enabled = previous
-				logger.error('Failed to save bridge setting:', error)
-			}
+		async save() {
+			this.saving = true
+			await saveWithNotice(
+				() => api.updateAdminSettings({ legacyWidgetBridgeEnabled: this.enabled }),
+				'Failed to save bridge setting:',
+			)
+			this.saving = false
 		},
 	},
 }

@@ -33,6 +33,28 @@ use OCA\LaunchPad\Service\OrgNavigationService;
  */
 class OrgNavigationSources {
 	/**
+	 * Setting key of the former rail position (REQ-ONAV-004); it now only
+	 * steers where the migration places the Menu widget (REQ-MENU-013).
+	 *
+	 * @var string
+	 */
+	public const SETTING_KEY_POSITION = 'org_navigation_position';
+
+	/**
+	 * The positions the setting could hold.
+	 *
+	 * @var array<int, string>
+	 */
+	public const ALLOWED_POSITIONS = ['left', 'right', 'top', 'hidden'];
+
+	/**
+	 * The position when the setting is unset.
+	 *
+	 * @var string
+	 */
+	public const DEFAULT_POSITION = 'hidden';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OrgNavigationService $service Tree storage + filter service.
@@ -48,20 +70,20 @@ class OrgNavigationSources {
 	 * The persisted rail position, or the default when it is unset or not
 	 * one of the allowed positions (REQ-ONAV-004).
 	 *
-	 * @return string Always one of {@see AdminOrgNavigationController::ALLOWED_POSITIONS}.
+	 * @return string Always one of {@see self::ALLOWED_POSITIONS}.
 	 *
 	 * @spec openspec/specs/navigation-editor-org/spec.md
 	 */
 	public function position(): string {
 		$raw = $this->settings->getValue(
-			key: AdminOrgNavigationController::SETTING_KEY_POSITION,
-			default: AdminOrgNavigationController::DEFAULT_POSITION
+			key: self::SETTING_KEY_POSITION,
+			default: self::DEFAULT_POSITION
 		);
 
 		if (is_string($raw) === false
-			|| in_array(needle: $raw, haystack: AdminOrgNavigationController::ALLOWED_POSITIONS, strict: true) === false
+			|| in_array(needle: $raw, haystack: self::ALLOWED_POSITIONS, strict: true) === false
 		) {
-			return AdminOrgNavigationController::DEFAULT_POSITION;
+			return self::DEFAULT_POSITION;
 		}
 
 		return $raw;

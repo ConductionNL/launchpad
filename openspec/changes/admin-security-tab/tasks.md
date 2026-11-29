@@ -39,9 +39,11 @@ the tabs of `admin-sections-one-pattern`.
 - [x] 4. CSP (REQ-IFRAME-003, REQ-IMG-006): `CspListener` per mode, `https:` in `all`, listed hosts in `list`, nothing
       in `none`, never `*`, Launchpad pages only; External image hosts card gone, the image-hosts routes as an alias of
       the Embed list. Verify: PHPUnit on the listener per mode; Playwright reads the CSP header of a dashboard page.
-      (launchpad#2680: `CspListener` adds `https:` to `frame-src` and `img-src` under Allow all and no host under
-      Allow none, PHPUnit per mode. The External image hosts card is gone (separate PR). Left:
-      `/api/admin/image-hosts` as an alias of the Embed list; the route still serves the old key for one release.)
+      (launchpad#2722: the External image hosts card and its API helpers are gone; the image hosts were merged into
+      the allowed websites with purpose Embed by the repair step of `allowed-websites-list`. This PR, from
+      launchpad#2680: `CspListener` adds `https:` to `frame-src` and `img-src` under Allow all and no host under Allow
+      none, PHPUnit per mode. Left: `/api/admin/image-hosts` as an alias of the Embed list; the route still serves
+      the old key for one release.)
 - [ ] 5. Widget-side message (REQ-ASET-023, REQ-IFRAME-002): the three reasons in the error payloads of the embedded
       page, image, live tile, health ping and calendar widgets, the one set of texts, the frame rendering them.
       Verify: Vitest on the texts per reason; Playwright places an embedded page on a blocked host in `none` and `list`

@@ -37,8 +37,9 @@ class StartPageWidgetSeedsTest extends TestCase {
 	private array $translated = [];
 
 	/**
-	 * The board's order: greeting and weather, today's attention, the working
-	 * day, news and colleagues, then the apps and the brand tiles.
+	 * The board's order: the welcome banner with the brand tiles and the
+	 * weather, today's attention, the working day, news and colleagues, then
+	 * the apps.
 	 *
 	 * @return void
 	 */
@@ -47,18 +48,18 @@ class StartPageWidgetSeedsTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'header', 'weather', 'attention', 'section-heading', 'nc-widget', 'calendar', 'recent-work',
-				'section-heading', 'announcements', 'people', 'section-heading', 'section-heading',
+				'header', 'tile', 'tile', 'tile', 'weather', 'attention',
+				'section-heading', 'nc-widget', 'calendar', 'recent-work',
+				'section-heading', 'announcements', 'people', 'section-heading',
 				'tile', 'tile', 'tile', 'tile', 'tile', 'tile',
-				'tile', 'tile', 'tile',
 			],
 			actual: array_column($seeds, 'widgetId')
 		);
-		$this->assertSame(expected: range(0, 20), actual: array_column($seeds, 'sortOrder'));
-		$this->assertSame(expected: 'mail-unread', actual: $seeds[4]['content']['widgetId']);
+		$this->assertSame(expected: range(0, 19), actual: array_column($seeds, 'sortOrder'));
+		$this->assertSame(expected: 'mail-unread', actual: $seeds[7]['content']['widgetId']);
 		$this->assertSame(
 			expected: ['Conduction', 'Sendent', 'Nextcloud'],
-			actual: array_column(array_column(array_slice($seeds, 18), 'tile'), 'title')
+			actual: array_column(array_column(array_slice($seeds, 1, 3), 'tile'), 'title')
 		);
 	}//end testTheStartPageFollowsTheBoard()
 
@@ -69,7 +70,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMyAppsIsOneRowOfSingleAppTiles(): void {
-		$tiles = array_slice($this->seeds(), 12, 6);
+		$tiles = array_slice($this->seeds(), 14, 6);
 
 		$this->assertNotContains(needle: 'container', haystack: array_column($this->seeds(), 'widgetId'));
 		$apps = array_column(array_column($tiles, 'content'), 'appId');
@@ -84,23 +85,36 @@ class StartPageWidgetSeedsTest extends TestCase {
 	}//end testMyAppsIsOneRowOfSingleAppTiles()
 
 	/**
-	 * "Working together" is drawn like "My apps": the brand tiles are square
-	 * single-cell tiles on one row from column 6 (board LpVandaag).
+	 * The welcome banner takes seven columns of the first row; the brand tiles
+	 * stand beside it as square single-cell tiles, then the weather (board
+	 * LpVandaag with the screens welcome banner).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public function testWorkingTogetherIsOneRowOfSquareTiles(): void {
-		$tiles = array_slice($this->seeds(), 18);
+	public function testTheWelcomeBannerSharesItsRowWithTheBrandTilesAndTheWeather(): void {
+		$seeds = $this->seeds();
+		$row   = array_slice($seeds, 0, 5);
 
-		$this->assertSame(expected: [6, 7, 8], actual: array_column($tiles, 'gridX'));
-		foreach ($tiles as $tile) {
-			$this->assertSame(expected: 20, actual: $tile['gridY']);
-			$this->assertSame(expected: [1, 2], actual: [$tile['gridWidth'], $tile['gridHeight']]);
+		$this->assertSame(
+			expected: [[0, 7], [7, 1], [8, 1], [9, 1], [10, 2]],
+			actual: array_map(static fn (array $seed): array => [$seed['gridX'], $seed['gridWidth']], $row)
+		);
+		foreach ($row as $seed) {
+			$this->assertSame(expected: [0, 2], actual: [$seed['gridY'], $seed['gridHeight']]);
+		}
+
+		foreach (array_slice($row, 1, 3) as $tile) {
 			$this->assertSame(expected: ['iconOnly' => true], actual: $tile['content']);
 		}
-	}//end testWorkingTogetherIsOneRowOfSquareTiles()
+
+		$this->assertSame(
+			expected: ['title' => 'Today', 'banner' => true, 'greeting' => true, 'showDate' => true, 'showWeek' => true],
+			actual: $seeds[0]['content']
+		);
+		$this->assertNotContains(needle: 'Working together', haystack: array_column(array_column($seeds, 'content'), 'title'));
+	}//end testTheWelcomeBannerSharesItsRowWithTheBrandTilesAndTheWeather()
 
 	/**
 	 * Only enabled apps get a tile; LaunchPad never does.
@@ -170,7 +184,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	public function testWithoutBrandTilesTheRestStays(): void {
 		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [['widgetId' => 'files', 'tile' => null]]);
 
-		$this->assertCount(expectedCount: 18, haystack: $seeds);
+		$this->assertCount(expectedCount: 17, haystack: $seeds);
 		$this->assertSame(expected: [], actual: array_filter(array_column($seeds, 'tile')));
 	}//end testWithoutBrandTilesTheRestStays()
 

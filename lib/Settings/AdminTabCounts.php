@@ -6,11 +6,13 @@
  * The numbers on the admin page's tab pills (board LpBeheerAlgemeen and the
  * other LpBeheer* boards: Announcements 4, Templates 4, Roles 4). Each pill
  * counts the rows its tab lists: the live announcements, the admin dashboard
- * templates and the role widget rules. Only tabs the viewer holds get a
+ * templates, the role widget rules and the kiosk playlists (not the screen
+ * links, board LpBeheerKiosk). Only tabs the viewer holds get a
  * number, and a count that cannot be read is left out, so a failing table
  * never breaks the page.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+ * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
  *
  * @category  Settings
  * @package   OCA\LaunchPad\Settings
@@ -29,9 +31,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Settings;
 
 use DateTime;
-use OCA\LaunchPad\Db\AnnouncementMapper;
-use OCA\LaunchPad\Db\DashboardMapper;
-use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
+use OCA\LaunchPad\Db\KioskPlaylist;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -42,15 +42,13 @@ class AdminTabCounts {
 	/**
 	 * Constructor.
 	 *
-	 * @param AnnouncementMapper          $announcements The announcements.
-	 * @param DashboardMapper             $dashboards    The dashboards (admin templates).
-	 * @param RoleFeaturePermissionMapper $roleRules     The role widget rules.
-	 * @param LoggerInterface             $logger        Where a failed count is noted.
+	 * @param AdminTabCountSources $sources The tables the pills count.
+	 * @param LoggerInterface      $logger  Where a failed count is noted.
+	 *
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
 	 */
 	public function __construct(
-		private readonly AnnouncementMapper $announcements,
-		private readonly DashboardMapper $dashboards,
-		private readonly RoleFeaturePermissionMapper $roleRules,
+		private readonly AdminTabCountSources $sources,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -63,12 +61,20 @@ class AdminTabCounts {
 	 * @return array<string, int> Tab id to count.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
 	 */
 	public function counts(array $tabs): array {
 		$readers = [
-			'announcements'     => fn (): int => count($this->announcements->findLive(now: new DateTime())),
-			'templates'         => fn (): int => count($this->dashboards->findAdminTemplates()),
-			'roles-permissions' => fn (): int => count($this->roleRules->findAll()),
+			'announcements'     => fn (): int => count($this->sources->announcements->findLive(now: new DateTime())),
+			'templates'         => fn (): int => count($this->sources->dashboards->findAdminTemplates()),
+			'roles-permissions' => fn (): int => count($this->sources->roleRules->findAll()),
+			// Board LpBeheerKiosk: the playlists made on the tab, not the screen links.
+			'kiosk'             => fn (): int => count(
+				array_filter(
+					array: $this->sources->playlists->findAllActive(),
+					callback: static fn (KioskPlaylist $playlist): bool => $playlist->getScreenDashboardUuid() === null
+				)
+			),
 		];
 
 		$counts = [];

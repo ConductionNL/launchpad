@@ -28,9 +28,12 @@ use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\KioskPlaylist;
+use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Settings\AdminTabCounts;
+use OCA\LaunchPad\Settings\AdminTabCountSources;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -56,6 +59,11 @@ class AdminTabCountsTest extends TestCase {
 	private RoleFeaturePermissionMapper $roleRules;
 
 	/**
+	 * @var KioskPlaylistMapper&MockObject
+	 */
+	private KioskPlaylistMapper $playlists;
+
+	/**
 	 * @var LoggerInterface&MockObject
 	 */
 	private LoggerInterface $logger;
@@ -69,12 +77,16 @@ class AdminTabCountsTest extends TestCase {
 		$this->announcements = $this->createMock(originalClassName: AnnouncementMapper::class);
 		$this->dashboards    = $this->createMock(originalClassName: DashboardMapper::class);
 		$this->roleRules     = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$this->playlists     = $this->createMock(originalClassName: KioskPlaylistMapper::class);
 		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
 
 		return new AdminTabCounts(
-			announcements: $this->announcements,
-			dashboards: $this->dashboards,
-			roleRules: $this->roleRules,
+			sources: new AdminTabCountSources(
+				announcements: $this->announcements,
+				dashboards: $this->dashboards,
+				roleRules: $this->roleRules,
+				playlists: $this->playlists,
+			),
 			logger: $this->logger,
 		);
 	}//end counter()
@@ -126,4 +138,24 @@ class AdminTabCountsTest extends TestCase {
 			actual: $counter->counts(tabs: ['announcements', 'roles-permissions'])
 		);
 	}//end testAFailingCountIsLeftOut()
+
+	/**
+	 * The Kiosk pill counts the playlists made on the tab, not the screen links.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+	 */
+	public function testTheKioskPillCountsThePlaylistsNotTheScreenLinks(): void {
+		$counter = $this->counter();
+		$lobby   = new KioskPlaylist();
+		$hall    = new KioskPlaylist();
+		$screen  = new KioskPlaylist();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- Entity setters resolve via __call.
+		$screen->setScreenDashboardUuid('dash-kantine');
+		$this->playlists->method('findAllActive')->willReturn([$lobby, $screen, $hall]);
+
+		$this->assertSame(expected: ['kiosk' => 2], actual: $counter->counts(tabs: ['kiosk']));
+		$this->assertSame(expected: [], actual: $counter->counts(tabs: ['general']));
+	}//end testTheKioskPillCountsThePlaylistsNotTheScreenLinks()
 }//end class

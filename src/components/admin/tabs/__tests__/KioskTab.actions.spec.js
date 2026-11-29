@@ -23,8 +23,14 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/l10n', () => ({
 	t: (_app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+	getCanonicalLocale: () => 'en-US',
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name', 'description'],
+		template: '<section class="card" :data-card="name"><h2>{{ name }}</h2><p class="card-description">{{ description }}</p><slot /></section>',
+	},
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],

@@ -494,6 +494,10 @@ final class CalculatedFieldFunctions {
 		}
 
 		$seconds = gmmktime($parts['HH'], $parts['mm'], $parts['ss'], $parts['MM'], $parts['dd'], $parts['yyyy']);
+		if ($seconds === false) {
+			throw new EvaluationError('invalid date');
+		}
+
 		if ((int)gmdate('j', $seconds) !== $parts['dd'] || (int)gmdate('n', $seconds) !== $parts['MM']) {
 			throw new EvaluationError('invalid date');
 		}

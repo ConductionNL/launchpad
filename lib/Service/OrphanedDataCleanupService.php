@@ -130,7 +130,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 
 		$names = $this->resolveCategoryNames(requested: $categoryNames);
 
-		$start = (int)round(num: (microtime(as_float: true) * 1000));
+		$start = (int)round(num: (microtime(as_float: true) * 1000.0));
 		$byCategory = [];
 		$skipped = [];
 
@@ -149,7 +149,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 			$byCategory[$name] = (int)$category->scan();
 		}
 
-		$duration = ((int)round(num: (microtime(as_float: true) * 1000)) - $start);
+		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
 		$result = CleanupResult::fromCounts(
 			byCategory: $byCategory,
 			durationMs: $duration,
@@ -227,7 +227,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 * @return CleanupResult The result, with its duration.
 	 */
 	private function timedPurge(array $names, bool $dryRun): CleanupResult {
-		$start = (int)round(num: (microtime(as_float: true) * 1000));
+		$start = (int)round(num: (microtime(as_float: true) * 1000.0));
 
 		if ($dryRun === true) {
 			$this->db->beginTransaction();
@@ -238,7 +238,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 			dryRun: $dryRun,
 		);
 
-		$duration = ((int)round(num: (microtime(as_float: true) * 1000)) - $start);
+		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
 		return CleanupResult::fromCounts(
 			byCategory: $byCategory,
 			durationMs: $duration,

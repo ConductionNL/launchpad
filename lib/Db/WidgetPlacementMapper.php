@@ -311,7 +311,7 @@ class WidgetPlacementMapper extends QBMapper {
 	 *
 	 * @param Entity $entity The placement.
 	 *
-	 * @return Entity The deleted placement.
+	 * @return WidgetPlacement The deleted placement.
 	 *
 	 * @throws InvalidArgumentException When the entity is not a widget placement.
 	 *
@@ -346,7 +346,7 @@ class WidgetPlacementMapper extends QBMapper {
 					x: 'widget_placement_id',
 					y: $qb->createFunction(
 						call: '(SELECT `id` FROM `*PREFIX*launchpad_widget_placements` WHERE `' . $column . '` = '
-							. $qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT) . ')'
+							. (string)$qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT) . ')'
 					)
 				)
 			);
@@ -376,7 +376,7 @@ class WidgetPlacementMapper extends QBMapper {
 					x: 'dashboard_id',
 					y: $qb->createFunction(
 						call: '(SELECT id FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = '
-							. $qb->createNamedParameter(value: $dashboardUuid) . ')'
+							. (string)$qb->createNamedParameter(value: $dashboardUuid) . ')'
 					)
 				)
 			);

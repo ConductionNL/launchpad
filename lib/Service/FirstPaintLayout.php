@@ -149,10 +149,10 @@ class FirstPaintLayout {
 			return self::flowNarrow(nodes: $ordered, column: $column, fromColumns: $oldColumn);
 		}
 
-		$ratio = ($column / $oldColumn);
+		$ratio = ((float)$column / (float)$oldColumn);
 		foreach ($nodes as $i => $node) {
-			$nodes[$i]['x'] = min(self::round(value: ($node['x'] * $ratio)), ($column - 1));
-			$nodes[$i]['w'] = min(max(self::round(value: ($node['w'] * $ratio)), 1), $column);
+			$nodes[$i]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
+			$nodes[$i]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
 		}
 
 		return $nodes;

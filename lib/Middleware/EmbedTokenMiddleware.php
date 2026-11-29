@@ -83,7 +83,7 @@ class EmbedTokenMiddleware extends Middleware {
 			return;
 		}
 
-		$startedAt = (microtime(true) * 1000);
+		$startedAt = (microtime(true) * 1000.0);
 		$admitted  = $this->gate->authenticate(request: $this->request, allowQuery: $renderRoute);
 		$this->context->admit(token: $admitted['token'], form: $admitted['form'], startedAt: $startedAt);
 
@@ -154,7 +154,7 @@ class EmbedTokenMiddleware extends Middleware {
 			userAgent: $this->request->getHeader('User-Agent'),
 			viewport: $this->viewport(),
 			status: $refusal->status,
-			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000))
+			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
 		);
 	}//end recordRefusal()
 

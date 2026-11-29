@@ -1,0 +1,444 @@
+<?php
+
+/**
+ * WidgetTexts: the texts a reader sees in a widget, one value per dashboard language.
+ *
+ * A translatable text is a plain string (the primary language's value) or a
+ * language map `['nl' => 'Welkom', 'en' => 'Welcome']`. Which content paths of
+ * a widget type hold such a text is read from `lib/widget-text-paths.json`
+ * (dot paths, `[]` for every item of an array). The same shape and the same
+ * fallback order as nextcloud-vue's `resolveWidgetText`.
+ *
+ * @category  Support
+ * @package   OCA\LaunchPad\Support
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Support;
+
+/**
+ * Value shape, path walking and resolution of translatable widget texts.
+ *
+ * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+ */
+final class WidgetTexts {
+	/**
+	 * Where the path list lives.
+	 *
+	 * @var string
+	 */
+	public const PATH = __DIR__ . '/../widget-text-paths.json';
+
+	/**
+	 * The placement columns that hold a reader's text on every widget type.
+	 *
+	 * @var list<string>
+	 */
+	public const COLUMN_FIELDS = ['customTitle', 'tileTitle', 'acknowledgementPrompt'];
+
+	/**
+	 * A language map key: a base code, optionally with a region.
+	 *
+	 * @var string
+	 */
+	private const LANGUAGE_KEY = '/^[a-z]{2}([_-][A-Za-z]{2,4})?$/';
+
+	/**
+	 * Two-letter content keys that are not languages; an object made of only
+	 * these is never taken for a stray language map.
+	 *
+	 * @var list<string>
+	 */
+	private const NOT_LANGUAGES = ['id', 'to', 'at', 'by', 'on', 'or', 'if', 'is', 'as', 'up', 'x', 'y'];
+
+	/**
+	 * The decoded path list, per file.
+	 *
+	 * @var array<string, array<string, list<string>>>
+	 */
+	private static array $cache = [];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string $path The path list to read; the shipped one by default.
+	 */
+	public function __construct(
+		private readonly string $path=self::PATH,
+	) {
+	}//end __construct()
+
+	/**
+	 * The translatable content paths of a widget type, [] for an unknown type.
+	 *
+	 * @param string $type The widget type.
+	 *
+	 * @return list<string> The paths.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-launchpads-own-widgets-declare-their-translatable-fields-req-wtl-008
+	 */
+	public function paths(string $type): array {
+		return $this->all()[$type] ?? [];
+	}//end paths()
+
+	/**
+	 * Every declared type with its paths.
+	 *
+	 * @return array<string, list<string>> The paths per type.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-launchpads-own-widgets-declare-their-translatable-fields-req-wtl-008
+	 */
+	public function all(): array {
+		if (isset(self::$cache[$this->path]) === true) {
+			return self::$cache[$this->path];
+		}
+
+		$decoded = null;
+		if (is_readable(filename: $this->path) === true) {
+			$decoded = json_decode(json: (string)file_get_contents(filename: $this->path), associative: true);
+		}
+
+		$declared = [];
+		if (is_array($decoded['paths'] ?? null) === true) {
+			$declared = $decoded['paths'];
+		}
+
+		$paths = [];
+		foreach ($declared as $type => $list) {
+			if (is_string($type) === true && is_array($list) === true) {
+				$paths[$type] = array_values(array_filter($list, static fn (mixed $p): bool => is_string($p) === true && $p !== ''));
+			}
+		}
+
+		self::$cache[$this->path] = $paths;
+		return $paths;
+	}//end all()
+
+	/**
+	 * The base language of a code: `nl_NL` and `nl-BE` become `nl`.
+	 *
+	 * @param mixed $code A language code.
+	 *
+	 * @return string The lower-case base code, or ''.
+	 */
+	public static function baseLanguage(mixed $code): string {
+		if (is_string($code) === false || trim($code) === '') {
+			return '';
+		}
+
+		return strtolower(preg_split('/[-_]/', trim($code))[0]);
+	}//end baseLanguage()
+
+	/**
+	 * Whether a value is a language map: a non-empty associative array whose
+	 * keys are language codes and whose values are strings.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	public static function isMap(mixed $value): bool {
+		if (is_array($value) === false || $value === [] || array_is_list($value) === true) {
+			return false;
+		}
+
+		foreach ($value as $key => $entry) {
+			if (is_string($key) === false || preg_match(self::LANGUAGE_KEY, $key) !== 1 || (is_string($entry) === false && $entry !== null)) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isMap()
+
+	/**
+	 * A language map with base-code keys and only filled entries.
+	 *
+	 * @param array<string, mixed> $map The map.
+	 *
+	 * @return array<string, string> The normalised map.
+	 */
+	public static function normaliseMap(array $map): array {
+		$out = [];
+		foreach ($map as $key => $entry) {
+			$base = self::baseLanguage(code: $key);
+			if ($base !== '' && is_string($entry) === true && $entry !== '' && isset($out[$base]) === false) {
+				$out[$base] = $entry;
+			}
+		}
+
+		return $out;
+	}//end normaliseMap()
+
+	/**
+	 * The text a reader sees: the reader's language, else the primary, else
+	 * the first filled entry, else ''. A plain string is returned as it is.
+	 *
+	 * @param mixed  $value    A plain string or a language map.
+	 * @param string $language The reader's language.
+	 * @param string $primary  The primary language.
+	 *
+	 * @return string The text.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	public static function resolve(mixed $value, string $language, string $primary): string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		if (self::isMap(value: $value) === false) {
+			return '';
+		}
+
+		$map = self::normaliseMap(map: $value);
+		return $map[self::baseLanguage(code: $language)] ?? $map[self::baseLanguage(code: $primary)] ?? (string)(array_values($map)[0] ?? '');
+	}//end resolve()
+
+	/**
+	 * The value of one language only, without fallback. A plain string is the
+	 * primary's value.
+	 *
+	 * @param mixed  $value    A plain string or a language map.
+	 * @param string $language The language.
+	 * @param string $primary  The primary language.
+	 *
+	 * @return string The text, or ''.
+	 */
+	public static function textIn(mixed $value, string $language, string $primary): string {
+		$lang = self::baseLanguage(code: $language);
+		if (is_string($value) === true) {
+			if ($lang === self::baseLanguage(code: $primary)) {
+				return $value;
+			}
+
+			return '';
+		}
+
+		if (self::isMap(value: $value) === false) {
+			return '';
+		}
+
+		return self::normaliseMap(map: $value)[$lang] ?? '';
+	}//end textIn()
+
+	/**
+	 * Every leaf the paths reach in a content blob.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param list<string>         $paths   The paths.
+	 *
+	 * @return list<mixed> The leaves.
+	 */
+	public static function leaves(array $content, array $paths): array {
+		$out = [];
+		foreach ($paths as $path) {
+			self::collect(node: $content, segments: self::segments(path: $path), out: $out);
+		}
+
+		return $out;
+	}//end leaves()
+
+	/**
+	 * The content with every leaf at the paths replaced by `$fn(leaf)`.
+	 *
+	 * @param array<string, mixed>   $content The content.
+	 * @param list<string>           $paths   The paths.
+	 * @param callable(mixed): mixed $fn      The leaf transform.
+	 *
+	 * @return array<string, mixed> The content.
+	 */
+	public static function mapLeaves(array $content, array $paths, callable $fn): array {
+		foreach ($paths as $path) {
+			$content = self::mapNode(node: $content, segments: self::segments(path: $path), fn: $fn);
+		}
+
+		return $content;
+	}//end mapLeaves()
+
+	/**
+	 * The content with every language map at the paths resolved for a reader.
+	 *
+	 * @param array<string, mixed> $content  The content.
+	 * @param list<string>         $paths    The paths.
+	 * @param string               $language The reader's language.
+	 * @param string               $primary  The primary language.
+	 *
+	 * @return array<string, mixed> The content with plain strings.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	public static function resolveContent(array $content, array $paths, string $language, string $primary): array {
+		return self::mapLeaves(
+			content: $content,
+			paths: $paths,
+			fn: static function (mixed $leaf) use ($language, $primary): mixed {
+				if (self::isMap(value: $leaf) === true) {
+					return self::resolve(value: $leaf, language: $language, primary: $primary);
+				}
+
+				return $leaf;
+			}
+		);
+	}//end resolveContent()
+
+	/**
+	 * The dot path of the first language map outside the declared paths, or
+	 * null when every map sits on a translatable path.
+	 *
+	 * @param array<string, mixed> $content The content.
+	 * @param list<string>         $paths   The declared paths.
+	 *
+	 * @return string|null The offending path.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 */
+	public static function strayMapPath(array $content, array $paths): ?string {
+		$allowed = array_map(static fn (string $p): string => str_replace('[]', '', $p), $paths);
+		return self::findStray(node: $content, prefix: '', allowed: $allowed);
+	}//end strayMapPath()
+
+	/**
+	 * Walk a node for a map outside the allowed paths.
+	 *
+	 * @param mixed        $node    The node.
+	 * @param string       $prefix  The node's path, array indexes left out.
+	 * @param list<string> $allowed The allowed paths without `[]`.
+	 *
+	 * @return string|null The offending path.
+	 */
+	private static function findStray(mixed $node, string $prefix, array $allowed): ?string {
+		if (is_array($node) === false) {
+			return null;
+		}
+
+		if ($prefix !== '' && self::isMap(value: $node) === true
+			&& array_diff(array_keys($node), self::NOT_LANGUAGES) !== []
+		) {
+			if (in_array($prefix, $allowed, true) === true) {
+				return null;
+			}
+
+			return $prefix;
+		}
+
+		$isList = array_is_list($node);
+		foreach ($node as $key => $child) {
+			$childPath = $prefix;
+			if ($isList === false) {
+				$childPath = ltrim($prefix . '.' . $key, '.');
+			}
+
+			$found = self::findStray(node: $child, prefix: $childPath, allowed: $allowed);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end findStray()
+
+	/**
+	 * Split a path into segments.
+	 *
+	 * @param string $path The dot path.
+	 *
+	 * @return list<array{key: string, each: bool}> The segments.
+	 */
+	private static function segments(string $path): array {
+		$segments = [];
+		foreach (explode('.', $path) as $part) {
+			if ($part === '') {
+				continue;
+			}
+
+			$each = str_ends_with($part, '[]');
+			$key  = $part;
+			if ($each === true) {
+				$key = substr($part, 0, -2);
+			}
+
+			$segments[] = ['key' => $key, 'each' => $each];
+		}
+
+		return $segments;
+	}//end segments()
+
+	/**
+	 * Collect the leaves under a node.
+	 *
+	 * @param mixed                                 $node     The node.
+	 * @param list<array{key: string, each: bool}>  $segments The remaining segments.
+	 * @param list<mixed>                           $out      The leaves so far.
+	 *
+	 * @return void
+	 */
+	private static function collect(mixed $node, array $segments, array &$out): void {
+		if ($segments === []) {
+			$out[] = $node;
+			return;
+		}
+
+		if (is_array($node) === false || array_key_exists($segments[0]['key'], $node) === false) {
+			return;
+		}
+
+		$head = array_shift($segments);
+		$next = $node[$head['key']];
+		if ($head['each'] === false) {
+			self::collect(node: $next, segments: $segments, out: $out);
+			return;
+		}
+
+		if (is_array($next) === true && array_is_list($next) === true) {
+			foreach ($next as $item) {
+				self::collect(node: $item, segments: $segments, out: $out);
+			}
+		}
+	}//end collect()
+
+	/**
+	 * Transform the leaves under a node.
+	 *
+	 * @param mixed                                $node     The node.
+	 * @param list<array{key: string, each: bool}> $segments The remaining segments.
+	 * @param callable(mixed): mixed               $fn       The leaf transform.
+	 *
+	 * @return mixed The node.
+	 */
+	private static function mapNode(mixed $node, array $segments, callable $fn): mixed {
+		if ($segments === []) {
+			return $fn($node);
+		}
+
+		if (is_array($node) === false || array_key_exists($segments[0]['key'], $node) === false) {
+			return $node;
+		}
+
+		$head = array_shift($segments);
+		$next = $node[$head['key']];
+		if ($head['each'] === false) {
+			$node[$head['key']] = self::mapNode(node: $next, segments: $segments, fn: $fn);
+			return $node;
+		}
+
+		if (is_array($next) === true && array_is_list($next) === true) {
+			foreach ($next as $index => $item) {
+				$next[$index] = self::mapNode(node: $item, segments: $segments, fn: $fn);
+			}
+
+			$node[$head['key']] = $next;
+		}
+
+		return $node;
+	}//end mapNode()
+}//end class

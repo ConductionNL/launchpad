@@ -44,7 +44,6 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @param VisibilityChecker $visibilityChecker The visibility checker.
 	 * @param WidgetPlacementMapper $placementMapper The widget placement mapper.
 	 * @param DashboardMapper $dashboardMapper The dashboard mapper.
-	 * @param MenuItemFilter|null $menuFilter Drops the menu items a viewer's groups do not see.
 	 */
 	public function __construct(
 		private readonly ConditionalRuleMapper $ruleMapper,
@@ -52,7 +51,6 @@ class ConditionalService implements ConditionalServiceInterface {
 		private readonly VisibilityChecker $visibilityChecker,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly DashboardMapper $dashboardMapper,
-		private readonly ?MenuItemFilter $menuFilter=null,
 	) {
 	}//end __construct()
 
@@ -153,11 +151,11 @@ class ConditionalService implements ConditionalServiceInterface {
 			$visible[] = $placement;
 		}
 
-		if ($canEdit === true || $this->menuFilter === null) {
+		if ($canEdit === true) {
 			return $visible;
 		}
 
-		return $this->menuFilter->filterPlacements(placements: $visible, userId: $userId);
+		return $this->visibilityChecker->filterMenuItems(placements: $visible, userId: $userId);
 	}//end visiblePlacements()
 
 

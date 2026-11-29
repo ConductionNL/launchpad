@@ -185,7 +185,7 @@ class MenuServiceTest extends TestCase {
 				['label' => 'Old item without the new fields'],
 			]
 		);
-		$this->assertTrue(true);
+		$this->assertTrue(condition: true);
 	}//end testBoardItemFieldsAreValid()
 
 	/**
@@ -216,8 +216,8 @@ class MenuServiceTest extends TestCase {
 	 */
 	public function testBadItemFieldsAreRejected(array $item, string $message): void {
 		$svc = new MenuService();
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage($message);
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: $message);
 		$svc->validateMenuItems(items: [['label' => 'Parent', 'children' => [['label' => 'Child'] + $item]]]);
 	}//end testBadItemFieldsAreRejected()
 
@@ -228,8 +228,8 @@ class MenuServiceTest extends TestCase {
 	 */
 	public function testNonStringTitleRejected(): void {
 		$svc = new MenuService();
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Menu title must be a string');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Menu title must be a string');
 		$svc->validateMenuConfig(content: ['title' => ['nl' => 'Menu']]);
 	}//end testNonStringTitleRejected()
 }//end class

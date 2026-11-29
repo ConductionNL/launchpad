@@ -55,7 +55,13 @@ class MenuItemFilterTest extends TestCase {
 		$users->method('get')->willReturnMap(valueMap: [['sanne', $sanne], ['piet', $piet], ['gone', null]]);
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturnCallback(
-			callback: static fn (IUser $user): array => ($user === $sanne) ? ['kcc'] : []
+			callback: static function (IUser $user) use ($sanne): array {
+				if ($user === $sanne) {
+					return ['kcc'];
+				}
+
+				return [];
+			}
 		);
 
 		$this->filter = new MenuItemFilter(userManager: $users, groupManager: $groups);
@@ -168,7 +174,8 @@ class MenuItemFilterTest extends TestCase {
 		$this->assertSame(expected: ['home'], actual: array_column(array: $out[1]['content']['items'], column_key: 'id'));
 		$this->assertTrue(condition: $out[1]['content']['hasGroupItems']);
 		$this->assertSame(expected: ['home'], actual: array_column(array: $out[2]['content']['placements'][0]['content']['items'], column_key: 'id'));
-		$this->assertSame(expected: ['home'], actual: array_column(array: $out[2]['content']['tabs'][0]['placements'][0]['content']['items'], column_key: 'id'));
+		$inTab = $out[2]['content']['tabs'][0]['placements'][0]['content']['items'];
+		$this->assertSame(expected: ['home'], actual: array_column(array: $inTab, column_key: 'id'));
 	}//end testPlacementsFilterMenusAtEveryLevel()
 
 	/**
@@ -183,10 +190,9 @@ class MenuItemFilterTest extends TestCase {
 		$service   = new ConditionalService(
 			ruleMapper: $rules,
 			ruleEvaluator: $evaluator,
-			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator),
+			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator, menuFilter: $this->filter),
 			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
 			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			menuFilter: $this->filter,
 		);
 		$placements = [['id' => 7, 'widgetId' => 'menu', 'content' => ['items' => self::menu()]]];
 

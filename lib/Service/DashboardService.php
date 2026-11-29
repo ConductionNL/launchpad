@@ -567,10 +567,11 @@ class DashboardService {
 			return null;
 		}
 
-		$entry = $this->findVisibleByUuid(
-			visible: $visible === [] ? $this->getVisibleToUser(userId: $userId) : $visible,
-			uuid: $startUuid
-		);
+		if ($visible === []) {
+			$visible = $this->getVisibleToUser(userId: $userId);
+		}
+
+		$entry = $this->findVisibleByUuid(visible: $visible, uuid: $startUuid);
 		if ($entry === null) {
 			return null;
 		}

@@ -23,10 +23,12 @@ declare(strict_types=1);
 namespace Unit\Listener;
 
 use OCA\LaunchPad\Listener\CspListener;
+use OCA\LaunchPad\Service\AllowedSitesService;
 use OCA\LaunchPad\Service\IframeService;
 use OCA\LaunchPad\Service\ImageHostService;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\EventDispatcher\Event;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\Attributes\Small;
@@ -59,7 +61,7 @@ class CspListenerTest extends TestCase {
 	 *
 	 * @return CspListener
 	 */
-	private function listenerFor(string $path): CspListener {
+	private function listenerFor(string $path, string $mode = ''): CspListener {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 
@@ -68,8 +70,64 @@ class CspListenerTest extends TestCase {
 			imageHosts: $this->imageHosts,
 			logger: $this->logger,
 			request: $request,
+			allowedSites: $this->sitesInMode(mode: $mode),
 		);
 	}//end listenerFor()
+
+	/**
+	 * The allowed websites with a stored mode ('' for none).
+	 *
+	 * @param string $mode The mode.
+	 *
+	 * @return AllowedSitesService
+	 */
+	private function sitesInMode(string $mode): AllowedSitesService {
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === AllowedSitesService::MODE_KEY ? $mode : $default
+		);
+
+		return new AllowedSitesService(appConfig: $config);
+	}//end sitesInMode()
+
+	/**
+	 * REQ-IFRAME-003 / REQ-IMG-006 modified: Allow all adds the scheme source
+	 * https: to frame-src and img-src, never `*` or `http:`.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 *
+	 * @return void
+	 */
+	public function testAllowAllAddsHttpsSchemeOnly(): void {
+		$this->iframeService->method('getAllowedHosts')->willReturn([]);
+		$captured = [];
+		$this->listenerFor(path: '/apps/launchpad/', mode: 'all')->handle(event: $this->makeEvent(captured: $captured));
+
+		$this->assertCount(1, $captured);
+		$policy = $captured[0]->buildPolicy();
+		$this->assertMatchesRegularExpression('~frame-src[^;]* https:(;| )~', $policy);
+		$this->assertMatchesRegularExpression('~img-src[^;]* https:(;| )~', $policy);
+		$this->assertStringNotContainsString('http:', $policy);
+		$this->assertDoesNotMatchRegularExpression('~(frame|img)-src[^;]* \*~', $policy);
+	}//end testAllowAllAddsHttpsSchemeOnly()
+
+	/**
+	 * Allow none adds no host (both lists read empty under it), and Allow all
+	 * stays scoped to LaunchPad pages.
+	 *
+	 * @return void
+	 */
+	public function testAllowNoneAddsNothingAndAllowAllStaysScoped(): void {
+		$this->iframeService->method('getAllowedHosts')->willReturn([]);
+		$this->imageHosts->method('getPermittedHosts')->willReturn([]);
+
+		$captured = [];
+		$this->listenerFor(path: '/apps/launchpad/', mode: 'none')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame([], $captured);
+
+		$this->listenerFor(path: '/apps/files/', mode: 'all')->handle(event: $this->makeEvent(captured: $captured));
+		$this->assertSame([], $captured);
+	}//end testAllowNoneAddsNothingAndAllowAllStaysScoped()
 
 	/**
 	 * REQ-IFRAME-003: the hosts go into frame-src on LaunchPad pages only;

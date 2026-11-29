@@ -111,19 +111,47 @@ class CalendarWidgetServiceTest extends TestCase {
 	}
 
 	public function testAllowListEmptyAllowsAll(): void {
-		$this->appConfig->method('getValueString')
-			->with('launchpad', CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS, '')
-			->willReturn('');
+		// The allowed websites mode is unset (Only this list, REQ-ASET-022).
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS ? '' : $default
+		);
 		$svc = $this->makeServiceWithRealValidator();
 		$this->assertTrue($svc->checkAllowList('https://anything.test/cal.ics'));
 	}
 
 	public function testAllowListMatchesHostCaseInsensitive(): void {
-		$this->appConfig->method('getValueString')
-			->with('launchpad', CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS, '')
-			->willReturn(json_encode(['Calendar.Example.COM']));
+		// The allowed websites mode is unset (Only this list, REQ-ASET-022).
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS ? json_encode(['Calendar.Example.COM']) : $default
+		);
 		$svc = $this->makeServiceWithRealValidator();
 		$this->assertTrue($svc->checkAllowList('https://calendar.example.com/cal.ics'));
+	}
+
+	/**
+	 * REQ-ASET-022/023: Allow none refuses every feed; Allow all no longer
+	 * lets the open own-list rule reach the server's own network.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 */
+	public function testAllowListFollowsTheMode(): void {
+		$mode = 'none';
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$mode): string {
+				return match ($key) {
+					\OCA\LaunchPad\Service\AllowedSitesService::MODE_KEY => $mode,
+					CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS => json_encode(['calendar.example.com']),
+					default => $default,
+				};
+			}
+		);
+		$svc = $this->makeServiceWithRealValidator();
+		$this->assertFalse($svc->checkAllowList('https://calendar.example.com/cal.ics'));
+
+		$mode = 'all';
+		$this->assertTrue($svc->checkAllowList('https://calendar.example.com/cal.ics'));
+		$this->assertFalse($svc->checkAllowList('https://127.0.0.1/cal.ics'));
+		$this->assertFalse($svc->checkAllowList('https://10.0.0.8/cal.ics'));
 	}
 
 	public function testAllowListRejectsNonMatchingHost(): void {

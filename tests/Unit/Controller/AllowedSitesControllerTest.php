@@ -70,7 +70,7 @@ class AllowedSitesControllerTest extends TestCase {
 
 		$saved = $controller->update(sites: [['host' => 'App.PowerBI.com', 'embed' => true, 'fetch' => false]]);
 		$this->assertSame(expected: 200, actual: $saved->getStatus());
-		$this->assertSame(expected: ['sites' => [['host' => 'app.powerbi.com', 'embed' => true, 'fetch' => false]]], actual: $saved->getData());
+		$this->assertSame(expected: ['mode' => 'list', 'sites' => [['host' => 'app.powerbi.com', 'embed' => true, 'fetch' => false]]], actual: $saved->getData());
 		$this->assertSame(expected: $saved->getData(), actual: $controller->show()->getData());
 	}//end testShowsAndReplacesTheList()
 
@@ -87,6 +87,32 @@ class AllowedSitesControllerTest extends TestCase {
 		$this->assertStringContainsString(needle: 'is not a host name', haystack: $response->getData()['message']);
 		$this->assertArrayNotHasKey(key: 'allowed_sites', array: $values);
 	}//end testRefusesAnEntryThatIsNotAHost()
+
+	/**
+	 * REQ-ASET-022: the mode is saved with the list, and an unknown mode
+	 * stores nothing.
+	 *
+	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
+	 *
+	 * @return void
+	 */
+	public function testSavesTheModeWithTheList(): void {
+		$values     = [];
+		$controller = $this->controllerWith(values: $values);
+
+		$saved = $controller->update(sites: [['host' => 'app.powerbi.com', 'embed' => true]], mode: 'none');
+		$this->assertSame(expected: 200, actual: $saved->getStatus());
+		$this->assertSame(expected: 'none', actual: $saved->getData()['mode']);
+		$this->assertSame(expected: 'none', actual: $controller->show()->getData()['mode']);
+
+		$kept = $controller->update(sites: [['host' => 'app.powerbi.com', 'embed' => true]]);
+		$this->assertSame(expected: 'none', actual: $kept->getData()['mode']);
+
+		$before  = $values;
+		$refused = $controller->update(sites: [['host' => 'www.example.com', 'embed' => true]], mode: 'some');
+		$this->assertSame(expected: 400, actual: $refused->getStatus());
+		$this->assertSame(expected: $before, actual: $values);
+	}//end testSavesTheModeWithTheList()
 
 	/**
 	 * Both endpoints are for administrators only.

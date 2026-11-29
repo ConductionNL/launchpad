@@ -70,7 +70,10 @@ class AllowedSitesControllerTest extends TestCase {
 
 		$saved = $controller->update(sites: [['host' => 'App.PowerBI.com', 'embed' => true, 'fetch' => false]]);
 		$this->assertSame(expected: 200, actual: $saved->getStatus());
-		$this->assertSame(expected: ['mode' => 'list', 'sites' => [['host' => 'app.powerbi.com', 'embed' => true, 'fetch' => false]]], actual: $saved->getData());
+		$this->assertSame(
+			expected: ['mode' => 'list', 'sites' => [['host' => 'app.powerbi.com', 'embed' => true, 'fetch' => false]]],
+			actual: $saved->getData()
+		);
 		$this->assertSame(expected: $saved->getData(), actual: $controller->show()->getData());
 	}//end testShowsAndReplacesTheList()
 

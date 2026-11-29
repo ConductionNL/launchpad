@@ -112,8 +112,15 @@ class CalendarWidgetServiceTest extends TestCase {
 
 	public function testAllowListEmptyAllowsAll(): void {
 		// The allowed websites mode is unset (Only this list, REQ-ASET-022).
+		$own = '';
 		$this->appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS ? '' : $default
+			callback: static function (string $app, string $key, string $default = '') use ($own): string {
+				if ($key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS) {
+					return $own;
+				}
+
+				return $default;
+			}
 		);
 		$svc = $this->makeServiceWithRealValidator();
 		$this->assertTrue($svc->checkAllowList('https://anything.test/cal.ics'));
@@ -121,8 +128,15 @@ class CalendarWidgetServiceTest extends TestCase {
 
 	public function testAllowListMatchesHostCaseInsensitive(): void {
 		// The allowed websites mode is unset (Only this list, REQ-ASET-022).
+		$own = json_encode(['Calendar.Example.COM']);
 		$this->appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS ? json_encode(['Calendar.Example.COM']) : $default
+			callback: static function (string $app, string $key, string $default = '') use ($own): string {
+				if ($key === CalendarWidgetService::CONFIG_KEY_ALLOWED_HOSTS) {
+					return $own;
+				}
+
+				return $default;
+			}
 		);
 		$svc = $this->makeServiceWithRealValidator();
 		$this->assertTrue($svc->checkAllowList('https://calendar.example.com/cal.ics'));
@@ -133,6 +147,8 @@ class CalendarWidgetServiceTest extends TestCase {
 	 * lets the open own-list rule reach the server's own network.
 	 *
 	 * @spec openspec/changes/allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
+	 *
+	 * @return void
 	 */
 	public function testAllowListFollowsTheMode(): void {
 		$mode = 'none';

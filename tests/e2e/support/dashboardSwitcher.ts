@@ -242,20 +242,21 @@ export async function saveEditDraft(page: Page): Promise<number> {
 }
 
 /**
- * Add a widget through an open Add widget (or tile) dialog the way edit mode
- * does now (REQ-EDIT-001/002): press its Add button, then Save the draft,
- * and return what the server stored for the new widget.
+ * Add a widget through an open "Set up widget" window (or tile) dialog the
+ * way edit mode does now (REQ-EDIT-001/002): press its submit button (Save in
+ * the configure window, REQ-WDG-010), then Save the draft, and return what
+ * the server stored for the new widget.
  *
  * @param page The page, in edit mode with the dialog open.
  * @param dialog The dialog.
- * @param button The name of its add button.
+ * @param button The name of its submit button.
  * @return The dashboard id, the stored new placement, and what the Save sent for it.
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
  */
 export async function addAndSaveDraft(
 	page: Page,
 	dialog: Locator,
-	button: RegExp = /^add$/i,
+	button: RegExp = /^save$/i,
 ): Promise<{ dashboardId: number, placement: Record<string, any>, sent: Record<string, any> }> {
 	const add = dialog.getByRole('button', { name: button })
 	await expect(add).toBeEnabled({ timeout: 5_000 })

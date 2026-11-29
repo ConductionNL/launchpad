@@ -8,9 +8,9 @@
  * task 4.4. Rendering of seeded placements: `header-widget.spec.ts`,
  * `header-widget-content.spec.ts` and `header-widget-a11y.spec.ts`.
  *
- * The flow is the real one: the start page's More menu, "Add custom
- * widget…", the Add Widget modal (nc-vue `CnAddWidgetModal`), the type
- * `<select>` and the `CnHeaderWidgetForm` sub-form. What the form wrote is
+ * The flow is the real one: the start page's More menu, "Add widget", the
+ * header type in the widget picker, the "Set up widget" window (nc-vue
+ * `CnAddWidgetModal`, no type `<select>`) and the `CnHeaderWidgetForm` sub-form. What the form wrote is
  * read back through `GET /api/dashboard/{id}`, so every assertion about the
  * stored configuration is about what persisted, not what the modal emitted.
  *
@@ -72,22 +72,37 @@ type HeaderContent = Record<string, unknown> & {
 const UNSET = [null, '']
 
 /**
- * Open the Add Widget modal from the More menu on the active dashboard.
+ * Open the widget picker ("Add widget") from the More menu on the active
+ * dashboard.
+ *
+ * @param page the page, on the workspace.
+ * @return the picker dialog.
+ */
+async function openPicker(page: Page): Promise<Locator> {
+	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	return picker
+}
+
+/**
+ * Pick the header type in the widget picker and return the "Set up widget"
+ * window it opens (REQ-WDG-010).
  *
  * @param page the page, on the workspace.
  * @return the dialog.
  */
 async function openModal(page: Page): Promise<Locator> {
-	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
-	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-header"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const picker = await openPicker(page)
+	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-header"]'))
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
 
 /**
- * Open the modal with the header type chosen and its form showing.
+ * Open the window on the header type with its form showing.
  *
  * @param page the page, on the workspace.
  * @return the dialog.
@@ -103,7 +118,7 @@ function titleField(dialog: Locator): Locator {
 	return dialog.getByLabel('Title', { exact: true })
 }
 
-/** The modal's Add button. */
+/** The window's submit button ("Save", REQ-WDG-010). */
 function addButton(dialog: Locator): Locator {
 	return dialog.locator('[data-testid="add-widget-save"]')
 }
@@ -197,14 +212,17 @@ test.describe('REQ-HDR-001 widget registration', () => {
 	// @e2e header-widget::widget-appears-in-picker
 	test('the picker lists the header type by its title and it can be placed', async ({ page }) => {
 		await openWorkspace(page)
-		const dialog = await openModal(page)
+		const picker = await openPicker(page)
 
-		const option = dialog.locator('[data-testid="widget-type-option-header"]')
-		await expect(option).toHaveCount(1)
-		await expect(option).toHaveText('Header Banner')
-		await expect(option).toHaveAttribute('value', 'header')
+		const card = picker.locator('[data-testid="widget-picker-type-header"]')
+		await expect(card).toHaveCount(1)
+		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Header Banner')
 
-		await dialog.locator('[data-testid="widget-type-select"]').selectOption('header')
+		// The window opens on the picked type, names it, and has no type select.
+		await chooseAndAdd(card)
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: Header Banner$/ })
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 		await titleField(dialog).fill('Picked from the picker')
 		const placed = await submit(page, dialog)
 		expect(placed.widgetId).toBe('header')
@@ -239,16 +257,15 @@ test.describe('REQ-HDR-001 widget registration', () => {
 	// @e2e header-widget::widget-registration-survives-app-reload
 	test('the header type is still in the picker after the app reloads', async ({ page }) => {
 		await openWorkspace(page)
-		let dialog = await openModal(page)
-		await expect(dialog.locator('[data-testid="widget-type-option-header"]')).toHaveCount(1)
-		await dialog.getByRole('button', { name: 'Cancel' }).click()
-		await expect(dialog).not.toBeVisible()
+		const picker = await openPicker(page)
+		await expect(picker.locator('[data-testid="widget-picker-type-header"]')).toHaveCount(1)
+		await picker.getByRole('button', { name: 'Cancel' }).click()
+		await expect(picker).not.toBeVisible()
 
 		await page.reload()
 		await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
-		dialog = await openModal(page)
-		await expect(dialog.locator('[data-testid="widget-type-option-header"]')).toHaveText('Header Banner')
-		await dialog.locator('[data-testid="widget-type-select"]').selectOption('header')
+		const dialog = await openModal(page)
+		await expect(dialog).toHaveAccessibleName(/^Set up widget: Header Banner$/)
 		await expect(titleField(dialog), 'and it still opens its form').toBeVisible()
 	})
 })

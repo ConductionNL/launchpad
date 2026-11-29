@@ -583,7 +583,7 @@ test.describe('video widget: empty and invalid states (REQ-VID-011)', () => {
 		const configure = cellOf(page, id).getByText('Configure now', { exact: true })
 		await expect(configure, 'edit mode offers a "Configure now" link').toBeVisible()
 		await configure.click()
-		await expect(page.getByRole('dialog', { name: /edit widget/i }).locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByRole('dialog', { name: /set up widget/i }).locator('.cn-video-form')).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e video-widget::invalid-url-error

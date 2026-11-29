@@ -126,9 +126,9 @@ async function whoami(page: Page): Promise<{ uid: unknown; isAdmin: unknown }> {
 }
 
 /**
- * Open the app on a page other than the dashboard view and open the More
- * menu there, which holds every entry the navigation panel used to hold
- * (runtime-shell REQ-SHELL-009: LaunchPad renders no panel).
+ * Open the dashboard canvas and its More menu, which holds every entry the
+ * navigation holds off the canvas (runtime-shell REQ-SHELL-009, REQ-SHELL-020:
+ * only the canvas hides the navigation and carries its destinations in More).
  *
  * Waiting for the menu items specifically is load-bearing: every assertion
  * below is about which entries the menu holds, and a menu that never opened
@@ -140,10 +140,10 @@ async function openApp(page: Page): Promise<void> {
 	// 60s, not 30s. A cold boot of this app on a loaded instance went past 30s
 	// and turned a run that had already passed on the same bundle red. A guard
 	// test whose setup is marginal reports the environment, not the guard.
-	await page.goto(`${APP_BASE}/store`, { waitUntil: 'domcontentloaded' })
-	const holder = page.locator('[data-testid="launchpad-page-menu"]')
-	await expect(holder).toBeVisible({ timeout: 60_000 })
-	await holder.locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	await page.goto(`${APP_BASE}/`, { waitUntil: 'domcontentloaded' })
+	const more = page.locator('[data-testid="launchpad-more-menu"]')
+	await expect(more).toBeVisible({ timeout: 60_000 })
+	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await openSettingsGroup(page)
 	await expect(
 		page.locator(`[data-testid="launchpad-more-menu-item-${UNGATED_ENTRY_ID}"]`),

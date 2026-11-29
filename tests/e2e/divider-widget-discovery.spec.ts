@@ -216,13 +216,11 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 				).toHaveCount(0)
 
 				await chooseAndAdd(entry)
-				const dialog = session.page
-					.getByRole('dialog', { name: /add widget/i })
-					.first()
+				const dialog = session.page.getByRole('dialog', { name: /set up widget/i })
 				await expect(dialog.locator('.cn-divider-widget-form')).toBeVisible({
 					timeout: 10_000,
 				})
-				// Add writes the edit-mode draft; Save stores it in one request
+				// Save in the window writes the edit-mode draft; Save stores it in one request
 				// (edit-mode-draft-and-save REQ-EDIT-002), refused if the user may not.
 				const saved = await addAndSaveDraft(session.page, dialog)
 				expect(saved.dashboardId).toBe(account!.dashboardId)

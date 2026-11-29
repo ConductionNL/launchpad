@@ -188,8 +188,8 @@ export function collectPopups(context: BrowserContext): Page[] {
 }
 
 /**
- * Open the Add Widget modal from a named dashboard's own cog menu, with the
- * Link Button type chosen.
+ * Open the "Set up widget" window for a named dashboard, with the Link
+ * Button type picked in the widget picker.
  *
  * @param page the page, on the LaunchPad workspace.
  * @param dashboardName the dashboard row to use.
@@ -199,7 +199,7 @@ export async function openAddLinkForm(page: Page, dashboardName: string): Promis
 	await switchToDashboard(page, dashboardName)
 	await addWidgetFromMore(page)
 	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-link"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({ timeout: 10_000 })
 	return dialog
@@ -216,7 +216,7 @@ export async function openAddLinkForm(page: Page, dashboardName: string): Promis
  *
  * @param page the page, with the placement rendered.
  * @param placementId the placement.
- * @return the Edit Widget dialog.
+ * @return the "Set up widget" dialog.
  */
 export async function openEditForm(page: Page, placementId: number): Promise<Locator> {
 	if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
@@ -225,7 +225,7 @@ export async function openEditForm(page: Page, placementId: number): Promise<Loc
 	await cell(page, placementId).dispatchEvent('contextmenu')
 	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /edit widget/i }).first()
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({ timeout: 10_000 })
 	return dialog

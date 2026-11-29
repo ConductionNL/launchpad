@@ -506,33 +506,49 @@ export async function showWidget(page: Page, placementId: number): Promise<void>
 }
 
 /**
- * Open the Add Widget dialog for the active dashboard through the More menu,
- * the way a person does, and choose the Files type.
+ * Open the "Set up widget" window for the active dashboard through the More
+ * menu, the way a person does, with the Files type picked in the picker.
  *
  * @param page the page, logged in as someone who may edit the dashboard.
  * @return the dialog.
  */
 export async function openAddFilesWidget(page: Page): Promise<Locator> {
-	const dialog = await openAddWidgetDialog(page)
-	await dialog.getByTestId('widget-type-select').selectOption('files')
+	const dialog = await openAddWidgetDialog(page, 'files')
 	await expect(dialog.getByRole('button', { name: /^browse/i })).toBeVisible()
 	return dialog
 }
 
 /**
- * Open the Add Widget dialog for the active dashboard through the More menu.
+ * Open the widget picker ("Add widget") for the active dashboard through the
+ * More menu.
  *
  * @param page the page, logged in as someone who may edit the dashboard.
- * @return the dialog.
+ * @return the picker dialog.
  */
-export async function openAddWidgetDialog(page: Page): Promise<Locator> {
+export async function openWidgetPicker(page: Page): Promise<Locator> {
 	await page.goto('/index.php/apps/launchpad')
 	const more = page.locator('[data-testid="launchpad-more-menu"]')
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	await chooseAndAdd(page.locator('[data-testid="widget-picker-type-files"]'))
-	const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
+	await expect(picker).toBeVisible({ timeout: 10_000 })
+	return picker
+}
+
+/**
+ * Open the "Set up widget" window for the active dashboard through the More
+ * menu, with `type` picked in the widget picker: the window has no type
+ * select (REQ-WDG-010).
+ *
+ * @param page the page, logged in as someone who may edit the dashboard.
+ * @param type the registry key picked in the picker.
+ * @return the dialog.
+ */
+export async function openAddWidgetDialog(page: Page, type = 'files'): Promise<Locator> {
+	const picker = await openWidgetPicker(page)
+	await chooseAndAdd(picker.locator(`[data-testid="widget-picker-type-${type}"]`))
+	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
 }
@@ -541,7 +557,7 @@ export async function openAddWidgetDialog(page: Page): Promise<Locator> {
  * Pick an option of one of the dialog's NcSelect controls.
  *
  * @param page the page.
- * @param dialog the Add Widget dialog.
+ * @param dialog the "Set up widget" dialog.
  * @param label the select's label.
  * @param option the option's label.
  * @return nothing.
@@ -557,12 +573,12 @@ export async function chooseSelectOption(
 }
 
 /**
- * Press Add, wait for the dialog to close, Save the edit-mode draft (since
- * edit-mode-draft-and-save, Add only changes the draft) and read back the
+ * Press Save, wait for the dialog to close, Save the edit-mode draft (since
+ * edit-mode-draft-and-save, the window's Save only changes the draft) and read back the
  * files placement the Save created.
  *
  * @param page the page.
- * @param dialog the Add Widget dialog.
+ * @param dialog the "Set up widget" dialog.
  * @param api a context that may read the dashboard.
  * @param dashboardId the dashboard the dialog adds to.
  * @return the new placement, as the server stores it.
@@ -574,7 +590,7 @@ export async function addAndReadBack(
 	dashboardId: number,
 ): Promise<Record<string, any>> {
 	const before = new Set((await placementsOf(api, dashboardId)).map((p) => Number(p.id)))
-	const add = dialog.getByRole('button', { name: /^add$/i })
+	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add).toBeEnabled({ timeout: 10_000 })
 	await add.click()
 	await expect(dialog).toBeHidden({ timeout: 15_000 })

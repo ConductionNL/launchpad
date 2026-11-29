@@ -23,28 +23,18 @@
 		:userSettingsSections="userSettingsSections"
 		:translate="translateForApp"
 		:requiresApps="[]"
-		:hideMenu="true"
+		:hideMenu="hideMenu"
 		:pageGround="true"
 		appId="launchpad">
 		<!--
 		  runtime-shell REQ-SHELL-012: `pageGround` puts the board grid on the
 		  page ground instead of the white content panel.
-		  runtime-shell REQ-SHELL-009: LaunchPad renders no navigation panel.
-		  Its destinations are in the More menu: on the dashboard view the
-		  workspace's own More menu, on every other page this one.
+		  runtime-shell REQ-SHELL-009 / REQ-SHELL-020: only the dashboard
+		  canvas (and a kiosk view) hides the navigation; it carries its
+		  destinations in the workspace's own More menu. Every other page
+		  renders the standard app navigation from the manifest menu, with
+		  the normal content padding and no floating More.
 		-->
-		<template v-if="showsPageMenu" #header-actions>
-			<!-- Board LpStore: on a page whose header draws an action row, More
-			     is that row's last button; elsewhere it stays at the top end. -->
-			<Teleport :to="pageMenuTarget || 'body'" :disabled="!pageMenuTarget">
-				<div
-					class="launchpad-page-menu"
-					:class="{ 'launchpad-page-menu--in-header': !!pageMenuTarget }"
-					data-testid="launchpad-page-menu">
-					<StartPageMenu />
-				</div>
-			</Teleport>
-		</template>
 		<!--
 			The user settings dialog. Every per-person setting lives here;
 			LaunchPad adds nothing to Nextcloud's personal settings (Ruben,
@@ -67,7 +57,6 @@
 import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncTranslate } from '@nextcloud/l10n'
 import { computed } from 'vue'
-import StartPageMenu from './components/Workspace/StartPageMenu.vue'
 import AnalyticsOptOutSettings from './views/settings/AnalyticsOptOutSettings.vue'
 import DigestSettings from './views/settings/DigestSettings.vue'
 import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
@@ -77,12 +66,13 @@ import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
 import { isKioskMode } from './utils/kioskMode.js'
 import { readCanManageAnnouncements } from './utils/loadInitialState.js'
-import { watchPageMenuTarget } from './utils/pageMenuTarget.js'
 import { permits } from './utils/permissions.js'
 
 /**
- * The routes that are the dashboard view, whose workspace carries its own
- * More menu (REQ-SHELL-009).
+ * The routes that are the dashboard canvas, whose workspace carries its own
+ * More menu and which render no navigation panel (REQ-SHELL-009).
+ *
+ * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 export const DASHBOARD_ROUTES = ['Workspace', 'dashboard-detail']
 
@@ -104,7 +94,7 @@ const PANEL_SECTIONS = ['main', 'footer', 'settings']
  * @param {object} manifest The bundled manifest (with fragments merged).
  * @param {string[]} permissions The permission strings this account holds.
  * @return {object[]} The entries, in panel order.
- * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
+ * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 export function panelEntriesFor(manifest, permissions) {
 	const roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null
@@ -148,7 +138,6 @@ export default {
 		DigestSettings,
 		HiddenWidgetsSettings,
 		ProfileFieldsSettings,
-		StartPageMenu,
 	},
 
 	inject: {
@@ -188,7 +177,7 @@ export default {
 			runtimeManifest: this.runtimeManifest,
 			manifestLoading: this.manifestLoading,
 			cnIconCatalogue: LAZY_ICON_CATALOGUE,
-			// runtime-shell REQ-SHELL-009: what `StartPageMenu` reads. A
+			// runtime-shell REQ-SHELL-009: what the canvas More menus read. A
 			// computed ref, because provide() runs once and the route changes.
 			launchpadChrome: computed(() => this.chromeState),
 			// people-new-colleagues REQ-PPL-014: the people widget form asks
@@ -241,24 +230,6 @@ export default {
 		},
 	},
 
-	/**
-	 * Static component state.
-	 *
-	 * @return {{pageMenuTarget: (Element|null)}} The page menu target.
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	data() {
-		return {
-			/**
-			 * The page header action row the More menu sits in, or null
-			 * when the page draws none (REQ-SHELL-009, board LpStore).
-			 *
-			 * @type {Element|null}
-			 */
-			pageMenuTarget: null,
-		}
-	},
-
 	computed: {
 		/**
 		 * The sections of the user settings dialog, in board LpPersoonlijk's
@@ -273,21 +244,22 @@ export default {
 		},
 
 		/**
-		 * Whether this page carries the app's More menu at its top: every
-		 * page but the dashboard view, whose workspace has its own More menu,
-		 * and a kiosk view (`?kiosk=1`, REQ-KIOSK-001), which has no chrome.
-		 * It is how a member gets from the Store, Reports, Flows or an admin
-		 * page to anywhere else, now that there is no navigation panel.
+		 * Whether `CnAppRoot` hides the navigation panel: on the dashboard
+		 * canvas (`Workspace`, `dashboard-detail`), whose workspace carries
+		 * the destinations in its own More menu as core's Dashboard has no
+		 * navigation either, and in a kiosk view (`?kiosk=1`,
+		 * REQ-KIOSK-001), which has no chrome. Every other page of the app
+		 * renders the standard app navigation (REQ-SHELL-020).
 		 *
-		 * @return {boolean} True to render the More menu on this page.
-		 * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
+		 * @return {boolean} True to hide the navigation on this route.
+		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 		 */
-		showsPageMenu() {
+		hideMenu() {
 			if (isKioskMode()) {
-				return false
+				return true
 			}
-			return !DASHBOARD_ROUTES.includes(this.$route?.name)
+			return DASHBOARD_ROUTES.includes(this.$route?.name)
 		},
 
 		/**
@@ -298,23 +270,24 @@ export default {
 		 * menu that renders these.
 		 *
 		 * @return {object[]} The visible menu entries, sorted by `order`.
-		 * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
+		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 */
 		chromeMenuEntries() {
 			return panelEntriesFor(this.manifest, this.permissions)
 		},
 
 		/**
-		 * The decision `StartPageMenu` renders from (REQ-SHELL-009). The
-		 * panel is never rendered, so the menus always carry its entries.
+		 * The decision the canvas More menus (`DashboardMoreMenu`,
+		 * `StartPageMenu`) render from (REQ-SHELL-009). Where the panel is
+		 * hidden, the menus carry its entries.
 		 *
 		 * @return {{ railSuppressed: boolean, entries: object[], isAdmin: boolean, canManageAnnouncements: boolean, includePersonalSettings: boolean }}
-		 * @spec openspec/specs/runtime-shell/spec.md#req-shell-009
+		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-10
 		 */
 		chromeState() {
 			return {
-				railSuppressed: true,
+				railSuppressed: this.hideMenu,
 				entries: this.chromeMenuEntries,
 				isAdmin: permits('admin', this.permissions),
 				canManageAnnouncements: readCanManageAnnouncements(),
@@ -410,26 +383,17 @@ export default {
 
 	/**
 	 * @spec openspec/specs/people-widget/spec.md
-	 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
 	 */
 	mounted() {
 		window.addEventListener('hashchange', this.openUserSettingsFromHash)
 		this.openUserSettingsFromHash()
-		this.stopPageMenuWatch = watchPageMenuTarget(this.$el instanceof Element ? this.$el : null, (target) => {
-			this.pageMenuTarget = target
-		})
 	},
 
 	/**
 	 * @spec openspec/specs/people-widget/spec.md
-	 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
 	 */
 	beforeUnmount() {
 		window.removeEventListener('hashchange', this.openUserSettingsFromHash)
-		if (this.stopPageMenuWatch) {
-			this.stopPageMenuWatch()
-			this.stopPageMenuWatch = null
-		}
 	},
 
 	methods: {
@@ -476,26 +440,3 @@ export default {
 	},
 }
 </script>
-
-<style>
-/* The More menu on a page other than the dashboard view: at the top end of
-   the content, which keeps the column beside it free so a page's own header
-   actions are never covered. */
-.launchpad-page-menu {
-	position: absolute;
-	top: calc(2 * var(--default-grid-baseline, 4px));
-	inset-inline-end: calc(2 * var(--default-grid-baseline, 4px));
-	z-index: 10;
-}
-
-/* Board LpStore: in the page header's action row More is the last button,
-   after Publish, whatever order the row's own buttons mount in. */
-.launchpad-page-menu--in-header {
-	position: static;
-	order: 99;
-}
-
-#app-content-vue:has(> .launchpad-page-menu) {
-	padding-inline-end: calc(var(--default-clickable-area, 34px) + 4 * var(--default-grid-baseline, 4px));
-}
-</style>

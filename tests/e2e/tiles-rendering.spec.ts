@@ -483,7 +483,7 @@ test('a tile added through "Add widget" → "Custom widget" stores its data in c
 			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 			.click()
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-tile"]'))
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /^add widget$/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// The App or link tile form (app-link-tile-widget REQ-APPTILE-001): a
 		// link with its name and web address. Adding writes to the edit-mode

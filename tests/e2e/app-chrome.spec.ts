@@ -203,9 +203,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// `launchpad-manifest-tier-3` every URL fell back to the dashboard, so
 		// the workspace was on every page. It routes now, and this page is the
 		// report — the workspace being ABSENT is the change working. The
-		// chrome on a page other than the dashboard view is the More menu at
-		// its top (runtime-shell REQ-SHELL-009).
-		await expect(page.locator('[data-testid="launchpad-page-menu"]')).toBeVisible({
+		// chrome on a page other than the dashboard canvas is the standard app
+		// navigation with Reports active (runtime-shell REQ-SHELL-020).
+		await expect(page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-entry-ReportsMenu"]')).toBeVisible({
 			timeout: 30_000,
 		})
 		await expect(
@@ -232,8 +232,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// The page is declarative: openregister hosts the store plane, so this
 		// app ships NO store controller (ADR-080, ADR-114 Decision 4). With no
 		// registry configured it renders the app's own items and makes NO
-		// network call, so this must pass on a plain instance.
-		await expect(page.locator('[data-testid="launchpad-page-menu"]')).toBeVisible({
+		// network call, so this must pass on a plain instance. The page
+		// renders the standard app navigation (runtime-shell REQ-SHELL-020).
+		await expect(page.locator('[data-testid="cn-nav"] [data-testid="cn-nav-entry-StoreMenu"]')).toBeVisible({
 			timeout: 30_000,
 		})
 	})

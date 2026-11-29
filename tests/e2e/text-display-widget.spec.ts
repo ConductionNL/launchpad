@@ -273,14 +273,15 @@ test.describe('text widget — add/edit sub-form (REQ-TXT-004)', () => {
 	test.describe.configure({ timeout: 90_000 })
 
 	// @e2e text-display-widget::form-rejects-empty-text
-	test('empty text: validate() reports "Text is required" and Add stays disabled', async ({
+	test('empty text: validate() reports "Text is required" and Save stays disabled', async ({
 		page,
 	}) => {
 		await gotoLaunchPad(page)
 		const { dialog, form } = await openAddTextForm(page)
 		await expect(textArea(form)).toHaveValue('')
 		const add = dialog.getByTestId('add-widget-save')
-		await expect(add).toHaveText(/add/i)
+		// The create-mode submit reads Save, as in edit mode (REQ-WDG-010).
+		await expect(add).toHaveText(/^\s*save\s*$/i)
 		await expect(add).toBeDisabled({ timeout: 5_000 })
 		// The modal surfaces validate()'s first error as the button's title.
 		await expect(add).toHaveAttribute('title', 'Text is required')

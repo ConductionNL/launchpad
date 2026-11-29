@@ -71,7 +71,7 @@ async function openAddFlow(page: Page): Promise<Locator> {
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
 	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-	const picker = page.getByRole('dialog', { name: /add widget/i }).first()
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
 	await picker.getByTestId('widget-picker-type-tile').click()
 	await picker.getByTestId('widget-picker-add').click()

@@ -1,0 +1,7 @@
+# Tasks: widget-config-dialog-board
+
+- [x] nextcloud-vue `CnAddWidgetModal`: kicker prop, title "Set up widget: {type}" in both modes, type select only when no type is given and the host allows it, one Appearance section (shared controls merged, no duplicates where the form owns them), two-column section grid from 720 px, footer Cancel / Save; jest for each (own PR in nextcloud-vue, linked here: nextcloud-vue#2471, merged)
+- [x] nextcloud-vue translations: the new strings in en and nl (and every shipped locale) (nextcloud-vue#2471)
+- [x] launchpad: raise `@conduction/nextcloud-vue`, pass the dashboard name as kicker from `Views.vue`, never show the type select; unit tests (`src/views/__tests__`) (`Views.widgetConfigBoard.spec.js`; livetile `ownsBackground`/`ownsIcon`, `widgetRegistry.sharedNames.spec.js`)
+- [x] launchpad e2e: specs that choose a type in the modal pick it in the widget picker instead; the configure window shows the type in its title and no type select, in create and edit mode (57 files; live 29 Nov on NC 34 + MariaDB, php -S :8095, 1 worker: 374 passed / 24 skipped, the 2 reds environmental and green on re-run with upload 200M / alone, resource-uploads 38/38)
+- [x] Live check against board LpWidgetInstellen (compdiff, Live gegevens, Afbeelding and Agenda states) and record the result in the PR (launchpad#2568: window 640 at x400, title x424 20/700, body 592, section titles 16/700 as drawn; the type forms' own field layout is out of scope; fixes in nextcloud-vue#2474)

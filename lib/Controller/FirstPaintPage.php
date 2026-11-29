@@ -53,6 +53,16 @@ class FirstPaintPage {
 		."t&&Date.now()-t<2592e6&&document.currentScript.previousElementSibling.remove()}catch(e){}";
 
 	/**
+	 * The first path segments of the app's pages that are not the dashboard
+	 * canvas (src/manifest.json routes `/store`, `/reports`, `/flows`,
+	 * `/features-roadmap`, `/settings/integrations` and the pages below
+	 * them). They render the app navigation, which the shell has no slot
+	 * for, so the shell paints nothing on them (first-paint-shell
+	 * REQ-FPS-003: no layout shift).
+	 */
+	public const APP_PAGE_SEGMENTS = ['store', 'reports', 'flows', 'features-roadmap', 'settings'];
+
+	/**
 	 * The widget types that read through another app, and that app, as
 	 * `requiresApp` in src/constants/widgetRegistry.js: the mounted page
 	 * leaves them out for a viewer without the app (`offeredForViewer`), so
@@ -75,15 +85,20 @@ class FirstPaintPage {
 	 *
 	 * @param array<string, mixed> $page    The page values (see model()).
 	 * @param array<string, mixed> $context `user` (IUser or null), `reloadUrl`, `kiosk` (opened with `kiosk=1`), `customCss` (the cleaned global
-	 *                                      custom CSS) and `resourceUrl` (the resource route with the file name
-	 *                                      left out, ending in `/`).
+	 *                                      custom CSS), `resourceUrl` (the resource route with the file name
+	 *                                      left out, ending in `/`) and `deepLink` (the path below the app, '' for `/`).
 	 *
 	 * @return array{firstPaint: array<string, mixed>|null, reloadUrl: string, customCss: string}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
 	 */
 	public static function params(array $page, array $context): array {
-		$model = self::model(page: $page, reader: ['user' => $context['user'] ?? null, 'timezone' => $page['timezone'] ?? '']);
+		$model = null;
+		if (self::isAppPage(deepLink: (string) ($context['deepLink'] ?? '')) === false) {
+			$model = self::model(page: $page, reader: ['user' => $context['user'] ?? null, 'timezone' => $page['timezone'] ?? '']);
+		}
+
 		if ($model !== null) {
 			$model['look']    = (new FirstPaintLook())->style(dashboard: $model['dashboard'], resourceUrl: (string) ($context['resourceUrl'] ?? ''));
 			$model['notices'] = (new FirstPaintNotices())->shown(reads: (array) ($page['apiReads'] ?? []), now: time());
@@ -98,6 +113,22 @@ class FirstPaintPage {
 			'customCss'  => self::styleText(css: (string) ($context['customCss'] ?? '')),
 		];
 	}//end params()
+
+	/**
+	 * Whether a path below the app is one of its pages other than the
+	 * dashboard canvas, which the shell does not paint.
+	 *
+	 * @param string $deepLink The path below `/apps/launchpad/`, '' for the app root.
+	 *
+	 * @return bool True for `/store`, `/reports`, `/flows`, `/features-roadmap`, `/settings/...` and below.
+	 *
+	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
+	 */
+	public static function isAppPage(string $deepLink): bool {
+		$segment = explode('/', trim($deepLink, '/'))[0];
+
+		return in_array(needle: $segment, haystack: self::APP_PAGE_SEGMENTS, strict: true);
+	}//end isAppPage()
 
 	/**
 	 * CSS as the text of a `<style>` element: the sanitiser keeps `<` out of

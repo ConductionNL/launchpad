@@ -6,7 +6,7 @@
 		"shape": "block"
 	},
 	"app-tile": {
-		"shape": "tiles"
+		"shape": "block"
 	},
 	"app-tiles": {
 		"shape": "tiles"
@@ -261,7 +261,7 @@
 		"shape": "lines"
 	},
 	"tile": {
-		"shape": "tiles"
+		"shape": "block"
 	},
 	"timeline": {
 		"shape": "rows"

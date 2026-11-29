@@ -21,7 +21,7 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 vi.mock('../../../../services/announcementsApi.js', () => ({ announcementsApi: api }))
-vi.mock('../../../../modals/AnnouncementEditorModal.vue', () => ({ default: { name: 'AnnouncementEditorModal', render: () => null } }))
+vi.mock('../../../../dialogs/AnnouncementDialog.vue', () => ({ default: { name: 'AnnouncementDialog', render: () => null } }))
 
 const { default: AnnouncementsTab, announcementStatus, announcementsFragment, filterAnnouncements } = await import('../AnnouncementsTab.vue')
 

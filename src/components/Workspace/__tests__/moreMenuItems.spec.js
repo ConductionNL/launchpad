@@ -291,8 +291,13 @@ describe('dashboardActionItems', () => {
 		expect(items.slice(0, -1).some((i) => i.destructive)).toBe(false)
 	})
 
-	it('offers a viewer who may not edit, share or copy only the link, Download and the default', () => {
-		expect(ids({ dashboard, emit: vi.fn() })).toEqual(['copy-link', 'download', 'set-default'])
+	it('offers a viewer who may not edit, share or copy only the link and Download (REQ-SHELL-021)', () => {
+		expect(ids({ dashboard, emit: vi.fn() })).toEqual(['copy-link', 'download'])
+	})
+
+	it('lists only Copy link, Duplicate and Download on a dashboard the person cannot change, whatever else they may (REQ-SHELL-021)', () => {
+		expect(ids({ ...all, canEdit: false })).toEqual(['copy-link', 'duplicate', 'download'])
+		expect(ids({ ...all, canEdit: false, canDuplicate: false })).toEqual(['copy-link', 'download'])
 	})
 
 	it('keeps Edit and Add widget behind canEdit, Share behind canShare, Delete behind ownership', () => {
@@ -323,6 +328,51 @@ describe('dashboardActionItems', () => {
 		expect(emit.mock.calls.map(([event]) => event)).toEqual([
 			'toggleEdit', 'addWidget', 'share', 'copyLink', 'duplicate', 'download', 'setDefault', 'delete',
 		])
+	})
+})
+
+describe('readOnlyReason', () => {
+	const cases = [
+		// [canEdit, source, permissionLevel, screenView, reason]
+		[true, 'user', 'full', false, null],
+		[true, 'group', 'full', false, null],
+		[true, 'default', 'full', false, null],
+		[true, 'shared', 'full', false, null],
+		[true, 'shared', 'add_only', false, null],
+		[true, 'group', 'full', true, null],
+		[false, 'user', 'view_only', false, null],
+		[false, 'group', 'view_only', false, 'group'],
+		[false, 'default', 'view_only', false, 'pinned'],
+		[false, 'shared', 'view_only', false, 'shared'],
+		[false, 'shared', undefined, false, 'shared'],
+		[false, 'shared', 'full', false, null],
+		[false, 'group', 'view_only', true, 'screen'],
+		[false, 'shared', 'view_only', true, 'screen'],
+		[false, 'default', 'view_only', true, 'screen'],
+		[false, 'user', 'view_only', true, 'screen'],
+	]
+
+	it.each(cases)('canEdit %s, source %s, level %s, screen %s gives %s', async (canEdit, source, permissionLevel, screenView, reason) => {
+		const { readOnlyReason } = await import('../moreMenuItems.js')
+		expect(readOnlyReason({ canEdit, source, permissionLevel, screenView })).toBe(reason)
+	})
+
+	it('gives an administrator, who may edit every dashboard, no reason', async () => {
+		const { readOnlyReason } = await import('../moreMenuItems.js')
+		for (const source of ['user', 'group', 'default', 'shared']) {
+			expect(readOnlyReason({ canEdit: true, source, permissionLevel: 'full' })).toBeNull()
+		}
+	})
+})
+
+describe('readOnlyNotice', () => {
+	it('names each reason with the board\'s text, and nothing without one', async () => {
+		const { readOnlyNotice } = await import('../moreMenuItems.js')
+		expect(readOnlyNotice('screen')).toBe('This dashboard is in screen view and can only be viewed.')
+		expect(readOnlyNotice('shared')).toBe('This dashboard was shared with you to view.')
+		expect(readOnlyNotice('pinned')).toBe('Your administrator has pinned this dashboard.')
+		expect(readOnlyNotice('group')).toBe('This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		expect(readOnlyNotice(null)).toBe('')
 	})
 })
 

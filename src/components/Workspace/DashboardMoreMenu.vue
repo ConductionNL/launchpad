@@ -12,6 +12,7 @@
 		:dashboards="dashboards"
 		:settings="settings"
 		:actions="actions"
+		:notice="readOnlyNotice"
 		class="launchpad-more-menu"
 		data-testid="launchpad-more-menu"
 		@open="foldDashboards">
@@ -36,6 +37,8 @@ import {
 	dashboardActionItems,
 	dashboardItems,
 	readChrome,
+	readOnlyNotice,
+	readOnlyReason,
 	settingsMenuItems,
 	startPageSections,
 } from './moreMenuItems.js'
@@ -137,6 +140,21 @@ export default {
 			default: false,
 		},
 
+		/**
+		 * The reader's level on the active dashboard: `full`, `add_only` or
+		 * `view_only` (REQ-SHELL-021 reads a view-only share from it).
+		 */
+		permissionLevel: {
+			type: String,
+			default: 'full',
+		},
+
+		/** Whether the page is the screen view (`?kiosk=1`). */
+		screenView: {
+			type: Boolean,
+			default: false,
+		},
+
 		/** Whether the dashboard is being edited. */
 		isEditMode: {
 			type: Boolean,
@@ -201,6 +219,28 @@ export default {
 		},
 
 		/**
+		 * Why the person cannot change the open dashboard, as the notice
+		 * text; '' when they can. A dashboard listed as shared with the
+		 * person counts as shared whatever section it came in.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+		 */
+		readOnlyNotice() {
+			if (!this.dashboard) {
+				return ''
+			}
+			const id = this.dashboard.id
+			const shared = this.sharedDashboards.some((d) => d?.id === id)
+			return readOnlyNotice(readOnlyReason({
+				canEdit: this.canEdit,
+				source: shared ? 'shared' : this.source,
+				permissionLevel: this.permissionLevel,
+				screenView: this.screenView,
+			}))
+		},
+
+		/**
 		 * The This dashboard group, Download included; Delete stays last.
 		 * Read receipts are not offered here: they are read on the
 		 * Announcements tab of the admin settings page (REQ-ACK-008).
@@ -209,6 +249,7 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-5
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/dashboard-acknowledgements/spec.md#requirement-an-editor-can-see-who-has-confirmed-req-ack-008
+		 * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
 		 */
 		actions() {
 			return dashboardActionItems({

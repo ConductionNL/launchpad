@@ -30,7 +30,7 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 vi.mock('../LaunchpadMoreMenu.vue', () => ({
 	default: {
 		name: 'LaunchpadMoreMenu',
-		props: ['dashboards', 'settings', 'actions'],
+		props: ['dashboards', 'settings', 'actions', 'notice'],
 		emits: ['open'],
 		template: '<div class="menu-stub" />',
 	},
@@ -210,7 +210,52 @@ describe('DashboardMoreMenu', () => {
 			canShare: false,
 			canDuplicate: false,
 		})
-		expect(ids('actions')).toEqual(['copy-link', 'download', 'set-default'])
+		expect(ids('actions')).toEqual(['copy-link', 'download'])
+	})
+
+	it('says why a group dashboard cannot be changed and lists only the three actions (REQ-SHELL-021)', () => {
+		const { ids, menu } = mountMenu({
+			dashboard: { ...TEAM, isOwner: false },
+			source: 'group',
+			canEdit: false,
+			canShare: false,
+			canDuplicate: true,
+			permissionLevel: 'view_only',
+			sharedDashboards: [],
+		})
+		expect(menu.props('notice')).toBe('This is a group dashboard. Only the group\'s managers can change it. Make a copy to create your own version.')
+		expect(ids('actions')).toEqual(['copy-link', 'duplicate', 'download'])
+	})
+
+	it('names a dashboard listed as shared with the person as shared to view (REQ-SHELL-021)', () => {
+		const shared = { ...TEAM, isOwner: false }
+		const { menu } = mountMenu({
+			dashboard: shared,
+			source: 'group',
+			sharedDashboards: [shared],
+			canEdit: false,
+			permissionLevel: 'view_only',
+		})
+		expect(menu.props('notice')).toBe('This dashboard was shared with you to view.')
+	})
+
+	it('names the dashboard the administrator provides as pinned (REQ-SHELL-021)', () => {
+		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'default', sharedDashboards: [], canEdit: false, permissionLevel: 'view_only' })
+		expect(menu.props('notice')).toBe('Your administrator has pinned this dashboard.')
+	})
+
+	it('shows the owner no notice and the full list (REQ-SHELL-021)', () => {
+		const { menu } = mountMenu()
+		expect(menu.props('notice')).toBe('')
+		expect(menu.props('actions').length).toBeGreaterThan(3)
+	})
+
+	it('opening the menu sends no request for the reason (REQ-SHELL-021)', async () => {
+		axiosMock.get.mockClear()
+		const { menu } = mountMenu({ dashboard: { ...TEAM, isOwner: false }, source: 'group', canEdit: false, permissionLevel: 'view_only' })
+		menu.vm.$emit('open')
+		await flushPromises()
+		expect(axiosMock.get).not.toHaveBeenCalled()
 	})
 
 	it('never offers Versions, Settings, Schedule, Unpublish or Create embed token', () => {

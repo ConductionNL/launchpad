@@ -154,10 +154,10 @@ test('the tile editor has name, icon, colour, tile type and address fields and s
 		await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(CLASS)
 		await expect(editor.getByText('Icon', { exact: true }).first()).toBeVisible()
 		await expect(editor.getByRole('button', { name: 'Choose an icon' })).toBeVisible()
-		await expect(editor.getByRole('button', { name: 'Pick background color' })).toBeVisible()
 		// The App or link tile form (app-link-tile-widget, board LpTegelBewerken):
-		// the text colour is a swatch group, and the choice of what the tile
-		// opens replaced the Tile type radios.
+		// the tile colour (REQ-ICT-004) and the text colour are swatch groups,
+		// and the choice of what the tile opens replaced the Tile type radios.
+		await expect(editor.getByRole('radiogroup', { name: 'Tile colour' })).toBeVisible()
 		await expect(editor.getByRole('radiogroup', { name: 'Text colour' })).toBeVisible()
 		await expect(editor.getByRole('radiogroup', { name: 'What does the tile open?' })).toBeVisible()
 		await expect(editor.getByRole('textbox', { name: 'Web address' })).toBeVisible()

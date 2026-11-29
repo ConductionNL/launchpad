@@ -67,7 +67,9 @@ const STAMP = `${Date.now()}`
 const DASHBOARD = `My workspace ${STAMP}`
 const EMPLOYEE = `e2e-employee-${STAMP}`
 const CASE_SYSTEM = 'Case system'
-const KINDS = ['All', 'Content', 'Tiles and links', 'People', 'Data and charts', 'From other apps', 'Office']
+// REQ-OFT-001 (#2580, review item 34): no Office kind; an office tile is an
+// App or link tile.
+const KINDS = ['All', 'Content', 'Tiles and links', 'People', 'Data and charts', 'From other apps']
 // add-widget-dialog-with-miniatures REQ-WDG-040: two card sections; apps are
 // picked in the App or link tile's form (app-link-tile-widget REQ-APPTILE-001).
 const SECTIONS = ['Widgets from Launchpad', 'From other Nextcloud apps']

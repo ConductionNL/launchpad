@@ -121,6 +121,14 @@ for (const rule of webpackConfig.module.rules) {
 		: loader))
 }
 
+// splitpanes' drag rule makes every element a `:has()` subject; the loader
+// puts it on `html` (scripts/webpack/scope-splitpanes-drag.cjs).
+webpackConfig.module.rules.push({
+	test: /splitpanes[\\/]dist[\\/]splitpanes\.css$/,
+	enforce: 'pre',
+	use: [path.resolve(__dirname, 'scripts/webpack/scope-splitpanes-drag.cjs')],
+})
+
 // nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which the
 // workspace page links (PageController::stylesFor) instead of launchpad-main
 // inserting it as text: a linked sheet stays parsed between page loads. The

@@ -1091,12 +1091,14 @@ export default {
 				allowMultiDash: this.settings.allowMultipleDashboards,
 				filterTelemetryEnabled:
 					this.settings.filterTelemetryEnabled === true,
+
 				defaultGridCols: this.settings.defaultGridColumns,
 				// dashboard-quota-limits REQ-QUOTA-001 — sent as integers;
 				// the server clamps into [0, 10000].
 				maxDashboardsPerUser: this.clampQuota(
 					this.settings.maxDashboardsPerUser,
 				),
+
 				maxWidgetsPerDashboard: this.clampQuota(
 					this.settings.maxWidgetsPerDashboard,
 				),

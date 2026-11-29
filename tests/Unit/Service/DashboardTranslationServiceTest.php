@@ -216,7 +216,27 @@ class DashboardTranslationServiceTest extends TestCase {
 		$this->service->createVariant(
 			dashboardUuid: 'uuid-x',
 			languageCode: 'de',
+			content: ['copyFromLanguage' => 'primary'],
 		);
+	}
+
+	/**
+	 * REQ-DASH-040: a new language without copyFrom starts empty.
+	 *
+	 * @return void
+	 */
+	public function testCreateVariantStartsEmpty(): void {
+		$this->translationMapper->method('findByDashboardUuidAndLanguage')->willReturn(null);
+		$this->translationMapper
+			->expects($this->once())
+			->method('insert')
+			->willReturnCallback(function (DashboardTranslation $t) {
+				$this->assertNull($t->getName());
+				$this->assertNull($t->getDescription());
+				return $t;
+			});
+
+		$this->service->createVariant(dashboardUuid: 'uuid-x', languageCode: 'de');
 	}
 
 	public function testDeleteVariantRejectsLast(): void {

@@ -325,7 +325,7 @@ class DashboardTranslationService {
 
 	/**
 	 * Fill a new variant's name, description and widget tree: each given
-	 * value, else the seed's (the primary or the `copyFromLanguage` variant).
+	 * value, else the seed's (the `copyFromLanguage` variant, none without it).
 	 *
 	 * @param DashboardTranslation $translation The new variant.
 	 * @param array<string, mixed> $content     The given content and `copyFromLanguage`.
@@ -630,8 +630,8 @@ class DashboardTranslationService {
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
 	 * @param string|null $copyFromLanguage The optional source language;
-	 *                                      `null` or `'primary'` ⇒ use
-	 *                                      the primary variant.
+	 *                                      `'primary'` ⇒ the primary
+	 *                                      variant, `null` ⇒ no seed.
 	 *
 	 * @return DashboardTranslation|null The seed variant, or null when
 	 *                                   no candidate exists.
@@ -640,10 +640,13 @@ class DashboardTranslationService {
 		string $dashboardUuid,
 		string|null $copyFromLanguage,
 	): DashboardTranslation|null {
-		if ($copyFromLanguage === null
-			|| $copyFromLanguage === ''
-			|| strtolower($copyFromLanguage) === 'primary'
-		) {
+		// A new language starts empty unless it names a language to copy its
+		// name and description from (REQ-DASH-040, REQ-WTL-006).
+		if ($copyFromLanguage === null || $copyFromLanguage === '') {
+			return null;
+		}
+
+		if (strtolower($copyFromLanguage) === 'primary') {
 			return $this->translationMapper->findPrimaryByDashboardUuid(
 				dashboardUuid: $dashboardUuid
 			);

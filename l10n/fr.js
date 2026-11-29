@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{count} of {total}" : "{count} sur {total}",
+    "Your changes are not saved yet." : "Vos modifications ne sont pas encore enregistrées.",
+    "Discard" : "Abandonner",
     "Embed tokens" : "Jetons d’intégration",
     "Security" : "Sécurité",
     "seconds" : "secondes",

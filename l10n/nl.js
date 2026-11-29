@@ -1,6 +1,8 @@
 OC.L10N.register(
     "launchpad",
     {
+    "{count} of {total}" : "{count} van {total}",
+    "Your changes are not saved yet." : "Je wijzigingen zijn nog niet opgeslagen.",
     "Security" : "Beveiliging",
     "seconds" : "seconden",
     "Drag a row by the handle, or focus a row and use Alt with the up or down arrow. The Up and Down buttons do the same." : "Sleep een rij aan het handvat, of zet de focus op een rij en gebruik Alt met de pijl omhoog of omlaag. De knoppen Omhoog en Omlaag doen hetzelfde.",

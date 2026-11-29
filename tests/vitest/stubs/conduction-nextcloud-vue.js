@@ -293,6 +293,13 @@ export const CnObjectListWidget = stub('CnObjectListWidget')
 export const CnObjectListWidgetForm = stub('CnObjectListWidgetForm')
 export const CnChartWidget = stub('CnChartWidget')
 export const CnChartWidgetForm = stub('CnChartWidgetForm')
+// Declares its props, so a host's hand-over can be asserted (StatsBlockHost
+// without a data source, review item 30).
+export const CnStatsBlock = {
+	name: 'CnStatsBlock',
+	props: ['title', 'count', 'breakdown', 'countLabel', 'variant', 'showZeroCount', 'horizontal'],
+	render: () => h('div'),
+}
 export const CnStatsBlockWidget = stub('CnStatsBlockWidget')
 export const CnStatsBlockWidgetForm = stub('CnStatsBlockWidgetForm')
 export const CnMapWidget = stub('CnMapWidget')
@@ -547,6 +554,7 @@ export default {
 	CnObjectListWidgetForm,
 	CnChartWidget,
 	CnChartWidgetForm,
+	CnStatsBlock,
 	CnStatsBlockWidget,
 	CnStatsBlockWidgetForm,
 	dashboardWidgetRegistry,

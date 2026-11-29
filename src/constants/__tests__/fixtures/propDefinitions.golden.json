@@ -1681,6 +1681,12 @@
 		"validator": false,
 		"default": null
 	},
+	"../../components/Workspace/DashboardLanguageHeading.vue | titleInGrid": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Workspace/DashboardMoreMenu.vue | dashboard": {
 		"type": "Object",
 		"required": false,
@@ -1811,6 +1817,12 @@
 		"default": false
 	},
 	"../../components/Workspace/DashboardPageHeader.vue | period": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "month"
+	},
+	"../../components/Workspace/DashboardPeriodControl.vue | period": {
 		"type": "String",
 		"required": false,
 		"validator": false,

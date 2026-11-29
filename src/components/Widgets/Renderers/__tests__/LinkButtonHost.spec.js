@@ -14,6 +14,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnLinkButtonWidget: { name: 'CnLinkButtonWidget', render: () => null },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open', 'noClose'],
+		emits: ['update:open', 'closing'],
+		template: '<div role="dialog" :aria-label="name"><slot /><div class="actions"><slot name="actions" /></div></div>',
+	},
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'variant'],
+		emits: ['click'],
+		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 }))
 
 vi.mock('@nextcloud/l10n', () => ({

@@ -1,0 +1,26 @@
+# Tasks: admin-sections-one-pattern
+
+Spec only. The build is one change per tab after this one merges, in the order of the tab strip; the Kiosk tab is
+built under `kiosk-playlist-transitions`, the Organisation menu removal under `menu-widget`.
+
+- [ ] 1. Admin shell (REQ-ADM-036, REQ-ADM-038, REQ-ADM-032): twelve tabs without Organisation menu; every tab renders
+      inside its `tabpanel`; fragments named after the tabs with the old ones redirecting; `#org-navigation` opens
+      General with the line that names the dashboard the menu went to; the admin head takes `showEdit=false` for admin
+      settings in nextcloud-vue and no `cn_edit` link remains on any Conduction admin settings page. Verify: Vitest on
+      the tab list and fragment mapping; Playwright opens every fragment and asserts the tab, the `tabpanel` and the
+      absence of the buildiq control.
+- [ ] 2. One pattern, General and Announcements (REQ-ADM-037, REQ-ANN-006): Announcements as the two tables of
+      `LpAankondiging` and `AnnouncementDialog.vue` in `src/dialogs/` with the preview, the footer and the fragment;
+      General's cards unchanged. Verify: Vitest on the dialog (open from Edit and New, primary label per state,
+      discard prompt); Playwright edits an announcement without the list changing.
+- [ ] 3. One pattern, Templates, Roles and permissions, Sharing (REQ-ADM-037): cards with h2, tables with a filter
+      where the board draws one, Save per card (Sharing's top block stops autosaving), names instead of ids in the
+      Roles matrix and the template targets. Verify: Playwright per tab against the board's card titles.
+- [ ] 4. One pattern, Versions and analytics, Controls (REQ-ADM-037): cards per block, switches for the two
+      booleans, Save per card, dates localised. Verify: Playwright.
+- [ ] 5. One pattern, Demo data, Group dashboards, Detail fields, Profile fields (REQ-ADM-037): the showcase table,
+      the filtered group table with names, the two field tables with their add form and the edit dialog. Verify:
+      Vitest on the field dialog prefill; Playwright per tab.
+- [ ] 6. Translations of every string of the twelve boards and the dialog (en, nl, every shipped locale).
+- [ ] 7. Pixel pass of every tab against its board, then archive and sync the deltas into
+      `openspec/specs/admin-settings/spec.md` and `openspec/specs/announcements/spec.md`.

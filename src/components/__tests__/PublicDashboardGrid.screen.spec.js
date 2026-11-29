@@ -7,7 +7,7 @@
  * sign-in state (dashboard-kiosk-mode REQ-KIOSK-001, REQ-KIOSK-009, board
  * LpKiosk).
  *
- * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
+ * @spec openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-009-a-widget-that-needs-a-login-shows-its-sign-in-state-on-a-screen
  */
 
 import { mount } from '@vue/test-utils'

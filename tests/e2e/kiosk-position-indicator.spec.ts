@@ -10,7 +10,7 @@
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
  *
- * @e2e openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md
+ * @e2e openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

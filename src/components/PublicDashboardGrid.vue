@@ -363,7 +363,7 @@ export default {
 		 * @param {object} item The display item.
 		 * @return {object} The cell's grid style.
 		 * @spec openspec/specs/dashboard-public-share/spec.md
-		 * @spec openspec/changes/kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
+		 * @spec openspec/changes/archive/2026-11-29-kiosk-looks-like-the-dashboard/specs/dashboard-kiosk-mode/spec.md#requirement-req-kiosk-001-chrome-less-kiosk-render-flag
 		 */
 		cellStyle(item) {
 			const width = Math.min(item.gridWidth, 12)

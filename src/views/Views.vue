@@ -3687,7 +3687,8 @@ export default {
 			this.widgetDrag = null
 			this.pickerTray = false
 			if (card !== null) {
-				this.$refs.widgetPicker?.placeAt(card, spot)
+				// REQ-WDG-051: after a drop the window is back, ready for the next card.
+				this.$refs.widgetPicker?.placeAt(card, spot, true)
 			}
 		},
 

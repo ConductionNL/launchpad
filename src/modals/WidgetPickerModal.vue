@@ -555,7 +555,10 @@ export default {
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
 		 */
 		trayCards() {
-			return this.visibleSections.flatMap((section) => section.cards).slice(0, 8)
+			const all = this.visibleSections.flatMap((section) => section.cards)
+			const at = Math.max(0, all.findIndex((card) => card.key === this.dragKey))
+			const from = Math.max(0, Math.min(at - 3, all.length - 8))
+			return all.slice(from, from + 8)
 		},
 
 		/**
@@ -782,17 +785,21 @@ export default {
 		 * Place a card at a spot: the host takes the spot for the add that
 		 * follows (REQ-WDG-051 drop, REQ-WDG-052 Add at…).
 		 *
+		 * After a drop the window comes back (REQ-WDG-051) instead of closing
+		 * as it does after Add widget; a type with a set-up form opens it.
+		 *
 		 * @param {object} card The card.
 		 * @param {{x: number, y: number, w: number, h: number, makeRoom: (boolean|string)}} spot Where it goes.
+		 * @param {boolean} [keepOpen] Keep the window open after placing (a drop).
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
 		 */
-		placeAt(card, spot) {
+		placeAt(card, spot, keepOpen = false) {
 			this.dragCard = null
 			if (!placeableCard(card)) {
 				return
 			}
 			this.$emit('spot', spot)
-			this.place(card)
+			this.place(card, keepOpen)
 		},
 
 		/**
@@ -877,12 +884,13 @@ export default {
 		 * the form or closes it itself.
 		 *
 		 * @param {object|null} card The card.
+		 * @param {boolean} [keepOpen] Keep the window open (after a drop, REQ-WDG-051).
 		 * @return {void}
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
 		 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
 		 */
-		place(card) {
+		place(card, keepOpen = false) {
 			if (!card || card.disabled) {
 				return
 			}
@@ -901,7 +909,7 @@ export default {
 				this.$emit(event, arg)
 			}
 			this.chosenKey = ''
-			if (event === 'add' || event === 'addApp' || event === 'addCatalogueApp') {
+			if (!keepOpen && (event === 'add' || event === 'addApp' || event === 'addCatalogueApp')) {
 				this.$emit('close')
 			}
 		},

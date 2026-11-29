@@ -125,7 +125,7 @@ background:var(--color-background-hover)}
 .lp-fp__h{display:flex;flex-direction:column;gap:14px;padding:16px 8px 8px}
 .lp-fp__r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}
 .lp-fp__t{flex:1 1 320px;min-width:0;margin:0;font-size:28px;font-weight:700;line-height:1.2}
-.lp-fp__a{display:flex;flex:none;align-items:center;gap:10px;white-space:nowrap}
+.lp-fp__a{display:flex;flex:none;align-items:center;gap:10px;margin-inline-start:auto;white-space:nowrap}
 .lp-fp__b{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;
 border:2px solid var(--color-border-dark);border-radius:var(--border-radius-element);font-weight:700}
 .lp-fp__s{margin:0;font-size:13px;color:var(--color-text-maxcontrast)}
@@ -154,6 +154,8 @@ border:1px solid var(--sc-work-field,var(--color-border-dark));border-radius:12p
 .lp-fp__f--ground .lp-fp__d{display:flex;flex-direction:row;justify-content:space-between;gap:12px 24px;padding:8px 8px 0}
 .lp-fp__f--ground h1{margin:0 0 6px;font-size:28px;font-weight:700;line-height:1.2}
 .lp-fp__tx{margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
+.lp-fp__f--tt .lp-fp__d{justify-content:center;gap:4px;padding:0 8px;overflow:hidden}.lp-fp__f--tt h1{margin:0;font-size:28px;line-height:1.15}
+.lp-fp__f--tt .lp-fp__d>*{white-space:nowrap}
 .lp-fp__pr{overflow:hidden;font-size:14px;line-height:1.5;color:var(--color-main-text)}.lp-fp__pr p,.lp-fp__pr ul{margin:4px 0}
 .lp-fp__pr ul{padding-left:21px;list-style:disc}
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
@@ -236,6 +238,13 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 				</p>
 				<?php endif; ?>
 			</header>
+		<?php elseif ($header['mode'] === 'title') :
+			// REQ-TTL-007: the title is a widget in the grid; the row above it
+			// holds the page's actions only, as DashboardPageHeader at mount.
+			?>
+			<header class="lp-fp__h">
+				<div class="lp-fp__r"><?php $actions(); ?></div>
+			</header>
 		<?php endif; ?>
 		<?php if (($fp['installOffer'] ?? false) === true) :
 			// The phone's offer to install (InstallBanner, REQ-PLB-009) in its
@@ -280,9 +289,14 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 				}
 
 				$ground  = $header['mode'] === 'greeting' && $frame['id'] === $header['groundId'];
+				$title   = $header['mode'] === 'title' && $frame['id'] === $header['groundId'];
 				$classes = 'lp-fp__f lp-fp__f--'.$frame['kind'];
 				if ($ground === true) {
 					$classes .= ' lp-fp__f--ground';
+				}
+
+				if ($title === true) {
+					$classes .= ' lp-fp__f--tt';
 				}
 
 				if (($frame['tile'] ?? false) === true) {
@@ -308,7 +322,19 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 				?>
 				<div class="<?php p($classes); ?>" data-placement-id="<?php p($frame['id']); ?>" style="<?php p($style); ?>">
 					<div class="lp-fp__d">
-					<?php if ($ground === true) : ?>
+					<?php if ($title === true) :
+						// REQ-TTL-001, REQ-TTL-005: the title widget as text, the
+						// dashboard's name as the page's h1 and its subline.
+						$subline = FirstPaintMeta::titleSubline(
+							header: $header,
+							lines: ['greeting' => FirstPaintGreeting::line(l: $l, input: $greeting), 'kind' => $kind, 'rest' => $rest]
+						);
+						?>
+						<h1><?php p($header['title']); ?></h1>
+						<?php if ($subline !== '') : ?>
+							<p class="lp-fp__tx"><?php p($subline); ?></p>
+						<?php endif; ?>
+					<?php elseif ($ground === true) : ?>
 						<div>
 							<h1><?php p($header['title']); ?></h1>
 							<p class="lp-fp__tx"><?php p(FirstPaintGreeting::line(l: $l, input: $greeting)); ?></p>

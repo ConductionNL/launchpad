@@ -191,6 +191,20 @@ class WorkspaceApiReadsTest extends TestCase {
 	}//end testNothingIsReadForAnAnonymousPage()
 
 	/**
+	 * An app page (Marketplace, Reports, Flows) draws no shell and mounts no
+	 * dashboard: nothing is read; a dashboard's address still reads.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsReadForAnAppPage(): void {
+		$opening = ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => []];
+		$this->assertNull(actual: $this->reads()->firstLoad(userId: 'pieter', opening: $opening + ['appPage' => true]));
+		$this->assertSame(expected: [], actual: $this->built);
+
+		$this->assertNotNull(actual: $this->reads()->firstLoad(userId: 'pieter', opening: $opening + ['appPage' => false]));
+	}//end testNothingIsReadForAnAppPage()
+
+	/**
 	 * At most MAX_FILES_WIDGETS Files widgets get their first page carried.
 	 *
 	 * @return void

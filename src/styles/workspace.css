@@ -394,6 +394,11 @@
 	.launchpad-widget:has(.lp-section-heading):not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
 	.launchpad-widget:has(.lp-section-heading)
+	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-title-widget):not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-title-widget)
 	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b) {
 	background: transparent;
 	border: none;

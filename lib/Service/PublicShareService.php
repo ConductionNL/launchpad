@@ -94,6 +94,7 @@ class PublicShareService {
 	 * @param IThrottler $throttler NC brute-force throttler.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper (public render).
+	 * @param PlacementReader|null $reader The published version's widgets (publication-is-a-version REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly PublicShareMapper $shareMapper,
@@ -104,6 +105,7 @@ class PublicShareService {
 		private readonly IThrottler $throttler,
 		private readonly LoggerInterface $logger,
 		private readonly WidgetPlacementMapper $placementMapper,
+		private readonly ?PlacementReader $reader=null,
 	) {
 	}//end __construct()
 
@@ -473,9 +475,9 @@ class PublicShareService {
 			ipAddress: $visit->ipAddress
 		);
 
-		$placements = $this->placementMapper->findByDashboardId(
-			dashboardId: (int)$dashboard->getId()
-		);
+		// REQ-PUB-003: a public link shows the published version.
+		$placements = $this->reader?->forViewer(dashboard: $dashboard, mayChange: false)
+			?? $this->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId());
 
 		return ['share' => $share, 'dashboard' => $dashboard, 'placements' => $placements];
 	}//end shareContent()

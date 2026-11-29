@@ -319,7 +319,10 @@ class PlacementPairing {
 			}
 
 			foreach ($plan['removed'] as $placement) {
-				$this->stores->placementMapper->delete(entity: $placement);
+				// REQ-TTL-003: an update never removes the title widget.
+				if ($placement->isTitleWidget() === false) {
+					$this->stores->placementMapper->delete(entity: $placement);
+				}
 			}
 
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters

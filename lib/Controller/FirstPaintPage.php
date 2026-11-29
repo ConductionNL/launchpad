@@ -35,6 +35,7 @@ use JsonSerializable;
 use OCA\LaunchPad\Service\FirstPaintLook;
 use OCA\LaunchPad\Service\FirstPaintNotices;
 use OCA\LaunchPad\Service\FirstPaintShell;
+use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\IUser;
 
 /**
@@ -170,6 +171,8 @@ class FirstPaintPage {
 			return null;
 		}
 
+		$placements = self::inReaderLanguage(page: $page, placements: $placements);
+
 		$apps  = (array) ($page['apps'] ?? []);
 		$shell = (new FirstPaintShell())->build(
 			page: [
@@ -221,6 +224,31 @@ class FirstPaintPage {
 
 		return [$dashboard, (array) ($page['layout'] ?? [])];
 	}//end opened()
+
+	/**
+	 * The placements with their widget texts in the reader's Nextcloud
+	 * language, the primary as fallback, so the first paint prints the title
+	 * the mounted card shows (REQ-WTL-003).
+	 *
+	 * @param array<string, mixed>    $page       The page's values: `language` and the first-load envelope.
+	 * @param array<array-key, mixed> $placements The serialised placements.
+	 *
+	 * @return array<array-key, mixed> The placements.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	private static function inReaderLanguage(array $page, array $placements): array {
+		$texts    = new WidgetTexts();
+		$language = (string) ($page['language'] ?? '');
+		$primary  = (string) ($page['firstLoad']['active']['languages']['primaryLanguage'] ?? '');
+		foreach ($placements as $index => $placement) {
+			if (is_array($placement) === true) {
+				$placements[$index] = $texts->resolvePlacement(placement: $placement, language: $language, primary: $primary);
+			}
+		}
+
+		return $placements;
+	}//end inReaderLanguage()
 
 	/**
 	 * The reader's level on the opened dashboard, as the page knows it at

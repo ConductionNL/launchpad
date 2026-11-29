@@ -190,4 +190,27 @@ class ManifestCacheTest extends TestCase {
 		self::assertArrayHasKey(key: '$schema', array: $built);
 		self::assertSame(expected: $built, actual: $cache->get(userId: 'pieter'));
 	}//end testABuiltManifestIsKept()
+
+	/**
+	 * Without OpenRegister the manifest is kept too, so the page carries it
+	 * instead of every load asking for it.
+	 *
+	 * @return void
+	 */
+	public function testAManifestBuiltWithoutOpenRegisterIsKept(): void {
+		$cache = $this->cache();
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('not installed'));
+
+		$controller = new ManifestController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			tools: new ManifestTools(container: $container, logger: new NullLogger(), cache: $cache),
+			caller: new ActionCaller(actionAuth: $this->actionAuth, userSession: $this->userSession),
+			userId: 'pieter'
+		);
+		$built = $controller->index()->getData();
+
+		self::assertSame(expected: [], actual: $built['pages']);
+		self::assertSame(expected: $built, actual: $cache->get(userId: 'pieter'));
+	}//end testAManifestBuiltWithoutOpenRegisterIsKept()
 }//end class

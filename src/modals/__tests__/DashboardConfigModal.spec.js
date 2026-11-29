@@ -63,6 +63,16 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 }))
 
+// The dialog shell with its head: the tab strip renders in the `tabs` slot.
+const DialogStub = {
+	name: 'CnDialog',
+	props: ['name', 'kicker', 'size', 'width'],
+	emits: ['closing', 'update:open'],
+	render() {
+		return h('div', { class: 'cn-dialog-stub' }, [this.$slots.tabs?.(), this.$slots.default?.(), this.$slots.actions?.()])
+	},
+}
+
 const ownedDashboard = {
 	id: 3,
 	uuid: 'uuid-3',
@@ -85,6 +95,7 @@ function mountModal(props = {}) {
 			...props,
 		},
 		stubs: {
+			CnDialog: DialogStub,
 			IconRenderer: { template: '<span />' },
 			Delete: true,
 			ContentSave: true,

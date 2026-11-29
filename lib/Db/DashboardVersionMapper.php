@@ -196,12 +196,16 @@ class DashboardVersionMapper extends QBMapper {
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
 	 * @param integer $keepCount The maximum row count to retain.
+	 * @param list<int> $protectedIds Version ids never pruned: the published and the scheduled one.
 	 *
 	 * @return integer The number of rows deleted.
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
 	 */
 	public function pruneOldVersions(
 		string $dashboardUuid,
 		int $keepCount = self::DEFAULT_RETENTION,
+		array $protectedIds = [],
 	): int {
 		$total = $this->countByDashboard(dashboardUuid: $dashboardUuid);
 		if ($total <= $keepCount) {
@@ -216,6 +220,13 @@ class DashboardVersionMapper extends QBMapper {
 			dashboardUuid: $dashboardUuid,
 			keepCount: $keepCount
 		);
+		// A protected version below the cutoff stays and counts towards the
+		// limit, so the cutoff moves up by one for each (REQ-VERS-006).
+		$kept = $this->countProtectedBelow(dashboardUuid: $dashboardUuid, cutoff: $cutoff, protectedIds: $protectedIds);
+		if ($kept > 0) {
+			$cutoff = $this->findCutoffVersionNumber(dashboardUuid: $dashboardUuid, keepCount: max(1, $keepCount - $kept));
+		}
+
 		if ($cutoff === null) {
 			return 0;
 		}
@@ -230,9 +241,47 @@ class DashboardVersionMapper extends QBMapper {
 					)
 				)
 			);
+		if ($protectedIds !== []) {
+			$qb->andWhere(
+				$qb->expr()->notIn(
+					x: 'id',
+					y: $qb->createNamedParameter(value: $protectedIds, type: IQueryBuilder::PARAM_INT_ARRAY)
+				)
+			);
+		}
 
 		return $qb->executeStatement();
 	}//end pruneOldVersions()
+
+	/**
+	 * How many protected versions sit below the cutoff.
+	 *
+	 * @param string    $dashboardUuid The dashboard.
+	 * @param int|null  $cutoff        The lowest version number kept, or null.
+	 * @param list<int> $protectedIds  The version ids never pruned.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	private function countProtectedBelow(string $dashboardUuid, ?int $cutoff, array $protectedIds): int {
+		if ($cutoff === null || $protectedIds === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$qb->select($qb->func()->count('id', 'kept'))
+			->from(from: $this->getTableName())
+			->where($qb->expr()->eq(x: 'dashboard_uuid', y: $qb->createNamedParameter(value: $dashboardUuid)))
+			->andWhere($qb->expr()->lt(x: 'version_number', y: $qb->createNamedParameter(value: $cutoff, type: IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->in(x: 'id', y: $qb->createNamedParameter(value: $protectedIds, type: IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$kept   = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $kept;
+	}//end countProtectedBelow()
 
 	/**
 	 * Delete every version row for a given dashboard (cascade cleanup).

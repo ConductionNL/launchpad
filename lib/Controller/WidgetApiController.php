@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Exception\QuotaExceededException;
 use OCA\LaunchPad\Exception\StalePlacementException;
+use OCA\LaunchPad\Exception\TitleWidgetException;
 use OCA\LaunchPad\ResponseDefinitions;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleError;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError;
@@ -305,10 +306,29 @@ class WidgetApiController extends Controller {
 			return $this->context->responseHelper->quotaExceeded(exception: $e);
 		} catch (InvalidWidgetContentException $e) {
 			return self::invalidContentResponse(exception: $e);
+		} catch (TitleWidgetException $e) {
+			return self::titleConflictResponse(exception: $e);
 		} catch (\Exception $e) {
 			return $this->context->responseHelper->error(exception: $e);
 		}//end try
 	}//end createPlacement()
+
+	/**
+	 * Answer a refused change to the title widget with 409 (REQ-TTL-002,
+	 * REQ-TTL-003).
+	 *
+	 * @param TitleWidgetException $exception The refusal.
+	 *
+	 * @return JSONResponse The 409 response.
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 */
+	private static function titleConflictResponse(TitleWidgetException $exception): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $exception->getMessage()],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end titleConflictResponse()
 
 	/**
 	 * Answer content that breaks its widget type's rules with 400 and the
@@ -942,6 +962,8 @@ class WidgetApiController extends Controller {
 			}
 
 			return $this->context->responseHelper->success(data: $body);
+		} catch (TitleWidgetException $e) {
+			return self::titleConflictResponse(exception: $e);
 		} catch (\Exception $e) {
 			return $this->context->responseHelper->error(exception: $e);
 		}

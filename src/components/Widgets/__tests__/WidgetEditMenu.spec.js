@@ -57,3 +57,17 @@ describe('WidgetEditMenu', () => {
 		expect(mountMenu({ removeLocked: true }).find('[data-testid="cn-widget-edit-cog-delete"]').exists()).toBe(false)
 	})
 })
+
+describe('WidgetEditMenu for the title widget (REQ-TTL-003)', () => {
+	it('holds Configure and the note only', () => {
+		const menu = mountMenu({
+			editLabel: 'Configure',
+			removeLocked: true,
+			hideDuplicate: true,
+			showWhoSees: false,
+			note: 'The title belongs to the dashboard.',
+		})
+		expect(menu.findAll('[role="menuitem"]').map((item) => item.text())).toEqual(['Configure'])
+		expect(menu.find('[data-testid="widget-menu-note"]').text()).toContain('The title belongs to the dashboard.')
+	})
+})

@@ -51,11 +51,13 @@ class DemoSeedDashboards {
 	 * @param ShowcaseStores       $stores      The dashboard and placement mappers and the database.
 	 * @param DashboardShareService $shares     Replaces a dashboard's shares and notifies new recipients.
 	 * @param DemoSeedPreferences  $preferences Which dashboard opens first; tour progress.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
 		private readonly DashboardShareService $shares,
 		private readonly DemoSeedPreferences $preferences,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 		$this->hydrator = new PlacementPayloadHydrator();
 	}//end __construct()
@@ -107,6 +109,8 @@ class DemoSeedDashboards {
 		foreach ($payloads as $payload) {
 			$this->stores->placementMapper->insert(entity: $this->placementFor(dashboardId: $dashboardId, payload: $payload));
 		}
+
+		$this->titles?->ensure(dashboardId: $dashboardId);
 
 		return [$dashboard, $created];
 	}//end writeRows()

@@ -413,15 +413,18 @@ class PublicShareController extends Controller {
 			array: $result['placements']
 		);
 		// A visitor cannot edit, so a widget the rules hide is left out (REQ-VIS-013).
-		return [
+		$placements = ($this->rules?->visibility?->visiblePlacements(
+			placements: $placements,
+			userId: (string)$this->userId,
+			canEdit: false
+		) ?? $placements);
+		$payload = [
 			'share' => $shareData,
 			'dashboard' => $result['dashboard']->jsonSerialize(),
-			'placements' => ($this->rules?->visibility?->visiblePlacements(
-				placements: $placements,
-				userId: (string)$this->userId,
-				canEdit: false
-			) ?? $placements),
+			'placements' => $placements,
 		];
+
+		return $this->inReaderLanguage(payload: $payload, dashboardId: (int)$result['dashboard']->getId());
 	}//end renderPayload()
 
 	/**
@@ -454,4 +457,30 @@ class PublicShareController extends Controller {
 
 		return new DataResponse(data: ['access' => $isSuccess], statusCode: $status);
 	}//end accessAnswer()
+
+	/**
+	 * The payload in the visitor's language: `?lang=`, else the browser's
+	 * `Accept-Language`, else the primary. Only plain strings leave the
+	 * server, so a visitor never receives every language (REQ-WTL-003).
+	 *
+	 * @param array<string, mixed> $payload     The render payload.
+	 * @param int                  $dashboardId The dashboard id.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+	 */
+	private function inReaderLanguage(array $payload, int $dashboardId): array {
+		$texts = $this->rules?->readerTexts;
+		if ($texts === null) {
+			return $payload;
+		}
+
+		return $texts->resolvePayload(
+			payload: $payload,
+			dashboardId: $dashboardId,
+			requested: (string)$this->request->getParam(key: 'lang', default: ''),
+			acceptLanguage: $this->request->getHeader(name: 'Accept-Language')
+		);
+	}//end inReaderLanguage()
 }//end class

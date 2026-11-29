@@ -231,4 +231,24 @@ class ConditionalServiceRenderTest extends TestCase {
 			actual: array_column(array: $this->service->visiblePlacements(placements: $placements, userId: 'alice', canEdit: false), column_key: 'id')
 		);
 	}//end testThePlacementsMatchModeIsUsed()
+
+	/**
+	 * No rule and no visibility flag hides the title widget (REQ-TTL-003).
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 *
+	 * @return void
+	 */
+	public function testTheTitleIsNeverHidden(): void {
+		$this->rules->method('findByPlacementIds')->willReturn([self::groupRule(placementId: 4, group: 'staff', isInclude: false)]);
+
+		$shown = $this->service->visiblePlacements(
+			placements: [['id' => 4, 'widgetId' => 'title', 'isVisible' => 0]],
+			userId: 'alice',
+			canEdit: false
+		);
+
+		$this->assertSame(expected: [4], actual: array_column($shown, 'id'));
+		$this->assertFalse($shown[0]['hiddenForViewers']);
+	}//end testTheTitleIsNeverHidden()
 }//end class

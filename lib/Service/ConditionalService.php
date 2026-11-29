@@ -141,8 +141,10 @@ class ConditionalService implements ConditionalServiceInterface {
 		foreach ($placements as $placement) {
 			$rules  = ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []);
 			$match  = (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY);
-			$hidden = (int)($placement['isVisible'] ?? 1) === 0
-				|| ($rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false);
+			// REQ-TTL-003: no rule hides the title widget.
+			$hidden = ($placement['widgetId'] ?? '') !== WidgetPlacement::TITLE_WIDGET_ID
+				&& ((int)($placement['isVisible'] ?? 1) === 0
+				|| ($rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false));
 			if ($hidden === true && $canEdit === false) {
 				continue;
 			}

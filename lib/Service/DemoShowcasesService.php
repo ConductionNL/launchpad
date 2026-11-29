@@ -157,12 +157,14 @@ class DemoShowcasesService {
 	 * @param ShowcasePlatform $platform App config, dashboard manager, URL generator and event dispatcher.
 	 * @param LoggerInterface  $logger PSR-3 logger.
 	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
 		private readonly ShowcasePlatform $platform,
 		private readonly LoggerInterface $logger,
 		private readonly ?CatalogueService $catalogue = null,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->listing = new ShowcaseListing();
@@ -507,6 +509,7 @@ class DemoShowcasesService {
 				$this->stores->placementMapper->insert(entity: $placement);
 			}
 
+			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 			$this->stores->db->commit();
 		} catch (Throwable $e) {
 			$this->stores->db->rollBack();

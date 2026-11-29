@@ -696,7 +696,7 @@ export function settingsMenuItems(sections) {
  * @param {(event: string) => void} options.emit Report the chosen action.
  * @return {object[]} The items.
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
- * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function dashboardActionItems(options) {
 	if (!options.dashboard) {
@@ -729,7 +729,7 @@ export function dashboardActionItems(options) {
  * @param {string} [state.permissionLevel] The reader's level: `full`, `add_only` or `view_only`.
  * @param {boolean} [state.screenView] Whether the page is the screen view (`?kiosk=1`).
  * @return {'screen'|'shared'|'pinned'|'group'|null} The reason, or null.
- * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function readOnlyReason({ canEdit, source, permissionLevel, screenView = false }) {
 	if (canEdit === true) {
@@ -755,7 +755,7 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView = 
  *
  * @param {string|null} reason A reason from {@link readOnlyReason}.
  * @return {string} The text, or '' for no reason.
- * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
  */
 export function readOnlyNotice(reason) {
 	switch (reason) {

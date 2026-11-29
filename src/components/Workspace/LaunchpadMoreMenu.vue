@@ -267,7 +267,7 @@ export default {
 		 * Why the open dashboard cannot be changed, shown under the This
 		 * dashboard heading; '' for none.
 		 *
-		 * @spec openspec/changes/more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
+		 * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/specs/runtime-shell/spec.md#requirement-a-dashboard-the-person-cannot-change-says-why-in-more-req-shell-021
 		 */
 		notice: {
 			type: String,

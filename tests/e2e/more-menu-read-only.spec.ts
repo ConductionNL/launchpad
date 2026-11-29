@@ -15,7 +15,7 @@
  *   @e2e runtime-shell::read-only-owner-no-notice
  *   @e2e runtime-shell::read-only-arrow-keys-skip-notice
  *
- * @spec openspec/changes/more-menu-says-why-read-only/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-more-menu-says-why-read-only/tasks.md#task-4
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -36,6 +36,7 @@ import {
 	allowPersonalDashboards,
 	createGroup,
 	createPrincipal,
+	publishForRecipients,
 	removeGroup,
 	removePrincipal,
 	seedDashboardWithWidget,
@@ -141,6 +142,8 @@ test.describe('REQ-SHELL-021: More says why a dashboard cannot be changed', () =
 	// @e2e runtime-shell::read-only-shared-notice
 	test('a dashboard shared to view says so', async ({ browser }) => {
 		const shared = await seedDashboardWithWidget(admin, `${STAMP} shared`)
+		// A new dashboard is a draft, hidden from members (REQ-DASH-031/036).
+		await publishForRecipients(admin, shared.id)
 		await shareWith(admin, shared.id, member!.username, 'view_only')
 		await setStartDashboard(member!.api, shared.uuid)
 

@@ -82,7 +82,8 @@
 </template>
 
 <script>
-import { asWidgetText, CnConfirmDialog, CnTranslatableTextField, NcButton, resolveWidgetText } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnTranslatableTextField, NcButton } from '@conduction/nextcloud-vue'
+import { asWidgetText, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'

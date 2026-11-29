@@ -10,7 +10,7 @@
  * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
  */
 
-import { asWidgetText } from '@conduction/nextcloud-vue'
+import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 
 let tabCounter = 0
 

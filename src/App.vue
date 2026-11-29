@@ -64,10 +64,10 @@ import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
 import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
 import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
 import { buildPeopleSource } from './services/widgetDataAdapters.js'
-import { readerLanguage } from './utils/readerLanguage.js'
 import { isKioskMode } from './utils/kioskMode.js'
 import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
+import { readerLanguage } from './utils/readerLanguage.js'
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own

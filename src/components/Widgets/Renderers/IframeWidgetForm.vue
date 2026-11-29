@@ -88,8 +88,9 @@
 </template>
 
 <script>
+import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText, hasWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
-import { asWidgetText, CnTranslatableTextField, hasWidgetText } from '@conduction/nextcloud-vue'
 import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	NULLABLE_OBJECT_PROP,

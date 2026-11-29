@@ -7,7 +7,7 @@
  * tested without mounting it.
  */
 
-import { isLanguageMap, resolveWidgetText } from '@conduction/nextcloud-vue'
+import { isLanguageMap, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 
 /** The refresh choices the form offers, in seconds. */

@@ -49,7 +49,8 @@
 </template>
 
 <script>
-import { asWidgetText, CnTranslatableTextField, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { CnTranslatableTextField, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	FALLBACK_TARGET_NONE,

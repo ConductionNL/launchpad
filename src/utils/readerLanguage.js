@@ -10,7 +10,9 @@
  * a plain string passes through unchanged.
  */
 
-import { getTranslatablePaths, resolveWidgetContent, resolveWidgetText } from '@conduction/nextcloud-vue'
+// The pure helpers, read from the library's source so they hold no state of
+// the registry; the paths a type declares come from its registry entry.
+import { resolveWidgetContent, resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { getLanguage } from '@nextcloud/l10n'
 
 let primaryLanguage = ''
@@ -34,7 +36,20 @@ export function setPrimaryLanguage(code) {
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
  */
 export function readerLanguage() {
-	return { language: getLanguage(), primary: primaryLanguage }
+	return { language: currentLanguage(), primary: primaryLanguage }
+}
+
+/**
+ * The session's Nextcloud language, '' when it cannot be read.
+ *
+ * @return {string}
+ */
+function currentLanguage() {
+	try {
+		return getLanguage() || ''
+	} catch {
+		return ''
+	}
 }
 
 /**
@@ -45,18 +60,18 @@ export function readerLanguage() {
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
  */
 export function readerText(value) {
-	return resolveWidgetText(value, getLanguage(), primaryLanguage)
+	return resolveWidgetText(value, currentLanguage(), primaryLanguage)
 }
 
 /**
  * A widget's content with every translatable text of its type resolved.
  *
- * @param {string} type The widget type.
+ * @param {object|null} entry The type's registry entry; its `translatable` paths are resolved.
  * @param {object} content The content.
  * @return {object} The content for the reader; the same object when nothing needed resolving.
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
  */
-export function readerContent(type, content) {
-	const paths = getTranslatablePaths(type).filter((path) => path !== 'customTitle')
-	return resolveWidgetContent(content, paths, getLanguage(), primaryLanguage)
+export function readerContent(entry, content) {
+	const paths = Array.isArray(entry?.translatable) ? entry.translatable : []
+	return resolveWidgetContent(content, paths, currentLanguage(), primaryLanguage)
 }

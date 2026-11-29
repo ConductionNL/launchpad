@@ -251,7 +251,7 @@ export default {
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
 		readerContent() {
-			return readerContent(this.placement?.widgetId || '', this.normalizedContent)
+			return readerContent(this.registryEntry, this.normalizedContent)
 		},
 
 		/**

@@ -6,6 +6,7 @@
 		"asserts the frontend registry declares the same paths."
 	],
 	"paths": {
+		"active-filters": [],
 		"activity-report": [],
 		"ai-assistant": [],
 		"announcements": [],

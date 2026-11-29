@@ -103,7 +103,7 @@ describe('api: plain calls', () => {
 		['createAdminTemplate', [data], 'post', [`${B}/api/admin/templates`, data]],
 		['updateAdminTemplate', [2, data], 'put', [`${B}/api/admin/templates/2`, data]],
 		['deleteAdminTemplate', [2], 'delete', [`${B}/api/admin/templates/2`]],
-		['resyncAdminTemplate', [2, { strategy: 'merge', dryRun: true }], 'post', [`${B}/api/admin/templates/2/resync`, { strategy: 'merge', dryRun: true }]],
+		['resyncAdminTemplate', [2, { strategy: 'merge', dryRun: true }], 'post', [`${B}/api/admin/templates/2/resync`, { strategy: 'merge', dryRun: true, publishCopies: false }]],
 		['getStoreConfig', [], 'get', [`${B}/api/store/config`]],
 		['updateStoreConfig', [data], 'put', [`${B}/api/store/config`, data]],
 		['updateAdminSettings', [data], 'put', [`${B}/api/admin/settings`, data]],

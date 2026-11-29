@@ -1,6 +1,15 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Which websites widgets may embed, show as an image or fetch data from." : "Quali siti i widget possono incorporare, mostrare come immagine o da cui recuperare dati.",
+    "Websites" : "Siti web",
+    "Allow all" : "Consenti tutto",
+    "Allow none" : "Non consentire nulla",
+    "Only this list" : "Solo questo elenco",
+    "The default on a new install. Launchpad itself never fetches from private, loopback or link-local addresses." : "Predefinito in una nuova installazione. Launchpad non recupera mai nulla da indirizzi privati, di loopback o link-local.",
+    "Widgets embed no pages and fetch no data from outside." : "I widget non incorporano pagine e non recuperano dati dall’esterno.",
+    "Per website you choose embed, fetch or both. An existing install keeps its list." : "Per ogni sito scegli incorporare, recuperare o entrambi. Un’installazione esistente mantiene il suo elenco.",
+    "A widget that points at a blocked website says on the dashboard why it shows nothing." : "Un widget che punta a un sito bloccato dice sulla dashboard perché non mostra nulla.",
     "Embed tokens" : "Token di incorporamento",
     "Security" : "Sicurezza",
     "seconds" : "secondi",

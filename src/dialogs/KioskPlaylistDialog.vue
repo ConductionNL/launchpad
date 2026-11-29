@@ -744,9 +744,11 @@ export default {
 .kiosk-playlist-form__dashboard {
 	flex: 1 1 auto;
 	min-width: 0;
+	/* NcSelect keeps room above itself for its label, which this row hides. */
+	margin-block-start: 0 !important;
 }
 
-.kiosk-playlist-form__dashboard :deep(.select__label) {
+.kiosk-playlist-form__dashboard :deep(.input-field__label) {
 	/* The row's number names it on screen (board LpKioskAfspeellijst); "Dashboard n" stays for screen readers. */
 	position: absolute;
 	width: 1px;

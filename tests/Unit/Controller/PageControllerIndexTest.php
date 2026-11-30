@@ -406,6 +406,53 @@ class PageControllerIndexTest extends TestCase {
 	}//end testASignedInUserGetsTheirWorkspace()
 
 	/**
+	 * The visible list is read once and handed to the resolver when the
+	 * opened dashboard is in it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function testTheVisibleListIsReadOnceWhenItHoldsTheOpenedDashboard(): void {
+		$this->signIn(uid: 'pieter');
+		$this->adminSettings->method('getSettings')->willReturn([]);
+		$opened = self::dashboard(id: 7, uuid: 'uuid-7', name: 'Mijn werkdag');
+		$visible = [['dashboard' => $opened, 'source' => Dashboard::SOURCE_USER]];
+		$this->dashboards->expects($this->once())->method('getVisibleToUser')->with('pieter')->willReturn($visible);
+		$this->dashboards->expects($this->once())->method('resolveActiveDashboard')
+			->with('pieter', $this->anything(), $visible)
+			->willReturn(['dashboard' => $opened, 'source' => Dashboard::SOURCE_USER]);
+
+		$this->controller()->index();
+
+		$this->assertSame(expected: 'uuid-7', actual: $this->state['activeDashboardId']);
+	}//end testTheVisibleListIsReadOnceWhenItHoldsTheOpenedDashboard()
+
+	/**
+	 * A dashboard the resolver created (a first-time user's template copy,
+	 * REQ-TMPL-019) is not in the list read before it, so the list is read
+	 * again and the switcher holds the copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function testTheVisibleListIsReadAgainAfterTheResolverMadeACopy(): void {
+		$this->signIn(uid: 'pieter');
+		$this->adminSettings->method('getSettings')->willReturn([]);
+		$copy = self::dashboard(id: 12, uuid: 'uuid-copy', name: 'Mijn kopie');
+		$this->dashboards->expects($this->exactly(count: 2))->method('getVisibleToUser')->willReturnOnConsecutiveCalls(
+			[],
+			[['dashboard' => $copy, 'source' => Dashboard::SOURCE_USER]]
+		);
+		$this->dashboards->method('resolveActiveDashboard')->willReturn(['dashboard' => $copy, 'source' => Dashboard::SOURCE_USER]);
+
+		$this->controller()->index();
+
+		$this->assertSame(expected: [['id' => 'uuid-copy', 'name' => 'Mijn kopie', 'icon' => '']], actual: $this->state['userDashboards']);
+	}//end testTheVisibleListIsReadAgainAfterTheResolverMadeACopy()
+
+	/**
 	 * Without the first-load builder the page carries no first load, so the
 	 * store asks the API as before.
 	 *

@@ -7,7 +7,7 @@
  * beside a dashboard, and `#org-navigation` opens General with the Footer
  * card and, after a migration, the line naming the dashboard.
  *
- * @spec openspec/changes/menu-widget/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
  */
 
 import { expect, test } from '@playwright/test'

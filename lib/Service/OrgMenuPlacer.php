@@ -37,7 +37,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
  * group dashboard "Organisation menu" of the admin group, so nothing becomes
  * visible to readers and nothing is lost.
  *
- * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class OrgMenuPlacer {
 	/**
@@ -103,7 +103,7 @@ class OrgMenuPlacer {
 	 *
 	 * @return Dashboard The target dashboard, created when it is the fallback.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public function target(string $position): Dashboard {
 		if ($position !== 'hidden') {
@@ -135,7 +135,7 @@ class OrgMenuPlacer {
 	 *
 	 * @return WidgetPlacement The stored placement.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public function place(Dashboard $dashboard, array $content, string $position): WidgetPlacement {
 		$rect     = self::rectFor(position: $position, columns: max(1, (int) $dashboard->getGridColumns()));
@@ -174,7 +174,7 @@ class OrgMenuPlacer {
 	 *
 	 * @return array{x: int, y: int, w: int, h: int} The rectangle.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public static function rectFor(string $position, int $columns): array {
 		$side = min(self::SIDE_WIDTH, $columns);
@@ -195,7 +195,7 @@ class OrgMenuPlacer {
 	 *
 	 * @return WidgetPlacement[] The placements that moved, with their new row.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public static function makeRoom(array $rect, array $placements): array {
 		usort(

@@ -280,7 +280,7 @@ describe('api: optional parameters', () => {
 		})
 	})
 
-	/** @spec openspec/changes/menu-widget/tasks.md#task-6 */
+	/** @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6 */
 	it('reads where the organisation menu went from the 410 answer', async () => {
 		axios.get.mockResolvedValueOnce({ status: 410, data: { dashboardUuid: 'd-1', dashboardName: 'Today', dashboardSlug: 'today' } })
 

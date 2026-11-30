@@ -33,7 +33,7 @@ namespace OCA\LaunchPad\Service;
  * dropped too. Menu widgets inside a container's placements or tabs are
  * filtered the same way.
  *
- * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-012-items-are-filtered-by-the-readers-groups-on-the-server
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-012-items-are-filtered-by-the-readers-groups-on-the-server
  */
 class MenuItemFilter {
 	/**
@@ -61,7 +61,7 @@ class MenuItemFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The placements, menu items filtered.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	public function filterPlacements(array $placements, string $userId): array {
 		$groupIds = $this->groupIdsOf(userId: $userId);
@@ -82,7 +82,7 @@ class MenuItemFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The items the reader sees.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	public function forUser(array $items, string $userId): array {
 		return self::filterItems(items: $items, groupIds: $this->groupIdsOf(userId: $userId));
@@ -96,7 +96,7 @@ class MenuItemFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The kept items, re-indexed.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	public static function filterItems(array $items, ?array $groupIds): array {
 		$kept = [];
@@ -126,7 +126,7 @@ class MenuItemFilter {
 	 *
 	 * @return bool True when one item or descendant has a non-null `groupVisibility`.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	public static function hasGroupItems(array $items): bool {
 		foreach ($items as $item) {

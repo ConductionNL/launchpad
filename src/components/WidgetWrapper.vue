@@ -465,7 +465,7 @@ export default {
 		 * it for screen readers only. An untitled menu keeps the card title.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
-		 * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
 		 * @return {boolean} true when the renderer owns the header.
 		 */
 		rendersOwnHeader() {

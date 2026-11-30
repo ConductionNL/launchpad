@@ -164,7 +164,7 @@ describe('WorkspaceApp active dashboard', () => {
 })
 
 describe('WorkspaceApp without the organisation menu rail', () => {
-	/** @spec openspec/changes/menu-widget/tasks.md#task-6 */
+	/** @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6 */
 	it('renders no rail beside the dashboard, the menu is a widget on it', () => {
 		const wrapper = mountShell()
 

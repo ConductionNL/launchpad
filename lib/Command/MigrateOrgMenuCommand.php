@@ -30,7 +30,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Runs {@see OrgMenuMigration} from the command line.
  *
- * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class MigrateOrgMenuCommand extends Command {
 	/**
@@ -49,7 +49,7 @@ class MigrateOrgMenuCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -66,7 +66,7 @@ class MigrateOrgMenuCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

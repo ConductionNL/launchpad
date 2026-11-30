@@ -13,7 +13,7 @@
  *   @e2e menu-widget::a-screen-gets-only-public-items
  *   @e2e menu-widget::the-owner-edits-the-whole-tree
  *
- * @spec openspec/changes/menu-widget/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
  */
 
 import type { APIRequestContext } from '@playwright/test'

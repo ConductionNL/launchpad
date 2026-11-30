@@ -49,6 +49,37 @@ trait ColumnMatchQueries {
 	}//end selectWhere()
 
 	/**
+	 * The rows of this mapper's table whose `$column` holds one of
+	 * `$values`, filtered on every column => value pair of `$match` (AND),
+	 * ordered by `$orderBy` ascending, in one query per 1000 values. No
+	 * values, no query.
+	 *
+	 * @param string               $column  The column to match.
+	 * @param list<int|string>     $values  The values; integers bind as an integer list.
+	 * @param array<string, mixed> $match   More column => value conditions.
+	 * @param string               $orderBy The column to order each query by.
+	 *
+	 * @return array The matching entities.
+	 */
+	protected function findWhereIn(string $column, array $values, array $match=[], string $orderBy='id'): array {
+		$values = array_values(array_unique($values));
+		$type = IQueryBuilder::PARAM_STR_ARRAY;
+		if ($values !== [] && is_int($values[0]) === true) {
+			$type = IQueryBuilder::PARAM_INT_ARRAY;
+		}
+
+		$found = [];
+		foreach (array_chunk($values, 1000) as $chunk) {
+			$qb = $this->selectWhere(match: $match);
+			$qb->andWhere($qb->expr()->in(x: $column, y: $qb->createNamedParameter(value: $chunk, type: $type)));
+			$qb->orderBy(sort: $orderBy, order: 'ASC');
+			$found = [...$found, ...$this->findEntities(query: $qb)];
+		}
+
+		return $found;
+	}//end findWhereIn()
+
+	/**
 	 * Start `DELETE` on this mapper's table, filtered on every
 	 * column => value pair of `$match` (AND).
 	 *

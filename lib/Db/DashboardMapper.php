@@ -77,6 +77,19 @@ class DashboardMapper extends QBMapper {
 	}//end find()
 
 	/**
+	 * The dashboards with these ids, in one query per 1000 ids; an id
+	 * without a row is left out.
+	 *
+	 * @param list<int> $ids The dashboard ids.
+	 *
+	 * @return Dashboard[] The dashboards, by ascending id.
+	 * @spec   openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findByIds(array $ids): array {
+		return $this->findWhereIn(column: 'id', values: array_map('intval', $ids));
+	}//end findByIds()
+
+	/**
 	 * Find dashboard by UUID.
 	 *
 	 * @param string $uuid The dashboard UUID.

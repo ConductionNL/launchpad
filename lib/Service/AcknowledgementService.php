@@ -49,6 +49,8 @@ use OCP\IGroupManager;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Receipts, placements, dashboards
  *                                                 and the activity row it writes.
+ * @SuppressWarnings(PHPMD.TooManyMethods)         One small step per rule of the
+ *                                                 audience and the pending list.
  *
  * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
  */
@@ -204,24 +206,51 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return false;
 		}
 
-		$version = $placement->getAcknowledgementContentVersion();
+		$versions = $this->confirmedVersions(userId: $userId, keys: [$key]);
 
+		return self::outstandingGiven(placement: $placement, versions: ($versions[$key] ?? []));
+	}//end isOutstanding()
+
+	/**
+	 * Whether a mandatory placement is still outstanding, given the content
+	 * versions the user holds a receipt for on its announcement. With
+	 * `reacknowledgeOnChange = 1` only the current version satisfies; with
+	 * `0` a receipt at any version does.
+	 *
+	 * @param WidgetPlacement $placement A placement that requires an acknowledgement.
+	 * @param list<int>       $versions  The versions the user acknowledged.
+	 *
+	 * @return bool True when the item is outstanding.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	private static function outstandingGiven(WidgetPlacement $placement, array $versions): bool {
 		if ($placement->getReacknowledgeOnChange() === 1) {
-			return $this->acknowledgementMapper->existsFor(
-				announcementKey: $key,
-				userId: $userId,
-				contentVersion: $version
-			) === false;
+			return in_array(needle: $placement->getAcknowledgementContentVersion(), haystack: $versions, strict: true) === false;
 		}
 
-		// With reacknowledgeOnChange = 0 a receipt at ANY version satisfies.
-		$receipts = $this->acknowledgementMapper->findByUserForAnnouncement(
-			announcementKey: $key,
-			userId: $userId
-		);
+		return $versions === [];
+	}//end outstandingGiven()
 
-		return empty($receipts);
-	}//end isOutstanding()
+	/**
+	 * The content versions the user acknowledged, per announcement key, in
+	 * one query for all keys.
+	 *
+	 * @param string       $userId The user.
+	 * @param list<string> $keys   The announcement keys.
+	 *
+	 * @return array<string, list<int>> The versions per key; a key without receipts is absent.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	private function confirmedVersions(string $userId, array $keys): array {
+		$versions = [];
+		foreach ($this->acknowledgementMapper->findByUserForAnnouncements(userId: $userId, announcementKeys: $keys) as $receipt) {
+			$versions[(string)$receipt->getAnnouncementKey()][] = (int)$receipt->getContentVersion();
+		}
+
+		return $versions;
+	}//end confirmedVersions()
 
 	/**
 	 * Return the current user's outstanding mandatory items across their
@@ -243,7 +272,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			$this->dashboardsSharedWith(userId: $userId)
 		);
 		$items = [];
-		$addressed = [];
 
 		// One read for the placements that ask for an acknowledgement on all of
 		// these dashboards, instead of every placement of each dashboard (this
@@ -251,26 +279,33 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		// placement order, so the first dashboard to carry a key still names it.
 		$byDashboard = [];
 		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
+		$keys = [];
 		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
 			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
+			$keys[(string)$placement->getAnnouncementKey()] = true;
 		}
 
+		// The receipts of all these announcements in one read; the first
+		// outstanding placement of each announcement is the one it names.
+		$versions = $this->confirmedVersions(userId: $userId, keys: array_map('strval', array_keys($keys)));
+		$first = [];
 		foreach ($dashboards as $dashboard) {
-			$placements = ($byDashboard[(int)$dashboard->getId()] ?? []);
-			foreach ($placements as $placement) {
-				if ($this->isOutstanding(placement: $placement, userId: $userId) === false) {
-					continue;
-				}
-
+			foreach (($byDashboard[(int)$dashboard->getId()] ?? []) as $placement) {
 				$key = (string)$placement->getAnnouncementKey();
-				if (array_key_exists($key, $addressed) === true) {
+				if (array_key_exists($key, $first) === true
+					|| self::outstandingGiven(placement: $placement, versions: ($versions[$key] ?? [])) === false
+				) {
 					continue;
 				}
 
-				$addressed[$key] = $this->isAllowedToAcknowledge(announcementKey: $key, userId: $userId);
-				if ($addressed[$key] === true) {
-					$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
-				}
+				$first[$key] = [$dashboard, $placement];
+			}
+		}
+
+		$addressed = $this->addressedKeys(keys: array_map('strval', array_keys($first)), userId: $userId);
+		foreach ($first as $key => [$dashboard, $placement]) {
+			if (($addressed[$key] ?? false) === true) {
+				$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
 			}
 		}
 
@@ -279,6 +314,66 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			'items' => $items,
 		];
 	}//end getPending()
+
+	/**
+	 * Which of the announcements are addressed to the user, as
+	 * {@see self::isAllowedToAcknowledge()} decides it for one, with one read
+	 * each for the placements of all of them, their dashboards and the shares
+	 * of those dashboards.
+	 *
+	 * @param list<string> $keys   The announcement keys.
+	 * @param string       $userId The user.
+	 *
+	 * @return array<string, bool> Per key, whether the user is in its audience.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	private function addressedKeys(array $keys, string $userId): array {
+		if ($keys === []) {
+			return [];
+		}
+
+		$byKey = [];
+		foreach ($this->placementMapper->findByAnnouncementKeys(announcementKeys: $keys) as $placement) {
+			$byKey[(string)$placement->getAnnouncementKey()][] = $placement;
+		}
+
+		$holders = $this->holdersOf(placements: array_merge([], ...array_values($byKey)));
+		$addressed = [];
+		foreach ($keys as $key) {
+			$placements = ($byKey[$key] ?? []);
+			$addressed[$key] = $placements !== []
+				&& in_array(needle: $userId, haystack: $this->resolveAudience(placements: $placements, holders: $holders), strict: true);
+		}
+
+		return $addressed;
+	}//end addressedKeys()
+
+	/**
+	 * The dashboards holding the placements, by id, and the shares of the
+	 * personal ones among them, by dashboard id, in one read each.
+	 *
+	 * @param WidgetPlacement[] $placements The placements.
+	 *
+	 * @return array{dashboards: array<int, Dashboard>, shares: array<int, list<DashboardShare>>}
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	private function holdersOf(array $placements): array {
+		$dashboards = [];
+		$ids = array_map(static fn (WidgetPlacement $placement): int => (int)$placement->getDashboardId(), $placements);
+		foreach ($this->dashboardMapper->findByIds(ids: $ids) as $dashboard) {
+			$dashboards[(int)$dashboard->getId()] = $dashboard;
+		}
+
+		$personal = array_keys(array_filter($dashboards, static fn (Dashboard $dashboard): bool => $dashboard->getType() === Dashboard::TYPE_USER));
+		$shares = array_fill_keys($personal, []);
+		foreach ($this->shareMapper->findByDashboardIds(dashboardIds: $personal) as $share) {
+			$shares[(int)$share->getDashboardId()][] = $share;
+		}
+
+		return ['dashboards' => $dashboards, 'shares' => $shares];
+	}//end holdersOf()
 
 	/**
 	 * The current content version of an announcement for a user: the
@@ -596,10 +691,15 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * dashboard row has gone missing.
 	 *
 	 * @param WidgetPlacement $placement The placement.
+	 * @param array|null      $holders   The dashboards read already ({@see self::holdersOf()}), or null to read it.
 	 *
 	 * @return Dashboard|null The owning dashboard or null.
 	 */
-	private function resolveDashboard(WidgetPlacement $placement): ?Dashboard {
+	private function resolveDashboard(WidgetPlacement $placement, ?array $holders=null): ?Dashboard {
+		if ($holders !== null) {
+			return ($holders['dashboards'][(int)$placement->getDashboardId()] ?? null);
+		}
+
 		return $this->findDashboard(id: (int)$placement->getDashboardId());
 	}//end resolveDashboard()
 
@@ -703,23 +803,31 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	private function dashboardsSharedWith(string $userId): array {
 		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
 
-		$dashboards = [];
-		foreach ($this->shareMapper->findForRecipient(userId: $userId, groupIds: $groupIds) as $share) {
-			$dashboardId = (int)$share->getDashboardId();
-			if (array_key_exists($dashboardId, $dashboards) === true) {
-				continue;
-			}
+		$ids = array_map(
+			static fn (DashboardShare $share): int => (int)$share->getDashboardId(),
+			$this->shareMapper->findForRecipient(userId: $userId, groupIds: $groupIds)
+		);
+		if ($ids === []) {
+			return [];
+		}
 
-			$dashboard = $this->findDashboard(id: $dashboardId);
+		$byId = [];
+		foreach ($this->dashboardMapper->findByIds(ids: $ids) as $dashboard) {
+			$byId[(int)$dashboard->getId()] = $dashboard;
+		}
+
+		$dashboards = [];
+		foreach (array_unique($ids) as $dashboardId) {
+			$dashboard = ($byId[$dashboardId] ?? null);
 			if ($dashboard !== null
 				&& $dashboard->getType() === Dashboard::TYPE_USER
 				&& $dashboard->getUserId() !== $userId
 			) {
-				$dashboards[$dashboardId] = $dashboard;
+				$dashboards[] = $dashboard;
 			}
 		}
 
-		return array_values($dashboards);
+		return $dashboards;
 	}//end dashboardsSharedWith()
 
 	/**
@@ -733,13 +841,14 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * REQ-ACK-003, REQ-ACK-004 (design D5).
 	 *
 	 * @param WidgetPlacement[] $placements The placements sharing the key.
+	 * @param array|null        $holders    Their dashboards and shares read already ({@see self::holdersOf()}), or null.
 	 *
 	 * @return array<int, string> Sorted, de-duplicated user ids.
 	 */
-	private function resolveAudience(array $placements): array {
+	private function resolveAudience(array $placements, ?array $holders=null): array {
 		$groups = [];
 		foreach ($placements as $placement) {
-			$dashboard = $this->resolveDashboard(placement: $placement);
+			$dashboard = $this->resolveDashboard(placement: $placement, holders: $holders);
 			if ($dashboard !== null
 				&& $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
 			) {
@@ -755,10 +864,10 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		if (empty($groups) === true) {
 			// Applies-to-all fallback — the recipients who hold a clone.
-			$audience = $this->audienceFromRecipients(placements: $placements);
+			$audience = $this->audienceFromRecipients(placements: $placements, holders: $holders);
 		}
 
-		$audience += $this->audienceFromShares(placements: $placements);
+		$audience += $this->audienceFromShares(placements: $placements, holders: $holders);
 
 		// Numeric user ids come back from array_keys() as int keys.
 		$ids = array_map(callback: static fn (int|string $uid): string => (string)$uid, array: array_keys($audience));
@@ -797,13 +906,14 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * applies-to-all fallback when the template has no group routing.
 	 *
 	 * @param WidgetPlacement[] $placements The placements sharing the key.
+	 * @param array|null        $holders    Their dashboards read already, or null.
 	 *
 	 * @return array<string, bool> The audience membership map.
 	 */
-	private function audienceFromRecipients(array $placements): array {
+	private function audienceFromRecipients(array $placements, ?array $holders=null): array {
 		$audience = [];
 		foreach ($placements as $placement) {
-			$dashboard = $this->resolveDashboard(placement: $placement);
+			$dashboard = $this->resolveDashboard(placement: $placement, holders: $holders);
 			if ($dashboard === null
 				|| $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
 			) {
@@ -825,19 +935,22 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * is shared with and every live member of a group it is shared with.
 	 *
 	 * @param WidgetPlacement[] $placements The placements sharing the key.
+	 * @param array|null        $holders    Their dashboards and shares read already, or null.
 	 *
 	 * @return array<string, bool> The audience membership map.
 	 */
-	private function audienceFromShares(array $placements): array {
+	private function audienceFromShares(array $placements, ?array $holders=null): array {
 		$audience = [];
 		$groups = [];
 		foreach ($placements as $placement) {
-			$dashboard = $this->resolveDashboard(placement: $placement);
+			$dashboard = $this->resolveDashboard(placement: $placement, holders: $holders);
 			if ($dashboard === null || $dashboard->getType() !== Dashboard::TYPE_USER) {
 				continue;
 			}
 
-			foreach ($this->shareMapper->findByDashboardId(dashboardId: (int)$dashboard->getId()) as $share) {
+			$shares = $holders['shares'][(int)$dashboard->getId()] ?? null;
+			$shares ??= $this->shareMapper->findByDashboardId(dashboardId: (int)$dashboard->getId());
+			foreach ($shares as $share) {
 				$with = (string)$share->getShareWith();
 				if ($with === '') {
 					continue;

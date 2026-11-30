@@ -13,7 +13,7 @@
  *   @e2e menu-widget::a-screen-gets-only-public-items
  *   @e2e menu-widget::the-owner-edits-the-whole-tree
  *
- * @spec openspec/changes/menu-widget/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -28,6 +28,7 @@ import {
 	API,
 	createGroup,
 	createPrincipal,
+	publishForRecipients,
 	removeGroup,
 	removePrincipal,
 	shareWith,
@@ -75,7 +76,9 @@ test.beforeAll(async () => {
 	const seeded = await seedMenuDashboard(admin, `E2E Menu groups ${RUN}`, { content: CONTENT })
 	dashboard = { id: seeded.id, uuid: seeded.uuid }
 	dashboards.push(seeded.id)
-	await shareWith(admin, seeded.id, sanne.username, 'view')
+	await shareWith(admin, seeded.id, sanne.username, 'view_only')
+	// A shared dashboard reaches its readers once published (REQ-DASH-036).
+	await publishForRecipients(admin, seeded.id)
 })
 
 test.afterAll(async () => {

@@ -111,6 +111,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		'LOCATION' => 'location',
 		'DESCRIPTION' => 'description',
 		'UID' => 'uid',
+		'URL' => 'url',
 	];
 
 	/**
@@ -813,6 +814,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		$summary = (string)($vevent->SUMMARY ?? '');
 		$loc = (string)($vevent->LOCATION ?? '');
 		$desc = (string)($vevent->DESCRIPTION ?? '');
+		$url = (string)($vevent->URL ?? '');
 
 		$startIso = $this->veventDateToIso(prop: $vevent->DTSTART ?? null);
 		$endIso = $this->veventDateToIso(prop: $vevent->DTEND ?? null);
@@ -841,6 +843,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			'allDay' => $allDay,
 			'location' => $location,
 			'description' => $description,
+			'url' => $this->httpUrlOrNull(value: $url),
 			'calendarId' => '',
 			'calendarName' => '',
 			'color' => null,
@@ -946,6 +949,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		$locVal = $this->searchProperty(raw: $raw, name: 'LOCATION');
 		$descVal = $this->searchProperty(raw: $raw, name: 'DESCRIPTION');
 		$uidVal = $this->searchProperty(raw: $raw, name: 'UID');
+		$urlVal = $this->searchProperty(raw: $raw, name: 'URL');
 
 		$title = (string)($titleVal ?? '');
 		$resolvedTitle = 'Untitled';
@@ -962,6 +966,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			'allDay' => ((bool)($raw['allDay'] ?? false) || $this->startsOnADate(raw: $raw)),
 			'location' => $this->filledOrNull(value: $locVal),
 			'description' => $this->filledOrNull(value: $descVal),
+			'url' => $this->httpUrlOrNull(value: $urlVal),
 			'calendarId' => (string)($raw['calendar-key'] ?? $raw['calendarUri'] ?? ''),
 			'calendarName' => (string)($raw['calendar-name'] ?? $raw['calendarName'] ?? ''),
 			'color' => $raw['calendar-color'] ?? null,
@@ -1022,6 +1027,29 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return (string)$value;
 	}//end filledOrNull()
+
+	/**
+	 * The value when it is an http or https address, else NULL: the address
+	 * an event's Join button opens (REQ-CAL-021).
+	 *
+	 * @param mixed $value The event's URL property value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md
+	 */
+	private function httpUrlOrNull(mixed $value): string|null {
+		if (is_scalar(value: $value) === false) {
+			return null;
+		}
+
+		$url = trim(string: (string)$value);
+		if (preg_match(pattern: '#^https?://\S+$#i', subject: $url) !== 1) {
+			return null;
+		}
+
+		return $url;
+	}//end httpUrlOrNull()
 
 	/**
 	 * Coerce a search-result date value to an ISO 8601 string.

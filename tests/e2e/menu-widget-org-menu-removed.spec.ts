@@ -7,7 +7,7 @@
  * beside a dashboard, and `#org-navigation` opens General with the Footer
  * card and, after a migration, the line naming the dashboard.
  *
- * @spec openspec/changes/menu-widget/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
  */
 
 import { expect, test } from '@playwright/test'
@@ -46,7 +46,7 @@ test.describe('menu-widget: the organisation menu tab and rail are gone', () => 
 		await expect(page.getByTestId('admin-footer-settings')).toBeVisible({ timeout: 60_000 })
 		const strip = page.getByTestId('cn-admin-settings-tabs')
 		await expect(strip.getByRole('tab', { selected: true })).toHaveCount(1)
-		await expect(strip.getByRole('tab')).toHaveCount(12)
+		await expect(strip.getByRole('tab', { name: /organisation menu/i })).toHaveCount(0)
 
 		const line = page.getByTestId('admin-org-menu-moved')
 		if (gone.dashboardUuid === '') {

@@ -459,14 +459,23 @@ export default {
 		/**
 		 * Types whose renderer paints its own header/title, so the wrapper must
 		 * keep the card frame but suppress its own header to avoid a double
-		 * title. The NC Dashboard widget (CnNcWidgetWidget) is the case.
+		 * title. The NC Dashboard widget (CnNcWidgetWidget) is one case; a
+		 * menu with a title of its own is the other, as `LpMenuWidget` draws
+		 * it: that title is the tree's heading, and a bar or mega menu carries
+		 * it for screen readers only. An untitled menu keeps the card title.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
 		 * @return {boolean} true when the renderer owns the header.
 		 */
 		rendersOwnHeader() {
+			const widgetId = this.placement?.widgetId
+			if (widgetId === 'menu') {
+				const own = this.placement.content?.title
+				return typeof own === 'string' ? own.trim() !== '' : Boolean(own)
+			}
 			return (
-				this.placement?.widgetId === 'nc-widget'
+				widgetId === 'nc-widget'
 				&& this.placement?.content?.showHeader !== false
 			)
 		},

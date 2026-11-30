@@ -133,7 +133,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 *
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	#[\Override]
 	public function visiblePlacements(array $placements, string $userId, bool $canEdit): array {

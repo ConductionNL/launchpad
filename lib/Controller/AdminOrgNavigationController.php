@@ -40,7 +40,7 @@ use OCP\IRequest;
 /**
  * The organisation menu endpoints that answer 410 Gone for one release.
  *
- * @spec openspec/changes/menu-widget/specs/navigation-editor-org/spec.md#requirement-req-onav-002-admin-read-api-with-group-filtering
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class AdminOrgNavigationController extends Controller {
 	/**
@@ -65,7 +65,7 @@ class AdminOrgNavigationController extends Controller {
 	 *
 	 * @return JSONResponse 410 with `dashboardUuid`, `dashboardName` and `dashboardSlug`, or the refusal.
 	 *
-	 * @spec openspec/changes/menu-widget/specs/navigation-editor-org/spec.md#requirement-req-onav-002-admin-read-api-with-group-filtering
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	#[NoAdminRequired]
 	public function getOrgNavigation(): JSONResponse {
@@ -77,7 +77,7 @@ class AdminOrgNavigationController extends Controller {
 	 *
 	 * @return JSONResponse 410 with `dashboardUuid`, `dashboardName` and `dashboardSlug`, or the refusal.
 	 *
-	 * @spec openspec/changes/menu-widget/specs/navigation-editor-org/spec.md#requirement-req-onav-003-admin-write-api-with-validation
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function updateOrgNavigation(): JSONResponse {

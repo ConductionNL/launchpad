@@ -22,7 +22,7 @@ import { logger } from './logger.js'
  * server-pushed `_schemaVersion`; mismatch logs a console warning so
  * deploy-skew between PHP and JS surfaces (REQ-INIT-002).
  */
-export const INITIAL_STATE_SCHEMA_VERSION = 3
+export const INITIAL_STATE_SCHEMA_VERSION = 4
 
 /**
  * Reserved key carrying the schema version on the wire.
@@ -36,7 +36,6 @@ export const SCHEMA_VERSION_KEY = '_schemaVersion'
 const PAGE_KEYS = {
 	workspace: {
 		widgets: [],
-		layout: [],
 		primaryGroup: 'default',
 		primaryGroupName: '',
 		isAdmin: false,

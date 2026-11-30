@@ -42,6 +42,18 @@ describe('WidgetWrapper — header visibility', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'nc-widget', showTitle: true }).vm.showHeader).toBe(false)
 	})
 
+	it('leaves a titled menu\'s heading to the menu (LpMenuWidget); an untitled one keeps the card title', () => {
+		const menu = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: 'Organisatiemenu', style: 'tree' } })
+		expect(menu.vm.showHeader).toBe(false)
+		expect(menu.vm.rendersOwnHeader).toBe(true)
+		const copied = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Organisatiemenu', showTitle: true, content: { title: 'Organisatiemenu' } })
+		expect(copied.vm.showHeader).toBe(false)
+		const custom = mountWrapper({ id: 1, widgetId: 'menu', customTitle: 'Intranetmenu', showTitle: true, content: { style: 'tree' } })
+		expect(custom.vm.showHeader).toBe(true)
+		const untitled = mountWrapper({ id: 1, widgetId: 'menu', showTitle: true, content: { title: ' ', style: 'tree' } })
+		expect(untitled.vm.showHeader).toBe(true)
+	})
+
 	it('shows a chromeless widget header only with a custom title', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'divider', showTitle: true }).vm.showHeader).toBe(false)
 		expect(mountWrapper({ id: 1, widgetId: 'label', customTitle: 'Section', showTitle: true }).vm.showHeader).toBe(true)

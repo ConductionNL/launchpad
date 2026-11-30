@@ -1547,7 +1547,7 @@ export const api = {
 	 * Gone with the dashboard its Menu widget is on (menu-widget task 6).
 	 *
 	 * @return {Promise<{dashboardUuid: string, dashboardName: string, dashboardSlug: string}>} The dashboard, '' when none.
-	 * @spec openspec/changes/menu-widget/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
 	 */
 	async getOrgMenuDashboard() {
 		const { data } = await axios.get(`${baseUrl}/api/admin/org-navigation`, { validateStatus: (status) => status === 410 })

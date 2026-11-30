@@ -82,11 +82,11 @@ SHALL NOT read anything the page does not already read.
 - **THEN** the first paint has no frame for the payroll widget and none for the news widget
 
 #### Scenario: The shell and the initial state name the same widgets
-@e2e exclude a server-side equality; pinned by tests/Unit/Controller/PageControllerFirstPaintTest.php::testShellFramesMatchInitialStateLayout (same placement ids, same order, for an owned, a group and a deep-linked dashboard)
+@e2e exclude a server-side equality; pinned by tests/Unit/Controller/PageControllerIndexTest.php::testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads (same placement ids, same order, for an owned and a group dashboard) and ::testTheShellDrawsWhatThePageDrawsFirst (a deep-linked dashboard)
 
 - **GIVEN** any dashboard the workspace opens on
 - **WHEN** the page renders
-- **THEN** the shell's frames name exactly the placements of the `layout` initial state, in the same order
+- **THEN** the shell's frames name exactly the placements the page draws first (the `dashboardFirstLoad` envelope's, or a deep-linked dashboard's own), in the same order
 
 ### Requirement: The page takes over without a layout shift (REQ-FPS-003)
 

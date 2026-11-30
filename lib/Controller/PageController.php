@@ -164,7 +164,6 @@ class PageController extends Controller {
 
 		$builder
 			->setWidgets($widgets)
-			->setLayout($activeState['layout'])
 			->setPrimaryGroup($routingGroup['id'])
 			->setPrimaryGroupName($routingGroup['name'])
 			->setIsAdmin($isAdmin)

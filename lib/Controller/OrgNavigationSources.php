@@ -72,7 +72,7 @@ class OrgNavigationSources {
 	 *
 	 * @return string Always one of {@see self::ALLOWED_POSITIONS}.
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function position(): string {
 		$raw = $this->settings->getValue(

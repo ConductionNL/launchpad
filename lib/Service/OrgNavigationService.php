@@ -122,7 +122,7 @@ class OrgNavigationService {
 	 *
 	 * @return array<int, array<string, mixed>> The persisted tree.
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function getTree(string $language = self::DEFAULT_LANGUAGE): array {
 		$lang = $this->normaliseLanguage(language: $language);
@@ -156,7 +156,7 @@ class OrgNavigationService {
 	 * @throws InvalidArgumentException When validation fails (the
 	 *                                  controller maps to HTTP 400).
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function setTree(array $tree, string $language = self::DEFAULT_LANGUAGE): void {
 		$lang = $this->normaliseLanguage(language: $language);
@@ -199,7 +199,7 @@ class OrgNavigationService {
 	 *
 	 * @return array<int, array<string, mixed>> The filtered tree.
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function filterTreeByUserGroups(array $tree, string $userId): array {
 		if ($tree === []) {
@@ -221,7 +221,7 @@ class OrgNavigationService {
 	 * @throws InvalidArgumentException With a stable message on the
 	 *                                  first violation discovered.
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function validateTree(array $tree): void {
 		$seenIds = [];
@@ -243,7 +243,7 @@ class OrgNavigationService {
 	 *                                  `javascript:`, `data:`, or
 	 *                                  `vbscript:` (any case).
 	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	public function sanitiseUrl(string $url): string {
 		$lower = strtolower(string: ltrim(string: $url));
@@ -339,7 +339,7 @@ class OrgNavigationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public function archiveTree(string $language): void {
 		$name = $this->fileNameFor(language: $this->normaliseLanguage(language: $language));

@@ -15,17 +15,29 @@ Spec only. The build is a separate change, after this one, `admin-sections-one-p
       (DashboardPayloads::renderedPlacements for the dashboard page and first load, KioskService, PublicShareController,
       EmbedRenderService, PublicWidgetReadService); editors (canEdit) get the full tree. Menus inside containers and
       tabs are filtered too; content gains `hasGroupItems` for the groups line. MenuItemFilterTest.
-- [ ] 3. Widget (REQ-MENU-001, REQ-MENU-003 to 008): the three styles as `LpMenuWidget` draws them, the title, the
+- [x] 3. Widget (REQ-MENU-001, REQ-MENU-003 to 008): the three styles as `LpMenuWidget` draws them, the title, the
       external-link icon for `openInNewTab`, the groups line. Verify: Vitest render per style; Playwright on the board's
       dashboard.
       Built in nextcloud-vue 2.260.0 (nextcloud-vue#2492: CnMenuWidget content title, openInNewTab target and icon,
-      groups line from `hasGroupItems`; jest per style). Left: the Playwright run on the board's dashboard (task 8).
-- [ ] 4. Configuration dialog (REQ-MENU-009): `CnMenuWidgetForm` with the row editor (handle, indent, icon, label,
+      groups line from `hasGroupItems`; jest per style). The live check against LpMenuWidget added: the tree carries
+      its title as the card title and a bar or mega menu keeps it for screen readers only, the bar's top items are the
+      board's 36 px pills with a chevron, the tree's chevrons are icons (nextcloud-vue, CnMenuWidgetBoardShape jest);
+      the card draws no second title row for a menu (WidgetWrapper `rendersOwnHeader`, vitest), and a tree with icons
+      takes the board's rows in launchpad (headings at 600 with the icon in the primary colour and the chevron at the
+      end, items 36 px and 52 px in, only the active item on the tint), while a tree without icons keeps LpWerkplek's
+      uppercase group labels. Playwright: menu-widget-board.spec.ts on the board's two widgets.
+- [x] 4. Configuration dialog (REQ-MENU-009): `CnMenuWidgetForm` with the row editor (handle, indent, icon, label,
       address, groups, row menu), drag and Alt+arrows with announcements, depth guards, Opmaak with the three style
       cards, the mark select, icons and open headings. Verify: Vitest on move, nest, lift, depth guard, announced text,
       payload; Playwright keyboard-only build of a three-level tree.
       Built in nextcloud-vue 2.260.0 (nextcloud-vue#2492 with menuTreeEdit.js: move, nest, lift, depth guard, announced
-      text and payload under jest, 29 nl strings). Left: the Playwright keyboard-only build (task 8).
+      text and payload under jest, 29 nl strings). The live check against LpMenuWidgetInstellen added (nextcloud-vue):
+      the form is the window's one Appearance part (the menu owns title, background and icon, so the dialog no longer
+      adds Title, Colour, Icon and Show title or copies the title into the card title), one Content heading, the
+      board's help line, a row's groups as one line with Everyone, the title falling back to an older card title, nl
+      strings as the board words them. Playwright (menu-widget.spec.ts, rewritten from the old item editor to this
+      form): a three-level tree built from the keyboard only with the announcements, nest and lift with Alt,
+      drag at the handle, the depth guard and its hint, groups per item, Content and Appearance, the icon picker.
 - [x] 5. Migration (REQ-MENU-013): the repair step and the occ command, one widget per non-empty language file onto
       the default group's dashboard or the unpublished fallback dashboard, files renamed, config key written,
       idempotent. Verify: PHPUnit with a two-language fixture, with position hidden, with no default dashboard, and a
@@ -48,5 +60,8 @@ Spec only. The build is a separate change, after this one, `admin-sections-one-p
       Done: the widget and form strings are nextcloud-vue's (en and nl in nextcloud-vue#2492; its other locales carry
       only a stub catalogue and fall back to English). Launchpad's one new string, the line on General naming the
       dashboard, is in en, nl, de, fr, es and it; launchpad's other locales trail en and fall back to English.
-- [ ] 8. Live check against both boards, then archive and sync the deltas into `openspec/specs/menu-widget/spec.md`
+- [x] 8. Live check against both boards, then archive and sync the deltas into `openspec/specs/menu-widget/spec.md`
       and `openspec/specs/navigation-editor-org/spec.md` (the latter emptied of its removed requirements).
+      Done on a sandbox of development with the nextcloud-vue fix: every menu-widget e2e file green (the stale ones
+      brought to the current form, share level and tab list), both boards compared side by side; archived with the
+      deltas synced.

@@ -37,7 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/menu-widget/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
  */
 class AdminOrgNavigationControllerTest extends TestCase {
 

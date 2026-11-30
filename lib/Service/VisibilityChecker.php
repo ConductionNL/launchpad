@@ -50,7 +50,7 @@ class VisibilityChecker {
 	 *
 	 * @return array<int, array<string, mixed>> The placements, menu items filtered.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-2
 	 */
 	public function filterMenuItems(array $placements, string $userId): array {
 		if ($this->menuFilter === null) {

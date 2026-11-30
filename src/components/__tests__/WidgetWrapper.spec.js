@@ -133,6 +133,24 @@ describe('WidgetWrapper — header link (LpVandaag "Open agenda")', () => {
 		})
 	})
 
+	it('hands the label in the reader\'s language when it holds one per language', () => {
+		const wrapper = mountWrapper({
+			id: 5,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: { nl: 'Open agenda', en: 'Open calendar' },
+					href: '/index.php/apps/calendar/',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink).toEqual({
+			label: 'Open calendar',
+			href: '/index.php/apps/calendar/',
+		})
+	})
+
 	it('hands none without a label or a link', () => {
 		for (const headerLink of [
 			undefined,

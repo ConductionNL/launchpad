@@ -13,9 +13,18 @@
 		"app-tile": [],
 		"app-tiles": [],
 		"assigned-cases": [],
-		"attention": [],
-		"calendar": [],
-		"chart": [],
+		"attention": [
+			"title"
+		],
+		"calendar": [
+			"title",
+			"headerLink.label"
+		],
+		"chart": [
+			"props.categories[]",
+			"props.labels[]",
+			"props.series[].name"
+		],
 		"clock": [],
 		"colleague-activity": [],
 		"communities": [],
@@ -37,7 +46,10 @@
 		"gauge": [
 			"label"
 		],
-		"graph": [],
+		"graph": [
+			"categories[]",
+			"series[].name"
+		],
 		"header": [
 			"title",
 			"subtitle",
@@ -73,11 +85,16 @@
 			"items[].children[].label",
 			"items[].children[].children[].label"
 		],
-		"nc-widget": [],
+		"nc-widget": [
+			"title",
+			"headerLink.label"
+		],
 		"news": [],
 		"object-list": [],
 		"people": [],
-		"pie-chart": [],
+		"pie-chart": [
+			"labels[]"
+		],
 		"quicklinks": [
 			"links[].label"
 		],

@@ -190,6 +190,7 @@ import {
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
+import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -591,24 +592,20 @@ export default {
 
 		/**
 		 * The text link in the card's header (`content.headerLink`,
-		 * `{ label, href }`), as LpVandaag's "Open agenda". Null without a
-		 * label and a link.
+		 * `{ label, href }`), as LpVandaag's "Open agenda", its label in the
+		 * reader's language. Null without a label and a link.
 		 *
 		 * @return {{label: string, href: string}|null}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
 		headerLink() {
 			const link = this.placement?.content?.headerLink
-			if (
-				!link
-				|| typeof link.label !== 'string'
-				|| link.label === ''
-				|| typeof link.href !== 'string'
-				|| link.href === ''
-			) {
+			const label = readerText(link?.label)
+			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
 				return null
 			}
-			return { label: link.label, href: link.href }
+			return { label, href: link.href }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

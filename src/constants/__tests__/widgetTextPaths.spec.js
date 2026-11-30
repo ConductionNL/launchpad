@@ -22,7 +22,7 @@ beforeEach(() => {
 describe('widget text paths (REQ-WTL-008)', () => {
 	it('every type declares the paths the server knows', async () => {
 		await import('../widgetRegistry.js')
-		const own = ['tabs', 'livetile', 'search', 'section-heading', 'iframe']
+		const own = ['tabs', 'livetile', 'search', 'section-heading', 'iframe', 'attention', 'pie-chart', 'graph']
 		const drift = Object.entries(textPaths.paths)
 			.filter(([type]) => own.includes(type))
 			.map(([type, paths]) => [type, getTranslatablePaths(type).filter((path) => path !== 'customTitle'), paths])

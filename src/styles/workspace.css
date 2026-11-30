@@ -361,10 +361,12 @@
 	padding: 14px 0 4px;
 }
 
-/* Bookmark groups are headed by a small uppercase label (LpWorkspace). */
+/* Bookmark groups are headed by a small uppercase label (LpWorkspace). The
+   grey needs !important: thematiq paints every h3 in the text colour with
+   !important (element-overrides.css). */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget__section-title {
 	margin: 0;
-	color: var(--color-text-maxcontrast);
+	color: var(--color-text-maxcontrast) !important;
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.06em;
@@ -783,6 +785,23 @@
 .cn-look-board .launchpad-container .cn-links-widget__link--card-row .cn-links-widget__label {
 	color: var(--color-main-text);
 	line-height: 1.2;
+}
+
+/* Link-card sections as LpDemoKcc "Kennisbank" draws them: the label padded
+   8px over and 4px under on a normal line, 2px between label, cards and the
+   next section, 10px between cards. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section {
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section-title {
+	padding: 8px 0 4px;
+	line-height: normal;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__items {
+	gap: 10px;
 }
 
 /* The counter pads itself; its card adds no inset. */

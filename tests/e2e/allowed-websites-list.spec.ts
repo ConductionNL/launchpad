@@ -67,6 +67,7 @@ type Site = { host: string; embed: boolean; fetch: boolean }
 
 let admin: APIRequestContext
 let previousSites: Site[] = []
+let previousMode = 'all'
 let dashboard: SeededDashboard | null = null
 
 test.describe.configure({ mode: 'serial' })
@@ -191,13 +192,18 @@ async function openWidgetForm(
 test.beforeAll(async () => {
 	admin = await adminContext()
 	previousSites = await readSites()
+	previousMode = (await (await admin.get(SITES)).json()).mode ?? 'all'
+	// The list and its Add form show only in "Only this list" mode; a new
+	// install starts on "Allow all" (REQ-ASET-022).
+	const listMode = await admin.put(SITES, { data: { sites: previousSites, mode: 'list' } })
+	expect(listMode.status(), await listMode.text()).toBe(200)
 	dashboard = await seedActiveDashboard(admin, `E2E Toegestane websites ${STAMP}`)
 })
 
 test.afterAll(async () => {
 	if (admin) {
 		await admin
-			.put(SITES, { data: { sites: previousSites } })
+			.put(SITES, { data: { sites: previousSites, mode: previousMode } })
 			.catch(() => undefined)
 		await removeSeededDashboard(admin, dashboard).catch(() => undefined)
 		await admin.dispose()
@@ -289,7 +295,7 @@ test('a host added with Fetch takes a live tile, and an embed on the same host i
 	await frame.form.getByLabel('URL', { exact: true }).fill(KCC_URL)
 	await frame.form.getByLabel('Title', { exact: true }).fill('Wachttijd')
 	await expect(frame.form.locator('.iframe-widget-form__warning')).toHaveText(
-		`The host ${KCC_HOST} is not on the allow-list.`,
+		`${KCC_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
 		{ timeout: 10_000 },
 	)
 	await expect(frame.dialog.getByRole('button', { name: /^save$/i })).toBeDisabled()
@@ -397,7 +403,7 @@ test('a host added with Embed takes an embedded page, and a live tile on the sam
 	await url.press('Tab')
 	const verdict = await (await checked).json()
 	expect(verdict.valid, JSON.stringify(verdict)).toBe(false)
-	await expect(tile.form.getByText('This host is not on the allow-list.')).toBeVisible({
+	await expect(tile.form.getByText(`${POWERBI_HOST} is not on the list of allowed websites for fetching. An administrator changes this under Security.`)).toBeVisible({
 		timeout: 10_000,
 	})
 	await tile.dialog.getByRole('button', { name: /^cancel$/i }).click()

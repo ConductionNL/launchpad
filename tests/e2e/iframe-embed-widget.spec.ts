@@ -54,8 +54,8 @@ import { addWidgetFromMore, MORE_MENU, saveEditDraft, switchToDashboard } from '
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const API = '/index.php/apps/launchpad/api'
-const HOSTS_CONFIG =
-	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/iframe_allowed_hosts'
+/** The allowed websites with their mode (REQ-ASET-021/022). */
+const SITES = `${API}/admin/allowed-sites`
 const FRAMABLE_ROUTE = '**/apps/launchpad/api/iframe/framable'
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? process.env.NEXTCLOUD_USER ?? 'admin',
@@ -80,43 +80,32 @@ test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
 
 let admin: APIRequestContext
-let previousHosts: string | null = null
+let previous: { mode: string, sites: unknown[] } | null = null
 let fixture: Server
 let fixtureOrigin = ''
 
 /**
- * The current app value of the allow-list, or null when unset. Nextcloud
- * answers a missing key with an empty string, which this suite never writes.
+ * The stored allowed websites and their mode.
+ *
+ * @return the mode and the sites as the server keeps them.
  */
-async function readHosts(): Promise<string | null> {
-	const res = await admin.get(`${HOSTS_CONFIG}?format=json`)
-	if (!res.ok()) {
-		return null
-	}
-	const data = (await res.json())?.ocs?.data
-	return typeof data?.data === 'string' && data.data !== '' ? data.data : null
+async function readSites(): Promise<{ mode: string, sites: unknown[] }> {
+	const res = await admin.get(SITES)
+	expect(res.status(), await res.text()).toBe(200)
+	const body = await res.json()
+	return { mode: String(body.mode ?? 'all'), sites: (body.sites ?? []) as unknown[] }
 }
 
 /**
- * Write the allow-list, or delete the app value entirely when `hosts` is null
- * (the "no setting has been configured" state).
+ * Put the allowed websites in "Only this list" mode with these hosts, each
+ * for embedding. Null or [] is the empty list, which embeds nothing.
  *
- * @param hosts The hostnames, or null to unset the key.
+ * @param hosts The hostnames, or null for none.
  */
 async function setHosts(hosts: string[] | null): Promise<void> {
-	if (hosts === null) {
-		const res = await admin.delete(`${HOSTS_CONFIG}?format=json`)
-		expect(
-			res.ok(),
-			`unset iframe_allowed_hosts -> ${res.status()}`,
-		).toBeTruthy()
-		expect(await readHosts(), 'the key is gone').toBeNull()
-		return
-	}
-	const res = await admin.post(`${HOSTS_CONFIG}?format=json`, {
-		form: { value: JSON.stringify(hosts) },
-	})
-	expect(res.ok(), `set iframe_allowed_hosts -> ${res.status()}`).toBeTruthy()
+	const sites = (hosts ?? []).map((host) => ({ host, embed: true, fetch: false }))
+	const res = await admin.put(SITES, { data: { mode: 'list', sites } })
+	expect(res.status(), `set the allowed websites -> ${await res.text()}`).toBe(200)
 }
 
 /**
@@ -270,7 +259,7 @@ test.beforeAll(async () => {
 		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
-	previousHosts = await readHosts()
+	previous = await readSites()
 
 	fixture = createServer((req, res) => {
 		const html = '<!doctype html><html><body><p>fixture</p></body></html>'
@@ -301,14 +290,8 @@ test.afterAll(async () => {
 
 test.afterAll(async () => {
 	if (admin) {
-		if (previousHosts === null) {
-			await admin.delete(`${HOSTS_CONFIG}?format=json`).catch(() => undefined)
-		} else {
-			await admin
-				.post(`${HOSTS_CONFIG}?format=json`, {
-					form: { value: previousHosts },
-				})
-				.catch(() => undefined)
+		if (previous !== null) {
+			await admin.put(SITES, { data: previous }).catch(() => undefined)
 		}
 		await admin.dispose()
 	}
@@ -397,14 +380,14 @@ test('with no allow-list configured every URL is refused', async ({ page }) => {
 		await form.getByLabel('Title', { exact: true }).fill('Status')
 
 		await expect(form.locator('.iframe-widget-form__warning')).toHaveText(
-			`The host ${STATUS_HOST} is not on the allow-list.`,
+			`${STATUS_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
 			{ timeout: 10_000 },
 		)
 		const add = dialog.getByRole('button', { name: /^save$/i })
 		await expect(add).toBeDisabled()
 		await expect(add).toHaveAttribute(
 			'title',
-			`The host ${STATUS_HOST} is not on the allow-list.`,
+			`${STATUS_HOST} is not on the list of allowed websites for embedding. An administrator changes this under Security.`,
 		)
 
 		await dialog.getByRole('button', { name: /^cancel$/i }).click()
@@ -502,8 +485,9 @@ test('a placement whose host was taken off the allow-list renders no frame', asy
 
 		const widget = await openDashboardWith(page, id)
 		await expect(
+			// The blocked-site notice names the host and where it is changed (REQ-ASET-023).
 			widget.getByText(
-				'This embed is no longer permitted by your administrator',
+				`${STATUS_HOST} is not on the list of allowed websites for embedding`,
 			),
 		).toBeVisible({ timeout: 30_000 })
 		await expect(widget.locator('iframe')).toHaveCount(0)

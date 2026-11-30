@@ -51,7 +51,8 @@ import {
 	WIDGET_ITEMS,
 } from './support/ownDashboard.ts'
 
-const CELL_HEIGHT = 60
+// One row on the page: 52 px and the 16 px gap (#2759).
+const CELL_HEIGHT = 68
 
 let own: OwnDashboard | undefined
 

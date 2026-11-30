@@ -14,6 +14,9 @@
 
 import { expect, test } from '@playwright/test'
 import { adminTab } from './support/adminTab.ts'
+import { appValue, runOcc } from './support/occ.ts'
+
+const MIGRATED_KEY = 'org_navigation_migrated'
 
 const ADMIN_PAGE = '/index.php/settings/admin/launchpad'
 
@@ -66,7 +69,8 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 			await expect(page).toHaveURL(new RegExp(`/settings/admin/launchpad#${former}$`))
 			await expect(adminTab(page, host)).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
 			const section = page.locator(`[data-admin-section="${former}"]`)
-			await expect(section.locator(content)).toBeVisible()
+			// The marker may sit on the content's own root (App catalogue) or on a wrapper.
+			await expect(page.locator(`[data-admin-section="${former}"]${content}, [data-admin-section="${former}"] ${content}`)).toBeVisible()
 			await expect(section, `${former} is scrolled into view`).toBeInViewport()
 		}
 	})
@@ -83,10 +87,26 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 
 	// @e2e admin-settings::the-old-organisation-menu-address
 	test('the old organisation menu address opens General and says where the menu went', async ({ page }) => {
-		await page.goto(`${ADMIN_PAGE}#org-navigation`)
-		await expect(adminTab(page, 'general')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
-		await expect(page.getByRole('tab', { name: /Organisation menu/i })).toHaveCount(0)
-		await expect(page.locator('[data-admin-section="org-navigation"]')).toContainText('The organisation menu is now the Menu widget')
+		// The sentence names the dashboard a migration put the menu on, so an
+		// instance that never had an organisation menu gets a recorded one
+		// for the length of the test (OrgMenuMigration::CONFIG_KEY).
+		const before = await appValue(MIGRATED_KEY)
+		const list = await page.request.get('/index.php/apps/launchpad/api/dashboards', { headers: { 'OCS-APIRequest': 'true' } })
+		const target = (await list.json()).items[0]
+		expect(target, 'the instance has a dashboard').toBeTruthy()
+		await runOcc('config:app:set', 'launchpad', MIGRATED_KEY, `--value=${JSON.stringify({ dashboardUuid: target.uuid, placementIds: [] })}`)
+		try {
+			await page.goto(`${ADMIN_PAGE}#org-navigation`)
+			await expect(adminTab(page, 'general')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })
+			await expect(page.getByRole('tab', { name: /Organisation menu/i })).toHaveCount(0)
+			const section = page.locator('[data-admin-section="org-navigation"]')
+			await expect(section).toContainText('The organisation menu is now the Menu widget')
+			await expect(section.getByTestId('admin-org-menu-moved-link')).toHaveText(target.name)
+		} finally {
+			await (before === null
+				? runOcc('config:app:delete', 'launchpad', MIGRATED_KEY)
+				: runOcc('config:app:set', 'launchpad', MIGRATED_KEY, `--value=${before}`))
+		}
 	})
 
 	// @e2e admin-settings::a-link-into-the-embeds-keeps-its-pre-selection

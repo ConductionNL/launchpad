@@ -53,7 +53,7 @@ test.describe('REQ-ADM-032 the admin page lives in Nextcloud\'s settings framewo
 		// on what a restart does under the buttons.
 		await expect(card).toHaveClass(/cn-version-info--compact/)
 		await expect(page.getByTestId('admin-version-nextcloud')).toContainText(/\d+\.\d+/)
-		await expect(card.getByTestId('cn-admin-settings-support-row')).toBeVisible()
+		await expect(card.getByTestId('admin-version-support')).toBeVisible()
 		await expect(page.getByTestId('admin-version-documentation')).toHaveAttribute('href', /launchpad\.conduction\.nl/)
 		await expect(page.getByTestId('admin-version-restart-hint')).toBeVisible()
 		const cardBox = await card.boundingBox()

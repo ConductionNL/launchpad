@@ -734,12 +734,13 @@
 	font-size: 28px;
 }
 
-/* The caption beside the number wraps onto a second line when the card is
-   narrow (the LpDemo boards at 1440 px), instead of ending in an ellipsis. */
+/* The caption beside the number wraps when the card is narrow (the LpDemo
+   boards at 1440 px, up to three lines beside "6/10"), instead of ending in
+   an ellipsis. */
 .cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__label {
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
+	-webkit-line-clamp: 3;
 	line-height: 1.2;
 	white-space: normal;
 }

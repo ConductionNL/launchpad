@@ -140,9 +140,7 @@
 							"isFinalStatus": false,
 							"statusHiddenInLists": false,
 							"isDraft": false,
-							"deadline": {
-								"lte": "@today+7d"
-							}
+							"deadline[lte]": "@today+7d"
 						}
 					},
 					"link": "/index.php/apps/dossiq/",
@@ -180,9 +178,7 @@
 							"isFinalStatus": false,
 							"statusHiddenInLists": false,
 							"isDraft": false,
-							"deadline": {
-								"lt": "@today"
-							}
+							"deadline[lt]": "@today"
 						}
 					},
 					"link": "/index.php/apps/dossiq/",
@@ -193,7 +189,7 @@
 				"sortOrder": 4
 			},
 			{
-				"widgetId": "team-workload",
+				"widgetId": "chart",
 				"gridX": 0,
 				"gridY": 5,
 				"gridWidth": 6,
@@ -204,17 +200,23 @@
 				"customTitle": "Werkvoorraad per medewerker",
 				"customIcon": null,
 				"content": {
-					"source": {
-						"url": "/apps/dossiq/api/work-queue/workload",
-						"responsePath": "handlers",
-						"userField": "handler",
-						"countField": "openCaseCount"
+					"chartKind": "bar-list",
+					"dataSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						},
+						"groupBy": {
+							"field": "assignee",
+							"metric": "count",
+							"sort": "desc",
+							"limit": 8
+						}
 					},
-					"capacity": 12,
-					"countLabel": {
-						"one": "{count} zaak",
-						"other": "{count} zaken"
-					}
+					"footnote": "Open zaken per behandelaar, de drukste eerst."
 				},
 				"showTitle": 1,
 				"sortOrder": 5
@@ -260,7 +262,7 @@
 				"sortOrder": 6
 			},
 			{
-				"widgetId": "object-table",
+				"widgetId": "object-list",
 				"gridX": 0,
 				"gridY": 10,
 				"gridWidth": 8,
@@ -277,9 +279,7 @@
 						"isFinalStatus": false,
 						"statusHiddenInLists": false,
 						"isDraft": false,
-						"deadline": {
-							"lte": "@today+7d"
-						}
+						"deadline[lte]": "@today+7d"
 					},
 					"sort": {
 						"field": "deadline",
@@ -335,7 +335,7 @@
 							}
 						},
 						{
-							"key": "nextAction",
+							"key": "pauseWaitingOn",
 							"label": "Actie",
 							"widget": "nextAction",
 							"widgetProps": {
@@ -377,7 +377,8 @@
 								]
 							}
 						}
-					]
+					],
+					"hideWhenUnavailable": true
 				},
 				"showTitle": 1,
 				"sortOrder": 7

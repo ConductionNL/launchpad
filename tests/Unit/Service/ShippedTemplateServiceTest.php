@@ -551,7 +551,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		// REQ-TLS-004: the team lead start ships beside it.
 		self::assertSame('teamleider', $listing[1]['id']);
 		self::assertSame('Mijn team', $listing[1]['name']);
-		self::assertSame(expected: 12, actual: $listing[1]['widgetCount']);
+		self::assertSame(expected: 11, actual: $listing[1]['widgetCount']);
 		self::assertSame(['dossiq'], $listing[1]['registers']);
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 	}
@@ -616,6 +616,10 @@ class ShippedTemplateServiceTest extends TestCase {
 				if ($widget['widgetId'] !== 'object-list' && $widget['widgetId'] !== 'stat') {
 					continue;
 				}
+				// A figure read from an app endpoint names no register.
+				if ($widget['widgetId'] === 'stat' && isset($content['source']) === false) {
+					continue;
+				}
 
 				// A list names its register at the top of its content and
 				// shows columns; a number (the app tiles of Mijn werkdag 4)
@@ -661,7 +665,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(3, $listsChecked, 'the dossiq, pipelinq and decidiq tiles');
+		self::assertSame(7, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team');
 	}
 
 	/**

@@ -17,9 +17,9 @@ presence); launchpad has to let the chart options through and ship the page.
   to `CnChartWidget`, so a placement can draw a bar list from an app endpoint
   against a norm.
 - A shipped template `teamleider` ("Mijn team", category Werkplek): header,
-  four Dossiq figures, work per colleague (`team-workload`), lead time per
+  four Dossiq figures, open cases per handler (`chart` bar list grouped by `assignee`), lead time per
   case type (`chart` bar list with a norm of 5 working days), deadlines at
-  risk (`object-table` with a `nextAction` column), team today (`people` with
+  risk (`object-list` with a `nextAction` column), team today (`people` with
   status and the present count), agenda and news. Configuration only: the
   team's group, the action labels and the norm are placement content an
   administrator changes in the editor.

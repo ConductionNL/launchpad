@@ -14,4 +14,4 @@ Launchpad MUST ship a template `teamleider` named "Mijn team" that an administra
 
 #### Scenario: an administrator lists the shipped templates
 - WHEN the administrator opens the shipped templates
-- THEN "Mijn team" is listed beside "Mijn werkdag", with 12 widgets reading the dossiq register
+- THEN "Mijn team" is listed beside "Mijn werkdag", with 11 widgets reading the dossiq register

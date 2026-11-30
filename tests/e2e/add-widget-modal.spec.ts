@@ -393,6 +393,9 @@ test.describe('add-widget picker layout', () => {
 	// @e2e add-widget-modal::one-scroll-search-and-footer-visible
 	test('only the dialog body scrolls; the search and the footer stay in view', async ({ page }) => {
 		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.widget-picker, .widget-picker *'))
+			// A miniature renders the real widget inside an inert frame: its inner
+			// scroll boxes cannot be scrolled, so they are not a second scroll.
+			.filter((node) => node.closest('[inert]') === null)
 			.filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1)
 			.map((node) => node.className))
 		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])

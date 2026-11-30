@@ -45,6 +45,7 @@ namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Exception\TemplateNotInstalledException;
 use OCA\LaunchPad\Kernel\Contracts\ShippedTemplateUpdateServiceInterface;
 use RuntimeException;
@@ -256,11 +257,40 @@ class ShippedTemplateUpdateService implements ShippedTemplateUpdateServiceInterf
 			$wanted[] = $this->hydrator->hydrate(dashboardId: $run->installed->dashboardId(), payload: (array)$payload, asTemplate: true);
 		}
 
-		return $this->pairing->pair(
-			installed: $this->stores->placementMapper->findByDashboardId(dashboardId: $run->installed->dashboardId()),
-			wanted: $wanted
-		);
+		$installed = $this->stores->placementMapper->findByDashboardId(dashboardId: $run->installed->dashboardId());
+
+		// An install turns the greeting header on the page ground into the
+		// title (REQ-TTL-002), so an update compares against that same shape.
+		self::groundHeaderAsTitle(wanted: $wanted, installed: $installed);
+
+		return $this->pairing->pair(installed: $installed, wanted: $wanted);
 	}//end planFor()
+
+	/**
+	 * Turn the first greeting header on the page ground into the title, as an
+	 * install does, when the installed template holds a title and the shipped
+	 * widgets carry none of their own.
+	 *
+	 * @param WidgetPlacement[] $wanted    The shipped widgets, changed in place.
+	 * @param WidgetPlacement[] $installed The installed template's widgets.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TitlePlacementService's ground-header helpers are pure functions over a placement.
+	 */
+	private static function groundHeaderAsTitle(array $wanted, array $installed): void {
+		$hasTitle = static fn (WidgetPlacement $placement): bool => $placement->isTitleWidget();
+		if (array_filter($installed, $hasTitle) === [] || array_filter($wanted, $hasTitle) !== []) {
+			return;
+		}
+
+		foreach ($wanted as $placement) {
+			if (TitlePlacementService::isGroundHeader(placement: $placement) === true) {
+				TitlePlacementService::convertGroundHeader(header: $placement, now: (string)$placement->getUpdatedAt());
+				return;
+			}
+		}
+	}//end groundHeaderAsTitle()
 
 	/**
 	 * Apply the plan to the template and record the new version.

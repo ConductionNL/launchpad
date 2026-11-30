@@ -60,6 +60,7 @@ import {
 	restoreDefaultTemplate,
 	setAllowUserDashboards,
 	textWidget,
+	withoutTitle,
 } from './support/adminTemplates.ts'
 import {
 	adminContext,
@@ -436,27 +437,31 @@ test.describe('reading one template (REQ-TMPL-009)', () => {
 		expect(Object.keys(body).sort()).toEqual(['placements', 'template'])
 		expect(body.template.id).toBe(row.id)
 		expect(body.template.type).toBe('admin_template')
-		expect(body.placements).toHaveLength(6)
+		// Six of the test's own plus the title every template gets (REQ-TTL-002).
+		expect(withoutTitle(body.placements)).toHaveLength(6)
+		expect(body.placements).toHaveLength(7)
 		expect(
 			body.placements.every(
 				(p: { dashboardId: number }) => p.dashboardId === row.id,
 			),
 		).toBe(true)
 		expect(
-			body.placements
+			withoutTitle(body.placements)
 				.map((p: { customTitle: string }) => p.customTitle)
 				.sort(),
 		).toEqual(widgets.map((w) => w.customTitle).sort())
 	})
 
 	// @e2e admin-templates::get-template-with-no-placements
-	test('a template without widgets comes back with an empty placements array', async () => {
+	test('a template without widgets comes back with its title placement only', async () => {
 		const row = await seed({ name: `${STAMP} Empty` })
 		const res = await admin.get(`${API}/admin/templates/${row.id}`)
 		expect(res.status()).toBe(200)
 		const body = await res.json()
 		expect(body.template.id).toBe(row.id)
-		expect(body.placements).toEqual([])
+		// Only the title every template gets (REQ-TTL-002).
+		expect(withoutTitle(body.placements)).toEqual([])
+		expect(body.placements).toHaveLength(1)
 	})
 
 	// @e2e admin-templates::get-non-template-dashboard-via-template-endpoint
@@ -488,7 +493,7 @@ test.describe('deleting a template (REQ-TMPL-004)', () => {
 			widgets: [textWidget(`${STAMP} doomed w`, { x: 0, y: 0 })],
 		})
 		made.push(row.id)
-		expect((await getTemplate(admin, row.id)).placements).toHaveLength(1)
+		expect(withoutTitle((await getTemplate(admin, row.id)).placements)).toHaveLength(1)
 
 		const res = await admin.delete(`${API}/admin/templates/${row.id}`)
 		expect(res.status()).toBe(200)

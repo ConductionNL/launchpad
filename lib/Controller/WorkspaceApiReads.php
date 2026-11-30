@@ -76,9 +76,10 @@ class WorkspaceApiReads {
 	 * left out, so the browser asks for it and meets the same answer.
 	 *
 	 * @param string $userId  The viewer, or '' when nobody is logged in.
-	 * @param array  $opening `{dashboard, layout, appPage}`: the Dashboard the
-	 *                        page opens on (or null), its serialised placements
-	 *                        and whether the address is an app page. An app page
+	 * @param array  $opening `{dashboard, layout, appPage, visible}`: the Dashboard
+	 *                        the page opens on (or null), its serialised placements,
+	 *                        whether the address is an app page and, when the page
+	 *                        read them, the viewer's visible dashboards. An app page
 	 *                        (Marketplace, Reports, Flows) draws no shell and
 	 *                        mounts no dashboard, so it carries no reads.
 	 *
@@ -106,7 +107,7 @@ class WorkspaceApiReads {
 		if ($dashboard instanceof Dashboard) {
 			$reads = [
 				...$reads,
-				...$this->dashboardReads(userId: $userId, dashboard: $dashboard),
+				...$this->dashboardReads(userId: $userId, dashboard: $dashboard, visible: $opening['visible'] ?? null),
 				...$this->filesReads(layout: (array)($opening['layout'] ?? [])),
 			];
 		}
@@ -124,14 +125,15 @@ class WorkspaceApiReads {
 	 * and the viewer's personal layer when somebody else owns it (the
 	 * workspace reads it only then).
 	 *
-	 * @param string    $userId    The viewer.
-	 * @param Dashboard $dashboard The dashboard.
+	 * @param string     $userId    The viewer.
+	 * @param Dashboard  $dashboard The dashboard.
+	 * @param array|null $visible   The viewer's visible dashboards, or null to read them.
 	 *
 	 * @return list<array|null> The reads, null where one was left out.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
 	 */
-	private function dashboardReads(string $userId, Dashboard $dashboard): array {
+	private function dashboardReads(string $userId, Dashboard $dashboard, ?array $visible): array {
 		$reads = [];
 		$uuid = (string)$dashboard->getUuid();
 		if ($uuid !== '') {
@@ -145,12 +147,33 @@ class WorkspaceApiReads {
 		if ($dashboardId > 0 && $dashboard->getUserId() !== $userId) {
 			$reads[] = $this->read(
 				request: ['path' => '/api/dashboards/'.$dashboardId.'/personal-layer'],
-				read: fn (): mixed => $this->container->get(PersonalLayerApiController::class)->show(dashboardId: $dashboardId)
+				read: fn (): mixed => $this->layerRead(dashboardId: $dashboardId, visible: $visible)
 			);
 		}
 
 		return $reads;
 	}//end dashboardReads()
+
+	/**
+	 * GET /api/dashboards/{id}/personal-layer, checked against the visible
+	 * dashboards the page read: what the endpoint answers, or a 404 when the
+	 * viewer may not see the dashboard.
+	 *
+	 * @param int        $dashboardId The dashboard.
+	 * @param array|null $visible     The viewer's visible dashboards, or null to read them.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private function layerRead(int $dashboardId, ?array $visible): JSONResponse {
+		$layer = $this->container->get(PersonalLayerApiController::class)->layerFor(dashboardId: $dashboardId, visible: $visible);
+		if ($layer === null) {
+			return new JSONResponse(['message' => 'dashboard_not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($layer);
+	}//end layerRead()
 
 	/**
 	 * The first page of each visible Files widget on the layout.

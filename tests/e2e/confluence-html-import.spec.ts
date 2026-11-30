@@ -298,11 +298,12 @@ function only(list: Dashboard[], name: string): Dashboard {
 }
 
 /**
- * Open a dashboard and return its placements.
+ * Open a dashboard and return its placements, the title every dashboard
+ * gets (REQ-TTL-002) left out.
  *
  * @param api the principal.
  * @param dashboard the dashboard.
- * @return its placements.
+ * @return its placements but the title.
  */
 async function placementsOf(
 	api: APIRequestContext,
@@ -310,7 +311,8 @@ async function placementsOf(
 ): Promise<Placement[]> {
 	const res = await api.get(`${API}/dashboard/${dashboard.id}`)
 	expect(res.status(), await res.text()).toBe(200)
-	return (await res.json()).placements ?? []
+	const placements: Placement[] = (await res.json()).placements ?? []
+	return placements.filter((p) => p.widgetId !== 'title')
 }
 
 /**
@@ -787,8 +789,8 @@ test.describe('confluence-html-import', () => {
 			expect(w.widgetId, name).toBe('text')
 			expect(
 				[Number(w.gridX), Number(w.gridY), Number(w.gridWidth), Number(w.gridHeight)],
-				`${name}: full-width at the origin`,
-			).toEqual([0, 0, 12, 12])
+				`${name}: full-width under the title`,
+			).toEqual([0, 2, 12, 12])
 			expect(w.styleConfig, name).toEqual({ text: out, ...STYLE_DEFAULTS })
 		}
 	})

@@ -226,6 +226,7 @@ test('the admin adds mijn-werkdag on the Templates page and gives it to a group'
 	const compulsory = copy.placements
 		.filter((p) => p.isCompulsory === 1)
 		.map((p) => p.widgetId)
-	// The header and the "First today" (attention) list are compulsory.
-	expect(compulsory).toEqual(expect.arrayContaining(['header', 'attention']))
+	// The header, which the install turns into the title (REQ-TTL-002), and
+	// the "First today" (attention) list are compulsory.
+	expect(compulsory).toEqual(expect.arrayContaining(['title', 'attention']))
 })

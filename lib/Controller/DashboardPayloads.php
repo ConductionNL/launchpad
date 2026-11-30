@@ -158,8 +158,9 @@ class DashboardPayloads {
 		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: (string)$result['permissionLevel'], userId: $userId);
 		$placements = $result['placements'];
 		$fields     = [];
-		$languages  = $this->languages(uuid: (string)$dashboard->getUuid());
-		$variants   = $this->hasVariants(uuid: (string)$dashboard->getUuid());
+		$rows       = $this->variantsOf(uuid: (string)$dashboard->getUuid());
+		$languages  = self::languagesOf(variants: $rows);
+		$variants   = count($rows) > 1;
 		if ($this->services->reader !== null && $mayChange === false) {
 			$placements = $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false);
 			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
@@ -302,12 +303,25 @@ class DashboardPayloads {
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
 	 */
 	public function hasVariants(string $uuid): bool {
+		return count($this->variantsOf(uuid: $uuid)) > 1;
+	}//end hasVariants()
+
+	/**
+	 * The dashboard's language versions; none without the translation service.
+	 *
+	 * @param string $uuid The dashboard UUID.
+	 *
+	 * @return array The DashboardTranslation rows.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	private function variantsOf(string $uuid): array {
 		if ($this->services->translationService === null || $uuid === '') {
-			return false;
+			return [];
 		}
 
-		return count($this->services->translationService->listVariants(dashboardUuid: $uuid)) > 1;
-	}//end hasVariants()
+		return $this->services->translationService->listVariants(dashboardUuid: $uuid);
+	}//end variantsOf()
 
 	/**
 	 * The dashboard's languages: the primary and every language it has, the
@@ -320,25 +334,36 @@ class DashboardPayloads {
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
 	 */
 	public function languages(string $uuid): array {
+		return self::languagesOf(variants: $this->variantsOf(uuid: $uuid));
+	}//end languages()
+
+	/**
+	 * The primary and every language of these language versions, the primary first.
+	 *
+	 * @param array $variants The DashboardTranslation rows.
+	 *
+	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	private static function languagesOf(array $variants): array {
 		$primary   = '';
 		$available = [];
-		if ($this->services->translationService !== null && $uuid !== '') {
-			foreach ($this->services->translationService->listVariants(dashboardUuid: $uuid) as $variant) {
-				$code = strtolower((string)$variant->getLanguageCode());
-				if ($code === '' || in_array($code, $available, true) === true) {
-					continue;
-				}
-
-				if ((int)$variant->getIsPrimary() === 1) {
-					$primary = $code;
-					array_unshift($available, $code);
-					continue;
-				}
-
-				$available[] = $code;
+		foreach ($variants as $variant) {
+			$code = strtolower((string)$variant->getLanguageCode());
+			if ($code === '' || in_array($code, $available, true) === true) {
+				continue;
 			}
+
+			if ((int)$variant->getIsPrimary() === 1) {
+				$primary = $code;
+				array_unshift($available, $code);
+				continue;
+			}
+
+			$available[] = $code;
 		}
 
 		return ['primaryLanguage' => $primary, 'availableLanguages' => $available];
-	}//end languages()
+	}//end languagesOf()
 }//end class

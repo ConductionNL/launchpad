@@ -179,11 +179,13 @@ test.describe('the gallery (REQ-TMPL-014)', () => {
 		}
 		const byUuid = new Map(mine.map((e) => [e.uuid, e]))
 		expect(byUuid.get(marketing.uuid)?.category).toBe(`e2e-mkt-${RUN}`)
-		expect(byUuid.get(marketing.uuid)?.widgetCount).toBe(2)
+		// widgetCount counts every placement, the title each template gets
+		// (REQ-TTL-002) included.
+		expect(byUuid.get(marketing.uuid)?.widgetCount).toBe(3)
 		expect(byUuid.get(engineering.uuid)?.category).toBe(`e2e-eng-${RUN}`)
-		expect(byUuid.get(engineering.uuid)?.widgetCount).toBe(1)
+		expect(byUuid.get(engineering.uuid)?.widgetCount).toBe(2)
 		expect(byUuid.get(none.uuid)?.category).toBeNull()
-		expect(byUuid.get(none.uuid)?.widgetCount).toBe(0)
+		expect(byUuid.get(none.uuid)?.widgetCount).toBe(1)
 		expect(byUuid.get(none.uuid)?.previewImage).toBeNull()
 		// A list view, not a render: no widget tree, no compulsory flags.
 		const raw = JSON.stringify(mine)

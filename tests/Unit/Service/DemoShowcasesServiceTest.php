@@ -34,6 +34,7 @@ use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCA\LaunchPad\Service\DemoSeedVariants;
+use OCA\LaunchPad\Service\ShowcaseTranslations;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Dashboard\IManager;
 use OCP\Dashboard\IWidget;
@@ -864,7 +865,7 @@ class DemoShowcasesServiceTest extends TestCase {
 		);
 
 		$rows = [];
-		$translations = $this->createMock(DashboardTranslationMapper::class);
+		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
 		$translations->method('findByDashboardUuid')->willReturn([]);
 		$translations->method('insert')->willReturnCallback(
 			static function (DashboardTranslation $row) use (&$rows): DashboardTranslation {
@@ -886,7 +887,7 @@ class DemoShowcasesServiceTest extends TestCase {
 				urlGenerator: $this->urlGenerator
 			),
 			logger: new NullLogger(),
-			variants: new DemoSeedVariants(mapper: $translations)
+			translations: new ShowcaseTranslations(variants: new DemoSeedVariants(mapper: $translations))
 		);
 		$service->setDataDirForTesting(path: dirname(path: __DIR__, levels: 3) . '/data/demo-showcases');
 

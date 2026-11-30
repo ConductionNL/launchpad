@@ -601,6 +601,11 @@ test.describe('what each LaunchPad role may do', () => {
 		})
 		expect(widget.status(), await widget.text()).toBeLessThan(300)
 		const placementId = Number((await widget.json()).id)
+		// A reader gets the published version (publication-is-a-version).
+		const saved = await admin.post(`${API}/dashboards/${engDash!.uuid}/versions`, { data: { note: 'e2e seeded' } })
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
+		const published = await admin.post(`${API}/dashboards/${engDash!.uuid}/publish`)
+		expect(published.status(), await published.text()).toBe(200)
 
 		const seen = await read(charlie!.api, engDash!.id)
 		expect(seen.dashboard.uuid).toBe(engDash!.uuid)

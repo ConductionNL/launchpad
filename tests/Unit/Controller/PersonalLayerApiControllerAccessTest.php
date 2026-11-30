@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\PersonalLayerApiController;
+use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\PersonalLayerMapper;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\PersonalLayerService;
@@ -206,4 +207,28 @@ class PersonalLayerApiControllerAccessTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAnEmptyUserIdIsRefusedRatherThanSavedAsNobody()
+
+	/**
+	 * With the visible dashboards given, the layer read checks against them
+	 * and reads no dashboard: a dashboard outside them, or no user, gets null.
+	 *
+	 * @return void
+	 */
+	public function testAGivenVisibleListDecidesWithoutADashboardRead(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setId(self::DASHBOARD);
+		$other = new Dashboard();
+		$other->setId(self::DASHBOARD + 1);
+		$this->dashboards->expects($this->never())->method('getDashboardForUser');
+		$this->dashboards->expects($this->never())->method('getVisibleToUser');
+		$this->mapper->method('findForUser')->willReturn(null);
+
+		$seen = [['dashboard' => $dashboard, 'source' => 'group']];
+		$unseen = [['dashboard' => $other, 'source' => 'group']];
+		$layer = $this->makeController(userId: 'pieter')->layerFor(dashboardId: self::DASHBOARD, visible: $seen);
+
+		self::assertFalse(condition: $layer['hasLayer'] ?? null);
+		self::assertNull(actual: $this->makeController(userId: 'pieter')->layerFor(dashboardId: self::DASHBOARD, visible: $unseen));
+		self::assertNull(actual: $this->makeController(userId: '')->layerFor(dashboardId: self::DASHBOARD, visible: $seen));
+	}//end testAGivenVisibleListDecidesWithoutADashboardRead()
 }//end class

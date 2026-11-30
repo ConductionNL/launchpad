@@ -252,6 +252,7 @@ class PageController extends Controller {
 				userId: $userId,
 				opening: ($active ?? []) + $state + [
 					'appPage' => FirstPaintPage::isAppPage(deepLink: (string) $this->request->getParam(key: 'deepLink', default: '')),
+					'visible' => $visible,
 				]
 			),
 			'active'      => $active,

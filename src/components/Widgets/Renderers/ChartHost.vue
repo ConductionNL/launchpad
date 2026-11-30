@@ -48,6 +48,10 @@ const CHART_PROP_KEYS = [
 	'legendValues',
 	'legendPosition',
 	'colorMap',
+	// LpDemoDrilldown's filter lists (REQ-CHARTP-004).
+	'barListFilter',
+	'barListTotal',
+	'footnote',
 ]
 
 /**

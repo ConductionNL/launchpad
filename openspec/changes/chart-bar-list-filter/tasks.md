@@ -1,0 +1,5 @@
+- [x] ChartHost passes barListFilter, barListTotal and footnote
+- [x] drilldown showcase: the four bar lists as filter lists, Gemeenten limit 10
+- [x] vitest ChartPresets.spec.js
+- [ ] raise @conduction/nextcloud-vue to the release with nextcloud-vue#2580
+- [ ] compdiff LpDemoDrilldown at 1920 and 1440

@@ -648,6 +648,13 @@ export default {
 
 /* REQ-LIVETILE-021: the caption look reads from the top left, as LpDemoKcc
    draws its live tiles. */
+.live-tile-widget:has(.live-tile-widget__reading--caption) {
+	/* The card body has no top padding and 12px at the bottom; this centres
+	   the block on the card, as the board does (14px padding all round). */
+	box-sizing: border-box;
+	padding-top: 12px;
+}
+
 .live-tile-widget__reading--caption {
 	align-items: stretch;
 	text-align: start;
@@ -659,6 +666,7 @@ export default {
 	justify-content: space-between;
 	gap: 8px;
 	font-size: 13px;
+	line-height: 16px;
 	color: var(--color-text-maxcontrast, var(--color-main-text));
 }
 
@@ -696,6 +704,7 @@ export default {
 
 .live-tile-widget__source {
 	font-size: 12px;
+	line-height: 1.2;
 	color: var(--color-text-maxcontrast, var(--color-main-text));
 }
 

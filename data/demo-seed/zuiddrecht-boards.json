@@ -2638,7 +2638,7 @@
 						"label": "KCC waiting time",
 						"sourceMode": "url",
 						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
-						"valueExpr": "minutes",
+						"valueExpr": "$.minutes",
 						"refresh": 300,
 						"format": {
 							"prefix": "",
@@ -2901,7 +2901,7 @@
 						"label": "Waiting time at the desk",
 						"sourceMode": "url",
 						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
-						"valueExpr": "minutes",
+						"valueExpr": "$.minutes",
 						"refresh": 300,
 						"format": {
 							"prefix": "",

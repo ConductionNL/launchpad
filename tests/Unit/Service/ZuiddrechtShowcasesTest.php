@@ -110,4 +110,34 @@ class ZuiddrechtShowcasesTest extends TestCase {
 
 		$this->assertContains(needle: 'dossiq/case', haystack: $sources);
 	}//end testTheManagementDashboardIsViewOnlyAndCountsCases()
+
+	/**
+	 * A live tile that reads a website points at its value with a `$.` path:
+	 * the service reads nothing from a bare key, so `waiting` left the
+	 * zuiddrecht-kcc tiles empty even with the source reachable.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/live-data-tile-widget/spec.md
+	 */
+	public function testEveryLiveTileReadsItsValueByPath(): void {
+		$expressions = [];
+		foreach (['zuiddrecht-kcc', 'zuiddrecht-management'] as $showcaseId) {
+			$widgets = self::dashboard(showcaseId: $showcaseId)['widgets'];
+			foreach ($widgets as $widget) {
+				$placed = array_merge([$widget], ($widget['content']['placements'] ?? []));
+				foreach ($placed as $tile) {
+					$kind = ($tile['widgetId'] ?? ($tile['type'] ?? ''));
+					if ($kind === 'livetile' && ($tile['content']['sourceMode'] ?? 'url') === 'url') {
+						$expressions[] = $showcaseId . ': ' . (string)($tile['content']['valueExpr'] ?? '');
+					}
+				}
+			}
+		}
+
+		$this->assertContains(needle: 'zuiddrecht-kcc: $.waiting', haystack: $expressions);
+		foreach ($expressions as $expression) {
+			$this->assertMatchesRegularExpression(pattern: '/: \$\./', string: $expression);
+		}
+	}//end testEveryLiveTileReadsItsValueByPath()
 }//end class

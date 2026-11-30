@@ -145,15 +145,10 @@ class PageController extends Controller {
 		$active = null;
 		if ($userId !== '') {
 			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			// Active first: resolving it can hand a first-time user their copy
-			// of an admin template (REQ-TMPL-019), and the list read after it
-			// must hold that copy or the switcher opens without it.
-			$active = $this->resolveActive(
-				userId: $userId,
-				deepLink: $deepLink,
-				primaryGroupId: $routingGroup['id']
-			);
-			$visible = $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
+			$read = fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
+			$visible = $read();
+			$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id'], visible: $visible);
+			$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
 		}
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
@@ -535,9 +530,10 @@ class PageController extends Controller {
 	 * swallowed so a stale bookmark still opens *something* instead of
 	 * breaking.
 	 *
-	 * @param string $userId The caller's uid (never empty here).
-	 * @param string $deepLink The slug-chain from the URL, or ''.
-	 * @param string $primaryGroupId The resolved primary group id.
+	 * @param string     $userId         The caller's uid (never empty here).
+	 * @param string     $deepLink       The slug-chain from the URL, or ''.
+	 * @param string     $primaryGroupId The resolved primary group id.
+	 * @param array|null $visible        The user's visible dashboards when already read, or null.
 	 *
 	 * @return array{dashboard: Dashboard, source: string}|null The active
 	 *                                                          entry, or
@@ -547,6 +543,7 @@ class PageController extends Controller {
 		string $userId,
 		string $deepLink,
 		string $primaryGroupId,
+		?array $visible=null,
 	): ?array {
 		$active = null;
 		if ($deepLink !== '') {
@@ -560,7 +557,8 @@ class PageController extends Controller {
 
 		return $this->sources->dashboards->dashboardService->resolveActiveDashboard(
 			userId: $userId,
-			primaryGroupId: $primaryGroupId
+			primaryGroupId: $primaryGroupId,
+			visible: $visible
 		);
 	}//end resolveActive()
 

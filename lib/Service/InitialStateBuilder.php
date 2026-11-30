@@ -82,7 +82,7 @@ class InitialStateBuilder {
 	 *
 	 * @var integer
 	 */
-	public const INITIAL_STATE_SCHEMA_VERSION = 3;
+	public const INITIAL_STATE_SCHEMA_VERSION = 4;
 
 	/**
 	 * Reserved payload key carrying the schema version.
@@ -100,7 +100,6 @@ class InitialStateBuilder {
 	private const REQUIRED_KEYS = [
 		Page::WORKSPACE->value => [
 			'widgets',
-			'layout',
 			'primaryGroup',
 			'primaryGroupName',
 			'isAdmin',
@@ -162,20 +161,6 @@ class InitialStateBuilder {
 		$this->values['widgets'] = $widgets;
 		return $this;
 	}//end setWidgets()
-
-	/**
-	 * Set the active-dashboard layout (workspace).
-	 *
-	 * @param array $layout WidgetPlacement rows for the active dashboard.
-	 *
-	 * @return self Fluent.
-	 *
-	 * @spec openspec/specs/initial-state-contract/spec.md
-	 */
-	public function setLayout(array $layout): self {
-		$this->values['layout'] = $layout;
-		return $this;
-	}//end setLayout()
 
 	/**
 	 * Set the primary group id (workspace).

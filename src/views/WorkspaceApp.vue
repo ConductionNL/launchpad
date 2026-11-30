@@ -202,11 +202,6 @@ export default {
 			default: false,
 		},
 
-		injectedLayout: {
-			from: 'layout',
-			default: () => [],
-		},
-
 		injectedWidgets: {
 			from: 'widgets',
 			default: () => [],

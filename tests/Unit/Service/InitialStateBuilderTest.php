@@ -41,7 +41,6 @@ class InitialStateBuilderTest extends TestCase {
 
 		(new InitialStateBuilder(initialState: $state, page: Page::WORKSPACE))
 			->setWidgets([])
-			->setLayout([])
 			->setPrimaryGroup('g')
 			->setPrimaryGroupName('G')
 			->setIsAdmin(false)
@@ -70,7 +69,6 @@ class InitialStateBuilderTest extends TestCase {
 
 		(new InitialStateBuilder(initialState: $state, page: Page::WORKSPACE))
 			->setWidgets([])
-			->setLayout([])
 			->setPrimaryGroup('g')
 			->setPrimaryGroupName('G')
 			->setIsAdmin(false)
@@ -101,8 +99,7 @@ class InitialStateBuilderTest extends TestCase {
 			$sink = [];
 			(new InitialStateBuilder(initialState: $this->makeRecordingState(sink: $sink), page: Page::WORKSPACE))
 				->setWidgets([])
-				->setLayout([])
-				->setPrimaryGroup('g')
+					->setPrimaryGroup('g')
 				->setPrimaryGroupName('G')
 				->setIsAdmin(false)
 				->setActiveDashboardId('')
@@ -135,8 +132,7 @@ class InitialStateBuilderTest extends TestCase {
 			$sink = [];
 			(new InitialStateBuilder(initialState: $this->makeRecordingState(sink: $sink), page: Page::WORKSPACE))
 				->setWidgets([])
-				->setLayout([])
-				->setPrimaryGroup('g')
+					->setPrimaryGroup('g')
 				->setPrimaryGroupName('G')
 				->setIsAdmin(false)
 				->setActiveDashboardId('')
@@ -170,8 +166,7 @@ class InitialStateBuilderTest extends TestCase {
 			$sink = [];
 			(new InitialStateBuilder(initialState: $this->makeRecordingState(sink: $sink), page: Page::WORKSPACE))
 				->setWidgets([])
-				->setLayout([])
-				->setPrimaryGroup('g')
+					->setPrimaryGroup('g')
 				->setPrimaryGroupName('G')
 				->setIsAdmin(false)
 				->setActiveDashboardId('')
@@ -206,8 +201,7 @@ class InitialStateBuilderTest extends TestCase {
 			$sink = [];
 			(new InitialStateBuilder(initialState: $this->makeRecordingState(sink: $sink), page: Page::WORKSPACE))
 				->setWidgets([])
-				->setLayout([])
-				->setPrimaryGroup('g')
+					->setPrimaryGroup('g')
 				->setPrimaryGroupName('G')
 				->setIsAdmin(false)
 				->setActiveDashboardId('')
@@ -249,18 +243,18 @@ class InitialStateBuilderTest extends TestCase {
 
 		$builder
 			->setWidgets([])
-			// Deliberately omit setLayout() — the spec requires it.
-			->setPrimaryGroup('default')
+			// Deliberately omit setPrimaryGroup(): the spec requires it.
 			->setPrimaryGroupName('')
 			->setIsAdmin(false)
 			->setActiveDashboardId('')
 			->setDashboardSource('group')
 			->setGroupDashboards([])
 			->setUserDashboards([])
-			->setAllowUserDashboards(false);
+			->setAllowUserDashboards(false)
+			->setAllowedWidgets(null);
 
 		$this->expectException(MissingInitialStateException::class);
-		$this->expectExceptionMessageMatches('/page "workspace".*"layout"/');
+		$this->expectExceptionMessageMatches(regularExpression: '/page "workspace".*"primaryGroup"/');
 		$builder->apply();
 	}
 
@@ -287,13 +281,11 @@ class InitialStateBuilderTest extends TestCase {
 		$builder = new InitialStateBuilder(initialState: $state, page: Page::WORKSPACE);
 
 		$widgets = [['id' => 'cal', 'title' => 'Calendar']];
-		$layout = [['widgetId' => 'cal', 'x' => 0, 'y' => 0]];
 		$groupDashboards = [['id' => 'gd1', 'name' => 'Team', 'icon' => '']];
 		$userDashboards = [['id' => 'ud1', 'name' => 'Mine', 'icon' => '']];
 
 		$builder
 			->setWidgets($widgets)
-			->setLayout($layout)
 			->setPrimaryGroup('engineering')
 			->setPrimaryGroupName('Engineering')
 			->setIsAdmin(true)
@@ -308,7 +300,7 @@ class InitialStateBuilderTest extends TestCase {
 			->apply();
 
 		$this->assertSame($widgets, $sink['widgets']);
-		$this->assertSame($layout, $sink['layout']);
+		$this->assertArrayNotHasKey(key: 'layout', array: $sink);
 		$this->assertSame('engineering', $sink['primaryGroup']);
 		$this->assertSame('Engineering', $sink['primaryGroupName']);
 		$this->assertTrue($sink['isAdmin']);
@@ -389,7 +381,6 @@ class InitialStateBuilderTest extends TestCase {
 	private function workspaceBuilder(array &$sink): InitialStateBuilder {
 		return (new InitialStateBuilder(initialState: $this->makeRecordingState($sink), page: Page::WORKSPACE))
 			->setWidgets([])
-			->setLayout([])
 			->setPrimaryGroup('default')
 			->setPrimaryGroupName('')
 			->setIsAdmin(false)
@@ -459,7 +450,6 @@ class InitialStateBuilderTest extends TestCase {
 
 		$builder
 			->setWidgets([])
-			->setLayout([])
 			->setPrimaryGroup('default')
 			->setPrimaryGroupName('')
 			->setIsAdmin(false)
@@ -492,7 +482,7 @@ class InitialStateBuilderTest extends TestCase {
 			->apply();
 
 		$this->assertArrayHasKey(InitialStateBuilder::KEY_SCHEMA_VERSION, $sink);
-		$this->assertSame(3, $sink[InitialStateBuilder::KEY_SCHEMA_VERSION]);
+		$this->assertSame(expected: 4, actual: $sink[InitialStateBuilder::KEY_SCHEMA_VERSION]);
 	}
 
 	public function testMissingFirstKeyExceptionMessageNamesTheFirstMissingKey(): void {
@@ -513,7 +503,7 @@ class InitialStateBuilderTest extends TestCase {
 
 		$builder->setPublicStartToken('Bib1Noord')->apply();
 
-		$this->assertSame(['publicStartToken' => 'Bib1Noord', InitialStateBuilder::KEY_SCHEMA_VERSION => 3], $sink);
+		$this->assertSame(expected: ['publicStartToken' => 'Bib1Noord', InitialStateBuilder::KEY_SCHEMA_VERSION => 4], actual: $sink);
 	}
 
 	public function testPublicStartBuilderRefusesToRenderWithoutTheToken(): void {

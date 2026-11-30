@@ -38,6 +38,17 @@ import {
 
 const STARTERS_AFTER_APPS = ['calendar', 'nc-widget', 'files', 'weather', 'announcements']
 
+
+/**
+ * The placements a test put on a dashboard: every one but the title.
+ *
+ * @param ps The placements.
+ * @return Them without the title.
+ */
+function withoutTitle<T extends { widgetId?: unknown }>(ps: T[]): T[] {
+	return ps.filter((p) => p.widgetId !== 'title')
+}
+
 test.describe('REQ-SHELL-005: the first dashboard starts with the starter widgets, or empty', () => {
 	let admin: APIRequestContext
 	let baseline: Record<string, unknown> | null = null
@@ -77,7 +88,8 @@ test.describe('REQ-SHELL-005: the first dashboard starts with the starter widget
 	// @e2e app-tile-widget::a-first-dashboard-for-a-person-with-files-and-mail
 	test('with starter widgets stores an app tile per most-used app and the other starters, and no choice keeps the default bundle', async () => {
 		const starters = await create({ name: 'My workspace', widgets: 'starters' })
-		const stored = await readPlacements(owner!.api, starters)
+		// The title every dashboard gets (REQ-TTL-002) is left out.
+		const stored = withoutTitle(await readPlacements(owner!.api, starters))
 		// An app tile is the App or link tile in app mode since app-link-tile-widget
 		// (REQ-APPTILE-001): `tile` with `content.mode: 'app'`, no longer `app-tile`.
 		const isAppTile = (p: { widgetId?: unknown; content?: { mode?: unknown } }) =>
@@ -92,13 +104,14 @@ test.describe('REQ-SHELL-005: the first dashboard starts with the starter widget
 
 		// CONTROL: the same request without a choice is still the default bundle.
 		const plain = await create({ name: 'Second' })
-		const bundle = (await readPlacements(owner!.api, plain)).map((p) => p.widgetId)
+		const bundle = withoutTitle(await readPlacements(owner!.api, plain)).map((p) => p.widgetId)
 		expect(bundle).toEqual(['tile', 'tile', 'tile', 'files'])
 	})
 
 	// @e2e runtime-shell::a-first-dashboard-started-empty
 	test('start empty stores a dashboard without widgets', async () => {
 		const empty = await create({ name: 'My workspace', widgets: 'none' })
-		expect(await readPlacements(owner!.api, empty)).toEqual([])
+		// Only the title, which every dashboard has (REQ-TTL-002).
+		expect((await readPlacements(owner!.api, empty)).map((p) => p.widgetId)).toEqual(['title'])
 	})
 })

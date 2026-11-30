@@ -53,7 +53,7 @@ describe('widget picker kinds', () => {
 
 	it('names the three sections and gives every type one line', () => {
 		expect(['launchpad', 'tiles', 'apps', 'x'].map((id) => sectionLabel(id, t))).toEqual(['Widgets from Launchpad', 'App tiles', 'From other Nextcloud apps', 'x'])
-		// Board LpWidgetKiezen writes a line under the Launchpad and other-apps sections.
+		// Board LpChooseWidget writes a line under the Launchpad and other-apps sections.
 		expect(['launchpad', 'tiles', 'apps'].map((id) => sectionHint(id, t))).toEqual(["With the widget's icon and a miniature as it lands on the dashboard", '', "Widgets another app provides, drawn with that app's data"])
 		expect(typeLine('pie-chart', t)).toBe('Shares of a whole as a pie.')
 		expect(typeLine('iframe', t)).toBe('A page from another site.')

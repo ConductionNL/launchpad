@@ -603,7 +603,7 @@ enabled and the `app-tile` type is registered, and a launcher tile in the tile's
 
 ### Requirement: REQ-DEMO-012 The wizard samples
 
-The setup wizard's step 3 (REQ-WIZ-005) MUST offer three samples, as board `launchpad/LpInstellen` draws them: Municipal intranet (`zuiddrecht-intranet`), KCC (a new bundled `zuiddrecht-kcc` showcase) and Management (`zuiddrecht-management`). Every other showcase stays in the Demo data tab only.
+The setup wizard's step 3 (REQ-WIZ-005) MUST offer three samples, as board `launchpad/LpSetup` draws them: Municipal intranet (`zuiddrecht-intranet`), KCC (a new bundled `zuiddrecht-kcc` showcase) and Management (`zuiddrecht-management`). Every other showcase stays in the Demo data tab only.
 
 #### Scenario: The three samples are flagged and ordered
 - **GIVEN** the bundled showcases

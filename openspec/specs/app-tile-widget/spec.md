@@ -8,8 +8,8 @@ Every app the person can open is its own square, coloured tile on the dashboard.
 ### Requirement: The add flow offers every app as its own tile (REQ-APPTILE-001)
 
 Add widget, kind Tiles and links, SHALL offer one widget "App or link tile" (nl "App- of linktegel", board
-LpWidgetKiezen) in place of the former App tile, link tile and per-app App tiles gallery (Ruben's review of 27 Nov 2026,
-item 12). Choosing it SHALL open its form inside the Add widget dialog (board LpTegelToevoegen, REQ-APPTILE-004).
+LpChooseWidget) in place of the former App tile, link tile and per-app App tiles gallery (Ruben's review of 27 Nov 2026,
+item 12). Choosing it SHALL open its form inside the Add widget dialog (board LpAddTile, REQ-APPTILE-004).
 Picking an app there SHALL place a `tile` widget with `content: { mode: 'app', appId, colourToken, textColour: 'white',
 showCount: true }`. An app that already has a tile on the dashboard SHALL be marked "On this dashboard" in the list.
 
@@ -55,7 +55,7 @@ SHALL place the multi-tile widget (`app-tiles`).
 ### Requirement: The tile form starts with app or link (REQ-APPTILE-004)
 
 The App or link tile form SHALL open with the choice "An app" or "A link" as two choice cards (board
-LpTegelToevoegen), and SHALL show the same form when a placed tile's settings are opened (board LpTegelBewerken).
+LpAddTile), and SHALL show the same form when a placed tile's settings are opened (board LpEditTile).
 
 - **An app** SHALL show one list "Choose the app" with the user's Nextcloud apps, the administrator's app catalogue
   (each row says how it signs on; "Request app from IT" when an app is missing, REQ-ACAT-003), the services found on

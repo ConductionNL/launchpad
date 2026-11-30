@@ -33,7 +33,7 @@
 					data-testid="tile-mode"
 					@update:modelValue="chooseMode" />
 
-				<!-- Board LpTegelToevoegen / LpTegelBewerken: the fields on the left,
+				<!-- Board LpAddTile / LpEditTile: the fields on the left,
 				     the Appearance panel on the right. -->
 				<div class="tile-editor__columns">
 					<div class="tile-editor__main">
@@ -415,7 +415,7 @@
 						</div>
 						<div class="tile-editor__field">
 							<span :id="colourLabelId" class="tile-editor__label">{{ t('launchpad', 'Tile colour') }}</span>
-							<!-- REQ-ICT-004 (board LpTegelBewerken): eight theme colours,
+							<!-- REQ-ICT-004 (board LpEditTile): eight theme colours,
 							     each previewing the white icon; "Own colour" keeps the
 							     colour pickers for a hex colour. -->
 							<div
@@ -967,7 +967,7 @@ export default {
 
 		/**
 		 * The line beside the preview: what the tile shows (boards
-		 * LpTegelToevoegen, LpTegelBewerken).
+		 * LpAddTile, LpEditTile).
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
@@ -1742,7 +1742,7 @@ export default {
 	background: var(--color-warning-hover, var(--color-background-hover));
 }
 
-/* Boards LpTegelToevoegen / LpTegelBewerken: fields left, Appearance right,
+/* Boards LpAddTile / LpEditTile: fields left, Appearance right,
    1000px wide. The shell's board look sizes its frame from --cn-dialog-width,
    so the frame takes the board width through that variable too. */
 .tile-editor-modal :deep(.modal-container) {

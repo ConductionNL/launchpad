@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * One tile spacing everywhere (review item 29, board LpVandaag): every App or
+ * One tile spacing everywhere (review item 29, board LpToday): every App or
  * link tile fills its own grid cell, so the only space between two tiles is
  * the grid's gutter, and every tile has the board's 8px corners. On the start
  * page a link tile (the shared link tile, under the widget wrapper) kept the

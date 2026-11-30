@@ -3,11 +3,11 @@
 /**
  * AdminTabCounts
  *
- * The numbers on the admin page's tab pills (board LpBeheerAlgemeen and the
- * other LpBeheer* boards: Announcements 4, Templates 4, Roles 4). Each pill
+ * The numbers on the admin page's tab pills (board LpAdminGeneral and the
+ * other LpAdmin* boards: Announcements 4, Templates 4, Roles 4). Each pill
  * counts the rows its tab lists: the live announcements, the admin dashboard
  * templates, the role widget rules and the kiosk playlists (screen links not
- * counted, LpBeheerKiosk). Only tabs the viewer holds get a
+ * counted, LpAdminKiosk). Only tabs the viewer holds get a
  * number, and a count that cannot be read is left out, so a failing table
  * never breaks the page.
  *

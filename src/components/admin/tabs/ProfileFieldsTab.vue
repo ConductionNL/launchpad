@@ -5,7 +5,7 @@
 
 <template>
 	<div class="profile-fields-tab" data-testid="profile-fields-tab">
-		<!-- Board LpBeheerProfielvelden (REQ-ADM-037): one card, the fields as a
+		<!-- Board LpAdminProfileFields (REQ-ADM-037): one card, the fields as a
 		     table with Edit and Remove, then "New profile field" with the add
 		     form ending in "Add field". Edit opens the dialog shell. -->
 		<CnSettingsSection
@@ -150,7 +150,7 @@ export function placeField(fields, index, field) {
 /**
  * ProfileFieldsTab: the administrator defines up to ten custom profile
  * fields for the people widget (REQ-PEX-001), drawn as board
- * LpBeheerProfielvelden draws it (REQ-ADM-037). Adding, editing and removing
+ * LpAdminProfileFields draws it (REQ-ADM-037). Adding, editing and removing
  * a field store the list at once; Remove asks first.
  *
  * @spec openspec/specs/people-widget/spec.md

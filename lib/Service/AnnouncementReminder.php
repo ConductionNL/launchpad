@@ -4,7 +4,7 @@
  * AnnouncementReminder
  *
  * Send reminder on Seen and confirmed (REQ-ANN-009, board
- * LpLeesbevestigingen): one Nextcloud notification to every audience member
+ * LpReadReceipts): one Nextcloud notification to every audience member
  * who has not confirmed a published announcement, at most once a day per
  * announcement; the time is kept on the announcement.
  *

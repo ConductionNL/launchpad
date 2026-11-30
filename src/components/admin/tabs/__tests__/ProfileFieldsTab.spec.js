@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Vitest unit tests for `ProfileFieldsTab.vue` as board LpBeheerProfielvelden
+ * Vitest unit tests for `ProfileFieldsTab.vue` as board LpAdminProfileFields
  * draws it (REQ-PEX-001, REQ-ADM-037): the fields as a table, the add form
  * that stores at once, Edit in the dialog shell, Remove after a question, the
  * single department and start-date markers, the ten-field cap, and load and

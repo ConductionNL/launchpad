@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpBeheerBeveiliging (REQ-ADM-039): every card that decides what
+	<!-- Board LpAdminSecurity (REQ-ADM-039): every card that decides what
 	     Launchpad lets in or reaches outside, in the board's order. -->
 	<div class="admin-security-tab" data-testid="admin-security-tab">
 		<AllowedSitesSettings />

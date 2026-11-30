@@ -4,7 +4,7 @@
  *
  * The version history (REQ-VERSUI-001..003), driven through the product's
  * own controls: edit mode, the edit bar's Dashboard settings, its Versions
- * tab (board LpVersies), "Save this version now" and a row's "Restore" with
+ * tab (board LpVersions), "Save this version now" and a row's "Restore" with
  * its confirmation. Written for e2e-coverage-programme task 2.3.
  *
  * The version history is SEEDED over the API (`POST /api/dashboards/{uuid}/
@@ -20,7 +20,7 @@
  * administrator owns.
  *
  * The tab draws the columns When, By and What changed, and marks the newest
- * version "Current version" (REQ-VERSUI-001 as board LpVersies draws it).
+ * version "Current version" (REQ-VERSUI-001 as board LpVersions draws it).
  *
  * WHAT CHANGED (REQ-VERSUI-004). Pieter, a throwaway owner named "Pieter
  * Jansen", moves the widget Nieuws on his "Intranet Zuiddrecht" with the

@@ -256,7 +256,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// REQ-WDG-010: the configure window as board LpWidgetInstellen draws it
+// REQ-WDG-010: the configure window as board LpConfigureWidget draws it
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('add-widget-modal set-up-widget window', () => {
@@ -356,7 +356,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Board LpWidgetKiezen: cards align, one scroll, full description on hover
+// Board LpChooseWidget: cards align, one scroll, full description on hover
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('add-widget picker layout', () => {

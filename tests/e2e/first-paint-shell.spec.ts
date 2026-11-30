@@ -243,7 +243,7 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await expect(line).toBeHidden()
 		await expect(line).toBeVisible({ timeout: 25_000 })
 		await expect(line.getByRole('link')).toHaveAttribute('href', /\/apps\/launchpad/)
-		// Board LpLadenMislukt: one notice across the full width, under the title and above the
+		// Board LpLoadingFailed: one notice across the full width, under the title and above the
 		// widgets (which moved down for it), with its help line; the status line is gone.
 		await expect(line).toContainText('Check your connection and reload the page.')
 		const box = await line.locator('.lp-fp__xa').boundingBox()

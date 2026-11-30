@@ -288,7 +288,7 @@ describe('VersionsTab', () => {
 		expect(api.listVersions).toHaveBeenLastCalledWith('other-uuid')
 	})
 
-	it('previews a chosen older one and offers no restore for the newest (LpVersies)', async () => {
+	it('previews a chosen older one and offers no restore for the newest (LpVersions)', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2, 'Widget News moved'), { ...v(1), createdByName: 'Sanne de Vries' }], modeSupported: true } })
 		const wrapper = mountModal()
 		await flushPromises()
@@ -320,7 +320,7 @@ describe('VersionsTab', () => {
 		expect(mountModal().find('[data-testid="version-view"]').exists()).toBe(false)
 	})
 
-	it('draws the sketch of six blocks LpVersies draws, one tinted for the change', async () => {
+	it('draws the sketch of six blocks LpVersions draws, one tinted for the change', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2, 'Widget News moved'), v(1)], modeSupported: true } })
 		const wrapper = mountModal()
 		await flushPromises()
@@ -334,7 +334,7 @@ describe('VersionsTab', () => {
 })
 
 describe('VersionsTab strings in every shipped locale', () => {
-	it('translates the intro, the column, the current marker and the preview (LpVersies, nl as drawn)', async () => {
+	it('translates the intro, the column, the current marker and the preview (LpVersions, nl as drawn)', async () => {
 		const { readFileSync, readdirSync } = await import('node:fs')
 		const { join } = await import('node:path')
 		const dir = join(__dirname, '../../../../../l10n')

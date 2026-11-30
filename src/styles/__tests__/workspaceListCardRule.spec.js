@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A list card draws a hairline under its title (boards LpAfdeling, LpIntranet,
+ * A list card draws a hairline under its title (boards LpDepartment, LpIntranet,
  * LpManagement): the workspace stylesheet adds it to the header of the files,
  * calendar, news and status-report cards, and not to the people lists, which
  * draw it as their first item's border.

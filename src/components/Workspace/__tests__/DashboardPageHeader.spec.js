@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A dashboard without a greeting row opens with its name and the slot the
- * "Meer" menu docks into (LpWerkplek, LpIntranet, LpAfdeling).
+ * "Meer" menu docks into (LpWorkspace, LpIntranet, LpDepartment).
  *
  * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
  */

@@ -141,7 +141,7 @@ describe('ActionAuthMatrix', () => {
 		expect(wrapper.vm.displayGroups).toEqual(['admin', '@all', 'editors'])
 	})
 
-	describe('drawn label rows (REQ-ACT-003, board LpBeheerRollen)', () => {
+	describe('drawn label rows (REQ-ACT-003, board LpAdminRoles)', () => {
 		const labelled = {
 			actions: ['dashboard.create', 'widget.add-widget', 'widget.add-tile', 'tile.create', 'dashboard.list'],
 			groups: ['admin', 'editors'],

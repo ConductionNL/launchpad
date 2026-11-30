@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The rollout window on the Templates page (board LpBeheerSjablonen) and the
+ * The rollout window on the Templates page (board LpAdminTemplates) and the
  * two strategies it adds (admin-templates REQ-RESYNC-006..008).
  *
  * HOW A DIFFERENCE IS STAGED. As in admin-templates-resync.spec.ts: the widget

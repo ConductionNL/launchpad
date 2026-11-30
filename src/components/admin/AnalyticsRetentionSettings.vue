@@ -36,7 +36,7 @@ import { logger } from '../../utils/logger.js'
 import { saveWithNotice } from '../../utils/saveWithNotice.js'
 
 /**
- * AnalyticsRetentionSettings — the Retention card of board LpBeheerAnalyse:
+ * AnalyticsRetentionSettings — the Retention card of board LpAdminAnalytics:
  * how many days of dashboard view counts are kept before the nightly purge
  * removes them (REQ-ANLT-009). The server clamps the value to its bounds and
  * answers what is in force, which the field then shows.

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Playwright e2e for the ready-made Office tiles in the App or link tile form
- * (app-link-tile-widget REQ-APPTILE-004, board LpTegelToevoegen; the former
+ * (app-link-tile-widget REQ-APPTILE-004, board LpAddTile; the former
  * Add tiles dialog): add Word and Excel from the "Choose the app" list.
  *
  * The office tile pack is stubbed in the browser with Word, Excel,

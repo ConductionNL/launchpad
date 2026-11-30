@@ -3,7 +3,7 @@
 /**
  * StarterWidgetSeeds
  *
- * The starter widgets of a person's first dashboard, as board LpEersteKeer
+ * The starter widgets of a person's first dashboard, as board LpFirstTime
  * lists them: a tile per most-used app, calendar, mail, files, weather and the
  * organisation's news.
  *
@@ -123,7 +123,7 @@ final class StarterWidgetSeeds {
 	 * for each of the most-used apps in it, then the other starter widgets.
 	 * Apps outside {@see self::MOST_USED_APPS} fill the row in menu order.
 	 * With no app menu the tiles are the most-used apps that are enabled:
-	 * single tiles always, never a well (board LpVandaag).
+	 * single tiles always, never a well (board LpToday).
 	 *
 	 * @param array<int, string>          $menuAppIds The app ids in the person's app menu, in menu order.
 	 * @param callable(string): bool|null $isEnabled  Whether an app is enabled, for when the menu is unknown.

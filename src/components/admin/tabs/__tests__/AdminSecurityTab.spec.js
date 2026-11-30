@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Security tab mounts the cards of board LpBeheerBeveiliging in its
+ * The Security tab mounts the cards of board LpAdminSecurity in its
  * order, with the embeds and the app catalogue as the sections an old
  * address scrolls to.
  *

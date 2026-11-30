@@ -39,7 +39,7 @@
 			The user settings dialog. Every per-person setting lives here;
 			LaunchPad adds nothing to Nextcloud's personal settings (Ruben,
 			11 Oct 2026). The app's own sections go in #user-settings-sections,
-			in board LpPersoonlijk's order (personal-settings REQ-PSET-001):
+			in board LpPersonal's order (personal-settings REQ-PSET-001):
 			Samenvatting per e-mail, Gebruikscijfers, Verborgen widgets, Mijn profiel; the library keeps
 			drawing credentials, notifications, the walkthrough replay and
 			integrations after them, in the order of the userSettingsSections prop.
@@ -236,7 +236,7 @@ export default {
 
 	computed: {
 		/**
-		 * The sections of the user settings dialog, in board LpPersoonlijk's
+		 * The sections of the user settings dialog, in board LpPersonal's
 		 * order: the app's own (My profile), then the credentials, and the
 		 * library's notifications, walkthrough replay and integrations.
 		 *

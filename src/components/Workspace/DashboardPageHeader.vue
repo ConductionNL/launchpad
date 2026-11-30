@@ -63,7 +63,7 @@ export { lastChangedText, rightsText }
 
 /**
  * DashboardPageHeader: the page title row of a dashboard without a greeting
- * on the page ground (LpWerkplek, LpIntranet, LpAfdeling, LpManagement): the
+ * on the page ground (LpWorkspace, LpIntranet, LpDepartment, LpManagement): the
  * dashboard name, the docked "Meer" menu (Download is in it, REQ-DPD-003), and a line
  * saying what kind of dashboard it is and when it last changed.
  *
@@ -213,7 +213,7 @@ export default {
 }
 
 /* The title starts on the grid's 28px line (the container's 20px inset plus
-   8px here) and the meta line sits 14px under it (LpWerkplek). */
+   8px here) and the meta line sits 14px under it (LpWorkspace). */
 .launchpad-page-header {
 	display: flex;
 	flex-direction: column;
@@ -268,7 +268,7 @@ export default {
 }
 
 /* On a phone the title (24px) and More share one row, More as a 40px
-   square (LpMobiel). */
+   square (LpMobile). */
 @media (max-width: 640px) {
 	.launchpad-page-header__row {
 		align-items: center;

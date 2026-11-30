@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpBeheerDetailvelden (REQ-ADM-037): one card, the fields as a
+	<!-- Board LpAdminDetailFields (REQ-ADM-037): one card, the fields as a
 	     table with Edit and Remove, then "New detail field" with the add form
 	     ending in "Add field". Edit opens the dialog shell. -->
 	<CnSettingsSection
@@ -148,7 +148,7 @@ import { api } from '../../services/api.js'
 /**
  * MetadataFieldsSettings: administrators define the detail fields
  * (text, number, date, select, multi-select, yes or no) through the
- * existing admin endpoints, drawn as board LpBeheerDetailvelden draws it
+ * existing admin endpoints, drawn as board LpAdminDetailFields draws it
  * (REQ-ADM-037). The service's refusal, for example a select field without
  * options, is shown as it answers.
  *

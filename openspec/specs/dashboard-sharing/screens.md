@@ -1,6 +1,6 @@
 # Screens
 
-- LpWerkplek https://identity.conduction.nl/screens/board?id=launchpad/LpWerkplek
-- LpDelen https://identity.conduction.nl/screens/board?id=launchpad/LpDelen
-- LpBeheerDelen https://identity.conduction.nl/screens/board?id=launchpad/LpBeheerDelen
-- LpBeheerOnderhoud https://identity.conduction.nl/screens/board?id=launchpad/LpBeheerOnderhoud
+- LpWorkspace https://identity.conduction.nl/screens/board?id=launchpad/LpWorkspace
+- LpShare https://identity.conduction.nl/screens/board?id=launchpad/LpShare
+- LpAdminSharing https://identity.conduction.nl/screens/board?id=launchpad/LpAdminSharing
+- LpAdminMaintenance https://identity.conduction.nl/screens/board?id=launchpad/LpAdminMaintenance

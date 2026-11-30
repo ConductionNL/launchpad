@@ -112,7 +112,7 @@ describe('GroupDashboardsTab', () => {
 		).toBe(true)
 	})
 
-	it('filters the table by group name, and says when nothing matches (board LpBeheerGroepsdashboards)', async () => {
+	it('filters the table by group name, and says when nothing matches (board LpAdminGroupDashboards)', async () => {
 		const wrapper = await mountTab()
 		wrapper.vm.filter = 'adm'
 		await wrapper.vm.$nextTick()

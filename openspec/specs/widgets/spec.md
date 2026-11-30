@@ -333,7 +333,7 @@ The frontend MUST use a layered rendering architecture: `DashboardGrid` -> `Widg
 
 ### Requirement: Widget Picker (REQ-WDG-010)
 
-The widget picker MUST be implemented as a single modal that handles both creation and editing flows. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpWidgetKiezen, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpWidgetInstellen: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
+The widget picker MUST be implemented as a single modal that handles both creation and editing flows. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
 
 #### Scenario: Open in create mode
 
@@ -392,7 +392,7 @@ The widget picker MUST be implemented as a single modal that handles both creati
 - AND picking a Launchpad type MUST close the picker and open the configuration window in create mode, titled with that type and without a type select
 - AND a search MUST filter the Launchpad types by name, as it filters the other widgets
 
-Decided on 22 Nov 2026 (Ruben): two add buttons for one job confused people; the board LpWidgetKiezen draws one "Add widget" window that lists the Launchpad widgets in it. Decided on 28 Nov 2026 (coordinator, boards are canon): the configuration window follows board LpWidgetInstellen, so the type select and the separate Add/Edit titles go.
+Decided on 22 Nov 2026 (Ruben): two add buttons for one job confused people; the board LpChooseWidget draws one "Add widget" window that lists the Launchpad widgets in it. Decided on 28 Nov 2026 (coordinator, boards are canon): the configuration window follows board LpConfigureWidget, so the type select and the separate Add/Edit titles go.
 
 #### Scenario: Widget picker displays available widgets
 - GIVEN the user wants to add a widget
@@ -1056,7 +1056,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 
 ### Requirement: REQ-WDG-031 A section heading widget
 
-The `section-heading` widget ("Tussenkop", boards `launchpad/LpIntranet` and `launchpad/LpWerkplek`) MUST head the widgets or app tiles that follow it on the grid. It MUST draw a 20px bold title, one 14px muted line of explanation when it has one, and a 1px rule below, on the page ground without a card. A new one MUST span the grid's full width and be one row tall. Its content is `{title, description}`, and its form requires a title.
+The `section-heading` widget ("Tussenkop", boards `launchpad/LpIntranet` and `launchpad/LpWorkspace`) MUST head the widgets or app tiles that follow it on the grid. It MUST draw a 20px bold title, one 14px muted line of explanation when it has one, and a 1px rule below, on the page ground without a card. A new one MUST span the grid's full width and be one row tall. Its content is `{title, description}`, and its form requires a title.
 
 The picker MUST offer it as "Section heading" (nl "Tussenkop") among the widgets from Launchpad, with the icon `format-header-1`, to everyone. The Zuiddrecht demo seed heads its groups with it as the boards draw them (Mijn werkplek, Intranet Zuiddrecht, Team Vergunningen), and the start page Vandaag keeps its six app tiles straight on the grid with no heading. The label widget's group heading stays for existing placements; it has no line of explanation, so it is not the Tussenkop.
 
@@ -1069,7 +1069,7 @@ The picker MUST offer it as "Section heading" (nl "Tussenkop") among the widgets
 
 ### Requirement: Recent work shows where the reader left off (REQ-WDG-032)
 
-LaunchPad SHALL offer a `recent-work` widget type ("Verder waar u was", boards LpVandaag and LpStart). It SHALL read
+LaunchPad SHALL offer a `recent-work` widget type ("Verder waar u was", boards LpToday and LpStart). It SHALL read
 the reader's own activity from the Activity app (`GET /ocs/v2.php/apps/activity/api/v2/activity/self`), so what
 colleagues did never shows, and SHALL list one row per thing the reader worked on, newest first, at most
 `content.limit` rows (default 6). Each row SHALL be named by the thing (the last part of its name), with below it the
@@ -1107,7 +1107,7 @@ say "Nothing you worked on recently."
 
 ### Requirement: The search widget can search the internet (REQ-WDG-033)
 
-A `search` widget with `content.layout: 'web'` SHALL draw an internet search form (board LpWerkplek, "Zoeken op
+A `search` widget with `content.layout: 'web'` SHALL draw an internet search form (board LpWorkspace, "Zoeken op
 internet"): a labelled search field, the name of the search engine, a Search button and the line "Opens the results
 in a new tab". The engine SHALL be `content.engine` `{name, url}` when its url holds `{q}`, else DuckDuckGo
 (`https://duckduckgo.com/?q={q}`). Submitting SHALL open the engine's url with the URL-encoded words in a new tab,
@@ -1180,9 +1180,9 @@ mount the content afresh. An error in a widget's event handler or watcher SHALL 
 - **THEN** the weather widget's card says "Widget not available" with Retry
 - **AND** the news widget shows its news
 
-### Requirement: The widget picker as LpWidgetKiezen draws it (REQ-WDG-040)
+### Requirement: The widget picker as LpChooseWidget draws it (REQ-WDG-040)
 
-Add widget SHALL open one dialog, 1120 px wide, titled with the dashboard name over "Add widget" (board LpWidgetKiezen).
+Add widget SHALL open one dialog, 1120 px wide, titled with the dashboard name over "Add widget" (board LpChooseWidget).
 It SHALL hold a search field, a column of kinds (REQ-WDG-041) and, to its right, the widgets as cards, each card with a
 miniature of the widget (REQ-WDG-048) above its icon, its name and one line that says what the widget does. The cards
 SHALL be grouped under "Widgets from Launchpad" and "From other Nextcloud apps". The dialog SHALL end with Cancel and
@@ -1259,7 +1259,7 @@ widget type on the first screen SHALL start loading. Widgets further down SHALL 
 ### Requirement: A widget's miniature is the widget itself, scaled down (REQ-WDG-048)
 
 Every card in the picker SHALL show a miniature drawn by the widget type's own renderer with the type's sample
-content, scaled down inside a fixed frame, not a static image (board LpWidgetKiezen; Ruben's review of 27 Nov 2026,
+content, scaled down inside a fixed frame, not a static image (board LpChooseWidget; Ruben's review of 27 Nov 2026,
 item 11). Every launchpad widget type SHALL declare sample content. In the miniature the renderer SHALL NOT send any
 request, poll or record use. The frame SHALL be hidden from assistive technology and SHALL NOT take focus or clicks of
 its own. A miniature SHALL render when its card comes into view; one that fails SHALL show the type's icon in its frame.
@@ -1325,8 +1325,8 @@ saved. There is no board for this menu yet (Ruben's review of 27 Nov 2026, item 
 
 ### Requirement: A widget can be dragged from Add widget onto the grid (REQ-WDG-051)
 
-In edit mode, each card in the Add widget window (board `launchpad/LpWidgetKiezen`) MUST be draggable onto the
-dashboard grid (board `launchpad/LpWidgetSlepen`):
+In edit mode, each card in the Add widget window (board `launchpad/LpChooseWidget`) MUST be draggable onto the
+dashboard grid (board `launchpad/LpDragWidget`):
 
 - When the drag starts, the window MUST collapse to a slim tray at the bottom of the page: the kicker, the title
   "Add widget, collapsed while dragging" (nl "Widget toevoegen, ingeklapt tijdens het slepen"), one row of cards with
@@ -1347,7 +1347,7 @@ dashboard grid (board `launchpad/LpWidgetSlepen`):
 The dropped widget is a draft change: Save stores it (REQ-EDIT-002), Cancel discards it (REQ-EDIT-004). A click on a
 card keeps adding it at the first free spot.
 
-**Why.** Ruben's review of 29 Nov 2026, launchpad item 36; board LpWidgetSlepen (design-system#1227).
+**Why.** Ruben's review of 29 Nov 2026, launchpad item 36; board LpDragWidget (design-system#1227).
 
 #### Scenario: Dragging Calendar to a free spot
 

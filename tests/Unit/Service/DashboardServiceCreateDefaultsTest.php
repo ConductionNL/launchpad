@@ -197,7 +197,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 
 	/**
 	 * The starter seed set MUST insert the first-run starter widgets of board
-	 * LpEersteKeer, each with the content it needs to work unconfigured; with
+	 * LpFirstTime, each with the content it needs to work unconfigured; with
 	 * no app menu the apps are single App or link tiles, never a well.
 	 *
 	 * @return void
@@ -354,7 +354,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 
 		$this->assertSame($dashboard, $result);
 		$this->assertSame(1, $dashboard->getIsDefault());
-		// REQ-DWB-008: the start page is board LpVandaag, under its own slug.
+		// REQ-DWB-008: the start page is board LpToday, under its own slug.
 		$this->assertSame(expected: 'Today', actual: $captured[1]);
 		$this->assertSame(expected: StartPageWidgetSeeds::SLUG, actual: $captured[2]['slug']);
 		$this->assertSame(expected: 'Home', actual: $dashboard->getIcon());

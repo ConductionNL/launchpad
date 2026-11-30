@@ -41,7 +41,7 @@ import { api } from '../../services/api.js'
 import { formatBytes } from '../../utils/imageFile.js'
 
 /**
- * The Health card of board LpBeheerOnderhoud: when it was checked, then the
+ * The Health card of board LpAdminMaintenance: when it was checked, then the
  * database, the last background job run, the news feeds that do not answer
  * and the storage widget files take (REQ-PROM-011, REQ-ASET-026).
  */

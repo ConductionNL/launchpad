@@ -93,7 +93,7 @@ describe('KioskTab', () => {
 		const rows = wrapper.findAll('[data-testid="kiosk-row"]')
 		expect(rows).toHaveLength(1)
 		expect(rows[0].text()).toContain('Lobby')
-		// Board LpBeheerKiosk: a short label in the cell, the full link in its tooltip.
+		// Board LpAdminKiosk: a short label in the cell, the full link in its tooltip.
 		const link = rows[0].find('.kiosk-tab__link')
 		expect(link.text()).toBe('launchpad/kiosk/abc1…')
 		expect(link.attributes('title')).toContain('/index.php/apps/launchpad/kiosk/abc123')

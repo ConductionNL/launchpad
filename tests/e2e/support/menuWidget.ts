@@ -321,7 +321,7 @@ export async function submitMenuForm(
 
 /**
  * The rows of the menu form's item list, one per item at every level
- * (board LpMenuWidgetInstellen).
+ * (board LpConfigureMenuWidget).
  *
  * @param form the `.cn-menu-form` root.
  * @return the rows, in list order.

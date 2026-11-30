@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The icons the widget picker draws in front of each widget's name (board
- * LpWidgetKiezen: Tekst with its T, Weer with its globe, Nieuws with its
+ * LpChooseWidget: Tekst with its T, Weer with its globe, Nieuws with its
  * feed). Every widget type names a Material Design icon in its registry entry
  * (`icon`, launchpad's overlay and nextcloud-vue's catalogue); this table turns
  * those names into components. It lives with the picker, which is loaded on

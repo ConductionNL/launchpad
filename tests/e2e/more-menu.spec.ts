@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The one More menu of board LpMeer (runtime-shell REQ-SHELL-013): the only
+ * The one More menu of board LpMore (runtime-shell REQ-SHELL-013): the only
  * control at the top, Settings at the bottom of the right column unfolding
  * in place, This dashboard ending in Delete, and Escape returning focus to
  * More.
@@ -212,7 +212,7 @@ test('This dashboard ends in Delete', async ({ page }) => {
 	const panel = await openMore(page)
 	const group = panel.locator('[data-testid="launchpad-more-menu-group-this-dashboard"]')
 	const labels = await group.getByRole('menuitem').allTextContents()
-	// Board LpMeer labels the share item "Sharing".
+	// Board LpMore labels the share item "Sharing".
 	expect(labels.map((label) => label.trim())).toEqual([
 		'Edit',
 		'Add widget',

@@ -257,7 +257,7 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		await page.keyboard.press('Escape')
 
 		// AND: the card ends in its Save button, and the default-app switch
-		// is a card of its own with its own Save (board LpBeheerAlgemeen).
+		// is a card of its own with its own Save (board LpAdminGeneral).
 		await expect(form.getByTestId('admin-default-settings-save')).toBeVisible()
 		const defaultApp = page.getByTestId('admin-default-app')
 		await expect(defaultApp.getByTestId('admin-default-app-enabled')).toBeVisible()

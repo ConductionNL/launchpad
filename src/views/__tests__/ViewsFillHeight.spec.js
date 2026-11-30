@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A dashboard whose placement asks for it (`content.fillHeight`) fills the
- * height below the top bar (LpVandaag): the page hands the grid
+ * height below the top bar (LpToday): the page hands the grid
  * `fillHeight`, and outside edit mode marks the placements whose rows size
  * to their content (`content.fitRows`).
  */

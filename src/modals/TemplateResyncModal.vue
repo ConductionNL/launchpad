@@ -5,7 +5,7 @@
 
 <!--
 	TemplateResyncModal — the rollout window behind "Push changes" on a
-	template (board LpBeheerSjablonen; admin-templates REQ-RESYNC-001..008).
+	template (board LpAdminTemplates; admin-templates REQ-RESYNC-001..008).
 
 	On open it runs a dry run for the preselected choice (Keep personal
 	changes, `merge`) and says, in the board's words, what the template gained

@@ -29,7 +29,7 @@ import { t } from '@nextcloud/l10n'
 import { LIST_PROP } from '../../constants/propDefinitions.js'
 
 /**
- * AdminTable — a table of an admin settings tab as the LpBeheer* boards draw
+ * AdminTable — a table of an admin settings tab as the LpAdmin* boards draw
  * it: a muted header row, a rule under every row, the actions at the end of
  * the row. The rows (`<tr>`) come from the default slot.
  *

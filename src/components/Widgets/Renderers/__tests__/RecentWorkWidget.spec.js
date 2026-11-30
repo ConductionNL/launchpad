@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * RecentWorkWidget: "Verder waar u was" (LpVandaag) lists the reader's own
+ * RecentWorkWidget: "Verder waar u was" (LpToday) lists the reader's own
  * recent work, one row per thing, named by the thing, with app and when.
  */
 

@@ -88,7 +88,7 @@ class DemoLoadCommandTest extends TestCase {
 			'catalogue'     => ['created' => 3, 'updated' => 1],
 			'announcements' => 4,
 			'dashboards'    => [
-				['name' => 'Mijn werkdag', 'board' => 'LpWerkplek', 'created' => true, 'placed' => 9, 'uuid' => 'u-1', 'fallbacks' => [], 'skipped' => []],
+				['name' => 'Mijn werkdag', 'board' => 'LpWorkspace', 'created' => true, 'placed' => 9, 'uuid' => 'u-1', 'fallbacks' => [], 'skipped' => []],
 				[
 					'name'      => 'Team',
 					'board'     => 'LpTeam',
@@ -126,7 +126,7 @@ class DemoLoadCommandTest extends TestCase {
 				'Groups created: none.',
 				'Catalogue: 3 added, 1 updated.',
 				'Announcements: 4.',
-				'Mijn werkdag (LpWerkplek) created: 9 widgets, uuid u-1',
+				'Mijn werkdag (LpWorkspace) created: 9 widgets, uuid u-1',
 				'Team (LpTeam) updated: 5 widgets, uuid u-2',
 				'  Placed as fallback: calendar',
 				'  Not registered yet, skipped: deck, talk',

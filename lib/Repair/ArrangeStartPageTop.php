@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Lay out the top of every start page as board LpVandaag draws it: the title
+ * Lay out the top of every start page as board LpToday draws it: the title
  * widget across the grid, then the welcome banner, the Conduction, Sendent
  * and Nextcloud tiles and the weather in one row of TOP_HEIGHT rows, so the
  * banner shows its kicker and nothing is pushed onto a second row.

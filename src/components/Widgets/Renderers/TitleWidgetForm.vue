@@ -46,7 +46,7 @@ import { titleContent } from '../../../utils/titleWidget.js'
 
 /**
  * TitleWidgetForm: the "Configure title" window of the title widget (board
- * LpTitelWidget). The title itself is the dashboard's name, so the only
+ * LpTitleWidget). The title itself is the dashboard's name, so the only
  * choice is the line under it: greeting, date and week (each switchable),
  * the description line, or nothing.
  *

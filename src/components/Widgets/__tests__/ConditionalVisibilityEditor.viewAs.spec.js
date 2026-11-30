@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * "Who sees this widget?" as board LpZichtbaarheid draws it
+ * "Who sees this widget?" as board LpVisibility draws it
  * (conditional-visibility-editor REQ-CVUI-006): the two choice cards save
  * how the rules combine, each rule is a card with Edit and Delete, and View
  * as previews the rules for a person at a moment and says so in a sentence.
@@ -165,7 +165,7 @@ describe('rule cards', () => {
 	})
 })
 
-describe('LpZichtbaarheid labels', () => {
+describe('LpVisibility labels', () => {
 	it('asks "When is the widget visible?" above the choice cards, which it names', async () => {
 		const wrapper = await mountEditor()
 		const label = wrapper.find('.conditional-visibility-editor__modes-label')

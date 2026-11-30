@@ -1,6 +1,6 @@
 # Screens
 
-- LpWidgetKiezen https://identity.conduction.nl/screens/board?id=launchpad/LpWidgetKiezen
+- LpChooseWidget https://identity.conduction.nl/screens/board?id=launchpad/LpChooseWidget
 - LpManagement https://identity.conduction.nl/screens/board?id=launchpad/LpManagement
-- LpWidgetInstellen https://identity.conduction.nl/screens/board?id=launchpad/LpWidgetInstellen
-- LpBewerken https://identity.conduction.nl/screens/board?id=launchpad/LpBewerken
+- LpConfigureWidget https://identity.conduction.nl/screens/board?id=launchpad/LpConfigureWidget
+- LpEdit https://identity.conduction.nl/screens/board?id=launchpad/LpEdit

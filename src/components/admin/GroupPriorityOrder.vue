@@ -12,7 +12,7 @@
 			</p>
 		</div>
 
-		<!-- Board LpBeheerDelen: one ordered list with Up per row; inactive
+		<!-- Board LpAdminSharing: one ordered list with Up per row; inactive
 		     groups follow under a thin divider labelled Inactive (decision
 		     29 Nov). Drag between the two parts, or use the buttons. -->
 		<ol
@@ -123,7 +123,7 @@ import { logger } from '../../utils/logger.js'
 
 /**
  * The admin group priority order (REQ-ASET-012, REQ-ASET-013, REQ-ASET-014)
- * as board LpBeheerDelen draws it: one ordered list with Up per row, the
+ * as board LpAdminSharing draws it: one ordered list with Up per row, the
  * inactive groups after a divider. With `saveButton` the card stores on its
  * Save; without it (the setup wizard) every change saves after 300 ms.
  * Native HTML5 drag-and-drop keeps the dependency footprint flat.
@@ -143,7 +143,7 @@ export default {
 		// `loadGroups()` always overwrites with the API-truth at mount.
 		initialActive: LIST_PROP,
 		// Off where a settings card (CnSettingsSection) already draws the
-		// title and the hint, as on the admin Sharing tab (board LpBeheerDelen).
+		// title and the hint, as on the admin Sharing tab (board LpAdminSharing).
 		hideHeading: {
 			type: Boolean,
 			default: false,

@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Admin tabs draw their blocks as the same settings cards as General
- * (REVIEW-LAUNCHPAD 53 and 59). The Sharing tab (board LpBeheerDelen):
+ * (REVIEW-LAUNCHPAD 53 and 59). The Sharing tab (board LpAdminSharing):
  * "Who may share, and with whom", "Order of groups", "Dashboard register" and
  * "Public start page" are each a CnSettingsSection with the title in its card
  * header, not bare h3 blocks with spacers between them, and a card looks the
- * same as a card on General. Versions and analytics (board LpBeheerAnalyse):
+ * same as a card on General. Versions and analytics (board LpAdminAnalytics):
  * views per dashboard, tile clicks, retention and widgets with visibility
- * rules, the same way. Controls (board LpBeheerOnderhoud, REQ-ADM-037): each
+ * rules, the same way. Controls (board LpAdminMaintenance, REQ-ADM-037): each
  * block a card, the two booleans switches in cards that end in Save. Runs as
  * the admin (the project's storage state).
  *

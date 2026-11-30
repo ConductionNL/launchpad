@@ -233,7 +233,7 @@ test('the administrator sees the screen link on the Kiosk tab without Edit, and 
 	const page = await browser.newPage({ baseURL: BASE_URL })
 	try {
 		await page.goto(`${APP}/admin/kiosk`)
-		// Board LpBeheerKiosk: the screen link sits in the Screen links card, by
+		// Board LpAdminKiosk: the screen link sits in the Screen links card, by
 		// dashboard title and maker, never by uuid, and never among the playlists.
 		const screenRow = page.getByTestId('kiosk-screen-links-table').getByTestId('kiosk-screen-link-row').filter({ hasText: kantine!.name })
 		await expect(screenRow).toBeVisible({ timeout: 30_000 })

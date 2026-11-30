@@ -129,7 +129,7 @@ function sourceOf(url) {
 
 /**
  * ImageWidgetForm — the content part of an Image widget as board
- * LpWidgetInstellen draws it (REQ-IMG-020): Upload file (from Files or the
+ * LpConfigureWidget draws it (REQ-IMG-020): Upload file (from Files or the
  * computer, up to 5 MB) or Web address, the chosen file with its name, size
  * and dimensions, the required text for who does not see the image, and an
  * optional link. Stores `{url, alt, link, fit}` as before, so the renderer is

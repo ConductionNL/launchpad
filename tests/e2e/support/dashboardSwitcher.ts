@@ -99,7 +99,7 @@ export async function openTileAppChooser(page: Page): Promise<Locator> {
 
 /**
  * Open the dashboard settings the way a person does: edit mode, then
- * Dashboard settings in the edit bar (board LpBewerken).
+ * Dashboard settings in the edit bar (board LpEdit).
  *
  * @param page The page, on the start page, as someone who may configure it.
  * @return Resolves once the settings window is open.
@@ -113,7 +113,7 @@ export async function openDashboardSettings(page: Page): Promise<void> {
 }
 
 /**
- * Unfold Settings in an open More menu (board LpMeer), so its destinations
+ * Unfold Settings in an open More menu (board LpMore), so its destinations
  * can be clicked.
  *
  * @param page The page, with More open.

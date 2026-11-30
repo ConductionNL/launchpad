@@ -363,7 +363,7 @@ Internal URLs (starting with `/` or no protocol) MUST use `router.push()` or a s
 
 ### Requirement: REQ-MENU-009 Add/edit form with drag-and-drop editor
 
-The menu form in the widget set-up dialog (board `LpMenuWidgetInstellen`, in the one dialog shell with the kicker
+The menu form in the widget set-up dialog (board `LpConfigureMenuWidget`, in the one dialog shell with the kicker
 "<dashboard>" and the title "Set up widget: Menu", nl "Widget instellen: Menu") MUST have the two parts every
 widget has:
 

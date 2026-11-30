@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The dashboard's subline and a launcher tile look the same in the first
- * paint and after load (REVIEW-LAUNCHPAD 61, boards LpLaden and
- * LpLadenDeels): the server prints the subline complete, the kind chip with
+ * paint and after load (REVIEW-LAUNCHPAD 61, boards LpLoading and
+ * LpLoadingPartial): the server prints the subline complete, the kind chip with
  * its icon included, and a tile waits as one block the size of the tile, not
  * a grid of small squares.
  *

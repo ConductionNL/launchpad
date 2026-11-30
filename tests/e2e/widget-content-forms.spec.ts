@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Playwright e2e for widget-content-forms-board-sync (board LpWidgetInstellen):
+ * Playwright e2e for widget-content-forms-board-sync (board LpConfigureWidget):
  * configure the KCC waiting time live tile.
  *
  * The connection is stubbed in the browser: the connector status answers

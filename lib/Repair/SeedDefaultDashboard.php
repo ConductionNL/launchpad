@@ -121,7 +121,7 @@ class SeedDefaultDashboard implements IRepairStep {
 			message: '[SeedDefaultDashboard] provisioned the default dashboard.'
 		);
 		$output->info(
-			message: 'LaunchPad start page seeded (board LpVandaag).'
+			message: 'LaunchPad start page seeded (board LpToday).'
 		);
 	}//end run()
 }//end class

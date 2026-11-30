@@ -1,3 +1,3 @@
 # Screens
 
-- LpTegelBewerken https://identity.conduction.nl/screens/board?id=launchpad/LpTegelBewerken
+- LpEditTile https://identity.conduction.nl/screens/board?id=launchpad/LpEditTile

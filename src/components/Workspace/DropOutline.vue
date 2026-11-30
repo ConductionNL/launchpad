@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- REQ-WDG-051, board LpWidgetSlepen: while a card from Add widget is
+	<!-- REQ-WDG-051, board LpDragWidget: while a card from Add widget is
 	     dragged (or placed by keyboard, REQ-WDG-052), a dashed outline marks
 	     the cells it would take, with what goes there and whether anything
 	     moves. The layer covers the page so a drop anywhere is seen; a drop
@@ -42,7 +42,7 @@ import { cellAt, isTaken, ROW_HEIGHT } from '../../utils/dropSpot.js'
 const INSET = 8
 
 /**
- * The line under the outline (board LpWidgetSlepen): where, how large, and
+ * The line under the outline (board LpDragWidget): where, how large, and
  * whether the widgets below move down.
  *
  * @param {{x: number, y: number, w: number, h: number}} spot The spot, 0-based.
@@ -323,7 +323,7 @@ export default {
 	pointer-events: none;
 }
 
-/* Board LpWidgetSlepen: what goes there and the line, bottom left in the outline. */
+/* Board LpDragWidget: what goes there and the line, bottom left in the outline. */
 .lp-drop-outline__label {
 	display: flex;
 	flex-direction: column;

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * More says why a dashboard cannot be changed (REQ-SHELL-021, board
- * LpMeerAlleenLezen): a member who is not an administrator opens More on a
+ * LpMoreReadOnly): a member who is not an administrator opens More on a
  * dashboard they cannot change and reads, directly under This dashboard, one
  * note that names the reason, followed by exactly Copy link, Duplicate and
  * Download. The owner of a dashboard sees no note and the full list.

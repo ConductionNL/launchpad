@@ -182,7 +182,7 @@ export default {
 		/**
 		 * The layout defaults grouped per role (Nextcloud group), in the
 		 * order the groups first appear: one line per role on board
-		 * LpBeheerRollen ('Starting layout per role').
+		 * LpAdminRoles ('Starting layout per role').
 		 *
 		 * @return {Array<{groupId: string, rows: object[]}>} One entry per group.
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-008-admin-crud-for-role-layout-defaults

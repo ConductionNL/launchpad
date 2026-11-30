@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A placement that asks its readers to confirm they read it wears the boards'
- * announcement frame (REQ-ACK-011, LpVandaag, LpIntranet): the wrapper marks
+ * announcement frame (REQ-ACK-011, LpToday, LpIntranet): the wrapper marks
  * it launchpad-widget--announcement, confirmed or not.
  *
  * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-looks-like-an-announcement-req-ack-011

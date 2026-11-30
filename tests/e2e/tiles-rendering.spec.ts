@@ -458,7 +458,7 @@ test('choosing Edit on a tile in edit mode opens the tile editor and does not fo
 		await expect(cog).toBeVisible()
 		await cog.click()
 		await page.getByRole('menuitem', { name: 'Edit tile' }).click()
-		// #2580 (REQ-TILE-040, board LpWidgetInstellen): the tile form is titled
+		// #2580 (REQ-TILE-040, board LpConfigureWidget): the tile form is titled
 		// "Set up widget: App or link tile" under its "<group> · <dashboard>" kicker.
 		const editor = page.getByRole('dialog', { name: 'Set up widget: App or link tile' })
 		await expect(editor).toBeVisible()

@@ -4,7 +4,7 @@
  * SharingPolicyController
  *
  * Admin-only: who may share dashboards (Everyone, Only these groups, Nobody)
- * and whether public links may be created (REQ-SHARE-015, board LpBeheerDelen).
+ * and whether public links may be created (REQ-SHARE-015, board LpAdminSharing).
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller

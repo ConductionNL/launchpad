@@ -326,6 +326,7 @@ registerDashboardWidget('attention', {
 		limit: 5,
 	},
 	displayName: 'First today',
+	translatable: ['title'],
 	icon: 'AlertCircleOutline',
 })
 
@@ -611,6 +612,7 @@ registerDashboardWidget('pie-chart', {
 		legendPosition: 'right',
 	},
 	displayName: 'Pie chart',
+	translatable: ['labels[]'],
 	icon: 'ChartDonut',
 })
 
@@ -629,6 +631,7 @@ registerDashboardWidget('graph', {
 		legendPosition: 'bottom',
 	},
 	displayName: 'Graph',
+	translatable: ['categories[]', 'series[].name'],
 	icon: 'ChartBar',
 })
 

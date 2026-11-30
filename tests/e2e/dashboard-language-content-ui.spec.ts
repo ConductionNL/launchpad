@@ -33,6 +33,7 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { setTitleWidget } from './support/dashboardFixture.ts'
 import { openDashboardSettings, switchToDashboard } from './support/dashboardSwitcher.ts'
 import {
 	adminContext,
@@ -45,7 +46,8 @@ import {
 const RUN = Date.now()
 const PANEL = '[data-test="config-panel-languages"]'
 const ROW = '[data-testid="language-row"]'
-const HEADING = '[data-testid="dashboard-language-heading"]'
+/** The title widget, which shows the dashboard's name and description in the reader's language (REQ-TTL-001). */
+const TITLE = '.launchpad-grid-item [data-testid="title-widget"]'
 
 type Variant = {
 	languageCode: string
@@ -254,7 +256,7 @@ test.afterAll(async () => {
 })
 
 test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
-	test('Sanne adds a Dutch version copied from English and renames it', async ({
+	test('Sanne adds a Dutch version, which starts empty, and names it', async ({
 		browser,
 	}) => {
 		// @e2e dashboard-language-content::add-a-dutch-version
@@ -270,7 +272,6 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 			await expect(panel.locator(ROW)).toHaveCount(1)
 
 			await choose(panel, 'Language', 'Dutch')
-			await choose(panel, 'Start from', 'Copy from English')
 			const created = page.waitForResponse(
 				(r) =>
 					r.url().includes(`/dashboards/${dash.uuid}/translations`)
@@ -279,15 +280,14 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 			await panel.locator('[data-testid="language-add"]').click()
 			expect((await created).status()).toBe(201)
 
-			// The Dutch variant is listed, with the English content copied in.
+			// The Dutch variant is listed and starts empty: Dutch readers see
+			// the primary language until its texts are filled (REQ-DASH-040).
 			await expect(panel.locator(ROW)).toHaveCount(2)
 			const dutch = languageRow(panel, 'Dutch')
-			await expect(dutch.getByLabel('Name', { exact: true })).toHaveValue(
-				dash.name,
-			)
+			await expect(dutch.getByLabel('Name', { exact: true })).toHaveValue('')
 			await expect(
 				dutch.getByLabel('Description', { exact: true }),
-			).toHaveValue(dash.description)
+			).toHaveValue('')
 			await expect(dutch.locator('.languages-tab__badge')).toHaveCount(0)
 
 			// And she can edit its name.
@@ -299,7 +299,8 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 					r.url().includes(`/dashboards/${dash.uuid}/translations/nl`)
 					&& r.request().method() === 'PUT',
 			)
-			await dutch.locator('[data-testid="language-save"]').click()
+			// A field saves when it loses focus; the tab has no Save button.
+			await dutch.getByLabel('Name', { exact: true }).press('Tab')
 			expect((await saved).status()).toBe(200)
 			await expect(
 				languageRow(panel, 'Dutch').getByLabel('Name', { exact: true }),
@@ -310,10 +311,8 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 
 		const list = await stored(sanne, dash.uuid)
 		const nl = list.find((v) => v.languageCode === 'nl')
-		expect(nl).toMatchObject({
-			name: 'Intranet in het Nederlands',
-			description: dash.description,
-		})
+		expect(nl).toMatchObject({ name: 'Intranet in het Nederlands' })
+		expect(nl!.description ?? '').toBe('')
 		expect(Number(nl!.isPrimary)).toBe(0)
 	})
 
@@ -332,7 +331,7 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 			const english = languageRow(panel, 'English')
 			const dutch = languageRow(panel, 'Dutch')
 			await expect(english.locator('.languages-tab__badge')).toHaveText(
-				'Primary',
+				'Primary language',
 			)
 			await expect(dutch.locator('.languages-tab__badge')).toHaveCount(0)
 
@@ -348,7 +347,7 @@ test.describe('REQ-LANGUI-001 the owner manages language versions', () => {
 
 			// Dutch is marked primary; English is a normal variant again.
 			await expect(dutch.locator('.languages-tab__badge')).toHaveText(
-				'Primary',
+				'Primary language',
 			)
 			await expect(
 				dutch.locator('[data-testid="language-make-primary"]'),
@@ -385,18 +384,15 @@ test.describe("REQ-LANGUI-002 the workspace page shows the reader's language", (
 			description: 'Het Nederlandse intranet',
 		})
 		await setLanguage(jan.username, 'nl')
+		await setTitleWidget(jan.api, dash.id, { subline: 'description' })
 
 		const { context, page } = await signIn(browser, jan)
 		try {
 			await page.goto('/index.php/apps/launchpad')
-			const heading = page.locator(HEADING)
-			await expect(heading).toBeVisible({ timeout: 30_000 })
-			await expect(
-				heading.locator('.dashboard-language-heading__name'),
-			).toHaveText(`Intranet NL ${RUN}`)
-			await expect(
-				heading.locator('.dashboard-language-heading__description'),
-			).toHaveText('Het Nederlandse intranet')
+			// The title widget carries the name, so no other heading repeats it.
+			const title = page.locator(TITLE)
+			await expect(title.locator('[data-testid="title-widget-title"]')).toHaveText(`Intranet NL ${RUN}`, { timeout: 30_000 })
+			await expect(title.locator('[data-testid="title-widget-subline"]')).toContainText('Het Nederlandse intranet')
 			await expect(
 				page.locator('[data-testid="dashboard-language-fallback"]'),
 			).toHaveCount(0)
@@ -417,6 +413,7 @@ test.describe("REQ-LANGUI-002 the workspace page shows the reader's language", (
 			description: 'Het Nederlandse intranet',
 		})
 		await setLanguage(petra.username, 'de')
+		await setTitleWidget(petra.api, dash.id, { subline: 'description' })
 
 		const { context, page } = await signIn(browser, petra)
 		try {
@@ -425,13 +422,9 @@ test.describe("REQ-LANGUI-002 the workspace page shows the reader's language", (
 			)
 			await page.goto('/index.php/apps/launchpad')
 			await expect(region).toBeVisible({ timeout: 30_000 })
-			const heading = page.locator(HEADING)
-			await expect(
-				heading.locator('.dashboard-language-heading__name'),
-			).toHaveText(dash.name)
-			await expect(
-				heading.locator('.dashboard-language-heading__description'),
-			).toHaveText(dash.description)
+			const title = page.locator(TITLE)
+			await expect(title.locator('[data-testid="title-widget-title"]')).toHaveText(dash.name)
+			await expect(title.locator('[data-testid="title-widget-subline"]')).toContainText(dash.description)
 			// The note is the string "Shown in the primary language", rendered in
 			// Petra's own language (l10n/de.js).
 			await expect(

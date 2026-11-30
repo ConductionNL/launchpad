@@ -16,11 +16,13 @@
 		<label class="office-networks__label" for="launchpad-office-networks">
 			{{ t('launchpad', 'Office network ranges') }}
 		</label>
+		<!-- Not typed into while the stored ranges load: the load would overwrite them. -->
 		<textarea
 			id="launchpad-office-networks"
 			v-model="text"
 			class="office-networks__textarea"
 			rows="4"
+			:disabled="loading"
 			data-testid="admin-office-networks-input" />
 		<p
 			v-if="error"

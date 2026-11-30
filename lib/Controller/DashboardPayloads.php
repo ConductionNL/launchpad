@@ -192,7 +192,12 @@ class DashboardPayloads {
 		$languages  = self::languagesOf(variants: $rows);
 		$variants   = count($rows) > 1;
 		if ($this->services->reader !== null && $mayChange === false) {
-			$placements = $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false);
+			// The published version, with the reader's own layer over it (REQ-PERSUI-001).
+			$placements = $this->services->dashboardService->withReaderLayer(
+				placements: $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+				dashboard: $dashboard,
+				userId: $userId
+			);
 			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
 			$published  = $this->services->reader->languagesForViewer(dashboard: $dashboard, mayChange: false);
 			if ($published !== null) {
@@ -295,8 +300,13 @@ class DashboardPayloads {
 			return ['placements' => $placements, 'fields' => []];
 		}
 
+		// The published version, with the reader's own layer over it ("Hide for me", REQ-PERSUI-001).
 		return [
-			'placements' => $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+			'placements' => $this->services->dashboardService->withReaderLayer(
+				placements: $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+				dashboard: $dashboard,
+				userId: $userId
+			),
 			'fields'     => $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
 		];
 	}//end forCaller()

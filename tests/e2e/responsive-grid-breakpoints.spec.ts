@@ -35,6 +35,7 @@ import {
 	renderedRects,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
+	TITLE_ROWS,
 } from './support/ownDashboard.ts'
 import { API } from './support/principals.ts'
 
@@ -194,7 +195,8 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 		const moved = await api.put(`${API}/widgets/${id}`, {
 			data: {
 				gridX: rect.x,
-				gridY: rect.y,
+				// Rows count from under the dashboard's title (REQ-TTL-002).
+				gridY: rect.y + TITLE_ROWS,
 				gridWidth: rect.w,
 				gridHeight: rect.h,
 			},
@@ -215,7 +217,7 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 		const heading = await place(api, own.id, {
 			widgetId: 'section-heading',
 			gridX: 0,
-			gridY: 0,
+			gridY: TITLE_ROWS,
 			gridWidth: 8,
 			gridHeight: 1,
 			showTitle: 0,
@@ -224,7 +226,7 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 		const clock = await place(api, own.id, {
 			widgetId: 'clock',
 			gridX: 8,
-			gridY: 0,
+			gridY: TITLE_ROWS,
 			gridWidth: 4,
 			gridHeight: 4,
 			content: { style: 'digital', hourFormat: 'auto', timezone: '', showDate: false },
@@ -247,7 +249,8 @@ test.describe('a phone lays the dashboard out in reading order', () => {
 			// The workspace renders on the phone itself, not after a resize.
 			await page.setViewportSize({ width: 390, height: 844 })
 			await page.reload()
-			await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(8, {
+			// The eight and the dashboard's title (REQ-TTL-002).
+			await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(8 + 1, {
 				timeout: 30_000,
 			})
 			expect(await readColumns(page)).toBe(4)

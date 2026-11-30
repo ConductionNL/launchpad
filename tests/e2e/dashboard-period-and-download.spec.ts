@@ -59,6 +59,7 @@ import { setTitleWidget } from './support/dashboardFixture.ts'
 import {
 	allowPersonalDashboardsFreely,
 	createGroupDashboard,
+	publishWorkingCopy,
 	removeGroupDashboards,
 	setStartDashboard,
 	writeSettings,
@@ -68,6 +69,7 @@ import { isOrApi } from './support/orApiPath.ts'
 import { isOrListUrl, OR_REGISTER, OR_SCHEMA, setLanguage } from './support/orWidget.ts'
 import {
 	addToGroup,
+	ADMIN,
 	adminContext,
 	API,
 	createGroup,
@@ -305,6 +307,9 @@ test.beforeAll(async () => {
 	const name = `Managementinformatie ${stamp}`
 	const row = await createGroupDashboard(admin, groupId, name)
 	management = { id: Number(row.id), uuid: String(row.uuid), name, slug: String(row.slug ?? '') }
+	// A group dashboard's placements are read by its group's members, so the
+	// admin joins the fresh group before editing it (the group goes in afterAll).
+	await addToGroup(admin, ADMIN.user, groupId)
 	// REQ-DPD-001 is the title widget's subline in description mode.
 	await setTitleWidget(admin, management.id, { subline: 'description' })
 	await place(management.id, {
@@ -330,6 +335,8 @@ test.beforeAll(async () => {
 		gridHeight: 6,
 		content: { url: EMBED_URL, title: EMBED_TITLE, sandbox: [] },
 	})
+	// The reader gets the published version: publish what was placed (publication-is-a-version).
+	await publishWorkingCopy(admin, management.uuid)
 
 	// Mijn werkplek: Pieter's own, his default, with a text widget only.
 	const wpName = `Mijn werkplek ${stamp}`
@@ -379,10 +386,9 @@ test('a view-only group dashboard names its group, the reader\'s rights and the 
 		const meta = subline(page)
 		// The kind of dashboard, naming the group, then what he may do, then
 		// when it last changed: today, so a time.
-		await expect(meta).toHaveText(
-			new RegExp(`^Groepsdashboard van ${groupId} · alleen bekijken · .*\\b\\d{1,2}[:.]\\d{2}$`),
-			{ timeout: 15_000 },
-		)
+		// The kind is its own chip before the line (title widget).
+		await expect(page.getByTestId('title-widget-kind')).toHaveText(`Groepsdashboard van ${groupId}`, { timeout: 15_000 })
+		await expect(meta.locator('.lp-title-widget__line')).toHaveText(/^\s*alleen bekijken · .*\b\d{1,2}[:.]\d{2}\s*$/)
 		await expect(meta).not.toContainText('opent als eerste')
 	} finally {
 		await context.close()
@@ -397,7 +403,8 @@ test('Pieter\'s own default dashboard says it is personal and opens first', asyn
 		// Followed by when it last changed (today: a time), and no rights
 		// words: he has full rights on his own dashboard.
 		const line = subline(page)
-		await expect(line).toHaveText(/^Persoonlijk dashboard · opent als eerste · .*\b\d{1,2}[:.]\d{2}$/, { timeout: 15_000 })
+		await expect(page.getByTestId('title-widget-kind')).toHaveText(/^\s*Persoonlijk dashboard · opent als eerste\s*$/, { timeout: 15_000 })
+		await expect(line.locator('.lp-title-widget__line')).toHaveText(/\b\d{1,2}[:.]\d{2}\s*$/)
 		await expect(line).not.toContainText('alleen bekijken')
 		await expect(line).not.toContainText('u mag widgets toevoegen')
 	} finally {

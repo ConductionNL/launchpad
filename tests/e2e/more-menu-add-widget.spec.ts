@@ -19,6 +19,7 @@ import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { removeSeededDashboard, seedActiveDashboard } from './support/dashboardFixture.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -87,8 +88,8 @@ test('"Add widget" in the More menu opens the picker without an office pack, and
 	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)
 	await expect(picker.locator('[data-testid="widget-picker-section-tiles"]')).toHaveCount(0)
 
-	await picker.locator('[data-testid="widget-picker-type-tile"]').click()
-	await picker.locator('[data-testid="widget-picker-add"]').click()
+	// "Add widget" sits in the dialog's footer, outside .widget-picker.
+	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-tile"]'))
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })

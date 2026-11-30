@@ -94,6 +94,8 @@ function indicatorIn(cell: Locator): Locator {
 		.or(cell.getByText(/^\s*(required|compulsory|locked|verplicht|vergrendeld)\s*$/i))
 		.or(cell.getByTitle(/\b(lock(ed)?|required|compulsory|verplicht)\b/i))
 		.or(cell.getByRole('img', { name: /\b(lock(ed)?|required|compulsory|verplicht)\b/i }))
+		// The title widget says "Fixed" instead of the lock (REQ-TTL-003).
+		.or(cell.locator('[data-testid="widget-fixed-pill"]'))
 }
 
 /**

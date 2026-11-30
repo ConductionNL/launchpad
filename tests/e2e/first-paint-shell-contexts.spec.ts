@@ -26,7 +26,7 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { readAllowUserDashboards, setAllowUserDashboards } from './support/adminTemplates.ts'
-import { createGroupDashboard } from './support/dashboardsSpec.ts'
+import { createGroupDashboard, publishWorkingCopy } from './support/dashboardsSpec.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -166,6 +166,8 @@ test.beforeAll(async () => {
 	templateUuid = String(template.uuid)
 	templateTileId = await addTile(admin, Number(template.id), TEMPLATE_TILE, 0)
 	templateNcId = await addNcWidget(admin, Number(template.id), 'activity', 0)
+	// The member reads the published version: publish what was placed.
+	await publishWorkingCopy(admin, templateUuid)
 	const promoted = await admin.post(`${API}/dashboards/group/${encodeURIComponent(TEMPLATE_GROUP)}/default`, { data: { uuid: templateUuid } })
 	expect(promoted.status(), await promoted.text()).toBeLessThan(300)
 	// The start page is Vandaag unless the member chose another (REVIEW item 1), so the member opens the template.

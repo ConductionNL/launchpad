@@ -258,7 +258,8 @@ test.describe('REQ-WDG-006 placement visibility', () => {
 		await expect(page.locator(`[data-placement-id="${hidden.id}"]`)).toHaveCount(
 			0,
 		)
-		await expect(page.locator('.launchpad-grid-item')).toHaveCount(1)
+		// The visible one and the dashboard's title (REQ-TTL-002).
+		await expect(page.locator('.launchpad-grid-item')).toHaveCount(2)
 	})
 
 	// @e2e widgets::visibility-toggle-via-api
@@ -368,9 +369,10 @@ test.describe('REQ-WDG-008 the grid saves a rearrangement in one batch', () => {
 
 		expect(body.draft).toBe(true)
 		expect(Array.isArray(body.placements)).toBe(true)
-		expect(body.placements.map((p) => p.id).sort()).toEqual(
-			[first.id, second.id].sort(),
-		)
+		// The two and the dashboard's title (REQ-TTL-002), which sits in the draft too.
+		const ids = body.placements.map((p) => p.id)
+		expect(ids).toEqual(expect.arrayContaining([first.id, second.id]))
+		expect(ids).toHaveLength(3)
 		const moved = body.placements.find((p) => p.id === first.id)!
 		expect(moved.gridY).toBeGreaterThan(0)
 

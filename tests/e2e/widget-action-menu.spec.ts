@@ -76,10 +76,14 @@ test('edit mode: a widget and a tile carry Create embed token, linking to Embeds
 	await enterEditMode(page)
 
 	const placements = (await (await admin.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)).json())
-	const list = ((placements.data ?? placements).placements ?? []) as Array<{ id: number, widgetId: string }>
+	// The dashboard's title has no embed entry (REQ-TTL-003): the other widgets do.
+	const list = (((placements.data ?? placements).placements ?? []) as Array<{ id: number, widgetId: string }>)
+		.filter((placement) => placement.widgetId !== 'title')
 	expect(list.length).toBeGreaterThan(0)
 
-	const menus = page.getByTestId('cn-widget-edit-cog')
+	const menus = page.locator('.launchpad-grid-item')
+		.filter({ hasNot: page.locator('.lp-title-widget') })
+		.getByTestId('cn-widget-edit-cog')
 	await expect(menus.first()).toBeVisible({ timeout: 30_000 })
 	const count = await menus.count()
 	expect(count).toBe(list.length)

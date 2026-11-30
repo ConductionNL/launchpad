@@ -573,6 +573,11 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 		browser,
 	}) => {
 		const dash = await aliceDashboard('Store patch')
+		// A person's Save writes a version; the Publication tab offers Publish
+		// for that draft (publication-is-a-version). A dashboard made through
+		// the API has none yet, so one is saved here.
+		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
 		const { context, page } = await openAs(browser, dash)
 		try {
 			const listReads: string[] = []
@@ -595,7 +600,8 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 			)
 			await panel.getByTestId('publication-publish').click()
 			expect((await published).status()).toBe(200)
-			await expect(panel.getByTestId('publication-status')).toHaveText('Published')
+			// The Published card's badge says Live (board LpPublication).
+			await expect(panel.getByTestId('publication-status')).toHaveText('Live')
 
 			// Unpublish: back to Publish.
 			const unpublished = page.waitForResponse((res) =>
@@ -612,11 +618,12 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 			)
 			await panel.getByTestId('schedule-save').click()
 			expect((await scheduled).status()).toBe(200)
-			await expect(panel.getByTestId('publication-status')).toHaveText('Scheduled')
+			// A schedule leads the tab with its own card, which says when it goes
+			// live (board LpPublication, scheduled state); the page-level note is
+			// for a legacy publication only.
+			await expect(panel.getByTestId('publication-scheduled')).toContainText('Scheduled')
+			await expect(panel.getByTestId('publication-scheduled')).toContainText('Goes live on')
 			await page.keyboard.press('Escape')
-			await expect(page.getByTestId('publication-note')).toContainText(
-				'Goes live on',
-			)
 
 			// The Meer menu offers none of it any more (and no Settings to the
 			// owner either: that is an administrator's way in, REQ-SCHEDUI-001).
@@ -640,35 +647,31 @@ test.describe('dashboards — publication state (REQ-DASH-031..037, REQ-SCHEDUI-
 	test('scheduling go-live for tomorrow 09:00 shows "Goes live on" and hides it from colleagues', async ({
 		browser,
 	}) => {
+		// A dashboard never published: its scheduled draft stays hidden from
+		// colleagues until it goes live. (Over a live version, a schedule keeps
+		// the live one up: publication-is-a-version REQ-PUB-004.)
 		const dash = await aliceDashboard('Open day')
-		await publication(alice!.api, dash.uuid, 'publish')
-		expect(await visibleRow(bob!.api, dash.uuid)).toBeDefined()
+		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e' } })
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
+		expect(await visibleRow(bob!.api, dash.uuid)).toBeUndefined()
 
 		const { context, page } = await openAs(browser, dash)
 		try {
-			const { local, shown } = await page.evaluate(() => {
+			const local = await page.evaluate(() => {
 				const when = new Date()
 				when.setDate(when.getDate() + 1)
-				when.setHours(9, 0, 0, 0)
 				const pad = (value: number) => String(value).padStart(2, '0')
-				return {
-					local: `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}T09:00`,
-					shown: when.toLocaleString(undefined, {
-						dateStyle: 'medium',
-						timeStyle: 'short',
-					}),
-				}
+				return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}T09:00`
 			})
 
 			const panel = await openPublicationTab(page)
 			await panel.getByTestId('schedule-go-live').fill(local)
 			await panel.getByTestId('schedule-save').click()
-			await expect(panel.getByTestId('publication-status')).toHaveText('Scheduled')
+			// A schedule leads the tab with its own card (board LpPublication, scheduled state).
+			await expect(panel.getByTestId('publication-scheduled')).toContainText('Scheduled')
+			// The card names the moment in its own words (weekday, date, time).
+			await expect(panel.getByTestId('publication-scheduled')).toContainText(/Goes live on .*\b0?9[:.]00\b/)
 			await page.keyboard.press('Escape')
-
-			await expect(page.getByTestId('publication-note')).toHaveText(
-				`Goes live on ${shown}.`,
-			)
 			expect((await reread(dash)).publicationStatus).toBe('scheduled')
 			expect(await visibleRow(bob!.api, dash.uuid)).toBeUndefined()
 		} finally {

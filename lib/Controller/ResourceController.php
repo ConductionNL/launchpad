@@ -237,6 +237,12 @@ class ResourceController extends Controller {
 		}
 
 		$error = (int)($raw['error'] ?? UPLOAD_ERR_NO_FILE);
+		// PHP refused the file for its size (upload_max_filesize or the form's
+		// MAX_FILE_SIZE): that is a file too large, not a missing file.
+		if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true) {
+			throw new FileTooLargeException();
+		}
+
 		$tmp = (string)($raw['tmp_name'] ?? '');
 		if ($error !== UPLOAD_ERR_OK || $tmp === '') {
 			return null;

@@ -286,6 +286,7 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 			const layout = formOption(form, 'Layout')
 			await expect(layout.locator('option')).toHaveText([
 				'Card',
+				'Card with address',
 				'Inline',
 				'Icon only',
 			])

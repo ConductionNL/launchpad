@@ -416,6 +416,31 @@ class ResourceControllerTest extends TestCase {
 		$this->assertSame('file_too_large', $response->getData()['error']);
 	}
 
+	public function testMultipartRefusedByPhpForItsSizeIsTooLarge(): void {
+		// A host whose upload_max_filesize is under the 5 MB cap drops the file
+		// itself (UPLOAD_ERR_INI_SIZE): the answer is file_too_large, not no_file.
+		$this->userSession->method('getUser')->willReturn($this->adminUser());
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->service->expects($this->never())->method('uploadRaw');
+
+		foreach ([UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE] as $error) {
+			$_FILES['file'] = [
+				'name' => 'big.png',
+				'tmp_name' => '',
+				'size' => 0,
+				'error' => $error,
+			];
+			try {
+				$response = $this->controller->uploadMultipart();
+			} finally {
+				unset($_FILES['file']);
+			}
+
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame('file_too_large', $response->getData()['error']);
+		}
+	}
+
 	public function testMultipartServiceExceptionMapsToEnvelope(): void {
 		$this->userSession->method('getUser')->willReturn($this->adminUser());
 		$this->groupManager->method('isAdmin')->willReturn(true);

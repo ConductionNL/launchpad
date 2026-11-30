@@ -160,7 +160,7 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 }
 
 /**
- * RecentWorkWidget: "Verder waar u was" on LpVandaag. The reader's own
+ * RecentWorkWidget: "Verder waar u was" on LpToday. The reader's own
  * recent work from the Activity app (its `self` filter), so what colleagues
  * or other apps did does not show here.
  *

@@ -457,7 +457,7 @@ When a widget placement is deleted, all its associated conditional rules MUST al
 
 ### Requirement: Admin overview of widgets with visibility rules (REQ-VIS-012)
 
-The admin settings tab "Versioning and audit" MUST list every widget placement, across all dashboards, that has at least one conditional visibility rule. Each row MUST show the dashboard name, the widget type, the number of rules and the split into include and exclude rules. The list MUST come from `GET /api/admin/widgets/with-rules` (`AdminWidgetRulesController::index`), which only an administrator of the LaunchPad admin settings may call. Synced from the archived change `2026-06-14-refactor-launchpad-ia-alignment` ("Admin Versioning & Audit Tab"); board LpBeheerAnalyse.
+The admin settings tab "Versioning and audit" MUST list every widget placement, across all dashboards, that has at least one conditional visibility rule. Each row MUST show the dashboard name, the widget type, the number of rules and the split into include and exclude rules. The list MUST come from `GET /api/admin/widgets/with-rules` (`AdminWidgetRulesController::index`), which only an administrator of the LaunchPad admin settings may call. Synced from the archived change `2026-06-14-refactor-launchpad-ia-alignment` ("Admin Versioning & Audit Tab"); board LpAdminAnalytics.
 
 #### Scenario: The overview lists rule-bearing widgets
 - GIVEN dashboards in the system hold 12 widget placements with at least one conditional rule

@@ -22,7 +22,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The start page follows board LpVandaag and works on a plain Nextcloud.
+ * The start page follows board LpToday and works on a plain Nextcloud.
  *
  * @covers \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
@@ -65,7 +65,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 
 	/**
 	 * "My apps" is one row of square single App or link tiles, no well
-	 * (board LpVandaag), each in its own column under the heading.
+	 * (board LpToday), each in its own column under the heading.
 	 *
 	 * @return void
 	 */
@@ -87,7 +87,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	/**
 	 * The welcome banner takes seven columns of the first row; the brand tiles
 	 * stand beside it as square single-cell tiles, then the weather (board
-	 * LpVandaag with the screens welcome banner).
+	 * LpToday with the screens welcome banner).
 	 *
 	 * @return void
 	 *

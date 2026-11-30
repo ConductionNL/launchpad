@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpInstellen, step 3: one intro line and a compact card per
+	<!-- Board LpSetup, step 3: one intro line and a compact card per
 	     wizard sample, each with Load or, once installed, a Loaded pill. -->
 	<div class="wizard-samples" data-test="wizard-samples">
 		<p class="wizard-samples__intro">
@@ -172,7 +172,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpInstellen, step 3. */
+/* Board LpSetup, step 3. */
 .wizard-samples {
 	display: flex;
 	flex-direction: column;

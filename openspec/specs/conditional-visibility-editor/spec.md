@@ -165,7 +165,7 @@ The `POST /api/visibility/preview` endpoint MUST be read-only and MUST evaluate 
 - THEN Nextcloud MUST reject it before the controller runs
 - AND the endpoint MUST NOT be reachable as a public page
 
-### Requirement: The rules dialog as LpZichtbaarheid draws it (REQ-CVUI-006)
+### Requirement: The rules dialog as LpVisibility draws it (REQ-CVUI-006)
 
 The dialog SHALL be titled "Who sees this widget?" under "<widget> · <dashboard>", SHALL offer "If all rules match" and "If one rule matches" as choice cards, SHALL show one card per rule with its kind (Groups, Times, Period, Profile field), its value and Edit and delete buttons, then "Add rule", and SHALL end with "View as": a person and a moment, and a sentence that says whether that person sees the widget and why.
 

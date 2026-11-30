@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   -
   - DashboardEditBar: the bar over a dashboard in edit mode (board
-  - LpBewerken). It names the dashboard being edited and holds the draft
+  - LpEdit). It names the dashboard being edited and holds the draft
   - pill, Columns 6, 8 or 12, Add widget, Dashboard settings, Cancel and Save
   - (REQ-EDIT-001). Its last element is where the page's More menu docks while
   - the bar is shown (`dock`), so the floating menu never covers Save.
@@ -184,7 +184,7 @@ export default {
 
 <style scoped>
 /* The bar runs from window edge to window edge right under the top bar, in
-   the deep brand colour (LpBewerken; an NL Design theme names it its primary
+   the deep brand colour (LpEdit; an NL Design theme names it its primary
    hover colour); it sits inside the dashboard's 20px
    inset and 8px top padding, hence the negative margins. */
 .launchpad-edit-bar {
@@ -203,7 +203,7 @@ export default {
 }
 
 /* A long name is cut with an ellipsis (its full text in the tooltip), so the
-   actions stay on the one row board LpBewerken draws. */
+   actions stay on the one row board LpEdit draws. */
 .launchpad-edit-bar__title {
 	flex: 0 1 auto;
 	min-width: 0;
@@ -300,7 +300,7 @@ export default {
 	display: none;
 }
 
-/* LpBewerken draws the bar on one row. The More menu docked here shows its
+/* LpEdit draws the bar on one row. The More menu docked here shows its
    three dots only, so it fits after Save at desktop widths instead of
    wrapping onto a second row; the label stays for screen readers. */
 .launchpad-edit-bar__dock :deep(.lp-more-menu__trigger) {

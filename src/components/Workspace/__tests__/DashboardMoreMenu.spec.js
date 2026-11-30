@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The dashboard view's More menu (board LpMeer): the dashboards, Settings
+ * The dashboard view's More menu (board LpMore): the dashboards, Settings
  * and This dashboard with each action's permission rule, handed to the one
  * LaunchpadMoreMenu.
  */

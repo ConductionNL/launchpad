@@ -463,7 +463,7 @@ An administrator MUST be able to name the groups whose members may share dashboa
 
 ### Requirement: Administrators can stop sharing and limit public links (REQ-SHARE-015)
 
-"Sharing allowed for" (board LpBeheerDelen) SHALL offer Everyone, Only these groups and Nobody. With Nobody no one but
+"Sharing allowed for" (board LpAdminSharing) SHALL offer Everyone, Only these groups and Nobody. With Nobody no one but
 an administrator SHALL be able to add a share, and the server SHALL refuse a share request from anyone else with HTTP
 403; existing shares SHALL stay.
 
@@ -496,7 +496,7 @@ without one with HTTP 400.
 
 ### Requirement: Administrators choose where a leaver's dashboards go (REQ-SHARE-016)
 
-The block Opruimen (board LpBeheerOnderhoud) SHALL let an administrator set "Dashboards of people who left go to":
+The block Opruimen (board LpAdminMaintenance) SHALL let an administrator set "Dashboards of people who left go to":
 their manager, otherwise a person the administrator names. When a person is deleted and this is set, every dashboard
 they owned SHALL go to their manager (Nextcloud's manager field, read before the account is removed) when that manager
 still has an account, else to the named person, else it SHALL follow REQ-SHARE-012. The shares on the dashboard SHALL

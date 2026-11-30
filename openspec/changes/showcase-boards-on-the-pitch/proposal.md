@@ -19,7 +19,7 @@ higher than the boards' 20 px under the top bar, and a text card's first line 2 
 In `tiles`:
 
 - **REQ-ICT-001 (modified)**: an icon-only tile fills its grid cell on a desktop; on a phone it stays a square
-  (LpMobiel), and a dashboard that fills the screen keeps square cells (LpVandaag). The glyph is 48 px, at most about
+  (LpMobile), and a dashboard that fills the screen keeps square cells (LpToday). The glyph is 48 px, at most about
   half the tile's shorter side.
 
 Not spec-bound (styling to the boards): the title widget sits on its cell's edge outside edit mode, the grid starts

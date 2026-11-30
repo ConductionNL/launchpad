@@ -366,7 +366,7 @@
 	"dashboards": [
 		{
 			"key": "vandaag",
-			"board": "LpVandaag",
+			"board": "LpToday",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000001",
 			"name": "Today",
 			"icon": "Home",
@@ -1044,7 +1044,7 @@
 		},
 		{
 			"key": "werkplek",
-			"board": "LpWerkplek",
+			"board": "LpWorkspace",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000002",
 			"name": "My workspace",
 			"icon": "ViewDashboard",
@@ -1566,7 +1566,7 @@
 		},
 		{
 			"key": "havenpark",
-			"board": "LpMeer",
+			"board": "LpMore",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000006",
 			"name": "Project Havenpark",
 			"icon": "ChartBar",
@@ -1645,7 +1645,7 @@
 		},
 		{
 			"key": "havenpark-planning",
-			"board": "LpMeer",
+			"board": "LpMore",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000007",
 			"name": "Havenpark: planning",
 			"icon": "Calendar",
@@ -2069,7 +2069,7 @@
 		},
 		{
 			"key": "team-vergunningen",
-			"board": "LpAfdeling",
+			"board": "LpDepartment",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000004",
 			"name": "Permits team",
 			"description": "Department dashboard of Marieke Jansen · you may add widgets",
@@ -2760,7 +2760,7 @@
 		},
 		{
 			"key": "publiek",
-			"board": "LpPubliek",
+			"board": "LpPublic",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
 			"name": "Public start page",
 			"icon": "Earth",

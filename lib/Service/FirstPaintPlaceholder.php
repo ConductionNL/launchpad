@@ -69,7 +69,7 @@ class FirstPaintPlaceholder {
 	 * Tiles and counters wrap: with the content area's widest width known,
 	 * only as many are printed as can show there (one square for a single app
 	 * tile), not WRAPPED_ITEMS; each one is an element the page lays out while
-	 * its scripts load (live 28 Nov: ~450 placeholder elements on LpVandaag,
+	 * its scripts load (live 28 Nov: ~450 placeholder elements on LpToday,
 	 * 168 of them squares, held the page back by about 100 ms).
 	 *
 	 * @param string   $shape  rows, lines, block, tiles, counter or heading.

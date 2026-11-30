@@ -240,7 +240,7 @@ describe('AttentionWidget', () => {
 	})
 })
 
-describe('AttentionWidget columns layout (LpVandaag "Vandaag eerst")', () => {
+describe('AttentionWidget columns layout (LpToday "Vandaag eerst")', () => {
 	const feed = {
 		items: [
 			item('dossiq', 'dossiq', 'error', 1),
@@ -304,7 +304,7 @@ describe('AttentionWidget columns layout (LpVandaag "Vandaag eerst")', () => {
 	})
 })
 
-describe('AttentionWidget one card per record (LpVandaag)', () => {
+describe('AttentionWidget one card per record (LpToday)', () => {
 	it('asks for records and draws a card per record with itemCards', async () => {
 		const wrapper = await mountWith({ items: [item('dossiq', 'dossiq', 'error', 2)], failedApps: [], sourceCount: 1 }, { layout: 'columns', limit: 3, itemCards: true })
 		expect(loadAttentionFeed).toHaveBeenCalledWith({ perSource: 3 })

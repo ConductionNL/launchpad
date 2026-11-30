@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- app-link-tile-widget REQ-APPTILE-004 (board LpTegelToevoegen): "Choose
+	<!-- app-link-tile-widget REQ-APPTILE-004 (board LpAddTile): "Choose
 	     the app", one list of the user's Nextcloud apps, the app catalogue
 	     with how each signs on and Ask IT, the services found on the server
 	     and the ready-made Office tiles. Ticking several adds one tile each. -->
@@ -120,7 +120,7 @@ function emptyRequest() {
 
 /**
  * TileAppChooser — the "Choose the app" list of the App or link tile form
- * (REQ-APPTILE-004, board LpTegelToevoegen). It replaces the former Add tiles
+ * (REQ-APPTILE-004, board LpAddTile). It replaces the former Add tiles
  * dialog (REQ-TILE-043): the same sources in one list, each row ticked to add
  * a tile. A tile the dashboard holds is marked "On this dashboard" and two
  * sources offering the same app add it once. It emits the chosen tiles as

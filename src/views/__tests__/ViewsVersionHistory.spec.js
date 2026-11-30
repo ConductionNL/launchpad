@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The workspace page offers the Versions tab of the dashboard settings to
- * the owner or an administrator (board LpVersies; the tab itself says when a
+ * the owner or an administrator (board LpVersions; the tab itself says when a
  * dashboard keeps no versions), and reloads the dashboard after a restore
  * (dashboard-versioning REQ-VERSUI-001, REQ-VERSUI-003).
  * The real Views.vue computed and methods run against a small host.

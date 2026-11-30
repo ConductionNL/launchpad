@@ -123,7 +123,7 @@ class PageControllerStartTest extends TestCase {
 
 	/**
 	 * With the start page on, `/start` renders the public page for the chosen link,
-	 * without Nextcloud's public-page header and footer (board LpPubliek draws the
+	 * without Nextcloud's public-page header and footer (board LpPublic draws the
 	 * page's own bar instead).
 	 *
 	 * @return void

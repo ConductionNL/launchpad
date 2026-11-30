@@ -157,7 +157,7 @@ export const LANGUAGE_CODES = [
 
 /**
  * LanguagesTab: the dashboard's languages in the settings dialog, as board
- * LpDashboardInstellingen draws them. Each language has its name and
+ * LpDashboardSettings draws them. Each language has its name and
  * description and says how many widget texts it has; the primary is marked.
  * A new language starts empty; removing one also removes its widget texts,
  * after a confirmation. The widget texts themselves are edited in the widget

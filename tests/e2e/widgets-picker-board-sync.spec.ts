@@ -4,7 +4,7 @@
  *
  * The four scenarios of the open change widget-picker-board-sync
  * (REQ-WDG-040 to REQ-WDG-043, a delta on `widgets`): the widget picker as
- * board LpWidgetKiezen draws it, its kinds with counts, its App tiles
+ * board LpChooseWidget draws it, its kinds with counts, its App tiles
  * section, and a widget type the reader's role may not add. Gate-19 reads a
  * delta scenario as `widgets::<slug>`, so until this file the four were
  * uncited.
@@ -243,7 +243,7 @@ test('Add widget on My workspace opens one dialog with the search, the kinds and
 		}
 		expect([...tops].sort((a, b) => a - b)).toEqual(tops)
 
-		// Cards in four columns (board LpWidgetKiezen at 1120 px), each with a
+		// Cards in four columns (board LpChooseWidget at 1120 px), each with a
 		// miniature, an icon, a name and one line.
 		const visible = cards(picker)
 		await expect(visible.first()).toBeVisible()

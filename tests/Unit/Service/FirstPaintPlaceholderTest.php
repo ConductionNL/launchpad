@@ -124,7 +124,7 @@ class FirstPaintPlaceholderTest extends TestCase {
 
 	/**
 	 * The shell's whole inline style block, with the library rules in it, stays under 7.75 KB
-	 * (6.25 KB with the phone's install-offer box, 28 Nov; 7285 B with the LpLadenMislukt
+	 * (6.25 KB with the phone's install-offer box, 28 Nov; 7285 B with the LpLoadingFailed
 	 * notice and the text widget's prose; 7.5 KB until More and the kind chip moved into the
 	 * title frame, 29 Nov; design.md D8).
 	 *

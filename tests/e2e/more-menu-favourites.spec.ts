@@ -268,7 +268,7 @@ test('New dashboard in the expanded list creates "My workspace" and opens it (RE
 	}
 })
 
-test('the open dashboard\'s star sits inside its tinted row (board LpMeer)', async ({ browser }) => {
+test('the open dashboard\'s star sits inside its tinted row (board LpMore)', async ({ browser }) => {
 	const { context, page } = await memberSession(browser)
 	try {
 		await openMore(page)

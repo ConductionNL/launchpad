@@ -4,7 +4,7 @@
  *
  * The three scenarios of the open change tile-form-board-sync (REQ-TILE-040
  * to REQ-TILE-042, a delta on `tiles`): the tile form as board
- * LpTegelBewerken draws it, a group's sort order set from that form, and the
+ * LpEditTile draws it, a group's sort order set from that form, and the
  * last availability check shown under its switch. Gate-19 reads a delta
  * scenario as `tiles::<slug>`, so until this file the three were uncited.
  *
@@ -94,13 +94,13 @@ const CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad'
 const FIXTURE_HOST = process.env.HEALTH_PING_FIXTURE_HOST || process.env.LIVE_TILE_FIXTURE_HOST || '127.0.0.1'
 
 /** The form's fields, in the order REQ-TILE-040 names them. */
-/** Board LpWidgetInstellen: the tile form's title. */
+/** Board LpConfigureWidget: the tile form's title. */
 const TILE_FORM_TITLE = 'Set up widget: App or link tile'
 
 const FIELD_ORDER = [
 	/^Name$/,
 	/^Group$/,
-	// Since app-link-tile-widget (board LpTegelBewerken) the form starts with
+	// Since app-link-tile-widget (board LpEditTile) the form starts with
 	// "What does the tile open?" and has no Tile type: a sign-on tile shows
 	// "How it opens" with its sign-on template and app id (REQ-TILE-040).
 	/^How it opens$/,
@@ -114,7 +114,7 @@ const FIELD_ORDER = [
 ]
 
 /**
- * The fields of the Appearance column beside them (LpTegelBewerken as built by
+ * The fields of the Appearance column beside them (LpEditTile as built by
  * app-link-tile-widget: preview, Tile colour, Text colour, what is on the tile).
  */
 const APPEARANCE_FIELDS = [/^Tile colour$/, /^Text colour$/]

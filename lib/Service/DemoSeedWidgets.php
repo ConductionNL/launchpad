@@ -36,7 +36,7 @@ class DemoSeedWidgets {
 	 * Settings a tile entry may carry into its placement's content, with the
 	 * type each must have: a tile that shows only its glyph, one whose rows
 	 * take its own size on a dashboard that fills the screen, its pin, its
-	 * count and its outage dot (LpVandaag, LpWerkplek).
+	 * count and its outage dot (LpToday, LpWorkspace).
 	 *
 	 * @var array<string, string>
 	 */
@@ -254,7 +254,7 @@ class DemoSeedWidgets {
 				'textColour'  => 'white',
 				'showCount'   => true,
 			];
-			// The board's glyph and the app's own counter (LpVandaag).
+			// The board's glyph and the app's own counter (LpToday).
 			if (is_string($tile['icon'] ?? null) === true) {
 				$content['icon'] = $tile['icon'];
 			}

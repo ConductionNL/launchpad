@@ -8,7 +8,7 @@
  * `*emphasis*` inside), in the widget's default look, so the shell prints
  * them where the widget will draw them. On a start page such a text is often
  * the largest paint; as a placeholder it only appeared after the boot
- * (~1.2 s on LpVandaag). Anything else (links, headings, tables, code, HTML,
+ * (~1.2 s on LpToday). Anything else (links, headings, tables, code, HTML,
  * other emphasis, a custom font size or alignment) keeps the placeholder,
  * because the shell cannot draw it the way CnTextWidget does. The text is
  * escaped before the two inline tags are put in.

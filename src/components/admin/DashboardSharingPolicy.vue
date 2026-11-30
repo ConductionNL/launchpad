@@ -42,7 +42,7 @@
 			</p>
 		</div>
 
-		<!-- REQ-SHARE-015 (board LpBeheerDelen): Everyone, Only these groups or Nobody. -->
+		<!-- REQ-SHARE-015 (board LpAdminSharing): Everyone, Only these groups or Nobody. -->
 		<fieldset class="sharing-policy__field sharing-policy__choices" data-test="sharing-policy-allowed">
 			<legend class="sharing-policy__label">
 				{{ t('launchpad', 'Sharing allowed for') }}
@@ -88,7 +88,7 @@
 			{{ t('launchpad', 'Only administrators can share. Existing shares stay.') }}
 		</p>
 
-		<!-- Board LpBeheerDelen: "Share with" as two radios. -->
+		<!-- Board LpAdminSharing: "Share with" as two radios. -->
 		<fieldset class="sharing-policy__field sharing-policy__choices" data-test="sharing-policy-recipient-scope">
 			<legend class="sharing-policy__label">
 				{{ t('launchpad', 'Share with') }}

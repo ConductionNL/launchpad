@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * VersionViewBar, the bar of board LpVersieBekijken: which version the page
+ * VersionViewBar, the bar of board LpViewVersion: which version the page
  * shows, what colleagues see, Back and Restore (REQ-VERSUI-006).
  */
 

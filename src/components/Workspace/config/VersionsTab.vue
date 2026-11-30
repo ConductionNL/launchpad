@@ -91,12 +91,12 @@
 				</tbody>
 			</table>
 
-			<!-- The chosen older version and what restoring it does (LpVersies). -->
+			<!-- The chosen older version and what restoring it does (LpVersions). -->
 			<div
 				v-if="selected && selected.versionNumber !== currentNumber"
 				class="launchpad-versions__preview"
 				data-testid="version-preview">
-				<!-- A fixed sketch of a dashboard as LpVersies draws it; the tinted
+				<!-- A fixed sketch of a dashboard as LpVersions draws it; the tinted
 				     block stands for what restoring changes. -->
 				<span class="launchpad-versions__thumb" aria-hidden="true">
 					<span class="launchpad-versions__block launchpad-versions__block--wide" />
@@ -182,7 +182,7 @@ import { versionMoment, versionState } from '../../../utils/publication.js'
 import { parseServerStamp } from '../../../utils/serverStamp.js'
 
 /**
- * VersionsTab: the Versions tab of the dashboard settings (board LpVersies):
+ * VersionsTab: the Versions tab of the dashboard settings (board LpVersions):
  * the saved versions of one dashboard, newest first, with "Save this version
  * now" and a confirmed restore. After a restore the list is read again, so
  * the `pre-restore` version that makes the restore reversible shows at the
@@ -487,12 +487,12 @@ export default {
 .launchpad-versions__table {
 	width: 100%;
 	border-collapse: collapse;
-	/* LpVersies sets the table solid (1.2), so a row with the Current
+	/* LpVersions sets the table solid (1.2), so a row with the Current
 	   version pill is 46px as drawn. */
 	line-height: 1.2;
 }
 
-/* The table, the chosen row and the preview as LpVersies draws them. */
+/* The table, the chosen row and the preview as LpVersions draws them. */
 .launchpad-versions__intro {
 	margin: 0;
 	color: var(--color-text-maxcontrast);

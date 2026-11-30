@@ -12,7 +12,7 @@ export const NARROW_COLUMNS = 4
 /**
  * The breakpoints of the dashboard grid: nextcloud-vue's default table
  * (1400, 1100, 768) without its one-column phone step, so a phone keeps four
- * columns and app tiles sit four to a row (board LpMobiel) instead of one tile
+ * columns and app tiles sit four to a row (board LpMobile) instead of one tile
  * per screen-wide row.
  *
  * @type {ReadonlyArray<{w: number, c: number}>}

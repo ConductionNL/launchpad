@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Edit mode keeps a draft and stores it on Save (Ruben's review of 27 Nov
- * 2026, item 10; board LpBewerken): a change only counts in the draft pill
+ * 2026, item 10; board LpEdit): a change only counts in the draft pill
  * until Save sends one request; Cancel discards; leaving with changes asks
  * "Save changes?"; a reload with changes gets the browser's leave warning.
  *

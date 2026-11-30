@@ -416,7 +416,7 @@ export default {
 		/**
 		 * Where a cell sits: at its column and row when the placement has
 		 * them, so a narrow column beside a wide card stacks as on the
-		 * dashboard (boards LpPubliek, LpKiosk); else it flows by its width,
+		 * dashboard (boards LpPublic, LpKiosk); else it flows by its width,
 		 * and on a screen by its height too.
 		 *
 		 * @param {object} item The display item.
@@ -553,7 +553,7 @@ export default {
 	margin: 0 0 8px;
 	font-size: 18px !important;
 	font-weight: 700 !important;
-	/* LpPubliek: the title sets solid (21.6px), not on the
+	/* LpPublic: the title sets solid (21.6px), not on the
 	   page's 1.5 body leading. */
 	line-height: 1.2 !important;
 }

@@ -5,8 +5,8 @@
 
 <template>
 	<!--
-		In the dialog shell (CnDialog), 720px as boards LpDashboardInstellingen
-		and LpVersies draw it (width role `wizard`): the dashboard's name is the
+		In the dialog shell (CnDialog), 720px as boards LpDashboardSettings
+		and LpVersions draw it (width role `wizard`): the dashboard's name is the
 		kicker above the title, which is the dialog's accessible name with the
 		close button in line; Delete, Cancel and Save are the footer
 		(REVIEW-LAUNCHPAD 37, dialog-shell 3.3). `data-testid` falls through to
@@ -45,7 +45,7 @@
 						}"
 						:data-test="`config-tab-${tab.id}`"
 						@click="currentTab = tab.id">
-						<!-- LpDashboardInstellingen draws the tabs as words alone, so the
+						<!-- LpDashboardSettings draws the tabs as words alone, so the
 						     strip fits the dialog without scrolling sideways. -->
 						<span>{{ tab.label }}</span>
 						<span
@@ -169,7 +169,7 @@
 						@input="form.icon = $event" />
 				</div>
 				<!-- The default switch and the detail fields live under Details,
-				     as board LpDashboardInstellingen draws them (three tabs:
+				     as board LpDashboardSettings draws them (three tabs:
 				     Details, Talen, Delen). -->
 				<div
 					v-if="!isCreate"
@@ -214,7 +214,7 @@
 						</p>
 					</div>
 				</section>
-				<!-- Own look (REQ-THM-001/002, board LpDashboardInstellingen):
+				<!-- Own look (REQ-THM-001/002, board LpDashboardSettings):
 				     accent, background colour and background image of THIS
 				     dashboard, a block on Details with the same contrast check
 				     the server applies; there is no separate Look tab. -->
@@ -222,7 +222,7 @@
 					v-if="!isCreate && canManageShares"
 					class="dashboard-config__look"
 					data-test="config-look">
-					<!-- Board LpDashboardInstellingen: an inset card, the title and
+					<!-- Board LpDashboardSettings: an inset card, the title and
 					     its hint, then the colour fields and the image side by
 					     side, each colour field with its swatch left of the hex. -->
 					<div class="dashboard-config__look-head">
@@ -542,7 +542,7 @@
 						{{ t('launchpad', 'Public links are switched off.') }}
 					</p>
 					<div v-else class="dashboard-config__public-create">
-						<!-- Board LpDelen: password and expiry as two labelled
+						<!-- Board LpShare: password and expiry as two labelled
 						     columns, the create button under them. -->
 						<div class="dashboard-config__public-fields">
 							<div class="dashboard-config__public-field">
@@ -635,7 +635,7 @@
 					:defaultSubject="{ type: 'dashboard', id: dashboard.uuid }" />
 			</div>
 
-			<!-- Board LpVersies: the saved versions of this dashboard. -->
+			<!-- Board LpVersions: the saved versions of this dashboard. -->
 			<div
 				v-if="!isCreate && currentTab === 'versions'"
 				id="config-panel-versions"
@@ -654,7 +654,7 @@
 		</div>
 
 		<!-- The Versions tab ends in its own Close and Restore this version
-		     (LpVersies); the dialog's Save does not apply there. -->
+		     (LpVersions); the dialog's Save does not apply there. -->
 		<template v-if="currentTab !== 'versions' || isCreate" #actions>
 			<NcButton
 				v-if="canDelete && !isCreate"
@@ -1002,7 +1002,7 @@ export default {
 		 * the user can manage shares — REQ-SHARE-001 is owner-only, so a
 		 * recipient must not be shown a share-management surface at all.
 		 * Publication is for the owner or an administrator (REQ-SCHEDUI-001),
-		 * and so are the Versions (board LpVersies).
+		 * and so are the Versions (board LpVersions).
 		 *
 		 * @spec openspec/specs/dashboard-sharing/spec.md#req-share-001
 		 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-039-versions-are-a-tab-of-the-dashboard-settings
@@ -1083,7 +1083,7 @@ export default {
 		/**
 		 * The kicker above the dialog title: the dashboard's name while
 		 * editing one, none while creating (REVIEW-LAUNCHPAD 37, board
-		 * LpDashboardInstellingen).
+		 * LpDashboardSettings).
 		 *
 		 * @return {string} The dashboard's name, or ''.
 		 * @spec openspec/specs/dashboards/spec.md
@@ -1145,7 +1145,7 @@ export default {
 
 		/**
 		 * The two colour fields of Own look, each drawn as on board
-		 * LpDashboardInstellingen: its label above, the swatch (the colour
+		 * LpDashboardSettings: its label above, the swatch (the colour
 		 * picker) left of the hex field, on one row.
 		 *
 		 * @return {object[]}
@@ -1815,7 +1815,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* Board LpDelen: each Sharing section opens with a 15px bold title. */
+/* Board LpShare: each Sharing section opens with a 15px bold title. */
 #config-panel-sharing .dashboard-config__label {
 	font-size: 15px;
 	font-weight: 700;
@@ -1833,7 +1833,7 @@ export default {
 	color: var(--color-main-text);
 }
 
-/* Tabs as boards LpDashboardInstellingen and LpDelen draw them: words on
+/* Tabs as boards LpDashboardSettings and LpShare draw them: words on
    the strip's rule, 44px high, the active one bold over a 3px primary line. */
 .dashboard-config__tabs {
 	display: flex;
@@ -2030,7 +2030,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The switch's label over its hint, as board LpDashboardInstellingen stacks them. */
+/* The switch's label over its hint, as board LpDashboardSettings stacks them. */
 .dashboard-config__switch-text {
 	display: flex;
 	flex-direction: column;
@@ -2042,7 +2042,7 @@ export default {
 	margin-top: 4px;
 }
 
-/* Board LpDashboardInstellingen: Delete stands alone on the footer's left. */
+/* Board LpDashboardSettings: Delete stands alone on the footer's left. */
 .dashboard-config__delete {
 	margin-inline-end: auto;
 }
@@ -2088,7 +2088,7 @@ export default {
 	color: var(--color-error-text);
 }
 
-/* The count on the Delen tab (board LpDashboardInstellingen). */
+/* The count on the Delen tab (board LpDashboardSettings). */
 .dashboard-config__tab-count {
 	min-width: 22px;
 	box-sizing: border-box;
@@ -2101,7 +2101,7 @@ export default {
 	text-align: center;
 }
 
-/* Board LpDashboardInstellingen: Own look is an inset card on Details. */
+/* Board LpDashboardSettings: Own look is an inset card on Details. */
 .dashboard-config__look {
 	display: flex;
 	flex-direction: column;

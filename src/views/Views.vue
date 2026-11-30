@@ -65,7 +65,7 @@
 					v-if="hasTitleWidget && showsPeriod && !isEditMode"
 					:period="dashboardPeriod"
 					@update:period="onPeriodChange" />
-				<!-- Board LpMeer: More is the page header's only control. -->
+				<!-- Board LpMore: More is the page header's only control. -->
 				<DashboardMoreMenu
 					:dashboard="activeDashboard"
 					:source="activeDashboardSource"
@@ -125,7 +125,7 @@
 			@confirm="restoreViewedVersion"
 			@update:open="restorePrompt = false" />
 
-		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpBewerken). -->
+		<!-- REQ-EDIT-003/004: Save changes? / Discard changes? (board LpEdit). -->
 		<EditDraftLeaveDialog
 			v-if="draftPrompt !== null"
 			:open="true"
@@ -134,7 +134,7 @@
 			:dashboardName="activeDashboard?.name || ''"
 			@choose="draftPrompt.resolve($event)" />
 
-		<!-- Remove widget? / Remove tile? / Remove container? (board LpWidgetVerwijderen). -->
+		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
 		<RemoveWidgetDialog
 			v-if="removalPrompt !== null"
 			:kind="removalPrompt.kind"
@@ -159,7 +159,7 @@
 			:data-dashboard-uuid="activeDashboard?.uuid || null"
 			:style="dashboardLookStyle"
 			data-testid="launchpad-dashboard-region">
-			<!-- REQ-VERSUI-006: an older version, read-only, with its bar (LpVersieBekijken). -->
+			<!-- REQ-VERSUI-006: an older version, read-only, with its bar (LpViewVersion). -->
 			<VersionViewBar
 				v-if="viewedVersion"
 				:version="viewedVersion.version"
@@ -168,7 +168,7 @@
 				:busy="restoringViewed"
 				@back="backToCurrentVersion"
 				@restore="restorePrompt = true" />
-			<!-- Board LpBewerken: the edit bar, with the edit actions. -->
+			<!-- Board LpEdit: the edit bar, with the edit actions. -->
 			<DashboardEditBar
 				v-if="isEditMode && activeDashboard"
 				:dashboardName="activeDashboard.name || ''"
@@ -183,7 +183,7 @@
 				@save="onSaveEdit"
 				@leave="toggleEditMode"
 				@dock="editBarDock = $event" />
-			<!-- publication-is-a-version REQ-PUB-007: the draft bar (LpConcept),
+			<!-- publication-is-a-version REQ-PUB-007: the draft bar (LpDraft),
 			     under the edit bar in edit mode. -->
 			<DraftBar
 				v-if="activeDashboard && !kiosk && canEdit"
@@ -204,7 +204,7 @@
 				:sharedWithMe="sharedWithMeDashboards"
 				:currentUserId="currentUserId" />
 			<!-- A dashboard without a title widget or greeting row opens with
-			     its name and the "Meer" menu (LpWerkplek, LpIntranet). With the
+			     its name and the "Meer" menu (LpWorkspace, LpIntranet). With the
 			     title widget, More is in it (REQ-TTL-007) and this row shows
 			     only while an older version is open. -->
 			<DashboardPageHeader
@@ -252,7 +252,7 @@
 			<!-- building-edit-a-dashboard-together: no lock in edit mode; a
 				refusal says so, and colleagues editing are shown. -->
 			<!-- platform-baseline REQ-PLB-009: on a phone, the offer to put
-			     LaunchPad on the home screen (board LpMobiel). -->
+			     LaunchPad on the home screen (board LpMobile). -->
 			<InstallBanner v-if="!kiosk && !isEditMode" :kiosk="kiosk" />
 			<!-- phone-hidden-widgets-named REQ-MRA-007: on a phone, the
 			     widgets that need a larger screen are hidden and named. -->
@@ -388,7 +388,7 @@
 				:dashboardUuid="activeDashboard.uuid" />
 		</div>
 
-		<!-- REQ-WDG-051/052, board LpWidgetSlepen: the drop outline while a
+		<!-- REQ-WDG-051/052, board LpDragWidget: the drop outline while a
 		     card from Add widget is dragged or placed by keyboard. -->
 		<DropOutline
 			:active="widgetDrag !== null"
@@ -777,7 +777,7 @@ export function linkTileContent(fields) {
  * A placement with the minimum size its widget type registers, so the grid
  * lets a divider be one row and a tile one cell (one column, one row) while
  * other widgets keep the grid's minimum. Without the one-row minimum the
- * grid stretched a one-cell app tile to two rows (board LpMobiel).
+ * grid stretched a one-cell app tile to two rows (board LpMobile).
  *
  * @param {object} placement The placement.
  * @return {object} The placement, or a copy carrying `minHeight` / `minWidth`.
@@ -1277,7 +1277,7 @@ export default {
 	computed: {
 		/**
 		 * The line above the widget configure window's title: the name of the
-		 * dashboard the widget is set up on (board LpWidgetInstellen).
+		 * dashboard the widget is set up on (board LpConfigureWidget).
 		 *
 		 * @return {string} the dashboard name, or '' without an active dashboard.
 		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
@@ -1474,7 +1474,7 @@ export default {
 
 		/**
 		 * The titles of the widgets a phone hides, for the notice above the
-		 * grid. Empty in edit mode and on a larger screen (board LpMobiel).
+		 * grid. Empty in edit mode and on a larger screen (board LpMobile).
 		 *
 		 * @return {Array<string>}
 		 * @spec openspec/changes/archive/2026-11-24-phone-hidden-widgets-named/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
@@ -1523,7 +1523,7 @@ export default {
 
 		/**
 		 * Whether the dashboard fills the height below the top bar instead
-		 * of scrolling (LpVandaag): a placement asks for it with
+		 * of scrolling (LpToday): a placement asks for it with
 		 * `content.fillHeight: true`. The grid then divides its height over
 		 * the rows, and long widgets scroll inside their card.
 		 *
@@ -1615,7 +1615,7 @@ export default {
 		/**
 		 * Responsive breakpoint options for CnDashboardGrid (REQ-GRID-007):
 		 * the shared nc-vue helper's reflow, with a reading-order flow on a
-		 * phone so app tiles sit four to a row (board LpMobiel).
+		 * phone so app tiles sit four to a row (board LpMobile).
 		 *
 		 * @return {object} the GridStack `columnOpts` bag.
 		 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
@@ -3028,7 +3028,7 @@ export default {
 		},
 
 		/**
-		 * Ask before something leaves the dashboard (board LpWidgetVerwijderen).
+		 * Ask before something leaves the dashboard (board LpRemoveWidget).
 		 *
 		 * @param {{kind: 'widget'|'tile'|'container', name: string, tiles?: Array<string>}} subject What is removed.
 		 * @return {Promise<boolean>} Whether to remove it.
@@ -3197,7 +3197,7 @@ export default {
 				this.openTileEditor(appTileFormData(placement))
 				return
 			}
-			// Board LpTegelBewerken: a link tile opens the same tile form as its
+			// Board LpEditTile: a link tile opens the same tile form as its
 			// pencil, not the generic widget window with a second Appearance block.
 			if (isTilePlacement(placement)) {
 				this.openTileEditorForEdit(placement)
@@ -3667,7 +3667,7 @@ export default {
 		 *
 		 * @param {string|null} type registry key, or null for picker flow
 		 * @param {string|null} initialType registry key the form opens on; the
-		 *   window never shows a type select (board LpWidgetInstellen)
+		 *   window never shows a type select (board LpConfigureWidget)
 		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
 		async openCustomWidgetModal(type = null, initialType = null) {
@@ -4172,7 +4172,7 @@ export default {
 		},
 
 		/**
-		 * Remove in a child's edit menu asks first (board LpWidgetVerwijderen),
+		 * Remove in a child's edit menu asks first (board LpRemoveWidget),
 		 * then takes the child out of the widget that holds it.
 		 *
 		 * @param {number|string} ownerId The widget that holds the child.
@@ -4281,7 +4281,7 @@ export default {
 
 		/**
 		 * Remove a placement from the active dashboard, after asking (board
-		 * LpWidgetVerwijderen).
+		 * LpRemoveWidget).
 		 *
 		 * @param {number|string} placementId Id of the placement to remove.
 		 * @return {Promise<boolean|undefined>} True when it was removed.
@@ -5485,7 +5485,7 @@ export default {
 	background: transparent;
 }
 
-/* A dashboard that fills the height (LpVandaag): the page keeps the height
+/* A dashboard that fills the height (LpToday): the page keeps the height
    below the top bar and the grid divides it, so nothing here scrolls. */
 /* first-paint-skeleton REQ-FPS-003: no GridStack slide until the grid's
    first layout is on screen (see settleGridAfterHandOver). An attribute, not
@@ -5659,7 +5659,7 @@ export default {
 	gap: 10px;
 }
 
-/* On a phone the title row holds only the title and More (LpMobiel): the
+/* On a phone the title row holds only the title and More (LpMobile): the
    loading status line is still announced, but takes no room. */
 @media (max-width: 640px) {
 	.launchpad-floating-controls--docked .launchpad-status-slot {

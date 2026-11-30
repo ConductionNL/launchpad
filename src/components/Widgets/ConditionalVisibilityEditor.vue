@@ -1066,7 +1066,7 @@ export default {
 	line-height: 1.3;
 }
 
-/* LpZichtbaarheid: the question above the two choice cards, and the line
+/* LpVisibility: the question above the two choice cards, and the line
    under "View as". */
 .conditional-visibility-editor__modes-label {
 	margin: 0 0 8px;

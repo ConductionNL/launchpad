@@ -48,7 +48,7 @@ test.describe('REQ-ADM-032 the admin page lives in Nextcloud\'s settings framewo
 		const card = page.locator('.cn-version-info').first()
 		await expect(card).toBeVisible()
 		await expect(page.getByTestId('admin-version-restart-setup')).toBeVisible()
-		// Board LpBeheerAlgemeen: the compact card, Nextcloud among the facts,
+		// Board LpAdminGeneral: the compact card, Nextcloud among the facts,
 		// support as one row, Documentation beside Restart setup and the line
 		// on what a restart does under the buttons.
 		await expect(card).toHaveClass(/cn-version-info--compact/)

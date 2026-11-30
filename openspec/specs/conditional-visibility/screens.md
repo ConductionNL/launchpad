@@ -1,4 +1,4 @@
 # Screens
 
-- LpBeheerAnalyse https://identity.conduction.nl/screens/board?id=launchpad/LpBeheerAnalyse
-- LpZichtbaarheid https://identity.conduction.nl/screens/board?id=launchpad/LpZichtbaarheid
+- LpAdminAnalytics https://identity.conduction.nl/screens/board?id=launchpad/LpAdminAnalytics
+- LpVisibility https://identity.conduction.nl/screens/board?id=launchpad/LpVisibility

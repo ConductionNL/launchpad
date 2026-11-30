@@ -5,7 +5,7 @@
 
 <template>
 	<!--
-		A section of the user settings dialog (board LpPersoonlijk, Verborgen
+		A section of the user settings dialog (board LpPersonal, Verborgen
 		widgets): every widget this person hid on a shared dashboard, with its
 		dashboard and "Show again", and "Show all again". It acts on the
 		person's own layer only; the shared dashboards stay as they are.

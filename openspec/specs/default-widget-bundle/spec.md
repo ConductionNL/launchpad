@@ -179,7 +179,7 @@ upgrade; a tile its owner changed is kept.
 ### Requirement: REQ-DWB-008 The start page is the Vandaag layout
 
 The dashboard everyone starts on (the `default` group's default dashboard, provisioned on install and upgrade) MUST be
-the start page of board LpVandaag, not the four-widget bundle of REQ-DWB-001. It is named "Today" in the instance
+the start page of board LpToday, not the four-widget bundle of REQ-DWB-001. It is named "Today" in the instance
 language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: the title
 widget across the grid (dashboard-title-widget, in description mode, with More inside it), then a first row of three
 rows high with the welcome banner (a header with `banner: true`, seven columns, drawn as board LpIntranet's "Welkom": the brand

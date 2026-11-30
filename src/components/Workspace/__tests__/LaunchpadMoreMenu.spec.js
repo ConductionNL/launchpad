@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The one More menu of board LpMeer: its groups, the expandable Settings
+ * The one More menu of board LpMore: its groups, the expandable Settings
  * item at the bottom of the right column and the keyboard.
  */
 
@@ -347,7 +347,7 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
-	it('draws the foot rows as boards LpMeer and LpMeerAlle do: a rule above the first, New dashboard in the brand colour', async () => {
+	it('draws the foot rows as boards LpMore and LpMoreAll do: a rule above the first, New dashboard in the brand colour', async () => {
 		const wrapper = await openMenu({
 			dashboards: [
 				{ id: 'dashboard-1', label: 'Vandaag', checked: true, favourite: false, onToggleFavourite: vi.fn() },
@@ -368,7 +368,7 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
-	it('puts a divider between the two Powered by logos (board LpMeer)', async () => {
+	it('puts a divider between the two Powered by logos (board LpMore)', async () => {
 		const wrapper = await openMenu()
 		const footer = wrapper.find('[data-testid="more-menu-footer"]')
 		const kids = footer.element.children

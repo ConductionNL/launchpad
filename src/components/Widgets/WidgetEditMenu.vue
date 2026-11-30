@@ -5,7 +5,7 @@
 
 <!--
 	WidgetEditMenu — the three-dot menu a widget shows in edit mode (board
-	LpBewerken): Edit widget, "Who sees this widget?", Duplicate, Create embed
+	LpEdit): Edit widget, "Who sees this widget?", Duplicate, Create embed
 	token and Delete widget. Tiles use it too, with their own labels. Create embed token
 	is an edit-mode action only (REQ-WDG-050, review 27 Nov item 21).
 	The same look and test ids as nc-vue's CnWidgetEditCog, which offers no

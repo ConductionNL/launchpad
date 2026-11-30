@@ -64,7 +64,7 @@ function readerLocale() {
 }
 
 /**
- * TitleWidget: the `title` widget (board LpTitelWidget). The dashboard's name
+ * TitleWidget: the `title` widget (board LpTitleWidget). The dashboard's name
  * in the reader's language as the page's h1, on the page ground without a
  * card, with one subline under it: the greeting with date and week, the
  * description line, or nothing. At one row high only the title shows, on one
@@ -184,7 +184,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpTitelWidget: the title and its line, centred in the cell, each on
+/* Board LpTitleWidget: the title and its line, centred in the cell, each on
    one line with an ellipsis; the page's controls at the right. */
 .lp-title-widget {
 	display: flex;
@@ -259,7 +259,7 @@ export default {
 	white-space: nowrap;
 }
 
-/* On one column the title is 24px and its line may wrap (LpMobiel). */
+/* On one column the title is 24px and its line may wrap (LpMobile). */
 @media (max-width: 640px) {
 	.lp-title-widget__title {
 		font-size: 24px;

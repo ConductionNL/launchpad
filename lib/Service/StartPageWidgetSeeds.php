@@ -3,7 +3,7 @@
 /**
  * StartPageWidgetSeeds
  *
- * The widgets of the organisation's start page, as board LpVandaag draws it:
+ * The widgets of the organisation's start page, as board LpToday draws it:
  * the welcome banner with the organisation's tiles and the weather, what
  * needs attention today, the working day (mail, calendar, where you left
  * off), news and colleagues, and the app tiles.
@@ -151,7 +151,7 @@ final class StartPageWidgetSeeds {
 
 	/**
 	 * The brand tiles beside the welcome banner: square single-cell icon
-	 * tiles, each its own widget, like the app tiles (board LpVandaag).
+	 * tiles, each its own widget, like the app tiles (board LpToday).
 	 *
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
 	 *
@@ -259,7 +259,7 @@ final class StartPageWidgetSeeds {
 
 	/**
 	 * The app tiles: one row of square single-cell tiles, each its own widget
-	 * (board LpVandaag).
+	 * (board LpToday).
 	 *
 	 * @param IL10N              $l10n   Translates the titles.
 	 * @param array<int, string> $appIds The apps of "My apps".

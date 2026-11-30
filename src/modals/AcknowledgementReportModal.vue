@@ -5,7 +5,7 @@
 
 <!--
 	AcknowledgementReportModal — the read confirmations of one announcement
-	(REQ-ACK-004/006, as board LpLeesbevestigingen draws it: REQ-ACK-010).
+	(REQ-ACK-004/006, as board LpReadReceipts draws it: REQ-ACK-010).
 
 	"Read confirmations: <title>" under "Announcement · <dashboard>": the
 	confirmed count over the audience with the number still to go and the

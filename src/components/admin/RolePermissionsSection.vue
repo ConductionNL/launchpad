@@ -251,7 +251,7 @@ export default {
 		},
 
 		/**
-		 * The 'Allowed' line of board LpBeheerRollen.
+		 * The 'Allowed' line of board LpAdminRoles.
 		 *
 		 * @return {string} The translated line.
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
@@ -267,7 +267,7 @@ export default {
 		},
 
 		/**
-		 * The 'Not allowed for <group>' line of board LpBeheerRollen.
+		 * The 'Not allowed for <group>' line of board LpAdminRoles.
 		 *
 		 * @return {string} The translated line.
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-001-feature-presence-visibility-by-role
@@ -413,7 +413,7 @@ export default {
 		},
 
 		/**
-		 * Store the draft lists on the chosen rule (board LpBeheerRollen 'Save').
+		 * Store the draft lists on the chosen rule (board LpAdminRoles 'Save').
 		 *
 		 * @spec openspec/specs/role-feature-permissions/spec.md#requirement-req-rfp-007-admin-crud-for-role-feature-permissions
 		 */
@@ -558,7 +558,7 @@ export default {
 	margin-top: var(--default-grid-baseline);
 }
 
-/* Board LpBeheerRollen 'Allowed widgets per group'. */
+/* Board LpAdminRoles 'Allowed widgets per group'. */
 .launchpad-admin__role-widgets-form {
 	display: flex;
 	flex-direction: column;

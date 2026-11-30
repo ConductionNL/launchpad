@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Live data form as board LpWidgetInstellen draws it (REQ-LIVETILE-020):
+ * The Live data form as board LpConfigureWidget draws it (REQ-LIVETILE-020):
  * choice cards, the chosen connection with its last success, the view, unit
  * and refresh, the formatting fields and a preview that follows them.
  */

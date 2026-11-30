@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The edit bar of board LpBewerken and the Versions tab of board LpVersies.
+ * The edit bar of board LpEdit and the Versions tab of board LpVersions.
  * Edit mode shows the bar with Columns 6, 8 or 12, Add widget, Dashboard
  * settings, Cancel and Save; Dashboard settings opens the settings window, whose
  * last tab is Versions.
@@ -119,7 +119,7 @@ test('edit mode shows the edit bar with its controls and the draft pill', async 
 })
 
 test('at 1440 px the edit bar is one row, with More docked as a square button named More', async ({ page }) => {
-	// Board LpBewerken: the bar is one row of 62 px; the docked More keeps
+	// Board LpEdit: the bar is one row of 62 px; the docked More keeps
 	// its accessible name and shows only its icon (REQ-EDIT-001).
 	await page.setViewportSize({ width: 1440, height: 900 })
 	const bar = await openInEditMode(page)

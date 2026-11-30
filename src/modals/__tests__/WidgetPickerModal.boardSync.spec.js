@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The widget picker as board LpWidgetKiezen draws it (widget-picker-board-sync):
+ * The widget picker as board LpChooseWidget draws it (widget-picker-board-sync):
  * the dashboard over the title, the kinds with their counts, choosing and
  * placing a card, the grey card for what the role may not add and the label
  * for an older widget type.
@@ -54,7 +54,7 @@ const kind = (wrapper, id) => wrapper.find(`[data-testid="widget-picker-kind-${i
 const titles = (wrapper) => wrapper.findAll('.widget-picker__widget .widget-picker__widget-title').map((node) => node.text())
 const add = (wrapper) => wrapper.find('[data-testid="widget-picker-add"]')
 
-describe('WidgetPickerModal as LpWidgetKiezen draws it', () => {
+describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 	it('puts the dashboard over "Add widget", then the search, the kinds and the sections', () => {
 		const wrapper = mountPicker()
 		// REVIEW-LAUNCHPAD 37: the dialog shell draws the kicker, the title and the footer.

@@ -4,7 +4,7 @@
  *
  * Where a widget dragged out of Add widget, or placed with Add at…, lands on
  * the dashboard grid (drag-widget-onto-grid, REQ-WDG-051, REQ-WDG-052; board
- * LpWidgetSlepen). Pure functions over the grid's placements, so the drop
+ * LpDragWidget). Pure functions over the grid's placements, so the drop
  * outline, the Add at… labels and the drop itself agree on one spot.
  *
  * Coordinates are grid cells, 0-based (`x` column, `y` row) as the

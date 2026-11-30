@@ -4,7 +4,7 @@
  * UnpackMyAppsWell Repair Step
  *
  * The start page and the starter set seeded "My apps" as a well that lists
- * each viewer's apps. Board LpVandaag draws it as one row of square App or
+ * each viewer's apps. Board LpToday draws it as one row of square App or
  * link tiles, each its own widget. This step turns every seeded "My apps" well
  * into those tiles at the well's place: the well's own row becomes the first
  * tile, so its id stays, and every widget a person added to the well becomes

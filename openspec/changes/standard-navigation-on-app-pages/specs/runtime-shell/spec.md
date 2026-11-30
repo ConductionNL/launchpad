@@ -18,7 +18,7 @@ into Launchpad's admin page in Nextcloud's settings (admin-settings REQ-ADM-036)
 
 - On the dashboard view the workspace's own More menu (`DashboardMoreMenu`) carries them under its expandable Settings
   item, beside the dashboards and the open dashboard's actions. A member without an active dashboard gets the same menu
-  (`StartPageMenu`) in the empty state. Both are the one menu of REQ-SHELL-013 (board LpMeer).
+  (`StartPageMenu`) in the empty state. Both are the one menu of REQ-SHELL-013 (board LpMore).
 - On every other page the navigation carries them; `App.vue` renders no More through `CnAppRoot`'s `#header-actions`
   slot and adds no end padding for one.
 - The admin page is not a page of the app: it is rendered by Nextcloud's settings framework, shows Nextcloud's settings
@@ -78,7 +78,7 @@ The page header of the dashboard canvas MUST carry one control: More. There MUST
 no Menu button, no Edit button, no "Add widget" button and no Download button in the header; editing starts from More,
 and the edit bar carries the edit actions.
 
-More MUST be the same menu on every dashboard canvas page (board `launchpad/LpMeer`): on the start page, on any
+More MUST be the same menu on every dashboard canvas page (board `launchpad/LpMore`): on the start page, on any
 dashboard and in the empty state. It MUST NOT be rendered on the app's other pages, which carry the app navigation
 instead (REQ-SHELL-009, REQ-SHELL-020). It is a popover of 600 px with two columns and a footer: the left column holds
 only Dashboards (REQ-SHELL-014), the right column This dashboard and below it Settings, the footer runs under both
@@ -111,8 +111,8 @@ The menu is a WAI-ARIA menu: the arrow keys move through every visible item over
 and last, Right unfolds Settings and Left folds it, and Escape closes the menu and returns focus to More.
 
 **Why.** Ruben's decisions of 22 and 23 Nov 2026 (one menu, identical everywhere on the canvas) and of 27 Nov 2026,
-items 4 to 8: no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMeer,
-LpMeerAlle, LpWerkplek, LpVandaag). Ruben's decision of 29 Nov 2026: More lives on the dashboard canvas only.
+items 4 to 8: no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMore,
+LpMoreAll, LpWorkspace, LpToday). Ruben's decision of 29 Nov 2026: More lives on the dashboard canvas only.
 
 #### Scenario: The header carries only More
 

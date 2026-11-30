@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The question when edit mode ends with unsaved changes (board LpBewerken):
+ * The question when edit mode ends with unsaved changes (board LpEdit):
  * Save changes? (Don't save, Keep editing, Save) or, on Cancel, Discard
  * changes? (Discard, Keep editing). Closing it keeps editing.
  *

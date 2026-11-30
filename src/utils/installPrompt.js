@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The phone install banner (board LpMobiel, REQ-PLB-009): when it shows, the
+ * The phone install banner (board LpMobile, REQ-PLB-009): when it shows, the
  * browser's own install prompt, and the 30-day "Not now" kept per device.
  * LaunchPad ships no manifest or service worker of its own (REQ-PLB-006); it
  * only offers what the browser already can.

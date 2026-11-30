@@ -90,7 +90,7 @@
 			<p v-else-if="tokens.length === 0" class="embed-token-manager__empty" data-test="embed-token-empty">
 				{{ t('launchpad', 'No embed tokens yet.') }}
 			</p>
-			<!-- Board LpBeheerBeveiliging: name, what it shows, website, expiry
+			<!-- Board LpAdminSecurity: name, what it shows, website, expiry
 			     and status, with Edit and Revoke (or Restore) per row. -->
 			<table v-else class="embed-token-manager__table" data-test="embed-token-table">
 				<thead>

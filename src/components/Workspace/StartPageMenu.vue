@@ -4,7 +4,7 @@
   -
   - StartPageMenu: the More menu on every page but the dashboard view, and in
   - the workspace's empty state (runtime-shell REQ-SHELL-009, REQ-SHELL-013).
-  - It is the same menu as the dashboard view's (board LpMeer): the
+  - It is the same menu as the dashboard view's (board LpMore): the
   - dashboards, then Settings unfolding in place. There is no open dashboard
   - here, so there is no This dashboard group. Choosing a dashboard opens it.
 -->

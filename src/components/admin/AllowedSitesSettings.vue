@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- REQ-ASET-021 (board LpBeheerBeveiliging): the mode, and in list mode
+	<!-- REQ-ASET-021 (board LpAdminSecurity): the mode, and in list mode
 	     the outside websites widgets may embed or fetch from. The server
 	     normalises every host and refuses an entry that is not one; its
 	     message shows here. -->
@@ -366,7 +366,7 @@ export default {
 	margin-top: 8px;
 }
 
-/* Board LpBeheerAlgemeen: Save at the right foot of the card. */
+/* Board LpAdminGeneral: Save at the right foot of the card. */
 .allowed-sites__actions {
 	display: flex;
 	justify-content: flex-end;

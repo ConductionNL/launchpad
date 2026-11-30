@@ -422,7 +422,7 @@ describe('loadAttentionFeed', () => {
 	})
 })
 
-describe('expandToRecords (LpVandaag one card per record)', () => {
+describe('expandToRecords (LpToday one card per record)', () => {
 	const entry = { key: 'dossiq/late', id: 'late', appId: 'dossiq', appName: 'dossiq', title: 'Cases past their deadline', severity: 'error', count: 2, itemPath: '/apps/dossiq/cases', schema: 'case' }
 
 	it('makes one item per listed record, named by it, with the source title as reason and a link to it', () => {

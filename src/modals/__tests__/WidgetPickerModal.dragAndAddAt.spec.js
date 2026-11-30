@@ -92,7 +92,7 @@ describe('WidgetPickerModal drag and Add at…', () => {
 		await card.trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
 		await wrapper.setProps({ tray: true })
 		expect(wrapper.find('[data-testid="widget-picker-tray"]').exists()).toBe(true)
-		// Board LpWidgetSlepen: the visible title is Add widget, the tray is named for what it is,
+		// Board LpDragWidget: the visible title is Add widget, the tray is named for what it is,
 		// and the dragged card's slot says the widget is on the dashboard.
 		const tray = wrapper.find('[data-testid="widget-picker-tray"]')
 		expect(tray.attributes('aria-label')).toBe('Add widget, collapsed while dragging')

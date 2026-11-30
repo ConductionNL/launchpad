@@ -79,7 +79,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpMeer: an outlined white pill, 20px high, on the tinted current row. */
+/* Board LpMore: an outlined white pill, 20px high, on the tinted current row. */
 .lp-more-menu__pill {
 	flex: none;
 	box-sizing: border-box;

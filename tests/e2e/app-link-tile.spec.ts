@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Playwright e2e for app-link-tile-widget (boards LpWidgetKiezen,
- * LpTegelToevoegen, LpTegelBewerken): one "App or link tile" in Add widget
+ * Playwright e2e for app-link-tile-widget (boards LpChooseWidget,
+ * LpAddTile, LpEditTile): one "App or link tile" in Add widget
  * whose form starts with An app or A link; an app tile for Files with its
  * count; a link tile with a title and web address; black text on a dark tile
  * warns below WCAG AA and still saves; the tile then draws in that colour.

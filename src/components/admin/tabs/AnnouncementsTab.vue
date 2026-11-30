@@ -5,7 +5,7 @@
 
 <template>
 	<div class="announcements-tab" data-testid="announcements-tab">
-		<!-- Board LpAankondigingBewerken (REQ-ANN-006): New announcement and
+		<!-- Board LpEditAnnouncement (REQ-ANN-006): New announcement and
 		     Edit open the form in the dialog shell over the list, which stays
 		     as it is. -->
 		<AnnouncementDialog
@@ -42,7 +42,7 @@
 			:name="t('launchpad', 'Announcements')"
 			:description="t('launchpad', 'News and maintenance notices, active, scheduled or ended. Seen counts once an announcement was on someone\'s screen; confirmed counts at the check or the x.')"
 			data-testid="admin-announcements">
-			<!-- Board LpAankondiging: a radio Show filter, the table with the
+			<!-- Board LpAnnouncements: a radio Show filter, the table with the
 			     status as a pill and Edit / Seen and confirmed per row, and
 			     New announcement under it. End now and Delete live in the
 			     announcement's form. -->
@@ -284,7 +284,7 @@ export function announcementsFragment(hash) {
 }
 
 /**
- * The Announcements tab of the admin settings page (board LpAankondiging,
+ * The Announcements tab of the admin settings page (board LpAnnouncements,
  * admin-settings REQ-ADM-034): the one place where announcements are
  * managed. It lists every announcement, news and notices, draft, scheduled,
  * active and ended (REQ-ANN-008); New announcement and Edit open the form
@@ -337,7 +337,7 @@ export default {
 		},
 
 		/**
-		 * @return {Array<{id: string, label: string}>} The Show filter, as LpAankondiging draws it.
+		 * @return {Array<{id: string, label: string}>} The Show filter, as LpAnnouncements draws it.
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-tab-lists-every-announcement-req-ann-008
 		 */
 		filterOptions() {
@@ -358,7 +358,7 @@ export default {
 		},
 
 		/**
-		 * The line under the receipts' title, as LpLeesbevestigingen writes
+		 * The line under the receipts' title, as LpReadReceipts writes
 		 * it: the audience, the deadline, and what seen and confirmed count.
 		 *
 		 * @return {string}
@@ -549,7 +549,7 @@ export default {
 		},
 
 		/**
-		 * End now, from the announcement's form (board LpAankondiging).
+		 * End now, from the announcement's form (board LpAnnouncements).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
@@ -694,7 +694,7 @@ export default {
 		/**
 		 * The Seen cell: "151 of 164" once the announcement reached anyone's
 		 * screen and its audience is known, else the count alone
-		 * (LpAankondiging).
+		 * (LpAnnouncements).
 		 *
 		 * @param {object} item The announcement.
 		 * @return {string}
@@ -719,7 +719,7 @@ export default {
 
 		/**
 		 * The status pill's text with its period: "Active · 12 Oct to 30 Oct",
-		 * "Scheduled · 14 Oct 08:00", "Ended · 30 Sep" (LpAankondiging).
+		 * "Scheduled · 14 Oct 08:00", "Ended · 30 Sep" (LpAnnouncements).
 		 *
 		 * @param {object} item The announcement.
 		 * @return {string}
@@ -788,7 +788,7 @@ export default {
 	color: var(--color-error-text);
 }
 
-/* Board LpAankondiging, drawn in NcBeheerInstellingen's rows: the Show
+/* Board LpAnnouncements, drawn in NcAdminSettings's rows: the Show
    radios, the table, then New announcement at the end. */
 .announcements-tab__filters {
 	margin: 0 0 20px;

@@ -41,7 +41,7 @@ import { logger } from '../../utils/logger.js'
 
 /**
  * AnnouncementManagersRow — the "Manage announcements" row of the Roles tab
- * (board LpBeheerRollen, announcements-managed-in-settings D1): read-only,
+ * (board LpAdminRoles, announcements-managed-in-settings D1): read-only,
  * the groups that hold Launchpad's announcements setting through Nextcloud's
  * admin delegation, with a link to Administration privileges, where an
  * administrator changes them. Delegation is the one authority.
@@ -103,7 +103,7 @@ export default {
 	margin: 0;
 }
 
-/* Board LpBeheerRollen: a bordered list, one line per delegated group. */
+/* Board LpAdminRoles: a bordered list, one line per delegated group. */
 .announcement-managers__groups {
 	list-style: none;
 	margin: 10px 0 0;

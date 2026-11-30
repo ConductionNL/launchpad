@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * personal-settings REQ-PSET-001: the app's own sections of the settings
- * dialog follow board LpPersoonlijk (Samenvatting per e-mail, Gebruikscijfers,
+ * dialog follow board LpPersonal (Samenvatting per e-mail, Gebruikscijfers,
  * Verborgen widgets, Mijn profiel), then the library's credentials and the
  * rest. Read from App.vue's source, so the test does not mount the whole app.
  */

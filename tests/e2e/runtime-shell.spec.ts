@@ -105,7 +105,7 @@ const MORE_STEPS: Array<[string, string]> = [
 /** The Workspace tour's saved place, beside its completion key. */
 const WORKSPACE_TOUR_PROGRESS_KEY = `${WORKSPACE_TOUR_KEY}-progress`
 
-/** The admin tour's six stops, in order (src/manifest.json, board LpBeheerAlgemeen). */
+/** The admin tour's six stops, in order (src/manifest.json, board LpAdminGeneral). */
 const ADMIN_TOUR_STOPS = [
 	'General',
 	'Templates',

@@ -20,7 +20,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 
 /**
- * The top of board LpWerkplek on a 12-column grid: two tile groups side by
+ * The top of board LpWorkspace on a 12-column grid: two tile groups side by
  * side under their headings, a clock on the right and a search bar below.
  *
  * @return {Array<object>}

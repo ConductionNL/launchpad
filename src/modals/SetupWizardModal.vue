@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpInstellen, in the wizard shell (CnWizardDialog): the kicker
+	<!-- Board LpSetup, in the wizard shell (CnWizardDialog): the kicker
 	     with the step count over the step's title, the five steps in a row,
 	     the step's body, and Skip step at the left of Cancel, Back and Next. -->
 	<CnWizardDialog
@@ -133,7 +133,7 @@ export default {
 		},
 
 		/**
-		 * @return {string[]} The five steps as the row names them (LpInstellen).
+		 * @return {string[]} The five steps as the row names them (LpSetup).
 		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
 		 */
 		stepLabels() {
@@ -271,7 +271,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpInstellen. */
+/* Board LpSetup. */
 .setup-wizard__text {
 	margin: 0 0 12px;
 	font-size: 15px;

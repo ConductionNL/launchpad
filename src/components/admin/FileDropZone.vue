@@ -51,7 +51,7 @@ import Upload from 'vue-material-design-icons/Upload.vue'
 let uid = 0
 
 /**
- * The import drop zone of board LpBeheerOnderhoud: an upload icon, the line
+ * The import drop zone of board LpAdminMaintenance: an upload icon, the line
  * that says what to drop, and Choose file. Dropping or choosing a file emits
  * the File as `select` (REQ-ASET-027).
  */

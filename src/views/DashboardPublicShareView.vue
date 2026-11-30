@@ -311,7 +311,7 @@ export default defineComponent({
 	padding: 0;
 }
 
-/* The bar of board LpPubliek: 72px, the emblem, the organisation over the
+/* The bar of board LpPublic: 72px, the emblem, the organisation over the
    page's name, and the way in for staff at the end. */
 .public-share-view__start-bar {
 	display: flex;

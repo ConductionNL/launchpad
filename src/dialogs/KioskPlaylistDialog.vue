@@ -5,7 +5,7 @@
 
 <template>
 	<!--
-		Board LpKioskAfspeellijst (REQ-KIOSKUI-001): the playlist in the dialog
+		Board LpKioskPlaylist (REQ-KIOSKUI-001): the playlist in the dialog
 		shell, kicker "Kiosk", footer Cancel and Create (Save when editing).
 		Four parts: the name, the order of the dashboards, the transition and
 		the page refresh.
@@ -277,7 +277,7 @@ export function roundLengthText(total) {
 
 /**
  * KioskPlaylistDialog: create or edit a kiosk playlist as board
- * LpKioskAfspeellijst draws it. Checks the service limits before saving so
+ * LpKioskPlaylist draws it. Checks the service limits before saving so
  * the form never sends what the server would clamp. Emits `save` with
  * `{name, entries: [{dashboardUuid, dwellSeconds}], refreshSeconds,
  * transition}`, the body the playlist endpoints take.
@@ -749,7 +749,7 @@ export default {
 }
 
 .kiosk-playlist-form__dashboard :deep(.input-field__label) {
-	/* The row's number names it on screen (board LpKioskAfspeellijst); "Dashboard n" stays for screen readers. */
+	/* The row's number names it on screen (board LpKioskPlaylist); "Dashboard n" stays for screen readers. */
 	position: absolute;
 	width: 1px;
 	height: 1px;

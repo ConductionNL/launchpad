@@ -28,8 +28,8 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { loadWorkPackages } from '../../../services/workPackages.js'
 
 /**
- * WorkPackagesWidget: the `work-packages` widget (board LpWerkplek "Mijn
- * werkpakketten", LpAfdeling "Werkpakketten van het team"). The open
+ * WorkPackagesWidget: the `work-packages` widget (board LpWorkspace "Mijn
+ * werkpakketten", LpDepartment "Werkpakketten van het team"). The open
  * OpenProject work packages, due date first, each a link into OpenProject
  * with its status, project and due date. They are read through the official
  * OpenProject integration with the person's own token.

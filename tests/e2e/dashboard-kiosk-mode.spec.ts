@@ -1827,7 +1827,7 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 
 		const row = page.getByTestId('kiosk-row').filter({ hasText: name })
 		await expect(row).toHaveCount(1)
-		// Board LpBeheerKiosk: the dashboards by title, joined by " · ", and the
+		// Board LpAdminKiosk: the dashboards by title, joined by " · ", and the
 		// transition and refresh by name; never a uuid.
 		await expect(row.getByTestId('kiosk-row-dashboards')).toHaveText(`${nieuws.name} · ${kantine.name}`)
 		await expect(row.getByTestId('kiosk-row-transition')).toHaveText('Build')
@@ -1846,7 +1846,7 @@ test.describe('REQ-KIOSKUI-001 the administrator manages kiosk playlists', () =>
 			created.token,
 		)
 		expect(link).toMatch(new RegExp(`/apps/launchpad/kiosk/${created.token}$`))
-		// Board LpBeheerKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
+		// Board LpAdminKiosk: the cell shows launchpad/kiosk/<first 4>…; the full link is its tooltip.
 		await expect(row.locator('.kiosk-tab__link')).toHaveText(`launchpad/kiosk/${created.token.slice(0, 4)}…`)
 		await expect(row.locator('.kiosk-tab__link')).toHaveAttribute('title', link)
 

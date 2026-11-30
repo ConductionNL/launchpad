@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The drawn rows of "Who may do what" (board LpBeheerRollen): seven
+ * The drawn rows of "Who may do what" (board LpAdminRoles): seven
  * human-labelled actions, each grouping the action ids of the ADR-023 matrix
  * it stands for. A label whose capability is not part of the matrix names
  * the admin tab where it is set instead (`elsewhere`).

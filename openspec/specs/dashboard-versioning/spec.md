@@ -348,7 +348,7 @@ The system MUST degrade gracefully when version storage is unavailable, returnin
 ### Requirement: The owner sees the version history (REQ-VERSUI-001)
 
 The versions of a dashboard MUST be the tab Versions of the dashboard settings (dashboards REQ-DASH-039, board
-`launchpad/LpVersies`), offered to the dashboard owner, to administrators and to people who may change the dashboard,
+`launchpad/LpVersions`), offered to the dashboard owner, to administrators and to people who may change the dashboard,
 when versioning is supported for it. There MUST be no "Version history" entry in the dashboard menu or in More. The
 tab MUST list versions newest first in the columns When, By, What changed and Status, with View per version. Status
 MUST mark the published version Published, the draft Draft, and a scheduled draft Draft plus "Goes live {when}";
@@ -388,7 +388,7 @@ The history dialog MUST offer "Save this version now" with an optional note, cal
 
 ### Requirement: Restoring asks first and can be undone (REQ-VERSUI-003)
 
-Restore MUST ask for confirmation naming the version date (board `launchpad/LpVersieTerugzetten`) and say that the
+Restore MUST ask for confirmation naming the version date (board `launchpad/LpRestoreVersion`) and say that the
 restored version becomes a draft colleagues see only after it is published. It MUST restore through the restore
 endpoint, which writes the restored content to the working copy (placements, columns, look and language variants)
 and one new version with note "Restored version {n}"; it MUST NOT publish. The page MUST then show the current
@@ -494,7 +494,7 @@ the save, then as it is after. So the Versions tab always offers a state to go b
 
 Whoever may open the Versions tab (the owner, an administrator, a person who may change the dashboard) MUST be able
 to view any listed version on the dashboard page, read-only, with real widgets, at `?version={n}` (board
-`launchpad/LpVersieBekijken`): from View per version and View this version on the tab, and from View published
+`launchpad/LpViewVersion`): from View per version and View this version on the tab, and from View published
 version on the draft bar. A bar under the header MUST read "You are viewing the version of {when} by {who}. Only you
 see this view; colleagues see the version of {when}." with Back to the current version and Restore this version. The
 page MUST offer no Edit, no widget actions and no Add widget while viewing; the line under the title MUST name the

@@ -5,7 +5,7 @@
 
 <!--
 	LeaverHandoverSettings — the Clean up block of Beheer ▸ Operations
-	(board LpBeheerOnderhoud, REQ-SHARE-016): where the dashboards of people
+	(board LpAdminMaintenance, REQ-SHARE-016): where the dashboards of people
 	who left go. Their manager, otherwise a named person; without a choice
 	REQ-SHARE-012 applies (someone with full rights, or deleted).
 -->

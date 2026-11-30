@@ -3,7 +3,7 @@
 
 /**
  * The sample content of every widget type, for its miniature in Add widget
- * (REQ-WDG-048, board LpWidgetKiezen): the content the type's own renderer
+ * (REQ-WDG-048, board LpChooseWidget): the content the type's own renderer
  * needs to draw a believable widget without any request. A type that
  * nextcloud-vue registers may carry its own `sampleContent`, which wins.
  *

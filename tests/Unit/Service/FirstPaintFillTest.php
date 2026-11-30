@@ -3,7 +3,7 @@
 /**
  * FirstPaintFillTest
  *
- * A dashboard that fills the height below the top bar (LpVandaag) in the
+ * A dashboard that fills the height below the top bar (LpToday) in the
  * first-paint shell (first-paint-skeleton D3): the row tracks equal
  * nextcloud-vue's fillRowTracks on the shared fixture, the shell marks the
  * dashboard as filling and carries each frame's own cell and fit-row flag.

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The start page (REQ-DWB-008): the dashboard everyone starts on is board
- * LpVandaag, provisioned by the SeedDefaultDashboard repair step.
+ * LpToday, provisioned by the SeedDefaultDashboard repair step.
  *
  *   @e2e default-widget-bundle::a-fresh-install-starts-on-vandaag
  *   @e2e default-widget-bundle::my-apps-is-one-row-of-single-app-tiles
@@ -97,7 +97,7 @@ test.describe('start page (REQ-DWB-008)', () => {
 	})
 })
 
-test.describe('My apps on the start page (REQ-DWB-008, board LpVandaag)', () => {
+test.describe('My apps on the start page (REQ-DWB-008, board LpToday)', () => {
 	// @e2e default-widget-bundle::my-apps-is-one-row-of-single-app-tiles
 	test('the My apps tiles are separate square App or link tile widgets in one row, no well', async ({ browser }) => {
 		const { placements } = await readStartPage()

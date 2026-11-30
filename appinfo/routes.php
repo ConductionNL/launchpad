@@ -743,7 +743,7 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'analytics#topDashboards', 'url' => '/api/admin/analytics/dashboards/top', 'verb' => 'GET'],
 		['name' => 'analytics#instanceSummary', 'url' => '/api/admin/analytics/summary', 'verb' => 'GET'],
 		['name' => 'analytics#exportCsv', 'url' => '/api/admin/analytics/export', 'verb' => 'GET'],
-		// The Retention card of board LpBeheerAnalyse (REQ-ANLT-009).
+		// The Retention card of board LpAdminAnalytics (REQ-ANLT-009).
 		['name' => 'analytics#retention', 'url' => '/api/admin/analytics/retention', 'verb' => 'GET'],
 		['name' => 'analytics#updateRetention', 'url' => '/api/admin/analytics/retention', 'verb' => 'PUT'],
 		['name' => 'analytics#dashboardDetail', 'url' => '/api/admin/analytics/dashboards/{uuid}', 'verb' => 'GET',

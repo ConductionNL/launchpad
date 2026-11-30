@@ -219,6 +219,7 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 				'allDay' => true,
 				'location' => 'Stadhuis',
 				'description' => null,
+				'url' => null,
 				'calendarId' => '',
 				'calendarName' => '',
 				'color' => null,
@@ -227,6 +228,20 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 			$this->service()->normalizeVevent($vevent)
 		);
 	}//end testAVeventIsNormalised()
+
+	/**
+	 * A VEVENT's http(s) URL is the address Join opens; another scheme is dropped (REQ-CAL-021).
+	 *
+	 * @return void
+	 */
+	public function testAVeventCarriesItsHttpAddressOnly(): void {
+		$urls = [];
+		foreach (['https://cloud.example.nl/call/abc', ' http://meet.example.nl/x ', 'javascript:alert(1)', 'ftp://files.example.nl/', ''] as $url) {
+			$urls[] = $this->service()->normalizeVevent(vevent: (object) ['URL' => $url])['url'];
+		}
+
+		self::assertSame(expected: ['https://cloud.example.nl/call/abc', 'http://meet.example.nl/x', null, null, null], actual: $urls);
+	}//end testAVeventCarriesItsHttpAddressOnly()
 
 	/**
 	 * A bare VEVENT is untitled with empty dates; a date property that fails is read as text.

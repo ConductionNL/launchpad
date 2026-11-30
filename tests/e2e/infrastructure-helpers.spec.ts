@@ -162,11 +162,12 @@ function attributeRule(id: number, attribute: string, operator: string, value: s
  */
 async function emptyDashboard(label: string): Promise<Dashboard> {
 	const dash = await createDashboard({ name: `E2E Infra ${label} ${RUN}`, parentUuid: parent.uuid })
-	for (const placement of await placementsOf(dash.id)) {
+	// The title stays: every dashboard has it and no one removes it (REQ-TTL-003).
+	for (const placement of (await placementsOf(dash.id)).filter((p) => p.widgetId !== 'title')) {
 		const res = await user!.api.delete(`${API}/widgets/${placement.id}`)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
-	expect(await placementsOf(dash.id)).toEqual([])
+	expect((await placementsOf(dash.id)).map((p) => p.widgetId)).toEqual(['title'])
 	return dash
 }
 
@@ -332,13 +333,14 @@ test.describe.serial('RequestDataExtractor, as what a tile and a placement updat
 			tileTextColor: '#ffffff',
 			tileLinkType: 'app',
 			tileLinkValue: '',
+			// The first free cell, under the title (REQ-TTL-002).
 			gridX: 0,
-			gridY: 0,
+			gridY: 2,
 		})
 
 		// And that is what was stored, not only what was answered.
 		const stored = (await placementsOf(dash.id)).find((p) => p.id === tile.id)
-		expect(stored).toMatchObject({ tileTitle: 'New Tile', tileTextColor: '#ffffff', tileLinkValue: '', gridX: 0, gridY: 0 })
+		expect(stored).toMatchObject({ tileTitle: 'New Tile', tileTextColor: '#ffffff', tileLinkValue: '', gridX: 0, gridY: 2 })
 	})
 
 	// @e2e infrastructure-helpers::extracttiledata-maps-textcolor-txtcolor-and-linkvalue-linkval

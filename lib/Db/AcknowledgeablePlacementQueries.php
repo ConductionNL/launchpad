@@ -63,4 +63,17 @@ trait AcknowledgeablePlacementQueries {
 
 		return $placements;
 	}//end findAcknowledgeableByDashboardIds()
+
+	/**
+	 * The placements that carry any of these announcement keys, oldest
+	 * first, in one query per 1000 keys.
+	 *
+	 * @param list<string> $announcementKeys The announcement keys.
+	 *
+	 * @return WidgetPlacement[] The matching placements.
+	 * @spec   openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findByAnnouncementKeys(array $announcementKeys): array {
+		return $this->findWhereIn(column: 'announcement_key', values: array_map('strval', $announcementKeys));
+	}//end findByAnnouncementKeys()
 }//end trait

@@ -33,11 +33,14 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\App\IAppManager;
 use RuntimeException;
 
 /**
  * Load the LaunchPad demo environment.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts' language-code helpers are pure static functions.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
  */
@@ -160,16 +163,16 @@ class DemoSeedService {
 	}//end readJson()
 
 	/**
-	 * Load a seed.
+	 * Load a seed in one language.
 	 *
 	 * @param string $seedId   The seed id.
 	 * @param string $password The password for users this run creates, '' for the seed's default password.
 	 * @param string $language The language of the texts, '' for the seed as written.
 	 *
 	 * @return array<string, mixed> What the run did: the language applied,
-	 *                              created users and groups, and per dashboard
-	 *                              its UUID, placed widgets, skipped widget
-	 *                              types and fallbacks used.
+	 *                              the languages written, created users and
+	 *                              groups, and per dashboard its UUID, placed
+	 *                              widgets, skipped widget types and fallbacks.
 	 *
 	 * @throws InvalidArgumentException When the seed is unknown.
 	 * @throws RuntimeException         When a user or dashboard cannot be written.
@@ -177,22 +180,76 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
 	 */
-	public function load(string $seedId, string $password = '', string $language = ''): array {
-		$seed = $this->definition(seedId: $seedId, language: $language);
+	public function load(string $seedId, string $password='', string $language=''): array {
+		return $this->run(seedId: $seedId, password: $password, language: $language, languages: null);
+	}//end load()
+
+	/**
+	 * Load a seed in every language it ships: widget texts as language maps
+	 * and one translation row per language per dashboard (REQ-DEMO-013).
+	 *
+	 * @param string $seedId   The seed id.
+	 * @param string $password The password for users this run creates, '' for the seed's default password.
+	 * @param string $language The language of the texts that hold one value, '' for the source language.
+	 *
+	 * @return array<string, mixed> What the run did, as load() reports it.
+	 *
+	 * @throws InvalidArgumentException When the seed is unknown.
+	 * @throws RuntimeException         When a user or dashboard cannot be written.
+	 *
+	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	public function loadEveryLanguage(string $seedId, string $password='', string $language=''): array {
+		$source = self::sourceLanguage(seed: $this->definition(seedId: $seedId));
+		$every  = new DemoSeedLanguages(
+			source: $source,
+			translations: $this->shippedTranslations(seedId: $seedId, source: $source)
+		);
+
+		return $this->run(seedId: $seedId, password: $password, language: $language, languages: $every);
+	}//end loadEveryLanguage()
+
+	/**
+	 * Write a seed: in the language applied, and with every language of
+	 * `$languages` on the dashboards when given.
+	 *
+	 * @param string                 $seedId    The seed id.
+	 * @param string                 $password  The password for users this run creates, '' for the seed's default.
+	 * @param string                 $language  The language asked for.
+	 * @param DemoSeedLanguages|null $languages Every language to write on the dashboards, null for the one applied.
+	 *
+	 * @return array<string, mixed> What the run did.
+	 */
+	private function run(string $seedId, string $password, string $language, ?DemoSeedLanguages $languages): array {
+		$source  = $this->definition(seedId: $seedId);
+		$applied = $this->translation(seedId: $seedId, language: $language);
+		$seed    = (new DemoSeedTranslation())->apply(seed: $source, strings: $applied['strings']);
 		if ($password === '') {
 			$password = self::defaultPasswordOf(seed: $seed);
 		}
 
 		$report = $this->seedAccounts(seed: $seed, password: $password);
 
-		$report['language'] = $this->translation(seedId: $seedId, language: $language)['language'];
+		$report['language'] = $applied['language'];
 
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
 		$report['catalogue']     = $this->content->seedCatalogue(tiles: (array)($seed['tiles'] ?? []));
 		$report['startDates']    = $this->content->seedStartDates(entry: (array)($seed['startDates'] ?? []), today: gmdate(format: 'Y-m-d'));
 		$report['announcements'] = $this->content->seedAnnouncements(entries: (array)($seed['announcements'] ?? []));
 		$report['files']         = $this->parts->files->ensureSafely(definition: $seed['files'] ?? null);
-		$report['dashboards']    = $this->seedDashboards(seed: $seed);
+
+		// Every language starts from the source texts; one language from the texts as applied.
+		$dashboards = $source;
+		$display    = $applied['strings'];
+		if ($languages === null) {
+			$languages  = self::singleLanguage(source: $source, applied: $applied['language']);
+			$dashboards = $seed;
+			$display    = [];
+		}
+
+		$report['languages']  = $languages->languages();
+		$report['dashboards'] = $this->seedDashboards(seed: $dashboards, languages: $languages, display: $display);
+
 		$this->publishing->mergeAdminSettings(values: (array)($seed['adminSettings'] ?? []));
 		$report['published'] = $this->publish(definition: (array)($seed['publishing'] ?? []));
 		$report['firstRun']      = $this->resetFirstRunUsers(
@@ -201,7 +258,7 @@ class DemoSeedService {
 		);
 
 		return $report;
-	}//end load()
+	}//end run()
 
 	/**
 	 * The password the seed gives the users it creates: its own
@@ -219,6 +276,72 @@ class DemoSeedService {
 
 		return $password;
 	}//end defaultPasswordOf()
+
+	/**
+	 * The language a seed is written in: its `language` field, `en` without one.
+	 *
+	 * @param array<string, mixed> $seed The seed as written.
+	 *
+	 * @return string The base language code.
+	 *
+	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	public static function sourceLanguage(array $seed): string {
+		$language = WidgetTexts::baseLanguage(code: $seed['language'] ?? '');
+		if ($language === '') {
+			return 'en';
+		}
+
+		return $language;
+	}//end sourceLanguage()
+
+	/**
+	 * Every translation a seed ships other than its source language, by base
+	 * language code: `<seed>.<lang>.json` with a `strings` map.
+	 *
+	 * @param string $seedId The seed id.
+	 * @param string $source The seed's source language.
+	 *
+	 * @return array<string, array<string, string>> Per language, each source text and its translation.
+	 *
+	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	public function shippedTranslations(string $seedId, string $source): array {
+		$shipped = [];
+		foreach ((array)glob(pattern: self::seedDirectory() . $seedId . '.*.json') as $path) {
+			$tag      = substr(string: basename(path: (string)$path, suffix: '.json'), offset: strlen(string: $seedId) + 1);
+			$language = WidgetTexts::baseLanguage(code: (new DemoSeedTranslation())->candidates(language: $tag)[0] ?? '');
+			if ($language === '' || $language === $source || isset($shipped[$language]) === true) {
+				continue;
+			}
+
+			$strings = $this->translation(seedId: $seedId, language: $tag)['strings'];
+			if ($strings !== []) {
+				$shipped[$language] = $strings;
+			}
+		}
+
+		ksort(array: $shipped);
+		return $shipped;
+	}//end shippedTranslations()
+
+	/**
+	 * The one language a single-language run writes: the language applied,
+	 * the source language when none was.
+	 *
+	 * @param array<string, mixed> $source  The seed as written.
+	 * @param string               $applied The language applied, '' for none.
+	 *
+	 * @return DemoSeedLanguages The language.
+	 */
+	private static function singleLanguage(array $source, string $applied): DemoSeedLanguages {
+		$single = WidgetTexts::baseLanguage(code: $applied);
+		if ($single === '') {
+			$single = self::sourceLanguage(seed: $source);
+		}
+
+		return new DemoSeedLanguages(source: $single);
+	}//end singleLanguage()
 
 	/**
 	 * Publish the seed's public start page and kiosk playlists as its
@@ -292,13 +415,16 @@ class DemoSeedService {
 	}//end retireShowcases()
 
 	/**
-	 * Write every seeded dashboard.
+	 * Write every seeded dashboard with its texts in the languages this run
+	 * writes and one translation per language.
 	 *
-	 * @param array<string, mixed> $seed The seed.
+	 * @param array<string, mixed>  $seed      The seed, in the source language when every language is written.
+	 * @param DemoSeedLanguages     $languages The languages written.
+	 * @param array<string, string> $display   The strings of the language single texts are written in.
 	 *
 	 * @return array<int, array<string, mixed>> Per dashboard: key, board, name, uuid, created, placed, skipped, fallbacks.
 	 */
-	private function seedDashboards(array $seed): array {
+	private function seedDashboards(array $seed, DemoSeedLanguages $languages, array $display): array {
 		$expander = new DemoSeedWidgets(
 			tiles: (array)($seed['tiles'] ?? []),
 			knownTypes: $this->showcases->renderableWidgetTypes(),
@@ -308,7 +434,12 @@ class DemoSeedService {
 		$result = [];
 		foreach ((array)($seed['dashboards'] ?? []) as $definition) {
 			$expanded = $expander->expand(entries: (array)($definition['widgets'] ?? []));
-			$written  = $this->parts->dashboards->write(definition: $definition, payloads: $expanded['placed']);
+			$payloads = array_map(
+				callback: fn (array $payload): array => $languages->placement(payload: $payload, display: $display),
+				array: $expanded['placed']
+			);
+			$written  = $this->parts->dashboards->write(definition: $definition, payloads: $payloads);
+			$this->parts->variants?->write(uuid: (string)$definition['uuid'], variants: $languages->variants(definition: $definition));
 			$result[] = [
 				'key'       => (string)$definition['key'],
 				'board'     => (string)($definition['board'] ?? ''),

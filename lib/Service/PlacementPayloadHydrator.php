@@ -231,7 +231,7 @@ class PlacementPayloadHydrator {
 		$deadline = (string)($payload['acknowledgementDeadline'] ?? '');
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$placement->setRequiresAcknowledgement(1);
-		$placement->setAcknowledgementPrompt((string)($payload['acknowledgementPrompt'] ?? ''));
+		$placement->setColumnText(field: 'acknowledgementPrompt', value: self::text(value: ($payload['acknowledgementPrompt'] ?? '')));
 		if ($deadline !== '') {
 			$placement->setAcknowledgementDeadline((new DateTime($deadline))->format(format: 'Y-m-d H:i:s'));
 		}

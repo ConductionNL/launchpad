@@ -23,6 +23,11 @@ vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path) => `/index.php${path}`,
 }))
 
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getLanguage: () => 'en',
+}))
+
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: vi.fn(),
 	showSuccess: vi.fn(),
@@ -68,6 +73,22 @@ describe('AcknowledgementPrompt', () => {
 		expect(
 			wrapper.findAll('[data-testid="acknowledgement-signoff"]'),
 		).toHaveLength(1)
+	})
+
+	it('REQ-WTL-003: a prompt per language shows the reader\'s language', () => {
+		const wrapper = mount(AcknowledgementPrompt, {
+			pinia: createPinia(),
+			propsData: {
+				placement: {
+					...placement,
+					acknowledgementPrompt: { nl: 'Ik heb het gelezen', en: 'I have read it' },
+				},
+			},
+		})
+
+		const text = wrapper.find('[data-testid="acknowledgement-prompt-text"]').text()
+		expect(text).toContain('I have read it')
+		expect(text).not.toContain('{')
 	})
 
 	it('REQ-ACK-002: exposes NO dismiss / close / snooze bypass affordance', () => {

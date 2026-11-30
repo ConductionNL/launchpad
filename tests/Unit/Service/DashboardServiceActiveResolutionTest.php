@@ -782,6 +782,38 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList()
 
 	/**
+	 * Without a chosen start dashboard, the group rung resolves the start
+	 * page from the given visible list too, without reading it again.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveDashboardResolvesTheGroupRungFromAGivenVisibleList(): void {
+		$vandaag = $this->makeDashboard(
+			uuid: 'uuid-vandaag',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$vandaag->setId(4243);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->stubPrefs(default: '', active: '');
+		$expected = [
+			'dashboard' => $vandaag,
+			'placements' => [],
+			'permissionLevel' => 'view',
+		];
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->dashResolver->method('buildResult')->willReturn($expected);
+
+		$result = $this->service->getEffectiveDashboard(
+			userId: 'admin',
+			visible: [['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame(expected: 'uuid-vandaag', actual: $result['dashboard']->getUuid());
+	}//end testGetEffectiveDashboardResolvesTheGroupRungFromAGivenVisibleList()
+
+	/**
 	 * Wire both preference keys.
 	 *
 	 * @param string $default The pinned default UUID.

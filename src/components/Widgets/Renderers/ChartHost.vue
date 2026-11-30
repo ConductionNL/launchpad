@@ -25,7 +25,7 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { clickedRow, missingAncestors } from '../../../utils/clickedRow.js'
 import { periodFieldOf, withPeriod } from '../../../utils/dashboardPeriod.js'
 import { logger } from '../../../utils/logger.js'
-import { busDeclarationsOf, consumedFilter, filterBusOf, publishedClauses, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
+import { busDeclarationsOf, chosenKeys, consumedFilter, filterBusOf, publishedClauses, refetchClock, withBusFilter } from '../../../utils/widgetBusConsumption.js'
 import { validateBusDeclarations } from '../../../utils/widgetBusDeclarations.js'
 
 // Chart config keys that a content-based placement may carry through to
@@ -255,6 +255,19 @@ export default {
 		},
 
 		/**
+		 * The bus values on what this chart publishes, which it draws as chosen.
+		 *
+		 * @return {Array<string|number>}
+		 * @spec openspec/changes/chart-bar-list-filter/specs/chart-presets/spec.md#requirement-a-bar-list-can-draw-as-a-filter-list-with-its-total-req-chartp-004
+		 */
+		chosen() {
+			if (!this.publishing) {
+				return []
+			}
+			return chosenKeys(this.bus.clauses.value, this.busDeclarations.publishes)
+		},
+
+		/**
 		 * Optional apexcharts overrides forwarded verbatim when present, and
 		 * the donut's total in its centre when `showTotal` is set.
 		 *
@@ -267,6 +280,9 @@ export default {
 				if (src[key] !== undefined) {
 					out[key] = src[key]
 				}
+			}
+			if (this.chosen.length > 0) {
+				out.selected = this.chosen
 			}
 			if (src.showTotal === true && this.chartType === 'donut') {
 				out.options = withDonutTotal(out.options, t('launchpad', 'Total'))

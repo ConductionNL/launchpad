@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { busDeclarationsOf, consumedFilter, publishedClauses, withBusFilter } from '../widgetBusConsumption.js'
+import { busDeclarationsOf, chosenKeys, consumedFilter, publishedClauses, withBusFilter } from '../widgetBusConsumption.js'
 
 describe('busDeclarationsOf', () => {
 	it('reads the declarations from the content, else from content.props, strings as dimensions', () => {
@@ -78,5 +78,23 @@ describe('publishedClauses (REQ-CWF-001)', () => {
 		expect(publishedClauses(publishes, null, '7')).toEqual([])
 		expect(publishedClauses(publishes, { field: 'gemeente', value: '' }, '7')).toEqual([])
 		expect(publishedClauses(publishes, { field: 'gemeente', value: null }, '7')).toEqual([])
+	})
+})
+
+describe('chosenKeys', () => {
+	const publishes = [{ dimension: 'provincieCode', fromField: 'provincieCode' }]
+
+	it('returns the eq values on the published dimensions, ancestors included', () => {
+		const clauses = [
+			{ dimension: 'provincieCode', operator: 'eq', value: 'PV26', source: 'parentScope' },
+			{ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick' },
+		]
+		expect(chosenKeys(clauses, publishes)).toEqual(['PV26'])
+	})
+
+	it('ignores non-eq clauses and a missing bus', () => {
+		expect(chosenKeys([{ dimension: 'provincieCode', operator: 'in', value: ['PV26'] }], publishes)).toEqual([])
+		expect(chosenKeys(null, publishes)).toEqual([])
+		expect(chosenKeys([{ dimension: 'provincieCode', operator: 'eq', value: 'PV26' }], [])).toEqual([])
 	})
 })

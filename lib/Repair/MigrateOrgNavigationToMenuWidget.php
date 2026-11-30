@@ -31,7 +31,7 @@ use Throwable;
 /**
  * Runs {@see OrgMenuMigration} after a migration.
  *
- * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class MigrateOrgNavigationToMenuWidget implements IRepairStep {
 	/**
@@ -51,7 +51,7 @@ class MigrateOrgNavigationToMenuWidget implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -65,7 +65,7 @@ class MigrateOrgNavigationToMenuWidget implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

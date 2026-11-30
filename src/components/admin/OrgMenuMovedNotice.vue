@@ -28,7 +28,7 @@ const NAME_TOKEN = '{name}'
  * dashboard the migration placed it on, with a link to that dashboard.
  * Renders nothing when no menu was migrated.
  *
- * @spec openspec/changes/menu-widget/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
  */
 export default {
 	name: 'OrgMenuMovedNotice',

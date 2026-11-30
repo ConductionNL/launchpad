@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * written to the app config key `org_navigation_migrated` and logged. A run
  * with no tree left does nothing and reports where the menu went.
  *
- * @spec openspec/changes/menu-widget/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class OrgMenuMigration {
 	/**
@@ -84,7 +84,7 @@ class OrgMenuMigration {
 	 * @return array{migrated: bool, dashboardUuid: string, placementIds: int[]} What happened: `migrated` false
 	 *         when there was nothing to move, with the dashboard of an earlier run ('' when there was none).
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public function run(): array {
 		$trees = $this->nonEmptyTrees();
@@ -123,7 +123,7 @@ class OrgMenuMigration {
 	 *
 	 * @return array<string, mixed> The widget content.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-5
 	 */
 	public static function widgetContent(array $tree, string $language, string $position, bool $named): array {
 		$title = (self::TITLES[$language] ?? self::TITLES['en']);
@@ -168,7 +168,7 @@ class OrgMenuMigration {
 	 *
 	 * @return array{dashboardUuid: string, placementIds: int[]} The recorded dashboard and placements.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
 	 */
 	public function recorded(): array {
 		$decoded = json_decode(json: $this->appConfig->getValueString(app: 'launchpad', key: self::CONFIG_KEY, default: ''), associative: true);

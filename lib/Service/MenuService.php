@@ -96,7 +96,7 @@ class MenuService {
 	 * @throws InvalidArgumentException When a field value is outside its allowed set.
 	 *
 	 * @spec openspec/specs/menu-widget/spec.md
-	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-1
 	 */
 	public function validateMenuConfig(array $content): void {
 		if (array_key_exists(key: 'title', array: $content) === true && is_string($content['title']) === false) {
@@ -145,7 +145,7 @@ class MenuService {
 	 * @return void
 	 * @throws InvalidArgumentException When the depth cap is exceeded or an item field has the wrong type.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-1
 	 */
 	private function validateLevel(array $items, int $depth): void {
 		if ($depth > self::MAX_DEPTH) {
@@ -182,7 +182,7 @@ class MenuService {
 	 * @return void
 	 * @throws InvalidArgumentException When a field has the wrong type.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-1
 	 */
 	private function validateItemFields(array $item): void {
 		if (array_key_exists(key: 'id', array: $item) === true
@@ -207,7 +207,7 @@ class MenuService {
 	 *
 	 * @return bool True when the value is valid.
 	 *
-	 * @spec openspec/changes/menu-widget/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-1
 	 */
 	private static function isGroupList(mixed $groups): bool {
 		if ($groups === null) {

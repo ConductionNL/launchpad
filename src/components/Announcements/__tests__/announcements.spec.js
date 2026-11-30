@@ -10,6 +10,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AnnouncementDialog, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../dialogs/AnnouncementDialog.vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
@@ -209,7 +211,9 @@ describe('NoticeBanner', () => {
 
 		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' } })
 		expect(info.find('.notice-banner__level').text()).toBe('Information')
-		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Mark as read')
+		const infoCheck = info.find('[data-test="notice-confirm"]')
+		expect(infoCheck.attributes('aria-label')).toBeUndefined()
+		expect(infoCheck.attributes('title')).toBe('Mark as read')
 
 		const preview = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', dismissible: true }, preview: true })
 		expect(preview.find('[data-test="notice-dismiss"]').exists()).toBe(false)
@@ -224,6 +228,20 @@ describe('NoticeBanner check (review item 41)', () => {
 		expect(check.text()).toBe('Read')
 		expect(check.attributes('aria-pressed')).toBeUndefined()
 		expect(open.classes()).not.toContain('notice-banner--read')
+	})
+})
+
+describe('NoticeBanner look (board LpIntranet)', () => {
+	const style = readFileSync(resolve(__dirname, '../NoticeBanner.vue'), 'utf8')
+		.split('<style scoped>')[1]
+		.replace(/\/\*[\s\S]*?\*\//g, '')
+	const rule = (selector) => [...style.matchAll(new RegExp(`(^|\\n)${selector.replace(/[.-]/g, '\\$&')} \\{([^}]*)\\}`, 'g'))].map((m) => m[2]).join('')
+
+	it('sets the bar on a 1.2 line, the x outline at 60% and the check in the warning bar\'s colour', () => {
+		expect(rule('.notice-banner')).toMatch(/line-height:\s*1\.2;/)
+		expect(rule('.notice-banner__dismiss')).toMatch(/border:\s*1px solid color-mix\(in srgb, currentColor 60%, transparent\);/)
+		expect(rule('.notice-banner__dismiss')).not.toMatch(/opacity/)
+		expect(rule('.notice-banner--warning .notice-banner__confirm')).toMatch(/color:\s*var\(--color-primary-element-hover\);/)
 	})
 })
 

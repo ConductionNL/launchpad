@@ -386,6 +386,44 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end mapSources()
 
 	/**
+	 * Every example file a seed names is a document it ships that an editor
+	 * opens: an Office Open XML package with its main part, or a PDF.
+	 *
+	 * @param string $seedId The seed id.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('seedIds')]
+	public function testExampleFilesAreValidDocuments(string $seedId): void {
+		$files = (array)(self::seed(seedId: $seedId)['files'] ?? []);
+		$names = (array)($files['names'] ?? []);
+		$this->assertNotSame(expected: [], actual: $names);
+		foreach ($names as $name) {
+			$path = __DIR__ . '/../../../data/demo-seed/' . (string)($files['directory'] ?? '') . '/' . $name;
+			$this->assertFileExists($path);
+			$extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+			if ($extension === 'pdf') {
+				$raw = (string)file_get_contents($path);
+				$this->assertStringStartsWith(prefix: '%PDF-', string: $raw, message: $name);
+				$this->assertStringContainsString(needle: '%%EOF', haystack: substr($raw, -16), message: $name);
+				continue;
+			}
+
+			$main = ['docx' => 'word/document.xml', 'xlsx' => 'xl/workbook.xml'][$extension] ?? null;
+			$this->assertNotNull(actual: $main, message: $name . ' has no known document type');
+			$zip = new \ZipArchive();
+			$this->assertTrue(condition: $zip->open($path) === true, message: $name);
+			foreach (['[Content_Types].xml', '_rels/.rels', $main] as $part) {
+				$xml = $zip->getFromName($part);
+				$this->assertIsString(actual: $xml, message: $name . ' misses ' . $part);
+				$this->assertNotFalse(condition: simplexml_load_string($xml), message: $name . ' ' . $part . ' is not well-formed');
+			}
+
+			$zip->close();
+		}
+	}//end testExampleFilesAreValidDocuments()
+
+	/**
 	 * No two placements of a dashboard share a grid cell, and none runs past
 	 * the dashboard's columns.
 	 *

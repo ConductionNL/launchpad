@@ -140,17 +140,18 @@ The system MUST expose POST /api/dashboards/{uuid}/versions/{versionNumber}/rest
 - GIVEN a dashboard with 5 versions, current content at version 5
 - WHEN a user sends POST /api/dashboards/{uuid}/versions/3/restore
 - THEN the system MUST:
-  1. Capture the current state (version 5 content) as a NEW version snapshot BEFORE overwriting
+  1. Capture the current state as a NEW version snapshot BEFORE overwriting, only when the newest version differs from it (here version 5 equals it, so none is written)
   2. Replace the dashboard content with version 3's snapshotJson
-  3. Return HTTP 200 with the newly restored state
-- AND subsequent GET /api/dashboards/{uuid}/versions MUST list the pre-restore snapshot as the newest version (versionNumber 6)
+  3. Record the restored content as a new version with note "Restored version 3" (REQ-VERSUI-003)
+  4. Return HTTP 200 with the newly restored state
+- AND subsequent GET /api/dashboards/{uuid}/versions MUST list "Restored version 3" as the newest version (versionNumber 6)
 
 #### Scenario: Restore is reversible
 
-- GIVEN a user restored from version 3 to version 5's content, creating version 6
-- WHEN they later send POST /api/dashboards/{uuid}/versions/6/restore
+- GIVEN a user restored version 3, creating version 6
+- WHEN they later send POST /api/dashboards/{uuid}/versions/5/restore
 - THEN the content returns to the original version 5 state
-- AND a new snapshot (version 7) is created capturing version 6 before the reversal
+- AND version 6 still holds version 3's content, and a new version 7 "Restored version 5" holds version 5's
 
 #### Scenario: Restore to the current version is a no-op
 

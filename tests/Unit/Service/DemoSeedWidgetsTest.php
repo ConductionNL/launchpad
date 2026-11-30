@@ -233,6 +233,21 @@ class DemoSeedWidgetsTest extends TestCase {
 	}//end testTileCarriesItsMarks()
 
 	/**
+	 * An entry's colour token replaces the catalogue tile's; an unknown token is ignored.
+	 *
+	 * @return void
+	 */
+	public function testEntryColourReplacesTheCatalogueColour(): void {
+		$result = $this->expander(types: ['tile'])->expand(
+			entries: [['tile' => 'topdesk', 'colour' => 'work-field'], ['tile' => 'zaak', 'colour' => 'pink']]
+		);
+
+		$this->assertSame(expected: '#828a95', actual: $result['placed'][0]['tileBackgroundColor']);
+		$this->assertSame(expected: '--sc-work-field', actual: $result['placed'][0]['content']['colourToken']);
+		$this->assertSame(expected: '--sc-primary', actual: $result['placed'][1]['content']['colourToken']);
+	}//end testEntryColourReplacesTheCatalogueColour()
+
+	/**
 	 * Unregistered type uses its fallback or is skipped.
 	 *
 	 * @return void

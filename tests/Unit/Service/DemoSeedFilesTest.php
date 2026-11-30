@@ -172,6 +172,55 @@ class DemoSeedFilesTest extends TestCase {
 	}//end testAFileWithTheFolderNameIsNotUsedAsTheFolder()
 
 	/**
+	 * A new file gets the document the seed ships; an existing empty file is
+	 * filled with it, an existing file with content is kept.
+	 *
+	 * @return void
+	 */
+	public function testFilesAreCopiesOfTheShippedDocuments(): void {
+		$name     = 'Besluit kapvergunning Molenweg 4.docx';
+		$shipped  = DemoSeedFiles::shippedContent(directory: 'files/zuiddrecht-boards', name: $name);
+		$empty    = $this->createMock(originalClassName: File::class);
+		$filled   = $this->createMock(originalClassName: File::class);
+		$folder   = $this->teamFolder(existing: ['Planning Havenpark Q4.xlsx', 'Checklist omgevingsvergunning.xlsx']);
+		$empty->method('getSize')->willReturn(0);
+		$filled->method('getSize')->willReturn(2048);
+		$folder->method('get')->willReturnCallback(
+			callback: fn (string $path): File => $path === 'Planning Havenpark Q4.xlsx' ? $empty : $filled
+		);
+		$this->home->method('nodeExists')->willReturn(false);
+		$this->home->method('newFolder')->willReturn($folder);
+		$folder->expects($this->once())->method('newFile')->with($name, $shipped)->willReturn($this->createMock(originalClassName: File::class));
+		$empty->expects($this->once())->method('putContent')->with(
+			DemoSeedFiles::shippedContent(directory: 'files/zuiddrecht-boards', name: 'Planning Havenpark Q4.xlsx')
+		);
+		$filled->expects($this->never())->method('putContent');
+
+		$result = $this->service()->ensure(
+			definition: [
+				'owner'     => 'pieter',
+				'folder'    => 'Vergunningen',
+				'directory' => 'files/zuiddrecht-boards',
+				'names'     => [$name, 'Planning Havenpark Q4.xlsx', 'Checklist omgevingsvergunning.xlsx'],
+			]
+		);
+
+		$this->assertNotSame(expected: '', actual: $shipped);
+		$this->assertSame(expected: ['createdFiles' => 1, 'shared' => false], actual: $result);
+	}//end testFilesAreCopiesOfTheShippedDocuments()
+
+	/**
+	 * No directory, an unknown file or a path that climbs out gives no content.
+	 *
+	 * @return void
+	 */
+	public function testShippedContentStaysInsideTheSeedDirectory(): void {
+		$this->assertSame(expected: '', actual: DemoSeedFiles::shippedContent(directory: '', name: 'Roadmap 2027.xlsx'));
+		$this->assertSame(expected: '', actual: DemoSeedFiles::shippedContent(directory: 'files/frankendesk-boards', name: 'Missing.docx'));
+		$this->assertSame(expected: '', actual: DemoSeedFiles::shippedContent(directory: 'files/../..', name: 'composer.json'));
+	}//end testShippedContentStaysInsideTheSeedDirectory()
+
+	/**
 	 * A definition that is no array is skipped without touching the files.
 	 *
 	 * @return void

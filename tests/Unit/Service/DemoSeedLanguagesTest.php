@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md
+ * @spec openspec/specs/demo-data-showcases/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Merging the languages of a demo seed into language maps (REQ-DEMO-013).
  *
- * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md
+ * @spec openspec/specs/demo-data-showcases/spec.md
  */
 class DemoSeedLanguagesTest extends TestCase {
 	/**

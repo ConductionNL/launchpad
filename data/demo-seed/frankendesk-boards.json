@@ -144,7 +144,7 @@
 			"name": "Office",
 			"icon": "FileDocument",
 			"colour": "accent",
-			"appId": "richdocuments",
+			"appId": "eurooffice",
 			"url": "/index.php/apps/files/?dir=/Digital%20policy",
 			"description": "Documents, spreadsheets and slides."
 		},
@@ -215,6 +215,7 @@
 	"files": {
 		"owner": "lukas",
 		"folder": "Digital policy",
+		"directory": "files/frankendesk-boards",
 		"shareWithGroup": "digital-policy",
 		"names": [
 			"Draft position paper on open standards.docx",

@@ -7,7 +7,7 @@ repository.
 
 ```bash
 occ launchpad:demo:load
-occ launchpad:demo:load --seed=frankendesk-boards     # the English seed of the Frankendesk demo
+occ launchpad:demo:load --seed=frankendesk-boards     # the English seed of the La Frankendesk demo
 occ launchpad:demo:load --retire-showcases            # also uninstall the bundled showcases
 occ launchpad:demo:load --password='another-password' # password for users this run creates
 occ launchpad:demo:load --lang=en                     # English only
@@ -24,8 +24,8 @@ A seed sets the password of the users it creates with its `defaultPassword`. A s
 `Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
 announcements, so you can load one after the other on the same instance.
 
-The rest of this page describes the Zuiddrecht seed. The Frankendesk seed is described under
-[The Frankendesk seed](#the-frankendesk-seed).
+The rest of this page describes the Zuiddrecht seed. The La Frankendesk seed is described under
+[The La Frankendesk seed](#the-frankendesk-seed).
 
 The seed is written in English (its `language` field), and `data/demo-seed/zuiddrecht-boards.nl.json` holds its Dutch
 texts. English is the primary language of every dashboard it writes. Without `--lang` the seed loads in every language
@@ -88,9 +88,9 @@ skipped, and the command lists it. Run the seed again after a release with new w
 Lists and counters that read dossiq, pipelinq or decidiq stay empty until those apps and their demo data are
 installed: run their own demo seeds, for example `occ dossiq:demo:seed`, then open the dashboards again.
 
-## The Frankendesk seed
+## The La Frankendesk seed {#the-frankendesk-seed}
 
-`frankendesk-boards` fills the public Frankendesk demo: one Nextcloud workplace in the design language of La Suite
+`frankendesk-boards` fills the public La Frankendesk demo: one Nextcloud workplace in the design language of La Suite
 numérique, with OpenProject, XWiki, Element and La Suite Docs next to it. The organisation is the Joint Office for
 Shared Workplaces, a public body several European governments share. It does not exist. Every person in it is made up,
 and every mail address is on `joint-office.example`.
@@ -129,7 +129,7 @@ Password of every account the seed creates: `Frankendesk-demo-2026!`
   (a view-only group dashboard of management-info, with figures entered by hand).
 
 The tiles for the rest of the stack link to paths on the demo host: `/openproject/`, `/xwiki/`, `/element/` and
-`/docs/`. The seed names no host, because each Frankendesk install has its own. Their catalogue entries get the full
+`/docs/`. The seed names no host, because each La Frankendesk install has its own. Their catalogue entries get the full
 address on your instance, taken from `overwrite.cli.url`. Route those paths to the services in your reverse proxy, or
 change the address of each entry in the app catalogue. A tile of a Nextcloud app that is not
 enabled, such as Mail or Talk, is left out until the app is enabled and the seed runs again.

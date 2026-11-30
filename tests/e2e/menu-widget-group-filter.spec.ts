@@ -28,6 +28,7 @@ import {
 	API,
 	createGroup,
 	createPrincipal,
+	publishForRecipients,
 	removeGroup,
 	removePrincipal,
 	shareWith,
@@ -75,7 +76,9 @@ test.beforeAll(async () => {
 	const seeded = await seedMenuDashboard(admin, `E2E Menu groups ${RUN}`, { content: CONTENT })
 	dashboard = { id: seeded.id, uuid: seeded.uuid }
 	dashboards.push(seeded.id)
-	await shareWith(admin, seeded.id, sanne.username, 'view')
+	await shareWith(admin, seeded.id, sanne.username, 'view_only')
+	// A shared dashboard reaches its readers once published (REQ-DASH-036).
+	await publishForRecipients(admin, seeded.id)
 })
 
 test.afterAll(async () => {

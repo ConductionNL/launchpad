@@ -4,4 +4,4 @@
 - [x] people and spend-analytics widget forms load with their editor
 - [x] short chunk ids in production
 - [x] bundle measured before and after (source map breakdown)
-- [ ] speed measured before and after (lp-speed method, interleaved)
+- [x] speed measured before and after (lp-speed method, interleaved): Marketplace -60 to -100 ms, Workspace within noise (pixel/launchpad-speed-local-2026-11-29.md, lp-bundle-split)

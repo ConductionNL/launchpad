@@ -29,7 +29,7 @@ function load() {
  * A toast function that forwards to the package's own once it has loaded.
  *
  * @param {string} name The export to call.
- * @return {(...args: Array<*>) => void} The forwarding function.
+ * @return {(...args: Array<unknown>) => void} The forwarding function.
  */
 function lazyToast(name) {
 	return (...args) => {

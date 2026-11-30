@@ -225,6 +225,10 @@ export default {
 	font-size: 14px;
 }
 
+.active-filters--card .active-filters__heading {
+	line-height: 1.2;
+}
+
 .active-filters--card .active-filters__chip {
 	height: 30px;
 	box-sizing: border-box;

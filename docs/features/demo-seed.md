@@ -7,10 +7,25 @@ repository.
 
 ```bash
 occ launchpad:demo:load
+occ launchpad:demo:load --seed=frankendesk-boards     # the English seed of the Frankendesk demo
 occ launchpad:demo:load --retire-showcases            # also uninstall the bundled showcases
 occ launchpad:demo:load --password='another-password' # password for users this run creates
 occ launchpad:demo:load --lang=en                     # the texts in English
 ```
+
+Two seeds ship with LaunchPad:
+
+| Seed | Organisation | Language | Default password |
+|---|---|---|---|
+| `zuiddrecht-boards` (default) | Gemeente Zuiddrecht, a fictitious Dutch municipality | Dutch, with English texts | `Zuiddrecht-demo-2026!` |
+| `frankendesk-boards` | Joint Office for Shared Workplaces, a fictitious European public body | English | `Frankendesk-demo-2026!` |
+
+A seed sets the password of the users it creates with its `defaultPassword`. A seed without one uses
+`Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
+announcements, so you can load one after the other on the same instance.
+
+The rest of this page describes the Zuiddrecht seed. The Frankendesk seed is described under
+[The Frankendesk seed](#the-frankendesk-seed).
 
 The seed is written in Dutch. `data/demo-seed/zuiddrecht-boards.en.json` holds its English texts: dashboard names,
 widget titles, text widget content, the app catalogue and the announcements. Without `--lang`, the seed loads in the
@@ -64,3 +79,47 @@ skipped, and the command lists it. Run the seed again after a release with new w
 
 Lists and counters that read dossiq, pipelinq or decidiq stay empty until those apps and their demo data are
 installed: run their own demo seeds, for example `occ dossiq:demo:seed`, then open the dashboards again.
+
+## The Frankendesk seed
+
+`frankendesk-boards` fills the public Frankendesk demo: one Nextcloud workplace in the design language of La Suite
+numérique, with OpenProject, XWiki, Element and La Suite Docs next to it. The organisation is the Joint Office for
+Shared Workplaces, a public body several European governments share. It does not exist. Every person in it is made up,
+and every mail address is on `joint-office.example`.
+
+The seed is written in English and has no translation file. A `--lang` without a translation loads it as written.
+
+```bash
+occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases
+```
+
+### Demo accounts
+
+Password of every account the seed creates: `Frankendesk-demo-2026!`
+
+| User | Name | Groups | What you see |
+|---|---|---|---|
+| `ines` | Inês Carvalho | staff, digital-policy, management-info | Today (opens first), My workplace, Intranet, Digital policy unit, Management view (view only) |
+| `lukas` | Lukas Novák | staff, digital-policy, team-leads | owns Digital policy unit, shared with digital-policy |
+| `aoife` | Aoife Byrne | staff, digital-policy | Digital policy unit as a member who may add widgets |
+| `matteo` | Matteo Ferrante | staff, digital-policy | a new colleague who starts in five days |
+| `zofia` | Zofia Kowalczyk | staff, management-info, team-leads | Management view |
+| `sanna` | Sanna Virtanen | staff, communications | Intranet; writes the announcements |
+| `operator` | Workplace administrator | admin, workplace-admins | the admin pages |
+| `newcomer` | Elif Aydın | none | the first visit |
+
+### What the seed writes
+
+- Six groups: All staff (`staff`), Digital policy unit, Team leads, Management information, Communications and
+  Workplace administrators.
+- The app catalogue, one entry per tile: Mail, Calendar, Files, Office, Talk, People directory, Task boards,
+  OpenProject, XWiki, Element, Docs and Staff handbook.
+- Five announcements, among them the new travel policy and a maintenance notice for the wiki.
+- The folder Digital policy in Lukas's files with four example files, shared with the group digital-policy.
+- Five dashboards: Today, My workplace, Intranet (a group dashboard of staff), Digital policy unit and Management view
+  (a view-only group dashboard of management-info, with figures entered by hand).
+
+The tiles for the rest of the stack link to paths on the demo host: `/openproject/`, `/xwiki/`, `/element/` and
+`/docs/`. The seed names no host, because each Frankendesk install has its own. Route those paths to the services in
+your reverse proxy, or change the address of each entry in the app catalogue. A tile of a Nextcloud app that is not
+enabled, such as Mail or Talk, is left out until the app is enabled and the seed runs again.

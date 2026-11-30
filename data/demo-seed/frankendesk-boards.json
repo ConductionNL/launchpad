@@ -1,0 +1,2111 @@
+{
+	"_comment": [
+		"LaunchPad demo seed for the Frankendesk demo: a fictitious public body, the Joint Office for Shared Workplaces, written in English.",
+		"Every person, the organisation and the mail domain are made up. Loaded by occ launchpad:demo:load --seed=frankendesk-boards.",
+		"Tiles for the wider stack (OpenProject, XWiki, Element, Docs) link to relative paths such as /openproject/;",
+		"point them at the real hosts in the app catalogue. Widgets with a `fallback` are placed as the fallback until their own type is registered.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "frankendesk-boards",
+	"seedVersion": 1,
+	"defaultPassword": "Frankendesk-demo-2026!",
+	"walkthroughSeenVersion": "2",
+	"groups": [
+		{
+			"id": "staff",
+			"name": "All staff"
+		},
+		{
+			"id": "digital-policy",
+			"name": "Digital policy unit"
+		},
+		{
+			"id": "team-leads",
+			"name": "Team leads"
+		},
+		{
+			"id": "management-info",
+			"name": "Management information"
+		},
+		{
+			"id": "communications",
+			"name": "Communications"
+		},
+		{
+			"id": "workplace-admins",
+			"name": "Workplace administrators"
+		}
+	],
+	"users": [
+		{
+			"id": "ines",
+			"displayName": "Inês Carvalho",
+			"email": "ines@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"management-info"
+			]
+		},
+		{
+			"id": "lukas",
+			"displayName": "Lukas Novák",
+			"email": "lukas@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"team-leads"
+			]
+		},
+		{
+			"id": "aoife",
+			"displayName": "Aoife Byrne",
+			"email": "aoife@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy"
+			]
+		},
+		{
+			"id": "matteo",
+			"displayName": "Matteo Ferrante",
+			"email": "matteo@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy"
+			]
+		},
+		{
+			"id": "zofia",
+			"displayName": "Zofia Kowalczyk",
+			"email": "zofia@joint-office.example",
+			"groups": [
+				"staff",
+				"management-info",
+				"team-leads"
+			]
+		},
+		{
+			"id": "sanna",
+			"displayName": "Sanna Virtanen",
+			"email": "sanna@joint-office.example",
+			"groups": [
+				"staff",
+				"communications"
+			]
+		},
+		{
+			"id": "operator",
+			"displayName": "Workplace administrator",
+			"email": "operator@joint-office.example",
+			"groups": [
+				"admin",
+				"workplace-admins"
+			]
+		},
+		{
+			"id": "newcomer",
+			"displayName": "Elif Aydın",
+			"email": "newcomer@joint-office.example",
+			"groups": [],
+			"firstRun": true
+		}
+	],
+	"tiles": {
+		"mail": {
+			"name": "Mail",
+			"icon": "Email",
+			"colour": "primary",
+			"appId": "mail",
+			"url": "/index.php/apps/mail/",
+			"description": "Your mail.",
+			"countSource": {
+				"dashboardWidget": "mail-unread"
+			}
+		},
+		"calendar": {
+			"name": "Calendar",
+			"icon": "Calendar",
+			"colour": "primary-deep",
+			"appId": "calendar",
+			"url": "/index.php/apps/calendar/",
+			"description": "Your calendar and meetings."
+		},
+		"files": {
+			"name": "Files",
+			"icon": "FolderOutline",
+			"colour": "work-muted",
+			"appId": "files",
+			"url": "/index.php/apps/files/",
+			"description": "Your files and shared folders."
+		},
+		"office": {
+			"name": "Office",
+			"icon": "FileDocument",
+			"colour": "accent",
+			"appId": "richdocuments",
+			"url": "/index.php/apps/files/?dir=/Digital%20policy",
+			"description": "Documents, spreadsheets and slides."
+		},
+		"talk": {
+			"name": "Talk",
+			"icon": "Headset",
+			"colour": "work-ink",
+			"appId": "spreed",
+			"url": "/index.php/apps/spreed/",
+			"description": "Video calls and chat in Nextcloud.",
+			"countSource": {
+				"dashboardWidget": "spreed"
+			}
+		},
+		"contacts": {
+			"name": "People directory",
+			"icon": "AccountGroup",
+			"colour": "accent-deep",
+			"appId": "contacts",
+			"url": "/index.php/apps/contacts/",
+			"description": "Find a colleague."
+		},
+		"deck": {
+			"name": "Task boards",
+			"icon": "ClipboardList",
+			"colour": "work-text",
+			"appId": "deck",
+			"url": "/index.php/apps/deck/",
+			"description": "Boards and cards for small tasks."
+		},
+		"projects": {
+			"name": "OpenProject",
+			"icon": "ChartGantt",
+			"colour": "primary",
+			"url": "/openproject/",
+			"description": "Projects, work packages and the travel desk."
+		},
+		"wiki": {
+			"name": "XWiki",
+			"icon": "BookOpenVariant",
+			"colour": "primary-deep",
+			"url": "/xwiki/",
+			"description": "The wiki of every unit."
+		},
+		"chat": {
+			"name": "Element",
+			"icon": "ForumOutline",
+			"colour": "work-ink",
+			"url": "/element/",
+			"description": "Chat with other organisations over Matrix."
+		},
+		"docs": {
+			"name": "Docs",
+			"icon": "FileDocument",
+			"colour": "accent",
+			"url": "/docs/",
+			"description": "Write together in La Suite Docs."
+		},
+		"handbook": {
+			"name": "Staff handbook",
+			"icon": "BookOpenVariant",
+			"colour": "work-field",
+			"url": "/xwiki/bin/view/Handbook/",
+			"description": "Leave, travel, expenses and other arrangements for staff."
+		}
+	},
+	"appConfig": {},
+	"files": {
+		"owner": "lukas",
+		"folder": "Digital policy",
+		"shareWithGroup": "digital-policy",
+		"names": [
+			"Draft position paper on open standards.docx",
+			"Interoperability survey 2026.xlsx",
+			"Notes from the November workshop.pdf",
+			"Roadmap 2027.xlsx"
+		]
+	},
+	"announcements": [
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000001",
+			"kind": "news",
+			"title": "New travel policy from 1 January",
+			"body": "From 1 January you book every work trip through the travel desk in OpenProject. Communications.",
+			"category": "Policy",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000002",
+			"kind": "notice",
+			"title": "Wiki maintenance on Saturday, 08:00 to 12:00",
+			"body": "You can read wiki pages then, but not edit them.",
+			"category": "Maintenance",
+			"level": "warning",
+			"dismissible": 1,
+			"author": "operator",
+			"targetGroups": []
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000003",
+			"kind": "news",
+			"title": "Staff assembly on Friday at 14:00 in the atrium",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000004",
+			"kind": "news",
+			"title": "Meeting notes now live in Docs",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000005",
+			"kind": "news",
+			"title": "The language café is back on Thursdays",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "today",
+			"board": "LpVandaag",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000001",
+			"name": "Today",
+			"icon": "Home",
+			"type": "user",
+			"owner": "ines",
+			"defaultFor": [
+				"ines"
+			],
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"title": "Today",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"greetingLine": true,
+						"ground": true,
+						"emblem": true
+					}
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"customTitle": "Weather",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "clock",
+					"gridX": 9,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Clock",
+					"content": {
+						"style": "digital",
+						"hourFormat": "24",
+						"timezone": "Europe/Brussels",
+						"showDate": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "First things today",
+					"content": {
+						"title": "First things today",
+						"layout": "columns",
+						"columns": 2,
+						"limit": 2,
+						"itemCards": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "New travel policy from 1 January",
+					"content": {
+						"text": "From 1 January you book every work trip through the travel desk in OpenProject. Trains come first for trips under six hours. Read the handbook page before you book your next trip.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					},
+					"requiresAcknowledgement": 1,
+					"acknowledgementPrompt": "I have read the new travel policy",
+					"acknowledgementDeadline": "+4 days"
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Today at work",
+						"description": "Mail, calendar and work packages"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Unread mail",
+					"content": {
+						"title": "Unread mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Today's calendar",
+					"content": {
+						"title": "Today's calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "list"
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Knowledge and news",
+						"description": "The wiki, news from Communications and where you left off"
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 14,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 8,
+					"gridY": 14,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Pick up where you left off",
+					"content": {
+						"limit": 6,
+						"showActions": false,
+						"apps": [
+							"files",
+							"deck",
+							"dav"
+						]
+					},
+					"fallback": {
+						"widgetId": "nc-widget",
+						"gridX": 8,
+						"gridY": 14,
+						"gridWidth": 4,
+						"gridHeight": 6,
+						"showTitle": 1,
+						"customTitle": "Pick up where you left off",
+						"content": {
+							"title": "Pick up where you left off",
+							"widgetId": "activity",
+							"displayMode": "vertical",
+							"showHeader": false,
+							"showActions": false
+						}
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 20,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Colleagues",
+						"description": "Who is new, who has a birthday and who knows what"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 21,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New colleagues",
+					"content": {
+						"layout": "list",
+						"selectionMode": "new",
+						"newSinceDays": 30,
+						"newUntilDays": 14,
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "createdAt",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 21,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Birthdays",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "birthday",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 21,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Find a colleague",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 26,
+					"gridWidth": 6,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "My apps",
+						"description": "One tile per app in this workplace"
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 6,
+					"gridY": 26,
+					"gridWidth": 6,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Across the stack",
+						"description": "Projects, wiki, chat and documents next door"
+					}
+				},
+				{
+					"tile": "mail",
+					"gridX": 0,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "calendar",
+					"gridX": 1,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "files",
+					"gridX": 2,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 4,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "contacts",
+					"gridX": 5,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "projects",
+					"gridX": 6,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 7,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 8,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 9,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "deck",
+					"gridX": 10,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "handbook",
+					"gridX": 11,
+					"gridY": 27,
+					"gridWidth": 1,
+					"gridHeight": 3,
+					"iconOnly": true
+				}
+			]
+		},
+		{
+			"key": "workplace",
+			"board": "LpWerkplek",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000002",
+			"name": "My workplace",
+			"icon": "ViewDashboard",
+			"type": "user",
+			"owner": "ines",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "My apps",
+						"description": "One tile per app in this workplace"
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Across the stack",
+						"description": "Projects, wiki, chat and documents next door"
+					}
+				},
+				{
+					"widgetId": "clock",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Clock",
+					"content": {
+						"style": "digital",
+						"hourFormat": "24",
+						"timezone": "Europe/Brussels",
+						"showDate": true,
+						"showActions": false
+					}
+				},
+				{
+					"tile": "mail",
+					"gridX": 0,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "calendar",
+					"gridX": 1,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "files",
+					"gridX": 2,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "contacts",
+					"gridX": 1,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "projects",
+					"gridX": 4,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 5,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 6,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 7,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "deck",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "handbook",
+					"gridX": 5,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Weather",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "search",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Search the web",
+					"content": {
+						"placeholder": "Search the web",
+						"fallbackTarget": "",
+						"showActions": false,
+						"layout": "web",
+						"engine": {
+							"name": "DuckDuckGo",
+							"url": "https://duckduckgo.com/?q={q}"
+						}
+					}
+				},
+				{
+					"widgetId": "quicklinks",
+					"gridX": 8,
+					"gridY": 5,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Shortcuts",
+					"content": {
+						"links": [
+							{
+								"label": "Book a trip",
+								"url": "/openproject/projects/travel-desk/work_packages/new",
+								"icon": "M20.56,3.91C21.15,4.5 21.15,5.45 20.56,6.03L16.67,9.92L18.79,19.11L17.38,20.53L13.5,13.1L9.6,17L9.96,19.47L8.89,20.53L7.13,17.35L3.94,15.58L5,14.5L7.5,14.87L11.37,11L3.94,7.09L5.36,5.68L14.55,7.8L18.44,3.91C19,3.33 20,3.33 20.56,3.91Z"
+							},
+							{
+								"label": "Expense claim",
+								"url": "/xwiki/bin/view/Handbook/Expenses",
+								"icon": "M3,22L4.5,20.5L6,22L7.5,20.5L9,22L10.5,20.5L12,22L13.5,20.5L15,22L16.5,20.5L18,22L19.5,20.5L21,22V2L19.5,3.5L18,2L16.5,3.5L15,2L13.5,3.5L12,2L10.5,3.5L9,2L7.5,3.5L6,2L4.5,3.5L3,2M18,9H6V7H18M18,13H6V11H18M18,17H6V15H18V17Z"
+							},
+							{
+								"label": "Report an IT issue",
+								"url": "/openproject/projects/it-support/work_packages/new",
+								"icon": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"
+							},
+							{
+								"label": "Phone list",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"
+							},
+							{
+								"label": "Canteen menu",
+								"url": "/xwiki/bin/view/Intranet/Canteen",
+								"icon": "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z"
+							},
+							{
+								"label": "People directory",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"
+							}
+						],
+						"iconSize": "medium",
+						"showLabels": true,
+						"columns": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Standards",
+								"links": [
+									{
+										"label": "European Interoperability Framework",
+										"url": "https://interoperable-europe.ec.europa.eu/collection/nifo-national-interoperability-framework-observatory/european-interoperability-framework-detail",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Open Source Initiative",
+										"url": "https://opensource.org/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Workplace suites",
+								"links": [
+									{
+										"label": "openDesk",
+										"url": "https://www.opendesk.eu/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "La Suite numérique",
+										"url": "https://lasuite.numerique.gouv.fr/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Unit work instructions",
+										"url": "/xwiki/bin/view/DigitalPolicy/WorkInstructions",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "list"
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 4,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Files",
+					"content": {
+						"folderPath": "/Digital policy",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": true,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "ai-assistant",
+					"showTitle": 1,
+					"customTitle": "Assistant",
+					"content": {
+						"showActions": false
+					},
+					"gridX": 8,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Notes",
+					"content": {
+						"text": "- Send the survey results to Lukas\n- Call the Lisbon working group at 13:00",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "link",
+					"gridX": 8,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Quick start",
+					"content": {
+						"label": "New document in Docs",
+						"url": "/docs/",
+						"icon": "FileDocument",
+						"actionType": "internal",
+						"displayMode": "button",
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "intranet",
+			"board": "LpIntranet",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000003",
+			"name": "Intranet",
+			"description": "Group dashboard of Communications · you may add widgets",
+			"icon": "Bullhorn",
+			"type": "group_shared",
+			"group": "staff",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"reactionsEnabled": 1,
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Joint Office for Shared Workplaces",
+					"content": {
+						"title": "Good morning, colleagues",
+						"subtitle": "The atrium closes at 13:00 on Friday for the staff assembly",
+						"textAlign": "left",
+						"height": "small",
+						"cta": null
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Working together",
+						"description": "The apps everyone uses, one tile each"
+					}
+				},
+				{
+					"tile": "talk",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "calendar",
+					"gridX": 1,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "files",
+					"gridX": 2,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "contacts",
+					"gridX": 4,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 5,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 7,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "handbook",
+					"gridX": 8,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New travel policy from 1 January",
+					"content": {
+						"text": "From 1 January you book every work trip through the travel desk in OpenProject. Trains come first for trips under six hours. Read the handbook page before you book your next trip.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "From the director",
+					"content": {
+						"text": "Our first year on one shared workplace is nearly done. Thank you for testing, reporting and helping each other.\n\n*Zofia Kowalczyk, director*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "News and media",
+						"description": "From Communications"
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "image",
+					"gridX": 6,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Image",
+					"content": {
+						"url": "/index.php/apps/theming/image/background",
+						"alt": "The atrium of the Joint Office",
+						"link": "",
+						"fit": "cover",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Colleagues",
+						"description": "Who is new, who has a birthday and who knows what"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New colleagues",
+					"content": {
+						"layout": "list",
+						"selectionMode": "new",
+						"newSinceDays": 30,
+						"newUntilDays": 14,
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "createdAt",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Birthdays",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "birthday",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Find a colleague",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Finding your way",
+						"description": "The fixed places of the intranet"
+					}
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Intranet menu",
+					"content": {
+						"items": [
+							{
+								"label": "Working here",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/"
+									},
+									{
+										"label": "Onboarding",
+										"url": "/xwiki/bin/view/Handbook/Onboarding"
+									},
+									{
+										"label": "Training",
+										"url": "/xwiki/bin/view/Handbook/Training"
+									}
+								]
+							},
+							{
+								"label": "Facilities",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Book a meeting room",
+										"url": "/xwiki/bin/view/Intranet/Rooms"
+									},
+									{
+										"label": "Bicycle parking",
+										"url": "/xwiki/bin/view/Intranet/Parking"
+									},
+									{
+										"label": "Canteen",
+										"url": "/xwiki/bin/view/Intranet/Canteen"
+									}
+								]
+							},
+							{
+								"label": "Organisation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Units and teams",
+										"url": "/xwiki/bin/view/Intranet/Units"
+									},
+									{
+										"label": "Staff committee",
+										"url": "/xwiki/bin/view/Intranet/StaffCommittee"
+									},
+									{
+										"label": "Governing board",
+										"url": "/xwiki/bin/view/Intranet/Board"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Working at the office",
+					"content": {
+						"text": "**Hybrid desks**\n\n- Book a desk in the room booking page by the evening before.\n- The quiet floor is for focused work and calls with headphones.\n\n**Meetings**\n\n- Every meeting room has a screen for Talk and Element calls.\n- Put the notes in Docs, so colleagues who were away can read them.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Standards",
+								"links": [
+									{
+										"label": "European Interoperability Framework",
+										"url": "https://interoperable-europe.ec.europa.eu/collection/nifo-national-interoperability-framework-observatory/european-interoperability-framework-detail",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Open Source Initiative",
+										"url": "https://opensource.org/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Workplace suites",
+								"links": [
+									{
+										"label": "openDesk",
+										"url": "https://www.opendesk.eu/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "La Suite numérique",
+										"url": "https://lasuite.numerique.gouv.fr/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Unit work instructions",
+										"url": "/xwiki/bin/view/DigitalPolicy/WorkInstructions",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "team-digital-policy",
+			"board": "LpAfdeling",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000004",
+			"name": "Digital policy unit",
+			"description": "Team dashboard of Lukas Novák · you may add widgets",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "lukas",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"shares": [
+				{
+					"type": "group",
+					"with": "digital-policy",
+					"permissionLevel": "add_only"
+				}
+			],
+			"widgets": [
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Team apps",
+						"description": "Placed by Lukas for the unit, one tile each"
+					}
+				},
+				{
+					"tile": "projects",
+					"gridX": 0,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 1,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 2,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "files",
+					"gridX": 4,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 5,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 6,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "Team guide",
+					"content": {
+						"items": [
+							{
+								"label": "How we work",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Position paper process",
+										"url": "/xwiki/bin/view/DigitalPolicy/PositionPapers"
+									},
+									{
+										"label": "Review rota",
+										"url": "/xwiki/bin/view/DigitalPolicy/ReviewRota"
+									}
+								]
+							},
+							{
+								"label": "Templates",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Position paper",
+										"url": "/docs/"
+									},
+									{
+										"label": "Workshop report",
+										"url": "/docs/"
+									}
+								]
+							},
+							{
+								"label": "Help",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Ask the workplace administrators",
+										"url": "/element/"
+									},
+									{
+										"label": "Report an IT issue",
+										"url": "/openproject/projects/it-support/work_packages/new"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "From the team lead",
+					"content": {
+						"text": "The draft position paper on open standards goes to the board on 12 December. Please add your comments in Docs by Wednesday.\n\n*Lukas Novák, team lead*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Work packages of the unit",
+					"content": {
+						"scope": "project",
+						"project": "open-standards",
+						"limit": 5,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team wiki",
+					"content": {
+						"space": "DigitalPolicy",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team calendar",
+					"content": {
+						"title": "Team calendar",
+						"viewMode": "agenda",
+						"daysAhead": 7,
+						"colorByCalendar": true,
+						"internalCalendars": [
+							"digital-policy"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"agendaLayout": "stacked"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Colleagues",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team files",
+					"content": {
+						"folderPath": "/Digital policy",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": true,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				},
+				{
+					"widgetId": "link",
+					"gridX": 8,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Quick start",
+					"content": {
+						"label": "New draft in Docs",
+						"url": "/docs/",
+						"icon": "FileDocument",
+						"actionType": "internal",
+						"displayMode": "button",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 21,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Next team day",
+					"content": {
+						"text": "Tuesday 9 December, 10:00 to 15:00, room 2.14 and on Talk.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "management",
+			"board": "LpManagement",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000005",
+			"name": "Management view",
+			"description": "Group dashboard of Management information · view only",
+			"icon": "ChartLine",
+			"type": "group_shared",
+			"group": "management-info",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"widgets": [
+				{
+					"widgetId": "pie-chart",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Workplace accounts per unit",
+					"content": {
+						"chartKind": "donut",
+						"source": "manual",
+						"labels": [
+							"Digital policy",
+							"Legal affairs",
+							"Finance",
+							"Communications",
+							"Operations"
+						],
+						"series": [
+							48,
+							31,
+							27,
+							12,
+							42
+						],
+						"showTotal": true,
+						"legendValues": true,
+						"legendPosition": "bottom",
+						"colors": [
+							"var(--sc-primary, #3669a5)",
+							"var(--sc-accent, #cc0000)",
+							"var(--sc-work-field, #828a95)",
+							"var(--sc-primary-deep, #234a78)",
+							"var(--sc-work-muted, #5c6670)"
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "graph",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Active users and support requests per month",
+					"content": {
+						"chartKind": "bar",
+						"source": "manual",
+						"categories": [
+							"Jun",
+							"Jul",
+							"Aug",
+							"Sep",
+							"Oct",
+							"Nov"
+						],
+						"series": [
+							{
+								"name": "Active users",
+								"type": "column",
+								"data": [
+									96,
+									104,
+									88,
+									131,
+									147,
+									152
+								]
+							},
+							{
+								"name": "Support requests",
+								"type": "line",
+								"data": [
+									64,
+									51,
+									38,
+									42,
+									29,
+									23
+								]
+							}
+						],
+						"legendPosition": "bottom",
+						"options": {
+							"yaxis": {
+								"min": 0,
+								"max": 160
+							}
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Documents created this month per tool",
+					"content": {
+						"chartKind": "bar",
+						"props": {
+							"horizontal": true,
+							"series": [
+								{
+									"name": "Documents",
+									"data": [
+										212,
+										167,
+										94,
+										58,
+										41
+									]
+								}
+							],
+							"categories": [
+								"Docs",
+								"Office",
+								"XWiki",
+								"OpenProject",
+								"Task boards"
+							]
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "For the board",
+					"content": {
+						"text": "Support requests halved since June. The next step is single sign-on for Element, planned for February.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "status-report",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Security and access",
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "connections",
+					"gridX": 6,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Connections of this dashboard",
+					"content": {
+						"showActions": false
+					},
+					"fallback": {
+						"widgetId": "text",
+						"gridX": 6,
+						"gridY": 11,
+						"gridWidth": 6,
+						"gridHeight": 5,
+						"showTitle": 1,
+						"customTitle": "Connections of this dashboard",
+						"content": {
+							"text": "The figures on this dashboard are entered by hand each month by the workplace administrators.",
+							"fontSize": "14px",
+							"textAlign": "left",
+							"contentMode": "markdown",
+							"showActions": false
+						}
+					}
+				}
+			]
+		}
+	],
+	"adminSettings": {
+		"announcement_editor_groups": [
+			"communications",
+			"workplace-admins"
+		]
+	},
+	"startDates": {
+		"_note": "New colleagues on the Today and Intranet boards: days from the day the seed loads. Matteo starts in 5 days, Aoife started 4 days ago.",
+		"field": {
+			"key": "start_date",
+			"label": "Start date"
+		},
+		"offsets": {
+			"matteo": 5,
+			"aoife": -4
+		}
+	}
+}

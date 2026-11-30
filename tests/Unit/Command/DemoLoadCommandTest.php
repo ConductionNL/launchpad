@@ -136,7 +136,7 @@ class DemoLoadCommandTest extends TestCase {
 	}//end testAnExplicitLanguageIsUsedAndTheReportPrinted()
 
 	/**
-	 * Without --lang the seed's first user's language is used, with the default password.
+	 * Without --lang the seed's first user's language is used; without --password the seed picks the password.
 	 *
 	 * @return void
 	 */
@@ -145,7 +145,7 @@ class DemoLoadCommandTest extends TestCase {
 		$this->config->method('getUserValue')->with('pieter', 'core', 'lang', '')->willReturn('de');
 		$this->config->expects($this->never())->method('getSystemValueString');
 		$this->seeds->expects($this->once())->method('load')
-			->with('zuiddrecht-boards', DemoSeedService::DEFAULT_PASSWORD, 'de')
+			->with('zuiddrecht-boards', '', 'de')
 			->willReturn(self::report(language: 'de'));
 
 		$this->assertSame(expected: Command::SUCCESS, actual: $this->runCommand()->getStatusCode());

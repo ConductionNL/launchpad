@@ -192,7 +192,8 @@ class ConfluenceImportServiceTest extends TestCase {
 	}//end testEnsureUniqueSlugSuffixesThePageIdThenATimestamp()
 
 	/**
-	 * Each created page's first widget gets the rendered, rewritten, sanitised body.
+	 * Each created page's text widget, not its title (REQ-TTL-002), gets the
+	 * rendered, rewritten, sanitised body.
 	 *
 	 * @return void
 	 */
@@ -210,12 +211,15 @@ class ConfluenceImportServiceTest extends TestCase {
 			}
 		);
 
+		$title = new WidgetPlacement();
+		$title->setWidgetId('title');
 		$first = new WidgetPlacement();
+		$first->setWidgetId('text');
 		$first->setStyleConfigArray(config: ['text' => '', 'color' => 'red']);
 		$updated    = [];
 		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturnCallback(
-			static fn (int $dashboardId): array => ($dashboardId === 1) ? [$first, new WidgetPlacement()] : []
+			static fn (int $dashboardId): array => ($dashboardId === 1) ? [$title, $first] : []
 		);
 		$placements->method('update')->willReturnCallback(
 			static function (WidgetPlacement $placement) use (&$updated): WidgetPlacement {

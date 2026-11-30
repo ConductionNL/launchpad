@@ -478,7 +478,13 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 	 * @return array<int, string> Warnings collected during link rewriting.
 	 */
 	private function backfillPageWidget(ParsedPage $page, array $pageIdToUuid): array {
-		$placements = $this->importedPagePlacements(uuid: $pageIdToUuid[strtolower(string: $page->pageId)]);
+		// The page's text widget, not the title every dashboard gets (REQ-TTL-002).
+		$placements = array_values(
+			array_filter(
+				$this->importedPagePlacements(uuid: $pageIdToUuid[strtolower(string: $page->pageId)]),
+				static fn (WidgetPlacement $placement): bool => $placement->getWidgetId() === self::TEXT_WIDGET_ID
+			)
+		);
 		if ($placements === []) {
 			return [];
 		}

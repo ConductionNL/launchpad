@@ -275,6 +275,8 @@ class ShippedTemplateUpdateService implements ShippedTemplateUpdateServiceInterf
 	 * @param WidgetPlacement[] $installed The installed template's widgets.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TitlePlacementService's ground-header helpers are pure functions over a placement.
 	 */
 	private static function groundHeaderAsTitle(array $wanted, array $installed): void {
 		$hasTitle = static fn (WidgetPlacement $placement): bool => $placement->isTitleWidget();

@@ -204,7 +204,8 @@ test.beforeAll(async () => {
 		expect(hit, `${id} in ${JSON.stringify(placements)}`).toHaveLength(1)
 		return hit[0]
 	}
-	notice = byWidget('header')
+	// Not the header: an install turns it into the title (REQ-TTL-002).
+	notice = byWidget('attention')
 	// The template's apps block is a well of the viewer's apps since the
 	// multi-tile was retired (layout-widgets-replace-multi-tile D3).
 	untouched = byWidget('container')

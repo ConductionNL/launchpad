@@ -210,7 +210,8 @@ test.beforeAll(async () => {
 		gridX: 0,
 		gridY: 4,
 	})
-	expect((await showDashboard(admin, source.id)).placements).toHaveLength(4)
+	// Four of the test's own plus the title every dashboard gets (REQ-TTL-002).
+	expect((await showDashboard(admin, source.id)).placements.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')).toHaveLength(4)
 })
 
 test.afterAll(async () => {
@@ -254,7 +255,7 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 
 		// The copy's placements: the same four, with their own ids, on the copy.
 		const forked = await showDashboard(alice.api, copy.id)
-		expect(forked.placements).toHaveLength(4)
+		expect(forked.placements.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')).toHaveLength(4)
 		expect(forked.placements.every((p) => p.dashboardId === copy.id)).toBe(true)
 		const sourceIds = before.placements.map((p) => p.id)
 		expect(forked.placements.some((p) => sourceIds.includes(p.id))).toBe(false)
@@ -339,8 +340,10 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 		const original = (
 			await createPersonal(owner.api, { name: `E2E Original ${RUN}` })
 		).dashboard
-		// Down to two placements, as in the scenario.
-		const seeded = (await showDashboard(owner.api, original.id)).placements
+		// Down to two placements, as in the scenario, beside the title every
+		// dashboard keeps (REQ-TTL-002, -003).
+		const own = (ps: Array<{ widgetId?: string }>) => ps.filter((p) => p.widgetId !== 'title')
+		const seeded = own((await showDashboard(owner.api, original.id)).placements) as typeof before.placements
 		for (const placement of seeded) {
 			const removed = await owner.api.delete(`${API}/widgets/${placement.id}`)
 			expect(removed.status(), await removed.text()).toBeLessThan(300)
@@ -348,13 +351,15 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 		await addTextWidget(owner.api, original.id, 'left', { gridX: 0, gridY: 0 })
 		await addTextWidget(owner.api, original.id, 'right', { gridX: 6, gridY: 0 })
 		const before = await showDashboard(owner.api, original.id)
-		expect(before.placements).toHaveLength(2)
+		const beforeOwn = own(before.placements) as typeof before.placements
+		expect(beforeOwn).toHaveLength(2)
 
 		const res = await fork(owner, original.uuid)
 		expect(res.status(), await res.text()).toBe(201)
 		const copy = (await res.json()).dashboard as DashboardRow
 		const cloned = await showDashboard(owner.api, copy.id)
-		expect(cloned.placements).toHaveLength(2)
+		const clonedOwn = own(cloned.placements) as typeof cloned.placements
+		expect(clonedOwn).toHaveLength(2)
 		expect(clonable(cloned.placements)).toEqual(clonable(before.placements))
 
 		// Change the copy: the original keeps its name and layout.
@@ -363,7 +368,7 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 				name: `E2E Copy changed ${RUN}`,
 				placements: [
 					{
-						id: cloned.placements[0].id,
+						id: clonedOwn[0].id,
 						gridX: 2,
 						gridY: 9,
 						gridWidth: 2,
@@ -384,7 +389,7 @@ test.describe('REQ-DASH-020 fork a visible dashboard', () => {
 				name: `E2E Original changed ${RUN}`,
 				placements: [
 					{
-						id: before.placements[1].id,
+						id: beforeOwn[1].id,
 						gridX: 1,
 						gridY: 12,
 						gridWidth: 3,
@@ -440,7 +445,9 @@ test.describe('REQ-DASH-022 forks share uploaded resources', () => {
 		const res = await fork(alice, withIcon.uuid, `E2E Resource fork ${RUN}`)
 		expect(res.status(), await res.text()).toBe(201)
 		const copy = (await res.json()).dashboard as DashboardRow
+		// The tile; the title every dashboard gets (REQ-TTL-002) is left out.
 		const placements = (await showDashboard(alice.api, copy.id)).placements
+			.filter((p) => (p as { widgetId?: string }).widgetId !== 'title')
 		expect(placements).toHaveLength(1)
 		expect(placements[0]).toMatchObject({
 			tileIcon: resource.url,

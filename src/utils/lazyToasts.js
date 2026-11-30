@@ -10,7 +10,7 @@
  * language (~280 KB minified); on the entry bundle every page parsed them
  * before its first screen. Calls made while it loads run in their own order.
  *
- * @spec openspec/changes/split-workspace-bundle/specs/runtime-shell/spec.md
+ * @spec openspec/specs/runtime-shell/spec.md
  */
 
 let dialogs = null
@@ -29,7 +29,7 @@ function load() {
  * A toast function that forwards to the package's own once it has loaded.
  *
  * @param {string} name The export to call.
- * @return {Function} The forwarding function.
+ * @return {(...args: Array<*>) => void} The forwarding function.
  */
 function lazyToast(name) {
 	return (...args) => {

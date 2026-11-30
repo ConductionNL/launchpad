@@ -44,6 +44,7 @@ import {
 	seedTextWidget,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
+	WIDGET_ITEMS,
 } from './support/ownDashboard.ts'
 
 const MENU = '[data-testid="widget-context-menu"]'
@@ -99,7 +100,7 @@ async function openEditing(browser: Browser, count: number) {
 	const session = await openOwnDashboard(browser, own!, count)
 	await enterEditMode(session.page)
 	await expect(
-		session.page.locator('.grid-stack > .grid-stack-item').first(),
+		session.page.locator(WIDGET_ITEMS).first(),
 	).toHaveAttribute('tabindex', '0')
 	return session
 }
@@ -177,7 +178,8 @@ test('in edit mode Tab lands on each of three widgets in turn with a visible foc
 					width: style.outlineWidth,
 				}
 			})
-			if (focused !== null && !visited.includes(focused.id)) {
+			// The dashboard's title is a grid item too (REQ-TTL-002); follow the three.
+			if (focused !== null && ids.includes(focused.id) && !visited.includes(focused.id)) {
 				visited.push(focused.id)
 				expect(focused.outline, `focus ring on ${focused.id}`).toBe('solid')
 				expect(focused.width).toBe('2px')
@@ -234,12 +236,12 @@ test('ArrowRight in the move panel makes the pending position x=3, y=3 and saves
 		const saves = countSaves(page, own!.id)
 		const panel = await openMovePanel(page, only)
 		await expect(panel.locator(READOUT)).toHaveText(
-			'Column 3, row 4, 3 wide by 2 tall',
+			'Column 3, row 6, 3 wide by 2 tall',
 		)
 
 		await page.keyboard.press('ArrowRight')
 		await expect(panel.locator(READOUT)).toHaveText(
-			'Column 4, row 4, 3 wide by 2 tall',
+			'Column 4, row 6, 3 wide by 2 tall',
 		)
 
 		await page.waitForTimeout(1_000)
@@ -271,7 +273,7 @@ test('Shift+ArrowRight widens the pending size to 4x2 and Shift+arrows never go 
 		const panel = await openMovePanel(page, only)
 		await page.keyboard.press('Shift+ArrowRight')
 		await expect(panel.locator(READOUT)).toHaveText(
-			'Column 1, row 1, 4 wide by 2 tall',
+			'Column 1, row 3, 4 wide by 2 tall',
 		)
 
 		for (let i = 0; i < 4; i++) {
@@ -279,7 +281,7 @@ test('Shift+ArrowRight widens the pending size to 4x2 and Shift+arrows never go 
 			await page.keyboard.press('Shift+ArrowUp')
 		}
 		await expect(panel.locator(READOUT)).toHaveText(
-			'Column 1, row 1, 2 wide by 2 tall',
+			'Column 1, row 3, 2 wide by 2 tall',
 		)
 		expect((await placementRects(own!.owner.api, own!.id)).get(only)).toEqual({
 			x: 0,

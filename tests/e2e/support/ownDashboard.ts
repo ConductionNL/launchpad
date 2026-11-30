@@ -45,6 +45,9 @@ import {
  */
 export const TOP_LEVEL_ITEMS = '.grid-stack:not(.launchpad-container-grid) > .grid-stack-item'
 
+/** The top-level grid items a test placed: every one but the title (REQ-TTL-002). */
+export const WIDGET_ITEMS = '.grid-stack > .grid-stack-item:not(:has([data-widget-id="title"]))'
+
 export interface OwnDashboard {
 	owner: Principal
 	id: number
@@ -152,11 +155,18 @@ export async function tearDownOwnDashboard(
 }
 
 /**
- * Place a text widget at an exact rectangle.
+ * The rows the title takes at the top of every dashboard (REQ-TTL-002).
+ * `seedTextWidget` places its rectangles under it.
+ */
+export const TITLE_ROWS = 2
+
+/**
+ * Place a text widget at an exact rectangle, counted from under the title:
+ * `y: 0` is the first row below it, stored as `TITLE_ROWS`.
  *
  * @param api The owner's context.
  * @param dashboardId The dashboard.
- * @param rect Where.
+ * @param rect Where, with `y` counted from under the title.
  * @param text The widget text.
  * @return The placement id.
  */
@@ -170,7 +180,7 @@ export async function seedTextWidget(
 		data: {
 			widgetId: 'text',
 			gridX: rect.x,
-			gridY: rect.y,
+			gridY: rect.y + TITLE_ROWS,
 			gridWidth: rect.w,
 			gridHeight: rect.h,
 			content: { text, contentMode: 'markdown' },
@@ -207,7 +217,8 @@ export async function readPlacements(
 }
 
 /**
- * The stored rectangle of every placement, by id.
+ * The stored rectangle of every placement but the title, by id, with `y`
+ * counted from under the title (TITLE_ROWS).
  *
  * @param api A context that may read the dashboard.
  * @param dashboardId The dashboard.
@@ -219,9 +230,12 @@ export async function placementRects(
 ): Promise<Map<number, Rect>> {
 	const rects = new Map<number, Rect>()
 	for (const p of await readPlacements(api, dashboardId)) {
+		if (p.widgetId === 'title') {
+			continue
+		}
 		rects.set(Number(p.id), {
 			x: Number(p.gridX),
-			y: Number(p.gridY),
+			y: Number(p.gridY) - TITLE_ROWS,
 			w: Number(p.gridWidth),
 			h: Number(p.gridHeight),
 		})
@@ -230,25 +244,28 @@ export async function placementRects(
 }
 
 /**
- * The rendered rectangle of every grid item, by its `gs-id`.
+ * The rendered rectangle of every grid item but the title, by its `gs-id`,
+ * with `y` counted from under the title (TITLE_ROWS).
  *
  * @param page The page.
  * @return The rectangles.
  */
 export async function renderedRects(page: Page): Promise<Map<number, Rect>> {
-	const items = await page.evaluate((selector) =>
-		Array.from(document.querySelectorAll(selector)).map(
+	const items = await page.evaluate(([selector, titleRows]) =>
+		Array.from(document.querySelectorAll(selector)).filter(
+			(el) => el.querySelector('[data-widget-id="title"]') === null,
+		).map(
 			(el) => [
 				Number(el.getAttribute('gs-id')),
 				{
 					x: Number(el.getAttribute('gs-x') ?? 0),
-					y: Number(el.getAttribute('gs-y') ?? 0),
+					y: Number(el.getAttribute('gs-y') ?? 0) - titleRows,
 					w: Number(el.getAttribute('gs-w') ?? 1),
 					h: Number(el.getAttribute('gs-h') ?? 1),
 				},
 			],
 		),
-	TOP_LEVEL_ITEMS)
+	[TOP_LEVEL_ITEMS, TITLE_ROWS] as const)
 	return new Map(items as Array<[number, Rect]>)
 }
 
@@ -282,7 +299,7 @@ export function anyOverlap(rects: Rect[]): boolean {
  *
  * @param browser The browser.
  * @param own The fixture.
- * @param items How many grid items the dashboard holds.
+ * @param items How many grid items the test put on the dashboard, the title not counted.
  * @return The context and page; the caller closes the context.
  */
 export async function openOwnDashboard(
@@ -293,8 +310,9 @@ export async function openOwnDashboard(
 	const session = await loginAs(browser, own.owner.username, own.owner.password)
 	await session.page.setViewportSize({ width: 1600, height: 1000 })
 	await session.page.goto('/index.php/apps/launchpad/')
+	// The test's items plus the title (REQ-TTL-002).
 	await expect(session.page.locator(TOP_LEVEL_ITEMS)).toHaveCount(
-		items,
+		items + 1,
 		{
 			timeout: 30_000,
 		},

@@ -5,7 +5,7 @@
 
 <template>
 	<div class="activity-report" data-testid="activity-report-widget">
-		<!-- REQ-WDG-048, board LpWidgetKiezen: the miniature draws the report, not the filter. -->
+		<!-- REQ-WDG-048, board LpChooseWidget: the miniature draws the report, not the filter. -->
 		<form v-if="!preview" class="activity-report__controls" @submit.prevent="load">
 			<NcTextField
 				v-model="user"

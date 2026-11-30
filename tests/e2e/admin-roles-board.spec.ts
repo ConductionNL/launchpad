@@ -2,7 +2,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The Roles and permissions admin tab as board LpBeheerRollen draws it: four
+ * The Roles and permissions admin tab as board LpAdminRoles draws it: four
  * cards in the drawn order, and the 'Allowed widgets per group' card that
  * names the widgets, finds one by search, and stores the change on Save.
  * 'Who may do what' shows the drawn action labels, with every action id
@@ -23,7 +23,7 @@ const PERMS = `${BASE}/index.php/apps/launchpad/api/role-feature-permissions`
 const MATRIX = `${BASE}/index.php/apps/launchpad/api/admin/action-matrix`
 const SEARCH = 'input[data-testid="admin-role-widgets-search"], [data-testid="admin-role-widgets-search"] input'
 
-test.describe('Roles and permissions follows board LpBeheerRollen', () => {
+test.describe('Roles and permissions follows board LpAdminRoles', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto(ADMIN_URL, { waitUntil: 'domcontentloaded' })
 		const tab = adminTab(page, 'roles-permissions')

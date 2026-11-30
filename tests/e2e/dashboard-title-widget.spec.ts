@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The dashboard title is a compulsory widget in the grid (board
- * launchpad/LpTitelWidget): the page's one h1, at its own grid position, with
+ * launchpad/LpTitleWidget): the page's one h1, at its own grid position, with
  * More inside it and nothing above the grid; never added twice or removed; first on a
  * narrow screen; the same box on the kiosk screen as on the page.
  *

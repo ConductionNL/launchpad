@@ -69,7 +69,7 @@ describe('AnnouncementDialog editing', () => {
 	})
 })
 
-describe('AnnouncementDialog in the dialog shell (board LpAankondigingBewerken)', () => {
+describe('AnnouncementDialog in the dialog shell (board LpEditAnnouncement)', () => {
 	const source = readFileSync(join(__dirname, '../AnnouncementDialog.vue'), 'utf8')
 
 	it('is a CnDialog with the Announcements kicker, never a form in the page', () => {

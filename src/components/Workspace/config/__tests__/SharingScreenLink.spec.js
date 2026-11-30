@@ -84,7 +84,7 @@ describe('SharingScreenLink (REQ-KIOSK-006, REQ-KIOSK-007)', () => {
 		expect(wrapper.find('[data-test="sharing-screen-link-create"]').exists()).toBe(false)
 	})
 
-	it('says under the link that it is read only and how often it refreshes (board LpDelen)', async () => {
+	it('says under the link that it is read only and how often it refreshes (board LpShare)', async () => {
 		axios.get.mockResolvedValue({ status: 200, data: link })
 		const wrapper = mountBlock()
 		await flushPromises()

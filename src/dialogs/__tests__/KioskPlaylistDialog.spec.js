@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * KioskPlaylistDialog: the playlist form as board LpKioskAfspeellijst draws
+ * KioskPlaylistDialog: the playlist form as board LpKioskPlaylist draws
  * it keeps to KioskService's limits (dwell 10 to 86400, refresh 30 to
  * 86400), reorders by button, by Alt+arrow and by drop with an announcement,
  * and emits the body the playlist endpoints take (dashboard-kiosk-mode
@@ -202,7 +202,7 @@ describe('KioskPlaylistDialog', () => {
 	})
 
 	// @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
-	it('draws a row as board LpKioskAfspeellijst does: icon buttons with names, seconds as a unit after the field', () => {
+	it('draws a row as board LpKioskPlaylist does: icon buttons with names, seconds as a unit after the field', () => {
 		const wrapper = editFour()
 		const first = rows(wrapper)[0]
 		expect(first.find('[data-testid="kiosk-entry-up"]').attributes('aria-label')).toBe('Move up')

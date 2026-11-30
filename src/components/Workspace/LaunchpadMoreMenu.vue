@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   -
   - LaunchpadMoreMenu: the one More menu of launchpad, the same on every page
-  - (board LpMeer). A 600 px popover with two columns: Dashboards on the
+  - (board LpMore). A 600 px popover with two columns: Dashboards on the
   - left, This dashboard and below it the expandable Settings item on the
   - right; one column under 960 px, in that same order.
   -
@@ -119,7 +119,7 @@
 						</div>
 					</div>
 					<!-- REQ-SHELL-015: New dashboard and More/Less stand below the list, outside its scroll. -->
-					<!-- Boards LpMeer / LpMeerAlle: the foot rows are 38px with a rule above the first; New dashboard in the brand colour. -->
+					<!-- Boards LpMore / LpMoreAll: the foot rows are 38px with a rule above the first; New dashboard in the brand colour. -->
 					<LaunchpadMoreMenuItem
 						v-for="(item, index) in dashboardFoot"
 						:key="item.id"
@@ -143,7 +143,7 @@
 					<span :id="`${domId}-actions`" class="lp-more-menu__title">
 						{{ t('launchpad', 'This dashboard') }}
 					</span>
-					<!-- REQ-SHELL-021 / board LpMeerAlleenLezen: why this dashboard cannot be changed.
+					<!-- REQ-SHELL-021 / board LpMoreReadOnly: why this dashboard cannot be changed.
 					     A note, not a menu item: the arrow keys never stop on it. -->
 					<p
 						v-if="notice"
@@ -560,14 +560,14 @@ export default {
 /* Not scoped: LaunchpadMoreMenuItem draws the items with these classes. */
 
 /* The More button is 40px high, and open it is tinted with a brand border
-   (LpWerkplek, LpVandaag). */
+   (LpWorkspace, LpToday). */
 .lp-more-menu__trigger {
 	--default-clickable-area: 40px;
 	min-height: 40px;
 }
 
 /* On a phone More is a 40px square with its dots; the label stays for
-   screen readers (LpMobiel). */
+   screen readers (LpMobile). */
 @media (max-width: 640px) {
 	.lp-more-menu__trigger.button-vue:not(#lp-more-menu-a) {
 		width: 40px;
@@ -654,10 +654,10 @@ export default {
    from the button items. The two `:not(#…)` raise this rule above it. */
 /* The same theme also gives every button a tinted background, a height and
    padding of its own and no border, so each row read as a selected button
-   and the rules above Delete and Settings were gone (LpMeer). */
+   and the rules above Delete and Settings were gone (LpMore). */
 /* Nextcloud's own button rule adds a 3px margin above and below and its
    15px text to every item, so rows stood 42px apart instead of the 34px
-   (32px row, 2px gap, 14px text) boards LpMeer and LpMeerAlle draw. */
+   (32px row, 2px gap, 14px text) boards LpMore and LpMoreAll draw. */
 .lp-more-menu__item:not(#lp-more-menu-a):not(#lp-more-menu-b) {
 	min-height: 32px !important;
 	margin: 0 !important;
@@ -821,7 +821,7 @@ export default {
 	min-width: 0;
 }
 
-/* LpMeer: the open dashboard's tint runs under its star, so the star sits
+/* LpMore: the open dashboard's tint runs under its star, so the star sits
    inside the tinted row as drawn, not beside it. */
 .lp-more-menu__row--checked {
 	border-radius: var(--border-radius-element, 6px);
@@ -909,7 +909,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* REQ-SHELL-021 / board LpMeerAlleenLezen: the information style. */
+/* REQ-SHELL-021 / board LpMoreReadOnly: the information style. */
 .lp-more-menu__notice {
 	display: flex;
 	gap: 8px;

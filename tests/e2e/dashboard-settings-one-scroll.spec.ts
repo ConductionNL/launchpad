@@ -5,7 +5,7 @@
  * The dashboard settings window scrolls once (REVIEW-LAUNCHPAD 64): the tab
  * strip sits in the dialog's head with the title, only the body scrolls, the
  * icon grid wraps instead of scrolling sideways, and the Details tab's labels
- * and hints follow board LpDashboardInstellingen (every select labelled, one
+ * and hints follow board LpDashboardSettings (every select labelled, one
  * hint size, the Default dashboard switch with its hint under its label).
  *
  * The admin owns a dashboard seeded for the run, removed afterwards.

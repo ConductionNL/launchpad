@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Vitest tests for `TemplateResyncModal.vue`, the rollout window
- * (admin-templates REQ-RESYNC-008, board LpBeheerSjablonen).
+ * (admin-templates REQ-RESYNC-008, board LpAdminTemplates).
  * Covers: the dry run on open for Keep personal changes, the change summary
  * and changed-copies count, the three choices, a fresh dry run per choice,
  * the push button naming the dashboards, and a stale answer being dropped.

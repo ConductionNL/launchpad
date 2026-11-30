@@ -40,7 +40,7 @@
  * The admin page is `/settings/admin/launchpad` (the banner lives in the
  * General tab of AdminSettings.vue). The spec still names
  * `/apps/launchpad/admin/dashboards`, which is a deep-link slug in the SPA, not
- * the admin section. The step counter reads "Set up Launchpad, step n of 5" (board LpInstellen): five steps, Welcome,
+ * the admin section. The step counter reads "Set up Launchpad, step n of 5" (board LpSetup): five steps, Welcome,
  * Groups, Examples, Roles and Done (REQ-WIZ-012). The storage step was retired
  * by decision 131 and the footer step by setup-five-steps-and-admin-tour; the
  * footer is set on the admin tab Organisatiemenu.
@@ -737,7 +737,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await expect(page.locator('[data-test="setup-wizard-banner"]')).toHaveCount(
 			0,
 		)
-		// Board LpBeheerAlgemeen: one re-run button, in the version card.
+		// Board LpAdminGeneral: one re-run button, in the version card.
 		await expect(page.locator('[data-test="setup-wizard-rerun"]')).toHaveCount(0)
 		const rerun = page.locator('[data-testid="admin-version-restart-setup"]')
 		await expect(rerun).toHaveText('Restart setup')

@@ -4,7 +4,7 @@
  * AnnouncementReceiptReport
  *
  * The manager's side of an announcement's receipts (REQ-ANN-009, board
- * LpLeesbevestigingen): per person in the audience whether and when they saw
+ * LpReadReceipts): per person in the audience whether and when they saw
  * and confirmed it and how (check or x), with names and departments, the
  * figures, and the seen and confirmed counts on the Announcements tab's list
  * (REQ-ANN-008). Send reminder is AnnouncementReminder.
@@ -128,7 +128,7 @@ class AnnouncementReceiptReport {
 	 * The seen and confirmed counts of the given announcements, for the
 	 * Announcements tab's list (REQ-ANN-008), and with a manager the number
 	 * of people each one reaches, so the list reads "151 of 164"
-	 * (board LpAankondiging).
+	 * (board LpAnnouncements).
 	 *
 	 * @param string[] $uuids  The announcements.
 	 * @param string   $userId The manager, '' for the counts alone.

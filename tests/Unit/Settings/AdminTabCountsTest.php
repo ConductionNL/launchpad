@@ -137,7 +137,7 @@ class AdminTabCountsTest extends TestCase {
 	}//end testAFailingCountIsLeftOut()
 
 	/**
-	 * The Kiosk pill counts the playlists and leaves the screen links out (LpBeheerKiosk).
+	 * The Kiosk pill counts the playlists and leaves the screen links out (LpAdminKiosk).
 	 *
 	 * @return void
 	 *

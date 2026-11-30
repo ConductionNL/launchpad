@@ -129,7 +129,7 @@ class FirstPaintTemplateTest extends TestCase {
 		$region = '<div class="lp-fp__c" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
-		// REQ-FPS-008, board LpLadenMislukt: one notice under the title, before the grid, with
+		// REQ-FPS-008, board LpLoadingFailed: one notice under the title, before the grid, with
 		// its help line and the Reload link as a button; an alert shown by CSS after 15 s.
 		$this->assertMatchesRegularExpression(
 			pattern: '#<div class="lp-fp__x" role="alert">\s*<div class="lp-fp__xa">\s*<svg class="lp-fp__xi"[^>]*aria-hidden="true">.*?</svg>\s*'

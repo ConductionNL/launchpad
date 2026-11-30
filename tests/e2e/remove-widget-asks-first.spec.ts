@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Removing a widget or a container asks first (board LpWidgetVerwijderen,
+ * Removing a widget or a container asks first (board LpRemoveWidget,
  * REVIEW-LAUNCHPAD 37): the question sits in the dialog shell with the
  * dashboard as kicker, Cancel keeps the widget, Remove takes it off the
  * draft, and a container names the tiles that go with it. Nothing is saved:

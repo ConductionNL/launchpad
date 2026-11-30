@@ -96,7 +96,7 @@ LaunchPad MUST read a user's groups from Nextcloud (`IGroupManager`) at the mome
 
 ### Requirement: Pages install on a phone through Nextcloud's web app manifest (REQ-PLB-006)
 
-LaunchPad pages MUST be installable from the browser's "add to home screen" option through the web app manifest Nextcloud serves, and LaunchPad MUST NOT ship a manifest or service worker of its own. The installed app opens where Nextcloud's default app points; with LaunchPad set as default app, that is the LaunchPad start page. The page layout on a phone follows board LpMobiel.
+LaunchPad pages MUST be installable from the browser's "add to home screen" option through the web app manifest Nextcloud serves, and LaunchPad MUST NOT ship a manifest or service worker of its own. The installed app opens where Nextcloud's default app points; with LaunchPad set as default app, that is the LaunchPad start page. The page layout on a phone follows board LpMobile.
 
 #### Scenario: Add to home screen
 

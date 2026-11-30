@@ -9,7 +9,7 @@
 			{{ t('launchpad', 'Colleagues only see the published version. Everything you change after that goes into a draft until you publish it.') }}
 		</p>
 
-		<!-- A scheduled draft leads the tab (LpPublicatie, scheduled state). -->
+		<!-- A scheduled draft leads the tab (LpPublication, scheduled state). -->
 		<section
 			v-if="state.scheduled && !editingSchedule"
 			class="publication-tab__card publication-tab__card--scheduled"
@@ -259,7 +259,7 @@ export function scheduleRefusal(message) {
 
 /**
  * PublicationTab: the Publication tab of the dashboard settings (board
- * LpPublicatie): the published version, the draft with what changed since,
+ * LpPublication): the published version, the draft with what changed since,
  * and the schedule. The server checks owner or administrator again.
  *
  * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001

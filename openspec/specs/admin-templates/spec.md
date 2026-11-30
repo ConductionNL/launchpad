@@ -1109,7 +1109,7 @@ placement the owner did not touch SHALL follow the template as REQ-RESYNC-003 sa
 
 ### Requirement: REQ-RESYNC-008 The rollout window says what will happen
 
-"Push changes" on a template (board LpBeheerSjablonen) SHALL open a window that names the template, its version and the
+"Push changes" on a template (board LpAdminTemplates) SHALL open a window that names the template, its version and the
 number of copies, and SHALL state from a dry run which widgets the template gained and lost since the copies were last
 synced. It SHALL offer "How to update?" with three choices, each with its consequence: Only add new widgets (nothing
 disappears; personal layout stays; `add_only`), Keep personal changes (the template wins, except what someone moved or

@@ -109,7 +109,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(mountWrapper(files, { editMode: true }).vm.headerActions).toEqual([])
 	})
 
-	it('shows a drag grip in edit mode only (LpBewerken)', () => {
+	it('shows a drag grip in edit mode only (LpEdit)', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'data' }).find('[data-testid="widget-drag-grip"]').exists()).toBe(false)
 		expect(mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).find('[data-testid="widget-drag-grip"]').exists()).toBe(true)
 	})

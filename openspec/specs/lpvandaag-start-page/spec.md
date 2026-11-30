@@ -1,7 +1,7 @@
 # lpvandaag-start-page Specification
 
 ## Purpose
-The employee's start page (board `launchpad/LpVandaag`) in one screen: the rows share the height under the top bar
+The employee's start page (board `launchpad/LpToday`) in one screen: the rows share the height under the top bar
 without the page scrolling, one Meer menu holds the start page's actions, and Vandaag eerst is one row.
 
 ## Requirements
@@ -24,7 +24,7 @@ the grid SHALL be the editable grid as before.
 ### Requirement: One Meer menu holds the start page's actions
 
 The start page SHALL show one control in its header: the menu "Meer", the same menu as on every other page
-(runtime-shell REQ-SHELL-013, board LpMeer). There SHALL be no "Startpagina aanpassen" button, no Bewerken button and
+(runtime-shell REQ-SHELL-013, board LpMore). There SHALL be no "Startpagina aanpassen" button, no Bewerken button and
 no other control for the dashboard's actions. Meer SHALL hold, left, Dashboards (every dashboard the person sees, the
 open one checked, the markers standaard, gedeeld and groep, and "Alle dashboards"), and right, Dit dashboard
 (Bewerken, Widget toevoegen, Delen, Link naar dit dashboard kopiëren, Kopie maken als nieuw dashboard, Als standaard

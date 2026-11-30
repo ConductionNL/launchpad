@@ -8,7 +8,7 @@
  * Asserts:
  *   - REQ-GRID-007: the grid's `opts.column` follows the breakpoint table
  *     (1400 → 12, 1100 → 8, 768 → 4). Below the smallest entry a phone keeps
- *     four columns (board LpMobiel), so 360 px and 320 px read 4, not 1.
+ *     four columns (board LpMobile), so 360 px and 320 px read 4, not 1.
  *   - REQ-GRID-007: on a 390 px phone a heading over six one-cell app tiles,
  *     with a clock beside it, is laid out in reading order: the heading on a
  *     full row, the tiles four to a row under it, the clock on a full row
@@ -83,7 +83,7 @@ test.describe('responsive grid breakpoints', () => {
 		page,
 	}) => {
 		// 320 px is below the 768 entry: the smallest entry's column count
-		// applies, and a phone does not collapse to one column (board LpMobiel).
+		// applies, and a phone does not collapse to one column (board LpMobile).
 		await page.setViewportSize({ width: 320, height: 900 })
 		expect(await readColumns(page)).toBe(4)
 		await page.setViewportSize({ width: 360, height: 900 })

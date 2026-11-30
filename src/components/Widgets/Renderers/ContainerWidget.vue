@@ -431,7 +431,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-3
 		 */
 		cellStyle(child) {
-			// Decision 27 Nov (LpVandaag 'Mijn apps', option b): a tile takes one
+			// Decision 27 Nov (LpToday 'Mijn apps', option b): a tile takes one
 			// square cell of the auto-fill columns and is sized by it.
 			if (this.isTileChild(child)) {
 				return {}
@@ -693,7 +693,7 @@ export default {
 </script>
 
 <style scoped>
-/* Decision 27 Nov (LpVandaag 'Mijn apps', option b): the tiles fill the
+/* Decision 27 Nov (LpToday 'Mijn apps', option b): the tiles fill the
    well's width in auto-fill columns of square cells, as the board draws six
    ~140 px squares 16 px apart across a half-width well. */
 .launchpad-container-flow {

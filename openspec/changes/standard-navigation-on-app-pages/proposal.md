@@ -59,9 +59,9 @@ which already shows Nextcloud's settings navigation (admin-settings REQ-ADM-036)
   redraw with the standard app navigation and without More (follow-up for the design agent). Until then this change,
   as Ruben's later decision, wins over the board for those two points; the rest of LpStore stays canon.
 - No board draws Reports (`/reports`, `/reports/dashboards`), Flows (`/flows`, `/flows/:id`) or Features & roadmap
-  (`/features-roadmap`). Missing boards, listed as follow-ups: LpRapporten, LpFlows, LpFlow, LpFunctiesRoadmap (names
+  (`/features-roadmap`). Missing boards, listed as follow-ups: LpReports, LpFlows, LpFlow, LpFunctiesRoadmap (names
   proposed in the boards' Dutch naming).
-- LpMeer, LpMeerAlle, LpMeerAlleenLezen, LpWerkplek and LpVandaag draw More on the dashboard canvas and stay canon.
+- LpMore, LpMoreAll, LpMoreReadOnly, LpWorkspace and LpToday draw More on the dashboard canvas and stay canon.
 
 ## Impact
 

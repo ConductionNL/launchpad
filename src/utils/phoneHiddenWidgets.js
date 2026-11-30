@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Widgets that do not work on a phone (board LpMobiel). A widget type whose
+ * Widgets that do not work on a phone (board LpMobile). A widget type whose
  * registry entry says `mobileReady: false` is hidden on a phone, and the
  * workspace notice names the hidden widgets: three by title, the rest
  * counted. There is no forced desktop layout on a phone.

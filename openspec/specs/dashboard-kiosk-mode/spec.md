@@ -13,7 +13,7 @@ Turns LaunchPad dashboards into unattended signage by rendering them chrome-less
 
 A chrome-less render of a dashboard, whether through the `kiosk=1` query flag on the authenticated single-dashboard
 route or on the public-share render route, or through a screen link or playlist (REQ-KIOSK-003), MUST be the dashboard
-page itself (boards `launchpad/LpVandaag`, `launchpad/LpWerkplek`), with two differences only (Ruben, 29 Nov 2026,
+page itself (boards `launchpad/LpToday`, `launchpad/LpWorkspace`), with two differences only (Ruben, 29 Nov 2026,
 board `launchpad/LpKiosk`):
 
 1. The Nextcloud top bar (`#header`) and app navigation MUST NOT be rendered.
@@ -276,7 +276,7 @@ trace), and a watchdog restarts a stalled rotation.
 ### Requirement: An administrator manages kiosk playlists (REQ-KIOSKUI-001)
 
 The Kiosk tab of the administration MUST list playlists and create, edit and revoke them in the dialog
-`LpKioskAfspeellijst` (review 29 Nov 2026, items 55 to 57), in the one dialog shell: kicker "Kiosk", title "Edit
+`LpKioskPlaylist` (review 29 Nov 2026, items 55 to 57), in the one dialog shell: kicker "Kiosk", title "Edit
 playlist" (nl "Afspeellijst bewerken") or "New playlist" (nl "Nieuwe afspeellijst"), close in line, footer Cancel and
 Save (Create for a new one). The dialog MUST show:
 
@@ -389,7 +389,7 @@ stay as the indicator and keep `aria-hidden`; the polite announcement on a chang
 
 ### Requirement: REQ-KIOSK-006 Show one dashboard on a screen from its Sharing tab
 
-The Sharing tab of the dashboard settings (boards LpDashboardInstellingen, LpDelen) SHALL have a block "Show on a
+The Sharing tab of the dashboard settings (boards LpDashboardSettings, LpShare) SHALL have a block "Show on a
 screen" ("Op een scherm tonen") for whoever may share the dashboard (dashboard-sharing REQ-SHARE-001, REQ-SHARE-014,
 REQ-SHARE-015). Without a screen link the block SHALL offer "Create screen link"; with one it SHALL show the link
 (`/apps/launchpad/kiosk/{token}`) with Copy and Revoke. Revoke SHALL ask for confirmation first.
@@ -495,7 +495,7 @@ made on the Kiosk tab (REQ-KIOSKUI-001), and it is separate from "Allow public l
 
 ### Requirement: REQ-KIOSK-008 The administrator sees every screen link
 
-The Kiosk tab (board `LpBeheerKiosk`) SHALL be three cards in the admin pattern (REQ-ADM-037): "Screen display" with the
+The Kiosk tab (board `LpAdminKiosk`) SHALL be three cards in the admin pattern (REQ-ADM-037): "Screen display" with the
 switch of REQ-KIOSK-007 and its Save; "Playlists", a table with Name, Dashboards (the entries' titles joined by " · "),
 Transition, Refresh ("Every 5 min"), Link with Copy, and the actions Edit and Revoke, ending in the primary button
 "New playlist"; and "Screen links", a table of every active screen link with Dashboard, Made by, Since, Link with Copy

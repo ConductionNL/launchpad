@@ -223,7 +223,7 @@ describe('RolePermissionsSection', () => {
 		expect(store.current.deletePermission).not.toHaveBeenCalled()
 	})
 
-	it('shows the chosen group with its allowed and not-allowed widgets by name (board LpBeheerRollen)', async () => {
+	it('shows the chosen group with its allowed and not-allowed widgets by name (board LpAdminRoles)', async () => {
 		const wrapper = await mountSection()
 
 		expect(wrapper.find('.select-stub').text()).toBe('Editors (editors)')

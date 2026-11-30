@@ -67,7 +67,7 @@ The service SHALL resolve an action in this order. An administrator always passe
 
 ### Requirement: The administrator edits the matrix in one grid (REQ-ACT-003)
 
-The Roles and permissions tab of the LaunchPad admin settings MUST show the "Who may do what" card of board LpBeheerRollen: one row per drawn action label and one column per group: first `admin`, then "All logged-in users" for `@all`, then every Nextcloud group. The drawn labels, in order, group these action ids (decision 29 Nov 2026, board is canon):
+The Roles and permissions tab of the LaunchPad admin settings MUST show the "Who may do what" card of board LpAdminRoles: one row per drawn action label and one column per group: first `admin`, then "All logged-in users" for `@all`, then every Nextcloud group. The drawn labels, in order, group these action ids (decision 29 Nov 2026, board is canon):
 
 | Label | Action ids |
 |---|---|

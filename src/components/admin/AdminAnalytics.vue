@@ -4,14 +4,14 @@
 -->
 
 <template>
-	<!-- Board LpBeheerAnalyse: views per dashboard and tile clicks are two
+	<!-- Board LpAdminAnalytics: views per dashboard and tile clicks are two
 	     cards of the board look (CnSettingsSection), as on the other tabs. -->
 	<div class="launchpad-analytics">
 		<CnSettingsSection
 			:name="t('launchpad', 'Views per dashboard')"
 			:description="t('launchpad', 'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.')"
 			data-testid="admin-analytics-views">
-			<!-- Board LpBeheerAnalyse: the period is a group of radios. -->
+			<!-- Board LpAdminAnalytics: the period is a group of radios. -->
 			<fieldset class="launchpad-analytics__field" data-testid="analytics-period">
 				<legend class="launchpad-analytics__label">
 					{{ t('launchpad', 'Period') }}
@@ -66,7 +66,7 @@
 					</div>
 				</div>
 
-				<!-- Top dashboards table (board LpBeheerAnalyse draws it without a subheading) -->
+				<!-- Top dashboards table (board LpAdminAnalytics draws it without a subheading) -->
 				<table v-if="topDashboards.length" class="launchpad-analytics__table">
 					<thead>
 						<tr>
@@ -157,7 +157,7 @@ export default {
 
 	computed: {
 		/**
-		 * The period radios of board LpBeheerAnalyse.
+		 * The period radios of board LpAdminAnalytics.
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md

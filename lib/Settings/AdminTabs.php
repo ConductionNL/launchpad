@@ -4,7 +4,7 @@
  * AdminTabs
  *
  * The tabs of Launchpad's admin settings page at `/settings/admin/launchpad`
- * (REQ-ADM-032), in the order the LpBeheer boards draw them, the former tabs
+ * (REQ-ADM-032), in the order the LpAdmin boards draw them, the former tabs
  * that are now a section of a drawn tab, and the one tab a delegated
  * announcements manager holds (REQ-ADM-034). `src/utils/adminPage.js` knows
  * the same lists.

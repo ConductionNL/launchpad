@@ -241,7 +241,7 @@ export async function checkSource(source, ctx) {
 }
 
 /**
- * One card per record instead of one per source (LpVandaag "Vandaag eerst":
+ * One card per record instead of one per source (LpToday "Vandaag eerst":
  * "Parkeervergunningen binnenstad … Zaak openen"): each record a source
  * counted becomes its own item, named by the record, with the source's title
  * as its reason and a link to the record. A source whose answer listed no

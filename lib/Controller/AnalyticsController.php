@@ -13,7 +13,7 @@
  *     top-5.
  *   - `GET /api/admin/analytics/export` — CSV export download.
  *   - `GET|PUT /api/admin/analytics/retention` — the retention window
- *     in days (REQ-ANLT-009, the Retention card of board LpBeheerAnalyse).
+ *     in days (REQ-ANLT-009, the Retention card of board LpAdminAnalytics).
  *
  * Every endpoint applies a runtime admin guard via
  * {@see \OCP\IGroupManager::isAdmin()} — the framework attribute is

@@ -39,7 +39,7 @@ import { phoneHiddenSentence } from '../../utils/phoneHiddenWidgets.js'
 /**
  * PhoneHiddenNotice: on a phone, says how many widgets are hidden and names
  * them (three, then "and N more"), with "Which?" explaining why. It offers
- * no desktop layout (board LpMobiel).
+ * no desktop layout (board LpMobile).
  *
  * @spec openspec/changes/archive/2026-11-24-phone-hidden-widgets-named/specs/launchpad-mobile-remote-access/spec.md#requirement-the-phone-notice-names-the-hidden-widgets-req-mra-007
  */

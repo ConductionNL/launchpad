@@ -99,7 +99,7 @@ class DashboardService {
 	public const SEED_SET_STARTERS = 'starters';
 
 	/**
-	 * Seed set: the organisation's start page, board LpVandaag ({@see StartPageWidgetSeeds}).
+	 * Seed set: the organisation's start page, board LpToday ({@see StartPageWidgetSeeds}).
 	 *
 	 * @var string
 	 */
@@ -3525,7 +3525,7 @@ class DashboardService {
 	 * (`GET /api/dashboard`, the page's first load) does not mint a "My
 	 * Dashboard" behind their back. The shell then shows the first-visit
 	 * page, where they choose to start with the starter widgets or empty
-	 * (REQ-SHELL-005, board LpEersteKeer). Before, with personal dashboards
+	 * (REQ-SHELL-005, board LpFirstTime). Before, with personal dashboards
 	 * allowed, the read always provisioned one, so that choice never showed
 	 * (demo seed: `nieuw` opened on "My Dashboard", 26 Nov 2026).
 	 *
@@ -3732,7 +3732,7 @@ class DashboardService {
 	}//end ensureDefaultDashboard()
 
 	/**
-	 * Create the organisation's start page: board LpVandaag, the `default`
+	 * Create the organisation's start page: board LpToday, the `default`
 	 * group's default dashboard, published, seeded with
 	 * {@see StartPageWidgetSeeds} and named in the instance language.
 	 *

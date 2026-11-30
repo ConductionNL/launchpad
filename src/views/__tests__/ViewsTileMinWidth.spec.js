@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A tile is a widget of one cell (LpWerkplek): the grid gets a one-column
+ * A tile is a widget of one cell (LpWorkspace): the grid gets a one-column
  * minimum for every tile placement, so it does not widen a tile to the
  * grid's two-column minimum and push its neighbours out of place.
  */
@@ -35,7 +35,7 @@ describe('Views: one-cell tiles', () => {
 		expect(withTypeMinHeight({ id: 2, widgetId: 'calendar' }).minWidth).toBeUndefined()
 	})
 
-	it('gives a tile a one-row minimum, so a one-cell tile stays one cell (LpMobiel)', () => {
+	it('gives a tile a one-row minimum, so a one-cell tile stays one cell (LpMobile)', () => {
 		expect(withTypeMinHeight({ id: 5, widgetId: 'app-tile' }).minHeight).toBe(1)
 		expect(withTypeMinHeight({ id: 6, widgetId: 'tile' }).minHeight).toBe(1)
 		expect(withTypeMinHeight({ id: 7, widgetId: 'calendar' }).minHeight).toBeUndefined()

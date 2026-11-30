@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Where the workspace's top-right controls (the More menu, board LpMeer)
+ * Where the workspace's top-right controls (the More menu, board LpMore)
  * render.
  *
  * Without a greeting row they float at the top right. When the dashboard
@@ -27,7 +27,7 @@ const GROUND_HEADER_SELECTOR = '.cn-header-widget--ground'
 /**
  * Find (or create) the element that holds the controls: the title widget's
  * own slot at its top right when the dashboard has one (board
- * LpTitelWidget), else an element inside the greeting row. While editing
+ * LpTitleWidget), else an element inside the greeting row. While editing
  * (the title or row is then a draggable grid item), or without either, the
  * controls go into the page title row when the page has one, and float
  * otherwise (null).

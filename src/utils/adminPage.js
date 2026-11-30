@@ -20,7 +20,7 @@ export const DEFAULT_ADMIN_TAB = 'general'
 export const ANNOUNCEMENTS_TAB = 'announcements'
 
 /**
- * The tabs, in the boards' order (LpBeheer*): General, Announcements,
+ * The tabs, in the boards' order (LpAdmin*): General, Announcements,
  * Templates, Roles and rights, Sharing, Security, Kiosk, Versions and
  * analytics, Controls, Demo data, Group dashboards, Detail fields, Profile
  * fields.

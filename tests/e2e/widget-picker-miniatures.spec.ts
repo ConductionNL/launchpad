@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Playwright e2e for add-widget-dialog-with-miniatures (board LpWidgetKiezen):
+ * Playwright e2e for add-widget-dialog-with-miniatures (board LpChooseWidget):
  * Add widget is 1120 px wide, every visible card shows a miniature of its
  * widget, no miniature sends a request, Tiles and links lists the tile
  * widgets, Layout holds Container, and the edit bar has no Add tiles button.

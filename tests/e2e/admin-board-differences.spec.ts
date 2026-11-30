@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin tabs as boards LpBeheerDelen, LpBeheerOnderhoud,
- * LpBeheerBeveiliging and LpBeheerAnalyse draw them (REVIEW-LAUNCHPAD 73):
+ * The admin tabs as boards LpAdminSharing, LpAdminMaintenance,
+ * LpAdminSecurity and LpAdminAnalytics draw them (REVIEW-LAUNCHPAD 73):
  * the dashboard each group gets, the Health card's figures, the import drop
  * zones, add forms with two fields side by side, the App catalogue as a table
  * and the analytics period as radios. Read-only: it changes no settings.

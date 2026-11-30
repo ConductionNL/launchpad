@@ -122,7 +122,7 @@ class FirstPaintShellTest extends TestCase {
 	}//end testTheTitleWidget()
 
 	/**
-	 * A header placement on the ground is the greeting row (LpVandaag).
+	 * A header placement on the ground is the greeting row (LpToday).
 	 *
 	 * @return void
 	 */
@@ -145,7 +145,7 @@ class FirstPaintShellTest extends TestCase {
 
 	/**
 	 * A section heading prints its own words: the title and the line under it
-	 * come from its content, since its card title is switched off (LpVandaag).
+	 * come from its content, since its card title is switched off (LpToday).
 	 *
 	 * @return void
 	 *
@@ -206,7 +206,7 @@ class FirstPaintShellTest extends TestCase {
 	/**
 	 * A widget that draws its own heading from its content with the card
 	 * title off (attention: `title`, stat: `label`) has that heading as its
-	 * frame title, as board LpLaden draws it; another type does not, and a
+	 * frame title, as board LpLoading draws it; another type does not, and a
 	 * card title that is on wins.
 	 *
 	 * @return void

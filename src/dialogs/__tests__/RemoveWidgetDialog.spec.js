@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The question before a widget, a tile or a container leaves the dashboard
- * (board LpWidgetVerwijderen): the text says what goes with it, Remove
+ * (board LpRemoveWidget): the text says what goes with it, Remove
  * answers true, Cancel and closing answer false.
  *
  * @spec openspec/specs/dashboards/spec.md

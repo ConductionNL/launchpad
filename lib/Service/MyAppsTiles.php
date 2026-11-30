@@ -3,7 +3,7 @@
 /**
  * MyAppsTiles
  *
- * "My apps" as board LpVandaag draws it: one row of square App or link tiles,
+ * "My apps" as board LpToday draws it: one row of square App or link tiles,
  * each its own widget, never a well. Builds the tile seeds for the start page
  * and the starter set, and unpacks a seeded "My apps" well into those tiles at
  * the well's place, the widgets a person added to it included.

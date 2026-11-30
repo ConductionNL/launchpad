@@ -6,7 +6,7 @@
 <template>
 	<!--
 		A section of the user settings dialog, "Usage figures" in board
-		LpPersoonlijk. It renders from the start, so it keeps its place
+		LpPersonal. It renders from the start, so it keeps its place
 		second in the side list (REQ-PSET-001), and is left out once the
 		server says an administrator has turned analytics off for everyone:
 		there is nothing to opt out of then (REQ-ANLT-UI-001).
@@ -129,7 +129,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The switch's state, small under its label (LpPersoonlijk). */
+/* The switch's state, small under its label (LpPersonal). */
 .analytics-opt-out__hint {
 	margin: -8px 0 0 !important;
 	padding-inline-start: 44px;

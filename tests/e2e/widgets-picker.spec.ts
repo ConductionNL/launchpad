@@ -11,7 +11,7 @@
  *    (src/modals/WidgetPickerModal.vue);
  *  - a Launchpad type picked there opens CnAddWidgetModal, the
  *    registry-driven "Set up widget: <type>" window, with no type select
- *    (src/views/Views.vue, board LpWidgetInstellen);
+ *    (src/views/Views.vue, board LpConfigureWidget);
  *  - a placement's edit cog opens the content editor for a registry type and
  *    the style editor (CnWidgetStyleEditorModal) for a Nextcloud widget
  *    (Views.vue handleContextMenuEdit).
@@ -232,7 +232,7 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		const dialog = await openCustomModal(page, 'image')
 
 		// The type is chosen in the picker; the window names it instead of
-		// offering a select (REQ-WDG-010, board LpWidgetInstellen).
+		// offering a select (REQ-WDG-010, board LpConfigureWidget).
 		await expect(dialog).toHaveAccessibleName('Set up widget: Image')
 		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText('Set up widget: Image')
 		await expect(dialog.getByTestId('cn-dialog-eyebrow')).toHaveText(dashboard!.name)

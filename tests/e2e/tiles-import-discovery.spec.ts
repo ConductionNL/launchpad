@@ -174,7 +174,7 @@ test('on a view-only dashboard there is no way to "Import bookmarks"; with full 
 			// and the tile form's Import bookmarks.
 			await switchToDashboard(page, `E2E Organisatie ${STAMP}`)
 			await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
-			// REQ-SHELL-021 (board LpMeerAlleenLezen): a read-only dashboard
+			// REQ-SHELL-021 (board LpMoreReadOnly): a read-only dashboard
 			// keeps Copy link, Duplicate and Download, and no Set as default.
 			await expect(page.locator('[data-testid="launchpad-more-menu-item-copy-link"]')).toBeVisible()
 			await expect(page.locator('[data-testid="launchpad-more-menu-item-edit"]')).toHaveCount(0)
@@ -342,7 +342,7 @@ async function appMenu(api: APIRequestContext): Promise<NavApp[]> {
 /**
  * Open the add flow (More menu, "Add widget"), choose the App or link tile and
  * then "An app": the "Choose the app" list that replaced the picker's App
- * tiles section (app-link-tile-widget REQ-APPTILE-004, board LpTegelToevoegen).
+ * tiles section (app-link-tile-widget REQ-APPTILE-004, board LpAddTile).
  *
  * @param page The page.
  * @return The "Choose the app" list.

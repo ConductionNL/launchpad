@@ -103,7 +103,7 @@ const DEFAULT_CONTENT = Object.freeze({
 
 /**
  * CalendarWidgetForm — the content part of a Calendar widget as board
- * LpWidgetInstellen draws it (REQ-CAL-020): the reader's calendars to choose
+ * LpConfigureWidget draws it (REQ-CAL-020): the reader's calendars to choose
  * from, external calendars by ICS address, and the period 7 days or Month.
  * Stores the content the Calendar renderer already reads (`internalCalendars`,
  * `externalIcsUrls`, `viewMode`, `daysAhead`, `colorByCalendar`).

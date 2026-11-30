@@ -28,7 +28,7 @@ const DRAWN_ELSEWHERE = ['ai-assistant']
 
 /**
  * What a miniature that draws a loaded state shows from its sample data
- * (board LpWidgetKiezen: the miniature looks like the widget in use).
+ * (board LpChooseWidget: the miniature looks like the widget in use).
  */
 const SAMPLE_TEXT = {
 	'activity-report': 'file changed',

@@ -212,7 +212,7 @@ test('a reader presses the check in the widget, and the manager sees 1 seen and 
 
 	const counts = await femke!.api.get(`${API}/announcements/receipt-counts`, { params: { 'uuids[]': uuid } })
 	expect(counts.status(), await counts.text()).toBe(200)
-	// A manager also gets how many people it reaches (board LpAankondiging).
+	// A manager also gets how many people it reaches (board LpAnnouncements).
 	expect((await counts.json()).counts[uuid]).toEqual({ seen: expect.any(Number), confirmed: expect.any(Number), audience: expect.any(Number) })
 })
 
@@ -303,7 +303,7 @@ test('a widget that asks for confirmation is listed on the tab, and the dashboar
 	}
 })
 
-// Board LpAankondiging: a row offers Edit and Seen and confirmed only; End now
+// Board LpAnnouncements: a row offers Edit and Seen and confirmed only; End now
 // and Delete live in the announcement's form (REQ-ANN-006, REQ-ANN-008).
 // @e2e announcements::end-now-and-delete-from-the-form
 // @e2e announcements::edit-opens-the-dialog-over-the-list
@@ -323,7 +323,7 @@ test('the list shows Active by default, and End now and Delete work from the ann
 		// End now from the form: the announcement leaves the Active list and is under Ended.
 		await row.getByTestId('announcement-edit').click()
 		const editor = page.locator('[data-test="announcement-editor"]')
-		// The form opens in the dialog shell over the list, which stays (board LpAankondigingBewerken).
+		// The form opens in the dialog shell over the list, which stays (board LpEditAnnouncement).
 		await expect(page.getByRole('dialog').filter({ hasText: 'Edit announcement' })).toBeVisible()
 		await expect(row).toBeVisible()
 		await expect(page).toHaveURL(new RegExp(`#announcements/${uuid}$`))

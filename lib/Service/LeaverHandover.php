@@ -3,7 +3,7 @@
 /**
  * LaunchPad Leaver Handover.
  *
- * Where a leaver's dashboards go (REQ-SHARE-016, board LpBeheerOnderhoud):
+ * Where a leaver's dashboards go (REQ-SHARE-016, board LpAdminMaintenance):
  * their manager, otherwise a person the administrator names. Without the
  * setting REQ-SHARE-012 applies unchanged.
  *

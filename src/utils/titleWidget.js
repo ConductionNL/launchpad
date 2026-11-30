@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The dashboard's title widget (board LpTitelWidget): the dashboard's name as
+ * The dashboard's title widget (board LpTitleWidget): the dashboard's name as
  * the page's h1 with one subline under it, placed in the grid like any widget.
  * Pure helpers shared by the widget, the page and the narrow layout.
  */

@@ -83,7 +83,7 @@ Step 2 MUST embed the existing `group-priority-order` admin UI component, allowi
 
 ### Requirement: REQ-WIZ-005 Step 3 — Sample dashboards
 
-Step 3 MUST follow board `launchpad/LpInstellen`: one intro line and one compact sample card per wizard sample (REQ-DEMO-012), each with a Load button or, once installed, a "Loaded" pill. The step MUST NOT embed the Demo data tab's showcase component and MUST NOT show checkboxes; the Demo data tab keeps the full showcase UI.
+Step 3 MUST follow board `launchpad/LpSetup`: one intro line and one compact sample card per wizard sample (REQ-DEMO-012), each with a Load button or, once installed, a "Loaded" pill. The step MUST NOT embed the Demo data tab's showcase component and MUST NOT show checkboxes; the Demo data tab keeps the full showcase UI.
 
 #### Scenario: The card shows what the board draws
 - GIVEN the wizard is on step 3
@@ -318,7 +318,7 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 
 #### Scenario: Admin can run wizard again after completion
 - GIVEN a LaunchPad instance with `launchpad.setup_wizard_complete = true`
-- WHEN an NC admin opens `/settings/admin/launchpad` and clicks "Restart setup" in the version card (board LpBeheerAlgemeen)
+- WHEN an NC admin opens `/settings/admin/launchpad` and clicks "Restart setup" in the version card (board LpAdminGeneral)
 - THEN the wizard modal MUST open
 - AND all step values MUST reflect current settings (group order, demo data, etc.)
 - AND the admin can make changes
@@ -346,12 +346,12 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 - GIVEN the instance has `launchpad.setup_wizard_complete = true`
 - WHEN an NC admin calls `GET /api/admin/setup-wizard/state`
 - THEN the response MUST indicate `complete: true`
-- AND the admin UI MUST offer the version card's "Restart setup" button (not a "Run setup wizard" banner), and no second re-run button above the card (board LpBeheerAlgemeen)
+- AND the admin UI MUST offer the version card's "Restart setup" button (not a "Run setup wizard" banner), and no second re-run button above the card (board LpAdminGeneral)
 - NOTE: The UI signals that re-running is available and safe
 
 ### Requirement: REQ-WIZ-012 Multi-Step Wizard Flow with 5 Steps
 
-The wizard MUST guide the admin through a linear, skippable sequence of 5 steps, as board LpInstellen draws them:
+The wizard MUST guide the admin through a linear, skippable sequence of 5 steps, as board LpSetup draws them:
 Welcome ("Welkom"), Groups ("Groepen", the group priority order), Examples ("Voorbeelden", the demo dashboards), Roles
 ("Rollen", the admin roles) and Done ("Klaar"). Each step has Skip / Back / Next buttons. Only the "Finish" button on
 Step 5 marks the wizard complete. The wizard MUST NOT ask for storage or for the footer.

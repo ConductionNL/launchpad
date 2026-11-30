@@ -5,7 +5,7 @@
 
 <template>
 	<div class="sharing-tab" data-test="sharing-tab">
-		<!-- Board LpBeheerDelen: every block is a card of the board look
+		<!-- Board LpAdminSharing: every block is a card of the board look
 		     (CnSettingsSection with its title and hint), as on the other tabs;
 		     no bare h3 blocks with spacers between them (REVIEW-LAUNCHPAD 53). -->
 		<DashboardSharingPolicy :groups="groups" />

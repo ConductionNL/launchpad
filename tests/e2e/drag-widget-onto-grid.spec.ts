@@ -4,7 +4,7 @@
  *
  * Drag a widget from Add widget onto the grid, and place one without a mouse
  * (change drag-widget-onto-grid, REQ-WDG-051, REQ-WDG-052; board
- * LpWidgetSlepen, design-system#1227).
+ * LpDragWidget, design-system#1227).
  *
  * The admin edits a fresh dashboard of their own. The card is the Recent
  * activity widget, which every Nextcloud ships. Every drop and choice goes

@@ -287,7 +287,7 @@ to it.
 ### Requirement: The read confirmations dialog (REQ-ACK-010)
 
 The read confirmations of a widget SHALL open on the Announcements tab of Launchpad's admin page, in the layout of Seen
-and confirmed (board LpLeesbevestigingen), titled "Read confirmations: <title>" under "Widget · <dashboard>": the
+and confirmed (board LpReadReceipts), titled "Read confirmations: <title>" under "Widget · <dashboard>": the
 confirmed count over the audience with the number still to go and the deadline, a bar, the filters Everyone, Confirmed
 and Not confirmed yet, a table of Employee (initials and name), Department and Status, a line that says how many are
 shown and that Download gives the full list with the date and time of each confirmation, and Download.
@@ -309,4 +309,4 @@ right, and a 17px title. It SHALL keep this frame after the reader confirmed and
 - **WHEN** he opens Vandaag
 - **THEN** the card has a bar in the primary colour on its left edge and a 17px title
 
-@e2e exclude A frame of the board look; pinned by src/components/__tests__/WidgetWrapper.announcement.spec.js and measured with compdiff on LpVandaag / LpIntranet.
+@e2e exclude A frame of the board look; pinned by src/components/__tests__/WidgetWrapper.announcement.spec.js and measured with compdiff on LpToday / LpIntranet.

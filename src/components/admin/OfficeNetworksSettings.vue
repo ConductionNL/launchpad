@@ -45,7 +45,7 @@ import { logger } from '../../utils/logger.js'
 
 /**
  * OfficeNetworksSettings — the Office networks card of the Security tab
- * (board LpBeheerBeveiliging): the ranges one per line, stored on the
+ * (board LpAdminSecurity): the ranges one per line, stored on the
  * card's Save, and whether the administrator's own address is inside.
  *
  * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-security-tab-clusters-what-reaches-outside-req-adm-039

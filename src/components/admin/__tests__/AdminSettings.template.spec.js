@@ -139,8 +139,8 @@ describe('AdminSettings tab slots', () => {
 		}
 	})
 
-	it('draws the LpBeheer version card and single column of cards', async () => {
-		// @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md (live check against LpBeheer)
+	it('draws the LpAdmin version card and single column of cards', async () => {
+		// @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md (live check against LpAdmin)
 		const wrapper = await mountPage({ version: '1.2.3' })
 		const attrs = wrapper.findComponent({ name: 'CnAdminSettingsShell' }).vm.$attrs
 		const card = wrapper.findComponent({ name: 'CnVersionInfoCard' })
@@ -220,7 +220,7 @@ describe('AdminSettings setup wizard banner', () => {
 describe('AdminSettings General controls', () => {
 	const savedPayload = () => api.updateAdminSettings.mock.calls.at(-1)[0]
 
-	it('keeps a picked value until Save, then stores the card (board LpBeheerAlgemeen)', async () => {
+	it('keeps a picked value until Save, then stores the card (board LpAdminGeneral)', async () => {
 		const wrapper = await mountPage()
 		const [permission, columns] = wrapper.findAllComponents({ name: 'NcSelect' })
 

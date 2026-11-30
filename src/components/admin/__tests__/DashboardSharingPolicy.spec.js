@@ -4,7 +4,7 @@
  *
  * Vitest tests for `DashboardSharingPolicy.vue`: "Sharing allowed for"
  * Everyone, Only these groups or Nobody, and the public-link switch
- * (dashboard-sharing REQ-SHARE-015, board LpBeheerDelen).
+ * (dashboard-sharing REQ-SHARE-015, board LpAdminSharing).
  *
  * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
  */

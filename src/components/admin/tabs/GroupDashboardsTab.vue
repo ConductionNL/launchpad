@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpBeheerGroepsdashboards (REQ-ADM-037): one card with a group
+	<!-- Board LpAdminGroupDashboards (REQ-ADM-037): one card with a group
 	     filter and a table of groups, their group dashboards and actions. -->
 	<CnSettingsSection
 		:name="t('launchpad', 'Group dashboards')"

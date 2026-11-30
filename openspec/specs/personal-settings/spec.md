@@ -16,7 +16,7 @@ Launchpad's own settings dialog: everything a person sets for themselves, in one
 
 "Persoonlijke instellingen" in the Instellingen group of Meer (runtime-shell REQ-SHELL-013) SHALL open launchpad's
 settings dialog over the current page. The dialog SHALL list its sections in a side list, in the order of board
-LpPersoonlijk: Samenvatting per e-mail, Gebruikscijfers, Verborgen widgets, Mijn profiel, Inloggegevens; sections the
+LpPersonal: Samenvatting per e-mail, Gebruikscijfers, Verborgen widgets, Mijn profiel, Inloggegevens; sections the
 library adds (notifications, walkthrough, integrations) SHALL follow. A section whose feature is off SHALL be left
 out: Gebruikscijfers when an administrator turned analytics off, Mijn profiel when no profile field is filled by the
 person. Changes SHALL be saved at once ("Wijzigingen worden meteen bewaard"). Launchpad SHALL NOT register a section

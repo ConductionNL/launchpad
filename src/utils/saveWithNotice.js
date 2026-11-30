@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * One save flow for the admin cards with a Save button (LpBeheer* boards):
+ * One save flow for the admin cards with a Save button (LpAdmin* boards):
  * run the save, say 'Settings saved' or 'The settings could not be saved',
  * and log a failure.
  */

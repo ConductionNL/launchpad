@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Vitest unit tests for `AnalyticsRetentionSettings.vue`, the Retention card
- * of board LpBeheerAnalyse (REQ-ANLT-009).
+ * of board LpAdminAnalytics (REQ-ANLT-009).
  */
 
 import { showError, showSuccess } from '@nextcloud/dialogs'

@@ -5,7 +5,7 @@
 
 <template>
 	<div class="search-widget">
-		<!-- An internet search as LpWerkplek draws it: a field, the engine,
+		<!-- An internet search as LpWorkspace draws it: a field, the engine,
 		     a Search button, and a line that the results open in a new tab. -->
 		<form
 			v-if="webLayout"

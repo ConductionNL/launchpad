@@ -8,7 +8,7 @@ A Tabs widget holds widgets on named tabs inside one dashboard cell, as the well
 ### Requirement: The Tabs widget is in the catalogue (REQ-TABS-001)
 
 The widget registry SHALL include a `tabs` widget type named "Tabs" (nl "Tabbladen"), in the kind Layout of Add widget
-(board LpWidgetKiezen), whose `defaultContent` is two tabs titled "Tab 1" and "Tab 2" without widgets. Like the well,
+(board LpChooseWidget), whose `defaultContent` is two tabs titled "Tab 1" and "Tab 2" without widgets. Like the well,
 it groups other widgets; tiles are grouped with it or with a well (Ruben's review of 27 Nov 2026, item 13).
 
 #### Scenario: Add Tabs

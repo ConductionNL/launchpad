@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { ACTION_LABELS, applyLabel, labelState, presentIds } from '../actionLabels.js'
 
 describe('actionLabels', () => {
-	it('lists the seven drawn rows of board LpBeheerRollen in order', () => {
+	it('lists the seven drawn rows of board LpAdminRoles in order', () => {
 		expect(ACTION_LABELS.map((label) => label.key)).toEqual([
 			'create-dashboard',
 			'share-dashboard',

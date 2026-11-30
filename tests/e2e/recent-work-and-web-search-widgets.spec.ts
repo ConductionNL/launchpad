@@ -4,14 +4,14 @@
  *
  * Two widgets of the boards (widgets REQ-WDG-032, REQ-WDG-033):
  *
- *  - "Verder waar u was", the `recent-work` widget (boards LpVandaag and
+ *  - "Verder waar u was", the `recent-work` widget (boards LpToday and
  *    LpStart): Pieter, a throwaway account, saves a file over WebDAV the way
  *    a desktop client does, and the widget on his own dashboard lists it once,
  *    named by the file, with "files" and the part of the day. A file he
  *    deleted is not listed, `apps` keeps only those apps' work, and with the
  *    Activity app switched off the widget says it needs it.
  *  - "Zoeken op internet", the `search` widget with `content.layout: 'web'`
- *    (board LpWerkplek): typing words and choosing Search opens the engine's
+ *    (board LpWorkspace): typing words and choosing Search opens the engine's
  *    url with the encoded words in a new tab; an engine url without `{q}` is
  *    ignored and DuckDuckGo is named instead.
  *

@@ -141,7 +141,7 @@ const ALL_USERS = '@all'
 /**
  * Admin editor for the ADR-023 action-authorization matrix.
  *
- * Renders the drawn label rows of board LpBeheerRollen (REQ-ACT-003), each
+ * Renders the drawn label rows of board LpAdminRoles (REQ-ACT-003), each
  * ticking its action ids together, with one row per declared action behind
  * "Show every action", and one column per Nextcloud group.
  * Each cell is a checkbox: ticking it adds the group to the action's allowed
@@ -178,7 +178,7 @@ export default {
 
 	computed: {
 		/**
-		 * The drawn rows of board LpBeheerRollen: each label with the
+		 * The drawn rows of board LpAdminRoles: each label with the
 		 * matrix ids it ticks together, or the tab where it is set.
 		 *
 		 * @return {Array<{key: string, text: string, ids: Array<string>, elsewhere: string}>} label rows.

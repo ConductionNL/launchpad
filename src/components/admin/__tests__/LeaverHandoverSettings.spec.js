@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Vitest tests for `LeaverHandoverSettings.vue`, the Clean up block of
- * Beheer ▸ Operations (dashboard-sharing REQ-SHARE-016, board LpBeheerOnderhoud).
+ * Beheer ▸ Operations (dashboard-sharing REQ-SHARE-016, board LpAdminMaintenance).
  *
  * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-choose-where-a-leavers-dashboards-go-req-share-016
  */

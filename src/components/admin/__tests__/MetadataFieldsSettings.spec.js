@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * MetadataFieldsSettings (REQ-MDUI-001, REQ-ADM-037, board
- * LpBeheerDetailvelden): an administrator adds a select field with options,
+ * LpAdminDetailFields): an administrator adds a select field with options,
  * a select field without options shows the service's message
  * (MetadataAdminController::badRequest shape), the key follows the label
  * until it is typed, Edit opens the dialog shell and stores only what may

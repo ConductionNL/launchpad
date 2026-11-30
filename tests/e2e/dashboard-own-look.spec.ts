@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Own look on Details (own-look-fields, REQ-THM-005 and REQ-THM-006, board
- * LpDashboardInstellingen): every colour field shows its picker beside its
+ * LpDashboardSettings): every colour field shows its picker beside its
  * input on one row at 1440 px; the background image is a labelled upload with
  * a styled button, a preview and Remove; a saved image becomes the
  * dashboard's background, and after Remove the dashboard follows the theme.
@@ -112,7 +112,7 @@ test('each colour field and its picker stand on one row at 1440 px', async ({ pa
 		await expect(picker, `${field} has a picker`).toHaveCount(1)
 		const a = (await input.boundingBox())!
 		const b = (await picker.boundingBox())!
-		// One row, as board LpDashboardInstellingen draws it: the swatch sits
+		// One row, as board LpDashboardSettings draws it: the swatch sits
 		// left of the hex field and overlaps it vertically.
 		expect(b.x + b.width, `${field}: picker beside the input, on its left`).toBeLessThanOrEqual(a.x + 1)
 		expect(b.y, `${field}: not wrapped below`).toBeLessThan(a.y + a.height)

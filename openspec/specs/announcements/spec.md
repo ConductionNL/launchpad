@@ -90,7 +90,7 @@ The editor MUST offer a preview that renders the announcement with the same comp
 
 A notice MUST have an end time. While it is visible it MUST show as a banner above the dashboard grid on the Workspace
 page of everyone it targets, whichever dashboard they open, with its level shown by icon and text, not colour alone, and
-with the read row of REQ-ANN-007 (boards LpIntranet, LpVandaag), with the same meaning as in the widget: the check MUST
+with the read row of REQ-ANN-007 (boards LpIntranet, LpToday), with the same meaning as in the widget: the check MUST
 confirm the notice and hide the banner for that reader at once, with no read remnant left in its place, and the x
 MUST confirm it and hide the banner the same way. A confirmed notice MUST stay hidden after a reload and MUST stay
 listed as read in the Announcements widget. Every notice MUST show both; a stored "may not be dismissed" setting MUST be ignored.
@@ -121,9 +121,9 @@ listed as read in the Announcements widget. Every notice MUST show both; a store
 - **WHEN** Pieter presses its x
 - **THEN** the banner closes for him and the Announcements tab counts him as confirmed via x
 
-### Requirement: The announcement form as LpAankondiging draws it (REQ-ANN-006)
+### Requirement: The announcement form as LpAnnouncements draws it (REQ-ANN-006)
 
-The announcement form SHALL be a dialog in the one dialog shell (board `LpAankondigingBewerken`; decision 29 Nov 2026:
+The announcement form SHALL be a dialog in the one dialog shell (board `LpEditAnnouncement`; decision 29 Nov 2026:
 kicker, title at the left, close in line, footer with Cancel and the primary action), opened over the Announcements
 tab by New announcement and by Edit on a row (review 29 Nov 2026, item 52). The list SHALL stay a list: it SHALL NOT be
 replaced by, or scroll to, a form. The kicker reads "Announcements" (nl "Aankondigingen"); the title reads "Edit
@@ -190,7 +190,7 @@ read and keep it shown, and the x SHALL hide it for that reader (Ruben, 27 Nov 2
 
 ### Requirement: The Announcements tab lists every announcement (REQ-ANN-008)
 
-The Announcements tab of Launchpad's admin page (board LpAankondiging) SHALL list every announcement, news and notices,
+The Announcements tab of Launchpad's admin page (board LpAnnouncements) SHALL list every announcement, news and notices,
 active, scheduled and ended, under a radio filter Show (Active, the default, Scheduled, Ended, All; a draft is under All),
 each with its kind, its status and period as one pill, the number of people who have seen it and who have confirmed
 it, and the actions Edit and Seen and confirmed (published, not scheduled); under the list New announcement. After a
@@ -209,7 +209,7 @@ section SHALL be in the URL fragment.
 
 ### Requirement: Seen and confirmed per announcement (REQ-ANN-009)
 
-Seen and confirmed (board LpLeesbevestigingen) SHALL show, for one announcement, the audience size, how many have seen
+Seen and confirmed (board LpReadReceipts) SHALL show, for one announcement, the audience size, how many have seen
 it and not yet seen it, how many confirmed via the check and via the x, and how many have not confirmed, as six figures
 under the title 'Seen and confirmed: <announcement>' with the audience and deadline line and a 'Back to the announcement'
 link; a radio filter Show with Everyone, Confirmed, Seen, Not confirmed yet, Not seen yet; a list of people with their

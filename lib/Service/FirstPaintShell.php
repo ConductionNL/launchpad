@@ -276,7 +276,7 @@ class FirstPaintShell {
 		$content = (array) ($placement['content'] ?? []);
 		$text    = '';
 		if ($title === '' && (int) ($placement['showTitle'] ?? 1) === 0) {
-			// A renderer that draws its own heading from its content (LpLaden).
+			// A renderer that draws its own heading from its content (LpLoading).
 			$field = (string) ($this->fallback()['ownHeading'][self::typeOf(widgetId: $widgetId)] ?? '');
 			$title = trim((string) ($content[$field] ?? ''));
 		}
@@ -312,7 +312,7 @@ class FirstPaintShell {
 	/**
 	 * The page header: the title widget when the dashboard has one
 	 * (REQ-TTL-007; the header row then holds the actions only), else the
-	 * greeting row when a header placement sets `content.ground` (LpVandaag),
+	 * greeting row when a header placement sets `content.ground` (LpToday),
 	 * else the dashboard's name and line.
 	 *
 	 * @param array<string, mixed>       $dashboard  The dashboard.

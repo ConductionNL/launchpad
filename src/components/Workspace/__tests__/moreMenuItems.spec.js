@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The items of the one More menu (board LpMeer): the Dashboards group, the
+ * The items of the one More menu (board LpMore): the Dashboards group, the
  * order under Settings and the This dashboard group with its permission
  * rules.
  */
@@ -124,7 +124,7 @@ describe('dashboardItems', () => {
 		expect(dashboardItems({ ...base, onNewDashboard }).some((i) => i.id === 'new-dashboard')).toBe(false)
 	})
 
-	it('draws More folded with a chevron down and Less with a chevron up (boards LpMeer, LpMeerAlle)', () => {
+	it('draws More folded with a chevron down and Less with a chevron up (boards LpMore, LpMoreAll)', () => {
 		expect(dashboardItems(base).at(-1).icon.name).toMatch(/ChevronDown/)
 		expect(dashboardItems({ ...base, expanded: true }).at(-1).icon.name).toMatch(/ChevronUp/)
 	})
@@ -314,7 +314,7 @@ describe('dashboardActionItems', () => {
 		expect(ids(all)).not.toContain('config')
 	})
 
-	it('names Save dashboard while editing and Set as default also for the default (LpMeer)', () => {
+	it('names Save dashboard while editing and Set as default also for the default (LpMore)', () => {
 		const items = dashboardActionItems({ ...all, isEditMode: true, isDefault: true })
 		expect(items.find((i) => i.id === 'edit').label).toBe('Save dashboard')
 		expect(items.find((i) => i.id === 'set-default').label).toBe('Set as default')

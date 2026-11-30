@@ -5,7 +5,7 @@
 
 <template>
 	<div class="announcement-receipts" data-testid="announcement-receipts-view">
-		<!-- Board LpLeesbevestigingen (REQ-ANN-009): the back link at the
+		<!-- Board LpReadReceipts (REQ-ANN-009): the back link at the
 		     card's end, six figures in a four-column grid, a radio 'Show'
 		     filter, the people with status and when, a note, and Download
 		     and Send reminder at the bottom. -->
@@ -207,7 +207,7 @@ export function receiptsCsv(rows) {
 }
 
 /**
- * Seen and confirmed for one announcement (board LpLeesbevestigingen,
+ * Seen and confirmed for one announcement (board LpReadReceipts,
  * REQ-ANN-009): the audience, how many have seen it and not yet, how many
  * confirmed with the check and with the x and how many have not; filters
  * Everyone, Confirmed, Not confirmed and Not seen; one row per person with
@@ -402,7 +402,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpLeesbevestigingen, drawn in NcBeheerInstellingen's rows. */
+/* Board LpReadReceipts, drawn in NcAdminSettings's rows. */
 .announcement-receipts {
 	display: flex;
 	flex-direction: column;

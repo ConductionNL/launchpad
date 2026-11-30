@@ -13,7 +13,7 @@ The server renders a dashboard's first screen (header, every widget frame in its
 ### Requirement: The server renders the page header as text (REQ-FPS-001)
 
 When the workspace opens on a dashboard, the server SHALL render the dashboard's title widget (dashboard-title-widget
-REQ-TTL-001) in the page's HTML, before any script runs (board `launchpad/LpLaden`): the dashboard's name as the
+REQ-TTL-001) in the page's HTML, before any script runs (board `launchpad/LpLoading`): the dashboard's name as the
 page's `h1` with its subline, at the title placement's grid position and size like every other frame (REQ-FPS-002).
 In greeting mode the subline SHALL carry the greeting, the reader's first name and today's date in the reader's
 language and time zone (lpvandaag-start-page), and the week number when the placement sets `showWeek`; in
@@ -62,9 +62,9 @@ SHALL NOT read anything the page does not already read.
 
 #### Scenario: Every widget sits at its place in the first paint
 
-- **GIVEN** Pieter's start page Mijn werkdag as board LpVandaag draws it
+- **GIVEN** Pieter's start page Mijn werkdag as board LpToday draws it
 - **WHEN** he opens it at 1440 × 900 and the first paint happens
-- **THEN** every widget of LpVandaag has its frame at its own position and size, with its real title
+- **THEN** every widget of LpToday has its frame at its own position and size, with its real title
 - **AND** the calendar and mail show rows, the announcement shows lines, the search field shows a block and the app
   tiles show twelve squares
 
@@ -131,7 +131,7 @@ other widget. A waiting widget whose content fails SHALL show its error state (R
 - **GIVEN** Pieter's start page with app tiles, the announcement and a dossiq counter, and dossiq answers slowly
 - **WHEN** the page has taken over
 - **THEN** the app tiles and the announcement show their content in the first render
-- **AND** the dossiq counter keeps its placeholder until dossiq answers, while the rest is usable (board LpLadenDeels)
+- **AND** the dossiq counter keeps its placeholder until dossiq answers, while the rest is usable (board LpLoadingPartial)
 
 #### Scenario: A slow widget does not hold up the others
 
@@ -206,7 +206,7 @@ page.
 
 When the page has not taken over from the shell 15 seconds after the shell was painted (the scripts did not load or did
 not run), the shell SHALL say "De pagina kon niet worden geladen" (en "The page could not load") with a Reload link that
-opens the same address again (board `launchpad/LpLadenMislukt`). As the board draws it, the message SHALL be one notice
+opens the same address again (board `launchpad/LpLoadingFailed`). As the board draws it, the message SHALL be one notice
 across the full width directly under the page title, not a dialog and not a bar at the bottom: an icon and a left edge in
 accent-deep, the message in bold followed by "Controleer je verbinding en laad de pagina opnieuw." (en "Check your
 connection and reload the page."), and Reload as a primary button; the widgets below it move down to make room. At the

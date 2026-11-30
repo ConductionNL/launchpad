@@ -5,7 +5,7 @@
 
 <template>
 	<!--
-		The dialog shell (CnDialog) draws the header as LpZichtbaarheid does:
+		The dialog shell (CnDialog) draws the header as LpVisibility does:
 		"<widget> · <dashboard>" as the kicker above the title "Who sees this
 		widget?", which is the dialog's accessible name, and the close button
 		in line (REQ-CVUI-006; REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
@@ -40,7 +40,7 @@ import { FLAG_PROP, LIST_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
 
 /**
- * VisibilityRulesModal — "Who sees this widget?" (board LpZichtbaarheid,
+ * VisibilityRulesModal — "Who sees this widget?" (board LpVisibility,
  * conditional-visibility-editor REQ-CVUI-001 and REQ-CVUI-006). Titled with
  * the widget and the dashboard under it; opens from the widget's menu and
  * its right-click menu in edit mode, and hosts `ConditionalVisibilityEditor`

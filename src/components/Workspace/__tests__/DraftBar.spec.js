@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DraftBar, the bar of board LpConcept in its four situations (publisher,
+ * DraftBar, the bar of board LpDraft in its four situations (publisher,
  * someone who may not publish, scheduled draft, edit mode), and when it is
  * not shown (publication-is-a-version REQ-PUB-007). The dashboard fields are
  * Dashboard::jsonSerialize's publication fields from the change's design.

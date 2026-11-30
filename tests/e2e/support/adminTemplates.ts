@@ -359,6 +359,16 @@ export async function placementsOf(
 	return (await res.json()).placements
 }
 
+/**
+ * The placements a test put on a dashboard: every one but the title.
+ * Every dashboard and template gets exactly one title placement on creation
+ * (dashboard-title-widget REQ-TTL-002), so counts of a test's own widgets
+ * leave it out.
+ */
+export function withoutTitle<T extends { widgetId: string }>(ps: T[]): T[] {
+	return ps.filter((p) => p.widgetId !== 'title')
+}
+
 /** The layout fields of a placement, for comparing two layouts. */
 export function layoutOf(p: PlacementRow): Record<string, unknown> {
 	return {

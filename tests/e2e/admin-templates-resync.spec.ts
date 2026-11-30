@@ -351,7 +351,8 @@ test.describe('dry run (REQ-RESYNC-002)', () => {
 			toAdd: 1,
 			toUpdate: 0,
 			toRemove: 0,
-			toPreserve: 2,
+			// The member's own widget, the kept template widget and the title.
+			toPreserve: 3,
 			hasChanges: true,
 			applied: false,
 		})
@@ -359,7 +360,7 @@ test.describe('dry run (REQ-RESYNC-002)', () => {
 			toAdd: 0,
 			toUpdate: 0,
 			toRemove: 0,
-			toPreserve: 2,
+			toPreserve: 3,
 			hasChanges: false,
 			applied: false,
 		})
@@ -430,7 +431,10 @@ test.describe('strategies (REQ-RESYNC-003, -004)', () => {
 		const tpl = (await getTemplate(admin, template.id)).placements
 		const after = await placementsOf(aliceCopy.who.api, aliceCopy.dashboardId)
 		const ann = byTitle(after, announcements)
-		expect([ann.gridX, ann.gridY]).toEqual([4, 0])
+		// It comes back where the template holds it: under the title, which
+		// moved the template's widgets down (REQ-TTL-002).
+		const shipped = byTitle(tpl, announcements)
+		expect([ann.gridX, ann.gridY]).toEqual([shipped.gridX, shipped.gridY])
 		expect(ann.templatePlacementId).toBe(byTitle(tpl, announcements).id)
 		expect(byTitle(after, `${STAMP} merge one`).gridY).toBe(7)
 		const notes = byTitle(after, `${STAMP} Notes`)
@@ -499,12 +503,15 @@ test.describe('strategies (REQ-RESYNC-003, -004)', () => {
 			news,
 		)
 		expect(restored.isCompulsory).toBe(1)
+		// The template position: row 1 moved down by the title (REQ-TTL-002).
+		const shipped = byTitle((await getTemplate(admin, template.id)).placements, news)
+		expect([shipped.gridX, shipped.gridY]).toEqual([2, 3])
 		expect([
 			restored.gridX,
 			restored.gridY,
 			restored.gridWidth,
 			restored.gridHeight,
-		]).toEqual([2, 1, 6, 2])
+		]).toEqual([2, 3, 6, 2])
 	})
 
 	// @e2e admin-templates::compulsory-widget-position-aligned-under-both-strategies

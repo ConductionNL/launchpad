@@ -8,7 +8,7 @@
  * HOW "A NEWER VERSION SHIPS" IS STAGED. The shipped file cannot be changed
  * from a browser test, so the INSTALLED side is made older instead. A forced
  * install gives the shipped widgets as the server reads them; from those an
- * archive is built with three differences (the header dropped, a hand-made
+ * archive is built with three differences (the attention widget dropped, a hand-made
  * text widget added, the calendar's settings changed), imported, and recorded
  * as the installed mijn-werkdag one version below the shipped one, through
  * Nextcloud's app-config API. The update then has a widget to add, one to
@@ -277,10 +277,10 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 		shippedVersion = fresh.body.version
 		reference = (await getTemplate(admin, fresh.body.id)).placements
 
-		// An older installed version: no header, a hand-made widget, other
+		// An older installed version: no attention widget, a hand-made widget, other
 		// calendar settings.
 		const widgets = reference
-			.filter((p) => p.widgetId !== 'header')
+			.filter((p) => p.widgetId !== 'attention')
 			.map((p) =>
 				p.widgetId === 'calendar'
 					? {
@@ -334,7 +334,7 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 		await expect(plan).toBeVisible({ timeout: 20_000 })
 		await expect(
 			plan.locator('[data-testid="shipped-update-added"]'),
-		).toContainText('Vandaag (header)')
+		).toContainText('Vandaag eerst (attention)')
 		await expect(
 			plan.locator('[data-testid="shipped-update-removed"]'),
 		).toContainText(`${HANDMADE} (text)`)
@@ -373,19 +373,19 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 		)
 		expect(after.placements.map((p) => p.customTitle)).not.toContain(HANDMADE)
 		expect(
-			after.placements.find((p) => p.widgetId === 'header')?.isCompulsory,
+			after.placements.find((p) => p.widgetId === 'attention')?.isCompulsory,
 		).toBe(1)
 		expect(await readAppConfig(admin, VERSION_KEY)).toBe(String(shippedVersion))
 		expect((await shippedRow()).updateAvailable).toBe(false)
 	})
 
 	// @e2e admin-templates::a-members-copy-follows-and-keeps-what-the-member-added
-	test("pieter's copy gains the compulsory header, loses the dropped widget and keeps his own", async () => {
+	test("pieter's copy gains the compulsory attention widget, loses the dropped widget and keeps his own", async () => {
 		const copy = await activeDashboard(pieter!.api)
 		expect(copy.dashboard.basedOnTemplate).toBe(installed!.id)
 		const ps = await placementsOf(pieter!.api, copy.dashboard.id)
-		const header = ps.find((p) => p.widgetId === 'header')
-		expect(header?.isCompulsory).toBe(1)
+		const attention = ps.find((p) => p.widgetId === 'attention')
+		expect(attention?.isCompulsory).toBe(1)
 		expect(ps.map((p) => p.customTitle)).not.toContain(HANDMADE)
 		expect(ps.map((p) => p.customTitle)).toContain(OWN)
 	})

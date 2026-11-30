@@ -52,6 +52,7 @@ import {
 	setAllowUserDashboards,
 	sortedLayout,
 	textWidget,
+	withoutTitle,
 } from './support/adminTemplates.ts'
 import {
 	addToGroup,
@@ -165,7 +166,7 @@ test.describe("the admin edits a template's widgets (REQ-TMPL-007)", () => {
 		})
 		expect(res.status(), await res.text()).toBe(201)
 
-		const placements = (await getTemplate(admin, tpl.id)).placements
+		const placements = withoutTitle((await getTemplate(admin, tpl.id)).placements)
 		expect(placements).toHaveLength(1)
 		expect(placements[0].dashboardId).toBe(tpl.id)
 		expect(placements[0].widgetId).toBe('text')
@@ -193,7 +194,7 @@ test.describe("the admin edits a template's widgets (REQ-TMPL-007)", () => {
 
 		const after = (await getTemplate(admin, tpl.id)).placements
 		expect(after.map((p) => p.id)).not.toContain(target.id)
-		expect(after.map((p) => p.customTitle)).toEqual([keep])
+		expect(withoutTitle(after).map((p) => p.customTitle)).toEqual([keep])
 		// The copy made before is untouched.
 		expect(
 			sortedLayout(await placementsOf(alice.api, copy.dashboard.id)),
@@ -214,7 +215,7 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 			),
 			[g],
 		)
-		expect((await getTemplate(admin, tpl.id)).placements).toHaveLength(4)
+		expect(withoutTitle((await getTemplate(admin, tpl.id)).placements)).toHaveLength(4)
 		const alice = await member('layout', [g])
 		const copy = await activeDashboard(alice.api)
 		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
@@ -231,7 +232,7 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 		expect(moved.status(), await moved.text()).toBe(200)
 
 		const template = (await getTemplate(admin, tpl.id)).placements
-		expect(template).toHaveLength(5)
+		expect(withoutTitle(template)).toHaveLength(5)
 		expect(byTitle(template, titles[0]).gridY).toBe(9)
 		expect(template.map((p) => p.customTitle)).toContain(`${STAMP} layout new`)
 		expect(

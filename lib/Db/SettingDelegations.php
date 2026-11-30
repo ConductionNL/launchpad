@@ -57,6 +57,14 @@ class SettingDelegations {
 	}//end __construct()
 
 	/**
+	 * The answers given in this request, by groups and classes. The
+	 * Workspace render asks the same question from more than one place.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $answers = [];
+
+	/**
 	 * Whether one of the groups was given one of the setting classes.
 	 *
 	 * @param list<string> $groupIds The user's group ids.
@@ -72,6 +80,11 @@ class SettingDelegations {
 			return false;
 		}
 
+		$key = json_encode([$groupIds, array_values($classes)]);
+		if (isset($this->answers[$key]) === true) {
+			return $this->answers[$key];
+		}
+
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')
 			->from(self::TABLE)
@@ -81,9 +94,11 @@ class SettingDelegations {
 
 		$result = $qb->executeQuery();
 		try {
-			return $result->fetch() !== false;
+			$this->answers[$key] = $result->fetch() !== false;
 		} finally {
 			$result->closeCursor();
 		}
+
+		return $this->answers[$key];
 	}//end anyGiven()
 }//end class

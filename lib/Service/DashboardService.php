@@ -2038,9 +2038,12 @@ class DashboardService {
 	 * when the saved UUID is not visible the pref is deleted and a WARNING
 	 * is logged before falling through to step 2.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string      $userId         The user ID.
 	 * @param string|null $primaryGroupId The user's primary group ID, or null /
 	 *                                    {@see Dashboard::DEFAULT_GROUP_ID}.
+	 * @param array|null  $visible        The user's visible dashboards as
+	 *                                    getVisibleToUser() answers them, when
+	 *                                    the caller has read them; null reads them.
 	 *
 	 * @return array{dashboard: Dashboard, source: string}|null
 	 *                                                          `{dashboard, source}` where source is `'user'`, `'group'`, or
@@ -2052,13 +2055,13 @@ class DashboardService {
 	public function resolveActiveDashboard(
 		string $userId,
 		?string $primaryGroupId,
+		?array $visible=null,
 	): ?array {
 		// Normalise the sentinel so steps 2-5 can rely on it.
 		$groupId = $this->normalisedGroupId(primaryGroupId: $primaryGroupId);
 
-		// Pre-fetch all visible dashboards once — used for the pref lookup
-		// and to avoid redundant DB round-trips.
-		$visible = $this->getVisibleToUser(userId: $userId);
+		// All visible dashboards, read once for the pref lookup and the steps below.
+		$visible ??= $this->getVisibleToUser(userId: $userId);
 
 		// Step 1: the chosen start dashboard.
 		$preferred = $this->resolvePreferredActiveDashboard(

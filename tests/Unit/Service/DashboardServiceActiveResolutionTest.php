@@ -241,6 +241,33 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end testStep1HonoursChosenStartDashboard()
 
 	/**
+	 * A visible list the caller has read is used as is: the resolver reads
+	 * no list of its own.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAVisibleListFromTheCallerIsNotReadAgain(): void {
+		$vandaag = $this->makeDashboard(
+			uuid: 'uuid-vandaag',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->config->method('getUserValue')->willReturnArgument(3);
+
+		$result = $this->service->resolveActiveDashboard(
+			userId: 'pieter',
+			primaryGroupId: null,
+			visible: [['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame(expected: 'uuid-vandaag', actual: $result['dashboard']->getUuid());
+	}//end testAVisibleListFromTheCallerIsNotReadAgain()
+
+	/**
 	 * REQ-DASH-018: the dashboard looked at last (`active_dashboard_uuid`)
 	 * does not decide where launchpad opens. Without a chosen start
 	 * dashboard the start page Vandaag (default-group default) wins, and

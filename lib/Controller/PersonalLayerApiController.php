@@ -85,9 +85,54 @@ class PersonalLayerApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(int $dashboardId): JSONResponse {
-		$visible = $this->visible(dashboardId: $dashboardId);
-		if ($visible === null) {
+		$layer = $this->layerFor(dashboardId: $dashboardId);
+		if ($layer === null) {
 			return $this->failure(message: 'dashboard_not_found', statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($layer);
+	}//end show()
+
+	/**
+	 * Whether the caller may see the dashboard: it is in the visible
+	 * dashboards given, or, without them, the dashboard read answers it.
+	 *
+	 * @param int        $dashboardId The dashboard.
+	 * @param array|null $visible     The caller's visible dashboards, or null.
+	 *
+	 * @return bool
+	 */
+	private function mayRead(int $dashboardId, ?array $visible): bool {
+		if ($visible === null) {
+			return $this->visible(dashboardId: $dashboardId) !== null;
+		}
+
+		if ($this->userId === null || $this->userId === '') {
+			return false;
+		}
+
+		$ids = array_map(static fn (array $entry): int => (int)$entry['dashboard']->getId(), $visible);
+
+		return in_array(needle: $dashboardId, haystack: $ids, strict: true);
+	}//end mayRead()
+
+	/**
+	 * What GET answers for the caller's layer on one dashboard, or null when
+	 * the caller may not see that dashboard. The Workspace page passes the
+	 * visible dashboards it read already, so the check reads nothing more.
+	 *
+	 * @param int        $dashboardId The dashboard.
+	 * @param array|null $visible     The caller's visible dashboards as
+	 *                                DashboardService::getVisibleToUser()
+	 *                                answers them, or null to read them.
+	 *
+	 * @return array<string, mixed>|null The layer, an empty one, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	public function layerFor(int $dashboardId, ?array $visible=null): ?array {
+		if ($this->mayRead(dashboardId: $dashboardId, visible: $visible) === false) {
+			return null;
 		}
 
 		$layer = $this->mapper->findForUser(userId: (string)$this->userId, dashboardId: $dashboardId);
@@ -95,16 +140,14 @@ class PersonalLayerApiController extends Controller {
 			return self::noLayer(dashboardId: $dashboardId);
 		}
 
-		return new JSONResponse(
-			$layer->jsonSerialize() + [
-				'hasLayer' => true,
-				'hiddenPlacements' => $this->hiddenPlacements(
-					dashboardId: $dashboardId,
-					hidden: $layer->hiddenArray()
-				),
-			]
-		);
-	}//end show()
+		return $layer->jsonSerialize() + [
+			'hasLayer' => true,
+			'hiddenPlacements' => $this->hiddenPlacements(
+				dashboardId: $dashboardId,
+				hidden: $layer->hiddenArray()
+			),
+		];
+	}//end layerFor()
 
 	/**
 	 * The answer for a person without a layer on the dashboard.
@@ -117,20 +160,18 @@ class PersonalLayerApiController extends Controller {
 	 *
 	 * @param int $dashboardId The dashboard id.
 	 *
-	 * @return JSONResponse The empty layer.
+	 * @return array<string, mixed> The empty layer.
 	 */
-	private static function noLayer(int $dashboardId): JSONResponse {
-		return new JSONResponse(
-			[
-				'id' => null,
-				'dashboardId' => $dashboardId,
-				'overrides' => new stdClass(),
-				'hidden' => [],
-				'updatedAt' => null,
-				'hasLayer' => false,
-				'hiddenPlacements' => [],
-			]
-		);
+	private static function noLayer(int $dashboardId): array {
+		return [
+			'id' => null,
+			'dashboardId' => $dashboardId,
+			'overrides' => new stdClass(),
+			'hidden' => [],
+			'updatedAt' => null,
+			'hasLayer' => false,
+			'hiddenPlacements' => [],
+		];
 	}//end noLayer()
 
 	/**

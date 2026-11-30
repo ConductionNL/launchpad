@@ -527,7 +527,7 @@ class DashboardService {
 		// Same order as the page shell (resolveActiveDashboard): the
 		// template and group rungs come before the user's own dashboards, so
 		// the dashboard looked at last never decides (REQ-DASH-018).
-		$result = $this->resolveRoleLayoutOrDefaultGroupDashboard(userId: $userId);
+		$result = $this->resolveRoleLayoutOrDefaultGroupDashboard(userId: $userId, visible: $visible);
 		if ($result !== null) {
 			return $result;
 		}
@@ -697,14 +697,15 @@ class DashboardService {
 	 * Kept out of getEffectiveDashboard() so that method takes this as one
 	 * step: inline, the extra branches put it over phpmd's NPath threshold.
 	 *
-	 * @param string $userId The user to resolve for.
+	 * @param string $userId  The user to resolve for.
+	 * @param array  $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The built dashboard result, or null when neither exists.
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
-	private function resolveRoleLayoutOrDefaultGroupDashboard(string $userId): ?array {
+	private function resolveRoleLayoutOrDefaultGroupDashboard(string $userId, array $visible=[]): ?array {
 		// REQ-TMPL-019: a member who owns nothing yet gets the template meant
 		// for them, ahead of the dashboard everyone shares; the rung steps
 		// aside for whoever owns a personal dashboard. The page shell takes
@@ -740,7 +741,7 @@ class DashboardService {
 			}
 		}
 
-		return $this->resolveGroupSharedEffectiveDashboard(userId: $userId);
+		return $this->resolveGroupSharedEffectiveDashboard(userId: $userId, visible: $visible);
 	}//end resolveRoleLayoutOrDefaultGroupDashboard()
 
 	/**
@@ -754,15 +755,20 @@ class DashboardService {
 	 * primary group comes from resolvePrimaryGroup(), as on the page
 	 * (admin-templates: no parallel lookup).
 	 *
-	 * @param string $userId The user to resolve for.
+	 * @param string $userId  The user to resolve for.
+	 * @param array  $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The built dashboard result, or null when none exists.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
-	private function resolveGroupSharedEffectiveDashboard(string $userId): ?array {
+	private function resolveGroupSharedEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		if ($visible === []) {
+			$visible = $this->getVisibleToUser(userId: $userId);
+		}
+
 		$groupShared = $this->resolveGroupSharedDashboard(
-			visible: $this->getVisibleToUser(userId: $userId),
+			visible: $visible,
 			groupId: $this->normalisedGroupId(
 				primaryGroupId: $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId)
 			)

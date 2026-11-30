@@ -80,7 +80,7 @@ class SettingDelegations {
 			return false;
 		}
 
-		$key = json_encode([$groupIds, array_values($classes)]);
+		$key = implode("\n", $groupIds)."\t".implode("\n", $classes);
 		if (isset($this->answers[$key]) === true) {
 			return $this->answers[$key];
 		}

@@ -734,6 +734,16 @@
 	font-size: 28px;
 }
 
+/* The caption beside the number wraps onto a second line when the card is
+   narrow (the LpDemo boards at 1440 px), instead of ending in an ellipsis. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__label {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: 1.2;
+	white-space: normal;
+}
+
 /* The active-filters panel is the card itself (LpDemoDrilldown, a section
    named "Actieve filters"): the wrapper around it draws no frame and no inset. */
 .launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper,

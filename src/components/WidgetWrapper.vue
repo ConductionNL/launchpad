@@ -590,11 +590,12 @@ export default {
 		},
 
 		/**
-		 * The text link in the card's header (`content.headerLink`,
-		 * `{ label, href }`), as LpVandaag's "Open agenda". Null without a
-		 * label and a link.
+		 * The card's link to its app (`content.headerLink`, `{ label, href }`),
+		 * at the foot of the card under a rule, as LpVandaag draws "Agenda
+		 * openen" and the LpDemo boards "Mail openen". Null without a label
+		 * and a link.
 		 *
-		 * @return {{label: string, href: string}|null}
+		 * @return {{label: string, href: string, placement: string}|null}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 */
 		headerLink() {
@@ -608,7 +609,7 @@ export default {
 			) {
 				return null
 			}
-			return { label: link.label, href: link.href }
+			return { label: link.label, href: link.href, placement: 'footer' }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

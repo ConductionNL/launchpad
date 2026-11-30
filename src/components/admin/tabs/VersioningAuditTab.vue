@@ -4,13 +4,13 @@
 -->
 
 <template>
-	<div class="versioning-audit-tab" data-test="versioning-audit-tab">
-		<!-- Board LpAdminAnalytics: the view analytics first, the widgets with
-		     visibility rules last. -->
-		<AdminAnalytics />
+	<!-- Board LpAdminAnalytics: the view analytics first, the widgets with
+	     visibility rules last. AdminAnalytics is the tab's one wrapper, so
+	     every block is a direct child the settings shell frames as a card. -->
+	<AdminAnalytics class="versioning-audit-tab" data-test="versioning-audit-tab">
 		<AnalyticsRetentionSettings />
 		<ConditionalVisibilityOverview />
-	</div>
+	</AdminAnalytics>
 </template>
 
 <script>

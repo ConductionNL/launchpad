@@ -4,10 +4,12 @@
 -->
 
 <template>
-	<!-- REQ-ADM-037: an admin list is a table with a header row; the last
-	     column holds the row's actions and is named for screen readers only.
-	     The rows come from the slot. -->
 	<table class="admin-table">
+		<!-- REQ-ADM-037: an admin list is a table with a header row; the last
+		     column holds the row's actions and is named for screen readers only.
+		     The rows come from the slot. The comment sits inside the table: one
+		     at the root would make a fragment, and the caller's attributes
+		     (data-test, class) would not reach the table. -->
 		<thead>
 			<tr>
 				<th v-for="column in columns" :key="column" scope="col">

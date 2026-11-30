@@ -3,11 +3,11 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 
+<!-- add-widget-dialog-with-miniatures REQ-WDG-048: the widget itself,
+     drawn by its own renderer with sample content and scaled down. The
+     frame is decoration: hidden from assistive technology, no focus or
+     clicks of its own; the card's name and line say what it is. -->
 <template>
-	<!-- add-widget-dialog-with-miniatures REQ-WDG-048: the widget itself,
-	     drawn by its own renderer with sample content and scaled down. The
-	     frame is decoration: hidden from assistive technology, no focus or
-	     clicks of its own; the card's name and line say what it is. -->
 	<div
 		ref="frame"
 		class="widget-miniature"

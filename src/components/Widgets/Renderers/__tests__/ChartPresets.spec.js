@@ -17,7 +17,7 @@ import ChartHost, { isMixedSeries, withDonutTotal } from '../ChartHost.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
-const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'widgetId', 'selectable'], template: '<div />' }
+const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'widgetId', 'selectable'], template: '<div />' }
 const CnChartWidgetForm = {
 	name: 'CnChartWidgetForm',
 	props: ['value'],
@@ -120,5 +120,12 @@ describe('ChartSourceForm', () => {
 			global: { stubs },
 		})
 		expect(wrapper.vm.slices).toEqual([{ label: 'A', value: 3, colour: 'red' }])
+	})
+
+	it('draws a bar list as a filter list with its total and caption (REQ-CHARTP-004)', () => {
+		const chart = chartOf({ chartKind: 'bar-list', barListFilter: true, barListTotal: 'Totaal {total} meldingen', footnote: 'Klik op een provincie.', dataSource: { register: 'r', schema: 's', groupBy: { field: 'provincieCode' } } })
+		expect(chart.props('barListFilter')).toBe(true)
+		expect(chart.props('barListTotal')).toBe('Totaal {total} meldingen')
+		expect(chart.props('footnote')).toBe('Klik op een provincie.')
 	})
 })

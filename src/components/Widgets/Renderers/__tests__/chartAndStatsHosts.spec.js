@@ -201,6 +201,18 @@ describe('ChartHost on the filter bus (REQ-CWF-002, REQ-CWF-008)', () => {
 		warn.mockRestore()
 	})
 
+	it('a publishing chart marks the bus value on its dimension as chosen (REQ-CHARTP-004)', async () => {
+		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
+		const content = { chartKind: 'bar-list', dataSource: { schema: 'zaak' }, publishes: [{ dimension: 'gemeenteCode', fromField: 'gemeente' }] }
+		const wrapper = mountOnBus(content, bus)
+		expect(wrapper.findComponent(ChartStub).attributes('selected')).toBeUndefined()
+
+		bus.publish({ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355', source: 'widgetClick' })
+		await nextTick()
+
+		expect(wrapper.findComponent(ChartStub).vm.$attrs.selected).toEqual(['GM0355'])
+	})
+
 	it('a chart without declarations ignores the bus', () => {
 		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
 		bus.publish({ dimension: 'gemeenteCode', operator: 'eq', value: 'GM0355' })

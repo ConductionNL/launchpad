@@ -144,6 +144,24 @@ export function publishedClauses(publishes, selection, widgetId) {
 		}))
 }
 
+/**
+ * The raw keys a publishing chart shows as chosen: the `eq` values of the bus
+ * clauses on the dimensions it publishes, inferred ancestors included (Utrecht
+ * stays chosen once Zeist is picked).
+ *
+ * @param {Array<object>} clauses The bus's clauses.
+ * @param {Array<object>} publishes The widget's published dimensions.
+ * @return {Array<string|number>}
+ * @spec openspec/changes/chart-bar-list-filter/specs/chart-presets/spec.md#requirement-a-bar-list-can-draw-as-a-filter-list-with-its-total-req-chartp-004
+ */
+export function chosenKeys(clauses, publishes) {
+	const dimensions = entriesOf(publishes).map((entry) => entry.dimension)
+	return (Array.isArray(clauses) ? clauses : [])
+		.filter((clause) => clause?.operator === 'eq' && dimensions.includes(clause.dimension))
+		.map((clause) => clause.value)
+		.filter((value) => typeof value === 'string' || typeof value === 'number')
+}
+
 /** Above this many ms between a filter change and a widget's new data, the host logs a warning. */
 export const SLOW_REFETCH_MS = 200
 

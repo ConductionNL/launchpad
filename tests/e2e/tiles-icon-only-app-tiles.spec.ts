@@ -210,7 +210,7 @@ test.afterAll(async () => {
 })
 
 // @e2e tiles::six-app-tiles-under-mijn-apps
-test('six icon-only tiles under "Mijn apps" are coloured squares with a white icon, no visible name, a tooltip and an accessible name', async ({
+test('six icon-only tiles under "Mijn apps" fill their cells in colour with a white icon, no visible name, a tooltip and an accessible name', async ({
 	browser,
 }) => {
 	const { context, page } = await open(browser)
@@ -221,10 +221,12 @@ test('six icon-only tiles under "Mijn apps" are coloured squares with a white ic
 			const tile = tileOf(page, id)
 			await expect(tile).toBeVisible()
 
-			// A square: as wide as it is tall, give or take a pixel of rounding.
+			// It fills its grid cell, give or take a pixel of rounding.
 			const box = await tile.boundingBox()
+			const cell = await page.locator(`.grid-stack-item[gs-id="${id}"] .grid-stack-item-content`).boundingBox()
 			expect(box, `${title} has no box`).not.toBeNull()
-			expect(Math.abs(box!.width - box!.height), `${title} is not square`).toBeLessThanOrEqual(2)
+			expect(Math.abs(box!.width - cell!.width), `${title} is not as wide as its cell`).toBeLessThanOrEqual(2)
+			expect(Math.abs(box!.height - cell!.height), `${title} is not as tall as its cell`).toBeLessThanOrEqual(2)
 
 			// In a solid colour, not transparent.
 			const background = await tile.evaluate((el) => getComputedStyle(el).backgroundColor)

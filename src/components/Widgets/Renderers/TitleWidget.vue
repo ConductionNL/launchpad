@@ -201,7 +201,7 @@ export default {
 	flex: 1 1 auto;
 	flex-direction: column;
 	justify-content: center;
-	gap: 6px;
+	gap: 4px;
 	min-width: 0;
 }
 
@@ -233,6 +233,7 @@ export default {
 	min-width: 0;
 	margin: 0;
 	font-size: 15px;
+	line-height: 1.2;
 	color: var(--color-text-maxcontrast);
 }
 

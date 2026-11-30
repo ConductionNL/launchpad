@@ -27,10 +27,14 @@ use OCA\LaunchPad\Service\ShowcaseStores;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Db\DashboardTranslation;
+use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\DemoSeedVariants;
+use OCA\LaunchPad\Service\ShowcaseTranslations;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Dashboard\IManager;
 use OCP\Dashboard\IWidget;
@@ -831,6 +835,79 @@ class DemoShowcasesServiceTest extends TestCase {
 		$this->assertIsArray(actual: $calendar);
 		$this->assertSame(expected: ['personal'], actual: $calendar['content']['internalCalendars'] ?? null);
 	}//end testCaseHandlerShowcaseIsAReadOnlyGroupDashboard()
+
+	/**
+	 * REQ-DEMO-013: an install writes the manifest's `showcaseTranslations`
+	 * as the dashboard's translation rows, the showcase's own language as the
+	 * primary row, and the case-handler texts carry Dutch beside English, so
+	 * a Dutch reader sees the showcase as board LpDemoCaseHandler draws it.
+	 *
+	 * @return void
+	 */
+	public function testInstallWritesTheManifestTranslationsAsDashboardRows(): void {
+		$this->dashboardManager->method('getWidgets')->willReturn([]);
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$persisted = new Dashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$persisted->setId(56);
+		$persisted->setUuid('installed-case-handler');
+		$persisted->setName('Case handler');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->dashboardMapper->method('insert')->willReturn($persisted);
+
+		$placed = [];
+		$this->placementMapper->method('insert')->willReturnCallback(
+			static function (WidgetPlacement $placement) use (&$placed): WidgetPlacement {
+				$placed[] = $placement;
+				return $placement;
+			}
+		);
+
+		$rows = [];
+		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$translations->method('findByDashboardUuid')->willReturn([]);
+		$translations->method('insert')->willReturnCallback(
+			static function (DashboardTranslation $row) use (&$rows): DashboardTranslation {
+				$rows[(string)$row->getLanguageCode()] = [(string)$row->getName(), (int)$row->getIsPrimary()];
+				return $row;
+			}
+		);
+
+		$service = new DemoShowcasesService(
+			stores: new ShowcaseStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+				db: $this->db,
+				lockingProvider: $this->lockingProvider
+			),
+			platform: new ShowcasePlatform(
+				appConfig: $this->appConfig,
+				dashboardManager: $this->dashboardManager,
+				urlGenerator: $this->urlGenerator
+			),
+			logger: new NullLogger(),
+			translations: new ShowcaseTranslations(variants: new DemoSeedVariants(mapper: $translations))
+		);
+		$service->setDataDirForTesting(path: dirname(path: __DIR__, levels: 3) . '/data/demo-showcases');
+
+		$service->installShowcase(showcaseId: 'case-handler', lang: 'nl');
+
+		$this->assertSame(
+			expected: ['en' => ['Case handler', 1], 'nl' => ['Zaakbehandelaar', 0]],
+			actual: $rows,
+			message: 'English is the showcase\'s own language and the primary row; Dutch is a translation row'
+		);
+
+		$contents = array_map(
+			callback: static fn (WidgetPlacement $p): array => $p->getContentArray(),
+			array: $placed
+		);
+		$this->assertSame(expected: ['en' => 'dossiq · Cases', 'nl' => 'dossiq · Zaken'], actual: $contents[1]['label'] ?? null);
+		$this->assertSame(expected: 'Nieuwe zaak', actual: $contents[4]['addLabel']['nl'] ?? null);
+		$this->assertSame(expected: 'Termijn', actual: $contents[4]['columns'][3]['label']['nl'] ?? null);
+		$this->assertSame(expected: 'Agenda openen', actual: $contents[6]['headerLink']['label']['nl'] ?? null);
+	}//end testInstallWritesTheManifestTranslationsAsDashboardRows()
 
 	/**
 	 * Every bundled id ships the preview image the gallery asks for.

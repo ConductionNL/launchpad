@@ -158,6 +158,7 @@ class DemoShowcasesService {
 	 * @param LoggerInterface  $logger PSR-3 logger.
 	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param ShowcaseTranslations|null $translations Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
@@ -165,6 +166,7 @@ class DemoShowcasesService {
 		private readonly LoggerInterface $logger,
 		private readonly ?CatalogueService $catalogue = null,
 		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?ShowcaseTranslations $translations = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->listing = new ShowcaseListing();
@@ -510,6 +512,11 @@ class DemoShowcasesService {
 			}
 
 			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+			$this->translations?->write(
+				manifest: $this->readShowcaseManifest(showcaseId: $showcaseId) ?? [],
+				dashboard: $persisted,
+				lang: $lang
+			);
 			$this->stores->db->commit();
 		} catch (Throwable $e) {
 			$this->stores->db->rollBack();

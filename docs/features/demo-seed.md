@@ -18,7 +18,7 @@ Two seeds ship with LaunchPad:
 | Seed | Organisation | Language | Default password |
 |---|---|---|---|
 | `zuiddrecht-boards` (default) | Gemeente Zuiddrecht, a fictitious Dutch municipality | Dutch, with English texts | `Zuiddrecht-demo-2026!` |
-| `frankendesk-boards` | Joint Office for Shared Workplaces, a fictitious European public body | English | `Frankendesk-demo-2026!` |
+| `frankendesk-boards` | Joint Office for Shared Workplaces, a fictitious European public body | English, with Dutch texts | `Frankendesk-demo-2026!` |
 
 A seed sets the password of the users it creates with its `defaultPassword`. A seed without one uses
 `Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
@@ -87,7 +87,8 @@ numérique, with OpenProject, XWiki, Element and La Suite Docs next to it. The o
 Shared Workplaces, a public body several European governments share. It does not exist. Every person in it is made up,
 and every mail address is on `joint-office.example`.
 
-The seed is written in English and has no translation file. A `--lang` without a translation loads it as written.
+The seed is written in English. `data/demo-seed/frankendesk-boards.nl.json` holds its Dutch texts, so `--lang=nl`
+loads it in Dutch. Person names, product names and the organisation name stay as written.
 
 ```bash
 occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases

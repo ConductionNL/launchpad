@@ -260,8 +260,29 @@ class DemoSeedIntegrityTest extends TestCase {
 		}
 
 		$this->assertSame(expected: 'Frankendesk-demo-2026!', actual: $seed['defaultPassword']);
-		$this->assertStringNotContainsString(needle: '—', haystack: (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/frankendesk-boards.json'));
+		$raw = (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/frankendesk-boards.json');
+		$this->assertStringNotContainsString(needle: '—', haystack: $raw);
 	}//end testFrankendeskIsFictitiousAndHostNeutral()
+
+	/**
+	 * Every text the Frankendesk translation maps is a text of the seed, so
+	 * no translation is silently lost when the seed changes.
+	 *
+	 * @return void
+	 */
+	public function testFrankendeskTranslationsMapTextsOfTheSeed(): void {
+		$seedId = 'frankendesk-boards';
+		$raw   = (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/' . $seedId . '.json');
+		$files = glob(__DIR__ . '/../../../data/demo-seed/' . $seedId . '.*.json');
+		$this->assertNotSame(expected: [], actual: $files);
+		foreach ($files as $file) {
+			$strings = json_decode(json: (string)file_get_contents($file), associative: true, flags: JSON_THROW_ON_ERROR)['strings'];
+			foreach (array_keys($strings) as $original) {
+				$encoded = json_encode(value: (string)$original, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+				$this->assertStringContainsString(needle: (string)$encoded, haystack: $raw, message: basename($file));
+			}
+		}
+	}//end testFrankendeskTranslationsMapTextsOfTheSeed()
 
 	/**
 	 * No two placements of a dashboard share a grid cell, and none runs past

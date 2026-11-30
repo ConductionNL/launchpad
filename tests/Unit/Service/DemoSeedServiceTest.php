@@ -356,7 +356,8 @@ class DemoSeedServiceTest extends TestCase {
 			expected: ['Today', 'My workplace', 'Intranet', 'Digital policy unit', 'Management view'],
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
-		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: true), actual: array_column(array: $report['dashboards'], column_key: 'created'));
+		$created = array_column(array: $report['dashboards'], column_key: 'created');
+		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: true), actual: $created);
 		$this->assertSame(expected: '', actual: $report['language']);
 
 		$byName = $this->dashboardsByName();
@@ -378,10 +379,34 @@ class DemoSeedServiceTest extends TestCase {
 
 		$first  = $this->snapshot();
 		$second = $this->service->load(seedId: 'frankendesk-boards');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: array_column(array: $second['dashboards'], column_key: 'created'));
+		$created = array_column(array: $second['dashboards'], column_key: 'created');
+		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: $created);
 		$this->assertSame(expected: $first, actual: $this->snapshot());
 		$this->assertSame(expected: ['created' => 0, 'updated' => 12], actual: $second['catalogue']);
 	}//end testTheFrankendeskSeedLoadsAndIsIdempotent()
+
+	/**
+	 * Loading the Frankendesk seed in Dutch after English renames the same
+	 * dashboards and keeps names and identifiers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheFrankendeskSeedTranslatesToDutchInPlace(): void {
+		$this->service->load(seedId: 'frankendesk-boards');
+		$report = $this->service->load(seedId: 'frankendesk-boards', language: 'nl_NL');
+
+		$this->assertSame(expected: 'nl', actual: $report['language']);
+		$this->assertSame(
+			expected: ['Vandaag', 'Mijn werkplek', 'Intranet', 'Afdeling Digitaal beleid', 'Managementinformatie'],
+			actual: array_column(array: $report['dashboards'], column_key: 'name')
+		);
+		$this->assertCount(expectedCount: 5, haystack: $this->dashboards);
+		$joined = implode(separator: "\n", array: array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements));
+		$this->assertStringContainsString(needle: 'teamleider*', haystack: $joined);
+		$this->assertStringContainsString(needle: '"project":"open-standards"', haystack: $joined);
+	}//end testTheFrankendeskSeedTranslatesToDutchInPlace()
 
 	/**
 	 * Without a password the seed's own demo password is used, falling back

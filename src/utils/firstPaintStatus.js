@@ -107,6 +107,22 @@ export function statusText(waiting) {
 }
 
 /**
+ * Give back the width `takeFromShell` held for the line once the line is
+ * empty: More sits at the end of its row, so only the space before it
+ * grows, and the page title beside it no longer ends in an ellipsis on a
+ * narrow screen (1440 px).
+ *
+ * @param {HTMLElement} node The status line.
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ */
+function releaseHeldWidth(node) {
+	const slot = node.parentElement
+	if (slot && slot.style.width !== '') {
+		slot.style.removeProperty('width')
+	}
+}
+
+/**
  * Drive a status line from counts: a count goes on the line at most once per
  * `interval` (the newest count wins), 0 says "All widgets loaded" once and
  * one interval later the line is empty and the driver stops.
@@ -160,6 +176,7 @@ export function createStatusLine(node, {
 			timer = setTimer(() => {
 				timer = null
 				write('')
+				releaseHeldWidth(node)
 			}, interval)
 		}
 	}

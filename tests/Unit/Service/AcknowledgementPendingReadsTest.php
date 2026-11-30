@@ -1,0 +1,156 @@
+<?php
+
+/**
+ * AcknowledgementPendingReadsTest
+ *
+ * The pending list every Workspace render carries reads its receipts,
+ * placements, dashboards and shares once per kind, however many
+ * announcements and copies there are.
+ *
+ * @category  Test
+ * @package   OCA\LaunchPad\Tests\Unit\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use OCA\LaunchPad\Activity\ActivityPublisher;
+use OCA\LaunchPad\Db\Acknowledgement;
+use OCA\LaunchPad\Db\AcknowledgementMapper;
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\DashboardShare;
+use OCA\LaunchPad\Db\DashboardShareMapper;
+use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\AcknowledgementService;
+use OCA\LaunchPad\Service\AdminTemplateService;
+use OCP\IGroupManager;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\LaunchPad\Service\AcknowledgementService
+ * @uses \OCA\LaunchPad\Db\Acknowledgement
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\DashboardShare
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ */
+class AcknowledgementPendingReadsTest extends TestCase {
+
+	/**
+	 * Alice owns dashboard 1 with three announcements that route to no group,
+	 * so each audience is the 40 recipients holding a copy (dashboards 1-40);
+	 * user-2 shares dashboard 2 with group g-team.
+	 * Alice confirmed ak-done; ak-gone has no placement left. The list holds
+	 * ak-a and ak-b, and every kind of row is read once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function testThePendingListReadsEachKindOfRowOnce(): void {
+		$dashboards = [];
+		$byKey = [];
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		for ($id = 1; $id <= 40; $id++) {
+			$copy = new Dashboard();
+			$copy->setId($id);
+			$copy->setUuid('d-'.$id);
+			$copy->setType(Dashboard::TYPE_USER);
+			$copy->setUserId('user-'.$id);
+			$dashboards[] = $copy;
+		}
+
+		$dashboards[0]->setUserId('alice');
+		for ($id = 1; $id <= 40; $id++) {
+			foreach (['ak-a', 'ak-b', 'ak-done'] as $key) {
+				$byKey[$key][] = self::placement(key: $key, dashboardId: $id);
+			}
+		}
+
+		$receipt = new Acknowledgement();
+		$receipt->setAnnouncementKey('ak-done');
+		$receipt->setContentVersion(1);
+		$share = new DashboardShare();
+		$share->setDashboardId(2);
+		$share->setShareType(DashboardShare::SHARE_TYPE_GROUP);
+		$share->setShareWith('g-team');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$own = [$byKey['ak-a'][0], $byKey['ak-b'][0], $byKey['ak-done'][0], self::placement(key: 'ak-gone', dashboardId: 1)];
+
+		$acks = $this->createMock(originalClassName: AcknowledgementMapper::class);
+		$acks->expects($this->once())->method('findByUserForAnnouncements')
+			->with('alice', ['ak-a', 'ak-b', 'ak-done', 'ak-gone'])
+			->willReturn([$receipt]);
+		$acks->expects($this->never())->method('findByUserForAnnouncement');
+		$acks->expects($this->never())->method('existsFor');
+
+		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements->expects($this->once())->method('findAcknowledgeableByDashboardIds')->with([1])->willReturn($own);
+		$placements->expects($this->once())->method('findByAnnouncementKeys')
+			->with(['ak-a', 'ak-b', 'ak-gone'])
+			->willReturn([...$byKey['ak-a'], ...$byKey['ak-b']]);
+		$placements->expects($this->never())->method('findByAnnouncementKey');
+
+		$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboardMapper->method('findByUserId')->with('alice')->willReturn([$dashboards[0]]);
+		$dashboardMapper->expects($this->once())->method('findByIds')->willReturn($dashboards);
+		$dashboardMapper->expects($this->never())->method('find');
+
+		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares->method('findForRecipient')->willReturn([]);
+		$shares->expects($this->once())->method('findByDashboardIds')->with(range(1, 40))->willReturn([$share]);
+		$shares->expects($this->never())->method('findByDashboardId');
+
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('get')->willReturn(null);
+		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates->method('getUserGroupIdsFor')->willReturn([]);
+
+		$service = new AcknowledgementService(
+			acknowledgementMapper: $acks,
+			placementMapper: $placements,
+			dashboardMapper: $dashboardMapper,
+			groupManager: $groups,
+			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			shareMapper: $shares,
+			adminTemplateService: $templates,
+		);
+
+		$pending = $service->getPending(userId: 'alice');
+
+		$this->assertSame(expected: 2, actual: $pending['count']);
+		$this->assertSame(expected: ['ak-a', 'ak-b'], actual: array_column($pending['items'], 'announcementKey'));
+		$this->assertSame(expected: ['d-1', 'd-1'], actual: array_column($pending['items'], 'dashboardUuid'));
+	}//end testThePendingListReadsEachKindOfRowOnce()
+
+	/**
+	 * A mandatory placement of an announcement on a dashboard.
+	 *
+	 * @param string $key         The announcement key.
+	 * @param int    $dashboardId The dashboard.
+	 *
+	 * @return WidgetPlacement The placement.
+	 */
+	private static function placement(string $key, int $dashboardId): WidgetPlacement {
+		$placement = new WidgetPlacement();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$placement->setId(($dashboardId * 10) + (int)crc32($key) % 10);
+		$placement->setDashboardId($dashboardId);
+		$placement->setRequiresAcknowledgement(1);
+		$placement->setAnnouncementKey($key);
+		$placement->setAcknowledgementContentVersion(1);
+		$placement->setReacknowledgeOnChange(0);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		return $placement;
+	}//end placement()
+}//end class

@@ -186,5 +186,6 @@ describe('DashboardReactions look (boards LpIntranet, LpDemoGemeenteDuin)', () =
 		expect(rule('.dashboard-reactions__chip')).toMatch(/height:\s*34px;/)
 		expect(rule('.dashboard-reactions__chip')).toMatch(/padding:\s*0 12px;/)
 		expect(rule('.dashboard-reactions__chip')).toMatch(/border-radius:\s*17px;/)
+		expect(rule('.dashboard-reactions .dashboard-reactions__chip')).toMatch(/margin:\s*0;/)
 	})
 })

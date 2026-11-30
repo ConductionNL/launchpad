@@ -338,6 +338,12 @@ export default {
 	cursor: pointer;
 }
 
+/* Nextcloud core gives every button a 3px margin with a selector that
+   outranks the rule above. */
+.dashboard-reactions .dashboard-reactions__chip {
+	margin: 0;
+}
+
 .dashboard-reactions__chip--mine {
 	border-color: var(--color-primary-element);
 	background: var(--color-primary-element-light);

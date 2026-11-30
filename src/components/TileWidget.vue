@@ -759,17 +759,21 @@ export default {
 	color: var(--tile-text-color) !important;
 }
 
-/* An icon-only tile is a square of colour with a 48px white glyph and no
-   label, as the boards draw the app tiles. The theme underlines and colours
-   every link with !important, hence the weight here. */
+/* An icon-only tile is a block of colour with a 48px white glyph and no
+   label, as the boards draw the app tiles. REQ-ICT-001: it fills its cell
+   (one column by two rows on the LpDemo and LpIntranet boards); on a phone it
+   is a square (LpMobiel). The theme underlines and colours every link with
+   !important, hence the weight here. */
 .tile-widget.tile-widget--icon-only {
 	border-radius: 8px;
-	/* REQ-ICT-001: an app tile is a square. A grid row (68 px) is lower than
-	   a desktop column is wide, so the square takes the cell's height and its
-	   width follows; a column narrower than the row caps it. */
-	width: auto;
-	max-width: 100%;
-	aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 640px) {
+	.tile-widget.tile-widget--icon-only {
+		width: auto;
+		max-width: 100%;
+		aspect-ratio: 1 / 1;
+	}
 }
 
 .tile-widget--icon-only .tile-widget__link {
@@ -778,17 +782,17 @@ export default {
 	text-decoration: none !important;
 }
 
-/* REQ-ICT-001: the white icon fills about 45% of the square, whatever
-   the column width; a container query unit keeps glyph and emoji in step. */
+/* REQ-ICT-001: the white icon is 48px, and no more than about half the
+   tile's shorter side; a container query unit keeps glyph and emoji in step. */
 .tile-widget.tile-widget--icon-only {
 	container-type: size;
 }
 
 .tile-widget--icon-only .tile-widget__icon {
 	min-width: 0;
-	width: 45cqmin;
-	height: 45cqmin;
-	font-size: 45cqmin;
+	width: min(48px, 48cqmin);
+	height: min(48px, 48cqmin);
+	font-size: min(48px, 48cqmin);
 }
 
 .tile-widget--icon-only .tile-widget__icon :deep(svg) {

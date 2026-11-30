@@ -123,7 +123,7 @@ class DashboardPublicationService {
 	public function unpublish(Dashboard $dashboard): Dashboard {
 		// Already a draft, with nothing live and nothing scheduled: no state
 		// change, not even updatedAt (REQ-DASH-033 "Unpublish is idempotent").
-		if ($this->publishedVersion(dashboard: $dashboard) === null && $this->scheduledVersion(dashboard: $dashboard) === null) {
+		if (($this->publishedVersion(dashboard: $dashboard) ?? $this->scheduledVersion(dashboard: $dashboard)) === null) {
 			return $dashboard;
 		}
 

@@ -209,7 +209,9 @@ describe('NoticeBanner', () => {
 
 		const info = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', level: 'info' } })
 		expect(info.find('.notice-banner__level').text()).toBe('Information')
-		expect(info.find('[data-test="notice-confirm"]').attributes('aria-label')).toBe('Mark as read')
+		const infoCheck = info.find('[data-test="notice-confirm"]')
+		expect(infoCheck.attributes('aria-label')).toBeUndefined()
+		expect(infoCheck.attributes('title')).toBe('Mark as read')
 
 		const preview = mountWith(NoticeBanner, { notice: { uuid: 'i', title: 'Let op', dismissible: true }, preview: true })
 		expect(preview.find('[data-test="notice-dismiss"]').exists()).toBe(false)

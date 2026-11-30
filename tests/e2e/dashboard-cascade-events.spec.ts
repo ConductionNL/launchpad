@@ -131,9 +131,10 @@ async function addPlacement(
 async function placementIds(api: APIRequestContext, id: number): Promise<number[]> {
 	const res = await api.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
-	return ((await res.json()).placements as Array<{ id: number }>).map((p) =>
-		Number(p.id),
-	)
+	// The test's own placements: the title every dashboard gets (REQ-TTL-002) is left out.
+	return ((await res.json()).placements as Array<{ id: number, widgetId: string }>)
+		.filter((p) => p.widgetId !== 'title')
+		.map((p) => Number(p.id))
 }
 
 /**

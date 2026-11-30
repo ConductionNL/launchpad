@@ -26,10 +26,12 @@ use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\DashboardPayloads;
 use OCA\LaunchPad\Controller\RequestActor;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Kernel\Contracts\QuotaServiceInterface;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DashboardService;
+use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -174,6 +176,41 @@ class DashboardPayloadsTest extends TestCase {
 		self::assertSame(expected: 'bob', actual: $envelope['sharedBy']);
 		self::assertFalse(condition: $envelope['hasVariants']);
 	}//end testActiveEnvelopeTagsOwnershipAndPlacements()
+
+	/**
+	 * The languages and the has-variants flag come from one read of the
+	 * dashboard's language versions, the primary first.
+	 *
+	 * @return void
+	 */
+	public function testTheLanguageVersionsAreReadOnce(): void {
+		$variants = [];
+		foreach (['en' => 0, 'nl' => 1] as $code => $primary) {
+			$variant = new DashboardTranslation();
+			// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$variant->setLanguageCode($code);
+			$variant->setIsPrimary($primary);
+			// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$variants[] = $variant;
+		}
+
+		$translations = $this->createMock(originalClassName: DashboardTranslationService::class);
+		$translations->expects($this->once())->method('listVariants')->with('g')->willReturn($variants);
+		$this->dashboardService->method('getEffectiveDashboard')->willReturn([
+			'dashboard' => $this->dashboard(uuid: 'g', userId: 'alice'),
+			'placements' => [],
+			'permissionLevel' => Dashboard::PERMISSION_FULL,
+		]);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, translationService: $translations),
+			actor: null
+		);
+
+		$envelope = $payloads->active(userId: 'alice');
+
+		self::assertTrue(condition: $envelope['hasVariants']);
+		self::assertSame(expected: ['primaryLanguage' => 'nl', 'availableLanguages' => ['nl', 'en']], actual: $envelope['languages']);
+	}//end testTheLanguageVersionsAreReadOnce()
 
 	/**
 	 * A page opened on a dashboard's address carries that dashboard as the

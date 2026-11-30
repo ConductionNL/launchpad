@@ -10,7 +10,7 @@ occ launchpad:demo:load
 occ launchpad:demo:load --seed=frankendesk-boards     # the English seed of the Frankendesk demo
 occ launchpad:demo:load --retire-showcases            # also uninstall the bundled showcases
 occ launchpad:demo:load --password='another-password' # password for users this run creates
-occ launchpad:demo:load --lang=en                     # the texts in English
+occ launchpad:demo:load --lang=en                     # English only
 ```
 
 Two seeds ship with LaunchPad:
@@ -27,11 +27,16 @@ announcements, so you can load one after the other on the same instance.
 The rest of this page describes the Zuiddrecht seed. The Frankendesk seed is described under
 [The Frankendesk seed](#the-frankendesk-seed).
 
-The seed is written in Dutch. `data/demo-seed/zuiddrecht-boards.en.json` holds its English texts: dashboard names,
-widget titles, text widget content, the app catalogue and the announcements. Without `--lang`, the seed loads in the
-language of its first user (`pieter`), then in the server's default language; a language without a translation file
-loads the Dutch seed. Loading in another language renames the same dashboards, catalogue entries and announcements.
-Person names, addresses, the municipality name, filters on app data and folder names stay as written.
+The seed is written in Dutch (its `language` field) and `data/demo-seed/zuiddrecht-boards.en.json` holds its English
+texts. Without `--lang` the seed loads in every language it ships: each dashboard gets its name in Dutch and English,
+and each widget title and text holds both, so every user sees the dashboards in their own Nextcloud language and sees
+them switch when they change it. Texts that hold one value, the app catalogue and the announcements, load in the
+language of the seed's first user (`pieter`), then in the server's default language. With `--lang` the seed loads in
+that one language only; a language without a translation file loads the Dutch seed. Person names, addresses, the
+municipality name, filters on app data and folder names stay as written.
+
+Every translation file maps each text a reader sees to its translation, and a text that stays the same maps to itself.
+`tests/Unit/Service/DemoSeedIntegrityTest.php` fails on a key the seed no longer has and on a text with no entry.
 
 You can run it as often as you like. Every dashboard has a fixed UUID, so a second run updates the same rows and
 leaves the same state. Users that already exist keep their password. The first-run user `nieuw` loses its own
@@ -87,8 +92,8 @@ numérique, with OpenProject, XWiki, Element and La Suite Docs next to it. The o
 Shared Workplaces, a public body several European governments share. It does not exist. Every person in it is made up,
 and every mail address is on `joint-office.example`.
 
-The seed is written in English. `data/demo-seed/frankendesk-boards.nl.json` holds its Dutch texts, so `--lang=nl`
-loads it in Dutch. Person names, product names and the organisation name stay as written.
+The seed is written in English. `data/demo-seed/frankendesk-boards.nl.json` holds its Dutch texts, so it loads in
+English and Dutch, and `--lang=nl` loads it in Dutch only. Person names, product names and the organisation name stay as written.
 
 ```bash
 occ launchpad:demo:load --seed=frankendesk-boards --retire-showcases

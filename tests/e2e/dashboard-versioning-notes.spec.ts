@@ -188,7 +188,8 @@ test.describe('REQ-VERSUI-004 several changes in one save', () => {
 			const afterBody = await after.json()
 			expect(Number(afterBody.dashboard.gridColumns), 'the save is stored').toBe(12)
 			expect(
-				(afterBody.placements as Array<{ customTitle: string | null }>)
+				(afterBody.placements as Array<{ customTitle: string | null, widgetId: string }>)
+					.filter((p) => p.widgetId !== 'title')
 					.map((p) => p.customTitle)
 					.sort(),
 			).toEqual(['Inbox'])
@@ -294,7 +295,8 @@ test.describe('REQ-VERSUI-005 a template update is noted as such', () => {
 			const back = (await placementsOf(member.api, copyId)).find(
 				(p) => p.customTitle === `${STAMP} Nieuws`,
 			)
-			expect(back?.gridY, 'the re-sync changed the copy').toBe(0)
+			// Back at the template's row 0, under the title (REQ-TTL-002): row 2.
+			expect(back?.gridY, 'the re-sync changed the copy').toBe(2)
 
 			// THEN: one new version, by the template, with the template note.
 			const added = (await versionsOf(member.api, copyUuid)).filter(

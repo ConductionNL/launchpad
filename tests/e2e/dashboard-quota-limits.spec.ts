@@ -254,7 +254,7 @@ function postTile(ctx: APIRequestContext, dashboardId: number) {
 async function placements(
 	ctx: APIRequestContext,
 	id: number,
-): Promise<Array<{ id: number }>> {
+): Promise<Array<{ id: number, widgetId: string }>> {
 	const res = await ctx.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()).placements ?? []
@@ -685,7 +685,8 @@ test.describe('widget count (REQ-QUOTA-003)', () => {
 			await setQuotas(0, 40)
 			expect((await postWidget(alice.api, dash.id)).status()).toBe(409)
 
-			const victim = (await placements(alice.api, dash.id))[0]
+			// Any widget but the title, which cannot be removed (REQ-TTL-003).
+			const victim = (await placements(alice.api, dash.id)).find((p) => p.widgetId !== 'title')!
 			const del = await alice.api.delete(`${API}/widgets/${victim.id}`)
 			expect(del.status(), await del.text()).toBeLessThan(300)
 

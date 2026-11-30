@@ -82,6 +82,7 @@ class DemoLoadCommandTest extends TestCase {
 	private static function report(string $language = 'en'): array {
 		return [
 			'language'      => $language,
+			'languages'     => [$language],
 			'createdUsers'  => ['pieter', 'fatima'],
 			'createdGroups' => [],
 			'catalogue'     => ['created' => 3, 'updated' => 1],
@@ -104,7 +105,7 @@ class DemoLoadCommandTest extends TestCase {
 	}//end report()
 
 	/**
-	 * An explicit --lang wins, and the whole report is printed.
+	 * An explicit --lang loads that one language, and the whole report is printed.
 	 *
 	 * @return void
 	 */
@@ -120,6 +121,7 @@ class DemoLoadCommandTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'Loaded demo seed zuiddrecht-boards (language en).',
+				'Languages: en.',
 				'Users created: pieter, fatima.',
 				'Groups created: none.',
 				'Catalogue: 3 added, 1 updated.',
@@ -136,7 +138,8 @@ class DemoLoadCommandTest extends TestCase {
 	}//end testAnExplicitLanguageIsUsedAndTheReportPrinted()
 
 	/**
-	 * Without --lang the seed's first user's language is used; without --password the seed picks the password.
+	 * Without --lang every language is written and the seed's first user's language is used for single texts;
+	 * without --password the seed picks the password.
 	 *
 	 * @return void
 	 */
@@ -144,7 +147,8 @@ class DemoLoadCommandTest extends TestCase {
 		$this->seeds->method('definition')->with('zuiddrecht-boards')->willReturn(['users' => [['id' => 'pieter']]]);
 		$this->config->method('getUserValue')->with('pieter', 'core', 'lang', '')->willReturn('de');
 		$this->config->expects($this->never())->method('getSystemValueString');
-		$this->seeds->expects($this->once())->method('load')
+		$this->seeds->expects($this->never())->method('load');
+		$this->seeds->expects($this->once())->method('loadEveryLanguage')
 			->with('zuiddrecht-boards', '', 'de')
 			->willReturn(self::report(language: 'de'));
 
@@ -161,7 +165,7 @@ class DemoLoadCommandTest extends TestCase {
 		$this->config->method('getUserValue')->willReturn('');
 		$this->config->method('getSystemValueString')->with('default_language', '')->willReturn('nl');
 		$languages = [];
-		$this->seeds->method('load')->willReturnCallback(
+		$this->seeds->method('loadEveryLanguage')->willReturnCallback(
 			callback: static function (string $seedId, string $password, string $language) use (&$languages): array {
 				$languages[] = $language;
 				return self::report(language: '');

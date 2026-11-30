@@ -47,6 +47,8 @@ import {
 	seedTextWidget,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
+	TITLE_ROWS,
+	WIDGET_ITEMS,
 } from './support/ownDashboard.ts'
 
 const CELL_HEIGHT = 60
@@ -342,14 +344,15 @@ test('one drag saves every placement, each matched by id with its new x, y, w an
 		}
 		expect(body.draft).toBe(true)
 		const sent = new Map(body.placements.map((p) => [Number(p.id), p]))
-		expect([...sent.keys()].sort((l, r) => l - r)).toEqual(
-			[a, b, c].sort((l, r) => l - r),
-		)
-		expect(sent.get(a)).toMatchObject({ gridY: 4 })
+		// The three and the dashboard's title (REQ-TTL-002), which sits in the
+		// draft too; stored rows count from under the title.
+		expect([...sent.keys()]).toEqual(expect.arrayContaining([a, b, c]))
+		expect(sent.size).toBe(4)
 
 		// What the grid shows is what the server keeps.
 		const rendered = await renderedRects(page)
 		const stored = await placementRects(own!.owner.api, own!.id)
+		expect(sent.get(a)).toMatchObject({ gridY: stored.get(a)!.y + TITLE_ROWS })
 		expect(stored.get(a)).toEqual({ x: 0, y: 4, w: 4, h: 2 })
 		expect(stored.get(b)).toEqual({ x: 4, y: 0, w: 4, h: 3 })
 		expect(stored.get(c)).toEqual({ x: 8, y: 0, w: 4, h: 2 })
@@ -398,9 +401,9 @@ test('three quick repositionings are counted in the draft and stored by one Save
 		expect((await nextLayoutSave(page, own!.id)).status()).toBe(200)
 		expect(saves).toHaveLength(1)
 		const last = new Map(saves[0].map((p) => [Number(p.id), p]))
-		expect(last.get(ids[0])).toMatchObject({ gridY: 3 })
-		expect(last.get(ids[1])).toMatchObject({ gridY: 5 })
-		expect(last.get(ids[2])).toMatchObject({ gridY: 7 })
+		expect(last.get(ids[0])).toMatchObject({ gridY: 3 + TITLE_ROWS })
+		expect(last.get(ids[1])).toMatchObject({ gridY: 5 + TITLE_ROWS })
+		expect(last.get(ids[2])).toMatchObject({ gridY: 7 + TITLE_ROWS })
 		await expect
 			.poll(async () =>
 				[...(await placementRects(own!.owner.api, own!.id)).values()]
@@ -426,7 +429,7 @@ test('two tabs each save their own move, and each Save keeps the other one', asy
 		const second = await context.newPage()
 		await second.setViewportSize({ width: 1600, height: 1000 })
 		await second.goto('/index.php/apps/launchpad/')
-		await expect(second.locator('.grid-stack > .grid-stack-item')).toHaveCount(
+		await expect(second.locator(WIDGET_ITEMS)).toHaveCount(
 			2,
 			{ timeout: 30_000 },
 		)

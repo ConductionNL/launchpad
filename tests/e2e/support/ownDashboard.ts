@@ -45,6 +45,9 @@ import {
  */
 export const TOP_LEVEL_ITEMS = '.grid-stack:not(.launchpad-container-grid) > .grid-stack-item'
 
+/** The top-level grid items a test placed: every one but the title (REQ-TTL-002). */
+export const WIDGET_ITEMS = '.grid-stack > .grid-stack-item:not(:has([data-widget-id="title"]))'
+
 export interface OwnDashboard {
 	owner: Principal
 	id: number
@@ -190,7 +193,7 @@ export async function seedTextWidget(
 	expect(
 		stored.get(id),
 		`placement ${id} did not land where it was asked`,
-	).toEqual({ ...rect, y: rect.y + TITLE_ROWS })
+	).toEqual(rect)
 	return id
 }
 
@@ -214,7 +217,8 @@ export async function readPlacements(
 }
 
 /**
- * The stored rectangle of every placement, by id.
+ * The stored rectangle of every placement but the title, by id, with `y`
+ * counted from under the title (TITLE_ROWS).
  *
  * @param api A context that may read the dashboard.
  * @param dashboardId The dashboard.
@@ -226,9 +230,12 @@ export async function placementRects(
 ): Promise<Map<number, Rect>> {
 	const rects = new Map<number, Rect>()
 	for (const p of await readPlacements(api, dashboardId)) {
+		if (p.widgetId === 'title') {
+			continue
+		}
 		rects.set(Number(p.id), {
 			x: Number(p.gridX),
-			y: Number(p.gridY),
+			y: Number(p.gridY) - TITLE_ROWS,
 			w: Number(p.gridWidth),
 			h: Number(p.gridHeight),
 		})
@@ -237,25 +244,28 @@ export async function placementRects(
 }
 
 /**
- * The rendered rectangle of every grid item, by its `gs-id`.
+ * The rendered rectangle of every grid item but the title, by its `gs-id`,
+ * with `y` counted from under the title (TITLE_ROWS).
  *
  * @param page The page.
  * @return The rectangles.
  */
 export async function renderedRects(page: Page): Promise<Map<number, Rect>> {
-	const items = await page.evaluate((selector) =>
-		Array.from(document.querySelectorAll(selector)).map(
+	const items = await page.evaluate(([selector, titleRows]) =>
+		Array.from(document.querySelectorAll(selector)).filter(
+			(el) => el.querySelector('[data-widget-id="title"]') === null,
+		).map(
 			(el) => [
 				Number(el.getAttribute('gs-id')),
 				{
 					x: Number(el.getAttribute('gs-x') ?? 0),
-					y: Number(el.getAttribute('gs-y') ?? 0),
+					y: Number(el.getAttribute('gs-y') ?? 0) - titleRows,
 					w: Number(el.getAttribute('gs-w') ?? 1),
 					h: Number(el.getAttribute('gs-h') ?? 1),
 				},
 			],
 		),
-	TOP_LEVEL_ITEMS)
+	[TOP_LEVEL_ITEMS, TITLE_ROWS] as const)
 	return new Map(items as Array<[number, Rect]>)
 }
 

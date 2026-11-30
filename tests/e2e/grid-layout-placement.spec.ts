@@ -41,6 +41,8 @@ import {
 	seedTextWidget,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
+	TITLE_ROWS,
+	WIDGET_ITEMS,
 } from './support/ownDashboard.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
@@ -147,7 +149,7 @@ async function addLabel(
 		id: Number(placement.id),
 		rect: {
 			x: Number(placement.gridX),
-			y: Number(placement.gridY),
+			y: Number(placement.gridY) - TITLE_ROWS,
 			w: Number(placement.gridWidth),
 			h: Number(placement.gridHeight),
 		},
@@ -178,7 +180,7 @@ function assertNothingMoved(writes: Request[], before: Map<number, Rect>): void 
 			const old = before.get(Number(p.id))
 			if (old) {
 				// A draft Save sends only the fields that changed (REQ-EDIT-002).
-				const moved = { x: p.gridX ?? old.x, y: p.gridY ?? old.y, w: p.gridWidth ?? old.w, h: p.gridHeight ?? old.h }
+				const moved = { x: p.gridX ?? old.x, y: p.gridY !== undefined ? p.gridY - TITLE_ROWS : old.y, w: p.gridWidth ?? old.w, h: p.gridHeight ?? old.h }
 				expect(moved).toEqual(old)
 			}
 		}
@@ -197,7 +199,7 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 		const added = await addLabel(page, `Below ${Date.now()}`)
 		expect(added.rect).toEqual({ x: 0, y: 4, w: 4, h: 4 })
 
-		await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(2)
+		await expect(page.locator(WIDGET_ITEMS)).toHaveCount(2)
 		await expect
 			.poll(async () => (await renderedRects(page)).get(added.id))
 			.toEqual({ x: 0, y: 4, w: 4, h: 4 })
@@ -218,7 +220,7 @@ test('a new widget goes in a fresh row under the only widget, which is not moved
 
 		// And it is still there after a reload.
 		await page.reload()
-		await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(2, {
+		await expect(page.locator(WIDGET_ITEMS)).toHaveCount(2, {
 			timeout: 30_000,
 		})
 		expect((await renderedRects(page)).get(added.id)).toEqual({
@@ -340,7 +342,7 @@ test('an added widget appears on the open grid as a GridStack item, without a re
 		)
 		await expect(node).toHaveCount(1)
 		await expect(node).toHaveAttribute('gs-x', '0')
-		await expect(node).toHaveAttribute('gs-y', '3')
+		await expect(node).toHaveAttribute('gs-y', String(3 + TITLE_ROWS))
 		// GridStack took the element on: it carries an engine node.
 		await expect
 			.poll(() =>
@@ -361,7 +363,8 @@ test('an added widget appears on the open grid as a GridStack item, without a re
 				).gridstack
 				return grid.engine.nodes.length
 			}),
-		).toBe(3)
+			// Three widgets and the dashboard's title (REQ-TTL-002).
+		).toBe(4)
 		expect(navigations).toBe(0)
 	} finally {
 		await context.close()
@@ -412,7 +415,9 @@ test('a widget removed from the widget menu leaves the grid and the rest stays p
 					return grid.engine.nodes.map((n) => String(n.id))
 				}),
 			)
-			.toEqual([String(kept)])
+			// The kept widget and the dashboard's title (REQ-TTL-002).
+			.toEqual(expect.arrayContaining([String(kept)]))
+		expect((await renderedRects(page)).has(removed)).toBe(false)
 		expect((await renderedRects(page)).get(kept)).toEqual({
 			x: 4,
 			y: 0,

@@ -173,6 +173,9 @@ const LATER_KEYS = [
 	'leaverHandover',
 	// Screen links switch (REQ-KIOSK-007), dashboard-show-on-a-screen, 27 Nov 2026.
 	'screenLinksAllowed',
+	// Allowed websites mode, returned next to the list (admin-settings spec,
+	// admin-security-tab), 29 Nov 2026.
+	'allowedSitesMode',
 ]
 
 /**

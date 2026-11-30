@@ -39,7 +39,10 @@
 			</button>
 		</div>
 
-		<div v-else-if="reading" class="live-tile-widget__reading">
+		<div
+			v-else-if="reading"
+			class="live-tile-widget__reading"
+			:class="{ 'live-tile-widget__reading--caption': caption }">
 			<span
 				v-if="reading.stale"
 				class="live-tile-widget__stale-badge"
@@ -47,7 +50,17 @@
 				{{ t('launchpad', 'Showing last known value') }}
 			</span>
 
-			<div v-if="label && showTitle" class="live-tile-widget__label">
+			<!-- REQ-LIVETILE-021: the caption look, for a card without a title
+			     row (LpDemoKcc "Wachttijd ● live"). -->
+			<div v-if="caption" class="live-tile-widget__caption">
+				<span class="live-tile-widget__caption-label">{{ label }}</span>
+				<span v-if="!reading.stale" class="live-tile-widget__live">
+					<span class="live-tile-widget__live-dot" aria-hidden="true" />
+					{{ t('launchpad', 'live') }}
+				</span>
+			</div>
+
+			<div v-else-if="label && showTitle" class="live-tile-widget__label">
 				{{ label }}
 			</div>
 
@@ -102,7 +115,12 @@
 			</dl>
 
 			<div v-else class="live-tile-widget__value" :aria-label="valueAriaLabel">
-				{{ displayValue }}
+				<template v-if="caption && valueParts.unit">
+					{{ valueParts.number }} <span class="live-tile-widget__unit">{{ valueParts.unit }}</span>
+				</template>
+				<template v-else>
+					{{ displayValue }}
+				</template>
 			</div>
 
 			<!-- Threshold badge conveyed by icon AND text (WCAG AA — never
@@ -113,6 +131,10 @@
 				:class="badgeClass">
 				<component :is="badgeIcon" :size="16" />
 				<span>{{ reading.badge.label }}</span>
+			</div>
+
+			<div v-if="caption && sourceLine" class="live-tile-widget__source">
+				{{ sourceLine }}
 			</div>
 		</div>
 
@@ -185,7 +207,7 @@ export default {
 		/**
 		 * Persisted widget content blob:
 		 * `{sourceMode, url, sourceId, valueExpr, refresh, format, badge,
-		 * label, linkUrl, linkTarget}`.
+		 * label, linkUrl, linkTarget, caption}`.
 		 *
 		 * @type {object}
 		 */
@@ -235,6 +257,65 @@ export default {
 		 */
 		showTitle() {
 			return this.content?.showTitle !== false
+		},
+
+		/**
+		 * Whether the tile draws the caption look: its title with a live mark
+		 * on one line, the value with its unit, and the source under it.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-draw-its-caption-inside-the-card-req-livetile-021
+		 */
+		caption() {
+			return this.content?.caption === true
+		},
+
+		/**
+		 * The shown value split into its number and the unit the format adds
+		 * after it ("7" and "wachtenden"); unit '' when the value does not end
+		 * with it.
+		 *
+		 * @return {{number: string, unit: string}}
+		 * @spec openspec/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-draw-its-caption-inside-the-card-req-livetile-021
+		 */
+		valueParts() {
+			const value = this.displayValue
+			const stored = this.content?.format?.suffix
+			const suffixes = typeof stored === 'string' ? [stored] : Object.values(stored || {}).filter((text) => typeof text === 'string')
+			for (const suffix of suffixes) {
+				const unit = suffix.trim()
+				if (unit !== '' && value.endsWith(unit) && value.length > unit.length) {
+					return { number: value.slice(0, -unit.length).trim(), unit }
+				}
+			}
+			return { number: value, unit: '' }
+		},
+
+		/**
+		 * The source line of the caption look: the host the tile reads and
+		 * how often ("kcc-api.zuiddrecht.nl · every 60 s"); '' without either.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-draw-its-caption-inside-the-card-req-livetile-021
+		 */
+		sourceLine() {
+			let host = ''
+			if (this.content?.sourceMode !== 'connector' && typeof this.content?.url === 'string') {
+				try {
+					host = new URL(this.content.url).host
+				} catch {
+					host = ''
+				}
+			}
+			const seconds = Number(this.content?.refresh)
+			const every = Number.isFinite(seconds) && seconds > 0
+			if (host !== '' && every) {
+				return t('launchpad', '{source} · every {n} s', { source: host, n: seconds })
+			}
+			if (every) {
+				return t('launchpad', 'Every {n} seconds', { n: seconds })
+			}
+			return host
 		},
 
 		/**
@@ -563,6 +644,59 @@ export default {
 	font-size: 1.8rem;
 	font-weight: 600;
 	color: var(--live-tile-accent, var(--color-main-text));
+}
+
+/* REQ-LIVETILE-021: the caption look reads from the top left, as LpDemoKcc
+   draws its live tiles. */
+.live-tile-widget__reading--caption {
+	align-items: stretch;
+	text-align: start;
+}
+
+.live-tile-widget__caption {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+.live-tile-widget__live {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--color-success-text, var(--color-success, #1e7a3c));
+}
+
+.live-tile-widget__live-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 4px;
+	background: currentColor;
+}
+
+.live-tile-widget__reading--caption .live-tile-widget__value {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.live-tile-widget__unit {
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+.live-tile-widget__source {
+	font-size: 12px;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
 }
 
 .live-tile-widget--bordered {

@@ -23,7 +23,6 @@
 			<button
 				type="button"
 				class="notice-banner__confirm"
-				:aria-label="t('launchpad', 'Mark as read')"
 				:title="t('launchpad', 'Mark as read')"
 				data-test="notice-confirm"
 				@click="$emit('confirm', notice.uuid, 'check')">
@@ -110,6 +109,7 @@ export default {
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text);
 	font-size: 15px;
+	line-height: 1.2;
 }
 
 .notice-banner--warning {
@@ -174,10 +174,9 @@ export default {
 .notice-banner__dismiss {
 	width: 32px;
 	padding: 0;
-	border: 1px solid currentColor;
+	border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
 	background: transparent;
 	color: inherit;
-	opacity: 0.85;
 }
 
 .notice-banner__confirm:hover,
@@ -193,5 +192,10 @@ export default {
 
 .notice-banner--warning .notice-banner__body {
 	color: var(--color-primary-element-light);
+}
+
+/* On the dark warning bar the check's label takes the bar's own colour. */
+.notice-banner--warning .notice-banner__confirm {
+	color: var(--color-primary-element-hover);
 }
 </style>

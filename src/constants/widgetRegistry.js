@@ -55,13 +55,14 @@ import {
 	dashboardWidgetRegistry,
 	lazyComponent,
 	CnNcDashboardWidgetForm as NcDashboardForm,
-	CnPeopleWidgetForm as PeopleForm,
 	registerDashboardWidget,
-	CnSpendAnalyticsWidgetForm as SpendAnalyticsForm,
 } from '@conduction/nextcloud-vue'
 
 // Renderers and forms load with the first widget of their type, not with the
 // dashboard bundle.
+// The library's people and spend-analytics forms load with their editor too.
+const PeopleForm = lazyComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnPeopleWidgetForm/CnPeopleWidgetForm.vue.js'), 'CnPeopleWidgetForm')
+const SpendAnalyticsForm = lazyComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnSpendAnalyticsWidgetForm/CnSpendAnalyticsWidgetForm.vue.js'), 'CnSpendAnalyticsWidgetForm')
 const ActivityReportWidget = lazyComponent(() => import('../components/Widgets/Renderers/ActivityReportWidget.vue'), 'ActivityReportWidget')
 const ActivityReportWidgetForm = lazyComponent(() => import('../components/Widgets/Renderers/ActivityReportWidgetForm.vue'), 'ActivityReportWidgetForm')
 const AiAssistantWidget = lazyComponent(() => import('../components/Widgets/Renderers/AiAssistantWidget.vue'), 'AiAssistantWidget')

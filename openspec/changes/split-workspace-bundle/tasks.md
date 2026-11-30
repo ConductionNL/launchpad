@@ -1,0 +1,7 @@
+- [x] openspec change
+- [x] toasts from src/ load @nextcloud/dialogs on first use (build-only shim, webpack rule scoped to src/)
+- [x] CnAddWidgetModal and CnWidgetStyleEditorModal load on first open
+- [x] people and spend-analytics widget forms load with their editor
+- [x] short chunk ids in production
+- [x] bundle measured before and after (source map breakdown)
+- [ ] speed measured before and after (lp-speed method, interleaved)

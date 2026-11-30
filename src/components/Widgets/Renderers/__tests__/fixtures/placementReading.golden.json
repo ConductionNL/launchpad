@@ -843,6 +843,13 @@
 				"border-radius": "var(--border-radius-large)"
 			}
 		},
+		".live-tile-widget:has(.live-tile-widget__reading--caption)": {
+			"scoped": true,
+			"props": {
+				"box-sizing": "border-box",
+				"padding-top": "12px"
+			}
+		},
 		".live-tile-widget__badge": {
 			"scoped": true,
 			"props": {
@@ -881,6 +888,7 @@
 				"justify-content": "space-between",
 				"gap": "8px",
 				"font-size": "13px",
+				"line-height": "16px",
 				"color": "var(--color-text-maxcontrast, var(--color-main-text))"
 			}
 		},
@@ -1011,6 +1019,7 @@
 			"scoped": true,
 			"props": {
 				"font-size": "12px",
+				"line-height": "1.2",
 				"color": "var(--color-text-maxcontrast, var(--color-main-text))"
 			}
 		},

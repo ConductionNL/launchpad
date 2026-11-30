@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DemoSeedLanguages;
 use OCA\LaunchPad\Service\DemoSeedService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -265,24 +266,124 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testFrankendeskIsFictitiousAndHostNeutral()
 
 	/**
-	 * Every text the Frankendesk translation maps is a text of the seed, so
-	 * no translation is silently lost when the seed changes.
+	 * Every translation of a seed by language: `<seed>.<lang>.json`'s strings.
+	 *
+	 * @param string $seedId The seed id.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private static function translationsOf(string $seedId): array {
+		$out = [];
+		foreach ((array)glob(__DIR__ . '/../../../data/demo-seed/' . $seedId . '.*.json') as $file) {
+			$out[basename((string)$file)] = json_decode(json: (string)file_get_contents((string)$file), associative: true, flags: JSON_THROW_ON_ERROR)['strings'];
+		}
+
+		return $out;
+	}//end translationsOf()
+
+	/**
+	 * Every key a translation maps is a text of the seed, so a stale key
+	 * shows when the seed changes.
+	 *
+	 * @param string $seedId The seed id.
 	 *
 	 * @return void
 	 */
-	public function testFrankendeskTranslationsMapTextsOfTheSeed(): void {
-		$seedId = 'frankendesk-boards';
+	#[DataProvider('seedIds')]
+	public function testTranslationsMapOnlyTextsOfTheSeed(string $seedId): void {
 		$raw   = (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/' . $seedId . '.json');
-		$files = glob(__DIR__ . '/../../../data/demo-seed/' . $seedId . '.*.json');
+		$files = self::translationsOf(seedId: $seedId);
 		$this->assertNotSame(expected: [], actual: $files);
-		foreach ($files as $file) {
-			$strings = json_decode(json: (string)file_get_contents($file), associative: true, flags: JSON_THROW_ON_ERROR)['strings'];
+		foreach ($files as $file => $strings) {
 			foreach (array_keys($strings) as $original) {
 				$encoded = json_encode(value: (string)$original, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-				$this->assertStringContainsString(needle: (string)$encoded, haystack: $raw, message: basename($file));
+				$this->assertStringContainsString(needle: (string)$encoded, haystack: $raw, message: $file . ' maps a stale text');
 			}
 		}
-	}//end testFrankendeskTranslationsMapTextsOfTheSeed()
+	}//end testTranslationsMapOnlyTextsOfTheSeed()
+
+	/**
+	 * Every text the loader writes per language (dashboard names and
+	 * descriptions, tile names, the column texts and the declared content
+	 * paths of each widget) has an entry in every translation; a text that
+	 * stays the same maps to itself (REQ-DEMO-013).
+	 *
+	 * @param string $seedId The seed id.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('seedIds')]
+	public function testTranslationsCoverEveryTranslatableText(string $seedId): void {
+		$seed  = self::seed(seedId: $seedId);
+		$texts = self::translatableTexts(seed: $seed);
+		$this->assertNotSame(expected: [], actual: $texts);
+		foreach (self::translationsOf(seedId: $seedId) as $file => $strings) {
+			$missing = array_values(array_filter($texts, static fn (string $text): bool => isset($strings[$text]) === false));
+			$this->assertSame(expected: [], actual: $missing, message: $file . ' misses texts of the seed');
+		}
+	}//end testTranslationsCoverEveryTranslatableText()
+
+	/**
+	 * The texts of a seed the loader writes as a language map, found by
+	 * letting DemoSeedLanguages translate every string of the seed.
+	 *
+	 * @param array<string, mixed> $seed The seed.
+	 *
+	 * @return list<string>
+	 */
+	private static function translatableTexts(array $seed): array {
+		$all = [];
+		array_walk_recursive($seed, static function (mixed $value) use (&$all): void {
+			if (is_string($value) === true && $value !== '') {
+				$all[$value] = $value;
+			}
+		});
+		$languages = new DemoSeedLanguages(source: 'xa', translations: ['xb' => $all]);
+
+		$texts = [];
+		foreach ((array)($seed['tiles'] ?? []) as $tile) {
+			$texts[] = (string)($tile['name'] ?? '');
+		}
+
+		foreach ((array)($seed['dashboards'] ?? []) as $dashboard) {
+			$texts[] = (string)($dashboard['name'] ?? '');
+			$texts[] = (string)($dashboard['description'] ?? '');
+			foreach ((array)($dashboard['widgets'] ?? []) as $entry) {
+				$placements = [$languages->placement(payload: (array)$entry, display: [])];
+				if (is_array($entry['fallback'] ?? null) === true) {
+					$placements[] = $languages->placement(payload: $entry['fallback'], display: []);
+				}
+
+				array_push($texts, ...self::mapSources(node: $placements));
+			}
+		}
+
+		return array_values(array_unique(array_filter($texts, static fn (string $text): bool => $text !== '')));
+	}//end translatableTexts()
+
+	/**
+	 * The source value of every `{xa, xb}` language map under a node.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return list<string>
+	 */
+	private static function mapSources(mixed $node): array {
+		if (is_array($node) === false) {
+			return [];
+		}
+
+		if (array_keys($node) === ['xa', 'xb']) {
+			return [(string)$node['xa']];
+		}
+
+		$out = [];
+		foreach ($node as $child) {
+			array_push($out, ...self::mapSources(node: $child));
+		}
+
+		return $out;
+	}//end mapSources()
 
 	/**
 	 * No two placements of a dashboard share a grid cell, and none runs past

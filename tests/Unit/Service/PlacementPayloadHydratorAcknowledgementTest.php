@@ -66,6 +66,24 @@ class PlacementPayloadHydratorAcknowledgementTest extends TestCase {
 	}//end testApplyAcknowledgementCarriesTheReadReceipt()
 
 	/**
+	 * A prompt with a value per language keeps every language
+	 * (widget-texts-per-language REQ-WTL-001).
+	 *
+	 * @return void
+	 */
+	public function testAPromptPerLanguageKeepsEveryLanguage(): void {
+		$payload   = ['acknowledgementPrompt' => ['nl' => 'Ik heb dit gelezen', 'en' => 'I have read this']] + self::PAYLOAD;
+		$hydrator  = new PlacementPayloadHydrator();
+		$placement = $hydrator->applyAcknowledgement(placement: $hydrator->hydrate(dashboardId: 5, payload: $payload), payload: $payload);
+
+		$this->assertSame(expected: 'Ik heb dit gelezen', actual: $placement->getAcknowledgementPrompt());
+		$this->assertSame(
+			expected: ['nl' => 'Ik heb dit gelezen', 'en' => 'I have read this'],
+			actual: $placement->getTextTranslationsArray()['acknowledgementPrompt']
+		);
+	}//end testAPromptPerLanguageKeepsEveryLanguage()
+
+	/**
 	 * A payload without a receipt is left as it is.
 	 *
 	 * @return void

@@ -29,6 +29,8 @@ use OCA\LaunchPad\Support\WidgetTexts;
 /**
  * The languages of a demo seed, merged into language maps.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts' path helpers are pure static functions.
+ *
  * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
  */
 final class DemoSeedLanguages {

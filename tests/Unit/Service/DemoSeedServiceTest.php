@@ -30,6 +30,8 @@ use OCA\LaunchPad\Db\CatalogueApp;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShare;
+use OCA\LaunchPad\Db\DashboardTranslation;
+use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\CatalogueService;
@@ -44,6 +46,7 @@ use OCA\LaunchPad\Service\DemoSeedParts;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
 use OCA\LaunchPad\Service\DemoSeedPublishing;
 use OCA\LaunchPad\Service\DemoSeedService;
+use OCA\LaunchPad\Service\DemoSeedVariants;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCA\LaunchPad\Service\ShowcasePlatform;
 use OCA\LaunchPad\Service\ShowcaseStores;
@@ -84,6 +87,9 @@ class DemoSeedServiceTest extends TestCase {
 
 	/** @var array<string, Announcement> Announcement rows by UUID. */
 	private array $announcementRows = [];
+
+	/** @var array<string, DashboardTranslation> Dashboard translation rows, `uuid/language` => row. */
+	private array $translationRows = [];
 
 	/** @var integer The next fake database id. */
 	private int $nextId = 1;
@@ -126,7 +132,8 @@ class DemoSeedServiceTest extends TestCase {
 						urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
 					)
 				),
-				files: $this->createMock(originalClassName: DemoSeedFiles::class)
+				files: $this->createMock(originalClassName: DemoSeedFiles::class),
+				variants: new DemoSeedVariants(mapper: $this->translationMapper())
 			),
 			content: new DemoSeedContent(
 				catalogue: $this->catalogue(),
@@ -432,6 +439,69 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testEachSeedGivesNewUsersItsOwnDemoPassword()
 
 	/**
+	 * Without one language, every language the seed ships is written: widget
+	 * texts as language maps and one translation row per language, the
+	 * source language primary; single texts in the language asked for
+	 * (REQ-DEMO-013).
+	 *
+	 * @return void
+	 */
+	public function testEveryShippedLanguageIsWrittenAsMaps(): void {
+		$report = $this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards', language: 'en');
+
+		$this->assertSame(expected: ['nl', 'en'], actual: $report['languages']);
+		$this->assertSame(expected: 'Vandaag', actual: $report['dashboards'][0]['name']);
+		$this->assertSame(expected: ['nl' => ['Vandaag', 1], 'en' => ['Today', 0]], actual: $this->rowsOf(name: 'Vandaag'));
+		$this->assertCount(expectedCount: 18, haystack: $this->translationRows);
+
+		$header = $this->contentOf(name: 'Vandaag', widgetId: 'header');
+		$this->assertSame(expected: ['nl' => 'Vandaag', 'en' => 'Today'], actual: $header['title']);
+		$this->assertTrue(condition: $header['greeting']);
+
+		$columns = array_map(
+			callback: fn (WidgetPlacement $p): array => $p->getTextTranslationsArray(),
+			array: array_values(array: $this->placements)
+		);
+		$this->assertContains(needle: ['customTitle' => ['nl' => 'Agenda vandaag', 'en' => 'Calendar today']], haystack: $columns);
+		$prompts = array_filter(array_column(array: $columns, column_key: 'acknowledgementPrompt'));
+		$this->assertContains(needle: ['nl' => 'Ik heb de nieuwe werkwijze gelezen', 'en' => 'I have read the new way of working'], haystack: $prompts);
+
+		$names = array_map(callback: fn (CatalogueApp $app): string => (string)$app->getName(), array: array_values(array: $this->catalogue));
+		$this->assertContains(needle: 'Case system', haystack: $names);
+	}//end testEveryShippedLanguageIsWrittenAsMaps()
+
+	/**
+	 * One language after every language: plain texts and one primary row
+	 * per dashboard, the other languages removed.
+	 *
+	 * @return void
+	 */
+	public function testOneLanguageLeavesOnePrimaryRow(): void {
+		$this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards');
+		$report = $this->service->load(seedId: 'zuiddrecht-boards', language: 'en');
+
+		$this->assertSame(expected: ['en'], actual: $report['languages']);
+		$this->assertSame(expected: ['en' => ['Today', 1]], actual: $this->rowsOf(name: 'Today'));
+		$this->assertCount(expectedCount: 9, haystack: $this->translationRows);
+		$this->assertSame(expected: 'Today', actual: $this->contentOf(name: 'Today', widgetId: 'header')['title']);
+	}//end testOneLanguageLeavesOnePrimaryRow()
+
+	/**
+	 * A seed written in English ships Dutch the same way: English primary.
+	 *
+	 * @return void
+	 */
+	public function testAnEnglishSeedWritesDutchAsTheSecondLanguage(): void {
+		$report = $this->service->loadEveryLanguage(seedId: 'frankendesk-boards');
+
+		$this->assertSame(expected: ['en', 'nl'], actual: $report['languages']);
+		$rows = $this->rowsOf(name: (string)$report['dashboards'][0]['name']);
+		$this->assertSame(expected: ['en', 'nl'], actual: array_keys(array: $rows));
+		$this->assertSame(expected: [1, 0], actual: array_column(array: $rows, column_key: 1));
+		$this->assertNotSame(expected: $rows['en'][0], actual: $rows['nl'][0]);
+	}//end testAnEnglishSeedWritesDutchAsTheSecondLanguage()
+
+	/**
 	 * Unknown seed is refused.
 	 *
 	 * @return void
@@ -531,6 +601,68 @@ class DemoSeedServiceTest extends TestCase {
 		});
 		return $mapper;
 	}//end placementMapper()
+
+	/**
+	 * Dashboard translation mapper over $translationRows.
+	 *
+	 * @return DashboardTranslationMapper
+	 */
+	private function translationMapper(): DashboardTranslationMapper {
+		$mapper = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$mapper->method('findByDashboardUuid')->willReturnCallback(fn (string $uuid): array => array_values(array: array_filter(
+			array: $this->translationRows,
+			callback: fn (DashboardTranslation $row): bool => $row->getDashboardUuid() === $uuid
+		)));
+		$store = function (DashboardTranslation $row): DashboardTranslation {
+			$this->translationRows[$row->getDashboardUuid() . '/' . $row->getLanguageCode()] = $row;
+			return $row;
+		};
+		$mapper->method('insert')->willReturnCallback($store);
+		$mapper->method('update')->willReturnCallback($store);
+		$mapper->method('delete')->willReturnCallback(function (DashboardTranslation $row): DashboardTranslation {
+			unset($this->translationRows[$row->getDashboardUuid() . '/' . $row->getLanguageCode()]);
+			return $row;
+		});
+		return $mapper;
+	}//end translationMapper()
+
+	/**
+	 * The translation rows of a dashboard: language => [name, isPrimary].
+	 *
+	 * @param string $name The dashboard's name as the seed writes it.
+	 *
+	 * @return array<string, array{0: string, 1: int}>
+	 */
+	private function rowsOf(string $name): array {
+		$uuid = (string)$this->dashboardsByName()[$name]->getUuid();
+		$rows = [];
+		foreach ($this->translationRows as $row) {
+			if ($row->getDashboardUuid() === $uuid) {
+				$rows[(string)$row->getLanguageCode()] = [(string)$row->getName(), $row->getIsPrimary()];
+			}
+		}
+
+		return $rows;
+	}//end rowsOf()
+
+	/**
+	 * The content of the first placement of a type on a dashboard.
+	 *
+	 * @param string $name     The dashboard's name as the seed writes it.
+	 * @param string $widgetId The widget type.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function contentOf(string $name, string $widgetId): array {
+		$dashboardId = $this->dashboardsByName()[$name]->getId();
+		foreach ($this->placements as $placement) {
+			if ($placement->getDashboardId() === $dashboardId && $placement->getWidgetId() === $widgetId) {
+				return $placement->getContentArray();
+			}
+		}
+
+		return [];
+	}//end contentOf()
 
 	/**
 	 * Share service.

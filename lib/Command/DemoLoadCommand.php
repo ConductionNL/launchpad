@@ -82,9 +82,10 @@ class DemoLoadCommand extends Command {
 				name: 'lang',
 				shortcut: null,
 				mode: InputOption::VALUE_REQUIRED,
-				description: 'Language of the dashboard, widget and announcement texts, such as en. Without it, the'
-					. ' language of the seed\'s first user, then the server\'s default language. A language the seed'
-					. ' has no translation for loads the seed as written.'
+				description: 'Load the seed in this one language, such as en. Without it, every language the seed'
+					. ' ships: each user sees the dashboards and widgets in their own language, and texts with one value'
+					. ' (catalogue, announcements) take the language of the seed\'s first user, then the server\'s'
+					. ' default language. A language the seed has no translation for loads the seed as written.'
 			)
 			->addOption(
 				name: 'retire-showcases',
@@ -115,10 +116,10 @@ class DemoLoadCommand extends Command {
 				$output->writeln(messages: 'Showcases uninstalled: ' . self::listOrNone(items: $retired) . '.');
 			}
 
-			$report = $this->seeds->load(
+			$report = $this->loadSeed(
 				seedId: $seedId,
 				password: (string)($input->getOption(name: 'password') ?? ''),
-				language: $this->language(seedId: $seedId, requested: (string)($input->getOption(name: 'lang') ?? ''))
+				requested: (string)($input->getOption(name: 'lang') ?? '')
 			);
 		} catch (Throwable $e) {
 			$output->writeln(messages: '<error>Demo seed failed: ' . $e->getMessage() . '</error>');
@@ -131,6 +132,25 @@ class DemoLoadCommand extends Command {
 
 		return self::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Load the seed in the one language asked for, or in every language it
+	 * ships when none was (REQ-DEMO-013).
+	 *
+	 * @param string $seedId    The seed id.
+	 * @param string $password  The --password option, '' when not given.
+	 * @param string $requested The --lang option, '' when not given.
+	 *
+	 * @return array<string, mixed> The run report.
+	 */
+	private function loadSeed(string $seedId, string $password, string $requested): array {
+		$language = $this->language(seedId: $seedId, requested: $requested);
+		if ($requested !== '') {
+			return $this->seeds->load(seedId: $seedId, password: $password, language: $language);
+		}
+
+		return $this->seeds->loadEveryLanguage(seedId: $seedId, password: $password, language: $language);
+	}//end loadSeed()
 
 	/**
 	 * The language to load the seed in: the one asked for, else the language
@@ -168,6 +188,7 @@ class DemoLoadCommand extends Command {
 	private static function reportLines(string $seedId, array $report): array {
 		$lines = [
 			'Loaded demo seed ' . $seedId . ' (' . self::languageName(language: (string)($report['language'] ?? '')) . ').',
+			'Languages: ' . self::listOrNone(items: (array)($report['languages'] ?? [])) . '.',
 			'Users created: ' . self::listOrNone(items: $report['createdUsers']) . '.',
 			'Groups created: ' . self::listOrNone(items: $report['createdGroups']) . '.',
 			'Catalogue: ' . $report['catalogue']['created'] . ' added, ' . $report['catalogue']['updated'] . ' updated.',

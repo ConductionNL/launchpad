@@ -44,7 +44,7 @@ interface ShippedTemplateServiceInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SHIPPED_IDS = ['mijn-werkdag'];
+	public const SHIPPED_IDS = ['mijn-werkdag', 'teamleider'];
 
 	/**
 	 * Every shipped template, with whether it is installed here.

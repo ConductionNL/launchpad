@@ -1,0 +1,4 @@
+- [x] ChartHost forwards endpointSource, valueFormat, barMax, barNorm (+ vitest)
+- [x] shipped template data/templates/teamleider.json (+ PHPUnit listing)
+- [ ] bump @conduction/nextcloud-vue to the release that carries nextcloud-vue #2587, #2588, #2589 (until then the norm, the next action cell and presence render as before: no norm, an empty Actie column, no status)
+- [ ] checked live

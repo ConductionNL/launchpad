@@ -254,7 +254,7 @@ class InitialStateBuilderTest extends TestCase {
 			->setAllowedWidgets(null);
 
 		$this->expectException(MissingInitialStateException::class);
-		$this->expectExceptionMessageMatches('/page "workspace".*"primaryGroup"/');
+		$this->expectExceptionMessageMatches(regularExpression: '/page "workspace".*"primaryGroup"/');
 		$builder->apply();
 	}
 
@@ -300,7 +300,7 @@ class InitialStateBuilderTest extends TestCase {
 			->apply();
 
 		$this->assertSame($widgets, $sink['widgets']);
-		$this->assertArrayNotHasKey('layout', $sink);
+		$this->assertArrayNotHasKey(key: 'layout', array: $sink);
 		$this->assertSame('engineering', $sink['primaryGroup']);
 		$this->assertSame('Engineering', $sink['primaryGroupName']);
 		$this->assertTrue($sink['isAdmin']);
@@ -482,7 +482,7 @@ class InitialStateBuilderTest extends TestCase {
 			->apply();
 
 		$this->assertArrayHasKey(InitialStateBuilder::KEY_SCHEMA_VERSION, $sink);
-		$this->assertSame(4, $sink[InitialStateBuilder::KEY_SCHEMA_VERSION]);
+		$this->assertSame(expected: 4, actual: $sink[InitialStateBuilder::KEY_SCHEMA_VERSION]);
 	}
 
 	public function testMissingFirstKeyExceptionMessageNamesTheFirstMissingKey(): void {
@@ -503,7 +503,7 @@ class InitialStateBuilderTest extends TestCase {
 
 		$builder->setPublicStartToken('Bib1Noord')->apply();
 
-		$this->assertSame(['publicStartToken' => 'Bib1Noord', InitialStateBuilder::KEY_SCHEMA_VERSION => 4], $sink);
+		$this->assertSame(expected: ['publicStartToken' => 'Bib1Noord', InitialStateBuilder::KEY_SCHEMA_VERSION => 4], actual: $sink);
 	}
 
 	public function testPublicStartBuilderRefusesToRenderWithoutTheToken(): void {

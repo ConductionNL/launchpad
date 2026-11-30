@@ -312,6 +312,7 @@
 			"title": "Gemeente Zuiddrecht start proef met deelauto’s in Oosthaven",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 0,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -325,6 +326,7 @@
 			"title": "Raad stemt in met nieuw parkeerbeleid binnenstad",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 3,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -338,6 +340,21 @@
 			"title": "Inloopavond Havenpark op 14 oktober",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 4,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a16",
+			"kind": "news",
+			"title": "Afvalkalender 2027 staat online",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 5,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -1680,7 +1697,7 @@
 			"board": "LpIntranet",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000003",
 			"name": "Intranet Zuiddrecht",
-			"description": "Groepsdashboard van Communicatie · u mag widgets toevoegen",
+			"description": "Groepsdashboard van Communicatie",
 			"icon": "Bullhorn",
 			"type": "group_shared",
 			"group": "medewerkers",
@@ -1787,7 +1804,7 @@
 					"gridX": 0,
 					"gridY": 6,
 					"gridWidth": 8,
-					"gridHeight": 5,
+					"gridHeight": 4,
 					"showTitle": 1,
 					"customTitle": "Nieuwe werkwijze Woo-verzoeken vanaf 1 november",
 					"content": {
@@ -1818,21 +1835,22 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 11,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Nieuws",
 					"content": {
-						"category": "",
+						"category": "zuiddrecht.nl",
 						"limit": 4,
+						"display": "compact",
 						"showActions": false
 					}
 				},
 				{
 					"widgetId": "menu",
 					"gridX": 0,
-					"gridY": 25,
+					"gridY": 23,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1907,10 +1925,10 @@
 				},
 				{
 					"widgetId": "text",
-					"gridX": 0,
-					"gridY": 31,
+					"gridX": 8,
+					"gridY": 23,
 					"gridWidth": 4,
-					"gridHeight": 7,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Werken op het stadskantoor",
 					"content": {
@@ -1924,7 +1942,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 10,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1936,9 +1954,9 @@
 				{
 					"widgetId": "video",
 					"gridX": 4,
-					"gridY": 12,
+					"gridY": 11,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Video",
 					"content": {
@@ -1954,9 +1972,9 @@
 				{
 					"widgetId": "image",
 					"gridX": 8,
-					"gridY": 12,
+					"gridY": 11,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Afbeelding",
 					"content": {
@@ -1970,7 +1988,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 16,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1982,7 +2000,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -2003,7 +2021,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 4,
-					"gridY": 19,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -2021,7 +2039,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 19,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -2038,7 +2056,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 24,
+					"gridY": 22,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -2350,7 +2368,7 @@
 			"board": "LpManagement",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000005",
 			"name": "Managementinformatie",
-			"description": "Groepsdashboard van Bedrijfsvoering · alleen bekijken",
+			"description": "Groepsdashboard van Bedrijfsvoering",
 			"icon": "ChartLine",
 			"type": "group_shared",
 			"group": "bedrijfsvoering",
@@ -2358,11 +2376,22 @@
 			"permissionLevel": "view_only",
 			"widgets": [
 				{
-					"widgetId": "container",
+					"widgetId": "active-filters",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "container",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 12,
+					"gridHeight": 4,
 					"showTitle": 1,
 					"customTitle": "Vergunningen deze maand",
 					"content": {
@@ -2473,9 +2502,9 @@
 				{
 					"widgetId": "pie-chart",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 6,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Zaken per status",
 					"content": {
@@ -2508,9 +2537,9 @@
 				{
 					"widgetId": "graph",
 					"gridX": 4,
-					"gridY": 3,
+					"gridY": 6,
 					"gridWidth": 8,
-					"gridHeight": 6,
+					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Aanvragen en besluiten per maand",
 					"content": {
@@ -2563,9 +2592,9 @@
 				{
 					"widgetId": "chart",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 11,
 					"gridWidth": 8,
-					"gridHeight": 5,
+					"gridHeight": 4,
 					"showTitle": 1,
 					"customTitle": "Lopende zaken per zaaktype",
 					"content": {
@@ -2600,9 +2629,9 @@
 				{
 					"widgetId": "livetile",
 					"gridX": 8,
-					"gridY": 9,
+					"gridY": 11,
 					"gridWidth": 4,
-					"gridHeight": 5,
+					"gridHeight": 4,
 					"showTitle": 1,
 					"customTitle": "Wachttijd KCC",
 					"content": {
@@ -2622,7 +2651,7 @@
 				{
 					"widgetId": "spend-analytics",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -2634,7 +2663,7 @@
 				{
 					"widgetId": "status-report",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -2646,7 +2675,7 @@
 				{
 					"widgetId": "iframe",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 20,
 					"gridWidth": 8,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -2667,7 +2696,7 @@
 				{
 					"widgetId": "status-report",
 					"gridX": 8,
-					"gridY": 19,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -2679,7 +2708,7 @@
 				{
 					"widgetId": "map",
 					"gridX": 0,
-					"gridY": 25,
+					"gridY": 26,
 					"gridWidth": 8,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -2702,9 +2731,9 @@
 				{
 					"widgetId": "connections",
 					"gridX": 0,
-					"gridY": 31,
+					"gridY": 32,
 					"gridWidth": 12,
-					"gridHeight": 4,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Koppelingen van dit dashboard",
 					"content": {

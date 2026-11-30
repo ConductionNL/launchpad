@@ -121,6 +121,7 @@ Password of every account the seed creates: `Frankendesk-demo-2026!`
   (a view-only group dashboard of management-info, with figures entered by hand).
 
 The tiles for the rest of the stack link to paths on the demo host: `/openproject/`, `/xwiki/`, `/element/` and
-`/docs/`. The seed names no host, because each Frankendesk install has its own. Route those paths to the services in
-your reverse proxy, or change the address of each entry in the app catalogue. A tile of a Nextcloud app that is not
+`/docs/`. The seed names no host, because each Frankendesk install has its own. Their catalogue entries get the full
+address on your instance, taken from `overwrite.cli.url`. Route those paths to the services in your reverse proxy, or
+change the address of each entry in the app catalogue. A tile of a Nextcloud app that is not
 enabled, such as Mail or Talk, is left out until the app is enabled and the seed runs again.

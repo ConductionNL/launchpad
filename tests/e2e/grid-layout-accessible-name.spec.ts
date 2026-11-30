@@ -110,9 +110,9 @@ test('a focused widget is announced with its title, position and size', async ({
 	try {
 		await expect(item(page, only)).toHaveAttribute('role', 'group')
 		// The title, then the grid position and the size, as the last part of
-		// the name.
+		// the name. Row 3: the dashboard's title widget takes rows 1 and 2.
 		await expect(item(page, only)).toHaveAccessibleName(
-			new RegExp(`${TITLE}, column 1 of 12, row 1, 4 columns wide, 2 rows tall$`),
+			new RegExp(`${TITLE}, column 1 of 12, row 3, 4 columns wide, 2 rows tall$`),
 		)
 	} finally {
 		await context.close()

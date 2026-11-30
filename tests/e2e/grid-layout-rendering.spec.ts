@@ -227,7 +227,8 @@ test('a widget id nobody registered still renders its wrapper, without breaking 
 	try {
 		page.on('pageerror', (error) => errors.push(error.message))
 		await page.reload()
-		await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(4, {
+		// The four seeded items and the dashboard's title (REQ-TTL-002).
+		await expect(page.locator('.grid-stack > .grid-stack-item')).toHaveCount(5, {
 			timeout: 30_000,
 		})
 

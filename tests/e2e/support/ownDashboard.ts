@@ -152,11 +152,18 @@ export async function tearDownOwnDashboard(
 }
 
 /**
- * Place a text widget at an exact rectangle.
+ * The rows the title takes at the top of every dashboard (REQ-TTL-002).
+ * `seedTextWidget` places its rectangles under it.
+ */
+export const TITLE_ROWS = 2
+
+/**
+ * Place a text widget at an exact rectangle, counted from under the title:
+ * `y: 0` is the first row below it, stored as `TITLE_ROWS`.
  *
  * @param api The owner's context.
  * @param dashboardId The dashboard.
- * @param rect Where.
+ * @param rect Where, with `y` counted from under the title.
  * @param text The widget text.
  * @return The placement id.
  */
@@ -170,7 +177,7 @@ export async function seedTextWidget(
 		data: {
 			widgetId: 'text',
 			gridX: rect.x,
-			gridY: rect.y,
+			gridY: rect.y + TITLE_ROWS,
 			gridWidth: rect.w,
 			gridHeight: rect.h,
 			content: { text, contentMode: 'markdown' },
@@ -183,7 +190,7 @@ export async function seedTextWidget(
 	expect(
 		stored.get(id),
 		`placement ${id} did not land where it was asked`,
-	).toEqual(rect)
+	).toEqual({ ...rect, y: rect.y + TITLE_ROWS })
 	return id
 }
 
@@ -282,7 +289,7 @@ export function anyOverlap(rects: Rect[]): boolean {
  *
  * @param browser The browser.
  * @param own The fixture.
- * @param items How many grid items the dashboard holds.
+ * @param items How many grid items the test put on the dashboard, the title not counted.
  * @return The context and page; the caller closes the context.
  */
 export async function openOwnDashboard(
@@ -293,8 +300,9 @@ export async function openOwnDashboard(
 	const session = await loginAs(browser, own.owner.username, own.owner.password)
 	await session.page.setViewportSize({ width: 1600, height: 1000 })
 	await session.page.goto('/index.php/apps/launchpad/')
+	// The test's items plus the title (REQ-TTL-002).
 	await expect(session.page.locator(TOP_LEVEL_ITEMS)).toHaveCount(
-		items,
+		items + 1,
 		{
 			timeout: 30_000,
 		},

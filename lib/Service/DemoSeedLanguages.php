@@ -14,7 +14,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md
+ * @spec      openspec/specs/demo-data-showcases/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCA\LaunchPad\Support\WidgetTexts;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts' path helpers are pure static functions.
  *
- * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+ * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
  */
 final class DemoSeedLanguages {
 	/**
@@ -53,7 +53,7 @@ final class DemoSeedLanguages {
 	 *
 	 * @return list<string> The language codes.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function languages(): array {
 		return array_values(array_unique([$this->source, ...array_map('strval', array_keys($this->translations))]));
@@ -67,7 +67,7 @@ final class DemoSeedLanguages {
 	 *
 	 * @return mixed The map, or the value.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function text(mixed $value): mixed {
 		if (is_string($value) === false || $value === '') {
@@ -98,7 +98,7 @@ final class DemoSeedLanguages {
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function placement(array $payload, array $display): array {
 		$out = (new DemoSeedTranslation())->apply(seed: $payload, strings: $display);
@@ -129,7 +129,7 @@ final class DemoSeedLanguages {
 	 *
 	 * @return array<string, array{name: string, description: string|null, isPrimary: bool}> The translations by language.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function variants(array $definition): array {
 		$name        = (string)($definition['name'] ?? '');

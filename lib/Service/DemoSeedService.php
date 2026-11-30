@@ -197,7 +197,7 @@ class DemoSeedService {
 	 * @throws InvalidArgumentException When the seed is unknown.
 	 * @throws RuntimeException         When a user or dashboard cannot be written.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function loadEveryLanguage(string $seedId, string $password='', string $language=''): array {
 		$source = self::sourceLanguage(seed: $this->definition(seedId: $seedId));
@@ -284,7 +284,7 @@ class DemoSeedService {
 	 *
 	 * @return string The base language code.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public static function sourceLanguage(array $seed): string {
 		$language = WidgetTexts::baseLanguage(code: $seed['language'] ?? '');
@@ -304,7 +304,7 @@ class DemoSeedService {
 	 *
 	 * @return array<string, array<string, string>> Per language, each source text and its translation.
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function shippedTranslations(string $seedId, string $source): array {
 		$shipped = [];

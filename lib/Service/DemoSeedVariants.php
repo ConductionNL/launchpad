@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md
+ * @spec      openspec/specs/demo-data-showcases/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ use OCA\LaunchPad\Db\DashboardTranslationMapper;
 /**
  * Write a seeded dashboard's translation rows.
  *
- * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+ * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
  */
 class DemoSeedVariants {
 	/**
@@ -52,7 +52,7 @@ class DemoSeedVariants {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-seed-every-language/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function write(string $uuid, array $variants): void {
 		if ($variants === []) {

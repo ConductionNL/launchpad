@@ -333,6 +333,22 @@ Existing dashboards without translation rows MUST continue to function as before
 - AND existing dashboard records MUST remain unaffected (the widget tree is still in `oc_launchpad_dashboards`)
 @e2e exclude never built: lib/Migration/Version001017Date20260502130000.php has only changeSchema() and no rollback step (git log -S postSchemaChange on it finds nothing), and Nextcloud never runs migrations in reverse; no test exists
 
+### Requirement: REQ-DASH-045 The dashboard list names each dashboard in the reader's language
+
+`GET /api/dashboards/visible`, and the same list in the workspace page's initial state, MUST give each dashboard the
+name of its translation in the reader's Nextcloud language (REQ-DASH-039), and the dashboard's own name, the primary
+language, when it has no translation in that language or that translation's name is empty (REQ-WTL-003,
+REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one query, not one per dashboard.
+
+#### Scenario: A Dutch reader of an English dashboard
+@e2e exclude a server payload shape; pinned by tests/Unit/Controller/DashboardPayloadsTest.php::testVisibleListNamesDashboardsInTheReadersLanguage
+
+- **GIVEN** a dashboard named "Today" with an `en` translation (primary) and an `nl` translation named "Vandaag"
+- **AND** a dashboard named "Team" with only an `en` translation
+- **WHEN** a user whose Nextcloud language is Dutch reads `GET /api/dashboards/visible`
+- **THEN** the first dashboard MUST be named "Vandaag" and the second "Team"
+- **AND** a user whose language is English or German MUST get "Today" and "Team"
+
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 
 The dashboard settings dialog MUST have a "Languages" tab, hidden while creating, as board

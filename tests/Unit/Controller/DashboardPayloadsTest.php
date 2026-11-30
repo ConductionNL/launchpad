@@ -30,10 +30,12 @@ use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Kernel\Contracts\QuotaServiceInterface;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\DashboardReaderNames;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
+use OCP\L10N\IFactory;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -122,6 +124,34 @@ class DashboardPayloadsTest extends TestCase {
 		self::assertSame(expected: 'group', actual: $list[1]['source']);
 		self::assertFalse(condition: $list[1]['isOwner']);
 	}//end testVisibleListWithoutQuotaIsTheBareList()
+
+	/**
+	 * Each dashboard in the list is named in the reader's language; one
+	 * without that language keeps its own (primary) name (REQ-DASH-045).
+	 *
+	 * @return void
+	 */
+	public function testVisibleListNamesDashboardsInTheReadersLanguage(): void {
+		$names = $this->createMock(originalClassName: DashboardReaderNames::class);
+		$names->expects($this->once())->method('namesInLanguage')
+			->with(['a', 'b'], 'nl')
+			->willReturn(['a' => 'Vandaag']);
+		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n->method('findLanguage')->willReturn('nl');
+
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $l10n, readerNames: $names)
+		);
+		$list = $payloads->visibleList(
+			userId: 'alice',
+			items: [
+				['dashboard' => $this->dashboard(uuid: 'a', userId: 'alice'), 'source' => 'user'],
+				['dashboard' => $this->dashboard(uuid: 'b', userId: null), 'source' => 'group'],
+			]
+		);
+
+		self::assertSame(expected: ['Vandaag', 'Team'], actual: array_column(array: $list, column_key: 'name'));
+	}//end testVisibleListNamesDashboardsInTheReadersLanguage()
 
 	/**
 	 * With the quota service the list sits in `{items, quota}`.

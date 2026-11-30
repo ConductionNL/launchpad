@@ -406,8 +406,15 @@ export default {
 	border-radius: 0;
 	background: none;
 	color: var(--color-main-text);
+	font-weight: normal;
 	text-align: start;
 	cursor: pointer;
+}
+
+/* The card's header already draws the rule above the first row. */
+.announcements-widget__compact li:first-child .announcements-widget__row {
+	padding-top: 7px;
+	border-top: 0;
 }
 
 .announcements-widget__row:hover .announcements-widget__row-title,

@@ -318,7 +318,7 @@ class PageControllerIndexTest extends TestCase {
 		$this->assertFalse(condition: $this->state['isAdmin']);
 		$this->assertSame(expected: '', actual: $this->state['activeDashboardId']);
 		$this->assertSame(expected: Dashboard::SOURCE_GROUP, actual: $this->state['dashboardSource']);
-		$this->assertSame(expected: [], actual: $this->state['layout']);
+		$this->assertArrayNotHasKey(key: 'layout', array: $this->state);
 		$this->assertNull(actual: $this->state['allowedWidgets']);
 		$this->assertSame(expected: '', actual: $this->state['userTimezone']);
 		$this->assertSame(
@@ -392,7 +392,7 @@ class PageControllerIndexTest extends TestCase {
 		$this->assertTrue(condition: $this->state['isAdmin']);
 		$this->assertSame(expected: 'uuid-7', actual: $this->state['activeDashboardId']);
 		$this->assertSame(expected: Dashboard::SOURCE_USER, actual: $this->state['dashboardSource']);
-		$this->assertSame(expected: [31], actual: array_column($this->state['layout'], 'id'));
+		$this->assertArrayNotHasKey(key: 'layout', array: $this->state);
 		$this->assertSame(expected: 'mijn-werkdag', actual: $this->state['deepLinkPath']);
 		$this->assertSame(expected: [['id' => 'uuid-7', 'name' => 'Mijn werkdag', 'icon' => '']], actual: $this->state['userDashboards']);
 		$this->assertSame(
@@ -517,16 +517,14 @@ class PageControllerIndexTest extends TestCase {
 		$this->assertSame(expected: ['41', '42'], actual: array_column($firstPaint['frames'], 'id'));
 		$this->assertSame(expected: 'Mijn werkdag', actual: $firstPaint['header']['name']);
 
-		// Another dashboard opens than the envelope holds: its layout state.
+		// Another dashboard opens than the envelope holds: its own placements.
 		$deep = $this->controller(payloads: $payloads)->index()->getParams()['firstPaint'];
-		$layoutIds = array_map('strval', array_column($this->state['layout'], 'id'));
-		$this->assertSame(expected: $layoutIds, actual: array_column($deep['frames'], 'id'));
 		$this->assertSame(expected: ['51'], actual: array_column($deep['frames'], 'id'));
 		$this->assertSame(expected: Dashboard::SOURCE_GROUP, actual: $deep['source']);
 	}//end testTheShellDrawsWhatThePageDrawsFirst()
 
 	/**
-	 * The shell's frames equal the `layout` initial state when the opened
+	 * The shell's frames equal the first-load placements when the opened
 	 * dashboard is the first-load envelope's, for an owned and for a group
 	 * dashboard, and building the shell reads nothing the page did not read
 	 * already: one placement read and one effective-dashboard read per page
@@ -540,7 +538,7 @@ class PageControllerIndexTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 */
 	#[DataProvider('openedDashboards')]
-	public function testTheShellFramesAreTheLayoutStateAndCostNoExtraReads(string $source, string $name): void {
+	public function testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads(string $source, string $name): void {
 		$this->signIn(uid: 'pieter');
 		$this->adminSettings->method('getSettings')->willReturn([]);
 		$opened = self::dashboard(id: 9, uuid: 'uuid-9', name: $name);
@@ -577,12 +575,12 @@ class PageControllerIndexTest extends TestCase {
 
 		$firstPaint = $this->controller(payloads: $payloads)->index()->getParams()['firstPaint'];
 
-		$layoutIds = array_map('strval', array_column($this->state['layout'], 'id'));
-		$this->assertSame(expected: ['61', '62', '63'], actual: $layoutIds, message: $source);
-		$this->assertSame(expected: $layoutIds, actual: array_column($firstPaint['frames'], 'id'), message: $source);
+		$firstLoadIds = array_map('strval', array_column($this->state['dashboardFirstLoad']['active']['placements'], 'id'));
+		$this->assertSame(expected: ['61', '62', '63'], actual: $firstLoadIds, message: $source);
+		$this->assertSame(expected: $firstLoadIds, actual: array_column($firstPaint['frames'], 'id'), message: $source);
 		$this->assertSame(expected: $name, actual: $firstPaint['header']['name'], message: $source);
 		$this->assertSame(expected: $source, actual: $firstPaint['source'], message: $source);
-	}//end testTheShellFramesAreTheLayoutStateAndCostNoExtraReads()
+	}//end testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads()
 
 	/**
 	 * An owned and a group dashboard, each opened through the first-load envelope.

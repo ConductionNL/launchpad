@@ -46,7 +46,7 @@ describe('loadInitialState', () => {
 		const state = loadInitialState('workspace')
 
 		expect(state.widgets).toEqual([])
-		expect(state.layout).toEqual([])
+		expect(state).not.toHaveProperty('layout')
 		expect(state.primaryGroup).toBe('default')
 		expect(state.primaryGroupName).toBe('')
 		expect(state.isAdmin).toBe(false)
@@ -65,7 +65,6 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [{ id: 'w1', title: 'Calendar' }],
-			layout: [{ widgetId: 'w1', x: 0, y: 0 }],
 			primaryGroup: 'engineering',
 			primaryGroupName: 'Engineering',
 			isAdmin: true,
@@ -97,11 +96,11 @@ describe('loadInitialState', () => {
 		const message = warn.mock.calls[0][0]
 		expect(message).toMatch(/LaunchPad initial-state schema mismatch/)
 		expect(message).toMatch(/server v99/)
-		expect(message).toMatch(/client v3/)
+		expect(message).toMatch(/client v4/)
 	})
 
 	it('does not warn when the schema versions match', async () => {
-		pushedState = { _schemaVersion: 3 }
+		pushedState = { _schemaVersion: 4 }
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
 		const { loadInitialState } = await import('../loadInitialState.js')
@@ -111,7 +110,7 @@ describe('loadInitialState', () => {
 	})
 
 	it('reads the public start page token, empty when the server pushed none', async () => {
-		pushedState = { publicStartToken: 'Bib1Noord', _schemaVersion: 3 }
+		pushedState = { publicStartToken: 'Bib1Noord', _schemaVersion: 4 }
 		const { loadInitialState } = await import('../loadInitialState.js')
 		expect(loadInitialState('public-start')).toEqual({ publicStartToken: 'Bib1Noord' })
 
@@ -128,7 +127,6 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [{ id: 'w1' }],
-			layout: [{ widgetId: 'w1' }],
 			primaryGroup: 'g',
 			primaryGroupName: 'G',
 			isAdmin: true,
@@ -146,7 +144,6 @@ describe('loadInitialState', () => {
 			name: 'Child',
 			inject: [
 				'widgets',
-				'layout',
 				'primaryGroup',
 				'primaryGroupName',
 				'isAdmin',
@@ -183,14 +180,13 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [],
-			layout: [{ widgetId: 'w1', x: 0 }],
 			primaryGroup: 'g',
 			primaryGroupName: 'G',
 			isAdmin: false,
 			activeDashboardId: '',
 			dashboardSource: 'group',
 			groupDashboards: [],
-			userDashboards: [],
+			userDashboards: [{ id: 'ud-1', name: 'Mine', icon: '' }],
 			allowUserDashboards: false,
 		}
 
@@ -199,13 +195,13 @@ describe('loadInitialState', () => {
 
 		const Mutator = {
 			name: 'Mutator',
-			inject: ['layout'],
+			inject: ['userDashboards'],
 			data() {
-				return { localLayout: [...this.layout] }
+				return { localDashboards: [...this.userDashboards] }
 			},
 			methods: {
 				bump() {
-					this.localLayout.push({ widgetId: 'w2', x: 99 })
+					this.localDashboards.push({ id: 'ud-2', name: 'Copy', icon: '' })
 				},
 			},
 			template: '<div />',
@@ -213,7 +209,7 @@ describe('loadInitialState', () => {
 
 		const Sibling = {
 			name: 'Sibling',
-			inject: ['layout'],
+			inject: ['userDashboards'],
 			template: '<div />',
 		}
 
@@ -233,13 +229,13 @@ describe('loadInitialState', () => {
 		mutator.bump()
 		await nextTick()
 
-		expect(mutator.localLayout).toHaveLength(2)
-		expect(sibling.layout).toHaveLength(1)
-		expect(sibling.layout[0].widgetId).toBe('w1')
+		expect(mutator.localDashboards).toHaveLength(2)
+		expect(sibling.userDashboards).toHaveLength(1)
+		expect(sibling.userDashboards[0].id).toBe('ud-1')
 	})
 
 	it('fills defaults for every admin key the server omitted', async () => {
-		pushedState = { _schemaVersion: 3 }
+		pushedState = { _schemaVersion: 4 }
 
 		const { loadInitialState } = await import('../loadInitialState.js')
 		const state = loadInitialState('admin')
@@ -263,14 +259,14 @@ describe('loadInitialState', () => {
 		}
 	})
 
-	it('exports INITIAL_STATE_SCHEMA_VERSION matching the PHP constant (3)', async () => {
+	it('exports INITIAL_STATE_SCHEMA_VERSION matching the PHP constant (4)', async () => {
 		const mod = await import('../loadInitialState.js')
-		expect(mod.INITIAL_STATE_SCHEMA_VERSION).toBe(3)
+		expect(mod.INITIAL_STATE_SCHEMA_VERSION).toBe(4)
 	})
 
 	describe('quicksearchFallbackTarget (tile-quick-search REQ-QSEARCH-004)', () => {
 		it('defaults to "none" when the server omits the key (older deploy)', async () => {
-			pushedState = { _schemaVersion: 3 }
+			pushedState = { _schemaVersion: 4 }
 			const { loadInitialState } = await import('../loadInitialState.js')
 			const state = loadInitialState('workspace')
 			expect(state.quicksearchFallbackTarget).toBe('none')
@@ -278,7 +274,7 @@ describe('loadInitialState', () => {
 
 		it('returns the server-pushed value when present', async () => {
 			pushedState = {
-				_schemaVersion: 3,
+				_schemaVersion: 4,
 				quicksearchFallbackTarget: 'unified-search',
 			}
 			const { loadInitialState } = await import('../loadInitialState.js')

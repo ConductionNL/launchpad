@@ -14,19 +14,19 @@ A typed PHP `InitialStateBuilder` service centralises the writes; a typed JS `lo
 
 ### Requirement: Centralised PHP builder for initial state (REQ-INIT-001)
 
-The system MUST expose `lib/Service/InitialStateBuilder.php` with a constructor accepting an `IInitialState` and a `Page` enum (`Page::WORKSPACE` or `Page::ADMIN`). The builder MUST expose typed setter methods (e.g. `setWidgets(array $widgets): self`, `setLayout(array $layout): self`, `setIsAdmin(bool $isAdmin): self`) and a final `apply(): void` that writes every key to the initial-state service. `apply()` MUST throw `MissingInitialStateException` if any required key was not set for the chosen page. Controllers (`PageController`, `LaunchPadAdmin`) MUST use the builder; direct calls to `IInitialState::provideInitialState` from controllers are forbidden by code review (a grep lint MUST find such calls only inside `InitialStateBuilder`).
+The system MUST expose `lib/Service/InitialStateBuilder.php` with a constructor accepting an `IInitialState` and a `Page` enum (`Page::WORKSPACE` or `Page::ADMIN`). The builder MUST expose typed setter methods (e.g. `setWidgets(array $widgets): self`, `setPrimaryGroup(string $primaryGroup): self`, `setIsAdmin(bool $isAdmin): self`) and a final `apply(): void` that writes every key to the initial-state service. `apply()` MUST throw `MissingInitialStateException` if any required key was not set for the chosen page. Controllers (`PageController`, `LaunchPadAdmin`) MUST use the builder; direct calls to `IInitialState::provideInitialState` from controllers are forbidden by code review (a grep lint MUST find such calls only inside `InitialStateBuilder`).
 
 #### Scenario: Builder writes all keys
 
 - **WHEN** a workspace controller calls every required setter and then `apply()` and the page renders
 - **THEN** the system MUST forward each value to `IInitialState::provideInitialState` so that `loadState('launchpad', <key>)` on the JS side returns the exact values set
-- **AND** the JS bundle MUST receive all 10 workspace keys declared in the Data Model
+- **AND** the JS bundle MUST receive all 9 workspace keys declared in the Data Model
 
 #### Scenario: Missing required key raises before render
-@e2e exclude needs a controller that omits setLayout(), which only a code change produces; pinned by tests/Unit/Service/InitialStateBuilderTest.php::testWorkspaceBuilderRejectsMissingRequiredKey (MissingInitialStateException naming "layout" for page "workspace")
+@e2e exclude needs a controller that omits setPrimaryGroup(), which only a code change produces; pinned by tests/Unit/Service/InitialStateBuilderTest.php::testWorkspaceBuilderRejectsMissingRequiredKey (MissingInitialStateException naming "primaryGroup" for page "workspace")
 
-- **WHEN** a controller constructs the builder for `Page::WORKSPACE`, omits the required `setLayout()` call, and then invokes `apply()`
-- **THEN** the system MUST throw `MissingInitialStateException` with a message naming the missing key `layout`
+- **WHEN** a controller constructs the builder for `Page::WORKSPACE`, omits the required `setPrimaryGroup()` call, and then invokes `apply()`
+- **THEN** the system MUST throw `MissingInitialStateException` with a message naming the missing key `primaryGroup`
 - **AND** the page MUST NOT render (HTTP 500 surfaces during dev; CI test catches this earlier)
 
 #### Scenario: Direct provideInitialState call rejected
@@ -38,14 +38,13 @@ The system MUST expose `lib/Service/InitialStateBuilder.php` with a constructor 
 
 ### Requirement: Versioned key set per page (REQ-INIT-002)
 
-The exact set of initial-state keys per page is part of the contract and MUST match the Data Model documented in this spec. Adding, removing, or renaming a key is a deliberate spec change and MUST be accompanied by (1) an update to this spec's Data Model, (2) a bump of the `INITIAL_STATE_SCHEMA_VERSION` constant (currently `1`), and (3) coordinated updates to both the PHP builder and the JS reader in the same commit. The schema version MUST itself be pushed as initial state under the key `_schemaVersion`. The JS reader MUST log a console warning when the received version differs from the compiled-in version (catches caching and deploy-skew bugs).
+The exact set of initial-state keys per page is part of the contract and MUST match the Data Model documented in this spec. Adding, removing, or renaming a key is a deliberate spec change and MUST be accompanied by (1) an update to this spec's Data Model, (2) a bump of the `INITIAL_STATE_SCHEMA_VERSION` constant (currently `4`), and (3) coordinated updates to both the PHP builder and the JS reader in the same commit. The schema version MUST itself be pushed as initial state under the key `_schemaVersion`. The JS reader MUST log a console warning when the received version differs from the compiled-in version (catches caching and deploy-skew bugs).
 
 The Workspace page (mounted into `#workspace-vue`) MUST expose exactly these keys:
 
 | Key | Type | Default (if missing) |
 |---|---|---|
 | `widgets` | `Array<{id, title, iconClass, iconUrl, url}>` | `[]` |
-| `layout` | `Array<WorkspaceWidget>` | `[]` |
 | `primaryGroup` | `string` | `'default'` |
 | `primaryGroupName` | `string` | `''` |
 | `isAdmin` | `boolean` | `false` |
@@ -54,6 +53,8 @@ The Workspace page (mounted into `#workspace-vue`) MUST expose exactly these key
 | `groupDashboards` | `Array<{id, name, icon, source?}>` | `[]` |
 | `userDashboards` | `Array<{id, name, icon}>` | `[]` |
 | `allowUserDashboards` | `boolean` | `false` |
+
+The opened dashboard's placements travel in the first-load envelope (`dashboardFirstLoad`), so the Workspace page carries no separate `layout` key.
 
 The Admin page (mounted into `#launchpad-admin-settings`) MUST expose exactly these keys:
 
@@ -116,13 +117,13 @@ After the entry point loads the initial state, it MUST expose every key via the 
 
 ### Requirement: Reactivity boundary (REQ-INIT-005)
 
-`provide`/`inject` distributes static snapshots — values are NOT reactive across writes. Components that need to mutate shared state (for example `layout` after editing) MUST clone the injected value into a local `ref` (or hand off to a Pinia store fed from the injected value). The entry-point provides MUST NEVER be wrapped in a `ref` to "make them reactive" — that would let component code accidentally mutate the boot snapshot and break re-mount semantics.
+`provide`/`inject` distributes static snapshots — values are NOT reactive across writes. Components that need to mutate shared state (for example `userDashboards` after a rename) MUST clone the injected value into a local `ref` (or hand off to a Pinia store fed from the injected value). The entry-point provides MUST NEVER be wrapped in a `ref` to "make them reactive" — that would let component code accidentally mutate the boot snapshot and break re-mount semantics.
 
 #### Scenario: Mutation does not leak through inject
 @e2e exclude component-internal reactivity, not observable from the page; pinned by src/utils/__tests__/loadInitialState.spec.js 'mutating a cloned ref does not leak to a sibling (REQ-INIT-005)'
 
-- **WHEN** component `A` injects `layout`, clones into `localLayout = ref([...injectedLayout])`, and mutates `localLayout`
-- **THEN** any sibling component that injects `layout` MUST still see the original (unmutated) value
+- **WHEN** component `A` injects `userDashboards`, clones into `localDashboards = ref([...injectedUserDashboards])`, and mutates `localDashboards`
+- **THEN** any sibling component that injects `userDashboards` MUST still see the original (unmutated) value
 - **AND** no console error MUST fire about reactive mutation
 
 #### Scenario: Entry point does not wrap provide in ref

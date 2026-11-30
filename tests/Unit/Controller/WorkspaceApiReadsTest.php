@@ -65,7 +65,7 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->reactions = $this->createMock(originalClassName: DashboardReactionApiController::class);
 		$this->reactions->method('getReactions')->willReturn(new JSONResponse(['summary' => []]));
 		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
-		$this->layers->method('show')->willReturn(new JSONResponse(['hasLayer' => false]));
+		$this->layers->method('layerFor')->willReturn(['hasLayer' => false]);
 		$this->files = $this->createMock(originalClassName: FilesWidgetController::class);
 		$this->files->method('contents')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['items' => [], 'placement' => $placementId])
@@ -150,6 +150,28 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->assertSame(expected: WorkspaceApiReads::FILES_FIRST_PAGE, actual: $reads[4]['params']);
 		$this->assertSame(expected: ['items' => [], 'placement' => 4], actual: $reads[4]['data']);
 	}//end testEveryFirstReadOfSomebodyElsesDashboardIsCarried()
+
+	/**
+	 * The personal layer is checked against the visible dashboards the page
+	 * read, and left out when the viewer may not see the dashboard.
+	 *
+	 * @return void
+	 */
+	public function testThePersonalLayerIsCheckedAgainstTheVisibleDashboardsThePageRead(): void {
+		$visible = [['dashboard' => self::dashboard(owner: null), 'source' => 'group']];
+		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
+		$this->layers->expects($this->exactly(2))->method('layerFor')
+			->with(7, $visible)
+			->willReturnOnConsecutiveCalls(['hasLayer' => false], null);
+		$opening = ['dashboard' => self::dashboard(owner: null), 'layout' => [], 'visible' => $visible];
+
+		$carried = $this->reads()->firstLoad(userId: 'pieter', opening: $opening);
+		$this->assertSame(expected: ['hasLayer' => false], actual: $carried[3]['data']);
+		$this->assertNotContains(
+			needle: '/api/dashboards/7/personal-layer',
+			haystack: self::paths(reads: $this->reads()->firstLoad(userId: 'pieter', opening: $opening))
+		);
+	}//end testThePersonalLayerIsCheckedAgainstTheVisibleDashboardsThePageRead()
 
 	/**
 	 * The viewer's own dashboard: no personal layer (the view never reads it).

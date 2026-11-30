@@ -352,6 +352,25 @@ export async function setStartDashboard(
 }
 
 /**
+ * Save the working copy as a version and publish it. Members read the
+ * published version, not the working copy (publication-is-a-version), and
+ * publishing takes the newest version.
+ *
+ * @param api the owner's or an admin's context.
+ * @param uuid the dashboard.
+ * @return nothing.
+ */
+export async function publishWorkingCopy(
+	api: APIRequestContext,
+	uuid: string,
+): Promise<void> {
+	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e' } })
+	expect(saved.status(), await saved.text()).toBeLessThan(300)
+	const res = await api.post(`${API}/dashboards/${uuid}/publish`)
+	expect(res.status(), await res.text()).toBeLessThan(300)
+}
+
+/**
  * Open the workspace page as the caller and decode its initial state.
  *
  * @param api the caller's context.

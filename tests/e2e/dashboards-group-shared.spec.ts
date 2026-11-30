@@ -68,6 +68,7 @@ import {
 	listPersonal,
 	listVisible,
 	openWorkspace,
+	publishWorkingCopy,
 	removeGroupDashboards,
 	setStartDashboard,
 	showDashboard,
@@ -486,12 +487,16 @@ test.describe('REQ-DASH-014 group-scoped endpoints', () => {
 			data: { placements: [moved] },
 		})
 		expect(res.status(), await res.text()).toBe(200)
+		// Members read the published version: the change reaches them once it is published.
+		await publishWorkingCopy(admin, d1.uuid)
 
 		const after = await openWorkspace(bob.api)
 		expect(after.status).toBe(200)
 		expect(after.state.activeDashboardId).toBe(d1.uuid)
 		expect(after.state.dashboardSource).toBe('group')
-		const served = (after.state.layout as Array<Record<string, unknown>>).find(
+		// The opened dashboard's placements travel in the first-load envelope (REQ-INIT-002).
+		const firstLoad = after.state.dashboardFirstLoad as { active: { placements: Array<Record<string, unknown>> } }
+		const served = firstLoad.active.placements.find(
 			(p) => p.id === placement.id,
 		)
 		expect(

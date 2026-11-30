@@ -121,6 +121,26 @@ for (const rule of webpackConfig.module.rules) {
 		: loader))
 }
 
+// launchpad's own toasts load `@nextcloud/dialogs` on first use
+// (src/utils/lazyToasts.js): the package and its translations of every language
+// stay out of the entry bundle. The shim itself, and the one file that uses the
+// file picker, import the package as it is.
+webpackConfig.module.rules.push({
+	issuer: {
+		and: [/[\\/]src[\\/]/],
+		not: [/[\\/]src[\\/]utils[\\/]lazyToasts\.js$/, /[\\/]ImageWidgetForm\.vue/],
+	},
+	resolve: {
+		alias: { '@nextcloud/dialogs$': path.resolve(__dirname, 'src/utils/lazyToasts.js') },
+	},
+})
+
+// Short numeric chunk ids in production: with `named` ids the runtime's chunk
+// table carried every chunk's full module path (~60 KB of launchpad-main.js).
+if (process.env.NODE_ENV !== 'development') {
+	webpackConfig.optimization = { ...webpackConfig.optimization, chunkIds: 'deterministic' }
+}
+
 // splitpanes' drag rule makes every element a `:has()` subject; the loader
 // puts it on `html` (scripts/webpack/scope-splitpanes-drag.cjs).
 webpackConfig.module.rules.push({

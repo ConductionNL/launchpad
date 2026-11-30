@@ -338,7 +338,8 @@ describe('Views — the Meer menu wiring', () => {
 		expect(picker().vm.$attrs.open).toBe(true)
 		expect(picker().vm.$attrs.discoveredApps).toEqual(discovered)
 		expect(picker().vm.$attrs.catalogueApps).toEqual(catalogue)
-		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).props('show')).toBe(false)
+		// The add-widget form mounts when it first opens (REQ-SHELL-022).
+		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).exists()).toBe(false)
 	}, 90000)
 
 	it('a Launchpad type picked in the picker opens the custom widget form on it, with no second menu entry', async () => {
@@ -361,6 +362,7 @@ describe('Views — the Meer menu wiring', () => {
 
 	it('offers the widget forms a date field for the dashboard period (REQ-DPD-002)', async () => {
 		const { wrapper } = await mountViews()
+		await wrapper.setData({ isCustomWidgetModalOpen: true })
 		expect(wrapper.findComponent({ name: 'CnAddWidgetModal' }).vm.cnOffersPeriodField).toBe(true)
 	}, 90000)
 
@@ -847,6 +849,7 @@ describe('Views — states without a full dashboard', () => {
 
 	it('hands the Nextcloud widget catalog from the widget store to the add-widget form', async () => {
 		await mountViews({ availableWidgets: [{ id: 'calendar' }, { id: 'mail' }] })
+		await wrapper.setData({ isCustomWidgetModalOpen: true })
 
 		expect(wrapper.findAll('.stub-add-widget li').map((li) => li.text())).toEqual(['calendar', 'mail'])
 	}, 90000)

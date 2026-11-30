@@ -440,6 +440,7 @@
 		     text, image, link-button, etc. (REQ-WDG-010..014). The modal does
 		     no API calls itself; this view persists the emitted payload. -->
 		<CnAddWidgetModal
+			v-if="mountedModals.customWidget"
 			:show="isCustomWidgetModalOpen"
 			:preselectedType="customWidgetPreselectedType"
 			:initialType="customWidgetInitialType"
@@ -585,9 +586,7 @@
 
 <script>
 import {
-	CnAddWidgetModal,
 	CnDashboardGrid,
-	CnWidgetStyleEditorModal,
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
@@ -640,6 +639,10 @@ const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/Visibi
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
 const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
 const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
+// The add-widget dialog and the style editor load when they first open
+// (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
+const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
+const CnWidgetStyleEditorModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetStyleEditorModal.vue.js'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
@@ -1337,6 +1340,7 @@ export default {
 				tileEditor: this.isTileEditorOpen,
 				movePanel: this.movePanelOpen,
 				visibility: this.isVisibilityModalOpen,
+				customWidget: this.isCustomWidgetModalOpen,
 			}
 		},
 

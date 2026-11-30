@@ -100,8 +100,10 @@ function linksNamed(...labels: string[]): Array<Record<string, string>> {
 
 /** The top-level (single-link) text field of the form, by its label. */
 function topField(dialog: Locator, label: string): Locator {
+	// The Label field is a translatable text field (widget texts per language),
+	// the URL field a plain one; both sit directly in the form.
 	return dialog
-		.locator('.cn-link-button-widget-form > .input-field')
+		.locator('.cn-link-button-widget-form > :is(.input-field, .cn-translatable-text-field)')
 		.getByLabel(label, { exact: true })
 }
 
@@ -264,7 +266,7 @@ test.describe('link button form: list editor (REQ-LBLM-006)', () => {
 		const id = await place({ displayMode: 'button', label: 'Toggle', url: 'https://example.com/toggle', actionType: 'external' })
 		await openWithWidget(page, id)
 		const dialog = await openEditForm(page, id)
-		const singleFields = dialog.locator('.cn-link-button-widget-form > .input-field')
+		const singleFields = dialog.locator('.cn-link-button-widget-form > :is(.input-field, .cn-translatable-text-field)')
 		await expect(singleFields).toHaveCount(2)
 		await expect(topField(dialog, 'Label')).toHaveValue('Toggle')
 		await expect(dialog.locator('.cn-link-button-widget-form__list-editor')).toHaveCount(0)

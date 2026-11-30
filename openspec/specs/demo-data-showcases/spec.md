@@ -640,14 +640,14 @@ install that one language as plain texts with one primary translation row per da
 #### Scenario: An English reader and a Dutch reader of the same seed
 @e2e exclude the loader is an occ command with no browser surface; pinned by tests/Unit/Service/DemoSeedServiceTest.php::testEveryShippedLanguageIsWrittenAsMaps and the live run in the change's tasks.md
 
-- **GIVEN** the `zuiddrecht-boards` seed (source `nl`) ships `zuiddrecht-boards.en.json`
+- **GIVEN** the `zuiddrecht-boards` seed (source `en`) ships `zuiddrecht-boards.nl.json`
 - **WHEN** an administrator runs `occ launchpad:demo:load`
-- **THEN** the header of Vandaag holds the title `{"nl": "Vandaag", "en": "Today"}`
-- **AND** Vandaag has a translation row `nl` named Vandaag, marked primary, and a row `en` named Today
+- **THEN** the header of Today holds the title `{"en": "Today", "nl": "Vandaag"}`
+- **AND** Today has a translation row `en` named Today, marked primary, and a row `nl` named Vandaag
 - **AND** a user whose Nextcloud language is English sees Today, and after switching to Dutch sees Vandaag
 
 #### Scenario: A seed written in English
-@e2e exclude no seed with an English source ships yet; pinned by tests/Unit/Service/DemoSeedLanguagesTest.php
+@e2e exclude the loader is an occ command with no browser surface; pinned by tests/Unit/Service/DemoSeedServiceTest.php::testAnEnglishSeedWritesDutchAsTheSecondLanguage
 
 - **GIVEN** a seed with `"language": "en"` that ships `<seed>.nl.json`
 - **WHEN** the seed loads without `--lang`

@@ -8,7 +8,7 @@
 	],
 	"seedId": "zuiddrecht-boards",
 	"seedVersion": 1,
-	"language": "nl",
+	"language": "en",
 	"walkthroughSeenVersion": "2",
 	"groups": [
 		{
@@ -140,12 +140,12 @@
 	],
 	"tiles": {
 		"zaaksysteem": {
-			"name": "Zaaksysteem",
+			"name": "Case system",
 			"icon": "Briefcase",
 			"colour": "primary",
 			"appId": "dossiq",
 			"url": "/index.php/apps/dossiq/",
-			"description": "Mijn zaken in dossiq.",
+			"description": "My cases in dossiq.",
 			"countSource": {
 				"register": "dossiq",
 				"schema": "case",
@@ -160,7 +160,7 @@
 			"icon": "Email",
 			"colour": "primary-deep",
 			"url": "/index.php/apps/mail/",
-			"description": "E-mail, via inloggen met uw gemeenteaccount.",
+			"description": "Email, signing in with your municipal account.",
 			"appId": "mail",
 			"countSource": {
 				"dashboardWidget": "mail-unread"
@@ -171,29 +171,29 @@
 			"icon": "Headset",
 			"colour": "accent",
 			"url": "https://zuiddrecht.topdesk.net/",
-			"description": "Meldingen bij de servicedesk."
+			"description": "Requests to the service desk."
 		},
 		"raadsinformatie": {
-			"name": "Raadsinformatie",
+			"name": "Council information",
 			"icon": "Gavel",
 			"colour": "work-field",
 			"url": "https://raadsinformatie.zuiddrecht.nl/",
-			"description": "Vergaderingen en stukken van de raad.",
+			"description": "Council meetings and documents.",
 			"healthCheck": true
 		},
 		"kadaster": {
-			"name": "Kadasterviewer",
+			"name": "Land registry",
 			"icon": "Map",
 			"colour": "work-muted",
 			"url": "https://kadaster.zuiddrecht.nl/",
-			"description": "Percelen en eigenaren."
+			"description": "Parcels and owners."
 		},
 		"declaraties": {
-			"name": "Declaraties",
+			"name": "Expense claims",
 			"icon": "Receipt",
 			"colour": "work-text",
 			"url": "https://declaraties.zuiddrecht.nl/",
-			"description": "Reiskosten en onkosten declareren."
+			"description": "Claim travel and other expenses."
 		},
 		"talk": {
 			"name": "Talk",
@@ -201,18 +201,18 @@
 			"colour": "work-ink",
 			"appId": "spreed",
 			"url": "/index.php/apps/spreed/",
-			"description": "Chatten en videobellen.",
+			"description": "Chat and video calls.",
 			"countSource": {
 				"dashboardWidget": "spreed"
 			}
 		},
 		"agenda": {
-			"name": "Agenda",
+			"name": "Calendar",
 			"icon": "Calendar",
 			"colour": "primary",
 			"appId": "calendar",
 			"url": "/index.php/apps/calendar/",
-			"description": "Uw agenda en vergaderingen."
+			"description": "Your calendar and meetings."
 		},
 		"word": {
 			"name": "Word",
@@ -220,37 +220,37 @@
 			"colour": "primary-deep",
 			"appId": "richdocuments",
 			"url": "/index.php/apps/files/?dir=/Vergunningen",
-			"description": "Een nieuw document maken."
+			"description": "Create a new document."
 		},
 		"bestanden": {
-			"name": "Bestanden",
+			"name": "Files",
 			"icon": "FolderOutline",
 			"colour": "work-muted",
 			"appId": "files",
 			"url": "/index.php/apps/files/",
-			"description": "Uw bestanden en gedeelde mappen."
+			"description": "Your files and shared folders."
 		},
 		"smoelenboek": {
-			"name": "Smoelenboek",
+			"name": "Staff directory",
 			"icon": "AccountGroup",
 			"colour": "accent-deep",
 			"appId": "contacts",
 			"url": "/index.php/apps/contacts/",
-			"description": "Vind een collega."
+			"description": "Find a colleague."
 		},
 		"verlof": {
-			"name": "Verlof en rooster",
+			"name": "Leave planner",
 			"icon": "Airplane",
 			"colour": "work-text",
 			"url": "https://rooster.zuiddrecht.nl/",
-			"description": "Verlof aanvragen en uw rooster."
+			"description": "Request leave and see your roster."
 		},
 		"personeelsgids": {
-			"name": "Personeelsgids",
+			"name": "Staff handbook",
 			"icon": "BookOpenVariant",
 			"colour": "work-text",
 			"url": "https://personeelsgids.zuiddrecht.nl/",
-			"description": "Regelingen voor medewerkers."
+			"description": "Policies for employees."
 		}
 	},
 	"appConfig": {
@@ -285,9 +285,9 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11",
 			"kind": "news",
-			"title": "Nieuwe werkwijze Woo-verzoeken vanaf 1 november",
-			"body": "Vanaf 1 november registreert u elk Woo-verzoek in dossiq. Team Informatie.",
-			"category": "Informatie",
+			"title": "New way of working for Woo requests from 1 November",
+			"body": "From 1 November, register every Open Government Act request in dossiq. Information team.",
+			"category": "Information",
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -298,9 +298,9 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a12",
 			"kind": "notice",
-			"title": "Zaaksysteem in onderhoud zaterdag van 08:00 tot 12:00",
-			"body": "U kunt dan geen zaken openen of bijwerken. Meldingen van inwoners komen daarna binnen.",
-			"category": "Onderhoud",
+			"title": "Case system maintenance on Saturday, 08:00 to 12:00",
+			"body": "You cannot open or update cases then. Reports from residents come in afterwards.",
+			"category": "Maintenance",
 			"level": "warning",
 			"dismissible": 1,
 			"author": "beheer",
@@ -309,7 +309,7 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a13",
 			"kind": "news",
-			"title": "Gemeente Zuiddrecht start proef met deelauto’s in Oosthaven",
+			"title": "Municipality of Zuiddrecht starts shared car trial in Oosthaven",
 			"body": "",
 			"category": "zuiddrecht.nl",
 			"level": "info",
@@ -322,7 +322,7 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a14",
 			"kind": "news",
-			"title": "Raad stemt in met nieuw parkeerbeleid binnenstad",
+			"title": "Council approves new city centre parking policy",
 			"body": "",
 			"category": "zuiddrecht.nl",
 			"level": "info",
@@ -335,7 +335,7 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a15",
 			"kind": "news",
-			"title": "Inloopavond Havenpark op 14 oktober",
+			"title": "Drop-in evening Havenpark on 14 October",
 			"body": "",
 			"category": "zuiddrecht.nl",
 			"level": "info",
@@ -351,7 +351,7 @@
 			"key": "vandaag",
 			"board": "LpVandaag",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000001",
-			"name": "Vandaag",
+			"name": "Today",
 			"icon": "Home",
 			"type": "user",
 			"owner": "pieter",
@@ -369,7 +369,7 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"title": "Vandaag",
+						"title": "Today",
 						"greeting": true,
 						"showDate": true,
 						"showWeek": true,
@@ -386,8 +386,8 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"label": "dossiq · Zaken",
-						"caption": "open zaken",
+						"label": "dossiq · Cases",
+						"caption": "open cases",
 						"icon": "Briefcase",
 						"layout": "horizontal",
 						"format": {
@@ -415,8 +415,8 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"label": "dossiq · Termijnen",
-						"caption": "termijn deze week",
+						"label": "dossiq · Deadlines",
+						"caption": "due this week",
 						"icon": "Gavel",
 						"layout": "horizontal",
 						"format": {
@@ -444,7 +444,7 @@
 					"gridWidth": 2,
 					"gridHeight": 2,
 					"showTitle": 0,
-					"customTitle": "Weer Zuiddrecht",
+					"customTitle": "Weather Zuiddrecht",
 					"content": {
 						"location": "",
 						"unitsOverride": "metric",
@@ -458,9 +458,9 @@
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 0,
-					"customTitle": "Vandaag eerst",
+					"customTitle": "Today first",
 					"content": {
-						"title": "Vandaag eerst",
+						"title": "Today first",
 						"layout": "columns",
 						"columns": 2,
 						"limit": 2,
@@ -475,14 +475,14 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Nieuwe werkwijze Woo-verzoeken vanaf 1 november",
+					"customTitle": "New way of working for Woo requests from 1 November",
 					"content": {
-						"text": "Vanaf 1 november registreert u elk Woo-verzoek in dossiq, ook als het via de balie of de telefoon binnenkomt. Het team informatie toetst daarna binnen twee werkdagen. Lees de werkinstructie voordat u een nieuw verzoek aanneemt.",
+						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
 						"contentMode": "markdown",
 						"showActions": false
 					},
 					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "Ik heb de nieuwe werkwijze gelezen",
+					"acknowledgementPrompt": "I have read the new way of working",
 					"acknowledgementDeadline": "+4 days"
 				},
 				{
@@ -493,8 +493,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Vandaag aan het werk",
-						"description": "Mail, agenda, zaken en werkpakketten"
+						"title": "Today's work",
+						"description": "Mail, calendar, cases and work packages"
 					}
 				},
 				{
@@ -504,15 +504,15 @@
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Ongelezen mail",
+					"customTitle": "Unread mail",
 					"content": {
-						"title": "Ongelezen mail",
+						"title": "Unread mail",
 						"widgetId": "mail-unread",
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,
 						"headerLink": {
-							"label": "Mail openen",
+							"label": "Open Mail",
 							"href": "/apps/mail/"
 						}
 					}
@@ -524,9 +524,9 @@
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Agenda vandaag",
+					"customTitle": "Calendar today",
 					"content": {
-						"title": "Agenda vandaag",
+						"title": "Calendar today",
 						"viewMode": "agenda",
 						"daysAhead": 0,
 						"colorByCalendar": false,
@@ -538,7 +538,7 @@
 						"showTitle": false,
 						"showViewModes": false,
 						"headerLink": {
-							"label": "Open agenda",
+							"label": "Open calendar",
 							"href": "/index.php/apps/calendar/"
 						},
 						"agendaLayout": "list"
@@ -551,7 +551,7 @@
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Mijn zaken",
+					"customTitle": "My cases",
 					"content": {
 						"register": "dossiq",
 						"schema": "case",
@@ -566,7 +566,7 @@
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Mijn werkpakketten",
+					"customTitle": "My work packages",
 					"content": {
 						"scope": "mine",
 						"project": "",
@@ -582,8 +582,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Kennis en nieuws",
-						"description": "De wiki, het nieuws van Communicatie en waar u gebleven was"
+						"title": "Knowledge and news",
+						"description": "The wiki, news from Communications and where you left off"
 					}
 				},
 				{
@@ -607,7 +607,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "News",
 					"content": {
 						"category": "",
 						"limit": 4,
@@ -621,9 +621,9 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Van de gemeentesecretaris",
+					"customTitle": "From the municipal secretary",
 					"content": {
-						"text": "De begroting 2027 ligt bij de raad. Dank aan iedereen die de afgelopen weken extra uren heeft gemaakt. Op donderdag praat ik u in de kantine bij, om 12.30.\n\n*Hanneke Visser, gemeentesecretaris*",
+						"text": "The 2027 budget is with the council. Thank you to everyone who put in extra hours these past weeks. On Thursday at 12:30 I will bring you up to date in the canteen.\n\n*Hanneke Visser, municipal secretary*",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -636,7 +636,7 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Verder waar u was",
+					"customTitle": "Continue where you were",
 					"widgetId": "recent-work",
 					"content": {
 						"limit": 6,
@@ -654,9 +654,9 @@
 						"gridWidth": 4,
 						"gridHeight": 3,
 						"showTitle": 1,
-						"customTitle": "Verder waar u was",
+						"customTitle": "Continue where you were",
 						"content": {
-							"title": "Verder waar u was",
+							"title": "Continue where you were",
 							"widgetId": "activity",
 							"displayMode": "vertical",
 							"showHeader": false,
@@ -672,8 +672,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Collega's",
-						"description": "Wie nieuw is, wie jarig is en wie wat weet"
+						"title": "Colleagues",
+						"description": "Who is new, whose birthday it is and who knows what"
 					}
 				},
 				{
@@ -683,7 +683,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Nieuwe collega's",
+					"customTitle": "New colleagues",
 					"content": {
 						"layout": "list",
 						"selectionMode": "new",
@@ -704,7 +704,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Verjaardagen",
+					"customTitle": "Birthdays",
 					"content": {
 						"layout": "list",
 						"filters": [],
@@ -722,7 +722,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Vind een collega op expertise",
+					"customTitle": "Find a colleague by expertise",
 					"content": {
 						"layout": "list",
 						"filters": [],
@@ -740,8 +740,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Wegwijs",
-						"description": "Snel naar de vaste plekken van het intranet"
+						"title": "Find your way",
+						"description": "Straight to the fixed places of the intranet"
 					}
 				},
 				{
@@ -751,16 +751,16 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Intranetmenu",
+					"customTitle": "Intranet menu",
 					"content": {
 						"items": [
 							{
-								"label": "Werken bij Zuiddrecht",
+								"label": "Work at Zuiddrecht",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Vacatures",
+										"label": "Vacancies",
 										"url": "https://werkenbij.zuiddrecht.nl/"
 									},
 									{
@@ -768,45 +768,45 @@
 										"url": "https://intranet.zuiddrecht.nl/onboarding"
 									},
 									{
-										"label": "Opleidingen",
+										"label": "Programmes",
 										"url": "https://intranet.zuiddrecht.nl/opleidingen"
 									}
 								]
 							},
 							{
-								"label": "Faciliteiten",
+								"label": "Facilities",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Ruimte reserveren",
+										"label": "Book a room",
 										"url": "https://intranet.zuiddrecht.nl/ruimtes"
 									},
 									{
-										"label": "Parkeren",
+										"label": "Parking",
 										"url": "https://intranet.zuiddrecht.nl/parkeren"
 									},
 									{
-										"label": "Kantine",
+										"label": "Canteen",
 										"url": "https://intranet.zuiddrecht.nl/kantine"
 									}
 								]
 							},
 							{
-								"label": "Organisatie",
+								"label": "Organisation",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Afdelingen",
+										"label": "Departments",
 										"url": "https://intranet.zuiddrecht.nl/afdelingen"
 									},
 									{
-										"label": "Ondernemingsraad",
+										"label": "Works council",
 										"url": "https://intranet.zuiddrecht.nl/or"
 									},
 									{
-										"label": "Bestuur",
+										"label": "Board",
 										"url": "https://www.zuiddrecht.nl/bestuur"
 									}
 								]
@@ -827,9 +827,9 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Werken op het stadskantoor",
+					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexplekken**\n\n- Reserveer een plek via de app Werkplek, uiterlijk de avond ervoor.\n- Een stilteplek op de 3e verdieping is er alleen voor geconcentreerd werk.\n- Laat de plek om 17:30 leeg achter.\n\n**Openingstijden gebouw**\n\n| Dag | Open | Receptie |\n|---|---|---|\n| Maandag tot donderdag | 07:00 tot 19:00 | 08:00 tot 17:30 |\n| Vrijdag | 07:00 tot 17:00 | 08:00 tot 16:00 |\n| Zaterdag | 09:00 tot 12:00, alleen Burgerzaken | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -843,11 +843,11 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Bladwijzers",
+					"customTitle": "Bookmarks",
 					"content": {
 						"sections": [
 							{
-								"title": "Wetgeving",
+								"title": "Legislation",
 								"links": [
 									{
 										"label": "Omgevingsloket",
@@ -862,30 +862,30 @@
 								]
 							},
 							{
-								"title": "Kaarten",
+								"title": "Cards",
 								"links": [
 									{
-										"label": "BAG-viewer Kadaster",
+										"label": "Land Registry BAG viewer",
 										"url": "https://bagviewer.kadaster.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									},
 									{
-										"label": "PDOK luchtfoto",
+										"label": "PDOK aerial photo",
 										"url": "https://www.pdok.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									}
 								]
 							},
 							{
-								"title": "Intern",
+								"title": "Internal",
 								"links": [
 									{
-										"label": "Personeelsgids",
+										"label": "Staff handbook",
 										"url": "https://personeelsgids.zuiddrecht.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									},
 									{
-										"label": "Werkinstructies Vergunningen",
+										"label": "Work instructions Permits",
 										"url": "https://intranet.zuiddrecht.nl/werkinstructies",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									}
@@ -909,8 +909,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Mijn apps",
-						"description": "Eén tegel per app, elk een eigen widget"
+						"title": "My apps",
+						"description": "One tile per app, each its own widget"
 					}
 				},
 				{
@@ -921,8 +921,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Samenwerken",
-						"description": "De tegels van het team"
+						"title": "Collaborate",
+						"description": "The tiles of the team"
 					}
 				},
 				{
@@ -1029,7 +1029,7 @@
 			"key": "werkplek",
 			"board": "LpWerkplek",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000002",
-			"name": "Mijn werkplek",
+			"name": "My workspace",
 			"icon": "ViewDashboard",
 			"type": "user",
 			"owner": "pieter",
@@ -1044,8 +1044,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Mijn apps",
-						"description": "Eén tegel per app, elk een eigen widget"
+						"title": "My apps",
+						"description": "One tile per app, each its own widget"
 					}
 				},
 				{
@@ -1056,8 +1056,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Samenwerken",
-						"description": "De tegels van het team"
+						"title": "Collaborate",
+						"description": "The tiles of the team"
 					}
 				},
 				{
@@ -1067,7 +1067,7 @@
 					"gridWidth": 4,
 					"gridHeight": 2,
 					"showTitle": 1,
-					"customTitle": "Klok",
+					"customTitle": "Clock",
 					"content": {
 						"style": "digital",
 						"hourFormat": "24",
@@ -1173,9 +1173,9 @@
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Zoeken op internet",
+					"customTitle": "Internet search",
 					"content": {
-						"placeholder": "Zoek op internet",
+						"placeholder": "Search the internet",
 						"fallbackTarget": "",
 						"showActions": false,
 						"layout": "web",
@@ -1200,7 +1200,7 @@
 						"showActions": false,
 						"showHeader": false,
 						"headerLink": {
-							"label": "Mail openen",
+							"label": "Open Mail",
 							"href": "/apps/mail/"
 						}
 					}
@@ -1212,7 +1212,7 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 0,
-					"customTitle": "Weer Zuiddrecht",
+					"customTitle": "Weather Zuiddrecht",
 					"content": {
 						"location": "",
 						"unitsOverride": "metric",
@@ -1226,9 +1226,9 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Agenda",
+					"customTitle": "Calendar",
 					"content": {
-						"title": "Agenda",
+						"title": "Calendar",
 						"viewMode": "agenda",
 						"daysAhead": 0,
 						"colorByCalendar": false,
@@ -1240,7 +1240,7 @@
 						"showTitle": false,
 						"showViewModes": false,
 						"headerLink": {
-							"label": "Open agenda",
+							"label": "Open calendar",
 							"href": "/index.php/apps/calendar/"
 						},
 						"agendaLayout": "list"
@@ -1253,7 +1253,7 @@
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
-					"customTitle": "Bestanden",
+					"customTitle": "Files",
 					"content": {
 						"folderPath": "/Vergunningen",
 						"fileId": null,
@@ -1275,11 +1275,11 @@
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
-					"customTitle": "Bladwijzers",
+					"customTitle": "Bookmarks",
 					"content": {
 						"sections": [
 							{
-								"title": "Wetgeving",
+								"title": "Legislation",
 								"links": [
 									{
 										"label": "Omgevingsloket",
@@ -1294,30 +1294,30 @@
 								]
 							},
 							{
-								"title": "Kaarten",
+								"title": "Cards",
 								"links": [
 									{
-										"label": "BAG-viewer Kadaster",
+										"label": "Land Registry BAG viewer",
 										"url": "https://bagviewer.kadaster.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									},
 									{
-										"label": "PDOK luchtfoto",
+										"label": "PDOK aerial photo",
 										"url": "https://www.pdok.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									}
 								]
 							},
 							{
-								"title": "Intern",
+								"title": "Internal",
 								"links": [
 									{
-										"label": "Personeelsgids",
+										"label": "Staff handbook",
 										"url": "https://personeelsgids.zuiddrecht.nl/",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									},
 									{
-										"label": "Werkinstructies Vergunningen",
+										"label": "Work instructions Permits",
 										"url": "https://intranet.zuiddrecht.nl/werkinstructies",
 										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
 									}
@@ -1354,7 +1354,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn werkpakketten",
+					"customTitle": "My work packages",
 					"content": {
 						"scope": "mine",
 						"project": "",
@@ -1369,7 +1369,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn zaken",
+					"customTitle": "My cases",
 					"content": {
 						"register": "dossiq",
 						"schema": "case",
@@ -1380,7 +1380,7 @@
 				{
 					"widgetId": "ai-assistant",
 					"showTitle": 1,
-					"customTitle": "Assistent",
+					"customTitle": "Assistant",
 					"content": {
 						"showActions": false
 					},
@@ -1396,36 +1396,36 @@
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
-					"customTitle": "Snelkoppelingen",
+					"customTitle": "Shortcuts",
 					"content": {
 						"links": [
 							{
-								"label": "Verlof aanvragen",
+								"label": "Request leave",
 								"url": "https://rooster.zuiddrecht.nl/",
 								"icon": "M20.56,3.91C21.15,4.5 21.15,5.45 20.56,6.03L16.67,9.92L18.79,19.11L17.38,20.53L13.5,13.1L9.6,17L9.96,19.47L8.89,20.53L7.13,17.35L3.94,15.58L5,14.5L7.5,14.87L11.37,11L3.94,7.09L5.36,5.68L14.55,7.8L18.44,3.91C19,3.33 20,3.33 20.56,3.91Z"
 							},
 							{
-								"label": "Declaratie",
+								"label": "Expense claim",
 								"url": "https://declaraties.zuiddrecht.nl/",
 								"icon": "M3,22L4.5,20.5L6,22L7.5,20.5L9,22L10.5,20.5L12,22L13.5,20.5L15,22L16.5,20.5L18,22L19.5,20.5L21,22V2L19.5,3.5L18,2L16.5,3.5L15,2L13.5,3.5L12,2L10.5,3.5L9,2L7.5,3.5L6,2L4.5,3.5L3,2M18,9H6V7H18M18,13H6V11H18M18,17H6V15H18V17Z"
 							},
 							{
-								"label": "IT-melding",
+								"label": "IT ticket",
 								"url": "https://zuiddrecht.topdesk.net/",
 								"icon": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"
 							},
 							{
-								"label": "Telefoonlijst",
+								"label": "Phone list",
 								"url": "/index.php/apps/contacts/",
 								"icon": "M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"
 							},
 							{
-								"label": "Lunch bestellen",
+								"label": "Order lunch",
 								"url": "https://intranet.zuiddrecht.nl/kantine",
 								"icon": "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z"
 							},
 							{
-								"label": "Smoelenboek",
+								"label": "Staff directory",
 								"url": "/index.php/apps/contacts/",
 								"icon": "M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"
 							}
@@ -1443,9 +1443,9 @@
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Notities",
+					"customTitle": "Notes",
 					"content": {
-						"text": "- Welstandsadvies Havenpark doorsturen\n- M. de Graaf terugbellen om 13:00",
+						"text": "- Forward the design review advice for Havenpark\n- Call M. de Graaf back at 13:00",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -1459,9 +1459,9 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Snel beginnen",
+					"customTitle": "Quick start",
 					"content": {
-						"label": "Nieuw Word-document in Vergunningen",
+						"label": "New Word document in Vergunningen",
 						"url": "/index.php/apps/files/?dir=/Vergunningen",
 						"icon": "FileDocument",
 						"actionType": "internal",
@@ -1476,62 +1476,62 @@
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Organisatiemenu",
+					"customTitle": "Organisation menu",
 					"content": {
 						"items": [
 							{
-								"label": "Organisatie",
+								"label": "Organisation",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Over Zuiddrecht",
+										"label": "About Zuiddrecht",
 										"url": "https://www.zuiddrecht.nl/over"
 									},
 									{
-										"label": "Organogram",
+										"label": "Organisation chart",
 										"url": "https://intranet.zuiddrecht.nl/organogram"
 									},
 									{
-										"label": "Bestuur en college",
+										"label": "Council and executive",
 										"url": "https://www.zuiddrecht.nl/bestuur"
 									}
 								]
 							},
 							{
-								"label": "Werken bij",
+								"label": "Careers",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Personeelsgids",
+										"label": "Staff handbook",
 										"url": "https://personeelsgids.zuiddrecht.nl/"
 									},
 									{
-										"label": "Verlof en verzuim",
+										"label": "Leave and absence",
 										"url": "https://personeelsgids.zuiddrecht.nl/verlof"
 									},
 									{
-										"label": "Opleidingen",
+										"label": "Programmes",
 										"url": "https://intranet.zuiddrecht.nl/opleidingen"
 									}
 								]
 							},
 							{
-								"label": "Hulp",
+								"label": "Help",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "IT-servicedesk",
+										"label": "IT service desk",
 										"url": "https://zuiddrecht.topdesk.net/"
 									},
 									{
-										"label": "Facilitaire zaken",
+										"label": "Facility services",
 										"url": "https://intranet.zuiddrecht.nl/facilitair"
 									},
 									{
-										"label": "Vertrouwenspersoon",
+										"label": "Confidential adviser",
 										"url": "https://intranet.zuiddrecht.nl/vertrouwenspersoon"
 									}
 								]
@@ -1565,7 +1565,7 @@
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Werkpakketten Havenpark",
+					"customTitle": "Havenpark work packages",
 					"content": {
 						"scope": "project",
 						"project": "havenpark",
@@ -1580,7 +1580,7 @@
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Bestanden",
+					"customTitle": "Files",
 					"content": {
 						"folderPath": "/Vergunningen",
 						"fileId": null,
@@ -1602,7 +1602,7 @@
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn zaken",
+					"customTitle": "My cases",
 					"content": {
 						"register": "dossiq",
 						"schema": "case",
@@ -1644,9 +1644,9 @@
 					"gridWidth": 8,
 					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Planning Havenpark",
+					"customTitle": "Havenpark planning",
 					"content": {
-						"title": "Planning Havenpark",
+						"title": "Havenpark planning",
 						"viewMode": "week",
 						"daysAhead": 7,
 						"colorByCalendar": true,
@@ -1665,7 +1665,7 @@
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Mijn werkpakketten",
+					"customTitle": "My work packages",
 					"content": {
 						"scope": "mine",
 						"project": "",
@@ -1679,8 +1679,8 @@
 			"key": "intranet",
 			"board": "LpIntranet",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000003",
-			"name": "Intranet Zuiddrecht",
-			"description": "Groepsdashboard van Communicatie · u mag widgets toevoegen",
+			"name": "Zuiddrecht intranet",
+			"description": "Group dashboard of Communications · you may add widgets",
 			"icon": "Bullhorn",
 			"type": "group_shared",
 			"group": "medewerkers",
@@ -1695,10 +1695,10 @@
 					"gridWidth": 12,
 					"gridHeight": 3,
 					"showTitle": 0,
-					"customTitle": "Gemeente Zuiddrecht",
+					"customTitle": "Municipality of Zuiddrecht",
 					"content": {
-						"title": "Goedemorgen, collega's",
-						"subtitle": "Het stadskantoor is zaterdag open voor paspoorten en rijbewijzen",
+						"title": "Good morning, colleagues",
+						"subtitle": "The city office is open on Saturday for passports and driving licences",
 						"textAlign": "left",
 						"height": "small",
 						"cta": null
@@ -1712,8 +1712,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Samenwerken",
-						"description": "Apptegels van Communicatie, één tegel per app, elk een eigen widget"
+						"title": "Collaborate",
+						"description": "App tiles of Communications, one tile per app, each its own widget"
 					}
 				},
 				{
@@ -1789,14 +1789,14 @@
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Nieuwe werkwijze Woo-verzoeken vanaf 1 november",
+					"customTitle": "New way of working for Woo requests from 1 November",
 					"content": {
-						"text": "Vanaf 1 november registreert u elk Woo-verzoek in dossiq, ook als het via de balie of de telefoon binnenkomt. Het team informatie toetst daarna binnen twee werkdagen. Lees de werkinstructie voordat u een nieuw verzoek aanneemt.",
+						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
 						"contentMode": "markdown",
 						"showActions": false
 					},
 					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "Ik heb de nieuwe werkwijze gelezen",
+					"acknowledgementPrompt": "I have read the new way of working",
 					"acknowledgementDeadline": "+4 days"
 				},
 				{
@@ -1806,9 +1806,9 @@
 					"gridWidth": 4,
 					"gridHeight": 4,
 					"showTitle": 1,
-					"customTitle": "Van de gemeentesecretaris",
+					"customTitle": "From the municipal secretary",
 					"content": {
-						"text": "De begroting 2027 ligt bij de raad. Dank aan iedereen die de afgelopen weken extra uren heeft gemaakt. Op donderdag praat ik u in de kantine bij, om 12.30.\n\n*Hanneke Visser, gemeentesecretaris*",
+						"text": "The 2027 budget is with the council. Thank you to everyone who put in extra hours these past weeks. On Thursday at 12:30 I will bring you up to date in the canteen.\n\n*Hanneke Visser, municipal secretary*",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -1822,7 +1822,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "News",
 					"content": {
 						"category": "",
 						"limit": 4,
@@ -1836,16 +1836,16 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Intranetmenu",
+					"customTitle": "Intranet menu",
 					"content": {
 						"items": [
 							{
-								"label": "Werken bij Zuiddrecht",
+								"label": "Work at Zuiddrecht",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Vacatures",
+										"label": "Vacancies",
 										"url": "https://werkenbij.zuiddrecht.nl/"
 									},
 									{
@@ -1853,45 +1853,45 @@
 										"url": "https://intranet.zuiddrecht.nl/onboarding"
 									},
 									{
-										"label": "Opleidingen",
+										"label": "Programmes",
 										"url": "https://intranet.zuiddrecht.nl/opleidingen"
 									}
 								]
 							},
 							{
-								"label": "Faciliteiten",
+								"label": "Facilities",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Ruimte reserveren",
+										"label": "Book a room",
 										"url": "https://intranet.zuiddrecht.nl/ruimtes"
 									},
 									{
-										"label": "Parkeren",
+										"label": "Parking",
 										"url": "https://intranet.zuiddrecht.nl/parkeren"
 									},
 									{
-										"label": "Kantine",
+										"label": "Canteen",
 										"url": "https://intranet.zuiddrecht.nl/kantine"
 									}
 								]
 							},
 							{
-								"label": "Organisatie",
+								"label": "Organisation",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Afdelingen",
+										"label": "Departments",
 										"url": "https://intranet.zuiddrecht.nl/afdelingen"
 									},
 									{
-										"label": "Ondernemingsraad",
+										"label": "Works council",
 										"url": "https://intranet.zuiddrecht.nl/or"
 									},
 									{
-										"label": "Bestuur",
+										"label": "Board",
 										"url": "https://www.zuiddrecht.nl/bestuur"
 									}
 								]
@@ -1912,9 +1912,9 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Werken op het stadskantoor",
+					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexplekken**\n\n- Reserveer een plek via de app Werkplek, uiterlijk de avond ervoor.\n- Een stilteplek op de 3e verdieping is er alleen voor geconcentreerd werk.\n- Laat de plek om 17:30 leeg achter.\n\n**Openingstijden gebouw**\n\n| Dag | Open | Receptie |\n|---|---|---|\n| Maandag tot donderdag | 07:00 tot 19:00 | 08:00 tot 17:30 |\n| Vrijdag | 07:00 tot 17:00 | 08:00 tot 16:00 |\n| Zaterdag | 09:00 tot 12:00, alleen Burgerzaken | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -1929,8 +1929,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Nieuws en media",
-						"description": "Van zuiddrecht.nl en van Communicatie"
+						"title": "News and media",
+						"description": "From zuiddrecht.nl and from Communications"
 					}
 				},
 				{
@@ -1958,10 +1958,10 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Afbeelding",
+					"customTitle": "Image",
 					"content": {
 						"url": "/index.php/apps/theming/image/background",
-						"alt": "Het stadskantoor van Zuiddrecht",
+						"alt": "The Zuiddrecht city office",
 						"link": "",
 						"fit": "cover",
 						"showActions": false
@@ -1975,8 +1975,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Collega's",
-						"description": "Wie nieuw is, wie jarig is en wie wat weet"
+						"title": "Colleagues",
+						"description": "Who is new, whose birthday it is and who knows what"
 					}
 				},
 				{
@@ -1986,7 +1986,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Nieuwe collega's",
+					"customTitle": "New colleagues",
 					"content": {
 						"layout": "list",
 						"selectionMode": "new",
@@ -2007,7 +2007,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Verjaardagen",
+					"customTitle": "Birthdays",
 					"content": {
 						"layout": "list",
 						"filters": [],
@@ -2025,7 +2025,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Vind een collega op expertise",
+					"customTitle": "Find a colleague by expertise",
 					"content": {
 						"layout": "list",
 						"filters": [],
@@ -2043,8 +2043,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Wegwijs",
-						"description": "Snel naar de vaste plekken van het intranet"
+						"title": "Find your way",
+						"description": "Straight to the fixed places of the intranet"
 					}
 				}
 			]
@@ -2053,8 +2053,8 @@
 			"key": "team-vergunningen",
 			"board": "LpAfdeling",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000004",
-			"name": "Team Vergunningen",
-			"description": "Afdelingsdashboard van Marieke Jansen · u mag widgets toevoegen",
+			"name": "Permits team",
+			"description": "Department dashboard of Marieke Jansen · you may add widgets",
 			"icon": "AccountGroup",
 			"type": "user",
 			"owner": "marieke",
@@ -2076,8 +2076,8 @@
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Apps van het team",
-						"description": "Eén tegel per app, door Marieke voor het team geplaatst, elk een eigen widget"
+						"title": "Team apps",
+						"description": "One tile per app, placed by Marieke for the team, each its own widget"
 					}
 				},
 				{
@@ -2144,62 +2144,62 @@
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Wegwijs Vergunningen",
+					"customTitle": "Permits guide",
 					"content": {
 						"items": [
 							{
-								"label": "Werkafspraken",
+								"label": "Working agreements",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Termijnen Omgevingswet",
+										"label": "Environment Act deadlines",
 										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Termijnen"
 									},
 									{
-										"label": "Sjablonen besluiten",
+										"label": "Decision templates",
 										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Sjablonen"
 									},
 									{
-										"label": "Mandaatregeling",
+										"label": "Mandate rules",
 										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Mandaat"
 									}
 								]
 							},
 							{
-								"label": "Overleg",
+								"label": "Consultation",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Casusoverleg woensdag",
+										"label": "Case meeting Wednesday",
 										"url": "/index.php/apps/calendar/"
 									},
 									{
-										"label": "Welstandscommissie",
+										"label": "Aesthetics committee",
 										"url": "/index.php/apps/calendar/"
 									},
 									{
-										"label": "Teamkanaal in Talk",
+										"label": "Team channel in Talk",
 										"url": "/index.php/apps/spreed/"
 									}
 								]
 							},
 							{
-								"label": "Hulp",
+								"label": "Help",
 								"url": "",
 								"icon": "",
 								"children": [
 									{
-										"label": "Werkinstructie kapvergunningen",
+										"label": "Work instruction felling permits",
 										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Kapvergunningen"
 									},
 									{
-										"label": "Servicedesk",
+										"label": "Service desk",
 										"url": "https://zuiddrecht.topdesk.net/"
 									},
 									{
-										"label": "Vraag het de teamleider",
+										"label": "Ask the team leader",
 										"url": "/index.php/apps/spreed/"
 									}
 								]
@@ -2220,9 +2220,9 @@
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Van de teamleider",
+					"customTitle": "From the team lead",
 					"content": {
-						"text": "Deze week vieren we de **1.000e omgevingsvergunning** onder de Omgevingswet. Vrijdag om 15:30 staat er taart. Dank voor jullie inzet.\n\n*Marieke Jansen, teamleider Vergunningen*",
+						"text": "This week we celebrate the **1,000th environmental permit** under the Environment and Planning Act. There is cake on Friday at 15:30. Thank you all for your hard work.\n\n*Marieke Jansen, team leader Permits*",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2236,7 +2236,7 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Mijn zaken",
+					"customTitle": "My cases",
 					"content": {
 						"register": "dossiq",
 						"schema": "case",
@@ -2251,7 +2251,7 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Werkpakketten van het team",
+					"customTitle": "Team work packages",
 					"content": {
 						"scope": "project",
 						"project": "havenpark",
@@ -2266,7 +2266,7 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Wiki van het team",
+					"customTitle": "Team wiki",
 					"content": {
 						"space": "",
 						"limit": 3,
@@ -2280,9 +2280,9 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Teamagenda",
+					"customTitle": "Team calendar",
 					"content": {
-						"title": "Teamagenda",
+						"title": "Team calendar",
 						"viewMode": "agenda",
 						"daysAhead": 7,
 						"colorByCalendar": true,
@@ -2303,7 +2303,7 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Collega's",
+					"customTitle": "Colleagues",
 					"content": {
 						"layout": "list",
 						"filters": [
@@ -2328,7 +2328,7 @@
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
-					"customTitle": "Teambestanden",
+					"customTitle": "Team files",
 					"content": {
 						"folderPath": "/Vergunningen",
 						"fileId": null,
@@ -2349,8 +2349,8 @@
 			"key": "management",
 			"board": "LpManagement",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000005",
-			"name": "Managementinformatie",
-			"description": "Groepsdashboard van Bedrijfsvoering · alleen bekijken",
+			"name": "Management information",
+			"description": "Group dashboard of Operations · view only",
 			"icon": "ChartLine",
 			"type": "group_shared",
 			"group": "bedrijfsvoering",
@@ -2364,9 +2364,9 @@
 					"gridWidth": 12,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Vergunningen deze maand",
+					"customTitle": "Permits this month",
 					"content": {
-						"title": "Vergunningen deze maand",
+						"title": "Permits this month",
 						"padding": "medium",
 						"backgroundColor": "transparent",
 						"placements": [
@@ -2377,8 +2377,8 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "Ontvangen",
-									"caption": "zaken",
+									"label": "Received",
+									"caption": "cases",
 									"icon": "Inbox",
 									"format": {
 										"style": "decimal",
@@ -2401,8 +2401,8 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "In behandeling",
-									"caption": "zaken",
+									"label": "In progress",
+									"caption": "cases",
 									"icon": "Briefcase",
 									"format": {
 										"style": "decimal",
@@ -2425,8 +2425,8 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "Wacht op aanvrager",
-									"caption": "zaken",
+									"label": "Waiting for applicant",
+									"caption": "cases",
 									"icon": "History",
 									"format": {
 										"style": "decimal",
@@ -2449,8 +2449,8 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "Afgerond",
-									"caption": "zaken",
+									"label": "Completed",
+									"caption": "cases",
 									"icon": "CheckCircleOutline",
 									"format": {
 										"style": "decimal",
@@ -2477,15 +2477,15 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Zaken per status",
+					"customTitle": "Cases by status",
 					"content": {
 						"chartKind": "donut",
 						"source": "manual",
 						"labels": [
-							"In behandeling",
-							"Wacht op aanvrager",
-							"Wacht op advies",
-							"Afgerond deze maand"
+							"In progress",
+							"Waiting for applicant",
+							"Waiting for advice",
+							"Completed this month"
 						],
 						"series": [
 							138,
@@ -2512,21 +2512,21 @@
 					"gridWidth": 8,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Aanvragen en besluiten per maand",
+					"customTitle": "Applications and decisions per month",
 					"content": {
 						"chartKind": "bar",
 						"source": "manual",
 						"categories": [
-							"apr",
-							"mei",
-							"jun",
-							"jul",
-							"aug",
-							"sep"
+							"Apr",
+							"May",
+							"Jun",
+							"Jul",
+							"Aug",
+							"Sep"
 						],
 						"series": [
 							{
-								"name": "Aanvragen",
+								"name": "Applications",
 								"type": "column",
 								"data": [
 									112,
@@ -2538,7 +2538,7 @@
 								]
 							},
 							{
-								"name": "Besluiten",
+								"name": "Decisions",
 								"type": "line",
 								"data": [
 									95,
@@ -2567,14 +2567,14 @@
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Lopende zaken per zaaktype",
+					"customTitle": "Open cases per case type",
 					"content": {
 						"chartKind": "bar",
 						"props": {
 							"horizontal": true,
 							"series": [
 								{
-									"name": "Zaken",
+									"name": "Cases",
 									"data": [
 										96,
 										54,
@@ -2586,12 +2586,12 @@
 								}
 							],
 							"categories": [
-								"Omgevingsvergunning",
-								"Woo-verzoek",
-								"Melding openbare ruimte",
-								"Bezwaar",
-								"Subsidie",
-								"Parkeervergunning"
+								"Environmental permit",
+								"Woo request",
+								"Public space report",
+								"Objection",
+								"Grant",
+								"Parking permit"
 							]
 						},
 						"showActions": false
@@ -2604,9 +2604,9 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Wachttijd KCC",
+					"customTitle": "KCC waiting time",
 					"content": {
-						"label": "Wachttijd KCC",
+						"label": "KCC waiting time",
 						"sourceMode": "url",
 						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
 						"valueExpr": "minutes",
@@ -2626,7 +2626,7 @@
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Uitgaven per afdeling",
+					"customTitle": "Spending per department",
 					"content": {
 						"showActions": false
 					}
@@ -2650,10 +2650,10 @@
 					"gridWidth": 8,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Rapport Sociaal domein",
+					"customTitle": "Report Social domain",
 					"content": {
 						"url": "https://app.powerbi.com/reportEmbed?reportId=sociaal-domein",
-						"title": "Rapport Sociaal domein",
+						"title": "Report Social domain",
 						"height": 360,
 						"aspect": "none",
 						"sandbox": [
@@ -2671,7 +2671,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Beveiliging en toegang",
+					"customTitle": "Security and access",
 					"content": {
 						"showActions": false
 					}
@@ -2683,7 +2683,7 @@
 					"gridWidth": 8,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Meldingen openbare ruimte op de kaart",
+					"customTitle": "Public space reports on the map",
 					"content": {
 						"tileSource": "pdok",
 						"register": "dossiq",
@@ -2706,7 +2706,7 @@
 					"gridWidth": 12,
 					"gridHeight": 4,
 					"showTitle": 1,
-					"customTitle": "Koppelingen van dit dashboard",
+					"customTitle": "Connections of this dashboard",
 					"content": {
 						"showActions": false
 					},
@@ -2717,9 +2717,9 @@
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"showTitle": 1,
-						"customTitle": "Koppelingen van dit dashboard",
+						"customTitle": "Connections of this dashboard",
 						"content": {
-							"text": "Dit dashboard leest uit **dossiq** (register Zaken), **pipelinq** (Klantcontact), Power BI en de KCC-wachtrij.",
+							"text": "This dashboard reads from **dossiq** (the Cases register), **pipelinq** (Customer contact), Power BI and the contact centre queue.",
 							"fontSize": "14px",
 							"textAlign": "left",
 							"contentMode": "markdown",
@@ -2733,7 +2733,7 @@
 			"key": "publiek",
 			"board": "LpPubliek",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
-			"name": "Openbare startpagina",
+			"name": "Public start page",
 			"icon": "Earth",
 			"type": "user",
 			"owner": "communicatie",
@@ -2747,7 +2747,7 @@
 					"gridWidth": 8,
 					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "News",
 					"content": {
 						"category": "",
 						"limit": 3,
@@ -2761,9 +2761,9 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Openingstijden",
+					"customTitle": "Opening hours",
 					"content": {
-						"text": "- Stadskantoor: maandag tot en met vrijdag 08:30 tot 17:00\n- Zaterdag: 09:00 tot 12:00, alleen paspoorten en rijbewijzen",
+						"text": "- City office: Monday to Friday 08:30 to 17:00\n- Saturday: 09:00 to 12:00, passports and driving licences only",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2777,9 +2777,9 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Storingen",
+					"customTitle": "Outages",
 					"content": {
-						"text": "Geen storingen op dit moment. Zaterdag van 08:00 tot 12:00 onderhoud aan het zaaksysteem.",
+						"text": "No outages right now. Saturday, 08:00 to 12:00: maintenance of the case system.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2795,7 +2795,7 @@
 					"showTitle": 1,
 					"customTitle": "Contact",
 					"content": {
-						"text": "Bel 14 0180 of mail naar info@zuiddrecht.nl. Medewerkers loggen rechtsboven in.",
+						"text": "Call 14 0180 or mail info@zuiddrecht.nl. Staff log in at the top right.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2803,13 +2803,13 @@
 					}
 				}
 			],
-			"description": "Voor inwoners, ondernemers en bezoekers"
+			"description": "For residents, business owners and visitors"
 		},
 		{
 			"key": "kiosk",
 			"board": "LpKiosk",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000009",
-			"name": "Vandaag in Zuiddrecht",
+			"name": "Today in Zuiddrecht",
 			"icon": "Television",
 			"type": "user",
 			"owner": "communicatie",
@@ -2823,9 +2823,9 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Lunchmenu",
+					"customTitle": "Lunch menu",
 					"content": {
-						"text": "- Erwtensoep met roggebrood\n- Broodje gezond\n- Salade met geitenkaas\n- Fruit van de dag",
+						"text": "- Pea soup with rye bread\n- Healthy sandwich\n- Goat's cheese salad\n- Fruit of the day",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2839,7 +2839,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "News",
 					"content": {
 						"category": "",
 						"limit": 3,
@@ -2853,7 +2853,7 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Weer Zuiddrecht",
+					"customTitle": "Weather Zuiddrecht",
 					"content": {
 						"location": "",
 						"unitsOverride": "metric",
@@ -2867,9 +2867,9 @@
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
-					"customTitle": "Wachttijd balie",
+					"customTitle": "Waiting time at the desk",
 					"content": {
-						"label": "Wachttijd balie",
+						"label": "Waiting time at the desk",
 						"sourceMode": "url",
 						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
 						"valueExpr": "minutes",
@@ -2924,7 +2924,7 @@
 		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Lotte started 4 days ago, Thomas 7 days ago.",
 		"field": {
 			"key": "start_date",
-			"label": "In dienst sinds"
+			"label": "Start date"
 		},
 		"offsets": {
 			"yasmina": 5,

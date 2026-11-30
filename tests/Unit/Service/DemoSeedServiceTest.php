@@ -499,6 +499,19 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: ['en', 'nl'], actual: array_keys(array: $rows));
 		$this->assertSame(expected: [1, 0], actual: array_column(array: $rows, column_key: 1));
 		$this->assertNotSame(expected: $rows['en'][0], actual: $rows['nl'][0]);
+
+		// The attention, calendar and chart texts carry both languages (REQ-TWT).
+		$attention = $this->contentOf(name: 'Today', widgetId: 'attention');
+		$this->assertSame(expected: ['en' => 'First things today', 'nl' => 'Vandaag eerst'], actual: $attention['title']);
+		$calendar = $this->contentOf(name: 'Today', widgetId: 'calendar');
+		$this->assertSame(expected: ['en' => 'Open calendar', 'nl' => 'Open agenda'], actual: $calendar['headerLink']['label']);
+		$pie = $this->contentOf(name: 'Management view', widgetId: 'pie-chart');
+		$this->assertSame(expected: ['en' => 'Digital policy', 'nl' => 'Digitaal beleid'], actual: $pie['labels'][0]);
+		$graph = $this->contentOf(name: 'Management view', widgetId: 'graph');
+		$this->assertSame(expected: ['en' => 'Jun', 'nl' => 'jun'], actual: $graph['categories'][0]);
+		$this->assertSame(expected: ['en' => 'Active users', 'nl' => 'Actieve gebruikers'], actual: $graph['series'][0]['name']);
+		$chart = $this->contentOf(name: 'Management view', widgetId: 'chart');
+		$this->assertSame(expected: ['en' => 'Documents', 'nl' => 'Documenten'], actual: $chart['props']['series'][0]['name']);
 	}//end testAnEnglishSeedWritesDutchAsTheSecondLanguage()
 
 	/**

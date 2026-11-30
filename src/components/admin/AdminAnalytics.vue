@@ -4,9 +4,10 @@
 -->
 
 <template>
-	<!-- Board LpAdminAnalytics: views per dashboard and tile clicks are two
-	     cards of the board look (CnSettingsSection), as on the other tabs. -->
 	<div class="launchpad-analytics">
+		<!-- Board LpAdminAnalytics: views per dashboard and tile clicks are two
+		     cards of the board look (CnSettingsSection), as on the other tabs.
+		     The comment sits inside the root so the caller's attributes reach it. -->
 		<CnSettingsSection
 			:name="t('launchpad', 'Views per dashboard')"
 			:description="t('launchpad', 'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.')"
@@ -118,6 +119,11 @@
 			data-testid="admin-analytics-tile-clicks">
 			<TileClickReport :period="period" />
 		</CnSettingsSection>
+
+		<!-- The tab's further cards. They sit beside the two above, so the
+		     settings shell frames each as a card (it frames a card one wrapper
+		     deep, not two). -->
+		<slot />
 	</div>
 </template>
 

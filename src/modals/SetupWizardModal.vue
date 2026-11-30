@@ -3,10 +3,10 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 
+<!-- Board LpSetup, in the wizard shell (CnWizardDialog): the kicker
+     with the step count over the step's title, the five steps in a row,
+     the step's body, and Skip step at the left of Cancel, Back and Next. -->
 <template>
-	<!-- Board LpSetup, in the wizard shell (CnWizardDialog): the kicker
-	     with the step count over the step's title, the five steps in a row,
-	     the step's body, and Skip step at the left of Cancel, Back and Next. -->
 	<CnWizardDialog
 		ref="wizard"
 		look="board"

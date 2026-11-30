@@ -182,7 +182,7 @@ class DemoSeedWidgets {
 	 * The payload of a tile entry: an app tile for an enabled app, a
 	 * coloured launcher tile otherwise.
 	 *
-	 * @param array<string, mixed> $entry The seed entry, `{tile, gridX, gridY}`.
+	 * @param array<string, mixed> $entry The seed entry, `{tile, gridX, gridY, colour?}`.
 	 *
 	 * @return array<string, mixed>|null The payload, null for an unknown tile key.
 	 */
@@ -190,6 +190,13 @@ class DemoSeedWidgets {
 		$tile = $this->tiles[(string)$entry['tile']] ?? null;
 		if (is_array($tile) === false) {
 			return null;
+		}
+
+		// A board may draw a catalogue tile in another colour (LpIntranet's
+		// Verlof en rooster and Declaraties): the entry's token wins.
+		$colour = $entry['colour'] ?? null;
+		if (is_string($colour) === true && isset(self::TOKEN_FALLBACKS[$colour]) === true) {
+			$tile['colour'] = $colour;
 		}
 
 		$layout = [

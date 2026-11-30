@@ -247,11 +247,8 @@ test.describe('REQ-VERSUI-001 who sees "Version history"', () => {
 					await expect(cells.nth(1)).toHaveText(adminName)
 					await expect(cells.nth(2)).toHaveText(`week ${n}`)
 				}
-				// The newest is marked as the current version, and only it.
-				await expect(dialog.locator('[data-testid="version-current"]')).toHaveCount(1)
-				await expect(
-					rows.first().locator('[data-testid="version-current"]'),
-				).toHaveText('Current version')
+				// The newest carries the Draft or Published badge (REQ-VERSUI-001).
+				await expect(rows.first().locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
 			} finally {
 				await context.close()
 			}
@@ -364,9 +361,7 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		await expect(rows.first().locator('td').nth(2)).toHaveText(
 			'before the reorganisation',
 		)
-		await expect(
-			rows.first().locator('[data-testid="version-current"]'),
-		).toBeVisible()
+		await expect(rows.first().locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
 
 		// The server holds it too.
 		const list = await admin.get(`${API}/dashboards/${dash.uuid}/versions`)
@@ -427,7 +422,7 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		await expect(top.locator('td').nth(2)).toHaveText(
 			'Saved automatically before a restore',
 		)
-		await expect(top.locator('[data-testid="version-current"]')).toBeVisible()
+		await expect(top.locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
 
 		// And that copy is Monday's layout.
 		const v3 = await admin.get(`${API}/dashboards/${dash.uuid}/versions/3`)

@@ -193,4 +193,9 @@ export default {
 .notice-banner--warning .notice-banner__body {
 	color: var(--color-primary-element-light);
 }
+
+/* On the dark warning bar the check's label takes the bar's own colour. */
+.notice-banner--warning .notice-banner__confirm {
+	color: var(--color-primary-element-hover);
+}
 </style>

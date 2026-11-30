@@ -33,7 +33,7 @@ import type { OwnDashboard } from './support/ownDashboard.ts'
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { setLanguage } from './support/orWidget.ts'
-import { openOwnDashboard, readPlacements, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
+import { openOwnDashboard, placedWidgetCount, readPlacements, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 import { addToGroup, adminContext, API, createGroup, removeGroup } from './support/principals.ts'
 
 const STAMP = `${Date.now()}`
@@ -79,7 +79,7 @@ async function openPicker(
 	available: boolean,
 	proposal: Record<string, unknown> | null,
 ): Promise<{ context: BrowserContext; page: Page; picker: Locator; sent: Array<Record<string, any>> }> {
-	const count = (await readPlacements(own.owner.api, own.id)).length
+	const count = await placedWidgetCount(own.owner.api, own.id)
 	const { context, page } = await openOwnDashboard(browser, own, count)
 	const sent = await fakeAssistant(page, available, proposal)
 	await enterEditMode(page)

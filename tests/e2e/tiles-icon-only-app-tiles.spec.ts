@@ -73,7 +73,7 @@ import { expect, test } from '@playwright/test'
 import { computedColour, placeOneCellTile, rootToken, storedContent, tileOf } from './support/appTiles.ts'
 import { enterEditMode, saveEditDraft } from './support/dashboardSwitcher.ts'
 import { setLanguage } from './support/orWidget.ts'
-import { openOwnDashboard, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
+import { openOwnDashboard, placedWidgetCount, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 import { adminContext, API } from './support/principals.ts'
 
 const STAMP = `${Date.now()}`
@@ -181,9 +181,7 @@ async function writeAppValue(key: string, value: string | null): Promise<void> {
  * @return The context and page.
  */
 async function open(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-	const items = await own.owner.api.get(`${API}/dashboard/${own.id}`)
-	const count = ((await items.json()).placements ?? []).length
-	return openOwnDashboard(browser, own, count)
+	return openOwnDashboard(browser, own, await placedWidgetCount(own.owner.api, own.id))
 }
 
 test.beforeAll(async () => {

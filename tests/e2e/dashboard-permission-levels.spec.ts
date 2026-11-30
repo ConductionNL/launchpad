@@ -602,7 +602,8 @@ test.describe('permission levels, probed as the user who has them', () => {
 			const after = await admin.get(`${API}/admin/templates/${templateId}`)
 			const stored = await after.json()
 			expect(stored.template?.name).toBe(`${STAMP} template`)
-			expect(stored.placements ?? []).toHaveLength(0)
+			// Only the title every template gets (REQ-TTL-002).
+			expect((stored.placements ?? []).filter((p: { widgetId: string }) => p.widgetId !== 'title')).toHaveLength(0)
 
 			// Control: the admin may rename it.
 			const allowed = await admin.put(`${API}/dashboard/${templateId}`, {

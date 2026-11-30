@@ -206,8 +206,19 @@ async function fetchVersion(
 	return {
 		version: body.version,
 		raw: body.snapshot,
-		snapshot: JSON.parse(body.snapshot),
+		snapshot: withoutTitle(JSON.parse(body.snapshot)),
 	}
+}
+
+/**
+ * Leave out the title placement every dashboard gets (REQ-TTL-002): the
+ * tests here follow the widgets they put on the dashboard themselves.
+ *
+ * @param state a dashboard state with placements.
+ * @return the same state without the title placement.
+ */
+function withoutTitle<T extends { placements: Placement[] }>(state: T): T {
+	return { ...state, placements: (state.placements ?? []).filter((p) => p.widgetId !== 'title') }
 }
 
 /**
@@ -224,7 +235,7 @@ async function readDashboard(
 	const res = await api.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return { dashboard: body.dashboard, placements: body.placements }
+	return withoutTitle({ dashboard: body.dashboard, placements: body.placements })
 }
 
 /** The marker texts of a placement list, sorted. */
@@ -352,7 +363,8 @@ test.describe('REQ-VERS-010/011 versions taken by a save', () => {
 		expect(snap.placements).toHaveLength(1)
 		expect(snap.placements[0].content.text).toBe('auto-widget')
 		expect(snap.placements[0].gridX).toBe(0)
-		expect(snap.placements[0].gridY).toBe(0)
+		// Under the title, which takes rows 0 and 1 (REQ-TTL-002).
+		expect(snap.placements[0].gridY).toBe(2)
 
 		// AND version 2 holds it as it is AFTER the save (REQ-VERS-010).
 		const { snapshot: after } = await fetchVersion(admin, dash.uuid, 2)
@@ -415,7 +427,7 @@ test.describe('REQ-VERS-010/011 versions taken by a save', () => {
 		expect(after.dashboard.name).toBe(`${STAMP} failed put`)
 		expect(after.placements).toHaveLength(1)
 		expect(after.placements[0].gridX).toBe(0)
-		expect(after.placements[0].gridY).toBe(0)
+		expect(after.placements[0].gridY).toBe(2)
 
 		// Control: the same save without the bad field does make versions (the
 		// state before and after, REQ-VERS-011), so the empty list above is
@@ -444,10 +456,10 @@ test.describe('REQ-VERS-010/011 versions taken by a save', () => {
 				.sort()
 		const before = await readDashboard(admin, dash.id)
 		expect(grid(before.placements)).toEqual([
-			'full-0@0,0,2,2',
-			'full-1@2,0,2,2',
-			'full-2@4,0,2,2',
-			'full-3@6,0,2,2',
+			'full-0@0,2,2,2',
+			'full-1@2,2,2,2',
+			'full-2@4,2,2,2',
+			'full-3@6,2,2,2',
 		])
 
 		const moved = ids.map((id, i) => ({
@@ -787,7 +799,7 @@ test.describe('REQ-VERS-004 fetching one version', () => {
 })
 
 test.describe('REQ-VERS-005 restoring', () => {
-	test('restoring version 3 saves the current state as version 6 first, then applies version 3', async () => {
+	test('restoring version 3 applies it and records it as version 6, with no pre-restore copy of an unchanged version 5', async () => {
 		// @e2e dashboard-versioning::restore-a-previous-version
 		const dash = await seedFiveStates(admin, 'restore three')
 
@@ -797,7 +809,7 @@ test.describe('REQ-VERS-005 restoring', () => {
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		expect(body.version.versionNumber).toBe(3)
-		expect(markers(JSON.parse(body.snapshot).placements)).toEqual(
+		expect(markers(withoutTitle(JSON.parse(body.snapshot)).placements)).toEqual(
 			stateMarkers(3),
 		)
 
@@ -806,17 +818,18 @@ test.describe('REQ-VERS-005 restoring', () => {
 			stateMarkers(3),
 		)
 
-		// The pre-restore snapshot is the newest version, number 6, and holds
-		// what version 5 held.
+		// The working copy equals version 5, so no pre-restore copy is written;
+		// the restore itself is the newest version, number 6, and holds what
+		// version 3 held (publication-is-a-version, REQ-VERSUI-003).
 		const { versions } = await listVersions(admin, dash.uuid)
 		expect(numbers(versions)).toEqual([6, 5, 4, 3, 2, 1])
-		expect(versions[0].note).toBe('pre-restore')
+		expect(versions[0].note).toBe('Restored version 3')
 		expect(
 			markers((await fetchVersion(admin, dash.uuid, 6)).snapshot.placements),
-		).toEqual(stateMarkers(5))
+		).toEqual(stateMarkers(3))
 	})
 
-	test('restoring the pre-restore version undoes the restore and is itself saved first', async () => {
+	test('restoring version 5 after restoring version 3 undoes the restore', async () => {
 		// @e2e dashboard-versioning::restore-is-reversible
 		const dash = await seedFiveStates(admin, 'reversible')
 		const first = await admin.post(
@@ -826,7 +839,7 @@ test.describe('REQ-VERS-005 restoring', () => {
 		expect(numbers((await listVersions(admin, dash.uuid)).versions)[0]).toBe(6)
 
 		const back = await admin.post(
-			`${API}/dashboards/${dash.uuid}/versions/6/restore`,
+			`${API}/dashboards/${dash.uuid}/versions/5/restore`,
 		)
 		expect(back.status(), await back.text()).toBe(200)
 
@@ -835,12 +848,17 @@ test.describe('REQ-VERS-005 restoring', () => {
 			stateMarkers(5),
 		)
 
-		// AND version 7 holds the state before this reversal (version 3's).
+		// AND version 6 still holds the state before this reversal (version
+		// 3's), and version 7 records the reversal.
 		const { versions } = await listVersions(admin, dash.uuid)
 		expect(numbers(versions)).toEqual([7, 6, 5, 4, 3, 2, 1])
+		expect(versions[0].note).toBe('Restored version 5')
+		expect(
+			markers((await fetchVersion(admin, dash.uuid, 6)).snapshot.placements),
+		).toEqual(stateMarkers(3))
 		expect(
 			markers((await fetchVersion(admin, dash.uuid, 7)).snapshot.placements),
-		).toEqual(stateMarkers(3))
+		).toEqual(stateMarkers(5))
 	})
 
 	test('restoring the current version answers 200 and takes no snapshot', async () => {
@@ -909,10 +927,10 @@ test.describe('REQ-VERS-005 restoring', () => {
 		)
 		expect(after).not.toBe(before)
 		expect(after > before).toBe(true)
-		// "The current timestamp": no earlier than the pre-restore version the
-		// same request stamped with the server's clock.
+		// "The current timestamp": no earlier than the version the same
+		// request recorded with the server's clock.
 		const preRestore = (await listVersions(admin, dash.uuid)).versions[0]
-		expect(preRestore.note).toBe('pre-restore')
+		expect(preRestore.note).toBe('Restored version 1')
 		expect(
 			after.replace('T', ' ').slice(0, 19)
 				>= preRestore.createdAt.replace('T', ' ').slice(0, 19),

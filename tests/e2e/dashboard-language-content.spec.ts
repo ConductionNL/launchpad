@@ -306,9 +306,7 @@ test.describe('REQ-DASH-038 translation schema', () => {
 	test('editing the dashboard record leaves its translations alone', async () => {
 		// @e2e dashboard-language-content::variant-isolation-from-dashboard-record
 		const dash = await newDashboard('Isolation')
-		const original = await patchVariant(dash.uuid, 'en', {
-			widgetTreeJson: tree('isolation'),
-		})
+		const original = byCode(await variants(dash.uuid), 'en')!
 
 		const renamed = await owner!.api.put(`${API}/dashboard/${dash.id}`, {
 			data: {
@@ -333,7 +331,6 @@ test.describe('REQ-DASH-038 translation schema', () => {
 		const after = byCode(await variants(dash.uuid), 'en')!
 		expect(after.name).toBe(dash.name)
 		expect(after.description).toBe(dash.description)
-		expect(after.widgetTreeJson).toBe(tree('isolation'))
 		expect(after.updatedAt).toBe(original.updatedAt)
 
 		// Reads take their content from the translation, not from the record.
@@ -345,7 +342,6 @@ test.describe('REQ-DASH-038 translation schema', () => {
 		const translation = resolved.body.translation as Variant
 		expect(translation.name).toBe(dash.name)
 		expect(translation.description).toBe(dash.description)
-		expect(translation.widgetTreeJson).toBe(tree('isolation'))
 	})
 })
 
@@ -453,12 +449,14 @@ test.describe('REQ-DASH-039 locale resolution and primary fallback', () => {
 })
 
 test.describe('REQ-DASH-040 create translation variant', () => {
-	test('POST creates nl with its own name and the primary tree', async () => {
+	test('POST creates nl with its own name and no widget tree; a tree in the body is refused with 410', async () => {
 		// @e2e dashboard-language-content::create-a-new-translation-variant
 		const dash = await newDashboard('Create')
-		await patchVariant(dash.uuid, 'en', {
-			widgetTreeJson: tree('primary-create'),
+		const withTree = await owner!.api.post(`${API}/dashboards/${dash.uuid}/translations`, {
+			data: { languageCode: 'nl', widgetTreeJson: tree('refused') },
 		})
+		expect(withTree.status(), await withTree.text()).toBe(410)
+		expect(byCode(await variants(dash.uuid), 'nl')).toBeUndefined()
 
 		const res = await owner!.api.post(
 			`${API}/dashboards/${dash.uuid}/translations`,
@@ -478,8 +476,8 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 			languageCode: 'nl',
 			name: 'Mijn Dashboard',
 			description: 'Beschrijving',
-			widgetTreeJson: tree('primary-create'),
 		})
+		expect(made.widgetTreeJson ?? null).toBeNull()
 		expect(Number(made.isPrimary)).toBe(0)
 		expect(made.id).toBeGreaterThan(0)
 
@@ -488,25 +486,20 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 			id: made.id,
 			name: 'Mijn Dashboard',
 			description: 'Beschrijving',
-			widgetTreeJson: tree('primary-create'),
 		})
 		expect(Number(stored.isPrimary)).toBe(0)
 	})
 
-	test('POST with only a language copies everything from the primary', async () => {
+	test('POST with only a language starts the variant empty', async () => {
 		// @e2e dashboard-language-content::create-variant-without-copyfrom-defaults-to-primary
 		const dash = await newDashboard('Default copy')
-		await patchVariant(dash.uuid, 'en', {
-			widgetTreeJson: tree('primary-default'),
-		})
 
+		// Readers in that language see the primary until the texts are filled
+		// (REQ-WTL-006), so the variant itself holds nothing yet.
 		const de = await addVariant(dash.uuid, { languageCode: 'de' })
-		expect(de).toMatchObject({
-			languageCode: 'de',
-			name: dash.name,
-			description: dash.description,
-			widgetTreeJson: tree('primary-default'),
-		})
+		expect(de).toMatchObject({ languageCode: 'de' })
+		expect(de.name ?? '').toBe('')
+		expect(de.description ?? '').toBe('')
 		expect(Number(de.isPrimary)).toBe(0)
 
 		// The optional name and description override the copy in the same request.
@@ -514,26 +507,17 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 			languageCode: 'fr',
 			name: 'Mon tableau',
 		})
-		expect(fr).toMatchObject({
-			languageCode: 'fr',
-			name: 'Mon tableau',
-			description: dash.description,
-			widgetTreeJson: tree('primary-default'),
-		})
+		expect(fr).toMatchObject({ languageCode: 'fr', name: 'Mon tableau' })
+		expect(fr.description ?? '').toBe('')
 		const italian = await addVariant(dash.uuid, {
 			languageCode: 'it',
 			description: 'Descrizione',
 		})
-		expect(italian).toMatchObject({
-			name: dash.name,
-			description: 'Descrizione',
-		})
+		expect(italian).toMatchObject({ description: 'Descrizione' })
+		expect(italian.name ?? '').toBe('')
 
 		const list = await variants(dash.uuid)
-		expect(byCode(list, 'de')).toMatchObject({
-			name: dash.name,
-			widgetTreeJson: tree('primary-default'),
-		})
+		expect(byCode(list, 'de')!.name ?? '').toBe('')
 		expect(byCode(list, 'fr')).toMatchObject({ name: 'Mon tableau' })
 		expect(primaries(list)).toEqual(['en'])
 	})
@@ -541,12 +525,10 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 	test('copyFrom nl seeds the new variant from nl, not the primary', async () => {
 		// @e2e dashboard-language-content::create-variant-by-copying-from-non-primary-variant
 		const dash = await newDashboard('Copy nl')
-		await patchVariant(dash.uuid, 'en', { widgetTreeJson: tree('primary-en') })
 		await addVariant(dash.uuid, {
 			languageCode: 'nl',
 			name: 'Bron NL',
 			description: 'Beschrijving NL',
-			widgetTreeJson: tree('source-nl'),
 		})
 
 		const res = await owner!.api.post(
@@ -561,11 +543,10 @@ test.describe('REQ-DASH-040 create translation variant', () => {
 			languageCode: 'de',
 			name: 'Bron NL',
 			description: 'Beschrijving NL',
-			widgetTreeJson: tree('source-nl'),
 		})
 		expect(byCode(await variants(dash.uuid), 'de')).toMatchObject({
 			name: 'Bron NL',
-			widgetTreeJson: tree('source-nl'),
+			description: 'Beschrijving NL',
 		})
 	})
 
@@ -654,10 +635,10 @@ test.describe('REQ-DASH-041 update translation variant', () => {
 		})
 	})
 
-	test('PUT en with a widget tree replaces the whole tree', async () => {
+	test('PUT en with a widget tree is refused with 410 and changes nothing', async () => {
 		// @e2e dashboard-language-content::update-translation-widget-tree
 		const dash = await newDashboard('Tree')
-		await patchVariant(dash.uuid, 'en', { widgetTreeJson: tree('first') })
+		const before = byCode(await variants(dash.uuid), 'en')!
 
 		const replacement = JSON.stringify({ widgets: [], layout: 'replaced' })
 		const res = await owner!.api.put(
@@ -666,13 +647,11 @@ test.describe('REQ-DASH-041 update translation variant', () => {
 				data: { widgetTreeJson: replacement },
 			},
 		)
-		expect(res.status(), await res.text()).toBe(200)
-		expect(((await res.json()).translation as Variant).widgetTreeJson).toBe(
-			replacement,
-		)
-		expect(byCode(await variants(dash.uuid), 'en')!.widgetTreeJson).toBe(
-			replacement,
-		)
+		expect(res.status(), await res.text()).toBe(410)
+		expect((await res.json()).error).toContain('widget window')
+		const after = byCode(await variants(dash.uuid), 'en')!
+		expect(after.updatedAt).toBe(before.updatedAt)
+		expect(after.name).toBe(before.name)
 	})
 
 	test('a stranger cannot update a variant; the owner can', async () => {
@@ -708,26 +687,23 @@ test.describe('REQ-DASH-041 update translation variant', () => {
 		).toEqual(['en', 'nl'])
 	})
 
-	test('PUT with only a name leaves description and tree unchanged', async () => {
+	test('PUT with only a name leaves the description unchanged', async () => {
 		// @e2e dashboard-language-content::partial-updates-are-supported
 		const dash = await newDashboard('Partial')
 		await addVariant(dash.uuid, {
 			languageCode: 'nl',
 			name: 'Original Name',
 			description: 'Original desc',
-			widgetTreeJson: tree('partial'),
 		})
 
 		const updated = await patchVariant(dash.uuid, 'nl', { name: 'New Name' })
 		expect(updated).toMatchObject({
 			name: 'New Name',
 			description: 'Original desc',
-			widgetTreeJson: tree('partial'),
 		})
 		expect(byCode(await variants(dash.uuid), 'nl')).toMatchObject({
 			name: 'New Name',
 			description: 'Original desc',
-			widgetTreeJson: tree('partial'),
 		})
 	})
 })

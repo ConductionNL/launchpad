@@ -97,6 +97,23 @@ class SettingDelegationsTest extends TestCase {
 	}//end testARowForAGroupAndClassAnswersTrue()
 
 	/**
+	 * The same question asked twice in a request is one query.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+	 *
+	 * @return void
+	 */
+	public function testTheSameQuestionTwiceIsOneQuery(): void {
+		$record = [];
+		$reader = $this->reader(row: ['id' => 3], record: $record);
+		$class = 'OCA\\LaunchPad\\Settings\\LaunchPadAnnouncementsAdmin';
+
+		$this->assertTrue(condition: $reader->anyGiven(groupIds: ['berichten'], classes: [$class]));
+		$this->assertTrue(condition: $reader->anyGiven(groupIds: ['berichten'], classes: [$class]));
+		$this->assertCount(expectedCount: 2, haystack: $record['params'], message: 'the parameters of one query');
+	}//end testTheSameQuestionTwiceIsOneQuery()
+
+	/**
 	 * No row answers false.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001

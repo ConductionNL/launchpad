@@ -5,7 +5,7 @@
  * The two scenarios of the former Add tiles dialog (REQ-TILE-043 and
  * REQ-TILE-044, a delta on `tiles`), now on the App or link tile form that
  * replaced the dialog (app-link-tile-widget REQ-APPTILE-004, board
- * LpTegelToevoegen): the "Choose the app" list with the ready-made Office
+ * LpAddTile): the "Choose the app" list with the ready-made Office
  * tiles and the count on the Save button, and a service found on the server.
  *
  * THE FIXTURE

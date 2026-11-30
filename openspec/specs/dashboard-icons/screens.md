@@ -1,4 +1,4 @@
 # Screens
 
-- LpDashboardInstellingen https://identity.conduction.nl/screens/board?id=launchpad/LpDashboardInstellingen
-- LpWerkplek https://identity.conduction.nl/screens/board?id=launchpad/LpWerkplek
+- LpDashboardSettings https://identity.conduction.nl/screens/board?id=launchpad/LpDashboardSettings
+- LpWorkspace https://identity.conduction.nl/screens/board?id=launchpad/LpWorkspace

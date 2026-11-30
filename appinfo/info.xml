@@ -173,7 +173,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			     a well that lists each viewer's apps with the same settings. -->
 			<step>OCA\LaunchPad\Repair\ConvertTilesToAppOrLinkTiles</step>
 			<!-- REQ-DWB-008: a seeded My apps well becomes one row of single App
-			     or link tiles at its place (board LpVandaag); the well's row is
+			     or link tiles at its place (board LpToday); the well's row is
 			     the first tile and widgets added to it are kept. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\UnpackMyAppsWell</step>
 			<!-- REQ-WDG-050: every widget inside a well or tabs widget gets a key

@@ -115,7 +115,7 @@ async function signInFresh(browser: Browser): Promise<Page> {
 
 /**
  * Open the admin page on the General tab and return the switch's card. Board
- * LpBeheerAlgemeen draws 'Launchpad as default app' as its own card with its
+ * LpAdminGeneral draws 'Launchpad as default app' as its own card with its
  * own Save (#2541), so the switch no longer sits in the Default settings card.
  */
 async function openSwitch(page: Page) {

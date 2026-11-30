@@ -2,7 +2,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The Retention card of board LpBeheerAnalyse (REQ-ANLT-009): the admin sets
+ * The Retention card of board LpAdminAnalytics (REQ-ANLT-009): the admin sets
  * how many days of view counts are kept; the server clamps the value to
  * [30, 3650] and the card shows what is in force.
  *
@@ -17,7 +17,7 @@ const ADMIN_URL = `${BASE}/index.php/settings/admin/launchpad`
 const RETENTION = `${BASE}/index.php/apps/launchpad/api/admin/analytics/retention`
 const HEADERS = { 'OCS-APIREQUEST': 'true', 'Content-Type': 'application/json' }
 
-test.describe('analytics retention (REQ-ANLT-009, board LpBeheerAnalyse)', () => {
+test.describe('analytics retention (REQ-ANLT-009, board LpAdminAnalytics)', () => {
 	let before = 365
 
 	test.beforeAll(async ({ request }) => {

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The words of "Who sees this widget?" (board LpZichtbaarheid): each rule's
+ * The words of "Who sees this widget?" (board LpVisibility): each rule's
  * kind and value, and the View as sentence for a person who does and who
  * does not see the widget (conditional-visibility-editor REQ-CVUI-006).
  *

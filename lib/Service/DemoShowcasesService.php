@@ -105,7 +105,7 @@ class DemoShowcasesService {
 
 	/**
 	 * The showcases the setup wizard offers as its sample cards, in the
-	 * order board `launchpad/LpInstellen` draws them (REQ-DEMO-012). The
+	 * order board `launchpad/LpSetup` draws them (REQ-DEMO-012). The
 	 * list endpoint puts them first, flagged `wizardSample`; every other
 	 * showcase stays in the Demo data tab only.
 	 *

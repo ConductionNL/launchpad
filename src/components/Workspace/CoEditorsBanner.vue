@@ -69,7 +69,7 @@ export function clockTime(since) {
 
 /**
  * CoEditorsBanner: in edit mode, who else edits this dashboard and since
- * when, with their initials (building-edit-a-dashboard-together, LpBewerken).
+ * when, with their initials (building-edit-a-dashboard-together, LpEdit).
  *
  * @spec openspec/specs/dashboard-co-editing/spec.md
  */

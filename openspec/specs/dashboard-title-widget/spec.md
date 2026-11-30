@@ -1,7 +1,7 @@
 # dashboard-title-widget Specification
 
 ## Purpose
-The dashboard's title as a compulsory widget in the grid (board `launchpad/LpTitelWidget`): the dashboard's name as
+The dashboard's title as a compulsory widget in the grid (board `launchpad/LpTitleWidget`): the dashboard's name as
 the page's `h1` with one subline, exactly one per dashboard, moved and resized like any widget, never removed,
 doubled or hidden, the same on the page, the first paint, the kiosk, the share and the embed.
 
@@ -10,12 +10,12 @@ doubled or hidden, the same on the page, the first paint, the kiosk, the share a
 ### Requirement: The dashboard title is a widget (REQ-TTL-001)
 
 Launchpad SHALL have a built-in widget type `title` that renders the dashboard's name as the page's `h1` and one
-subline under it, inside the dashboard grid at its own grid position (board `launchpad/LpTitelWidget`). The widget
+subline under it, inside the dashboard grid at its own grid position (board `launchpad/LpTitleWidget`). The widget
 SHALL have no title text of its own: it SHALL show the dashboard's name and description in the reader's language
 (dashboard-language-content REQ-LANGUI-002), and renaming SHALL stay in Dashboard settings. A dashboard with a title
 widget SHALL show no other heading with its name: the language heading SHALL then show only its note that the primary
 language is shown. The widget SHALL draw no card: its text SHALL sit on the page ground like the greeting row on
-`launchpad/LpVandaag`. Its content SHALL be `{subline: 'greeting' | 'description' | 'none', greeting: bool, showDate:
+`launchpad/LpToday`. Its content SHALL be `{subline: 'greeting' | 'description' | 'none', greeting: bool, showDate:
 bool, showWeek: bool}`, with subline `greeting` and the three switches true by default.
 
 #### Scenario: The title renders in the grid
@@ -108,7 +108,7 @@ of edit mode and of every version.
 
 - **GIVEN** Pieter's title widget is 12 wide at row 1
 - **WHEN** he resizes it to 6 wide and drops three 2-wide counters at columns 7, 9 and 11 of row 1, then saves
-- **THEN** after a reload the title and the three counters share row 1 as board `launchpad/LpTitelWidget` draws it
+- **THEN** after a reload the title and the three counters share row 1 as board `launchpad/LpTitleWidget` draws it
 
 #### Scenario: One row shows the title only
 

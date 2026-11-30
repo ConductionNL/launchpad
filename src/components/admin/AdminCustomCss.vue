@@ -182,7 +182,7 @@ function saveErrorMessage(error) {
 	padding: 8px;
 }
 
-/* Board LpBeheerAlgemeen: Save at the right foot of the card. */
+/* Board LpAdminGeneral: Save at the right foot of the card. */
 .custom-css__actions {
 	display: flex;
 	justify-content: flex-end;

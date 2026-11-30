@@ -1,3 +1,3 @@
 # Screens
 
-- LpZichtbaarheid https://identity.conduction.nl/screens/board?id=launchpad/LpZichtbaarheid
+- LpVisibility https://identity.conduction.nl/screens/board?id=launchpad/LpVisibility

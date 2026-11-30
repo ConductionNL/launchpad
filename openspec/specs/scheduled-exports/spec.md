@@ -216,7 +216,7 @@ The system MUST HMAC-SHA256-sign webhook payloads with a per-recipient secret in
 
 ### Requirement: REQ-SCH-011 Scheduled exports live in the dashboard settings
 
-The scheduled exports of a dashboard MUST be managed from an "Exports" tab in that dashboard's settings ("Dashboard configuration", board LpDashboardInstellingen), next to the "Publication" tab, and NOT from a separate entry in the "Meer" menu or the dashboard row menu (Ruben, 22 Nov 2026). The tab MUST list only the exports whose subject is this dashboard or one of its widgets, with name, contents, next run and last run, and MUST offer "New scheduled export", Edit, Run now, Preview, View runs and Delete. A new export MUST start with this dashboard as its subject, and the editor MUST offer only this dashboard and its widgets as subjects.
+The scheduled exports of a dashboard MUST be managed from an "Exports" tab in that dashboard's settings ("Dashboard configuration", board LpDashboardSettings), next to the "Publication" tab, and NOT from a separate entry in the "Meer" menu or the dashboard row menu (Ruben, 22 Nov 2026). The tab MUST list only the exports whose subject is this dashboard or one of its widgets, with name, contents, next run and last run, and MUST offer "New scheduled export", Edit, Run now, Preview, View runs and Delete. A new export MUST start with this dashboard as its subject, and the editor MUST offer only this dashboard and its widgets as subjects.
 
 #### Scenario: The Exports tab lists this dashboard's exports
 

@@ -3,7 +3,7 @@
 /**
  * FirstPaintGreeting
  *
- * The greeting line of a greeting header (LpVandaag) as the first-paint shell
+ * The greeting line of a greeting header (LpToday) as the first-paint shell
  * prints it: "Goedemiddag, Pieter · vrijdag 27 november 2026 · week 48". It
  * follows nextcloud-vue's CnHeaderWidget (greetingText, dateText,
  * greetingLineText): morning before 12, afternoon before 18, evening after;

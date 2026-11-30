@@ -7,12 +7,12 @@
 	<div class="launchpad-admin">
 		<!-- The board look: the shell draws the h1, the path line and the
 		     Documentatie button, and lays its sections out as cards in two
-		     columns (board LpBeheerAlgemeen). The shell's own `look` switches
+		     columns (board LpAdminGeneral). The shell's own `look` switches
 		     the board look on. The page sits in Nextcloud's settings
 		     framework (`/settings/admin/launchpad`, REQ-ADM-032); the open
 		     tab is the URL fragment, which the shell keeps (`tabInFragment`).
 		     The version card comes first on General (Restart setup, Tour).
-		     Board LpBeheerAlgemeen: one column of cards, and the card reads
+		     Board LpAdminGeneral: one column of cards, and the card reads
 		     "Configured version <v>, up to date" without an application-name
 		     row (launchpad has no separate configuration version, so the
 		     installed version is the configured one). -->
@@ -45,7 +45,7 @@
 			     fetches fresh on each visit, and the page does not load all
 			     tabs at once. General's panel holds, like every other tab's,
 			     all of its content: the version card, the setup wizard banner
-			     (REQ-WIZ-001) and its cards (board LpBeheerAlgemeen). -->
+			     (REQ-WIZ-001) and its cards (board LpAdminGeneral). -->
 			<template #tab-general>
 				<CnVersionInfoCard
 					v-if="showsVersionCard"
@@ -61,7 +61,7 @@
 					data-testid="admin-version-card">
 					<!-- REQ-ADM-032: the version card's own actions: Restart setup, the
 					     admin tour and the documentation, with what a restart does
-					     under them (board LpBeheerAlgemeen). -->
+					     under them (board LpAdminGeneral). -->
 					<template #actions>
 						<NcButton
 							variant="secondary"
@@ -88,7 +88,7 @@
 							{{ t('launchpad', 'Restart setup takes you from welcome to done again: groups, sample dashboards and roles. Your current dashboards stay.') }}
 						</p>
 					</template>
-					<!-- Board LpBeheerAlgemeen: support and the Nextcloud version among the facts. -->
+					<!-- Board LpAdminGeneral: support and the Nextcloud version among the facts. -->
 					<template #additional-items>
 						<div class="cn-version-info__item" data-testid="admin-version-support">
 							<span class="cn-version-info__label">{{ t('launchpad', 'Support') }}</span>
@@ -125,9 +125,9 @@
 					</NcButton>
 				</div>
 				<!-- A completed setup re-runs from the version card's Restart
-				     setup (REQ-WIZ-011); board LpBeheerAlgemeen draws no second
+				     setup (REQ-WIZ-011); board LpAdminGeneral draws no second
 				     button above the card. -->
-				<!-- Algemeen (board LpBeheerAlgemeen): the organisation-wide
+				<!-- Algemeen (board LpAdminGeneral): the organisation-wide
 				     defaults, group-shared dashboards and the default-app note,
 				     each a card of the shell's grid. -->
 				<CnSettingsSection
@@ -196,7 +196,7 @@
 
 				<!-- dashboard-quota-limits REQ-QUOTA-001: numeric governance
 				     quotas. `0` = unlimited (no enforcement). -->
-				<!-- Board LpBeheerAlgemeen: the two limits side by side. -->
+				<!-- Board LpAdminGeneral: the two limits side by side. -->
 				<div class="launchpad-admin__quota-row">
 				<div
 					class="launchpad-admin__field"
@@ -253,7 +253,7 @@
 				</div>
 				</CnSettingsSection>
 
-				<!-- Board LpBeheerAlgemeen: 'Launchpad as default app' is its own
+				<!-- Board LpAdminGeneral: 'Launchpad as default app' is its own
 				     card with its own Save (REQ-PSP-003: on by default; switching
 				     it off gives the default app back). -->
 				<CnSettingsSection
@@ -285,7 +285,7 @@
 					</div>
 				</CnSettingsSection>
 
-				<!-- Board LpBeheerAlgemeen: Custom CSS, then Group-shared dashboards
+				<!-- Board LpAdminGeneral: Custom CSS, then Group-shared dashboards
 				     and Search shortcuts. -->
 				<!-- Administrator CSS, cleaned and scoped on save (REQ-THM-003). -->
 				<CnSettingsSection :name="t('launchpad', 'Custom CSS')">
@@ -358,7 +358,7 @@
 
 
 				<!-- REQ-ADM-032: search shortcuts are a card of Algemeen, not a
-				     tab of its own (boards LpBeheer*). -->
+				     tab of its own (boards LpAdmin*). -->
 				<CnSettingsSection
 					:name="t('launchpad', 'Search shortcuts')"
 					data-admin-section="search-shortcuts">
@@ -569,7 +569,7 @@ export default {
 
 		/**
 		 * The number on a tab's pill, by tab id: the rows the tab lists
-		 * (board LpBeheerAlgemeen: Announcements, Templates, Roles). An empty
+		 * (board LpAdminGeneral: Announcements, Templates, Roles). An empty
 		 * set arrives from the server as an array.
 		 */
 		tabCounts: {
@@ -633,7 +633,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The Nextcloud version the server reports, for the
-		 *   version card's facts (board LpBeheerAlgemeen); '' when unknown.
+		 *   version card's facts (board LpAdminGeneral); '' when unknown.
 		 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 		 */
 		nextcloudVersion() {
@@ -999,7 +999,7 @@ export default {
 
 		/**
 		 * The 'Default settings' card's values as the settings PUT takes
-		 * them (board LpBeheerAlgemeen: everything in the card but the
+		 * them (board LpAdminGeneral: everything in the card but the
 		 * default-app switch, which has its own card).
 		 *
 		 * @return {object} The payload.
@@ -1291,7 +1291,7 @@ export default {
 	margin-top: 20px;
 }
 
-/* Board LpBeheerAlgemeen: a Save button at the foot of a card, on the right. */
+/* Board LpAdminGeneral: a Save button at the foot of a card, on the right. */
 .launchpad-admin__card-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -1317,7 +1317,7 @@ export default {
 	margin-bottom: 16px;
 }
 
-/* Board LpBeheerAlgemeen: the quota fields share one row, apart from the field above. */
+/* Board LpAdminGeneral: the quota fields share one row, apart from the field above. */
 .launchpad-admin__quota-row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

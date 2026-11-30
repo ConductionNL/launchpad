@@ -172,9 +172,9 @@ async function moreItem(page: Page, id: string) {
  * Open the dashboard settings on the Publication tab (REQ-SCHEDUI-001).
  *
  * The owner opens the settings the way a person does, edit mode and then
- * Dashboard settings in the edit bar (board LpBewerken); the Meer menu offers
+ * Dashboard settings in the edit bar (board LpEdit); the Meer menu offers
  * Settings only to an administrator on a dashboard they do not own
- * (REQ-SCHEDUI-001, board LpMeer), so it is not the way in for Alice.
+ * (REQ-SCHEDUI-001, board LpMore), so it is not the way in for Alice.
  *
  * @param page the start page.
  * @return the Publication panel.

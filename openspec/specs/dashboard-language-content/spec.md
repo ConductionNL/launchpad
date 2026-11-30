@@ -352,7 +352,7 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 
 The dashboard settings dialog MUST have a "Languages" tab, hidden while creating, as board
-`launchpad/LpDashboardInstellingen` (panel "Ook: het tabblad Talen") draws it: each language with its name and
+`launchpad/LpDashboardSettings` (panel "Ook: het tabblad Talen") draws it: each language with its name and
 description, the primary marked, and how complete the language is (REQ-WTL-006). It MUST let the owner add a
 language (which starts empty), edit a language's name and description, remove a non-primary language (which also
 removes that language's widget texts, after confirmation) and make another language primary. It MUST say that widget

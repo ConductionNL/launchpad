@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   -
   - DraftBar: the bar under the header while a person who may change the
-  - dashboard works in a draft (board LpConcept). Four situations: a
+  - dashboard works in a draft (board LpDraft). Four situations: a
   - publisher (View published version, Schedule, Publish now), someone who
   - may not publish (no buttons, names who can), a scheduled draft (Change
   - schedule, Publish now) and edit mode (Save and publish).

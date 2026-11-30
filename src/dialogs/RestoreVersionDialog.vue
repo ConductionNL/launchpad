@@ -46,7 +46,7 @@ import { versionMoment } from '../utils/publication.js'
 
 /**
  * RestoreVersionDialog: the question before a version is restored (board
- * LpVersieTerugzetten). Restoring makes a draft; it never publishes.
+ * LpRestoreVersion). Restoring makes a draft; it never publishes.
  *
  * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-restoring-asks-first-and-can-be-undone-req-versui-003
  */

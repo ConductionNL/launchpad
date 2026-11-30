@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The edit bar of board LpBewerken: the draft pill, Columns 6, 8 or 12, Add
+ * The edit bar of board LpEdit: the draft pill, Columns 6, 8 or 12, Add
  * widget, Dashboard settings, Cancel and Save, and the dock for the More menu
  * (REQ-EDIT-001).
  *
@@ -43,7 +43,7 @@ describe('DashboardEditBar', () => {
 		expect(bar.text()).toContain('You are editing Mijn werkplek')
 	})
 
-	// Board LpBewerken: a long name is cut with an ellipsis; the tooltip keeps all of it.
+	// Board LpEdit: a long name is cut with an ellipsis; the tooltip keeps all of it.
 	it('gives the title its full text as a tooltip', () => {
 		const name = 'Een heel lange naam voor een dashboard van de afdeling Vergunningen en Toezicht'
 		const title = mountBar({ dashboardName: name }).find('.launchpad-edit-bar__title')

@@ -59,7 +59,7 @@ const app = createApp({
 	render: () => h(DashboardPublicShareView, { token, startPage }),
 })
 
-// Board LpPubliek: the start page fills the window under its own bar
+// Board LpPublic: the start page fills the window under its own bar
 // (styles/public-start.css); a share link keeps Nextcloud's public page.
 if (startPage) {
 	document.documentElement.classList.add('launchpad-public-start')

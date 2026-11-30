@@ -46,7 +46,7 @@ import { n, t } from '@nextcloud/l10n'
 
 /**
  * RemoveWidgetDialog: the question before a widget, a tile or a container
- * leaves the dashboard (board LpWidgetVerwijderen). The text says what goes
+ * leaves the dashboard (board LpRemoveWidget). The text says what goes
  * with it: a widget its own settings, a container its tiles. Cancel and
  * closing keep it.
  *

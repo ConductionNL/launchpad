@@ -72,7 +72,7 @@
 			</form>
 
 			<div class="widget-picker__search">
-				<!-- Board LpWidgetKiezen: a plain outlined field with the
+				<!-- Board LpChooseWidget: a plain outlined field with the
 				     magnifier, the label outside it for screen readers. -->
 				<label for="widget-picker-search" class="hidden-visually">{{ t('launchpad', 'Search widgets') }}</label>
 				<NcTextField
@@ -107,7 +107,7 @@
 				</nav>
 
 				<div class="widget-picker__list">
-					<!-- REQ-WDG-040 (board LpTegelToevoegen): the App or link tile's
+					<!-- REQ-WDG-040 (board LpAddTile): the App or link tile's
 					     form opens here, under a way back to Tiles and links. -->
 					<div v-if="tileForm" class="widget-picker__tile-form" data-testid="widget-picker-tile-form">
 						<p class="widget-picker__crumbs">
@@ -141,7 +141,7 @@
 					<template v-else>
 					<!-- REQ-WDG-052: Add at… for the card Enter was pressed on, a
 					     WAI-ARIA menu whose labels carry the computed spots. -->
-					<!-- Board LpWidgetSlepen: the menu opens over the cards, and stays
+					<!-- Board LpDragWidget: the menu opens over the cards, and stays
 					     in view while the list scrolls. -->
 					<div v-if="addAtMenu" class="widget-picker__add-at-anchor">
 					<div
@@ -354,7 +354,7 @@
 			</NcButton>
 		</template>
 	</CnDialog>
-	<!-- REQ-WDG-051, board LpWidgetSlepen: while a card is dragged (or placed
+	<!-- REQ-WDG-051, board LpDragWidget: while a card is dragged (or placed
 	     by keyboard) the window steps aside into a slim tray at the bottom. -->
 	<Teleport v-if="open && tray" to="body">
 		<section
@@ -450,7 +450,7 @@ import { pickerIconFor } from './widgetPickerIcons.js'
 const CLOSING_EVENTS = ['add', 'addApp', 'addCatalogueApp']
 
 /**
- * WidgetPickerModal — "Add widget" as board LpWidgetKiezen draws it
+ * WidgetPickerModal — "Add widget" as board LpChooseWidget draws it
  * (widget-picker-board-sync): the search, the kinds with their counts, the
  * cards in two columns under "Widgets from Launchpad", "App tiles" and
  * "From other Nextcloud apps", a grey card for what the role may not add and
@@ -549,7 +549,7 @@ export default {
 			default: 12,
 		},
 
-		/** REQ-WDG-051: the window has stepped aside into the tray (board LpWidgetSlepen). */
+		/** REQ-WDG-051: the window has stepped aside into the tray (board LpDragWidget). */
 		tray: FLAG_PROP,
 	},
 
@@ -593,7 +593,7 @@ export default {
 
 		/**
 		 * The tray's one row of cards: the ones in view, the dragged one's
-		 * place drawn as its slot (board LpWidgetSlepen).
+		 * place drawn as its slot (board LpDragWidget).
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
@@ -607,7 +607,7 @@ export default {
 
 		/**
 		 * The name of the tray's row: the section the dragged card is in
-		 * (board LpWidgetSlepen, "Widgets from other Nextcloud apps").
+		 * (board LpDragWidget, "Widgets from other Nextcloud apps").
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
@@ -766,7 +766,7 @@ export default {
 
 		/**
 		 * The icon a widget card draws: the widget type's own icon from the
-		 * registry (board LpWidgetKiezen), else the generic widget icon.
+		 * registry (board LpChooseWidget), else the generic widget icon.
 		 *
 		 * @param {object} card A picker card.
 		 * @return {object} The icon component.
@@ -1104,7 +1104,7 @@ export default {
 </script>
 
 <style scoped>
-/* REQ-WDG-051, board LpWidgetSlepen: while a card is dragged the window
+/* REQ-WDG-051, board LpDragWidget: while a card is dragged the window
    steps aside; the page under it takes the drop. */
 .widget-picker-modal--tray {
 	background: transparent !important;
@@ -1243,7 +1243,7 @@ export default {
 	white-space: nowrap;
 }
 
-/* REQ-WDG-052, board LpWidgetSlepen: the Add at… menu, a compact menu with
+/* REQ-WDG-052, board LpDragWidget: the Add at… menu, a compact menu with
    the chosen spot ticked and the keyboard hint under the choices. */
 .widget-picker__add-at-anchor {
 	position: sticky;
@@ -1383,7 +1383,7 @@ export default {
 	flex-shrink: 0;
 }
 
-/* Board LpWidgetKiezen: an outlined 40px field, 8px corners. */
+/* Board LpChooseWidget: an outlined 40px field, 8px corners. */
 .widget-picker__search :deep(.input-field__input) {
 	height: 40px;
 	border: 1px solid var(--color-border-maxcontrast) !important;
@@ -1438,7 +1438,7 @@ export default {
 	font-weight: 600;
 }
 
-/* Board LpWidgetKiezen: each count in a grey pill. */
+/* Board LpChooseWidget: each count in a grey pill. */
 .widget-picker__kind-count {
 	display: inline-flex;
 	align-items: center;
@@ -1483,7 +1483,7 @@ export default {
 
 .widget-picker__grid {
 	display: grid;
-	/* Board LpWidgetKiezen: four cards a row in the 1120 px dialog. */
+	/* Board LpChooseWidget: four cards a row in the 1120 px dialog. */
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	/* Every row as tall as the tallest, so all cards are one size. */
 	grid-auto-rows: 1fr;
@@ -1557,7 +1557,7 @@ export default {
 	flex-shrink: 0;
 }
 
-/* Board LpWidgetKiezen: the widget's icon at 18px in a tinted 32px square. */
+/* Board LpChooseWidget: the widget's icon at 18px in a tinted 32px square. */
 .widget-picker__widget-icon--type {
 	display: inline-flex;
 	align-items: center;
@@ -1620,7 +1620,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* Board LpWidgetKiezen: the line takes two lines, ending in an ellipsis. */
+/* Board LpChooseWidget: the line takes two lines, ending in an ellipsis. */
 .widget-picker__widget-line {
 	display: -webkit-box;
 	-webkit-box-orient: vertical;

@@ -21,7 +21,7 @@ import { t } from '@nextcloud/l10n'
 
 /**
  * AdminCardSave — the Save button at the right foot of an admin settings
- * card, as the LpBeheer* boards draw it.
+ * card, as the LpAdmin* boards draw it.
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-admin-settings-ui-req-aset-008
  */

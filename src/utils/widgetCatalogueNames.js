@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The names of every widget an admin can allow or disallow per group (board
- * LpBeheerRollen, 'Allowed widgets per group'): LaunchPad's own widget types
+ * LpAdminRoles, 'Allowed widgets per group'): LaunchPad's own widget types
  * with their localised names, then the Nextcloud dashboard widgets with their
  * titles. The widget registry loads as its own chunk, so the admin settings
  * page does not wait for it before its first paint.

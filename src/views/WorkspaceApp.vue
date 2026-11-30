@@ -53,7 +53,7 @@
 						{{ welcomeLine }}
 					</p>
 				</header>
-				<!-- REQ-SHELL-005, board LpEersteKeer: on the page ground, the
+				<!-- REQ-SHELL-005, board LpFirstTime: on the page ground, the
 				     starter widgets the first dashboard gets, then the choice to
 				     start with them or empty. -->
 				<section class="workspace-shell__empty-body" aria-labelledby="workspace-shell-empty-title">
@@ -239,7 +239,7 @@ export default {
 
 	computed: {
 		/**
-		 * The line under the first-visit title (board LpEersteKeer): a welcome
+		 * The line under the first-visit title (board LpFirstTime): a welcome
 		 * with the reader's first name and today's date.
 		 *
 		 * @return {string}
@@ -503,7 +503,7 @@ export default {
 	gap: 12px;
 }
 
-/* The page title row of board LpEersteKeer: 28px title, the More menu at
+/* The page title row of board LpFirstTime: 28px title, the More menu at
    its right, the welcome line 6px under it, on the 28px page inset. */
 .workspace-shell__empty-header {
 	align-self: stretch;

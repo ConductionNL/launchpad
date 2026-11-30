@@ -165,7 +165,7 @@ describe('SearchWidget — dimming is store state (REQ-QSEARCH-002)', () => {
 	})
 })
 
-describe('SearchWidget — internet search form (LpWerkplek)', () => {
+describe('SearchWidget — internet search form (LpWorkspace)', () => {
 	it('draws a field, the engine and Search, and opens the engine results in a new tab', async () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 		const wrapper = mountWidget({ content: { layout: 'web' } })

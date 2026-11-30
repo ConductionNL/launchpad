@@ -547,7 +547,7 @@ class DemoShowcasesServiceTest extends TestCase {
 	/**
 	 * REQ-DEMO-005: installing the REAL bundled `case-handler` archive places
 	 * all its widgets, configured: the title and three counters of board
-	 * LpDemoZaakbehandelaar, then the four working widgets.
+	 * LpDemoCaseHandler, then the four working widgets.
 	 *
 	 * This runs the install path, not just the zip. The earlier archive tests
 	 * opened `case-handler.zip` and checked its shape, which is how a showcase
@@ -816,13 +816,13 @@ class DemoShowcasesServiceTest extends TestCase {
 		$this->assertSame(
 			expected: ['header', 'stat', 'stat', 'stat', 'object-list', 'nc-widget', 'calendar', 'nc-widget'],
 			actual: $types,
-			message: 'the case handler dashboard places its title, three counters, cases, tasks, today and mail (board LpDemoZaakbehandelaar)'
+			message: 'the case handler dashboard places its title, three counters, cases, tasks, today and mail (board LpDemoCaseHandler)'
 		);
 
 		// The calendar widget names the reader's default calendar by its uri,
 		// `personal`, which every Nextcloud account has. A numeric id from the
 		// authoring instance means nothing anywhere else; with no calendar the
-		// widget only asks the reader to pick one (board LpDemoZaakbehandelaar
+		// widget only asks the reader to pick one (board LpDemoCaseHandler
 		// draws today's appointments).
 		$calendar = null;
 		foreach (($payload['widgets'] ?? []) as $widget) {

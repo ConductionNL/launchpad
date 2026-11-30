@@ -1,8 +1,8 @@
 # Screens
 
-- LpEersteKeer https://identity.conduction.nl/screens/board?id=launchpad/LpEersteKeer
-- LpVandaag https://identity.conduction.nl/screens/board?id=launchpad/LpVandaag
-- LpBeheerAlgemeen https://identity.conduction.nl/screens/board?id=launchpad/LpBeheerAlgemeen
-- LpWerkplek https://identity.conduction.nl/screens/board?id=launchpad/LpWerkplek
-- LpMeer https://identity.conduction.nl/screens/board?id=launchpad/LpMeer
-- LpMeerAlle https://identity.conduction.nl/screens/board?id=launchpad/LpMeerAlle
+- LpFirstTime https://identity.conduction.nl/screens/board?id=launchpad/LpFirstTime
+- LpToday https://identity.conduction.nl/screens/board?id=launchpad/LpToday
+- LpAdminGeneral https://identity.conduction.nl/screens/board?id=launchpad/LpAdminGeneral
+- LpWorkspace https://identity.conduction.nl/screens/board?id=launchpad/LpWorkspace
+- LpMore https://identity.conduction.nl/screens/board?id=launchpad/LpMore
+- LpMoreAll https://identity.conduction.nl/screens/board?id=launchpad/LpMoreAll

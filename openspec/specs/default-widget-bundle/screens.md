@@ -1,3 +1,3 @@
 # Screens
 
-- LpEersteKeer https://identity.conduction.nl/screens/board?id=launchpad/LpEersteKeer
+- LpFirstTime https://identity.conduction.nl/screens/board?id=launchpad/LpFirstTime

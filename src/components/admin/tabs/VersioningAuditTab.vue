@@ -5,7 +5,7 @@
 
 <template>
 	<div class="versioning-audit-tab" data-test="versioning-audit-tab">
-		<!-- Board LpBeheerAnalyse: the view analytics first, the widgets with
+		<!-- Board LpAdminAnalytics: the view analytics first, the widgets with
 		     visibility rules last. -->
 		<AdminAnalytics />
 		<AnalyticsRetentionSettings />

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page opens on Algemeen (board LpBeheerAlgemeen). The library's
+ * The admin page opens on Algemeen (board LpAdminGeneral). The library's
  * admin shell draws the title, the path line and the cards; the defaults,
  * group-shared dashboards and the default-app note are cards of Algemeen.
  */
@@ -86,7 +86,7 @@ describe('AdminSettings tabs', () => {
 		expect(source).toContain('v-if="showsVersionCard"')
 	})
 
-	it('puts the row count on the Announcements, Templates and Roles pills (board LpBeheerAlgemeen)', () => {
+	it('puts the row count on the Announcements, Templates and Roles pills (board LpAdminGeneral)', () => {
 		const tabs = AdminSettings.computed.beheerTabs.call({ t, tabCounts: { announcements: 4, templates: 0, 'roles-permissions': 'x' } })
 		expect(tabs.find((tab) => tab.id === 'announcements').count).toBe(4)
 		expect(tabs.find((tab) => tab.id === 'templates').count).toBe(0)
@@ -116,7 +116,7 @@ describe('AdminSettings tabs', () => {
 	it('offers Restart setup and Tour on the version card (REQ-ADM-032)', () => {
 		expect(source).toContain('data-testid="admin-version-restart-setup"')
 		expect(source).toContain('data-testid="admin-version-tour"')
-		// Board LpBeheerAlgemeen: the compact card with Documentation and the restart line.
+		// Board LpAdminGeneral: the compact card with Documentation and the restart line.
 		expect(source).toContain('data-testid="admin-version-documentation"')
 		expect(source).toContain('data-testid="admin-version-restart-hint"')
 		// The hint sits next to the Admin tour button, so it names no step count

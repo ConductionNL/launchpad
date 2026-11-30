@@ -16,7 +16,7 @@
  * The one save the UI cannot make, a four-level tree (the form refuses a
  * fourth level), is sent to the placement API directly, which is the only
  * way such a payload can reach the server. The form's rows are built and
- * moved from the keyboard (Alt with the arrow keys), as LpMenuWidgetInstellen
+ * moved from the keyboard (Alt with the arrow keys), as LpConfigureMenuWidget
  * describes.
  *
  * Styles, keyboard behaviour and links live in the sibling files

@@ -81,7 +81,7 @@ test('"Add widget" in the More menu opens the picker without an office pack, and
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	// app-link-tile-widget REQ-WDG-042: the picker has no Tiles section any
 	// more, and the catalogue's apps are offered inside the App or link tile's
-	// form (board LpTegelToevoegen). REQ-OFT-001 (#2580, review item 34): no
+	// form (board LpAddTile). REQ-OFT-001 (#2580, review item 34): no
 	// Office kind and no "Office tiles" card either; an office tile is an App or
 	// link tile.
 	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)

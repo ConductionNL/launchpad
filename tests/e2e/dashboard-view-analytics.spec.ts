@@ -509,7 +509,7 @@ async function openPersonalSettings(page: Page): Promise<void> {
 	const more = page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]')
 	if (await more.isVisible().catch(() => false)) {
 		await more.click()
-		// Personal settings sits under Settings, which unfolds in place (LpMeer).
+		// Personal settings sits under Settings, which unfolds in place (LpMore).
 		await page.locator('[data-testid="launchpad-more-menu-settings"]').click()
 		const item = page.locator('[data-testid="launchpad-more-menu-item-personal-settings"]')
 		if (await item.isVisible({ timeout: 3_000 }).catch(() => false)) {

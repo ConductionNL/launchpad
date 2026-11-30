@@ -35,7 +35,7 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { loadAssignedCases } from '../../../services/assignedCases.js'
 
 /**
- * AssignedCasesWidget: the `assigned-cases` widget (board LpWerkplek "Mijn
+ * AssignedCasesWidget: the `assigned-cases` widget (board LpWorkspace "Mijn
  * zaken"). The open cases assigned to the viewer, deadline first, each with
  * its deadline and status, under the counts per status. The cases come from
  * OpenRegister with the viewer's session; each opens in the case app.

@@ -5,7 +5,7 @@
 
 <template>
 	<!--
-		A section of the user settings dialog (board LpPersoonlijk,
+		A section of the user settings dialog (board LpPersonal,
 		Samenvatting per e-mail): how often this person gets launchpad's
 		summary email. Off until they change it; saved at once.
 	-->
@@ -160,7 +160,7 @@ export default {
 
 .summary-mail-settings__option-hint {
 	display: block;
-	/* Small under its choice, as LpPersoonlijk draws it. */
+	/* Small under its choice, as LpPersonal draws it. */
 	font-size: 13px;
 	line-height: 1.4;
 }

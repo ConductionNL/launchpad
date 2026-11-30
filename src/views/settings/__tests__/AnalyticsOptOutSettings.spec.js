@@ -85,7 +85,7 @@ describe('AnalyticsOptOutSettings', () => {
 		expect((await mounted()).find('.section').exists()).toBe(false)
 	})
 
-	it('holds its place second in the side list while the state loads, the switch disabled (LpPersoonlijk)', () => {
+	it('holds its place second in the side list while the state loads, the switch disabled (LpPersonal)', () => {
 		axios.get.mockReturnValue(new Promise(() => {}))
 		const wrapper = mount(AnalyticsOptOutSettings, { global: { stubs } })
 		expect(wrapper.find('.section').exists()).toBe(true)

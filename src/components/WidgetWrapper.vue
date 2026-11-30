@@ -114,7 +114,7 @@
 				</NcActionButton>
 			</NcActions>
 		</div>
-		<!-- LpBewerken: in edit mode every widget shows a drag grip at its top
+		<!-- LpEdit: in edit mode every widget shows a drag grip at its top
 		     left and the three-dot menu at its top right. -->
 		<span
 			v-if="editMode"
@@ -413,7 +413,7 @@ export default {
 		/**
 		 * REQ-ACK-011: whether the placement asks its readers to confirm they
 		 * read it. Such a placement is an announcement and wears the boards'
-		 * announcement frame (LpVandaag, LpIntranet), confirmed or not.
+		 * announcement frame (LpToday, LpIntranet), confirmed or not.
 		 *
 		 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-looks-like-an-announcement-req-ack-011
 		 * @return {boolean}
@@ -485,7 +485,7 @@ export default {
 		 * Whether the card's overflow menu shows. On by default outside edit
 		 * mode; a placement whose content says `showActions: false` hides it.
 		 * In edit mode the widget's own three-dot menu takes its place
-		 * (LpBewerken).
+		 * (LpEdit).
 		 *
 		 * @spec openspec/specs/widgets/spec.md
 		 * @return {boolean} false only for an opted-out placement in view mode.
@@ -496,7 +496,7 @@ export default {
 
 		/**
 		 * Buttons in the card's title row. The compact Files list draws its
-		 * Upload there (LpWerkplek "Bestanden") and asks the widget to open
+		 * Upload there (LpWorkspace "Bestanden") and asks the widget to open
 		 * its file picker.
 		 *
 		 * @return {Array<object>}
@@ -592,7 +592,7 @@ export default {
 
 		/**
 		 * The card's link to its app (`content.headerLink`, `{ label, href }`),
-		 * at the foot of the card under a rule, as LpVandaag draws "Agenda
+		 * at the foot of the card under a rule, as LpToday draws "Agenda
 		 * openen" and the LpDemo boards "Mail openen". Null without a label
 		 * and a link. The label is shown in the reader's language.
 		 *
@@ -707,7 +707,7 @@ export default {
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's
-   title moves right to make room for it (LpBewerken). On a tile both the
+   title moves right to make room for it (LpEdit). On a tile both the
    grip and the menu are small white squares. */
 .launchpad-widget__grip {
 	position: absolute;
@@ -751,7 +751,7 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* REQ-TTL-003: the "Fixed" pill of the title widget (board LpTitelWidget). */
+/* REQ-TTL-003: the "Fixed" pill of the title widget (board LpTitleWidget). */
 .launchpad-widget__fixed {
 	position: absolute;
 	inset-block-start: 10px;

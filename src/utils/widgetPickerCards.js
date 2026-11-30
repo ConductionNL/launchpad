@@ -4,7 +4,7 @@
  */
 
 /**
- * The widget picker's cards, kinds and sections as board LpWidgetKiezen
+ * The widget picker's cards, kinds and sections as board LpChooseWidget
  * draws them (widget-picker-board-sync, REQ-WDG-040..043).
  *
  * Every entry the picker offers becomes one card: `{key, kind, section,
@@ -106,7 +106,7 @@ export function sectionLabel(section, t) {
 }
 
 /**
- * The line under a section's title, as board LpWidgetKiezen writes it.
+ * The line under a section's title, as board LpChooseWidget writes it.
  *
  * @param {string} section `launchpad`, `tiles` or `apps`.
  * @param {function(string, string): string} t The translate function.
@@ -234,7 +234,7 @@ function launchpadCards(input, t) {
 		section: 'launchpad',
 		title: entry.title,
 		line: typeLine(entry.type, t),
-		// Board LpWidgetKiezen: each widget shows its own icon (the registry's `icon`).
+		// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
 		icon: { kind: 'type', name: entry.icon || '' },
 		miniature: { type: entry.type },
 		disabled: !roleAllows(entry.type, allowedWidgets),

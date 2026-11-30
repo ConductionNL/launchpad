@@ -292,7 +292,7 @@
 	"dashboards": [
 		{
 			"key": "today",
-			"board": "LpVandaag",
+			"board": "LpToday",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000001",
 			"name": "Today",
 			"icon": "Home",
@@ -729,7 +729,7 @@
 		},
 		{
 			"key": "workplace",
-			"board": "LpWerkplek",
+			"board": "LpWorkspace",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000002",
 			"name": "My workplace",
 			"icon": "ViewDashboard",
@@ -1594,7 +1594,7 @@
 		},
 		{
 			"key": "team-digital-policy",
-			"board": "LpAfdeling",
+			"board": "LpDepartment",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000004",
 			"name": "Digital policy unit",
 			"description": "Team dashboard of Lukas Novák · you may add widgets",

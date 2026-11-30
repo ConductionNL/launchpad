@@ -76,7 +76,7 @@
 	min-width: 480px;
 }
 
-/* Board LpBeheerRollen: a bordered list of role lines (name, summary, button). */
+/* Board LpAdminRoles: a bordered list of role lines (name, summary, button). */
 .launchpad-admin__layout-roles {
 	list-style: none;
 	margin: 10px 0 0;

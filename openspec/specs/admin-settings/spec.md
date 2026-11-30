@@ -374,7 +374,7 @@ Admin settings MUST be persisted across server restarts and app updates.
 ### Requirement: Admin Settings UI (REQ-ASET-008)
 
 The admin settings MUST be the Launchpad entry of Nextcloud's administration settings, `/settings/admin/launchpad`,
-rendered by Nextcloud's settings framework (REQ-ADM-036). The General tab follows board LpBeheerAlgemeen (decision 28 Nov
+rendered by Nextcloud's settings framework (REQ-ADM-036). The General tab follows board LpAdminGeneral (decision 28 Nov
 2026): its settings are cards, each with its own Save button at its foot, and a change is stored only when that card's
 Save is pressed. "Launchpad as default app" is a card of its own. Hints sit under the fields they explain. The two
 specced settings the board does not draw (recording filter use, default grid columns) live in the "Default settings"
@@ -653,7 +653,7 @@ The admin settings MUST hold `tileAllowedSchemes` (stored as `tile_allowed_schem
 
 ### Requirement: One list of allowed websites with a purpose per site, behind a mode (REQ-ASET-021)
 
-The Security tab (board `LpBeheerBeveiliging`) SHALL hold one card "Allowed websites" ("Toegestane websites"). Its
+The Security tab (board `LpAdminSecurity`) SHALL hold one card "Allowed websites" ("Toegestane websites"). Its
 first row SHALL be the mode `allowedSitesMode` (stored as `allowed_sites_mode`), a row of three radios: Allow all
 ("Alles toestaan"), Allow none ("Niets toestaan") and Only this list ("Alleen deze lijst"), each with the hint the
 board draws. Under it, shown only when the mode is Only this list, SHALL be the list of hosts, each with its purpose:
@@ -717,7 +717,7 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 ### Requirement: The administration shows the thirteen drawn tabs (REQ-ADM-032)
 
 The administration page SHALL show the thirteen tabs the Beheer boards draw, in the order of the tab strip of board
-`LpBeheer`: General, Announcements, Templates, Roles and permissions, Sharing, Security, Kiosk, Versions and analytics,
+`LpAdmin`: General, Announcements, Templates, Roles and permissions, Sharing, Security, Kiosk, Versions and analytics,
 Controls, Demo data, Group dashboards, Detail fields, Profile fields. There SHALL be no Organisation menu tab: the menu
 is the Menu widget (`menu-widget`). Search shortcuts SHALL be a card of General, Communities (pinned conversations) a
 card of Group dashboards, and Embeds and App catalogue cards of Security (REQ-ADM-039). An address that names a former
@@ -754,7 +754,7 @@ that the reader is a (delegated) administrator SHALL come before that redirect.
 
 Launchpad's admin page SHALL be `/settings/admin/launchpad`, registered through `lib/Settings/` (an admin settings
 class in Launchpad's admin section) and rendered by a settings entry point, inside Nextcloud's settings shell with
-Nextcloud's admin menu on the left and Launchpad selected (boards LpBeheer and LpBeheer*; ADR-004, ADR-079). It SHALL
+Nextcloud's admin menu on the left and Launchpad selected (boards LpAdmin and LpAdmin*; ADR-004, ADR-079). It SHALL
 use nextcloud-vue's admin settings template: on the first tab the version card first (version, Nextcloud, support,
 Restart setup, Tour, Documentation), then one settings section per feature. It SHALL NOT show Launchpad's header or More
 menu, and SHALL NOT show the buildiq button (REQ-ADM-038).
@@ -833,7 +833,7 @@ admin-router).
 
 ### Requirement: Order of groups names the dashboard each group gets (REQ-ASET-025)
 
-Each row of the Order of groups card (board `LpBeheerDelen`) SHALL show, under the position and the group's name, the
+Each row of the Order of groups card (board `LpAdminSharing`) SHALL show, under the position and the group's name, the
 name of the dashboard that group gets: the group's default group dashboard, else its oldest group dashboard. A group
 without a group dashboard SHALL show no second line. `GET /api/admin/groups` SHALL return these names as `dashboards`,
 an object of dashboard name per group id, beside `active`, `inactive` and `allKnown`.
@@ -872,7 +872,7 @@ files in Launchpad's app data). The Controls tab's Health card SHALL show them a
 
 ### Requirement: Imports take a dropped file (REQ-ASET-027)
 
-The import parts of the Export and import card and of the Import from Confluence card (board `LpBeheerOnderhoud`)
+The import parts of the Export and import card and of the Import from Confluence card (board `LpAdminMaintenance`)
 SHALL each be a drop zone: an upload icon, one line that says what to drop, and a Choose file button. A file dropped
 on the zone or chosen with the button SHALL be the file the import runs on, and its name SHALL show under the line.
 
@@ -883,7 +883,7 @@ on the zone or chosen with the button SHALL be the file the import runs on, and 
 
 ### Requirement: Add forms on Security put two fields side by side (REQ-ASET-028)
 
-On the Security tab (board `LpBeheerBeveiliging`) the add forms of Allowed websites (Website and Purpose), Services to
+On the Security tab (board `LpAdminSecurity`) the add forms of Allowed websites (Website and Purpose), Services to
 discover (Name and Web address) and Sign-on templates (Name and Key, the sign-on address below them) SHALL put their
 fields side by side in one row that wraps on a narrow screen, with the add button on its own row under the fields.
 
@@ -911,7 +911,7 @@ details.
 
 ### Requirement: Views per dashboard picks its period with radios (REQ-ASET-030)
 
-The Views per dashboard card (board `LpBeheerAnalyse`) SHALL offer the period as a group of radios labelled Period: 7
+The Views per dashboard card (board `LpAdminAnalytics`) SHALL offer the period as a group of radios labelled Period: 7
 days, 30 days (chosen at first) and 90 days. Choosing one SHALL reload the views and the tile clicks for that period.
 
 #### Scenario: Choose 7 days
@@ -955,10 +955,10 @@ days, 30 days (chosen at first) and 90 days. Choosing one SHALL reload the views
 
 ### Requirement: Every admin tab is drawn in one pattern (REQ-ADM-037)
 
-Every tab of the Launchpad administration SHALL be built the way its board draws it (`LpBeheerAlgemeen`,
-`LpAankondiging`, `LpBeheerSjablonen`, `LpBeheerRollen`, `LpBeheerDelen`, `LpBeheerBeveiliging`, `LpBeheerKiosk`,
-`LpBeheerAnalyse`, `LpBeheerOnderhoud`, `LpBeheerDemogegevens`, `LpBeheerGroepsdashboards`, `LpBeheerDetailvelden`,
-`LpBeheerProfielvelden`; review 29 Nov 2026, items 53, 59 and 66):
+Every tab of the Launchpad administration SHALL be built the way its board draws it (`LpAdminGeneral`,
+`LpAnnouncements`, `LpAdminTemplates`, `LpAdminRoles`, `LpAdminSharing`, `LpAdminSecurity`, `LpAdminKiosk`,
+`LpAdminAnalytics`, `LpAdminMaintenance`, `LpAdminDemoData`, `LpAdminGroupDashboards`, `LpAdminDetailFields`,
+`LpAdminProfileFields`; review 29 Nov 2026, items 53, 59 and 66):
 
 - A tab is a single column of settings cards (`CnSettingsSection`), at most 1240 px wide. A card has an h2 title, an
   optional one-line description in the muted colour, an optional documentation link after the title, its rows with
@@ -977,13 +977,13 @@ Every tab of the Launchpad administration SHALL be built the way its board draws
   line, footer Cancel and the primary action; decision 29 Nov 2026), never a form in the page. Adding an item uses the
   form the board draws in the card, or the same dialog empty.
 - Headings follow the pattern on every tab: h1 is the page, h2 a card, h3 a sub-heading inside a card
-  (`LpBeheerDetailvelden` "Nieuw detailveld"). No tab uses h3 or h4 for a card.
+  (`LpAdminDetailFields` "Nieuw detailveld"). No tab uses h3 or h4 for a card.
 
 #### Scenario: Sharing looks like General
 
 - **GIVEN** Noor opens `/settings/admin/launchpad#sharing`
 - **THEN** the tab shows the cards "Who may share, and with whom", "Order of groups" and "Dashboard register" of board
-  `LpBeheerDelen`, each a white card with an h2 and the same padding and spacing as the General cards
+  `LpAdminSharing`, each a white card with an h2 and the same padding and spacing as the General cards
 - **AND** "Who may share, and with whom" ends in one Save at the right and stores only when it is pressed
 - **AND** "Order of groups" is one numbered list with Up on every row but the first and one Save; the inactive groups
   follow at the end of that list under a thin divider labelled Inactive, not in a second column (decision 29 Nov)
@@ -1006,7 +1006,7 @@ Every tab of the Launchpad administration SHALL be built the way its board draws
 
 - **WHEN** Noor opens Demo data
 - **THEN** the showcases are rows of one table with name, language, what is in it, a status pill and Install or
-  View and Remove, as `LpBeheerDemogegevens` draws
+  View and Remove, as `LpAdminDemoData` draws
 
 #### Scenario: Controls keeps its blocks as cards
 
@@ -1037,7 +1037,7 @@ app's manifest says (launchpad opts out everywhere, REQ-SHELL of `no-buildiq-edi
 
 ### Requirement: The Security tab clusters what reaches outside (REQ-ADM-039)
 
-The Security tab ("Beveiliging", `#security`) SHALL hold, in the order of board `LpBeheerBeveiliging`, the cards:
+The Security tab ("Beveiliging", `#security`) SHALL hold, in the order of board `LpAdminSecurity`, the cards:
 Allowed websites (REQ-ASET-021), Services to discover (REQ-TILE-044), App catalogue (REQ-ACAT-001 and REQ-ACAT-004,
 the approved apps and the open requests), Program and sign-on tiles (REQ-ASET-020), Embed tokens (the admin embed
 token list and New embed token, opening the existing dialog), Embed usage (the telemetry switch of REQ-EMB-008) and

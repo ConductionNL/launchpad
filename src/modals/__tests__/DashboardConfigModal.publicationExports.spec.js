@@ -4,7 +4,7 @@
  *
  * The dashboard settings hold publication, the scheduled exports and the
  * versions in their own tabs (REQ-SCHEDUI-001, REQ-SCH-011, board
- * LpVersies): which person gets which tab, and what each panel is handed.
+ * LpVersions): which person gets which tab, and what each panel is handed.
  */
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'

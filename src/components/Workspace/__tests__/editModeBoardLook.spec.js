@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Edit mode as board LpBewerken draws it, found by the live check of
+ * Edit mode as board LpEdit draws it, found by the live check of
  * edit-mode-draft-and-save: the card title starts right of the drag grip, the
  * cards carry the field border and a light shadow, and the edit bar stays on
  * one row with the docked More menu showing its three dots only.
@@ -33,7 +33,7 @@ function ruleBody(css, selectorTail) {
 	return css.slice(open + 1, css.indexOf('}', open))
 }
 
-describe('edit mode cards in the board look (LpBewerken)', () => {
+describe('edit mode cards in the board look (LpEdit)', () => {
 	it('moves the title right of the grip with a rule that outranks the board header padding', () => {
 		const base = '.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header'
 		const editing = '.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header'
@@ -55,7 +55,7 @@ describe('edit mode cards in the board look (LpBewerken)', () => {
 	})
 })
 
-describe('the edit bar on one row (LpBewerken)', () => {
+describe('the edit bar on one row (LpEdit)', () => {
 	it('spaces its controls 12px apart as drawn', () => {
 		expect(ruleBody(editBar, '.launchpad-edit-bar')).toMatch(/gap: 12px;/)
 	})

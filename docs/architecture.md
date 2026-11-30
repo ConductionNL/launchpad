@@ -219,7 +219,7 @@ runtime manifest stays `pages: []`).
 
 **Admin settings — Beheer tabs.** `AdminSettings.vue` draws in the library's
 `CnAdminSettingsShell` and hands it twelve tabs (`tabs`, drawn as an
-underline strip, board LpBeheerAlgemeen). Each tab's content is the shell's
+underline strip, board LpAdminGeneral). Each tab's content is the shell's
 `tab-<id>` slot:
 
 | Tab | Component | Hosts |

@@ -4,7 +4,7 @@
  *
  * The communal CnAddWidgetModal names a type from the SHARED registry (its
  * type select), not from LaunchPad's decorated copy, so the shared entry must
- * carry the localised name too (board LpWidgetInstellen: a Dutch dialog said
+ * carry the localised name too (board LpConfigureWidget: a Dutch dialog said
  * "Live-data tile").
  */
 

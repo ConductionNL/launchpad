@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A text card with a title reads from the top left (boards LpIntranet,
- * LpWerkplek): the text widget centres its text inline, so the workspace
+ * LpWorkspace): the text widget centres its text inline, so the workspace
  * stylesheet aligns it to the start, only in a card that has a header.
  */
 

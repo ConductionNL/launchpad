@@ -152,7 +152,7 @@ are edited per language in the widget window. `copyFrom` MUST copy name and desc
 
 ### Requirement: The Languages tab shows how complete each language is (REQ-WTL-006)
 
-The Languages tab of the dashboard settings (board `launchpad/LpDashboardInstellingen`, panel "Ook: het tabblad
+The Languages tab of the dashboard settings (board `launchpad/LpDashboardSettings`, panel "Ook: het tabblad
 Talen") MUST list every language with its name and description fields, mark the primary, and show per language
 "n of m widget texts, k fall back to <primary>" from the server's `textsFilled` and `textsTotal`
 (`GET /api/dashboards/{uuid}/translations`), where m counts the translatable fields with a non-empty primary value.

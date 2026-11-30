@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * LanguagesTab as board LpDashboardInstellingen draws it (REQ-WTL-006,
+ * LanguagesTab as board LpDashboardSettings draws it (REQ-WTL-006,
  * REQ-LANGUI-001): completeness per language, a new language starts empty,
  * removing a language asks first, name and description save when the field
  * is left, and the refusals of DashboardTranslationApiController.

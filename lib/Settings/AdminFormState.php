@@ -109,7 +109,7 @@ class AdminFormState {
 		))
 			// REQ-ADM-034: the page shows only the tabs the viewer holds.
 			->setAdminPage(array_values($tabs), $version)
-			// The tab pills count the rows each tab lists (board LpBeheerAlgemeen).
+			// The tab pills count the rows each tab lists (board LpAdminGeneral).
 			->setAdminTabCounts($tabCounts)
 			->setAllGroups($allGroups)
 			->setConfiguredGroups($configuredGroups)

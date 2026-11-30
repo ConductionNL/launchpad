@@ -5,7 +5,7 @@
 
 <template>
 	<div class="kiosk-tab" data-testid="kiosk-tab">
-		<!-- Board LpBeheerKiosk (REQ-KIOSK-008, REQ-ADM-037): three cards, the
+		<!-- Board LpAdminKiosk (REQ-KIOSK-008, REQ-ADM-037): three cards, the
 		     switch with its Save, the playlists and the screen links. -->
 		<CnSettingsSection
 			:name="t('launchpad', 'Screen display')"
@@ -417,7 +417,7 @@ export default {
 		},
 
 		/**
-		 * The link as the table shows it (board LpBeheerKiosk): the app path and the
+		 * The link as the table shows it (board LpAdminKiosk): the app path and the
 		 * first characters of the token, without the host. The full link stays in the
 		 * tooltip and on the clipboard.
 		 *

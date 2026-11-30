@@ -444,7 +444,7 @@ class DashboardVersionApiControllerTest extends TestCase {
 	}//end testFetchVersionReturnsMetadataAndTheRawSnapshotBody()
 
 	/**
-	 * The version list names each author by display name (LpVersies "By"),
+	 * The version list names each author by display name (LpVersions "By"),
 	 * and keeps the stored id for an author without one.
 	 *
 	 * @return void

@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpBeheerDemogegevens (REQ-ADM-037): the showcases are rows of
+	<!-- Board LpAdminDemoData (REQ-ADM-037): the showcases are rows of
 	     one table in one card: name, language, what is in it, a status pill
 	     and Install, or View and Remove. -->
 	<CnSettingsSection

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The widget configure window follows board LpWidgetInstellen: the dashboard's
+ * The widget configure window follows board LpConfigureWidget: the dashboard's
  * name is its kicker, it never shows a type select (REQ-WDG-010), the
  * widget menu's style action opens the same window, and Announcements has a
  * Preview section.
@@ -20,7 +20,7 @@ const kicker = (state) => Views.computed.customWidgetKicker.call(state)
 const source = fs.readFileSync(path.resolve(__dirname, '../Views.vue'), 'utf8')
 const modalTag = source.slice(source.indexOf('<CnAddWidgetModal'), source.indexOf('@submit="saveCustomWidget" />'))
 
-describe('Views widget configure window (board LpWidgetInstellen)', () => {
+describe('Views widget configure window (board LpConfigureWidget)', () => {
 	it('passes the active dashboard name as the kicker', () => {
 		expect(kicker({ activeDashboard: { name: 'Managementinformatie' } })).toBe('Managementinformatie')
 	})

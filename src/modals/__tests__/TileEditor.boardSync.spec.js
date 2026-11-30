@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The tile form as board LpTegelBewerken draws it (tile-form-board-sync):
+ * The tile form as board LpEditTile draws it (tile-form-board-sync):
  * the heading and where line, the fields in order, the group and its sort
  * order, the last availability check and the icon upload.
  *
@@ -79,7 +79,7 @@ function button(wrapper, text) {
 	return wrapper.findAll('button.button').find((b) => b.text() === text)
 }
 
-describe('TileEditor as LpTegelBewerken draws it', () => {
+describe('TileEditor as LpEditTile draws it', () => {
 	const plainT = globalThis.t
 
 	beforeEach(() => {

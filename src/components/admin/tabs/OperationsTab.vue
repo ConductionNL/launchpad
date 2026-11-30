@@ -9,14 +9,14 @@
 		     in one column; no rules or spacers between them. -->
 		<HealthPanel />
 		<PrometheusMetricsPanel />
-		<!-- Board LpBeheerOnderhoud order: Health, Prometheus metrics, Export
+		<!-- Board LpAdminMaintenance order: Health, Prometheus metrics, Export
 		     and import, Bulk actions, Import from Confluence, Legacy Nextcloud
 		     widgets, Clean-up; the undrawn sections follow. -->
 		<DashboardExportImport />
 		<DashboardBulkOperations data-testid="admin-bulk-section" />
 		<ConfluenceImport />
 		<LegacyWidgetBridgeToggle />
-		<!-- REQ-SHARE-016 (board LpBeheerOnderhoud): the Clean up block. -->
+		<!-- REQ-SHARE-016 (board LpAdminMaintenance): the Clean up block. -->
 		<LeaverHandoverSettings />
 	</div>
 </template>

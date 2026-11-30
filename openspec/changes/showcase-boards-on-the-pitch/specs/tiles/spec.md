@@ -8,7 +8,7 @@ A tile placement with `content.iconOnly: true` SHALL render as an app tile: a bl
 its grid cell (one column by two rows on the LpDemo and LpIntranet boards: 141 x 120 px at 1920, 100 x 120 px at 1440),
 with the tile's icon in the tile's text colour (white by default, app-tile-widget REQ-APPTILE-005) at 48 px, at most
 about half the tile's shorter side, and no printed label, card, header or padding around it. On a phone (640 px and
-narrower) the tile SHALL be a square (LpMobiel); on a dashboard that fills the screen its cell is square (LpVandaag). The tile's title SHALL be its
+narrower) the tile SHALL be a square (LpMobile); on a dashboard that fills the screen its cell is square (LpToday). The tile's title SHALL be its
 accessible name and its tooltip. In edit mode the tile SHALL have its own drag handle and widget menu and SHALL move and
 resize like any widget. With `content.pinned: true` it SHALL show a pin at the top left. The marks SHALL be decorative
 (`aria-hidden`); what they say SHALL be part of the accessible name ("Zaaksysteem, 14 open", "Raadsinformatie,

@@ -82,7 +82,7 @@ When `canEdit` is true, the toolbar MUST render exactly two affordances: an **Ad
 
 ### Requirement: Empty state (REQ-SHELL-005)
 
-When the resolver returned no active dashboard, the shell MUST render an empty-state UI inside the grid container, directly on the page ground with no card or panel of its own, as board LpEersteKeer draws it. Its heading is "You have no dashboard yet" (nl "U heeft nog geen dashboard").
+When the resolver returned no active dashboard, the shell MUST render an empty-state UI inside the grid container, directly on the page ground with no card or panel of its own, as board LpFirstTime draws it. Its heading is "You have no dashboard yet" (nl "U heeft nog geen dashboard").
 
 When `allowUserDashboards` is `true` the empty state MUST show, in this order:
 
@@ -91,7 +91,7 @@ When `allowUserDashboards` is `true` the empty state MUST show, in this order:
 - the note "These 6 starter widgets go on it. You can move or remove them later." (nl "Deze 6 startwidgets komen erop. U kunt ze later verplaatsen of weghalen.");
 - a primary "Create my first dashboard (with starter widgets)" button (nl "Maak mijn eerste dashboard (met startwidgets)") and a secondary "Start empty" button (nl "Leeg beginnen").
 
-Both buttons create a personal dashboard named "My workspace" (nl "Mijn werkplek", as board LpEersteKeer titles it) through `POST /api/dashboard`, which takes an optional `widgets` choice. `starters` seeds the starter widgets (`lib/Service/StarterWidgetSeeds.php`), each one usable without configuration: an `app-tiles` grid of the person's apps, a `calendar` agenda on their personal calendar, Nextcloud Mail's `mail` dashboard widget through `nc-widget`, `files`, `weather` at their weather-status location, and the organisation's `announcements`. `none` seeds nothing. With no choice the create keeps the default widget bundle (default-widget-bundle), so the "+" new-dashboard flow does not change.
+Both buttons create a personal dashboard named "My workspace" (nl "Mijn werkplek", as board LpFirstTime titles it) through `POST /api/dashboard`, which takes an optional `widgets` choice. `starters` seeds the starter widgets (`lib/Service/StarterWidgetSeeds.php`), each one usable without configuration: an `app-tiles` grid of the person's apps, a `calendar` agenda on their personal calendar, Nextcloud Mail's `mail` dashboard widget through `nc-widget`, `files`, `weather` at their weather-status location, and the organisation's `announcements`. `none` seeds nothing. With no choice the create keeps the default widget bundle (default-widget-bundle), so the "+" new-dashboard flow does not change.
 
 When `allowUserDashboards` is `false` no create button and no starter list MUST be shown, and the message MUST direct the user to contact their administrator.
 
@@ -190,7 +190,7 @@ Documentation, Marketplace and Features & roadmap (the panel's footer) and Repor
 - On the dashboard view (`/` and `/dashboards/:id`) the workspace's own More menu (`DashboardMoreMenu`) carries them
   under its expandable Settings item, beside the dashboards and the open dashboard's actions. A member without an active
   dashboard gets the same menu (`StartPageMenu`) in the empty state.
-- Both are the one menu of REQ-SHELL-013 (board LpMeer), with the items under Settings in this order: Personal
+- Both are the one menu of REQ-SHELL-013 (board LpMore), with the items under Settings in this order: Personal
   settings, Admin settings for an administrator, then Marketplace, Templates, Reports, Flows, Integrations,
   Documentation, Features & roadmap (nl Persoonlijke instellingen, Beheerinstellingen, Marktplaats, Sjablonen,
   Rapporten, Flows, Koppelingen, Documentatie, Functies en roadmap). An entry the board does not name follows at the
@@ -263,7 +263,7 @@ The page header MUST carry one control: More. There MUST be no "Startpagina aanp
 button, no "Add widget" button and no Download button in the header; editing starts from More, and the edit bar carries
 the edit actions.
 
-More MUST be the same menu on every page of the app (board `launchpad/LpMeer`): on the start page, on any dashboard, in
+More MUST be the same menu on every page of the app (board `launchpad/LpMore`): on the start page, on any dashboard, in
 the empty state and on every other launchpad page. It is a popover of 600 px with two columns and a footer: the left
 column holds only Dashboards (REQ-SHELL-014), the right column This dashboard and below it Settings, the footer runs
 under both columns (REQ-SHELL-017). Below 960 px it is one column in the order Dashboards, This dashboard, Settings,
@@ -295,8 +295,8 @@ The menu is a WAI-ARIA menu: the arrow keys move through every visible item over
 and last, Right unfolds Settings and Left folds it, and Escape closes the menu and returns focus to More.
 
 **Why.** Ruben's decisions of 22 and 23 Nov 2026 (one menu, identical everywhere) and of 27 Nov 2026, items 4 to 8:
-no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMeer, LpMeerAlle,
-LpWerkplek, LpVandaag).
+no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMore, LpMoreAll,
+LpWorkspace, LpToday).
 
 #### Scenario: The header carries only More
 
@@ -375,7 +375,7 @@ Rewritten on 29 November 2026 (change user-tour-teaches-the-dashboards, REVIEW-L
 
 ### Requirement: The admin area has its own first-visit tour (REQ-SHELL-011)
 
-LaunchPad MUST declare a second guided tour, `launchpad:admin-getting-started`, for the LaunchPad admin settings page. It MUST start on an administrator's first visit to that page and walk through six stops, in this order, as board LpBeheerAlgemeen draws it ("Rondleiding door het beheer, stap 1 van 6"): the tabs General ("Algemeen"), Templates ("Sjablonen"), Roles and rights ("Rollen en rechten"), Sharing ("Delen"), Kiosk and Demo data ("Demogegevens"). Each stop MUST name its tab and say in one line what is set there; the first stop MUST say the tour is shown once. Each stop MUST offer Skip and Next. Completion MUST be stored per user like the Workspace tour (REQ-SHELL-010). A person who is not an administrator never sees it.
+LaunchPad MUST declare a second guided tour, `launchpad:admin-getting-started`, for the LaunchPad admin settings page. It MUST start on an administrator's first visit to that page and walk through six stops, in this order, as board LpAdminGeneral draws it ("Rondleiding door het beheer, stap 1 van 6"): the tabs General ("Algemeen"), Templates ("Sjablonen"), Roles and rights ("Rollen en rechten"), Sharing ("Delen"), Kiosk and Demo data ("Demogegevens"). Each stop MUST name its tab and say in one line what is set there; the first stop MUST say the tour is shown once. Each stop MUST offer Skip and Next. Completion MUST be stored per user like the Workspace tour (REQ-SHELL-010). A person who is not an administrator never sees it.
 
 #### Scenario: An administrator's first visit to the admin page
 
@@ -399,7 +399,7 @@ LaunchPad MUST declare a second guided tour, `launchpad:admin-getting-started`, 
 
 LaunchPad MUST draw its pages on the page ground, not on the white content panel. `App.vue` passes `pageGround` to `CnAppRoot`, which paints the content area with the NL Design System content-surface token (`--nldesign-component-content-surface-background-color`), falling back to Nextcloud's `--color-background-hover`, in light and dark mode alike. Widgets keep their own surfaces (`.grid-stack-item-content` and the widget wrappers). LaunchPad adds no colour of its own for this.
 
-**Why.** Ruben's review of 22 Nov 2026: the grid sat on a white card. The drawn boards (`launchpad/LpVandaag`, `launchpad/LpWerkplek`) put the grid on the page ground with white widget cards.
+**Why.** Ruben's review of 22 Nov 2026: the grid sat on a white card. The drawn boards (`launchpad/LpToday`, `launchpad/LpWorkspace`) put the grid on the page ground with white widget cards.
 
 #### Scenario: The grid on the page ground
 - GIVEN a member opens a dashboard
@@ -412,7 +412,7 @@ LaunchPad MUST draw its pages on the page ground, not on the white content panel
 
 The row above the dashboard grid SHALL hold launchpad's own actions only, right-aligned: Meer, and Download and the
 period control when the dashboard has them. It SHALL carry no title and no meta line: the dashboard's title is the
-title widget inside the grid (dashboard-title-widget REQ-TTL-001, board `launchpad/LpTitelWidget`). On a narrow
+title widget inside the grid (dashboard-title-widget REQ-TTL-001, board `launchpad/LpTitleWidget`). On a narrow
 screen the row SHALL keep the Meer icon button. Launchpad's pages SHALL NOT show the Buildiq in-app edit button, also
 where Buildiq is enabled; the manifest SHALL set `openbuildEditable: false`.
 
@@ -431,7 +431,7 @@ where Buildiq is enabled; the manifest SHALL set `openbuildEditable: false`.
 
 ### Requirement: The Dashboards column lists the favourite dashboards (REQ-SHELL-014)
 
-The left column of More (board LpMeer) MUST list the person's favourite dashboards, in the order they starred them, as
+The left column of More (board LpMore) MUST list the person's favourite dashboards, in the order they starred them, as
 radio items (`role="menuitemradio"`) with the open one checked and highlighted, each with its icon, its name, the
 marker default, shared or group where it applies, and its star (REQ-SHELL-016). Below the list, behind a rule, MUST
 stand the entry More with the number of other dashboards ("8 more dashboards"), which expands the column
@@ -469,12 +469,12 @@ initial state.
 ### Requirement: More turns the column into the list of every dashboard (REQ-SHELL-015)
 
 More at the foot of the Dashboards column MUST replace the column's content, in place inside the menu, with every
-dashboard the person can open (board LpMeerAlle), titled "All dashboards": the favourites first in starring order, then
+dashboard the person can open (board LpMoreAll), titled "All dashboards": the favourites first in starring order, then
 the others (own, shared, group), each with its star, empty or filled. The column MUST scroll inside the menu with nine
 rows visible while the menu keeps its size. Below the list, outside the scrolling area, MUST stand "New dashboard"
 (nl "Nieuw dashboard"), offered only when personal dashboards are allowed and the person's quota is not reached: it
 MUST create a personal dashboard named "My workspace" (`POST /api/dashboard`) and open it (Ruben, 27 Nov 2026; board
-follow-up for LpMeerAlle). The foot MUST read Less ("favourites only"), which returns the column to the favourites.
+follow-up for LpMoreAll). The foot MUST read Less ("favourites only"), which returns the column to the favourites.
 Closing the menu MUST also return it to the favourites. No separate page or sidebar MUST open.
 
 #### Scenario: Expand and collapse
@@ -537,7 +537,7 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 ### Requirement: The More menu ends in the Powered by footer (REQ-SHELL-017)
 
 Under both columns of More MUST run a footer, behind a rule, with "Powered by" and the logos of sendent and Conduction
-from the brand assets (board LpMeer). The logos are the brands' own files, bundled in the app: sendent's primary logo
+from the brand assets (board LpMore). The logos are the brands' own files, bundled in the app: sendent's primary logo
 and Conduction's full logo, its cobalt hex mark beside its cobalt wordmark, on a light theme, their white versions on
 a dark theme (Conduction's gold wordmark is for Conduction Certified partners only), at their own proportions with
 clear space around each; Conduction's hex mark stands as high as the sendent logo. Each logo MUST link to
@@ -552,7 +552,7 @@ The footer MUST show on every page that shows More.
 
 ### Requirement: The default dashboard carries a Default pill (REQ-SHELL-018)
 
-Ruben (27 Nov 2026, launchpad#2204; board LpMeer after design-system#1215): the dashboard that opens automatically (the
+Ruben (27 Nov 2026, launchpad#2204; board LpMore after design-system#1215): the dashboard that opens automatically (the
 effective default of REQ-EDM-001..005) MUST be marked in the More menu's Dashboards column, folded and expanded, with a
 pill (badge) reading "Default" (nl "Standaard"), not with a star: the yellow star is the favourite (REQ-SHELL-016). The
 pill MUST carry the tooltip "Opens automatically" (nl "Opent automatisch") and the accessible name "Default
@@ -572,7 +572,7 @@ dashboard". Exactly one row carries it. Set as default MUST move it to the chose
 
 ### Requirement: The full list keeps the sidebar's icons, tree and detail filter (REQ-SHELL-019)
 
-Ruben (27 Nov 2026, launchpad#2204; board LpMeerAlle after design-system#1215): the expanded "All dashboards" list MUST
+Ruben (27 Nov 2026, launchpad#2204; board LpMoreAll after design-system#1215): the expanded "All dashboards" list MUST
 take over what only the removed sidebar offered. Each row MUST show the dashboard's icon through the shared icon
 renderer (dashboard-icons). A dashboard with a parent MUST be listed indented under its parent, and a parent MUST carry an
 expand control that shows or hides its children (REQ-TREEUI-001). When the administrator defined detail fields, "Filter
@@ -597,7 +597,7 @@ list is expanded, not when the page loads.
 
 When a dashboard is open that the person cannot change (`canEdit` false, REQ-SHELL-002), the This dashboard group of
 More (REQ-SHELL-013) MUST open, directly under its heading and before its actions, with one short notice that names
-why (board `launchpad/LpMeerAlleenLezen`). The notice MUST be in the information style (light primary background,
+why (board `launchpad/LpMoreReadOnly`). The notice MUST be in the information style (light primary background,
 information icon), MUST be a note (`role="note"`), not a menu item, and the arrow keys MUST NOT stop on it.
 
 The notice MUST lead with what matters to the person: "You don't have permission to change this dashboard." / "Je
@@ -624,7 +624,7 @@ A person who can change the dashboard MUST see no notice and the full list of RE
 what the page already holds (initial state and the active dashboard); opening More MUST NOT send a request for it.
 
 **Why.** Ruben's review of 29 Nov 2026, launchpad item 28: actions disappeared without a word. Board
-LpMeerAlleenLezen (design-system#1225) draws the notice and the reduced list. Item 47 of the same review: the notice
+LpMoreReadOnly (design-system#1225) draws the notice and the reduced list. Item 47 of the same review: the notice
 leads with the permission sentence, since that is what matters to the person, and the reason follows it.
 
 #### Scenario: A group dashboard says why

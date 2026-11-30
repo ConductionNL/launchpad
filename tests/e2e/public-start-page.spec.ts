@@ -20,6 +20,7 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
+import { publishWorkingCopy } from './support/dashboardsSpec.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -83,6 +84,8 @@ test.beforeAll(async () => {
 		},
 	})
 	expect(text.status(), await text.text()).toBeLessThan(300)
+	// Viewers without a login see the published version, so publish what was placed (publication-is-a-version).
+	await publishWorkingCopy(admin, dash.uuid)
 	const share = await admin.post(`${API}/dashboards/${dash.uuid}/public-share`, { data: { expiresAt: '2099-12-31T23:59:59Z' } })
 	expect(share.status(), await share.text()).toBe(201)
 	const token = (await share.json()).token as string

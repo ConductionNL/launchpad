@@ -19,6 +19,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
+import { publishWorkingCopy } from './support/dashboardsSpec.ts'
 import { adminContext, API } from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
@@ -122,6 +123,10 @@ test.beforeAll(async () => {
 
 	await publish({ kind: 'news', title: `Kantine dicht vrijdag ${STAMP}`, body: 'Verbouwing.' })
 	await publish({ kind: 'news', title: `Alleen voor beheer ${STAMP}`, body: 'Intern.', targetGroups: ['admin'] })
+
+	// Viewers without a login see the published version, so publish what was placed (publication-is-a-version).
+	await publishWorkingCopy(admin, canteen.uuid)
+	await publishWorkingCopy(admin, other.uuid)
 
 	const res = await admin.post(PLAYLISTS, {
 		data: { name: `E2E Kantine ${STAMP}`, entries: [{ dashboardUuid: canteen.uuid, dwellSeconds: 60 }], refreshSeconds: 300 },

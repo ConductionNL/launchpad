@@ -5,8 +5,10 @@
  *
  * Creates the shared team folder of a demo seed (for example Vergunningen
  * in Marieke's files, shared with the group vergunningen) with its example
- * files, so the Files widgets of the demo dashboards have content. Existing
- * files and an existing share are kept.
+ * files, so the Files widgets of the demo dashboards have content. Each
+ * file is a copy of the document the seed ships under `data/demo-seed/` in
+ * its `directory`. Existing files and an existing share are kept; an existing
+ * empty file is filled with the shipped document.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
@@ -26,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use OCP\Constants;
+use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Share\IManager as IShareManager;
@@ -82,7 +85,7 @@ class DemoSeedFiles {
 	/**
 	 * Ensure the folder, its files and its group share exist.
 	 *
-	 * @param array<string, mixed> $definition `{owner, folder, shareWithGroup, names}`.
+	 * @param array<string, mixed> $definition `{owner, folder, directory, shareWithGroup, names}`.
 	 *
 	 * @return array{createdFiles: int, shared: bool} What this run added.
 	 *
@@ -96,11 +99,13 @@ class DemoSeedFiles {
 		$folder = $this->folderIn(home: $home, name: $folderName);
 		$createdFiles = 0;
 		foreach ((array)($definition['names'] ?? []) as $name) {
+			$content = self::shippedContent(directory: (string)($definition['directory'] ?? ''), name: (string)$name);
 			if ($folder->nodeExists(path: (string)$name) === true) {
+				$this->fillEmpty(node: $folder->get(path: (string)$name), content: $content);
 				continue;
 			}
 
-			$folder->newFile(path: (string)$name, content: '');
+			$folder->newFile(path: (string)$name, content: $content);
 			$createdFiles++;
 		}
 
@@ -112,6 +117,44 @@ class DemoSeedFiles {
 
 		return ['createdFiles' => $createdFiles, 'shared' => $shared];
 	}//end ensure()
+
+	/**
+	 * The document the seed ships for a file, '' when it ships none.
+	 *
+	 * @param string $directory The seed's file directory under `data/demo-seed/`, '' for none.
+	 * @param string $name      The file name.
+	 *
+	 * @return string The file content.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
+	 */
+	public static function shippedContent(string $directory, string $name): string {
+		if ($directory === '' || str_contains(haystack: $directory . '/' . $name, needle: '..') === true) {
+			return '';
+		}
+
+		$path = dirname(path: __DIR__, levels: 2) . '/data/demo-seed/' . $directory . '/' . basename(path: $name);
+		if (is_readable(filename: $path) === false) {
+			return '';
+		}
+
+		return (string)file_get_contents(filename: $path);
+	}//end shippedContent()
+
+	/**
+	 * Give an existing empty file the shipped document, so a placeholder an
+	 * earlier run left opens in an editor.
+	 *
+	 * @param mixed  $node    The existing node.
+	 * @param string $content The shipped document, '' for none.
+	 *
+	 * @return void
+	 */
+	private function fillEmpty(mixed $node, string $content): void {
+		if ($content !== '' && $node instanceof File && $node->getSize() === 0) {
+			$node->putContent(data: $content);
+		}
+	}//end fillEmpty()
 
 	/**
 	 * The named folder in a home folder, created when absent.

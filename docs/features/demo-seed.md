@@ -75,7 +75,9 @@ group never sees the first-visit page.
   Declaraties, Talk, Agenda, Word, Bestanden, Smoelenboek, Verlof en rooster, Personeelsgids).
 - The allowed sites for embedded pages, news feeds and live tiles.
 - Two announcements: the new way of handling Woo requests, and the maintenance banner of the case system.
-- The folder Vergunningen in Marieke's files with four example files, shared with the group vergunningen.
+- The folder Vergunningen in Marieke's files with four example files, shared with the group vergunningen. The files are
+  small real documents (Word, Excel and PDF with one line of fictitious text) from `data/demo-seed/files/`, so an
+  office editor opens them. A file an earlier run left empty is filled on the next run.
 - Five dashboards: Vandaag, Mijn werkplek, Intranet Zuiddrecht, Team Vergunningen and Managementinformatie.
 
 A tile of an enabled app becomes an app tile once that widget type ships; until then it is a launcher tile in the

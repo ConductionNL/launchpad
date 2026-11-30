@@ -160,8 +160,9 @@ async function openMoreMenu(page: Page): Promise<void> {
 	const more = page.locator(MORE_MENU)
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.locator('[data-testid="launchpad-more-menu-trigger"]').click()
+	// The group, not one of its items: a viewer's menu has no Set as default.
 	await expect(
-		page.locator('[data-testid="launchpad-more-menu-item-set-default"]'),
+		page.locator('[data-testid="launchpad-more-menu-group-this-dashboard"]'),
 	).toBeVisible({
 		timeout: 10_000,
 	})
@@ -372,7 +373,7 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		})
 	})
 
-	test("restoring Friday's version asks with its date, reloads the layout and keeps Monday as pre-restore", async ({
+	test("restoring Friday's version asks with its date, reloads the layout and keeps Monday in the list", async ({
 		page,
 	}) => {
 		// @e2e dashboard-versioning::restore-last-weeks-layout
@@ -404,9 +405,10 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 		await dialog.locator('[data-testid="version-restore"]').click()
 
 		// The confirmation names the version's date.
-		const confirm = page.locator('[data-testid-modal="cn-confirm-dialog"]')
+		const confirm = page.getByRole('dialog', { name: 'Restore this version?' })
 		await expect(confirm).toBeVisible()
-		await expect(confirm).toContainText(String(new Date().getFullYear()))
+		// A version from today reads "today, 10:12"; it names its number too.
+		await expect(confirm.getByTestId('restore-version-message')).toContainText(/today, .*\(version 1, /)
 		const restored = page.waitForResponse(
 			(r) =>
 				r.request().method() === 'POST'
@@ -414,23 +416,26 @@ test.describe('REQ-VERSUI-002 / REQ-VERSUI-003 saving and restoring from the dia
 					.url()
 					.includes(`/api/dashboards/${dash!.uuid}/versions/1/restore`),
 		)
-		await page.locator('[data-testid="cn-confirm-dialog-confirm"]').click()
+		await confirm.getByTestId('restore-version-confirm').click()
 		expect((await restored).status()).toBe(200)
 
-		// The list now holds a new top entry: the pre-restore copy.
+		// The list now holds a new top entry: the restored version, as a
+		// draft. Monday's layout was already version 2, the working copy, so
+		// no pre-restore copy is written (REQ-VERS-005) and Monday stays as 2.
 		const top = dialog.locator(ROW).first()
-		await expect(top.locator('td').nth(2)).toHaveText(
-			'Saved automatically before a restore',
-		)
+		await expect(top.locator('td').nth(2)).toHaveText('Restored version 1')
 		await expect(top.locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
 
-		// And that copy is Monday's layout.
-		const v3 = await admin.get(`${API}/dashboards/${dash.uuid}/versions/3`)
-		expect(v3.status()).toBe(200)
-		const texts = JSON.parse((await v3.json()).snapshot).placements.map(
-			(p: { content: { text: string } }) => p.content.text,
-		)
-		expect(texts).toEqual(['Monday layout'])
+		const textsOf = async (n: number): Promise<string[]> => {
+			const res = await admin.get(`${API}/dashboards/${dash!.uuid}/versions/${n}`)
+			expect(res.status()).toBe(200)
+			// Every version also holds the title widget (REQ-TTL-002); the texts are the rest.
+			return JSON.parse((await res.json()).snapshot).placements
+				.filter((p: { widgetId: string }) => p.widgetId !== 'title')
+				.map((p: { content: { text: string } }) => p.content.text)
+		}
+		expect(await textsOf(3)).toEqual(['Friday layout'])
+		expect(await textsOf(2)).toEqual(['Monday layout'])
 
 		// The dashboard reloaded with Friday's layout.
 		await page.keyboard.press('Escape')

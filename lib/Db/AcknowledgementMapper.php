@@ -149,6 +149,22 @@ class AcknowledgementMapper extends QBMapper {
 	}//end findByUserForAnnouncement()
 
 	/**
+	 * Every receipt the user holds for any of these announcements, at any
+	 * content version, in one query per 1000 keys. Backs the pending list
+	 * (REQ-ACK-002, REQ-ACK-005).
+	 *
+	 * @param string       $userId           The user ID.
+	 * @param list<string> $announcementKeys The announcement keys.
+	 *
+	 * @return Acknowledgement[] The receipts (may be empty).
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findByUserForAnnouncements(string $userId, array $announcementKeys): array {
+		return $this->findWhereIn(column: 'announcement_key', values: array_map('strval', $announcementKeys), match: ['user_id' => $userId]);
+	}//end findByUserForAnnouncements()
+
+	/**
 	 * Insert a receipt row. Throws on duplicate — the caller is expected
 	 * to swallow the unique-constraint violation for idempotent semantics
 	 * (REQ-ACK-003).

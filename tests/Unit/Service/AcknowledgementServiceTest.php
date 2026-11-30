@@ -127,7 +127,44 @@ class AcknowledgementServiceTest extends TestCase {
 			shareMapper: $this->shareMapper,
 			adminTemplateService: $this->adminTemplateService,
 		);
+		$this->batchedReadsFollowTheRowReads();
 	}
+
+	/**
+	 * The batched reads answer from the per-row stubs each test sets up, so a
+	 * fixture describes its data once for both. The batching itself is pinned
+	 * in AcknowledgementPendingReadsTest.
+	 *
+	 * @return void
+	 */
+	private function batchedReadsFollowTheRowReads(): void {
+		$this->dashboardMapper->method('findByIds')->willReturnCallback(function (array $ids): array {
+			$found = [];
+			foreach (array_unique($ids) as $id) {
+				try {
+					$found[] = $this->dashboardMapper->find(id: $id);
+				} catch (DoesNotExistException) {
+					continue;
+				}
+			}
+
+			return $found;
+		});
+		$shares = fn (int $id): array => $this->shareMapper->findByDashboardId(dashboardId: $id);
+		$this->shareMapper->method('findByDashboardIds')->willReturnCallback(
+			static fn (array $ids): array => array_merge([], ...array_map($shares, $ids))
+		);
+		$placements = fn (string $key): array => $this->placementMapper->findByAnnouncementKey(announcementKey: $key);
+		$this->placementMapper->method('findByAnnouncementKeys')->willReturnCallback(
+			static fn (array $keys): array => array_merge([], ...array_map($placements, $keys))
+		);
+		$this->ackMapper->method('findByUserForAnnouncements')->willReturnCallback(
+			fn (string $userId, array $keys): array => array_merge(
+				[],
+				...array_map(fn (string $key): array => $this->ackMapper->findByUserForAnnouncement(announcementKey: $key, userId: $userId), $keys)
+			)
+		);
+	}//end batchedReadsFollowTheRowReads()
 
 	/**
 	 * Build a receipt.
@@ -279,12 +316,18 @@ class AcknowledgementServiceTest extends TestCase {
 	public function testIsOutstandingReackOnChangeChecksCurrentVersion(): void {
 		$placement = $this->makePlacement(key: 'ak-1', dashboardId: 5, version: 2, reack: 1);
 
-		// No receipt at version 2 → outstanding.
-		$this->ackMapper->method('existsFor')
-			->with('ak-1', 'alice', 2)
-			->willReturn(false);
+		// Only a receipt at version 1 → outstanding; one at version 2 → not.
+		$this->ackMapper->method('findByUserForAnnouncement')
+			->with('ak-1', 'alice')
+			->willReturnOnConsecutiveCalls(
+				[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)],
+				[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 2)]
+			);
 
 		$this->assertTrue(
+			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
+		);
+		$this->assertFalse(
 			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
 		);
 	}

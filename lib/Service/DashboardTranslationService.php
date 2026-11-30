@@ -138,30 +138,6 @@ class DashboardTranslationService {
 	}//end listAvailableLanguages()
 
 	/**
-	 * The names of several dashboards in a reader's language, by dashboard
-	 * UUID; a dashboard without a filled name in that language is left out,
-	 * so its own (primary) name stays.
-	 *
-	 * @param list<string> $dashboardUuids The dashboard UUIDs.
-	 * @param string       $language       The reader's raw language.
-	 *
-	 * @return array<string, string> The names by UUID.
-	 *
-	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
-	 */
-	public function namesInLanguage(array $dashboardUuids, string $language): array {
-		$names = [];
-		foreach ($this->translationMapper->findByDashboardUuidsAndLanguage(dashboardUuids: $dashboardUuids, languageCode: $language) as $row) {
-			$name = trim((string)$row->getName());
-			if ($name !== '') {
-				$names[(string)$row->getDashboardUuid()] = $name;
-			}
-		}
-
-		return $names;
-	}//end namesInLanguage()
-
-	/**
 	 * Resolve the best translation for a dashboard given a viewer's
 	 * locale. Returns the matched variant + an `isFallback` flag
 	 * indicating whether the primary fallback was used. Returns null

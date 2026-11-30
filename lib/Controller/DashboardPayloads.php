@@ -121,7 +121,7 @@ class DashboardPayloads {
 
 	/**
 	 * The names of the visible dashboards in the reader's Nextcloud language,
-	 * by UUID; empty without the translation service or the language.
+	 * by UUID; empty without the reader-names service or the language.
 	 *
 	 * @param list<array{dashboard: Dashboard, source: string}> $items The visible entries.
 	 *
@@ -130,7 +130,7 @@ class DashboardPayloads {
 	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
 	 */
 	private function readerNames(array $items): array {
-		if ($this->services->translationService === null || $this->services->l10nFactory === null || $items === []) {
+		if ($this->services->readerNames === null || $this->services->l10nFactory === null || $items === []) {
 			return [];
 		}
 
@@ -139,7 +139,7 @@ class DashboardPayloads {
 			$uuids[] = (string)$entry['dashboard']->getUuid();
 		}
 
-		return $this->services->translationService->namesInLanguage(
+		return $this->services->readerNames->namesInLanguage(
 			dashboardUuids: $uuids,
 			language: $this->services->l10nFactory->findLanguage()
 		);

@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Kernel\Contracts\QuotaServiceInterface;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\DashboardReaderNames;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -131,15 +132,15 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVisibleListNamesDashboardsInTheReadersLanguage(): void {
-		$translations = $this->createMock(originalClassName: DashboardTranslationService::class);
-		$translations->expects($this->once())->method('namesInLanguage')
+		$names = $this->createMock(originalClassName: DashboardReaderNames::class);
+		$names->expects($this->once())->method('namesInLanguage')
 			->with(['a', 'b'], 'nl')
 			->willReturn(['a' => 'Vandaag']);
 		$l10n = $this->createMock(originalClassName: IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
 		$payloads = new DashboardPayloads(
-			services: new DashboardApiServices(dashboardService: $this->dashboardService, translationService: $translations, l10nFactory: $l10n)
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $l10n, readerNames: $names)
 		);
 		$list = $payloads->visibleList(
 			userId: 'alice',

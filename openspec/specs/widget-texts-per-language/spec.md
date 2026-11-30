@@ -94,6 +94,12 @@ language at all, and MUST NOT appear for a single missing field.
 - **GIVEN** Jan in English and a widget whose `customTitle` has both values
 - **THEN** the first paint shell MUST print the English title, the same one the mounted card shows
 
+#### Scenario: A card inside a container
+
+- **GIVEN** a container whose child placements (keyed by `type`, such as a `stat` card) hold their texts per language
+- **WHEN** Jan opens the dashboard in English
+- **THEN** each child MUST show its English texts, resolved by the child's own type, as a top-level card of that type does
+
 ### Requirement: The per-language tree copies are folded into the one tree (REQ-WTL-004)
 
 A repair step, also available as `occ launchpad:languages:fold [--dry-run]`, MUST fold every non-primary translation

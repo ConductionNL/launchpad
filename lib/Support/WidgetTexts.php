@@ -151,7 +151,7 @@ final class WidgetTexts {
 
 		$content = self::resolveContent(
 			content: $placement['content'],
-			paths: $this->paths(type: (string)($placement['widgetId'] ?? '')),
+			paths: $this->paths(type: (string)($placement['widgetId'] ?? $placement['type'] ?? '')),
 			language: $language,
 			primary: $primary
 		);

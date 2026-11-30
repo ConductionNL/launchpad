@@ -113,7 +113,7 @@ final class DemoSeedLanguages {
 			$out['content'] = $this->content(
 				source: $payload['content'],
 				translated: $out['content'],
-				type: (string)($payload['widgetId'] ?? ''),
+				type: (string)($payload['widgetId'] ?? $payload['type'] ?? ''),
 				display: $display
 			);
 		}

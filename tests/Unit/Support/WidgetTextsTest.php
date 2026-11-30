@@ -70,6 +70,22 @@ class WidgetTextsTest extends TestCase {
 	}//end testStrayMapPath()
 
 	/**
+	 * A container's child keyed by `type` resolves along its own type's paths.
+	 *
+	 * @return void
+	 */
+	public function testResolvePlacementResolvesAChildKeyedByType(): void {
+		$placement = [
+			'widgetId' => 'container',
+			'content'  => ['placements' => [['type' => 'stat', 'content' => ['label' => ['nl' => 'Ontvangen', 'en' => 'Received'], 'icon' => 'Inbox']]]],
+		];
+
+		$resolved = (new WidgetTexts())->resolvePlacement(placement: $placement, language: 'nl', primary: 'en');
+
+		$this->assertSame(expected: ['label' => 'Ontvangen', 'icon' => 'Inbox'], actual: $resolved['content']['placements'][0]['content']);
+	}//end testResolvePlacementResolvesAChildKeyedByType()
+
+	/**
 	 * Every LaunchPad widget type is in the path list.
 	 *
 	 * @return void

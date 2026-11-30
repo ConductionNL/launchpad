@@ -18,8 +18,15 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (p, params = {}) => `/index.php${p.replace(/\{(\w+)\}/g, (_m, k) => params[k])}`,
 }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getLanguage: () => 'en',
+}))
 
 const { default: ContainerChild } = await import('../ContainerChild.vue')
+// The stub's stat card, with the texts nextcloud-vue's own registration declares translatable.
+const { getWidgetTypeEntry, registerDashboardWidget } = await import('@conduction/nextcloud-vue')
+registerDashboardWidget('stat', { ...getWidgetTypeEntry('stat'), translatable: ['label', 'caption'] })
 
 beforeEach(() => {
 	globalThis.t = (_app, key, vars = {}) => key.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
@@ -35,6 +42,19 @@ describe('ContainerChild — registry dispatch', () => {
 		expect(wrapper.vm.childContent).toEqual({ text: 'Hello child' })
 		expect(wrapper.find('.container-child--unknown').exists()).toBe(false)
 		expect(wrapper.find('.cn-label-widget').exists()).toBe(true)
+	})
+
+	it('hands a child its texts in the reader\'s language, by the child\'s own type (REQ-WTL-003)', () => {
+		const wrapper = mount(ContainerChild, {
+			props: {
+				placement: {
+					id: 3,
+					type: 'stat',
+					content: { label: { nl: 'Ontvangen', en: 'Received' }, caption: { nl: 'zaken', en: 'cases' }, icon: 'Inbox' },
+				},
+			},
+		})
+		expect(wrapper.vm.childContent).toMatchObject({ label: 'Received', caption: 'cases', icon: 'Inbox' })
 	})
 
 	it('passes an empty content object when the placement has none', () => {

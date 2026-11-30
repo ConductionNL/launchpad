@@ -45,7 +45,8 @@ export const STATUS_CLASS = 'launchpad-status-line'
 function takeFromShell(node, slot) {
 	const width = node.getBoundingClientRect().width
 	if (width > 0) {
-		slot.style.width = `${Math.ceil(width)}px`
+		// The exact width: rounding up made the title beside it narrower than at first paint.
+		slot.style.width = `${width}px`
 	}
 	const standIn = node.cloneNode(true)
 	standIn.removeAttribute('role')

@@ -96,7 +96,7 @@ describe('adoptStatusLine', () => {
 
 		adoptStatusLine(slot)
 
-		expect(slot.style.width).toBe('101px')
+		expect(slot.style.width).toBe('100.4px')
 
 		document.body.innerHTML = '<span id="slot"></span>'
 		const bare = document.getElementById('slot')

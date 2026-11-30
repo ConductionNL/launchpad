@@ -128,6 +128,12 @@ test.describe('REQ-SHARE-003 loading a shared dashboard', () => {
 	test('a view-only recipient loads the dashboard with all its placements and its own level', async () => {
 		const dash = await dashboardOf(alice!, 'load')
 		await addWidgets(alice!.api, dash.id, 4)
+		// A reader gets the published version (publication-is-a-version): save
+		// the four widgets as a version and publish it.
+		const saved = await alice!.api.post(`${API}/dashboards/${dash.uuid}/versions`, { data: { note: 'e2e four widgets' } })
+		expect(saved.status(), await saved.text()).toBeLessThan(300)
+		const published = await alice!.api.post(`${API}/dashboards/${dash.uuid}/publish`)
+		expect(published.status(), await published.text()).toBe(200)
 		await share(alice!.api, dash.id, 'user', bob!.username, 'view_only')
 		// A new dashboard starts with the default widget bundle, so the four
 		// added here come on top of what the owner herself reads. The role

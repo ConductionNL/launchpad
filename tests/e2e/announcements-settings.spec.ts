@@ -212,7 +212,8 @@ test('a reader presses the check in the widget, and the manager sees 1 seen and 
 
 	const counts = await femke!.api.get(`${API}/announcements/receipt-counts`, { params: { 'uuids[]': uuid } })
 	expect(counts.status(), await counts.text()).toBe(200)
-	expect((await counts.json()).counts[uuid]).toEqual({ seen: expect.any(Number), confirmed: expect.any(Number) })
+	// A manager also gets how many people it reaches (board LpAankondiging).
+	expect((await counts.json()).counts[uuid]).toEqual({ seen: expect.any(Number), confirmed: expect.any(Number), audience: expect.any(Number) })
 })
 
 // @e2e announcements::the-check-hides-the-banner
@@ -335,11 +336,13 @@ test('the list shows Active by default, and End now and Delete work from the ann
 		const endedRow = page.getByTestId('announcement-row').filter({ hasText: title })
 		await expect(endedRow.getByTestId('announcement-status')).toContainText('Ended')
 
-		// Delete from the form, after the question.
-		page.once('dialog', (dialog) => dialog.accept())
+		// Delete from the form, after the question in a confirm dialog (not the
+		// browser's own confirm, REVIEW-LAUNCHPAD 37).
 		await endedRow.getByTestId('announcement-edit').click()
 		const removed = page.waitForResponse((res) => res.url().includes(`/api/announcements/${uuid}`) && res.request().method() === 'DELETE')
 		await page.locator('[data-test="announcement-editor"] [data-test="editor-delete"]').click()
+		await expect(page.locator('[data-testid-modal="cn-confirm-dialog"]')).toBeVisible()
+		await page.locator('[data-testid="cn-confirm-dialog-confirm"]').click()
 		expect((await removed).status()).toBeLessThan(300)
 		await page.getByTestId('announcement-filter-all').locator('input').check()
 		await expect(page.getByTestId('announcement-row').filter({ hasText: title })).toHaveCount(0)

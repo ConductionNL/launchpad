@@ -810,6 +810,12 @@
 	border-radius: 8px;
 }
 
+/* A horizontal menu bar wraps its items onto the next line when the card is
+   narrower than the bar (LpMenuWidget), instead of running out of the card. */
+.cn-look-board .launchpad-container .cn-menu-widget__bar:not(.cn-menu-widget__bar--vertical) {
+	flex-wrap: wrap;
+}
+
 /* A tree without icons as LpWerkplek draws its organisation menu: each group
    a small uppercase label and its links in a flat list on the card's inset,
    no carets. The

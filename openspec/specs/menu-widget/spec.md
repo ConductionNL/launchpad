@@ -21,7 +21,7 @@ The `content` object carries six fields:
 - **orientation** (`horizontal` | `vertical`, default `horizontal`) — bar layout for `dropdown`/`megamenu` (forced `vertical` for `tree`)
 - **showIcons** (boolean, default `true`) — when false, all icon slots collapse to invisible spacers
 - **expandedByDefault** (boolean, default `false`) — only meaningful for `tree` style
-- **activeItemHighlight** (`background` | `underline` | `left-bar` | `none`, default `underline`) — visual treatment for the active item and its ancestors
+- **activeItemHighlight** (`background` | `underline` | `left-bar` | `none`, default `underline`) — visual treatment for the active item (its ancestors stay untinted)
 
 Each item carries:
 
@@ -247,11 +247,11 @@ When `style === 'tree'`, the renderer MUST:
 
 ### Requirement: REQ-MENU-006 Active item detection and highlighting
 
-The renderer MUST detect the active item based on the current page URL and highlight it and its ancestors. The `activeItemHighlight` field controls the style:
+The renderer MUST detect the active item based on the current page URL and highlight only that item, as board `LpMenuWidget` draws it. Its ancestors MUST NOT be tinted; they carry the "in current path" marker class only. The `activeItemHighlight` field controls the style:
 
-- `'underline'`: bottom border on the active item and ancestor items
-- `'background'`: light background colour on the active item and ancestor items
-- `'left-bar'`: left border (4-6 px wide) on the active item and ancestor items
+- `'underline'`: bottom border on the active item
+- `'background'`: light background colour on the active item
+- `'left-bar'`: left border (4-6 px wide) on the active item
 - `'none'`: no visual highlighting
 
 An item is "active" if its `url` matches the current window location (exact match or route prefix match for internal routes). An item is "in current path" if it is an ancestor of an active item.
@@ -262,7 +262,7 @@ An item is "active" if its `url` matches the current window location (exact matc
 - AND the current page is `http://localhost:3000/reports`
 - WHEN the widget renders
 - THEN the "Reports" item MUST be highlighted with the configured style
-- AND its ancestors MUST also be highlighted
+- AND its ancestors MUST NOT be highlighted
 
 #### Scenario: Route prefix match for internal routes
 
@@ -270,7 +270,8 @@ An item is "active" if its `url` matches the current window location (exact matc
 - AND the current page is `/users/alice/profile`
 - WHEN the widget renders
 - THEN "Alice" MUST be highlighted as active
-- AND "Users" MUST be highlighted as "in current path"
+- AND "Users" MUST carry the "in current path" marker
+- AND "Users" MUST NOT be highlighted
 
 #### Scenario: External URLs don't auto-highlight
 
@@ -363,7 +364,7 @@ Internal URLs (starting with `/` or no protocol) MUST use `router.push()` or a s
 ### Requirement: REQ-MENU-009 Add/edit form with drag-and-drop editor
 
 The menu form in the widget set-up dialog (board `LpMenuWidgetInstellen`, in the one dialog shell with the kicker
-"<dashboard>" and the title "Configure widget: Menu", nl "Widget instellen: Menu") MUST have the two parts every
+"<dashboard>" and the title "Set up widget: Menu", nl "Widget instellen: Menu") MUST have the two parts every
 widget has:
 
 1. **Content** (nl "Inhoud"): the widget title, and "Items" (nl "Onderdelen"), one ordered list with one row per item

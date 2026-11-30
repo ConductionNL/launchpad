@@ -121,6 +121,12 @@ class DashboardPublicationService {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
 	 */
 	public function unpublish(Dashboard $dashboard): Dashboard {
+		// Already a draft, with nothing live and nothing scheduled: no state
+		// change, not even updatedAt (REQ-DASH-033 "Unpublish is idempotent").
+		if ($this->publishedVersion(dashboard: $dashboard) === null && $this->scheduledVersion(dashboard: $dashboard) === null) {
+			return $dashboard;
+		}
+
 		$this->clearSchedule(dashboard: $dashboard);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setPublishedVersionId(null);

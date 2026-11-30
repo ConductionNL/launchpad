@@ -219,6 +219,23 @@ class DashboardPublicationServiceTest extends TestCase {
 	}//end testTakingOfflineKeepsTheHistory()
 
 	/**
+	 * Taking a draft offline that has nothing live or scheduled changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testTakingADraftOfflineChangesNothing(): void {
+		$this->version(number: 14);
+		$d = self::dashboard();
+		$d->setUpdatedAt('2026-10-02 15:00:00');
+
+		$this->service()->unpublish(dashboard: $d);
+
+		$this->assertSame(expected: 0, actual: $this->dashboardWrites);
+		$this->assertSame(expected: '2026-10-02 15:00:00', actual: $d->getUpdatedAt());
+		$this->assertSame(expected: Dashboard::STATUS_DRAFT, actual: $d->getPublicationStatus());
+	}//end testTakingADraftOfflineChangesNothing()
+
+	/**
 	 * Only one scheduled version: scheduling again moves the pointer and clears the old moment.
 	 *
 	 * @return void

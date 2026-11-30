@@ -51,10 +51,13 @@ const RUN = Date.now()
 const NAME = `E2E Initial state ${RUN}`
 const ROW = '[data-testid="launchpad-more-menu-dashboard-list"] [role="menuitemradio"]'
 
-/** The ten workspace keys of the spec's Data Model (REQ-INIT-002). */
+/**
+ * The nine workspace keys of the spec's Data Model (REQ-INIT-002). The
+ * opened dashboard's placements travel in the first-load envelope
+ * (`dashboardFirstLoad.active.placements`), not in a `layout` key.
+ */
 const WORKSPACE_KEYS = [
 	'widgets',
-	'layout',
 	'primaryGroup',
 	'primaryGroupName',
 	'isAdmin',
@@ -120,7 +123,7 @@ function expectWorkspaceShape(state: State): void {
 		expect(widget).toHaveProperty('id')
 		expect(widget).toHaveProperty('title')
 	}
-	expect(Array.isArray(state.layout)).toBe(true)
+	expect(state).not.toHaveProperty('layout')
 	expect(typeof state.primaryGroup).toBe('string')
 	expect(typeof state.primaryGroupName).toBe('string')
 	expect(typeof state.isAdmin).toBe('boolean')
@@ -163,7 +166,7 @@ test.afterAll(async () => {
 
 test.describe.serial('initial-state contract (REQ-INIT-001, REQ-INIT-002)', () => {
 	// @e2e initial-state-contract::builder-writes-all-keys
-	test('a non-admin workspace page carries all ten keys, with the values the API reports', async ({ browser }) => {
+	test('a non-admin workspace page carries all nine keys, with the values the API reports', async ({ browser }) => {
 		const placements = await user!.api.get(`${API}/dashboard/${dash.id}`)
 		expect(placements.status(), await placements.text()).toBe(200)
 		const placementIds = ((await placements.json()).placements as State[])
@@ -182,7 +185,8 @@ test.describe.serial('initial-state contract (REQ-INIT-001, REQ-INIT-002)', () =
 			expect(state.activeDashboardId).toBe(dash.uuid)
 			expect(state.dashboardSource).toBe('user')
 			expect(state.userDashboards).toContainEqual({ id: dash.uuid, name: NAME, icon: '' })
-			expect((state.layout as State[]).map((p) => Number(p.id)).sort((a, b) => a - b)).toEqual(placementIds)
+			const firstLoad = state.dashboardFirstLoad as { active: { placements: State[] } }
+			expect(firstLoad.active.placements.map((p) => Number(p.id)).sort((a, b) => a - b)).toEqual(placementIds)
 
 			// The bundle read them: the switcher opens on the dashboard the
 			// initial state named as active.
@@ -194,7 +198,7 @@ test.describe.serial('initial-state contract (REQ-INIT-001, REQ-INIT-002)', () =
 	})
 
 	// @e2e initial-state-contract::builder-writes-all-keys
-	test('the administrator\'s workspace page carries all ten keys, with isAdmin true', async ({ page }) => {
+	test('the administrator\'s workspace page carries all nine keys, with isAdmin true', async ({ page }) => {
 		const response = await page.goto(APP)
 		expect(response?.status()).toBe(200)
 		const state = await initialState(page)

@@ -4,8 +4,8 @@
 -->
 
 <template>
-	<section class="announcements-widget" data-test="announcements-widget">
-		<div class="announcements-widget__toolbar">
+	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact }" data-test="announcements-widget">
+		<div v-if="!compact" class="announcements-widget__toolbar">
 			<NcSelect
 				v-model="category"
 				:options="categoryOptions"
@@ -32,7 +32,23 @@
 			{{ t('launchpad', 'No announcements') }}
 		</p>
 
-		<ul class="announcements-widget__list">
+		<!-- REQ-ANN-010 compact: one row per item, title and "category · day";
+		     the row opens the view, where the read row is. -->
+		<ul v-if="compact" class="announcements-widget__compact" data-test="announcements-compact">
+			<li v-for="item in shown" :key="item.uuid">
+				<button
+					type="button"
+					class="announcements-widget__row"
+					:disabled="preview"
+					data-test="announcement-row"
+					@click="open(item.uuid)">
+					<span class="announcements-widget__row-title">{{ item.title }}</span>
+					<span v-if="rowMeta(item)" class="announcements-widget__row-meta">{{ rowMeta(item) }}</span>
+				</button>
+			</li>
+		</ul>
+
+		<ul v-else class="announcements-widget__list">
 			<li v-for="item in shown" :key="item.uuid">
 				<AnnouncementCard
 					:announcement="item"
@@ -58,7 +74,7 @@
 </template>
 
 <script>
-import { t } from '@nextcloud/l10n'
+import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
 import AnnouncementCard from '../../Announcements/AnnouncementCard.vue'
@@ -80,6 +96,32 @@ export function readConfirmationState(state) {
 }
 
 /**
+ * The day an announcement was published, as a compact row shows it: "today",
+ * the weekday within the past week, otherwise the date (REQ-ANN-010).
+ *
+ * @param {string} iso The publication moment.
+ * @param {Date} now The current moment.
+ * @param {string} locale The reader's locale.
+ * @return {string} The label, or '' without a valid date.
+ * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+ */
+export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale()) {
+	const date = iso ? new Date(iso) : null
+	if (!date || Number.isNaN(date.getTime())) {
+		return ''
+	}
+	const startOf = (value) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
+	const days = Math.round((startOf(now) - startOf(date)) / 86400000)
+	if (days <= 0) {
+		return t('launchpad', 'today')
+	}
+	if (days < 7) {
+		return date.toLocaleDateString(locale, { weekday: 'long' })
+	}
+	return date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })
+}
+
+/**
  * AnnouncementsWidget — the news announcements that reach the reader,
  * newest first, with a category filter (REQ-ANN-010). The widget only shows:
  * each item has the read row of REQ-ANN-007 (the check marks it read and
@@ -88,7 +130,10 @@ export function readConfirmationState(state) {
  * (REQ-ANN-011). A manager gets Manage, which opens the Announcements tab of
  * the admin settings page, on the item or in general. The items on screen are
  * recorded as seen in one call after render (REQ-ANN-009). Notices are not
- * listed here; they show as banners above the grid (REQ-ANN-005).
+ * listed here; they show as banners above the grid (REQ-ANN-005). With
+ * `content.display: 'compact'` each item is one row, its title and "category ·
+ * day", that opens the view; no filter, read row or Manage (LpIntranet's
+ * "Nieuws").
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
  */
@@ -104,7 +149,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter) and `limit`. */
+		/** Placement content: `category` (initial filter), `limit` and `display` (`full` or `compact`). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -126,6 +171,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {boolean} The compact display (REQ-ANN-010).
+		 * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+		 */
+		compact() {
+			return this.content?.display === 'compact'
+		},
+
 		/**
 		 * The Announcements tab of the admin settings page (REQ-ANN-010).
 		 *
@@ -235,6 +288,15 @@ export default {
 		},
 
 		/**
+		 * @param {object} item The announcement.
+		 * @return {string} "category · day" under a compact row.
+		 * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+		 */
+		rowMeta(item) {
+			return [item.category, publishedDayLabel(item.publishAt)].filter(Boolean).join(' · ')
+		},
+
+		/**
 		 * @param {string} uuid The announcement.
 		 * @return {string} The Announcements tab on this announcement.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
@@ -319,6 +381,50 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+}
+
+.announcements-widget--compact {
+	gap: 0;
+}
+
+.announcements-widget__compact {
+	display: flex;
+	flex-direction: column;
+}
+
+.announcements-widget__row {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 10px 0;
+	border: 0;
+	border-top: 1px solid var(--color-border);
+	border-radius: 0;
+	background: none;
+	color: var(--color-main-text);
+	text-align: start;
+	cursor: pointer;
+}
+
+.announcements-widget__row:hover .announcements-widget__row-title,
+.announcements-widget__row:focus-visible .announcements-widget__row-title {
+	text-decoration: underline;
+}
+
+.announcements-widget__row-title {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.announcements-widget__row-meta {
+	font-size: 13px;
+	line-height: 1.35;
+	color: var(--color-text-maxcontrast);
 }
 
 .announcements-widget__empty {

@@ -312,6 +312,7 @@
 			"title": "Gemeente Zuiddrecht start proef met deelauto’s in Oosthaven",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 0,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -325,6 +326,7 @@
 			"title": "Raad stemt in met nieuw parkeerbeleid binnenstad",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 3,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -338,6 +340,21 @@
 			"title": "Inloopavond Havenpark op 14 oktober",
 			"body": "",
 			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 4,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a16",
+			"kind": "news",
+			"title": "Afvalkalender 2027 staat online",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 5,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -1824,8 +1841,9 @@
 					"showTitle": 1,
 					"customTitle": "Nieuws",
 					"content": {
-						"category": "",
+						"category": "zuiddrecht.nl",
 						"limit": 4,
+						"display": "compact",
 						"showActions": false
 					}
 				},

@@ -245,7 +245,7 @@ class DemoSeedContent {
 	}//end seedAnnouncements()
 
 	/**
-	 * Write a seeded announcement's fields, published from now without expiry.
+	 * Write a seeded announcement's fields, published from now (or `publishedDaysAgo` days back) without expiry.
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $entry        The seed announcement.
@@ -264,7 +264,7 @@ class DemoSeedContent {
 		$announcement->setDismissible((int)($entry['dismissible'] ?? 1));
 		$announcement->setTargetGroups((string)json_encode(value: array_values(array: (array)($entry['targetGroups'] ?? []))));
 		$announcement->setStatus(Announcement::STATUS_PUBLISHED);
-		$announcement->setPublishAt($now);
+		$announcement->setPublishAt($this->publishedAt(entry: $entry));
 		$announcement->setExpiresAt(null);
 		$announcement->setAllowComments(0);
 		$announcement->setAuthorId((string)($entry['author'] ?? 'admin'));
@@ -272,4 +272,22 @@ class DemoSeedContent {
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		return $announcement;
 	}//end applyAnnouncement()
+
+	/**
+	 * When a seeded announcement was published: now, or `publishedDaysAgo` whole days back, so a compact news list
+	 * reads "vandaag", "vrijdag", ... as the boards draw it (REQ-ANN-010).
+	 *
+	 * @param array<string, mixed> $entry The seed announcement.
+	 *
+	 * @return DateTime The publication moment.
+	 */
+	private function publishedAt(array $entry): DateTime {
+		$moment = new DateTime();
+		$days   = max(0, (int)($entry['publishedDaysAgo'] ?? 0));
+		if ($days > 0) {
+			$moment->modify(modifier: '-'.$days.' days');
+		}
+
+		return $moment;
+	}//end publishedAt()
 }//end class

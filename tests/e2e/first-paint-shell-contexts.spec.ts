@@ -196,7 +196,7 @@ test.afterAll(async () => {
 test('a view-only share draws a frame per widget the viewer gets, in its shape, and none for a hidden widget', async ({ browser }) => {
 	const frames = await shellFrames(browser, viewer)
 	expect(frames.has(anchorId), 'CONTROL: the rule-free tile has a frame').toBe(true)
-	// A tile waits as one block (REVIEW-LAUNCHPAD 61, #2673).
+	// REVIEW-LAUNCHPAD 61 (#2673): an app or link tile waits as one block the size of the tile.
 	expect(frames.get(anchorId)).toBe('block')
 	expect(frames.has(subjectId), 'the widget the rule hides has no frame').toBe(false)
 	for (const entry of NC_WIDGETS) {

@@ -88,6 +88,19 @@ class DashboardShareMapper extends QBMapper {
 	}//end findByDashboardId()
 
 	/**
+	 * The shares of these dashboards, oldest first, in one query per 1000
+	 * dashboards.
+	 *
+	 * @param list<int> $dashboardIds The dashboard ids.
+	 *
+	 * @return DashboardShare[] The shares.
+	 * @spec   openspec/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findByDashboardIds(array $dashboardIds): array {
+		return $this->findWhereIn(column: 'dashboard_id', values: array_map('intval', $dashboardIds), orderBy: 'created_at');
+	}//end findByDashboardIds()
+
+	/**
 	 * The ids of every dashboard that has at least one share.
 	 *
 	 * @return list<int> The dashboard ids.

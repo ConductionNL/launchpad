@@ -53,6 +53,8 @@ export interface EventSpec {
 	exdate?: string
 	location?: string
 	description?: string
+	/** The event's `URL` property: the address Join opens (REQ-CAL-021). */
+	url?: string
 	klass?: 'PUBLIC' | 'PRIVATE' | 'CONFIDENTIAL'
 }
 
@@ -148,6 +150,9 @@ export function ics(event: EventSpec): string {
 	}
 	if (event.description) {
 		lines.push(`DESCRIPTION:${event.description}`)
+	}
+	if (event.url) {
+		lines.push(`URL:${event.url}`)
 	}
 	if (event.klass) {
 		lines.push(`CLASS:${event.klass}`)

@@ -190,7 +190,7 @@
 		},
 		"declaraties": {
 			"name": "Declaraties",
-			"icon": "CurrencyEur",
+			"icon": "Receipt",
 			"colour": "work-text",
 			"url": "https://declaraties.zuiddrecht.nl/",
 			"description": "Reiskosten en onkosten declareren."
@@ -240,7 +240,7 @@
 		},
 		"verlof": {
 			"name": "Verlof en rooster",
-			"icon": "ClipboardList",
+			"icon": "Airplane",
 			"colour": "work-text",
 			"url": "https://rooster.zuiddrecht.nl/",
 			"description": "Verlof aanvragen en uw rooster."
@@ -272,6 +272,7 @@
 	"files": {
 		"owner": "marieke",
 		"folder": "Vergunningen",
+		"directory": "files/zuiddrecht-boards",
 		"shareWithGroup": "vergunningen",
 		"names": [
 			"Besluit kapvergunning Molenweg 4.docx",
@@ -1769,7 +1770,8 @@
 					"gridY": 4,
 					"gridWidth": 1,
 					"gridHeight": 2,
-					"iconOnly": true
+					"iconOnly": true,
+					"colour": "accent"
 				},
 				{
 					"tile": "declaraties",
@@ -1777,7 +1779,8 @@
 					"gridY": 4,
 					"gridWidth": 1,
 					"gridHeight": 2,
-					"iconOnly": true
+					"iconOnly": true,
+					"colour": "work-field"
 				},
 				{
 					"widgetId": "text",

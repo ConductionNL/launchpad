@@ -41,12 +41,12 @@ export const EMPTY_TEXT = 'No menu items yet — click the gear icon to add some
 
 /** The six-field default content the registry seeds a new menu with (REQ-MENU-001). */
 export const DEFAULT_CONTENT = {
+	title: 'Menu',
 	items: [],
-	style: 'dropdown',
-	orientation: 'horizontal',
+	style: 'tree',
 	showIcons: true,
-	expandedByDefault: false,
-	activeItemHighlight: 'underline',
+	expandedByDefault: true,
+	activeItemHighlight: 'background',
 }
 
 /** A seeded dashboard holding one menu placement. */
@@ -317,4 +317,71 @@ export async function submitMenuForm(
 	const stored = (await readPlacements(api, dashboardId)).find((p) => Number(p.id) === placementId)
 	expect(stored, `placement ${placementId} was not stored on dashboard ${dashboardId}`).toBeTruthy()
 	return { dashboardId, placementId, content: stored!.content ?? {} }
+}
+
+/**
+ * The rows of the menu form's item list, one per item at every level
+ * (board LpMenuWidgetInstellen).
+ *
+ * @param form the `.cn-menu-form` root.
+ * @return the rows, in list order.
+ */
+export function formRows(form: Locator): Locator {
+	return form.locator('.cn-menu-form__row')
+}
+
+/**
+ * Add a top-level item from the keyboard: focus "Add item", press Enter and
+ * type the label into the new last row.
+ *
+ * @param form the `.cn-menu-form` root.
+ * @param label the label to type.
+ * @return the new row.
+ */
+export async function addItemByKeyboard(form: Locator, label: string): Promise<Locator> {
+	const rows = formRows(form)
+	const before = await rows.count()
+	const add = form.locator('.cn-menu-form__add-top')
+	await add.focus()
+	await add.press('Enter')
+	await expect(rows).toHaveCount(before + 1)
+	const row = rows.nth(before)
+	const field = row.getByPlaceholder('Label', { exact: true })
+	await field.focus()
+	await field.pressSequentially(label)
+	await expect(field).toHaveValue(label)
+	return row
+}
+
+/**
+ * Move a row with Alt and an arrow key, the row itself focused, and return
+ * what the form announced.
+ *
+ * @param form the `.cn-menu-form` root.
+ * @param label the row's label.
+ * @param key ArrowUp, ArrowDown, ArrowLeft or ArrowRight.
+ * @return the announcement text.
+ */
+export async function moveRow(form: Locator, label: string, key: string): Promise<string> {
+	const row = form.getByRole('treeitem', { name: label, exact: true })
+	await row.focus()
+	await row.press(`Alt+${key}`)
+	await expect(form.getByRole('treeitem', { name: label, exact: true })).toBeFocused()
+	return (await form.locator('[data-testid="cn-menu-form-announcement"]').textContent())?.trim() ?? ''
+}
+
+/**
+ * The entries of a row's menu (the three dots), opened.
+ *
+ * @param page the page.
+ * @param form the `.cn-menu-form` root.
+ * @param label the row's label.
+ * @return the open menu.
+ */
+export async function openRowMenu(page: Page, form: Locator, label: string): Promise<Locator> {
+	const row = form.getByRole('treeitem', { name: label, exact: true })
+	await row.getByRole('button', { name: 'Item actions' }).click()
+	const menu = page.getByRole('menu').last()
+	await expect(menu).toBeVisible()
+	return menu
 }

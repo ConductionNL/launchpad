@@ -783,19 +783,20 @@
 	border-radius: 8px;
 }
 
-/* The organisation menu as LpWerkplek draws it: each group a small uppercase
-   label and its links in a flat list on the card's inset, no carets. The
+/* A tree without icons as LpWerkplek draws its organisation menu: each group
+   a small uppercase label and its links in a flat list on the card's inset,
+   no carets. The
    board's menu opens fully (expandedByDefault); a tree that starts closed
    keeps its carets, or its children could never be opened (REQ-MENU-005). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
 	padding: 6px 0 2px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--expanded .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
 	display: none;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
 	color: var(--color-text-maxcontrast);
 	font-size: 12px;
 	font-weight: 600;
@@ -803,21 +804,116 @@
 	text-transform: uppercase;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
 	padding-inline-start: 0 !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-tree-node__label-button {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node__label-button {
 	min-height: 0;
 	margin: 0;
 	padding-inline: 0;
 }
 
 /* The first group label stands 14px under the title (LpWerkplek). */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-tree-node--depth-1:first-child > .cn-menu-tree-node__row {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1:first-child > .cn-menu-tree-node__row {
 	padding-top: 6px !important;
 }
 
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--expanded .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
 	display: none;
+}
+
+/* A tree with icons as LpMenuWidget draws it: a heading in ink at 600 with its
+   icon in the primary colour and its chevron at the end (up when open), the
+   items under it 36px in, the third level 52px in, the new-tab icon at the
+   row's end, the active item on the primary tint. A second level with
+   children in a tree that opens fully draws no chevron. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__tree {
+	gap: 10px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__row {
+	--nldesign-color-on-surface: var(--color-main-text);
+	--nldesign-component-link-color: var(--color-main-text);
+	min-height: 34px;
+	padding: 0 8px !important;
+	border-radius: 6px;
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+	min-height: 36px;
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+	padding-inline-start: 36px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-3 > .cn-menu-tree-node__row {
+	min-height: 32px;
+	padding-inline-start: 52px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__label-button {
+	gap: 10px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__icon {
+	color: var(--color-primary-element);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__icon--hidden,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret-spacer {
+	display: none !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__new-tab {
+	margin-inline-start: auto;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret {
+	display: inline-flex !important;
+	order: 2;
+	margin-inline-start: auto;
+	color: var(--color-text-maxcontrast);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--expanded .cn-menu-tree-node:not(.cn-menu-tree-node--depth-1) > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
+	display: none !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret .material-design-icon {
+	transform: none;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret--open .material-design-icon {
+	transform: rotate(180deg);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--highlight-background .cn-menu-tree-node__row.cn-menu-widget__item--active {
+	--nldesign-color-on-surface: var(--color-primary-element-light-text);
+	--nldesign-component-link-color: var(--color-primary-element-light-text);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__groups-line {
+	margin: 0;
+	padding: 4px 8px 0;
 }

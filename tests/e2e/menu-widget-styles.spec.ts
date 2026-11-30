@@ -291,7 +291,6 @@ test.describe('menu widget — tree style (REQ-MENU-005)', () => {
 		const caret = treeRow(widget, 'Parent').locator('.cn-menu-tree-node__caret')
 		await expect(caret).toBeVisible()
 		await expect(caret).not.toHaveClass(/cn-menu-tree-node__caret--open/)
-		await expect(caret).toHaveText('▸')
 		await expect(widget.getByRole('treeitem').first()).toHaveAttribute('aria-expanded', 'false')
 		await expect(widget.getByText('Child', { exact: true })).toBeHidden()
 	})
@@ -302,7 +301,6 @@ test.describe('menu widget — tree style (REQ-MENU-005)', () => {
 		const caret = treeRow(widget, 'Parent').locator('.cn-menu-tree-node__caret')
 		await caret.click()
 		await expect(caret).toHaveClass(/cn-menu-tree-node__caret--open/)
-		await expect(caret).toHaveText('▾')
 		await expect(widget.getByText('Child', { exact: true })).toBeVisible()
 	})
 
@@ -320,7 +318,6 @@ test.describe('menu widget — tree style (REQ-MENU-005)', () => {
 		await expect(carets).toHaveCount(2)
 		for (let i = 0; i < 2; i++) {
 			await expect(carets.nth(i)).toHaveClass(/cn-menu-tree-node__caret--open/)
-			await expect(carets.nth(i)).toHaveText('▾')
 		}
 	})
 
@@ -341,7 +338,9 @@ test.describe('menu widget — tree style (REQ-MENU-005)', () => {
 		await expect(label.locator('.cn-menu-tree-node__caret')).toHaveCount(0)
 		const c = (await caret.boundingBox())!
 		const l = (await label.boundingBox())!
-		expect(c.x + c.width, 'the caret sits apart from the label').toBeLessThanOrEqual(l.x + 1)
+		// Apart, without overlap: at the row's end (LpMenuWidget) or before the label.
+		const apart = c.x >= l.x + l.width - 1 || c.x + c.width <= l.x + 1
+		expect(apart, `the caret sits apart from the label (caret ${c.x}-${c.x + c.width}, label ${l.x}-${l.x + l.width})`).toBe(true)
 
 		const before = page.url()
 		await caret.click()

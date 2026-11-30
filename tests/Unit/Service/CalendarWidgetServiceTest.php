@@ -535,10 +535,11 @@ class CalendarWidgetServiceTest extends TestCase {
 				'objects' => [[
 					'SUMMARY' => ['Stand-up', []], 'DTSTART' => [$start, []], 'DTEND' => ['2026-03-01T09:15:00+00:00', []],
 					'LOCATION' => [['Room 1', []], ['Room 2', []]], 'DESCRIPTION' => ['', []], 'UID' => ['u-1', []],
+					'URL' => ['https://cloud.example.nl/call/abc', []],
 				]],
 			],
 			'raw wins over object' => [
-				'SUMMARY' => 'Raw title', 'UID' => 'raw-uid', 'objects' => [['SUMMARY' => ['Object title', []], 'UID' => ['obj-uid', []]]],
+				'SUMMARY' => 'Raw title', 'UID' => 'raw-uid', 'URL' => 'javascript:alert(1)', 'objects' => [['SUMMARY' => ['Object title', []], 'UID' => ['obj-uid', []]]],
 			],
 			'flat keys' => [
 				'calendarUri' => 'home', 'calendarName' => 'Home', 'title' => 'Flat', 'start' => '2026-03-02', 'end' => '2026-03-03',

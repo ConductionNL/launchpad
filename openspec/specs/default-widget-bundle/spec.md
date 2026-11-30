@@ -49,12 +49,14 @@ WHEN a user creates a new dashboard via `POST /api/dashboard` (e.g. the sidebar'
 
 Conduction tile MUST link to `https://conduction.nl`, Sendent tile
 to `https://sendent.com` and Nextcloud tile to `https://nextcloud.com`.
-Each seeded tile follows REQ-DWB-007.
+Each seeded tile follows REQ-DWB-007. The dashboard also gets its title placement at (0, 0, 12, 2)
+(dashboard-title-widget REQ-TTL-002), which moves these four down by 2 rows: the tiles land at y 2 and the files
+widget at y 5.
 
 #### Scenario: New dashboard ships four seeded placements
 - **GIVEN** a user creates a new dashboard via `POST /api/dashboard`
 - **WHEN** the create completes
-- **THEN** the response MUST contain exactly four widget placements (Conduction, Sendent, Nextcloud tiles + files widget) at the grid coordinates listed above
+- **THEN** the response MUST contain exactly four widget placements (Conduction, Sendent, Nextcloud tiles + files widget) beside the title, at the grid coordinates listed above moved down by 2
 
 ### Requirement: REQ-DWB-002 `tileType='preset'` is required for serialization
 

@@ -92,7 +92,9 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
  * @return the placements.
  */
 function placements(): Placement[] {
-	const list = (created.body.placements ?? []) as Placement[]
+	// The bundle; the title the dashboard also gets (REQ-TTL-002) is left out.
+	const list = ((created.body.placements ?? []) as Placement[])
+		.filter((placement) => placement.widgetId !== 'title')
 	return [...list].sort(
 		(a, b) =>
 			Number(a.gridY) - Number(b.gridY) || Number(a.gridX) - Number(b.gridX),
@@ -165,12 +167,13 @@ test.describe.serial('default widget bundle (REQ-DWB-001, 002, 005, 006)', () =>
 		list.forEach((placement, index) => {
 			const want = BUNDLE[index]
 			expect(placement.widgetId).toBe(want.widgetId)
+			// The title takes rows 0 and 1 and moves the bundle down by 2 (REQ-TTL-002).
 			expect([
 				placement.gridX,
 				placement.gridY,
 				placement.gridWidth,
 				placement.gridHeight,
-			]).toEqual(want.grid)
+			]).toEqual([want.grid[0], want.grid[1] + 2, want.grid[2], want.grid[3]])
 			expect(placement.tileTitle ?? null).toBe(want.tileTitle)
 		})
 
@@ -243,7 +246,10 @@ test.describe.serial('default widget bundle (REQ-DWB-001, 002, 005, 006)', () =>
 				dash.uuid,
 			)
 			expect(
-				(active.placements as Placement[]).map((p) => p.id).sort(),
+				(active.placements as Placement[])
+					.filter((p) => p.widgetId !== 'title')
+					.map((p) => p.id)
+					.sort(),
 			).toEqual(
 				placements()
 					.map((p) => p.id)

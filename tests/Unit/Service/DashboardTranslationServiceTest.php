@@ -96,6 +96,31 @@ class DashboardTranslationServiceTest extends TestCase {
 		$this->assertSame(1, $result->getIsPrimary());
 	}
 
+	/**
+	 * The names in the reader's language, by UUID; an empty name is left out (REQ-DASH-045).
+	 *
+	 * @return void
+	 */
+	public function testNamesInLanguageSkipsEmptyNames(): void {
+		$vandaag = new DashboardTranslation();
+		$vandaag->setDashboardUuid('uuid-1');
+		$vandaag->setName('Vandaag');
+		$empty = new DashboardTranslation();
+		$empty->setDashboardUuid('uuid-2');
+		$empty->setName('');
+
+		$this->translationMapper
+			->expects($this->once())
+			->method('findByDashboardUuidsAndLanguage')
+			->with(['uuid-1', 'uuid-2'], 'nl_NL')
+			->willReturn([$vandaag, $empty]);
+
+		$this->assertSame(
+			expected: ['uuid-1' => 'Vandaag'],
+			actual: $this->service->namesInLanguage(dashboardUuids: ['uuid-1', 'uuid-2'], language: 'nl_NL')
+		);
+	}
+
 	public function testSeedPrimaryFallsBackToEnglish(): void {
 		$dashboard = new Dashboard();
 		$dashboard->setUuid('uuid-2');

@@ -3311,6 +3311,42 @@
             ],
             "outcome": "threw OCP\\AppFramework\\Db\\MultipleObjectsReturnedException: Did not expect more than one result when executing: query \"sql\"; "
         },
+        "findByDashboardUuidsAndLanguage all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_translations\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s\", 2, null)",
+                "qb1.expr.eq(\"language_code\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"language_code\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter([\"a-1\",\"a-2\"], 102, null)",
+                "qb1.expr.in(\"dashboard_uuid\", \":p2\", null)",
+                "qb1.andWhere(\"in(\\\"dashboard_uuid\\\", \\\":p2\\\", null)\")",
+                "qb1.orderBy(\"id\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findByDashboardUuidsAndLanguage rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dash_translations\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s\", 2, null)",
+                "qb1.expr.eq(\"language_code\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"language_code\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter([\"a-1\",\"a-2\"], 102, null)",
+                "qb1.expr.in(\"dashboard_uuid\", \":p2\", null)",
+                "qb1.andWhere(\"in(\\\"dashboard_uuid\\\", \\\":p2\\\", null)\")",
+                "qb1.orderBy(\"id\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":5,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardTranslation {\\\"id\\\":6,\\\"dashboardUuid\\\":null,\\\"languageCode\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"isPrimary\\\":0,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\"]"
+        },
         "findPrimaryByDashboardUuid all": {
             "calls": [
                 "qb1 new",

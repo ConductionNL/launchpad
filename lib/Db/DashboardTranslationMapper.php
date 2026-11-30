@@ -156,6 +156,25 @@ class DashboardTranslationMapper extends QBMapper {
 	}//end findByDashboardUuidAndLanguage()
 
 	/**
+	 * The translations in one language of several dashboards.
+	 *
+	 * @param list<string> $dashboardUuids The dashboard UUIDs.
+	 * @param string       $languageCode   The (raw) language code; normalised to the stored form.
+	 *
+	 * @return DashboardTranslation[] The rows, none for an empty language.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function findByDashboardUuidsAndLanguage(array $dashboardUuids, string $languageCode): array {
+		$normalised = self::normaliseLanguageCode(raw: $languageCode);
+		if ($normalised === '') {
+			return [];
+		}
+
+		return $this->findWhereIn(column: 'dashboard_uuid', values: $dashboardUuids, match: ['language_code' => $normalised]);
+	}//end findByDashboardUuidsAndLanguage()
+
+	/**
 	 * Find the primary translation for a dashboard.
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.

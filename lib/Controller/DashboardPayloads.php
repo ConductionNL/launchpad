@@ -83,9 +83,10 @@ class DashboardPayloads {
 	}//end firstLoad()
 
 	/**
-	 * The visible-dashboards payload: each row serialised with its source and
-	 * whether the caller owns it, inside `{items, quota}` when the quota
-	 * service is there, else the bare list (REQ-QUOTA-006).
+	 * The visible-dashboards payload: each row serialised with its source,
+	 * whether the caller owns it and its name in the reader's language
+	 * (REQ-DASH-045), inside `{items, quota}` when the quota service is
+	 * there, else the bare list (REQ-QUOTA-006).
 	 *
 	 * @param string                                            $userId The caller's uid.
 	 * @param list<array{dashboard: Dashboard, source: string}> $items  The visible entries.
@@ -93,11 +94,14 @@ class DashboardPayloads {
 	 * @return array The payload.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
 	 */
 	public function visibleList(string $userId, array $items): array {
+		$names      = $this->readerNames(items: $items);
 		$serialized = [];
 		foreach ($items as $entry) {
 			$row = $entry['dashboard']->jsonSerialize();
+			$row['name']   = $names[(string)$entry['dashboard']->getUuid()] ?? $row['name'];
 			$row['source'] = $entry['source'];
 			// Only personal rows owned by the caller take the id-based
 			// `is_active` path; group/default rows are activated by UUID.
@@ -114,6 +118,32 @@ class DashboardPayloads {
 			'quota' => $this->services->quotaService->getQuotaStatus(userId: $userId),
 		];
 	}//end visibleList()
+
+	/**
+	 * The names of the visible dashboards in the reader's Nextcloud language,
+	 * by UUID; empty without the translation service or the language.
+	 *
+	 * @param list<array{dashboard: Dashboard, source: string}> $items The visible entries.
+	 *
+	 * @return array<string, string> The names by UUID.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	private function readerNames(array $items): array {
+		if ($this->services->translationService === null || $this->services->l10nFactory === null || $items === []) {
+			return [];
+		}
+
+		$uuids = [];
+		foreach ($items as $entry) {
+			$uuids[] = (string)$entry['dashboard']->getUuid();
+		}
+
+		return $this->services->translationService->namesInLanguage(
+			dashboardUuids: $uuids,
+			language: $this->services->l10nFactory->findLanguage()
+		);
+	}//end readerNames()
 
 	/**
 	 * The active-dashboard envelope: the dashboard, its rendered placements,

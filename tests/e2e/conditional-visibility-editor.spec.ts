@@ -139,6 +139,11 @@ const PREVIEW_VERDICT = '[data-test="preview-verdict-text"]'
 const TYPE = { group: 0, time: 1, date: 2, attribute: 3 } as const
 
 const STAMP = `${Date.now()}`
+/**
+ * The subject tile's title. Not STAMP alone: the title widget shows the
+ * dashboard's name, which carries STAMP too (REQ-TTL-001).
+ */
+const SUBJECT = `Visibility subject ${STAMP}`
 
 /*
  * A `startDate` that is open-ended and already past, so a rule carrying it
@@ -257,7 +262,7 @@ test.beforeAll(async () => {
 		`/index.php/apps/launchpad/api/dashboard/${dashboardId}/tile`,
 		{
 			data: {
-				title: `Visibility subject ${STAMP}`,
+				title: SUBJECT,
 				linkType: 'url',
 				linkValue: `https://example.invalid/${STAMP}`,
 				gridX: 0,
@@ -322,7 +327,7 @@ const GROUP = {
  * A second tile on the shared dashboard that carries NO rules. It is the
  * CONTROL for every "the subject is not rendered" assertion: until it is on
  * screen, a zero count for the subject says nothing. Its title is letters
- * only, so the `hasText: STAMP` locators above can never pick it instead of
+ * only, so the `hasText: SUBJECT` locators below can never pick it instead of
  * the subject.
  */
 const ANCHOR_TITLE = `Visibility anchor ${Math.random()
@@ -512,7 +517,7 @@ async function openWorkspaceInEditMode(page: Page): Promise<void> {
 	 * cause.
 	 */
 	await expect(
-		page.locator('.launchpad-grid-item').filter({ hasText: STAMP }).first(),
+		page.locator('.launchpad-grid-item').filter({ hasText: SUBJECT }).first(),
 		`the active dashboard must be the one this suite seeded (tile stamped ${STAMP})`,
 	).toBeVisible({ timeout: 30_000 })
 
@@ -537,7 +542,7 @@ async function openWorkspaceInEditMode(page: Page): Promise<void> {
 	// which is exactly the step that can change which dashboard is active, so
 	// the gate taken before it is not still true here.
 	await expect(
-		page.locator('.launchpad-grid-item').filter({ hasText: STAMP }).first(),
+		page.locator('.launchpad-grid-item').filter({ hasText: SUBJECT }).first(),
 		`edit mode must have been entered on THIS suite's dashboard (tile stamped ${STAMP})`,
 	).toBeVisible({ timeout: 30_000 })
 }
@@ -547,7 +552,7 @@ async function openVisibilityEditor(page: Page): Promise<void> {
 	await openWorkspaceInEditMode(page)
 	await page
 		.locator('.launchpad-grid-item')
-		.filter({ hasText: STAMP })
+		.filter({ hasText: SUBJECT })
 		.first()
 		.click({ button: 'right' })
 	await page.locator('[data-testid="ctx-visibility-rules"]').click()
@@ -978,7 +983,7 @@ test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', (
 				'CONTROL: the pipeline must judge a started, open-ended include rule visible',
 			).toBe(true)
 			expect(
-				await renderedVerdict(page, STAMP, ANCHOR_TITLE),
+				await renderedVerdict(page, SUBJECT, ANCHOR_TITLE),
 				'CONTROL: a matching rule must leave the placement rendered',
 			).toBe(true)
 
@@ -1011,7 +1016,7 @@ test.describe('conditional-visibility editor — rule builder (REQ-CVUI-001)', (
 
 			// The render must follow the pipeline (launchpad#98).
 			expect(
-				await renderedVerdict(page, STAMP, ANCHOR_TITLE),
+				await renderedVerdict(page, SUBJECT, ANCHOR_TITLE),
 				'the dashboard must render what the pipeline decided: a placement whose only include rule has closed must not render (launchpad#98)',
 			).toBe(pipeline)
 

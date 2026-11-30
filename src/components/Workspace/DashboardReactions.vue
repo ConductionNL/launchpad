@@ -281,13 +281,15 @@ export default {
 </script>
 
 <style scoped>
+/* Boards LpIntranet and LpDemoGemeenteDuin: one white bar, the question in
+   semibold 14px, then 34px chips. */
 .dashboard-reactions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 16px;
+	gap: 8px;
 	align-items: center;
 	margin: 8px;
-	padding: 12px 16px;
+	padding: 14px 18px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
 	background: var(--color-main-background);
@@ -299,7 +301,10 @@ export default {
 }
 
 .dashboard-reactions__question {
-	font-weight: bold;
+	margin-inline-end: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .dashboard-reactions__chips {
@@ -310,18 +315,26 @@ export default {
 
 .dashboard-reactions__last-change {
 	margin-inline-start: auto;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 
 .dashboard-reactions__chip {
 	display: inline-flex;
-	gap: 4px;
+	gap: 6px;
 	align-items: center;
-	padding: 2px 10px;
+	box-sizing: border-box;
+	height: 34px;
+	min-height: 34px;
+	margin: 0;
+	padding: 0 12px;
 	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-pill);
+	border-radius: 17px;
 	background: var(--color-main-background);
 	color: var(--color-main-text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
 	cursor: pointer;
 }
 

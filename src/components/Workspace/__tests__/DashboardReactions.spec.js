@@ -9,6 +9,8 @@
 
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DashboardReactions, { lastChangeText } from '../DashboardReactions.vue'
@@ -169,5 +171,20 @@ describe('lastChangeText', () => {
 			.toMatch(/^Last updated today 08[:.]30$/)
 		expect(lastChangeText({ name: 'Pieter', at: null }, now, 'nl-NL')).toBe('')
 		expect(lastChangeText(null, now, 'nl-NL')).toBe('')
+	})
+})
+
+describe('DashboardReactions look (boards LpIntranet, LpDemoGemeenteDuin)', () => {
+	const style = readFileSync(resolve(__dirname, '../DashboardReactions.vue'), 'utf8')
+		.split('<style scoped>')[1]
+		.replace(/\/\*[\s\S]*?\*\//g, '')
+	const rule = (selector) => style.match(new RegExp(`(^|\\n)${selector.replace(/[.-]/g, '\\$&')} \\{([^}]*)\\}`))?.[2] ?? ''
+
+	it('draws the bar, the question and the chips as the boards do', () => {
+		expect(rule('.dashboard-reactions')).toMatch(/padding:\s*14px 18px;/)
+		expect(rule('.dashboard-reactions__question')).toMatch(/font-size:\s*14px;[\s\S]*font-weight:\s*600;/)
+		expect(rule('.dashboard-reactions__chip')).toMatch(/height:\s*34px;/)
+		expect(rule('.dashboard-reactions__chip')).toMatch(/padding:\s*0 12px;/)
+		expect(rule('.dashboard-reactions__chip')).toMatch(/border-radius:\s*17px;/)
 	})
 })

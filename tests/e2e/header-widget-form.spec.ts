@@ -113,9 +113,12 @@ async function openHeaderForm(page: Page): Promise<Locator> {
 	return dialog
 }
 
-/** The form's Title field (not the modal's "Custom title" chrome field). */
+/**
+ * The form's Title field. The window's own title field is labelled "Title"
+ * too now, so the header's field is the one with the header's placeholder.
+ */
 function titleField(dialog: Locator): Locator {
-	return dialog.getByLabel('Title', { exact: true })
+	return dialog.getByLabel('Title', { exact: true }).and(dialog.getByPlaceholder('Header title'))
 }
 
 /** The window's submit button ("Save", REQ-WDG-010). */

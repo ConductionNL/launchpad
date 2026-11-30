@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DemoSeedTranslation;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,12 +45,14 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	private const TILE_COLOURS = ['primary', 'primary-deep', 'accent', 'accent-deep', 'work-ink', 'work-text', 'work-muted', 'work-field'];
 
 	/**
-	 * The seed.
+	 * The seed in Dutch, the language the boards are drawn in.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function seed(): array {
-		return json_decode(json: (string)file_get_contents(self::SEED), associative: true);
+		$seed  = json_decode(json: (string)file_get_contents(self::SEED), associative: true);
+		$dutch = json_decode(json: (string)file_get_contents(str_replace('.json', '.nl.json', self::SEED)), associative: true);
+		return (new DemoSeedTranslation())->apply(seed: $seed, strings: $dutch['strings']);
 	}//end seed()
 
 	/**

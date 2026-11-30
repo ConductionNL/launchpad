@@ -152,7 +152,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstRunCreatesTheBoardDashboards(): void {
-		$report = $this->service->load(seedId: 'zuiddrecht-boards');
+		$report = $this->service->load(seedId: 'zuiddrecht-boards', language: 'nl');
 
 		$this->assertSame(
 			expected: [
@@ -306,7 +306,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnglishRunTranslatesInPlace(): void {
-		$this->service->load(seedId: 'zuiddrecht-boards');
+		$this->service->load(seedId: 'zuiddrecht-boards', language: 'nl');
 		$report = $this->service->load(seedId: 'zuiddrecht-boards', language: 'en_GB');
 
 		$this->assertSame(expected: 'en', actual: $report['language']);
@@ -345,7 +345,7 @@ class DemoSeedServiceTest extends TestCase {
 		$report = $this->service->load(seedId: 'zuiddrecht-boards', language: 'fr');
 
 		$this->assertSame(expected: '', actual: $report['language']);
-		$this->assertSame(expected: 'Vandaag', actual: $report['dashboards'][0]['name']);
+		$this->assertSame(expected: 'Today', actual: $report['dashboards'][0]['name']);
 	}//end testUntranslatedLanguageLoadsTheSeedAsWritten()
 
 	/**
@@ -441,30 +441,30 @@ class DemoSeedServiceTest extends TestCase {
 	/**
 	 * Without one language, every language the seed ships is written: widget
 	 * texts as language maps and one translation row per language, the
-	 * source language primary; single texts in the language asked for
-	 * (REQ-DEMO-013).
+	 * source language primary (English for the Zuiddrecht seed); single
+	 * texts in the language asked for (REQ-DEMO-013).
 	 *
 	 * @return void
 	 */
 	public function testEveryShippedLanguageIsWrittenAsMaps(): void {
-		$report = $this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards', language: 'en');
+		$report = $this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards');
 
-		$this->assertSame(expected: ['nl', 'en'], actual: $report['languages']);
-		$this->assertSame(expected: 'Vandaag', actual: $report['dashboards'][0]['name']);
-		$this->assertSame(expected: ['nl' => ['Vandaag', 1], 'en' => ['Today', 0]], actual: $this->rowsOf(name: 'Vandaag'));
+		$this->assertSame(expected: ['en', 'nl'], actual: $report['languages']);
+		$this->assertSame(expected: 'Today', actual: $report['dashboards'][0]['name']);
+		$this->assertSame(expected: ['en' => ['Today', 1], 'nl' => ['Vandaag', 0]], actual: $this->rowsOf(name: 'Today'));
 		$this->assertCount(expectedCount: 18, haystack: $this->translationRows);
 
-		$header = $this->contentOf(name: 'Vandaag', widgetId: 'header');
-		$this->assertSame(expected: ['nl' => 'Vandaag', 'en' => 'Today'], actual: $header['title']);
+		$header = $this->contentOf(name: 'Today', widgetId: 'header');
+		$this->assertSame(expected: ['en' => 'Today', 'nl' => 'Vandaag'], actual: $header['title']);
 		$this->assertTrue(condition: $header['greeting']);
 
 		$columns = array_map(
 			callback: fn (WidgetPlacement $p): array => $p->getTextTranslationsArray(),
 			array: array_values(array: $this->placements)
 		);
-		$this->assertContains(needle: ['customTitle' => ['nl' => 'Agenda vandaag', 'en' => 'Calendar today']], haystack: $columns);
+		$this->assertContains(needle: ['customTitle' => ['en' => 'Calendar today', 'nl' => 'Agenda vandaag']], haystack: $columns);
 		$prompts = array_filter(array_column(array: $columns, column_key: 'acknowledgementPrompt'));
-		$this->assertContains(needle: ['nl' => 'Ik heb de nieuwe werkwijze gelezen', 'en' => 'I have read the new way of working'], haystack: $prompts);
+		$this->assertContains(needle: ['en' => 'I have read the new way of working', 'nl' => 'Ik heb de nieuwe werkwijze gelezen'], haystack: $prompts);
 
 		$names = array_map(callback: fn (CatalogueApp $app): string => (string)$app->getName(), array: array_values(array: $this->catalogue));
 		$this->assertContains(needle: 'Case system', haystack: $names);

@@ -230,7 +230,7 @@ class DemoSeedService {
 
 		$report = $this->seedAccounts(seed: $seed, password: $password);
 
-		$report['language'] = $applied['language'];
+		$report['language'] = self::languageApplied(source: $source, requested: $language, applied: $applied['language']);
 
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
 		$report['catalogue']     = $this->content->seedCatalogue(tiles: (array)($seed['tiles'] ?? []));
@@ -259,6 +259,27 @@ class DemoSeedService {
 
 		return $report;
 	}//end run()
+
+	/**
+	 * The language a run is in: the translation applied, or the seed's own
+	 * language when that is the one asked for.
+	 *
+	 * @param array<string, mixed> $source    The seed as written.
+	 * @param string               $requested The language asked for, '' for none.
+	 * @param string               $applied   The translation applied, '' for none.
+	 *
+	 * @return string The language, '' when the seed loads as written without being asked in its own language.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	private static function languageApplied(array $source, string $requested, string $applied): string {
+		$asked = WidgetTexts::baseLanguage(code: $requested);
+		if ($applied === '' && $asked !== '' && $asked === self::sourceLanguage(seed: $source)) {
+			return $asked;
+		}
+
+		return $applied;
+	}//end languageApplied()
 
 	/**
 	 * The password the seed gives the users it creates: its own

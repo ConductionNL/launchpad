@@ -36,12 +36,14 @@ class DemoSeedParts {
 	 * @param DemoSeedDashboards  $dashboards  Seeded dashboards, placements and shares.
 	 * @param DemoSeedFirstRun    $firstRun    The first visit of the first-run user; tour progress of the others.
 	 * @param DemoSeedFiles       $files       The shared team folder.
+	 * @param DemoSeedVariants|null $variants  Each dashboard's name and description per language (REQ-DASH-038).
 	 */
 	public function __construct(
 		public readonly DemoSeedAccounts $accounts,
 		public readonly DemoSeedDashboards $dashboards,
 		public readonly DemoSeedFirstRun $firstRun,
 		public readonly DemoSeedFiles $files,
+		public readonly ?DemoSeedVariants $variants = null,
 	) {
 	}//end __construct()
 }//end class

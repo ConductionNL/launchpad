@@ -637,7 +637,8 @@ test.describe('REQ-CLI-003 dashboard management', () => {
 		for (const key of ['type', 'publicationStatus', 'gridColumns']) {
 			expect(shown, `dashboard.${key}`).toHaveProperty(key)
 		}
-		const widgets = parsed.data.widgets as Array<Record<string, unknown>>
+		// The test's widget; the title every dashboard gets (REQ-TTL-002) is left out.
+		const widgets = (parsed.data.widgets as Array<Record<string, unknown>>).filter((w) => w.widgetId !== 'title')
 		expect(widgets).toHaveLength(1)
 		expect(widgets[0]).toMatchObject({
 			widgetId: 'text',
@@ -1361,9 +1362,10 @@ test.describe('REQ-CLI-011 discoverability', () => {
 				'--json',
 			)
 			expect(shown.code, describeRun(shown)).toBe(0)
-			const widgets = envelope(shown).data.widgets as Array<
+			// The title every dashboard gets (REQ-TTL-002) is left out.
+			const widgets = (envelope(shown).data.widgets as Array<
 				Record<string, unknown>
-			>
+			>).filter((w) => w.widgetId !== 'title')
 			expect(widgets, 'the widget travelled with the dashboard').toHaveLength(
 				1,
 			)
@@ -1468,9 +1470,10 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 	// @e2e cli-commands::an-operator-updates-the-installed-template-and-reads-what-changed
 	test('--update --dry-run prints the widget changes and writes nothing; without it the same changes are applied', async () => {
 		// Stage an older install of the template the first test installed: the
-		// installed version one below the shipped one, the header widget
+		// installed version one below the shipped one, the attention widget
 		// replaced by another (one added, one removed on update) and the
-		// calendar moved (one changed).
+		// calendar moved (one changed). Not the header: an install turns it
+		// into the title (REQ-TTL-002).
 		const uuid = await appValue('shipped_template_mijn-werkdag')
 		expect(uuid, 'mijn-werkdag is installed (by the --group test)').toMatch(/^[0-9a-f-]{36}$/i)
 		const template = (await templatesByUuid()).get(uuid!)
@@ -1481,12 +1484,12 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 		await setIntAppValue('shipped_template_version_mijn-werkdag', older)
 
 		const where = { dashboard_id: template!.id }
-		const header = await updateRows(
+		const attention = await updateRows(
 			'launchpad_widget_placements',
 			{ widget_id: 'clock', custom_title: `E2E extra ${RUN}` },
-			{ ...where, widget_id: 'header' },
+			{ ...where, widget_id: 'attention' },
 		)
-		expect(header, 'the template has one header widget to replace').toBe(1)
+		expect(attention, 'the template has one attention widget to replace').toBe(1)
 		const calendar = await updateRows(
 			'launchpad_widget_placements',
 			{ grid_x: 0 },
@@ -1504,8 +1507,8 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 			out.split('\n').filter((l) => /^ {2}[+~-] (added|removed|changed):/.test(l))
 		const expectChanges = (lines: string[], out: string): void => {
 			expect(
-				lines.filter((l) => l.startsWith('  + added:')).some((l) => l.includes('header')),
-				`one line for the header that comes back\n${out}`,
+				lines.filter((l) => l.startsWith('  + added:')).some((l) => l.includes('(attention)')),
+				`one line for the attention widget that comes back\n${out}`,
 			).toBe(true)
 			expect(
 				lines.filter((l) => l.startsWith('  - removed:')).some((l) => l.includes(`E2E extra ${RUN} (clock)`)),
@@ -1547,7 +1550,7 @@ test.describe('REQ-CLI-012 install a shipped template', () => {
 		).toBe(shipped)
 		const after = await selectRows('launchpad_widget_placements', where)
 		expect(after.filter((r) => r.widget_id === 'clock'), 'the extra widget is gone').toHaveLength(0)
-		expect(after.filter((r) => r.widget_id === 'header'), 'the header is back').toHaveLength(1)
+		expect(after.filter((r) => r.widget_id === 'attention'), 'the attention widget is back').toHaveLength(1)
 		expect(
 			Number(after.find((r) => r.widget_id === 'calendar')?.grid_x),
 			'the calendar is back where the template puts it',

@@ -61,6 +61,7 @@ import { NcButton } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
 import { REQUIRED_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { useDashboardStore } from '../stores/dashboard.js'
+import { readerText } from '../utils/readerLanguage.js'
 
 export default {
 	name: 'AcknowledgementPrompt',
@@ -94,15 +95,17 @@ export default {
 
 	computed: {
 		/**
-		 * The author-supplied sign-off text. Falls back to a generic prompt
-		 * when an author enabled the requirement without supplying text.
+		 * The author-supplied sign-off text in the reader's language. Falls
+		 * back to a generic prompt when an author enabled the requirement
+		 * without supplying text.
 		 *
 		 * @return {string} the prompt text.
 		 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
 		promptText() {
 			return (
-				this.placement.acknowledgementPrompt
+				readerText(this.placement.acknowledgementPrompt)
 				|| t('launchpad', 'Please confirm you have read this item.')
 			)
 		},

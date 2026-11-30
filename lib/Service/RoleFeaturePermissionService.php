@@ -111,6 +111,15 @@ class RoleFeaturePermissionService {
 	}//end __construct()
 
 	/**
+	 * The allow-lists resolved in this request, by user; a saved or deleted
+	 * permission row clears them. One Workspace render asks for the same
+	 * user's list from more than one place.
+	 *
+	 * @var array<string, array{0: array|null}>
+	 */
+	private array $allowedByUser = [];
+
+	/**
 	 * List all RoleFeaturePermission rows for the admin UI.
 	 *
 	 * @return RoleFeaturePermission[] All rows.
@@ -147,6 +156,7 @@ class RoleFeaturePermissionService {
 			throw new InvalidArgumentException(message: 'groupId is required');
 		}
 
+		$this->allowedByUser = [];
 		$entity = $this->resolvePermissionEntity(groupId: $groupId);
 		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
@@ -290,6 +300,7 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function deletePermission(int $id): void {
+		$this->allowedByUser = [];
 		$entity = $this->permissionMapper->find(id: $id);
 		$this->permissionMapper->delete(entity: $entity);
 	}//end deletePermission()
@@ -507,6 +518,22 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function getAllowedWidgetIds(string $userId): ?array {
+		$this->allowedByUser[$userId] ??= [$this->resolveAllowedWidgetIds(userId: $userId)];
+
+		return $this->allowedByUser[$userId][0];
+	}//end getAllowedWidgetIds()
+
+	/**
+	 * The allow-list behind {@see self::getAllowedWidgetIds()}, read from
+	 * the permission rows.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array|null Sorted list of allowed widget IDs, or null.
+	 *
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	private function resolveAllowedWidgetIds(string $userId): ?array {
 		// Admin break-glass: Nextcloud admins are never restricted by the
 		// role-feature-permission allow-list (mirrors the admin short-circuit
 		// in ActionAuthService::requireAction and PermissionService::
@@ -532,7 +559,7 @@ class RoleFeaturePermissionService {
 		);
 		sort(array: $effective);
 		return $effective;
-	}//end getAllowedWidgetIds()
+	}//end resolveAllowedWidgetIds()
 
 	/**
 	 * Walk the configured `group_order` and fold the matching user's

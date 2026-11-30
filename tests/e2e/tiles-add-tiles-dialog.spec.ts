@@ -50,6 +50,7 @@ import { setLanguage } from './support/orWidget.ts'
 import {
 	nextLayoutSave,
 	openOwnDashboard,
+	placedWidgetCount,
 	readPlacements,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
@@ -107,7 +108,7 @@ async function openAddTiles(
 	browser: Browser,
 	officePack?: Array<Record<string, string>>,
 ): Promise<{ context: BrowserContext; page: Page; chooser: Locator }> {
-	const count = (await readPlacements(own.owner.api, own.id)).length
+	const count = await placedWidgetCount(own.owner.api, own.id)
 	const { context, page } = await openOwnDashboard(browser, own, count)
 	if (officePack !== undefined) {
 		await page.route('**/apps/launchpad/api/office-tiles', (route) => route.fulfill({

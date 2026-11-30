@@ -198,6 +198,21 @@ export async function seedTextWidget(
 }
 
 /**
+ * How many placements the dashboard holds besides its title: the `items`
+ * openOwnDashboard waits for (it adds the title itself, REQ-TTL-002).
+ *
+ * @param api The owner's request context.
+ * @param dashboardId The dashboard.
+ * @return The number of placements that are not the title.
+ */
+export async function placedWidgetCount(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<number> {
+	return (await readPlacements(api, dashboardId)).filter((p) => p.widgetId !== 'title').length
+}
+
+/**
  * The placements of a dashboard as the server stores them.
  *
  * @param api A context that may read the dashboard.

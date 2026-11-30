@@ -78,6 +78,7 @@ import { setLanguage } from './support/orWidget.ts'
 import {
 	nextLayoutSave,
 	openOwnDashboard,
+	placedWidgetCount,
 	readPlacements,
 	setUpOwnDashboard,
 	tearDownOwnDashboard,
@@ -135,7 +136,7 @@ test.setTimeout(150_000)
  * @return The context and page.
  */
 async function open(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-	const count = (await readPlacements(own.owner.api, own.id)).length
+	const count = await placedWidgetCount(own.owner.api, own.id)
 	return openOwnDashboard(browser, own, count)
 }
 

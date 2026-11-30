@@ -17,7 +17,7 @@ import ChartHost, { isMixedSeries, withDonutTotal } from '../ChartHost.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
-const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'widgetId', 'selectable'], template: '<div />' }
+const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'endpointSource', 'valueFormat', 'barMax', 'barNorm', 'widgetId', 'selectable'], template: '<div />' }
 const CnChartWidgetForm = {
 	name: 'CnChartWidgetForm',
 	props: ['value'],
@@ -127,5 +127,13 @@ describe('ChartSourceForm', () => {
 		expect(chart.props('barListFilter')).toBe(true)
 		expect(chart.props('barListTotal')).toBe('Totaal {total} meldingen')
 		expect(chart.props('footnote')).toBe('Klik op een provincie.')
+	})
+
+	it('draws a bar list from an endpoint against a norm (REQ-TLS-001)', () => {
+		const endpointSource = { url: '/apps/x/api/metrics', responsePath: 'rows', labelsPath: 'title', series: [{ path: 'hours', scale: 0.125 }] }
+		const chart = chartOf({ chartKind: 'bar-list', endpointSource, valueFormat: { name: 'number', decimals: 1 }, barNorm: { value: 5 } })
+		expect(chart.props('endpointSource')).toEqual(endpointSource)
+		expect(chart.props('valueFormat')).toEqual({ name: 'number', decimals: 1 })
+		expect(chart.props('barNorm')).toEqual({ value: 5 })
 	})
 })

@@ -52,6 +52,12 @@ const CHART_PROP_KEYS = [
 	'barListFilter',
 	'barListTotal',
 	'footnote',
+	// A bar list against a norm, read from an app endpoint (team lead start,
+	// REQ-TLS-001): the endpoint, its number format, the track and the norm.
+	'endpointSource',
+	'valueFormat',
+	'barMax',
+	'barNorm',
 ]
 
 /**

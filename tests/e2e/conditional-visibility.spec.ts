@@ -797,7 +797,8 @@ test.describe('REQ-VIS-012 admin overview of widgets with visibility rules', () 
 			expected.push(`${includes + excludes}|${includes}|${excludes}`)
 		}
 		const widgetType = String(
-			(await readPlacements(alice!.api, dashId))[0]?.widgetId ?? '',
+			// Not the title every dashboard gets (REQ-TTL-002), which carries no rules.
+			(await readPlacements(alice!.api, dashId)).find((p) => p.widgetId !== 'title')?.widgetId ?? '',
 		)
 		expect(widgetType, 'CONTROL: the tiles have a widget type').not.toBe('')
 

@@ -194,6 +194,13 @@
 				@update:modelValue="updateField('showTitle', $event)">
 				{{ t('launchpad', 'Show title') }}
 			</NcCheckboxRadioSwitch>
+			<NcCheckboxRadioSwitch
+				:modelValue="caption"
+				type="switch"
+				data-testid="live-tile-caption"
+				@update:modelValue="updateField('caption', $event)">
+				{{ t('launchpad', 'Title, live mark and source inside the card') }}
+			</NcCheckboxRadioSwitch>
 			<NcSelect
 				:modelValue="colour"
 				:options="colourOptions"
@@ -411,6 +418,7 @@ export default {
 			showTitle: initial.showTitle !== false,
 			colour: knownColour(initial.colour),
 			border: initial.border === true,
+			caption: initial.caption === true,
 			connections: [],
 			reading: null,
 			display: ['list', 'table', 'keyvalue'].includes(initial.display) ? initial.display : 'value',
@@ -651,6 +659,9 @@ export default {
 			}
 			if (this.border === true) {
 				content.border = true
+			}
+			if (this.caption === true) {
+				content.caption = true
 			}
 			return content
 		},

@@ -114,8 +114,8 @@ describe('WidgetWrapper — edit cog', () => {
 	})
 })
 
-describe('WidgetWrapper — header link (LpVandaag "Open agenda")', () => {
-	it('hands content.headerLink to the card', () => {
+describe('WidgetWrapper — the card link (LpVandaag "Agenda openen")', () => {
+	it('hands content.headerLink to the card, for its footer', () => {
 		const wrapper = mountWrapper({
 			id: 2,
 			widgetId: 'calendar',
@@ -130,6 +130,7 @@ describe('WidgetWrapper — header link (LpVandaag "Open agenda")', () => {
 		expect(wrapper.vm.headerLink).toEqual({
 			label: 'Open agenda',
 			href: '/index.php/apps/calendar/',
+			placement: 'footer',
 		})
 	})
 
@@ -148,6 +149,7 @@ describe('WidgetWrapper — header link (LpVandaag "Open agenda")', () => {
 		expect(wrapper.vm.headerLink).toEqual({
 			label: 'Open calendar',
 			href: '/index.php/apps/calendar/',
+			placement: 'footer',
 		})
 	})
 

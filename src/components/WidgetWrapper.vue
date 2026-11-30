@@ -591,11 +591,12 @@ export default {
 		},
 
 		/**
-		 * The text link in the card's header (`content.headerLink`,
-		 * `{ label, href }`), as LpVandaag's "Open agenda", its label in the
-		 * reader's language. Null without a label and a link.
+		 * The card's link to its app (`content.headerLink`, `{ label, href }`),
+		 * at the foot of the card under a rule, as LpVandaag draws "Agenda
+		 * openen" and the LpDemo boards "Mail openen". Null without a label
+		 * and a link. The label is shown in the reader's language.
 		 *
-		 * @return {{label: string, href: string}|null}
+		 * @return {{label: string, href: string, placement: string}|null}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
@@ -605,7 +606,7 @@ export default {
 			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
 				return null
 			}
-			return { label, href: link.href }
+			return { label, href: link.href, placement: 'footer' }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

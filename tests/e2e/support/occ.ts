@@ -142,6 +142,10 @@ async function run(
 			clearTimeout(timer)
 			resolve({ code: code ?? -1, stdout, stderr })
 		})
+		// A command that exits before reading its input closes the pipe; that
+		// is EPIPE on the write, not a failure of the run, whose exit code
+		// the close handler reports.
+		child.stdin.on('error', () => {})
 		child.stdin.end(input ?? '')
 	})
 }

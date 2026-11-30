@@ -160,7 +160,7 @@ class WorkspaceApiReadsTest extends TestCase {
 	public function testThePersonalLayerIsCheckedAgainstTheVisibleDashboardsThePageRead(): void {
 		$visible = [['dashboard' => self::dashboard(owner: null), 'source' => 'group']];
 		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
-		$this->layers->expects($this->exactly(2))->method('layerFor')
+		$this->layers->expects($this->exactly(count: 2))->method('layerFor')
 			->with(7, $visible)
 			->willReturnOnConsecutiveCalls(['hasLayer' => false], null);
 		$opening = ['dashboard' => self::dashboard(owner: null), 'layout' => [], 'visible' => $visible];

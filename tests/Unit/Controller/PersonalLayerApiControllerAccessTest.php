@@ -223,10 +223,12 @@ class PersonalLayerApiControllerAccessTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('getVisibleToUser');
 		$this->mapper->method('findForUser')->willReturn(null);
 
-		$layer = $this->makeController('pieter')->layerFor(self::DASHBOARD, [['dashboard' => $dashboard, 'source' => 'group']]);
+		$seen = [['dashboard' => $dashboard, 'source' => 'group']];
+		$unseen = [['dashboard' => $other, 'source' => 'group']];
+		$layer = $this->makeController(userId: 'pieter')->layerFor(dashboardId: self::DASHBOARD, visible: $seen);
 
-		self::assertFalse($layer['hasLayer'] ?? null);
-		self::assertNull($this->makeController('pieter')->layerFor(self::DASHBOARD, [['dashboard' => $other, 'source' => 'group']]));
-		self::assertNull($this->makeController('')->layerFor(self::DASHBOARD, [['dashboard' => $dashboard, 'source' => 'group']]));
+		self::assertFalse(condition: $layer['hasLayer'] ?? null);
+		self::assertNull(actual: $this->makeController(userId: 'pieter')->layerFor(dashboardId: self::DASHBOARD, visible: $unseen));
+		self::assertNull(actual: $this->makeController(userId: '')->layerFor(dashboardId: self::DASHBOARD, visible: $seen));
 	}//end testAGivenVisibleListDecidesWithoutADashboardRead()
 }//end class

@@ -98,3 +98,21 @@ describe('OfficeNetworksSettings', () => {
 		expect(api.getAdminSettings).toHaveBeenCalledTimes(1)
 	})
 })
+
+describe('OfficeNetworksSettings while the stored ranges load', () => {
+	it('does not take typing until they are in, so the load cannot overwrite it', async () => {
+		let answer
+		api.getAdminSettings.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		const wrapper = mount(OfficeNetworksSettings, {
+			global: { mocks: { t }, stubs: { CnSettingsSection: SectionStub } },
+		})
+		const field = wrapper.find('[data-testid="admin-office-networks-input"]')
+		expect(field.attributes('disabled')).toBeDefined()
+
+		answer({ data: { officeNetworks: ['10.20.0.0/16'] } })
+		await flushPromises()
+
+		expect(field.attributes('disabled')).toBeUndefined()
+		expect(field.element.value).toBe('10.20.0.0/16')
+	})
+})

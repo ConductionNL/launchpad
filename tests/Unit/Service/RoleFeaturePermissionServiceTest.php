@@ -126,6 +126,32 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertNull(actual: $result);
 	}//end testNoRestrictionConfiguredReturnsNull()
 
+	/**
+	 * One request reads a user's allow-list once; saving a permission row
+	 * reads it again.
+	 *
+	 * @spec openspec/specs/admin-roles/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAllowListIsReadOncePerRequestUntilARowIsSaved(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->expects($this->exactly(count: 2))->method('findByGroupIds')
+			->willReturnOnConsecutiveCalls(
+				[$this->makePerm(groupId: 'employees', allowed: ['activity'])],
+				[$this->makePerm(groupId: 'employees', allowed: ['activity', 'files'])]
+			);
+		$this->permMapper->method('findByGroupId')->willReturn($this->makePerm(groupId: 'employees', allowed: ['activity']));
+		$this->permMapper->method('update')->willReturnArgument(0);
+		$this->permMapper->method('insert')->willReturnArgument(0);
+
+		$this->assertSame(expected: ['activity'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+		$this->assertSame(expected: ['activity'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+		$this->service->savePermission(data: ['groupId' => 'employees', 'name' => 'Medewerkers', 'allowedWidgets' => ['activity', 'files']]);
+		$this->assertSame(expected: ['activity', 'files'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+	}//end testTheAllowListIsReadOncePerRequestUntilARowIsSaved()
+
 	public function testSingleGroupReturnsAllowedSet(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
 		$this->adminSettings->method('getGroupOrder')

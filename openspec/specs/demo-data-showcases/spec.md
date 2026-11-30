@@ -169,8 +169,12 @@ follows its board.
 A role showcase MAY be in English. `case-handler` places the fleet's own widgets (a
 dossiq case list, the Tasks app, a calendar, unread mail) and those carry English
 labels, so a Dutch shell around English content would read as a half-translation.
-The five organisation showcases stay NL-only. Multi-locale variants of any showcase
-remain a v2 goal.
+Its texts carry Dutch as a second language (language maps on the declared widget text
+paths, widget-texts-per-language REQ-WTL-001), because its board LpDemoCaseHandler is
+drawn and compared in Dutch. A manifest's `showcaseTranslations` names the showcase in
+each language; an install SHALL write them as the dashboard's translation rows, the
+`showcaseLanguage` row primary (REQ-DEMO-013), so the title and the dashboard list follow
+the reader's language. The five organisation showcases stay NL-only.
 
 #### Scenario: Showcase ZIP archives exist and load without error
 - **GIVEN** LaunchPad is installed and enabled
@@ -194,6 +198,14 @@ remain a v2 goal.
 - **WHEN** an admin lists the available showcases
 - **THEN** `gemeente-duin` MUST declare `showcaseLanguage: "nl"`
 - **AND** `case-handler` MUST declare `showcaseLanguage: "en"`, because a role showcase places widgets whose labels are English
+
+#### Scenario: A Dutch reader sees the English case-handler showcase in Dutch
+@e2e exclude Pinned by DemoShowcasesServiceTest::testInstallWritesTheManifestTranslationsAsDashboardRows and the compdiff of board LpDemoCaseHandler as a Dutch reader (pixel/demo-showcases-2026-11-29.md on the state branch).
+
+- **GIVEN** showcase `case-handler` (`showcaseLanguage: "en"`) whose manifest names it "Zaakbehandelaar" in `nl`
+- **WHEN** an admin installs it
+- **THEN** the dashboard MUST have a translation row `en` "Case handler", primary, and a row `nl` "Zaakbehandelaar"
+- **AND** a reader whose Nextcloud language is Dutch MUST see "Zaakbehandelaar", "Mijn zaken", "Nieuwe zaak" and "Agenda openen"
 
 #### Scenario: A role showcase installs as a read-only group dashboard
 - **GIVEN** showcase `case-handler`

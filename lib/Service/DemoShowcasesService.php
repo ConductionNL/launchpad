@@ -158,6 +158,7 @@ class DemoShowcasesService {
 	 * @param LoggerInterface  $logger PSR-3 logger.
 	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param DemoSeedVariants|null $variants Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
@@ -165,6 +166,7 @@ class DemoShowcasesService {
 		private readonly LoggerInterface $logger,
 		private readonly ?CatalogueService $catalogue = null,
 		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?DemoSeedVariants $variants = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->listing = new ShowcaseListing();
@@ -510,6 +512,7 @@ class DemoShowcasesService {
 			}
 
 			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+			$this->writeTranslations(showcaseId: $showcaseId, dashboard: $persisted, lang: $lang);
 			$this->stores->db->commit();
 		} catch (Throwable $e) {
 			$this->stores->db->rollBack();
@@ -543,6 +546,54 @@ class DemoShowcasesService {
 			'alreadyInstalled' => false,
 		];
 	}//end doInstallShowcase()
+
+	/**
+	 * Give the installed dashboard one translation row per language the
+	 * manifest names in `showcaseTranslations`: the showcase's own language
+	 * (`showcaseLanguage`) as the primary row with the dashboard's name, the
+	 * others from the manifest. A reader then sees the title and the
+	 * dashboard list in their language, and the language maps in the widget
+	 * texts fall back to the showcase's own language (REQ-DEMO-013).
+	 *
+	 * @param string    $showcaseId The showcase ID.
+	 * @param Dashboard $dashboard  The persisted dashboard.
+	 * @param string    $lang       The install's source language, used when the manifest names none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
+	 */
+	private function writeTranslations(string $showcaseId, Dashboard $dashboard, string $lang): void {
+		$manifest     = $this->readShowcaseManifest(showcaseId: $showcaseId) ?? [];
+		$translations = $manifest['showcaseTranslations'] ?? null;
+		if ($this->variants === null || is_array($translations) === false || $translations === []) {
+			return;
+		}
+
+		$primary  = (string)($manifest['showcaseLanguage'] ?? $lang);
+		$variants = [
+			$primary => [
+				'name' => (string)$dashboard->getName(),
+				'description' => $dashboard->getDescription(),
+				'isPrimary' => true,
+			],
+		];
+		foreach ($translations as $code => $texts) {
+			$name = $texts['name'] ?? null;
+			if (is_string($code) === false || $code === $primary || is_string($name) === false || $name === '') {
+				continue;
+			}
+
+			$description = null;
+			if (is_string($texts['description'] ?? null) === true) {
+				$description = $texts['description'];
+			}
+
+			$variants[$code] = ['name' => $name, 'description' => $description, 'isPrimary' => false];
+		}
+
+		$this->variants->write(uuid: (string)$dashboard->getUuid(), variants: $variants);
+	}//end writeTranslations()
 
 	/**
 	 * Give an empty app catalogue the demo entries a municipality would

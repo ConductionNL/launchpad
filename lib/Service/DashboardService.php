@@ -3910,8 +3910,7 @@ class DashboardService {
 		if ($seedSet === self::SEED_SET_START) {
 			$seeds = StartPageWidgetSeeds::seeds(
 				l10n: $this->platform->l10nFactory->get(app: Application::APP_ID),
-				brandTiles: $seeds,
-				appIds: StartPageWidgetSeeds::myApps(isEnabled: $this->appEnabledCheck())
+				brandTiles: $seeds
 			);
 		}
 

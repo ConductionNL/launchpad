@@ -53,8 +53,8 @@ class ArrangeStartPageTopTest extends TestCase {
 	/**
 	 * The start page as the title repair left it on an older install: the
 	 * two-wide brand tiles still under "Working together". They join the
-	 * banner row as single cells, the row is three high, the rest moves
-	 * down by one and the empty heading goes.
+	 * banner row two columns each beside a four-column banner, the row is
+	 * three high, the rest moves down by one and the empty heading goes.
 	 *
 	 * @return void
 	 */
@@ -77,11 +77,11 @@ class ArrangeStartPageTopTest extends TestCase {
 		$this->step(page: $page, slug: 'start')->run($output);
 
 		$this->assertSame(expected: [0, 0, 12, 2], actual: $this->grid(placement: $page[0]));
-		$this->assertSame(expected: [0, 2, 7, 3], actual: $this->grid(placement: $page[1]));
+		$this->assertSame(expected: [0, 2, 4, 3], actual: $this->grid(placement: $page[1]));
 		$this->assertSame(expected: [10, 2, 2, 3], actual: $this->grid(placement: $page[2]));
-		$this->assertSame(expected: [7, 2, 1, 3], actual: $this->grid(placement: $page[7]));
-		$this->assertSame(expected: [8, 2, 1, 3], actual: $this->grid(placement: $page[8]));
-		$this->assertSame(expected: [9, 2, 1, 3], actual: $this->grid(placement: $page[6]));
+		$this->assertSame(expected: [4, 2, 2, 3], actual: $this->grid(placement: $page[7]));
+		$this->assertSame(expected: [6, 2, 2, 3], actual: $this->grid(placement: $page[8]));
+		$this->assertSame(expected: [8, 2, 2, 3], actual: $this->grid(placement: $page[6]));
 		$this->assertTrue(condition: $page[7]->getContentArray()['iconOnly']);
 		$this->assertSame(expected: [0, 5, 12, 3], actual: $this->grid(placement: $page[3]));
 		$this->assertSame(expected: [0, 22, 6, 1], actual: $this->grid(placement: $page[4]));
@@ -90,8 +90,8 @@ class ArrangeStartPageTopTest extends TestCase {
 	}//end testTheOlderStartPageGetsOneRow()
 
 	/**
-	 * The previous seed (single-cell tiles beside a two-high banner) grows
-	 * to three rows without moving sideways.
+	 * An older seed (single-cell tiles beside a two-high banner) grows to
+	 * three rows; the tiles become two columns wide beside a narrower banner.
 	 *
 	 * @return void
 	 */
@@ -109,11 +109,45 @@ class ArrangeStartPageTopTest extends TestCase {
 		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
 
 		$this->assertSame(
-			expected: [[0, 2, 7, 3], [7, 2, 1, 3], [8, 2, 1, 3], [9, 2, 1, 3], [10, 2, 2, 3], [0, 5, 12, 3]],
+			expected: [[0, 2, 4, 3], [4, 2, 2, 3], [6, 2, 2, 3], [8, 2, 2, 3], [10, 2, 2, 3], [0, 5, 12, 3]],
 			actual: array_map(fn (WidgetPlacement $p): array => $this->grid(placement: $p), array_slice($page, 1))
 		);
 		$this->assertSame(expected: [], actual: $this->deleted);
 	}//end testThePreviousSeedRowGrows()
+
+	/**
+	 * The previous seed (a three-high row with single-cell tiles beside a
+	 * seven-column banner) gets the two-column tiles beside a four-column
+	 * banner; nothing below the row moves.
+	 *
+	 * @return void
+	 */
+	public function testThePreviousRowGetsWideBrandTiles(): void {
+		$banner = $this->banner(id: 2);
+		$banner->setGridHeight(3);
+		$page = [
+			$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]),
+			$banner,
+			$this->tile(id: 3, title: 'Conduction', grid: [7, 2, 1, 3]),
+			$this->tile(id: 4, title: 'Sendent', grid: [8, 2, 1, 3]),
+			$this->tile(id: 5, title: 'Nextcloud', grid: [9, 2, 1, 3]),
+			$this->placement(id: 6, type: 'weather', grid: [10, 2, 2, 3]),
+			$this->placement(id: 7, type: 'attention', grid: [0, 5, 12, 3]),
+		];
+
+		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(
+			expected: [[0, 2, 4, 3], [4, 2, 2, 3], [6, 2, 2, 3], [8, 2, 2, 3], [10, 2, 2, 3], [0, 5, 12, 3]],
+			actual: array_map(fn (WidgetPlacement $p): array => $this->grid(placement: $p), array_slice($page, 1))
+		);
+		$this->assertArrayNotHasKey(key: 7, array: $this->updated);
+		$this->assertTrue(condition: $page[2]->getContentArray()['iconOnly']);
+
+		$this->updated = [];
+		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->assertSame(expected: [], actual: $this->updated);
+	}//end testThePreviousRowGetsWideBrandTiles()
 
 	/**
 	 * A tile someone moved, a widget on a tile's cell and the heading over a
@@ -136,7 +170,7 @@ class ArrangeStartPageTopTest extends TestCase {
 		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
 
 		$this->assertSame(expected: [7, 2, 1, 2], actual: $this->grid(placement: $page[2]));
-		$this->assertSame(expected: [8, 2, 1, 3], actual: $this->grid(placement: $page[5]));
+		$this->assertSame(expected: [4, 2, 2, 3], actual: $this->grid(placement: $page[5]));
 		$this->assertSame(expected: [2, 11, 2, 3], actual: $this->grid(placement: $page[6]));
 		$this->assertSame(expected: [10, 23, 2, 3], actual: $this->grid(placement: $page[7]));
 		$this->assertSame(expected: [], actual: $this->deleted);

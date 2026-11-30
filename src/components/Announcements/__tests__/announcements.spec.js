@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AnnouncementDialog, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../dialogs/AnnouncementDialog.vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
-import AnnouncementsWidget, { readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
+import AnnouncementsWidget, { publishedDayLabel, readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
 import AnnouncementsWidgetForm from '../../Widgets/Renderers/AnnouncementsWidgetForm.vue'
 import AnnouncementCard, { confirmBeforeLabel } from '../AnnouncementCard.vue'
 import NoticeBanner from '../NoticeBanner.vue'
@@ -196,7 +196,53 @@ describe('AnnouncementsWidgetForm', () => {
 		expect(wrapper.vm.limit).toBe(50)
 		wrapper.vm.setLimit('0')
 		wrapper.vm.set('category', ' Facilitair ')
-		expect(wrapper.emitted('update:content')).toEqual([[{ category: 'Privacy', limit: 1 }], [{ category: 'Facilitair', limit: 1 }]])
+		expect(wrapper.emitted('update:content')).toEqual([[{ category: 'Privacy', limit: 1, display: 'full' }], [{ category: 'Facilitair', limit: 1, display: 'full' }]])
+	})
+
+	it('emits the display, normal or compact (REQ-ANN-010)', () => {
+		const wrapper = mountWith(AnnouncementsWidgetForm, { editingWidget: { content: { display: 'compact' } } })
+		expect(wrapper.vm.display).toBe('compact')
+		wrapper.vm.setDisplay('full')
+		wrapper.vm.setDisplay('poster')
+		expect(wrapper.emitted('update:content').map(([content]) => content.display)).toEqual(['full', 'full'])
+		expect(wrapper.findAll('label').map((label) => label.text())).toEqual(['Normal', 'Compact'])
+	})
+})
+
+describe('AnnouncementsWidget compact display (REQ-ANN-010)', () => {
+	it('lists title and "category · day" rows without filter, read row or Manage', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: true })
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'compact' } })
+		await flushPromises()
+
+		const rows = wrapper.findAll('[data-test="announcement-row"]')
+		expect(rows.map((row) => row.find('.announcements-widget__row-title').text()))
+			.toEqual(['Nieuwe werkplekken op de 3e verdieping', 'Inloopspreekuur privacy'])
+		expect(rows[0].find('.announcements-widget__row-meta').text()).toMatch(/^Facilitair · /)
+		expect(wrapper.find('[data-test="announcements-category"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcements-manage"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcement-confirm-read"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcement-close"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcement-card"]').exists()).toBe(false)
+	})
+
+	it('a row opens the announcement\'s view (REQ-ANN-011)', async () => {
+		announcementsApi.comments.mockResolvedValue([])
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'compact' } })
+		await flushPromises()
+
+		await wrapper.findAll('[data-test="announcement-row"]')[1].trigger('click')
+		await flushPromises()
+		expect(wrapper.findComponent(AnnouncementModal).props('announcement').uuid).toBe('b')
+	})
+
+	it('names the publication day: today, the weekday within a week, else the date', () => {
+		const now = new Date(2026, 10, 30, 10, 0)
+		expect(publishedDayLabel(new Date(2026, 10, 30, 7, 0).toISOString(), now, 'nl-NL')).toBe('today')
+		expect(publishedDayLabel(new Date(2026, 10, 27, 7, 0).toISOString(), now, 'nl-NL')).toBe('vrijdag')
+		expect(publishedDayLabel(new Date(2026, 10, 25, 7, 0).toISOString(), now, 'en-GB')).toBe('Wednesday')
+		expect(publishedDayLabel(new Date(2026, 10, 2, 7, 0).toISOString(), now, 'nl-NL')).toBe('2 november')
+		expect(publishedDayLabel('', now, 'nl-NL')).toBe('')
 	})
 })
 

@@ -640,6 +640,7 @@ registerDashboardWidget('announcements', {
 	defaultContent: {
 		category: '',
 		limit: 10,
+		display: 'full',
 	},
 	displayName: 'Announcements',
 	icon: 'BullhornOutline',

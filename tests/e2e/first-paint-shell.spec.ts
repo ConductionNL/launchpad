@@ -25,6 +25,7 @@ import {
 	clearSeededWidgets,
 	removeSeededDashboard,
 	seedActiveDashboard,
+	setTitleWidget,
 } from './support/dashboardFixture.ts'
 import { adminContext, API } from './support/principals.ts'
 
@@ -138,6 +139,8 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		await clearSeededWidgets(admin, own.id)
 		const described = await admin.put(`${API}/dashboard/${own.id}`, { data: { description: DESCRIPTION } })
 		expect(described.status(), await described.text()).toBeLessThan(300)
+		// The description is the title widget's line in description mode (REQ-TTL-005).
+		await setTitleWidget(admin, own.id, { subline: 'description' })
 		for (const entry of [...SHOWN, ...LEFT_OUT]) {
 			const res = await admin.post(`${API}/dashboard/${own.id}/widgets`, {
 				data: { widgetId: entry.widgetId, gridX: entry.x, gridY: entry.y, gridWidth: entry.w, gridHeight: entry.h },
@@ -159,9 +162,10 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		const page = await context.newPage()
 		await page.goto('/index.php/apps/launchpad/')
 		const shell = page.locator('#launchpad-first-paint')
-		await expect(shell.locator('h1.lp-fp__t')).toHaveText(NAME)
-		await expect(shell.locator('.lp-fp__m')).toContainText(DESCRIPTION)
-		await expect(shell.locator('.lp-fp__f')).toHaveCount(SHOWN.length)
+		// The name and its line are the title widget's frame (REQ-TTL-002), one frame more.
+		await expect(shell.locator('.lp-fp__f--tt h1')).toHaveText(NAME)
+		await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toContainText(DESCRIPTION)
+		await expect(shell.locator('.lp-fp__f')).toHaveCount(SHOWN.length + 1)
 		for (const entry of SHOWN) {
 			await expect(shell.locator(`[data-placement-id="${entry.id}"]`)).toHaveCount(1)
 		}

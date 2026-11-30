@@ -88,6 +88,9 @@ if (!fs.existsSync(L10N_DIR)) {
 	process.exit(2)
 }
 
+// Plural header per loaded .js file; the .json set uses its locale's .js header.
+const pluralHeaders = new Map()
+
 /** Load an OC.L10N.register(...) .js file into its translations object. */
 function loadJs (file) {
 	const code = fs.readFileSync(file, 'utf8')
@@ -101,8 +104,6 @@ function loadJs (file) {
 	return out
 }
 
-// Plural header per loaded .js file; the .json set uses its locale's .js header.
-const pluralHeaders = new Map()
 
 /** Load an l10n .json file into its translations object. */
 function loadJsonSet (file) {

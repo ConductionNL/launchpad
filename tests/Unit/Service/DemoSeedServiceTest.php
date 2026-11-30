@@ -403,7 +403,8 @@ class DemoSeedServiceTest extends TestCase {
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
 		$this->assertCount(expectedCount: 5, haystack: $this->dashboards);
-		$joined = implode(separator: "\n", array: array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements));
+		$contents = array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements);
+		$joined   = implode(separator: "\n", array: $contents);
 		$this->assertStringContainsString(needle: 'teamleider*', haystack: $joined);
 		$this->assertStringContainsString(needle: '"project":"open-standards"', haystack: $joined);
 	}//end testTheFrankendeskSeedTranslatesToDutchInPlace()

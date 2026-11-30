@@ -5,7 +5,7 @@
 
 <template>
 	<div class="live-tile-widget-form">
-		<!-- REQ-LIVETILE-020 (board LpWidgetInstellen): where the value comes
+		<!-- REQ-LIVETILE-020 (board LpConfigureWidget): where the value comes
 		     from as two choice cards. -->
 		<fieldset class="live-tile-widget-form__choices">
 			<legend class="live-tile-widget-form__legend">

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Administrators can stop sharing and limit public links (dashboard-sharing
- * REQ-SHARE-015, board LpBeheerDelen), through the HTTP contract:
+ * REQ-SHARE-015, board LpAdminSharing), through the HTTP contract:
  * `PUT /api/admin/sharing-policy` sets the policy, the share and public-link
  * create routes enforce it, and Pieter's Sharing tab offers what the policy
  * allows (the workspace initial state carries it).

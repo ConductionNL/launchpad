@@ -99,8 +99,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Team Vergunningen'    => ['Apps van het team'],
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 		];
-		// LpVandaag heads its two groups of tiles side by side, each half the width.
-		// LpWerkplek heads them in the first two thirds, beside the clock.
+		// LpToday heads its two groups of tiles side by side, each half the width.
+		// LpWorkspace heads them in the first two thirds, beside the clock.
 		$headingWidths = [
 			'Vandaag'       => ['Mijn apps' => 6, 'Samenwerken' => 6],
 			'Mijn werkplek' => ['Mijn apps' => 4, 'Samenwerken' => 4],
@@ -152,10 +152,10 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testSizedPlacementsDoNotOverlap()
 
 	/**
-	 * The start page is the one page of the working day (board LpVandaag):
+	 * The start page is the one page of the working day (board LpToday):
 	 * the greeting with the counters and the weather, then the work of today,
 	 * then knowledge and the intranet, then the app tiles. It scrolls, so no
-	 * placement asks it to fill the screen, and My workspace follows LpWerkplek.
+	 * placement asks it to fill the screen, and My workspace follows LpWorkspace.
 	 *
 	 * @return void
 	 */
@@ -191,7 +191,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'fillHeight', array: ($widget['content'] ?? []));
 		}
 
-		// Mijn werkplek follows its own board (LpWerkplek), which draws some of
+		// Mijn werkplek follows its own board (LpWorkspace), which draws some of
 		// the same widgets as Vandaag: the cards in the board's reading order.
 		$cards = [];
 		foreach ($boards['werkplek']['widgets'] as $widget) {
@@ -305,7 +305,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testSharedBoardWidgetsHaveNoActionsMenu(): void {
 		foreach (self::seed()['dashboards'] as $dashboard) {
-			if (in_array(needle: $dashboard['board'], haystack: ['LpAfdeling', 'LpManagement'], strict: true) === false) {
+			if (in_array(needle: $dashboard['board'], haystack: ['LpDepartment', 'LpManagement'], strict: true) === false) {
 				continue;
 			}
 
@@ -346,7 +346,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 
 	/**
 	 * The public start page and every kiosk entry are seeded dashboards, and
-	 * Communications may write announcements (LpPubliek, LpKiosk, LpAankondiging).
+	 * Communications may write announcements (LpPublic, LpKiosk, LpAnnouncements).
 	 *
 	 * @return void
 	 */
@@ -391,7 +391,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 
 	/**
 	 * "Nieuwe collega's" and "Verjaardagen" are lists to read, drawn without a
-	 * search box (boards LpVandaag, LpIntranet); "Vind een collega op
+	 * search box (boards LpToday, LpIntranet); "Vind een collega op
 	 * expertise" keeps its search.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards

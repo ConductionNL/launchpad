@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The start page header greets the reader (board LpVandaag, LpStart): the
+ * The start page header greets the reader (board LpToday, LpStart): the
  * header placement of the start page template renders the day-part greeting,
  * the first name, the date and the ISO week number.
  *

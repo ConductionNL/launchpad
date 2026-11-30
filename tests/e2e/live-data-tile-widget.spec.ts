@@ -485,7 +485,7 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 })
 
 // @e2e live-data-tile-widget::refresh-interval-bounds
-// The form draws the refresh as a choice (board LpWidgetInstellen,
+// The form draws the refresh as a choice (board LpConfigureWidget,
 // REQ-LIVETILE-020): every 5, 15, 30 or 60 minutes, so a value below 30 s
 // cannot be entered at all, and an untouched one is saved as 300. The
 // clamp of a stored value below 30 s is the server test that follows.
@@ -578,7 +578,7 @@ test('REQ-LIVETILE-002: with the connector capability, the author picks a source
 	const before = await shownIds()
 	const { dialog, form } = await openTileForm(page)
 
-	// "Where does the value come from?": two choice cards (board LpWidgetInstellen).
+	// "Where does the value come from?": two choice cards (board LpConfigureWidget).
 	const connector = form.getByTestId('live-tile-source-connector')
 	await expect(connector).toBeEnabled()
 	await connector.check()

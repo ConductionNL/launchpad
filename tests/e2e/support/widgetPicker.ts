@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Placing a card from the widget picker, as LpWidgetKiezen draws it
+ * Placing a card from the widget picker, as LpChooseWidget draws it
  * (widget-picker-board-sync, REQ-WDG-040): a click on a card only chooses
  * it (the card shows a check), and the picker's primary "Add widget"
  * button places the chosen card. A Launchpad type then opens the Add

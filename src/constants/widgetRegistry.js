@@ -209,7 +209,7 @@ const EXTRA_TYPES = ['map']
  */
 const FORM_OVERRIDES = {
 	// widget-content-forms-board-sync (REQ-CAL-020, REQ-IMG-020): the content
-	// forms as board LpWidgetInstellen draws them.
+	// forms as board LpConfigureWidget draws them.
 	calendar: CalendarWidgetForm,
 	image: ImageWidgetForm,
 	people: PeopleForm,
@@ -311,7 +311,7 @@ registerDashboardWidget('ai-assistant', {
 	},
 	displayName: 'Assistant',
 	icon: 'RobotOutline',
-	// The chat panel needs a wide screen: board LpMobiel names "Assistent"
+	// The chat panel needs a wide screen: board LpMobile names "Assistent"
 	// among the widgets a phone hides (REQ-MRA-007).
 	mobileReady: false,
 })
@@ -343,7 +343,7 @@ registerDashboardWidget('colleague-activity', {
 	icon: 'AccountMultipleOutline',
 })
 
-// `recent-work`: "Verder waar u was" on LpVandaag, the reader's own recent
+// `recent-work`: "Verder waar u was" on LpToday, the reader's own recent
 // work from the Activity app.
 registerDashboardWidget('recent-work', {
 	renderer: RecentWorkWidget,
@@ -437,7 +437,7 @@ registerDashboardWidget('livetile', {
 	},
 	displayName: 'Live-data tile',
 	icon: 'ChartLine',
-	// The form draws the whole Opmaak part of board LpWidgetInstellen itself
+	// The form draws the whole Opmaak part of board LpConfigureWidget itself
 	// (Title, Colour, Border, Show title; no icon): it is the window's one
 	// Appearance section, so the modal adds none (widget-config-dialog-board).
 	ownsTitle: true,
@@ -499,7 +499,7 @@ registerDashboardWidget('active-filters', {
 	minHeight: 1,
 })
 
-// REQ-WDG-031: "Tussenkop" of boards LpIntranet and LpWerkplek, a heading on
+// REQ-WDG-031: "Tussenkop" of boards LpIntranet and LpWorkspace, a heading on
 // the page ground; the label widget's group heading has no line of
 // explanation, so this is a type of its own.
 registerDashboardWidget('section-heading', {
@@ -520,7 +520,7 @@ registerDashboardWidget('section-heading', {
 })
 
 // dashboard-title-widget REQ-TTL-001: the dashboard's name as the page's h1
-// with one subline, in the grid on the page ground (board LpTitelWidget). It
+// with one subline, in the grid on the page ground (board LpTitleWidget). It
 // stores no title text: the page provides the dashboard.
 registerDashboardWidget('title', {
 	renderer: TitleWidget,
@@ -648,7 +648,7 @@ registerDashboardWidget('announcements', {
 	displayName: 'Announcements',
 	icon: 'BullhornOutline',
 	// The renderer draws sample content under `preview`, so the configure
-	// window shows it in its Preview section (board LpWidgetInstellen).
+	// window shows it in its Preview section (board LpConfigureWidget).
 	preview: true,
 })
 
@@ -729,7 +729,7 @@ function offerableTypes() {
 // The communal CnAddWidgetModal names the chosen type from the SHARED
 // registry (its type select and option list), not from the decorated copy
 // below, so a Dutch reader saw "Live-data tile" in a Dutch dialog (board
-// LpWidgetInstellen). Write the localised name back into the shared entry for
+// LpConfigureWidget). Write the localised name back into the shared entry for
 // every type LaunchPad offers. Assigned directly, not re-registered: it is the
 // same entry with its label translated, not an override worth a warning.
 for (const type of offerableTypes()) {

@@ -114,7 +114,7 @@ describe('WidgetWrapper — edit cog', () => {
 	})
 })
 
-describe('WidgetWrapper — the card link (LpVandaag "Agenda openen")', () => {
+describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 	it('hands content.headerLink to the card, for its footer', () => {
 		const wrapper = mountWrapper({
 			id: 2,

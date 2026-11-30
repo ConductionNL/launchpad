@@ -70,7 +70,7 @@ describe('AnnouncementsTab', () => {
 			{ uuid: 'a', title: 'Onderhoud', seenCount: 3, confirmedCount: 2, audienceCount: 164 },
 			{ uuid: 'b', title: 'Nieuw', seenCount: 0, confirmedCount: 0, audienceCount: null },
 		])
-		// Board LpAankondiging: "151 of 164" once seen, the bare count before.
+		// Board LpAnnouncements: "151 of 164" once seen, the bare count before.
 		expect(ctx.seenOf(ctx.items[0])).toBe('3 of 164')
 		expect(ctx.seenOf(ctx.items[1])).toBe('0')
 		expect(ctx.seenOf({ seenCount: 5 })).toBe('5')
@@ -129,7 +129,7 @@ describe('AnnouncementsTab', () => {
 		expect(api.remove).toHaveBeenCalledWith('b')
 	})
 
-	it('keeps active, scheduled, ended or all announcements under Show, a draft under All only (LpAankondiging)', () => {
+	it('keeps active, scheduled, ended or all announcements under Show, a draft under All only (LpAnnouncements)', () => {
 		const now = new Date('2026-11-27T12:00:00Z')
 		const items = [
 			{ uuid: 'a', status: 'published', publishAt: '2026-11-20T08:00:00Z', expiresAt: '2026-11-30T17:00:00Z' },

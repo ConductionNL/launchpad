@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpMobiel: a card in the brand colour, the phone glyph in a
+	<!-- Board LpMobile: a card in the brand colour, the phone glyph in a
 	     white square beside the title and line, Not now and Install at the
 	     end. The first-paint shell draws the same box (templates/index.php
 	     .lp-fp__ib), so nothing moves when the page takes over. -->
@@ -77,7 +77,7 @@ function browserStorage() {
 
 /**
  * InstallBanner: on a phone, offers to put LaunchPad on the home screen
- * (board LpMobiel). Install opens the browser's prompt, or shows the steps
+ * (board LpMobile). Install opens the browser's prompt, or shows the steps
  * where the browser has none; Not now hides it on this device for 30 days.
  *
  * @spec openspec/changes/archive/2026-11-24-phone-install-banner/specs/platform-baseline/spec.md#requirement-a-phone-offers-to-put-launchpad-on-the-home-screen-req-plb-009
@@ -210,7 +210,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpMobiel. Heights match the shell's .lp-fp__ib box. */
+/* Board LpMobile. Heights match the shell's .lp-fp__ib box. */
 .launchpad-install-banner {
 	display: flex;
 	flex-direction: column;

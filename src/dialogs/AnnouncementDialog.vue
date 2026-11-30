@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<!-- Board LpAankondigingBewerken (REQ-ANN-006): the form in the dialog
+	<!-- Board LpEditAnnouncement (REQ-ANN-006): the form in the dialog
 	     shell over the Announcements tab, the form at the left and "This is
 	     how it looks" at the right. -->
 	<CnDialog
@@ -33,7 +33,7 @@
 						:placeholder="t('launchpad', 'Everyone')"
 						data-test="editor-groups" />
 
-					<!-- REQ-ANN-006 (board LpAankondiging): the kind as two choice cards. -->
+					<!-- REQ-ANN-006 (board LpAnnouncements): the kind as two choice cards. -->
 					<fieldset class="announcement-editor__kinds" data-test="editor-kind">
 						<legend>{{ t('launchpad', 'Kind') }}</legend>
 						<label
@@ -83,7 +83,7 @@
 							{{ t('launchpad', 'Publish on (optional)') }}
 							<input v-model="form.publishAt" type="datetime-local" data-test="editor-publish-at">
 						</label>
-						<!-- REQ-ANN-001 (board LpAankondiging): every announcement has an
+						<!-- REQ-ANN-001 (board LpAnnouncements): every announcement has an
 						     end time, "Show until". -->
 						<label class="announcement-editor__label">
 							{{ t('launchpad', 'Show until') }}
@@ -357,7 +357,7 @@ export function groupChoices(groups, chosen) {
 
 /**
  * AnnouncementDialog: the announcement form in the dialog shell, as board
- * LpAankondigingBewerken draws it (kicker Announcements): the form on the left, "This is how it looks" on the right, a live preview of
+ * LpEditAnnouncement draws it (kicker Announcements): the form on the left, "This is how it looks" on the right, a live preview of
  * the same card or banner readers get that follows every field without
  * saving, with the number of people the targeting reaches and "Preview as"
  * one person (REQ-ANN-004). Its footer holds Cancel and one primary action:
@@ -673,7 +673,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpAankondigingBewerken: 960px wide, form left, preview right. The
+/* Board LpEditAnnouncement: 960px wide, form left, preview right. The
    shell's board look sizes its frame from --cn-dialog-width. */
 .announcement-dialog :deep(.modal-container) {
 	--cn-dialog-width: 960px;

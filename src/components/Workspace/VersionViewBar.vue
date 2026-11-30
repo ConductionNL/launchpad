@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   -
   - VersionViewBar: the bar over a dashboard page that shows an older
-  - version read-only (board LpVersieBekijken), with Back to the current
+  - version read-only (board LpViewVersion), with Back to the current
   - version and Restore this version.
 -->
 <template>

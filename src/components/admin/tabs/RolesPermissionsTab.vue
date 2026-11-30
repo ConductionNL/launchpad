@@ -23,7 +23,7 @@ import RolePermissionsSection from '../RolePermissionsSection.vue'
 
 /**
  * RolesPermissionsTab — Beheer ▸ Roles & Permissions tab, laid out as board
- * LpBeheerRollen: four cards in the drawn order. First "Who may do what" (the
+ * LpAdminRoles: four cards in the drawn order. First "Who may do what" (the
  * ADR-023 action matrix), then "Starting layout per role" (the role-based
  * layout defaults), then "Allowed widgets per group" (the role-feature
  * permissions), and last the groups delegated the announcements setting
@@ -45,7 +45,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpBeheerRollen: white cards, 12 px radius, 20/22 px padding, 20 px apart. */
+/* Board LpAdminRoles: white cards, 12 px radius, 20/22 px padding, 20 px apart. */
 .roles-permissions-tab {
 	display: flex;
 	flex-direction: column;

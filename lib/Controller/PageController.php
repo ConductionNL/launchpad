@@ -796,7 +796,7 @@ class PageController extends Controller {
 			->setPublicStartToken((string)$share->getToken())
 			->apply();
 
-		// Board LpPubliek: the start page carries its own bar (organisation,
+		// Board LpPublic: the start page carries its own bar (organisation,
 		// page name, the way in for staff), so it renders without Nextcloud's
 		// public-page header and footer; under them it showed two headers in a
 		// boxed column.

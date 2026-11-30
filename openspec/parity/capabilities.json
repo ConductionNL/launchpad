@@ -1050,7 +1050,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -1085,7 +1085,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -1122,7 +1122,7 @@
 			"note": "Re-rated 2026-10-07 from code: built, yes, unchanged. The change keyboard-accessible-widget-repositioning still shows its 11 tasks unticked, but every one is delivered: tasks 1-3 (focusable, named grid item; Enter opens the menu) by nextcloud-vue CnDashboardGrid instead of the retired src/components/DashboardGrid.vue the tasks name, tasks 4-9 in launchpad, tasks 10-11 in the Playwright spec. The change is ready to tick and archive. Not checked live in a browser in this round.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -1161,7 +1161,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -1196,7 +1196,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpMobiel"
+				"board": "LpMobile"
 			}
 		},
 		{
@@ -1272,7 +1272,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetInstellen"
+				"board": "LpConfigureWidget"
 			}
 		},
 		{
@@ -1307,7 +1307,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetKiezen"
+				"board": "LpChooseWidget"
 			}
 		},
 		{
@@ -1345,7 +1345,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetKiezen"
+				"board": "LpChooseWidget"
 			}
 		},
 		{
@@ -1380,7 +1380,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -1395,7 +1395,7 @@
 			"dashy": "no",
 			"built": {
 				"state": "specified",
-				"evidence": "Not built: concurrent editing as LpBewerken draws it (decision 406). Built today is the edit lock, where the second editor stays read-only behind a banner naming the holder: src/views/Views.vue:277 (EditLockBanner), src/composables/useDashboardLock.js, src/components/Workspace/EditLockBanner.vue, openspec/specs/dashboard-locking REQ-LOCK-001 and REQ-LOCKUI-001.",
+				"evidence": "Not built: concurrent editing as LpEdit draws it (decision 406). Built today is the edit lock, where the second editor stays read-only behind a banner naming the holder: src/views/Views.vue:277 (EditLockBanner), src/composables/useDashboardLock.js, src/components/Workspace/EditLockBanner.vue, openspec/specs/dashboard-locking REQ-LOCK-001 and REQ-LOCKUI-001.",
 				"owner": "ConductionNL/launchpad",
 				"change": "openspec/changes/building-edit-a-dashboard-together",
 				"requirement": [
@@ -1419,9 +1419,9 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			},
-			"note": "Board canon (decision 406): the row is concurrent editing as drawn on LpBewerken. The edit lock stays the built behaviour until the plan lands."
+			"note": "Board canon (decision 406): the row is concurrent editing as drawn on LpEdit. The edit lock stays the built behaviour until the plan lands."
 		},
 		{
 			"id": "build-personal-hide",
@@ -1497,7 +1497,7 @@
 			"note": "Import takes a ZIP of the JSON export. That moves a dashboard between servers; it is not a hand-authored configuration workflow.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -1532,7 +1532,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpVersies"
+				"board": "LpVersions"
 			}
 		},
 		{
@@ -1570,7 +1570,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -1610,8 +1610,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
-					"LpDashboardInstellingen"
+					"LpWorkspace",
+					"LpDashboardSettings"
 				]
 			}
 		},
@@ -1653,7 +1653,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDashboardInstellingen"
+				"board": "LpDashboardSettings"
 			}
 		},
 		{
@@ -1688,7 +1688,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -1726,7 +1726,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -1761,7 +1761,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -1800,8 +1800,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
-					"LpDashboardInstellingen"
+					"LpWorkspace",
+					"LpDashboardSettings"
 				]
 			}
 		},
@@ -1837,7 +1837,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpEersteKeer"
+				"board": "LpFirstTime"
 			}
 		},
 		{
@@ -1910,7 +1910,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDashboardInstellingen"
+				"board": "LpDashboardSettings"
 			}
 		},
 		{
@@ -1935,7 +1935,7 @@
 			"feature": "dashboard-switcher",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpEersteKeer"
+				"board": "LpFirstTime"
 			}
 		},
 		{
@@ -1971,8 +1971,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpVandaag",
-					"LpBeheerAlgemeen"
+					"LpToday",
+					"LpAdminGeneral"
 				]
 			}
 		},
@@ -2013,8 +2013,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
-					"LpTegelBewerken"
+					"LpWorkspace",
+					"LpEditTile"
 				]
 			}
 		},
@@ -2054,8 +2054,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
-					"LpTegelBewerken"
+					"LpWorkspace",
+					"LpEditTile"
 				]
 			}
 		},
@@ -2091,7 +2091,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2126,7 +2126,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2164,7 +2164,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2199,7 +2199,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAnalyse"
+				"board": "LpAdminAnalytics"
 			}
 		},
 		{
@@ -2235,7 +2235,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/launcher-tile-sorting (openspec pass). Built since and archived 2026-11-17; the search above is from before that.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2270,7 +2270,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-launch-types (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -2305,7 +2305,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-launch-types (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -2340,7 +2340,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-launch-types (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -2378,7 +2378,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-app-catalogue (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelToevoegen"
+				"board": "LpAddTile"
 			}
 		},
 		{
@@ -2413,7 +2413,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-discover-server-services (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelToevoegen"
+				"board": "LpAddTile"
 			}
 		},
 		{
@@ -2453,7 +2453,7 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
+					"LpWorkspace",
 					"LpBeheerNavigatie"
 				]
 			}
@@ -2530,7 +2530,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpIntranet",
-					"LpWidgetInstellen"
+					"LpConfigureWidget"
 				]
 			}
 		},
@@ -2671,7 +2671,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2706,7 +2706,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2745,9 +2745,9 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpVandaag",
-					"LpWerkplek",
-					"LpWidgetInstellen"
+					"LpToday",
+					"LpWorkspace",
+					"LpConfigureWidget"
 				]
 			}
 		},
@@ -2786,7 +2786,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2941,7 +2941,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -2981,7 +2981,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpManagement",
-					"LpWidgetInstellen"
+					"LpConfigureWidget"
 				]
 			}
 		},
@@ -3133,7 +3133,7 @@
 			"origin": "roadmap",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDashboardInstellingen"
+				"board": "LpDashboardSettings"
 			}
 		},
 		{
@@ -3206,7 +3206,7 @@
 			"note": "A live tile reads one value from a URL. There is no connector, authentication handling or data mapping as the competitor describes. Corrected 2026-09-27 (openspec pass): a connector mode exists; it calls Integriq's DashboardDatasourceService::resolve(), which applies the source's stored authentication (lib/Service/LiveTileService.php:380). What is missing is mapping more than one field and choosing how to show it. Specified 2026-09-27 in openspec/changes/archive/2026-11-19-integrations-live-tile-lists (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetInstellen"
+				"board": "LpConfigureWidget"
 			}
 		},
 		{
@@ -3301,7 +3301,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -3340,7 +3340,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpVandaag"
+				"board": "LpToday"
 			}
 		},
 		{
@@ -3375,7 +3375,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/integrations-office-tiles (openspec pass). Built and archived 2026-11-21; e2e office-tiles.spec.ts 2 of 2 against onlyoffice (#1451).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelToevoegen"
+				"board": "LpAddTile"
 			}
 		},
 		{
@@ -3482,7 +3482,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpZichtbaarheid"
+				"board": "LpVisibility"
 			}
 		},
 		{
@@ -3517,7 +3517,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpZichtbaarheid"
+				"board": "LpVisibility"
 			}
 		},
 		{
@@ -3552,7 +3552,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpZichtbaarheid"
+				"board": "LpVisibility"
 			}
 		},
 		{
@@ -3587,7 +3587,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpZichtbaarheid"
+				"board": "LpVisibility"
 			}
 		},
 		{
@@ -3622,7 +3622,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpZichtbaarheid"
+				"board": "LpVisibility"
 			}
 		},
 		{
@@ -3658,7 +3658,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAnalyse"
+				"board": "LpAdminAnalytics"
 			}
 		},
 		{
@@ -3697,8 +3697,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpBeheerRollen",
-					"LpWidgetKiezen"
+					"LpAdminRoles",
+					"LpChooseWidget"
 				]
 			}
 		},
@@ -3734,7 +3734,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerRollen"
+				"board": "LpAdminRoles"
 			}
 		},
 		{
@@ -3868,7 +3868,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerDelen"
+				"board": "LpAdminSharing"
 			}
 		},
 		{
@@ -3903,7 +3903,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerRollen"
+				"board": "LpAdminRoles"
 			}
 		},
 		{
@@ -3941,7 +3941,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerSjablonen"
+				"board": "LpAdminTemplates"
 			}
 		},
 		{
@@ -3981,7 +3981,7 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpDelen",
+					"LpShare",
 					"LpIntranet"
 				]
 			}
@@ -4024,7 +4024,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerSjablonen"
+				"board": "LpAdminTemplates"
 			}
 		},
 		{
@@ -4059,7 +4059,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -4100,7 +4100,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpInstellen"
+				"board": "LpSetup"
 			}
 		},
 		{
@@ -4139,7 +4139,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpInstellen"
+				"board": "LpSetup"
 			}
 		},
 		{
@@ -4173,7 +4173,7 @@
 			"origin": "roadmap",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerSjablonen"
+				"board": "LpAdminTemplates"
 			}
 		},
 		{
@@ -4209,7 +4209,7 @@
 			"note": "Roles are assigned in the setup wizard; this reading found no other screen that lists or edits them.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerRollen"
+				"board": "LpAdminRoles"
 			}
 		},
 		{
@@ -4248,7 +4248,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -4286,7 +4286,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -4349,7 +4349,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -4391,7 +4391,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpStore",
-					"LpBeheerDelen"
+					"LpAdminSharing"
 				]
 			}
 		},
@@ -4430,7 +4430,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAlgemeen"
+				"board": "LpAdminGeneral"
 			}
 		},
 		{
@@ -4465,7 +4465,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAlgemeen"
+				"board": "LpAdminGeneral"
 			}
 		},
 		{
@@ -4503,7 +4503,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDelen"
+				"board": "LpShare"
 			}
 		},
 		{
@@ -4542,8 +4542,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpDelen",
-					"LpPubliek"
+					"LpShare",
+					"LpPublic"
 				]
 			}
 		},
@@ -4583,7 +4583,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDelen"
+				"board": "LpShare"
 			}
 		},
 		{
@@ -4653,7 +4653,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -4730,7 +4730,7 @@
 			"note": "Decided no 2026-09-28 (build-all decision pass): No competitor rated yes; no tender, feature request or roadmap row. Outside the core area (sharing). Reversible: reopen the row if demand appears. The code stays in the tree and has a screen since: the Publish, Unpublish and Schedule items in the dashboard menu (src/dialogs/ScheduleDashboardDialog.vue).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDelen"
+				"board": "LpShare"
 			}
 		},
 		{
@@ -4767,7 +4767,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerDelen"
+				"board": "LpAdminSharing"
 			}
 		},
 		{
@@ -4802,7 +4802,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -4839,7 +4839,7 @@
 			"origin": "roadmap",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDelen"
+				"board": "LpShare"
 			}
 		},
 		{
@@ -4905,7 +4905,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpIntranet",
-					"LpAankondiging"
+					"LpAnnouncements"
 				]
 			}
 		},
@@ -4944,7 +4944,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpLeesbevestigingen"
+				"board": "LpReadReceipts"
 			}
 		},
 		{
@@ -5022,7 +5022,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpIntranet",
-					"LpAankondiging"
+					"LpAnnouncements"
 				]
 			}
 		},
@@ -5151,7 +5151,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/engagement-activity-digest (openspec pass). Built since and archived 2026-11-17.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpPersoonlijk"
+				"board": "LpPersonal"
 			}
 		},
 		{
@@ -5220,7 +5220,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpIntranet",
-					"LpAankondiging"
+					"LpAnnouncements"
 				]
 			}
 		},
@@ -5256,8 +5256,8 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek",
-				"reason": "Nextcloud core search: the dashboard result shows in Nextcloud's own search bar, which no LaunchPad board draws; LpWerkplek shows LaunchPad's tile quick search"
+				"board": "LpWorkspace",
+				"reason": "Nextcloud core search: the dashboard result shows in Nextcloud's own search bar, which no LaunchPad board draws; LpWorkspace shows LaunchPad's tile quick search"
 			}
 		},
 		{
@@ -5326,7 +5326,7 @@
 			"origin": "competitor",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -5362,7 +5362,7 @@
 			"note": "Specified in openspec/changes/mcp-tool-surface (named 2026-09-27, openspec pass): the scenario \"Add the calendar widget to my dashboard\" resolves a plain request to launchpad.addWidget through hermiq. The features overlay entry (openspec/features.overlay.json:231) had pointed at the assistant widget spec, which places nothing.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetKiezen"
+				"board": "LpChooseWidget"
 			}
 		},
 		{
@@ -5495,7 +5495,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAnalyse"
+				"board": "LpAdminAnalytics"
 			}
 		},
 		{
@@ -5537,8 +5537,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpPersoonlijk",
-					"LpBeheerAnalyse"
+					"LpPersonal",
+					"LpAdminAnalytics"
 				]
 			}
 		},
@@ -5577,7 +5577,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -5612,7 +5612,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -5716,7 +5716,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerOnderhoud"
+				"board": "LpAdminMaintenance"
 			}
 		},
 		{
@@ -5790,7 +5790,7 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"LpWerkplek",
+					"LpWorkspace",
 					"LpBeheerNavigatie"
 				]
 			}
@@ -5840,7 +5840,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAlgemeen"
+				"board": "LpAdminGeneral"
 			}
 		},
 		{
@@ -5875,7 +5875,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -6042,7 +6042,7 @@
 			"note": "Specified 2026-09-27 in openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBeheerAlgemeen"
+				"board": "LpAdminGeneral"
 			}
 		},
 		{
@@ -6209,7 +6209,7 @@
 			"note": "A placed widget stays clickable in the picker (WidgetPickerModal.vue:36, :165 isPlaced only styles it) and the placement table has no unique index on dashboard and widget (PlacementTableBuilder.php:239-248).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpBewerken"
+				"board": "LpEdit"
 			}
 		},
 		{
@@ -6309,7 +6309,7 @@
 			"note": "The target is fixed by link type: web-address tiles always open in a new tab and app tiles in the same tab (TileWidget.vue:41). Nobody can choose it per tile, per dashboard or per user. Also mined from https://github.com/homarr-labs/homarr/issues/3778. Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -6348,7 +6348,7 @@
 				"canvas": "design-system",
 				"board": [
 					"LpManagement",
-					"LpWidgetInstellen"
+					"LpConfigureWidget"
 				]
 			}
 		},
@@ -6428,7 +6428,7 @@
 			"note": "The manifest declares a first-visit walkthrough (manifest.json:471-500, trigger first-visit, per-user completion key) that the shared shell renders: nextcloud-vue CnAppRoot.vue:464 mounts CnWalkthrough from manifest.walkthrough (nextcloud-vue development d239cf54), and App.vue:16 mounts CnAppRoot.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpEersteKeer"
+				"board": "LpFirstTime"
 			}
 		},
 		{
@@ -6465,7 +6465,7 @@
 			"note": "The web app manifest is Nextcloud's: nextcloud/server v35.0.1 apps/theming/lib/Controller/ThemingController.php:459-510 serves a per-app manifest with start_url and display standalone (route /apps/theming/manifest/{app}). LaunchPad adds nothing of its own; the cited LaunchPad line is its use of the theme variables the installed app inherits.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpMobiel"
+				"board": "LpMobile"
 			}
 		},
 		{
@@ -6611,7 +6611,7 @@
 			"note": "Searched src and lib for bookmark import, netscape and html import: no importer for browser bookmark files; tiles are made one at a time or arrive through dashboard import (row r-export). Specified 2026-09-27 in openspec/changes/launcher-bookmark-import (openspec pass). Built since and archived 2026-11-17; the search above is from before that.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelToevoegen"
+				"board": "LpAddTile"
 			}
 		},
 		{
@@ -6654,7 +6654,7 @@
 			"note": "A text widget on your own dashboard can hold notes (widget-types.json:37, rendered by nextcloud-vue), but it is edited in dashboard edit mode, not a quick notepad you type into in place. Specified in ConductionNL/nextcloud-vue openspec/changes/dashboard-notepad-widget (nextcloud-vue lane, OpenSpec pass 2026-09-27).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -6691,7 +6691,7 @@
 			"note": "A tile holds one address (TileWidget.vue:41 and :158 split only Nextcloud-internal paths from external URLs); searched src and lib for internal, external and network-aware URLs: nothing picks an address by the network you are on. Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-internal-address (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -6732,7 +6732,7 @@
 			"note": "Each dashboard carries its own grid_columns (DashboardTableBuilder.php:173) and has per-language content variants in the backend (lib/Db/DashboardTranslation.php:6, no page reaches them, row dash-languages), but there is no theme, colour or background per dashboard (dashboard columns at DashboardTableBuilder.php:75-255). Specified 2026-09-27 in openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpDashboardInstellingen"
+				"board": "LpDashboardSettings"
 			}
 		},
 		{
@@ -6769,7 +6769,7 @@
 			"note": "An embed widget shows another site inside the dashboard (IframeWidget.vue:38, host allow-list, row w-embed), but a tile cannot open its app in a side panel next to the tiles; tiles navigate away or open a new tab (TileWidget.vue:41). Specified 2026-09-27 in openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -6806,7 +6806,7 @@
 			"note": "The search widget filters tiles and falls back to one configured web search per widget (SearchWidget.vue:178 onSearchFallback, SearchWidgetForm.vue:41); searched for prefix, bang and engine routing: none. Specified 2026-09-27 in openspec/changes/search-ai-prefix-shortcuts (openspec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -6881,7 +6881,7 @@
 			"note": "Tiles sit where they were placed on the grid; searched TileWidget, the links and quick links widgets for sortBy, sortOrder and sortMode: none. Only the people widget has a sort (PeopleWidget.vue:120). Specified 2026-09-27 in openspec/changes/launcher-tile-sorting (openspec pass). Built since and archived 2026-11-17; the search above is from before that.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpTegelBewerken"
+				"board": "LpEditTile"
 			}
 		},
 		{
@@ -7016,7 +7016,7 @@
 			"note": "LaunchPad reads outside news feeds (row w-news) and has no news authoring (row e-announcements is no), so there is nothing to preview before publishing. Specified 2026-09-27 in openspec/changes/engagement-announcements (openspec pass). Built since and archived 2026-11-17.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpAankondiging"
+				"board": "LpAnnouncements"
 			}
 		},
 		{
@@ -7145,7 +7145,7 @@
 			"note": "LaunchPad has no work queue of its own; it can show a case app's Nextcloud widget. dossiq registers 'My tasks' and 'Cases overview' widgets (ConductionNL/dossiq development 00869dd7 lib/AppInfo/Registrar/AppHostRegistrar.php:126-132, lib/Dashboard/MyTasksWidget.php:42 a legacy IWidget) and LaunchPad's bridge catches OCA.Dashboard.register for such widgets (widgetBridge.js:29-62). Whether they render end to end is pending q-sibling-widgets. Also mined from https://www.tenderned.nl/aankondigingen/overzicht/237144, https://www.tenderned.nl/aankondigingen/overzicht/416075. Tender text: Noorderzijlvest 2023: 'Startscherm/medewerkersportaal met doorklik naar werkvoorraad'; Nationale ombudsman 2021: 'persoonlijk dashboard ... Overzicht lopende (eigen) zaken'; Súdwest-Fryslân 2026: dashboard with 'alle openstaande signaleringen, actiepunten, issues' at a glance, set up by the user with widgets. Specified 2026-09-27 (openspec pass, coordinator) in ConductionNL/dossiq openspec/changes/widgets-my-open-cases-on-the-start-page.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpVandaag"
+				"board": "LpToday"
 			}
 		},
 		{
@@ -7171,7 +7171,7 @@
 			"feature": "nc-dashboard-widget-proxy",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpVandaag"
+				"board": "LpToday"
 			}
 		},
 		{
@@ -7224,7 +7224,7 @@
 			"feature": "tiles",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWerkplek"
+				"board": "LpWorkspace"
 			}
 		},
 		{
@@ -7261,7 +7261,7 @@
 			"note": "A dashboard can be published read-only on a public link (routes.php:189-212, PublicShareController.php:248 #[PublicPage]), but signed-out visitors at the Nextcloud address still get the login page; nothing makes a public dashboard the start page for them. Tender text: VVSG Blink 2025: 'Er is een publieke startpagina die kan aangepast worden en die verschilt van de inlogpagina'. Specified 2026-09-27 in openspec/changes/sharing-public-start-page (openspec pass). Built 2026-11-14: the administrator picks a public link without a password on the Sharing tab (src/components/admin/PublicStartPageSettings.vue), the login page sends signed-out visitors to /start, and deep links keep their login form.",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpPubliek"
+				"board": "LpPublic"
 			}
 		},
 		{
@@ -7340,7 +7340,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpPubliek"
+				"board": "LpPublic"
 			}
 		},
 		{
@@ -7381,7 +7381,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetInstellen"
+				"board": "LpConfigureWidget"
 			}
 		},
 		{
@@ -7422,7 +7422,7 @@
 			"origin": "own-code",
 			"screen": {
 				"canvas": "design-system",
-				"board": "LpWidgetInstellen"
+				"board": "LpConfigureWidget"
 			}
 		}
 	],
@@ -7437,8 +7437,8 @@
 		},
 		"calendar-widget": {
 			"board": [
-				"LpVandaag",
-				"LpWerkplek"
+				"LpToday",
+				"LpWorkspace"
 			]
 		},
 		"cli-commands": {
@@ -7447,17 +7447,17 @@
 		},
 		"clock-weather-widgets": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"conditional-visibility-editor": {
 			"board": [
-				"LpZichtbaarheid"
+				"LpVisibility"
 			]
 		},
 		"confluence-html-import": {
 			"board": [
-				"LpBeheerOnderhoud"
+				"LpAdminMaintenance"
 			]
 		},
 		"container-widget": {
@@ -7468,12 +7468,12 @@
 		"dashboard-acknowledgements": {
 			"board": [
 				"LpIntranet",
-				"LpLeesbevestigingen"
+				"LpReadReceipts"
 			]
 		},
 		"dashboard-bulk-operations": {
 			"board": [
-				"LpBeheerOnderhoud"
+				"LpAdminMaintenance"
 			]
 		},
 		"dashboard-cascade-events": {
@@ -7482,8 +7482,8 @@
 		},
 		"dashboard-icons": {
 			"board": [
-				"LpDashboardInstellingen",
-				"LpWerkplek"
+				"LpDashboardSettings",
+				"LpWorkspace"
 			]
 		},
 		"dashboard-kiosk-mode": {
@@ -7498,23 +7498,23 @@
 		},
 		"dashboard-locking": {
 			"board": [
-				"LpBewerken"
+				"LpEdit"
 			]
 		},
 		"dashboard-metadata-fields": {
 			"board": [
-				"LpDashboardInstellingen"
+				"LpDashboardSettings"
 			]
 		},
 		"dashboard-public-share": {
 			"board": [
-				"LpDelen",
-				"LpPubliek"
+				"LpShare",
+				"LpPublic"
 			]
 		},
 		"dashboard-quota-limits": {
 			"board": [
-				"LpBeheerAlgemeen"
+				"LpAdminGeneral"
 			]
 		},
 		"dashboard-reactions": {
@@ -7529,22 +7529,22 @@
 		},
 		"dashboard-switcher": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"dashboard-versioning": {
 			"board": [
-				"LpVersies"
+				"LpVersions"
 			]
 		},
 		"dashboard-view-analytics": {
 			"board": [
-				"LpBeheerAnalyse"
+				"LpAdminAnalytics"
 			]
 		},
 		"demo-data-showcases": {
 			"board": [
-				"LpInstellen"
+				"LpSetup"
 			]
 		},
 		"divider-widget": {
@@ -7554,22 +7554,22 @@
 		},
 		"effective-default-marker": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"files-widget": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"first-time-setup": {
 			"board": [
-				"LpInstellen"
+				"LpSetup"
 			]
 		},
 		"footer-customization": {
 			"board": [
-				"LpWerkplek",
+				"LpWorkspace",
 				"LpBeheerNavigatie"
 			]
 		},
@@ -7611,7 +7611,7 @@
 		},
 		"launchpad-ai-dashboard-assistant": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"launchpad-compliance-audit-panel": {
@@ -7626,17 +7626,17 @@
 		},
 		"launchpad-file-access-widget": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"launchpad-meeting-calendar-actions": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"launchpad-mobile-remote-access": {
 			"board": [
-				"LpMobiel"
+				"LpMobile"
 			]
 		},
 		"launchpad-spend-analytics-widget": {
@@ -7646,8 +7646,8 @@
 		},
 		"legacy-widget-bridge": {
 			"board": [
-				"LpWidgetKiezen",
-				"LpBeheerOnderhoud"
+				"LpChooseWidget",
+				"LpAdminMaintenance"
 			]
 		},
 		"license-header-consistency": {
@@ -7656,18 +7656,18 @@
 		},
 		"link-button-widget": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"links-widget": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"live-data-tile-widget": {
 			"board": [
 				"LpManagement",
-				"LpWidgetInstellen"
+				"LpConfigureWidget"
 			]
 		},
 		"menu-widget": {
@@ -7682,12 +7682,12 @@
 		},
 		"nc-dashboard-widget-proxy": {
 			"board": [
-				"LpWidgetKiezen"
+				"LpChooseWidget"
 			]
 		},
 		"nc-unified-search-integration": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"news-widget": {
@@ -7697,12 +7697,12 @@
 		},
 		"orphaned-data-cleanup": {
 			"board": [
-				"LpBeheerOnderhoud"
+				"LpAdminMaintenance"
 			]
 		},
 		"quicklinks-widget": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"resource-uploads": {
@@ -7711,13 +7711,13 @@
 		},
 		"service-health-ping": {
 			"board": [
-				"LpWerkplek",
-				"LpTegelBewerken"
+				"LpWorkspace",
+				"LpEditTile"
 			]
 		},
 		"setup-wizard": {
 			"board": [
-				"LpInstellen"
+				"LpSetup"
 			]
 		},
 		"text-display-widget": {
@@ -7727,7 +7727,7 @@
 		},
 		"tile-quick-search": {
 			"board": [
-				"LpWerkplek"
+				"LpWorkspace"
 			]
 		},
 		"video-widget": {
@@ -7737,27 +7737,27 @@
 		},
 		"attention-feed": {
 			"board": [
-				"LpVandaag"
+				"LpToday"
 			]
 		},
 		"mijn-werkdag-v3": {
 			"board": [
-				"LpVandaag"
+				"LpToday"
 			]
 		},
 		"cross-app-attention-feed": {
 			"board": [
-				"LpVandaag"
+				"LpToday"
 			]
 		},
 		"mijn-werkdag-template": {
 			"board": [
-				"LpVandaag"
+				"LpToday"
 			]
 		},
 		"start-page-without-navigation-panel": {
 			"board": [
-				"LpVandaag"
+				"LpToday"
 			]
 		}
 	}

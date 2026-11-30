@@ -3,7 +3,7 @@
 /**
  * FirstPaintFill
  *
- * A dashboard that fills the height below the top bar (LpVandaag) in the
+ * A dashboard that fills the height below the top bar (LpToday) in the
  * first-paint shell (first-paint-skeleton D3): whether the shown placements
  * ask for it, and the row tracks nextcloud-vue's CnDashboardGrid draws for
  * it in view mode (`fillRowTracks`): `auto` for a row whose frames all fit

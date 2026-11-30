@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * "Who sees this widget?" as board LpZichtbaarheid draws it
+ * "Who sees this widget?" as board LpVisibility draws it
  * (visibility-dialog-board-sync, REQ-CVUI-006 and REQ-CVUI-007): the dialog
  * opens from the widget's three-dot menu in edit mode, is titled with the
  * widget and the dashboard, offers "If all rules match" / "If one rule

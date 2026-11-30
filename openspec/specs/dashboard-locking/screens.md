@@ -1,3 +1,3 @@
 # Screens
 
-- LpBewerken https://identity.conduction.nl/screens/board?id=launchpad/LpBewerken
+- LpEdit https://identity.conduction.nl/screens/board?id=launchpad/LpEdit

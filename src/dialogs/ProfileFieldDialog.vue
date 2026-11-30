@@ -5,7 +5,7 @@
 
 <template>
 	<!-- REQ-ADM-037 / design D5: Edit on a profile field opens the form of
-	     board LpBeheerProfielvelden in the dialog shell, with the row's
+	     board LpAdminProfileFields in the dialog shell, with the row's
 	     values: kicker, title at the left, close in line, Cancel and Save. -->
 	<CnDialog
 		:name="t('launchpad', 'Edit profile field')"

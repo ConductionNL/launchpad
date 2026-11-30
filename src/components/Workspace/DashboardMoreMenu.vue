@@ -2,7 +2,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   - SPDX-License-Identifier: EUPL-1.2
   -
-  - DashboardMoreMenu: the dashboard view's More menu (board LpMeer), the
+  - DashboardMoreMenu: the dashboard view's More menu (board LpMore), the
   - only control in the page header. The same menu as on every other page
   - (StartPageMenu), plus the This dashboard group for the open dashboard.
   - Each action keeps the permission rule it had.

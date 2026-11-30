@@ -5,7 +5,7 @@
 
 <template>
 	<!-- REQ-ADM-037 / design D5: Edit on a detail field opens the form of
-	     board LpBeheerDetailvelden in the dialog shell with the row's values.
+	     board LpAdminDetailFields in the dialog shell with the row's values.
 	     Key and type stay as created (REQ-MDFL-002); label, options and
 	     Required change. -->
 	<CnDialog

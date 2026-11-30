@@ -69,7 +69,7 @@ import { logger } from '../../../utils/logger.js'
 const SEARCH_DELAY_MS = 300
 
 /**
- * WikiPagesWidget: the `wiki-pages` widget (board LpWerkplek "Wiki"). A
+ * WikiPagesWidget: the `wiki-pages` widget (board LpWorkspace "Wiki"). A
  * search field over the wiki, the person's favourite pages and the most
  * recent pages, each a link into the wiki. The pages come from
  * OpenRegister's XWiki integration, so the wiki's address and credentials

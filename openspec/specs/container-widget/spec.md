@@ -214,7 +214,7 @@ pinned, then the others, without the excluded apps and without Launchpad. With `
 only that many apps after the pinned ones, the viewer's most used first. With `showFilter` it SHALL draw a search field
 above the tiles that narrows them by name as the viewer types. Tiles placed in the well by hand SHALL follow the dynamic
 ones. The list SHALL come from the page's boot data, so it SHALL NOT add a request. The well's settings SHALL offer these
-four under "Apps from the app menu" (board LpWellInstellen, design-system#1214).
+four under "Apps from the app menu" (board LpConfigureWell, design-system#1214).
 
 #### Scenario: Each viewer sees their own apps
 

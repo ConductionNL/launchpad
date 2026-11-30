@@ -4,7 +4,7 @@
  *
  * The size a card from Add widget takes on the grid, and the Add at… menu
  * of a card (drag-widget-onto-grid, REQ-WDG-051, REQ-WDG-052; board
- * LpWidgetSlepen): the four choices with their computed spots in the labels,
+ * LpDragWidget): the four choices with their computed spots in the labels,
  * so a screen reader reads where each one goes.
  *
  * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-add-at-places-a-widget-without-a-mouse-req-wdg-052

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * personal-settings REQ-PSET-001..003 (board LpPersoonlijk): Pieter opens
+ * personal-settings REQ-PSET-001..003 (board LpPersonal): Pieter opens
  * Persoonlijke instellingen from Meer, sets the summary email to Daily, and
  * shows a widget he hid on a shared dashboard again from the dialog.
  *

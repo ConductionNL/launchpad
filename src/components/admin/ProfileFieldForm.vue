@@ -144,7 +144,7 @@ export function keyFromLabel(label) {
 
 /**
  * ProfileFieldForm — the controls of one profile field, as boards
- * LpBeheerProfielvelden ("New profile field") and the edit dialog draw them.
+ * LpAdminProfileFields ("New profile field") and the edit dialog draw them.
  * The parent owns the field; every change is emitted as a new object.
  *
  * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/admin-settings/spec.md#requirement-every-admin-tab-is-drawn-in-one-pattern-req-adm-037

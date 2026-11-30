@@ -4,7 +4,7 @@
 -->
 
 <!--
-	MoreMenuFooter: the foot of the More menu, under both columns (board LpMeer,
+	MoreMenuFooter: the foot of the More menu, under both columns (board LpMore,
 	REQ-SHELL-017): "Powered by" with the sendent and Conduction logos, each a
 	link that opens in a new tab with `rel="noopener noreferrer"`.
 -->
@@ -95,7 +95,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpMeer: "Powered by" in plain 12px muted text, the two logos 15
+/* Board LpMore: "Powered by" in plain 12px muted text, the two logos 15
    and 13px high with a thin rule between them. Each logo keeps at least
    its own height free around it (sendent's press kit: clear space equal to
    the height of the S). */

@@ -82,7 +82,7 @@ if (is_array($fp) === false) {
 		$gridStyle .= '--c'.$band.':'.$count.';--r'.$band.':'.$rows[$band].';';
 	}
 
-	// A dashboard that fills the height (LpVandaag): its rows share the
+	// A dashboard that fills the height (LpToday): its rows share the
 	// height below the header, as CnDashboardGrid's fillRowTracks.
 	$fill      = ($fp['fill'] ?? false) === true && ($fp['tracks'] ?? []) !== [];
 	$gridClass = 'lp-fp__g';
@@ -250,7 +250,7 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 			<script nonce="<?php p((string) ($vars['cspNonce'] ?? '')); ?>"><?php print_unescaped(FirstPaintPage::INSTALL_OFFER_SCRIPT); ?></script>
 		<?php endif; ?>
 		<?php
-		// REQ-FPS-008, board LpLadenMislukt: when the scripts have not taken over
+		// REQ-FPS-008, board LpLoadingFailed: when the scripts have not taken over
 		// after 15 s, one full-width notice under the title moves the widgets down.
 		?>
 		<div class="lp-fp__x" role="alert">

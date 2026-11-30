@@ -252,7 +252,7 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(mountEditor().find('[data-testid="tile-editor-embedded"]').exists()).toBe(false)
 	})
 
-	// Boards LpTegelToevoegen / LpTegelBewerken: the Appearance panel.
+	// Boards LpAddTile / LpEditTile: the Appearance panel.
 	it('shows the Appearance panel with a preview, and checks an app tile without a colour on the primary colour', async () => {
 		const wrapper = mountEditor()
 		await wrapper.find('[data-testid="tile-mode"] input[value="app"]').setValue(true)

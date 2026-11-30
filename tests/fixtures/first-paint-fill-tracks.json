@@ -2,7 +2,7 @@
 	"description": "Row tracks of a dashboard that fills the height (first-paint-skeleton D3): each case's cells (x, y, w, h, fitRows) and the tracks CnDashboardGrid's fillRowTracks draws for them. Read by tests/Unit/Service/FirstPaintFillTest.php (the server twin) and src/utils/__tests__/firstPaintFill.fixture.spec.js (nextcloud-vue's own function).",
 	"cases": [
 		{
-			"name": "Mijn werkdag (LpVandaag): greeting, attention and counters fit, the lists share the rest",
+			"name": "Mijn werkdag (LpToday): greeting, attention and counters fit, the lists share the rest",
 			"cells": [[0, 0, 12, 3, true], [0, 3, 12, 3, true], [0, 6, 4, 2, true], [4, 6, 4, 2, true], [8, 6, 4, 2, true], [0, 8, 8, 8, false], [8, 8, 4, 4, false], [8, 12, 4, 4, false]],
 			"tracks": ["auto", "auto", "auto", "auto", "auto", "auto", "auto", "auto", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)", "minmax(0,1fr)"]
 		},

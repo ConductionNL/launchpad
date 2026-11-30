@@ -48,7 +48,7 @@ import { n, t } from '@nextcloud/l10n'
 
 /**
  * EditDraftLeaveDialog: asked when edit mode would end with unsaved
- * changes (board LpBewerken). On leaving the dashboard or edit mode another
+ * changes (board LpEdit). On leaving the dashboard or edit mode another
  * way than Save: "Save changes?" with Don't save, Keep editing and Save
  * (REQ-EDIT-003); on Cancel: "Discard changes?" with Discard and Keep
  * editing (REQ-EDIT-004). Closing the dialog keeps editing.

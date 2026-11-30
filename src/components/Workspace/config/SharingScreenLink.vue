@@ -152,7 +152,7 @@ export default {
 		},
 
 		/**
-		 * The line under the link (board LpDelen): read only, how often it
+		 * The line under the link (board LpShare): read only, how often it
 		 * refreshes and when it was made.
 		 *
 		 * @return {string}
@@ -285,7 +285,7 @@ export default {
 <style scoped>
 /* The Sharing tab's field, label, hint and link styles live scoped in
    DashboardConfigModal and do not reach this child, so the section showed
-   as plain body text (board LpDelen draws it like the public link section
+   as plain body text (board LpShare draws it like the public link section
    above it, with the same rule between the sections). */
 .sharing-screen.dashboard-config__field {
 	display: flex;

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The first-run empty state's two buttons (board LpEersteKeer), proved against
+ * The first-run empty state's two buttons (board LpFirstTime), proved against
  * the real create endpoint: "Create my first dashboard (with starter widgets)"
  * stores the six starter widgets, "Start empty" stores none, and a create
  * without a choice keeps the default bundle.

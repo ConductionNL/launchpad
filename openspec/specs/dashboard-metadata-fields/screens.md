@@ -1,3 +1,3 @@
 # Screens
 
-- LpDashboardInstellingen https://identity.conduction.nl/screens/board?id=launchpad/LpDashboardInstellingen
+- LpDashboardSettings https://identity.conduction.nl/screens/board?id=launchpad/LpDashboardSettings

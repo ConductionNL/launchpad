@@ -293,7 +293,7 @@ The GridStack instance MUST be initialised with `columnOpts.breakpoints` contain
 | 1100 px | 8 |
 | 768 px | 4 |
 
-Below the smallest entry the smallest column count (4) MUST apply, so a phone keeps four columns (board LpMobiel: app tiles four to a row).
+Below the smallest entry the smallest column count (4) MUST apply, so a phone keeps four columns (board LpMobile: app tiles four to a row).
 
 `columnOpts.layout` MUST move and scale widgets proportionally when the column count changes between wider grids. On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
 
@@ -441,7 +441,7 @@ The grid MUST stay synchronized with the placements prop when items are added or
 
 ### Requirement: Cell geometry constants (REQ-GRID-012)
 
-The grid MUST be initialised with `cellHeight: 68` (px) and `margin: 8` (px), so a card of `h` rows is `68h - 16` px tall and two cards sit 16 px apart: the 52 px rows and 16 px gap the boards draw (LpVandaag, LpKiosk, the LpDemo boards). These constants MUST live in a single shared module exported from the grid composable, not duplicated in component templates. The first paint, the drop outline and the first-viewport check MUST use the same row. The kiosk screen grid MUST draw 52 px rows with a 16 px gap, and the share and embed grids MUST give every row at least 52 px with a 16 px gap.
+The grid MUST be initialised with `cellHeight: 68` (px) and `margin: 8` (px), so a card of `h` rows is `68h - 16` px tall and two cards sit 16 px apart: the 52 px rows and 16 px gap the boards draw (LpToday, LpKiosk, the LpDemo boards). These constants MUST live in a single shared module exported from the grid composable, not duplicated in component templates. The first paint, the drop outline and the first-viewport check MUST use the same row. The kiosk screen grid MUST draw 52 px rows with a 16 px gap, and the share and embed grids MUST give every row at least 52 px with a 16 px gap.
 
 #### Scenario: Cell height read from constant
 

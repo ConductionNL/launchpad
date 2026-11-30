@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Seen and confirmed (board LpLeesbevestigingen, REQ-ANN-009): the figures,
+ * Seen and confirmed (board LpReadReceipts, REQ-ANN-009): the figures,
  * the five filters, the status of a row, the CSV, and Send reminder once.
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
@@ -72,7 +72,7 @@ describe('receipt helpers', () => {
 })
 
 describe('AnnouncementReceipts', () => {
-	it('shows the figures and filters the list, as LpLeesbevestigingen draws them', async () => {
+	it('shows the figures and filters the list, as LpReadReceipts draws them', async () => {
 		const wrapper = mountWith()
 
 		expect(wrapper.find('[data-testid="receipts-seen"]').text()).toBe('3')

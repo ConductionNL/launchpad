@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Publication tab of the dashboard settings (REQ-SCHEDUI-001, board
- * LpPublicatie): the card Published, the card Draft with what changed since,
+ * LpPublication): the card Published, the card Draft with what changed since,
  * the scheduled state, publishing, taking offline, scheduling and cancelling
  * through the store, and a refusal explained (DashboardService::ERR_*
  * messages). Only the HTTP client, toasts and l10n are mocked.

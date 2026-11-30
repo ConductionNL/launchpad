@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The title widget renders the dashboard's name as the page's h1 and the
- * subline its mode asks for; at one row only the title (board LpTitelWidget).
+ * subline its mode asks for; at one row only the title (board LpTitleWidget).
  *
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
  */

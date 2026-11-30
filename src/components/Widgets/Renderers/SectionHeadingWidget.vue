@@ -20,7 +20,7 @@ import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 /**
  * SectionHeadingWidget: the `section-heading` widget ("Tussenkop", boards
- * LpIntranet and LpWerkplek). A heading over the widgets or app tiles that
+ * LpIntranet and LpWorkspace). A heading over the widgets or app tiles that
  * follow it on the grid: a 20px bold title, one muted line of explanation
  * and a rule below, on the page ground without a card. It spans the grid's
  * full width.
@@ -65,7 +65,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board LpWerkplek: the title over its one line, on the grid's line, the
+/* Board LpWorkspace: the title over its one line, on the grid's line, the
    rule under both; the one-row cell holds them without clipping the line.
    The one-row cell is 52px: 4px under the line and the 1px rule leave 47px,
    so the title (22px) and its line (17px) fit it. With the looser

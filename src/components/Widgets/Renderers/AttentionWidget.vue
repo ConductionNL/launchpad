@@ -49,7 +49,7 @@
 
 		<template v-else>
 			<!-- The columns layout shows at most a handful of items side by side and
-			     draws no filter field (LpVandaag "Vandaag eerst"). -->
+			     draws no filter field (LpToday "Vandaag eerst"). -->
 			<WidgetRowFilter v-if="items.length > 0 && !isColumns" v-model="rowFilter" />
 			<ul
 				v-if="visibleItems.length > 0"
@@ -200,7 +200,7 @@ export default {
 		/** @spec openspec/specs/attention-feed/spec.md#req-att-004 */
 		/**
 		 * Whether the items stand side by side, one row of `columns`
-		 * (`content.layout: "columns"`), as LpVandaag's "Vandaag eerst".
+		 * (`content.layout: "columns"`), as LpToday's "Vandaag eerst".
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-vandaag-eerst-is-one-row
@@ -370,7 +370,7 @@ export default {
 }
 
 /* `layout: "columns"`: the items in one row, each with its title, reason
-   and app on the left and its action on the right (LpVandaag). */
+   and app on the left and its action on the right (LpToday). */
 .attention-widget--columns {
 	padding: 0;
 }

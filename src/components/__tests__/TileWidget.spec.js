@@ -181,7 +181,7 @@ describe('TileWidget', () => {
 		expect(wrapper.find('a').attributes('title')).toBeUndefined()
 	})
 
-	it('shows a drag grip in edit mode only (LpBewerken)', () => {
+	it('shows a drag grip in edit mode only (LpEdit)', () => {
 		expect(mount(TileWidget, { props: { tile: tile() } }).find('[data-testid="tile-drag-grip"]').exists()).toBe(false)
 		expect(mount(TileWidget, { props: { tile: tile(), editMode: true } }).find('[data-testid="tile-drag-grip"]').exists()).toBe(true)
 	})

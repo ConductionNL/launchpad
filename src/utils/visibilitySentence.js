@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The words of the rules dialog "Who sees this widget?" (board
- * LpZichtbaarheid): each rule's kind and value as its card shows them, and
+ * LpVisibility): each rule's kind and value as its card shows them, and
  * the "View as" sentence that says whether a person sees the widget at a
  * moment, and why. Pure functions over the rules and the preview result the
  * server answers (`POST /api/visibility/preview`), so the sentence is

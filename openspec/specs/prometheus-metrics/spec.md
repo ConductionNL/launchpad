@@ -253,7 +253,7 @@ The metrics endpoint MUST respond quickly to avoid blocking Prometheus scrape in
 
 ### Requirement: The admin page shows the app's health (REQ-PROM-011)
 
-The Controls tab of the LaunchPad admin page MUST show a Health card as board `LpBeheerOnderhoud` draws it: under the
+The Controls tab of the LaunchPad admin page MUST show a Health card as board `LpAdminMaintenance` draws it: under the
 title the time of the check ("Checked today at 10:40."), then four figures in words (REQ-ASET-026): Database ("in
 order" or "cannot be reached"), Background jobs ("last run 10:40" or "not run yet"), News feeds ("1 of 6 does not
 answer", "all 6 answer" or "none in use") and Widget file storage (a size), and a Check again button that checks once

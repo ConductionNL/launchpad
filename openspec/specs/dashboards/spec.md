@@ -147,7 +147,7 @@ Users MUST be able to retrieve their currently active dashboard along with its p
 - WHEN he sends GET /api/dashboard, or opens LaunchPad
 - THEN the system MUST NOT create a dashboard for him; the answer has no dashboard
 - AND the shell shows the first-visit page with the starter widgets (REQ-SHELL-005), where he chooses to start with them or empty
-- NOTE: until 26 Nov 2026 the read provisioned a "My Dashboard" here, so the drawn first-visit choice (board LpEersteKeer) never showed
+- NOTE: until 26 Nov 2026 the read provisioned a "My Dashboard" here, so the drawn first-visit choice (board LpFirstTime) never showed
 
 #### Scenario: First-time user with dashboards disabled and no template
 - GIVEN user "eve" has no dashboards
@@ -640,7 +640,7 @@ Updates to a group-shared dashboard via `PUT /api/dashboards/group/{groupId}/{uu
 ### Requirement: REQ-DASH-018 Active-dashboard resolution chain (multi-scope)
 
 When the workspace page renders for a user at `/apps/launchpad/` without naming a dashboard, the system MUST resolve
-which dashboard to open by walking the following precedence and stopping at the first match (board LpVandaag: launchpad
+which dashboard to open by walking the following precedence and stopping at the first match (board LpToday: launchpad
 opens on the start page unless the person chose another start dashboard):
 
 1. The person's chosen start dashboard: the dashboard whose UUID equals their `default_dashboard_uuid` preference (set
@@ -1304,7 +1304,7 @@ A dashboard with a parent MUST show a breadcrumb of its ancestors above the grid
 
 The create and rename dialogs MUST offer a "Parent dashboard" select and a slug field, and MUST show the service message when the parent would create a cycle or the slug is already used among siblings.
 
-Under the select the Details tab MUST show the hint drawn on board LpDashboardInstellingen: "This builds a tree of dashboards under Dashboards in the More menu" (nl "Zo ontstaat een boom van dashboards onder Dashboards in het menu Meer"). LaunchPad has no side bar (runtime-shell REQ-SHELL-009), so no copy may say the tree appears in one.
+Under the select the Details tab MUST show the hint drawn on board LpDashboardSettings: "This builds a tree of dashboards under Dashboards in the More menu" (nl "Zo ontstaat een boom van dashboards onder Dashboards in het menu Meer"). LaunchPad has no side bar (runtime-shell REQ-SHELL-009), so no copy may say the tree appears in one.
 
 #### Scenario: The hint names where the tree appears
 
@@ -1354,7 +1354,7 @@ A "Hidden (n)" control MUST list the widgets the person hid, each with "Show aga
 ### Requirement: A manager can publish, unpublish and schedule a dashboard (REQ-SCHEDUI-001)
 
 The owner of a dashboard, or an administrator, MUST find publication in the dashboard settings on their own
-"Publication" tab (board `launchpad/LpPublicatie`), and nowhere else: the "Meer" menu and the dashboard row menu MUST
+"Publication" tab (board `launchpad/LpPublication`), and nowhere else: the "Meer" menu and the dashboard row menu MUST
 NOT offer Publish, Take offline or Schedule, and the Sharing tab MUST NOT carry a schedule of its own. The tab MUST
 show the card Published (the version, by whom, live since, with View and Take offline, or "Nothing published" and who
 sees it), the card Draft (the version, by whom, what changed since the published version, with Publish now and
@@ -1441,7 +1441,7 @@ verifiable form per ADR-005's auth-attribute contract.
 
 ### Requirement: Each dashboard can have its own look (REQ-THM-001)
 
-A person with full permission on a dashboard MUST be able to set an accent colour, a background colour and a background image from LaunchPad's uploaded resources, in the block "Own look" ("Eigen uitstraling") of the dashboard settings' Details tab (board LpDashboardInstellingen); there is no separate Look tab. The look MUST apply to that dashboard's region only; the Nextcloud header, the organisation navigation and other dashboards MUST keep the instance theme. A dashboard without a look MUST follow the theme.
+A person with full permission on a dashboard MUST be able to set an accent colour, a background colour and a background image from LaunchPad's uploaded resources, in the block "Own look" ("Eigen uitstraling") of the dashboard settings' Details tab (board LpDashboardSettings); there is no separate Look tab. The look MUST apply to that dashboard's region only; the Nextcloud header, the organisation navigation and other dashboards MUST keep the instance theme. A dashboard without a look MUST follow the theme.
 
 #### Scenario: A green team dashboard
 
@@ -1491,7 +1491,7 @@ Administrators MUST be able to add CSS for all of LaunchPad and for one dashboar
 
 ### Requirement: REQ-DASH-039 Versions are a tab of the dashboard settings
 
-The saved versions of a dashboard (dashboard-versioning REQ-VERSUI-001..003) MUST be the last tab of the dashboard settings window, after Details, Languages, Sharing, Publication and Exports (board `launchpad/LpVersies`). The tab is offered to the owner and to an administrator, the same people who may manage the publication, and it says so when the dashboard is stored in a way that keeps no versions. There is no separate version history window and no Versions item in More.
+The saved versions of a dashboard (dashboard-versioning REQ-VERSUI-001..003) MUST be the last tab of the dashboard settings window, after Details, Languages, Sharing, Publication and Exports (board `launchpad/LpVersions`). The tab is offered to the owner and to an administrator, the same people who may manage the publication, and it says so when the dashboard is stored in a way that keeps no versions. There is no separate version history window and no Versions item in More.
 
 #### Scenario: The Versions tab lists the saved versions
 - GIVEN the owner in edit mode
@@ -1523,7 +1523,7 @@ layout is its column choice in the edit bar (REQ-EDIT-001) and where its widgets
 
 ### Requirement: A colour field shows its picker beside its input (REQ-THM-005)
 
-Every colour field in Launchpad, the accent and background colour of Own look (board LpDashboardInstellingen) among them,
+Every colour field in Launchpad, the accent and background colour of Own look (board LpDashboardSettings) among them,
 SHALL show its labelled input and its colour picker on one row, the picker showing the current colour beside the input;
 they SHALL NOT wrap at the width of the dialog they are in. Under 480 px they MAY stack. In Own look, as the board draws it,
 the block is an inset card, each colour field has its label above it and its swatch left of the hex field, and the accent,
@@ -1599,7 +1599,7 @@ ignore the period, and its card SHALL NOT claim to follow it. The period SHALL w
 ### Requirement: A reader can download the dashboard (REQ-DPD-003)
 
 This dashboard in the More menu SHALL offer "Download" (nl "Downloaden"), between Duplicate as new dashboard and Set as
-default (board LpMeer), to everyone who can open the dashboard, also with view-only rights. The page header SHALL NOT
+default (board LpMore), to everyone who can open the dashboard, also with view-only rights. The page header SHALL NOT
 carry a Download button (Ruben's review of 27 Nov 2026, item 8). Download SHALL give the reader the dashboard as a PDF,
 rendered as the reader sees it now, with the period and the cross-widget filter applied and the reader's own visibility
 rules respected, rendered in the reader's own browser (print styles and the browser's print dialog; decision 24 Nov
@@ -1627,7 +1627,7 @@ named in the PDF with a line that it is not included. The kiosk view and the pub
 
 ### Requirement: The edit bar holds a draft (REQ-EDIT-001)
 
-While a dashboard is in edit mode, a bar MUST run across the top of the dashboard (board `launchpad/LpBewerken`), as a
+While a dashboard is in edit mode, a bar MUST run across the top of the dashboard (board `launchpad/LpEdit`), as a
 toolbar named "Edit dashboard". It MUST say which dashboard is being edited and MUST hold, in this order:
 
 - the draft pill: "Draft · n changes" (nl "Concept · n wijzigingen") with the number of changed things (each added,
@@ -1693,7 +1693,7 @@ nothing MUST be replaced silently.
 When the person leaves edit mode or the dashboard while the draft has changes, by any way other than Save or Cancel
 (choosing another dashboard, following a link, Escape on the edit bar), the page MUST ask "Save changes?" (nl
 "Wijzigingen opslaan?") with Don't save, Keep editing and Save (nl Niet opslaan, Verder bewerken, Opslaan), drawn under
-the edit bar (board LpBewerken). Don't save MUST drop the draft and go on, Keep editing MUST stay, Save MUST store as in
+the edit bar (board LpEdit). Don't save MUST drop the draft and go on, Keep editing MUST stay, Save MUST store as in
 REQ-EDIT-002 and then go on. A reload or closing the tab with changes MUST trigger the browser's leave warning.
 
 #### Scenario: Switching dashboards with changes
@@ -1876,7 +1876,7 @@ No version, placement or translation MUST be deleted.
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)
 
 While a person who may change a dashboard views it and it has a draft, a bar MUST run under the header (board
-`launchpad/LpConcept`): "You are working in a draft. Colleagues still see the version of {when} until you publish."
+`launchpad/LpDraft`): "You are working in a draft. Colleagues still see the version of {when} until you publish."
 with View published version, Schedule and Publish now for whoever may publish, and without buttons but naming who
 can publish for whoever may not. A scheduled draft's bar MUST read "This draft goes live on {when}. Until then
 colleagues see the version of {when}." with Change schedule and Publish now. In edit mode the bar MUST sit under the

@@ -673,7 +673,7 @@ first failed check. When the service answers again, the dot SHALL go and the cou
 
 ### Requirement: The tile colour is one of eight theme colours (REQ-ICT-004)
 
-The tile form (boards LpTegelToevoegen and LpTegelBewerken, "Tile colour") SHALL offer the colour as a radio group of
+The tile form (boards LpAddTile and LpEditTile, "Tile colour") SHALL offer the colour as a radio group of
 eight swatches, one per theme token: `--sc-primary`, `--sc-primary-deep`, `--sc-accent`, `--sc-accent-deep`,
 `--sc-work-ink`, `--sc-work-text`, `--sc-work-muted`, `--sc-work-field`, each previewing the icon in the chosen text
 colour. The tile SHALL store the token name (`content.colourToken`) and SHALL render through the token, so the colour
@@ -693,11 +693,11 @@ rendering it. When a theme adds tokens, the palette MAY grow; a token the theme 
 - **WHEN** the administrator switches the instance theme
 - **THEN** the tile takes the new theme's accent colour without being edited
 
-### Requirement: The tile form as LpTegelBewerken draws it (REQ-TILE-040)
+### Requirement: The tile form as LpEditTile draws it (REQ-TILE-040)
 
 Editing a tile SHALL open the App or link tile form (app-tile-widget REQ-APPTILE-004) as the widget's settings, from the
 tile's pencil and from Edit in its right-click menu alike, titled "Set up widget: App or link tile" left-aligned under
-the kicker "<container> · <dashboard>" (boards LpTegelBewerken and LpWidgetInstellen). For a link it SHALL hold, in this
+the kicker "<container> · <dashboard>" (boards LpEditTile and LpConfigureWidget). For a link it SHALL hold, in this
 order: the choice An app / A link with A link chosen, Title, Container, Web address with Internal address (optional)
 beside it, Open in as three choice cards (Same tab, New tab, In Launchpad, next to the tiles), Icon, Check availability;
 beside them the Appearance panel with the preview, Tile colour, Text colour with its contrast line, what is on the tile
@@ -756,12 +756,12 @@ When Check availability is on, the form SHALL show under the switch the result o
 
 ### Requirement: Tiles for services found on the server (REQ-TILE-044)
 
-The "Choose the app" list of the App or link tile form (app-tile-widget REQ-APPTILE-004, board LpTegelToevoegen) SHALL
+The "Choose the app" list of the App or link tile form (app-tile-widget REQ-APPTILE-004, board LpAddTile) SHALL
 list web services that run on the server, that an administrator allowed for discovery and that have no tile yet, with
 their state, port and when they were found; ticking one adds it as a link tile.
 
 An administrator allows a service for discovery by putting it on the Services to discover list (Security tab, board
-`LpBeheerBeveiliging`: a name and a web address per service, `GET`/`PUT /api/admin/discoverable-services`, launchpad
+`LpAdminSecurity`: a name and a web address per service, `GET`/`PUT /api/admin/discoverable-services`, launchpad
 administrators only). The list has no mode: Launchpad SHALL ask only the addresses on that list, with one GET each, no
 redirects, short timeouts and the answer kept for five minutes; it SHALL NOT scan ports or hosts, whatever the mode of
 REQ-ASET-021 is. A listed service is found once it answers with an HTTP status below 500; it is then listed with its

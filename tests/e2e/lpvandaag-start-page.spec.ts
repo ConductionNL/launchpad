@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The start page as board LpVandaag draws it (lpvandaag-start-page,
+ * The start page as board LpToday draws it (lpvandaag-start-page,
  * attention-feed REQ-ATT-007):
  *
- *  - its header holds one control, the menu More (board LpMeer), next to the
+ *  - its header holds one control, the menu More (board LpMore), next to the
  *    greeting; there is no "Customise start page" button and no title row;
  *  - the greeting reads the part of the day and the reader's first name, then
  *    the date and the week ("Good afternoon, Pieter · Monday, October 5,

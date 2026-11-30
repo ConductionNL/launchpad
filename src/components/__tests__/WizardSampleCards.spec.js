@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * WizardSampleCards: step 3 of the setup wizard (REQ-WIZ-005, board
- * LpInstellen). Cards render from the list endpoint's wizard samples,
+ * LpSetup). Cards render from the list endpoint's wizard samples,
  * Load installs at once and shows Loaded, a failure stays on its card.
  *
  * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/setup-wizard/spec.md

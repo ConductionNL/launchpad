@@ -5,7 +5,7 @@
  *
  * Prepares the demo users' first visit. The first-run user loses its own
  * dashboards and saved choices on every run, so the empty state of a first
- * visit (board LpEersteKeer) shows again; every other demo user has seen the
+ * visit (board LpFirstTime) shows again; every other demo user has seen the
  * getting-started tour, so it does not cover the demo dashboards.
  *
  * @category  Service

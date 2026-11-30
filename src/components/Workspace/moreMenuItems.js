@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The items of launchpad's one More menu (board LpMeer), built the same way
+ * The items of launchpad's one More menu (board LpMore), built the same way
  * on every page: the Dashboards group, the items under Settings and the
  * This dashboard group. LaunchpadMoreMenu draws them.
  */
@@ -245,7 +245,7 @@ export function readChrome(provided) {
 
 /**
  * The This dashboard actions a read-only dashboard keeps (REQ-SHELL-021,
- * board LpMeerAlleenLezen): none of them changes the dashboard.
+ * board LpMoreReadOnly): none of them changes the dashboard.
  */
 const READ_ONLY_ACTIONS = ['copy-link', 'duplicate', 'download']
 
@@ -285,7 +285,7 @@ export function dashboardMeta(isDefault, source) {
 }
 
 /**
- * The glyph a dashboard row shows: the dashboard's own icon (LpMeer draws
+ * The glyph a dashboard row shows: the dashboard's own icon (LpMore draws
  * Today's house, a chart for management information, a megaphone for the
  * intranet), else the default dashboard's house or the generic dashboard.
  *
@@ -575,7 +575,7 @@ function columnFoot(hidden, expanded, onToggleExpanded, onNewDashboard) {
 		meta: expanded
 			? t('launchpad', 'favourites only')
 			: n('launchpad', '%n more dashboard', '%n more dashboards', Math.max(hidden, 0)),
-		// Board LpMeer draws the folded More with a chevron down, LpMeerAlle Less with a chevron up.
+		// Board LpMore draws the folded More with a chevron down, LpMoreAll Less with a chevron up.
 		icon: markRaw(expanded ? ChevronUp : ChevronDown),
 		keepOpen: true,
 		expanded,
@@ -751,7 +751,7 @@ export function readOnlyReason({ canEdit, source, permissionLevel, screenView = 
 }
 
 /**
- * The notice text for a read-only reason (board LpMeerAlleenLezen): it leads
+ * The notice text for a read-only reason (board LpMoreReadOnly): it leads
  * with what matters to the person, that they cannot change the dashboard,
  * then says why and, when duplicating is offered, what they can do instead.
  *
@@ -802,7 +802,7 @@ function actionRows(options) {
 		{ offered: options.canShare, id: 'share', label: t('launchpad', 'Sharing'), icon: ShareVariant, event: 'share' },
 		{ offered: true, id: 'copy-link', label: t('launchpad', 'Copy link to this dashboard'), icon: LinkVariant, event: 'copyLink' },
 		{ offered: options.canDuplicate, id: 'duplicate', label: t('launchpad', 'Duplicate as new dashboard'), icon: ContentCopy, event: 'duplicate' },
-		// REQ-DPD-003: Download sits between Duplicate and Set as default (board LpMeer).
+		// REQ-DPD-003: Download sits between Duplicate and Set as default (board LpMore).
 		{ offered: options.canDownload !== false, id: 'download', label: t('launchpad', 'Download'), icon: Download, event: 'download' },
 		{ offered: true, id: 'set-default', label: t('launchpad', 'Set as default'), icon: isDefault ? StarCheck : Star, event: 'setDefault' },
 		{ offered: options.isOwner, id: 'delete', label: t('launchpad', 'Delete'), icon: TrashCanOutline, event: 'delete', destructive: true },

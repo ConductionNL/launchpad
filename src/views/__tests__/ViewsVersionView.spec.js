@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The workspace page shows an older version read-only (REQ-VERSUI-006,
- * board LpVersieBekijken): the snapshot's widgets replace the shown ones,
+ * board LpViewVersion): the snapshot's widgets replace the shown ones,
  * nothing is editable, the address carries ?version=, Back writes nothing,
  * Restore makes a draft, and a refusal keeps the current version. The
  * draft bar's Publish now and Save and publish (REQ-PUB-007) are here too.

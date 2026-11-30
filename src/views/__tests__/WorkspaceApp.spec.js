@@ -157,7 +157,7 @@ describe('WorkspaceApp', () => {
 				expect(wrapper.find('.workspace-shell__strip').exists()).toBe(false)
 				expect(wrapper.find('.workspace-shell__hamburger').exists()).toBe(false)
 				expect(wrapper.find('[aria-label="Open menu"]').exists()).toBe(false)
-				// Without a dashboard the first-visit page title is the only h1 (LpEersteKeer).
+				// Without a dashboard the first-visit page title is the only h1 (LpFirstTime).
 				expect(wrapper.find('h1').exists()).toBe(activeDashboardId === '')
 				expect(wrapper.text()).not.toContain('Marketing Overview')
 			}
@@ -175,7 +175,7 @@ describe('WorkspaceApp', () => {
 			expect(wrapper.find('.workspace-shell__empty-blank').text()).toBe('Start empty')
 		})
 
-		it('empty state names itself and lists the six starter widgets, as board LpEersteKeer draws it', () => {
+		it('empty state names itself and lists the six starter widgets, as board LpFirstTime draws it', () => {
 			const wrapper = mountShell({
 				inject: { activeDashboardId: '', allowUserDashboards: true },
 			})
@@ -188,7 +188,7 @@ describe('WorkspaceApp', () => {
 			)
 		})
 
-		it('empty state opens with the page title and a welcome by first name, as board LpEersteKeer draws it', () => {
+		it('empty state opens with the page title and a welcome by first name, as board LpFirstTime draws it', () => {
 			const wrapper = mountShell({
 				inject: { activeDashboardId: '', allowUserDashboards: true },
 			})

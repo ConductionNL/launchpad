@@ -66,7 +66,7 @@ const LOAD_TIMEOUT = 10000
 
 /**
  * WidgetMiniature — the miniature of a widget type on its card in Add widget
- * (REQ-WDG-048, board LpWidgetKiezen). It mounts the type's renderer with the
+ * (REQ-WDG-048, board LpChooseWidget). It mounts the type's renderer with the
  * type's sample content and the `preview` flag (no request, poll or record)
  * once the card scrolls into view, scaled down inside a fixed frame. A type
  * without sample content, or one whose renderer fails, shows the type's icon
@@ -242,7 +242,7 @@ export default {
 	user-select: none;
 }
 
-/* Board LpWidgetKiezen: the widget sits as a small white card on the grey
+/* Board LpChooseWidget: the widget sits as a small white card on the grey
    band. The renderer draws at twice that card's size and is scaled down. */
 .widget-miniature__card {
 	position: relative;

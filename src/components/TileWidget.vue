@@ -98,7 +98,7 @@
 					:size="64"
 					:style="{ color: textCss }" />
 			</div>
-			<!-- An icon-only tile marks itself as the app tiles do (LpVandaag):
+			<!-- An icon-only tile marks itself as the app tiles do (LpToday):
 			     a pin at the top left, a count or an outage dot at the top right. -->
 			<template v-if="iconOnly">
 				<Pin
@@ -302,7 +302,7 @@ export default {
 
 		/**
 		 * Whether the tile shows only its glyph, with the name as its tooltip
-		 * and accessible name (the app tiles of LpVandaag and LpWerkplek).
+		 * and accessible name (the app tiles of LpToday and LpWorkspace).
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/widgets/spec.md
@@ -762,7 +762,7 @@ export default {
 /* An icon-only tile is a block of colour with a 48px white glyph and no
    label, as the boards draw the app tiles. REQ-ICT-001: it fills its cell
    (one column by two rows on the LpDemo and LpIntranet boards); on a phone it
-   is a square (LpMobiel). The theme underlines and colours every link with
+   is a square (LpMobile). The theme underlines and colours every link with
    !important, hence the weight here. */
 .tile-widget.tile-widget--icon-only {
 	border-radius: 8px;
@@ -856,7 +856,7 @@ export default {
 }
 
 /* In edit mode a tile shows a drag grip at its top left, a small white
-   square as LpBewerken draws it. */
+   square as LpEdit draws it. */
 .tile-widget__grip {
 	position: absolute;
 	top: 6px;

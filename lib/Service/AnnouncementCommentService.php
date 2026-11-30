@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Service;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Db\AnnouncementLikes;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\AnnouncementCommentServiceInterface;
 use OCP\Comments\IComment;
@@ -89,6 +90,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 	 * @param AnnouncementService $announcements Resolves an announcement for a reader.
 	 * @param ICommentsManager    $comments      Nextcloud's comments service.
 	 * @param IUserManager        $users         Display names of commenters.
+	 * @param AnnouncementLikes   $likes         Which announcements a reader liked, for a list.
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
 	 */
@@ -96,6 +98,7 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 		private readonly AnnouncementService $announcements,
 		private readonly ICommentsManager $comments,
 		private readonly IUserManager $users,
+		private readonly AnnouncementLikes $likes,
 	) {
 	}//end __construct()
 
@@ -118,12 +121,13 @@ class AnnouncementCommentService implements AnnouncementCommentServiceInterface 
 
 		$likes = $this->comments->getNumberOfCommentsForObjects(self::OBJECT_TYPE, $uuids, null, self::VERB_LIKE);
 		$comments = $this->comments->getNumberOfCommentsForObjects(self::OBJECT_TYPE, $uuids, null, self::VERB_COMMENT);
+		$liked = $this->likes->likedBy(objectType: self::OBJECT_TYPE, verb: self::VERB_LIKE, userId: $userId, uuids: $uuids);
 		$counts = [];
 		foreach ($uuids as $uuid) {
 			$counts[$uuid] = [
 				'likes' => (int) ($likes[$uuid] ?? 0),
 				'comments' => (int) ($comments[$uuid] ?? 0),
-				'liked' => $this->likeOf(userId: $userId, uuid: $uuid) !== null,
+				'liked' => isset($liked[$uuid]),
 			];
 		}
 

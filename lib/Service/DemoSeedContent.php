@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use OCP\IURLGenerator;
 
 /**
  * Seed the app catalogue, announcements and allowed sites.
@@ -44,12 +45,14 @@ class DemoSeedContent {
 	 * @param AnnouncementMapper       $announcements Announcements and banners.
 	 * @param IAppConfig               $appConfig     The allowed-site lists.
 	 * @param ProfileFieldService|null $profileFields Stores the seed colleagues' start dates.
+	 * @param IURLGenerator|null       $urlGenerator  Makes a tile's path on this instance a full web address.
 	 */
 	public function __construct(
 		private readonly CatalogueService $catalogue,
 		private readonly AnnouncementMapper $announcements,
 		private readonly IAppConfig $appConfig,
 		private readonly ?ProfileFieldService $profileFields = null,
+		private readonly ?IURLGenerator $urlGenerator = null,
 	) {
 	}//end __construct()
 
@@ -196,6 +199,11 @@ class DemoSeedContent {
 		if ($appId !== '') {
 			$linkType = 'app';
 			$link     = $appId;
+		}
+
+		// The catalogue stores full web addresses; a seed path such as /openproject/ is on this instance.
+		if ($linkType === 'url' && str_starts_with(haystack: $link, needle: '/') === true && $this->urlGenerator !== null) {
+			$link = $this->urlGenerator->getAbsoluteURL(url: $link);
 		}
 
 		return [

@@ -25,6 +25,7 @@ namespace Unit\Service;
 use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Db\AnnouncementLikes;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Service\AnnouncementCommentService;
 use OCA\LaunchPad\Service\AnnouncementService;
@@ -62,6 +63,13 @@ class AnnouncementCommentServiceTest extends TestCase {
 	private ICommentsManager $comments;
 
 	/**
+	 * The reader's likes of a list.
+	 *
+	 * @var AnnouncementLikes&MockObject
+	 */
+	private AnnouncementLikes $likes;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var AnnouncementCommentService
@@ -78,7 +86,8 @@ class AnnouncementCommentServiceTest extends TestCase {
 		$this->comments = $this->createMock(ICommentsManager::class);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'pieter') ? 'Pieter de Vries' : null);
-		$this->service = new AnnouncementCommentService(announcements: $this->announcements, comments: $this->comments, users: $users);
+		$this->likes = $this->createMock(originalClassName: AnnouncementLikes::class);
+		$this->service = new AnnouncementCommentService(announcements: $this->announcements, comments: $this->comments, users: $users, likes: $this->likes);
 	}//end setUp()
 
 	/**
@@ -221,7 +230,7 @@ class AnnouncementCommentServiceTest extends TestCase {
 	}//end testDraftsAndUnreachableAnnouncementsTakeNoLikes()
 
 	/**
-	 * The counts of several announcements come from one count per verb, with the reader's own like.
+	 * The counts of several announcements come from one count per verb and one read of the reader's likes.
 	 *
 	 * @return void
 	 */
@@ -231,9 +240,10 @@ class AnnouncementCommentServiceTest extends TestCase {
 		$this->comments->method('getNumberOfCommentsForObjects')->willReturnCallback(
 			static fn (string $type, array $ids, ?DateTime $since, string $verb): array => ($verb === 'like') ? [self::UUID => 2] : [self::UUID => 1]
 		);
-		$this->comments->method('getCommentsWithVerbForObjectSinceComment')->willReturnCallback(
-			fn (string $type, string $uuid): array => ($uuid === self::UUID) ? [$this->stored('7', 'pieter')] : []
-		);
+		$this->likes->expects($this->once())->method('likedBy')
+			->with('launchpad_announcement', 'like', 'pieter', [self::UUID, '99999999-2222-4333-8444-555555555555'])
+			->willReturn([self::UUID => true]);
+		$this->comments->expects($this->never())->method('getCommentsWithVerbForObjectSinceComment');
 
 		$this->assertSame(
 			[

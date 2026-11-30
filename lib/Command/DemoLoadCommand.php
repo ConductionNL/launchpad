@@ -75,8 +75,8 @@ class DemoLoadCommand extends Command {
 				name: 'password',
 				shortcut: null,
 				mode: InputOption::VALUE_REQUIRED,
-				description: 'Password for demo users this run creates. Existing users keep theirs.',
-				default: DemoSeedService::DEFAULT_PASSWORD
+				description: 'Password for demo users this run creates. Without it, the seed\'s own demo password.'
+					. ' Existing users keep theirs.'
 			)
 			->addOption(
 				name: 'lang',
@@ -84,7 +84,7 @@ class DemoLoadCommand extends Command {
 				mode: InputOption::VALUE_REQUIRED,
 				description: 'Language of the dashboard, widget and announcement texts, such as en. Without it, the'
 					. ' language of the seed\'s first user, then the server\'s default language. A language the seed'
-					. ' has no translation for loads the seed as written (Dutch).'
+					. ' has no translation for loads the seed as written.'
 			)
 			->addOption(
 				name: 'retire-showcases',
@@ -117,7 +117,7 @@ class DemoLoadCommand extends Command {
 
 			$report = $this->seeds->load(
 				seedId: $seedId,
-				password: (string)$input->getOption(name: 'password'),
+				password: (string)($input->getOption(name: 'password') ?? ''),
 				language: $this->language(seedId: $seedId, requested: (string)($input->getOption(name: 'lang') ?? ''))
 			);
 		} catch (Throwable $e) {

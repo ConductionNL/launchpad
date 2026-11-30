@@ -48,11 +48,12 @@ class DemoSeedService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SEED_IDS = ['zuiddrecht-boards'];
+	public const SEED_IDS = ['zuiddrecht-boards', 'frankendesk-boards'];
 
 	/**
-	 * The password a demo user gets when the seed creates it. Demo only;
-	 * documented in docs/features/demo-seed.md.
+	 * The password a demo user gets when the seed creates it and the seed
+	 * names no `defaultPassword` of its own. Demo only; documented in
+	 * docs/features/demo-seed.md.
 	 *
 	 * @var string
 	 */
@@ -163,7 +164,7 @@ class DemoSeedService {
 	 * Load a seed.
 	 *
 	 * @param string $seedId        The seed id.
-	 * @param string $password      The password for users this run creates.
+	 * @param string $password      The password for users this run creates, '' for the seed's default password.
 	 * @param string $language      The language of the texts, '' for the seed as written. With every language, the
 	 *                              language of the texts that hold one value.
 	 * @param bool   $everyLanguage Whether to write every language the seed ships (REQ-DEMO-013).
@@ -182,14 +183,18 @@ class DemoSeedService {
 	 */
 	public function load(
 		string $seedId,
-		string $password=self::DEFAULT_PASSWORD,
+		string $password='',
 		string $language='',
 		bool $everyLanguage=false
 	): array {
 		$source  = $this->definition(seedId: $seedId);
 		$applied = $this->translation(seedId: $seedId, language: $language);
 		$seed    = (new DemoSeedTranslation())->apply(seed: $source, strings: $applied['strings']);
-		$report  = $this->seedAccounts(seed: $seed, password: $password);
+		if ($password === '') {
+			$password = self::defaultPasswordOf(seed: $seed);
+		}
+
+		$report = $this->seedAccounts(seed: $seed, password: $password);
 
 		$report['language'] = $applied['language'];
 
@@ -216,6 +221,23 @@ class DemoSeedService {
 
 		return $report;
 	}//end load()
+
+	/**
+	 * The password the seed gives the users it creates: its own
+	 * `defaultPassword`, or DEFAULT_PASSWORD when it names none.
+	 *
+	 * @param array<string, mixed> $seed The seed.
+	 *
+	 * @return string The password.
+	 */
+	private static function defaultPasswordOf(array $seed): string {
+		$password = (string)($seed['defaultPassword'] ?? '');
+		if ($password === '') {
+			return self::DEFAULT_PASSWORD;
+		}
+
+		return $password;
+	}//end defaultPasswordOf()
 
 	/**
 	 * The language a seed is written in: its `language` field, `en` without one.

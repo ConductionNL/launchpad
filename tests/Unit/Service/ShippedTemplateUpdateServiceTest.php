@@ -28,6 +28,7 @@ use OCA\LaunchPad\Service\ShippedTemplateService;
 use OCA\LaunchPad\Service\ShippedTemplateUpdateService;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCA\LaunchPad\Service\TemplateService;
+use OCA\LaunchPad\Service\TitlePlacementService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
 use OCP\Dashboard\IManager;
@@ -508,6 +509,32 @@ class ShippedTemplateUpdateServiceTest extends TestCase {
 		self::assertSame([], $result['removed']);
 		self::assertSame([], $result['changed']);
 		self::assertSame(count($definition['dashboard']['widgets']), $result['unchanged']);
+	}
+
+	/**
+	 * REQ-TMPL-020 with REQ-TTL-002: an install turned the shipped greeting
+	 * header into the title, so the update pairs that title with the shipped
+	 * header instead of adding the header next to it.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallWhoseHeaderBecameTheTitlePairsWithTheShippedHeader(): void {
+		$this->shipped->setDataDirForTesting(path: dirname(__DIR__, 3) . '/data/templates');
+		$definition = $this->shipped->readDefinition(templateId: 'mijn-werkdag');
+		$this->shipped->install(templateId: 'mijn-werkdag');
+		foreach ($this->placements as $placement) {
+			if (TitlePlacementService::isGroundHeader(placement: $placement) === true) {
+				TitlePlacementService::convertGroundHeader(header: $placement, now: '2026-11-30 07:00:00');
+			}
+		}
+
+		$this->config['shipped_template_version_mijn-werkdag'] = $definition['templateVersion'] - 1;
+
+		$result = $this->updates->update(templateId: 'mijn-werkdag', dryRun: true);
+
+		self::assertSame(expected: [], actual: $result['added']);
+		self::assertSame(expected: [], actual: $result['removed']);
+		self::assertSame(expected: count($definition['dashboard']['widgets']), actual: $result['unchanged']);
 	}
 
 	/**

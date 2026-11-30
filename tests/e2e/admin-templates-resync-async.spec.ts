@@ -263,7 +263,8 @@ test('a re-sync of more than 50 copies is queued, and the job applies it and not
 
 	// The job applied the plan to every copy and notified every member.
 	const wanted = sortedLayout((await getTemplate(admin, templateId)).placements)
-	expect(wanted).toHaveLength(2)
+	// Two of the test's own plus the template's title (REQ-TTL-002).
+	expect(wanted).toHaveLength(3)
 	for (const copy of copies) {
 		expect(
 			sortedLayout(await placementsOf(copy.who.api, copy.dashboardId)),

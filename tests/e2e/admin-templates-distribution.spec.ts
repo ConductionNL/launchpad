@@ -69,6 +69,7 @@ import {
 	sortedLayout,
 	textWidget,
 	visibleDashboards,
+	withoutTitle,
 	writeAppConfig,
 } from './support/adminTemplates.ts'
 import {
@@ -236,12 +237,12 @@ test.describe('first access (REQ-TMPL-005)', () => {
 			expect(first.permissionLevel).toBe('add_only')
 
 			const template = await getTemplate(admin, company.id)
-			expect(first.placements).toHaveLength(5)
+			expect(withoutTitle(first.placements)).toHaveLength(5)
 			expect(sortedLayout(first.placements)).toEqual(
 				sortedLayout(template.placements),
 			)
 			expect(
-				first.placements.filter((p) => p.isCompulsory === 1),
+				withoutTitle(first.placements).filter((p) => p.isCompulsory === 1),
 			).toHaveLength(3)
 
 			// Set as the active dashboard: the next resolution lands on it.
@@ -266,7 +267,7 @@ test.describe('first access (REQ-TMPL-005)', () => {
 		expect(first.status).toBe(200)
 		expect(first.dashboard.basedOnTemplate).toBe(tpl.id)
 		expect(first.dashboard.userId).toBe(bob.username)
-		expect(first.placements.map((p) => p.customTitle)).toEqual([`${STAMP} mkt`])
+		expect(withoutTitle(first.placements).map((p) => p.customTitle)).toEqual([`${STAMP} mkt`])
 	})
 
 	// @e2e admin-templates::template-already-distributed-to-user
@@ -404,7 +405,7 @@ test.describe('updating and deleting after distribution (REQ-TMPL-003, -004, -00
 			const after = await activeDashboard(who.api)
 			expect(after.status).toBe(200)
 			expect(after.dashboard.id).toBe(copy.dashboard.id)
-			expect(after.placements).toHaveLength(5)
+			expect(withoutTitle(after.placements)).toHaveLength(5)
 			expect(after.permissionLevel).toBe('add_only')
 		}
 		expect(sortedLayout((await activeDashboard(alice.api)).placements)).toEqual(
@@ -476,14 +477,14 @@ test.describe('template widgets (REQ-TMPL-007)', () => {
 			widgets: [tile],
 			targetGroups: [g],
 		})
-		const source = (await getTemplate(admin, tpl.id)).placements[0]
+		const source = withoutTitle((await getTemplate(admin, tpl.id)).placements)[0]
 		expect(source.tileTitle).toBe(tileTitle)
 
 		const alice = await member('tile', [g])
 		const copy = await activeDashboard(alice.api)
 		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
-		expect(copy.placements).toHaveLength(1)
-		const cloned = copy.placements[0]
+		expect(withoutTitle(copy.placements)).toHaveLength(1)
+		const cloned = withoutTitle(copy.placements)[0]
 		for (const field of [
 			'tileType',
 			'tileTitle',
@@ -551,7 +552,7 @@ test.describe('group membership at access time (REQ-TMPL-010)', () => {
 		const after = await activeDashboard(alice.api)
 		expect(after.status).toBe(200)
 		expect(after.dashboard.id).toBe(copy.dashboard.id)
-		expect(after.placements.map((p) => p.customTitle)).toEqual([`${STAMP} left`])
+		expect(withoutTitle(after.placements).map((p) => p.customTitle)).toEqual([`${STAMP} left`])
 		expect(await copiesOf(alice.api, tpl.id)).toHaveLength(1)
 	})
 

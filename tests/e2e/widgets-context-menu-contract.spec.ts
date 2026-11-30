@@ -116,7 +116,8 @@ function recordApiCalls(page: Page): Request[] {
  * @return nothing.
  */
 async function roomBelowTheWidgets(page: Page): Promise<void> {
-	await page.setViewportSize({ width: 1280, height: 1200 })
+	// The title's rows and the two-row edit bar sit above the widgets now.
+	await page.setViewportSize({ width: 1280, height: 1800 })
 }
 
 test.beforeAll(async () => {

@@ -131,7 +131,7 @@ test('a new member of the group sees the template on their first visit', async (
 	try {
 		await page.goto('/index.php/apps/launchpad/')
 
-		// The header widget of the template, and the page is not the empty state.
+		// The template's title, and the page is not the empty state.
 		await expectOpenDashboard(page, 'Mijn werkdag', 30_000)
 		await expect(page.getByText('You have no dashboard yet')).toHaveCount(0)
 
@@ -150,8 +150,10 @@ test('a new member of the group sees the template on their first visit', async (
 			(p: { isCompulsory: number }) => p.isCompulsory === 1,
 		)
 		expect(compulsory.length).toBeGreaterThanOrEqual(2)
+		// The template's greeting header on the page ground becomes the
+		// dashboard's title widget (REQ-TTL-008).
 		expect(compulsory.map((p: { widgetId: string }) => p.widgetId)).toContain(
-			'header',
+			'title',
 		)
 	} finally {
 		await context.close()

@@ -133,16 +133,15 @@ test('a well with an app list shows the viewer\'s apps, pinned first, at most th
 	}
 })
 
-test('the start page shows "My apps" as a well of the viewer\'s apps, and Add widget offers no multi-tile', async ({ browser }) => {
+// The start page's "My apps" is a row of single app tiles, no well
+// (default-widget-bundle "My apps is one row of single app tiles", board LpToday).
+test('the start page shows "My apps" as single app tiles, no well, and Add widget offers no multi-tile', async ({ browser }) => {
 	const fresh = await createPrincipal(admin, 'e2e-well-start')
 	const { context, page } = await loginAs(browser, fresh.username, fresh.password)
 	try {
 		await page.goto(APP)
-		const menu = (await appMenu(page)).filter((app) => app.id !== 'launchpad')
-		const flow = page.getByTestId('container-flow').first()
-		await expect(flow).toBeVisible({ timeout: 30_000 })
-		// The seed lists up to six apps after the pinned ones (none pinned).
-		await expect(flow.locator('.container-widget__cell')).toHaveCount(Math.min(6, menu.length))
+		await expect(page.getByRole('group', { name: 'Widget: App or link tile' }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('container-flow')).toHaveCount(0)
 
 		const stored = await (await fresh.api.get(`${API}/dashboards/visible`)).json()
 		const rows = Array.isArray(stored) ? stored : (stored.items ?? stored.dashboards ?? [])

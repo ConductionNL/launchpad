@@ -114,7 +114,8 @@ test('Pieter opens LaunchPad on Vandaag, with the other boards in his list', asy
 	const { context, page } = await loginAs(browser, 'pieter', PASSWORD)
 	try {
 		await page.goto(APP)
-		await expect(page.getByRole('heading', { level: 2, name: 'Vandaag', exact: true })).toBeVisible({ timeout: 30_000 })
+		// The dashboard's name is the title widget's h1 (dashboard-title-widget REQ-TTL-001).
+		await expect(page.getByRole('heading', { level: 1, name: 'Vandaag', exact: true })).toBeVisible({ timeout: 30_000 })
 	} finally {
 		await context.close()
 	}

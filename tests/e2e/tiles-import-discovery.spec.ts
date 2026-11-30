@@ -209,7 +209,8 @@ test('an import that exceeds the widget quota answers 409, says how much room is
 	let own: OwnDashboard | undefined
 	try {
 		own = await setUpOwnDashboard('e2e-bmi-quota', `E2E quota werkplek ${STAMP}`)
-		for (let i = 0; i < 18; i++) {
+		// 17 tiles and the dashboard's title (REQ-TTL-002) under a limit of 20: room for 2.
+		for (let i = 0; i < 17; i++) {
 			const res = await own.owner.api.post(`${API}/dashboard/${own.id}/tile`, {
 				data: {
 					title: `Tegel ${i}`,
@@ -233,7 +234,7 @@ test('an import that exceeds the widget quota answers 409, says how much room is
 		)
 		try {
 			await page.goto('/index.php/apps/launchpad/')
-			await expect(page.locator('.tile-widget')).toHaveCount(18, {
+			await expect(page.locator('.tile-widget')).toHaveCount(17, {
 				timeout: 30_000,
 			})
 			const dialog = await openImport(page, `E2E quota werkplek ${STAMP}`)
@@ -321,7 +322,8 @@ test('a file with 3,500 bookmarks is refused in the dialog and nothing is sent',
 		} finally {
 			await context.close()
 		}
-		expect(await readPlacements(own.owner.api, own.id)).toHaveLength(0)
+		// Nothing but the dashboard's title (REQ-TTL-002).
+		expect((await readPlacements(own.owner.api, own.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
 	} finally {
 		await tearDownOwnDashboard(own)
 	}

@@ -339,7 +339,8 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// Font size applies to the HTML mode only (CnTextWidgetForm).
 		await dialog.getByLabel('Mode', { exact: true }).click()
 		await page.getByRole('option', { name: 'HTML', exact: true }).click()
-		await dialog.locator('.cn-text-widget-form__textarea').fill('Hello')
+		// The text is a translatable field named Text (CnTranslatableTextField).
+		await dialog.getByRole('textbox', { name: 'Text', exact: true }).first().fill('Hello')
 		await dialog.getByLabel('Font size').fill('16px')
 
 		// REQ-EDIT-001/002: the window's Save puts the widget in the draft; the edit-mode Save
@@ -670,7 +671,8 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		await page.mouse.click(5, 5)
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
 		expect(writes).toEqual([])
-		expect(await placementsOf(admin, dashboard!.id)).toHaveLength(0)
+		// Nothing but the dashboard's title (REQ-TTL-002).
+		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
 	})
 
 	// @e2e widgets::esc-key-closes-modal
@@ -685,7 +687,8 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 			page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`),
 		).toBeFocused()
 		expect(writes).toEqual([])
-		expect(await placementsOf(admin, dashboard!.id)).toHaveLength(0)
+		// Nothing but the dashboard's title (REQ-TTL-002).
+		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
 	})
 
 	// @e2e widgets::cancel-button-closes-without-submit
@@ -695,7 +698,8 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
 		expect(writes).toEqual([])
-		expect(await placementsOf(admin, dashboard!.id)).toHaveLength(0)
+		// Nothing but the dashboard's title (REQ-TTL-002).
+		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
 
 		// Reopening starts from defaults, not from what was typed.
 		const again = await openCustomModal(page, 'text')

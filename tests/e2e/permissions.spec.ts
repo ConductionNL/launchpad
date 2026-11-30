@@ -171,8 +171,10 @@ test.describe('permission levels on a template copy the user owns', () => {
 		return (await res.json()).placements ?? []
 	}
 
+	// The template's compulsory widgets. The dashboard's title is compulsory
+	// too, but it is fixed at every level (REQ-TTL-003), so it is left out.
 	const compulsory = (ps: Placement[]) =>
-		ps.filter((p) => Number(p.isCompulsory) === 1)
+		ps.filter((p) => Number(p.isCompulsory) === 1 && p.widgetId !== 'title')
 	const optional = (ps: Placement[]) =>
 		ps.filter((p) => Number(p.isCompulsory) === 0)
 	const widgetIds = (ps: Placement[]) => ps.map((p) => p.widgetId).sort()
@@ -487,8 +489,9 @@ test.describe('permission levels on a template copy the user owns', () => {
 		}
 
 		const after = await read(carol!.principal, carol!.dashboardId)
+		// What is left: the compulsory widgets and the dashboard's title.
 		expect(after.placements.map((p) => p.id).sort()).toEqual(
-			locked.map((p) => p.id).sort(),
+			copy.placements.filter((p) => Number(p.isCompulsory) === 1).map((p) => p.id).sort(),
 		)
 	})
 
@@ -697,8 +700,10 @@ test.describe('permission levels on a template copy the user owns', () => {
 			await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
 
 			const items = await moreMenuItems(page)
-			// The menu itself rendered: an item every viewer gets is there.
-			expect(items).toContain('launchpad-more-menu-item-set-default')
+			// The menu itself rendered: an item every viewer gets is there. A
+			// read-only dashboard offers copy link, duplicate and download
+			// (REQ-SHELL-021, board LpMoreReadOnly).
+			expect(items).toContain('launchpad-more-menu-item-copy-link')
 			expect(items, 'no Edit button for a view-only dashboard').not.toContain(
 				'launchpad-more-menu-item-edit',
 			)
@@ -717,7 +722,8 @@ test.describe('permission levels on a template copy the user owns', () => {
 		const { context, page } = await openAs(browser, dave!.principal)
 		try {
 			const items = await moreMenuItems(page)
-			expect(items).toContain('launchpad-more-menu-item-set-default')
+			// Read-only: copy link, duplicate and download (REQ-SHELL-021).
+			expect(items).toContain('launchpad-more-menu-item-copy-link')
 			for (const hidden of ['edit', 'add-widget']) {
 				expect(items, `${hidden} must not be offered`).not.toContain(
 					`launchpad-more-menu-item-${hidden}`,
@@ -859,23 +865,28 @@ test.describe('permission levels on a template copy the user owns', () => {
 
 	// @e2e permissions::full-permission-user-can-remove-compulsory-widgets
 	test('at full, an owner can delete a compulsory widget', async () => {
-		const copy = await read(carol!.principal, carol!.dashboardId)
-		expect(copy.permissionLevel).toBe('full')
-		const locked = compulsory(copy.placements)
-		expect(
-			locked.length,
-			'two compulsory widgets: one to delete, one for later',
-		).toBeGreaterThan(1)
+		// A fresh member of the same group: the template's greeting header
+		// became the title (REQ-TTL-008), which leaves Carol one compulsory
+		// widget, and the last test needs it.
+		const erin = await memberWithCopy(addGroup!, addTemplate!, 'e2e-perm-erin')
+		try {
+			const copy = await read(erin.principal, erin.dashboardId)
+			expect(copy.permissionLevel).toBe('full')
+			const locked = compulsory(copy.placements)
+			expect(locked.length, 'a compulsory widget to delete').toBeGreaterThan(0)
 
-		const res = await carol!.principal.api.delete(
-			`${API}/widgets/${locked[0].id}`,
-		)
-		expect(res.status(), await res.text()).toBe(200)
-		expect(
-			(await read(carol!.principal, carol!.dashboardId)).placements.some(
-				(p) => p.id === locked[0].id,
-			),
-		).toBe(false)
+			const res = await erin.principal.api.delete(
+				`${API}/widgets/${locked[0].id}`,
+			)
+			expect(res.status(), await res.text()).toBe(200)
+			expect(
+				(await read(erin.principal, erin.dashboardId)).placements.some(
+					(p) => p.id === locked[0].id,
+				),
+			).toBe(false)
+		} finally {
+			await removePrincipal(admin, erin.principal)
+		}
 	})
 
 	// @e2e permissions::full-permission-user-sees-all-editing-ui

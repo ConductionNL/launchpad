@@ -218,9 +218,11 @@ test.describe('widget-context-menu (REQ-WDG-015..017)', () => {
 		// (a bare grid-cell gap, or a container widget's inner grid, does not
 		// forward the contextmenu). Pick a grid item that holds a simple
 		// widget renderer content element and use its placement id.
+		// The dashboard's title is compulsory and has no Remove (REQ-TTL-003).
 		const placement = page
 			.locator('.grid-stack-item')
 			.filter({ has: page.locator('.cn-widget-wrapper__content') })
+			.filter({ hasNot: page.locator('.lp-title-widget') })
 			.first()
 		await expect(placement).toBeVisible({ timeout: 8_000 })
 		const gsId = await placement.getAttribute('gs-id')

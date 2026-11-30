@@ -26,7 +26,7 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { readAllowUserDashboards, setAllowUserDashboards } from './support/adminTemplates.ts'
-import { createGroupDashboard } from './support/dashboardsSpec.ts'
+import { createGroupDashboard, publishWorkingCopy } from './support/dashboardsSpec.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -166,6 +166,8 @@ test.beforeAll(async () => {
 	templateUuid = String(template.uuid)
 	templateTileId = await addTile(admin, Number(template.id), TEMPLATE_TILE, 0)
 	templateNcId = await addNcWidget(admin, Number(template.id), 'activity', 0)
+	// The member reads the published version: publish what was placed.
+	await publishWorkingCopy(admin, templateUuid)
 	const promoted = await admin.post(`${API}/dashboards/group/${encodeURIComponent(TEMPLATE_GROUP)}/default`, { data: { uuid: templateUuid } })
 	expect(promoted.status(), await promoted.text()).toBeLessThan(300)
 	// The start page is Vandaag unless the member chose another (REVIEW item 1), so the member opens the template.
@@ -194,7 +196,8 @@ test.afterAll(async () => {
 test('a view-only share draws a frame per widget the viewer gets, in its shape, and none for a hidden widget', async ({ browser }) => {
 	const frames = await shellFrames(browser, viewer)
 	expect(frames.has(anchorId), 'CONTROL: the rule-free tile has a frame').toBe(true)
-	expect(frames.get(anchorId)).toBe('tiles')
+	// A tile waits as one block (REVIEW-LAUNCHPAD 61, #2673).
+	expect(frames.get(anchorId)).toBe('block')
 	expect(frames.has(subjectId), 'the widget the rule hides has no frame').toBe(false)
 	for (const entry of NC_WIDGETS) {
 		expect(frames.get(entry.id as number), `nc-widget ${entry.ncId}`).toBe(entry.shape)
@@ -205,7 +208,7 @@ test('a view-only share draws a frame per widget the viewer gets, in its shape, 
 // @e2e first-paint-shell::a-group-template-dashboard-draws-its-frames
 test('a group template dashboard draws its frames for a member', async ({ browser }) => {
 	const frames = await shellFrames(browser, member)
-	expect(frames.get(templateTileId), 'the template tile').toBe('tiles')
+	expect(frames.get(templateTileId), 'the template tile').toBe('block')
 	expect(frames.get(templateNcId), 'the template Nextcloud widget').toBe('rows')
 	await handsOver(browser, member, TEMPLATE_TILE)
 })

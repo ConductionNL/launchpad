@@ -156,7 +156,8 @@ test('at 375 px only the four phone-ready widgets render and the notice counts t
 	for (const placement of mixedHidden) {
 		await expect(gridItem(page, placement.id)).toHaveCount(0)
 	}
-	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(4)
+	// The four and the dashboard's title, which every dashboard has (REQ-TTL-002).
+	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(mixedReady.length + 1)
 
 	const sentence = page.getByTestId('phone-hidden-sentence')
 	await expect(sentence).toBeVisible()
@@ -172,7 +173,8 @@ test('at 1280 px the same dashboard renders all six widgets and no phone notice'
 	for (const placement of [...mixedReady, ...mixedHidden]) {
 		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 30_000 })
 	}
-	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(6)
+	// The six and the dashboard's title (REQ-TTL-002).
+	await expect(page.locator('.launchpad-grid-item[data-placement-id]')).toHaveCount(6 + 1)
 	await expect(page.getByTestId('phone-hidden-notice')).toHaveCount(0)
 })
 

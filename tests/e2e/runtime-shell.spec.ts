@@ -377,14 +377,16 @@ test.describe('REQ-SHELL-002: edit affordances gated by canEdit', () => {
 			const placement = page.locator(`[data-placement-id="${groupPlacement}"]`)
 			await expect(placement).toBeVisible({ timeout: 15_000 })
 
-			// The More menu: its "This dashboard" group renders (Set as
-			// default is offered to everyone), the edit entries do not.
+			// The More menu: its "This dashboard" group renders, the edit
+			// entries do not.
 			await page
 				.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`)
 				.click()
 			const panel = page.locator('[data-testid="launchpad-more-menu-panel"]')
 			await expect(
-				panel.locator('[data-testid="launchpad-more-menu-item-set-default"]'),
+				// A read-only dashboard offers copy link, duplicate and download
+				// (REQ-SHELL-021, board LpMoreReadOnly).
+				panel.locator('[data-testid="launchpad-more-menu-item-copy-link"]'),
 			).toBeVisible()
 			for (const id of ['edit', 'add-widget', 'config']) {
 				await expect(

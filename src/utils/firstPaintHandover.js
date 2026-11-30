@@ -14,6 +14,9 @@
  * Opacity and aria-hidden, not visibility or inert: both of those inherit, so
  * lifting them restyles every element of the mounted page (~670 on the
  * Workspace, 10-30 ms), where opacity and aria-hidden restyle the mount point.
+ * For the same reason keyboard focus is kept out of the held page by a
+ * focusin listener rather than by inert: focus that lands in it is taken off
+ * again, and handed back to that element when the page shows.
  *
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
@@ -23,6 +26,24 @@ export const SHELL_ID = 'launchpad-first-paint'
 
 /** The mount point's id. */
 export const MOUNT_ID = 'workspace-vue'
+
+/** The element that took focus while the mount point was held, per mount point. */
+const heldFocus = new WeakMap()
+
+/**
+ * Take focus off an element inside the held mount point, and remember it.
+ *
+ * @param {FocusEvent} event The focusin event.
+ * @return {void}
+ * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+ */
+function keepFocusOut(event) {
+	const target = event.target
+	if (target && typeof target.blur === 'function') {
+		heldFocus.set(event.currentTarget, target)
+		target.blur()
+	}
+}
 
 /**
  * Hide the mount point while the shell shows. Call before mounting.
@@ -39,6 +60,7 @@ export function holdMountWhileShellShows(doc = document) {
 	}
 	mount.style.opacity = '0'
 	mount.setAttribute('aria-hidden', 'true')
+	mount.addEventListener('focusin', keepFocusOut, true)
 	return true
 }
 
@@ -61,6 +83,12 @@ export function handOver(doc = document, frame = globalThis.requestAnimationFram
 		if (mount) {
 			mount.style.opacity = ''
 			mount.removeAttribute('aria-hidden')
+			mount.removeEventListener('focusin', keepFocusOut, true)
+			const wanted = heldFocus.get(mount)
+			heldFocus.delete(mount)
+			if (wanted && wanted.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) {
+				wanted.focus()
+			}
 		}
 		doc.getElementById(SHELL_ID)?.remove()
 	}

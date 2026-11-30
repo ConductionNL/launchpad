@@ -115,7 +115,7 @@ async function expectIconLeftOf(icon: Locator, label: Locator): Promise<void> {
 
 test.describe('menu widget — active item (REQ-MENU-006)', () => {
 	// @e2e menu-widget::exact-url-match-highlights-active-item
-	test('the item whose URL is the current page is highlighted, and so is its ancestor', async ({ page }) => {
+	test('the item whose URL is the current page is highlighted, and its ancestor is not', async ({ page }) => {
 		const slug = `e2e-menu-reports-${RUN}`
 		const dash = await seed('Exact', {
 			slug,
@@ -141,11 +141,11 @@ test.describe('menu widget — active item (REQ-MENU-006)', () => {
 		await expect(elsewhere).not.toHaveClass(ACTIVE)
 		await expect(elsewhere).not.toHaveClass(IN_PATH)
 
-		// The configured style is what is drawn: a background the others lack.
+		// Only the active item gets the configured background; its ancestor stays plain.
 		const bg = (row: Locator) => row.evaluate((el) => getComputedStyle(el).backgroundColor)
 		const plain = await bg(elsewhere)
 		expect(await bg(reports)).not.toBe(plain)
-		expect(await bg(analytics)).not.toBe(plain)
+		expect(await bg(analytics)).toBe(plain)
 	})
 
 	// @e2e menu-widget::route-prefix-match-for-internal-routes

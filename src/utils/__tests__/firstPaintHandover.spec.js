@@ -52,6 +52,39 @@ describe('firstPaintHandover', () => {
 		expect(shown(mount)).toBe(true)
 	})
 
+	it('keeps focus out of the held page without inert, and gives it back on the swap', () => {
+		page(true)
+		holdMountWhileShellShows()
+		const mount = document.getElementById(MOUNT_ID)
+		mount.innerHTML = '<button id="inside">Open</button>'
+		const button = document.getElementById('inside')
+
+		button.focus()
+		expect(document.activeElement).not.toBe(button)
+		expect(mount.inert).not.toBe(true)
+		expect(mount.hasAttribute('inert')).toBe(false)
+
+		handOver(document, null, (shell, done) => done())
+		expect(document.activeElement).toBe(button)
+
+		button.blur()
+		button.focus()
+		expect(document.activeElement).toBe(button)
+	})
+
+	it('does not move focus the reader put elsewhere meanwhile', () => {
+		page(true)
+		holdMountWhileShellShows()
+		const mount = document.getElementById(MOUNT_ID)
+		mount.innerHTML = '<button id="inside">Open</button>'
+		document.body.insertAdjacentHTML('afterbegin', '<a id="outside" href="#">Menu</a>')
+		document.getElementById('inside').focus()
+		document.getElementById('outside').focus()
+
+		handOver(document, null, (shell, done) => done())
+		expect(document.activeElement.id).toBe('outside')
+	})
+
 	it('does nothing without a shell, and makes sure the page shows', () => {
 		page(false)
 		expect(holdMountWhileShellShows()).toBe(false)

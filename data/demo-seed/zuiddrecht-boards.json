@@ -2382,7 +2382,9 @@
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 0,
-					"content": {}
+					"content": {
+						"showActions": false
+					}
 				},
 				{
 					"widgetId": "container",

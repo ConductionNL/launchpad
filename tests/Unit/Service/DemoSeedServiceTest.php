@@ -91,6 +91,9 @@ class DemoSeedServiceTest extends TestCase {
 	/** @var DemoSeedService The service under test. */
 	private DemoSeedService $service;
 
+	/** @var DemoSeedAccounts&\PHPUnit\Framework\MockObject\MockObject The accounts writer. */
+	private DemoSeedAccounts $accounts;
+
 	/**
 	 * Set up.
 	 *
@@ -103,11 +106,12 @@ class DemoSeedServiceTest extends TestCase {
 			db: $this->createMock(originalClassName: IDBConnection::class),
 			lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
 		);
-		$preferences = new DemoSeedPreferences(config: $this->config());
+		$preferences    = new DemoSeedPreferences(config: $this->config());
+		$this->accounts = $this->createMock(originalClassName: DemoSeedAccounts::class);
 
 		$this->service = new DemoSeedService(
 			parts: new DemoSeedParts(
-				accounts: $this->createMock(originalClassName: DemoSeedAccounts::class),
+				accounts: $this->accounts,
 				dashboards: new DemoSeedDashboards(
 					stores: $stores,
 					shares: $this->shareService(),
@@ -336,6 +340,96 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: '', actual: $report['language']);
 		$this->assertSame(expected: 'Vandaag', actual: $report['dashboards'][0]['name']);
 	}//end testUntranslatedLanguageLoadsTheSeedAsWritten()
+
+	/**
+	 * The Frankendesk seed creates its five dashboards for its own cast, and
+	 * a second run leaves the same state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheFrankendeskSeedLoadsAndIsIdempotent(): void {
+		$report = $this->service->load(seedId: 'frankendesk-boards');
+
+		$this->assertSame(
+			expected: ['Today', 'My workplace', 'Intranet', 'Digital policy unit', 'Management view'],
+			actual: array_column(array: $report['dashboards'], column_key: 'name')
+		);
+		$created = array_column(array: $report['dashboards'], column_key: 'created');
+		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: true), actual: $created);
+		$this->assertSame(expected: '', actual: $report['language']);
+
+		$byName = $this->dashboardsByName();
+		$this->assertSame(expected: 'ines', actual: $byName['Today']->getUserId());
+		$this->assertSame(expected: (string)$byName['Today']->getUuid(), actual: $this->prefs['ines/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]);
+		$this->assertSame(expected: 'staff', actual: $byName['Intranet']->getGroupId());
+		$this->assertSame(expected: 'management-info', actual: $byName['Management view']->getGroupId());
+		$this->assertSame(expected: 'view_only', actual: $byName['Management view']->getPermissionLevel());
+		$this->assertSame(expected: 'lukas', actual: $byName['Digital policy unit']->getUserId());
+		$shares = array_values(array: array_map(
+			callback: fn (DashboardShare $s): array => [$s->getShareType(), $s->getShareWith(), $s->getPermissionLevel()],
+			array: $this->shares
+		));
+		$this->assertSame(expected: [['group', 'digital-policy', 'add_only']], actual: $shares);
+		$this->assertSame(expected: '2', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
+		$this->assertArrayNotHasKey(key: 'newcomer/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
+		$this->assertCount(expectedCount: 12, haystack: $this->catalogue);
+		$this->assertCount(expectedCount: 5, haystack: $this->announcementRows);
+
+		$first  = $this->snapshot();
+		$second = $this->service->load(seedId: 'frankendesk-boards');
+		$created = array_column(array: $second['dashboards'], column_key: 'created');
+		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: $created);
+		$this->assertSame(expected: $first, actual: $this->snapshot());
+		$this->assertSame(expected: ['created' => 0, 'updated' => 12], actual: $second['catalogue']);
+	}//end testTheFrankendeskSeedLoadsAndIsIdempotent()
+
+	/**
+	 * Loading the Frankendesk seed in Dutch after English renames the same
+	 * dashboards and keeps names and identifiers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheFrankendeskSeedTranslatesToDutchInPlace(): void {
+		$this->service->load(seedId: 'frankendesk-boards');
+		$report = $this->service->load(seedId: 'frankendesk-boards', language: 'nl_NL');
+
+		$this->assertSame(expected: 'nl', actual: $report['language']);
+		$this->assertSame(
+			expected: ['Vandaag', 'Mijn werkplek', 'Intranet', 'Afdeling Digitaal beleid', 'Managementinformatie'],
+			actual: array_column(array: $report['dashboards'], column_key: 'name')
+		);
+		$this->assertCount(expectedCount: 5, haystack: $this->dashboards);
+		$contents = array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements);
+		$joined   = implode(separator: "\n", array: $contents);
+		$this->assertStringContainsString(needle: 'teamleider*', haystack: $joined);
+		$this->assertStringContainsString(needle: '"project":"open-standards"', haystack: $joined);
+	}//end testTheFrankendeskSeedTranslatesToDutchInPlace()
+
+	/**
+	 * Without a password the seed's own demo password is used, falling back
+	 * to the shared one; an explicit password wins.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testEachSeedGivesNewUsersItsOwnDemoPassword(): void {
+		$passwords = [];
+		$this->accounts->method('ensureUsers')->willReturnCallback(function (array $seed, string $password) use (&$passwords): array {
+			$passwords[] = $password;
+			return [];
+		});
+
+		$this->service->load(seedId: 'frankendesk-boards');
+		$this->service->load(seedId: 'zuiddrecht-boards');
+		$this->service->load(seedId: 'frankendesk-boards', password: 'secret');
+
+		$this->assertSame(expected: ['Frankendesk-demo-2026!', DemoSeedService::DEFAULT_PASSWORD, 'secret'], actual: $passwords);
+	}//end testEachSeedGivesNewUsersItsOwnDemoPassword()
 
 	/**
 	 * Unknown seed is refused.

@@ -118,6 +118,11 @@
 			data-testid="admin-analytics-tile-clicks">
 			<TileClickReport :period="period" />
 		</CnSettingsSection>
+
+		<!-- The tab's further cards. They sit beside the two above, so the
+		     settings shell frames each as a card (it frames a card one wrapper
+		     deep, not two). -->
+		<slot />
 	</div>
 </template>
 

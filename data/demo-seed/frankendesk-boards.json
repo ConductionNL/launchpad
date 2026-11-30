@@ -1,6 +1,6 @@
 {
 	"_comment": [
-		"LaunchPad demo seed for the Frankendesk demo: a fictitious public body, the Joint Office for Shared Workplaces, written in English.",
+		"LaunchPad demo seed for the La Frankendesk demo: a fictitious public body, the Joint Office for Shared Workplaces, written in English.",
 		"Every person, the organisation and the mail domain are made up. Loaded by occ launchpad:demo:load --seed=frankendesk-boards.",
 		"Tiles for the wider stack (OpenProject, XWiki, Element, Docs) link to relative paths such as /openproject/;",
 		"point them at the real hosts in the app catalogue. Widgets with a `fallback` are placed as the fallback until their own type is registered.",

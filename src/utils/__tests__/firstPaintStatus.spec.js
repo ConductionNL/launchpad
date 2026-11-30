@@ -180,6 +180,23 @@ describe('createStatusLine', () => {
 		clock.advance(10000)
 		expect(node.textContent).toBe('')
 	})
+
+	it('gives back the held slot width once the line is empty, not before', () => {
+		const clock = fakeClock()
+		const slot = document.createElement('span')
+		slot.style.width = '167px'
+		const node = document.createElement('p')
+		slot.appendChild(node)
+		const line = createStatusLine(node, clock)
+
+		clock.advance(2000)
+		line.update(0)
+		expect(node.textContent).toBe('All widgets loaded')
+		expect(slot.style.width).toBe('167px')
+		clock.advance(2000)
+		expect(node.textContent).toBe('')
+		expect(slot.style.width).toBe('')
+	})
 })
 
 describe('countWaitingWidgets', () => {

@@ -188,6 +188,7 @@ async function createDashboard(
 	})
 	expect(widget.status(), await widget.text()).toBeLessThan(300)
 	const placement = await widget.json()
+	await publish(api, String(dash.uuid))
 
 	return {
 		id,
@@ -218,7 +219,24 @@ async function setWidgetText(
 		data: { content: { text, contentMode: 'markdown' } },
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
+	await publish(api, dashboard.uuid)
 	dashboard.text = text
+}
+
+/**
+ * Save the working copy as a version and publish it: a kiosk screen, a
+ * share and a playlist show the published version, not the working copy
+ * (publication-is-a-version), and publishing takes the newest version.
+ *
+ * @param api the owner's context.
+ * @param uuid the dashboard.
+ * @return nothing.
+ */
+async function publish(api: APIRequestContext, uuid: string): Promise<void> {
+	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e kiosk' } })
+	expect(saved.status(), await saved.text()).toBeLessThan(300)
+	const res = await api.post(`${API}/dashboards/${uuid}/publish`)
+	expect(res.status(), await res.text()).toBeLessThan(300)
 }
 
 /**

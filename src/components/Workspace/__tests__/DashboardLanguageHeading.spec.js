@@ -54,6 +54,27 @@ describe('DashboardLanguageHeading', () => {
 		).toBe(false)
 	})
 
+	it('REQ-TTL-001: with the title widget it draws no second heading and hands the name over', async () => {
+		api.getResolvedDashboard.mockResolvedValue(
+			resolved('nl', 'Intranet NL', 'Nieuws van vandaag', false),
+		)
+		const wrapper = mount(DashboardLanguageHeading, {
+			props: {
+				dashboard: { uuid: 'intra', name: 'Intranet', hasVariants: true },
+				titleInGrid: true,
+			},
+		})
+		await flushPromises()
+		expect(wrapper.find('[data-testid="dashboard-language-heading"]').exists()).toBe(false)
+		expect(wrapper.emitted('resolved').at(-1)[0]).toMatchObject({ name: 'Intranet NL', description: 'Nieuws van vandaag' })
+
+		api.getResolvedDashboard.mockResolvedValue(resolved('en', 'Intranet', 'News of the day', true))
+		await wrapper.setProps({ dashboard: { uuid: 'intra2', name: 'Intranet', hasVariants: true } })
+		await flushPromises()
+		expect(wrapper.find('h2').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="dashboard-language-fallback"]').exists()).toBe(true)
+	})
+
 	it('REQ-LANGUI-002: a German reader sees the primary with a note', async () => {
 		api.getResolvedDashboard.mockResolvedValue(
 			resolved('en', 'Intranet', 'News of the day', true),

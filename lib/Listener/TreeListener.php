@@ -74,6 +74,7 @@ class TreeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DashboardDeletedEvent) === false) {
 			return;

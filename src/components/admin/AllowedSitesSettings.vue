@@ -87,19 +87,21 @@
 		</p>
 
 		<form class="allowed-sites__add" @submit.prevent="add">
-			<NcTextField
-				v-model="newHost"
-				:label="t('launchpad', 'Website')"
-				:helperText="t('launchpad', 'A host such as www.example.com, without https:// or a path.')"
-				data-testid="admin-allowed-site-input" />
-			<NcSelect
-				v-model="newPurpose"
-				:options="purposeOptions"
-				:clearable="false"
-				:inputLabel="t('launchpad', 'Purpose')"
-				label="label"
-				class="allowed-sites__purpose"
-				data-testid="admin-allowed-site-purpose" />
+			<div class="allowed-sites__add-fields">
+				<NcTextField
+					v-model="newHost"
+					:label="t('launchpad', 'Website')"
+					:helperText="t('launchpad', 'A host such as www.example.com, without https:// or a path.')"
+					data-testid="admin-allowed-site-input" />
+				<NcSelect
+					v-model="newPurpose"
+					:options="purposeOptions"
+					:clearable="false"
+					:inputLabel="t('launchpad', 'Purpose')"
+					label="label"
+					class="allowed-sites__purpose"
+					data-testid="admin-allowed-site-purpose" />
+			</div>
 			<NcButton
 				type="submit"
 				:disabled="newHost.trim() === '' || saving"
@@ -317,9 +319,21 @@ export default {
 
 .allowed-sites__add {
 	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.allowed-sites__add-fields {
+	align-self: stretch;
+	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
+	gap: 12px;
+}
+
+.allowed-sites__add-fields > * {
+	flex: 1 1 180px;
+	min-width: 0;
 }
 
 .allowed-sites__host {

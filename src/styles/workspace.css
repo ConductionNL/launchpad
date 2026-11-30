@@ -218,12 +218,12 @@
    "Compliance", "Beveiliging en toegang"). The files, calendar, news and
    status-report renderers start their first row without one; the people
    lists already draw it as their first item's top border, so they are left
-   out here. */
+   out here. The rule sits 8px under the title and the first row's own 10px
+   padding follows it, as the boards draw it. */
 /* The type's class (WidgetWrapper `drawsListHead`) draws it while the card
    still waits, so the rows do not drop when the renderer arrives. */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header,
 .cn-look-board .launchpad-container .launchpad-widget--list-head > .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header {
-	margin-bottom: 8px;
 	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
 }
 
@@ -262,7 +262,12 @@
    8px, the status report's 12px and spend analytics' 8px: LpManagement
    "Compliance", "Uitgaven per afdeling") added a second inset. The text widget sets its padding inline, hence
    the !important on its own rule. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard :is(.widget-renderer, .cn-links-widget, .cn-menu-widget, .cn-people-widget, .status-report, .cn-spend-analytics-widget) {
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .status-report,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-spend-analytics-widget {
 	padding: 0;
 }
 
@@ -349,7 +354,8 @@
 
 /* A list in a card starts with a rule under the title, as the boards draw
    the rows of recent work, mail, the agenda and status lists. */
-.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard :is(.cn-nc-widget-widget__item--vertical, .cn-calendar-widget__list-row):first-child,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__item--vertical:first-child,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-calendar-widget__list-row:first-child,
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-status-list__item:first-child {
 	border-top: 1px solid var(--color-border);
 }
@@ -370,8 +376,11 @@
    ========================================================= */
 
 /* The greeting and the section labels sit on the page ground, not in a
-   card: a theme that paints every element with "widget" in its class
-   (thematiq's solid-background rule) made them white boxes. */
+   card: thematiq's solid-background rule paints `.widget`, `.dashboard-widget`
+   and `.widget-default/-custom/-access` with ID-level specificity and made
+   them white boxes. Each selector ends in a class: a rule that ends in an
+   attribute test such as [class*='widget'] is tried against every element on
+   every style recalculation. */
 .launchpad-container
 	.launchpad-widget:has(.cn-header-widget--ground):not(#lp-ground-a):not(
 		#lp-ground-b
@@ -381,7 +390,19 @@
 	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
 	.launchpad-widget:has(.cn-header-widget--ground)
-	[class*='widget']:not([class*='widget__']):not(#lp-ground-a):not(#lp-ground-b),
+	.widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.dashboard-widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-default:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-custom:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-access:not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
 	.launchpad-widget:has(.cn-label-widget):not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
@@ -389,7 +410,19 @@
 	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
 	.launchpad-widget:has(.cn-label-widget)
-	[class*='widget']:not(#lp-ground-a):not(#lp-ground-b),
+	.widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.dashboard-widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-default:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-custom:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-access:not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
 	.launchpad-widget:has(.lp-section-heading):not(#lp-ground-a):not(#lp-ground-b),
 .launchpad-container
@@ -687,7 +720,9 @@
 
 /* The active-filters panel is the card itself (LpDemoDrilldown, a section
    named "Actieve filters"): the wrapper around it draws no frame and no inset. */
-.launchpad-container .launchpad-widget:has(.active-filters--card) :is(.cn-widget-wrapper, .cn-widget-wrapper__content, .widget-renderer) {
+.launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper,
+.launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.active-filters--card) .widget-renderer {
 	padding: 0;
 	border: 0;
 	background: transparent;

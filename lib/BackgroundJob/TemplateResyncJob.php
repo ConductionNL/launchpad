@@ -78,6 +78,7 @@ class TemplateResyncJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$request = new TemplateResyncRequest(argument: $argument);
 

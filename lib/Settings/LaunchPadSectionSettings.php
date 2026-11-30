@@ -42,6 +42,7 @@ abstract class LaunchPadSectionSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
+	#[\Override]
 	public function getSection(): string {
 		return 'launchpad';
 	}//end getSection()
@@ -55,6 +56,7 @@ abstract class LaunchPadSectionSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-delegated-admin-settings-per-area-req-adm-034
 	 */
+	#[\Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 	}//end getAuthorizedAppConfig()

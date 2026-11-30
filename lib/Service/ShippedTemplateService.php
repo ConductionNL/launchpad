@@ -112,6 +112,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
 	 */
+	#[\Override]
 	public function listTemplates(): array {
 		$result = [];
 		foreach (self::SHIPPED_IDS as $id) {
@@ -173,6 +174,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
 	 */
+	#[\Override]
 	public function install(string $templateId, array $options=[]): array {
 		$options     += ['targetGroups' => [], 'makeDefault' => false, 'force' => false, 'userId' => 'cli'];
 		$targetGroups = $options['targetGroups'];

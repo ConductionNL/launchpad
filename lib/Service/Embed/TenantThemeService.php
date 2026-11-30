@@ -288,7 +288,7 @@ class TenantThemeService {
 			}
 
 			// Rounded down, so a ratio just under 4.5 never reads as 4.5.
-			$shown = number_format((floor($ratio * 10) / 10), 1);
+			$shown = number_format((floor($ratio * 10.0) / 10.0), 1);
 
 			return self::refusal(
 				error: 'insufficient_contrast',

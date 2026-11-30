@@ -262,6 +262,7 @@ class QuotaService implements QuotaServiceInterface {
 	 *
 	 * @spec openspec/changes/dashboard-quota-limits/specs/dashboard-quota-limits/spec.md#req-quota-006-quota-status-surfacing-in-ui
 	 */
+	#[\Override]
 	public function getQuotaStatus(string $userId): array {
 		return [
 			'maxDashboards' => $this->effectiveDashboardLimit(),

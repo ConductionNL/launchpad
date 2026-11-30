@@ -17,14 +17,10 @@
 			<div class="launchpad-page-header__actions">
 				<!-- REQ-DPD-002: the period the dated widgets follow, shown only
 				     when one of them names a period field. -->
-				<CnSegmentedControl
-					v-if="showsPeriod"
-					:modelValue="period"
-					:options="periodOptions"
-					:ariaLabel="t('launchpad', 'Period')"
-					size="compact"
-					data-testid="dashboard-period"
-					@update:modelValue="$emit('update:period', $event)" />
+				<DashboardPeriodControl
+					v-if="showsPeriod && !titleInGrid"
+					:period="period"
+					@update:period="$emit('update:period', $event)" />
 				<!-- REQ-DPD-003: Download lives in the More menu's This dashboard
 				     group now (Ruben's review item 8); the header keeps only More. -->
 				<!-- The top-right controls teleport in here (headerActionsDock.js). -->
@@ -55,11 +51,11 @@
 </template>
 
 <script>
-import { CnSegmentedControl } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
+import DashboardPeriodControl from './DashboardPeriodControl.vue'
 import { PAGE_HEADER_DOCK_CLASS } from '../../utils/headerActionsDock.js'
 import { dashboardKindText, lastChangedText, rightsText } from '../../utils/titleWidget.js'
 
@@ -79,7 +75,7 @@ export { lastChangedText, rightsText }
 export default {
 	name: 'DashboardPageHeader',
 
-	components: { CnSegmentedControl },
+	components: { DashboardPeriodControl },
 
 	props: {
 		/** "Version 12 of 15" while an older version is shown read-only (REQ-VERSUI-006). */
@@ -142,20 +138,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The period choices, This month first.
-		 *
-		 * @return {Array<{value: string, label: string}>}
-		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
-		 */
-		periodOptions() {
-			return [
-				{ value: 'month', label: t('launchpad', 'This month') },
-				{ value: 'quarter', label: t('launchpad', 'Quarter') },
-				{ value: 'year', label: t('launchpad', 'Year') },
-			]
-		},
-
 		/**
 		 * @return {string} The kind of dashboard for the chip: personal, the
 		 *   group it belongs to, or shared; '' for the organisation-wide one.

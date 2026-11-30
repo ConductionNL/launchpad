@@ -73,6 +73,7 @@ class MoveAnnouncementEditorsToDelegation implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move the announcement editor groups to the delegated announcements setting';
 	}//end getName()
@@ -88,6 +89,7 @@ class MoveAnnouncementEditorsToDelegation implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$groups = $this->settings->getValue(key: AdminSettingKey::ANNOUNCEMENT_EDITOR_GROUPS->value, default: []);
 		if (is_array($groups) === false || $groups === []) {

@@ -331,6 +331,7 @@ class AdminSetting extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized admin setting.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

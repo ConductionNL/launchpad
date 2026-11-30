@@ -283,3 +283,16 @@ When the workspace switches to another dashboard, the store SHOULD start `GET /a
 - **GIVEN** Pieter switched to "Team" in edit mode, so the reactions bar is not shown
 - **WHEN** he leaves edit mode more than 5 seconds later
 - **THEN** the reactions bar requests the reactions from the server
+
+### Requirement: A reader page carries what image widgets may load from (REQ-INIT-013)
+
+A page that only reads a dashboard (a public share link, the public start page, a kiosk screen and an embed) SHALL
+provide its initial state through the builder as page `reader`, with exactly the key `imageSites` (`{mode: string,
+hosts: string[]}`, default null on the JS side) beside `_schemaVersion`. The key already exists on the Workspace page,
+so the schema version does not change.
+
+#### Scenario: A share link carries imageSites
+@e2e exclude an initial-state key, not a visible result; pinned by tests/Unit/Controller/PageControllerKioskTest.php and tests/Unit/Service/AllowedSitesServiceTest.php
+
+- WHEN a visitor opens a public share link
+- THEN the page carries `imageSites` with the allowed websites' mode and Embed hosts

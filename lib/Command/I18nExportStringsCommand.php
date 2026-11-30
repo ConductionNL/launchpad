@@ -83,6 +83,7 @@ class I18nExportStringsCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function configureCommand(): void {
 		$this->setName(name: 'launchpad:i18n:export-strings')
 			->setDescription(description: 'Extract translatable strings to a POT file.')
@@ -122,6 +123,7 @@ class I18nExportStringsCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		$appRoot = (string)realpath(path: ($this->appRoot ?? __DIR__ . '/../..'));
 		if ($appRoot === '') {

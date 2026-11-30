@@ -66,6 +66,7 @@ class LinksWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/links-widget/spec.md#requirement-req-lnks-001-widget-registration
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Links');
 	}//end getTitle()
@@ -88,6 +89,7 @@ class LinksWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/links-widget/spec.md#requirement-req-lnks-001-widget-registration
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 61;
 	}//end getOrder()
@@ -97,6 +99,7 @@ class LinksWidget extends LaunchPadApiWidget {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function iconFile(): string {
 		return 'links-dark.svg';
 	}//end iconFile()
@@ -115,6 +118,7 @@ class LinksWidget extends LaunchPadApiWidget {
 	 *
 	 * @spec openspec/specs/links-widget/spec.md#requirement-req-lnks-001-widget-registration
 	 */
+	#[\Override]
 	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {
 		$items = [];
 		$placements = $this->placementMapper->findOwnedByUserAndWidgetId(userId: $userId, widgetId: self::SOURCE_TYPE);

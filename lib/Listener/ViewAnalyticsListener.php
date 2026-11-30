@@ -60,6 +60,7 @@ class ViewAnalyticsListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->viewMapper->deleteByDashboard(
 			dashboardUuid: $event->getDashboardUuid()

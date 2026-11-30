@@ -31,6 +31,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Service\PlacementReader;
 use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -54,6 +55,7 @@ class EmbedRenderService {
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
 	 * @param ReaderTexts|null                 $readerTexts Resolves the widget texts to the embed's language (REQ-WTL-003).
 	 * @param PlacementReader|null    $reader     The published version (publication-is-a-version REQ-PUB-003).
+	 * @param ImageHostService|null   $imageHosts What image widgets may load from (REQ-ASET-023).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
@@ -63,6 +65,7 @@ class EmbedRenderService {
 		private readonly ?ConditionalServiceInterface $visibility = null,
 		private readonly ?ReaderTexts $readerTexts = null,
 		private readonly ?PlacementReader $reader = null,
+		private readonly ?ImageHostService $imageHosts = null,
 	) {
 	}//end __construct()
 
@@ -291,6 +294,10 @@ class EmbedRenderService {
 
 		$response->setContentSecurityPolicy(csp: $csp);
 		$response->addHeader('X-Frame-Options', 'SAMEORIGIN');
+
+		// A refused external image says why in the embed too (REQ-ASET-023).
+		$this->imageHosts?->provideImageSites();
+
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		$response->addHeader('Referrer-Policy', 'strict-origin');
 

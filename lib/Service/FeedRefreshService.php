@@ -462,8 +462,9 @@ class FeedRefreshService implements FeedRefreshServiceInterface {
 	 *
 	 * @spec openspec/specs/background-job-feed-refresh/spec.md
 	 */
+	#[\Override]
 	public function refreshAll(?string $onlyUrl = null): array {
-		$startedAt = (int)(microtime(as_float: true) * 1000);
+		$startedAt = (int)(microtime(as_float: true) * 1000.0);
 
 		$urls = $this->discoverFeedUrls();
 		if ($onlyUrl !== null) {
@@ -514,7 +515,7 @@ class FeedRefreshService implements FeedRefreshServiceInterface {
 			'processedCount' => $tally['processed'],
 			'successCount' => $tally['success'],
 			'failureCount' => $tally['failure'],
-			'durationMs' => ((int)(microtime(as_float: true) * 1000) - $startedAt),
+			'durationMs' => ((int)(microtime(as_float: true) * 1000.0) - $startedAt),
 		];
 	}//end tickSummary()
 
@@ -566,7 +567,7 @@ class FeedRefreshService implements FeedRefreshServiceInterface {
 	private function refreshBatch(array $urls, int $startIndex): array {
 		$tally = ['processed' => 0, 'success' => 0, 'failure' => 0];
 
-		$deadline = (microtime(as_float: true) + self::WALL_CLOCK_BUDGET);
+		$deadline = (microtime(as_float: true) + (float)self::WALL_CLOCK_BUDGET);
 		$batchLimit = ($startIndex + self::BATCH_SIZE);
 		$urlCount = count(value: $urls);
 

@@ -57,6 +57,7 @@ class DashboardDiscussionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-8
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DashboardDeletedEvent) {
 			$this->mirror->remove(dashboardUuid: $event->getDashboardUuid());

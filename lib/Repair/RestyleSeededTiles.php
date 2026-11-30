@@ -62,6 +62,7 @@ class RestyleSeededTiles implements IRepairStep {
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Show the seeded brand tiles as a white logo on the brand colour';
 	}//end getName()
@@ -75,6 +76,7 @@ class RestyleSeededTiles implements IRepairStep {
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$restyled = 0;
 		try {

@@ -10,7 +10,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { readingOrder } from '../narrowGridLayout.js'
-import { descriptionLine, greetingLine, isoWeek, titleContent, withTitlePlacement } from '../titleWidget.js'
+import { descriptionLine, greetingLine, isoWeek, titleContent, translatedDashboard, withTitlePlacement } from '../titleWidget.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -46,6 +46,15 @@ describe('titleWidget', () => {
 			permissionLevel: 'view_only',
 		}, NOW, 'en-GB')
 		expect(line).toBe('Cijfers van deze maand · Group dashboard of Bedrijfsvoering · view only · Last changed today 08:45')
+		const withoutKind = descriptionLine({ dashboard: { description: 'Cijfers' }, source: 'user', permissionLevel: 'view_only' }, NOW, 'en-GB', false)
+		expect(withoutKind).toBe('Cijfers · view only')
+	})
+
+	it('gives the title widget the name and description in the reader\'s language', () => {
+		const dashboard = { uuid: 'u', name: 'My Dashboard', description: 'Mine' }
+		expect(translatedDashboard(dashboard, { name: 'Mijn dashboard', description: '' })).toEqual({ uuid: 'u', name: 'Mijn dashboard', description: 'Mine' })
+		expect(translatedDashboard(dashboard, null)).toBe(dashboard)
+		expect(translatedDashboard(null, { name: 'x' })).toBeNull()
 	})
 
 	it('adds a title at the top and moves the rest down by two when there is none (REQ-TTL-002)', () => {

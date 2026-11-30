@@ -81,6 +81,7 @@ class SetupWizardService implements SetupWizardServiceInterface {
 	 * @spec openspec/specs/setup-wizard/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
 	 */
+	#[\Override]
 	public function getWizardState(): array {
 		$complete = $this->isWizardComplete();
 		$stepStatuses = $this->computeStepStatuses(complete: $complete);
@@ -104,6 +105,7 @@ class SetupWizardService implements SetupWizardServiceInterface {
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md
 	 */
+	#[\Override]
 	public function markWizardComplete(): array {
 		$this->settingMapper->setSetting(
 			key: AdminSetting::KEY_SETUP_WIZARD_COMPLETE,

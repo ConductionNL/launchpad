@@ -61,6 +61,7 @@ class StoreInstallsListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/changes/store-page-board-sync/specs/dashboard-store/spec.md#requirement-req-store-011-an-installed-template-opens-instead-of-installing-again
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		$dashboardId = $event->getDashboardId();
 		if ($dashboardId === null) {

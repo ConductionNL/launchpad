@@ -119,6 +119,7 @@ class FeedRefreshJob extends TimedJob {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if ($this->acquireTickLock() === false) {
 			return;

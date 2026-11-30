@@ -46,6 +46,7 @@ class LaunchPadAdminSection implements IIconSection {
 	 *
 	 * @return string The section ID.
 	 */
+	#[\Override]
 	public function getID(): string {
 		return 'launchpad';
 	}//end getID()
@@ -55,6 +56,7 @@ class LaunchPadAdminSection implements IIconSection {
 	 *
 	 * @return string The section name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t(text: 'LaunchPad');
 	}//end getName()
@@ -64,6 +66,7 @@ class LaunchPadAdminSection implements IIconSection {
 	 *
 	 * @return int The priority.
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 80;
 	}//end getPriority()
@@ -73,6 +76,7 @@ class LaunchPadAdminSection implements IIconSection {
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(
 			appName: Application::APP_ID,

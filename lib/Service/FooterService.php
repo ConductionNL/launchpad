@@ -167,6 +167,7 @@ class FooterService implements FooterServiceInterface {
 	 *
 	 * @spec openspec/specs/footer-customization/spec.md
 	 */
+	#[\Override]
 	public function getGlobalSettings(): array {
 		return [
 			'footerEnabled' => (bool)$this->settingMapper->getValue(
@@ -259,6 +260,7 @@ class FooterService implements FooterServiceInterface {
 	 *
 	 * @spec openspec/specs/footer-customization/spec.md
 	 */
+	#[\Override]
 	public function updateGlobalSettings(array $patch): void {
 		if (array_key_exists(key: 'footerEnabled', array: $patch) === true) {
 			$this->settingMapper->setSetting(

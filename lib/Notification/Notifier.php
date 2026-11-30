@@ -77,6 +77,7 @@ class Notifier implements INotifier {
 	 *
 	 * @return string The app ID.
 	 */
+	#[\Override]
 	public function getID(): string {
 		return Application::APP_ID;
 	}//end getID()
@@ -86,6 +87,7 @@ class Notifier implements INotifier {
 	 *
 	 * @return string The notifier name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(app: Application::APP_ID)->t('LaunchPad');
 	}//end getName()
@@ -104,6 +106,7 @@ class Notifier implements INotifier {
 	 *
 	 * @throws UnknownNotificationException When the subject is not handled.
 	 */
+	#[\Override]
 	public function prepare(
 		INotification $notification,
 		string $languageCode,

@@ -76,13 +76,14 @@ class EmbedTokenMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is required by the Middleware signature.
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$renderRoute = ($controller instanceof EmbedController);
 		if ($renderRoute === false && $this->gate->carriesEmbedToken(request: $this->request) === false) {
 			return;
 		}
 
-		$startedAt = (microtime(true) * 1000);
+		$startedAt = (microtime(true) * 1000.0);
 		$admitted  = $this->gate->authenticate(request: $this->request, allowQuery: $renderRoute);
 		$this->context->admit(token: $admitted['token'], form: $admitted['form'], startedAt: $startedAt);
 
@@ -112,6 +113,7 @@ class EmbedTokenMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $methodName is required by the Middleware signature.
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if (($exception instanceof EmbedRefusalException) === false) {
 			throw $exception;
@@ -152,7 +154,7 @@ class EmbedTokenMiddleware extends Middleware {
 			userAgent: $this->request->getHeader('User-Agent'),
 			viewport: $this->viewport(),
 			status: $refusal->status,
-			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000))
+			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
 		);
 	}//end recordRefusal()
 

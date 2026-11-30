@@ -76,6 +76,7 @@ class GrantTabsWhereWellsAreAllowed implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Let groups that may add wells add the Tabs widget';
 	}//end getName()
@@ -90,6 +91,7 @@ class GrantTabsWhereWellsAreAllowed implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-layout-widgets-replace-multi-tile/tasks.md#task-1
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$rules = $this->permMapper->findAll();

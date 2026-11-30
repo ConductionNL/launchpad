@@ -231,6 +231,7 @@ class MetadataField extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised field.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$options = null;
 		if ($this->isSelectType() === true) {

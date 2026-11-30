@@ -22,6 +22,7 @@ use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Service\PublicStartPage;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\SearchShortcutService;
@@ -49,11 +50,12 @@ class PageControllerKioskTest extends TestCase {
 	/**
 	 * The controller over a request whose `kiosk` parameter is given.
 	 *
-	 * @param string|null $kiosk The `kiosk` query value, or null when absent.
+	 * @param string|null           $kiosk      The `kiosk` query value, or null when absent.
+	 * @param ImageHostService|null $imageHosts What image widgets may load from.
 	 *
 	 * @return PageController The controller.
 	 */
-	private function controller(?string $kiosk): PageController {
+	private function controller(?string $kiosk, ?ImageHostService $imageHosts=null): PageController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnMap(valueMap: [['kiosk', null, $kiosk]]);
 
@@ -73,7 +75,8 @@ class PageControllerKioskTest extends TestCase {
 				adminSettingsService: $this->createMock(originalClassName: AdminSettingsService::class),
 				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
 				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class)
+				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				imageHosts: $imageHosts
 			)
 		) extends PageController {
 			/**
@@ -117,6 +120,19 @@ class PageControllerKioskTest extends TestCase {
 		$this->assertSame(expected: $renderAs, actual: $response->getRenderAs());
 		$this->assertSame(expected: 'public', actual: $response->getTemplateName());
 	}//end testThePublicSharePageFollowsTheFlag()
+
+	/**
+	 * The share page carries what image widgets may load from, so a blocked
+	 * image says why there too (REQ-IMG-006).
+	 *
+	 * @return void
+	 */
+	public function testThePublicSharePageCarriesTheImageSites(): void {
+		$imageHosts = $this->createMock(originalClassName: ImageHostService::class);
+		$imageHosts->expects($this->once())->method('provideImageSites');
+
+		$this->controller(kiosk: null, imageHosts: $imageHosts)->publicShare();
+	}//end testThePublicSharePageCarriesTheImageSites()
 
 	/**
 	 * The workspace layout is the user layout without the flag, and bare with it.

@@ -77,6 +77,23 @@ describe('EmbedTokenManager', () => {
 		expect(rows[1].text()).toContain('Revoked')
 	})
 
+	it('draws the board columns, with Edit and Revoke on an active row and Restore on a revoked one', async () => {
+		const wrapper = mountManager()
+		await flushPromises()
+
+		expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['Name', 'Shows', 'Website', 'Expires', 'Status', 'Actions'])
+		const cells = wrapper.findAll('tbody tr')[0].findAll('td').map((td) => td.text())
+		expect(cells.slice(0, 5)).toEqual(['Zeist WOO', 'Dashboard Mijn week', 'a.nl', 'Never', 'Active'])
+		expect(wrapper.find('[data-test="embed-token-row-unrevoke-t-2"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="embed-token-row-revoke-t-2"]').exists()).toBe(false)
+
+		await wrapper.find('[data-test="embed-token-row-revoke-t-1"]').trigger('click')
+		expect(wrapper.vm.revoking).toEqual(ACTIVE)
+		await wrapper.find('[data-test="embed-token-row-edit-t-1"]').trigger('click')
+		expect(wrapper.vm.view).toBe('edit')
+		expect(wrapper.vm.selected).toEqual(ACTIVE)
+	})
+
 	it('says so when there are no tokens, and when they cannot be loaded', async () => {
 		embed.listTokens.mockResolvedValueOnce([])
 		const empty = mountManager()

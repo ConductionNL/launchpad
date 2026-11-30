@@ -237,6 +237,22 @@ class DashboardPayloadsTest extends TestCase {
 	}//end testFirstLoadCarriesBothPayloads()
 
 	/**
+	 * The first load hands its visible list to the effective-dashboard
+	 * resolution, which then reads the visible dashboards no second time.
+	 *
+	 * @return void
+	 */
+	public function testFirstLoadResolvesTheEffectiveDashboardFromItsVisibleList(): void {
+		$visible = [['dashboard' => $this->dashboard(uuid: 'a', userId: 'alice'), 'source' => 'user']];
+		$this->dashboardService->expects($this->once())
+			->method('getEffectiveDashboard')
+			->with('alice', $visible)
+			->willReturn(null);
+
+		$this->payloads()->firstLoad(userId: 'alice', visible: $visible);
+	}//end testFirstLoadResolvesTheEffectiveDashboardFromItsVisibleList()
+
+	/**
 	 * A caller the action matrix refuses gets no first load, so the store
 	 * asks the API and meets the same refusal there.
 	 *

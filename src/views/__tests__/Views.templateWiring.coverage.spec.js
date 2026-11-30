@@ -775,8 +775,10 @@ describe('Views — lifecycle', () => {
 			attach: true,
 		})
 		const controls = () => document.querySelector('[data-testid="launchpad-top-controls"]')
-		// Without a greeting row the page title row holds the controls.
-		expect(controls().closest('.launchpad-page-header')).not.toBeNull()
+		// With the title widget (here the one shown in memory) there is no
+		// page title row above the grid (REQ-TTL-007).
+		expect(document.querySelector('[data-testid="dashboard-page-header"]')).toBeNull()
+		expect(controls()).not.toBeNull()
 
 		dashStore.widgetPlacements = [
 			{ id: 41, widgetId: 'nc-calendar', content: {} },

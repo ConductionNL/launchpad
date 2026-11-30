@@ -164,6 +164,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
+	#[\Override]
 	public function getEvents(array $config, string $from, string $to): array {
 		$internalCalendars = (array)($config['internalCalendars'] ?? []);
 		$externalIcsUrls = (array)($config['externalIcsUrls'] ?? []);
@@ -243,6 +244,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
+	#[\Override]
 	public function listCalendars(string $userId): array {
 		if ($this->calendarMgr === null) {
 			return [];

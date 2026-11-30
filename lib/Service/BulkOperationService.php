@@ -905,7 +905,7 @@ class BulkOperationService {
 	 * @return int The elapsed milliseconds (>=0).
 	 */
 	private function elapsedMs(float $start): int {
-		return (int)max(0, ((microtime(as_float: true) - $start) * 1000));
+		return (int)max(0, ((microtime(as_float: true) - $start) * 1000.0));
 	}//end elapsedMs()
 
 	/**

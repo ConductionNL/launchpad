@@ -73,6 +73,7 @@ class LeaverHandoverListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-choose-where-a-leavers-dashboards-go-req-share-016
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeUserDeletedEvent) === false) {
 			return;

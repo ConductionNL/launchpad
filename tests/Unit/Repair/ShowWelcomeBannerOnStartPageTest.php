@@ -111,6 +111,26 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 	}//end testWhatSomeoneAddedOrMovedIsKept()
 
 	/**
+	 * The older two-wide brand tiles stay under "Working together": moved one
+	 * column apart they would cover each other (ArrangeStartPageTop places them).
+	 *
+	 * @return void
+	 */
+	public function testTwoWideBrandTilesAreLeftForTheRowStep(): void {
+		$header = $this->header(id: 1);
+		$wide   = $this->tile(id: 4, title: 'Conduction', x: 6);
+		$wide->setGridWidth(2);
+		$wide->setGridHeight(3);
+		$page = [$header, $this->placement(id: 2, type: 'section-heading', grid: [6, 19, 6, 1]), $wide];
+
+		$this->step(headers: [$header], page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: 7, actual: $header->getGridWidth());
+		$this->assertSame(expected: [6, 20], actual: [$wide->getGridX(), $wide->getGridY()]);
+		$this->assertSame(expected: [], actual: $this->deleted);
+	}//end testTwoWideBrandTilesAreLeftForTheRowStep()
+
+	/**
 	 * A changed header, a header on another dashboard and a banner already
 	 * shown are left alone.
 	 *

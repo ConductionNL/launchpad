@@ -102,6 +102,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -186,6 +187,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function install(): array {
 		$path = $this->descriptorPath();
 		if (is_file($path) === false) {

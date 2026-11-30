@@ -67,6 +67,7 @@ class DashboardListCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function configureCommand(): void {
 		$this->setName(name: 'launchpad:dashboard:list')
 			->setDescription(description: 'List dashboards with optional filters.')
@@ -118,6 +119,7 @@ class DashboardListCommand extends CommandBase {
 	 *
 	 * @spec openspec/specs/cli-commands/spec.md
 	 */
+	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		$filters = new DashboardListFilters(input: $input);
 

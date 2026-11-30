@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\KioskController;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Exception\PlaylistNotFoundException;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
@@ -322,6 +323,27 @@ class KioskControllerTest extends TestCase {
 		$this->assertInstanceOf(TemplateResponse::class, $response);
 		$this->assertSame('kiosk', $response->getTemplateName());
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	/**
+	 * The player page carries what image widgets may load from, so a blocked
+	 * image says why on the screen (REQ-IMG-006).
+	 */
+	public function testThePlayerPageCarriesTheImageSites(): void {
+		$imageHosts = $this->createMock(ImageHostService::class);
+		$imageHosts->expects($this->once())->method('provideImageSites');
+		$controller = new KioskController(
+			request: $this->request,
+			kioskService: $this->kioskService,
+			shareContext: $this->shareContext,
+			logger: $this->logger,
+			userId: null,
+			imageHosts: $imageHosts,
+		);
+		$this->request->method('getHeader')->willReturnMap([['Accept', 'text/html']]);
+		$this->kioskService->method('renderPlaylist')->willReturn(['playlist' => ['name' => 'Lobby'], 'entries' => []]);
+
+		$this->assertInstanceOf(TemplateResponse::class, $controller->render(token: 'tok'));
 	}
 
 	/**

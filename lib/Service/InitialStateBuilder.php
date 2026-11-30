@@ -124,6 +124,10 @@ class InitialStateBuilder {
 		Page::PUBLIC_START->value => [
 			'publicStartToken',
 		],
+		// A share link, a kiosk screen or an embed: what image widgets may load from.
+		Page::READER->value => [
+			'imageSites',
+		],
 	];
 
 	/**
@@ -810,6 +814,7 @@ class InitialStateBuilder {
 			 *
 			 * @spec openspec/specs/role-feature-permissions/spec.md
 			 */
+			#[\Override]
 			public function jsonSerialize(): mixed {
 				return null;
 			}//end jsonSerialize()

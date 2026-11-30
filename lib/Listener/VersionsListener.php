@@ -60,6 +60,7 @@ class VersionsListener extends DashboardCleanupListener {
 	 *
 	 * @spec openspec/specs/dashboard-cascade-events/spec.md
 	 */
+	#[\Override]
 	protected function cleanUp(DashboardDeletedEvent $event): int {
 		return $this->versionMapper->deleteByDashboardUuid(
 			dashboardUuid: $event->getDashboardUuid()

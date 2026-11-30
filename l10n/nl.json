@@ -3391,6 +3391,27 @@
         "Remove {language}?": "{language} verwijderen?",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "De naam, de omschrijving en alle widgetteksten in het {language} van dit dashboard worden verwijderd. Lezers in het {language} zien daarna de hoofdtaal.",
         "All {total} widget texts filled": "Alle {total} widgetteksten ingevuld",
-        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} van {total} widgetteksten, {missing} vallen terug op {primary}"
+        "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} van {total} widgetteksten, {missing} vallen terug op {primary}",
+        "30 days": "30 dagen",
+        "90 days": "90 dagen",
+        "Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.": "Sleep de HTML-export van een Confluence-ruimte (.zip) hierheen. Elke pagina wordt een dashboard met een tekstwidget.",
+        "Move dashboards to another server, or put them back.": "Verhuis dashboards naar een andere server of zet ze terug.",
+        "Drop an export file here: a dashboard archive (.zip) from this or another Launchpad.": "Sleep een exportbestand hierheen: een dashboardarchief (.zip) van deze of een andere Launchpad.",
+        "Check again": "Opnieuw controleren",
+        "The health check did not answer.": "De controle gaf geen antwoord.",
+        "Checked today at {time}.": "Gecontroleerd vandaag om {time}.",
+        "unknown": "onbekend",
+        "Database": "Database",
+        "in order": "in orde",
+        "cannot be reached": "niet bereikbaar",
+        "Background jobs": "Achtergrondtaken",
+        "last run {time}": "laatste run {time}",
+        "not run yet": "nog niet gedraaid",
+        "News feeds": "Nieuwsfeeds",
+        "Widget file storage": "Opslag widgetbestanden",
+        "none in use": "geen in gebruik",
+        "Asked by": "Gevraagd door",
+        "_the feed answers_::_all %n answer_": ["de feed antwoordt", "alle %n antwoorden"],
+        "_%n of {total} does not answer_::_%n of {total} do not answer_": ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"]
     }
 }

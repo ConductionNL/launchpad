@@ -794,6 +794,7 @@ class Dashboard extends Entity implements JsonSerializable {
 	 * @return array The serialized dashboard.
 	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return $this->identityFields() + $this->treeAndPublicationFields() + $this->footerAndTemplateFields() + $this->lookFields();
 	}//end jsonSerialize()

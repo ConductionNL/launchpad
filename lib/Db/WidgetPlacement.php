@@ -815,6 +815,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 *
 	 * @return string The database column name.
 	 */
+	#[\Override]
 	public function propertyToColumn(string $property): string {
 		if (isset(self::COLUMN_ALIASES[$property]) === true) {
 			return self::COLUMN_ALIASES[$property];
@@ -835,6 +836,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 *
 	 * @return string The entity property name.
 	 */
+	#[\Override]
 	public function columnToProperty(string $columnName) {
 		$property = array_search($columnName, self::COLUMN_ALIASES, true);
 		if ($property !== false) {
@@ -878,6 +880,7 @@ class WidgetPlacement extends Entity implements JsonSerializable {
 	 * @return array The serialized widget placement.
 	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$data = $this->placementFields() + $this->acknowledgementFields() + [
 			'templatePlacementId' => $this->templatePlacementId,

@@ -170,11 +170,11 @@ final class TenantThemeValidator {
 		foreach ([0, 2, 4] as $offset) {
 			$value = (hexdec(substr($hex, $offset, 2)) / 255);
 			if ($value <= 0.03928) {
-				$channels[] = ($value / 12.92);
+				$channels[] = ((float)$value / 12.92);
 				continue;
 			}
 
-			$channels[] = ((($value + 0.055) / 1.055) ** 2.4);
+			$channels[] = ((((float)$value + 0.055) / 1.055) ** 2.4);
 		}
 
 		return ((0.2126 * $channels[0]) + (0.7152 * $channels[1]) + (0.0722 * $channels[2]));

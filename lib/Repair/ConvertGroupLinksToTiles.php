@@ -59,6 +59,7 @@ class ConvertGroupLinksToTiles implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Turn the links inside tile groups into tiles';
 	}//end getName()
@@ -72,6 +73,7 @@ class ConvertGroupLinksToTiles implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$groups = 0;
 		$tiles  = 0;

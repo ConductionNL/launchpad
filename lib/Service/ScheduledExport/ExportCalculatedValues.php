@@ -67,7 +67,7 @@ class ExportCalculatedValues {
 	 */
 	public function values(array $widgets, array $dataById, int|float|null $nowMs=null): array {
 		$byId   = $this->compiledWidgets(widgets: $widgets);
-		$values = array_map(static fn (): array => [], $byId);
+		$values = array_fill_keys(array_keys($byId), []);
 		try {
 			$order = $this->cycleDetector->assertAcyclic(widgets: array_values($byId));
 		} catch (CalculatedFieldCycleError) {

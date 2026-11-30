@@ -9,7 +9,7 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { HEADER_ACTIONS_CLASS, PAGE_HEADER_DOCK_CLASS, resolveHeaderActionsTarget } from '../headerActionsDock.js'
+import { HEADER_ACTIONS_CLASS, PAGE_HEADER_DOCK_CLASS, resolveHeaderActionsTarget, TITLE_WIDGET_DOCK_CLASS } from '../headerActionsDock.js'
 
 /**
  * @param {string} html Inner HTML of the container.
@@ -49,6 +49,16 @@ describe('resolveHeaderActionsTarget', () => {
 		expect(header.lastElementChild).toBe(target)
 		expect(resolveHeaderActionsTarget(el, false)).toBe(target)
 		expect(el.querySelectorAll('.' + HEADER_ACTIONS_CLASS)).toHaveLength(1)
+	})
+
+	it('docks into the title widget at its top right, not into a page row (REQ-TTL-007)', () => {
+		const el = container(`<div class="${PAGE_HEADER_DOCK_CLASS}"></div><div class="lp-title-widget"><h1>Vandaag</h1><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`)
+		expect(resolveHeaderActionsTarget(el, false)).toBe(el.querySelector('.' + TITLE_WIDGET_DOCK_CLASS))
+	})
+
+	it('leaves the title widget while editing', () => {
+		const el = container(`<div class="lp-title-widget"><div class="${TITLE_WIDGET_DOCK_CLASS}"></div></div>`)
+		expect(resolveHeaderActionsTarget(el, true)).toBeNull()
 	})
 
 	it('floats while editing and removes the actions element', () => {

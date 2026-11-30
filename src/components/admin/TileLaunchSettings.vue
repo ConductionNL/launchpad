@@ -67,21 +67,24 @@
 		<p v-else class="tile-launch-settings__hint">
 			{{ t('launchpad', 'No sign-on templates yet.') }}
 		</p>
-		<form class="tile-launch-settings__add" @submit.prevent="addTemplate">
-			<NcTextField
-				v-model="newTemplate.name"
-				:label="t('launchpad', 'Template name')"
-				data-testid="admin-sso-name-input" />
-			<NcTextField
-				v-model="newTemplate.key"
-				:label="t('launchpad', 'Key')"
-				:helperText="t('launchpad', 'Lower-case letters, digits and hyphens.')"
-				data-testid="admin-sso-key-input" />
-			<NcTextField
-				v-model="newTemplate.urlTemplate"
-				:label="t('launchpad', 'Sign-on address')"
-				:helperText="t('launchpad', 'An https address with {appId} where the app id goes.', { appId: '{appId}' })"
+		<form class="tile-launch-settings__add tile-launch-settings__add--template" @submit.prevent="addTemplate">
+			<div class="tile-launch-settings__add-fields">
+				<NcTextField
+					v-model="newTemplate.name"
+					:label="t('launchpad', 'Template name')"
+					data-testid="admin-sso-name-input" />
+				<NcTextField
+					v-model="newTemplate.key"
+					:label="t('launchpad', 'Key')"
+					:helperText="t('launchpad', 'Lower-case letters, digits and hyphens.')"
+					data-testid="admin-sso-key-input" />
+				<NcTextField
+					v-model="newTemplate.urlTemplate"
+					:label="t('launchpad', 'Sign-on address')"
+					:helperText="t('launchpad', 'An https address with {appId} where the app id goes.', { appId: '{appId}' })"
+					class="tile-launch-settings__wide"
 				data-testid="admin-sso-url-input" />
+			</div>
 			<NcButton
 				type="submit"
 				variant="secondary"
@@ -264,6 +267,28 @@ export default {
 	align-items: flex-end;
 	gap: 8px;
 	margin-top: 8px;
+}
+
+.tile-launch-settings__add--template {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.tile-launch-settings__add-fields {
+	align-self: stretch;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.tile-launch-settings__add-fields > * {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.tile-launch-settings__add-fields > .tile-launch-settings__wide {
+	flex-basis: 100%;
 }
 
 .tile-launch-settings__error {

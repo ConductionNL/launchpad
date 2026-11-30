@@ -69,6 +69,7 @@ class SetupCommand extends Command {
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:setup')
 			->setDescription(description: 'Run the LaunchPad setup wizard from a YAML config.')
@@ -91,6 +92,7 @@ class SetupCommand extends Command {
 	 *
 	 * @spec openspec/specs/setup-wizard/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$config = $this->readConfig(configPath: (string)($input->getOption(name: 'config') ?? ''), output: $output);
 		if ($config === null) {

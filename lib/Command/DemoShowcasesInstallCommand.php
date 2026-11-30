@@ -56,6 +56,7 @@ class DemoShowcasesInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo-showcases:install')
 			->setDescription(description: 'Install a bundled LaunchPad demo showcase dashboard.')
@@ -89,6 +90,7 @@ class DemoShowcasesInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id = (string)$input->getArgument(name: 'id');
 		$lang = (string)($input->getOption(name: 'lang') ?? 'nl');

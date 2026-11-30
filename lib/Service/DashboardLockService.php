@@ -99,6 +99,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
+	#[\Override]
 	public function acquireLock(
 		string $dashboardUuid,
 		string $userId,
@@ -265,6 +266,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
+	#[\Override]
 	public function heartbeat(
 		string $dashboardUuid,
 		string $userId,
@@ -337,6 +339,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
+	#[\Override]
 	public function releaseLock(
 		string $dashboardUuid,
 		string $userId,
@@ -386,6 +389,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
+	#[\Override]
 	public function getLockState(string $dashboardUuid): ?DashboardLock {
 		// Inline cleanup so the next read is never polluted by a stale
 		// row. Cheap on the indexed `(dashboard_uuid, updated_at)`
@@ -418,6 +422,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
+	#[\Override]
 	public function forceRelease(
 		string $dashboardUuid,
 		string $adminUserId,

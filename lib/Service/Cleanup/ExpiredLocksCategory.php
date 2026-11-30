@@ -59,6 +59,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The identifier.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return self::NAME;
 	}//end getName()
@@ -68,6 +69,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The label.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Expired dashboard locks';
 	}//end getDisplayName()
@@ -80,6 +82,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-cleanup-category-boolean-getter-name/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isSafeToPurgeAutomatically(): bool {
 		return true;
 	}//end isSafeToPurgeAutomatically()
@@ -90,6 +93,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @return bool True.
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return true;
 	}//end isAvailable()
@@ -101,6 +105,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function scan(): int {
 		return $this->lockMapper->countAllExpired();
 	}//end scan()
@@ -119,6 +124,7 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function purge(bool $dryRun = false): int {
 		return $this->lockMapper->deleteAllExpired();
 	}//end purge()

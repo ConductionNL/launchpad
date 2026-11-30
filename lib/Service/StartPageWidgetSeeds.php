@@ -71,6 +71,12 @@ final class StartPageWidgetSeeds {
 	public const BRAND_TILE_COUNT = 3;
 
 	/**
+	 * Rows of the first row (banner, brand tiles, weather): enough for the
+	 * banner's kicker, greeting and date line.
+	 */
+	public const TOP_HEIGHT = 3;
+
+	/**
 	 * The start page seeds on a 12-column grid, in sort order.
 	 *
 	 * @param IL10N                            $l10n       Translates the titles into the instance language.
@@ -127,11 +133,11 @@ final class StartPageWidgetSeeds {
 	 */
 	private static function today(IL10N $l10n, array $brandTiles): array {
 		return array_merge(
-			[self::widget(type: 'header', grid: [0, 0, self::BANNER_WIDTH, 2], content: self::welcomeBanner(l10n: $l10n))],
+			[self::widget(type: 'header', grid: [0, 0, self::BANNER_WIDTH, self::TOP_HEIGHT], content: self::welcomeBanner(l10n: $l10n))],
 			self::brandTiles(brandTiles: $brandTiles),
 			[
-				self::widget(type: 'weather', grid: [10, 0, 2, 2], content: ['location' => '', 'showActions' => false]),
-				self::widget(type: 'attention', grid: [0, 2, 12, 3], content: [
+				self::widget(type: 'weather', grid: [10, 0, 2, self::TOP_HEIGHT], content: ['location' => '', 'showActions' => false]),
+				self::widget(type: 'attention', grid: [0, 3, 12, 3], content: [
 					'title' => $l10n->t('First thing today'),
 					'layout' => 'columns',
 					'columns' => 2,
@@ -164,7 +170,7 @@ final class StartPageWidgetSeeds {
 				'gridX' => $column,
 				'gridY' => 0,
 				'gridWidth' => MyAppsTiles::TILE_WIDTH,
-				'gridHeight' => MyAppsTiles::TILE_HEIGHT,
+				'gridHeight' => self::TOP_HEIGHT,
 				'sortOrder' => 0,
 				// Icon only: a single cell has no room for the name, which stays
 				// the tooltip and accessible name (REQ-ICT-001).
@@ -186,14 +192,14 @@ final class StartPageWidgetSeeds {
 	 */
 	private static function workingDay(IL10N $l10n): array {
 		return [
-			self::heading(grid: [0, 5, 12, 1], title: $l10n->t('At work today'), description: $l10n->t('Mail, calendar and where you left off')),
-			self::widget(type: 'nc-widget', grid: [0, 6, 4, 7], title: $l10n->t('Unread mail'), content: [
+			self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $l10n->t('Mail, calendar and where you left off')),
+			self::widget(type: 'nc-widget', grid: [0, 7, 4, 7], title: $l10n->t('Unread mail'), content: [
 				'widgetId' => 'mail-unread',
 				'displayMode' => 'vertical',
 				'showActions' => false,
 				'showHeader' => false,
 			]),
-			self::widget(type: 'calendar', grid: [4, 6, 4, 7], title: $l10n->t('Calendar today'), content: [
+			self::widget(type: 'calendar', grid: [4, 7, 4, 7], title: $l10n->t('Calendar today'), content: [
 				'viewMode' => 'agenda',
 				'daysAhead' => 0,
 				'internalCalendars' => ['personal'],
@@ -201,7 +207,7 @@ final class StartPageWidgetSeeds {
 				'showActions' => false,
 				'agendaLayout' => 'list',
 			]),
-			self::widget(type: 'recent-work', grid: [8, 6, 4, 7], title: $l10n->t('Pick up where you left off'), content: [
+			self::widget(type: 'recent-work', grid: [8, 7, 4, 7], title: $l10n->t('Pick up where you left off'), content: [
 				'limit' => 6,
 				'showActions' => false,
 				'apps' => ['files', 'deck', 'dav'],
@@ -220,14 +226,14 @@ final class StartPageWidgetSeeds {
 		$description = $l10n->t('The organisation\'s news and who works here');
 
 		return [
-			self::heading(grid: [0, 13, 12, 1], title: $l10n->t('News and colleagues'), description: $description),
+			self::heading(grid: [0, 14, 12, 1], title: $l10n->t('News and colleagues'), description: $description),
 			self::widget(
 				type: 'announcements',
-				grid: [0, 14, 6, 5],
+				grid: [0, 15, 6, 5],
 				title: $l10n->t('News'),
 				content: ['category' => '', 'limit' => 4, 'showActions' => false]
 			),
-			self::widget(type: 'people', grid: [6, 14, 6, 5], title: $l10n->t('Find a colleague'), content: [
+			self::widget(type: 'people', grid: [6, 15, 6, 5], title: $l10n->t('Find a colleague'), content: [
 				'layout' => 'list',
 				'filters' => [],
 				'excludeDisabled' => true,
@@ -262,8 +268,8 @@ final class StartPageWidgetSeeds {
 	 */
 	private static function apps(IL10N $l10n, array $appIds): array {
 		return array_merge(
-			[self::heading(grid: [0, 19, 12, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app'))],
-			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 20)
+			[self::heading(grid: [0, 20, 12, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app'))],
+			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 21)
 		);
 	}//end apps()
 

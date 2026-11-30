@@ -357,6 +357,7 @@ class DashboardPayloadsTest extends TestCase {
 		$published->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'live']);
 		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('forViewer')->willReturn([$published]);
+		$this->dashboardService->method('withReaderLayer')->willReturnArgument(0);
 		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Published name']);
 		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
 		$publication->method('describe')->willReturn([]);
@@ -406,6 +407,7 @@ class DashboardPayloadsTest extends TestCase {
 			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth)
 		);
 		$dashboard = $this->dashboard(uuid: 'g', userId: 'bob');
+		$this->dashboardService->method('withReaderLayer')->willReturnArgument(0);
 
 		$asReader = $payloads->forCaller(dashboard: $dashboard, placements: [$working], permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice');
 		self::assertSame(expected: [$published], actual: $asReader['placements']);
@@ -415,4 +417,37 @@ class DashboardPayloadsTest extends TestCase {
 		self::assertSame(expected: [$working], actual: $asEditor['placements']);
 		self::assertSame(expected: [], actual: $asEditor['fields']);
 	}//end testForCallerGivesAReaderThePublishedVersion()
+
+	/**
+	 * A reader's own layer ("Hide for me") lies over the published version,
+	 * not only over the working copy (REQ-PERSUI-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function testForCallerLaysTheReadersLayerOverThePublishedVersion(): void {
+		$published = $this->createMock(originalClassName: WidgetPlacement::class);
+		$hidden    = $this->createMock(originalClassName: WidgetPlacement::class);
+		$reader    = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader->method('forViewer')->willReturn([$published, $hidden]);
+		$reader->method('dashboardFieldsForViewer')->willReturn([]);
+		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$guardGroups->method('isAdmin')->willReturn(false);
+		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
+		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
+		$dashboard = $this->dashboard(uuid: 'g', userId: 'bob');
+		$this->dashboardService->expects($this->once())->method('withReaderLayer')
+			->with([$published, $hidden], $dashboard, 'alice')
+			->willReturn([$published]);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, publication: $publication, reader: $reader),
+			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth)
+		);
+
+		$asReader = $payloads->forCaller(dashboard: $dashboard, placements: [], permissionLevel: Dashboard::PERMISSION_VIEW_ONLY, userId: 'alice');
+
+		self::assertSame(expected: [$published], actual: $asReader['placements']);
+	}//end testForCallerLaysTheReadersLayerOverThePublishedVersion()
 }//end class

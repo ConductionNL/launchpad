@@ -438,6 +438,23 @@ class DashboardService {
 	}//end sharedPermissionLevel()
 
 	/**
+	 * The placements a reader sees after their own layer: hidden widgets out,
+	 * their order and sizes in (REQ-PERSUI-001). For the published version a
+	 * reader gets in place of the working copy, which the layer still names.
+	 *
+	 * @param array     $placements The placements, as entities.
+	 * @param Dashboard $dashboard  The dashboard.
+	 * @param string    $userId     The reader.
+	 *
+	 * @return array The placements the reader sees.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function withReaderLayer(array $placements, Dashboard $dashboard, string $userId): array {
+		return $this->withPersonalLayer(placements: $placements, dashboard: $dashboard, userId: $userId);
+	}//end withReaderLayer()
+
+	/**
 	 * Lay the caller's own arrangement over a dashboard somebody else owns.
 	 *
 	 * Their own dashboard is left alone: the arrangement there IS the

@@ -517,6 +517,10 @@ export default {
    clock: caption, time and date under each other. */
 .clock-widget:has(.clock-widget__caption) {
 	justify-content: flex-start;
+	/* The card body has no top padding and 12px at the bottom; this centres
+	   the block on the card, as the board does (14px padding all round). */
+	box-sizing: border-box;
+	padding-top: 12px;
 }
 
 .clock-widget__digital:has(.clock-widget__caption) {
@@ -527,6 +531,7 @@ export default {
 
 .clock-widget__caption {
 	display: flex;
+	line-height: 16px;
 	align-items: center;
 	gap: 8px;
 	font-size: 13px;
@@ -540,6 +545,7 @@ export default {
 
 .clock-widget__digital:has(.clock-widget__caption) .clock-widget__date {
 	font-size: 13px;
+	line-height: 1.2;
 	color: var(--color-main-text);
 }
 

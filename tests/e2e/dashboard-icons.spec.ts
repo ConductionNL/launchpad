@@ -770,9 +770,20 @@ test.describe('dashboard-icons: the icon convention as rendered', () => {
 
 		// The column holds the bare string: no `{kind, value}` object.
 		expect(after.dashboard.icon).toBe(url)
-		// Only `icon` (and the row's own updatedAt) changed on the row...
+		// Only `icon` (and the row's own updatedAt) changed on the row. A
+		// dashboard nobody else can see publishes on save (REQ-PUB-002), so
+		// its publication fields move with the write and are left out too...
 		const strip = (row: Record<string, unknown>): Record<string, unknown> => {
-			const { icon: _icon, updatedAt: _updatedAt, ...rest } = row
+			const {
+				icon: _icon,
+				updatedAt: _updatedAt,
+				publicationStatus: _status,
+				publishedAt: _publishedAt,
+				publishedVersion: _publishedVersion,
+				draftVersion: _draftVersion,
+				hasDraft: _hasDraft,
+				...rest
+			} = row
 			return rest
 		}
 		expect(strip(after.dashboard)).toEqual(strip(before.dashboard))

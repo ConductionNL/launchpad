@@ -37,6 +37,12 @@
 		</div>
 
 		<div v-else class="clock-widget__digital" :aria-label="accessibleLabel">
+			<!-- REQ-CLOCK-004: the caption inside the card (LpDemoKcc "Nu ·
+			     Europe/Amsterdam"), for a card without a title row. -->
+			<div v-if="captionText" class="clock-widget__caption" aria-hidden="true">
+				<ClockOutline :size="16" />
+				{{ captionText }}
+			</div>
 			<div class="clock-widget__time" aria-hidden="true">
 				{{ timeText }}
 			</div>
@@ -49,6 +55,7 @@
 
 <script>
 import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 /**
@@ -79,6 +86,8 @@ const DEFAULT_CONTENT = Object.freeze({
 export default {
 	name: 'ClockWidget',
 
+	components: { ClockOutline },
+
 	inject: {
 		/** The viewer's Nextcloud timezone, from the initial state, or ''. */
 		userTimezone: { from: 'userTimezone', default: '' },
@@ -88,7 +97,7 @@ export default {
 		/**
 		 * Persisted widget content blob.
 		 *
-		 * @type {{style?: string, hourFormat?: string, timezone?: string, showDate?: boolean}}
+		 * @type {{style?: string, hourFormat?: string, timezone?: string, showDate?: boolean, showSeconds?: boolean, caption?: string}}
 		 */
 		content: OBJECT_PROP,
 	},
@@ -180,6 +189,33 @@ export default {
 		},
 
 		/**
+		 * Whether the digital time shows seconds; on unless the content says
+		 * `showSeconds: false` (LpDemoKcc draws HH:MM).
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-clock-004-a-digital-clock-can-carry-a-caption-and-hide-its-seconds
+		 * @return {boolean}
+		 */
+		showSeconds() {
+			return this.content?.showSeconds !== false
+		},
+
+		/**
+		 * The caption line inside the card: the content's `caption` and the
+		 * timezone it shows, joined by " · " ("Nu · Europe/Amsterdam"). ''
+		 * without a caption.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-clock-004-a-digital-clock-can-carry-a-caption-and-hide-its-seconds
+		 * @return {string}
+		 */
+		captionText() {
+			const caption = typeof this.content?.caption === 'string' ? this.content.caption.trim() : ''
+			if (caption === '') {
+				return ''
+			}
+			return this.timezone !== '' ? `${caption} · ${this.timezone}` : caption
+		},
+
+		/**
 		 * Canonical BCP-47 locale, e.g. `en-US` or `nl-NL`. Read from the
 		 * Nextcloud user locale so weekday/month names follow it rather than
 		 * being hardcoded English (REQ-CLOCK-003 "Locale-aware date").
@@ -202,7 +238,9 @@ export default {
 			const options = {
 				hour: '2-digit',
 				minute: '2-digit',
-				second: '2-digit',
+			}
+			if (this.showSeconds) {
+				options.second = '2-digit'
 			}
 			if (this.hour12 !== undefined) {
 				options.hour12 = this.hour12
@@ -473,6 +511,36 @@ export default {
 	justify-content: center;
 	gap: 4px;
 	text-align: center;
+}
+
+/* With a caption the card reads from the top left, as LpDemoKcc draws its
+   clock: caption, time and date under each other. */
+.clock-widget:has(.clock-widget__caption) {
+	justify-content: flex-start;
+}
+
+.clock-widget__digital:has(.clock-widget__caption) {
+	align-items: flex-start;
+	gap: 2px;
+	text-align: start;
+}
+
+.clock-widget__caption {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+.clock-widget__digital:has(.clock-widget__caption) .clock-widget__time {
+	font-size: 32px;
+	font-weight: 700;
+}
+
+.clock-widget__digital:has(.clock-widget__caption) .clock-widget__date {
+	font-size: 13px;
+	color: var(--color-main-text);
 }
 
 .clock-widget__time {

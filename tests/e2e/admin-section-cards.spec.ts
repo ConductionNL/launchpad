@@ -149,11 +149,16 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 				writes += 1
 			}
 		})
-		const bridge = page.locator('[data-test="legacy-widget-bridge-toggle"]').getByRole('switch')
-		await bridge.click()
+		// The switch's visible label takes the click (it covers the input).
+		const box = page.locator('[data-test="legacy-widget-bridge-toggle"]')
+		const bridge = box.getByRole('switch')
+		const label = box.locator('.checkbox-radio-switch__content')
+		const was = await bridge.isChecked()
+		await label.click()
+		await expect(bridge).toBeChecked({ checked: !was })
 		await page.waitForTimeout(500)
 		expect(writes, 'a switch alone stores nothing').toBe(0)
-		await bridge.click()
+		await label.click()
 	})
 })
 

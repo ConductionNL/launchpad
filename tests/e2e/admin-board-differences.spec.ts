@@ -37,18 +37,37 @@ test.describe('admin tabs follow the Beheer boards', () => {
 		const data = body.data ?? body
 		expect(typeof data.dashboards).toBe('object')
 
-		await page.goto(ADMIN_PAGE, { waitUntil: 'domcontentloaded' })
-		await adminTab(page, 'sharing').click({ timeout: 30_000 })
-		const rows = page.locator('[data-test="group-priority-active"] li[data-test-id]')
-		await expect(rows.first()).toBeVisible({ timeout: 30_000 })
-		for (const row of await rows.all()) {
-			const id = await row.getAttribute('data-test-id')
-			const line = row.locator('[data-test="group-priority-dashboard"]')
-			if (id && data.dashboards[id]) {
-				await expect(line).toHaveText(data.dashboards[id])
-			} else {
-				await expect(line).toHaveCount(0)
+		// The list needs active groups: one with a dashboard and one without.
+		// A fresh instance has none, so the spec puts them there and restores
+		// the stored order afterwards.
+		const before: string[] = data.active
+		const known: string[] = (data.allKnown as Array<{ id: string }>).map((group) => group.id)
+		const withDashboard = known.find((id) => data.dashboards[id])
+		const without = known.find((id) => !data.dashboards[id])
+		const order = [...new Set([...before, withDashboard, without].filter((id): id is string => Boolean(id)))]
+		expect(order.length, 'the instance has a group to list').toBeGreaterThan(0)
+		const setOrder = (groups: string[]) => page.request.post(`${API}/admin/groups`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			data: { groups },
+		})
+		expect((await setOrder(order)).status()).toBe(200)
+
+		try {
+			await page.goto(ADMIN_PAGE, { waitUntil: 'domcontentloaded' })
+			await adminTab(page, 'sharing').click({ timeout: 30_000 })
+			const rows = page.locator('[data-test="group-priority-active"] li[data-test-id]')
+			await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+			for (const row of await rows.all()) {
+				const id = await row.getAttribute('data-test-id')
+				const line = row.locator('[data-test="group-priority-dashboard"]')
+				if (id && data.dashboards[id]) {
+					await expect(line).toHaveText(data.dashboards[id])
+				} else {
+					await expect(line).toHaveCount(0)
+				}
 			}
+		} finally {
+			await setOrder(before)
 		}
 	})
 

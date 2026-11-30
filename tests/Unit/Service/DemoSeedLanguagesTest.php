@@ -88,6 +88,25 @@ class DemoSeedLanguagesTest extends TestCase {
 	}//end testAPlacementGetsMapsOnItsTranslatablePaths()
 
 	/**
+	 * A container child keyed by `type`, as the seed writes a well's cards,
+	 * gets maps on the paths of its own type.
+	 *
+	 * @return void
+	 */
+	public function testAChildKeyedByTypeGetsMaps(): void {
+		$payload = [
+			'widgetId' => 'container',
+			'content'  => ['placements' => [['type' => 'stat', 'content' => ['label' => 'Desk', 'caption' => 'Calm', 'icon' => 'Inbox']]]],
+		];
+
+		$child = self::languages()->placement(payload: $payload, display: [])['content']['placements'][0]['content'];
+
+		$this->assertSame(expected: ['en' => 'Desk', 'nl' => 'Balie'], actual: $child['label']);
+		$this->assertSame(expected: ['en' => 'Calm', 'nl' => 'Rustig'], actual: $child['caption']);
+		$this->assertSame(expected: 'Inbox', actual: $child['icon']);
+	}//end testAChildKeyedByTypeGetsMaps()
+
+	/**
 	 * The placements of each tab of a tabs widget get maps too.
 	 *
 	 * @return void

@@ -53,6 +53,7 @@ import {
 	buildWidgetDataProvide,
 } from '../../../services/widgetDataAdapters.js'
 import { isGroupTileChild } from '../../../utils/groupTiles.js'
+import { readerContent } from '../../../utils/readerLanguage.js'
 import { childUseKey } from '../../../utils/tileSort.js'
 
 /**
@@ -140,9 +141,16 @@ export default {
 			return this.registryEntry?.renderer || null
 		},
 
-		/** @spec openspec/specs/container-widget/spec.md */
+		/**
+		 * The child's content with its widget texts in the reader's language,
+		 * as WidgetRenderer gives a top-level widget (REQ-WTL-003).
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/container-widget/spec.md
+		 * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+		 */
 		childContent() {
-			return this.placement?.content || {}
+			return readerContent(this.registryEntry, this.placement?.content || {})
 		},
 
 		/**

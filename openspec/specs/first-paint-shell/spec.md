@@ -91,7 +91,8 @@ SHALL NOT read anything the page does not already read.
 ### Requirement: The page takes over without a layout shift (REQ-FPS-003)
 
 The mounted page SHALL take over from the shell without moving anything: until the dashboard grid has laid out, the
-shell SHALL stay on screen and the mounting page SHALL stay out of sight and out of the accessibility tree; then the
+shell SHALL stay on screen and the mounting page SHALL stay out of sight, out of the accessibility tree and out of
+keyboard focus; then the
 page SHALL show the grid and remove the shell in the same frame. Every frame SHALL have the same position and size in
 the shell as its grid item in the mounted page, within 1 px. The cumulative layout shift from first paint to the
 hand-over SHALL be 0. Focus SHALL NOT move during the hand-over.
@@ -102,6 +103,14 @@ hand-over SHALL be 0. Focus SHALL NOT move during the hand-over.
 - **WHEN** the page takes over from the shell
 - **THEN** every widget's frame keeps its position and size within 1 px
 - **AND** the layout shift measured from first paint to the hand-over is 0
+
+#### Scenario: Tab does not reach the page that is still mounting
+@e2e exclude a focus event inside the boot window of about one second, which a Playwright run cannot time reliably; pinned by src/utils/__tests__/firstPaintHandover.spec.js 'keeps focus out of the held page without inert, and gives it back on the swap'
+
+- **GIVEN** Pieter opens his start page and presses Tab while the shell shows
+- **WHEN** focus would land on a control of the page that is still mounting
+- **THEN** that control does not keep focus while it is out of sight
+- **AND** after the hand-over it has focus, unless Pieter moved focus elsewhere meanwhile
 
 #### Scenario: The page never flashes blank
 

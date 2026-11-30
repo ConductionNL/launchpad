@@ -240,10 +240,9 @@ test('the Versions tab lists the saved versions', async ({ page }) => {
 	const olderRow = texts.findIndex((text) => text.includes(notes[0]))
 	expect(newerRow, 'the newer note is listed').toBeGreaterThanOrEqual(0)
 	expect(olderRow, 'the older note is listed').toBeGreaterThan(newerRow)
-	await expect(rows.nth(0).locator('[data-testid="version-current"]')).toHaveText(
-		'Current version',
-	)
-	await expect(panel.locator('[data-testid="version-current"]')).toHaveCount(1)
+	// The newest carries the Draft or Published badge; history rows carry none
+	// (REQ-VERSUI-001, publication-is-a-version).
+	await expect(rows.nth(0).locator('[data-testid="version-draft"], [data-testid="version-published"]')).toHaveCount(1)
 
 	// "Save this version now" is offered.
 	await expect(panel.locator('[data-testid="version-save"]')).toHaveText(

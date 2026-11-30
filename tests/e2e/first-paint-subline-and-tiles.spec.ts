@@ -96,7 +96,7 @@ test('the subline and a launcher tile are the same at first paint and after load
 	await page.route(BUNDLE, (route) => route.abort())
 	await page.goto('/index.php/apps/launchpad/')
 	const shell = page.locator('#launchpad-first-paint')
-	await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toHaveText(/^Personal dashboard · opens first · /)
+	await expect(shell.locator('.lp-fp__f--tt .lp-fp__tx')).toHaveText(/^\s*Personal dashboard · opens first\s+Last changed /)
 	const shellText = oneLine(await shell.locator('.lp-fp__f--tt .lp-fp__tx').innerText())
 	const shellTitle = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt h1')
 	const shellLine = await boxOf(page, '#launchpad-first-paint .lp-fp__f--tt .lp-fp__tx')
@@ -123,9 +123,13 @@ test('the subline and a launcher tile are the same at first paint and after load
 	const pairs: Array<[string, Box | null, string]> = [
 		['title', shellTitle, '[data-testid="title-widget-title"]'],
 		['subline', shellLine, '[data-testid="title-widget-subline"]'],
-		['tile', shellTile, `[data-testid="widget-placement-${tileId}"]`],
+		// A tile placement renders TileWidget straight in its grid cell, without
+		// the widget wrapper and its widget-placement test id.
+		['tile', shellTile, `#app-content-vue .launchpad-grid-item[data-placement-id="${tileId}"] .tile-widget`],
 	]
 	for (const [name, before, selector] of pairs) {
+		// The grid mounts its widgets after the title: wait for each box.
+		await expect(page.locator(selector), `${name} after load`).toBeVisible()
 		const after = await boxOf(page, selector)
 		expect(before, `${name} in the first paint`).not.toBeNull()
 		expect(after, `${name} after load`).not.toBeNull()

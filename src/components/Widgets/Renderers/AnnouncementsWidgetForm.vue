@@ -108,7 +108,7 @@ export default {
 
 		/**
 		 * @param {string} value `full` or `compact`.
-		 * @spec openspec/changes/announcements-compact-display/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-30-announcements-compact-display/tasks.md#task-2
 		 */
 		setDisplay(value) {
 			this.display = DISPLAYS.includes(value) ? value : DEFAULT_CONTENT.display

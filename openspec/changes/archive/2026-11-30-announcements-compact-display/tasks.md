@@ -6,6 +6,6 @@
       widget in both displays.
 - [x] 2. The widget's settings form offers the display choice (Full, Compact). Verify: Jest on the form's emitted
       content.
-- [ ] 3. Demo seed: the LpIntranet and Gemeente Duin "Nieuws" placements compact on zuiddrecht.nl / gemeenteduin.nl,
+- [x] 3. Demo seed: the LpIntranet and Gemeente Duin "Nieuws" placements compact on zuiddrecht.nl / gemeenteduin.nl,
       a seed announcement may carry `publishedDaysAgo`, and the fourth item "Afvalkalender 2027 staat online". Verify:
       the seed loads; compdiff pairs the Nieuws card on LpIntranet at 1920.

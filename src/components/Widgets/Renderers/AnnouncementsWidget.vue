@@ -103,7 +103,7 @@ export function readConfirmationState(state) {
  * @param {Date} now The current moment.
  * @param {string} locale The reader's locale.
  * @return {string} The label, or '' without a valid date.
- * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+ * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
  */
 export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale()) {
 	const date = iso ? new Date(iso) : null
@@ -173,7 +173,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} The compact display (REQ-ANN-010).
-		 * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		compact() {
 			return this.content?.display === 'compact'
@@ -290,7 +290,7 @@ export default {
 		/**
 		 * @param {object} item The announcement.
 		 * @return {string} "category · day" under a compact row.
-		 * @spec openspec/changes/announcements-compact-display/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		rowMeta(item) {
 			return [item.category, publishedDayLabel(item.publishAt)].filter(Boolean).join(' · ')

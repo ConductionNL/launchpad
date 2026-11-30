@@ -692,10 +692,12 @@ export default {
 /* The dashboard page's content inset, so the header and grid sit where they
    sit on /apps/launchpad/{slug}: 20 px here plus the grid's own 8 px puts the
    cards 28 px from each side, 8 px on a phone (workspace.css). */
+/* The dashboard page's container starts its grid 12 px down; the screen
+   starts at the same line. */
 .kiosk-player__dashboard {
 	box-sizing: border-box;
 	min-height: 100vh;
-	padding: 8px 20px 0;
+	padding: 12px 20px 0;
 }
 
 /* The page's title row is as tall as its More button (40 px); the screen has

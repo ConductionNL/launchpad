@@ -607,6 +607,12 @@ export default {
 	min-height: 0;
 }
 
+/* The title and its line start on the cell's left edge, as on the dashboard
+   page (workspace.css drops the title widget's own inset there). */
+.public-dashboard-grid--screen .public-share-view__cell :deep(.lp-title-widget) {
+	padding: 0;
+}
+
 .public-dashboard-grid--screen .public-share-view__widget {
 	display: flex;
 	flex-direction: column;

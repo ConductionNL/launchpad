@@ -29,6 +29,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { installBundleOverride } from './support/bundleOverride.ts'
+import { publishWorkingCopy } from './support/dashboardsSpec.ts'
 import { adminContext, API } from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
@@ -75,6 +76,8 @@ test.beforeAll(async () => {
 			expect(updated.status(), await updated.text()).toBeLessThan(300)
 		}
 	}
+	// Viewers without a login see the published version, so publish what was placed (publication-is-a-version).
+	await publishWorkingCopy(admin, dashboard.uuid)
 	const link = await admin.post(`${API}/dashboards/${dashboard.uuid}/screen-link`)
 	expect(link.status(), await link.text()).toBeLessThan(300)
 	token = String((await link.json()).token)
@@ -195,7 +198,8 @@ async function looks(page: Page, cell: string): Promise<Record<string, Box>> {
 			const box = el.getBoundingClientRect()
 			out[name] = { left: box.left - root.left, top: box.top - root.top, width: box.width, height: box.height }
 		}
-		put('page title', document.querySelector('[data-widget-id="title"] h1') ?? document.querySelector('.launchpad-page-header__title'))
+		// The title widget draws the same h1 on both; the screen's cell carries no data-widget-id.
+		put('page title', document.querySelector('.lp-title-widget__title') ?? document.querySelector('.launchpad-page-header__title'))
 		for (const el of document.querySelectorAll(cell)) {
 			const tile = el.querySelector('.cn-dash-tile-widget')
 			if (tile === null) {

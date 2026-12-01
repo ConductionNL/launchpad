@@ -51,6 +51,9 @@
 		"Kanaal": "Channel",
 		"Mail": "Mail",
 		"Postbus": "Inbox",
-		"Recente bestanden": "Recent files"
+		"Recente bestanden": "Recent files",
+		"Mijn werk": "My work",
+		"Vragen van het KCC": "Questions from the contact centre",
+		"Nieuws van KVK": "News from KVK"
 	}
 }

@@ -249,6 +249,31 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testASeedOnExistingAccountsRefusesAMissingOne()
 
 	/**
+	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
+	 * first row, then news, mail and recent files.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheKvkKccPageFollowsItsBoard(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$titles = [];
+		$registers = [];
+		foreach ($kcc['widgets'] as $widget) {
+			if (isset($widget['customTitle']) === false) {
+				continue;
+			}
+			$titles[] = $widget['customTitle'];
+			$registers[] = $widget['content']['register'] ?? null;
+		}
+
+		$this->assertSame(expected: ['Mijn werk', 'Vragen van het KCC', 'Agenda', 'Nieuws van KVK', 'Mail', 'Recente bestanden'], actual: $titles);
+		$this->assertSame(expected: ['dossiq', 'pipelinq'], actual: array_slice(array: $registers, offset: 0, length: 2));
+	}//end testTheKvkKccPageFollowsItsBoard()
+
+	/**
 	 * Every seed file in data/demo-seed is a seed; a translation is not.
 	 *
 	 * @return void

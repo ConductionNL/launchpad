@@ -1,0 +1,4 @@
+- [x] `kvk-boards.json` kcc block: Mijn werk (Dossiq), Vragen van het KCC (Pipelinq), Agenda, Nieuws van KVK, Mail, Recente bestanden
+- [x] `kvk-boards.en.json`: English titles
+- [x] PHPUnit: DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard
+- [ ] checked live by the kvk-demo compdiff job (lane PX)

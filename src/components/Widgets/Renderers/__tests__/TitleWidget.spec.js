@@ -151,3 +151,27 @@ describe('TitleWidget summary (REQ-TTL-010)', () => {
 		expect(resolveTileCount).not.toHaveBeenCalled()
 	})
 })
+
+describe('TitleWidget figures', () => {
+	const figure = { caption: 'zaken op mijn naam', source: { register: 'dossiq', schema: 'case', metric: 'count' } }
+
+	it('draws the header widget figures beside the greeting when the content has figures', () => {
+		const wrapper = mount(TitleWidget, {
+			props: { content: { heading: 'greeting', figures: [figure, null] }, placement: { widgetId: 'title', gridHeight: 3 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: { name: 'CnHeaderWidget', props: ['content'], template: '<div class="stub-header" />' } }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		const header = wrapper.findComponent({ name: 'CnHeaderWidget' })
+		expect(header.exists()).toBe(true)
+		expect(header.props('content')).toEqual({ plain: true, greeting: false, showDate: false, title: '', figures: [figure] })
+		expect(wrapper.find('h1').text()).toBe('Good morning, Pieter')
+	})
+
+	it('draws no figures without them or on one row', () => {
+		expect(mountTitle().find('[data-testid="title-widget-figures"]').exists()).toBe(false)
+		const oneRow = mount(TitleWidget, {
+			props: { content: { figures: [figure] }, placement: { widgetId: 'title', gridHeight: 1 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		expect(oneRow.find('[data-testid="title-widget-figures"]').exists()).toBe(false)
+	})
+})

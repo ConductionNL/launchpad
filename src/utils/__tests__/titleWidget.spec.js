@@ -79,3 +79,12 @@ describe('titleWidget', () => {
 		expect(readingOrder(nodes, 12).map((node) => node.id)).toEqual(['t', 'a', 'b'])
 	})
 })
+
+describe('titleContent figures', () => {
+	it('keeps figures, so an edit does not drop them', () => {
+		const figures = [{ caption: 'zaken' }]
+		expect(titleContent({ figures }).figures).toBe(figures)
+		expect('figures' in titleContent({ figures: [] })).toBe(false)
+		expect('figures' in titleContent({})).toBe(false)
+	})
+})

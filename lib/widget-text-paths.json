@@ -140,7 +140,9 @@
 		"title": [
 			"summary.text",
 			"summary.counts[].one",
-			"summary.counts[].other"
+			"summary.counts[].other",
+			"figures[].label",
+			"figures[].caption"
 		],
 		"video": [],
 		"weather": [],

@@ -129,18 +129,18 @@
 			],
 			"widgets": [
 				{
-					"widgetId": "header",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
+						"heading": "greeting",
+						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"plain": true,
-						"fillHeight": true,
-						"fitRows": true,
+						"showWeek": false,
 						"figures": [
 							{
 								"caption": "zaken op mijn naam",
@@ -230,7 +230,40 @@
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)"
 							}
-						]
+						],
+						"summary": {
+							"text": "Je hebt vandaag {cases} op je naam en {deadlines} die deze week aflopen.",
+							"counts": [
+								{
+									"name": "cases",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} zaak",
+									"other": "{n} zaken"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} termijn",
+									"other": "{n} termijnen"
+								}
+							]
+						}
 					}
 				},
 				{

@@ -1,6 +1,6 @@
 # Design
 
-Every widget and every seed key used here already exists: `links` (CnLinksWidget: `sections`, `columns`, `linkLayout`,
+Every widget and every seed key used here already exists: `section-heading`, `links` (CnLinksWidget: `sections`, `columns`, `linkLayout`,
 `showSectionTitles`, `openInNewTab`), `announcements` (launchpad's announcements widget, filtered by target group), the
 seed's `announcements` list (DemoSeedContent::seedAnnouncements, `publishedDaysAgo`, `targetGroups`) and `text`.
 

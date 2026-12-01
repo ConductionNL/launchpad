@@ -17,4 +17,4 @@ instructions as configuration of existing widgets, and SHALL seed the news as an
 
 - **GIVEN** the same install
 - **WHEN** `sanne.verhoeven` opens her start page
-- **THEN** "Snel naar" shows eight shortcuts, from "Werkvoorraad" to "Verlof en rooster", each with an icon above its label
+- **THEN** "Snel naar" shows eight shortcuts in one row, from "Werkvoorraad" to "Verlof en rooster", each with an icon above its label

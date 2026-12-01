@@ -11,12 +11,14 @@ instructions with their line).
 
 Data only, in `data/demo-seed/kvk-boards.json` (and its English strings):
 
-- "Snel naar": the board's eight shortcuts in one `links` widget, `linkLayout: card`, `columns: 8`, without a section
-  title (the widget's own title is the heading, as on the board).
+- "Snel naar": a `section-heading` on the ground (as on the board) and the board's eight shortcuts in two `links`
+  widgets of four columns side by side (`linkLayout: card`, no titles), so the eight sit in one row; the links widget
+  takes at most 6 columns.
+- "Vandaag eerst", "Mijn werkvoorraad" and "Agenda" take 4/4/4 columns instead of 5/4/3: the board's 1.2/1/1 is closer
+  to equal thirds on a 12-column grid (widths 441/367/367 px on the board against 395 each, instead of 497/395/292).
 - "Nieuws van KVK": an `announcements` widget instead of a news widget with no feed, and three seeded announcements for
   `kvk-registratie` (Handelsregister, IT, Facilitair), published 0, 1 and 3 days back.
 - "Werkinstructies": the board's four instructions, each with its line.
 - The team strip is titled "Team registratie Utrecht".
 
-No PHP or JS changes; nothing names the story outside its data files. The links widget clamps `columns` to 6 today; a
-separate nextcloud-vue change lets it take 8, and until an app has that release the tiles wrap into two rows.
+No PHP or JS changes; nothing names the story outside its data files.

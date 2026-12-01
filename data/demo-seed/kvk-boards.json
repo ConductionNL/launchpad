@@ -240,7 +240,7 @@
 					"widgetId": "attention",
 					"gridX": 0,
 					"gridY": 5,
-					"gridWidth": 5,
+					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Vandaag eerst",
@@ -255,7 +255,7 @@
 				},
 				{
 					"widgetId": "object-list",
-					"gridX": 5,
+					"gridX": 4,
 					"gridY": 5,
 					"gridWidth": 4,
 					"gridHeight": 6,
@@ -321,9 +321,9 @@
 				},
 				{
 					"widgetId": "calendar",
-					"gridX": 9,
+					"gridX": 8,
 					"gridY": 5,
-					"gridWidth": 3,
+					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Agenda",
@@ -345,12 +345,24 @@
 					}
 				},
 				{
-					"widgetId": "links",
+					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 11,
 					"gridWidth": 12,
-					"gridHeight": 3,
-					"showTitle": 1,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Snel naar",
+						"description": ""
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"showTitle": 0,
 					"customTitle": "Snel naar",
 					"content": {
 						"sections": [
@@ -376,7 +388,30 @@
 										"label": "Werkinstructies",
 										"url": "/index.php/apps/files/",
 										"icon": "M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6M6,4H13V9H18V20H6V4M8,12V14H16V12H8M8,16V18H13V16H8Z"
-									},
+									}
+								]
+							}
+						],
+						"columns": 4,
+						"linkLayout": "card",
+						"iconSize": "medium",
+						"openInNewTab": false,
+						"showSectionTitles": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
 									{
 										"label": "Handelsregister zoeken",
 										"url": "/index.php/apps/dossiq/",
@@ -400,7 +435,7 @@
 								]
 							}
 						],
-						"columns": 8,
+						"columns": 4,
 						"linkLayout": "card",
 						"iconSize": "medium",
 						"openInNewTab": false,

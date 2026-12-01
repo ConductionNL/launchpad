@@ -682,6 +682,11 @@ export default {
 	/* The whole screen, whatever frame the page puts around the app. */
 	position: fixed;
 	inset: 0;
+	/* Nextcloud's content frame (8 px, 0 under 1024 px), drawn here because
+	   the player is fixed to the viewport: the container, and so every card,
+	   then sits at the same x and width as on the dashboard page. */
+	box-sizing: border-box;
+	padding-inline: var(--body-container-margin, 8px);
 	z-index: 10000;
 	overflow: hidden;
 	min-height: 100vh;
@@ -690,8 +695,8 @@ export default {
 }
 
 /* The dashboard page's content inset, so the header and grid sit where they
-   sit on /apps/launchpad/{slug}: 20 px here plus the grid's own 8 px puts the
-   cards 28 px from each side, 8 px on a phone (workspace.css). */
+   sit on /apps/launchpad/{slug}: the frame, 20 px here and the grid's own 8 px
+   put the cards 36 px from each side, 8 px on a phone (workspace.css). */
 /* The dashboard page's container starts its grid 12 px down; the screen
    starts at the same line. */
 .kiosk-player__dashboard {

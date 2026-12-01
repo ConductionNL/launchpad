@@ -355,12 +355,22 @@ export default {
 	min-width: 0;
 }
 
-.lp-title-widget__figures {
+/* The header widget writes width and height 100% inline on its root, hence
+   !important: the figures take their own size, or a wrapped row would be the
+   cell's height and push the greeting above the cell. */
+.lp-title-widget .lp-title-widget__figures {
 	flex: none;
 	align-self: flex-end;
-	width: auto;
-	height: auto;
+	width: auto !important;
+	height: auto !important;
 	min-height: 0;
+}
+
+/* Only the tiles: the header widget's text column is empty here (the title
+   widget draws the text) but would still take 320px before them. Its display
+   is inline too. */
+.lp-title-widget .lp-title-widget__figures :deep(.cn-header-widget__content) {
+	display: none !important;
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the
@@ -376,7 +386,7 @@ export default {
 	flex: 0 1 auto;
 }
 
-.lp-title-widget--figures-wrap .lp-title-widget__figures {
+.lp-title-widget.lp-title-widget--figures-wrap .lp-title-widget__figures {
 	align-self: auto;
 }
 

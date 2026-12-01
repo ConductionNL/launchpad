@@ -219,6 +219,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: (string)$byName['Mijn team']->getUuid(),
 			actual: $this->prefs['ruud.hofstede/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
 		);
+		foreach (['sanne.verhoeven' => 'Vandaag', 'yusuf.demir' => 'Vandaag', 'esmee.vos' => 'Dashboard', 'bas.wolters' => 'Dashboard'] as $userId => $name) {
+			$this->assertSame(
+				expected: (string)$byName[$name]->getUuid(),
+				actual: $this->prefs[$userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY],
+				message: $userId
+			);
+		}
 	}//end testASeedOnExistingAccountsCreatesNone()
 
 	/**

@@ -177,6 +177,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: (string)$byName['Vandaag']->getUuid(),
 			actual: $this->prefs['pieter/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
 		);
+		foreach (['marieke' => 'Team Vergunningen', 'hanneke' => 'Managementinformatie', 'communicatie' => 'Intranet Zuiddrecht'] as $userId => $name) {
+			$this->assertSame(
+				expected: (string)$byName[$name]->getUuid(),
+				actual: $this->prefs[$userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY],
+				message: $userId
+			);
+		}
 
 		$teamShares = array_values(array: array_filter(
 			array: $this->shares,

@@ -573,6 +573,8 @@ export default {
 	color: var(--color-primary-element-light-text, var(--color-main-text));
 	font-size: 13px;
 	font-weight: 500;
+	/* The chip's own line, not the card's 1.5: 21px high as the boards draw it. */
+	line-height: normal;
 	white-space: nowrap;
 }
 

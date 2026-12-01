@@ -258,6 +258,14 @@
 	padding: 0 18px 12px;
 }
 
+/* A widget on the page ground (`styleConfig.surface: 'ground'`) draws no body
+   inset: the card padding above outranked the wrapper's flush, so its items
+   started 18px in from the column (board kvk/LpTeamLead "Nieuws van KVK": 355
+   wide cards in a 392 column). Edit mode keeps the card look. */
+.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content {
+	padding-inline: 0;
+}
+
 /* The card's link to its app sits at its foot under the rows' soft rule, on
    the card's 18px inset (LpToday "Agenda openen", LpDemo "Mail openen"). */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__link-footer {

@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: REQ-TTL-010 The title widget can show figures beside the title
+### Requirement: REQ-TTL-011 The title widget can show figures beside the title
 
 A title widget whose `content.figures` holds figures SHALL draw them at its right, read as the header widget reads its
 figures; a one-row title and a title without figures SHALL draw none. Editing the title SHALL keep its figures.

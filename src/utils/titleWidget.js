@@ -68,6 +68,7 @@ export function titleContent(content) {
 		...(content?.heading === 'greeting' ? { heading: 'greeting' } : {}),
 		// Figures beside the title are configuration; an edit keeps them.
 		...(Array.isArray(content?.figures) && content.figures.length > 0 ? { figures: content.figures } : {}),
+		...(content?.summary && typeof content.summary === 'object' ? { summary: content.summary } : {}),
 	}
 }
 

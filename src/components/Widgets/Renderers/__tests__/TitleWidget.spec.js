@@ -149,6 +149,9 @@ describe('TitleWidget summary (REQ-TTL-010)', () => {
 		mountTitle()
 		await flushPromises()
 		expect(resolveTileCount).not.toHaveBeenCalled()
+	})
+})
+
 describe('TitleWidget figures', () => {
 	const figure = { caption: 'zaken op mijn naam', source: { register: 'dossiq', schema: 'case', metric: 'count' } }
 

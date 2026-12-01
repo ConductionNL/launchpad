@@ -48,6 +48,7 @@ use OCP\IRequest;
  * List, read, write, publish and follow announcements.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementController extends Controller {
 	use AnswersAnnouncementRequests;

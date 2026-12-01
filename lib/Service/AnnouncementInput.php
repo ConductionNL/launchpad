@@ -36,6 +36,7 @@ use OCA\LaunchPad\Support\WidgetTexts;
  * The fields an author may set, checked.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementInput {
 
@@ -114,7 +115,7 @@ class AnnouncementInput {
 	 * @throws InvalidArgumentException When the title is missing or too long, or the category is too long.
 	 */
 	private function applyTextFields(Announcement $announcement, array $input): void {
-		$this->refuseStrayMaps(input: $input);
+		AnnouncementTexts::refuseStrayMaps(input: $input);
 		$current = AnnouncementTexts::primary(announcement: $announcement);
 		$primary = $current;
 		if (array_key_exists('language', $input) === true) {
@@ -129,7 +130,7 @@ class AnnouncementInput {
 		$maps = AnnouncementTexts::maps(announcement: $announcement);
 		foreach (AnnouncementTexts::FIELDS as $field) {
 			if (array_key_exists($field, $input) === true) {
-				$maps[$field] = $this->textMap(value: $input[$field], field: $field, primary: $primary);
+				$maps[$field] = AnnouncementTexts::textMap(value: $input[$field], field: $field, primary: $primary);
 			}
 		}
 
@@ -146,56 +147,6 @@ class AnnouncementInput {
 		AnnouncementTexts::write(announcement: $announcement, maps: $maps, primary: $primary);
 		$this->applyCategory(announcement: $announcement, input: $input);
 	}//end applyTextFields()
-
-	/**
-	 * One text as a language map: a plain string is the primary language's
-	 * value, a map is taken as sent.
-	 *
-	 * @param mixed  $value   The sent value.
-	 * @param string $field   `title` or `body`.
-	 * @param string $primary The primary language.
-	 *
-	 * @return array<string, string> The map, trimmed titles, without empty values.
-	 *
-	 * @throws InvalidArgumentException When the value is neither a string nor a language map.
-	 */
-	private function textMap(mixed $value, string $field, string $primary): array {
-		if ($value === null) {
-			return [];
-		}
-
-		if (is_array($value) === true && WidgetTexts::isMap(value: $value) === false) {
-			throw new InvalidArgumentException($field . ' must be a text or a map from language code to text');
-		}
-
-		$map = $value;
-		if (is_array($value) === false) {
-			$map = [$primary => (string)$value];
-		}
-
-		if ($field === 'title') {
-			$map = array_map(static fn (?string $text): string => trim((string)$text), $map);
-		}
-
-		return WidgetTexts::normaliseMap(map: $map);
-	}//end textMap()
-
-	/**
-	 * Refuse a language map on any field but the title and the text (REQ-ATL-002).
-	 *
-	 * @param array<string, mixed> $input The fields.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException Naming the field.
-	 */
-	private function refuseStrayMaps(array $input): void {
-		foreach ($input as $field => $value) {
-			if (in_array($field, AnnouncementTexts::FIELDS, true) === false && WidgetTexts::isMap(value: $value) === true) {
-				throw new InvalidArgumentException((string)$field . ' is not translatable: send one value');
-			}
-		}
-	}//end refuseStrayMaps()
 
 	/**
 	 * The category: empty clears it.

@@ -42,6 +42,7 @@ use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
  * Reports and counts for announcement managers.
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementReceiptReport {
 

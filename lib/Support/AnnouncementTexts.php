@@ -27,10 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Support;
 
+use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 
 /**
  * Reads and writes an announcement's texts per language.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
  *
  * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md
  */
@@ -224,6 +227,60 @@ final class AnnouncementTexts {
 		$announcement->setTextTranslations(WidgetTexts::encodeColumnMaps(maps: $stored));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end write()
+
+	/**
+	 * One text as a language map: a plain string is the primary language's
+	 * value, a map is taken as sent.
+	 *
+	 * @param mixed  $value   The sent value.
+	 * @param string $field   `title` or `body`.
+	 * @param string $primary The primary language.
+	 *
+	 * @return array<string, string> The map, trimmed titles, without empty values.
+	 *
+	 * @throws InvalidArgumentException When the value is neither a string nor a language map.
+	 *
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 */
+	public static function textMap(mixed $value, string $field, string $primary): array {
+		if ($value === null) {
+			return [];
+		}
+
+		if (is_array($value) === true && WidgetTexts::isMap(value: $value) === false) {
+			throw new InvalidArgumentException($field . ' must be a text or a map from language code to text');
+		}
+
+		$map = $value;
+		if (is_array($value) === false) {
+			$map = [$primary => (string)$value];
+		}
+
+		if ($field === 'title') {
+			$map = array_map(static fn (?string $text): string => trim((string)$text), $map);
+		}
+
+		return WidgetTexts::normaliseMap(map: $map);
+	}//end textMap()
+
+	/**
+	 * Refuse a language map on any field but the title and the text (REQ-ATL-002).
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming the field.
+	 *
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 */
+	public static function refuseStrayMaps(array $input): void {
+		foreach ($input as $field => $value) {
+			if (in_array($field, AnnouncementTexts::FIELDS, true) === false && WidgetTexts::isMap(value: $value) === true) {
+				throw new InvalidArgumentException((string)$field . ' is not translatable: send one value');
+			}
+		}
+	}//end refuseStrayMaps()
 
 	/**
 	 * The stored maps of `text_translations`, normalised, per field.

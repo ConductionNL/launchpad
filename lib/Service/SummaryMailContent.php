@@ -34,6 +34,7 @@ use OCP\IConfig;
  * Collects the lines of one person's summary.
  *
  * @spec openspec/changes/archive/2026-11-25-personal-settings-dialog/specs/personal-settings/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class SummaryMailContent {
 

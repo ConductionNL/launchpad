@@ -222,8 +222,8 @@
 
 <script>
 import { CnConfirmDialog, CnSettingsSection } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, getLanguage } from '@nextcloud/l10n'
 import { resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import { getCanonicalLocale, getLanguage } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import AnnouncementDialog from '../../../dialogs/AnnouncementDialog.vue'
 import AcknowledgementReportModal from '../../../modals/AcknowledgementReportModal.vue'

@@ -37,6 +37,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Reads a live widget's data for an anonymous visitor of a shared dashboard.
  *
  * @spec openspec/changes/archive/2026-11-24-public-live-widgets/specs/dashboard-public-share/spec.md#requirement-live-widgets-on-a-public-link-and-a-kiosk-screen-req-pshr-011
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class PublicWidgetReadService {
 

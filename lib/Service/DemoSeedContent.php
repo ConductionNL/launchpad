@@ -38,6 +38,7 @@ use OCP\IURLGenerator;
  * Seed the app catalogue, announcements and allowed sites.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class DemoSeedContent {
 	/**
@@ -223,16 +224,35 @@ class DemoSeedContent {
 	/**
 	 * Add or update the seeded announcements, matched by UUID.
 	 *
-	 * @param array<int, array<string, mixed>> $entries  The seed announcements; title and body a text or a language map.
-	 * @param string                           $language The primary language: the language of a plain text (REQ-ATL-005).
+	 * @param array<int, array<string, mixed>> $entries   The seed announcements, as written.
+	 * @param DemoSeedLanguages|null           $languages The languages of the run: title and text are written in
+	 *                                                    each, the first is primary (REQ-ATL-005); null for the
+	 *                                                    entries as they are, in English.
 	 *
 	 * @return integer The number of announcements written.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
 	 */
-	public function seedAnnouncements(array $entries, string $language=AnnouncementTexts::FALLBACK_LANGUAGE): int {
-		$now = new DateTime();
+	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null): int {
+		$now      = new DateTime();
+		$language = AnnouncementTexts::FALLBACK_LANGUAGE;
+		if ($languages !== null) {
+			$language = $languages->languages()[0];
+			$entries  = array_map(
+				static function (array $entry) use ($languages): array {
+					foreach (AnnouncementTexts::FIELDS as $field) {
+						if (isset($entry[$field]) === true) {
+							$entry[$field] = $languages->text(value: $entry[$field]);
+						}
+					}
+
+					return $entry;
+				},
+				$entries
+			);
+		}
+
 		foreach ($entries as $entry) {
 			try {
 				$announcement = $this->announcements->findByUuid(uuid: (string)$entry['uuid']);

@@ -182,15 +182,14 @@ The dashboard everyone starts on (the `default` group's default dashboard, provi
 the start page of board LpToday, not the four-widget bundle of REQ-DWB-001. It is named "Today" in the instance
 language ("Vandaag" in Dutch), has the slug `start` and the icon `Home`, and holds, on a 12-column grid: the title
 widget across the grid (dashboard-title-widget, in description mode, with More inside it), then a first row of three
-rows high with the welcome banner (a header with `banner: true`, seven columns, drawn as board LpIntranet's "Welkom": the brand
+rows high with the welcome banner (a header with `banner: true`, four columns, drawn as board LpIntranet's "Welkom": the brand
 colour with the skyline, the organisation's name as kicker, the greeting as heading and the date and week as its line),
-the default bundle's brand tiles beside it as single-column tiles in the order Conduction, Sendent, Nextcloud (whose
-look REQ-DWB-007 sets) and the weather, all of equal height, with the banner's kicker, greeting and date line fully
-visible;
+the default bundle's brand tiles beside it as two-column icon tiles in the order Conduction, Sendent, Nextcloud (whose
+look REQ-DWB-007 sets) and the weather (two columns), all of equal height, with the banner's kicker, greeting and date
+line fully visible;
 the attention widget ("First thing today"); a heading "At work today" over unread mail, today's calendar and recent
-work; a heading "News and colleagues" over the announcements and the people widget; and the heading "My apps" over one
-row of square tiles that are each their own widget (no well): one App or link tile in app mode per enabled default app
-(files, mail, calendar, talk, contacts, deck, tasks, notes, in that order, without Launchpad, at most six). Neither the
+work; and a heading "News and colleagues" over the announcements and the people widget. No apps bar closes the page:
+the app menu already lists the apps. Neither the
 banner nor the weather card shows an inner scrollbar. No seed names a register, a wiki space or an organisation's own
 text, and no seed places the multi-tile widget or a well, so the page works on a plain Nextcloud.
 
@@ -212,8 +211,8 @@ titled well is left alone.
 
 - **GIVEN** an instance without a `default`-group dashboard
 - **WHEN** the install repair step runs and a new user opens Launchpad
-- **THEN** the user MUST land on "Today" (slug `start`) with the board's placements, "My apps" being one row of single
-  App or link tiles
+- **THEN** the user MUST land on "Today" (slug `start`) with the board's placements, and no "My apps" heading or app
+  tiles MUST close the page
 
 #### Scenario: An untouched previous seed hands over the default
 
@@ -227,12 +226,13 @@ titled well is left alone.
 - **WHEN** the post-migration repair step runs
 - **THEN** nothing MUST change
 
-#### Scenario: My apps is one row of single app tiles
+#### Scenario: The brand tiles are two columns wide and no apps bar closes the page
 
 - **GIVEN** the start page as the install seeded it
 - **WHEN** a person opens it
-- **THEN** every "My apps" tile MUST be its own widget on the row under the "My apps" heading, one per column, and the
-  page MUST hold no well
+- **THEN** the banner MUST take columns 0 to 3, Conduction, Sendent and Nextcloud two columns each from column 4, and
+  the weather columns 10 and 11, in one row of three rows
+- **AND** the page MUST hold no "My apps" heading, no app tile and no well
 
 #### Scenario: A seeded My apps well becomes single tiles
 
@@ -244,15 +244,17 @@ titled well is left alone.
 @e2e exclude a repair step runs only on upgrade, and an e2e run cannot downgrade the instance under test to seed the old well; the unpacking (place, kept id, pinned first, added widgets kept, wrapping, titled wells left alone, idempotence) is asserted by tests/Unit/Repair/UnpackMyAppsWellTest.php
 
 A start page whose first row is still as a seed or an earlier repair step left it (the banner seven columns wide and
-two rows high under the title widget) MUST get that row on upgrade: the banner and the weather, if still at their
-seeded place, become three rows high, each brand tile beside the banner or still under "Working together" moves into
-the row in that order as a single-column tile (a tile whose cell someone else's widget takes stays where it is), every
-widget below the row moves down by one, and the "Working together" heading goes only when nothing is left under it. A
-start page whose title or banner someone moved or resized is left alone; a second run changes nothing.
+two or three rows high under the title widget) MUST get that row on upgrade: the banner becomes four columns wide, the
+banner and the weather, if still at their seeded place, become three rows high, each brand tile one column wide beside
+the banner or still under "Working together" moves into the row in that order as a two-column tile in columns 4, 6
+and 8 (a tile of which someone else's widget takes a cell stays where it is, and the next tile takes the next free
+pair), every widget below a row that grows moves down by the rows it grows, and the "Working together" heading goes
+only when nothing is left under it. A "My apps" bar on an existing start page stays. A start page whose title or
+banner someone moved or resized is left alone; a second run changes nothing.
 
 A start page (slug `start`) whose header is still the seeded greeting (ten columns on the first row, with exactly the
 seeded greeting, date, week and greeting-line switches) MUST get the welcome banner on upgrade: the header becomes the
-seven-column banner with its title kept, each single-cell brand tile still on its seeded row under "Working together" moves
+seven-column banner with its title kept (the step above then narrows it), each single-cell brand tile still on its seeded row under "Working together" moves
 beside the banner (a wider one waits for the row above), and the "Working together" heading is removed only when nothing is left under it. A changed or moved
 header, tile or heading is kept as it is.
 
@@ -278,8 +280,18 @@ header, tile or heading is kept as it is.
 - **GIVEN** a start page after the title repair, with the banner two rows high and the two-wide brand tiles still under
   "Working together"
 - **WHEN** the post-migration repair step runs
-- **THEN** the banner, the three brand tiles and the weather MUST stand in one row of three rows under the title, the
-  widgets below MUST move down by one, and the empty "Working together" heading MUST be removed
+- **THEN** the banner (four columns), the three brand tiles (two columns each) and the weather MUST stand in one row of
+  three rows under the title, the widgets below MUST move down by one, and the empty "Working together" heading MUST be
+  removed
+
+#### Scenario: An existing start page gets the wide brand tiles
+@e2e exclude a repair step runs only on upgrade and an e2e run cannot downgrade the instance under test; narrowing the banner, widening the tiles, leaving the rest in place and idempotence are asserted by tests/Unit/Repair/ArrangeStartPageTopTest.php
+
+- **GIVEN** a start page with the previous seed's row: a seven-column banner three rows high and single-column brand
+  tiles in columns 7, 8 and 9
+- **WHEN** the post-migration repair step runs
+- **THEN** the banner MUST take four columns, the brand tiles MUST take columns 4, 6 and 8 two columns each, nothing
+  below the row MUST move, and a second run MUST change nothing
 
 #### Scenario: An existing start page gets the welcome banner and keeps what was changed
 

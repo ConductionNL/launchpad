@@ -1,0 +1,4 @@
+- [x] `kvk-boards.json` teamleider: board rows, figure labels, headerLinks, footnotes, full-width deadlines, three-column last row
+- [x] `kvk-boards.en.json`: new strings, obsolete ones removed
+- [x] PHPUnit demo seed tests
+- [ ] measured with compdiff (lane PX) on the kvk stack

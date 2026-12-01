@@ -598,7 +598,12 @@
 							"status": true
 						},
 						"presenceSummary": true,
-						"showSearch": false
+						"showSearch": false,
+						"headerLink": {
+							"label": "Weekstart om 09:30 in kamer 3.08",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -606,7 +611,7 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "16px",
-							"--cn-widget-header-pad-top": "17px",
+							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0"
 						}
 					}

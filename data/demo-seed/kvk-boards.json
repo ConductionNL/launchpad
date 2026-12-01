@@ -276,9 +276,9 @@
 					"showTitle": 1,
 					"customTitle": "Vandaag eerst",
 					"content": {
-						"title": "Vandaag eerst",
-						"layout": "columns",
-						"columns": 1,
+						"layout": "rows",
+						"itemCards": true,
+						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false

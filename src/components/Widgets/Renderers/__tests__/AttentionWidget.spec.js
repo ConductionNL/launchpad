@@ -15,6 +15,7 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
 	translatePlural: (_app, one, many, count) =>
 		(count === 1 ? one : many).replace('%n', String(count)),
+	getLanguage: () => 'nl',
 }))
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
@@ -331,5 +332,58 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 		}, { layout: 'columns', limit: 3, itemCards: true })
 		const titles = wrapper.findAll('.attention-widget__title').map((n) => n.text())
 		expect(titles).toEqual(['Urgent: dossiq record 1', 'Urgent: dossiq record 2', 'Soon: decidiq record 1'])
+	})
+})
+
+describe('AttentionWidget rows layout (REQ-ATT-008)', () => {
+	const NOW = new Date(2026, 11, 1, 8, 0)
+
+	async function rows(records, content = {}) {
+		expandToRecords.mockImplementationOnce((items) => records.map((r, i) => ({
+			...items[0],
+			key: `dossiq/x/${i}`,
+			id: `x/${i}`,
+			title: r.title,
+			reason: 'Termijn verloopt',
+			severity: r.severity || 'warning',
+			href: `/index.php/apps/dossiq/cases/${i}`,
+			record: r,
+		})))
+		loadAttentionFeed.mockResolvedValue({ items: [item('dossiq', 'Dossiq', 'warning', records.length)], failedApps: [], sourceCount: 1 })
+		const wrapper = mount(AttentionWidget, {
+			props: { content: { layout: 'rows', itemCards: true, whenField: 'deadline', limit: 4, ...content } },
+			data: () => ({ now: NOW }),
+		})
+		await flushPromises()
+		return wrapper
+	}
+
+	it('draws each record as a linked row with its when, title and reason', async () => {
+		const wrapper = await rows([
+			{ id: 'a', title: 'Afspraak balie', deadline: '2026-12-01T11:00:00', severity: 'info' },
+			{ id: 'b', title: 'Terugbellen', deadline: '2026-12-01' },
+			{ id: 'c', title: 'Bestuurswissel', deadline: '2026-12-03', severity: 'error' },
+		])
+		const lines = wrapper.findAll('.attention-widget__row')
+		expect(lines).toHaveLength(3)
+		expect(lines.map((l) => l.find('.attention-widget__when').text())).toEqual(['11:00', 'today', '3 dec'])
+		expect(lines[0].attributes('href')).toBe('/index.php/apps/dossiq/cases/0')
+		expect(lines[0].find('.attention-widget__row-title').text()).toContain('Afspraak balie')
+		expect(lines[0].find('.attention-widget__row-reason').text()).toBe('Termijn verloopt')
+		expect(wrapper.find('.attention-widget__row-item--error').exists()).toBe(true)
+		expect(wrapper.find('.attention-widget__action').exists()).toBe(false)
+		expect(wrapper.find('.attention-widget__app').exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(false)
+	})
+
+	it('leaves the when column empty without a whenField or a value', async () => {
+		const wrapper = await rows([{ id: 'a', title: 'Zonder termijn' }], { whenField: undefined })
+		expect(wrapper.find('.attention-widget__when').text()).toBe('')
+	})
+
+	it('keeps the list layout without layout rows', async () => {
+		const wrapper = await mountWith({ items: [item('dossiq', 'Dossiq', 'error', 3)], failedApps: [], sourceCount: 1 })
+		expect(wrapper.find('[data-testid="attention-rows"]').exists()).toBe(false)
+		expect(wrapper.find('.attention-widget__item').exists()).toBe(true)
 	})
 })

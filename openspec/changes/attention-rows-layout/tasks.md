@@ -1,0 +1,5 @@
+- [x] `AttentionWidget`: `isRows`, `whenLabel`, rows markup and CSS behind `--launchpad-attention-*`
+- [x] `expandToRecords` keeps `record`
+- [x] vitest: rows with time / today / day+month, empty when, list layout unchanged
+- [x] kvk seed `kvk-registratie` "Vandaag eerst": `layout: rows`, `itemCards`, `whenField: deadline`
+- [ ] checked live by the kvk-demo compdiff job (kvk-LpStart, Vandaag eerst card)

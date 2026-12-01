@@ -272,6 +272,8 @@ export function expandToRecords(entries, label) {
 				// The source's own action ("Zaak openen") first (REQ-ATT-007).
 				actionLabel: entry.actionLabel || label(entry.schema, record),
 				href: generateUrl(`${entry.itemPath}/${encodeURIComponent(id)}`),
+				// Kept so a placement can show one of its fields (content.whenField).
+				record,
 			})
 		}
 	}

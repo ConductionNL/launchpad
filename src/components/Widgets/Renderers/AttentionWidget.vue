@@ -6,7 +6,7 @@
 <template>
 	<div
 		class="attention-widget"
-		:class="{ 'attention-widget--columns': isColumns }"
+		:class="{ 'attention-widget--columns': isColumns, 'attention-widget--rows': isRows }"
 		:style="isColumns ? { '--attention-columns': columns } : undefined"
 		data-testid="attention-widget">
 		<div v-if="heading" class="attention-widget__head">
@@ -50,9 +50,40 @@
 		<template v-else>
 			<!-- The columns layout shows at most a handful of items side by side and
 			     draws no filter field (LpToday "Vandaag eerst"). -->
-			<WidgetRowFilter v-if="items.length > 0 && !isColumns" v-model="rowFilter" />
+			<WidgetRowFilter v-if="items.length > 0 && !isColumns && !isRows" v-model="rowFilter" />
+			<!-- `layout: "rows"`: ruled rows, each a link with a when column,
+			     title and reason, and a chevron (REQ-ATT-008). -->
 			<ul
-				v-if="visibleItems.length > 0"
+				v-if="isRows && visibleItems.length > 0"
+				class="attention-widget__rows"
+				data-testid="attention-rows">
+				<li
+					v-for="item in visibleItems"
+					:key="item.key"
+					:class="`attention-widget__row-item attention-widget__row-item--${item.severity}`"
+					:data-testid="`attention-item-${item.appId}-${item.id}`">
+					<a class="attention-widget__row" :href="item.href">
+						<span class="attention-widget__when">{{ whenLabel(item) }}</span>
+						<span class="attention-widget__text">
+							<span class="attention-widget__row-title">
+								<span class="attention-widget__sr">{{
+									severityLabel(item.severity)
+								}}</span>
+								{{ item.title }}
+							</span>
+							<span class="attention-widget__row-reason">{{ item.reason }}</span>
+						</span>
+						<svg
+							class="attention-widget__chevron"
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg>
+					</a>
+				</li>
+			</ul>
+			<ul
+				v-else-if="visibleItems.length > 0"
 				class="attention-widget__list"
 				data-testid="attention-list">
 				<li
@@ -120,7 +151,7 @@
 </template>
 
 <script>
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
+import { getLanguage, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { expandToRecords, loadAttentionFeed } from '../../../services/attentionFeed.js'
@@ -154,7 +185,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Persisted widget content: `{ limit, layout, columns, itemCards }`; `itemCards` draws one card per record. */
+		/** Persisted widget content: `{ limit, layout, columns, itemCards, whenField }`; `itemCards` draws one card per record; `layout: "rows"` with `whenField` draws ruled rows with that record field as the when column. */
 		content: OBJECT_PROP,
 	},
 
@@ -168,6 +199,8 @@ export default {
 			// REQ-DWMS-008: the row filter is view state only. Never saved,
 			// never shared, gone after a reload.
 			rowFilter: '',
+			// The clock the when column compares with; tests set it.
+			now: null,
 		}
 	},
 
@@ -207,6 +240,17 @@ export default {
 		 */
 		isColumns() {
 			return this.content?.layout === 'columns'
+		},
+
+		/**
+		 * Whether the items are ruled rows with a when column
+		 * (`content.layout: "rows"`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/attention-rows-layout/specs/attention-feed/spec.md#requirement-req-att-008-the-feed-can-draw-ruled-rows-with-a-when-column
+		 */
+		isRows() {
+			return this.content?.layout === 'rows'
 		},
 
 		/**
@@ -309,6 +353,41 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The when column of a row: the record's `content.whenField` value,
+		 * as its time when it falls today with a time, "today" when it falls
+		 * today without one, else day and short month. '' without a value.
+		 *
+		 * @param {object} item The feed item.
+		 * @return {string}
+		 * @spec openspec/changes/attention-rows-layout/specs/attention-feed/spec.md#requirement-req-att-008-the-feed-can-draw-ruled-rows-with-a-when-column
+		 */
+		whenLabel(item) {
+			const field = this.content?.whenField
+			const raw = typeof field === 'string' && field ? item.record?.[field] : null
+			if (typeof raw !== 'string' || raw === '') {
+				return ''
+			}
+			const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+			const date = dateOnly ? new Date(`${raw}T00:00:00`) : new Date(raw)
+			if (Number.isNaN(date.getTime())) {
+				return ''
+			}
+			const now = this.now || new Date()
+			const language = getLanguage() || undefined
+			const sameDay = date.getFullYear() === now.getFullYear()
+				&& date.getMonth() === now.getMonth()
+				&& date.getDate() === now.getDate()
+			const hasTime = !dateOnly && (date.getHours() !== 0 || date.getMinutes() !== 0)
+			if (sameDay && hasTime) {
+				return date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
+			}
+			if (sameDay) {
+				return t('launchpad', 'today')
+			}
+			return date.toLocaleDateString(language, { day: 'numeric', month: 'short' }).replace(/\.$/, '')
 		},
 
 		/**
@@ -420,6 +499,77 @@ export default {
 	grid-area: action;
 	min-height: 34px;
 	font-size: 13px;
+}
+
+/* `layout: "rows"`: ruled two-line rows, a when column and a chevron. */
+.attention-widget--rows {
+	padding: 0;
+}
+
+.attention-widget__rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.attention-widget__row-item + .attention-widget__row-item {
+	border-top: 1px solid var(--launchpad-attention-rule-color, var(--color-border));
+}
+
+.attention-widget__row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 0;
+	color: var(--color-main-text);
+	text-decoration: none;
+}
+
+.attention-widget__row.attention-widget__row:not(#attention-a):not(#attention-b) {
+	color: var(--color-main-text) !important;
+	text-decoration: none !important;
+}
+
+.attention-widget__when {
+	flex: none;
+	width: var(--launchpad-attention-when-width, 46px);
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--launchpad-attention-when-color-info, var(--color-primary-element));
+}
+
+.attention-widget__row-item--warning .attention-widget__when {
+	color: var(--launchpad-attention-when-color-warning, var(--color-warning));
+}
+
+.attention-widget__row-item--error .attention-widget__when {
+	color: var(--launchpad-attention-when-color-error, var(--color-error));
+}
+
+.attention-widget--rows .attention-widget__text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.attention-widget__row-title {
+	font-size: 15px;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.attention-widget__row-reason {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.attention-widget__chevron {
+	flex: none;
+	fill: var(--launchpad-attention-chevron-color, var(--color-primary-element));
 }
 
 @media (max-width: 960px) {

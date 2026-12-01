@@ -1,0 +1,5 @@
+- [x] AttentionWidget layout list + whenField + CSS variables
+- [x] expandToRecords carries `record`
+- [x] vitest AttentionWidget list layout
+- [x] kvk-boards registratie Vandaag eerst uses it
+- [ ] compdiff kvk-LpStart Vandaag eerst firstRowInsetLeft

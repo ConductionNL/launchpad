@@ -72,7 +72,7 @@
 			"category": "Handelsregister",
 			"level": "info",
 			"dismissible": 0,
-			"author": "iris.brouwer",
+			"author": "ruud.hofstede",
 			"targetGroups": [
 				"kvk-registratie"
 			],

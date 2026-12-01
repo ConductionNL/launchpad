@@ -86,6 +86,7 @@ const API = `${APP}/api`
 const DAV = '/remote.php/dav'
 const SHARES = '/ocs/v2.php/apps/files_sharing/api/v1/shares'
 const IMAGE_HOSTS = `${API}/admin/image-hosts`
+const SITES = `${API}/admin/allowed-sites`
 const RUN = Date.now()
 
 // A same-origin asset that every Nextcloud serves, for the "other" cell that
@@ -977,22 +978,41 @@ test.describe('image widget — external image host allow-list', () => {
 	test('REQ-IMG-006: an external image from a host not on the list is blocked and falls back', async ({
 		page,
 	}) => {
-		await allowImageHosts(['example.com'])
-		// Answered by `page.route`, so only the page's CSP can stop it.
-		const external = 'https://example.net/photo.png'
-		await servePng(page, external, 64, 48)
-		const csp: string[] = []
-		page.on('console', (msg) => {
-			if (/content security policy/i.test(msg.text())) {
-				csp.push(msg.text())
-			}
+		// Only this list, with example.com for Embed: example.net is off the list.
+		const before = await (await admin.get(SITES)).json()
+		const listed = await admin.put(SITES, {
+			data: { sites: [{ host: 'example.com', embed: true, fetch: false }], mode: 'list' },
 		})
+		expect(listed.status(), await listed.text()).toBe(200)
+		try {
+			const external = 'https://example.net/photo.png'
+			const requested: string[] = []
+			page.on('request', (r) => {
+				if (r.url().startsWith(external)) {
+					requested.push(r.url())
+				}
+			})
 
-		const { ids } = await seedImages([{ content: { url: external, fit: 'cover' } }])
-		const cell = await openWorkspace(page, ids[0])
+			const { ids } = await seedImages([{ content: { url: external, fit: 'cover' } }])
+			const shown = page.waitForResponse((r) => new URL(r.url()).pathname.replace(/\/$/, '').endsWith('/apps/launchpad')
+				&& r.request().resourceType() === 'document')
+			await page.goto(APP)
+			const csp = (await shown).headers()['content-security-policy'] ?? ''
+			const imgSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src')) ?? ''
+			expect(imgSrc, 'img-src names the listed host').toContain('https://example.com')
+			expect(imgSrc, 'img-src leaves the off-list host out').not.toContain('example.net')
 
-		await expectFailedFallback(cell)
-		expect(csp.join(' | '), 'the browser must name img-src for the refused image').toMatch(/img-src/)
+			// The cell shows the REQ-ASET-023 sentence in place of the image.
+			const cell = page.locator(`[data-placement-id="${ids[0]}"]`)
+			const notice = cell.getByTestId('blocked-site-notice')
+			await expect(notice).toBeVisible({ timeout: 30_000 })
+			await expect(notice).toContainText('example.net is not on the list of allowed websites for embedding')
+			await expect(notice).toContainText('An administrator changes this under Security')
+			await expect(cell.locator('img.cn-image-widget__img')).toHaveCount(0)
+			expect(requested, 'the browser never asks for the off-list image').toEqual([])
+		} finally {
+			await admin.put(SITES, { data: { sites: before.sites ?? [], mode: before.mode ?? 'all' } })
+		}
 	})
 
 	// @e2e image-widget::an-entry-that-is-not-a-host-name-is-refused

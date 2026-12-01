@@ -765,6 +765,18 @@
 	white-space: normal;
 }
 
+/* A caption whose longest word does not fit beside the number goes under it
+   (LpDemoDrilldown1440 "50.000 / meldingen"), never broken inside a word. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row {
+	flex-wrap: wrap;
+	gap: 0 6px;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row .cn-kpi-card__label {
+	flex: 1 1 0;
+	min-width: min-content;
+}
+
 /* The active-filters panel is the card itself (LpDemoDrilldown, a section
    named "Actieve filters"): the wrapper around it draws no frame and no inset. */
 .launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper,

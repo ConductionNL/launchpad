@@ -973,17 +973,36 @@ class NewsWidgetService {
 	}//end serialiseChildren()
 
 	/**
-	 * Whether the supplied URL's hostname is permitted by the admin
-	 * allow-list. Empty / unset list means all hosts are allowed
-	 * (REQ-NEWS-006). Delegates to UrlSafetyValidator.
+	 * Whether the supplied URL's hostname passes the allowed websites
+	 * (REQ-ASET-021): under Allow all every feed passes the list check, under
+	 * Allow none none does. Under Only this list a host on the allowed
+	 * websites with purpose fetch passes, else the feed list decides; an
+	 * empty feed list still means all hosts (REQ-NEWS-006). The egress guard
+	 * runs on every fetch whatever the mode.
 	 *
 	 * @param string $url Candidate feed URL.
 	 *
 	 * @return boolean True when the host is allowed.
 	 *
 	 * @spec openspec/specs/news-widget/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
 	public function checkAllowList(string $url): bool {
+		$sites = new AllowedSitesService(appConfig: $this->appConfig);
+		$mode  = $sites->mode();
+		if ($mode === AllowedSitesService::MODE_ALL) {
+			return true;
+		}
+
+		if ($mode === AllowedSitesService::MODE_NONE) {
+			return false;
+		}
+
+		$host = strtolower(string: (string) parse_url(url: $url, component: PHP_URL_HOST));
+		if ($host !== '' && in_array(needle: $host, haystack: $sites->hostsFor(purpose: AllowedSitesService::PURPOSE_FETCH), strict: true) === true) {
+			return true;
+		}
+
 		return $this->fetch->urlValidator->checkAllowList(
 			url: $url,
 			appId: Application::APP_ID,

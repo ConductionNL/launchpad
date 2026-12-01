@@ -255,17 +255,6 @@
 			]
 		},
 		{
-			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000002",
-			"kind": "notice",
-			"title": "Wiki maintenance on Saturday, 08:00 to 12:00",
-			"body": "You can read wiki pages then, but not edit them.",
-			"category": "Maintenance",
-			"level": "warning",
-			"dismissible": 1,
-			"author": "operator",
-			"targetGroups": []
-		},
-		{
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000003",
 			"kind": "news",
 			"title": "Staff assembly on Friday at 14:00 in the atrium",
@@ -317,14 +306,14 @@
 			"defaultFor": [
 				"ines"
 			],
-			"gridColumns": 12,
+			"gridColumns": 48,
 			"permissionLevel": "full",
 			"widgets": [
 				{
 					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 12,
+					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
@@ -419,82 +408,37 @@
 					"widgetId": "attention",
 					"gridX": 0,
 					"gridY": 3,
-					"gridWidth": 8,
-					"gridHeight": 3,
-					"showTitle": 0,
+					"gridWidth": 18,
+					"gridHeight": 6,
+					"showTitle": 1,
 					"customTitle": "First things today",
 					"content": {
-						"title": "First things today",
-						"layout": "columns",
-						"columns": 2,
-						"limit": 2,
-						"itemCards": true,
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "text",
-					"gridX": 8,
-					"gridY": 3,
-					"gridWidth": 4,
-					"gridHeight": 3,
-					"showTitle": 1,
-					"customTitle": "New travel policy from 1 January",
-					"content": {
-						"text": "From 1 January you book every work trip through the travel desk in OpenProject. Trains come first for trips under six hours. Read the handbook page before you book your next trip.",
-						"fontSize": "14px",
-						"textAlign": "left",
-						"contentMode": "markdown",
-						"showActions": false
-					},
-					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "I have read the new travel policy",
-					"acknowledgementDeadline": "+4 days"
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 0,
-					"gridY": 6,
-					"gridWidth": 12,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "Today at work",
-						"description": "Mail, calendar and work packages"
-					}
-				},
-				{
-					"widgetId": "nc-widget",
-					"gridX": 0,
-					"gridY": 7,
-					"gridWidth": 4,
-					"gridHeight": 7,
-					"showTitle": 1,
-					"customTitle": "Unread mail",
-					"content": {
-						"title": "Unread mail",
-						"widgetId": "mail-unread",
-						"displayMode": "vertical",
+						"layout": "list",
+						"itemCards": false,
+						"whenField": "deadline",
+						"limit": 4,
+						"fitRows": true,
 						"showActions": false,
-						"showHeader": false,
 						"headerLink": {
-							"label": "Open mail",
-							"href": "/apps/mail/"
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						}
 					}
 				},
 				{
 					"widgetId": "calendar",
-					"gridX": 4,
-					"gridY": 7,
-					"gridWidth": 4,
-					"gridHeight": 7,
+					"gridX": 18,
+					"gridY": 3,
+					"gridWidth": 15,
+					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Today's calendar",
+					"customTitle": "Calendar",
 					"content": {
-						"title": "Today's calendar",
+						"title": "Calendar",
 						"viewMode": "agenda",
 						"daysAhead": 0,
+						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
@@ -505,74 +449,127 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open calendar",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 33,
+					"gridY": 3,
+					"gridWidth": 15,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Element",
+					"content": {
+						"sections": [
+							{
+								"title": "Element",
+								"links": [
+									{
+										"label": "#workplace-admin",
+										"description": "Keycloak realm for the new tenant is ready",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "#tenant-freiburg",
+										"description": "Can we move the intake to 11:00?",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "Jonas Weber",
+										"description": "I updated the runbook in the wiki",
+										"url": "/element/",
+										"icon": "AccountOutline"
+									},
+									{
+										"label": "#communications",
+										"description": "The travel policy news goes out on Monday",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "card-row",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"headerLink": {
+							"label": "Open Element",
+							"href": "/element/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false,
+						"headerLink": {
+							"label": "All cases",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 16,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Customer questions",
+					"content": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							]
 						},
-						"agendaLayout": "list"
-					}
-				},
-				{
-					"widgetId": "work-packages",
-					"gridX": 8,
-					"gridY": 7,
-					"gridWidth": 4,
-					"gridHeight": 7,
-					"showTitle": 1,
-					"customTitle": "My work packages",
-					"content": {
-						"scope": "mine",
-						"project": "",
 						"limit": 4,
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 0,
-					"gridY": 14,
-					"gridWidth": 12,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "Knowledge and news",
-						"description": "The wiki, news from Communications and where you left off"
-					}
-				},
-				{
-					"widgetId": "wiki-pages",
-					"gridX": 0,
-					"gridY": 15,
-					"gridWidth": 4,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Wiki",
-					"content": {
-						"space": "",
-						"limit": 3,
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "announcements",
-					"gridX": 4,
-					"gridY": 15,
-					"gridWidth": 4,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "News",
-					"content": {
-						"category": "",
-						"limit": 4,
-						"showActions": false
+						"columns": [
+							{
+								"key": "title",
+								"label": "Question"
+							}
+						],
+						"hideHeader": true,
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Pipelinq",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						}
 					}
 				},
 				{
 					"widgetId": "recent-work",
-					"gridX": 8,
-					"gridY": 15,
-					"gridWidth": 4,
+					"gridX": 32,
+					"gridY": 9,
+					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Pick up where you left off",
+					"customTitle": "Documents",
 					"content": {
 						"limit": 6,
 						"showActions": false,
@@ -580,240 +577,155 @@
 							"files",
 							"deck",
 							"dav"
-						]
+						],
+						"headerLink": {
+							"label": "Files",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
 					},
 					"fallback": {
 						"widgetId": "nc-widget",
-						"gridX": 8,
-						"gridY": 14,
-						"gridWidth": 4,
+						"gridX": 32,
+						"gridY": 9,
+						"gridWidth": 16,
 						"gridHeight": 6,
 						"showTitle": 1,
-						"customTitle": "Pick up where you left off",
+						"customTitle": "Documents",
 						"content": {
-							"title": "Pick up where you left off",
+							"title": "Documents",
 							"widgetId": "activity",
 							"displayMode": "vertical",
 							"showHeader": false,
-							"showActions": false
+							"showActions": false,
+							"headerLink": {
+								"label": "Files",
+								"href": "/index.php/apps/files/",
+								"placement": "header"
+							}
 						}
 					}
 				},
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 21,
-					"gridWidth": 12,
+					"gridY": 15,
+					"gridWidth": 48,
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
-						"title": "Colleagues",
-						"description": "Who is new, who has a birthday and who knows what"
-					}
-				},
-				{
-					"widgetId": "people",
-					"gridX": 0,
-					"gridY": 22,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"showTitle": 1,
-					"customTitle": "New colleagues",
-					"content": {
-						"layout": "list",
-						"selectionMode": "new",
-						"newSinceDays": 30,
-						"newUntilDays": 14,
-						"filters": [],
-						"excludeDisabled": true,
-						"sortBy": "createdAt",
-						"columns": 2,
-						"showActions": false,
-						"showSearch": false
-					}
-				},
-				{
-					"widgetId": "people",
-					"gridX": 4,
-					"gridY": 22,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"showTitle": 1,
-					"customTitle": "Birthdays",
-					"content": {
-						"layout": "list",
-						"filters": [],
-						"excludeDisabled": true,
-						"sortBy": "birthday",
-						"columns": 2,
-						"showActions": false,
-						"showSearch": false
-					}
-				},
-				{
-					"widgetId": "people",
-					"gridX": 8,
-					"gridY": 22,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"showTitle": 1,
-					"customTitle": "Find a colleague",
-					"content": {
-						"layout": "list",
-						"filters": [],
-						"excludeDisabled": true,
-						"sortBy": "displayName",
-						"columns": 2,
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 0,
-					"gridY": 27,
-					"gridWidth": 6,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "My apps",
+						"title": "Your workplace",
 						"description": "One tile per app in this workplace"
-					}
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 6,
-					"gridY": 27,
-					"gridWidth": 6,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "Across the stack",
-						"description": "Projects, wiki, chat and documents next door"
 					}
 				},
 				{
 					"tile": "mail",
 					"gridX": 0,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true,
-					"pinned": true
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
 					"tile": "calendar",
-					"gridX": 1,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true,
-					"pinned": true
+					"gridX": 6,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
 					"tile": "files",
-					"gridX": 2,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
+					"gridX": 12,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
 					"tile": "office",
-					"gridX": 3,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "talk",
-					"gridX": 4,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "contacts",
-					"gridX": 5,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "projects",
-					"gridX": 6,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "wiki",
-					"gridX": 7,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
+					"gridX": 18,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
 					"tile": "chat",
-					"gridX": 8,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
+					"gridX": 24,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "projects",
+					"gridX": 30,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "wiki",
+					"gridX": 36,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
 					"tile": "docs",
-					"gridX": 9,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
+					"gridX": 42,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 3
 				},
 				{
-					"tile": "deck",
-					"gridX": 10,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "handbook",
-					"gridX": 11,
-					"gridY": 28,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"widgetId": "section-heading",
+					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 32,
-					"gridWidth": 12,
-					"gridHeight": 1,
-					"showTitle": 0,
+					"gridY": 19,
+					"gridWidth": 32,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News from the office",
 					"content": {
-						"title": "Cases and customers",
-						"description": "Dossiq and Pipelinq, on the same OpenRegister"
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"headerLink": {
+							"label": "All messages",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
 					}
 				},
 				{
-					"tile": "cases",
-					"gridX": 0,
-					"gridY": 33,
-					"gridWidth": 2,
-					"gridHeight": 3
-				},
-				{
-					"tile": "customers",
-					"gridX": 2,
-					"gridY": 33,
-					"gridWidth": 2,
-					"gridHeight": 3
+					"widgetId": "people",
+					"gridX": 32,
+					"gridY": 19,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team workplaces",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"showActions": false,
+						"showSearch": false,
+						"headerLink": {
+							"label": "Everyone",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
 				}
 			]
 		},

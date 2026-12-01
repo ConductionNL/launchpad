@@ -249,7 +249,8 @@ class DemoSeedIntegrityTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: [
-				'f7a4d2e0-5c1b-4e8a-b3d6-100000000001', 'f7a4d2e0-5c1b-4e8a-b3d6-100000000002', 'f7a4d2e0-5c1b-4e8a-b3d6-100000000003',
+				// 100000000002 was the wiki maintenance notice: the Today board draws no banner.
+				'f7a4d2e0-5c1b-4e8a-b3d6-100000000001', 'f7a4d2e0-5c1b-4e8a-b3d6-100000000003',
 				'f7a4d2e0-5c1b-4e8a-b3d6-100000000004', 'f7a4d2e0-5c1b-4e8a-b3d6-100000000005',
 			],
 			actual: self::idsOf(seed: $seed, kind: 'announcements')

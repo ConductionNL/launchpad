@@ -286,6 +286,19 @@ describe('AnnouncementsWidget cards display', () => {
 		expect(card.find('[data-test="announcement-card-meta"]').exists()).toBe(true)
 	})
 
+	it('content.excludeCategories hides those categories before the limit; default shows all', async () => {
+		const all = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
+		await flushPromises()
+		const titles = all.findAll('[data-test="announcement-tile"]').map((card) => card.find('.announcements-widget__card-title').text())
+
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'cards', limit: 1, excludeCategories: ['Facilitair'] } })
+		await flushPromises()
+		const cards = wrapper.findAll('[data-test="announcement-tile"]')
+		expect(cards).toHaveLength(1)
+		expect(cards[0].find('.announcements-widget__card-title').text()).toBe('Inloopspreekuur privacy')
+		expect(titles).toEqual(['Nieuwe werkplekken op de 3e verdieping', 'Inloopspreekuur privacy'])
+	})
+
 	it('a card is a framed article whose title is its one button', async () => {
 		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
 		await flushPromises()

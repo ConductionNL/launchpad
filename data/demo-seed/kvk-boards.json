@@ -1120,6 +1120,9 @@
 					"customTitle": "Nieuws van KVK",
 					"content": {
 						"category": "",
+						"excludeCategories": [
+							"IT"
+						],
 						"limit": 2,
 						"showActions": false,
 						"display": "cards",

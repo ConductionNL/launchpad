@@ -225,6 +225,9 @@ class DemoSeedServiceTest extends TestCase {
 		// The KCC page draws the board's grey ground; a page without the key follows the theme.
 		$this->assertSame(expected: '#efefef', actual: $byName['Dashboard']->getThemeBackgroundColor());
 		$this->assertNull(actual: $byName['Vandaag']->getThemeBackgroundColor());
+		// The registratie page draws no discussion box (board kvk/LpStart); the KCC page keeps the stored switch.
+		$this->assertSame(expected: 0, actual: $byName['Vandaag']->getConversationEnabled());
+		$this->assertNull(actual: $byName['Dashboard']->getConversationEnabled());
 		$shares = array_values(array: array_map(
 			callback: fn (DashboardShare $s): array => [$s->getShareType(), $s->getShareWith(), $s->getPermissionLevel()],
 			array: $this->shares

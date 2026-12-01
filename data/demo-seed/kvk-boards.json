@@ -872,6 +872,7 @@
 							"params": {
 								"period": "1m"
 							},
+							"refusedLabel": "Je hebt geen toegang tot deze cijfers.",
 							"responsePath": "caseTypeBreakdown",
 							"labelsPath": "title",
 							"series": [

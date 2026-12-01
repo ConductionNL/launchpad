@@ -362,6 +362,8 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
+						"agendaLayout": "list",
+						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
 						],

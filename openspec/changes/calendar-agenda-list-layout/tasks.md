@@ -1,0 +1,4 @@
+- [x] `CalendarWidget`: `isListLayout`, `showDayHeaders`, `eventMeta`; list layout CSS behind `--launchpad-agenda-*`
+- [x] vitest: list rows (time, title, location else calendar, no chip), day headers kept across days
+- [x] kvk seed `kvk-registratie` Agenda: `agendaLayout: list`, `colorByCalendar: false`
+- [ ] checked live by the kvk-demo compdiff job (kvk-LpStart, Agenda card)

@@ -74,7 +74,8 @@
 			"dismissible": 0,
 			"author": "iris.brouwer",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 0
 		},
@@ -88,7 +89,8 @@
 			"dismissible": 0,
 			"author": "ruud.hofstede",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 1
 		},
@@ -102,7 +104,8 @@
 			"dismissible": 0,
 			"author": "ruud.hofstede",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 3
 		}
@@ -984,7 +987,73 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn vragen",
+					"customTitle": "Mijn werk",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"assignee": "@me",
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Zaak",
+								"secondary": "{identifier}"
+							},
+							{
+								"key": "deadline",
+								"label": "Termijn",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"headerLink": {
+							"label": "Werkvoorraad",
+							"href": "/index.php/apps/dossiq/"
+						},
+						"hideWhenUnavailable": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vragen van het KCC",
 					"content": {
 						"register": "pipelinq",
 						"schema": "ticket",
@@ -1046,45 +1115,6 @@
 					}
 				},
 				{
-					"widgetId": "object-list",
-					"gridX": 4,
-					"gridY": 3,
-					"gridWidth": 4,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Nieuwe vragen",
-					"content": {
-						"register": "pipelinq",
-						"schema": "ticket",
-						"filter": {
-							"status": [
-								"new"
-							]
-						},
-						"sort": {
-							"field": "occurredAt",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"columns": [
-							{
-								"key": "title",
-								"label": "Vraag",
-								"secondary": "{reference}"
-							},
-							{
-								"key": "channel",
-								"label": "Kanaal"
-							}
-						],
-						"headerLink": {
-							"label": "Pipelinq",
-							"href": "/index.php/apps/pipelinq/"
-						},
-						"hideWhenUnavailable": true
-					}
-				},
-				{
 					"widgetId": "calendar",
 					"gridX": 8,
 					"gridY": 3,
@@ -1116,7 +1146,7 @@
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "Nieuws van KVK",
 					"content": {
 						"feedUrls": [],
 						"layout": "list",

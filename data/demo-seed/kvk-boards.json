@@ -1186,6 +1186,7 @@
 						},
 						"hideWhenUnavailable": true,
 						"titleIcon": "Briefcase",
+						"hideHeader": true,
 						"showActions": false
 					}
 				},
@@ -1257,6 +1258,7 @@
 						},
 						"hideWhenUnavailable": true,
 						"titleIcon": "MessageTextOutline",
+						"hideHeader": true,
 						"showActions": false
 					}
 				},

@@ -1,0 +1,3 @@
+- [x] kvk-boards.json kcc: hideHeader on Mijn werk and Vragen van het KCC
+- [x] DemoSeedServiceTest asserts it
+- [ ] compdiff kvk/Dashboard: no column header, separator 1

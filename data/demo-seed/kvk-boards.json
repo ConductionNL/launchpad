@@ -801,6 +801,11 @@
 							"label": "Open in Dossiq",
 							"href": "/index.php/apps/dossiq/"
 						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-color": "var(--kvk-basis-color-negative-border-default, var(--color-error))"
+						}
 					}
 				},
 				{
@@ -828,6 +833,14 @@
 						},
 						"presenceSummary": true,
 						"showSearch": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "8px",
+							"--cn-widget-title-size": "18px"
+						}
 					}
 				},
 				{
@@ -853,6 +866,14 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/"
 						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "8px",
+							"--cn-widget-title-size": "18px"
+						}
 					}
 				},
 				{
@@ -872,6 +893,11 @@
 						"summaryMaxChars": 140,
 						"dateFormat": "relative",
 						"metadataFilter": null
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-title-size": "18px"
+						}
 					}
 				}
 			]

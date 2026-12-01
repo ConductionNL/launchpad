@@ -7,9 +7,7 @@
 	"strings": {
 		"Vandaag": "Today",
 		"Startpagina van team registratie": "Start page of the registration team",
-		"Dossiq · Zaken": "Dossiq · Cases",
 		"zaken op mijn naam": "cases in my name",
-		"Dossiq · Termijnen": "Dossiq · Deadlines",
 		"termijnen deze week": "deadlines this week",
 		"over tijd": "overdue",
 		"vragen van het KCC": "questions from the contact centre",
@@ -26,7 +24,6 @@
 		"Werkinstructies": "Work instructions",
 		"Mijn team": "My team",
 		"Startpagina van de teamleider registratie": "Start page of the registration team lead",
-		"Dossiq · Doorlooptijd": "Dossiq · Lead time",
 		"Werkvoorraad per medewerker": "Work queue per employee",
 		"Doorlooptijd per zaaktype": "Lead time per case type",
 		"Termijnen in gevaar": "Deadlines at risk",

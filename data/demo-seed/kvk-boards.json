@@ -972,16 +972,18 @@
 			],
 			"widgets": [
 				{
-					"widgetId": "header",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
+						"heading": "greeting",
+						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"ground": true
+						"showWeek": false
 					}
 				},
 				{

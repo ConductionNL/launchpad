@@ -29,6 +29,8 @@ describe('titleWidget', () => {
 		expect(titleContent({})).toEqual({ subline: 'greeting', greeting: true, showDate: true, showWeek: true })
 		expect(titleContent({ subline: 'none', showWeek: false })).toEqual({ subline: 'none', greeting: true, showDate: true, showWeek: false })
 		expect(titleContent({ subline: 'banner' }).subline).toBe('greeting')
+		expect(titleContent({ heading: 'greeting' }).heading).toBe('greeting')
+		expect('heading' in titleContent({ heading: 'banner' })).toBe(false)
 	})
 
 	it('writes the greeting line with the first name, the date and the week (REQ-TTL-005)', () => {

@@ -83,6 +83,23 @@ describe('TitleWidget', () => {
 	})
 })
 
+describe('TitleWidget greeting heading', () => {
+	it('greets as the heading with the date above it and no line under it', () => {
+		const wrapper = mountTitle({ content: { heading: 'greeting', subline: 'greeting', showWeek: false } })
+		expect(wrapper.classes()).toContain('lp-title-widget--greeting-heading')
+		expect(wrapper.find('[data-testid="title-widget-title"]').text()).toBe('Good morning, Pieter')
+		expect(wrapper.find('[data-testid="title-widget-date"]').text()).toBe('dinsdag 24 november 2026')
+		expect(wrapper.find('[data-testid="title-widget-subline"]').exists()).toBe(false)
+	})
+
+	it('keeps the name as the heading without the option', () => {
+		const wrapper = mountTitle()
+		expect(wrapper.classes()).not.toContain('lp-title-widget--greeting-heading')
+		expect(wrapper.find('[data-testid="title-widget-date"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="title-widget-title"]').text()).toBe('Mijn werkplek')
+	})
+})
+
 describe('TitleWidgetForm', () => {
 	it('offers the three sublines and the greeting switches, and emits the whole content (REQ-TTL-005)', async () => {
 		const wrapper = mount(TitleWidgetForm, { props: { editingWidget: { content: { subline: 'greeting', showWeek: false } } } })

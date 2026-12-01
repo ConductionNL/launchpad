@@ -6,11 +6,14 @@
 <template>
 	<div
 		class="lp-title-widget"
-		:class="{ 'lp-title-widget--one-line': oneLine }"
+		:class="{ 'lp-title-widget--one-line': oneLine, 'lp-title-widget--greeting-heading': greetingAsHeading }"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
+			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
+				{{ dateLine }}
+			</p>
 			<h1 class="lp-title-widget__title" data-testid="title-widget-title">
-				{{ name }}
+				{{ heading }}
 			</h1>
 			<p v-if="kindLabel !== '' || subline !== ''" class="lp-title-widget__subline" data-testid="title-widget-subline">
 				<span v-if="kindLabel !== ''" class="lp-title-widget__kind" data-testid="title-widget-kind">
@@ -35,7 +38,7 @@ import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
-import { dashboardKindText, descriptionLine, greetingLine, titleContent } from '../../../utils/titleWidget.js'
+import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
 /**
  * The reader's display name, '' when unknown.
@@ -130,6 +133,45 @@ export default {
 		 * @return {boolean} Whether the widget is one row high: the title only.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-moves-and-resizes-like-any-widget-req-ttl-004
 		 */
+		/**
+		 * Whether the greeting is the heading (`content.heading: 'greeting'`).
+		 *
+		 * @return {boolean}
+		 */
+		greetingAsHeading() {
+			return titleContent(this.content).heading === 'greeting'
+		},
+
+		/**
+		 * The greeting heading and its date line, or null when the heading is the name.
+		 *
+		 * @return {{heading: string, dateLine: string}|null}
+		 */
+		greetingParts() {
+			if (!this.greetingAsHeading) {
+				return null
+			}
+			return greetingHeading(this.content, { displayName: readerDisplayName(), now: this.now ?? new Date(), locale: readerLocale() })
+		},
+
+		/**
+		 * The heading: the dashboard's name, or the greeting.
+		 *
+		 * @return {string}
+		 */
+		heading() {
+			return this.greetingParts ? this.greetingParts.heading : this.name
+		},
+
+		/**
+		 * The date above a greeting heading; '' otherwise and on one line.
+		 *
+		 * @return {string}
+		 */
+		dateLine() {
+			return this.greetingParts && !this.oneLine ? this.greetingParts.dateLine : ''
+		},
+
 		oneLine() {
 			return Number(this.placement?.gridHeight ?? 2) <= 1
 		},
@@ -168,6 +210,10 @@ export default {
 			const content = titleContent(this.content)
 			const now = this.now ?? new Date()
 			if (content.subline === 'greeting') {
+				// A greeting heading already greets; the line would repeat it.
+				if (content.heading === 'greeting') {
+					return ''
+				}
 				return greetingLine(content, { displayName: readerDisplayName(), now, locale: readerLocale() })
 			}
 			if (content.subline === 'description') {
@@ -224,6 +270,24 @@ export default {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+/* The greeting as the heading (a role start page, board kvk/Dashboard): the
+   date line above a 40px greeting. A token set colours it. */
+.lp-title-widget--greeting-heading .lp-title-widget__text {
+	gap: 6px;
+}
+
+.lp-title-widget--greeting-heading .lp-title-widget__title {
+	font-size: var(--lp-title-greeting-size, 40px);
+	line-height: 1.2;
+}
+
+.lp-title-widget__date {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.2;
+	color: var(--color-text-maxcontrast);
 }
 
 .lp-title-widget__subline {

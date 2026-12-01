@@ -222,6 +222,9 @@ class DemoSeedServiceTest extends TestCase {
 		$byName = $this->dashboardsByName();
 		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
 		$this->assertSame(expected: 'esmee.vos', actual: $byName['Dashboard']->getUserId());
+		// The KCC page draws the board's grey ground; a page without the key follows the theme.
+		$this->assertSame(expected: '#efefef', actual: $byName['Dashboard']->getThemeBackgroundColor());
+		$this->assertNull(actual: $byName['Vandaag']->getThemeBackgroundColor());
 		$shares = array_values(array: array_map(
 			callback: fn (DashboardShare $s): array => [$s->getShareType(), $s->getShareWith(), $s->getPermissionLevel()],
 			array: $this->shares

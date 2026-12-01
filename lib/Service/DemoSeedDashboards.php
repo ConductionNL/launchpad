@@ -186,6 +186,11 @@ class DemoSeedDashboards {
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 		$dashboard->setReactionsEnabled((int)($definition['reactionsEnabled'] ?? 0));
 		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		if (isset($definition['themeBackgroundColor']) === true) {
+			$background = DashboardLook::normaliseHex(colour: (string)$definition['themeBackgroundColor'], field: 'themeBackgroundColor');
+			$dashboard->setThemeBackgroundColor($background);
+		}
+
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end applyFields()
 

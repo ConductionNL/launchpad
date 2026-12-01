@@ -1,0 +1,4 @@
+- [x] DemoSeedDashboards: optional `themeBackgroundColor`
+- [x] kvk-boards.json kcc: ground #efefef, header gaps 11px / 14px
+- [x] DemoSeedServiceTest asserts the KCC ground and that Vandaag follows the theme
+- [ ] compdiff kvk/Dashboard: no page background or gapBelowTitle flags

@@ -85,6 +85,11 @@
 		"{n} zaak": "{n} case",
 		"{n} zaken": "{n} cases",
 		"{n} termijn": "{n} deadline",
-		"{n} termijnen": "{n} deadlines"
+		"{n} termijnen": "{n} deadlines",
+		"Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.": "The team has {open}. {deadlines} this week, {late} already overdue.",
+		"{n} open zaak": "{n} open case",
+		"{n} open zaken": "{n} open cases",
+		"{n} zaak is": "{n} case is",
+		"{n} zaken zijn": "{n} cases are"
 	}
 }

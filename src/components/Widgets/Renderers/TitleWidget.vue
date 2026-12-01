@@ -355,22 +355,22 @@ export default {
 	min-width: 0;
 }
 
-/* The header widget's own sheet sizes it to fill its cell (width and height
-   100%) and loads after this one, so the parent class lifts these rules over
-   it: the figures take their own size, or a wrapped row would be the cell's
-   height and push the greeting above the cell. */
+/* The header widget writes width and height 100% inline on its root, hence
+   !important: the figures take their own size, or a wrapped row would be the
+   cell's height and push the greeting above the cell. */
 .lp-title-widget .lp-title-widget__figures {
 	flex: none;
 	align-self: flex-end;
-	width: auto;
-	height: auto;
+	width: auto !important;
+	height: auto !important;
 	min-height: 0;
 }
 
 /* Only the tiles: the header widget's text column is empty here (the title
-   widget draws the text) but would still take 320px before them. */
+   widget draws the text) but would still take 320px before them. Its display
+   is inline too. */
 .lp-title-widget .lp-title-widget__figures :deep(.cn-header-widget__content) {
-	display: none;
+	display: none !important;
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the

@@ -289,6 +289,74 @@ describe('NoticeBanner look (board LpIntranet)', () => {
 		expect(rule('.notice-banner__dismiss')).not.toMatch(/opacity/)
 		expect(rule('.notice-banner--warning .notice-banner__confirm')).toMatch(/color:\s*var\(--color-primary-element-hover\);/)
 	})
+
+	// @spec openspec/specs/announcements/spec.md#REQ-ANN-005
+	// Each text on the banner reads the token its fill is paired with. The
+	// tokens as La Frankendesk resolves them (thematiq set frankendesk on the
+	// La Suite bridge, light and dark) must give every pair WCAG AA, 4.5:1.
+	const declared = (selector, property) => {
+		const match = rule(selector).match(new RegExp(`(^|[;\\s])${property}:\\s*var\\((--[a-z-]+)\\);`))
+		return match ? match[2] : null
+	}
+	const luminance = (hex) => {
+		const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+			.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+		return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+	}
+	const contrast = (a, b) => {
+		const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+		return (hi + 0.05) / (lo + 0.05)
+	}
+	const FRANKENDESK = {
+		light: {
+			'--color-main-background': '#ffffff',
+			'--color-primary-element': '#5e5cd0',
+			'--color-primary-element-text': '#eef1fa',
+			'--color-primary-element-hover': '#4844ad',
+			'--color-primary-element-light': '#eef1fa',
+			'--color-primary-element-light-text': '#4844ad',
+		},
+		dark: {
+			'--color-main-background': '#24242e',
+			'--color-primary-element': '#5e5cd0',
+			'--color-primary-element-text': '#eef1fa',
+			'--color-primary-element-hover': '#4844ad',
+			'--color-primary-element-light': '#33316b',
+			'--color-primary-element-light-text': '#d0cefa',
+		},
+	}
+	const pairs = () => {
+		const bar = { fill: declared('.notice-banner', 'background'), text: declared('.notice-banner', 'color') }
+		const warning = { fill: declared('.notice-banner--warning', 'background'), text: declared('.notice-banner--warning', 'color') }
+		const check = { fill: declared('.notice-banner__confirm', 'background'), text: declared('.notice-banner__confirm', 'color') }
+		return {
+			'info bar': [bar.text, bar.fill],
+			'info check': [check.text, check.fill],
+			'warning bar': [warning.text, warning.fill],
+			'warning body': [declared('.notice-banner--warning .notice-banner__body', 'color'), warning.fill],
+			'warning check': [
+				declared('.notice-banner--warning .notice-banner__confirm', 'color'),
+				declared('.notice-banner--warning .notice-banner__confirm', 'background'),
+			],
+		}
+	}
+
+	it('pairs every banner text with its own fill token', () => {
+		expect(pairs()).toEqual({
+			'info bar': ['--color-primary-element-light-text', '--color-primary-element-light'],
+			'info check': ['--color-primary-element-light-text', '--color-main-background'],
+			'warning bar': ['--color-primary-element-text', '--color-primary-element-hover'],
+			'warning body': ['--color-primary-element-text', '--color-primary-element-hover'],
+			'warning check': ['--color-primary-element-hover', '--color-primary-element-text'],
+		})
+	})
+
+	it.each(['light', 'dark'])('reads every banner text at AA in La Frankendesk %s', (scheme) => {
+		const tokens = FRANKENDESK[scheme]
+		for (const [name, [text, fill]] of Object.entries(pairs())) {
+			expect({ name, ratio: contrast(tokens[text], tokens[fill]) >= 4.5 }).toEqual({ name, ratio: true })
+		}
+	})
 })
 
 describe('NoticeBannerRegion', () => {

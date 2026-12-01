@@ -137,7 +137,10 @@
 		"tile": [
 			"title"
 		],
-		"title": [],
+		"title": [
+			"figures[].label",
+			"figures[].caption"
+		],
 		"video": [],
 		"weather": [],
 		"wiki-pages": [],

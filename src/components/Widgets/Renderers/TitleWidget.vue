@@ -23,6 +23,13 @@
 				<span v-if="subline !== ''" class="lp-title-widget__line">{{ subline }}</span>
 			</p>
 		</div>
+		<!-- The figures beside the greeting (`content.figures`, board kvk/LpStart):
+		     the header widget's figure tiles, read the same way. -->
+		<CnHeaderWidget
+			v-if="figures.length > 0 && !oneLine"
+			class="lp-title-widget__figures"
+			:content="figuresContent"
+			data-testid="title-widget-figures" />
 		<!-- REQ-TTL-007: the page's More, Download and period controls are
 		     teleported in here at the top right (headerActionsDock.js); kiosk,
 		     share and embed put nothing here. -->
@@ -31,6 +38,7 @@
 </template>
 
 <script>
+import { CnHeaderWidget } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
@@ -79,6 +87,8 @@ function readerLocale() {
  */
 export default {
 	name: 'TitleWidget',
+
+	components: { CnHeaderWidget },
 
 	inject: {
 		/**
@@ -172,6 +182,26 @@ export default {
 			return this.greetingParts && !this.oneLine ? this.greetingParts.dateLine : ''
 		},
 
+		/**
+		 * The figures beside the title (`content.figures`, the header widget's
+		 * figure shape), [] without them.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/title-widget-figures/specs/dashboard-title-widget/spec.md
+		 */
+		figures() {
+			return Array.isArray(this.content?.figures) ? this.content.figures.filter((figure) => figure && typeof figure === 'object') : []
+		},
+
+		/**
+		 * The header widget content that draws only the figures.
+		 *
+		 * @return {object}
+		 */
+		figuresContent() {
+			return { plain: true, greeting: false, showDate: false, title: '', figures: this.figures }
+		},
+
 		oneLine() {
 			return Number(this.placement?.gridHeight ?? 2) <= 1
 		},
@@ -249,6 +279,14 @@ export default {
 	justify-content: center;
 	gap: 4px;
 	min-width: 0;
+}
+
+.lp-title-widget__figures {
+	flex: none;
+	align-self: flex-end;
+	width: auto;
+	height: auto;
+	min-height: 0;
 }
 
 .lp-title-widget__actions {

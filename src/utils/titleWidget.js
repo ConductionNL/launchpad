@@ -66,6 +66,8 @@ export function titleContent(content) {
 		showWeek: content?.showWeek !== false,
 		// Only a greeting heading is written, so a title by name keeps its content as it was.
 		...(content?.heading === 'greeting' ? { heading: 'greeting' } : {}),
+		// Figures beside the title are configuration; an edit keeps them.
+		...(Array.isArray(content?.figures) && content.figures.length > 0 ? { figures: content.figures } : {}),
 	}
 }
 

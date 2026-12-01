@@ -566,7 +566,13 @@
 					"showTitle": 1,
 					"customTitle": "Werkinstructies",
 					"styleConfig": {
-						"surface": "ground"
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-badge-background": "var(--kvk-basis-color-highlight-bg-default, var(--color-warning))",
+							"--cn-links-widget-badge-padding": "0 8px",
+							"--cn-links-widget-badge-radius": "9px",
+							"--cn-links-widget-badge-line-height": "18px"
+						}
 					},
 					"content": {
 						"sections": [

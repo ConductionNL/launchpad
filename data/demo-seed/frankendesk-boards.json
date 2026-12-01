@@ -209,6 +209,22 @@
 			"colour": "work-field",
 			"url": "/xwiki/bin/view/Handbook/",
 			"description": "Leave, travel, expenses and other arrangements for staff."
+		},
+		"cases": {
+			"name": "Cases",
+			"icon": "Briefcase",
+			"colour": "primary-deep",
+			"appId": "dossiq",
+			"url": "/index.php/apps/dossiq/",
+			"description": "Your cases in Dossiq."
+		},
+		"customers": {
+			"name": "Customers",
+			"icon": "AccountGroup",
+			"colour": "accent-deep",
+			"appId": "pipelinq",
+			"url": "/index.php/apps/pipelinq/",
+			"description": "Customers and leads in Pipelinq."
 		}
 	},
 	"appConfig": {},
@@ -724,6 +740,32 @@
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 31,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Cases and customers",
+						"description": "Dossiq and Pipelinq, on the same OpenRegister"
+					}
+				},
+				{
+					"tile": "cases",
+					"gridX": 0,
+					"gridY": 32,
+					"gridWidth": 2,
+					"gridHeight": 3
+				},
+				{
+					"tile": "customers",
+					"gridX": 2,
+					"gridY": 32,
+					"gridWidth": 2,
+					"gridHeight": 3
 				}
 			]
 		},

@@ -1062,7 +1062,7 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "18px",
-							"--cn-widget-header-gap": "18px"
+							"--cn-widget-header-gap": "9px"
 						}
 					}
 				},

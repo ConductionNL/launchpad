@@ -97,6 +97,12 @@
 		"{n} open zaak": "{n} open case",
 		"{n} open zaken": "{n} open cases",
 		"{n} zaak is": "{n} case is",
-		"{n} zaken zijn": "{n} cases are"
+		"{n} zaken zijn": "{n} cases are",
+		"team registratie Utrecht": "registration team Utrecht",
+		"in het hele team": "across the team",
+		"norm 5 werkdagen": "standard 5 working days",
+		"inclusief over tijd": "including overdue",
+		"wacht op ondernemer": "waiting on the entrepreneur",
+		"klok staat stil": "clock stopped"
 	}
 }

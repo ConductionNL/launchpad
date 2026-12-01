@@ -10,7 +10,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { readingOrder } from '../narrowGridLayout.js'
-import { descriptionLine, greetingLine, isoWeek, titleContent, translatedDashboard, withTitlePlacement } from '../titleWidget.js'
+import { descriptionLine, greetingHeading, greetingLine, isoWeek, titleContent, translatedDashboard, withTitlePlacement } from '../titleWidget.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -86,5 +86,29 @@ describe('titleContent figures', () => {
 		expect(titleContent({ figures }).figures).toBe(figures)
 		expect('figures' in titleContent({ figures: [] })).toBe(false)
 		expect('figures' in titleContent({})).toBe(false)
+	})
+})
+
+describe('greetingHeading date line parts', () => {
+	const reader = { displayName: 'Ruud Hofstede', now: NOW, locale: 'nl' }
+
+	it('writes only the date by default', () => {
+		expect(greetingHeading({ heading: 'greeting' }, reader)).toEqual({ heading: 'Good morning, Ruud', dateLine: 'dinsdag 24 november 2026' })
+	})
+
+	it('adds the context and the week after the date when asked', () => {
+		const content = { heading: 'greeting', dateLineContext: ' team registratie Utrecht ', dateLineWeek: true }
+		expect(greetingHeading(content, reader).dateLine).toBe('dinsdag 24 november 2026 · team registratie Utrecht · week 48')
+		expect(greetingHeading({ heading: 'greeting', dateLineWeek: true }, reader).dateLine).toBe('dinsdag 24 november 2026 · week 48')
+	})
+
+	it('writes no date line when the date is off, whatever else is asked', () => {
+		expect(greetingHeading({ heading: 'greeting', showDate: false, dateLineContext: 'team', dateLineWeek: true }, reader).dateLine).toBe('')
+	})
+
+	it('keeps the parts through an edit and drops empty ones', () => {
+		expect(titleContent({ dateLineContext: 'team', dateLineWeek: true })).toMatchObject({ dateLineContext: 'team', dateLineWeek: true })
+		expect('dateLineContext' in titleContent({ dateLineContext: '  ' })).toBe(false)
+		expect('dateLineWeek' in titleContent({ dateLineWeek: 'yes' })).toBe(false)
 	})
 })

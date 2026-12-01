@@ -191,6 +191,12 @@ class DemoSeedDashboards {
 			$dashboard->setThemeBackgroundColor($background);
 		}
 
+		// The dashboard's conversation switch (REQ-LEAF-006): only an explicit
+		// value is written, so a seed without the key keeps the stored one.
+		if (array_key_exists(key: 'conversationEnabled', array: $definition) === true) {
+			$dashboard->setConversationEnabled((int)(bool)$definition['conversationEnabled']);
+		}
+
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end applyFields()
 

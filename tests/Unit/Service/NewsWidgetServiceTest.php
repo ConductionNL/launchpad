@@ -189,6 +189,38 @@ class NewsWidgetServiceTest extends TestCase {
 		$this->assertStringContainsString('<p>Body</p>', $items[0]['summary']);
 	}//end testParseRssFeedExtractsItemFields()
 
+	/**
+	 * REQ-ATL-006: feed items stay in the feed's own language. A Dutch feed
+	 * is served as written, with no language map anywhere in an item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-feed-items-stay-in-their-own-language-req-atl-006
+	 */
+	public function testFeedItemsAreNeverLanguageMaps(): void {
+		$rss = '<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <title>Gemeente Zuiddrecht</title>
+  <language>nl</language>
+  <item>
+    <title>Deelautoproef in Oosthaven</title>
+    <link>https://zuiddrecht.example/a</link>
+    <guid>nl-1</guid>
+    <description>De gemeente start een proef.</description>
+  </item>
+</channel></rss>';
+
+		$items = $this->service->parseRssFeed(feedContent: $rss, sourceUrl: 'https://zuiddrecht.example/rss', sourceTitle: 'fallback');
+
+		$this->assertSame('Deelautoproef in Oosthaven', $items[0]['title']);
+		array_walk_recursive($items, function (mixed $value): void {
+			$this->assertFalse(\OCA\LaunchPad\Support\WidgetTexts::isMap(value: $value));
+		});
+		foreach ($items[0] as $value) {
+			$this->assertFalse(\OCA\LaunchPad\Support\WidgetTexts::isMap(value: $value));
+		}
+	}//end testFeedItemsAreNeverLanguageMaps()
+
 	public function testParseRssFeedAcceptsAtom(): void {
 		$atom = '<?xml version="1.0"?>
 <feed xmlns="http://www.w3.org/2005/Atom">

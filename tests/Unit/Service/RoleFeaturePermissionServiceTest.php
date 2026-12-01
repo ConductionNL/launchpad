@@ -406,6 +406,8 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 	 * A new dashboard holds only its title widget (REQ-TTL-002): the role
 	 * defaults are still seeded, under the title.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function testSeedLayoutGoesUnderTheTitleWidget(): void {

@@ -133,10 +133,11 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 48,
-					"gridHeight": 3,
+					"gridHeight": 4,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
+						"figuresWrap": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -269,7 +270,7 @@
 				{
 					"widgetId": "attention",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 18,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -286,7 +287,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 18,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -353,7 +354,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 33,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -381,7 +382,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 10,
 					"gridWidth": 48,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -393,7 +394,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 10,
+					"gridY": 11,
 					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -436,7 +437,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 24,
-					"gridY": 10,
+					"gridY": 11,
 					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -479,7 +480,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 32,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -503,7 +504,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 32,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 16,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -558,7 +559,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 1,

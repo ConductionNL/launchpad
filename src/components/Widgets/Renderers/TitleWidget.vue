@@ -6,7 +6,11 @@
 <template>
 	<div
 		class="lp-title-widget"
-		:class="{ 'lp-title-widget--one-line': oneLine, 'lp-title-widget--greeting-heading': greetingAsHeading }"
+		:class="{
+			'lp-title-widget--one-line': oneLine,
+			'lp-title-widget--greeting-heading': greetingAsHeading,
+			'lp-title-widget--figures-wrap': figuresWrap,
+		}"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
@@ -209,6 +213,17 @@ export default {
 			return { plain: true, greeting: false, showDate: false, title: '', figures: this.figures }
 		},
 
+		/**
+		 * Whether the figures move onto a row under the text when both do not
+		 * fit side by side (`content.figuresWrap`, board kvk/LpStart).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-figures-wrap/specs/dashboard-title-widget/spec.md
+		 */
+		figuresWrap() {
+			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine
+		},
+
 		oneLine() {
 			return Number(this.placement?.gridHeight ?? 2) <= 1
 		},
@@ -346,6 +361,23 @@ export default {
 	width: auto;
 	height: auto;
 	min-height: 0;
+}
+
+/* content.figuresWrap: the figures wrap onto a row of their own under the
+   text, at its left, when the two do not fit side by side. */
+.lp-title-widget--figures-wrap {
+	flex-wrap: wrap;
+	align-content: center;
+	align-items: flex-end;
+	gap: var(--lp-title-figures-wrap-gap, 20px);
+}
+
+.lp-title-widget--figures-wrap .lp-title-widget__text {
+	flex: 0 1 auto;
+}
+
+.lp-title-widget--figures-wrap .lp-title-widget__figures {
+	align-self: auto;
 }
 
 .lp-title-widget__actions {

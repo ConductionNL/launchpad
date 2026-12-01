@@ -1,0 +1,4 @@
+- [x] `TitleWidget.figuresWrap` and the `--figures-wrap` class (wrap, text not growing, figures at the left)
+- [x] vitest: class only with `figuresWrap: true` and figures
+- [x] kvk seed `registratie`: title `figuresWrap: true`, 4 rows; rows below +1 (no overlap)
+- [ ] checked live by the kvk-demo compdiff job (kvk-LpStart, greeting band)

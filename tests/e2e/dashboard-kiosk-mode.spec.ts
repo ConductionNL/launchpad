@@ -486,14 +486,18 @@ async function cursorAt(page: Page, x: number, y: number): Promise<string> {
  * next movement.
  *
  * @param page the kiosk page.
- * @param target an element of the rendered dashboard to point at.
+ * @param target an element of the rendered dashboard to point at (kept inside the viewport).
  * @return nothing.
  */
 async function expectCursorHidesWhenIdle(page: Page, target: Locator): Promise<void> {
 	await expect(target).toBeVisible({ timeout: 30_000 })
-	const box = await target.boundingBox()
-	const x = box!.x + 2
-	const y = box!.y + box!.height / 2
+	// Point inside the viewport: a new dashboard's starter tiles can push the
+	// target below the fold, the kiosk clips that overflow, and Chromium sends
+	// no mousemove for a point outside the viewport.
+	const box = (await target.boundingBox())!
+	const viewport = page.viewportSize()!
+	const x = Math.min(box.x + 2, viewport.width - 20)
+	const y = Math.min(box.y + box.height / 2, viewport.height - 20)
 	await page.mouse.move(x, y)
 	await page.mouse.move(x + 1, y)
 	expect(await cursorAt(page, x + 1, y), 'CONTROL: the cursor shows while moving').not.toBe('none')

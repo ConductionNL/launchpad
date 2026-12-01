@@ -29,4 +29,15 @@ describe('widget text paths (REQ-WTL-008)', () => {
 			.filter(([, client, server]) => JSON.stringify([...client].sort()) !== JSON.stringify([...server].sort()))
 		expect(drift).toEqual([])
 	})
+
+	it('the chart declares the texts its LaunchPad host reads, on both sides', async () => {
+		const { CHART_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
+		expect(CHART_HOST_TEXT_PATHS).toEqual(['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name'])
+		const client = getTranslatablePaths('chart')
+		for (const path of CHART_HOST_TEXT_PATHS) {
+			expect(client).toContain(path)
+			expect(textPaths.paths.chart).toContain(path)
+		}
+		expect(textPaths.paths.chart).toEqual(expect.arrayContaining(['props.categories[]', 'props.labels[]', 'props.series[].name']))
+	})
 })

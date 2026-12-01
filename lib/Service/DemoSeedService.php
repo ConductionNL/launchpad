@@ -40,18 +40,11 @@ use RuntimeException;
 /**
  * Load the LaunchPad demo environment.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts' language-code helpers are pure static functions.
+ * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts' language-code helpers and DemoSeedFolder are pure static functions.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
  */
 class DemoSeedService {
-	/**
-	 * The seeds that ship with LaunchPad.
-	 *
-	 * @var array<int, string>
-	 */
-	public const SEED_IDS = ['zuiddrecht-boards', 'frankendesk-boards'];
-
 	/**
 	 * The password a demo user gets when the seed creates it and the seed
 	 * names no `defaultPassword` of its own. Demo only; documented in
@@ -93,9 +86,9 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function definition(string $seedId, string $language = ''): array {
-		if (in_array(needle: $seedId, haystack: self::SEED_IDS, strict: true) === false) {
+		if (in_array(needle: $seedId, haystack: DemoSeedFolder::seedIds(), strict: true) === false) {
 			throw new InvalidArgumentException(
-				message: 'Unknown demo seed ' . $seedId . '. Known: ' . implode(separator: ', ', array: self::SEED_IDS)
+				message: 'Unknown demo seed ' . $seedId . '. Known: ' . implode(separator: ', ', array: DemoSeedFolder::seedIds())
 			);
 		}
 
@@ -139,7 +132,7 @@ class DemoSeedService {
 	 * @return string The directory.
 	 */
 	private static function seedDirectory(): string {
-		return dirname(path: __DIR__, levels: 2) . '/data/demo-seed/';
+		return DemoSeedFolder::directory();
 	}//end seedDirectory()
 
 	/**
@@ -406,6 +399,10 @@ class DemoSeedService {
 	 * @return array{createdGroups: array<int, string>, createdUsers: array<int, string>} What this run created.
 	 */
 	private function seedAccounts(array $seed, string $password): array {
+		if ($this->parts->accounts->usesExisting(seed: $seed) === true) {
+			return ['createdGroups' => [], 'createdUsers' => []];
+		}
+
 		return [
 			'createdGroups' => $this->parts->accounts->ensureGroups(groups: (array)($seed['groups'] ?? [])),
 			'createdUsers'  => $this->parts->accounts->ensureUsers(seed: $seed, password: $password),

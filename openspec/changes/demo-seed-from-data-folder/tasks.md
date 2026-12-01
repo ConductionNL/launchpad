@@ -1,0 +1,5 @@
+- [x] `DemoSeedService::seedIds()` from `data/demo-seed`, `DEFAULT_SEED_ID`; `SEED_IDS` removed
+- [x] `"accounts": "existing"`: `DemoSeedAccounts::missing()`, refuse before writing, no account created or changed
+- [x] `data/demo-seed/kvk-boards.json` + `kvk-boards.en.json`
+- [x] PHPUnit: seed ids, existing accounts (loads, refuses), `missing()`; integrity tests take seeds without files, announcements or first-run user
+- [ ] checked live (lane KS installs the set and the seed)

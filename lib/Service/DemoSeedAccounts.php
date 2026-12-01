@@ -49,6 +49,43 @@ class DemoSeedAccounts {
 	}//end __construct()
 
 	/**
+	 * The `accounts` value of a seed whose users and groups are made by
+	 * another installer (an example set): the seed checks they exist and
+	 * never creates or changes them.
+	 *
+	 * @var string
+	 */
+	public const ACCOUNTS_EXISTING = 'existing';
+
+	/**
+	 * Whether the seed stands on accounts another installer made
+	 * (`"accounts": "existing"`), so the run must not create or change any.
+	 *
+	 * @param array<string, mixed> $seed The seed.
+	 *
+	 * @return bool True for a seed on existing accounts, all of which exist.
+	 *
+	 * @throws RuntimeException When such a seed names a user or group that does not exist.
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function usesExisting(array $seed): bool {
+		if (($seed['accounts'] ?? '') !== self::ACCOUNTS_EXISTING) {
+			return false;
+		}
+
+		$missing = $this->missing(seed: $seed);
+		if ($missing !== []) {
+			throw new RuntimeException(
+				message: 'Demo seed ' . (string)($seed['seedId'] ?? '') . ' uses existing accounts; install them first. Missing: '
+					. implode(separator: ', ', array: $missing)
+			);
+		}
+
+		return true;
+	}//end usesExisting()
+
+	/**
 	 * Ensure every seeded group exists with its display name.
 	 *
 	 * @param array<int, array<string, mixed>> $groups The seed groups, `{id, name}`.
@@ -111,6 +148,34 @@ class DemoSeedAccounts {
 
 		return $created;
 	}//end ensureUsers()
+
+	/**
+	 * The users and groups a seed names that do not exist, for a seed that
+	 * uses accounts made elsewhere (`"accounts": "existing"`) and so never
+	 * creates or changes one.
+	 *
+	 * @param array<string, mixed> $seed The seed.
+	 *
+	 * @return array<int, string> The missing ids, users first, as `user:<id>` and `group:<id>`.
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function missing(array $seed): array {
+		$missing = [];
+		foreach ((array)($seed['users'] ?? []) as $definition) {
+			if ($this->userManager->userExists(uid: (string)$definition['id']) === false) {
+				$missing[] = 'user:' . (string)$definition['id'];
+			}
+		}
+
+		foreach ((array)($seed['groups'] ?? []) as $definition) {
+			if ($this->groupManager->groupExists(gid: (string)$definition['id']) === false) {
+				$missing[] = 'group:' . (string)$definition['id'];
+			}
+		}
+
+		return $missing;
+	}//end missing()
 
 	/**
 	 * Create one demo user.

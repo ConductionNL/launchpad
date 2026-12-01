@@ -1,0 +1,1034 @@
+{
+	"_comment": [
+		"Start pages of the kvk example set as launchpad data. Board canon: design-system screens-src/kvk/ (LpStart, LpTeamLead, Dashboard).",
+		"Uses the accounts and groups of OpenRegister's example set kvk (\"accounts\": \"existing\"): install that set first, then occ launchpad:demo:load --seed kvk-boards. The seed checks they exist and never creates or changes them.",
+		"Registratie and the KCC get a group dashboard each; the team lead's own start page is the shipped teamleider template, filled for team registratie.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "kvk-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "kvk-registratie",
+			"name": "Registratie Handelsregister"
+		},
+		{
+			"id": "kvk-kcc",
+			"name": "Klantcontactcentrum"
+		}
+	],
+	"users": [
+		{
+			"id": "ruud.hofstede",
+			"displayName": "Ruud Hofstede",
+			"email": "ruud.hofstede@kvk.example",
+			"groups": [
+				"kvk-registratie",
+				"kvk-kcc"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "registratie",
+			"board": "kvk/LpStart",
+			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d01",
+			"name": "Vandaag",
+			"description": "Startpagina van team registratie",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "kvk-registratie",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"title": "Vandaag",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"greetingLine": true,
+						"fillHeight": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Zaken",
+						"caption": "zaken op mijn naam",
+						"icon": "BriefcaseOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Termijnen",
+						"caption": "termijnen deze week",
+						"icon": "TimerSandComplete",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"deadline[lte]": "@today+7d"
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Termijnen",
+						"caption": "over tijd",
+						"icon": "AlertCircleOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"deadline[lt]": "@today"
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Pipelinq · Klantcontact",
+						"caption": "vragen van het KCC",
+						"icon": "MessageOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"metric": "count",
+							"filter": {
+								"assignee": "@me",
+								"status": [
+									"new",
+									"in_progress",
+									"awaiting_customer"
+								]
+							}
+						},
+						"link": "/index.php/apps/pipelinq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 5,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"title": "Vandaag eerst",
+						"layout": "columns",
+						"columns": 1,
+						"limit": 4,
+						"fitRows": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 5,
+					"gridY": 5,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn werkvoorraad",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"assignee": "@me",
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Zaak",
+								"secondary": "{identifier}"
+							},
+							{
+								"key": "deadline",
+								"label": "Termijn",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"headerLink": {
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/"
+						},
+						"hideWhenUnavailable": true
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 9,
+					"gridY": 5,
+					"gridWidth": 3,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Werkvoorraad",
+										"url": "/index.php/apps/dossiq/",
+										"icon": "M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"
+									},
+									{
+										"label": "Klantcontact en Pipelinq",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"
+									},
+									{
+										"label": "Agenda",
+										"url": "/index.php/apps/calendar/",
+										"icon": "M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"
+									},
+									{
+										"label": "Bestanden",
+										"url": "/index.php/apps/files/",
+										"icon": "M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "news",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Nieuws",
+					"content": {
+						"feedUrls": [],
+						"layout": "list",
+						"itemLimit": 3,
+						"showThumbnails": false,
+						"showSummary": true,
+						"summaryMaxChars": 140,
+						"dateFormat": "relative",
+						"metadataFilter": null
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 14,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Werkinstructies",
+					"content": {
+						"text": "- **Inschrijven eenmanszaak**: identiteit controleren, termijn, nummer uitreiken aan de balie.\n- **UBO-opgave**: een opgave zonder aanvulling gaat na de termijn naar de toezichthouder.\n- **Afschermen bij dreiging**: spoedverzoek binnen 1 werkdag.\n- **Weigeringsgronden**: wanneer je weigert, en eerst laat aanvullen.",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 19,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Team registratie",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"kvk-registratie"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"showSearch": false
+					}
+				}
+			]
+		},
+		{
+			"key": "teamleider",
+			"board": "kvk/LpTeamLead",
+			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d02",
+			"name": "Mijn team",
+			"description": "Startpagina van de teamleider registratie",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "ruud.hofstede",
+			"defaultFor": [
+				"ruud.hofstede"
+			],
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"title": "Mijn team",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"greetingLine": true,
+						"fillHeight": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Zaken",
+						"caption": "open zaken in het team",
+						"icon": "BriefcaseOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Doorlooptijd",
+						"caption": "dagen doorlooptijd, gemiddeld",
+						"icon": "TimerSandComplete",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 1
+						},
+						"endpointSource": {
+							"url": "/apps/dossiq/api/doorlooptijd/metrics",
+							"params": {
+								"period": "1m"
+							}
+						},
+						"valueField": "summary.avgDays",
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Zaken",
+						"caption": "termijnen deze week",
+						"icon": "BriefcaseOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"deadline[lte]": "@today+7d"
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 3,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Dossiq · Zaken",
+						"caption": "over tijd",
+						"icon": "BriefcaseOutline",
+						"layout": "horizontal",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"deadline[lt]": "@today"
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Werkvoorraad per medewerker",
+					"content": {
+						"chartKind": "bar-list",
+						"dataSource": {
+							"register": "dossiq",
+							"schema": "case",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false
+							},
+							"groupBy": {
+								"field": "assignee",
+								"metric": "count",
+								"sort": "desc",
+								"limit": 8
+							}
+						},
+						"footnote": "Open zaken per behandelaar, de drukste eerst."
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 6,
+					"gridY": 5,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Doorlooptijd per zaaktype",
+					"content": {
+						"chartKind": "bar-list",
+						"endpointSource": {
+							"url": "/apps/dossiq/api/doorlooptijd/metrics",
+							"params": {
+								"period": "1m"
+							},
+							"responsePath": "caseTypeBreakdown",
+							"labelsPath": "title",
+							"series": [
+								{
+									"name": "werkdagen",
+									"path": "avgWorkingHours",
+									"scale": 0.125
+								}
+							]
+						},
+						"valueFormat": {
+							"name": "number",
+							"decimals": 1
+						},
+						"barNorm": {
+							"value": 5
+						},
+						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. Norm: 5 werkdagen."
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Termijnen in gevaar",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false,
+							"deadline[lte]": "@today+7d"
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Zaak",
+								"secondary": "{identifier}"
+							},
+							{
+								"key": "initiatorDisplayName",
+								"label": "Aanvrager"
+							},
+							{
+								"key": "deadline",
+								"label": "Termijn",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							},
+							{
+								"key": "assignee",
+								"label": "Behandelaar",
+								"widget": "avatar",
+								"widgetProps": {
+									"user": true
+								}
+							},
+							{
+								"key": "pauseWaitingOn",
+								"label": "Actie",
+								"widget": "nextAction",
+								"widgetProps": {
+									"href": "/index.php/apps/dossiq/#/cases/{id}",
+									"rules": [
+										{
+											"when": {
+												"field": "pauseWaitingOn",
+												"op": "notEmpty"
+											},
+											"label": "Rappel sturen"
+										},
+										{
+											"when": {
+												"field": "assignee",
+												"op": "empty"
+											},
+											"label": "Toewijzen"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lt",
+												"value": "@today"
+											},
+											"label": "Herverdelen"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lte",
+												"value": "@today"
+											},
+											"label": "Voorrang geven"
+										},
+										{
+											"label": "Volgen"
+										}
+									]
+								}
+							}
+						],
+						"hideWhenUnavailable": true
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 10,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team vandaag",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"kvk-registratie"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/"
+						}
+					}
+				},
+				{
+					"widgetId": "news",
+					"gridX": 6,
+					"gridY": 16,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Nieuws",
+					"content": {
+						"feedUrls": [],
+						"layout": "list",
+						"itemLimit": 3,
+						"showThumbnails": false,
+						"showSummary": true,
+						"summaryMaxChars": 140,
+						"dateFormat": "relative",
+						"metadataFilter": null
+					}
+				}
+			]
+		},
+		{
+			"key": "kcc",
+			"board": "kvk/Dashboard",
+			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03",
+			"name": "Dashboard",
+			"description": "Startpagina van het klantcontactcentrum",
+			"icon": "ViewDashboard",
+			"type": "group_shared",
+			"group": "kvk-kcc",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"title": "Dashboard",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"greetingLine": true,
+						"fillHeight": true,
+						"fitRows": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn vragen",
+					"content": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"sort": {
+							"field": "slaDeadline",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Vraag",
+								"secondary": "{reference}"
+							},
+							{
+								"key": "slaDeadline",
+								"label": "Terugbellen voor",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"headerLink": {
+							"label": "Pipelinq",
+							"href": "/index.php/apps/pipelinq/"
+						},
+						"hideWhenUnavailable": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Nieuwe vragen",
+					"content": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"filter": {
+							"status": [
+								"new"
+							]
+						},
+						"sort": {
+							"field": "occurredAt",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Vraag",
+								"secondary": "{reference}"
+							},
+							{
+								"key": "channel",
+								"label": "Kanaal"
+							}
+						],
+						"headerLink": {
+							"label": "Pipelinq",
+							"href": "/index.php/apps/pipelinq/"
+						},
+						"hideWhenUnavailable": true
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/"
+						}
+					}
+				},
+				{
+					"widgetId": "news",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Nieuws",
+					"content": {
+						"feedUrls": [],
+						"layout": "list",
+						"itemLimit": 3,
+						"showThumbnails": false,
+						"showSummary": true,
+						"summaryMaxChars": 140,
+						"dateFormat": "relative",
+						"metadataFilter": null
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 4,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Postbus",
+							"href": "/index.php/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 8,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Recente bestanden",
+					"content": {
+						"title": "Recente bestanden",
+						"widgetId": "recommendations",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/"
+						}
+					}
+				}
+			]
+		}
+	]
+}

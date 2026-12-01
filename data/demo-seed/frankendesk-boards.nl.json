@@ -161,6 +161,12 @@
 		"OpenProject": "OpenProject",
 		"XWiki": "XWiki",
 		"Element": "Element",
-		"Docs": "Docs"
+		"Docs": "Docs",
+		"Cases": "Zaken",
+		"Your cases in Dossiq.": "Uw zaken in Dossiq.",
+		"Customers": "Klanten",
+		"Customers and leads in Pipelinq.": "Klanten en leads in Pipelinq.",
+		"Cases and customers": "Zaken en klanten",
+		"Dossiq and Pipelinq, on the same OpenRegister": "Dossiq en Pipelinq, op hetzelfde OpenRegister"
 	}
 }

@@ -518,144 +518,98 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"title": "Mijn team",
 						"greeting": true,
 						"showDate": true,
-						"showWeek": true,
-						"greetingLine": true,
+						"plain": true,
 						"fillHeight": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 0,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Zaken",
-						"caption": "open zaken",
-						"icon": "BriefcaseOutline",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 3,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Doorlooptijd",
-						"caption": "dagen doorlooptijd",
-						"icon": "TimerSandComplete",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 1
-						},
-						"endpointSource": {
-							"url": "/apps/dossiq/api/doorlooptijd/metrics",
-							"params": {
-								"period": "1m"
-							}
-						},
-						"valueField": "summary.avgDays",
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 6,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Termijnen",
-						"caption": "termijnen deze week",
-						"icon": "TimerSandComplete",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false,
-								"deadline[lte]": "@today+7d"
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
 						"fitRows": true,
-						"variant": "warning"
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 9,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Termijnen",
-						"caption": "over tijd",
-						"icon": "AlertCircleOutline",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false,
-								"deadline[lt]": "@today"
+						"figures": [
+							{
+								"caption": "open zaken",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "dagen doorlooptijd",
+								"format": {
+									"style": "decimal",
+									"decimals": 1
+								},
+								"endpointSource": {
+									"url": "/apps/dossiq/api/doorlooptijd/metrics",
+									"params": {
+										"period": "1m"
+									}
+								},
+								"valueField": "summary.avgDays",
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "termijnen deze week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							},
+							{
+								"caption": "over tijd",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-error-text)"
 							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true,
-						"variant": "error"
+						]
 					}
 				},
 				{
 					"widgetId": "chart",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -687,7 +641,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 6,
-					"gridY": 5,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -722,7 +676,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 10,
+					"gridY": 8,
 					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -843,7 +797,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 16,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -870,7 +824,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 16,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -895,7 +849,7 @@
 				{
 					"widgetId": "news",
 					"gridX": 8,
-					"gridY": 16,
+					"gridY": 14,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,

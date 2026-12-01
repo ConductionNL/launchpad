@@ -315,6 +315,10 @@ class DemoSeedServiceTest extends TestCase {
 		// Each list row carries the board's coloured mark, by the date its due column reads.
 		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);
 		$this->assertSame(expected: 'slaDeadline', actual: $kcc['widgets'][2]['content']['rowMark']['field']);
+
+		// The two lists show their first page only, without a pager, as the board.
+		$this->assertFalse(condition: $kcc['widgets'][1]['content']['pager']);
+		$this->assertFalse(condition: $kcc['widgets'][2]['content']['pager']);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

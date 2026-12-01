@@ -1211,6 +1211,7 @@
 							]
 						},
 						"hideHeader": true,
+						"pager": false,
 						"showActions": false
 					}
 				},
@@ -1298,6 +1299,7 @@
 							]
 						},
 						"hideHeader": true,
+						"pager": false,
 						"showActions": false
 					}
 				},

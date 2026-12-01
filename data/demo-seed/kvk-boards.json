@@ -930,7 +930,7 @@
 					}
 				},
 				{
-					"widgetId": "news",
+					"widgetId": "announcements",
 					"gridX": 8,
 					"gridY": 14,
 					"gridWidth": 4,
@@ -938,16 +938,19 @@
 					"showTitle": 1,
 					"customTitle": "Nieuws van KVK",
 					"content": {
-						"feedUrls": [],
-						"layout": "list",
-						"itemLimit": 2,
-						"showThumbnails": false,
-						"showSummary": true,
-						"summaryMaxChars": 140,
-						"dateFormat": "relative",
-						"metadataFilter": null
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
 					},
 					"styleConfig": {
+						"surface": "ground",
 						"cssVars": {
 							"--cn-widget-title-size": "18px"
 						}

@@ -38,8 +38,8 @@ import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinit
 
 export const DEFAULT_CONTENT = Object.freeze({ category: '', limit: 10, display: 'full' })
 
-/** The displays of REQ-ANN-010. */
-export const DISPLAYS = Object.freeze(['full', 'compact'])
+/** The displays of REQ-ANN-010; 'cards' is kept when set in the content but not offered (no translations yet). */
+export const DISPLAYS = Object.freeze(['full', 'compact', 'cards'])
 
 /**
  * AnnouncementsWidgetForm — the initial category filter and the number of

@@ -153,6 +153,32 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
+	it('puts the link where content.headerLink.placement says', () => {
+		for (const placement of ['header', 'title', 'footer']) {
+			const wrapper = mountWrapper({
+				id: 6,
+				widgetId: 'calendar',
+				showTitle: true,
+				content: {
+					headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement },
+				},
+			})
+			expect(wrapper.vm.headerLink.placement).toBe(placement)
+		}
+	})
+
+	it('keeps the link in the footer for an unknown placement', () => {
+		const wrapper = mountWrapper({
+			id: 7,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement: 'sideways' },
+			},
+		})
+		expect(wrapper.vm.headerLink.placement).toBe('footer')
+	})
+
 	it('hands none without a label or a link', () => {
 		for (const headerLink of [
 			undefined,
@@ -167,6 +193,25 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 				content: { headerLink },
 			})
 			expect(wrapper.vm.headerLink).toBeNull()
+		}
+	})
+})
+
+describe('WidgetWrapper — the placement\'s title icon', () => {
+	it('hands content.titleIcon to the card, left of the title', () => {
+		const wrapper = mountWrapper({
+			id: 8,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: { titleIcon: 'Calendar' },
+		})
+		expect(wrapper.vm.titleIcon).toBe('Calendar')
+	})
+
+	it('hands none without a titleIcon or with an empty one', () => {
+		for (const content of [{}, { titleIcon: '' }, { titleIcon: '  ' }, { titleIcon: 7 }]) {
+			const wrapper = mountWrapper({ id: 9, widgetId: 'calendar', showTitle: true, content })
+			expect(wrapper.vm.titleIcon).toBeNull()
 		}
 	})
 })

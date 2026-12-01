@@ -53,15 +53,45 @@ export function sourceType(source) {
  *
  * @param {object} filter The source's filter.
  * @param {string} uid The viewer.
+ * @param {Date} [now] The current moment, for `@today` tokens.
  * @return {object} the query parameters.
  * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
  */
-export function registerQuery(filter, uid) {
+export function registerQuery(filter, uid, now = new Date()) {
 	const params = { _limit: 1 }
 	for (const [key, value] of Object.entries(filter || {})) {
-		params[key] = value === '@me' ? uid : value
+		params[key] = resolveToken(value, uid, now)
 	}
 	return params
+}
+
+/**
+ * A filter value with its tokens resolved: `@me` is the viewer, `@today` and
+ * `@today±Nd` the local date (`YYYY-MM-DD`) that many days from today. An
+ * operator map (`{lte: '@today+7d'}`) is resolved per operator.
+ *
+ * @param {unknown} value The filter value.
+ * @param {string} uid The viewer.
+ * @param {Date} now The current moment.
+ * @return {unknown} the value to send.
+ * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+ */
+export function resolveToken(value, uid, now = new Date()) {
+	if (value === '@me') {
+		return uid
+	}
+	if (typeof value === 'string') {
+		const match = /^@today(?:([+-])(\d+)d)?$/.exec(value)
+		if (match) {
+			const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (match[1] === '-' ? -1 : 1) * Number(match[2] ?? 0))
+			return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+		}
+		return value
+	}
+	if (value && typeof value === 'object' && !Array.isArray(value)) {
+		return Object.fromEntries(Object.entries(value).map(([op, v]) => [op, resolveToken(v, uid, now)]))
+	}
+	return value
 }
 
 /**

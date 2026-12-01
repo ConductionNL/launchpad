@@ -6,7 +6,7 @@
  * LpToday, provisioned by the SeedDefaultDashboard repair step.
  *
  *   @e2e default-widget-bundle::a-fresh-install-starts-on-vandaag
- *   @e2e default-widget-bundle::my-apps-is-one-row-of-single-app-tiles
+ *   @e2e default-widget-bundle::the-brand-tiles-are-two-columns-wide-and-no-apps-bar-closes-the-page
  *
  * The start page stays Vandaag (REQ-DASH-018): the dashboard a person looked
  * at last does not decide where `/apps/launchpad/` opens; only Set as default
@@ -17,6 +17,7 @@
  *   @e2e dashboards::a-link-still-opens-its-dashboard
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
  */
 
@@ -33,22 +34,17 @@ const ADMIN = {
 	pass: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-/**
- * The board's widgets before the My apps tiles, in reading order (row, then column): the title widget, the
- * banner row (banner, the three brand tiles, the weather), the attention widget and the three headings.
- */
+/** The board's widgets other than the title and the tiles, in sort order; no apps bar at the bottom. */
 const BOARD = [
-	'title', 'header', 'tile', 'tile', 'tile', 'weather', 'attention',
-	'section-heading', 'nc-widget', 'calendar', 'recent-work',
-	'section-heading', 'announcements', 'people', 'section-heading',
+	'header', 'weather', 'attention', 'section-heading', 'nc-widget', 'calendar', 'recent-work',
+	'section-heading', 'announcements', 'people',
 ]
 
 /** A start page placement as `GET /api/dashboard/{id}` returns it. */
 type StartPlacement = { id: number, widgetId: string, sortOrder: number, gridX: number, gridY: number, gridWidth: number, gridHeight: number, tileTitle?: string | null, content?: any }
 
 /**
- * The start page's placements, in reading order (row, then column), read as admin. The title widget and the banner
- * share sortOrder 0, so the grid position is the order a reader sees.
+ * The start page's placements, in sort order, read as admin.
  *
  * @return the start page and its placements.
  */
@@ -65,7 +61,7 @@ async function readStartPage(): Promise<{ start: { id: number, uuid: string, nam
 		expect(start, 'the default group carries the start page (slug start)').toBeTruthy()
 		const shown = await api.get(`/index.php/apps/launchpad/api/dashboard/${start.id}`)
 		expect(shown.ok(), `dashboard: ${shown.status()}`).toBe(true)
-		const placements = [...((await shown.json()).placements ?? [])].sort((a: any, b: any) => a.gridY - b.gridY || a.gridX - b.gridX)
+		const placements = [...((await shown.json()).placements ?? [])].sort((a: any, b: any) => a.sortOrder - b.sortOrder)
 		return { start, placements }
 	} finally {
 		await api.dispose()
@@ -78,8 +74,7 @@ test.describe('start page (REQ-DWB-008)', () => {
 		const { start, placements: sorted } = await readStartPage()
 		expect(start.isDefault).toBe(1)
 		expect(start.icon).toBe('Home')
-		expect(sorted.slice(0, BOARD.length).map((p) => p.widgetId)).toEqual(BOARD)
-		expect(sorted.slice(BOARD.length).every((p) => p.widgetId === 'tile'), 'after the My apps heading only tiles follow').toBe(true)
+		expect(sorted.filter((p) => p.widgetId !== 'tile' && p.widgetId !== 'title').map((p) => p.widgetId)).toEqual(BOARD)
 		expect(sorted.filter((p) => p.widgetId === 'tile' && p.tileTitle).map((p) => p.tileTitle))
 			.toEqual(['Conduction', 'Sendent', 'Nextcloud'])
 
@@ -102,34 +97,31 @@ test.describe('start page (REQ-DWB-008)', () => {
 	})
 })
 
-test.describe('My apps on the start page (REQ-DWB-008, board LpToday)', () => {
-	// @e2e default-widget-bundle::my-apps-is-one-row-of-single-app-tiles
-	test('the My apps tiles are separate square App or link tile widgets in one row, no well', async ({ browser }) => {
+test.describe('the top row of the start page (REQ-DWB-008, board LpToday)', () => {
+	// @e2e default-widget-bundle::the-brand-tiles-are-two-columns-wide-and-no-apps-bar-closes-the-page
+	test('the banner, two-column brand tiles and the weather share one row, and no app tiles close the page', async ({ browser }) => {
 		const { placements } = await readStartPage()
-		const heading = placements.filter((p) => p.widgetId === 'section-heading' && p.gridX === 0).at(-1)
-		expect(heading, 'the My apps heading').toBeTruthy()
-		const apps = placements.filter((p) => p.widgetId === 'tile' && p.content?.mode === 'app')
-
-		expect(placements.some((p) => p.widgetId === 'container'), 'the start page holds no well').toBe(false)
-		expect(apps.length, 'My apps holds at least one app tile').toBeGreaterThan(0)
-		for (const tile of apps) {
-			expect(tile.gridY, 'each app tile sits on the row under My apps').toBe(heading!.gridY + heading!.gridHeight)
-			expect(tile.gridX + tile.gridWidth, 'each app tile sits under My apps').toBeLessThanOrEqual(heading!.gridX + heading!.gridWidth)
+		const banner = placements.find((p) => p.widgetId === 'header')
+		const brands = placements.filter((p) => p.widgetId === 'tile' && ['Conduction', 'Sendent', 'Nextcloud'].includes(p.tileTitle ?? ''))
+		const weather = placements.find((p) => p.widgetId === 'weather')
+		expect(banner, 'the welcome banner').toBeTruthy()
+		expect([banner!.gridX, banner!.gridWidth], 'the banner takes four columns').toEqual([0, 4])
+		expect(brands.map((t) => [t.gridX, t.gridWidth]), 'the brand tiles are two columns each').toEqual([[4, 2], [6, 2], [8, 2]])
+		expect([weather!.gridX, weather!.gridWidth]).toEqual([10, 2])
+		for (const widget of [...brands, weather!]) {
+			expect([widget.gridY, widget.gridHeight], 'one row of equal height').toEqual([banner!.gridY, banner!.gridHeight])
 		}
-		expect(new Set(apps.map((t) => t.gridX)).size, 'one tile per column, side by side').toBe(apps.length)
+		expect(placements.some((p) => p.widgetId === 'tile' && p.content?.mode === 'app'), 'no apps bar').toBe(false)
 
 		const { context, page } = await loginAs(browser, ADMIN.user, ADMIN.pass)
 		try {
 			await page.goto('/index.php/apps/launchpad/start')
-			const first = page.locator(`.launchpad-grid-item[data-placement-id="${apps[0].id}"]`)
-			await expect(first).toBeVisible({ timeout: 30_000 })
-			await expect(page.locator('.container-widget')).toHaveCount(0)
-			for (const tile of apps) {
-				const cell = page.locator(`.launchpad-grid-item[data-placement-id="${tile.id}"]`)
-				await expect(cell, `app tile ${tile.content.appId} is its own widget`).toHaveCount(1)
-				const box = await cell.boundingBox()
-				expect(box, `app tile ${tile.content.appId} is drawn`).not.toBeNull()
-				expect(Math.abs(box!.y - (await first.boundingBox())!.y), 'the app tiles share one row').toBeLessThan(1)
+			const cell = page.locator(`.launchpad-grid-item[data-placement-id="${brands[0].id}"]`)
+			await expect(cell).toBeVisible({ timeout: 30_000 })
+			const top = (await page.locator(`.launchpad-grid-item[data-placement-id="${banner!.id}"]`).boundingBox())!.y
+			for (const widget of [...brands, weather!]) {
+				const box = await page.locator(`.launchpad-grid-item[data-placement-id="${widget.id}"]`).boundingBox()
+				expect(Math.abs(box!.y - top), 'the row is one row').toBeLessThan(1)
 			}
 		} finally {
 			await context.close()

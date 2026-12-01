@@ -29,11 +29,14 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCA\LaunchPad\Support\WidgetTexts;
 
 /**
  * The fields an author may set, checked.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementInput {
 
@@ -99,7 +102,10 @@ class AnnouncementInput {
 	}//end applyConfirmationFields()
 
 	/**
-	 * The title, text and category.
+	 * The title, text and category. Title and text are a plain string, the
+	 * primary language's value, or a language map; `language` names the
+	 * primary language, and changing it keeps every language's value
+	 * (REQ-ATL-002, REQ-ATL-003).
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $input        The fields.
@@ -109,28 +115,36 @@ class AnnouncementInput {
 	 * @throws InvalidArgumentException When the title is missing or too long, or the category is too long.
 	 */
 	private function applyTextFields(Announcement $announcement, array $input): void {
-		if (array_key_exists('title', $input) === true) {
-			$title = trim((string) $input['title']);
-			if ($title === '' || mb_strlen($title) > 255) {
-				throw new InvalidArgumentException('A title of 1 to 255 characters is required');
+		AnnouncementTexts::refuseStrayMaps(input: $input);
+		$current = AnnouncementTexts::primary(announcement: $announcement);
+		$primary = $current;
+		if (array_key_exists('language', $input) === true) {
+			$primary = WidgetTexts::baseLanguage(code: $input['language']);
+			if ($primary === '' || preg_match('/^[a-z]{2,3}$/', $primary) !== 1) {
+				throw new InvalidArgumentException('language must be a language code');
 			}
-
-			$announcement->setTitle($title);
 		}
 
-		if ($announcement->getTitle() === null) {
+		// A text without a language map is the primary language's value; on a
+		// new primary every stored language keeps its value (REQ-ATL-003).
+		$maps = AnnouncementTexts::maps(announcement: $announcement);
+		foreach (AnnouncementTexts::FIELDS as $field) {
+			if (array_key_exists($field, $input) === true) {
+				$maps[$field] = AnnouncementTexts::textMap(value: $input[$field], field: $field, primary: $primary);
+			}
+		}
+
+		foreach ($maps['title'] as $title) {
+			if (mb_strlen(trim($title)) > 255) {
+				throw new InvalidArgumentException('A title of 1 to 255 characters is required');
+			}
+		}
+
+		if (trim($maps['title'][$primary] ?? '') === '') {
 			throw new InvalidArgumentException('A title of 1 to 255 characters is required');
 		}
 
-		if (array_key_exists('body', $input) === true) {
-			$body = null;
-			if ($input['body'] !== null) {
-				$body = (string) $input['body'];
-			}
-
-			$announcement->setBody($body);
-		}
-
+		AnnouncementTexts::write(announcement: $announcement, maps: $maps, primary: $primary);
 		$this->applyCategory(announcement: $announcement, input: $input);
 	}//end applyTextFields()
 

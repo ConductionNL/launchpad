@@ -18,7 +18,7 @@ vi.mock('../../services/announcementsApi.js', () => ({
 }))
 vi.mock('../../utils/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }))
 
-import AnnouncementDialog, { formFromAnnouncement, toLocalInput } from '../AnnouncementDialog.vue'
+import AnnouncementDialog, { formFromAnnouncement, storedLanguages, toLocalInput } from '../AnnouncementDialog.vue'
 
 describe('AnnouncementDialog editing', () => {
 	it('turns a stored time into a datetime-local value and back', () => {
@@ -59,6 +59,55 @@ describe('AnnouncementDialog editing', () => {
 		expect(data.form.title).toBe('X')
 		expect(AnnouncementDialog.data.call({ announcement: null }).uuid).toBe('')
 		expect(AnnouncementDialog.computed.heading.call({ announcement: stored, t })).toBe('Edit announcement')
+	})
+
+	it('keeps the language maps and the primary language in the form (REQ-ATL-002)', () => {
+		const stored = { uuid: 'abc', language: 'en', languages: ['en', 'nl'], title: { en: 'Maintenance', nl: 'Onderhoud' }, body: 'Saturday.' }
+		const form = formFromAnnouncement(stored)
+		expect(form.language).toBe('en')
+		expect(form.title).toEqual({ en: 'Maintenance', nl: 'Onderhoud' })
+		expect(storedLanguages(stored)).toEqual(['en', 'nl'])
+		expect(storedLanguages({ language: 'nl' })).toEqual(['nl'])
+	})
+
+	it('adds a language, makes it primary without a text changing language, and removes one (REQ-ATL-003)', () => {
+		const vm = {
+			form: { language: 'nl', title: 'Onderhoud', body: '' },
+			languages: ['nl'],
+			activeLanguage: 'nl',
+			removingLanguage: null,
+		}
+		AnnouncementDialog.methods.addLanguage.call(vm, 'en')
+		expect(vm.languages).toEqual(['nl', 'en'])
+		expect(vm.activeLanguage).toBe('en')
+
+		AnnouncementDialog.methods.makePrimary.call(vm, 'en')
+		expect(vm.form.language).toBe('en')
+		expect(vm.form.title).toEqual({ nl: 'Onderhoud' })
+
+		vm.form.title = { nl: 'Onderhoud', en: 'Maintenance' }
+		vm.removingLanguage = 'nl'
+		AnnouncementDialog.methods.removeLanguage.call(vm, 'nl')
+		expect(vm.form.title).toBe('Maintenance')
+		expect(vm.languages).toEqual(['en'])
+		expect(vm.removingLanguage).toBe(null)
+	})
+
+	it('names each language with how complete it is, and previews the active language', () => {
+		const vm = {
+			form: { language: 'nl', title: { nl: 'Onderhoud', en: 'Maintenance' }, body: 'Zaterdag.' },
+			languages: ['nl', 'en'],
+			activeLanguage: 'en',
+			languageName: (code) => code.toUpperCase(),
+		}
+		vm.languageState = AnnouncementDialog.computed.languageState.call(vm)
+		expect(vm.languageState).toEqual({ active: 'en', primary: 'nl', available: ['nl', 'en'] })
+		expect(AnnouncementDialog.computed.languageOptions.call(vm).map((option) => option.meta)).toEqual(['Primary language', '1 of 2'])
+		expect(AnnouncementDialog.computed.titleMissing.call(vm)).toBe(false)
+		vm.payload = { title: vm.form.title, body: vm.form.body }
+		const preview = AnnouncementDialog.computed.previewItem.call(vm)
+		expect(preview.title).toBe('Maintenance')
+		expect(preview.body).toBe('Zaterdag.')
 	})
 
 	it('reads Save for a stored announcement, Publish or Schedule for a new one', () => {

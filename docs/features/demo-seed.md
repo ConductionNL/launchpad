@@ -31,8 +31,9 @@ The seed is written in English (its `language` field), and `data/demo-seed/zuidd
 texts. English is the primary language of every dashboard it writes. Without `--lang` the seed loads in every language
 it ships: each dashboard gets its name in English and Dutch,
 and each widget title and text holds both, so every user sees the dashboards in their own Nextcloud language and sees
-them switch when they change it. Texts that hold one value, the app catalogue and the announcements, load in the
-language of the seed's first user (`pieter`), then in the server's default language. With `--lang` the seed loads in
+them switch when they change it. Announcement titles and texts hold both languages the same way, with English as
+the announcement's primary language. Texts that hold one value, the app catalogue and the announcement categories,
+load in the language of the seed's first user (`pieter`), then in the server's default language. With `--lang` the seed loads in
 that one language only; a language without a translation file loads the English seed. Person names, addresses, the
 municipality name, filters on app data and folder names stay as written.
 
@@ -122,11 +123,13 @@ Password of every account the seed creates: `Frankendesk-demo-2026!`
 - Six groups: All staff (`staff`), Digital policy unit, Team leads, Management information, Communications and
   Workplace administrators.
 - The app catalogue, one entry per tile: Mail, Calendar, Files, Office, Talk, People directory, Task boards,
-  OpenProject, XWiki, Element, Docs and Staff handbook.
+  OpenProject, XWiki, Element, Docs, Staff handbook, Cases (Dossiq) and Customers (Pipelinq).
 - Five announcements, among them the new travel policy and a maintenance notice for the wiki.
 - The folder Digital policy in Lukas's files with four example files, shared with the group digital-policy.
 - Five dashboards: Today, My workplace, Intranet (a group dashboard of staff), Digital policy unit and Management view
   (a view-only group dashboard of management-info, with figures entered by hand).
+- At the bottom of Today, the section Cases and customers with a tile for Dossiq and one for Pipelinq. Without those
+  apps the two tiles are left out.
 
 The tiles for the rest of the stack link to paths on the demo host: `/openproject/`, `/xwiki/`, `/element/` and
 `/docs/`. The seed names no host, because each La Frankendesk install has its own. Their catalogue entries get the full

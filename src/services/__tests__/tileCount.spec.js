@@ -14,6 +14,7 @@ import {
 	registerQuery,
 	registerTotal,
 	resolveTileCount,
+	resolveToken,
 	sourceType,
 	widgetItemsCount,
 } from '../tileCount.js'
@@ -103,5 +104,23 @@ describe('labels and parsing', () => {
 		expect(registerTotal({ results: [{}, {}] })).toBe(2)
 		expect(registerTotal({})).toBeNull()
 		expect(registerQuery(undefined, 'x')).toEqual({ _limit: 1 })
+	})
+})
+
+describe('resolveToken', () => {
+	const NOW = new Date(2026, 11, 1, 10, 30)
+
+	it('resolves @me, @today and @today±Nd, also inside an operator map', () => {
+		expect(resolveToken('@me', 'esmee', NOW)).toBe('esmee')
+		expect(resolveToken('@today', 'esmee', NOW)).toBe('2026-12-01')
+		expect(resolveToken('@today+7d', 'esmee', NOW)).toBe('2026-12-08')
+		expect(resolveToken('@today-1d', 'esmee', NOW)).toBe('2026-11-30')
+		expect(resolveToken({ lte: '@today+31d' }, 'esmee', NOW)).toEqual({ lte: '2027-01-01' })
+	})
+
+	it('leaves other values alone', () => {
+		expect(resolveToken(['new', '@other'], 'esmee', NOW)).toEqual(['new', '@other'])
+		expect(resolveToken(false, 'esmee', NOW)).toBe(false)
+		expect(registerQuery({ 'deadline[lte]': '@today+7d' }, 'x', NOW)).toEqual({ _limit: 1, 'deadline[lte]': '2026-12-08' })
 	})
 })

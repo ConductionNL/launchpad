@@ -18,6 +18,12 @@ export const TITLE_HEIGHT = 2
 /** The subline modes, in the order the settings offer them. */
 export const SUBLINE_MODES = ['greeting', 'description', 'none']
 
+/**
+ * What the title's heading reads: the dashboard's name, or the greeting for
+ * the time of day with the date on a line above it (a role start page).
+ */
+export const HEADING_MODES = ['name', 'greeting']
+
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
 
@@ -48,7 +54,7 @@ export function hasTitlePlacement(placements) {
  * a switch that is not false is on.
  *
  * @param {object|null|undefined} content The stored content.
- * @return {{subline: string, greeting: boolean, showDate: boolean, showWeek: boolean}}
+ * @return {{subline: string, greeting: boolean, showDate: boolean, showWeek: boolean, heading?: 'greeting'}}
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
 export function titleContent(content) {
@@ -58,6 +64,11 @@ export function titleContent(content) {
 		greeting: content?.greeting !== false,
 		showDate: content?.showDate !== false,
 		showWeek: content?.showWeek !== false,
+		// Only a greeting heading is written, so a title by name keeps its content as it was.
+		...(content?.heading === 'greeting' ? { heading: 'greeting' } : {}),
+		// Figures beside the title are configuration; an edit keeps them.
+		...(Array.isArray(content?.figures) && content.figures.length > 0 ? { figures: content.figures } : {}),
+		...(content?.summary && typeof content.summary === 'object' ? { summary: content.summary } : {}),
 	}
 }
 
@@ -116,6 +127,26 @@ export function greetingLine(content, reader) {
 		parts.push(t('launchpad', 'week {number}', { number: isoWeek(reader.now) }))
 	}
 	return parts.join(' · ')
+}
+
+/**
+ * The heading and the line above it when the greeting is the heading
+ * (`heading: 'greeting'`): "Good morning, Sanne" with the date written out
+ * above it when `showDate` is on.
+ *
+ * @param {object} content The title's content (see {@link titleContent}).
+ * @param {{displayName?: string, now: Date, locale?: string}} reader Who reads it, when and in which locale.
+ * @return {{heading: string, dateLine: string}}
+ * @spec openspec/changes/title-widget-greeting-heading/specs/dashboard-title-widget/spec.md
+ */
+export function greetingHeading(content, reader) {
+	const { showDate } = titleContent(content)
+	return {
+		heading: greetingFor(reader.now, reader.displayName),
+		dateLine: showDate
+			? reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+			: '',
+	}
 }
 
 /**

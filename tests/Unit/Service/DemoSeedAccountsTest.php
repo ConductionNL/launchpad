@@ -50,6 +50,7 @@ class DemoSeedAccountsTest extends TestCase {
 	protected function setUp(): void {
 		$userManager = $this->createMock(originalClassName: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->users[$uid] ?? null);
+		$userManager->method('userExists')->willReturnCallback(fn (string $uid): bool => isset($this->users[$uid]));
 		$userManager->method('createUser')->willReturnCallback(function (string $uid): IUser {
 			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
@@ -59,6 +60,7 @@ class DemoSeedAccountsTest extends TestCase {
 
 		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
 		$groupManager->method('get')->willReturnCallback(fn (string $gid): ?IGroup => $this->groups[$gid] ?? null);
+		$groupManager->method('groupExists')->willReturnCallback(fn (string $gid): bool => isset($this->groups[$gid]));
 		$groupManager->method('createGroup')->willReturnCallback(fn (string $gid): IGroup => $this->group(gid: $gid));
 
 		$this->accounts = new DemoSeedAccounts(userManager: $userManager, groupManager: $groupManager);
@@ -109,4 +111,42 @@ class DemoSeedAccountsTest extends TestCase {
 		$this->groups[$gid] = $group;
 		return $group;
 	}//end group()
+	/**
+	 * Missing names the users and groups that do not exist, and creates none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testMissingNamesWhatDoesNotExist(): void {
+		$seed = ['groups' => [['id' => 'team'], ['id' => 'absent-group']], 'users' => [['id' => 'present'], ['id' => 'absent']]];
+		$this->users['present'] = $this->createMock(originalClassName: IUser::class);
+		$this->groups['team']   = $this->createMock(originalClassName: IGroup::class);
+
+		$this->assertSame(expected: ['user:absent', 'group:absent-group'], actual: $this->accounts->missing(seed: $seed));
+		$this->assertSame(expected: ['present'], actual: array_keys($this->users));
+	}//end testMissingNamesWhatDoesNotExist()
+
+	/**
+	 * A seed on existing accounts is recognised, and refused while one is missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testUsesExistingChecksTheAccounts(): void {
+		$seed = ['seedId' => 's', 'accounts' => DemoSeedAccounts::ACCOUNTS_EXISTING, 'groups' => [['id' => 'team']], 'users' => [['id' => 'present']]];
+		$this->assertFalse(condition: $this->accounts->usesExisting(seed: ['groups' => [], 'users' => []]));
+
+		try {
+			$this->accounts->usesExisting(seed: $seed);
+			$this->fail(message: 'A missing account must refuse the seed');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString(needle: 'user:present, group:team', haystack: $e->getMessage());
+		}
+
+		$this->users['present'] = $this->createMock(originalClassName: IUser::class);
+		$this->groups['team']   = $this->createMock(originalClassName: IGroup::class);
+		$this->assertTrue(condition: $this->accounts->usesExisting(seed: $seed));
+	}//end testUsesExistingChecksTheAccounts()
 }//end class

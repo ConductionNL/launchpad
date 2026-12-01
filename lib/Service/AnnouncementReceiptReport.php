@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCP\L10N\IFactory;
 use DateTime;
 use DateTimeInterface;
 use OCA\LaunchPad\Db\Announcement;
@@ -40,6 +42,7 @@ use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
  * Reports and counts for announcement managers.
  *
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementReceiptReport {
 
@@ -55,12 +58,14 @@ class AnnouncementReceiptReport {
 	 * @param AnnouncementReceiptMapper    $receipts      The stored receipts.
 	 * @param AnnouncementAudience         $audience      Who an announcement is for.
 	 * @param ReadReceiptPeople            $people        Names and departments on the rows.
+	 * @param IFactory|null                $l10nFactory   The manager's language, for the title (REQ-ATL-004).
 	 */
 	public function __construct(
 		private readonly AnnouncementServiceInterface $announcements,
 		private readonly AnnouncementReceiptMapper $receipts,
 		private readonly AnnouncementAudience $audience,
 		private readonly ReadReceiptPeople $people,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -104,7 +109,11 @@ class AnnouncementReceiptReport {
 
 		return $this->people->withPeople(report: [
 			'uuid'               => $uuid,
-			'title'              => $announcement->getTitle(),
+			'title'              => AnnouncementTexts::textFor(
+				announcement: $announcement,
+				field: 'title',
+				language: (string)$this->l10nFactory?->findLanguage()
+			),
 			'requiresConfirmation' => $announcement->getRequiresConfirmation() === 1,
 			'deadline'           => $deadline,
 			'overdue'            => $deadline !== null && $deadline < (new DateTime('today'))->format('Y-m-d'),

@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-4
  */
 class DashboardPayloadsTest extends TestCase {
+	private const START_DESCRIPTION = 'The dashboard everyone starts on. Edit it to change what your whole organisation sees.';
+
 	/** @var DashboardService&MockObject */
 	private $dashboardService;
 
@@ -66,6 +68,70 @@ class DashboardPayloadsTest extends TestCase {
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 	}//end setUp()
+
+	/**
+	 * The organisation's start page as the app creates it.
+	 *
+	 * @param string $uuid The UUID.
+	 * @param string $name Its name.
+	 *
+	 * @return Dashboard The entity.
+	 */
+	private function startPage(string $uuid, string $name): Dashboard {
+		$dashboard = $this->dashboard(uuid: $uuid, userId: null);
+		$dashboard->setName($name);
+		$dashboard->setDescription(self::START_DESCRIPTION);
+		$dashboard->setSlug('start');
+		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
+		return $dashboard;
+	}//end startPage()
+
+	/**
+	 * A publication service under which the caller may not publish, so a
+	 * view-only caller is a reader.
+	 *
+	 * @return \OCA\LaunchPad\Service\DashboardPublicationService The service.
+	 */
+	private function readerOnly(): \OCA\LaunchPad\Service\DashboardPublicationService {
+		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$groups      = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
+		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $groups));
+		return $publication;
+	}//end readerOnly()
+
+	/**
+	 * A Dutch reader's language: `findLanguage` says nl and the app's
+	 * catalogue translates the start page's texts.
+	 *
+	 * @return IFactory The factory.
+	 */
+	private function dutch(): IFactory {
+		$l10n = $this->createMock(originalClassName: \OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => [
+			'Today'                  => 'Vandaag',
+			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint.',
+		][$text] ?? $text);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('findLanguage')->willReturn('nl');
+		$factory->method('get')->willReturn($l10n);
+		return $factory;
+	}//end dutch()
+
+	/**
+	 * Alice's own dashboard with the given name.
+	 *
+	 * @param string $uuid The UUID.
+	 * @param string $name Its name.
+	 *
+	 * @return Dashboard The entity.
+	 */
+	private function named(string $uuid, string $name): Dashboard {
+		$dashboard = $this->dashboard(uuid: $uuid, userId: 'alice');
+		$dashboard->setName($name);
+		return $dashboard;
+	}//end named()
 
 	/**
 	 * A dashboard entity with the given uuid and owner.
@@ -152,6 +218,73 @@ class DashboardPayloadsTest extends TestCase {
 
 		self::assertSame(expected: ['Vandaag', 'Team'], actual: array_column(array: $list, column_key: 'name'));
 	}//end testVisibleListNamesDashboardsInTheReadersLanguage()
+
+	/**
+	 * The organisation's start page, which the app names once in the
+	 * instance's language, is listed in the reader's language while it keeps
+	 * that name; a name an administrator chose, or another dashboard called
+	 * "Today", stays as it is (REQ-DASH-045).
+	 *
+	 * @return void
+	 */
+	public function testVisibleListNamesTheStartPageInTheReadersLanguage(): void {
+		$names = $this->createMock(originalClassName: DashboardReaderNames::class);
+		$names->method('namesInLanguage')->willReturn([]);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $this->dutch(), readerNames: $names)
+		);
+
+		$list = $payloads->visibleList(
+			userId: 'alice',
+			items: [
+				['dashboard' => $this->startPage(uuid: 's', name: 'Today'), 'source' => 'default'],
+				['dashboard' => $this->startPage(uuid: 'r', name: 'Our start'), 'source' => 'default'],
+				['dashboard' => $this->named(uuid: 'a', name: 'Today'), 'source' => 'user'],
+			]
+		);
+
+		self::assertSame(expected: ['Vandaag', 'Our start', 'Today'], actual: array_column(array: $list, column_key: 'name'));
+	}//end testVisibleListNamesTheStartPageInTheReadersLanguage()
+
+	/**
+	 * A reader of the start page gets its name and description in their
+	 * language; someone who may change it gets the stored texts, so a save
+	 * does not write the translation over them.
+	 *
+	 * @return void
+	 */
+	public function testAReaderOfTheStartPageGetsItsTextsInTheirLanguage(): void {
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $this->dutch(), publication: $this->readerOnly())
+		);
+
+		$texts = [];
+		foreach ([Dashboard::PERMISSION_VIEW_ONLY, 'full'] as $level) {
+			$envelope = $payloads->active(userId: 'alice', opening: [
+				'dashboard' => $this->startPage(uuid: 's', name: 'Today'),
+				'placements' => [],
+				'permissionLevel' => $level,
+			]);
+			$texts[]  = [$envelope['dashboard']['name'], $envelope['dashboard']['description']];
+			$fields   = $payloads->forCaller(
+				dashboard: $this->startPage(uuid: 's', name: 'Today'),
+				placements: [],
+				permissionLevel: $level,
+				userId: 'alice'
+			)['fields'];
+			$texts[]  = [$fields['name'] ?? 'Today', $fields['description'] ?? self::START_DESCRIPTION];
+		}
+
+		self::assertSame(
+			expected: [
+				['Vandaag', 'Het dashboard waarmee iedereen begint.'],
+				['Vandaag', 'Het dashboard waarmee iedereen begint.'],
+				['Today', self::START_DESCRIPTION],
+				['Today', self::START_DESCRIPTION],
+			],
+			actual: $texts
+		);
+	}//end testAReaderOfTheStartPageGetsItsTextsInTheirLanguage()
 
 	/**
 	 * With the quota service the list sits in `{items, quota}`.

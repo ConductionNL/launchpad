@@ -1,0 +1,3 @@
+- [x] `kvk-boards.json`: Snel naar heading and the board's eight shortcuts in one row, the first row 4/4/4, Nieuws van KVK from three seeded announcements, the four werkinstructies, team strip title
+- [x] `kvk-boards.en.json`: English for every new text
+- [ ] checked live by the kvk-demo compdiff job (lane PX)

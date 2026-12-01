@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DemoSeedLanguages;
+use OCA\LaunchPad\Service\DemoSeedFolder;
+use OCA\LaunchPad\Service\DemoSeedAccounts;
 use OCA\LaunchPad\Service\DemoSeedService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +60,7 @@ class DemoSeedIntegrityTest extends TestCase {
 	 */
 	public static function seedIds(): array {
 		$ids = [];
-		foreach (DemoSeedService::SEED_IDS as $seedId) {
+		foreach (DemoSeedFolder::seedIds() as $seedId) {
 			$ids[$seedId] = [$seedId];
 		}
 
@@ -96,7 +98,9 @@ class DemoSeedIntegrityTest extends TestCase {
 
 		foreach (['groups', 'users', 'dashboards', 'announcements'] as $kind) {
 			$ids = self::idsOf(seed: $seed, kind: $kind);
-			$this->assertNotSame(expected: [], actual: $ids, message: $kind);
+			if ($kind !== 'announcements' || array_key_exists(key: 'announcements', array: $seed) === true) {
+				$this->assertNotSame(expected: [], actual: $ids, message: $kind);
+			}
 			$this->assertSame(expected: array_values(array_unique($ids)), actual: $ids, message: $kind);
 		}
 
@@ -153,15 +157,18 @@ class DemoSeedIntegrityTest extends TestCase {
 			}
 		}
 
-		foreach ($seed['announcements'] as $announcement) {
+		foreach ($seed['announcements'] ?? [] as $announcement) {
 			$this->assertContains(needle: $announcement['author'], haystack: $users, message: $announcement['uuid']);
 			foreach ($announcement['targetGroups'] as $group) {
 				$this->assertContains(needle: $group, haystack: $groups, message: $announcement['uuid']);
 			}
 		}
 
-		$this->assertContains(needle: $seed['files']['owner'], haystack: $users);
-		$this->assertContains(needle: $seed['files']['shareWithGroup'], haystack: $groups);
+		if (isset($seed['files']) === true) {
+			$this->assertContains(needle: $seed['files']['owner'], haystack: $users);
+			$this->assertContains(needle: $seed['files']['shareWithGroup'], haystack: $groups);
+		}
+
 		foreach ($seed['adminSettings']['announcement_editor_groups'] ?? [] as $group) {
 			$this->assertContains(needle: $group, haystack: $groups);
 		}
@@ -189,6 +196,12 @@ class DemoSeedIntegrityTest extends TestCase {
 	public function testTheFirstRunUserHasNoDashboard(string $seedId): void {
 		$seed     = self::seed(seedId: $seedId);
 		$firstRun = array_values(array: array_filter(array: $seed['users'], callback: static fn (array $u): bool => ($u['firstRun'] ?? false) === true));
+		if (($seed['accounts'] ?? '') === DemoSeedAccounts::ACCOUNTS_EXISTING) {
+			// A seed on someone else's accounts never resets one to its first visit.
+			$this->assertSame(expected: [], actual: $firstRun);
+			return;
+		}
+
 		$this->assertCount(expectedCount: 1, haystack: $firstRun);
 		$this->assertSame(expected: [], actual: $firstRun[0]['groups']);
 
@@ -207,7 +220,7 @@ class DemoSeedIntegrityTest extends TestCase {
 	public function testSeedsDoNotShareRows(): void {
 		foreach (['groups', 'users', 'dashboards', 'announcements'] as $kind) {
 			$owner = [];
-			foreach (DemoSeedService::SEED_IDS as $seedId) {
+			foreach (DemoSeedFolder::seedIds() as $seedId) {
 				foreach (self::idsOf(seed: self::seed(seedId: $seedId), kind: $kind) as $id) {
 					$this->assertArrayNotHasKey(key: $id, array: $owner, message: $kind . ' ' . $id . ' is in ' . ($owner[$id] ?? '') . ' and ' . $seedId);
 					$owner[$id] = $seedId;
@@ -304,8 +317,8 @@ class DemoSeedIntegrityTest extends TestCase {
 
 	/**
 	 * Every text the loader writes per language (dashboard names and
-	 * descriptions, tile names, the column texts and the declared content
-	 * paths of each widget) has an entry in every translation; a text that
+	 * descriptions, tile names, announcement titles and texts, the column
+	 * texts and the declared content paths of each widget) has an entry in every translation; a text that
 	 * stays the same maps to itself (REQ-DEMO-013).
 	 *
 	 * @param string $seedId The seed id.
@@ -343,6 +356,12 @@ class DemoSeedIntegrityTest extends TestCase {
 		$texts = [];
 		foreach ((array)($seed['tiles'] ?? []) as $tile) {
 			$texts[] = (string)($tile['name'] ?? '');
+		}
+
+		// Announcement titles and texts are written per language too (REQ-ATL-005).
+		foreach ((array)($seed['announcements'] ?? []) as $announcement) {
+			$texts[] = (string)($announcement['title'] ?? '');
+			$texts[] = (string)($announcement['body'] ?? '');
 		}
 
 		foreach ((array)($seed['dashboards'] ?? []) as $dashboard) {
@@ -395,7 +414,13 @@ class DemoSeedIntegrityTest extends TestCase {
 	 */
 	#[DataProvider('seedIds')]
 	public function testExampleFilesAreValidDocuments(string $seedId): void {
-		$files = (array)(self::seed(seedId: $seedId)['files'] ?? []);
+		$seed = self::seed(seedId: $seedId);
+		if (isset($seed['files']) === false) {
+			$this->assertSame(expected: DemoSeedAccounts::ACCOUNTS_EXISTING, actual: $seed['accounts'] ?? '', message: 'Only a seed on existing accounts ships without files');
+			return;
+		}
+
+		$files = (array)$seed['files'];
 		$names = (array)($files['names'] ?? []);
 		$this->assertNotSame(expected: [], actual: $names);
 		foreach ($names as $name) {

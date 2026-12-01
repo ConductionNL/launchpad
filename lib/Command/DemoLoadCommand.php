@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Command;
 
+use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCP\IConfig;
 use Symfony\Component\Console\Command\Command;
@@ -35,6 +36,8 @@ use Throwable;
 
 /**
  * Load the LaunchPad demo seed.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DemoSeedFolder lists the seed files.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
  */
@@ -68,8 +71,8 @@ class DemoLoadCommand extends Command {
 				name: 'seed',
 				shortcut: null,
 				mode: InputOption::VALUE_REQUIRED,
-				description: 'Seed id: ' . implode(separator: ', ', array: DemoSeedService::SEED_IDS) . '.',
-				default: DemoSeedService::SEED_IDS[0]
+				description: 'Seed id: ' . implode(separator: ', ', array: DemoSeedFolder::seedIds()) . '.',
+				default: DemoSeedFolder::DEFAULT_SEED_ID
 			)
 			->addOption(
 				name: 'password',

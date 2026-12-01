@@ -8,11 +8,14 @@
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
  */
 
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import TitleWidget from '../TitleWidget.vue'
 import TitleWidgetForm from '../TitleWidgetForm.vue'
+import { resolveTileCount } from '../../../../services/tileCount.js'
+
+vi.mock('../../../../services/tileCount.js', () => ({ resolveTileCount: vi.fn() }))
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -83,6 +86,23 @@ describe('TitleWidget', () => {
 	})
 })
 
+describe('TitleWidget greeting heading', () => {
+	it('greets as the heading with the date above it and no line under it', () => {
+		const wrapper = mountTitle({ content: { heading: 'greeting', subline: 'greeting', showWeek: false } })
+		expect(wrapper.classes()).toContain('lp-title-widget--greeting-heading')
+		expect(wrapper.find('[data-testid="title-widget-title"]').text()).toBe('Good morning, Pieter')
+		expect(wrapper.find('[data-testid="title-widget-date"]').text()).toBe('dinsdag 24 november 2026')
+		expect(wrapper.find('[data-testid="title-widget-subline"]').exists()).toBe(false)
+	})
+
+	it('keeps the name as the heading without the option', () => {
+		const wrapper = mountTitle()
+		expect(wrapper.classes()).not.toContain('lp-title-widget--greeting-heading')
+		expect(wrapper.find('[data-testid="title-widget-date"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="title-widget-title"]').text()).toBe('Mijn werkplek')
+	})
+})
+
 describe('TitleWidgetForm', () => {
 	it('offers the three sublines and the greeting switches, and emits the whole content (REQ-TTL-005)', async () => {
 		const wrapper = mount(TitleWidgetForm, { props: { editingWidget: { content: { subline: 'greeting', showWeek: false } } } })
@@ -95,5 +115,63 @@ describe('TitleWidgetForm', () => {
 		await wrapper.vm.$nextTick()
 		expect(wrapper.emitted('update:content').at(-1)[0].subline).toBe('none')
 		expect(wrapper.find('[data-testid="title-widget-form-showDate"]').exists()).toBe(false)
+	})
+})
+
+describe('TitleWidget summary (REQ-TTL-010)', () => {
+	const summary = {
+		text: 'Vandaag {cases} op jouw naam en {questions}.',
+		counts: [
+			{ name: 'cases', register: 'dossiq', schema: 'case', filter: { assignee: '@me' }, one: 'staat er {n} zaak', other: 'staan er {n} zaken' },
+			{ name: 'questions', register: 'pipelinq', schema: 'ticket', one: '{n} vraag', other: '{n} vragen' },
+		],
+	}
+
+	it('says the sentence with the live counts under the heading', async () => {
+		resolveTileCount.mockReset()
+		resolveTileCount.mockImplementation((source) => Promise.resolve(source.schema === 'case' ? 7 : 1))
+		const wrapper = mountTitle({ content: { heading: 'greeting', subline: 'none', summary } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="title-widget-summary"]').text()).toBe('Vandaag staan er 7 zaken op jouw naam en 1 vraag.')
+		expect(resolveTileCount).toHaveBeenCalledWith({ type: 'register', register: 'dossiq', schema: 'case', filter: { assignee: '@me' } }, 'pieter')
+	})
+
+	it('leaves the sentence out when a count does not answer', async () => {
+		resolveTileCount.mockReset()
+		resolveTileCount.mockImplementation((source) => Promise.resolve(source.schema === 'case' ? 7 : null))
+		const wrapper = mountTitle({ content: { summary } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="title-widget-summary"]').exists()).toBe(false)
+	})
+
+	it('asks nothing without a summary', async () => {
+		resolveTileCount.mockReset()
+		mountTitle()
+		await flushPromises()
+		expect(resolveTileCount).not.toHaveBeenCalled()
+	})
+})
+
+describe('TitleWidget figures', () => {
+	const figure = { caption: 'zaken op mijn naam', source: { register: 'dossiq', schema: 'case', metric: 'count' } }
+
+	it('draws the header widget figures beside the greeting when the content has figures', () => {
+		const wrapper = mount(TitleWidget, {
+			props: { content: { heading: 'greeting', figures: [figure, null] }, placement: { widgetId: 'title', gridHeight: 3 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: { name: 'CnHeaderWidget', props: ['content'], template: '<div class="stub-header" />' } }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		const header = wrapper.findComponent({ name: 'CnHeaderWidget' })
+		expect(header.exists()).toBe(true)
+		expect(header.props('content')).toEqual({ plain: true, greeting: false, showDate: false, title: '', figures: [figure] })
+		expect(wrapper.find('h1').text()).toBe('Good morning, Pieter')
+	})
+
+	it('draws no figures without them or on one row', () => {
+		expect(mountTitle().find('[data-testid="title-widget-figures"]').exists()).toBe(false)
+		const oneRow = mount(TitleWidget, {
+			props: { content: { figures: [figure] }, placement: { widgetId: 'title', gridHeight: 1 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		expect(oneRow.find('[data-testid="title-widget-figures"]').exists()).toBe(false)
 	})
 })

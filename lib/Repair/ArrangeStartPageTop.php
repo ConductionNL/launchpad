@@ -38,24 +38,26 @@ use Throwable;
 
 /**
  * Lay out the top of every start page as board LpToday draws it: the title
- * widget across the grid, then the welcome banner, the Conduction, Sendent
- * and Nextcloud tiles and the weather in one row of TOP_HEIGHT rows, so the
- * banner shows its kicker and nothing is pushed onto a second row.
+ * widget across the grid, then the welcome banner (four columns), the
+ * Conduction, Sendent and Nextcloud tiles (two columns each) and the weather
+ * in one row of TOP_HEIGHT rows.
  *
  * Only what is still where a seed or an earlier repair step put it moves:
- *  - the banner at the left of the row under the title, seven wide, two high;
- *  - a brand tile beside it on that row, or still under "Working together"
- *    (right of "My apps", on its rows or lower);
- *  - the weather at the right of that row, two wide, two high.
- * Everything below the row moves down by one, so the taller row covers
- * nothing. A placement someone moved or resized is kept as it is, and a
- * tile whose new cell is taken stays where it is. Idempotent: a banner of
- * TOP_HEIGHT rows no longer matches.
+ *  - the banner at the left of the row under the title, seven wide, two or
+ *    three high;
+ *  - a brand tile one column wide beside it on that row, or still under
+ *    "Working together" (right of "My apps", on its rows or lower);
+ *  - the weather at the right of that row, two wide, as high as the banner.
+ * When the row grows, everything below it moves down by the rows it grows,
+ * so the taller row covers nothing. A placement someone moved or resized is
+ * kept as it is, and a tile whose new cells are taken stays where it is.
+ * Idempotent: a banner of four columns no longer matches.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) StartPageTopLayout answers the grid questions.
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 class ArrangeStartPageTop implements IRepairStep {
 	/**
@@ -123,21 +125,24 @@ class ArrangeStartPageTop implements IRepairStep {
 
 		$placements = $this->placements->findByDashboardId(dashboardId: (int) $banner->getDashboardId());
 		$row        = Layout::titleBottom(placements: $placements);
+		$height     = (int) $banner->getGridHeight();
 		if ($row === null
-			|| Layout::grid(placement: $banner) !== [0, $row, StartPageWidgetSeeds::BANNER_WIDTH, Layout::OLD_HEIGHT]
+			|| in_array($height, [Layout::OLD_HEIGHT, StartPageWidgetSeeds::TOP_HEIGHT], true) === false
+			|| Layout::grid(placement: $banner) !== [0, $row, Layout::LEGACY_BANNER_WIDTH, $height]
 			|| $this->dashboards->find(id: (int) $banner->getDashboardId())->getSlug() !== StartPageWidgetSeeds::SLUG
 		) {
 			return 0;
 		}
 
 		$appsRow = Layout::myAppsRow(placements: $placements);
-		$members = array_merge([$banner], $this->seededWeather(placements: $placements, row: $row));
+		$members = array_merge([$banner], $this->seededWeather(placements: $placements, row: $row, height: $height));
 		$tiles   = $this->seededBrandTiles(placements: $placements, row: $row, appsRow: $appsRow);
-		$moved   = $this->placeTiles(tiles: $tiles, placements: $placements, row: $row, members: $members);
+		$moved   = $this->placeTiles(tiles: $tiles, placements: $placements, row: $row, members: $members, height: $height);
 		$members = array_merge($members, $moved);
 		$now     = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$this->lowerTheRest(placements: $placements, row: $row, members: $members, now: $now);
+		$this->lowerTheRest(placements: $placements, row: $row, members: $members, height: $height, now: $now);
 
+		$banner->setGridWidth(StartPageWidgetSeeds::BANNER_WIDTH);
 		foreach ($members as $placement) {
 			$placement->setGridY($row);
 			$placement->setGridHeight(StartPageWidgetSeeds::TOP_HEIGHT);
@@ -157,11 +162,12 @@ class ArrangeStartPageTop implements IRepairStep {
 	 *
 	 * @param array<int, WidgetPlacement> $placements The page.
 	 * @param int                         $row        The row under the title.
+	 * @param int                         $height     The row's height before it grows.
 	 *
 	 * @return array<int, WidgetPlacement> The weather, or nothing.
 	 */
-	private function seededWeather(array $placements, int $row): array {
-		$seeded = [Layout::WEATHER_COLUMN, $row, 2, Layout::OLD_HEIGHT];
+	private function seededWeather(array $placements, int $row, int $height): array {
+		$seeded = [Layout::WEATHER_COLUMN, $row, 2, $height];
 
 		return array_values(
 			array_filter(
@@ -200,22 +206,33 @@ class ArrangeStartPageTop implements IRepairStep {
 
 	/**
 	 * Put the brand tiles in the columns between the banner and the weather,
-	 * one column each and icon only, skipping a column someone else's widget
-	 * takes on the row.
+	 * two columns each and icon only, skipping a slot of which someone else's
+	 * widget takes a column on the row.
 	 *
 	 * @param array<int, WidgetPlacement> $tiles      The brand tiles, in order.
 	 * @param array<int, WidgetPlacement> $placements The page.
 	 * @param int                         $row        The row under the title.
 	 * @param array<int, WidgetPlacement> $members    The banner and weather.
+	 * @param int                         $height     The row's height before it grows.
 	 *
 	 * @return array<int, WidgetPlacement> The tiles that moved.
 	 */
-	private function placeTiles(array $tiles, array $placements, int $row, array $members): array {
+	private function placeTiles(array $tiles, array $placements, int $row, array $members, int $height): array {
 		$except = array_merge($members, $tiles);
+		$width  = StartPageWidgetSeeds::BRAND_TILE_WIDTH;
 		$free   = array_values(
 			array_filter(
-				range(StartPageWidgetSeeds::BANNER_WIDTH, Layout::WEATHER_COLUMN - 1),
-				static fn (int $column): bool => Layout::isTaken(placements: $placements, column: $column, row: $row, except: $except) === false
+				range(StartPageWidgetSeeds::BANNER_WIDTH, Layout::WEATHER_COLUMN - $width, $width),
+				static fn (int $slot): bool => array_filter(
+					range($slot, $slot + $width - 1),
+					static fn (int $column): bool => Layout::isTaken(
+						placements: $placements,
+						column: $column,
+						row: $row,
+						except: $except,
+						height: $height
+					)
+				) === []
 			)
 		);
 
@@ -226,7 +243,7 @@ class ArrangeStartPageTop implements IRepairStep {
 			}
 
 			$tile->setGridX($free[$index]);
-			$tile->setGridWidth(1);
+			$tile->setGridWidth($width);
 			$tile->setContentArray(content: array_merge($tile->getContentArray(), ['iconOnly' => true]));
 			$moved[] = $tile;
 		}
@@ -240,14 +257,15 @@ class ArrangeStartPageTop implements IRepairStep {
 	 * @param array<int, WidgetPlacement> $placements The page.
 	 * @param int                         $row        The row under the title.
 	 * @param array<int, WidgetPlacement> $members    The widgets of the row.
+	 * @param int                         $height     The row's height before it grows.
 	 * @param string                      $now        The time stamp.
 	 *
 	 * @return void
 	 */
-	private function lowerTheRest(array $placements, int $row, array $members, string $now): void {
-		$grow = StartPageWidgetSeeds::TOP_HEIGHT - Layout::OLD_HEIGHT;
+	private function lowerTheRest(array $placements, int $row, array $members, int $height, string $now): void {
+		$grow = StartPageWidgetSeeds::TOP_HEIGHT - $height;
 		foreach ($placements as $placement) {
-			if (in_array($placement, $members, true) === true || (int) $placement->getGridY() < $row + Layout::OLD_HEIGHT) {
+			if ($grow === 0 || in_array($placement, $members, true) === true || (int) $placement->getGridY() < $row + $height) {
 				continue;
 			}
 

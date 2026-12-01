@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCP\L10N\IFactory;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Exception\ForbiddenException;
@@ -46,6 +48,7 @@ use OCP\IRequest;
  * List, read, write, publish and follow announcements.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class AnnouncementController extends Controller {
 	use AnswersAnnouncementRequests;
@@ -58,6 +61,7 @@ class AnnouncementController extends Controller {
 		'kind',
 		'title',
 		'body',
+		'language',
 		'category',
 		'level',
 		'dismissible',
@@ -77,6 +81,7 @@ class AnnouncementController extends Controller {
 	 * @param RequestGuard        $guard         The session user and the action check.
 	 * @param AnnouncementFollowServiceInterface $follows The followed categories.
 	 * @param AnnouncementCommentServiceInterface|null $reactions Likes and comments through Nextcloud's comments service.
+	 * @param IFactory|null       $l10nFactory   The reader's language (REQ-ATL-004).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -84,6 +89,7 @@ class AnnouncementController extends Controller {
 		private readonly RequestGuard $guard,
 		private readonly AnnouncementFollowServiceInterface $follows,
 		private readonly ?AnnouncementCommentServiceInterface $reactions = null,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -101,7 +107,7 @@ class AnnouncementController extends Controller {
 			$visible = $this->announcements->visibleTo(userId: $userId);
 			return new JSONResponse(
 				[
-					'announcements' => array_map(static fn (Announcement $item): array => $item->jsonSerialize(), $visible),
+					'announcements' => array_map(fn (Announcement $item): array => $this->forReader(announcement: $item), $visible),
 					'followedCategories' => $this->follows->followedCategories(userId: $userId),
 					'canAuthor' => $this->announcements->isAuthor(userId: $userId),
 					'reactions' => (object) ($this->reactions?->countsFor(userId: $userId, announcements: $visible) ?? []),
@@ -145,9 +151,23 @@ class AnnouncementController extends Controller {
 	#[NoAdminRequired]
 	public function show(string $uuid): JSONResponse {
 		return $this->guard->actionRefusal(action: 'announcement.read') ?? $this->asUser(run: fn (string $userId): JSONResponse => new JSONResponse(
-			$this->announcements->findFor(userId: $userId, uuid: $uuid)->jsonSerialize()
+			$this->forReader(announcement: $this->announcements->findFor(userId: $userId, uuid: $uuid))
 		));
 	}//end show()
+
+	/**
+	 * An announcement as its reader gets it: title and text in the reader's
+	 * Nextcloud language, else the primary (REQ-ATL-004).
+	 *
+	 * @param Announcement $announcement The announcement.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 */
+	private function forReader(Announcement $announcement): array {
+		return AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
+	}//end forReader()
 
 	/**
 	 * `POST /api/announcements`: write a draft; 403 for someone who may not author.

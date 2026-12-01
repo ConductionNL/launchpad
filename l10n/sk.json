@@ -2065,6 +2065,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Odstránenie po potvrdení vymaže aj texty miniaplikácií v jazyku {language}.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Nový jazyk začína prázdny: čitatelia v tom jazyku vidia hlavný jazyk, kým texty nevyplníš.",
         "Remove {language}?": "Odstrániť {language}?",
+        "The title and text in {language} are removed from this announcement.": "Názov a text v jazyku {language} sa z tohto oznámenia odstránia.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Názov, popis a všetky texty miniaplikácií v jazyku {language} tejto nástenky sa odstránia. Čitatelia v jazyku {language} potom uvidia hlavný jazyk.",
         "All {total} widget texts filled": "Všetkých {total} textov miniaplikácií vyplnených",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} z {total} textov miniaplikácií, {missing} sa vracia k {primary}",

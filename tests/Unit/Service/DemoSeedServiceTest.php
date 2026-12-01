@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
@@ -45,6 +46,7 @@ use OCA\LaunchPad\Service\DemoSeedFirstRun;
 use OCA\LaunchPad\Service\DemoSeedParts;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
 use OCA\LaunchPad\Service\DemoSeedPublishing;
+use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\DemoSeedVariants;
 use OCA\LaunchPad\Service\DemoShowcasesService;
@@ -192,6 +194,119 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 13, haystack: $this->catalogue);
 		$this->assertContains(needle: 'www.zuiddrecht.nl', haystack: json_decode(json: $this->appValues['iframe_allowed_hosts'], associative: true));
 	}//end testFirstRunCreatesTheBoardDashboards()
+
+	/**
+	 * A seed on existing accounts checks them, creates none and lays out its
+	 * group dashboards and the team lead's own start page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testASeedOnExistingAccountsCreatesNone(): void {
+		$this->accounts->method('usesExisting')->willReturn(true);
+		$this->accounts->expects($this->never())->method('ensureUsers');
+		$this->accounts->expects($this->never())->method('ensureGroups');
+
+		$report = $this->service->load(seedId: 'kvk-boards');
+
+		$this->assertSame(expected: [], actual: $report['createdUsers']);
+		$this->assertSame(expected: ['Vandaag', 'Mijn team', 'Dashboard'], actual: array_column(array: $report['dashboards'], column_key: 'name'));
+		$byName = $this->dashboardsByName();
+		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
+		$this->assertSame(expected: 'kvk-kcc', actual: $byName['Dashboard']->getGroupId());
+		$this->assertSame(expected: 'ruud.hofstede', actual: $byName['Mijn team']->getUserId());
+		$this->assertSame(
+			expected: (string)$byName['Mijn team']->getUuid(),
+			actual: $this->prefs['ruud.hofstede/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
+		);
+		foreach (['sanne.verhoeven' => 'Vandaag', 'yusuf.demir' => 'Vandaag', 'esmee.vos' => 'Dashboard', 'bas.wolters' => 'Dashboard'] as $userId => $name) {
+			$this->assertSame(
+				expected: (string)$byName[$name]->getUuid(),
+				actual: $this->prefs[$userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY],
+				message: $userId
+			);
+		}
+	}//end testASeedOnExistingAccountsCreatesNone()
+
+	/**
+	 * A seed on existing accounts writes nothing while one of them is missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testASeedOnExistingAccountsRefusesAMissingOne(): void {
+		$this->accounts->method('usesExisting')->willThrowException(new \RuntimeException(message: 'Missing: user:ruud.hofstede'));
+
+		try {
+			$this->service->load(seedId: 'kvk-boards');
+			$this->fail(message: 'A missing account must refuse the seed');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString(needle: 'user:ruud.hofstede', haystack: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->dashboards);
+	}//end testASeedOnExistingAccountsRefusesAMissingOne()
+
+	/**
+	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
+	 * first row, then news, mail and recent files.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheKvkKccPageFollowsItsBoard(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$titles = [];
+		$registers = [];
+		foreach ($kcc['widgets'] as $widget) {
+			if (isset($widget['customTitle']) === false) {
+				continue;
+			}
+			$titles[] = $widget['customTitle'];
+			$registers[] = $widget['content']['register'] ?? null;
+		}
+
+		$this->assertSame(expected: ['Mijn werk', 'Vragen van het KCC', 'Agenda', 'Nieuws van KVK', 'Mail', 'Recente bestanden'], actual: $titles);
+		$this->assertSame(expected: ['dossiq', 'pipelinq'], actual: array_slice(array: $registers, offset: 0, length: 2));
+
+		$header = $kcc['widgets'][0];
+		$this->assertSame(expected: 'title', actual: $header['widgetId']);
+		$this->assertSame(expected: 'greeting', actual: $header['content']['heading']);
+		$this->assertSame(expected: 'none', actual: $header['content']['subline']);
+		// The board's sentence under the greeting: cases, questions and deadlines of the reader (REQ-TTL-010).
+		$this->assertSame(
+			expected: ['cases', 'questions', 'deadlines'],
+			actual: array_column(array: $header['content']['summary']['counts'], column_key: 'name')
+		);
+		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);
+
+		// Every card's link sits in its header, right of the title, as the board draws it.
+		$placements = [];
+		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
+			$placements[] = $widget['content']['headerLink']['placement'] ?? null;
+		}
+
+		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: 'header'), actual: $placements);
+
+		// Every card carries its board icon left of the title.
+		$icons = array_map(callback: static fn (array $widget): ?string => $widget['content']['titleIcon'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 1));
+		$this->assertSame(expected: ['Briefcase', 'MessageTextOutline', 'Calendar', 'Bullhorn', 'Email', 'FolderOutline'], actual: $icons);
+	}//end testTheKvkKccPageFollowsItsBoard()
+
+	/**
+	 * Every seed file in data/demo-seed is a seed; a translation is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testSeedsAreTheFilesOfTheDataFolder(): void {
+		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'zuiddrecht-boards'], actual: DemoSeedFolder::seedIds());
+	}//end testSeedsAreTheFilesOfTheDataFolder()
 
 	/**
 	 * The first-run user has the organisation-wide dashboard set aside, not
@@ -381,7 +496,7 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: [['group', 'digital-policy', 'add_only']], actual: $shares);
 		$this->assertSame(expected: '2', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
 		$this->assertArrayNotHasKey(key: 'newcomer/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
-		$this->assertCount(expectedCount: 12, haystack: $this->catalogue);
+		$this->assertCount(expectedCount: 14, haystack: $this->catalogue);
 		$this->assertCount(expectedCount: 5, haystack: $this->announcementRows);
 
 		$first  = $this->snapshot();
@@ -389,7 +504,7 @@ class DemoSeedServiceTest extends TestCase {
 		$created = array_column(array: $second['dashboards'], column_key: 'created');
 		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: $created);
 		$this->assertSame(expected: $first, actual: $this->snapshot());
-		$this->assertSame(expected: ['created' => 0, 'updated' => 12], actual: $second['catalogue']);
+		$this->assertSame(expected: ['created' => 0, 'updated' => 14], actual: $second['catalogue']);
 	}//end testTheFrankendeskSeedLoadsAndIsIdempotent()
 
 	/**
@@ -513,6 +628,41 @@ class DemoSeedServiceTest extends TestCase {
 		$chart = $this->contentOf(name: 'Management view', widgetId: 'chart');
 		$this->assertSame(expected: ['en' => 'Documents', 'nl' => 'Documenten'], actual: $chart['props']['series'][0]['name']);
 	}//end testAnEnglishSeedWritesDutchAsTheSecondLanguage()
+
+	/**
+	 * REQ-ATL-005: without --lang the announcements carry every shipped
+	 * language with the seed's language as primary; with --lang they are
+	 * plain texts in that language, the category translated as a whole.
+	 *
+	 * @return void
+	 */
+	public function testAnnouncementTextsAreWrittenPerLanguage(): void {
+		$this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards');
+		$notice = null;
+		foreach ($this->announcementRows as $row) {
+			if ($row->getTitle() === 'Case system maintenance on Saturday, 08:00 to 12:00') {
+				$notice = $row;
+			}
+		}
+
+		$this->assertNotNull(actual: $notice);
+		$this->assertSame(expected: 'en', actual: $notice->getLanguage());
+		$this->assertSame(expected: ['en', 'nl'], actual: array_keys($notice->jsonSerialize()['title']));
+		$this->assertSame(expected: 'Maintenance', actual: $notice->getCategory());
+		$dutch = AnnouncementTexts::forReader(announcement: $notice, language: 'nl');
+		$this->assertNotSame(expected: $notice->getTitle(), actual: $dutch['title']);
+		$this->assertFalse(condition: $dutch['isFallback']);
+
+		$this->service->load(seedId: 'frankendesk-boards', language: 'nl');
+		foreach ($this->announcementRows as $row) {
+			if (str_starts_with((string)$row->getUuid(), 'f7a4d2e0') === false) {
+				continue;
+			}
+
+			$this->assertSame(expected: 'nl', actual: $row->getLanguage(), message: (string)$row->getTitle());
+			$this->assertNull(actual: $row->getTextTranslations());
+		}
+	}//end testAnnouncementTextsAreWrittenPerLanguage()
 
 	/**
 	 * Unknown seed is refused.

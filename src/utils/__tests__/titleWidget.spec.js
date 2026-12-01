@@ -29,6 +29,8 @@ describe('titleWidget', () => {
 		expect(titleContent({})).toEqual({ subline: 'greeting', greeting: true, showDate: true, showWeek: true })
 		expect(titleContent({ subline: 'none', showWeek: false })).toEqual({ subline: 'none', greeting: true, showDate: true, showWeek: false })
 		expect(titleContent({ subline: 'banner' }).subline).toBe('greeting')
+		expect(titleContent({ heading: 'greeting' }).heading).toBe('greeting')
+		expect('heading' in titleContent({ heading: 'banner' })).toBe(false)
 	})
 
 	it('writes the greeting line with the first name, the date and the week (REQ-TTL-005)', () => {
@@ -75,5 +77,14 @@ describe('titleWidget', () => {
 			{ id: 't', x: 6, y: 0, w: 6, h: 2, widgetId: 'title' },
 		]
 		expect(readingOrder(nodes, 12).map((node) => node.id)).toEqual(['t', 'a', 'b'])
+	})
+})
+
+describe('titleContent figures', () => {
+	it('keeps figures, so an edit does not drop them', () => {
+		const figures = [{ caption: 'zaken' }]
+		expect(titleContent({ figures }).figures).toBe(figures)
+		expect('figures' in titleContent({ figures: [] })).toBe(false)
+		expect('figures' in titleContent({})).toBe(false)
 	})
 })

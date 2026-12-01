@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Heqja fshin edhe tekstet e widget-eve në {language}, pas një konfirmimi.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Një gjuhë e re fillon bosh: lexuesit në atë gjuhë shohin gjuhën kryesore derisa të plotësosh tekstet.",
         "Remove {language}?": "Të hiqet {language}?",
+        "The title and text in {language} are removed from this announcement.": "Titulli dhe teksti në {language} hiqen nga ky njoftim.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Emri, përshkrimi dhe të gjitha tekstet e widget-eve në {language} të këtij paneli hiqen. Lexuesit në {language} pastaj shohin gjuhën kryesore.",
         "All {total} widget texts filled": "Të {total} tekstet e widget-eve janë plotësuar",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} nga {total} tekste të widget-eve, {missing} kthehen te {primary}",

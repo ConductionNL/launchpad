@@ -3395,6 +3395,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Verwijderen haalt ook de widgetteksten in het {language} weg, na een bevestiging.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Een nieuwe taal begint leeg: lezers in die taal zien de hoofdtaal tot je de teksten invult.",
         "Remove {language}?": "{language} verwijderen?",
+        "The title and text in {language} are removed from this announcement.": "De titel en tekst in het {language} worden uit deze aankondiging verwijderd.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "De naam, de omschrijving en alle widgetteksten in het {language} van dit dashboard worden verwijderd. Lezers in het {language} zien daarna de hoofdtaal.",
         "All {total} widget texts filled": "Alle {total} widgetteksten ingevuld",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} van {total} widgetteksten, {missing} vallen terug op {primary}",

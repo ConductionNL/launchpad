@@ -6,7 +6,7 @@
  * The widgets of the organisation's start page, as board LpToday draws it:
  * the welcome banner with the organisation's tiles and the weather, what
  * needs attention today, the working day (mail, calendar, where you left
- * off), news and colleagues, and the app tiles.
+ * off), and news and colleagues.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
@@ -36,8 +36,6 @@ use OCP\IL10N;
  * The brand tiles are the default bundle's own tiles, so a change to their
  * look (REQ-DWB-007) reaches the start page as well.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) MyAppsTiles is a stateless helper of pure functions.
- *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 final class StartPageWidgetSeeds {
@@ -49,19 +47,19 @@ final class StartPageWidgetSeeds {
 	public const SLUG = 'start';
 
 	/**
-	 * How many app tiles "My apps" places: one row in its six columns.
-	 *
-	 * @var int
-	 */
-	public const MY_APPS_COUNT = 6;
-
-	/**
 	 * The columns of the welcome banner; the brand tiles and the weather fill
 	 * the rest of its row.
 	 *
 	 * @var int
 	 */
-	public const BANNER_WIDTH = 7;
+	public const BANNER_WIDTH = 4;
+
+	/**
+	 * The columns of one brand tile beside the banner.
+	 *
+	 * @var int
+	 */
+	public const BRAND_TILE_WIDTH = 2;
 
 	/**
 	 * How many brand tiles stand beside the welcome banner.
@@ -81,19 +79,16 @@ final class StartPageWidgetSeeds {
 	 *
 	 * @param IL10N                            $l10n       Translates the titles into the instance language.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's tile seeds (their `tile` set).
-	 * @param array<int, string>|null          $appIds     The apps of "My apps", null for {@see self::myApps()} without an enabled check.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public static function seeds(IL10N $l10n, array $brandTiles, ?array $appIds=null): array {
-		$appIds ??= self::myApps();
+	public static function seeds(IL10N $l10n, array $brandTiles): array {
 		$seeds = array_merge(
 			self::today(l10n: $l10n, brandTiles: $brandTiles),
 			self::workingDay(l10n: $l10n),
-			self::newsAndColleagues(l10n: $l10n),
-			self::apps(l10n: $l10n, appIds: $appIds)
+			self::newsAndColleagues(l10n: $l10n)
 		);
 		foreach (array_keys($seeds) as $order) {
 			$seeds[$order]['sortOrder'] = $order;
@@ -150,8 +145,8 @@ final class StartPageWidgetSeeds {
 	}//end today()
 
 	/**
-	 * The brand tiles beside the welcome banner: square single-cell icon
-	 * tiles, each its own widget, like the app tiles (board LpToday).
+	 * The brand tiles beside the welcome banner: two-column icon tiles, each
+	 * its own widget (board LpToday).
 	 *
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's seeds; those with a `tile` set are placed.
 	 *
@@ -169,15 +164,14 @@ final class StartPageWidgetSeeds {
 				'widgetId' => 'tile',
 				'gridX' => $column,
 				'gridY' => 0,
-				'gridWidth' => MyAppsTiles::TILE_WIDTH,
+				'gridWidth' => self::BRAND_TILE_WIDTH,
 				'gridHeight' => self::TOP_HEIGHT,
 				'sortOrder' => 0,
-				// Icon only: a single cell has no room for the name, which stays
-				// the tooltip and accessible name (REQ-ICT-001).
+				// Icon only: the name stays the tooltip and accessible name (REQ-ICT-001).
 				'content' => ['iconOnly' => true],
 				'tile' => $brand['tile'],
 			];
-			$column += MyAppsTiles::TILE_WIDTH;
+			$column += self::BRAND_TILE_WIDTH;
 		}
 
 		return $seeds;
@@ -243,35 +237,6 @@ final class StartPageWidgetSeeds {
 			]),
 		];
 	}//end newsAndColleagues()
-
-	/**
-	 * The apps "My apps" gives a tile: the default apps, at most one row.
-	 *
-	 * @param callable(string): bool|null $isEnabled Whether an app is enabled, null to take every app.
-	 *
-	 * @return array<int, string> The app ids.
-	 *
-	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
-	 */
-	public static function myApps(?callable $isEnabled=null): array {
-		return MyAppsTiles::appIds(pinned: [], exclude: [], limit: self::MY_APPS_COUNT, isEnabled: $isEnabled);
-	}//end myApps()
-
-	/**
-	 * The app tiles: one row of square single-cell tiles, each its own widget
-	 * (board LpToday).
-	 *
-	 * @param IL10N              $l10n   Translates the titles.
-	 * @param array<int, string> $appIds The apps of "My apps".
-	 *
-	 * @return array<int, array<string, mixed>> The seeds.
-	 */
-	private static function apps(IL10N $l10n, array $appIds): array {
-		return array_merge(
-			[self::heading(grid: [0, 20, 12, 1], title: $l10n->t('My apps'), description: $l10n->t('One tile per app'))],
-			MyAppsTiles::tileSeeds(appIds: array_slice($appIds, 0, self::MY_APPS_COUNT), gridX: 0, gridY: 21)
-		);
-	}//end apps()
 
 	/**
 	 * One widget seed.

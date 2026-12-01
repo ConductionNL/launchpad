@@ -27,11 +27,14 @@ use DateTimeInterface;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCP\IConfig;
 
 /**
  * Collects the lines of one person's summary.
  *
  * @spec openspec/changes/archive/2026-11-25-personal-settings-dialog/specs/personal-settings/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class SummaryMailContent {
 
@@ -46,11 +49,13 @@ class SummaryMailContent {
 	 * @param AnnouncementServiceInterface $announcements The announcements a reader sees.
 	 * @param DashboardService             $dashboards    The dashboards a reader can open.
 	 * @param DashboardVersionMapper       $versions      The dashboards' versions and their notes.
+	 * @param IConfig|null                 $config        The reader's language, for the announcement titles (REQ-ATL-004).
 	 */
 	public function __construct(
 		private readonly AnnouncementServiceInterface $announcements,
 		private readonly DashboardService $dashboards,
 		private readonly DashboardVersionMapper $versions,
+		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -72,7 +77,8 @@ class SummaryMailContent {
 	}//end collect()
 
 	/**
-	 * Titles of the announcements published for the reader since the moment.
+	 * Titles of the announcements published for the reader since the moment,
+	 * in the reader's language, else the announcement's primary (REQ-ATL-004).
 	 *
 	 * @param string            $userId The reader.
 	 * @param DateTimeInterface $since  The moment.
@@ -80,11 +86,12 @@ class SummaryMailContent {
 	 * @return list<string>
 	 */
 	private function announcementsSince(string $userId, DateTimeInterface $since): array {
-		$out = [];
+		$out      = [];
+		$language = (string)$this->config?->getUserValue($userId, 'core', 'lang', $this->config->getSystemValueString('default_language', ''));
 		foreach ($this->announcements->visibleTo(userId: $userId) as $announcement) {
 			$published = self::publishedAt(announcement: $announcement);
 			if ($published !== null && $published > $since->getTimestamp()) {
-				$out[] = (string)$announcement->getTitle();
+				$out[] = AnnouncementTexts::textFor(announcement: $announcement, field: 'title', language: $language);
 			}
 		}
 

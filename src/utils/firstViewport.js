@@ -81,3 +81,23 @@ export function preloadFirstViewportRenderers(placements, resolveEntry, viewport
 	loads.forEach((load) => load())
 	return loads.length
 }
+
+/**
+ * Start fetching the first-screen renderers from the dashboard the page
+ * carries (`dashboardFirstLoad.active`), before the app renders. The
+ * dashboard view asks again once it knows its placements; a renderer that
+ * is already loading is not fetched twice.
+ *
+ * @param {object|null} firstLoad The `dashboardFirstLoad` initial state, `{visible, active}`.
+ * @param {(type: string) => (object|null)} resolveEntry Looks up a widget type's registry entry.
+ * @param {number} [viewportHeight] The screen height in pixels.
+ * @return {number} How many renderer loads were started; 0 without a carried dashboard.
+ * @spec openspec/changes/archive/2026-12-01-first-render-speed/specs/widgets/spec.md#requirement-the-first-screen-renderers-load-while-the-app-starts-req-wdg-053
+ */
+export function preloadFirstLoadRenderers(firstLoad, resolveEntry, viewportHeight) {
+	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
+	if (!Array.isArray(placements)) {
+		return 0
+	}
+	return preloadFirstViewportRenderers(placements, resolveEntry, viewportHeight)
+}

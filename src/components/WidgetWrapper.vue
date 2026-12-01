@@ -22,6 +22,7 @@
 			'launchpad-widget--announcement': asksForConfirmation,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
+			'launchpad-widget--ground': onGround,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -39,13 +40,19 @@
 			:headerLink="headerLink"
 			:headerActions="headerActions"
 			:subtitle="headStatus.subtitle"
-			:borderless="isChromelessFrame"
-			:flush="isChromelessFrame || rendersOwnHeader"
+			:borderless="isChromelessFrame || onGround"
+			:flush="isChromelessFrame || rendersOwnHeader || onGround"
 			:showRefresh="false"
 			:showRequestFeature="false"
 			:showActions="showActionsMenu"
 			:loading="!contentLoaded"
-			:placeholder="placeholder">
+			:placeholder="placeholder"
+			titleIconPosition="left">
+			<!-- REQ-WDG-055: the placement's own icon left of the title
+			     (`content.titleIcon`: a registry key, a URL or an SVG path). -->
+			<template v-if="titleIcon" #title-icon>
+				<CnDashboardIcon :name="titleIcon" :size="18" />
+			</template>
 			<!-- REQ-IFRAME-005: the "Outage" tag in the card head, by icon-free
 			     text so it never relies on colour alone. -->
 			<template v-if="headStatus.outage" #title-meta>
@@ -168,6 +175,7 @@
 
 <script>
 import {
+	CnDashboardIcon,
 	CnWidgetWrapper,
 	NcActionButton,
 	NcActions,
@@ -229,10 +237,17 @@ export function isExportRender(location = typeof window !== 'undefined' ? window
 /** Widget types whose card draws a hairline under its title on the board look. */
 const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
 
+/**
+ * Where a widget's `content.headerLink` may sit: the card footer (the
+ * default), the header right of the title, or under the title.
+ */
+const HEADER_LINK_PLACEMENTS = ['footer', 'header', 'title']
+
 export default {
 	name: 'WidgetWrapper',
 
 	components: {
+		CnDashboardIcon,
 		CnWidgetWrapper,
 		DragVertical,
 		EyeOff,
@@ -319,6 +334,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the placement lies on the page ground (`styleConfig.surface:
+		 * 'ground'`): no card frame and no body padding, the title kept, so its
+		 * heading and content line up with the page column (board kvk/LpStart's
+		 * "Nieuws van KVK" and "Werkinstructies").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/widget-on-page-ground/specs/widgets/spec.md
+		 */
+		onGround() {
+			return this.styleConfig?.surface === 'ground'
+		},
+
 		/**
 		 * Whether the placement is the welcome banner, which the page styles
 		 * as board LpIntranet's "Welkom" (REQ-DWB-008).
@@ -573,6 +601,19 @@ export default {
 			return resolveWidgetTitle(this.placement, this.availableWidgets)
 		},
 
+		/**
+		 * The placement's own title icon (`content.titleIcon`), following the
+		 * dashboard icon convention: a registry key, a URL or an SVG path.
+		 * Null when the placement names none.
+		 *
+		 * @return {string|null}
+		 * @spec openspec/changes/widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
+		 */
+		titleIcon() {
+			const icon = this.placement?.content?.titleIcon
+			return typeof icon === 'string' && icon.trim() !== '' ? icon : null
+		},
+
 		/** @spec openspec/specs/widgets/spec.md */
 		widgetIconUrl() {
 			return this.widget?.iconUrl || null
@@ -591,12 +632,15 @@ export default {
 		},
 
 		/**
-		 * The card's link to its app (`content.headerLink`, `{ label, href }`),
-		 * at the foot of the card under a rule, as LpToday draws "Agenda
-		 * openen" and the LpDemo boards "Mail openen". Null without a label
-		 * and a link. The label is shown in the reader's language.
+		 * The card's link to its app (`content.headerLink`, `{ label, href,
+		 * placement? }`), by default at the foot of the card under a rule, as
+		 * LpToday draws "Agenda openen" and the LpDemo boards "Mail openen".
+		 * `placement` `header` puts it right of the title, `title` under it.
+		 * Null without a label and a link. The label is shown in the reader's
+		 * language.
 		 *
 		 * @return {{label: string, href: string, placement: string}|null}
+		 * @spec openspec/changes/header-link-placement/specs/widgets/spec.md#requirement-req-wdg-054-a-widgets-link-sits-where-its-placement-says
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
@@ -606,7 +650,10 @@ export default {
 			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
 				return null
 			}
-			return { label, href: link.href, placement: 'footer' }
+			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
+				? link.placement
+				: 'footer'
+			return { label, href: link.href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */
@@ -704,6 +751,16 @@ export default {
 
 .launchpad-widget__wrapper:not([aria-busy='true'], .cn-widget-wrapper--borderless) {
 	border-color: var(--sc-work-line, var(--color-border));
+}
+
+/* A widget on the page ground: no background, its title and body start at
+   the card's edge, so they line up with the page column. */
+.launchpad-widget--ground .launchpad-widget__wrapper {
+	background: transparent;
+}
+
+.launchpad-widget--ground:not(.launchpad-widget--editing) :deep(.cn-widget-wrapper__header) {
+	padding-inline: 0;
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's

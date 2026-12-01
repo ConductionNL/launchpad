@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Borttagningen tar även bort widgettexterna på {language}, efter en bekräftelse.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Ett nytt språk börjar tomt: läsare på det språket ser huvudspråket tills du fyller i texterna.",
         "Remove {language}?": "Ta bort {language}?",
+        "The title and text in {language} are removed from this announcement.": "Rubriken och texten på {language} tas bort från det här meddelandet.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Namnet, beskrivningen och alla widgettexter på {language} i den här instrumentpanelen tas bort. Läsare på {language} ser sedan huvudspråket.",
         "All {total} widget texts filled": "Alla {total} widgettexter ifyllda",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} av {total} widgettexter, {missing} faller tillbaka på {primary}",

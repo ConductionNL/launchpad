@@ -6,11 +6,14 @@
 <template>
 	<div
 		class="lp-title-widget"
-		:class="{ 'lp-title-widget--one-line': oneLine }"
+		:class="{ 'lp-title-widget--one-line': oneLine, 'lp-title-widget--greeting-heading': greetingAsHeading }"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
+			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
+				{{ dateLine }}
+			</p>
 			<h1 class="lp-title-widget__title" data-testid="title-widget-title">
-				{{ name }}
+				{{ heading }}
 			</h1>
 			<p v-if="kindLabel !== '' || subline !== ''" class="lp-title-widget__subline" data-testid="title-widget-subline">
 				<span v-if="kindLabel !== ''" class="lp-title-widget__kind" data-testid="title-widget-kind">
@@ -19,7 +22,18 @@
 				</span>
 				<span v-if="subline !== ''" class="lp-title-widget__line">{{ subline }}</span>
 			</p>
+			<!-- REQ-TTL-010: a sentence with live counts, shown once every count is read. -->
+			<p v-if="summary !== ''" class="lp-title-widget__summary" data-testid="title-widget-summary">
+				{{ summary }}
+			</p>
 		</div>
+		<!-- The figures beside the greeting (`content.figures`, board kvk/LpStart):
+		     the header widget's figure tiles, read the same way. -->
+		<CnHeaderWidget
+			v-if="figures.length > 0 && !oneLine"
+			class="lp-title-widget__figures"
+			:content="figuresContent"
+			data-testid="title-widget-figures" />
 		<!-- REQ-TTL-007: the page's More, Download and period controls are
 		     teleported in here at the top right (headerActionsDock.js); kiosk,
 		     share and embed put nothing here. -->
@@ -28,14 +42,17 @@
 </template>
 
 <script>
+import { CnHeaderWidget } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
-import { dashboardKindText, descriptionLine, greetingLine, titleContent } from '../../../utils/titleWidget.js'
+import { summaryCounts, summaryText } from '../../../utils/titleSummary.js'
+import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
 /**
  * The reader's display name, '' when unknown.
@@ -77,6 +94,8 @@ function readerLocale() {
 export default {
 	name: 'TitleWidget',
 
+	components: { CnHeaderWidget },
+
 	inject: {
 		/**
 		 * The open dashboard and the reader's relation to it:
@@ -104,7 +123,8 @@ export default {
 
 	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS }
+		// summaryValues: the counts of `content.summary`, by name; null until all are read.
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null }
 	},
 
 	computed: {
@@ -130,6 +150,65 @@ export default {
 		 * @return {boolean} Whether the widget is one row high: the title only.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-moves-and-resizes-like-any-widget-req-ttl-004
 		 */
+		/**
+		 * Whether the greeting is the heading (`content.heading: 'greeting'`).
+		 *
+		 * @return {boolean}
+		 */
+		greetingAsHeading() {
+			return titleContent(this.content).heading === 'greeting'
+		},
+
+		/**
+		 * The greeting heading and its date line, or null when the heading is the name.
+		 *
+		 * @return {{heading: string, dateLine: string}|null}
+		 */
+		greetingParts() {
+			if (!this.greetingAsHeading) {
+				return null
+			}
+			return greetingHeading(this.content, { displayName: readerDisplayName(), now: this.now ?? new Date(), locale: readerLocale() })
+		},
+
+		/**
+		 * The heading: the dashboard's name, or the greeting.
+		 *
+		 * @return {string}
+		 */
+		heading() {
+			return this.greetingParts ? this.greetingParts.heading : this.name
+		},
+
+		/**
+		 * The date above a greeting heading; '' otherwise and on one line.
+		 *
+		 * @return {string}
+		 */
+		dateLine() {
+			return this.greetingParts && !this.oneLine ? this.greetingParts.dateLine : ''
+		},
+
+		/**
+		 * The figures beside the title (`content.figures`, the header widget's
+		 * figure shape), [] without them.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/title-widget-figures/specs/dashboard-title-widget/spec.md
+		 */
+		figures() {
+			return Array.isArray(this.content?.figures) ? this.content.figures.filter((figure) => figure && typeof figure === 'object') : []
+		},
+
+		/**
+		 * The header widget content that draws only the figures.
+		 *
+		 * @return {object}
+		 */
+		figuresContent() {
+			return { plain: true, greeting: false, showDate: false, title: '', figures: this.figures }
+		},
+
 		oneLine() {
 			return Number(this.placement?.gridHeight ?? 2) <= 1
 		},
@@ -168,6 +247,10 @@ export default {
 			const content = titleContent(this.content)
 			const now = this.now ?? new Date()
 			if (content.subline === 'greeting') {
+				// A greeting heading already greets; the line would repeat it.
+				if (content.heading === 'greeting') {
+					return ''
+				}
 				return greetingLine(content, { displayName: readerDisplayName(), now, locale: readerLocale() })
 			}
 			if (content.subline === 'description') {
@@ -175,10 +258,62 @@ export default {
 			}
 			return ''
 		},
+
+		/**
+		 * @return {string} The summary sentence with its live counts, '' until
+		 *   every count is read or on one line.
+		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 */
+		summary() {
+			if (this.oneLine) {
+				return ''
+			}
+			return summaryText(this.content?.summary, this.summaryValues, readerLocale())
+		},
+	},
+
+	watch: {
+		'content.summary': {
+			handler() {
+				this.loadSummary()
+			},
+
+			deep: true,
+		},
 	},
 
 	mounted() {
 		this.$emit('loaded')
+		this.loadSummary()
+	},
+
+	methods: {
+		/**
+		 * Read every count the summary names; a count that does not answer
+		 * leaves the sentence out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 */
+		async loadSummary() {
+			const asked = this.content?.summary
+			const counts = summaryCounts(asked)
+			this.summaryValues = null
+			if (counts.length === 0) {
+				return
+			}
+			let uid = ''
+			try {
+				uid = getCurrentUser()?.uid || ''
+			} catch {
+				uid = ''
+			}
+			const values = await Promise.all(counts.map((c) => resolveTileCount({ type: 'register', register: c.register, schema: c.schema, filter: c.filter }, uid)))
+			if (this.content?.summary !== asked) {
+				return
+			}
+			this.summaryValues = Object.fromEntries(counts.map((c, i) => [c.name, values[i]]))
+		},
 	},
 }
 </script>
@@ -205,6 +340,14 @@ export default {
 	min-width: 0;
 }
 
+.lp-title-widget__figures {
+	flex: none;
+	align-self: flex-end;
+	width: auto;
+	height: auto;
+	min-height: 0;
+}
+
 .lp-title-widget__actions {
 	flex: none;
 	display: flex;
@@ -226,6 +369,24 @@ export default {
 	text-overflow: ellipsis;
 }
 
+/* The greeting as the heading (a role start page, board kvk/Dashboard): the
+   date line above a 40px greeting. A token set colours it. */
+.lp-title-widget--greeting-heading .lp-title-widget__text {
+	gap: 6px;
+}
+
+.lp-title-widget--greeting-heading .lp-title-widget__title {
+	font-size: var(--lp-title-greeting-size, 40px);
+	line-height: 1.2;
+}
+
+.lp-title-widget__date {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.2;
+	color: var(--color-text-maxcontrast);
+}
+
 .lp-title-widget__subline {
 	display: flex;
 	align-items: center;
@@ -235,6 +396,15 @@ export default {
 	font-size: 15px;
 	line-height: 1.2;
 	color: var(--color-text-maxcontrast);
+}
+
+/* REQ-TTL-010: the sentence with live counts under the heading (board kvk/Dashboard). */
+.lp-title-widget__summary {
+	margin: 0;
+	font-size: var(--lp-title-summary-size, 16px);
+	font-weight: 300;
+	line-height: 1.4;
+	color: var(--color-main-text);
 }
 
 .lp-title-widget__line {

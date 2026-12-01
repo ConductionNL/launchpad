@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Uklanjanje nakon potvrde briše i tekstove widgeta na jeziku {language}.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Novi jezik počinje prazan: čitaoci na tom jeziku vide glavni jezik dok ne popuniš tekstove.",
     "Remove {language}?" : "Ukloniti {language}?",
+    "The title and text in {language} are removed from this announcement." : "Naslov i tekst na jeziku {language} uklanjaju se iz ove obavijesti.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Naziv, opis i svi tekstovi widgeta na jeziku {language} ove kontrolne ploče uklanjaju se. Čitaoci na jeziku {language} tada vide glavni jezik.",
     "All {total} widget texts filled" : "Svih {total} tekstova widgeta popunjeno",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} od {total} tekstova widgeta, {missing} koristi {primary}",

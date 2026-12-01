@@ -4,8 +4,8 @@
 -->
 
 <template>
-	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact }" data-test="announcements-widget">
-		<div v-if="!compact" class="announcements-widget__toolbar">
+	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact, 'announcements-widget--cards': cards }" data-test="announcements-widget">
+		<div v-if="!compact && !cards" class="announcements-widget__toolbar">
 			<NcSelect
 				v-model="category"
 				:options="categoryOptions"
@@ -44,6 +44,31 @@
 					@click="open(item.uuid)">
 					<span class="announcements-widget__row-title">{{ item.title }}</span>
 					<span v-if="rowMeta(item)" class="announcements-widget__row-meta">{{ rowMeta(item) }}</span>
+				</button>
+			</li>
+		</ul>
+
+		<!-- display 'cards': one card per item side by side, a picture band
+		     with the category, then title and lede; the card opens the view. -->
+		<ul
+			v-else-if="cards"
+			class="announcements-widget__cards"
+			:style="{ '--announcements-card-columns': cardColumns }"
+			data-test="announcements-cards">
+			<li v-for="item in shown" :key="item.uuid">
+				<button
+					type="button"
+					class="announcements-widget__card"
+					:disabled="preview"
+					data-test="announcement-tile"
+					@click="open(item.uuid)">
+					<span class="announcements-widget__card-media">
+						<span v-if="item.category" class="announcements-widget__card-chip">{{ item.category }}</span>
+					</span>
+					<span class="announcements-widget__card-body">
+						<span class="announcements-widget__card-title">{{ item.title }}</span>
+						<span v-if="item.body" class="announcements-widget__card-lede">{{ item.body }}</span>
+					</span>
 				</button>
 			</li>
 		</ul>
@@ -177,6 +202,27 @@ export default {
 		 */
 		compact() {
 			return this.content?.display === 'compact'
+		},
+
+		/**
+		 * Whether the items show as cards side by side (`content.display:
+		 * 'cards'`, board kvk/LpStart's "Nieuws van KVK").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/widget-on-page-ground/specs/announcements/spec.md
+		 */
+		cards() {
+			return this.content?.display === 'cards'
+		},
+
+		/**
+		 * The number of cards in a row: `content.columns` (1 to 6), else 3.
+		 *
+		 * @return {number}
+		 */
+		cardColumns() {
+			const columns = Number(this.content?.columns)
+			return Number.isInteger(columns) && columns >= 1 && columns <= 6 ? columns : 3
 		},
 
 		/**
@@ -432,6 +478,84 @@ export default {
 	font-size: 13px;
 	line-height: 1.35;
 	color: var(--color-text-maxcontrast);
+}
+
+.announcements-widget--cards {
+	overflow: visible;
+}
+
+.announcements-widget__cards {
+	display: grid;
+	grid-template-columns: repeat(var(--announcements-card-columns, 3), minmax(0, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.announcements-widget__card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-bottom: 4px solid var(--launchpad-announcement-card-accent, var(--color-primary-element));
+	border-radius: 0;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-weight: normal;
+	text-align: start;
+	cursor: pointer;
+}
+
+.announcements-widget__card-media {
+	display: flex;
+	align-items: flex-end;
+	box-sizing: border-box;
+	width: 100%;
+	height: 150px;
+	padding: 12px 16px;
+	background: linear-gradient(135deg, var(--color-primary-element-light) 0%, var(--color-primary-element-light-hover) 100%);
+}
+
+.announcements-widget__card-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	border-radius: var(--border-radius-pill, 12px);
+	background: var(--color-main-background);
+	color: var(--color-primary-element-light-text, var(--color-main-text));
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.announcements-widget__card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px 18px 18px;
+}
+
+.announcements-widget__card-title {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.announcements-widget__card:hover .announcements-widget__card-title,
+.announcements-widget__card:focus-visible .announcements-widget__card-title {
+	text-decoration: underline;
+}
+
+.announcements-widget__card-lede {
+	font-size: 14px;
+	font-weight: 300;
+	line-height: 1.45;
 }
 
 .announcements-widget__empty {

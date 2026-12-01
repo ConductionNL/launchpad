@@ -21,8 +21,30 @@
 					class="announcement-editor__form"
 					data-test="announcement-editor-form"
 					@submit.prevent="submit">
-					<NcTextField v-model="form.title" :label="t('launchpad', 'Title')" :required="true" data-test="editor-title" />
-					<NcTextArea v-model="form.body" :label="t('launchpad', 'Text')" data-test="editor-body" />
+					<!-- REQ-ANN-006 (board LpEditAnnouncement): the language the title and
+					     text edit; every other field is the same for every language. -->
+					<CnLanguageSwitch
+						v-model="activeLanguage"
+						:options="languageOptions"
+						:primary="form.language"
+						:help="languageHelp"
+						:manageable="true"
+						:addableLanguages="addableLanguages"
+						testIdPrefix="editor"
+						@add="addLanguage"
+						@makePrimary="makePrimary"
+						@remove="removingLanguage = $event" />
+					<CnTranslatableTextField
+						v-model="form.title"
+						as="text"
+						:label="t('launchpad', 'Title')"
+						:required="true"
+						data-test="editor-title" />
+					<CnTranslatableTextField
+						v-model="form.body"
+						as="textarea"
+						:label="t('launchpad', 'Text')"
+						data-test="editor-body" />
 					<NcSelect
 						v-model="form.targetGroups"
 						:options="groupOptions"
@@ -159,7 +181,7 @@
 				</NcButton>
 				<NcButton
 					variant="primary"
-					:disabled="busy || form.title.trim() === ''"
+					:disabled="busy || titleMissing"
 					data-test="editor-publish"
 					@click="submit">
 					{{ primaryLabel }}
@@ -170,16 +192,37 @@
 			v-if="askDiscard"
 			@discard="$emit('close')"
 			@keep="askDiscard = false" />
+		<CnConfirmDialog
+			v-if="removingLanguage"
+			:open="true"
+			:name="t('launchpad', 'Remove {language}?', { language: languageName(removingLanguage) })"
+			:message="t('launchpad', 'The title and text in {language} are removed from this announcement.', { language: languageName(removingLanguage) })"
+			:confirmLabel="t('launchpad', 'Remove')"
+			variant="error"
+			data-test="editor-remove-language-confirm"
+			@confirm="removeLanguage(removingLanguage)"
+			@close="removingLanguage = null" />
 	</CnDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { CnConfirmDialog, CnDialog, CnLanguageSwitch, CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import {
+	baseLanguage,
+	resolveWidgetText,
+	setWidgetText,
+	trimWidgetText,
+	WIDGET_TEXT_LANGUAGE,
+	widgetLanguageName,
+	widgetTextIn,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+import { getCanonicalLocale, getLanguage, n, t } from '@nextcloud/l10n'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import { computed } from 'vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
 import NoticeBanner from '../components/Announcements/NoticeBanner.vue'
 import DiscardChangesDialog from './DiscardChangesDialog.vue'
+import { LANGUAGE_CODES } from '../constants/languageCodes.js'
 import { announcementsApi } from '../services/announcementsApi.js'
 import { logger } from '../utils/logger.js'
 
@@ -213,6 +256,34 @@ export function toLocalInput(iso) {
 }
 
 /**
+ * The language a new announcement is written in: the author's Nextcloud
+ * language (REQ-ATL-003).
+ *
+ * @return {string} A base language code.
+ * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+ */
+export function authorLanguage() {
+	try {
+		return baseLanguage(getLanguage()) || 'en'
+	} catch {
+		return 'en'
+	}
+}
+
+/**
+ * The languages a stored announcement has, the primary first.
+ *
+ * @param {object} item The announcement as the manager API sends it.
+ * @return {string[]}
+ * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+ */
+export function storedLanguages(item) {
+	const primary = baseLanguage(item.language) || authorLanguage()
+	const listed = Array.isArray(item.languages) ? item.languages.map(baseLanguage).filter(Boolean) : []
+	return [primary, ...listed.filter((code) => code !== primary)]
+}
+
+/**
  * The form fields of a stored announcement, for Edit on the Announcements tab.
  *
  * @param {object} item The stored announcement.
@@ -222,6 +293,8 @@ export function toLocalInput(iso) {
 export function formFromAnnouncement(item) {
 	return {
 		kind: item.kind === 'notice' ? 'notice' : 'news',
+		// A plain text or a language map, edited per language (REQ-ATL-002).
+		language: baseLanguage(item.language) || authorLanguage(),
 		title: item.title ?? '',
 		body: item.body ?? '',
 		category: item.category ?? '',
@@ -376,7 +449,29 @@ export function groupChoices(groups, chosen) {
 export default {
 	name: 'AnnouncementDialog',
 
-	components: { AnnouncementCard, CnDialog, DiscardChangesDialog, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField, NoticeBanner },
+	components: {
+		AnnouncementCard,
+		CnConfirmDialog,
+		CnDialog,
+		CnLanguageSwitch,
+		CnTranslatableTextField,
+		DiscardChangesDialog,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcSelect,
+		NcTextField,
+		NoticeBanner,
+	},
+
+	/**
+	 * The language the title and text fields edit (REQ-ANN-006, REQ-TWT-004).
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/announcements/spec.md
+	 */
+	provide() {
+		return { [WIDGET_TEXT_LANGUAGE]: computed(() => this.languageState) }
+	},
 
 	props: {
 		/** A stored announcement to edit; null writes a new one. */
@@ -401,8 +496,12 @@ export default {
 			previewAs: '',
 			previewAsUser: '',
 			previewAsAnswer: null,
+			activeLanguage: stored ? formFromAnnouncement(stored).language : authorLanguage(),
+			languages: stored ? storedLanguages(stored) : [authorLanguage()],
+			removingLanguage: null,
 			form: stored ? formFromAnnouncement(stored) : {
 				kind: 'news',
+				language: authorLanguage(),
 				title: '',
 				body: '',
 				category: '',
@@ -486,8 +585,9 @@ export default {
 			const isNotice = this.form.kind === 'notice'
 			return {
 				kind: this.form.kind,
-				title: this.form.title.trim(),
+				title: trimWidgetText(this.form.title),
 				body: this.form.body,
+				language: this.form.language,
 				category: this.form.category.trim() || null,
 				targetGroups: this.form.targetGroups,
 				level: isNotice ? this.form.level : null,
@@ -540,7 +640,68 @@ export default {
 
 		/** @return {object} The draft as the card or banner renders it. */
 		previewItem() {
-			return { uuid: this.uuid || 'preview', ...this.payload }
+			const active = this.languageState.active
+			return {
+				uuid: this.uuid || 'preview',
+				...this.payload,
+				title: resolveWidgetText(this.payload.title, active, this.form.language),
+				body: resolveWidgetText(this.payload.body, active, this.form.language),
+			}
+		},
+
+		/**
+		 * The languages of the title and text, as `CnTranslatableTextField` reads them.
+		 *
+		 * @return {{active: string, primary: string, available: string[]}}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		languageState() {
+			const primary = this.form.language
+			const available = [primary, ...this.languages.filter((code) => code !== primary)]
+			return { active: available.includes(this.activeLanguage) ? this.activeLanguage : primary, primary, available }
+		},
+
+		/**
+		 * One switch button per language: the primary marked, the others with
+		 * how many of the two texts they have (board LpEditAnnouncement).
+		 *
+		 * @return {Array<{code: string, name: string, meta: string}>}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		languageOptions() {
+			const { primary, available } = this.languageState
+			return available.map((code) => {
+				if (code === primary) {
+					return { code, name: this.languageName(code), meta: t('launchpad', 'Primary language') }
+				}
+				const filled = [this.form.title, this.form.body].filter((value) => widgetTextIn(value, code, primary).trim() !== '').length
+				return { code, name: this.languageName(code), meta: t('launchpad', '{count} of {total}', { count: filled, total: 2 }) }
+			})
+		},
+
+		/**
+		 * @return {Array<{code: string, name: string}>} The languages Add language offers.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		addableLanguages() {
+			const used = new Set(this.languageState.available)
+			return LANGUAGE_CODES.filter((code) => !used.has(code)).map((code) => ({ code, name: this.languageName(code) }))
+		},
+
+		/**
+		 * @return {string} Which language a reader sees.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		languageHelp() {
+			return t('launchpad', 'Readers see the version in their own Nextcloud language, or the primary one when there is none.')
+		},
+
+		/**
+		 * @return {boolean} Whether the primary language's title is empty.
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		titleMissing() {
+			return widgetTextIn(this.form.title, this.form.language, this.form.language).trim() === ''
 		},
 	},
 
@@ -563,6 +724,69 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A language's name in the viewer's language.
+		 *
+		 * @param {string} code The language.
+		 * @return {string}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		languageName(code) {
+			return widgetLanguageName(code)
+		},
+
+		/**
+		 * Add a language and edit it.
+		 *
+		 * @param {string} code The language.
+		 * @return {void}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		addLanguage(code) {
+			if (!this.languages.includes(code)) {
+				this.languages = [...this.languages, code]
+			}
+			this.activeLanguage = code
+		},
+
+		/**
+		 * Make a language primary: plain texts become maps of the old
+		 * primary first, so no text changes language (REQ-ATL-003).
+		 *
+		 * @param {string} code The language.
+		 * @return {void}
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+		 */
+		makePrimary(code) {
+			const old = this.form.language
+			for (const field of ['title', 'body']) {
+				const value = this.form[field]
+				if (typeof value === 'string' && value !== '') {
+					this.form[field] = { [old]: value }
+				}
+			}
+			this.form.language = code
+			this.activeLanguage = code
+		},
+
+		/**
+		 * Remove a language and its title and text, after the confirmation.
+		 *
+		 * @param {string} code The language.
+		 * @return {void}
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		removeLanguage(code) {
+			const primary = this.form.language
+			if (code !== primary) {
+				this.form.title = setWidgetText(this.form.title, code, primary, '')
+				this.form.body = setWidgetText(this.form.body, code, primary, '')
+				this.languages = this.languages.filter((language) => language !== code)
+			}
+			this.activeLanguage = primary
+			this.removingLanguage = null
+		},
+
 		n,
 		t,
 
@@ -592,7 +816,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 		 */
 		async submit() {
-			if (this.busy || this.form.title.trim() === '') {
+			if (this.busy || this.titleMissing) {
 				return
 			}
 			const problem = endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())

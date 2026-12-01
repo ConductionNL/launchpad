@@ -12,7 +12,7 @@ in two waves, so the widgets' own data requests started at ~1.3 s.
 - `main.js` starts the first-screen renderer loads from the dashboard the page carries (`dashboardFirstLoad.active`)
   before the app renders (`preloadFirstLoadRenderers`). The dashboard view's own preload (REQ-WDG-047) stays; a renderer
   that is already loading is not fetched twice.
-- nextcloud-vue#2618 (released with the dependency raise in the same PR): the board look's overlay rules no longer
+- nextcloud-vue#2618 (reaches launchpad with the next dependency raise): the board look's overlay rules no longer
   make `<body>` a `:has()` subject, so DOM inserts during the first render no longer restyle the whole page.
 
 ## Measured

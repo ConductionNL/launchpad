@@ -888,22 +888,18 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 3,
+					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"title": "Dashboard",
 						"greeting": true,
 						"showDate": true,
-						"showWeek": false,
-						"greetingLine": true,
-						"fillHeight": true,
-						"fitRows": true
+						"ground": true
 					}
 				},
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -969,7 +965,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 4,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1037,7 +1033,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 8,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1062,7 +1058,7 @@
 				{
 					"widgetId": "news",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 8,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -1081,7 +1077,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 4,
-					"gridY": 9,
+					"gridY": 8,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -1101,7 +1097,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 8,
-					"gridY": 9,
+					"gridY": 8,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,

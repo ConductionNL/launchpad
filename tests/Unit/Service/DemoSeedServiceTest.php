@@ -272,6 +272,11 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['Mijn werk', 'Vragen van het KCC', 'Agenda', 'Nieuws van KVK', 'Mail', 'Recente bestanden'], actual: $titles);
 		$this->assertSame(expected: ['dossiq', 'pipelinq'], actual: array_slice(array: $registers, offset: 0, length: 2));
+
+		$header = $kcc['widgets'][0];
+		$this->assertSame(expected: 'header', actual: $header['widgetId']);
+		$this->assertSame(expected: ['greeting' => true, 'showDate' => true, 'ground' => true], actual: $header['content']);
+		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

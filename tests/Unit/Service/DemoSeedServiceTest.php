@@ -45,6 +45,7 @@ use OCA\LaunchPad\Service\DemoSeedFirstRun;
 use OCA\LaunchPad\Service\DemoSeedParts;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
 use OCA\LaunchPad\Service\DemoSeedPublishing;
+use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\DemoSeedVariants;
 use OCA\LaunchPad\Service\DemoShowcasesService;
@@ -192,6 +193,64 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 13, haystack: $this->catalogue);
 		$this->assertContains(needle: 'www.zuiddrecht.nl', haystack: json_decode(json: $this->appValues['iframe_allowed_hosts'], associative: true));
 	}//end testFirstRunCreatesTheBoardDashboards()
+
+	/**
+	 * A seed on existing accounts checks them, creates none and lays out its
+	 * group dashboards and the team lead's own start page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testASeedOnExistingAccountsCreatesNone(): void {
+		$this->accounts->method('usesExisting')->willReturn(true);
+		$this->accounts->expects($this->never())->method('ensureUsers');
+		$this->accounts->expects($this->never())->method('ensureGroups');
+
+		$report = $this->service->load(seedId: 'kvk-boards');
+
+		$this->assertSame(expected: [], actual: $report['createdUsers']);
+		$this->assertSame(expected: ['Vandaag', 'Mijn team', 'Dashboard'], actual: array_column(array: $report['dashboards'], column_key: 'name'));
+		$byName = $this->dashboardsByName();
+		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
+		$this->assertSame(expected: 'kvk-kcc', actual: $byName['Dashboard']->getGroupId());
+		$this->assertSame(expected: 'ruud.hofstede', actual: $byName['Mijn team']->getUserId());
+		$this->assertSame(
+			expected: (string)$byName['Mijn team']->getUuid(),
+			actual: $this->prefs['ruud.hofstede/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
+		);
+	}//end testASeedOnExistingAccountsCreatesNone()
+
+	/**
+	 * A seed on existing accounts writes nothing while one of them is missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testASeedOnExistingAccountsRefusesAMissingOne(): void {
+		$this->accounts->method('usesExisting')->willThrowException(new \RuntimeException(message: 'Missing: user:ruud.hofstede'));
+
+		try {
+			$this->service->load(seedId: 'kvk-boards');
+			$this->fail(message: 'A missing account must refuse the seed');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString(needle: 'user:ruud.hofstede', haystack: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->dashboards);
+	}//end testASeedOnExistingAccountsRefusesAMissingOne()
+
+	/**
+	 * Every seed file in data/demo-seed is a seed; a translation is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testSeedsAreTheFilesOfTheDataFolder(): void {
+		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'zuiddrecht-boards'], actual: DemoSeedFolder::seedIds());
+	}//end testSeedsAreTheFilesOfTheDataFolder()
 
 	/**
 	 * The first-run user has the organisation-wide dashboard set aside, not

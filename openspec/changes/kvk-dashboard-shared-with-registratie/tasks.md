@@ -1,0 +1,3 @@
+- [x] kvk-boards.json kcc: type user, owner esmee.vos, shares kvk-kcc add_only + sanne.verhoeven view_only
+- [x] DemoSeedServiceTest::testASeedOnExistingAccountsCreatesNone asserts owner and shares
+- [ ] kvk-demo: measure kvk-Dashboard at /apps/launchpad/demo-kcc as sanne.verhoeven

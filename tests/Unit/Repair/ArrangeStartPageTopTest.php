@@ -231,7 +231,11 @@ class ArrangeStartPageTopTest extends TestCase {
 	 * @return ArrangeStartPageTop
 	 */
 	private function step(array $page, string $slug): ArrangeStartPageTop {
-		$headers    = array_values(array_filter($page, static fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'header'));
+		// The mapper returns a new object per query: the header query's banner is a copy of the page's.
+		$headers    = array_map(
+			static fn (WidgetPlacement $p): WidgetPlacement => clone $p,
+			array_values(array_filter($page, static fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'header'))
+		);
 		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('header')->willReturn($headers);
 		$placements->method('findByDashboardId')->willReturn($page);

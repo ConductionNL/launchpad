@@ -12,7 +12,7 @@ four figures, then three rows of cards and a row of eight app tiles.
 ## What changes
 
 `data/demo-seed/frankendesk-boards.json`, dashboard `today` (board LpToday), now on 48 columns:
-- a `title` band (greeting, date, four figures from Dossiq and Pipelinq, a summary line)
+- the `title` band of #2943 (frankendesk-today-band) stays as it is, now over 48 columns
 - Vandaag eerst (`attention`, 18 of 48, as the board's 1.2fr), Agenda (`calendar`), Element (`links`, the
   rooms, to /element/), each with its header link
 - Mijn zaken (`assigned-cases`), Klantvragen (`object-list` on pipelinq tickets), Documenten (`recent-work`)

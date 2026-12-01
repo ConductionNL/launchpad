@@ -605,7 +605,9 @@
 							"--cn-widget-accent-width": "1px",
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
-							"--cn-widget-title-size": "16px"
+							"--cn-widget-title-size": "16px",
+							"--cn-widget-header-pad-top": "17px",
+							"--cn-widget-body-rule-width": "0"
 						}
 					}
 				}
@@ -1029,7 +1031,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
-						"agendaLayout": "list",
+						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
@@ -1049,7 +1051,8 @@
 							"--cn-widget-accent-width": "1px",
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
-							"--cn-widget-title-size": "18px"
+							"--cn-widget-title-size": "18px",
+							"--cn-widget-header-gap": "14px"
 						}
 					}
 				},

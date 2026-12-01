@@ -158,6 +158,13 @@
 		"Your cases in Dossiq.": "Uw zaken in Dossiq.",
 		"Customers": "Klanten",
 		"Customers and leads in Pipelinq.": "Klanten en leads in Pipelinq.",
+		"cases in my name": "zaken op mijn naam",
+		"deadlines this week": "termijnen deze week",
+		"You have {cases} in your name today and {deadlines} this week.": "Je hebt vandaag {cases} op je naam en {deadlines} die deze week aflopen.",
+		"{n} case": "{n} zaak",
+		"{n} cases": "{n} zaken",
+		"{n} deadline": "{n} termijn",
+		"{n} deadlines": "{n} termijnen",
 		"All cases": "Alle zaken",
 		"All messages": "Alle berichten",
 		"Can we move the intake to 11:00?": "Kunnen we de intake naar 11:00 verzetten?",
@@ -171,15 +178,6 @@
 		"Question": "Vraag",
 		"Team workplaces": "Team werkplekken",
 		"The travel policy news goes out on Monday": "Het nieuws over het reisbeleid gaat maandag uit",
-		"You have {cases} in your name and {deadlines} due this week.": "Je hebt {cases} op je naam en {deadlines} die deze week aflopen.",
-		"Your workplace": "Je werkplek",
-		"cases in my name": "zaken op mijn naam",
-		"customer questions": "klantvragen",
-		"deadlines this week": "termijnen deze week",
-		"overdue": "over tijd",
-		"{n} case": "{n} zaak",
-		"{n} cases": "{n} zaken",
-		"{n} deadline": "{n} termijn",
-		"{n} deadlines": "{n} termijnen"
+		"Your workplace": "Je werkplek"
 	}
 }

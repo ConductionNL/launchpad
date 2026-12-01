@@ -790,6 +790,12 @@ export default {
 	padding-inline: 0;
 }
 
+/* The links widget keeps a 12px inset of its own inside the card; on the
+   ground its cards start at the widget's edge, under the title. */
+.launchpad-widget--ground :deep(.cn-links-widget) {
+	padding: 0;
+}
+
 /* The drag grip sits at the top left of a widget in edit mode; the card's
    title moves right to make room for it (LpEdit). On a tile both the
    grip and the menu are small white squares. */

@@ -53,7 +53,9 @@
 		"header": [
 			"title",
 			"subtitle",
-			"cta.label"
+			"cta.label",
+			"figures[].label",
+			"figures[].caption"
 		],
 		"iframe": [
 			"title"

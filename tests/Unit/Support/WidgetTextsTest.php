@@ -97,6 +97,6 @@ class WidgetTextsTest extends TestCase {
 		sort($types);
 
 		$this->assertSame($types, $declared);
-		$this->assertSame(['title', 'subtitle', 'cta.label'], (new WidgetTexts())->paths(type: 'header'));
+		$this->assertSame(['title', 'subtitle', 'cta.label', 'figures[].label', 'figures[].caption'], (new WidgetTexts())->paths(type: 'header'));
 	}//end testEveryTypeIsDeclared()
 }//end class

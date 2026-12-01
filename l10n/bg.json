@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Премахването след потвърждение изтрива и текстовете на джаджите на {language}.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Нов език започва празен: читателите на този език виждат основния език, докато не попълниш текстовете.",
         "Remove {language}?": "Да се премахне ли {language}?",
+        "The title and text in {language} are removed from this announcement.": "Заглавието и текстът на {language} се премахват от това съобщение.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Името, описанието и всички текстове на джаджите на {language} в това табло се премахват. След това читателите на {language} виждат основния език.",
         "All {total} widget texts filled": "Попълнени са всички {total} текста на джаджите",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} от {total} текста на джаджите, {missing} се връщат към {primary}",

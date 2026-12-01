@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Poisto poistaa vahvistuksen jälkeen myös pienoisohjelmien tekstit kielellä {language}.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Uusi kieli alkaa tyhjänä: sen kielen lukijat näkevät pääkielen, kunnes täytät tekstit.",
         "Remove {language}?": "Poistetaanko {language}?",
+        "The title and text in {language} are removed from this announcement.": "Otsikko ja teksti kielellä {language} poistetaan tästä tiedotteesta.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Tämän kojelaudan nimi, kuvaus ja kaikki pienoisohjelmien tekstit kielellä {language} poistetaan. Kielen {language} lukijat näkevät sen jälkeen pääkielen.",
         "All {total} widget texts filled": "Kaikki {total} pienoisohjelmien tekstiä täytetty",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled}/{total} pienoisohjelmien tekstiä, {missing} käyttää kieltä {primary}",

@@ -111,49 +111,11 @@
 <script>
 import { CnConfirmDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { getLanguage, t } from '@nextcloud/l10n'
+import { LANGUAGE_CODES } from '../../../constants/languageCodes.js'
 import { REQUIRED_TEXT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 
-/** The languages LaunchPad ships, offered for new versions. */
-export const LANGUAGE_CODES = [
-	'en',
-	'nl',
-	'de',
-	'fr',
-	'es',
-	'it',
-	'bg',
-	'hr',
-	'cs',
-	'da',
-	'et',
-	'fi',
-	'el',
-	'hu',
-	'ga',
-	'lv',
-	'lt',
-	'mt',
-	'pl',
-	'pt',
-	'ro',
-	'sk',
-	'sl',
-	'sv',
-	'sq',
-	'is',
-	'nb',
-	'sr',
-	'bs',
-	'mk',
-	'uk',
-	'be',
-	'ru',
-	'tr',
-	'ca',
-	'lb',
-	'rm',
-]
+export { LANGUAGE_CODES }
 
 /**
  * LanguagesTab: the dashboard's languages in the settings dialog, as board

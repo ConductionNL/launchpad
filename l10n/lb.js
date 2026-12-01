@@ -2051,6 +2051,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Beim Ewechhuelen ginn no enger Bestätegung och d'Widget-Texter op {language} geläscht.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Eng nei Sprooch fänkt eidel un: Lieser an där Sprooch gesinn d'Haaptsprooch, bis du d'Texter ausfëlls.",
     "Remove {language}?" : "{language} ewechhuelen?",
+    "The title and text in {language} are removed from this announcement." : "Den Titel an den Text op {language} ginn aus dëser Ukënnegung geläscht.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Den Numm, d'Beschreiwung an all Widget-Texter op {language} vun dësem Dashboard ginn ewechgeholl. Lieser op {language} gesinn duerno d'Haaptsprooch.",
     "All {total} widget texts filled" : "All {total} Widget-Texter ausgefëllt",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} vun {total} Widget-Texter, {missing} falen op {primary} zréck",

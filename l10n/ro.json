@@ -2065,6 +2065,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Eliminarea șterge și textele widgeturilor în {language}, după o confirmare.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "O limbă nouă începe goală: cititorii în acea limbă văd limba principală până când completezi textele.",
         "Remove {language}?": "Elimini {language}?",
+        "The title and text in {language} are removed from this announcement.": "Titlul și textul în {language} sunt eliminate din acest anunț.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Numele, descrierea și toate textele widgeturilor în {language} ale acestui tablou de bord sunt eliminate. Cititorii în {language} văd apoi limba principală.",
         "All {total} widget texts filled": "Toate cele {total} texte ale widgeturilor sunt completate",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} din {total} texte ale widgeturilor, {missing} revin la {primary}",

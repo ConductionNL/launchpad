@@ -276,9 +276,9 @@
 					"showTitle": 1,
 					"customTitle": "Vandaag eerst",
 					"content": {
-						"title": "Vandaag eerst",
-						"layout": "columns",
-						"columns": 1,
+						"layout": "list",
+						"itemCards": true,
+						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false
@@ -380,7 +380,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
-						"agendaLayout": "list",
+						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
@@ -583,6 +583,7 @@
 					"showTitle": 1,
 					"customTitle": "Team registratie Utrecht",
 					"content": {
+						"showActions": false,
 						"layout": "list",
 						"filters": [
 							{

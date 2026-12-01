@@ -332,4 +332,50 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 		const titles = wrapper.findAll('.attention-widget__title').map((n) => n.text())
 		expect(titles).toEqual(['Urgent: dossiq record 1', 'Urgent: dossiq record 2', 'Soon: decidiq record 1'])
 	})
+
+	describe('layout list (attention-list-layout)', () => {
+		const feed = (items) => ({ items, failedApps: [], sourceCount: 1 })
+		const withRecord = (deadline, overrides = {}) => item('dossiq', 'Dossiq', 'warning', 1, { record: { id: 'r', deadline }, ...overrides })
+
+		async function mountList(items, content = {}) {
+			loadAttentionFeed.mockResolvedValue(feed(items))
+			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'list', whenField: 'deadline', ...content } } })
+			await wrapper.setData({ now: '2026-12-01T08:00:00', locale: 'nl-NL' })
+			await flushPromises()
+			return wrapper
+		}
+
+		it('draws each item as one link row with a when column and no app chip or button', async () => {
+			const wrapper = await mountList([withRecord('2026-12-01T11:00:00')])
+			const row = wrapper.find('.attention-widget__row')
+			expect(row.attributes('href')).toBe('/index.php/apps/dossiq/list?assignee=@me')
+			expect(row.find('[data-testid="attention-when"]').text()).toBe('11:00')
+			expect(wrapper.find('.attention-widget__app').exists()).toBe(false)
+			expect(wrapper.find('.attention-widget__action').exists()).toBe(false)
+			expect(wrapper.find('.attention-widget').classes()).toContain('attention-widget--list')
+		})
+
+		it('says today for a date without a time today, and day and month for another day', async () => {
+			const wrapper = await mountList([
+				withRecord('2026-12-01', { key: 'a', id: 'a' }),
+				withRecord('2026-12-03', { key: 'b', id: 'b' }),
+			])
+			const whens = wrapper.findAll('[data-testid="attention-when"]').map((w) => w.text())
+			expect(whens[0]).toBe('today')
+			expect(whens[1]).toMatch(/^3 dec/)
+		})
+
+		it('leaves the when column empty without a record or a field', async () => {
+			const wrapper = await mountList([item('dossiq', 'Dossiq', 'error', 3)])
+			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe('')
+			const noField = await mountList([withRecord('2026-12-01T11:00:00')], { whenField: '' })
+			expect(noField.find('[data-testid="attention-when"]').text()).toBe('')
+		})
+
+		it('keeps the old rows without the option', async () => {
+			const wrapper = await mountWith(feed([withRecord('2026-12-01T11:00:00')]))
+			expect(wrapper.find('.attention-widget__row').exists()).toBe(false)
+			expect(wrapper.find('.attention-widget__action').exists()).toBe(true)
+		})
+	})
 })

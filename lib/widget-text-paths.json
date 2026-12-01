@@ -76,6 +76,7 @@
 			"sections[].title",
 			"sections[].links[].label",
 			"sections[].links[].description",
+			"sections[].links[].badge",
 			"headerLink.label"
 		],
 		"livetile": [

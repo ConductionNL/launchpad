@@ -61,8 +61,10 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { withoutTitle } from './support/adminTemplates.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
+import { TITLE_ROWS } from './support/ownDashboard.ts'
 import {
 	adminContext,
 	allowPersonalDashboards,
@@ -443,11 +445,12 @@ test.describe('REQ-WDG-003 add a widget to a dashboard', () => {
 	// @e2e widgets::add-a-widget-to-a-dashboard
 	test('POST creates a placement at the given cell with the documented defaults', async () => {
 		const dash = await emptyDashboard(alice!.api, `${STAMP} add`)
+		// The first free cell: the title widget (REQ-TTL-002) holds the rows above it.
 		const res = await alice!.api.post(`${API}/dashboard/${dash.id}/widgets`, {
 			data: {
 				widgetId: ALLOWED_WIDGET,
 				gridX: 0,
-				gridY: 0,
+				gridY: TITLE_ROWS,
 				gridWidth: 4,
 				gridHeight: 4,
 			},
@@ -458,7 +461,7 @@ test.describe('REQ-WDG-003 add a widget to a dashboard', () => {
 			dashboardId: dash.id,
 			widgetId: ALLOWED_WIDGET,
 			gridX: 0,
-			gridY: 0,
+			gridY: TITLE_ROWS,
 			gridWidth: 4,
 			gridHeight: 4,
 			customTitle: null,
@@ -483,7 +486,7 @@ test.describe('REQ-WDG-003 add a widget to a dashboard', () => {
 		expect(stored).toMatchObject({
 			widgetId: ALLOWED_WIDGET,
 			gridX: 0,
-			gridY: 0,
+			gridY: TITLE_ROWS,
 			gridWidth: 4,
 			gridHeight: 4,
 			customTitle: null,
@@ -917,7 +920,7 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('add_only')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1)
+			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
 			expect(
 				compulsory,
 				'the template copy has no compulsory widget',
@@ -960,7 +963,7 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('add_only')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1)
+			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
 			expect(compulsory).toBeDefined()
 
 			const refused = await copy.api.delete(`${API}/widgets/${compulsory!.id}`)
@@ -991,7 +994,7 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 		const copy = await memberWithCopy(browser)
 		try {
 			expect(copy.permissionLevel).toBe('full')
-			const compulsory = copy.placements.find((p) => p.isCompulsory === 1)
+			const compulsory = copy.placements.find((p) => p.isCompulsory === 1 && p.widgetId !== 'title')
 			expect(
 				compulsory,
 				'the template copy has no compulsory widget',
@@ -1040,7 +1043,8 @@ test.describe('REQ-WDG-007 sort order', () => {
 		expect((await placementOf(alice!.api, dash.id, created.id))?.sortOrder).toBe(
 			0,
 		)
-		expect(await placementsOf(alice!.api, dash.id)).toHaveLength(4)
+		// The four this test made; the title widget (REQ-TTL-002) is the dashboard's own.
+		expect(withoutTitle(await placementsOf(alice!.api, dash.id))).toHaveLength(4)
 		await alice!.api.delete(`${API}/dashboard/${dash.id}`)
 	})
 })
@@ -1083,7 +1087,7 @@ test.describe('REQ-WDG-008 batch update placements', () => {
 		})
 		expect(res.status(), await res.text()).toBe(200)
 
-		const stored = await placementsOf(alice!.api, dash.id)
+		const stored = withoutTitle(await placementsOf(alice!.api, dash.id))
 		expect(stored).toHaveLength(4)
 		for (const want of target) {
 			expect(stored.find((p) => p.id === want.id)).toMatchObject(want)
@@ -1138,7 +1142,7 @@ test.describe('REQ-WDG-008 batch update placements', () => {
 		})
 		expect(res.status(), await res.text()).toBe(200)
 
-		const stored = await placementsOf(alice!.api, dash.id)
+		const stored = withoutTitle(await placementsOf(alice!.api, dash.id))
 		expect(stored).toHaveLength(5)
 		for (const want of target) {
 			expect(stored.find((p) => p.id === want.id)).toMatchObject(want)

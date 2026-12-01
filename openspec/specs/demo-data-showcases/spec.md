@@ -687,3 +687,13 @@ The seed `kvk-boards` SHALL open the registratie start page (board kvk/LpStart) 
 - **GIVEN** the same install loaded without `--lang`
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
+
+### Requirement: REQ-DEMO-025 The kvk workload chart names people, not accounts
+
+The workload chart of the kvk demo seed MUST group the cases by `assignee` with `groupBy.users: true`, so each bar
+reads the colleague's display name, and MUST count assigned cases only, so unassigned cases add no "—" bar.
+
+#### Scenario: Ruud reads the workload
+- **GIVEN** the kvk demo seed is installed
+- **WHEN** Ruud Hofstede opens the team lead's start page
+- **THEN** the bars read "Yusuf Demir", "Sanne Verhoeven" and "Iris Brouwer", not "yusuf.demir" or "iris.brouwer"

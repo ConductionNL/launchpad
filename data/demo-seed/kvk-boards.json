@@ -366,6 +366,11 @@
 						},
 						"hideHeader": true,
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{
@@ -393,6 +398,11 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "13px"
 						}
 					}
 				},
@@ -542,7 +552,8 @@
 									},
 									{
 										"label": "UBO-opgave 2.3",
-										"description": "nieuw · geldt vanaf 1 december, overdracht aan de Minister van Financiën",
+										"description": "geldt vanaf 1 december · overdracht aan de Minister van Financiën",
+										"badge": "nieuw",
 										"url": "/index.php/apps/files/",
 										"icon": "FileDocumentOutline"
 									},
@@ -562,7 +573,7 @@
 							}
 						],
 						"columns": 1,
-						"linkLayout": "card-row",
+						"linkLayout": "text-card",
 						"iconSize": "small",
 						"showSectionTitles": false,
 						"openInNewTab": false,
@@ -598,7 +609,12 @@
 							"status": true
 						},
 						"presenceSummary": true,
-						"showSearch": false
+						"showSearch": false,
+						"headerLink": {
+							"label": "Weekstart om 09:30 in kamer 3.08",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -606,7 +622,7 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "16px",
-							"--cn-widget-header-pad-top": "17px",
+							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0"
 						}
 					}
@@ -633,10 +649,11 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 3,
+					"gridHeight": 4,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
+						"figuresWrap": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -707,7 +724,7 @@
 								"valueColor": "var(--color-primary-element)"
 							},
 							{
-								"caption": "dagen doorlooptijd",
+								"caption": "werkdagen doorlooptijd",
 								"format": {
 									"style": "decimal",
 									"decimals": 1
@@ -771,7 +788,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -814,7 +831,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 6,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -855,7 +872,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 9,
 					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -874,6 +891,7 @@
 							"dir": "asc"
 						},
 						"limit": 6,
+						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
@@ -984,7 +1002,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1022,7 +1040,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1059,7 +1077,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1069,6 +1087,7 @@
 						"limit": 2,
 						"showActions": false,
 						"display": "cards",
+						"cardMedia": false,
 						"columns": 1,
 						"headerLink": {
 							"label": "Alle berichten",

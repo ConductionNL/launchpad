@@ -1,0 +1,2 @@
+- [x] WidgetWrapper showHideForMe excludes isCompulsoryType
+- [x] vitest WidgetWrapper.compulsory.spec.js

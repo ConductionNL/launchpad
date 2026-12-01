@@ -75,7 +75,8 @@ The title placement SHALL be compulsory for everyone, owner and administrator in
 personal layer SHALL NOT hide it, conditional visibility rules SHALL skip it, and `PlacementUpdater` SHALL ignore
 `isVisible`, `isCompulsory` and `widgetId` on it while accepting position, size and `content`. In edit mode its
 action menu SHALL offer Instellen only, with the note that moving and resizing is possible and removing and
-duplicating is not, and the widget SHALL carry the `Vast` pill (permissions REQ-PERM-004).
+duplicating is not, and the widget SHALL carry the `Vast` pill (permissions REQ-PERM-004). The reader cog with "Hide for
+me" SHALL NOT render on the title widget, also when its placement is not flagged compulsory.
 
 #### Scenario: The owner cannot remove the title
 
@@ -95,6 +96,12 @@ duplicating is not, and the widget SHALL carry the `Vast` pill (permissions REQ-
 - **GIVEN** a member on a group dashboard
 - **WHEN** she opens the hide action on the title widget
 - **THEN** there is none, and `PUT` on her personal layer naming the title placement leaves it visible
+
+#### Scenario: A seeded title on a shared dashboard
+
+- **GIVEN** a member views a group dashboard whose title placement has isCompulsory 0
+- **WHEN** the page renders
+- **THEN** the title widget shows no "Widget options" cog
 
 ### Requirement: The title widget moves and resizes like any widget (REQ-TTL-004)
 

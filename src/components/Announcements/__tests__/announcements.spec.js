@@ -271,6 +271,20 @@ describe('AnnouncementsWidget cards display', () => {
 		await flushPromises()
 		expect(wrapper.findComponent(AnnouncementModal).props('announcement').uuid).toBe('b')
 	})
+
+	it('cards keep their picture band by default and drop it with content.cardMedia false', async () => {
+		const withMedia = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
+		await flushPromises()
+		expect(withMedia.find('.announcements-widget__card-media').exists()).toBe(true)
+		expect(withMedia.find('[data-test="announcement-card-meta"]').exists()).toBe(false)
+
+		const plain = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMedia: false } })
+		await flushPromises()
+		const card = plain.findAll('[data-test="announcement-tile"]')[0]
+		expect(card.find('.announcements-widget__card-media').exists()).toBe(false)
+		expect(card.find('.announcements-widget__card-body .announcements-widget__card-chip--inline').text()).toBe('Facilitair')
+		expect(card.find('[data-test="announcement-card-meta"]').exists()).toBe(true)
+	})
 })
 
 describe('NoticeBanner', () => {

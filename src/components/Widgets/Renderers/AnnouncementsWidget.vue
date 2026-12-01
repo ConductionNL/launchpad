@@ -189,7 +189,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `limit` and `display` (`full` or `compact`). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit` and `display` (`full`, `compact` or `cards`). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -272,7 +272,20 @@ export default {
 				.filter((item) => item.kind !== 'notice')
 				.filter((item) => !this.readState.closed.includes(item.uuid))
 				.filter((item) => this.category === '' || item.category === this.category)
+				.filter((item) => !this.excludedCategories.includes(item.category))
 				.slice(0, limit)
+		},
+
+		/**
+		 * Categories this placement never shows (`content.excludeCategories`,
+		 * default none), applied before the limit.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/changes/announcements-exclude-categories/specs/announcements/spec.md
+		 */
+		excludedCategories() {
+			const list = this.content?.excludeCategories
+			return Array.isArray(list) ? list.filter((name) => typeof name === 'string' && name !== '') : []
 		},
 
 		/**

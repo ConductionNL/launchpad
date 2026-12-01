@@ -153,6 +153,8 @@ test.describe('REQ-ADM-037 Controls keeps its blocks as cards', () => {
 		const box = page.locator('[data-test="legacy-widget-bridge-toggle"]')
 		const bridge = box.getByRole('switch')
 		const label = box.locator('.checkbox-radio-switch__content')
+		// The switch is disabled until the stored setting has loaded; a click before that is lost.
+		await expect(bridge).toBeEnabled({ timeout: 30_000 })
 		const was = await bridge.isChecked()
 		await label.click()
 		await expect(bridge).toBeChecked({ checked: !was })

@@ -531,11 +531,11 @@ class DemoSeedServiceTest extends TestCase {
 		$report = $this->service->load(seedId: 'frankendesk-boards');
 
 		$this->assertSame(
-			expected: ['Today', 'My workplace', 'Intranet', 'Digital policy unit', 'Management view'],
+			expected: ['Today', 'My team', 'My workplace', 'Intranet', 'Digital policy unit', 'Management view'],
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
 		$created = array_column(array: $report['dashboards'], column_key: 'created');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: true), actual: $created);
+		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: true), actual: $created);
 		$this->assertSame(expected: '', actual: $report['language']);
 
 		$byName = $this->dashboardsByName();
@@ -558,7 +558,7 @@ class DemoSeedServiceTest extends TestCase {
 		$first  = $this->snapshot();
 		$second = $this->service->load(seedId: 'frankendesk-boards');
 		$created = array_column(array: $second['dashboards'], column_key: 'created');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: $created);
+		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: false), actual: $created);
 		$this->assertSame(expected: $first, actual: $this->snapshot());
 		$this->assertSame(expected: ['created' => 0, 'updated' => 14], actual: $second['catalogue']);
 	}//end testTheFrankendeskSeedLoadsAndIsIdempotent()
@@ -577,10 +577,10 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'nl', actual: $report['language']);
 		$this->assertSame(
-			expected: ['Vandaag', 'Mijn werkplek', 'Intranet', 'Afdeling Digitaal beleid', 'Managementinformatie'],
+			expected: ['Vandaag', 'Mijn team', 'Mijn werkplek', 'Intranet', 'Afdeling Digitaal beleid', 'Managementinformatie'],
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
-		$this->assertCount(expectedCount: 5, haystack: $this->dashboards);
+		$this->assertCount(expectedCount: 6, haystack: $this->dashboards);
 		$contents = array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements);
 		$joined   = implode(separator: "\n", array: $contents);
 		$this->assertStringContainsString(needle: 'teamleider*', haystack: $joined);

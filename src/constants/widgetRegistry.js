@@ -253,6 +253,21 @@ if (cnGetWidgetTypeEntry('tile')) {
 	})
 }
 
+// The chart: LaunchPad's ChartHost reads texts beside the communal `props`
+// (a bar list's footnote and total line, the card's header link, an endpoint's
+// refusal and series name; team lead start, REQ-TLS-001). They are reader
+// texts, so they are translatable like the communal ones and resolve in the
+// reader's language (REQ-WTL-008); lib/widget-text-paths.json lists the same.
+export const CHART_HOST_TEXT_PATHS = ['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name']
+if (cnGetWidgetTypeEntry('chart')) {
+	const base = cnGetWidgetTypeEntry('chart')
+	const declared = Array.isArray(base.translatable) ? base.translatable : []
+	registerDashboardWidget('chart', {
+		...base,
+		translatable: [...declared, ...CHART_HOST_TEXT_PATHS.filter((path) => !declared.includes(path))],
+	})
+}
+
 // The shared bundle (beta.155) exports CnNcWidgetWidget but its self-
 // registration side-effect is absent from the published dist, so
 // `getWidgetTypeEntry('nc-widget')` resolves to null. That drops every existing

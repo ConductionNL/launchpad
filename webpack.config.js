@@ -124,10 +124,13 @@ for (const rule of webpackConfig.module.rules) {
 // launchpad's own toasts load `@nextcloud/dialogs` on first use
 // (src/utils/lazyToasts.js): the package and its translations of every language
 // stay out of the entry bundle. The shim itself, and the one file that uses the
-// file picker, import the package as it is.
+// file picker, import the package as it is. The issuer is launchpad's own
+// `src` folder by absolute path: a pattern on any `/src/` segment also matched
+// every dependency of a checkout under /usr/src/ (the Nextcloud image), and
+// handed @nextcloud/vue the toast shim instead of the package.
 webpackConfig.module.rules.push({
 	issuer: {
-		and: [/[\\/]src[\\/]/],
+		and: [path.resolve(__dirname, 'src') + path.sep],
 		not: [/[\\/]src[\\/]utils[\\/]lazyToasts\.js$/, /[\\/]ImageWidgetForm\.vue/],
 	},
 	resolve: {

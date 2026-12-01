@@ -1,0 +1,5 @@
+- [x] `widgetSource` check + `loadAttentionFeed({ sources })`
+- [x] AttentionWidget passes `content.sources`
+- [x] vitest: shape, refusals, counting after the apps, no change without sources
+- [x] kvk-boards registratie "Vandaag eerst" declares Dossiq "Termijn deze week"
+- [ ] compdiff kvk-LpStart: Vandaag eerst shows rows for sanne.verhoeven

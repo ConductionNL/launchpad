@@ -26,6 +26,7 @@ import {
 	needsAttention,
 	rank,
 	resolveToken,
+	widgetSource,
 } from '../attentionFeed.js'
 
 // Monday 5 October 2026, 14:30 local time.
@@ -449,5 +450,79 @@ describe('countPath with records', () => {
 		const source = { source: { register: 'dossiq', schema: 'case', filter: {} } }
 		expect(countPath(source, { perSource: 3 })).toContain('_limit=3')
 		expect(countPath(source, {})).toContain('_limit=1')
+	})
+})
+
+describe('widget sources (content.sources)', () => {
+	const dueThisWeek = {
+		appId: 'dossiq',
+		appName: 'Dossiq',
+		id: 'cases-due-this-week',
+		title: 'Termijn deze week',
+		reason: '{value} zaken met een termijn deze week.',
+		severity: 'warning',
+		source: {
+			register: 'dossiq',
+			schema: 'case',
+			filter: { assignee: '@me', 'deadline[gte]': '@today+1d', 'deadline[lt]': '@today+8d' },
+		},
+		action: { label: 'Zaak openen', path: '/cases' },
+	}
+
+	it('gives a widget source the shape of a declared item, defaults filled in', () => {
+		expect(widgetSource(dueThisWeek)).toEqual({
+			appId: 'dossiq',
+			appName: 'Dossiq',
+			id: 'cases-due-this-week',
+			title: 'Termijn deze week',
+			reason: '{value} zaken met een termijn deze week.',
+			severity: 'warning',
+			source: dueThisWeek.source,
+			op: 'gt',
+			value: 0,
+			action: { label: 'Zaak openen', path: '/apps/dossiq/cases' },
+		})
+		expect(widgetSource({ ...dueThisWeek, appName: undefined }).appName).toBe('dossiq')
+	})
+
+	it('refuses a widget source that breaks a declaration rule', () => {
+		expect(() => widgetSource({ ...dueThisWeek, appId: '../x' })).toThrow('appId')
+		expect(() => widgetSource({ ...dueThisWeek, severity: 'loud' })).toThrow('severity')
+		expect(() => widgetSource({ ...dueThisWeek, op: 'like' })).toThrow('op')
+		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '//evil.example' } })).toThrow('action.path')
+		expect(() => widgetSource({ ...dueThisWeek, action: { label: 'x', path: '/a/../b' } })).toThrow('action.path')
+		expect(() => widgetSource({ ...dueThisWeek, source: { ...dueThisWeek.source, filter: { deadline: { lt: 1 } } } })).toThrow('filter')
+		expect(() => widgetSource({ ...dueThisWeek, title: ' ' })).toThrow('title')
+		expect(() => widgetSource(null)).toThrow('appId')
+	})
+
+	it('counts the widget sources after those of the apps, and names an invalid one as failed', async () => {
+		answerCounts({
+			__sources: { userId: 'pieter', sources: [pipelinq], invalid: [] },
+			dossiq: { total: 2, results: [{ id: 'a1', title: 'Bestuurswissel' }, { id: 'b2', title: 'Inschrijving' }] },
+			pipelinq: { total: 5 },
+		})
+
+		const feed = await loadAttentionFeed({
+			now: ctx.now,
+			perSource: 4,
+			sources: [dueThisWeek, { ...dueThisWeek, appId: 'learniq', appName: 'Learniq', severity: 'loud' }],
+		})
+
+		expect(feed.items.map((item) => item.key)).toEqual(['pipelinq/' + pipelinq.id, 'dossiq/cases-due-this-week'])
+		expect(feed.items[1].href).toBe('/index.php/apps/dossiq/cases?assignee=@me&deadline[gte]=@today%2B1d&deadline[lt]=@today%2B8d')
+		expect(feed.items[1].objects).toHaveLength(2)
+		expect(feed.failedApps).toEqual(['Learniq'])
+		expect(feed.sourceCount).toBe(3)
+		const call = get.mock.calls.map(([url]) => url).find((url) => url.includes('/objects/dossiq/'))
+		expect(call).toContain('assignee=pieter')
+		expect(call).toContain('deadline[gte]=2026-10-06')
+		expect(call).toContain('_limit=4')
+	})
+
+	it('changes nothing without widget sources', async () => {
+		answerCounts({ __sources: { userId: 'pieter', sources: [], invalid: [] } })
+
+		expect(await loadAttentionFeed({ now: ctx.now, sources: undefined })).toEqual({ items: [], failedApps: [], sourceCount: 0 })
 	})
 })

@@ -969,7 +969,8 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"hideWhenUnavailable": true
+						"hideWhenUnavailable": true,
+						"titleIcon": "Briefcase"
 					}
 				},
 				{
@@ -1038,7 +1039,8 @@
 							"href": "/index.php/apps/pipelinq/",
 							"placement": "header"
 						},
-						"hideWhenUnavailable": true
+						"hideWhenUnavailable": true,
+						"titleIcon": "MessageTextOutline"
 					}
 				},
 				{
@@ -1064,7 +1066,8 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"titleIcon": "Calendar"
 					}
 				},
 				{
@@ -1088,7 +1091,8 @@
 							"label": "Intranet",
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
-						}
+						},
+						"titleIcon": "Bullhorn"
 					}
 				},
 				{
@@ -1109,7 +1113,8 @@
 							"label": "Postbus",
 							"href": "/index.php/apps/mail/",
 							"placement": "header"
-						}
+						},
+						"titleIcon": "Email"
 					}
 				},
 				{
@@ -1130,7 +1135,8 @@
 							"label": "Bestanden",
 							"href": "/index.php/apps/files/",
 							"placement": "header"
-						}
+						},
+						"titleIcon": "FolderOutline"
 					}
 				}
 			]

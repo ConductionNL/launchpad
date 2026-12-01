@@ -197,6 +197,25 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 	})
 })
 
+describe('WidgetWrapper — the placement\'s title icon', () => {
+	it('hands content.titleIcon to the card, left of the title', () => {
+		const wrapper = mountWrapper({
+			id: 8,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: { titleIcon: 'Calendar' },
+		})
+		expect(wrapper.vm.titleIcon).toBe('Calendar')
+	})
+
+	it('hands none without a titleIcon or with an empty one', () => {
+		for (const content of [{}, { titleIcon: '' }, { titleIcon: '  ' }, { titleIcon: 7 }]) {
+			const wrapper = mountWrapper({ id: 9, widgetId: 'calendar', showTitle: true, content })
+			expect(wrapper.vm.titleIcon).toBeNull()
+		}
+	})
+})
+
 describe('WidgetWrapper — footer buttons and the Nextcloud widget header', () => {
 	it('leaves out a footer button that leads where the header link does', () => {
 		const wrapper = shallowMount(WidgetWrapper, {

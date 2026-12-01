@@ -23,9 +23,6 @@
 		"New travel policy from 1 January": "Nieuw reisbeleid vanaf 1 januari",
 		"From 1 January you book every work trip through the travel desk in OpenProject. Communications.": "Vanaf 1 januari boekt u elke dienstreis via de reisbalie in OpenProject. Communicatie.",
 		"Policy": "Beleid",
-		"Wiki maintenance on Saturday, 08:00 to 12:00": "Wiki in onderhoud zaterdag van 08:00 tot 12:00",
-		"You can read wiki pages then, but not edit them.": "U kunt wikipagina's dan lezen, maar niet bewerken.",
-		"Maintenance": "Onderhoud",
 		"Staff assembly on Friday at 14:00 in the atrium": "Personeelsbijeenkomst vrijdag om 14:00 in het atrium",
 		"Meeting notes now live in Docs": "Vergaderverslagen staan nu in Docs",
 		"The language café is back on Thursdays": "Het taalcafé is er weer op donderdag",
@@ -178,6 +175,11 @@
 		"Question": "Vraag",
 		"Team workplaces": "Team werkplekken",
 		"The travel policy news goes out on Monday": "Het nieuws over het reisbeleid gaat maandag uit",
-		"Your workplace": "Je werkplek"
+		"Your workplace": "Je werkplek",
+		"#workplace-admin": "#workplace-admin",
+		"#tenant-freiburg": "#tenant-freiburg",
+		"Jonas Weber": "Jonas Weber",
+		"#communications": "#communications",
+		"Pipelinq": "Pipelinq"
 	}
 }

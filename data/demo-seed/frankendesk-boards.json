@@ -255,17 +255,6 @@
 			]
 		},
 		{
-			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000002",
-			"kind": "notice",
-			"title": "Wiki maintenance on Saturday, 08:00 to 12:00",
-			"body": "You can read wiki pages then, but not edit them.",
-			"category": "Maintenance",
-			"level": "warning",
-			"dismissible": 1,
-			"author": "operator",
-			"targetGroups": []
-		},
-		{
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000003",
 			"kind": "news",
 			"title": "Staff assembly on Friday at 14:00 in the atrium",

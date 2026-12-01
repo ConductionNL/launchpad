@@ -541,7 +541,7 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: '2', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
 		$this->assertArrayNotHasKey(key: 'newcomer/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
 		$this->assertCount(expectedCount: 14, haystack: $this->catalogue);
-		$this->assertCount(expectedCount: 5, haystack: $this->announcementRows);
+		$this->assertCount(expectedCount: 4, haystack: $this->announcementRows);
 
 		$first  = $this->snapshot();
 		$second = $this->service->load(seedId: 'frankendesk-boards');
@@ -660,8 +660,14 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertNotSame(expected: $rows['en'][0], actual: $rows['nl'][0]);
 
 		// The attention, calendar and chart texts carry both languages (REQ-TWT).
+		// Board LpToday names "Vandaag eerst" in the card's header, so the title is the frame's, not the widget's own.
 		$attention = $this->contentOf(name: 'Today', widgetId: 'attention');
-		$this->assertSame(expected: ['en' => 'First things today', 'nl' => 'Vandaag eerst'], actual: $attention['title']);
+		$this->assertArrayNotHasKey(key: 'title', array: $attention);
+		$frames = array_map(
+			callback: fn (WidgetPlacement $p): array => $p->getTextTranslationsArray(),
+			array: array_values(array: $this->placements)
+		);
+		$this->assertContains(needle: ['customTitle' => ['en' => 'First things today', 'nl' => 'Vandaag eerst']], haystack: $frames);
 		$calendar = $this->contentOf(name: 'Today', widgetId: 'calendar');
 		$this->assertSame(expected: ['en' => 'Open calendar', 'nl' => 'Open agenda'], actual: $calendar['headerLink']['label']);
 		$pie = $this->contentOf(name: 'Management view', widgetId: 'pie-chart');

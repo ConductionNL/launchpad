@@ -1246,6 +1246,7 @@
 							"dir": "asc"
 						},
 						"limit": 4,
+						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
@@ -1339,6 +1340,7 @@
 							"dir": "asc"
 						},
 						"limit": 4,
+						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",

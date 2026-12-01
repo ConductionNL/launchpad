@@ -1,0 +1,2 @@
+- [x] seed: Agenda start, Vandaag eerst one heading, team strip showActions false
+- [ ] compdiff kvk-LpStart

@@ -45,6 +45,7 @@ import { createPinia } from 'pinia'
 import { createApp, h, reactive } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import { getWidgetTypeEntry } from './constants/widgetRegistry.js'
 import { LAUNCHPAD_ICONS } from './icons.js'
 import bundledStub from './manifest.json'
 import registry from './registry.js'
@@ -53,6 +54,7 @@ import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
 import { handOverOffTheWorkspace, holdMountWhileShellShows, workspacePageIds } from './utils/firstPaintHandover.js'
+import { preloadFirstLoadRenderers } from './utils/firstViewport.js'
 import { loadInitialState } from './utils/loadInitialState.js'
 import { logger } from './utils/logger.js'
 import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
@@ -150,6 +152,11 @@ const initialState = loadInitialState('workspace')
 // platform-dashboard-theme-and-css REQ-THM-003 / D4: the administrator CSS for
 // all of LaunchPad, already cleaned and scoped by the server, inserted as text.
 applyCustomCss(GLOBAL_STYLE_ID, initialState.customCss)
+
+// The renderers of the widgets on the first screen start loading now, from
+// the placements the page carries, instead of once the dashboard view mounts
+// (~300-400 ms later, after the app's first render).
+preloadFirstLoadRenderers(initialState.dashboardFirstLoad, getWidgetTypeEntry)
 
 // --- Runtime manifest loader (ADR-036 Decision 8) ---
 //

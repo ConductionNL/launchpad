@@ -77,7 +77,7 @@ import { expect, request, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { BASE_URL } from './support/baseUrl.ts'
-import { adminContext, API } from './support/principals.ts'
+import { adminContext, API, publishForRecipients } from './support/principals.ts'
 
 const APP = '/index.php/apps/launchpad'
 const SETTINGS_PAGE = `${BASE_URL}/index.php/settings/admin/launchpad`
@@ -280,6 +280,8 @@ test.beforeAll(async () => {
 		data: { widgetId: 'text', gridX: 0, gridY: 4, gridWidth: 6, gridHeight: 2, content: { text: TEXT_MARKER } },
 	})
 	expect(widget.status(), await widget.text()).toBe(201)
+	// An embed renders the published version (publication-is-a-version).
+	await publishForRecipients(admin, dashboard.id)
 
 	const theme = await admin.post(`${API}/tenant-themes`, {
 		data: { name: `e2e theme ${STAMP}`, cssVariables: THEME },

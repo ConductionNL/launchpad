@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Db\RoleLayoutDefault;
 use OCA\LaunchPad\Db\RoleLayoutDefaultMapper;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -342,8 +343,11 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$dashboard = new Dashboard();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setId(42);
+		$existing = new WidgetPlacement();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$existing->setWidgetId('activity');
 		$this->placementMapper->method('findByDashboardId')
-			->willReturn(value: ['existing-placement']);
+			->willReturn(value: [$existing]);
 
 		// No mapper / group manager calls expected because the guard fires first.
 		$this->defaultMapper->expects($this->never())
@@ -397,4 +401,62 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: 1, actual: $created);
 	}//end testSeedLayoutCreatesPlacementsWhenEmpty()
+
+	/**
+	 * A new dashboard holds only its title widget (REQ-TTL-002): the role
+	 * defaults are still seeded, under the title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 */
+	public function testSeedLayoutGoesUnderTheTitleWidget(): void {
+		$dashboard = new Dashboard();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(7);
+
+		$title = new WidgetPlacement();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setWidgetId(WidgetPlacement::TITLE_WIDGET_ID);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setGridY(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setGridHeight(2);
+		$this->placementMapper->method('findByDashboardId')
+			->willReturn(value: [$title]);
+		$this->withUserGroups(userId: 'alice', groupIds: ['managers']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['managers']);
+
+		$rld = new RoleLayoutDefault();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGroupId('managers');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setWidgetId('activity');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridX(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridY(1);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridWidth(6);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridHeight(5);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setSortOrder(0);
+		$this->defaultMapper->method('findByGroupId')
+			->willReturn(value: [$rld]);
+
+		$inserted = [];
+		$this->placementMapper->method('insert')
+			->willReturnCallback(callback: static function (WidgetPlacement $placement) use (&$inserted): WidgetPlacement {
+				$inserted[] = $placement;
+				return $placement;
+			});
+
+		$created = $this->service->seedLayoutFromRoleDefaults(userId: 'alice', dashboard: $dashboard);
+
+		$this->assertSame(expected: 1, actual: $created);
+		$this->assertSame(expected: 'activity', actual: $inserted[0]->getWidgetId());
+		$this->assertSame(expected: 3, actual: (int) $inserted[0]->getGridY(), message: 'row 1 counted from under the two-row title');
+	}//end testSeedLayoutGoesUnderTheTitleWidget()
 }//end class

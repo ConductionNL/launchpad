@@ -744,7 +744,8 @@ class RoleFeaturePermissionService {
 	 * RoleLayoutDefault rows attached to the user's primary group.
 	 *
 	 * No-op when the dashboard already has placements (REQ-RFP-002 scenario 3
-	 * — never overwrite personal customisations).
+	 * — never overwrite personal customisations). The title widget every new
+	 * dashboard gets (REQ-TTL-002) does not count: the defaults go under it.
 	 *
 	 * Resolves the user's primary group by walking `group_order` and taking
 	 * the first match that has at least one RoleLayoutDefault row.
@@ -755,13 +756,19 @@ class RoleFeaturePermissionService {
 	 * @return int The number of placements created (0 when no-op).
 	 *
 	 * @spec openspec/specs/admin-roles/spec.md
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function seedLayoutFromRoleDefaults(string $userId, Dashboard $dashboard): int {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		if (count(value: $existing) > 0) {
-			return 0;
+		$firstRow = 0;
+		foreach ($existing as $placement) {
+			if ($placement->isTitleWidget() === false) {
+				return 0;
+			}
+
+			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
 		}
 
 		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
@@ -780,7 +787,7 @@ class RoleFeaturePermissionService {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridX($default->getGridX());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY());
+			$placement->setGridY($default->getGridY() + $firstRow);
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridWidth($default->getGridWidth());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters

@@ -55,6 +55,11 @@
 			</template>
 			<!-- REQ-IFRAME-005: the "Outage" tag in the card head, by icon-free
 			     text so it never relies on colour alone. -->
+			<!-- REQ-WDG-056: a widget's header note ("9 of 11 present", the
+			     `header` event's `note`) right of the title, before the header link. -->
+			<template v-if="headNote" #actions>
+				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headNote }}</span>
+			</template>
 			<template v-if="headStatus.outage" #title-meta>
 				<span class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
@@ -78,6 +83,7 @@
 						:editMode="editMode"
 						@loaded="contentLoaded = true"
 						@status="onRendererStatus"
+						@header="onRendererHeader"
 						@editRequest="$emit('edit', placement)" />
 				</WidgetErrorBoundary>
 			</LazyMount>
@@ -325,6 +331,7 @@ export default {
 			// What the renderer reports for the card head (REQ-IFRAME-005):
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
+			headNote: '',
 			// Whether the content has settled: the renderer's `loaded`, or its
 			// first render when it does not emit one, or a failure to show.
 			// Until then the card waits in its placeholder (REQ-FPS-004,
@@ -421,6 +428,8 @@ export default {
 				this.canHideForMe
 				&& !this.editMode
 				&& Number(this.placement?.isCompulsory) !== 1
+				// REQ-TTL-003: the title widget is never hidden, whatever its stored flag says.
+				&& !this.isCompulsoryType
 			)
 		},
 
@@ -701,6 +710,18 @@ export default {
 
 	methods: {
 		/**
+		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
+		 * the title; '' clears it.
+		 *
+		 * @param {{note?: string}|null} header The widget's `header` payload.
+		 * @return {void}
+		 * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
+		 */
+		onRendererHeader(header) {
+			this.headNote = typeof header?.note === 'string' ? header.note : ''
+		},
+
+		/**
 		 * Keep the card-head state a renderer reports (REQ-IFRAME-005): the
 		 * source line under the title and whether the "Outage" tag shows.
 		 *
@@ -719,6 +740,12 @@ export default {
 </script>
 
 <style scoped>
+.launchpad-widget__head-note {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	white-space: nowrap;
+}
+
 .launchpad-widget__outage-tag {
 	display: inline-flex;
 	align-items: center;

@@ -177,6 +177,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: (string)$byName['Vandaag']->getUuid(),
 			actual: $this->prefs['pieter/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
 		);
+		foreach (['marieke' => 'Team Vergunningen', 'hanneke' => 'Managementinformatie', 'communicatie' => 'Intranet Zuiddrecht'] as $userId => $name) {
+			$this->assertSame(
+				expected: (string)$byName[$name]->getUuid(),
+				actual: $this->prefs[$userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY],
+				message: $userId
+			);
+		}
 
 		$teamShares = array_values(array: array_filter(
 			array: $this->shares,
@@ -304,7 +311,35 @@ class DemoSeedServiceTest extends TestCase {
 		// The two lists draw no column header, as the board's rows carry none.
 		$this->assertTrue(condition: $kcc['widgets'][1]['content']['hideHeader']);
 		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
+
+		// Each list row carries the board's coloured mark, by the date its due column reads.
+		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);
+		$this->assertSame(expected: 'slaDeadline', actual: $kcc['widgets'][2]['content']['rowMark']['field']);
+
+		// The two lists show their first page only, without a pager, as the board.
+		$this->assertFalse(condition: $kcc['widgets'][1]['content']['pager']);
+		$this->assertFalse(condition: $kcc['widgets'][2]['content']['pager']);
 	}//end testTheKvkKccPageFollowsItsBoard()
+
+	/**
+	 * The kvk registratie Werkvoorraad rows carry the board's coloured mark and no column header (board kvk/LpStart).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$page = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'registratie'))[0];
+		$lists = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Mijn werkvoorraad'));
+
+		$this->assertCount(expectedCount: 1, haystack: $lists);
+		$content = $lists[0]['content'];
+		$this->assertSame(expected: 'deadline', actual: $content['rowMark']['field']);
+		$this->assertSame(expected: $content['columns'][1]['widgetProps']['variantWhen'], actual: $content['rowMark']['variantWhen']);
+		$this->assertTrue(condition: $content['hideHeader']);
+		$this->assertFalse(condition: $content['showActions']);
+	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**
 	 * Every seed file in data/demo-seed is a seed; a translation is not.

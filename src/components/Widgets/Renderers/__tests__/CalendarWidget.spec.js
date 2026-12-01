@@ -200,6 +200,38 @@ describe('CalendarWidget: views', () => {
 		expect(rows[2].find('.calendar-widget__agenda-cal').exists()).toBe(false)
 	})
 
+	it('draws the list layout as ruled rows: time, title, location else calendar', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				events: [
+					{ title: 'Weekstart', start: '2026-03-11T09:30:00', location: ' kamer 3.08 ', calendarName: 'Work' },
+					{ title: 'Afspraak', start: '2026-03-11T11:00:00', calendarName: 'Work' },
+					{ title: 'Lunch', start: '2026-03-11T12:00:00', location: '' },
+				],
+				failures: [],
+			},
+		})
+		const wrapper = mountWidget({ agendaLayout: 'list' })
+		await flushPromises()
+
+		expect(wrapper.find('.calendar-widget__agenda--list').exists()).toBe(true)
+		expect(wrapper.findAll('.calendar-widget__agenda-header')).toHaveLength(0)
+		const rows = wrapper.findAll('.calendar-widget__agenda-row')
+		expect(rows.map((r) => r.find('.calendar-widget__agenda-time').text())).toEqual(['09:30', '11:00', '12:00'])
+		expect(rows.map((r) => r.find('.calendar-widget__agenda-title').text())).toEqual(['Weekstart', 'Afspraak', 'Lunch'])
+		expect(rows[0].find('.calendar-widget__agenda-meta').text()).toBe('kamer 3.08')
+		expect(rows[1].find('.calendar-widget__agenda-meta').text()).toBe('Work')
+		expect(rows[2].find('.calendar-widget__agenda-meta').exists()).toBe(false)
+		expect(wrapper.find('.calendar-widget__agenda-cal').exists()).toBe(false)
+	})
+
+	it('keeps day headers in the list layout when events span days', async () => {
+		const wrapper = mountWidget({ agendaLayout: 'list' })
+		await flushPromises()
+
+		expect(wrapper.findAll('.calendar-widget__agenda-header')).toHaveLength(2)
+	})
+
 	it('accents events by calendar colour unless turned off', async () => {
 		const wrapper = mountWidget()
 		await flushPromises()

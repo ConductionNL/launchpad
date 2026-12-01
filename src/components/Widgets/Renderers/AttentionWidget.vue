@@ -6,7 +6,7 @@
 <template>
 	<div
 		class="attention-widget"
-		:class="{ 'attention-widget--columns': isColumns }"
+		:class="{ 'attention-widget--columns': isColumns, 'attention-widget--list': isList }"
 		:style="isColumns ? { '--attention-columns': columns } : undefined"
 		data-testid="attention-widget">
 		<div v-if="heading" class="attention-widget__head">
@@ -50,7 +50,7 @@
 		<template v-else>
 			<!-- The columns layout shows at most a handful of items side by side and
 			     draws no filter field (LpToday "Vandaag eerst"). -->
-			<WidgetRowFilter v-if="items.length > 0 && !isColumns" v-model="rowFilter" />
+			<WidgetRowFilter v-if="items.length > 0 && !isColumns && !isList" v-model="rowFilter" />
 			<ul
 				v-if="visibleItems.length > 0"
 				class="attention-widget__list"
@@ -61,21 +61,47 @@
 					class="attention-widget__item"
 					:class="`attention-widget__item--${item.severity}`"
 					:data-testid="`attention-item-${item.appId}-${item.id}`">
-					<span class="attention-widget__text">
-						<strong class="attention-widget__title">
-							<span class="attention-widget__sr">{{
-								severityLabel(item.severity)
+					<!-- `layout: "list"`: one ruled row that is itself the link, a
+					     short "when" column before the text and a chevron after it. -->
+					<a v-if="isList" class="attention-widget__row" :href="item.href">
+						<span class="attention-widget__when" data-testid="attention-when">{{ whenLabel(item) }}</span>
+						<span class="attention-widget__text">
+							<strong class="attention-widget__title">
+								<span class="attention-widget__sr">{{
+									severityLabel(item.severity)
+								}}</span>
+								{{ item.title }}
+							</strong>
+							<span class="attention-widget__reason">{{
+								item.reason
 							}}</span>
-							{{ item.title }}
-						</strong>
-						<span class="attention-widget__reason">{{
-							item.reason
-						}}</span>
-					</span>
-					<span class="attention-widget__app">{{ item.appName }}</span>
-					<a class="attention-widget__action" :href="item.href">
-						{{ item.actionLabel }}
+						</span>
+						<svg
+							class="attention-widget__chevron"
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							aria-hidden="true">
+							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+						</svg>
 					</a>
+					<template v-else>
+						<span class="attention-widget__text">
+							<strong class="attention-widget__title">
+								<span class="attention-widget__sr">{{
+									severityLabel(item.severity)
+								}}</span>
+								{{ item.title }}
+							</strong>
+							<span class="attention-widget__reason">{{
+								item.reason
+							}}</span>
+						</span>
+						<span class="attention-widget__app">{{ item.appName }}</span>
+						<a class="attention-widget__action" :href="item.href">
+							{{ item.actionLabel }}
+						</a>
+					</template>
 				</li>
 			</ul>
 
@@ -168,6 +194,9 @@ export default {
 			// REQ-DWMS-008: the row filter is view state only. Never saved,
 			// never shared, gone after a reload.
 			rowFilter: '',
+			// The clock and language for the "when" column; tests set them.
+			now: null,
+			locale: document.documentElement.lang || undefined,
 		}
 	},
 
@@ -207,6 +236,18 @@ export default {
 		 */
 		isColumns() {
 			return this.content?.layout === 'columns'
+		},
+
+		/**
+		 * Whether the items are ruled rows with a "when" column, the title and
+		 * reason, and a chevron (`content.layout: "list"`); the whole row is
+		 * the link, so the app chip and the action button are not drawn.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/attention-list-layout/specs/attention-feed/spec.md
+		 */
+		isList() {
+			return this.content?.layout === 'list'
 		},
 
 		/**
@@ -309,6 +350,38 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The short "when" of a row in the list layout: the record's
+		 * `content.whenField` date as a time when it falls today and has one,
+		 * "today" when it falls today without one, else day and month.
+		 * Without a date (a counted source, no field set) the column stays
+		 * empty, so every row keeps the same inset.
+		 *
+		 * @param {object} item The feed item; a per-record item carries `record`.
+		 * @return {string} The label, or ''.
+		 * @spec openspec/changes/attention-list-layout/specs/attention-feed/spec.md
+		 */
+		whenLabel(item) {
+			const field = this.content?.whenField
+			const raw = typeof field === 'string' && field !== '' ? item.record?.[field] : undefined
+			if (!raw) {
+				return ''
+			}
+			const date = new Date(raw)
+			if (Number.isNaN(date.getTime())) {
+				return ''
+			}
+			const now = this.now ? new Date(this.now) : new Date()
+			const sameDay = date.toDateString() === now.toDateString()
+			const dateOnly = typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+			if (sameDay) {
+				return dateOnly || (date.getHours() === 0 && date.getMinutes() === 0)
+					? t('launchpad', 'today')
+					: date.toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit' })
+			}
+			return date.toLocaleDateString(this.locale, { day: 'numeric', month: 'short' }).replace('.', '')
 		},
 
 		/**
@@ -420,6 +493,73 @@ export default {
 	grid-area: action;
 	min-height: 34px;
 	font-size: 13px;
+}
+
+/* `layout: "list"`: ruled rows, a 46px "when" column in the severity's
+   colour, title over reason, a chevron at the end. The row is the link. */
+.attention-widget--list {
+	padding: 0;
+	overflow-y: visible;
+}
+
+.attention-widget--list .attention-widget__item {
+	display: block;
+	padding: 0;
+	border-inline-start: 0;
+	border-bottom: 0;
+}
+
+.attention-widget--list .attention-widget__item + .attention-widget__item {
+	border-top: 1px solid var(--launchpad-attention-rule-color, var(--color-border));
+}
+
+.attention-widget__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 0;
+	color: var(--color-main-text);
+	text-decoration: none;
+}
+
+.attention-widget__when {
+	flex: none;
+	width: var(--launchpad-attention-when-width, 46px);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+	color: var(--launchpad-attention-when-color, var(--color-primary-element));
+}
+
+.attention-widget__item--error .attention-widget__when {
+	color: var(--color-error);
+}
+
+.attention-widget__item--warning .attention-widget__when {
+	color: var(--color-warning);
+}
+
+.attention-widget--list .attention-widget__text {
+	flex: 1;
+	min-width: 0;
+}
+
+.attention-widget--list .attention-widget__title {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.attention-widget--list .attention-widget__reason {
+	font-size: 13px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.attention-widget__chevron {
+	flex: none;
+	align-self: center;
+	fill: var(--launchpad-attention-chevron-color, var(--color-primary-element));
 }
 
 @media (max-width: 960px) {

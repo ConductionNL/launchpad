@@ -118,13 +118,16 @@
 			</div>
 
 			<!-- Agenda view: chronological list grouped by day. -->
-			<ul v-else class="calendar-widget__agenda">
+			<ul
+				v-else
+				class="calendar-widget__agenda"
+				:class="{ 'calendar-widget__agenda--list': isListLayout }">
 				<!-- Vue 3 keys the whole `<template v-for>` fragment, so the key
 				     belongs on the `<template>` itself; a key on a child of a
 				     `<template v-for>` is ignored (it was the required form in
 				     Vue 2), leaving the agenda list effectively unkeyed. -->
 				<template v-for="group in agendaGroups" :key="group.iso">
-					<li class="calendar-widget__agenda-header">
+					<li v-if="showDayHeaders" class="calendar-widget__agenda-header">
 						{{ group.label }}
 					</li>
 					<li
@@ -135,14 +138,24 @@
 						<span class="calendar-widget__agenda-time">{{
 							formatTime(event)
 						}}</span>
-						<span class="calendar-widget__agenda-title">{{
-							event.title
-						}}</span>
-						<span
-							v-if="event.calendarName"
-							class="calendar-widget__agenda-cal">
-							{{ event.calendarName }}
+						<span v-if="isListLayout" class="calendar-widget__agenda-text">
+							<span class="calendar-widget__agenda-title">{{
+								event.title
+							}}</span>
+							<span
+								v-if="eventMeta(event)"
+								class="calendar-widget__agenda-meta">{{ eventMeta(event) }}</span>
 						</span>
+						<template v-else>
+							<span class="calendar-widget__agenda-title">{{
+								event.title
+							}}</span>
+							<span
+								v-if="event.calendarName"
+								class="calendar-widget__agenda-cal">
+								{{ event.calendarName }}
+							</span>
+						</template>
 					</li>
 				</template>
 			</ul>
@@ -243,6 +256,29 @@ export default {
 		daysAhead() {
 			const value = parseInt(this.content?.daysAhead ?? 14, 10)
 			return Number.isFinite(value) && value > 0 ? value : 14
+		},
+
+		/**
+		 * The agenda's row layout: `list` draws ruled two-line rows (time
+		 * column, title, location or calendar below); anything else the
+		 * compact chips (REQ-CAL-022).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		isListLayout() {
+			return this.content?.agendaLayout === 'list'
+		},
+
+		/**
+		 * Day headers above the agenda rows. The list layout drops them when
+		 * every event falls on one day (REQ-CAL-022).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		showDayHeaders() {
+			return !this.isListLayout || this.agendaGroups.length > 1
 		},
 
 		/** @spec openspec/specs/calendar-widget/spec.md */
@@ -547,6 +583,23 @@ export default {
 		},
 
 		/**
+		 * Second line of a list-layout row: the location, else the
+		 * calendar's name, else nothing.
+		 *
+		 * @param {object} event The calendar event.
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		eventMeta(event) {
+			for (const value of [event.location, event.calendarName]) {
+				if (typeof value === 'string' && value.trim() !== '') {
+					return value.trim()
+				}
+			}
+			return ''
+		},
+
+		/**
 		 * Column heading for one day, e.g. `Mon 4 Aug`.
 		 *
 		 * @param {Date} date The day to label.
@@ -805,6 +858,51 @@ export default {
 .calendar-widget__agenda-cal {
 	font-size: 11px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* List layout (REQ-CAL-022): ruled two-line rows, time in a fixed column.
+   The rule sits between rows; the card above draws the first one, if any. */
+.calendar-widget__agenda--list .calendar-widget__agenda-row {
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 0;
+	margin-bottom: 0;
+	background: none;
+	border-radius: 0;
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-row + .calendar-widget__agenda-row {
+	border-top: 1px solid var(--launchpad-agenda-rule-color, var(--color-border));
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-time {
+	flex: none;
+	width: var(--launchpad-agenda-time-width, 46px);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+	color: var(--launchpad-agenda-time-color, var(--color-primary-element));
+}
+
+.calendar-widget__agenda-text {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-title {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.calendar-widget__agenda-meta {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .calendar-widget__blocked {

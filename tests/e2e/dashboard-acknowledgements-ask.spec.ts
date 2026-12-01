@@ -131,6 +131,10 @@ test('Sanne asks for a read confirmation from the widget menu and Pieter sees th
 	expect(stored.requiresAcknowledgement).toBe(1)
 	expect(String(stored.announcementKey ?? '')).not.toBe('')
 
+	// Readers get the published version (publication-is-a-version), so the
+	// saved working copy is published before Pieter looks.
+	await publishForRecipients(sanne!.api, dashboard!.id)
+
 	// THEN: Pieter sees the confirmation prompt on that widget the next time
 	// he opens the dashboard.
 	const reader = await loginAs(browser, pieter!.username, pieter!.password)

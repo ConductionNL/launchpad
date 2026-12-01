@@ -10,6 +10,12 @@ with its title kept and starting at the widget's edge.
 - **WHEN** the dashboard renders
 - **THEN** the widget shows the title "Nieuws" without a card border or background around it
 
+#### Scenario: A links widget on the ground
+- **GIVEN** a links placement with `styleConfig.surface` "ground"
+- **WHEN** the dashboard renders
+- **THEN** its link cards start at the widget's left edge, under the title, and end at its right edge (no inset of the
+  links widget's own)
+
 #### Scenario: Without the option
 - **GIVEN** a placement without `styleConfig.surface`
 - **THEN** it renders as a card, as before

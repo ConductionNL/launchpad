@@ -685,13 +685,19 @@ export default {
 	z-index: 10000;
 	overflow: hidden;
 	min-height: 100vh;
+	/* Nextcloud's frame around the app on the dashboard page (8 px each side,
+	   --body-container-margin): without it every card on the screen was 16 px
+	   narrower and 8 px further left than on the page (REQ-KIOSK-001). */
+	padding-inline: var(--body-container-margin, 8px);
+	box-sizing: border-box;
 	background: var(--nldesign-component-content-surface-background-color, var(--color-background-hover, var(--color-main-background)));
 	color: var(--color-main-text);
 }
 
 /* The dashboard page's content inset, so the header and grid sit where they
-   sit on /apps/launchpad/{slug}: 20 px here plus the grid's own 8 px puts the
-   cards 28 px from each side, 8 px on a phone (workspace.css). */
+   sit on /apps/launchpad/{slug}: the player's 8 px frame, 20 px here and the
+   grid's own 8 px put the cards 36 px from each side, as on the page; 8 px
+   here on a phone (workspace.css). */
 /* The dashboard page's container starts its grid 12 px down; the screen
    starts at the same line. */
 .kiosk-player__dashboard {

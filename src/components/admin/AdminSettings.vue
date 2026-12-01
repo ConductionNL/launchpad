@@ -416,10 +416,10 @@
 			</template>
 		</CnAdminSettingsShell>
 
-		<!-- Setup wizard modal (REQ-WIZ-002). -->
+		<!-- Setup wizard modal (REQ-WIZ-002). It carries its own
+		     data-test="setup-wizard"; one set here would replace it. -->
 		<SetupWizardModal
 			v-if="showWizard"
-			data-test="setup-wizard-modal"
 			@close="closeWizard"
 			@completed="onWizardCompleted" />
 

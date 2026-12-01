@@ -148,7 +148,9 @@
 			"summary.counts[].one",
 			"summary.counts[].other",
 			"figures[].label",
-			"figures[].caption"
+			"figures[].caption",
+			"figures[].note",
+			"dateLineContext"
 		],
 		"video": [],
 		"weather": [],

@@ -1140,6 +1140,7 @@
 			"name": "Dashboard",
 			"description": "Startpagina van het klantcontactcentrum",
 			"icon": "ViewDashboard",
+			"themeBackgroundColor": "#efefef",
 			"type": "user",
 			"owner": "esmee.vos",
 			"gridColumns": 12,
@@ -1307,6 +1308,11 @@
 						"hideHeader": true,
 						"pager": false,
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{
@@ -1422,6 +1428,11 @@
 							"placement": "header"
 						},
 						"titleIcon": "Calendar"
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "14px"
+						}
 					}
 				},
 				{

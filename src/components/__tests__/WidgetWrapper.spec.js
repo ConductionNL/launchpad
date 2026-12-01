@@ -153,6 +153,32 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
+	it('puts the link where content.headerLink.placement says', () => {
+		for (const placement of ['header', 'title', 'footer']) {
+			const wrapper = mountWrapper({
+				id: 6,
+				widgetId: 'calendar',
+				showTitle: true,
+				content: {
+					headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement },
+				},
+			})
+			expect(wrapper.vm.headerLink.placement).toBe(placement)
+		}
+	})
+
+	it('keeps the link in the footer for an unknown placement', () => {
+		const wrapper = mountWrapper({
+			id: 7,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement: 'sideways' },
+			},
+		})
+		expect(wrapper.vm.headerLink.placement).toBe('footer')
+	})
+
 	it('hands none without a label or a link', () => {
 		for (const headerLink of [
 			undefined,

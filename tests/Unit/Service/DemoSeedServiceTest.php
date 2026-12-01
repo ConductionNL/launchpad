@@ -277,6 +277,14 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'header', actual: $header['widgetId']);
 		$this->assertSame(expected: ['greeting' => true, 'showDate' => true, 'ground' => true], actual: $header['content']);
 		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);
+
+		// Every card's link sits in its header, right of the title, as the board draws it.
+		$placements = [];
+		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
+			$placements[] = $widget['content']['headerLink']['placement'] ?? null;
+		}
+
+		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: 'header'), actual: $placements);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

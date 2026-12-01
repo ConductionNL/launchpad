@@ -366,6 +366,11 @@
 						},
 						"hideHeader": true,
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{
@@ -393,6 +398,11 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "13px"
 						}
 					}
 				},

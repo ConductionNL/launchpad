@@ -172,11 +172,14 @@ export default {
 	margin: 0;
 }
 
+/* The check's label is the light-tint text token, not the element colour:
+   that one is a fill and drops under AA on a dark main background (La
+   Frankendesk dark: 2.87:1). @spec openspec/specs/announcements/spec.md#REQ-ANN-005 */
 .notice-banner__confirm {
 	padding: 0 12px;
 	border: 0;
 	background: var(--color-main-background);
-	color: var(--color-primary-element);
+	color: var(--color-primary-element-light-text);
 }
 
 .notice-banner__dismiss {
@@ -198,12 +201,20 @@ export default {
 	outline-offset: 2px;
 }
 
+/* Every text on the warning bar reads the bar's own foreground, the token
+   the theme pairs with the bar's fill. The light tint is a FILL: in a dark
+   scheme it is a dark violet and read 1.51:1 on the bar (La Frankendesk).
+   @spec openspec/specs/announcements/spec.md#REQ-ANN-005 */
 .notice-banner--warning .notice-banner__body {
-	color: var(--color-primary-element-light);
+	color: var(--color-primary-element-text);
 }
 
-/* On the dark warning bar the check's label takes the bar's own colour. */
+/* On the warning bar the check is the bar inverted: the bar's foreground as
+   its fill, the bar's own colour as its label, so it keeps the theme's button
+   pairing in light and dark alike (main background under it read 1.98:1 in
+   La Frankendesk dark). @spec openspec/specs/announcements/spec.md#REQ-ANN-005 */
 .notice-banner--warning .notice-banner__confirm {
+	background: var(--color-primary-element-text);
 	color: var(--color-primary-element-hover);
 }
 </style>

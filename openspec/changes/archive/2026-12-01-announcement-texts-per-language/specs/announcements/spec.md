@@ -24,11 +24,11 @@ SHALL be `#announcements/<uuid>` while the dialog is open, so a link opens the d
 
 Title and Text SHALL be edited per language (announcement-texts-per-language). Above Title the form SHALL show the
 language switch as the widget window draws it (nextcloud-vue REQ-TWT-003): the announcement's languages as buttons,
-the primary marked "primary" (nl "primair"), and "Add language" (nl "Taal toevoegen") with the language list of the
-dashboard Languages tab. A new announcement SHALL start with the author's Nextcloud language as its only and primary
+the primary marked "Primary language" (nl "Hoofdtaal"), every other language with how many of its two texts it has
+("1 of 2"), and "Add language" (nl "Taal toevoegen") with the language list of the dashboard Languages tab. A new announcement SHALL start with the author's Nextcloud language as its only and primary
 language. Title and Text SHALL be `CnTranslatableTextField`s that edit the active language. A non-primary language
-whose field is empty SHALL show the primary value as placeholder and the hint "Shown in the primary language
-(English) until you fill this in" (nl "Wordt in de primaire taal (Engels) getoond tot je dit invult"). A language's
+whose field is empty SHALL show the primary value as placeholder and a hint that readers in that language see the
+primary text (nextcloud-vue `CnTranslatableTextField`: "Still empty: German readers see the English text"). The active non-primary language's
 menu SHALL offer "Make primary" (REQ-ATL-003) and "Remove language", which asks first and removes that language's
 title and text. The preview at the right SHALL show the active language. Only the primary title SHALL be required.
 
@@ -64,7 +64,7 @@ title and text. The preview at the right SHALL show the active language. Only th
 - **GIVEN** Femke, in English, edits "Case system maintenance on Saturday, 08:00 to 12:00"
 - **WHEN** she chooses Add language, picks Nederlands and leaves Text empty
 - **THEN** the switch shows English (primary) and Nederlands, Nederlands is active, the Title field is empty with the
-  English title as placeholder, and Text shows the hint "Shown in the primary language (English) until you fill this in"
+  English title as placeholder, and Text shows the hint that Dutch readers see the English text
 - **WHEN** she types "Onderhoud zaaksysteem zaterdag 08:00 tot 12:00" as Title and saves
 - **THEN** a Dutch reader sees the Dutch title with the English text, and an English reader sees both in English
 

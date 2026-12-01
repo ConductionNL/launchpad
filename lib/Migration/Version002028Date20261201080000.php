@@ -39,7 +39,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Stores an announcement's other languages and its primary language.
  *
- * @spec openspec/changes/announcement-texts-per-language/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-01-announcement-texts-per-language/tasks.md#task-1
  * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class Version002028Date20261201080000 extends SimpleMigrationStep {
@@ -73,7 +73,7 @@ class Version002028Date20261201080000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $output and $options are required by SimpleMigrationStep.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-announcement-texts-per-language/tasks.md#task-1
 	 */
 	#[\Override]
 	public function changeSchema(
@@ -125,7 +125,7 @@ class Version002028Date20261201080000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $output, $schemaClosure and $options are required by SimpleMigrationStep.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-announcement-texts-per-language/tasks.md#task-1
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
@@ -143,7 +143,7 @@ class Version002028Date20261201080000 extends SimpleMigrationStep {
 	 *
 	 * @return string The base code.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-01-announcement-texts-per-language/tasks.md#task-1
 	 */
 	public static function instanceLanguage(IConfig $config): string {
 		$code = WidgetTexts::baseLanguage(code: $config->getSystemValueString('default_language', ''));

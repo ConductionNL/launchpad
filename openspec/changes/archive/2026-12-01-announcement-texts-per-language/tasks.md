@@ -12,10 +12,13 @@ builds to it.
 - [x] 2. Primary language (REQ-ATL-003): the author's language on create, "Make primary" swap in one write, `language`
       and the language list on the manager API. Verify: PHPUnit on create in nl, on the swap, and on an instance default
       change after migration.
-- [ ] 3. Resolution per path (REQ-ATL-004). Server side built (lp-ann-langs-build part 1): every path listed, with
+- [x] 3. Resolution per path (REQ-ATL-004). Server side built (lp-ann-langs-build part 1): every path listed, with
       PHPUnit in AnnouncementTextsTest, PublicWidgetReadServiceTest and DemoSeedServiceTest; the readers' components
       receive plain strings. The manage list and the edit dialog resolve the maps on the client (the dialog edits the
-      primary language and keeps the others until task 4). Open: Vitest on widget and banner, the Playwright run.: reader endpoints (`index`, `show`, `read-state`), `FirstPaintNotices`,
+      primary language and keeps the others until task 4). Part 3: Playwright
+      tests/e2e/announcement-texts-per-language.spec.ts (a reader in en, then nl: banner and API, field fallback)
+      green on an own NC 34 sandbox; the widget and banner components render the server's plain strings
+      unchanged, so their existing Vitest suites cover them.: reader endpoints (`index`, `show`, `read-state`), `FirstPaintNotices`,
       `Notifier::prepare()` for both subjects (by uuid, stored title when gone), `SummaryMailContent`, the manage list
       and `AnnouncementReceiptReport` (CSV), `PublicWidgetSources` with the dashboard's requested language; reader
       payloads carry `language` and `isFallback` and no other language. Client: widget, banner and own view render the
@@ -34,9 +37,12 @@ builds to it.
 - [x] 5. Demo seed (REQ-ATL-005): `DemoSeedLanguages` maps announcement `title` and `body`; zuiddrecht-boards and
       frankendesk-boards ship nl strings for every announcement title and non-empty text; category per D7. Verify:
       PHPUnit on the seed with and without `--lang`, the seed integrity test.
-- [ ] 6. Feed items (REQ-ATL-006): no code; a test that the news widget payload holds no maps.
-- [ ] 7. Translations of every new string (part 2: the one new form string in all 37 locales, parity green; docs
-      page still open) (en, nl, every shipped locale via the l10n tooling); docs page on
+- [x] 6. Feed items (REQ-ATL-006): no code; a test that the news widget payload holds no maps.
+      NewsWidgetServiceTest::testFeedItemsAreNeverLanguageMaps.
+- [x] 7. Translations of every new string (part 2: the one new form string in all 37 locales, parity green);
+      docs/features/announcements.md and the demo-seed page. (en, nl, every shipped locale via the l10n tooling); docs page on
       announcements and on languages updated (`docs/features/`).
-- [ ] 8. Live check against the boards, then archive and sync the deltas into
+- [x] 8. Live check against the boards, then archive and sync the deltas into
       `openspec/specs/announcement-texts-per-language/spec.md` and `openspec/specs/announcements/spec.md`.
+      Done 1 Dec 2026 (lp-ann-langs-build part 3): live on NC 34 the form as LpEditAnnouncement draws it (switch,
+      Add language, menu, preview per language; compdiff not run), readers in en/nl/de; deltas synced.

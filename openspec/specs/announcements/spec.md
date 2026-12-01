@@ -141,6 +141,16 @@ future (REQ-ANN-001). For a stored announcement End now and Delete SHALL sit at 
 first. Closing the dialog SHALL return to the list on the filter the announcement is under, and the URL fragment
 SHALL be `#announcements/<uuid>` while the dialog is open, so a link opens the dialog over the list.
 
+Title and Text SHALL be edited per language (announcement-texts-per-language). Above Title the form SHALL show the
+language switch as the widget window draws it (nextcloud-vue REQ-TWT-003): the announcement's languages as buttons,
+the primary marked "Primary language" (nl "Hoofdtaal"), every other language with how many of its two texts it has
+("1 of 2"), and "Add language" (nl "Taal toevoegen") with the language list of the dashboard Languages tab. A new announcement SHALL start with the author's Nextcloud language as its only and primary
+language. Title and Text SHALL be `CnTranslatableTextField`s that edit the active language. A non-primary language
+whose field is empty SHALL show the primary value as placeholder and a hint that readers in that language see the
+primary text (nextcloud-vue `CnTranslatableTextField`: "Still empty: German readers see the English text"). The active non-primary language's
+menu SHALL offer "Make primary" (REQ-ATL-003) and "Remove language", which asks first and removes that language's
+title and text. The preview at the right SHALL show the active language. Only the primary title SHALL be required.
+
 #### Scenario: Edit opens the dialog over the list
 
 - **GIVEN** Femke is on the Announcements tab
@@ -167,6 +177,21 @@ SHALL be `#announcements/<uuid>` while the dialog is open, so a link opens the d
 - **GIVEN** the dialog is open with unsaved changes
 - **WHEN** Femke presses Escape or chooses Cancel
 - **THEN** the dialog asks whether to discard the changes, and on yes closes onto the unchanged list
+
+#### Scenario: Add a Dutch translation
+
+- **GIVEN** Femke, in English, edits "Case system maintenance on Saturday, 08:00 to 12:00"
+- **WHEN** she chooses Add language, picks Nederlands and leaves Text empty
+- **THEN** the switch shows English (primary) and Nederlands, Nederlands is active, the Title field is empty with the
+  English title as placeholder, and Text shows the hint that Dutch readers see the English text
+- **WHEN** she types "Onderhoud zaaksysteem zaterdag 08:00 tot 12:00" as Title and saves
+- **THEN** a Dutch reader sees the Dutch title with the English text, and an English reader sees both in English
+
+#### Scenario: The preview follows the active language
+
+- **GIVEN** the dialog of an announcement in English and Dutch
+- **WHEN** Femke switches to Nederlands
+- **THEN** the preview at the right shows the Dutch title and text
 
 ### Requirement: An announcement asks for a read confirmation (REQ-ANN-007)
 

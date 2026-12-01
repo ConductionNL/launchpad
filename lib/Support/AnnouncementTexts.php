@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md
+ * @spec openspec/specs/announcement-texts-per-language/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\LaunchPad\Db\Announcement;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
  *
- * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md
+ * @spec openspec/specs/announcement-texts-per-language/spec.md
  */
 final class AnnouncementTexts {
 	/**
@@ -59,7 +59,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return string A base language code.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
 	 */
 	public static function primary(Announcement $announcement): string {
 		$code = WidgetTexts::baseLanguage(code: $announcement->getLanguage());
@@ -77,7 +77,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return array{title: array<string, string>, body: array<string, string>}
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	public static function maps(Announcement $announcement): array {
 		$stored  = self::stored(announcement: $announcement);
@@ -105,7 +105,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return string|array<string, string>|null The value.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	public static function managerValue(Announcement $announcement, string $field): string|array|null {
 		$stored = self::stored(announcement: $announcement);
@@ -127,7 +127,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return list<string> Base language codes.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
 	 */
 	public static function languages(Announcement $announcement): array {
 		$languages = [self::primary(announcement: $announcement)];
@@ -148,7 +148,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return string The text, '' when the field is empty.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
 	 */
 	public static function textFor(Announcement $announcement, string $field, string $language): string {
 		$map = self::maps(announcement: $announcement)[$field] ?? [];
@@ -170,7 +170,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
 	 */
 	public static function forReader(Announcement $announcement, string $language): array {
 		$out    = $announcement->jsonSerialize();
@@ -208,7 +208,7 @@ final class AnnouncementTexts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	public static function write(Announcement $announcement, array $maps, string $primary): void {
 		$stored = [];
@@ -240,7 +240,7 @@ final class AnnouncementTexts {
 	 *
 	 * @throws InvalidArgumentException When the value is neither a string nor a language map.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	public static function textMap(mixed $value, string $field, string $primary): array {
 		if ($value === null) {
@@ -272,7 +272,7 @@ final class AnnouncementTexts {
 	 *
 	 * @throws InvalidArgumentException Naming the field.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	public static function refuseStrayMaps(array $input): void {
 		foreach ($input as $field => $value) {

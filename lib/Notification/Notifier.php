@@ -218,7 +218,7 @@ class Notifier implements INotifier {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts is a stateless helper of pure functions over the text value shape.
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
 	 */
 	private function subjectParameters(INotification $notification, string $languageCode): array {
 		$params = $notification->getSubjectParameters();

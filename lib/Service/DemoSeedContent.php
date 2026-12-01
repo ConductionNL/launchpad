@@ -232,7 +232,7 @@ class DemoSeedContent {
 	 * @return integer The number of announcements written.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
 	 */
 	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null): int {
 		$now      = new DateTime();

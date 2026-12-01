@@ -92,7 +92,7 @@ export function preloadFirstViewportRenderers(placements, resolveEntry, viewport
  * @param {(type: string) => (object|null)} resolveEntry Looks up a widget type's registry entry.
  * @param {number} [viewportHeight] The screen height in pixels.
  * @return {number} How many renderer loads were started; 0 without a carried dashboard.
- * @spec openspec/changes/first-render-speed/specs/widgets/spec.md#requirement-the-first-screen-renderers-load-while-the-app-starts-req-wdg-053
+ * @spec openspec/changes/archive/2026-12-01-first-render-speed/specs/widgets/spec.md#requirement-the-first-screen-renderers-load-while-the-app-starts-req-wdg-053
  */
 export function preloadFirstLoadRenderers(firstLoad, resolveEntry, viewportHeight) {
 	const placements = firstLoad && firstLoad.active && firstLoad.active.placements

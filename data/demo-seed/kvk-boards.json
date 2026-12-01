@@ -3,7 +3,8 @@
 		"Start pages of the kvk example set as launchpad data. Board canon: design-system screens-src/kvk/ (LpStart, LpTeamLead, Dashboard).",
 		"Uses the accounts and groups of OpenRegister's example set kvk (\"accounts\": \"existing\"): install that set first, then occ launchpad:demo:load --seed kvk-boards. The seed checks they exist and never creates or changes them.",
 		"Registratie and the KCC get a group dashboard each; the team lead's own start page is the shipped teamleider template, filled for team registratie.",
-		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones.",
+		"Every cast member with a role page starts on it (defaultFor, their chosen start dashboard): the registratie page for Sanne and Yusuf, the KCC page for Esmee and Bas, the team page for Ruud. Without it the default template or the organisation's Vandaag page wins, because the cast's primary group is kvk-medewerkers."
 	],
 	"seedId": "kvk-boards",
 	"seedVersion": 1,
@@ -28,6 +29,38 @@
 				"kvk-registratie",
 				"kvk-kcc"
 			]
+		},
+		{
+			"id": "sanne.verhoeven",
+			"displayName": "Sanne Verhoeven",
+			"email": "sanne.verhoeven@kvk.example",
+			"groups": [
+				"kvk-registratie"
+			]
+		},
+		{
+			"id": "yusuf.demir",
+			"displayName": "Yusuf Demir",
+			"email": "yusuf.demir@kvk.example",
+			"groups": [
+				"kvk-registratie"
+			]
+		},
+		{
+			"id": "esmee.vos",
+			"displayName": "Esmée Vos",
+			"email": "esmee.vos@kvk.example",
+			"groups": [
+				"kvk-kcc"
+			]
+		},
+		{
+			"id": "bas.wolters",
+			"displayName": "Bas Wolters",
+			"email": "bas.wolters@kvk.example",
+			"groups": [
+				"kvk-kcc"
+			]
 		}
 	],
 	"dashboards": [
@@ -42,6 +75,10 @@
 			"group": "kvk-registratie",
 			"gridColumns": 12,
 			"permissionLevel": "add_only",
+			"defaultFor": [
+				"sanne.verhoeven",
+				"yusuf.demir"
+			],
 			"widgets": [
 				{
 					"widgetId": "header",
@@ -819,6 +856,10 @@
 			"group": "kvk-kcc",
 			"gridColumns": 12,
 			"permissionLevel": "add_only",
+			"defaultFor": [
+				"esmee.vos",
+				"bas.wolters"
+			],
 			"widgets": [
 				{
 					"widgetId": "header",

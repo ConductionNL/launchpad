@@ -1,0 +1,3 @@
+- [x] kvk-boards.json registratie: rowMark, hideHeader, showActions on Mijn werkvoorraad
+- [x] DemoSeedServiceTest asserts them
+- [ ] compdiff kvk-LpStart firstRowInsetLeft after the image build

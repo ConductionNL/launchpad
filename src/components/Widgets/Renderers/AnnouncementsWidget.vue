@@ -62,12 +62,19 @@
 					:disabled="preview"
 					data-test="announcement-tile"
 					@click="open(item.uuid)">
-					<span class="announcements-widget__card-media">
+					<span v-if="cardMedia" class="announcements-widget__card-media">
 						<span v-if="item.category" class="announcements-widget__card-chip">{{ item.category }}</span>
 					</span>
 					<span class="announcements-widget__card-body">
+						<span
+							v-if="!cardMedia && item.category"
+							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ item.category }}</span>
 						<span class="announcements-widget__card-title">{{ item.title }}</span>
 						<span v-if="item.body" class="announcements-widget__card-lede">{{ item.body }}</span>
+						<span
+							v-if="!cardMedia && cardMeta(item)"
+							class="announcements-widget__card-meta"
+							data-test="announcement-card-meta">{{ cardMeta(item) }}</span>
 					</span>
 				</button>
 			</li>
@@ -216,6 +223,18 @@ export default {
 		},
 
 		/**
+		 * Whether a card opens with its picture band (`content.cardMedia`,
+		 * default true). Without it the category chip and the publish day
+		 * sit in the card body.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/announcement-cards-without-media/specs/announcements/spec.md
+		 */
+		cardMedia() {
+			return this.content?.cardMedia !== false
+		},
+
+		/**
 		 * The number of cards in a row: `content.columns` (1 to 6), else 3.
 		 *
 		 * @return {number}
@@ -340,6 +359,15 @@ export default {
 		 */
 		rowMeta(item) {
 			return [item.category, publishedDayLabel(item.publishAt)].filter(Boolean).join(' · ')
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {string} The publish day under a card without a picture band.
+		 * @spec openspec/changes/announcement-cards-without-media/specs/announcements/spec.md
+		 */
+		cardMeta(item) {
+			return publishedDayLabel(item.publishAt)
 		},
 
 		/**
@@ -532,6 +560,18 @@ export default {
 	font-size: 13px;
 	font-weight: 500;
 	white-space: nowrap;
+}
+
+.announcements-widget__card-chip--inline {
+	align-self: flex-start;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text, var(--color-primary-element));
+}
+
+.announcements-widget__card-meta {
+	margin-top: 4px;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
 }
 
 .announcements-widget__card-body {

@@ -1086,6 +1086,7 @@
 						"limit": 2,
 						"showActions": false,
 						"display": "cards",
+						"cardMedia": false,
 						"columns": 1,
 						"headerLink": {
 							"label": "Alle berichten",

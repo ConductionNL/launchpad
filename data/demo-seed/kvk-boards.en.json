@@ -45,7 +45,6 @@
 		"Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.": "Working days from receipt to closure, closed in the past month. The clock stops while the entrepreneur is to act. Norm: 5 working days.",
 		"Onderneming": "Company",
 		"Open in Dossiq": "Open in Dossiq",
-		"- **Inschrijven eenmanszaak 4.1**  \n  controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie\n- **UBO-opgave 2.3** (nieuw)  \n  geldt vanaf 1 december · overdracht aan de Minister van Financiën\n- **Afschermen bij dreiging**  \n  spoedverzoek binnen 1 werkdag · rol van afscherming en privacy\n- **Weigeringsgronden Hrb 5**  \n  wanneer KVK moet en mag weigeren, en eerst laat aanvullen": "- **Registering a sole proprietorship 4.1**  \n  identity check, Hrw 20 deadline, handing out the number at the desk\n- **UBO filing 2.3** (new)  \n  applies from 1 December · handover to the Minister of Finance\n- **Shielding under threat**  \n  urgent request within 1 working day · role of shielding and privacy\n- **Grounds for refusal Hrb 5**  \n  when KVK must and may refuse, and asks for the missing details first",
 		"Nieuwe zaak": "New case",
 		"Afspraken balie": "Desk appointments",
 		"Handelsregister zoeken": "Search the trade register",
@@ -64,6 +63,16 @@
 		"Balie Utrecht op zaterdag 5 december open": "Utrecht desk open on Saturday 5 December",
 		"Extra afspraken voor starters die per 1 januari beginnen. Wie wil meedraaien meldt zich bij Ruud.": "Extra appointments for starters who begin on 1 January. If you want to help, let Ruud know.",
 		"Mijn werk": "My work",
-		"Vragen van het KCC": "Questions from the contact centre"
+		"Vragen van het KCC": "Questions from the contact centre",
+		"Alle berichten": "All messages",
+		"Alle instructies": "All instructions",
+		"Inschrijven eenmanszaak 4.1": "Registering a sole proprietorship 4.1",
+		"controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie": "identity check, Hrw 20 deadline, issue the number at the desk",
+		"UBO-opgave 2.3": "UBO filing 2.3",
+		"nieuw · geldt vanaf 1 december, overdracht aan de Minister van Financiën": "new · applies from 1 December, handed to the Minister of Finance",
+		"Afschermen bij dreiging": "Shielding under threat",
+		"spoedverzoek binnen 1 werkdag, rol van afscherming en privacy": "urgent request within 1 working day, role of shielding and privacy",
+		"Weigeringsgronden Hrb 5": "Grounds for refusal Hrb 5",
+		"wanneer KVK moet en mag weigeren, en eerst laat aanvullen": "when KVK must and may refuse, and asks for additions first"
 	}
 }

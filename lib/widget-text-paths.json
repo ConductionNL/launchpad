@@ -9,7 +9,9 @@
 		"active-filters": [],
 		"activity-report": [],
 		"ai-assistant": [],
-		"announcements": [],
+		"announcements": [
+			"headerLink.label"
+		],
 		"app-tile": [],
 		"app-tiles": [],
 		"assigned-cases": [],
@@ -73,7 +75,8 @@
 		"links": [
 			"sections[].title",
 			"sections[].links[].label",
-			"sections[].links[].description"
+			"sections[].links[].description",
+			"headerLink.label"
 		],
 		"livetile": [
 			"label",

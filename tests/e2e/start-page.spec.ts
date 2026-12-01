@@ -33,17 +33,22 @@ const ADMIN = {
 	pass: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-/** The board's widgets before the tiles, in sort order. */
+/**
+ * The board's widgets before the My apps tiles, in reading order (row, then column): the title widget, the
+ * banner row (banner, the three brand tiles, the weather), the attention widget and the three headings.
+ */
 const BOARD = [
-	'header', 'weather', 'attention', 'section-heading', 'nc-widget', 'calendar', 'recent-work',
-	'section-heading', 'announcements', 'people', 'section-heading', 'section-heading',
+	'title', 'header', 'tile', 'tile', 'tile', 'weather', 'attention',
+	'section-heading', 'nc-widget', 'calendar', 'recent-work',
+	'section-heading', 'announcements', 'people', 'section-heading',
 ]
 
 /** A start page placement as `GET /api/dashboard/{id}` returns it. */
 type StartPlacement = { id: number, widgetId: string, sortOrder: number, gridX: number, gridY: number, gridWidth: number, gridHeight: number, tileTitle?: string | null, content?: any }
 
 /**
- * The start page's placements, in sort order, read as admin.
+ * The start page's placements, in reading order (row, then column), read as admin. The title widget and the banner
+ * share sortOrder 0, so the grid position is the order a reader sees.
  *
  * @return the start page and its placements.
  */
@@ -60,7 +65,7 @@ async function readStartPage(): Promise<{ start: { id: number, uuid: string, nam
 		expect(start, 'the default group carries the start page (slug start)').toBeTruthy()
 		const shown = await api.get(`/index.php/apps/launchpad/api/dashboard/${start.id}`)
 		expect(shown.ok(), `dashboard: ${shown.status()}`).toBe(true)
-		const placements = [...((await shown.json()).placements ?? [])].sort((a: any, b: any) => a.sortOrder - b.sortOrder)
+		const placements = [...((await shown.json()).placements ?? [])].sort((a: any, b: any) => a.gridY - b.gridY || a.gridX - b.gridX)
 		return { start, placements }
 	} finally {
 		await api.dispose()
@@ -74,7 +79,7 @@ test.describe('start page (REQ-DWB-008)', () => {
 		expect(start.isDefault).toBe(1)
 		expect(start.icon).toBe('Home')
 		expect(sorted.slice(0, BOARD.length).map((p) => p.widgetId)).toEqual(BOARD)
-		expect(sorted.slice(BOARD.length).every((p) => p.widgetId === 'tile'), 'after the headings only tiles follow').toBe(true)
+		expect(sorted.slice(BOARD.length).every((p) => p.widgetId === 'tile'), 'after the My apps heading only tiles follow').toBe(true)
 		expect(sorted.filter((p) => p.widgetId === 'tile' && p.tileTitle).map((p) => p.tileTitle))
 			.toEqual(['Conduction', 'Sendent', 'Nextcloud'])
 

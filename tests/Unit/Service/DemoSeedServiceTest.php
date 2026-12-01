@@ -219,6 +219,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: (string)$byName['Mijn team']->getUuid(),
 			actual: $this->prefs['ruud.hofstede/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY]
 		);
+		foreach (['sanne.verhoeven' => 'Vandaag', 'yusuf.demir' => 'Vandaag', 'esmee.vos' => 'Dashboard', 'bas.wolters' => 'Dashboard'] as $userId => $name) {
+			$this->assertSame(
+				expected: (string)$byName[$name]->getUuid(),
+				actual: $this->prefs[$userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY],
+				message: $userId
+			);
+		}
 	}//end testASeedOnExistingAccountsCreatesNone()
 
 	/**
@@ -440,7 +447,7 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: [['group', 'digital-policy', 'add_only']], actual: $shares);
 		$this->assertSame(expected: '2', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
 		$this->assertArrayNotHasKey(key: 'newcomer/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
-		$this->assertCount(expectedCount: 12, haystack: $this->catalogue);
+		$this->assertCount(expectedCount: 14, haystack: $this->catalogue);
 		$this->assertCount(expectedCount: 5, haystack: $this->announcementRows);
 
 		$first  = $this->snapshot();
@@ -448,7 +455,7 @@ class DemoSeedServiceTest extends TestCase {
 		$created = array_column(array: $second['dashboards'], column_key: 'created');
 		$this->assertSame(expected: array_fill(start_index: 0, count: 5, value: false), actual: $created);
 		$this->assertSame(expected: $first, actual: $this->snapshot());
-		$this->assertSame(expected: ['created' => 0, 'updated' => 12], actual: $second['catalogue']);
+		$this->assertSame(expected: ['created' => 0, 'updated' => 14], actual: $second['catalogue']);
 	}//end testTheFrankendeskSeedLoadsAndIsIdempotent()
 
 	/**

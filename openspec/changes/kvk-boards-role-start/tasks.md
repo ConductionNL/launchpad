@@ -1,0 +1,3 @@
+- [x] `kvk-boards.json`: users `sanne.verhoeven`, `yusuf.demir`, `esmee.vos`, `bas.wolters` (existing accounts) and `defaultFor` on the registratie and KCC pages
+- [x] PHPUnit: DemoSeedServiceTest asserts the four new start choices (not run locally: composer cannot fetch GitHub dists through the cloud proxy; reference check of the seed against the kvk cast done in Python)
+- [ ] checked live by the kvk-demo compdiff job (lane PX)

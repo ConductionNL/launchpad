@@ -1,0 +1,119 @@
+<?php
+
+/**
+ * StartPageReaderTexts
+ *
+ * The organisation's start page in the reader's language. The app creates it
+ * once, named in the instance's language, and stores no translation of it, so
+ * a reader in another language would read the instance's "Today"
+ * (REQ-DASH-045).
+ *
+ * @category  Service
+ * @package   OCA\LaunchPad\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Service;
+
+use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Db\Dashboard;
+use OCP\L10N\IFactory;
+
+/**
+ * The start page's name and description in the reader's language, while they
+ * are still the texts the app wrote.
+ *
+ * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+ */
+class StartPageReaderTexts {
+	/**
+	 * The description DashboardService::createStartPage() gives the start page.
+	 */
+	public const DESCRIPTION = 'The dashboard everyone starts on. Edit it to change what your whole organisation sees.';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IFactory|null $l10nFactory The reader's Nextcloud language; without it nothing is translated.
+	 */
+	public function __construct(
+		private readonly ?IFactory $l10nFactory,
+	) {
+	}//end __construct()
+
+	/**
+	 * The start page's names in the reader's language, by UUID.
+	 *
+	 * @param list<array{dashboard: Dashboard, source: string}> $items The visible entries.
+	 *
+	 * @return array<string, string> The start page's name by UUID, or nothing.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function names(array $items): array {
+		$names = [];
+		foreach ($items as $entry) {
+			$name = $this->forReader(dashboard: $entry['dashboard'], mayChange: false)['name'] ?? null;
+			if ($name !== null) {
+				$names[(string)$entry['dashboard']->getUuid()] = $name;
+			}
+		}
+
+		return $names;
+	}//end names()
+
+	/**
+	 * The start page's name and description in the reader's language, each
+	 * only while it is still the text the app wrote (in English or in the
+	 * reader's language). Someone who may change the dashboard gets nothing,
+	 * so a save does not write the translation over the stored texts.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param bool      $mayChange Whether the caller may change it.
+	 *
+	 * @return array<string, string> `name` and/or `description`, empty for any other dashboard.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function forReader(Dashboard $dashboard, bool $mayChange): array {
+		if ($mayChange === true || $this->l10nFactory === null || $this->isStartPage(dashboard: $dashboard) === false) {
+			return [];
+		}
+
+		$l10n  = $this->l10nFactory->get(app: Application::APP_ID);
+		$texts = [
+			'name'        => ['Today', $l10n->t('Today'), $dashboard->getName()],
+			'description' => [self::DESCRIPTION, $l10n->t(self::DESCRIPTION), $dashboard->getDescription()],
+		];
+		$out   = [];
+		foreach ($texts as $field => [$source, $translated, $current]) {
+			if ($current === $source || $current === $translated) {
+				$out[$field] = $translated;
+			}
+		}
+
+		return $out;
+	}//end forReader()
+
+	/**
+	 * Whether a dashboard is the start page the app creates.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return bool True for the `default` group's start page.
+	 */
+	private function isStartPage(Dashboard $dashboard): bool {
+		return $dashboard->getSlug() === StartPageWidgetSeeds::SLUG && $dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID;
+	}//end isStartPage()
+}//end class

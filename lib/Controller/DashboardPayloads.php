@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Service\StartPageReaderTexts;
 
 /**
  * Builds the visible-dashboards list and the active-dashboard envelope.
@@ -139,11 +140,22 @@ class DashboardPayloads {
 			$uuids[] = (string)$entry['dashboard']->getUuid();
 		}
 
-		return $this->services->readerNames->namesInLanguage(
+		$names = $this->services->readerNames->namesInLanguage(
 			dashboardUuids: $uuids,
 			language: $this->services->l10nFactory->findLanguage()
 		);
+
+		return $names + $this->startPage()->names(items: $items);
 	}//end readerNames()
+
+	/**
+	 * The start page's texts in the reader's language.
+	 *
+	 * @return StartPageReaderTexts The helper.
+	 */
+	private function startPage(): StartPageReaderTexts {
+		return new StartPageReaderTexts(l10nFactory: $this->services->l10nFactory);
+	}//end startPage()
 
 	/**
 	 * The active-dashboard envelope: the dashboard, its rendered placements,
@@ -191,6 +203,8 @@ class DashboardPayloads {
 		$rows       = $this->variantsOf(uuid: (string)$dashboard->getUuid());
 		$languages  = self::languagesOf(variants: $rows);
 		$variants   = count($rows) > 1;
+		// A reader gets the start page's own texts in their language; an editor keeps the stored ones.
+		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: $mayChange);
 		if ($this->services->reader !== null && $mayChange === false) {
 			// The published version, with the reader's own layer over it (REQ-PERSUI-001).
 			$placements = $this->services->dashboardService->withReaderLayer(
@@ -207,7 +221,7 @@ class DashboardPayloads {
 		}
 
 		return [
-			'dashboard' => $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
+			'dashboard' => $readerTexts + $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
 			'placements' => $this->renderedPlacements(
 				placements: $placements,
 				permissionLevel: (string)$result['permissionLevel'],
@@ -296,8 +310,14 @@ class DashboardPayloads {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function forCaller(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
-		if ($this->services->reader === null || $this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
+		if ($this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
 			return ['placements' => $placements, 'fields' => []];
+		}
+
+		// A reader gets the start page's own texts in their language.
+		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: false);
+		if ($this->services->reader === null) {
+			return ['placements' => $placements, 'fields' => $readerTexts];
 		}
 
 		// The published version, with the reader's own layer over it ("Hide for me", REQ-PERSUI-001).
@@ -307,7 +327,7 @@ class DashboardPayloads {
 				dashboard: $dashboard,
 				userId: $userId
 			),
-			'fields'     => $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
+			'fields'     => $readerTexts + $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
 		];
 	}//end forCaller()
 

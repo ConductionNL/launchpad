@@ -167,6 +167,13 @@
 		"Customers": "Klanten",
 		"Customers and leads in Pipelinq.": "Klanten en leads in Pipelinq.",
 		"Cases and customers": "Zaken en klanten",
-		"Dossiq and Pipelinq, on the same OpenRegister": "Dossiq en Pipelinq, op hetzelfde OpenRegister"
+		"Dossiq and Pipelinq, on the same OpenRegister": "Dossiq en Pipelinq, op hetzelfde OpenRegister",
+		"cases in my name": "zaken op mijn naam",
+		"deadlines this week": "termijnen deze week",
+		"You have {cases} in your name today and {deadlines} this week.": "Je hebt vandaag {cases} op je naam en {deadlines} die deze week aflopen.",
+		"{n} case": "{n} zaak",
+		"{n} cases": "{n} zaken",
+		"{n} deadline": "{n} termijn",
+		"{n} deadlines": "{n} termijnen"
 	}
 }

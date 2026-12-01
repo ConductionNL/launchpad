@@ -321,56 +321,104 @@
 			"permissionLevel": "full",
 			"widgets": [
 				{
-					"widgetId": "header",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 6,
-					"gridHeight": 2,
+					"gridWidth": 12,
+					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"title": "Today",
+						"heading": "greeting",
+						"figuresWrap": false,
+						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"showWeek": true,
-						"greetingLine": true,
-						"ground": true,
-						"emblem": true
-					}
-				},
-				{
-					"widgetId": "weather",
-					"gridX": 6,
-					"gridY": 0,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"customTitle": "Weather",
-					"content": {
-						"location": "",
-						"unitsOverride": "metric",
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "clock",
-					"gridX": 9,
-					"gridY": 0,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 1,
-					"customTitle": "Clock",
-					"content": {
-						"style": "digital",
-						"hourFormat": "24",
-						"timezone": "Europe/Brussels",
-						"showDate": true,
-						"showActions": false
+						"showWeek": false,
+						"figures": [
+							{
+								"caption": "cases in my name",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "deadlines this week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							}
+						],
+						"summary": {
+							"text": "You have {cases} in your name today and {deadlines} this week.",
+							"counts": [
+								{
+									"name": "cases",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} case",
+									"other": "{n} cases"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} deadline",
+									"other": "{n} deadlines"
+								}
+							]
+						}
 					}
 				},
 				{
 					"widgetId": "attention",
 					"gridX": 0,
-					"gridY": 2,
+					"gridY": 3,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 0,
@@ -387,7 +435,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 8,
-					"gridY": 2,
+					"gridY": 3,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -406,7 +454,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 6,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -418,7 +466,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -438,7 +486,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -465,7 +513,7 @@
 				{
 					"widgetId": "work-packages",
 					"gridX": 8,
-					"gridY": 6,
+					"gridY": 7,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -480,7 +528,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 14,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -492,7 +540,7 @@
 				{
 					"widgetId": "wiki-pages",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -506,7 +554,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 4,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -520,7 +568,7 @@
 				{
 					"widgetId": "recent-work",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 15,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -554,7 +602,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 20,
+					"gridY": 21,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -566,7 +614,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 21,
+					"gridY": 22,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -587,7 +635,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 4,
-					"gridY": 21,
+					"gridY": 22,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -605,7 +653,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 21,
+					"gridY": 22,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -622,7 +670,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 26,
+					"gridY": 27,
 					"gridWidth": 6,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -634,7 +682,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 6,
-					"gridY": 26,
+					"gridY": 27,
 					"gridWidth": 6,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -646,7 +694,7 @@
 				{
 					"tile": "mail",
 					"gridX": 0,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true,
@@ -655,7 +703,7 @@
 				{
 					"tile": "calendar",
 					"gridX": 1,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true,
@@ -664,7 +712,7 @@
 				{
 					"tile": "files",
 					"gridX": 2,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -672,7 +720,7 @@
 				{
 					"tile": "office",
 					"gridX": 3,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -680,7 +728,7 @@
 				{
 					"tile": "talk",
 					"gridX": 4,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -688,7 +736,7 @@
 				{
 					"tile": "contacts",
 					"gridX": 5,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -696,7 +744,7 @@
 				{
 					"tile": "projects",
 					"gridX": 6,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -704,7 +752,7 @@
 				{
 					"tile": "wiki",
 					"gridX": 7,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -712,7 +760,7 @@
 				{
 					"tile": "chat",
 					"gridX": 8,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -720,7 +768,7 @@
 				{
 					"tile": "docs",
 					"gridX": 9,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -728,7 +776,7 @@
 				{
 					"tile": "deck",
 					"gridX": 10,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -736,7 +784,7 @@
 				{
 					"tile": "handbook",
 					"gridX": 11,
-					"gridY": 27,
+					"gridY": 28,
 					"gridWidth": 1,
 					"gridHeight": 3,
 					"iconOnly": true
@@ -744,7 +792,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 31,
+					"gridY": 32,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -756,14 +804,14 @@
 				{
 					"tile": "cases",
 					"gridX": 0,
-					"gridY": 32,
+					"gridY": 33,
 					"gridWidth": 2,
 					"gridHeight": 3
 				},
 				{
 					"tile": "customers",
 					"gridX": 2,
-					"gridY": 32,
+					"gridY": 33,
 					"gridWidth": 2,
 					"gridHeight": 3
 				}

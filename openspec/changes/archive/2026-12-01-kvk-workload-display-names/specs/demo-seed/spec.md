@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: The kvk workload chart names people, not accounts
+### Requirement: REQ-DEMO-025 The kvk workload chart names people, not accounts
 
 The workload chart of the kvk demo seed MUST group the cases by `assignee` with `groupBy.users: true`, so each bar
 reads the colleague's display name.

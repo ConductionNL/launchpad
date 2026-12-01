@@ -492,8 +492,13 @@ async function cursorAt(page: Page, x: number, y: number): Promise<string> {
 async function expectCursorHidesWhenIdle(page: Page, target: Locator): Promise<void> {
 	await expect(target).toBeVisible({ timeout: 30_000 })
 	const box = await target.boundingBox()
-	const x = box!.x + 2
-	const y = box!.y + box!.height / 2
+	// A kiosk view does not scroll: a widget below the fold (a new dashboard's
+	// starter widgets push the text down on a 720 px window) cannot be pointed
+	// at, the pointer stays outside the page and no movement reaches it. Point
+	// inside the window then, on the widget's column.
+	const viewport = page.viewportSize()!
+	const x = Math.min(box!.x + 2, viewport.width - 4)
+	const y = Math.min(box!.y + box!.height / 2, viewport.height - 4)
 	await page.mouse.move(x, y)
 	await page.mouse.move(x + 1, y)
 	expect(await cursorAt(page, x + 1, y), 'CONTROL: the cursor shows while moving').not.toBe('none')

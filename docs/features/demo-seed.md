@@ -31,8 +31,9 @@ The seed is written in English (its `language` field), and `data/demo-seed/zuidd
 texts. English is the primary language of every dashboard it writes. Without `--lang` the seed loads in every language
 it ships: each dashboard gets its name in English and Dutch,
 and each widget title and text holds both, so every user sees the dashboards in their own Nextcloud language and sees
-them switch when they change it. Texts that hold one value, the app catalogue and the announcements, load in the
-language of the seed's first user (`pieter`), then in the server's default language. With `--lang` the seed loads in
+them switch when they change it. Announcement titles and texts hold both languages the same way, with English as
+the announcement's primary language. Texts that hold one value, the app catalogue and the announcement categories,
+load in the language of the seed's first user (`pieter`), then in the server's default language. With `--lang` the seed loads in
 that one language only; a language without a translation file loads the English seed. Person names, addresses, the
 municipality name, filters on app data and folder names stay as written.
 

@@ -152,7 +152,12 @@ class PublicWidgetController extends Controller {
 		}
 
 		try {
-			$result = $this->reads->read(dashboardIds: $dashboardIds, placementId: $placementId);
+			$result = $this->reads->read(
+				dashboardIds: $dashboardIds,
+				placementId: $placementId,
+				requested: $this->request->getParam('lang'),
+				acceptLanguage: $this->request->getHeader('Accept-Language')
+			);
 		} catch (DoesNotExistException) {
 			return new DataResponse(data: ['error' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}

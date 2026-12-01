@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use InvalidArgumentException;
 use OCA\LaunchPad\Support\WidgetTexts;
 use OCP\App\IAppManager;
@@ -228,7 +229,6 @@ class DemoSeedService {
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
 		$report['catalogue']     = $this->content->seedCatalogue(tiles: (array)($seed['tiles'] ?? []));
 		$report['startDates']    = $this->content->seedStartDates(entry: (array)($seed['startDates'] ?? []), today: gmdate(format: 'Y-m-d'));
-		$report['announcements'] = $this->content->seedAnnouncements(entries: (array)($seed['announcements'] ?? []));
 		$report['files']         = $this->parts->files->ensureSafely(definition: $seed['files'] ?? null);
 
 		// Every language starts from the source texts; one language from the texts as applied.
@@ -239,6 +239,12 @@ class DemoSeedService {
 			$dashboards = $seed;
 			$display    = [];
 		}
+
+		// Announcement titles and texts as the dashboards' widget texts: a map of every language, or the one applied (REQ-ATL-005).
+		$report['announcements'] = $this->content->seedAnnouncements(
+			entries: self::announcementTexts(entries: (array)($dashboards['announcements'] ?? []), languages: $languages),
+			language: $languages->languages()[0]
+		);
 
 		$report['languages']  = $languages->languages();
 		$report['dashboards'] = $this->seedDashboards(seed: $dashboards, languages: $languages, display: $display);
@@ -252,6 +258,29 @@ class DemoSeedService {
 
 		return $report;
 	}//end run()
+
+	/**
+	 * The seed announcements with their title and text in every language of
+	 * the run: a language map, or the plain text when only one language has it.
+	 *
+	 * @param array<int, array<string, mixed>> $entries   The seed announcements.
+	 * @param DemoSeedLanguages                $languages The languages written.
+	 *
+	 * @return array<int, array<string, mixed>> The announcements.
+	 *
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
+	 */
+	private static function announcementTexts(array $entries, DemoSeedLanguages $languages): array {
+		foreach ($entries as $index => $entry) {
+			foreach (AnnouncementTexts::FIELDS as $field) {
+				if (isset($entry[$field]) === true) {
+					$entries[$index][$field] = $languages->text(value: $entry[$field]);
+				}
+			}
+		}
+
+		return $entries;
+	}//end announcementTexts()
 
 	/**
 	 * The language a run is in: the translation applied, or the seed's own

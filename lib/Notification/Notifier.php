@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Notification;
 
+use OCA\LaunchPad\Db\AnnouncementMapper;
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Settings\AdminTabs;
@@ -64,11 +66,13 @@ class Notifier implements INotifier {
 	 * @param IFactory $l10nFactory The L10N factory.
 	 * @param IURLGenerator $urlGenerator The URL generator.
 	 * @param DashboardMapper $dashboardMapper The dashboard mapper.
+	 * @param AnnouncementMapper|null $announcements The announcements, to name one in the recipient's language.
 	 */
 	public function __construct(
 		private readonly IFactory $l10nFactory,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly DashboardMapper $dashboardMapper,
+		private readonly ?AnnouncementMapper $announcements = null,
 	) {
 	}//end __construct()
 
@@ -123,7 +127,11 @@ class Notifier implements INotifier {
 		);
 
 		$url  = $this->linkFor(notification: $notification);
-		$copy = $this->copyFor(notification: $notification, l: $l);
+		$copy = $this->copyFor(
+			notification: $notification,
+			l: $l,
+			params: $this->subjectParameters(notification: $notification, languageCode: $languageCode)
+		);
 
 		$notification->setRichSubject(subject: $copy->richSubject, parameters: []);
 		$notification->setParsedSubject(subject: $copy->parsedSubject);
@@ -199,17 +207,46 @@ class Notifier implements INotifier {
 	}//end adminPageLink()
 
 	/**
+	 * The subject parameters, with an announcement's title in the recipient's
+	 * language: the announcement is read by its uuid, and the title stored at
+	 * send time stays when it no longer exists (REQ-ATL-004).
+	 *
+	 * @param INotification $notification The notification.
+	 * @param string        $languageCode The recipient's language.
+	 *
+	 * @return array The parameters.
+	 *
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 */
+	private function subjectParameters(INotification $notification, string $languageCode): array {
+		$params = $notification->getSubjectParameters();
+		$index  = ['announcement_published' => 1, 'announcement_reminder' => 0][$notification->getSubject()] ?? null;
+		if ($index === null || $this->announcements === null) {
+			return $params;
+		}
+
+		try {
+			$announcement = $this->announcements->findByUuid(uuid: $notification->getObjectId());
+		} catch (DoesNotExistException) {
+			return $params;
+		}
+
+		$params[$index] = AnnouncementTexts::textFor(announcement: $announcement, field: 'title', language: $languageCode);
+		return $params;
+	}//end subjectParameters()
+
+	/**
 	 * Render the subject and message text of a notification.
 	 *
 	 * @param INotification $notification The notification.
 	 * @param IL10N         $l            The L10N instance.
+	 * @param array         $params       The subject parameters, announcement titles in the reader's language.
 	 *
 	 * @return NotificationCopy The rendered text.
 	 *
 	 * @throws UnknownNotificationException When the subject is not handled.
 	 */
-	private function copyFor(INotification $notification, IL10N $l): NotificationCopy {
-		$params = $notification->getSubjectParameters();
+	private function copyFor(INotification $notification, IL10N $l, array $params): NotificationCopy {
 
 		return match ($notification->getSubject()) {
 			'mentioned_in_comment' => $this->mentionCopy(params: $params, l: $l),

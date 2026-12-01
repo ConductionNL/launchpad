@@ -33,6 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCA\LaunchPad\Support\WidgetTexts;
+use OCP\L10N\IFactory;
 use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSettingKey;
@@ -69,6 +72,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 	 * @param ITimeFactory             $time          The clock.
 	 * @param IUserManager             $userManager   Counts everyone, for an announcement without target groups.
 	 * @param AnnouncementFollowNotifier|null $followNotifier Tells followers at once when the publish time is already here (D5).
+	 * @param IFactory|null            $l10nFactory   The author's language, a new announcement's primary language (REQ-ATL-003).
 	 */
 	public function __construct(
 		private readonly AnnouncementMapper $announcements,
@@ -79,6 +83,7 @@ class AnnouncementService implements AnnouncementServiceInterface {
 		private readonly ITimeFactory $time,
 		private readonly IUserManager $userManager,
 		private readonly ?AnnouncementFollowNotifier $followNotifier = null,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -200,12 +205,35 @@ class AnnouncementService implements AnnouncementServiceInterface {
 		$announcement->setKind(Announcement::KIND_NEWS);
 		$announcement->setTargetGroupList([]);
 		$announcement->setCreatedAt($this->now());
+		$announcement->setLanguage($this->authorLanguage(userId: $userId));
 		$this->input->apply(announcement: $announcement, input: $input);
 		$this->input->assertEndTime(announcement: $announcement);
 		$announcement->setUpdatedAt($this->now());
 
 		return $this->announcements->insert(entity: $announcement);
 	}//end create()
+
+	/**
+	 * The language an author writes in: their Nextcloud language, the
+	 * instance default without one (REQ-ATL-003).
+	 *
+	 * @param string $userId The author.
+	 *
+	 * @return string A base language code.
+	 */
+	private function authorLanguage(string $userId): string {
+		$user = $this->userManager->get($userId);
+		if ($this->l10nFactory === null || $user === null) {
+			return AnnouncementTexts::FALLBACK_LANGUAGE;
+		}
+
+		$code = WidgetTexts::baseLanguage(code: $this->l10nFactory->getUserLanguage($user));
+		if ($code === '') {
+			return AnnouncementTexts::FALLBACK_LANGUAGE;
+		}
+
+		return $code;
+	}//end authorLanguage()
 
 	/**
 	 * Change an announcement.

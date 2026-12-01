@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -73,11 +74,13 @@ class PublicWidgetReadService {
 	 * @param WidgetPlacementMapper            $placementMapper Loads the placement asked for.
 	 * @param PublicWidgetSources              $sources         The weather, live data and announcements.
 	 * @param ConditionalServiceInterface|null $visibility      Applies the widget visibility rules.
+	 * @param ReaderTexts|null                 $readerTexts     The language the dashboard is read in (REQ-ATL-004).
 	 */
 	public function __construct(
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly PublicWidgetSources $sources,
 		private readonly ?ConditionalServiceInterface $visibility = null,
+		private readonly ?ReaderTexts $readerTexts = null,
 	) {
 	}//end __construct()
 
@@ -89,8 +92,10 @@ class PublicWidgetReadService {
 	 * live data widget; anything else is refused as not found, so a token
 	 * never reads a widget of another dashboard.
 	 *
-	 * @param list<int> $dashboardIds The dashboards the token shows.
-	 * @param integer   $placementId  The placement asked for.
+	 * @param list<int>   $dashboardIds   The dashboards the token shows.
+	 * @param integer     $placementId    The placement asked for.
+	 * @param string|null $requested      The page's `?lang=`, if any.
+	 * @param string|null $acceptLanguage The browser's `Accept-Language`, if any.
 	 *
 	 * @return array{widget: string, data: array<string, mixed>} The widget type and its data.
 	 *
@@ -98,7 +103,7 @@ class PublicWidgetReadService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-public-live-widgets/specs/dashboard-public-share/spec.md#requirement-live-widgets-on-a-public-link-and-a-kiosk-screen-req-pshr-011
 	 */
-	public function read(array $dashboardIds, int $placementId): array {
+	public function read(array $dashboardIds, int $placementId, ?string $requested=null, ?string $acceptLanguage=null): array {
 		$placement = $this->sharedPlacement(dashboardIds: $dashboardIds, placementId: $placementId);
 		$widget    = $placement->getWidgetId();
 
@@ -113,7 +118,14 @@ class PublicWidgetReadService {
 			],
 			self::WIDGET_NEWS => [
 				'widget' => $widget,
-				'data' => ['announcements' => $this->news(content: $placement->getContentArray())],
+				'data' => ['announcements' => $this->news(
+					content: $placement->getContentArray(),
+					language: (string)$this->readerTexts?->readerLanguage(
+						dashboardId: (int)$placement->getDashboardId(),
+						requested: $requested,
+						acceptLanguage: $acceptLanguage
+					)
+				)],
 			],
 			default => throw new DoesNotExistException(msg: 'Not a live widget'),
 		};
@@ -152,13 +164,15 @@ class PublicWidgetReadService {
 	 * and up to its limit; notices show as banners, not here. Only what the
 	 * card shows leaves the server: no author, no target groups.
 	 *
-	 * @param array<string, mixed> $content The placement's content: `category` and `limit`.
+	 * @param array<string, mixed> $content  The placement's content: `category` and `limit`.
+	 * @param string               $language The language the dashboard is read in; title and text
+	 *                                       follow it, else the announcement's primary (REQ-ATL-004).
 	 *
 	 * @return list<array<string, mixed>> The news items.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-public-live-widgets/specs/dashboard-public-share/spec.md#requirement-live-widgets-on-a-public-link-and-a-kiosk-screen-req-pshr-011
 	 */
-	private function news(array $content): array {
+	private function news(array $content, string $language): array {
 		$category = (string)($content['category'] ?? '');
 		$limit    = (int)($content['limit'] ?? 0);
 		if ($limit <= 0) {
@@ -176,8 +190,8 @@ class PublicWidgetReadService {
 
 		return array_map(
 			static fn (Announcement $item): array => array_intersect_key(
-				$item->jsonSerialize(),
-				array_flip(['uuid', 'kind', 'title', 'body', 'category', 'level', 'publishAt'])
+				AnnouncementTexts::forReader(announcement: $item, language: $language),
+				array_flip(['uuid', 'kind', 'title', 'body', 'category', 'level', 'publishAt', 'language', 'isFallback'])
 			),
 			array_slice(array_values($items), 0, $limit)
 		);

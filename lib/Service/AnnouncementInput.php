@@ -29,6 +29,8 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Support\AnnouncementTexts;
+use OCA\LaunchPad\Support\WidgetTexts;
 
 /**
  * The fields an author may set, checked.
@@ -99,7 +101,10 @@ class AnnouncementInput {
 	}//end applyConfirmationFields()
 
 	/**
-	 * The title, text and category.
+	 * The title, text and category. Title and text are a plain string, the
+	 * primary language's value, or a language map; `language` names the
+	 * primary language, and changing it keeps every language's value
+	 * (REQ-ATL-002, REQ-ATL-003).
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $input        The fields.
@@ -109,30 +114,88 @@ class AnnouncementInput {
 	 * @throws InvalidArgumentException When the title is missing or too long, or the category is too long.
 	 */
 	private function applyTextFields(Announcement $announcement, array $input): void {
-		if (array_key_exists('title', $input) === true) {
-			$title = trim((string) $input['title']);
-			if ($title === '' || mb_strlen($title) > 255) {
-				throw new InvalidArgumentException('A title of 1 to 255 characters is required');
+		$this->refuseStrayMaps(input: $input);
+		$current = AnnouncementTexts::primary(announcement: $announcement);
+		$primary = $current;
+		if (array_key_exists('language', $input) === true) {
+			$primary = WidgetTexts::baseLanguage(code: $input['language']);
+			if ($primary === '' || preg_match('/^[a-z]{2,3}$/', $primary) !== 1) {
+				throw new InvalidArgumentException('language must be a language code');
 			}
-
-			$announcement->setTitle($title);
 		}
 
-		if ($announcement->getTitle() === null) {
+		// A text without a language map is the primary language's value; on a
+		// new primary every stored language keeps its value (REQ-ATL-003).
+		$maps = AnnouncementTexts::maps(announcement: $announcement);
+		foreach (AnnouncementTexts::FIELDS as $field) {
+			if (array_key_exists($field, $input) === true) {
+				$maps[$field] = $this->textMap(value: $input[$field], field: $field, primary: $primary);
+			}
+		}
+
+		foreach ($maps['title'] as $title) {
+			if (mb_strlen(trim($title)) > 255) {
+				throw new InvalidArgumentException('A title of 1 to 255 characters is required');
+			}
+		}
+
+		if (trim($maps['title'][$primary] ?? '') === '') {
 			throw new InvalidArgumentException('A title of 1 to 255 characters is required');
 		}
 
-		if (array_key_exists('body', $input) === true) {
-			$body = null;
-			if ($input['body'] !== null) {
-				$body = (string) $input['body'];
-			}
-
-			$announcement->setBody($body);
-		}
-
+		AnnouncementTexts::write(announcement: $announcement, maps: $maps, primary: $primary);
 		$this->applyCategory(announcement: $announcement, input: $input);
 	}//end applyTextFields()
+
+	/**
+	 * One text as a language map: a plain string is the primary language's
+	 * value, a map is taken as sent.
+	 *
+	 * @param mixed  $value   The sent value.
+	 * @param string $field   `title` or `body`.
+	 * @param string $primary The primary language.
+	 *
+	 * @return array<string, string> The map, trimmed titles, without empty values.
+	 *
+	 * @throws InvalidArgumentException When the value is neither a string nor a language map.
+	 */
+	private function textMap(mixed $value, string $field, string $primary): array {
+		if ($value === null) {
+			return [];
+		}
+
+		if (is_array($value) === true && WidgetTexts::isMap(value: $value) === false) {
+			throw new InvalidArgumentException($field . ' must be a text or a map from language code to text');
+		}
+
+		$map = $value;
+		if (is_array($value) === false) {
+			$map = [$primary => (string)$value];
+		}
+
+		if ($field === 'title') {
+			$map = array_map(static fn (?string $text): string => trim((string)$text), $map);
+		}
+
+		return WidgetTexts::normaliseMap(map: $map);
+	}//end textMap()
+
+	/**
+	 * Refuse a language map on any field but the title and the text (REQ-ATL-002).
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming the field.
+	 */
+	private function refuseStrayMaps(array $input): void {
+		foreach ($input as $field => $value) {
+			if (in_array($field, AnnouncementTexts::FIELDS, true) === false && WidgetTexts::isMap(value: $value) === true) {
+				throw new InvalidArgumentException((string)$field . ' is not translatable: send one value');
+			}
+		}
+	}//end refuseStrayMaps()
 
 	/**
 	 * The category: empty clears it.

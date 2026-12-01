@@ -19,7 +19,7 @@
 
 		<CnSettingsSection
 			v-if="receiptsOf"
-			:name="t('launchpad', 'Seen and confirmed: {title}', { title: receiptsOf.title })"
+			:name="t('launchpad', 'Seen and confirmed: {title}', { title: titleOf(receiptsOf) })"
 			:description="receiptsIntro"
 			data-testid="admin-announcement-receipts">
 			<p v-if="receipts === null" class="announcements-tab__hint">
@@ -94,7 +94,7 @@
 					<tbody>
 						<tr v-for="item in shownItems" :key="item.uuid" data-testid="announcement-row">
 							<td class="announcements-tab__name">
-								{{ item.title }}
+								{{ titleOf(item) }}
 							</td>
 							<td>{{ item.kind === 'notice' ? t('launchpad', 'Maintenance notice') : t('launchpad', 'News') }}</td>
 							<td>
@@ -222,7 +222,8 @@
 
 <script>
 import { CnConfirmDialog, CnSettingsSection } from '@conduction/nextcloud-vue'
-import { getCanonicalLocale } from '@nextcloud/l10n'
+import { getCanonicalLocale, getLanguage } from '@nextcloud/l10n'
+import { resolveWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { NcButton } from '@nextcloud/vue'
 import AnnouncementDialog from '../../../dialogs/AnnouncementDialog.vue'
 import AcknowledgementReportModal from '../../../modals/AcknowledgementReportModal.vue'
@@ -332,7 +333,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		deleteQuestion() {
-			const title = this.deleteTarget ? this.deleteTarget.title : ''
+			const title = this.deleteTarget ? this.titleOf(this.deleteTarget) : ''
 			return this.t('launchpad', 'Delete the announcement "{title}"?', { title })
 		},
 
@@ -387,6 +388,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * An announcement's title in the manager's language, else its primary (REQ-ATL-004).
+		 *
+		 * @param {object} item The announcement as the manager API sends it.
+		 * @return {string}
+		 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+		 */
+		titleOf(item) {
+			return resolveWidgetText(item ? item.title : '', getLanguage(), item ? item.language : '')
+		},
+
 		announcementStatus,
 
 		/**

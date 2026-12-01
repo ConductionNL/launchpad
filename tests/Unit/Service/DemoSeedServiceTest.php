@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
@@ -604,6 +605,41 @@ class DemoSeedServiceTest extends TestCase {
 		$chart = $this->contentOf(name: 'Management view', widgetId: 'chart');
 		$this->assertSame(expected: ['en' => 'Documents', 'nl' => 'Documenten'], actual: $chart['props']['series'][0]['name']);
 	}//end testAnEnglishSeedWritesDutchAsTheSecondLanguage()
+
+	/**
+	 * REQ-ATL-005: without --lang the announcements carry every shipped
+	 * language with the seed's language as primary; with --lang they are
+	 * plain texts in that language, the category translated as a whole.
+	 *
+	 * @return void
+	 */
+	public function testAnnouncementTextsAreWrittenPerLanguage(): void {
+		$this->service->loadEveryLanguage(seedId: 'zuiddrecht-boards');
+		$notice = null;
+		foreach ($this->announcementRows as $row) {
+			if ($row->getTitle() === 'Case system maintenance on Saturday, 08:00 to 12:00') {
+				$notice = $row;
+			}
+		}
+
+		$this->assertNotNull(actual: $notice);
+		$this->assertSame(expected: 'en', actual: $notice->getLanguage());
+		$this->assertSame(expected: ['en', 'nl'], actual: array_keys($notice->jsonSerialize()['title']));
+		$this->assertSame(expected: 'Maintenance', actual: $notice->getCategory());
+		$dutch = AnnouncementTexts::forReader(announcement: $notice, language: 'nl');
+		$this->assertNotSame(expected: $notice->getTitle(), actual: $dutch['title']);
+		$this->assertFalse(condition: $dutch['isFallback']);
+
+		$this->service->load(seedId: 'frankendesk-boards', language: 'nl');
+		foreach ($this->announcementRows as $row) {
+			if (str_starts_with((string)$row->getUuid(), 'f7a4d2e0') === false) {
+				continue;
+			}
+
+			$this->assertSame(expected: 'nl', actual: $row->getLanguage(), message: (string)$row->getTitle());
+			$this->assertNull(actual: $row->getTextTranslations());
+		}
+	}//end testAnnouncementTextsAreWrittenPerLanguage()
 
 	/**
 	 * Unknown seed is refused.

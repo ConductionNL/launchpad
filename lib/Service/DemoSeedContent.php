@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Support\WidgetTexts;
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use DateTime;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Announcement;
@@ -221,20 +223,22 @@ class DemoSeedContent {
 	/**
 	 * Add or update the seeded announcements, matched by UUID.
 	 *
-	 * @param array<int, array<string, mixed>> $entries The seed announcements.
+	 * @param array<int, array<string, mixed>> $entries  The seed announcements; title and body a text or a language map.
+	 * @param string                           $language The primary language: the language of a plain text (REQ-ATL-005).
 	 *
 	 * @return integer The number of announcements written.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
 	 */
-	public function seedAnnouncements(array $entries): int {
+	public function seedAnnouncements(array $entries, string $language=AnnouncementTexts::FALLBACK_LANGUAGE): int {
 		$now = new DateTime();
 		foreach ($entries as $entry) {
 			try {
 				$announcement = $this->announcements->findByUuid(uuid: (string)$entry['uuid']);
-				$this->announcements->update(entity: $this->applyAnnouncement(announcement: $announcement, entry: $entry));
+				$this->announcements->update(entity: $this->applyAnnouncement(announcement: $announcement, entry: $entry, language: $language));
 			} catch (DoesNotExistException) {
-				$announcement = $this->applyAnnouncement(announcement: new Announcement(), entry: $entry);
+				$announcement = $this->applyAnnouncement(announcement: new Announcement(), entry: $entry, language: $language);
 				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 				$announcement->setCreatedAt($now);
 				$this->announcements->insert(entity: $announcement);
@@ -249,16 +253,30 @@ class DemoSeedContent {
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $entry        The seed announcement.
+	 * @param string               $language     The primary language.
 	 *
 	 * @return Announcement The announcement.
 	 */
-	private function applyAnnouncement(Announcement $announcement, array $entry): Announcement {
+	private function applyAnnouncement(Announcement $announcement, array $entry, string $language): Announcement {
 		$now = new DateTime();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$announcement->setUuid((string)$entry['uuid']);
 		$announcement->setKind((string)($entry['kind'] ?? Announcement::KIND_NEWS));
-		$announcement->setTitle((string)$entry['title']);
-		$announcement->setBody((string)($entry['body'] ?? ''));
+		$maps = [];
+		foreach (AnnouncementTexts::FIELDS as $field) {
+			$value = $entry[$field] ?? '';
+			if (is_array($value) === false) {
+				$value = [$language => (string)$value];
+			}
+
+			$maps[$field] = WidgetTexts::normaliseMap(map: $value);
+		}
+
+		AnnouncementTexts::write(announcement: $announcement, maps: $maps, primary: WidgetTexts::baseLanguage(code: $language));
+		if ($announcement->getBody() === null) {
+			$announcement->setBody('');
+		}
+
 		$announcement->setCategory((string)($entry['category'] ?? ''));
 		$announcement->setLevel((string)($entry['level'] ?? 'info'));
 		$announcement->setDismissible((int)($entry['dismissible'] ?? 1));

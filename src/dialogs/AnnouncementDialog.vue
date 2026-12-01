@@ -175,6 +175,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { setWidgetText, widgetTextIn } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import AnnouncementCard from '../components/Announcements/AnnouncementCard.vue'
@@ -222,8 +223,9 @@ export function toLocalInput(iso) {
 export function formFromAnnouncement(item) {
 	return {
 		kind: item.kind === 'notice' ? 'notice' : 'news',
-		title: item.title ?? '',
-		body: item.body ?? '',
+		// The primary language's text; the other languages are kept on save (REQ-ATL-002).
+		title: widgetTextIn(item.title ?? '', item.language, item.language),
+		body: widgetTextIn(item.body ?? '', item.language, item.language),
 		category: item.category ?? '',
 		targetGroups: Array.isArray(item.targetGroups) ? [...item.targetGroups] : [],
 		level: item.level || 'info',
@@ -486,8 +488,8 @@ export default {
 			const isNotice = this.form.kind === 'notice'
 			return {
 				kind: this.form.kind,
-				title: this.form.title.trim(),
-				body: this.form.body,
+				title: this.withOtherLanguages('title', this.form.title.trim()),
+				body: this.withOtherLanguages('body', this.form.body),
 				category: this.form.category.trim() || null,
 				targetGroups: this.form.targetGroups,
 				level: isNotice ? this.form.level : null,
@@ -563,6 +565,23 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The primary language's text with the announcement's other languages
+		 * as stored, so saving here never drops a translation (REQ-ATL-002).
+		 *
+		 * @param {string} field `title` or `body`.
+		 * @param {string} text The primary language's text from the form.
+		 * @return {string|object} A plain text or a language map.
+		 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+		 */
+		withOtherLanguages(field, text) {
+			const stored = this.announcement
+			if (!stored) {
+				return text
+			}
+			return setWidgetText(stored[field] ?? '', stored.language, stored.language, text)
+		},
+
 		n,
 		t,
 

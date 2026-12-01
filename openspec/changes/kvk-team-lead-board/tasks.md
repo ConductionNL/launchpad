@@ -1,4 +1,4 @@
 - [x] `kvk-boards.json` teamleider: board rows, figure labels, headerLinks, footnotes, full-width deadlines, three-column last row
 - [x] `kvk-boards.en.json`: new strings, obsolete ones removed
-- [x] PHPUnit demo seed tests
+- [x] seed rules of DemoSeedIntegrityTest checked in a script (PHPUnit not runnable in the cloud container)
 - [ ] measured with compdiff (lane PX) on the kvk stack

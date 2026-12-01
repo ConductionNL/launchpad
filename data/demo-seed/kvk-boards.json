@@ -484,10 +484,16 @@
 							}
 						],
 						"columns": 4,
-						"linkLayout": "card",
-						"iconSize": "medium",
+						"linkLayout": "tile",
+						"iconSize": "small",
 						"openInNewTab": false,
 						"showSectionTitles": false
+					},
+					"styleConfig": {
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
+						}
 					}
 				},
 				{
@@ -527,10 +533,16 @@
 							}
 						],
 						"columns": 4,
-						"linkLayout": "card",
-						"iconSize": "medium",
+						"linkLayout": "tile",
+						"iconSize": "small",
 						"openInNewTab": false,
 						"showSectionTitles": false
+					},
+					"styleConfig": {
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
+						}
 					}
 				},
 				{

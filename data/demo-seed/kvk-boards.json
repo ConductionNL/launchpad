@@ -1186,6 +1186,21 @@
 						},
 						"hideWhenUnavailable": true,
 						"titleIcon": "Briefcase",
+						"rowMark": {
+							"field": "deadline",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 7,
+									"variant": "warning"
+								}
+							]
+						},
 						"hideHeader": true,
 						"showActions": false
 					}
@@ -1258,6 +1273,21 @@
 						},
 						"hideWhenUnavailable": true,
 						"titleIcon": "MessageTextOutline",
+						"rowMark": {
+							"field": "slaDeadline",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 7,
+									"variant": "warning"
+								}
+							]
+						},
 						"hideHeader": true,
 						"showActions": false
 					}

@@ -311,7 +311,8 @@
 						],
 						"headerLink": {
 							"label": "Dossiq",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"hideWhenUnavailable": true
 					}
@@ -337,7 +338,8 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
 						}
 					}
 				},
@@ -450,21 +452,72 @@
 					"content": {
 						"category": "",
 						"limit": 3,
-						"showActions": false
+						"showActions": false,
+						"display": "cards",
+						"columns": 3,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"surface": "ground"
 					}
 				},
 				{
-					"widgetId": "text",
+					"widgetId": "links",
 					"gridX": 32,
 					"gridY": 12,
 					"gridWidth": 16,
 					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Werkinstructies",
+					"styleConfig": {
+						"surface": "ground"
+					},
 					"content": {
-						"text": "- **Inschrijven eenmanszaak 4.1**  \n  controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie\n- **UBO-opgave 2.3** (nieuw)  \n  geldt vanaf 1 december · overdracht aan de Minister van Financiën\n- **Afschermen bij dreiging**  \n  spoedverzoek binnen 1 werkdag · rol van afscherming en privacy\n- **Weigeringsgronden Hrb 5**  \n  wanneer KVK moet en mag weigeren, en eerst laat aanvullen",
-						"contentMode": "markdown",
-						"showActions": false
+						"sections": [
+							{
+								"title": "Werkinstructies",
+								"links": [
+									{
+										"label": "Inschrijven eenmanszaak 4.1",
+										"description": "controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "UBO-opgave 2.3",
+										"description": "nieuw · geldt vanaf 1 december, overdracht aan de Minister van Financiën",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Afschermen bij dreiging",
+										"description": "spoedverzoek binnen 1 werkdag, rol van afscherming en privacy",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Weigeringsgronden Hrb 5",
+										"description": "wanneer KVK moet en mag weigeren, en eerst laat aanvullen",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentOutline"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "card-row",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"headerLink": {
+							"label": "Alle instructies",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
 					}
 				},
 				{

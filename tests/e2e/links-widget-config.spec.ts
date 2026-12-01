@@ -287,6 +287,7 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 			await expect(layout.locator('option')).toHaveText([
 				'Card',
 				'Card with address',
+				'Text card with arrow',
 				'Inline',
 				'Icon only',
 			])

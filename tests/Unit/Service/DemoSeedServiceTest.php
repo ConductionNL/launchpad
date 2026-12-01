@@ -327,6 +327,10 @@ class DemoSeedServiceTest extends TestCase {
 		// The two lists show their first page only, without a pager, as the board.
 		$this->assertFalse(condition: $kcc['widgets'][1]['content']['pager']);
 		$this->assertFalse(condition: $kcc['widgets'][2]['content']['pager']);
+
+		// Neither list draws an Add button, as the board.
+		$this->assertFalse(condition: $kcc['widgets'][1]['content']['allowCreate']);
+		$this->assertFalse(condition: $kcc['widgets'][2]['content']['allowCreate']);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

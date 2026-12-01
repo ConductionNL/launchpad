@@ -891,6 +891,7 @@
 							"dir": "asc"
 						},
 						"limit": 6,
+						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",

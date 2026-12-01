@@ -22,6 +22,7 @@
 			'launchpad-widget--announcement': asksForConfirmation,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
+			'launchpad-widget--ground': onGround,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -39,8 +40,8 @@
 			:headerLink="headerLink"
 			:headerActions="headerActions"
 			:subtitle="headStatus.subtitle"
-			:borderless="isChromelessFrame"
-			:flush="isChromelessFrame || rendersOwnHeader"
+			:borderless="isChromelessFrame || onGround"
+			:flush="isChromelessFrame || rendersOwnHeader || onGround"
 			:showRefresh="false"
 			:showRequestFeature="false"
 			:showActions="showActionsMenu"
@@ -333,6 +334,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the placement lies on the page ground (`styleConfig.surface:
+		 * 'ground'`): no card frame and no body padding, the title kept, so its
+		 * heading and content line up with the page column (board kvk/LpStart's
+		 * "Nieuws van KVK" and "Werkinstructies").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/widget-on-page-ground/specs/widgets/spec.md
+		 */
+		onGround() {
+			return this.styleConfig?.surface === 'ground'
+		},
+
 		/**
 		 * Whether the placement is the welcome banner, which the page styles
 		 * as board LpIntranet's "Welkom" (REQ-DWB-008).
@@ -737,6 +751,16 @@ export default {
 
 .launchpad-widget__wrapper:not([aria-busy='true'], .cn-widget-wrapper--borderless) {
 	border-color: var(--sc-work-line, var(--color-border));
+}
+
+/* A widget on the page ground: no background, its title and body start at
+   the card's edge, so they line up with the page column. */
+.launchpad-widget--ground .launchpad-widget__wrapper {
+	background: transparent;
+}
+
+.launchpad-widget--ground:not(.launchpad-widget--editing) :deep(.cn-widget-wrapper__header) {
+	padding-inline: 0;
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's

@@ -416,10 +416,10 @@
 			</template>
 		</CnAdminSettingsShell>
 
-		<!-- Setup wizard modal (REQ-WIZ-002). -->
+		<!-- Setup wizard modal (REQ-WIZ-002). It carries its own
+		     data-test="setup-wizard"; one set here would replace it. -->
 		<SetupWizardModal
 			v-if="showWizard"
-			data-test="setup-wizard-modal"
 			@close="closeWizard"
 			@completed="onWizardCompleted" />
 
@@ -720,7 +720,7 @@ export default {
 		 * `tab-<id>`; the first tab is the default slot.
 		 *
 		 * @spec openspec/changes/admin-group-management/tasks.md#task-1
-		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-twelve-drawn-tabs-req-adm-032
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 		 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
 		 * @return {Array<{id: string, label: string}>}
 		 */
@@ -814,7 +814,7 @@ export default {
 
 	/**
 	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/specs/admin-settings/spec.md#requirement-the-admin-page-lives-in-nextclouds-settings-framework-req-adm-036
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-twelve-drawn-tabs-req-adm-032
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 	 */
 	mounted() {
 		this.showTab(this.activeTab)
@@ -824,7 +824,7 @@ export default {
 	/**
 	 * Stop following a section that is still being revealed.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-twelve-drawn-tabs-req-adm-032
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 	 */
 	beforeUnmount() {
 		if (typeof this.stopReveal === 'function') {
@@ -858,7 +858,7 @@ export default {
 		 *
 		 * @param {string} section A key of FOLDED_ADMIN_TABS, a `section-*` element id, or ''.
 		 * @return {void}
-		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-twelve-drawn-tabs-req-adm-032
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 		 */
 		revealSection(section) {
 			if (typeof this.stopReveal === 'function') {

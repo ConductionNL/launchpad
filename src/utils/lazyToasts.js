@@ -9,6 +9,8 @@
  * unit tests keep mocking it. The package carries the translations of every
  * language (~280 KB minified); on the entry bundle every page parsed them
  * before its first screen. Calls made while it loads run in their own order.
+ * The shim imports the package as `@nextcloud/dialogs-package` (webpack.config.js),
+ * a name the shim alias never answers, so it cannot load itself.
  *
  * @spec openspec/specs/runtime-shell/spec.md
  */
@@ -21,7 +23,7 @@ let dialogs = null
  * @return {Promise<object>} The `@nextcloud/dialogs` module.
  */
 function load() {
-	dialogs = dialogs || import(/* webpackChunkName: "nextcloud-dialogs" */ '@nextcloud/dialogs')
+	dialogs = dialogs || import(/* webpackChunkName: "nextcloud-dialogs" */ '@nextcloud/dialogs-package')
 	return dialogs
 }
 

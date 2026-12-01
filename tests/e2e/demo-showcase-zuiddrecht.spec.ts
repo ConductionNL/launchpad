@@ -13,10 +13,10 @@
  * showcases install as `default`-group dashboards everyone sees; afterAll
  * uninstalls them again so other specs resolve to what they had.
  *
- * The four stat widgets of Managementinformatie read the dossiq, pipelinq
- * and decidiq registers. The test pins that each one counts from its
- * register; the number itself needs those apps installed, so it is read
- * only where the register answers.
+ * The four stat cards of Managementinformatie sit in the well "Vergunningen
+ * deze maand" (board LpManagement) and count dossiq cases per status. The
+ * test pins that each one counts from that register; the number itself
+ * needs dossiq installed, so it is read only where the register answers.
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -144,33 +144,36 @@ test.describe('demo showcases — Zuiddrecht intranet and management information
 		expect(dashboard.dashboard.name).toBe('Managementinformatie')
 		expect(dashboard.permissionLevel).toBe('view_only')
 
-		const counts = dashboard.placements
-			.filter((p) => p.widgetId === 'stat')
+		// The stat cards are the well's own placements (board LpManagement).
+		const well = dashboard.placements.find((p) => p.widgetId === 'container')
+		expect(well, 'the "Vergunningen deze maand" well').toBeTruthy()
+		const inner = (well!.content?.placements ?? []) as Array<{ type: string, content?: Record<string, unknown> }>
+		const counts = inner
+			.filter((p) => p.type === 'stat')
 			.map((p) => {
 				const source = (p.content?.source ?? {}) as Record<string, unknown>
 				return `${p.content?.label}=${source.register}/${source.schema}:${source.metric}`
 			})
 			.sort()
 		expect(counts).toEqual([
-			'Besluiten=decidiq/decision:count',
-			'Klantcontacten=pipelinq/ticket:count',
-			'Lopende zaken=dossiq/case:count',
-			'Vergaderingen=decidiq/meeting:count',
+			'Afgerond=dossiq/case:count',
+			'In behandeling=dossiq/case:count',
+			'Ontvangen=dossiq/case:count',
+			'Wacht op aanvrager=dossiq/case:count',
 		])
 
 		const added = await colleague.api.post(`${API}/dashboard/${id}/widgets`, {
 			data: { widgetId: 'text', gridX: 0, gridY: 40, gridWidth: 4, gridHeight: 2, content: { text: 'x' } },
 		})
 		expect(added.status(), 'a view-only dashboard takes no widget').toBe(403)
-		const stat = dashboard.placements.find((p) => p.widgetId === 'stat')!
-		const restyled = await colleague.api.put(`${API}/widgets/${stat.id}`, { data: { content: { ...stat.content, label: 'x' } } })
+		const restyled = await colleague.api.put(`${API}/widgets/${well!.id}`, { data: { content: { ...well!.content, title: 'x' } } })
 		expect(restyled.status(), 'a view-only dashboard changes no widget').toBe(403)
 		expect((await read(colleague.api, id)).placements.length).toBe(dashboard.placements.length)
 
 		const { context, page } = await loginAs(browser, colleague.username, colleague.password)
 		try {
 			await page.goto(`${APP}/${String(dashboard.dashboard.slug)}`)
-			for (const label of ['Lopende zaken', 'Klantcontacten', 'Besluiten', 'Vergaderingen']) {
+			for (const label of ['Ontvangen', 'In behandeling', 'Wacht op aanvrager', 'Afgerond']) {
 				await expect(page.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
 			}
 			await expect(page.getByTestId('launchpad-edit-bar')).toHaveCount(0)

@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\MyAppsTiles;
+use OCA\LaunchPad\Service\StartPageTopLayout;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -144,7 +145,7 @@ class ShowWelcomeBannerOnStartPage implements IRepairStep {
 		unset($content['greetingLine']);
 		$content['banner'] = true;
 		$header->setContentArray(content: $content);
-		$header->setGridWidth(StartPageWidgetSeeds::BANNER_WIDTH);
+		$header->setGridWidth(StartPageTopLayout::LEGACY_BANNER_WIDTH);
 		$header->setUpdatedAt($now);
 		$this->placements->update(entity: $header);
 
@@ -185,7 +186,7 @@ class ShowWelcomeBannerOnStartPage implements IRepairStep {
 	 */
 	private function moveBrandTiles(int $dashboardId, string $now): void {
 		$placements = $this->placements->findByDashboardId(dashboardId: $dashboardId);
-		$column     = StartPageWidgetSeeds::BANNER_WIDTH;
+		$column     = StartPageTopLayout::LEGACY_BANNER_WIDTH;
 		$left       = 0;
 		foreach ($placements as $placement) {
 			if ($this->isUnderWorkingTogether(placement: $placement) === false) {
@@ -193,7 +194,7 @@ class ShowWelcomeBannerOnStartPage implements IRepairStep {
 			}
 
 			if ($this->isBrandTile(placement: $placement) === false
-				|| $column >= StartPageWidgetSeeds::BANNER_WIDTH + StartPageWidgetSeeds::BRAND_TILE_COUNT
+				|| $column >= StartPageTopLayout::LEGACY_BANNER_WIDTH + StartPageWidgetSeeds::BRAND_TILE_COUNT
 			) {
 				$left++;
 				continue;

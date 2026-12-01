@@ -246,6 +246,33 @@ describe('AnnouncementsWidget compact display (REQ-ANN-010)', () => {
 	})
 })
 
+describe('AnnouncementsWidget cards display', () => {
+	it('shows one card per item with category, title and lede, no filter or read row', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: true })
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'cards', columns: 2 } })
+		await flushPromises()
+
+		const cards = wrapper.findAll('[data-test="announcement-tile"]')
+		expect(cards.map((card) => card.find('.announcements-widget__card-title').text()))
+			.toEqual(['Nieuwe werkplekken op de 3e verdieping', 'Inloopspreekuur privacy'])
+		expect(cards[0].find('.announcements-widget__card-chip').text()).toBe('Facilitair')
+		expect(wrapper.find('[data-test="announcements-cards"]').attributes('style')).toContain('--announcements-card-columns: 2')
+		expect(wrapper.find('[data-test="announcements-category"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcement-confirm-read"]').exists()).toBe(false)
+	})
+
+	it('a card opens the announcement\'s view; columns fall back to 3', async () => {
+		announcementsApi.comments.mockResolvedValue([])
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'cards', columns: 9 } })
+		await flushPromises()
+		expect(wrapper.vm.cardColumns).toBe(3)
+
+		await wrapper.findAll('[data-test="announcement-tile"]')[1].trigger('click')
+		await flushPromises()
+		expect(wrapper.findComponent(AnnouncementModal).props('announcement').uuid).toBe('b')
+	})
+})
+
 describe('NoticeBanner', () => {
 	it('shows the level by icon and text, and the check and the x on every notice', () => {
 		const warning = mountWith(NoticeBanner, { notice: { uuid: 'n', title: 'Onderhoud', level: 'warning', dismissible: false } })

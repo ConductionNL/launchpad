@@ -162,3 +162,21 @@ describe('WidgetWrapper — acknowledgement gate', () => {
 		expect(wrapper.emitted('remove')).toEqual([[9]])
 	})
 })
+
+describe('WidgetWrapper — a widget on the page ground', () => {
+	it('drops the frame and body padding but keeps the title for styleConfig.surface "ground"', () => {
+		const wrapper = mountWrapper({ id: 1, widgetId: 'announcements', customTitle: 'Nieuws', styleConfig: { surface: 'ground' } })
+		expect(wrapper.vm.onGround).toBe(true)
+		expect(wrapper.classes()).toContain('launchpad-widget--ground')
+		const card = wrapper.find('.launchpad-widget__wrapper')
+		expect(card.attributes('borderless')).toBe('true')
+		expect(card.attributes('flush')).toBe('true')
+		expect(wrapper.vm.showHeader).toBe(true)
+	})
+
+	it('keeps the card frame without it', () => {
+		const wrapper = mountWrapper({ id: 1, widgetId: 'announcements', styleConfig: { surface: 'card' } })
+		expect(wrapper.vm.onGround).toBe(false)
+		expect(wrapper.classes()).not.toContain('launchpad-widget--ground')
+	})
+})

@@ -4,7 +4,8 @@
 		"Uses the accounts and groups of OpenRegister's example set kvk (\"accounts\": \"existing\"): install that set first, then occ launchpad:demo:load --seed kvk-boards. The seed checks they exist and never creates or changes them.",
 		"Registratie and the KCC get a group dashboard each; the team lead's own start page is the shipped teamleider template, filled for team registratie.",
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones.",
-		"Every cast member with a role page starts on it (defaultFor, their chosen start dashboard): the registratie page for Sanne and Yusuf, the KCC page for Esmee and Bas, the team page for Ruud. Without it the default template or the organisation's Vandaag page wins, because the cast's primary group is kvk-medewerkers."
+		"Every cast member with a role page starts on it (defaultFor, their chosen start dashboard): the registratie page for Sanne and Yusuf, the KCC page for Esmee and Bas, the team page for Ruud. Without it the default template or the organisation's Vandaag page wins, because the cast's primary group is kvk-medewerkers.",
+		"The registratie page (kvk/LpStart) runs on 48 columns: the smallest count that holds the board's 1.2fr/1fr/1fr first row (18/15/15) and its 2fr/1fr news row (32/16)."
 	],
 	"seedId": "kvk-boards",
 	"seedVersion": 1,
@@ -120,7 +121,7 @@
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "kvk-registratie",
-			"gridColumns": 12,
+			"gridColumns": 48,
 			"permissionLevel": "add_only",
 			"defaultFor": [
 				"sanne.verhoeven",
@@ -131,7 +132,7 @@
 					"widgetId": "header",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 12,
+					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
@@ -236,7 +237,7 @@
 					"widgetId": "attention",
 					"gridX": 0,
 					"gridY": 3,
-					"gridWidth": 4,
+					"gridWidth": 18,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Vandaag eerst",
@@ -251,9 +252,9 @@
 				},
 				{
 					"widgetId": "object-list",
-					"gridX": 4,
+					"gridX": 18,
 					"gridY": 3,
-					"gridWidth": 4,
+					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Mijn werkvoorraad",
@@ -317,9 +318,9 @@
 				},
 				{
 					"widgetId": "calendar",
-					"gridX": 8,
+					"gridX": 33,
 					"gridY": 3,
-					"gridWidth": 4,
+					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Agenda",
@@ -344,7 +345,7 @@
 					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 9,
-					"gridWidth": 12,
+					"gridWidth": 48,
 					"gridHeight": 1,
 					"showTitle": 0,
 					"content": {
@@ -356,7 +357,7 @@
 					"widgetId": "links",
 					"gridX": 0,
 					"gridY": 10,
-					"gridWidth": 6,
+					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"customTitle": "Snel naar",
@@ -397,9 +398,9 @@
 				},
 				{
 					"widgetId": "links",
-					"gridX": 6,
+					"gridX": 24,
 					"gridY": 10,
-					"gridWidth": 6,
+					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"customTitle": "Snel naar",
@@ -442,7 +443,7 @@
 					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 12,
-					"gridWidth": 8,
+					"gridWidth": 32,
 					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Nieuws van KVK",
@@ -454,9 +455,9 @@
 				},
 				{
 					"widgetId": "text",
-					"gridX": 8,
+					"gridX": 32,
 					"gridY": 12,
-					"gridWidth": 4,
+					"gridWidth": 16,
 					"gridHeight": 5,
 					"showTitle": 1,
 					"customTitle": "Werkinstructies",
@@ -470,7 +471,7 @@
 					"widgetId": "people",
 					"gridX": 0,
 					"gridY": 17,
-					"gridWidth": 12,
+					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 1,
 					"customTitle": "Team registratie Utrecht",
@@ -491,6 +492,14 @@
 						},
 						"presenceSummary": true,
 						"showSearch": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "8px",
+							"--cn-widget-title-size": "16px"
+						}
 					}
 				}
 			]

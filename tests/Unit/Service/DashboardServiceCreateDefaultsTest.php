@@ -341,7 +341,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 			->method('insert')
 			->willReturn($dashboard);
 		$inserted = [];
-		$this->placementMapper->expects($this->exactly(count: 20))
+		$this->placementMapper->expects($this->exactly(count: 13))
 			->method('insert')
 			->willReturnCallback(
 				static function (WidgetPlacement $placement) use (&$inserted) {
@@ -413,7 +413,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$start = $this->makeDashboard();
 		$this->dashboardFactory->expects($this->once())->method('create')->willReturn($start);
 		$this->dashboardMapper->expects($this->once())->method('insert')->willReturn($start);
-		$this->placementMapper->expects($this->exactly(count: 20))->method('insert')->willReturnArgument(0);
+		$this->placementMapper->expects($this->exactly(count: 13))->method('insert')->willReturnArgument(0);
 
 		$this->assertSame(expected: $start, actual: $this->service->ensureDefaultDashboard());
 		$this->assertSame(expected: 0, actual: $previous->getIsDefault());

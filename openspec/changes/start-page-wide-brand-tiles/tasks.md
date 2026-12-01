@@ -1,0 +1,7 @@
+- [x] seed: banner 4 columns, brand tiles 2 columns each, no "My apps" bar (`StartPageWidgetSeeds`)
+- [x] repair: `ArrangeStartPageTop` widens the tiles on existing start pages (seven-wide banner, two or three rows)
+- [x] `ShowWelcomeBannerOnStartPage` keeps the legacy seven-column banner so the older chain still ends in the new row
+- [x] PHPUnit: seeds, repair (older page, older seed, previous row, moved widgets, idempotence), create golden re-recorded
+- [x] e2e `start-page.spec.ts` follows the new row and the missing apps bar
+- [x] board LpToday in design-system main follows
+- [ ] checked live

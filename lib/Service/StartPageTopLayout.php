@@ -44,6 +44,12 @@ final class StartPageTopLayout {
 	public const OLD_HEIGHT = 2;
 
 	/**
+	 * The banner's width before the brand tiles grew to two columns: the
+	 * tiles stood beside it one column each.
+	 */
+	public const LEGACY_BANNER_WIDTH = 7;
+
+	/**
 	 * Where the weather stands on the row.
 	 */
 	public const WEATHER_COLUMN = 10;
@@ -143,7 +149,8 @@ final class StartPageTopLayout {
 
 	/**
 	 * Whether a brand tile is still where a seed or a repair step put it:
-	 * beside the banner on its row, or under "Working together".
+	 * one column wide beside the seven-column banner on its row, or under
+	 * "Working together".
 	 *
 	 * @param WidgetPlacement $placement The tile.
 	 * @param int             $row       The row under the title.
@@ -154,8 +161,8 @@ final class StartPageTopLayout {
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	public static function isSeededBrandPlace(WidgetPlacement $placement, int $row, ?int $appsRow): bool {
-		[$column, $top] = self::grid(placement: $placement);
-		if ($top === $row && $column >= StartPageWidgetSeeds::BANNER_WIDTH && $column < self::WEATHER_COLUMN) {
+		[$column, $top, $width] = self::grid(placement: $placement);
+		if ($top === $row && $width === 1 && $column >= self::LEGACY_BANNER_WIDTH && $column < self::WEATHER_COLUMN) {
 			return true;
 		}
 
@@ -170,14 +177,17 @@ final class StartPageTopLayout {
 	 * @param int                         $column     The column.
 	 * @param int                         $row        The row under the title.
 	 * @param array<int, WidgetPlacement> $except     The widgets that move into the row.
+	 * @param int                         $height     The row's height before it grows.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public static function isTaken(array $placements, int $column, int $row, array $except): bool {
+	public static function isTaken(array $placements, int $column, int $row, array $except, int $height=self::OLD_HEIGHT): bool {
 		foreach ($placements as $placement) {
-			if (in_array($placement, $except, true) === false && self::covers(placement: $placement, column: $column, row: $row) === true) {
+			if (in_array($placement, $except, true) === false
+				&& self::covers(placement: $placement, column: $column, row: $row, rows: $height) === true
+			) {
 				return true;
 			}
 		}
@@ -191,12 +201,13 @@ final class StartPageTopLayout {
 	 * @param WidgetPlacement $placement The placement.
 	 * @param int             $column    The column.
 	 * @param int             $row       The row under the title.
+	 * @param int             $rows      The row's height before it grows.
 	 *
 	 * @return bool
 	 */
-	private static function covers(WidgetPlacement $placement, int $column, int $row): bool {
+	private static function covers(WidgetPlacement $placement, int $column, int $row, int $rows): bool {
 		[$left, $top, $width, $height] = self::grid(placement: $placement);
 
-		return $column >= $left && $column < $left + $width && $top < $row + self::OLD_HEIGHT && $row < $top + $height;
+		return $column >= $left && $column < $left + $width && $top < $row + $rows && $row < $top + $height;
 	}//end covers()
 }//end class

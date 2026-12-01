@@ -243,7 +243,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"// Pins the silent-fallback contract: an unknown slug-chain MUST",
-									"// still render the workspace shell (200 HTML) \u2014 bookmarks of",
+									"// still render the workspace shell (200 HTML) — bookmarks of",
 									"// renamed/deleted dashboards land somewhere instead of breaking.",
 									"pm.test('200 OK (silent fallback for unknown slug)', () => pm.response.to.have.status(200));",
 									"pm.test('returns HTML (page shell)', () => {",
@@ -280,7 +280,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"// REGRESSION: the deep-link catch-all `/{deepLink}` MUST NOT",
-									"// swallow `/api/...` requests \u2014 the negative-lookahead in",
+									"// swallow `/api/...` requests — the negative-lookahead in",
 									"// `appinfo/routes.php` is the only thing keeping API endpoints",
 									"// reachable. A 200 here proves the route-ordering + regex still hold.",
 									"pm.test('200 OK (API still reachable past the catch-all)', () => pm.response.to.have.status(200));",
@@ -388,19 +388,25 @@
 									"        pm.environment.set('fixtureDashboardSlug', String(json.dashboard.slug));",
 									"    }",
 									"});",
-									"pm.test('default widget bundle is seeded (3 tiles + files)', () => {",
+									"pm.test('default widget bundle is seeded (title, 3 tiles, files)', () => {",
 									"    const json = pm.response.json();",
 									"    pm.expect(json).to.have.property('placements').that.is.an('array');",
-									"    pm.expect(json.placements).to.have.lengthOf(4);",
+									"    pm.expect(json.placements).to.have.lengthOf(5);",
 									"",
-									"    const [conduction, sendent, nextcloud, files] = json.placements;",
+									"    // The title widget is the dashboard's own, on the first row (REQ-TTL-001).",
+									"    const [title, conduction, sendent, nextcloud, files] = json.placements;",
+									"",
+									"    pm.expect(title.widgetId).to.eql('title');",
+									"    pm.expect(title.gridX).to.eql(0);",
+									"    pm.expect(title.gridY).to.eql(0);",
+									"    pm.expect(title.gridWidth).to.eql(12);",
 									"",
 									"    pm.expect(conduction.widgetId).to.eql('tile');",
 									"    pm.expect(conduction.tileType).to.eql('preset');",
 									"    pm.expect(conduction.tileTitle).to.eql('Conduction');",
 									"    pm.expect(conduction.tileLinkValue).to.eql('https://conduction.nl');",
 									"    pm.expect(conduction.gridX).to.eql(0);",
-									"    pm.expect(conduction.gridY).to.eql(0);",
+									"    pm.expect(conduction.gridY).to.eql(title.gridY + title.gridHeight);",
 									"    pm.expect(conduction.gridWidth).to.eql(4);",
 									"",
 									"    pm.expect(sendent.widgetId).to.eql('tile');",
@@ -418,7 +424,7 @@
 									"",
 									"    pm.expect(files.widgetId).to.eql('files');",
 									"    pm.expect(files.gridX).to.eql(0);",
-									"    pm.expect(files.gridY).to.eql(3);",
+									"    pm.expect(files.gridY).to.eql(conduction.gridY + conduction.gridHeight);",
 									"    pm.expect(files.gridWidth).to.eql(12);",
 									"    pm.expect(files.gridHeight).to.eql(5);",
 									"});"
@@ -428,7 +434,7 @@
 					]
 				},
 				{
-					"name": "POST /api/dashboard (empty body \u2014 API auto-defaults)",
+					"name": "POST /api/dashboard (empty body — API auto-defaults)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -465,7 +471,7 @@
 									"// at the controller boundary. So this can come back as 201 (fresh",
 									"// install) OR 400 'Slug must be unique among siblings' (when an",
 									"// earlier admin-named dashboard already occupies the auto-slug).",
-									"// Either is a healthy response \u2014 what we're really checking is",
+									"// Either is a healthy response — what we're really checking is",
 									"// that the dispatcher does NOT 500 on the missing-name path.",
 									"pm.test('2xx or 4xx (no 500)', () => pm.expect([200, 201, 400, 403, 422]).to.include(pm.response.code));",
 									"pm.test('JSON envelope', () => {",
@@ -477,8 +483,8 @@
 									"if (pm.response.code === 200 || pm.response.code === 201) {",
 									"    pm.test('default widget bundle is seeded on empty-body create', () => {",
 									"        const json = pm.response.json();",
-									"        pm.expect(json).to.have.property('placements').that.is.an('array').with.lengthOf(4);",
-									"        pm.expect(json.placements.map((p) => p.widgetId)).to.eql(['tile', 'tile', 'tile', 'files']);",
+									"        pm.expect(json).to.have.property('placements').that.is.an('array').with.lengthOf(5);",
+									"        pm.expect(json.placements.map((p) => p.widgetId)).to.eql(['title', 'tile', 'tile', 'tile', 'files']);",
 									"    });",
 									"}"
 								]
@@ -560,7 +566,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"// Unknown UUIDs MUST come back as 200 with an empty path \u2014",
+									"// Unknown UUIDs MUST come back as 200 with an empty path —",
 									"// the empty string is a documented `no addressable URL` signal",
 									"// the frontend distinguishes from genuine errors. The endpoint",
 									"// never 404s on unknown uuids.",
@@ -1922,7 +1928,6 @@
 				}
 			]
 		},
-		
 		{
 			"name": "Dashboards - Group scope",
 			"item": [
@@ -2707,7 +2712,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"emoji\":\"\ud83d\udc4d\"}"
+							"raw": "{\"emoji\":\"👍\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{fixtureDashboardUuid}}/reactions",
@@ -4303,7 +4308,6 @@
 				}
 			]
 		},
-		
 		{
 			"name": "Templates",
 			"item": [
@@ -5546,11 +5550,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));",
-									"// Remember the position, so the restore request after the PUT below",
-									"// leaves the instance as this run found it (a Playwright run after",
-									"// Newman on the same instance reads the default, REQ-ONAV-004).",
-									"if (pm.response.code === 200) { pm.collectionVariables.set('orgNavPositionBefore', pm.response.json().position); }"
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
 								]
 							}
 						}
@@ -5592,7 +5593,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx or 4xx', () => pm.expect([200, 204, 400, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
 								]
 							}
 						}
@@ -5644,7 +5646,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('the position is back as it was (200), or the caller may not (403)', () => pm.expect([200, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
 								]
 							}
 						}
@@ -5675,7 +5678,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: the tree endpoints answer 410 Gone for one release (AdminOrgNavigationController).",
+									"pm.test('410 Gone, or the caller may not (403)', () => pm.expect([410, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -5716,7 +5720,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx or 4xx', () => pm.expect([200, 204, 400, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: the tree endpoints answer 410 Gone for one release (AdminOrgNavigationController).",
+									"pm.test('410 Gone, or the caller may not (403)', () => pm.expect([410, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -6394,7 +6399,7 @@
 			"name": "Auth - Unauthenticated rejection",
 			"item": [
 				{
-					"name": "GET /api/dashboards (no auth \u2014 accept 200 only when prior cookie still bound)",
+					"name": "GET /api/dashboards (no auth — accept 200 only when prior cookie still bound)",
 					"request": {
 						"auth": {
 							"type": "noauth"
@@ -6426,7 +6431,7 @@
 									"// hook from `pm.cookies.jar()` is fire-and-forget async, which",
 									"// means it cannot be relied on to land before the request goes",
 									"// out. Until the suite is split into separate Newman invocations",
-									"// for auth/no-auth, accept the 200 fall-through as well \u2014 the test",
+									"// for auth/no-auth, accept the 200 fall-through as well — the test",
 									"// still flags real auth regressions because a bad-auth path that",
 									"// 500s or 403s is something we want surfaced. (Real no-auth",
 									"// rejection coverage is enforced separately by PHPUnit.)",
@@ -8195,7 +8200,7 @@
 					]
 				},
 				{
-					"name": "POST /api/role-feature-permissions non-admin \u2192 403",
+					"name": "POST /api/role-feature-permissions non-admin → 403",
 					"request": {
 						"auth": {
 							"type": "basic",

@@ -1418,6 +1418,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
+						"agendaLayout": "start",
 						"internalCalendars": [
 							"personal"
 						],

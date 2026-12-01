@@ -19,6 +19,7 @@
 			@data="onWidgetData"
 			@loaded="settle"
 			@status="(status) => $emit('status', status)"
+			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
 			@editRequest="$emit('editRequest')" />
 
@@ -191,7 +192,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'loaded'],
+	emits: ['editRequest', 'status', 'header', 'loaded'],
 
 	data() {
 		return {

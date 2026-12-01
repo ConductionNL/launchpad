@@ -1002,6 +1002,7 @@
 							"status": true
 						},
 						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
 						"showSearch": false,
 						"showActions": false
 					},

@@ -1703,6 +1703,9 @@
 			"group": "medewerkers",
 			"gridColumns": 12,
 			"permissionLevel": "add_only",
+			"defaultFor": [
+				"communicatie"
+			],
 			"reactionsEnabled": 1,
 			"widgets": [
 				{
@@ -2078,6 +2081,9 @@
 			"owner": "marieke",
 			"gridColumns": 12,
 			"permissionLevel": "full",
+			"defaultFor": [
+				"marieke"
+			],
 			"shares": [
 				{
 					"type": "group",
@@ -2374,6 +2380,9 @@
 			"group": "bedrijfsvoering",
 			"gridColumns": 12,
 			"permissionLevel": "view_only",
+			"defaultFor": [
+				"hanneke"
+			],
 			"widgets": [
 				{
 					"widgetId": "active-filters",

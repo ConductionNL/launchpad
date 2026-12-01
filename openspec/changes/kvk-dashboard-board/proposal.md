@@ -14,5 +14,6 @@ Pipelinq widget").
   each: Mijn werk (Dossiq cases of the reader, by deadline, link Werkvoorraad), Vragen van het KCC (Pipelinq tickets of
   the reader), Agenda; then Nieuws van KVK, Mail, Recente bestanden. "Nieuwe vragen" goes.
 - English strings for the new titles in `kvk-boards.en.json`.
+- The seeded news announcements also target `kvk-kcc`, so "Nieuws van KVK" is not empty on the KCC page.
 
 No PHP or JS changes; the story's names live in its data file only.

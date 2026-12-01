@@ -1,4 +1,5 @@
 - [x] `kvk-boards.json` kcc block: Mijn werk (Dossiq), Vragen van het KCC (Pipelinq), Agenda, Nieuws van KVK, Mail, Recente bestanden
 - [x] `kvk-boards.en.json`: English titles
+- [x] the seeded news also targets `kvk-kcc`, so the KCC page shows it
 - [x] PHPUnit: DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard
 - [ ] checked live by the kvk-demo compdiff job (lane PX)

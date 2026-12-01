@@ -74,7 +74,8 @@
 			"dismissible": 0,
 			"author": "iris.brouwer",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 0
 		},
@@ -88,7 +89,8 @@
 			"dismissible": 0,
 			"author": "ruud.hofstede",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 1
 		},
@@ -102,7 +104,8 @@
 			"dismissible": 0,
 			"author": "ruud.hofstede",
 			"targetGroups": [
-				"kvk-registratie"
+				"kvk-registratie",
+				"kvk-kcc"
 			],
 			"publishedDaysAgo": 3
 		}

@@ -3,6 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-12-01
 - **Sunset:** 2027-06-30
+- **Gate 23 rules:** or-capability:local-tables
 - **Deciders:** Ruben van der Linde
 - **Scope:** launchpad, every table under `lib/Db/` and `lib/Migration/`
 - **References:** hydra ADR-128 (data layer: OpenRegister owns the data and the capabilities), Decision 2. Hydra gate-23, row "`lib/Db/` without an exception ADR". `docs/architecture.md`, "Runtime-only OR consumption policy". ADR-002 and ADR-003 of this repository.

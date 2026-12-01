@@ -295,6 +295,15 @@ class DemoSeedServiceTest extends TestCase {
 		// Every card carries its board icon left of the title.
 		$icons = array_map(callback: static fn (array $widget): ?string => $widget['content']['titleIcon'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 1));
 		$this->assertSame(expected: ['Briefcase', 'MessageTextOutline', 'Calendar', 'Bullhorn', 'Email', 'FolderOutline'], actual: $icons);
+
+		// No card draws the overflow menu: the board's header holds the link only.
+		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
+			$this->assertFalse(condition: $widget['content']['showActions'] ?? true, message: $widget['customTitle']);
+		}
+
+		// The two lists draw no column header, as the board's rows carry none.
+		$this->assertTrue(condition: $kcc['widgets'][1]['content']['hideHeader']);
+		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

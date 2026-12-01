@@ -71,6 +71,14 @@ webpackConfig.resolve = {
 			__dirname,
 			'node_modules/@nextcloud/dialogs/dist/index.mjs',
 		),
+		// The package under a name of its own, for src/utils/lazyToasts.js: the
+		// toast-shim alias below answers `@nextcloud/dialogs` from src/ with the
+		// shim, and webpack's resolve cache handed the shim its own module for its
+		// own import (an endless toast loop that froze the page on first toast).
+		'@nextcloud/dialogs-package$': path.resolve(
+			__dirname,
+			'node_modules/@nextcloud/dialogs/dist/index.mjs',
+		),
 		// `@nextcloud/axios@2.6+` is ESM-only and its `exports` map has no
 		// `require` condition, so the CJS bundle of `@nextcloud/vue@8.x`
 		// (which does `require('@nextcloud/axios')`) fails to resolve.

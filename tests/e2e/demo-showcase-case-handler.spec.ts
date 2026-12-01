@@ -6,9 +6,10 @@
  *
  * WHAT THE SHOWCASE IS. A sixth entry in `DemoShowcasesService::BUNDLED_IDS`,
  * shipped as `data/demo-showcases/case-handler/case-handler.zip`. Installing it
- * creates one read-only group dashboard carrying exactly four widgets: an
+ * creates one read-only group dashboard carrying four work widgets: an
  * `object-list` over dossiq cases, an `nc-widget` proxying the Tasks app, a
- * `calendar`, and an `nc-widget` proxying unread mail.
+ * `calendar`, and an `nc-widget` proxying unread mail. Board LpDemoCaseHandler
+ * puts the title widget and three stat cards above them (EXPECTED_WIDGETS).
  *
  * 🔴 WHY "EXACTLY FOUR" IS THE ASSERTION AND NOT A DETAIL
  * ======================================================
@@ -79,11 +80,18 @@ const APP_URL = '/index.php/apps/launchpad'
 const SHOWCASE_ID = 'case-handler'
 
 /**
- * The four widgets the showcase promises, keyed the way a placement carries
- * them: `widgetId` is the LaunchPad widget type, and for an `nc-widget` proxy
- * `content.widgetId` names the Nextcloud widget being proxied.
+ * The widgets the showcase promises, keyed the way a placement carries them:
+ * `widgetId` is the LaunchPad widget type, and for an `nc-widget` proxy
+ * `content.widgetId` names the Nextcloud widget being proxied. Since board
+ * LpDemoCaseHandler (launchpad#2853) the four work widgets sit under the
+ * title widget and three stat cards; the four are still the contract this
+ * file was written for, the title and stats are the board's head row.
  */
 const EXPECTED_WIDGETS = [
+	{ widgetId: 'title', proxies: null },
+	{ widgetId: 'stat', proxies: null },
+	{ widgetId: 'stat', proxies: null },
+	{ widgetId: 'stat', proxies: null },
 	{ widgetId: 'object-list', proxies: null },
 	{ widgetId: 'nc-widget', proxies: 'tasks' },
 	{ widgetId: 'calendar', proxies: null },
@@ -280,7 +288,7 @@ test.describe('demo showcase — case-handler', () => {
 
 	// @e2e demo-data-showcases::a-role-showcase-installs-as-a-read-only-group-dashboard
 	// @e2e demo-data-showcases::a-kept-widget-keeps-its-configuration
-	test('it installs a read-only group dashboard carrying the four promised widgets', async () => {
+	test('it installs a read-only group dashboard carrying the promised widgets', async () => {
 		expect(
 			installedUuid,
 			`the install in beforeAll produced no dashboard: ${JSON.stringify(installBody)}`,
@@ -300,9 +308,9 @@ test.describe('demo showcase — case-handler', () => {
 
 		expect(
 			placements.length,
-			`expected the four promised widgets, got `
+			`expected the ${EXPECTED_WIDGETS.length} promised widgets, got `
 				+ `${placements.map((p) => p.widgetId).join(', ') || '(none)'}`,
-		).toBe(4)
+		).toBe(EXPECTED_WIDGETS.length)
 
 		// Compare as a multiset: layout order is the showcase author's business,
 		// the composition is the contract.
@@ -353,7 +361,7 @@ test.describe('demo showcase — case-handler', () => {
 		).toBe(true)
 	})
 
-	test('all four widgets render as frames on the installed dashboard', async ({
+	test('every promised widget renders as a frame on the installed dashboard', async ({
 		page,
 	}) => {
 		expect(
@@ -389,7 +397,7 @@ test.describe('demo showcase — case-handler', () => {
 		const items = page.locator('.grid-stack-item')
 		await expect(
 			items,
-			'the showcase promises four widgets; the grid rendered a different number',
-		).toHaveCount(4, { timeout: 20_000 })
+			'the grid rendered a different number of widgets than the showcase promises',
+		).toHaveCount(EXPECTED_WIDGETS.length, { timeout: 20_000 })
 	})
 })

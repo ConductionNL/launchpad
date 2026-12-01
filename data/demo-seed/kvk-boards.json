@@ -133,10 +133,11 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 48,
-					"gridHeight": 3,
+					"gridHeight": 4,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
+						"figuresWrap": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -269,7 +270,7 @@
 				{
 					"widgetId": "attention",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 18,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -286,7 +287,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 18,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -353,7 +354,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 33,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -381,7 +382,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 10,
 					"gridWidth": 48,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -393,7 +394,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 10,
+					"gridY": 11,
 					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -436,7 +437,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 24,
-					"gridY": 10,
+					"gridY": 11,
 					"gridWidth": 24,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -479,7 +480,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 32,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -503,7 +504,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 32,
-					"gridY": 12,
+					"gridY": 13,
 					"gridWidth": 16,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -558,7 +559,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -608,18 +609,62 @@
 			"permissionLevel": "full",
 			"widgets": [
 				{
-					"widgetId": "header",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
+						"heading": "greeting",
+						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"plain": true,
-						"fillHeight": true,
-						"fitRows": true,
+						"showWeek": false,
+						"summary": {
+							"text": "Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.",
+							"counts": [
+								{
+									"name": "open",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} open zaak",
+									"other": "{n} open zaken"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} termijn loopt",
+									"other": "{n} termijnen lopen"
+								},
+								{
+									"name": "late",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"one": "{n} zaak is",
+									"other": "{n} zaken zijn"
+								}
+							]
+						},
 						"figures": [
 							{
 								"caption": "open zaken",
@@ -731,7 +776,8 @@
 						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",
 						"headerLink": {
 							"label": "Herverdelen in Dossiq",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"showActions": false
 					}
@@ -889,7 +935,8 @@
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"showActions": false
 					},
@@ -956,7 +1003,8 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
 						}
 					},
 					"styleConfig": {
@@ -1140,7 +1188,9 @@
 							"placement": "header"
 						},
 						"hideWhenUnavailable": true,
-						"titleIcon": "Briefcase"
+						"titleIcon": "Briefcase",
+						"hideHeader": true,
+						"showActions": false
 					}
 				},
 				{
@@ -1210,7 +1260,9 @@
 							"placement": "header"
 						},
 						"hideWhenUnavailable": true,
-						"titleIcon": "MessageTextOutline"
+						"titleIcon": "MessageTextOutline",
+						"hideHeader": true,
+						"showActions": false
 					}
 				},
 				{
@@ -1262,7 +1314,8 @@
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						},
-						"titleIcon": "Bullhorn"
+						"titleIcon": "Bullhorn",
+						"showActions": false
 					}
 				},
 				{

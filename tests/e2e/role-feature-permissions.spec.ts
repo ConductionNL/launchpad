@@ -53,7 +53,9 @@ import {
 	writeGroupOrder,
 } from './fixtures/role-feature-permissions.ts'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { withoutTitle } from './support/adminTemplates.ts'
 import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { TITLE_ROWS } from './support/ownDashboard.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -288,7 +290,17 @@ async function seededPlacements(p: Principal): Promise<any[]> {
 		'a first-time user with role layout defaults must get a dashboard of their own',
 	).toBe(p.username)
 	seededDashboardIds.set(p.username, Number(dashboard.id))
-	return placements
+	return underTheTitle(placements)
+}
+
+/**
+ * A seeded dashboard's own widgets: every placement but its title widget
+ * (REQ-TTL-002), with rows counted from under the title, as the role
+ * defaults count them.
+ */
+function underTheTitle(placements: any[]): any[] {
+	const hasTitle = placements.some((pl) => pl.widgetId === 'title')
+	return withoutTitle(placements).map((pl) => ({ ...pl, gridY: Number(pl.gridY) - (hasTitle ? TITLE_ROWS : 0) }))
 }
 
 /**
@@ -304,7 +316,7 @@ async function ownSeededPlacements(p: Principal): Promise<any[]> {
 	expect(id, `${p.username} was seeded through seededPlacements() first`).toBeDefined()
 	const res = await p.api.get(`${API}/dashboard/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
-	return (await res.json()).placements ?? []
+	return underTheTitle((await res.json()).placements ?? [])
 }
 
 /** A personal dashboard the user owns and has active, so the picker is theirs to open. */
@@ -568,10 +580,10 @@ test("changing role defaults never touches an existing user's customised placeme
 	const seeded = await seededPlacements(sem)
 	expect(seeded).toHaveLength(2)
 
-	// sem makes both placements their own.
+	// sem makes both placements their own: row 9 under the title.
 	for (const [index, pl] of seeded.entries()) {
 		const moved = await sem.api.put(`${API}/widgets/${pl.id}`, {
-			data: { gridX: 2 + index * 5, gridY: 9, gridWidth: 3, gridHeight: 3 },
+			data: { gridX: 2 + index * 5, gridY: 9 + TITLE_ROWS, gridWidth: 3, gridHeight: 3 },
 		})
 		expect(moved.status(), await moved.text()).toBe(200)
 	}

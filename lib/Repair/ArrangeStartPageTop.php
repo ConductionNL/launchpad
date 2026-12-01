@@ -57,7 +57,7 @@ use Throwable;
  *
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @spec openspec/changes/archive/2026-12-01-start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 class ArrangeStartPageTop implements IRepairStep {
 	/**
@@ -118,7 +118,7 @@ class ArrangeStartPageTop implements IRepairStep {
 	 *
 	 * @return int 1 when the page changed, else 0.
 	 *
-	 * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 * @spec openspec/changes/archive/2026-12-01-start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	private function arrange(WidgetPlacement $banner): int {
 		if (($banner->getContentArray()['banner'] ?? false) !== true) {
@@ -171,7 +171,7 @@ class ArrangeStartPageTop implements IRepairStep {
 	 *
 	 * @return WidgetPlacement The page's banner, or the given one when the page lacks it.
 	 *
-	 * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 * @spec openspec/changes/archive/2026-12-01-start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	private function onPage(array $placements, WidgetPlacement $banner): WidgetPlacement {
 		foreach ($placements as $placement) {

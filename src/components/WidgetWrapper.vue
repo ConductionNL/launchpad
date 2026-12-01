@@ -45,7 +45,13 @@
 			:showRequestFeature="false"
 			:showActions="showActionsMenu"
 			:loading="!contentLoaded"
-			:placeholder="placeholder">
+			:placeholder="placeholder"
+			titleIconPosition="left">
+			<!-- REQ-WDG-055: the placement's own icon left of the title
+			     (`content.titleIcon`: a registry key, a URL or an SVG path). -->
+			<template v-if="titleIcon" #title-icon>
+				<CnDashboardIcon :name="titleIcon" :size="18" />
+			</template>
 			<!-- REQ-IFRAME-005: the "Outage" tag in the card head, by icon-free
 			     text so it never relies on colour alone. -->
 			<template v-if="headStatus.outage" #title-meta>
@@ -168,6 +174,7 @@
 
 <script>
 import {
+	CnDashboardIcon,
 	CnWidgetWrapper,
 	NcActionButton,
 	NcActions,
@@ -239,6 +246,7 @@ export default {
 	name: 'WidgetWrapper',
 
 	components: {
+		CnDashboardIcon,
 		CnWidgetWrapper,
 		DragVertical,
 		EyeOff,
@@ -577,6 +585,19 @@ export default {
 		 */
 		widgetTitle() {
 			return resolveWidgetTitle(this.placement, this.availableWidgets)
+		},
+
+		/**
+		 * The placement's own title icon (`content.titleIcon`), following the
+		 * dashboard icon convention: a registry key, a URL or an SVG path.
+		 * Null when the placement names none.
+		 *
+		 * @return {string|null}
+		 * @spec openspec/changes/widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
+		 */
+		titleIcon() {
+			const icon = this.placement?.content?.titleIcon
+			return typeof icon === 'string' && icon.trim() !== '' ? icon : null
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */

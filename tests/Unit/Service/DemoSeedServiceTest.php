@@ -286,6 +286,10 @@ class DemoSeedServiceTest extends TestCase {
 		}
 
 		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: 'header'), actual: $placements);
+
+		// Every card carries its board icon left of the title.
+		$icons = array_map(callback: static fn (array $widget): ?string => $widget['content']['titleIcon'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 1));
+		$this->assertSame(expected: ['Briefcase', 'MessageTextOutline', 'Calendar', 'Bullhorn', 'Email', 'FolderOutline'], actual: $icons);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

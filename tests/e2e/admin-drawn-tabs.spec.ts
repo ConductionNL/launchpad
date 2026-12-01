@@ -91,9 +91,10 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 		// instance that never had an organisation menu gets a recorded one
 		// for the length of the test (OrgMenuMigration::CONFIG_KEY).
 		const before = await appValue(MIGRATED_KEY)
-		const list = await page.request.get('/index.php/apps/launchpad/api/dashboards', { headers: { 'OCS-APIRequest': 'true' } })
+		// Every instance has the start page (REQ-DWB-008); the admin may own no dashboard of their own.
+		const list = await page.request.get('/index.php/apps/launchpad/api/dashboards/visible', { headers: { 'OCS-APIRequest': 'true' } })
 		const target = (await list.json()).items[0]
-		expect(target, 'the instance has a dashboard').toBeTruthy()
+		expect(target, 'the admin sees a dashboard').toBeTruthy()
 		await runOcc('config:app:set', 'launchpad', MIGRATED_KEY, `--value=${JSON.stringify({ dashboardUuid: target.uuid, placementIds: [] })}`)
 		try {
 			await page.goto(`${ADMIN_PAGE}#org-navigation`)

@@ -801,6 +801,11 @@
 							"placement": "header"
 						},
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "19px"
+						}
 					}
 				},
 				{
@@ -837,6 +842,11 @@
 						},
 						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "19px"
+						}
 					}
 				},
 				{
@@ -963,7 +973,8 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-accent-color": "var(--kvk-basis-color-negative-border-default, var(--color-error))"
+							"--cn-widget-accent-color": "var(--kvk-basis-color-negative-border-default, var(--color-error))",
+							"--cn-widget-header-gap": "12px"
 						}
 					}
 				},
@@ -999,7 +1010,8 @@
 							"--cn-widget-accent-width": "1px",
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
-							"--cn-widget-title-size": "18px"
+							"--cn-widget-title-size": "18px",
+							"--cn-widget-header-gap": "18px"
 						}
 					}
 				},

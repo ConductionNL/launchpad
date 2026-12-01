@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Þegar það er fjarlægt hverfa líka textar viðmótshluta á {language}, eftir staðfestingu.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nýtt tungumál byrjar autt: lesendur á því tungumáli sjá aðaltungumálið þar til þú fyllir út textana.",
     "Remove {language}?" : "Fjarlægja {language}?",
+    "The title and text in {language} are removed from this announcement." : "Titill og texti á {language} eru fjarlægð úr þessari tilkynningu.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Heitið, lýsingin og allir textar viðmótshluta á {language} á þessu stjórnborði eru fjarlægðir. Lesendur á {language} sjá þá aðaltungumálið.",
     "All {total} widget texts filled" : "Allir {total} textar viðmótshluta útfylltir",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} af {total} textum viðmótshluta, {missing} falla aftur á {primary}",

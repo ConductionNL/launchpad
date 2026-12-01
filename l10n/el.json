@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Η αφαίρεση διαγράφει επίσης τα κείμενα των γραφικών στοιχείων στα {language}, μετά από επιβεβαίωση.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Μια νέα γλώσσα ξεκινά κενή: οι αναγνώστες σε αυτή τη γλώσσα βλέπουν την κύρια γλώσσα μέχρι να συμπληρώσεις τα κείμενα.",
         "Remove {language}?": "Αφαίρεση {language};",
+        "The title and text in {language} are removed from this announcement.": "Ο τίτλος και το κείμενο στα {language} αφαιρούνται από αυτή την ανακοίνωση.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Το όνομα, η περιγραφή και όλα τα κείμενα των γραφικών στοιχείων στα {language} αυτού του πίνακα αφαιρούνται. Οι αναγνώστες στα {language} βλέπουν στη συνέχεια την κύρια γλώσσα.",
         "All {total} widget texts filled": "Συμπληρώθηκαν και τα {total} κείμενα γραφικών στοιχείων",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} από {total} κείμενα γραφικών στοιχείων, {missing} εμφανίζονται στα {primary}",

@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "A remoção também retira os textos de widgets em {language}, após uma confirmação.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Um novo idioma começa vazio: os leitores nesse idioma veem o idioma principal até preencheres os textos.",
         "Remove {language}?": "Remover {language}?",
+        "The title and text in {language} are removed from this announcement.": "O título e o texto em {language} são removidos deste anúncio.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "O nome, a descrição e todos os textos de widgets em {language} deste painel são removidos. Os leitores em {language} passam a ver o idioma principal.",
         "All {total} widget texts filled": "Todos os {total} textos de widgets preenchidos",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} de {total} textos de widgets, {missing} recorrem a {primary}",

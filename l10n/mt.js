@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "It-tneħħija tħassar ukoll it-testi tal-widgets bil-{language}, wara konferma.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Lingwa ġdida tibda vojta: il-qarrejja f'dik il-lingwa jaraw il-lingwa ewlenija sakemm timla t-testi.",
     "Remove {language}?" : "Tneħħi {language}?",
+    "The title and text in {language} are removed from this announcement." : "It-titlu u t-test bil-{language} jitneħħew minn dan l-avviż.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "L-isem, id-deskrizzjoni u t-testi kollha tal-widgets bil-{language} ta' din id-dashboard jitneħħew. Il-qarrejja bil-{language} imbagħad jaraw il-lingwa ewlenija.",
     "All {total} widget texts filled" : "It-{total} testi kollha tal-widgets mimlija",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} minn {total} testi tal-widgets, {missing} jaqgħu lura għal {primary}",

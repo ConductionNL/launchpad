@@ -2065,6 +2065,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Під час вилучення після підтвердження вилучаються й тексти віджетів мовою {language}.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Нова мова починається порожньою: читачі цією мовою бачать основну мову, доки ви не заповните тексти.",
         "Remove {language}?": "Вилучити {language}?",
+        "The title and text in {language} are removed from this announcement.": "Заголовок і текст мовою {language} буде вилучено з цього оголошення.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Назву, опис і всі тексти віджетів мовою {language} цієї панелі буде вилучено. Читачі мовою {language} потім бачитимуть основну мову.",
         "All {total} widget texts filled": "Заповнено всі {total} текстів віджетів",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} з {total} текстів віджетів, {missing} показуються мовою {primary}",

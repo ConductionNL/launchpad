@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Kaldırma işlemi, onaydan sonra {language} widget metinlerini de siler.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Yeni bir dil boş başlar: o dildeki okuyucular sen metinleri doldurana kadar ana dili görür.",
         "Remove {language}?": "{language} kaldırılsın mı?",
+        "The title and text in {language} are removed from this announcement.": "{language} başlık ve metin bu duyurudan kaldırılır.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Bu panonun adı, açıklaması ve tüm {language} widget metinleri kaldırılır. {language} okuyucuları ardından ana dili görür.",
         "All {total} widget texts filled": "{total} widget metninin tamamı dolduruldu",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{total} widget metninden {filled} tanesi, {missing} tanesi {primary} diline döner",

@@ -22,16 +22,21 @@ builds to it.
       resolved strings. Verify: PHPUnit per server path with a reader in and out of the languages; Vitest on the widget
       and banner; Playwright: pieter (zuiddrecht) and ines (frankendesk) in en see English announcements, after
       `occ user:setting <user> core lang nl` the same announcements and their read row are Dutch.
-- [ ] 4. The form (REQ-ANN-006 modified): extract the widget window's language switch from `CnAddWidgetModal` into a
+- [x] 4. The form (REQ-ANN-006 modified): extract the widget window's language switch from `CnAddWidgetModal` into a
       nextcloud-vue component (base main, release, raise the dependency); the dialog provides `WIDGET_TEXT_LANGUAGE`,
       Title and Text as `CnTranslatableTextField`, Add language, Make primary, Remove language with confirmation, the
       hint, the preview in the active language; to the board. Verify: Vitest on the dialog; Playwright add Dutch, save,
       read as a Dutch reader.
+      Built (lp-ann-langs-build part 2): nextcloud-vue#2622 + #2624 (CnLanguageSwitch, 2.278.x); the dialog with
+      the switch, Add language from the Languages tab's list, Make primary, Remove language with confirmation, the
+      preview in the active language. Live on NC 34: added German to the seeded wiki notice, saved; a German reader
+      gets the German title and the English text with isFallback.
 - [x] 5. Demo seed (REQ-ATL-005): `DemoSeedLanguages` maps announcement `title` and `body`; zuiddrecht-boards and
       frankendesk-boards ship nl strings for every announcement title and non-empty text; category per D7. Verify:
       PHPUnit on the seed with and without `--lang`, the seed integrity test.
 - [ ] 6. Feed items (REQ-ATL-006): no code; a test that the news widget payload holds no maps.
-- [ ] 7. Translations of every new string (en, nl, every shipped locale via the l10n tooling); docs page on
+- [ ] 7. Translations of every new string (part 2: the one new form string in all 37 locales, parity green; docs
+      page still open) (en, nl, every shipped locale via the l10n tooling); docs page on
       announcements and on languages updated (`docs/features/`).
 - [ ] 8. Live check against the boards, then archive and sync the deltas into
       `openspec/specs/announcement-texts-per-language/spec.md` and `openspec/specs/announcements/spec.md`.

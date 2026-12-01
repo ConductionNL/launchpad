@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Eemaldamine kustutab pärast kinnitust ka vidinate tekstid keeles {language}.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Uus keel algab tühjana: selle keele lugejad näevad põhikeelt, kuni sa tekstid täidad.",
     "Remove {language}?" : "Kas eemaldada {language}?",
+    "The title and text in {language} are removed from this announcement." : "Pealkiri ja tekst keeles {language} eemaldatakse sellest teadaandest.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Selle töölaua nimi, kirjeldus ja kõik vidinate tekstid keeles {language} eemaldatakse. Keele {language} lugejad näevad seejärel põhikeelt.",
     "All {total} widget texts filled" : "Kõik {total} vidinate teksti täidetud",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled}/{total} vidinate tekstist, {missing} kasutab keelt {primary}",

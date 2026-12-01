@@ -2051,6 +2051,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Пры выдаленні пасля пацвярджэння выдаляюцца і тэксты віджэтаў на мове {language}.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Новая мова пачынаецца пустой: чытачы на гэтай мове бачаць асноўную мову, пакуль вы не запоўніце тэксты.",
     "Remove {language}?" : "Выдаліць {language}?",
+    "The title and text in {language} are removed from this announcement." : "Загаловак і тэкст на мове {language} будуць выдалены з гэтай аб'явы.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Назва, апісанне і ўсе тэксты віджэтаў на мове {language} гэтай панэлі будуць выдаленыя. Чытачы на мове {language} потым убачаць асноўную мову.",
     "All {total} widget texts filled" : "Запоўненыя ўсе {total} тэкстаў віджэтаў",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} з {total} тэкстаў віджэтаў, {missing} паказваюцца на {primary}",

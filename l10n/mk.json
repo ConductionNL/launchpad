@@ -2062,6 +2062,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Отстранувањето по потврда ги брише и текстовите на виџетите на {language}.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "Нов јазик почнува празен: читателите на тој јазик го гледаат главниот јазик додека не ги пополниш текстовите.",
         "Remove {language}?": "Да се отстрани {language}?",
+        "The title and text in {language} are removed from this announcement.": "Насловот и текстот на {language} се отстрануваат од ова известување.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "Името, описот и сите текстови на виџетите на {language} од оваа контролна табла се отстрануваат. Читателите на {language} потоа го гледаат главниот јазик.",
         "All {total} widget texts filled": "Пополнети се сите {total} текстови на виџетите",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} од {total} текстови на виџетите, {missing} се враќаат на {primary}",

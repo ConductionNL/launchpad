@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "En eliminar-lo també s'eliminen els textos dels ginys en {language}, després d'una confirmació.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Un idioma nou comença buit: els lectors en aquest idioma veuen l'idioma principal fins que n'omplis els textos.",
     "Remove {language}?" : "Voleu eliminar {language}?",
+    "The title and text in {language} are removed from this announcement." : "El títol i el text en {language} s'eliminen d'aquest avís.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "S'eliminen el nom, la descripció i tots els textos dels ginys en {language} d'aquest tauler. Després, els lectors en {language} veuen l'idioma principal.",
     "All {total} widget texts filled" : "Tots els {total} textos dels ginys omplerts",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} de {total} textos dels ginys, {missing} recorren a {primary}",

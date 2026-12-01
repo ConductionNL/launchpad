@@ -428,6 +428,8 @@ export default {
 				this.canHideForMe
 				&& !this.editMode
 				&& Number(this.placement?.isCompulsory) !== 1
+				// REQ-TTL-003: the title widget is never hidden, whatever its stored flag says.
+				&& !this.isCompulsoryType
 			)
 		},
 

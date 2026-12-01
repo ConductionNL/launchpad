@@ -697,3 +697,13 @@ reads the colleague's display name, and MUST count assigned cases only, so unass
 - **GIVEN** the kvk demo seed is installed
 - **WHEN** Ruud Hofstede opens the team lead's start page
 - **THEN** the bars read "Yusuf Demir", "Sanne Verhoeven" and "Iris Brouwer", not "yusuf.demir" or "iris.brouwer"
+
+### Requirement: REQ-DEMO-026 The kvk KCC page lists have no pager
+
+The kvk-boards seed's kcc page MUST set `content.pager` to false on its object lists ("Mijn werk" and "Vragen van het
+KCC"), so each list shows its first rows without a pager or more line, as board kvk/Dashboard draws them.
+
+#### Scenario: more KCC questions than the list shows
+- **GIVEN** the kvk-boards seed is loaded and esmee.vos has 5 open KCC questions
+- **WHEN** she opens her start page
+- **THEN** "Vragen van het KCC" shows its first rows and no pager

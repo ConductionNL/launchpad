@@ -42,6 +42,13 @@ use OCP\IURLGenerator;
  */
 class DemoSeedContent {
 	/**
+	 * How many days a seeded announcement shows when its entry names no `showForDays`.
+	 *
+	 * @var int
+	 */
+	public const SHOW_FOR_DAYS = 90;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CatalogueService         $catalogue     The app catalogue.
@@ -269,7 +276,8 @@ class DemoSeedContent {
 	}//end seedAnnouncements()
 
 	/**
-	 * Write a seeded announcement's fields, published from now (or `publishedDaysAgo` days back) without expiry.
+	 * Write a seeded announcement's fields, published from now (or `publishedDaysAgo` days back) and shown until
+	 * `showForDays` days from now (REQ-ANN-001: an announcement has an end time, so the form can save it).
 	 *
 	 * @param Announcement         $announcement The announcement.
 	 * @param array<string, mixed> $entry        The seed announcement.
@@ -303,7 +311,7 @@ class DemoSeedContent {
 		$announcement->setTargetGroups((string)json_encode(value: array_values(array: (array)($entry['targetGroups'] ?? []))));
 		$announcement->setStatus(Announcement::STATUS_PUBLISHED);
 		$announcement->setPublishAt($this->publishedAt(entry: $entry));
-		$announcement->setExpiresAt(null);
+		$announcement->setExpiresAt($this->showUntil(entry: $entry));
 		$announcement->setAllowComments(0);
 		$announcement->setAuthorId((string)($entry['author'] ?? 'admin'));
 		$announcement->setUpdatedAt($now);
@@ -328,4 +336,20 @@ class DemoSeedContent {
 
 		return $moment;
 	}//end publishedAt()
+
+	/**
+	 * Until when a seeded announcement shows: `showForDays` whole days from now, by default
+	 * SHOW_FOR_DAYS, so every seeded announcement has the end time the form requires (REQ-ANN-001).
+	 *
+	 * @param array<string, mixed> $entry The seed announcement.
+	 *
+	 * @return DateTime The end time.
+	 *
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+	 */
+	private function showUntil(array $entry): DateTime {
+		$days = max(1, (int)($entry['showForDays'] ?? self::SHOW_FOR_DAYS));
+
+		return (new DateTime())->modify(modifier: '+'.$days.' days');
+	}//end showUntil()
 }//end class

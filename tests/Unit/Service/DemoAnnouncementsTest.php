@@ -77,7 +77,10 @@ class DemoAnnouncementsTest extends TestCase {
 			$summary
 		);
 		$this->assertSame('2026-11-14 12:00', $inserted[2]->getExpiresAt()->format('Y-m-d H:i'));
-		$this->assertNull($inserted[0]->getExpiresAt());
+		// News has an end time too, or its form cannot save it (REQ-ANN-001).
+		$this->assertNotNull($inserted[0]->getExpiresAt());
+		$this->assertNotNull($inserted[1]->getExpiresAt());
+		$this->assertGreaterThan($inserted[0]->getPublishAt(), $inserted[0]->getExpiresAt());
 		foreach ($inserted as $announcement) {
 			$this->assertSame('published', $announcement->getStatus());
 			$this->assertNotNull($announcement->getNotifiedAt(), 'a demo announcement must not notify followers');

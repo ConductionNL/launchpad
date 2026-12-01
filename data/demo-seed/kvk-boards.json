@@ -588,7 +588,7 @@
 									},
 									{
 										"label": "Afschermen bij dreiging",
-										"description": "spoedverzoek binnen 1 werkdag, rol van afscherming en privacy",
+										"description": "spoedverzoek binnen 1 werkdag · rol van afscherming en privacy",
 										"url": "/index.php/apps/files/",
 										"icon": "FileDocumentOutline"
 									},
@@ -872,6 +872,7 @@
 							"params": {
 								"period": "1m"
 							},
+							"refusedLabel": "Je hebt geen toegang tot deze cijfers.",
 							"responsePath": "caseTypeBreakdown",
 							"labelsPath": "title",
 							"series": [

@@ -75,6 +75,8 @@ class DemoAnnouncements {
 		}
 
 		$saturday = (clone $now)->modify('next saturday')->setTime(12, 0);
+		// News shows for SHOW_FOR_DAYS: an announcement has an end time, or its form cannot save it (REQ-ANN-001).
+		$newsEnds = (clone $now)->modify('+'.DemoSeedContent::SHOW_FOR_DAYS.' days');
 		$rows = [
 			[
 				'news',
@@ -82,7 +84,7 @@ class DemoAnnouncements {
 				'Vanaf maandag zijn er twintig flexplekken extra op de derde verdieping. Reserveren gaat via de werkplekkenapp.',
 				'Facilitair',
 				[],
-				null,
+				$newsEnds,
 			],
 			[
 				'news',
@@ -90,7 +92,7 @@ class DemoAnnouncements {
 				'Elke donderdag van 13:00 tot 14:00 beantwoordt de privacy officer je vragen, in kamer 2.14 of online.',
 				'Privacy',
 				['Medewerkers'],
-				null,
+				$newsEnds,
 			],
 			[
 				'notice',

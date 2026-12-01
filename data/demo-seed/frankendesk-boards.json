@@ -87,6 +87,16 @@
 			]
 		},
 		{
+			"id": "anneli",
+			"displayName": "Anneli Koskinen",
+			"email": "anneli@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"team-leads"
+			]
+		},
+		{
 			"id": "sanna",
 			"displayName": "Sanna Virtanen",
 			"email": "sanna@joint-office.example",
@@ -722,6 +732,442 @@
 						"showSearch": false,
 						"headerLink": {
 							"label": "Everyone",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "team-lead",
+			"board": "frankendesk/LpTeamLead",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000006",
+			"name": "My team",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "anneli",
+			"defaultFor": [
+				"anneli"
+			],
+			"gridColumns": 48,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": false,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"summary": {
+							"text": "The team has {open}. {deadlines} this week, {late} already overdue.",
+							"counts": [
+								{
+									"name": "open",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} open case",
+									"other": "{n} open cases"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} deadline ends",
+									"other": "{n} deadlines end"
+								},
+								{
+									"name": "late",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"one": "{n} case is",
+									"other": "{n} cases are"
+								}
+							]
+						},
+						"figures": [
+							{
+								"caption": "open cases",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "working days lead time",
+								"format": {
+									"style": "decimal",
+									"decimals": 1
+								},
+								"endpointSource": {
+									"url": "/apps/dossiq/api/doorlooptijd/metrics",
+									"params": {
+										"period": "1m"
+									}
+								},
+								"valueField": "summary.avgDays",
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "deadlines this week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							},
+							{
+								"caption": "waiting on the organisation",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"pauseWaitingOn": {
+											"isnull": false
+										}
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-text-maxcontrast)"
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Workload per adviser",
+					"content": {
+						"chartKind": "bar-list",
+						"dataSource": {
+							"register": "dossiq",
+							"schema": "case",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"assignee": {
+									"isnull": false
+								}
+							},
+							"groupBy": {
+								"field": "assignee",
+								"metric": "count",
+								"sort": "desc",
+								"limit": 8,
+								"users": true
+							}
+						},
+						"footnote": "Bar: open cases per adviser, the busiest first.",
+						"headerLink": {
+							"label": "Reassign in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 24,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Lead time per case type",
+					"content": {
+						"chartKind": "bar-list",
+						"endpointSource": {
+							"url": "/apps/dossiq/api/doorlooptijd/metrics",
+							"params": {
+								"period": "1m"
+							},
+							"refusedLabel": "You have no access to these figures.",
+							"responsePath": "caseTypeBreakdown",
+							"labelsPath": "title",
+							"series": [
+								{
+									"name": "working days",
+									"path": "avgWorkingHours",
+									"scale": 0.125
+								}
+							]
+						},
+						"valueFormat": {
+							"name": "number",
+							"decimals": 1
+						},
+						"barNorm": {
+							"value": 10
+						},
+						"footnote": "Measured from intake to delivery; the clock stops while the organisation is to act. Norm: 10 working days for an onboarding.",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 48,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Deadlines at risk",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false,
+							"deadline[lte]": "@today+7d"
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Case",
+								"secondary": "{identifier}"
+							},
+							{
+								"key": "initiatorDisplayName",
+								"label": "Organisation"
+							},
+							{
+								"key": "deadline",
+								"label": "Deadline",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							},
+							{
+								"key": "assignee",
+								"label": "Handler",
+								"widget": "avatar",
+								"widgetProps": {
+									"user": true
+								}
+							},
+							{
+								"key": "pauseWaitingOn",
+								"label": "Action",
+								"widget": "nextAction",
+								"widgetProps": {
+									"href": "/index.php/apps/dossiq/#/cases/{id}",
+									"rules": [
+										{
+											"when": {
+												"field": "pauseWaitingOn",
+												"op": "notEmpty"
+											},
+											"label": "Send a reminder"
+										},
+										{
+											"when": {
+												"field": "assignee",
+												"op": "empty"
+											},
+											"label": "Assign"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lt",
+												"value": "@today"
+											},
+											"label": "Reassign"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lte",
+												"value": "@today"
+											},
+											"label": "Give priority"
+										},
+										{
+											"label": "Follow"
+										}
+									]
+								}
+							}
+						],
+						"hideWhenUnavailable": true,
+						"headerLink": {
+							"label": "Open in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team today",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"showSearch": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 16,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 32,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News from the office",
+					"content": {
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"headerLink": {
+							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						}

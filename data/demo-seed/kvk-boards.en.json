@@ -5,6 +5,13 @@
 	],
 	"language": "en",
 	"strings": {
+		"Vandaag {cases} op jouw naam, {questions} en {deadlines} deze week af.": "Today {cases} in your name, {questions} and {deadlines} this week.",
+		"staat er {n} zaak": "there is {n} case",
+		"staan er {n} zaken": "there are {n} cases",
+		"{n} vraag van het KCC": "{n} question from the contact centre",
+		"{n} vragen van het KCC": "{n} questions from the contact centre",
+		"{n} termijn loopt": "{n} deadline expires",
+		"{n} termijnen lopen": "{n} deadlines expire",
 		"Vandaag": "Today",
 		"Startpagina van team registratie": "Start page of the registration team",
 		"zaken op mijn naam": "cases in my name",
@@ -73,6 +80,11 @@
 		"Afschermen bij dreiging": "Shielding under threat",
 		"spoedverzoek binnen 1 werkdag, rol van afscherming en privacy": "urgent request within 1 working day, role of shielding and privacy",
 		"Weigeringsgronden Hrb 5": "Grounds for refusal Hrb 5",
-		"wanneer KVK moet en mag weigeren, en eerst laat aanvullen": "when KVK must and may refuse, and asks for additions first"
+		"wanneer KVK moet en mag weigeren, en eerst laat aanvullen": "when KVK must and may refuse, and asks for additions first",
+		"Je hebt vandaag {cases} op je naam en {deadlines} die deze week aflopen.": "Today you have {cases} in your name and {deadlines} ending this week.",
+		"{n} zaak": "{n} case",
+		"{n} zaken": "{n} cases",
+		"{n} termijn": "{n} deadline",
+		"{n} termijnen": "{n} deadlines"
 	}
 }

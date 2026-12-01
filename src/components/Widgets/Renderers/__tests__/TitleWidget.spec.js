@@ -8,11 +8,14 @@
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-dashboard-title-is-a-widget-req-ttl-001
  */
 
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import TitleWidget from '../TitleWidget.vue'
 import TitleWidgetForm from '../TitleWidgetForm.vue'
+import { resolveTileCount } from '../../../../services/tileCount.js'
+
+vi.mock('../../../../services/tileCount.js', () => ({ resolveTileCount: vi.fn() }))
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -115,6 +118,37 @@ describe('TitleWidgetForm', () => {
 	})
 })
 
+describe('TitleWidget summary (REQ-TTL-010)', () => {
+	const summary = {
+		text: 'Vandaag {cases} op jouw naam en {questions}.',
+		counts: [
+			{ name: 'cases', register: 'dossiq', schema: 'case', filter: { assignee: '@me' }, one: 'staat er {n} zaak', other: 'staan er {n} zaken' },
+			{ name: 'questions', register: 'pipelinq', schema: 'ticket', one: '{n} vraag', other: '{n} vragen' },
+		],
+	}
+
+	it('says the sentence with the live counts under the heading', async () => {
+		resolveTileCount.mockReset()
+		resolveTileCount.mockImplementation((source) => Promise.resolve(source.schema === 'case' ? 7 : 1))
+		const wrapper = mountTitle({ content: { heading: 'greeting', subline: 'none', summary } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="title-widget-summary"]').text()).toBe('Vandaag staan er 7 zaken op jouw naam en 1 vraag.')
+		expect(resolveTileCount).toHaveBeenCalledWith({ type: 'register', register: 'dossiq', schema: 'case', filter: { assignee: '@me' } }, 'pieter')
+	})
+
+	it('leaves the sentence out when a count does not answer', async () => {
+		resolveTileCount.mockReset()
+		resolveTileCount.mockImplementation((source) => Promise.resolve(source.schema === 'case' ? 7 : null))
+		const wrapper = mountTitle({ content: { summary } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="title-widget-summary"]').exists()).toBe(false)
+	})
+
+	it('asks nothing without a summary', async () => {
+		resolveTileCount.mockReset()
+		mountTitle()
+		await flushPromises()
+		expect(resolveTileCount).not.toHaveBeenCalled()
 describe('TitleWidget figures', () => {
 	const figure = { caption: 'zaken op mijn naam', source: { register: 'dossiq', schema: 'case', metric: 'count' } }
 

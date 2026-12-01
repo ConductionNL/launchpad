@@ -138,6 +138,9 @@
 			"title"
 		],
 		"title": [
+			"summary.text",
+			"summary.counts[].one",
+			"summary.counts[].other",
 			"figures[].label",
 			"figures[].caption"
 		],

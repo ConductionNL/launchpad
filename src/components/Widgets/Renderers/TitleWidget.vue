@@ -22,6 +22,10 @@
 				</span>
 				<span v-if="subline !== ''" class="lp-title-widget__line">{{ subline }}</span>
 			</p>
+			<!-- REQ-TTL-010: a sentence with live counts, shown once every count is read. -->
+			<p v-if="summary !== ''" class="lp-title-widget__summary" data-testid="title-widget-summary">
+				{{ summary }}
+			</p>
 		</div>
 		<!-- The figures beside the greeting (`content.figures`, board kvk/LpStart):
 		     the header widget's figure tiles, read the same way. -->
@@ -45,7 +49,9 @@ import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.v
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
+import { summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
 
 /**
@@ -117,7 +123,8 @@ export default {
 
 	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS }
+		// summaryValues: the counts of `content.summary`, by name; null until all are read.
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null }
 	},
 
 	computed: {
@@ -251,10 +258,62 @@ export default {
 			}
 			return ''
 		},
+
+		/**
+		 * @return {string} The summary sentence with its live counts, '' until
+		 *   every count is read or on one line.
+		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 */
+		summary() {
+			if (this.oneLine) {
+				return ''
+			}
+			return summaryText(this.content?.summary, this.summaryValues, readerLocale())
+		},
+	},
+
+	watch: {
+		'content.summary': {
+			handler() {
+				this.loadSummary()
+			},
+
+			deep: true,
+		},
 	},
 
 	mounted() {
 		this.$emit('loaded')
+		this.loadSummary()
+	},
+
+	methods: {
+		/**
+		 * Read every count the summary names; a count that does not answer
+		 * leaves the sentence out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 */
+		async loadSummary() {
+			const asked = this.content?.summary
+			const counts = summaryCounts(asked)
+			this.summaryValues = null
+			if (counts.length === 0) {
+				return
+			}
+			let uid = ''
+			try {
+				uid = getCurrentUser()?.uid || ''
+			} catch {
+				uid = ''
+			}
+			const values = await Promise.all(counts.map((c) => resolveTileCount({ type: 'register', register: c.register, schema: c.schema, filter: c.filter }, uid)))
+			if (this.content?.summary !== asked) {
+				return
+			}
+			this.summaryValues = Object.fromEntries(counts.map((c, i) => [c.name, values[i]]))
+		},
 	},
 }
 </script>
@@ -337,6 +396,15 @@ export default {
 	font-size: 15px;
 	line-height: 1.2;
 	color: var(--color-text-maxcontrast);
+}
+
+/* REQ-TTL-010: the sentence with live counts under the heading (board kvk/Dashboard). */
+.lp-title-widget__summary {
+	margin: 0;
+	font-size: var(--lp-title-summary-size, 16px);
+	font-weight: 300;
+	line-height: 1.4;
+	color: var(--color-main-text);
 }
 
 .lp-title-widget__line {

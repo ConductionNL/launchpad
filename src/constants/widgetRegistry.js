@@ -526,6 +526,8 @@ registerDashboardWidget('section-heading', {
 registerDashboardWidget('title', {
 	renderer: TitleWidget,
 	form: TitleWidgetForm,
+	// REQ-TTL-010: the summary sentence and its count forms are reader texts.
+	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other'],
 	defaultContent: {
 		subline: 'greeting',
 		greeting: true,

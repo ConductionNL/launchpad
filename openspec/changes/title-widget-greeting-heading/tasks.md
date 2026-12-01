@@ -1,0 +1,4 @@
+- [x] titleContent / greetingHeading in utils, with tests
+- [x] TitleWidget heading mode, with tests
+- [x] kvk-boards kcc page uses it; DemoSeedServiceTest asserts it
+- [ ] checked live by the kvk-demo compdiff job (kvk/Dashboard pageHeader)

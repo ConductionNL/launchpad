@@ -1,0 +1,4 @@
+- [x] ChartHost forwards endpointSource, valueFormat, barMax, barNorm (+ vitest)
+- [x] shipped template data/templates/teamleider.json (+ PHPUnit listing)
+- [x] bump @conduction/nextcloud-vue to the release that carries nextcloud-vue #2587, #2588, #2589 (^2.274.0: its dist carries barNorm, the nextAction cell and the people presence line) (until then the norm, the next action cell and presence render as before: no norm, an empty Actie column, no status)
+- [x] checked live (1 Dec 2026, own NC 34.0.6 + PostgreSQL 16 + OpenRegister main + dossiq development with dossiq:demo:seed, launchpad development c574a9ed, template installed with launchpad:template:install teamleider --default: the lead-time bar list draws the 5-day norm marker, the deadlines table fills its Actie column (Toewijzen, Herverdelen), Team vandaag shows the present count and a status per person; Agenda and Nieuws show their error states only because the sandbox has no calendar and no outside feed)

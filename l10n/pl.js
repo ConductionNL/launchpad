@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Usunięcie usuwa też teksty widżetów w języku {language}, po potwierdzeniu.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nowy język zaczyna się pusty: czytelnicy w tym języku widzą język główny, dopóki nie uzupełnisz tekstów.",
     "Remove {language}?" : "Usunąć {language}?",
+    "The title and text in {language} are removed from this announcement." : "Tytuł i tekst w języku {language} zostaną usunięte z tego ogłoszenia.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Nazwa, opis i wszystkie teksty widżetów w języku {language} tego pulpitu zostaną usunięte. Czytelnicy w języku {language} zobaczą wtedy język główny.",
     "All {total} widget texts filled" : "Wszystkie {total} teksty widżetów uzupełnione",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} z {total} tekstów widżetów, {missing} korzysta z {primary}",

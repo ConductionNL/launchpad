@@ -2706,6 +2706,7 @@
         "Removing also removes the {language} widget texts, after a confirmation.": "Removing also removes the {language} widget texts, after a confirmation.",
         "A new language starts empty: readers in that language see the primary language until you fill in the texts.": "A new language starts empty: readers in that language see the primary language until you fill in the texts.",
         "Remove {language}?": "Remove {language}?",
+        "The title and text in {language} are removed from this announcement.": "The title and text in {language} are removed from this announcement.",
         "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.": "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.",
         "All {total} widget texts filled": "All {total} widget texts filled",
         "{filled} of {total} widget texts, {missing} fall back to {primary}": "{filled} of {total} widget texts, {missing} fall back to {primary}",

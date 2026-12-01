@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Az eltávolítás megerősítés után a(z) {language} widgetszövegeket is törli.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Egy új nyelv üresen indul: az adott nyelvű olvasók a fő nyelvet látják, amíg ki nem töltöd a szövegeket.",
     "Remove {language}?" : "Eltávolítod: {language}?",
+    "The title and text in {language} are removed from this announcement." : "A(z) {language} nyelvű cím és szöveg törlődik ebből a közleményből.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Az irányítópult neve, leírása és minden {language} widgetszövege törlődik. A(z) {language} nyelvű olvasók ezután a fő nyelvet látják.",
     "All {total} widget texts filled" : "Mind a {total} widgetszöveg kitöltve",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} / {total} widgetszöveg, {missing} a(z) {primary} nyelvre esik vissza",

@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "Pašalinus po patvirtinimo pašalinami ir valdiklių tekstai kalba {language}.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Nauja kalba prasideda tuščia: tos kalbos skaitytojai mato pagrindinę kalbą, kol užpildai tekstus.",
     "Remove {language}?" : "Pašalinti {language}?",
+    "The title and text in {language} are removed from this announcement." : "Pavadinimas ir tekstas kalba {language} pašalinami iš šio pranešimo.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Pašalinami šio skydelio pavadinimas, aprašymas ir visi valdiklių tekstai kalba {language}. Skaitytojai kalba {language} tada mato pagrindinę kalbą.",
     "All {total} widget texts filled" : "Užpildyti visi {total} valdiklių tekstai",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} iš {total} valdiklių tekstų, {missing} naudoja {primary}",

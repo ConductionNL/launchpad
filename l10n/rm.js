@@ -2060,6 +2060,7 @@ OC.L10N.register(
     "Removing also removes the {language} widget texts, after a confirmation." : "L'allontanament stizza er ils texts dals widgets en {language}, suenter ina conferma.",
     "A new language starts empty: readers in that language see the primary language until you fill in the texts." : "Ina nova lingua cumenza vida: las lecturas e lecturs en quella lingua vesan la lingua principala fin che ti emplenas ils texts.",
     "Remove {language}?" : "Allontanar {language}?",
+    "The title and text in {language} are removed from this announcement." : "Il titel ed il text en {language} vegnan allontanads da quest avis.",
     "The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language." : "Il num, la descripziun e tut ils texts dals widgets en {language} da quest tabla da bord vegnan allontanads. Las lecturas e lecturs en {language} vesan lura la lingua principala.",
     "All {total} widget texts filled" : "Tut ils {total} texts dals widgets emplenids",
     "{filled} of {total} widget texts, {missing} fall back to {primary}" : "{filled} da {total} texts dals widgets, {missing} returnan a {primary}",

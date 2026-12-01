@@ -580,7 +580,7 @@
 					"showTitle": 0,
 					"content": {
 						"label": "Dossiq · Zaken",
-						"caption": "open zaken in het team",
+						"caption": "open zaken",
 						"icon": "BriefcaseOutline",
 						"layout": "horizontal",
 						"format": {
@@ -611,7 +611,7 @@
 					"showTitle": 0,
 					"content": {
 						"label": "Dossiq · Doorlooptijd",
-						"caption": "dagen doorlooptijd, gemiddeld",
+						"caption": "dagen doorlooptijd",
 						"icon": "TimerSandComplete",
 						"layout": "horizontal",
 						"format": {
@@ -638,9 +638,9 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"label": "Dossiq · Zaken",
+						"label": "Dossiq · Termijnen",
 						"caption": "termijnen deze week",
-						"icon": "BriefcaseOutline",
+						"icon": "TimerSandComplete",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -659,7 +659,8 @@
 						},
 						"link": "/index.php/apps/dossiq/",
 						"hideWhenUnavailable": true,
-						"fitRows": true
+						"fitRows": true,
+						"variant": "warning"
 					}
 				},
 				{
@@ -670,9 +671,9 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
-						"label": "Dossiq · Zaken",
+						"label": "Dossiq · Termijnen",
 						"caption": "over tijd",
-						"icon": "BriefcaseOutline",
+						"icon": "AlertCircleOutline",
 						"layout": "horizontal",
 						"format": {
 							"style": "decimal",
@@ -691,7 +692,8 @@
 						},
 						"link": "/index.php/apps/dossiq/",
 						"hideWhenUnavailable": true,
-						"fitRows": true
+						"fitRows": true,
+						"variant": "error"
 					}
 				},
 				{
@@ -719,7 +721,11 @@
 								"limit": 8
 							}
 						},
-						"footnote": "Open zaken per behandelaar, de drukste eerst."
+						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",
+						"headerLink": {
+							"label": "Herverdelen in Dossiq",
+							"href": "/index.php/apps/dossiq/"
+						}
 					}
 				},
 				{
@@ -754,14 +760,14 @@
 						"barNorm": {
 							"value": 5
 						},
-						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. Norm: 5 werkdagen."
+						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen."
 					}
 				},
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 10,
-					"gridWidth": 8,
+					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Termijnen in gevaar",
@@ -787,7 +793,7 @@
 							},
 							{
 								"key": "initiatorDisplayName",
-								"label": "Aanvrager"
+								"label": "Onderneming"
 							},
 							{
 								"key": "deadline",
@@ -871,13 +877,17 @@
 								}
 							}
 						],
-						"hideWhenUnavailable": true
+						"hideWhenUnavailable": true,
+						"headerLink": {
+							"label": "Open in Dossiq",
+							"href": "/index.php/apps/dossiq/"
+						}
 					}
 				},
 				{
 					"widgetId": "people",
-					"gridX": 8,
-					"gridY": 10,
+					"gridX": 0,
+					"gridY": 16,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -903,10 +913,10 @@
 				},
 				{
 					"widgetId": "calendar",
-					"gridX": 0,
+					"gridX": 4,
 					"gridY": 16,
-					"gridWidth": 6,
-					"gridHeight": 4,
+					"gridWidth": 4,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Agenda",
 					"content": {
@@ -928,16 +938,16 @@
 				},
 				{
 					"widgetId": "news",
-					"gridX": 6,
+					"gridX": 8,
 					"gridY": 16,
-					"gridWidth": 6,
-					"gridHeight": 4,
+					"gridWidth": 4,
+					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Nieuws",
+					"customTitle": "Nieuws van KVK",
 					"content": {
 						"feedUrls": [],
 						"layout": "list",
-						"itemLimit": 3,
+						"itemLimit": 2,
 						"showThumbnails": false,
 						"showSummary": true,
 						"summaryMaxChars": 140,

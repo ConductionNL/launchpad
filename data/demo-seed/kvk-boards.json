@@ -761,7 +761,10 @@
 							"filter": {
 								"isFinalStatus": false,
 								"statusHiddenInLists": false,
-								"isDraft": false
+								"isDraft": false,
+								"assignee": {
+									"isnull": false
+								}
 							},
 							"groupBy": {
 								"field": "assignee",

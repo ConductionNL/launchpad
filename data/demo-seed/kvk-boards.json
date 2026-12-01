@@ -606,18 +606,62 @@
 			"permissionLevel": "full",
 			"widgets": [
 				{
-					"widgetId": "header",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
+						"heading": "greeting",
+						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"plain": true,
-						"fillHeight": true,
-						"fitRows": true,
+						"showWeek": false,
+						"summary": {
+							"text": "Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.",
+							"counts": [
+								{
+									"name": "open",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} open zaak",
+									"other": "{n} open zaken"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} termijn loopt",
+									"other": "{n} termijnen lopen"
+								},
+								{
+									"name": "late",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"one": "{n} zaak is",
+									"other": "{n} zaken zijn"
+								}
+							]
+						},
 						"figures": [
 							{
 								"caption": "open zaken",
@@ -729,7 +773,8 @@
 						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",
 						"headerLink": {
 							"label": "Herverdelen in Dossiq",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"showActions": false
 					}
@@ -887,7 +932,8 @@
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"showActions": false
 					},
@@ -954,7 +1000,8 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
 						}
 					},
 					"styleConfig": {

@@ -1111,13 +1111,25 @@
 			"name": "Dashboard",
 			"description": "Startpagina van het klantcontactcentrum",
 			"icon": "ViewDashboard",
-			"type": "group_shared",
-			"group": "kvk-kcc",
+			"type": "user",
+			"owner": "esmee.vos",
 			"gridColumns": 12,
-			"permissionLevel": "add_only",
+			"permissionLevel": "full",
 			"defaultFor": [
 				"esmee.vos",
 				"bas.wolters"
+			],
+			"shares": [
+				{
+					"type": "group",
+					"with": "kvk-kcc",
+					"permissionLevel": "add_only"
+				},
+				{
+					"type": "user",
+					"with": "sanne.verhoeven",
+					"permissionLevel": "view_only"
+				}
 			],
 			"widgets": [
 				{

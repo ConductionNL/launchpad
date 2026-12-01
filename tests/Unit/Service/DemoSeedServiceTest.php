@@ -221,7 +221,12 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: ['Vandaag', 'Mijn team', 'Dashboard'], actual: array_column(array: $report['dashboards'], column_key: 'name'));
 		$byName = $this->dashboardsByName();
 		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
-		$this->assertSame(expected: 'kvk-kcc', actual: $byName['Dashboard']->getGroupId());
+		$this->assertSame(expected: 'esmee.vos', actual: $byName['Dashboard']->getUserId());
+		$shares = array_values(array: array_map(
+			callback: fn (DashboardShare $s): array => [$s->getShareType(), $s->getShareWith(), $s->getPermissionLevel()],
+			array: $this->shares
+		));
+		$this->assertSame(expected: [['group', 'kvk-kcc', 'add_only'], ['user', 'sanne.verhoeven', 'view_only']], actual: $shares);
 		$this->assertSame(expected: 'ruud.hofstede', actual: $byName['Mijn team']->getUserId());
 		$this->assertSame(
 			expected: (string)$byName['Mijn team']->getUuid(),

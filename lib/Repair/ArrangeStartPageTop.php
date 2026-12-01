@@ -117,6 +117,8 @@ class ArrangeStartPageTop implements IRepairStep {
 	 * @param WidgetPlacement $banner A header placement.
 	 *
 	 * @return int 1 when the page changed, else 0.
+	 *
+	 * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
 	private function arrange(WidgetPlacement $banner): int {
 		if (($banner->getContentArray()['banner'] ?? false) !== true) {
@@ -124,6 +126,7 @@ class ArrangeStartPageTop implements IRepairStep {
 		}
 
 		$placements = $this->placements->findByDashboardId(dashboardId: (int) $banner->getDashboardId());
+		$banner     = $this->onPage(placements: $placements, banner: $banner);
 		$row        = Layout::titleBottom(placements: $placements);
 		$height     = (int) $banner->getGridHeight();
 		if ($row === null
@@ -156,6 +159,29 @@ class ArrangeStartPageTop implements IRepairStep {
 
 		return 1;
 	}//end arrange()
+
+	/**
+	 * The banner as the page's own placement. The header query and the page
+	 * query return separate objects for the same row, and the layout checks
+	 * compare placements by identity: with the query's copy the page's banner
+	 * still covered seven columns and blocked the brand tiles' slots.
+	 *
+	 * @param array<int, WidgetPlacement> $placements The page.
+	 * @param WidgetPlacement             $banner     The banner from the header query.
+	 *
+	 * @return WidgetPlacement The page's banner, or the given one when the page lacks it.
+	 *
+	 * @spec openspec/changes/start-page-wide-brand-tiles/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	private function onPage(array $placements, WidgetPlacement $banner): WidgetPlacement {
+		foreach ($placements as $placement) {
+			if ($placement->getId() === $banner->getId()) {
+				return $placement;
+			}
+		}
+
+		return $banner;
+	}//end onPage()
 
 	/**
 	 * The weather when it still stands at its seeded place on the row.

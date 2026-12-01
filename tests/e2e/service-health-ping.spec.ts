@@ -484,7 +484,8 @@ test('a health URL on a host outside the allow-list is refused and not persisted
 		await enablePing(editor)
 		await editor.getByLabel('Health check URL').fill(badUrl)
 		await editor.getByLabel('Health check URL').press('Tab')
-		await expect(editor.getByText('This host is not on the allow-list.')).toBeVisible({ timeout: 10_000 })
+		// The editor names the refusal and where an administrator changes it (allowedSites.blockedMessage).
+		await expect(editor.getByText(/An administrator changes this under Security\./)).toBeVisible({ timeout: 10_000 })
 		await editor.getByRole('button', { name: 'Save' }).click()
 		await page.waitForTimeout(1_500)
 	} finally {

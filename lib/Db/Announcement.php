@@ -332,7 +332,7 @@ class Announcement extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

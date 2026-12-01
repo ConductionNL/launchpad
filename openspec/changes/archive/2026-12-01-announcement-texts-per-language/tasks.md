@@ -42,5 +42,7 @@ builds to it.
 - [x] 7. Translations of every new string (part 2: the one new form string in all 37 locales, parity green);
       docs/features/announcements.md and the demo-seed page. (en, nl, every shipped locale via the l10n tooling); docs page on
       announcements and on languages updated (`docs/features/`).
-- [ ] 8. Live check against the boards, then archive and sync the deltas into
+- [x] 8. Live check against the boards, then archive and sync the deltas into
       `openspec/specs/announcement-texts-per-language/spec.md` and `openspec/specs/announcements/spec.md`.
+      Done 1 Dec 2026 (lp-ann-langs-build part 3): live on NC 34 the form as LpEditAnnouncement draws it (switch,
+      Add language, menu, preview per language; compdiff not run), readers in en/nl/de; deltas synced.

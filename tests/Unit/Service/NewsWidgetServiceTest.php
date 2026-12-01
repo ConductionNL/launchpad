@@ -195,7 +195,7 @@ class NewsWidgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-feed-items-stay-in-their-own-language-req-atl-006
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-feed-items-stay-in-their-own-language-req-atl-006
 	 */
 	public function testFeedItemsAreNeverLanguageMaps(): void {
 		$rss = '<?xml version="1.0"?>

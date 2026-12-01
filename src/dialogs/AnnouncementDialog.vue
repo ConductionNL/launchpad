@@ -260,7 +260,7 @@ export function toLocalInput(iso) {
  * language (REQ-ATL-003).
  *
  * @return {string} A base language code.
- * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+ * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
  */
 export function authorLanguage() {
 	try {
@@ -275,7 +275,7 @@ export function authorLanguage() {
  *
  * @param {object} item The announcement as the manager API sends it.
  * @return {string[]}
- * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+ * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
  */
 export function storedLanguages(item) {
 	const primary = baseLanguage(item.language) || authorLanguage()
@@ -467,7 +467,7 @@ export default {
 	 * The language the title and text fields edit (REQ-ANN-006, REQ-TWT-004).
 	 *
 	 * @return {object}
-	 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+	 * @spec openspec/specs/announcements/spec.md
 	 */
 	provide() {
 		return { [WIDGET_TEXT_LANGUAGE]: computed(() => this.languageState) }
@@ -653,7 +653,7 @@ export default {
 		 * The languages of the title and text, as `CnTranslatableTextField` reads them.
 		 *
 		 * @return {{active: string, primary: string, available: string[]}}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		languageState() {
 			const primary = this.form.language
@@ -666,7 +666,7 @@ export default {
 		 * how many of the two texts they have (board LpEditAnnouncement).
 		 *
 		 * @return {Array<{code: string, name: string, meta: string}>}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		languageOptions() {
 			const { primary, available } = this.languageState
@@ -681,7 +681,7 @@ export default {
 
 		/**
 		 * @return {Array<{code: string, name: string}>} The languages Add language offers.
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		addableLanguages() {
 			const used = new Set(this.languageState.available)
@@ -690,7 +690,7 @@ export default {
 
 		/**
 		 * @return {string} Which language a reader sees.
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		languageHelp() {
 			return t('launchpad', 'Readers see the version in their own Nextcloud language, or the primary one when there is none.')
@@ -698,7 +698,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the primary language's title is empty.
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		titleMissing() {
 			return widgetTextIn(this.form.title, this.form.language, this.form.language).trim() === ''
@@ -729,7 +729,7 @@ export default {
 		 *
 		 * @param {string} code The language.
 		 * @return {string}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		languageName(code) {
 			return widgetLanguageName(code)
@@ -740,7 +740,7 @@ export default {
 		 *
 		 * @param {string} code The language.
 		 * @return {void}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		addLanguage(code) {
 			if (!this.languages.includes(code)) {
@@ -755,7 +755,7 @@ export default {
 		 *
 		 * @param {string} code The language.
 		 * @return {void}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
 		 */
 		makePrimary(code) {
 			const old = this.form.language
@@ -774,7 +774,7 @@ export default {
 		 *
 		 * @param {string} code The language.
 		 * @return {void}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		removeLanguage(code) {
 			const primary = this.form.language

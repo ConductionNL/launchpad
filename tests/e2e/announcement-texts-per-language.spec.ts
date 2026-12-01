@@ -8,7 +8,7 @@
  * and in the API the widget reads. A text without a Dutch value falls back to
  * the primary, field by field.
  *
- * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+ * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
  */
 
 import type { APIRequestContext } from '@playwright/test'

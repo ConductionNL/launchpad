@@ -393,7 +393,7 @@ export default {
 		 *
 		 * @param {object} item The announcement as the manager API sends it.
 		 * @return {string}
-		 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+		 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
 		 */
 		titleOf(item) {
 			return resolveWidgetText(item ? item.title : '', getLanguage(), item ? item.language : '')

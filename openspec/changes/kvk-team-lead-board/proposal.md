@@ -11,8 +11,7 @@ and the figures and titles say other things than the board.
 
 Data only, in `data/demo-seed/kvk-boards.json` (+ `.en.json`), dashboard `teamleider`:
 
-- Figures row as on the board: open zaken, dagen doorlooptijd, termijnen deze week (warning), wacht op ondernemer
-  (open cases whose clock waits on someone, `pauseWaitingOn[isnull]: false`).
+- Figures row with the board's labels: open zaken, dagen doorlooptijd, termijnen deze week (warning), over tijd (error).
 - Werkvoorraad per medewerker gets the board's link "Herverdelen in Dossiq"; both bar lists get the board's footnotes.
 - Termijnen in gevaar spans the full width, column "Onderneming", link "Open in Dossiq".
 - Team vandaag, Agenda and Nieuws van KVK share the last row, a third each, as on the board.
@@ -23,5 +22,6 @@ other stories render as before.
 ## Not in this change
 
 - The board's greeting band carries the figures inside it; that needs a header option (lane KD2 builds it for LpStart).
-- The fifth figure "afspraken balie vandaag" and the column "KVK-nummer" have no data source a widget can read yet.
+- The figures "wacht op ondernemer" and "afspraken balie vandaag" and the column "KVK-nummer" have no data source a
+  widget can read yet (the waiting party is on Dossiq's term instance, not on the case).
 - The lead-time figure reads `summary.avgDays` (calendar days); the board shows working days.

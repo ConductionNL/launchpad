@@ -229,6 +229,12 @@ export function isExportRender(location = typeof window !== 'undefined' ? window
 /** Widget types whose card draws a hairline under its title on the board look. */
 const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
 
+/**
+ * Where a widget's `content.headerLink` may sit: the card footer (the
+ * default), the header right of the title, or under the title.
+ */
+const HEADER_LINK_PLACEMENTS = ['footer', 'header', 'title']
+
 export default {
 	name: 'WidgetWrapper',
 
@@ -591,12 +597,15 @@ export default {
 		},
 
 		/**
-		 * The card's link to its app (`content.headerLink`, `{ label, href }`),
-		 * at the foot of the card under a rule, as LpToday draws "Agenda
-		 * openen" and the LpDemo boards "Mail openen". Null without a label
-		 * and a link. The label is shown in the reader's language.
+		 * The card's link to its app (`content.headerLink`, `{ label, href,
+		 * placement? }`), by default at the foot of the card under a rule, as
+		 * LpToday draws "Agenda openen" and the LpDemo boards "Mail openen".
+		 * `placement` `header` puts it right of the title, `title` under it.
+		 * Null without a label and a link. The label is shown in the reader's
+		 * language.
 		 *
 		 * @return {{label: string, href: string, placement: string}|null}
+		 * @spec openspec/changes/header-link-placement/specs/widgets/spec.md#requirement-req-wdg-054-a-widgets-link-sits-where-its-placement-says
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
@@ -606,7 +615,10 @@ export default {
 			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
 				return null
 			}
-			return { label, href: link.href, placement: 'footer' }
+			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
+				? link.placement
+				: 'footer'
+			return { label, href: link.href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

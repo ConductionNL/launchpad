@@ -957,7 +957,8 @@
 						],
 						"headerLink": {
 							"label": "Werkvoorraad",
-							"href": "/index.php/apps/dossiq/"
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
 						},
 						"hideWhenUnavailable": true
 					}
@@ -1025,7 +1026,8 @@
 						],
 						"headerLink": {
 							"label": "Pipelinq",
-							"href": "/index.php/apps/pipelinq/"
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
 						},
 						"hideWhenUnavailable": true
 					}
@@ -1051,7 +1053,8 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
 						}
 					}
 				},
@@ -1071,7 +1074,12 @@
 						"showSummary": true,
 						"summaryMaxChars": 140,
 						"dateFormat": "relative",
-						"metadataFilter": null
+						"metadataFilter": null,
+						"headerLink": {
+							"label": "Intranet",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
 					}
 				},
 				{
@@ -1090,7 +1098,8 @@
 						"showHeader": false,
 						"headerLink": {
 							"label": "Postbus",
-							"href": "/index.php/apps/mail/"
+							"href": "/index.php/apps/mail/",
+							"placement": "header"
 						}
 					}
 				},
@@ -1110,7 +1119,8 @@
 						"showHeader": false,
 						"headerLink": {
 							"label": "Bestanden",
-							"href": "/index.php/apps/files/"
+							"href": "/index.php/apps/files/",
+							"placement": "header"
 						}
 					}
 				}

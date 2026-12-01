@@ -608,6 +608,50 @@ describe('useDashboardStore — a dashboard the address names', () => {
 		expect(store.activeDashboard.uuid).toBe('linked')
 		expect(store.requestedDashboardId).toBeNull()
 	})
+
+	it('is found by its uuid, also when the uuid starts with digits', async () => {
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+		store.loadedOnce = true
+		store.dashboards = [
+			{ id: 3, uuid: 'other', source: 'user' },
+			{ id: 41, uuid: '3f6b2d84-0d03', source: 'shared' },
+		]
+		mockApi.getDashboardById.mockResolvedValue({
+			data: { dashboard: { id: 41, uuid: '3f6b2d84-0d03' }, placements: [], permissionLevel: 'view_only', isOwner: false },
+		})
+		mockApi.setActiveDashboardPreference.mockResolvedValue({ data: {} })
+
+		await store.openDashboard('3f6b2d84-0d03')
+
+		expect(mockApi.getDashboardById).toHaveBeenCalledWith(41)
+		expect(store.activeDashboard.uuid).toBe('3f6b2d84-0d03')
+	})
+
+	it('leaves an unknown uuid alone instead of asking the API for its leading digits', async () => {
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+		store.loadedOnce = true
+		store.dashboards = [{ id: 3, uuid: 'other', source: 'user' }]
+		store.activeDashboard = { id: 3, uuid: 'other' }
+
+		await store.openDashboard('3f6b2d84-unknown')
+
+		expect(mockApi.getDashboardById).not.toHaveBeenCalled()
+		expect(store.activeDashboard.uuid).toBe('other')
+	})
+})
+
+describe('dashboardIdForAddress', () => {
+	it('resolves a uuid, keeps a numeric id and drops anything else', async () => {
+		const { dashboardIdForAddress } = await import('../dashboard.js')
+		const rows = [{ id: 7, uuid: 'abc' }]
+		expect(dashboardIdForAddress(rows, 'abc')).toBe(7)
+		expect(dashboardIdForAddress(rows, '12')).toBe('12')
+		expect(dashboardIdForAddress(rows, 12)).toBe(12)
+		expect(dashboardIdForAddress(rows, '3f6b')).toBeNull()
+		expect(dashboardIdForAddress(rows, null)).toBeNull()
+	})
 })
 
 describe('useDashboardStore — switchDashboard wires the active-pref POST', () => {

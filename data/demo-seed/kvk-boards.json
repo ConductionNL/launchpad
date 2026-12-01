@@ -135,151 +135,107 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"title": "Vandaag",
 						"greeting": true,
 						"showDate": true,
-						"showWeek": false,
-						"greetingLine": true,
+						"plain": true,
 						"fillHeight": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 0,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Zaken",
-						"caption": "zaken op mijn naam",
-						"icon": "BriefcaseOutline",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false
+						"fitRows": true,
+						"figures": [
+							{
+								"caption": "zaken op mijn naam",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "termijnen deze week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							},
+							{
+								"caption": "over tijd",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-error-text)"
+							},
+							{
+								"caption": "vragen van het KCC",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "pipelinq",
+									"schema": "ticket",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"status": [
+											"new",
+											"in_progress",
+											"awaiting_customer"
+										]
+									}
+								},
+								"link": "/index.php/apps/pipelinq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
 							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 3,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Termijnen",
-						"caption": "termijnen deze week",
-						"icon": "TimerSandComplete",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false,
-								"deadline[lte]": "@today+7d"
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 6,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Dossiq · Termijnen",
-						"caption": "over tijd",
-						"icon": "AlertCircleOutline",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false,
-								"deadline[lt]": "@today"
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
-					}
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 9,
-					"gridY": 3,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "Pipelinq · Klantcontact",
-						"caption": "vragen van het KCC",
-						"icon": "MessageOutline",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "pipelinq",
-							"schema": "ticket",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"status": [
-									"new",
-									"in_progress",
-									"awaiting_customer"
-								]
-							}
-						},
-						"link": "/index.php/apps/pipelinq/",
-						"hideWhenUnavailable": true,
-						"fitRows": true
+						]
 					}
 				},
 				{
 					"widgetId": "attention",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 3,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -296,7 +252,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 4,
-					"gridY": 5,
+					"gridY": 3,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -362,7 +318,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 8,
-					"gridY": 5,
+					"gridY": 3,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -387,7 +343,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 9,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -399,7 +355,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 12,
+					"gridY": 10,
 					"gridWidth": 6,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -442,7 +398,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 6,
-					"gridY": 12,
+					"gridY": 10,
 					"gridWidth": 6,
 					"gridHeight": 2,
 					"showTitle": 0,
@@ -485,7 +441,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 12,
 					"gridWidth": 8,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -499,7 +455,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 12,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -513,7 +469,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 17,
 					"gridWidth": 12,
 					"gridHeight": 3,
 					"showTitle": 1,

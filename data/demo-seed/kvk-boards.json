@@ -730,7 +730,8 @@
 						"headerLink": {
 							"label": "Herverdelen in Dossiq",
 							"href": "/index.php/apps/dossiq/"
-						}
+						},
+						"showActions": false
 					}
 				},
 				{
@@ -765,7 +766,8 @@
 						"barNorm": {
 							"value": 5
 						},
-						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen."
+						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
+						"showActions": false
 					}
 				},
 				{
@@ -886,7 +888,8 @@
 						"headerLink": {
 							"label": "Open in Dossiq",
 							"href": "/index.php/apps/dossiq/"
-						}
+						},
+						"showActions": false
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -918,7 +921,8 @@
 							"status": true
 						},
 						"presenceSummary": true,
-						"showSearch": false
+						"showSearch": false,
+						"showActions": false
 					},
 					"styleConfig": {
 						"cssVars": {

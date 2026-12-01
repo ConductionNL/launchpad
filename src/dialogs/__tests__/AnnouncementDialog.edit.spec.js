@@ -61,6 +61,17 @@ describe('AnnouncementDialog editing', () => {
 		expect(AnnouncementDialog.computed.heading.call({ announcement: stored, t })).toBe('Edit announcement')
 	})
 
+	it('edits the primary language and keeps the other languages on save (REQ-ATL-002)', () => {
+		const stored = { uuid: 'abc', language: 'en', title: { en: 'Maintenance', nl: 'Onderhoud' }, body: 'Saturday.' }
+		const form = formFromAnnouncement(stored)
+		expect(form.title).toBe('Maintenance')
+		expect(form.body).toBe('Saturday.')
+		const keep = (field, text) => AnnouncementDialog.methods.withOtherLanguages.call({ announcement: stored }, field, text)
+		expect(keep('title', 'Planned maintenance')).toEqual({ en: 'Planned maintenance', nl: 'Onderhoud' })
+		expect(keep('body', 'Sunday.')).toBe('Sunday.')
+		expect(AnnouncementDialog.methods.withOtherLanguages.call({ announcement: null }, 'title', 'New')).toBe('New')
+	})
+
 	it('reads Save for a stored announcement, Publish or Schedule for a new one', () => {
 		const label = (announcement, scheduled) => AnnouncementDialog.computed.primaryLabel.call({ announcement, scheduled })
 		expect(label({ uuid: 'abc' }, true)).toBe('Save')

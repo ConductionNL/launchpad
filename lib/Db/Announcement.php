@@ -28,6 +28,7 @@ use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
 use JsonSerializable;
+use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -41,6 +42,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setTitle(string $title)
  * @method string|null getBody()
  * @method void setBody(?string $body)
+ * @method string|null getTextTranslations()
+ * @method void setTextTranslations(?string $textTranslations)
+ * @method string|null getLanguage()
+ * @method void setLanguage(?string $language)
  * @method string|null getCategory()
  * @method void setCategory(?string $category)
  * @method string|null getLevel()
@@ -75,6 +80,7 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.TooManyFields) Each field is a column the design names.
  *
  * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @SuppressWarnings(PHPMD.StaticAccess) AnnouncementTexts and WidgetTexts are stateless helpers of pure functions over the text value shape.
  */
 class Announcement extends Entity implements JsonSerializable {
 
@@ -113,6 +119,21 @@ class Announcement extends Entity implements JsonSerializable {
 	 * @var ?string
 	 */
 	protected ?string $body = null;
+
+	/**
+	 * The language maps of title and body when they have more than the
+	 * primary language, as JSON keyed by field then language (REQ-ATL-002).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $textTranslations = null;
+
+	/**
+	 * The primary language: the language of the title and body columns (REQ-ATL-003).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $language = null;
 
 	/**
 	 * The category, or null.
@@ -302,12 +323,16 @@ class Announcement extends Entity implements JsonSerializable {
 	}//end settleConfirmation()
 
 	/**
-	 * The announcement as the API answers it.
+	 * The announcement as the manager API answers it: title and body as the
+	 * language map when they have more than the primary language, with the
+	 * primary `language` and the `languages` that hold a value. Readers get
+	 * AnnouncementTexts::forReader() instead.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
+	 * @spec openspec/changes/announcement-texts-per-language/specs/announcement-texts-per-language/spec.md#requirement-the-column-keeps-the-primary-value-and-the-map-sits-beside-it-req-atl-002
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -315,8 +340,10 @@ class Announcement extends Entity implements JsonSerializable {
 			'id' => $this->getId(),
 			'uuid' => $this->uuid,
 			'kind' => $this->kind,
-			'title' => $this->title,
-			'body' => $this->body,
+			'title' => AnnouncementTexts::managerValue(announcement: $this, field: 'title'),
+			'body' => AnnouncementTexts::managerValue(announcement: $this, field: 'body'),
+			'language' => AnnouncementTexts::primary(announcement: $this),
+			'languages' => AnnouncementTexts::languages(announcement: $this),
 			'category' => $this->category,
 			'level' => $this->level,
 			'dismissible' => $this->dismissible === 1,

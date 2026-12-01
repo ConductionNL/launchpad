@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCP\L10N\IFactory;
 use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
@@ -90,7 +91,8 @@ class AnnouncementServiceTest extends TestCase {
 	private function service(
 		array $editorGroups = ['redactie'],
 		?AnnouncementFollowNotifier $notifier = null,
-		?AnnouncementManagers $managers = null
+		?AnnouncementManagers $managers = null,
+		?IFactory $l10n = null
 	): AnnouncementService {
 		$mapper = $this->createMock(AnnouncementMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (Announcement $entity): Announcement {
@@ -149,6 +151,7 @@ class AnnouncementServiceTest extends TestCase {
 
 		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('countUsersTotal')->willReturn(4);
+		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(IUser::class));
 		$userManager->method('userExists')->willReturnCallback(fn (string $uid): bool => array_key_exists($uid, $this->groupsOf));
 
 		if ($managers === null) {
@@ -159,8 +162,27 @@ class AnnouncementServiceTest extends TestCase {
 			);
 		}
 
-		return new AnnouncementService($mapper, new AnnouncementInput(), $managers, $userGroups, $groupManager, $time, $userManager, $notifier);
+		return new AnnouncementService($mapper, new AnnouncementInput(), $managers, $userGroups, $groupManager, $time, $userManager, $notifier, $l10n);
 	}//end service()
+
+	/**
+	 * REQ-ATL-003: a new announcement takes its author's Nextcloud language
+	 * as primary, unless the form sends another.
+	 *
+	 * @return void
+	 */
+	public function testANewAnnouncementTakesTheAuthorsLanguage(): void {
+		$l10n = $this->createMock(IFactory::class);
+		$l10n->method('getUserLanguage')->willReturn('nl_NL');
+		$service = $this->service(l10n: $l10n);
+
+		$dutch   = $service->create(userId: 'karin', input: ['title' => 'Onderhoud', 'expiresAt' => self::UNTIL]);
+		$english = $service->create(userId: 'karin', input: ['title' => 'Maintenance', 'language' => 'en', 'expiresAt' => self::UNTIL]);
+
+		$this->assertSame(expected: 'nl', actual: $dutch->getLanguage());
+		$this->assertSame(expected: 'en', actual: $english->getLanguage());
+		$this->assertSame(expected: 'Maintenance', actual: $english->getTitle());
+	}//end testANewAnnouncementTakesTheAuthorsLanguage()
 
 	/**
 	 * An anonymous reader (no user) sees only the published news for everyone, never news for a group.

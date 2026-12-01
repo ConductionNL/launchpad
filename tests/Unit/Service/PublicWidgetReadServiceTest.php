@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Tests\Unit\Service;
 
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -79,15 +80,17 @@ class PublicWidgetReadServiceTest extends TestCase {
 	/**
 	 * The service, with or without visibility rules.
 	 *
-	 * @param ConditionalServiceInterface|null $visibility The rules.
+	 * @param ConditionalServiceInterface|null $visibility  The rules.
+	 * @param ReaderTexts|null                 $readerTexts The language the dashboard is read in.
 	 *
 	 * @return PublicWidgetReadService
 	 */
-	private function service(?ConditionalServiceInterface $visibility = null): PublicWidgetReadService {
+	private function service(?ConditionalServiceInterface $visibility = null, ?ReaderTexts $readerTexts = null): PublicWidgetReadService {
 		return new PublicWidgetReadService(
 			placementMapper: $this->placementMapper,
 			sources: new PublicWidgetSources(weather: $this->weather, liveData: $this->liveData, announcements: $this->announcements),
 			visibility: $visibility,
+			readerTexts: $readerTexts,
 		);
 	}//end service()
 
@@ -253,6 +256,32 @@ class PublicWidgetReadServiceTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'authorId', array: $result['data']['announcements'][0]);
 		$this->assertArrayNotHasKey(key: 'targetGroups', array: $result['data']['announcements'][0]);
 	}//end testTheNewsListsOnlyTheAnnouncementsForEveryoneAndNoNotices()
+
+	/**
+	 * REQ-ATL-004: a public share asks for German; the dashboard is read in
+	 * its primary, so the news shows in English and holds no Dutch.
+	 *
+	 * @return void
+	 */
+	public function testTheNewsIsInTheLanguageTheDashboardIsReadIn(): void {
+		$this->place(id: 6, widgetId: 'announcements');
+		$item = $this->announcement(title: 'Town hall open');
+		$item->setLanguage('en');
+		$item->setTextTranslations((string)json_encode(['title' => ['en' => 'Town hall open', 'nl' => 'Stadskantoor open']]));
+		$this->announcements->method('visibleTo')->willReturn(value: [$item]);
+		$texts = $this->createMock(originalClassName: ReaderTexts::class);
+		$texts->method('readerLanguage')->willReturnCallback(
+			static fn (int $dashboardId, ?string $requested, ?string $acceptLanguage): string => [null => 'en', 'nl' => 'nl'][$requested] ?? 'en'
+		);
+		$service = $this->service(readerTexts: $texts);
+
+		$german = $service->read(dashboardIds: [self::SHARED_ID], placementId: 6, requested: null, acceptLanguage: 'de');
+		$dutch  = $service->read(dashboardIds: [self::SHARED_ID], placementId: 6, requested: 'nl');
+
+		$this->assertSame(expected: 'Town hall open', actual: $german['data']['announcements'][0]['title']);
+		$this->assertStringNotContainsString(needle: 'Stadskantoor', haystack: (string)json_encode($german));
+		$this->assertSame(expected: 'Stadskantoor open', actual: $dutch['data']['announcements'][0]['title']);
+	}//end testTheNewsIsInTheLanguageTheDashboardIsReadIn()
 
 	/**
 	 * The news keeps to the widget's category and limit.

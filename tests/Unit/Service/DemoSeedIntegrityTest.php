@@ -317,8 +317,8 @@ class DemoSeedIntegrityTest extends TestCase {
 
 	/**
 	 * Every text the loader writes per language (dashboard names and
-	 * descriptions, tile names, the column texts and the declared content
-	 * paths of each widget) has an entry in every translation; a text that
+	 * descriptions, tile names, announcement titles and texts, the column
+	 * texts and the declared content paths of each widget) has an entry in every translation; a text that
 	 * stays the same maps to itself (REQ-DEMO-013).
 	 *
 	 * @param string $seedId The seed id.
@@ -356,6 +356,12 @@ class DemoSeedIntegrityTest extends TestCase {
 		$texts = [];
 		foreach ((array)($seed['tiles'] ?? []) as $tile) {
 			$texts[] = (string)($tile['name'] ?? '');
+		}
+
+		// Announcement titles and texts are written per language too (REQ-ATL-005).
+		foreach ((array)($seed['announcements'] ?? []) as $announcement) {
+			$texts[] = (string)($announcement['title'] ?? '');
+			$texts[] = (string)($announcement['body'] ?? '');
 		}
 
 		foreach ((array)($seed['dashboards'] ?? []) as $dashboard) {

@@ -83,13 +83,14 @@ class PublicWidgetControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShareReadsThroughItsDashboardWithTheHeaderPassword(): void {
-		$this->request->method('getHeader')->with('X-Share-Password')->willReturn(value: 'geheim');
+		$this->request->method('getHeader')->willReturnMap([['X-Share-Password', 'geheim'], ['Accept-Language', 'nl,en;q=0.8']]);
+		$this->request->method('getParam')->willReturnMap([['lang', null, 'de']]);
 		$this->shares->expects($this->once())->method('sharedDashboardId')
 			->with('tok', '10.0.0.1', 'geheim')
 			->willReturn(value: 7);
 		$this->shareContext->expects($this->once())->method('markBearer')->with('tok');
 		$this->reads->expects($this->once())->method('read')
-			->with([7], 4)
+			->with([7], 4, 'de', 'nl,en;q=0.8')
 			->willReturn(value: ['widget' => 'weather', 'data' => ['tempValue' => 12]]);
 
 		$response = $this->controller()->share(token: 'tok', placementId: 4);

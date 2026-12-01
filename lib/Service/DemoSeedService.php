@@ -228,7 +228,6 @@ class DemoSeedService {
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
 		$report['catalogue']     = $this->content->seedCatalogue(tiles: (array)($seed['tiles'] ?? []));
 		$report['startDates']    = $this->content->seedStartDates(entry: (array)($seed['startDates'] ?? []), today: gmdate(format: 'Y-m-d'));
-		$report['announcements'] = $this->content->seedAnnouncements(entries: (array)($seed['announcements'] ?? []));
 		$report['files']         = $this->parts->files->ensureSafely(definition: $seed['files'] ?? null);
 
 		// Every language starts from the source texts; one language from the texts as applied.
@@ -239,6 +238,12 @@ class DemoSeedService {
 			$dashboards = $seed;
 			$display    = [];
 		}
+
+		// Announcement titles and texts as the dashboards' widget texts: a map of every language, or the one applied (REQ-ATL-005).
+		$report['announcements'] = $this->content->seedAnnouncements(
+			entries: (array)($dashboards['announcements'] ?? []),
+			languages: $languages
+		);
 
 		$report['languages']  = $languages->languages();
 		$report['dashboards'] = $this->seedDashboards(seed: $dashboards, languages: $languages, display: $display);

@@ -380,7 +380,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
-						"agendaLayout": "list",
+						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
@@ -582,6 +582,7 @@
 					"showTitle": 1,
 					"customTitle": "Team registratie Utrecht",
 					"content": {
+						"showActions": false,
 						"layout": "list",
 						"filters": [
 							{

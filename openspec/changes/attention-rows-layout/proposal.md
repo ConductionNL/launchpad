@@ -18,3 +18,9 @@ or side-by-side cards (compdiff kvk-LpStart: content inset 81 vs 21).
   `whenField: deadline`; the card header carries the title.
 
 Neutral for every other demo: nothing changes without `layout: rows`.
+- Same seed, same page: the Agenda card uses nextcloud-vue's existing `agendaLayout: start` (start time only, 48px
+  column; `list` drew the 96px time range, compdiff first row inset 117 vs 81), and the team strip sets
+  `showActions: false` (no card menu, as the board).
+- Same seed, same page: the Agenda card uses nextcloud-vue's existing `agendaLayout: start` (start time only, 48px
+  column; `list` drew the 96px time range, compdiff first row inset 117 vs 81), and the team strip sets
+  `showActions: false` (no card menu, as the board).

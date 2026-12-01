@@ -767,7 +767,8 @@
 								"field": "assignee",
 								"metric": "count",
 								"sort": "desc",
-								"limit": 8
+								"limit": 8,
+								"users": true
 							}
 						},
 						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",

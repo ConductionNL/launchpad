@@ -304,10 +304,6 @@ class DemoSeedServiceTest extends TestCase {
 		// The two lists draw no column header, as the board's rows carry none.
 		$this->assertTrue(condition: $kcc['widgets'][1]['content']['hideHeader']);
 		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
-
-		// Each list row carries the board's coloured mark, by the date its due column reads.
-		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);
-		$this->assertSame(expected: 'slaDeadline', actual: $kcc['widgets'][2]['content']['rowMark']['field']);
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

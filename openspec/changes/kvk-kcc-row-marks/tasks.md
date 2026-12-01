@@ -1,3 +1,0 @@
-- [x] kvk-boards.json kcc: rowMark on Mijn werk (deadline) and Vragen van het KCC (slaDeadline)
-- [x] DemoSeedServiceTest asserts the fields
-- [ ] lock bump to the nextcloud-vue release with #2629; compdiff firstRowInsetLeft

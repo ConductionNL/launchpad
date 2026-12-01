@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: REQ-DEMO-031 The La Frankendesk Today page opens on a greeting band with figures
+### Requirement: REQ-DEMO-024 The La Frankendesk Today page opens on a greeting band with figures
 
 The seed `frankendesk-boards` SHALL open dashboard `today` with one full-width `title` placement: the
 greeting as the heading, the date line, a summary with live counts and figures for the cases in the

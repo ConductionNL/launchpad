@@ -277,6 +277,11 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'title', actual: $header['widgetId']);
 		$this->assertSame(expected: 'greeting', actual: $header['content']['heading']);
 		$this->assertSame(expected: 'none', actual: $header['content']['subline']);
+		// The board's sentence under the greeting: cases, questions and deadlines of the reader (REQ-TTL-010).
+		$this->assertSame(
+			expected: ['cases', 'questions', 'deadlines'],
+			actual: array_column(array: $header['content']['summary']['counts'], column_key: 'name')
+		);
 		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);
 
 		// Every card's link sits in its header, right of the title, as the board draws it.

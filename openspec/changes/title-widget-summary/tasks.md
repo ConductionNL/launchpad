@@ -1,0 +1,5 @@
+- [x] titleSummary utils (counts, sentence) with tests
+- [x] tileCount resolves `@today` / `@today±Nd`, with tests
+- [x] TitleWidget renders the sentence, with tests; text paths declared
+- [x] kvk-boards kcc title carries the summary, English strings; DemoSeedServiceTest asserts it
+- [ ] checked live by the kvk-demo compdiff job (kvk/Dashboard pageHeader)

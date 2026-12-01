@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Command;
 
+use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCP\IConfig;
@@ -45,12 +46,14 @@ class DemoLoadCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param DemoSeedService $seeds  The demo seed loader.
-	 * @param IConfig         $config The user and system settings that pick the language.
+	 * @param DemoSeedService                  $seeds       The demo seed loader.
+	 * @param IConfig                          $config      The user and system settings that pick the language.
+	 * @param SetupWizardServiceInterface|null $setupWizard Marked complete after a load, so the wizard does not open over a demo.
 	 */
 	public function __construct(
 		private readonly DemoSeedService $seeds,
 		private readonly IConfig $config,
+		private readonly ?SetupWizardServiceInterface $setupWizard=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -131,6 +134,12 @@ class DemoLoadCommand extends Command {
 
 		foreach (self::reportLines(seedId: $seedId, report: $report) as $line) {
 			$output->writeln(messages: $line);
+		}
+
+		// A loaded demo is set up: the five-step setup wizard must not open over Admin settings > Launchpad.
+		if ($this->setupWizard !== null) {
+			$this->setupWizard->markWizardComplete();
+			$output->writeln(messages: 'Setup wizard marked complete.');
 		}
 
 		return self::SUCCESS;

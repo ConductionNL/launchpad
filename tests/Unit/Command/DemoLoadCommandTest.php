@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Command;
 
 use OCA\LaunchPad\Command\DemoLoadCommand;
+use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -231,4 +232,37 @@ class DemoLoadCommandTest extends TestCase {
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->getStatusCode());
 		$this->assertSame(expected: 'Demo seed failed: unknown seed nope', actual: trim(string: $tester->getDisplay()));
 	}//end testAFailingSeedEndsWithFailure()
+
+	/**
+	 * A load marks the setup wizard complete, so it does not open over a fresh demo; a failed load does not.
+	 *
+	 * @return void
+	 */
+	public function testALoadMarksTheSetupWizardComplete(): void {
+		$this->seeds->method('load')->willReturn(self::report());
+		$wizard = $this->createMock(originalClassName: SetupWizardServiceInterface::class);
+		$wizard->expects($this->once())->method('markWizardComplete')->willReturn([]);
+
+		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, setupWizard: $wizard));
+		$tester->execute(input: ['--seed' => 'zuiddrecht-boards', '--lang' => 'en'], options: ['decorated' => false]);
+
+		$this->assertSame(expected: Command::SUCCESS, actual: $tester->getStatusCode());
+		$this->assertStringContainsString(needle: 'Setup wizard marked complete.', haystack: $tester->getDisplay());
+	}//end testALoadMarksTheSetupWizardComplete()
+
+	/**
+	 * A failed load leaves the setup wizard as it was.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLoadLeavesTheSetupWizard(): void {
+		$this->seeds->method('load')->willThrowException(new RuntimeException(message: 'unknown seed nope'));
+		$wizard = $this->createMock(originalClassName: SetupWizardServiceInterface::class);
+		$wizard->expects($this->never())->method('markWizardComplete');
+
+		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, setupWizard: $wizard));
+		$tester->execute(input: ['--seed' => 'nope', '--lang' => 'en'], options: ['decorated' => false]);
+
+		$this->assertSame(expected: Command::FAILURE, actual: $tester->getStatusCode());
+	}//end testAFailedLoadLeavesTheSetupWizard()
 }//end class

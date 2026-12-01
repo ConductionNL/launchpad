@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use DateTime;
+use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Db\AnnouncementMapper;
+use OCA\LaunchPad\Service\CatalogueService;
+use OCA\LaunchPad\Service\DemoSeedContent;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Seeded announcements get the end time the announcement form requires (REQ-ANN-001),
+ * so a manager can open and save one without choosing a "Show until" first.
+ *
+ * @covers \OCA\LaunchPad\Service\DemoSeedContent
+ *
+ * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ */
+class DemoSeedAnnouncementEndTest extends TestCase {
+
+	/**
+	 * Seed the given entries into an empty mapper and return what was inserted.
+	 *
+	 * @param list<array<string, mixed>> $entries The seed announcements.
+	 *
+	 * @return list<Announcement>
+	 */
+	private function seed(array $entries): array {
+		$inserted = [];
+		$mapper   = $this->createMock(originalClassName: AnnouncementMapper::class);
+		$mapper->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'none'));
+		$mapper->method('insert')->willReturnCallback(
+			callback: static function (Announcement $announcement) use (&$inserted): Announcement {
+				$inserted[] = $announcement;
+				return $announcement;
+			}
+		);
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $mapper,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+		);
+		$content->seedAnnouncements(entries: $entries);
+
+		return $inserted;
+	}//end seed()
+
+	/**
+	 * Without `showForDays` the end time is SHOW_FOR_DAYS days ahead; with it, that many days.
+	 *
+	 * @return void
+	 */
+	public function testEverySeededAnnouncementHasAnEndTime(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000001', 'kind' => 'news', 'title' => 'A', 'body' => 'a', 'publishedDaysAgo' => 3],
+				['uuid' => '00000000-0000-4000-8000-000000000002', 'kind' => 'notice', 'title' => 'B', 'body' => 'b', 'showForDays' => 7],
+			]
+		);
+
+		self::assertCount(expectedCount: 2, haystack: $inserted);
+		$days = static fn (Announcement $a): int => (int)round(num: ($a->getExpiresAt()->getTimestamp() - (new DateTime())->getTimestamp()) / 86400);
+		self::assertSame(expected: DemoSeedContent::SHOW_FOR_DAYS, actual: $days($inserted[0]));
+		self::assertSame(expected: 7, actual: $days($inserted[1]));
+		foreach ($inserted as $announcement) {
+			self::assertGreaterThan(expected: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
+		}
+	}//end testEverySeededAnnouncementHasAnEndTime()
+}//end class

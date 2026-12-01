@@ -24,6 +24,8 @@ A seed sets the password of the users it creates with its `defaultPassword`. A s
 `Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
 announcements, so you can load one after the other on the same instance.
 
+A load marks the Launchpad setup wizard complete, so it does not open over Admin settings > Launchpad on a demo.
+
 The rest of this page describes the Zuiddrecht seed. The La Frankendesk seed is described under
 [The La Frankendesk seed](#the-frankendesk-seed).
 
@@ -77,6 +79,8 @@ group never sees the first-visit page.
   Declaraties, Talk, Agenda, Word, Bestanden, Smoelenboek, Verlof en rooster, Personeelsgids).
 - The allowed sites for embedded pages, news feeds and live tiles.
 - Two announcements: the new way of handling Woo requests, and the maintenance banner of the case system.
+  Every seeded announcement shows for 90 days from the load (an entry's `showForDays` changes that), so a manager can
+  open and save it without choosing a "Show until" first.
 - The folder Vergunningen in Marieke's files with four example files, shared with the group vergunningen. The files are
   small real documents (Word, Excel and PDF with one line of fictitious text) from `data/demo-seed/files/`, so an
   office editor opens them. A file an earlier run left empty is filled on the next run.

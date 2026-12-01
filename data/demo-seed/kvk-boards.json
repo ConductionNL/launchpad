@@ -348,7 +348,24 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"hideWhenUnavailable": true
+						"hideWhenUnavailable": true,
+						"rowMark": {
+							"field": "deadline",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 7,
+									"variant": "warning"
+								}
+							]
+						},
+						"hideHeader": true,
+						"showActions": false
 					}
 				},
 				{

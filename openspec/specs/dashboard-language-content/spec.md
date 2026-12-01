@@ -349,6 +349,15 @@ REQ-LANGUI-002). The list MUST read the names of every listed dashboard in one q
 - **THEN** the first dashboard MUST be named "Vandaag" and the second "Team"
 - **AND** a user whose language is English or German MUST get "Today" and "Team"
 
+#### Scenario: The organisation's start page in the reader's language
+@e2e exclude a server payload shape; pinned by tests/Unit/Controller/DashboardPayloadsTest.php::testVisibleListNamesTheStartPageInTheReadersLanguage and ::testAReaderOfTheStartPageGetsItsTextsInTheirLanguage
+
+- **GIVEN** the start page the app creates (slug `start`, the `default` group) named "Today" with its English description and no translations
+- **WHEN** a user whose Nextcloud language is Dutch reads the dashboard list, or opens the start page without the right to change it
+- **THEN** the start page MUST be named "Vandaag" and carry its Dutch description
+- **AND** someone who may change it MUST get the stored "Today", so a save does not write the translation over it
+- **AND** once an administrator renames it, every reader MUST get the administrator's name
+
 ### Requirement: A dashboard owner manages language versions in the settings dialog (REQ-LANGUI-001)
 
 The dashboard settings dialog MUST have a "Languages" tab, hidden while creating, as board

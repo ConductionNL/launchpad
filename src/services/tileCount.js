@@ -53,6 +53,7 @@ export function sourceType(source) {
  *
  * @param {object} filter The source's filter.
  * @param {string} uid The viewer.
+ * @param {Date} [now] The current moment, for `@today` tokens.
  * @return {object} the query parameters.
  * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
  */

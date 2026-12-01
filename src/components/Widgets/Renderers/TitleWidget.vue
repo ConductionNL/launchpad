@@ -247,6 +247,7 @@ export default {
 			handler() {
 				this.loadSummary()
 			},
+
 			deep: true,
 		},
 	},

@@ -12,9 +12,9 @@ import {
 	COUNT_TTL_MS,
 	countLabel,
 	registerQuery,
-	resolveToken,
 	registerTotal,
 	resolveTileCount,
+	resolveToken,
 	sourceType,
 	widgetItemsCount,
 } from '../tileCount.js'

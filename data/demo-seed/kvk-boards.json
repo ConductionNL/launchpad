@@ -121,6 +121,7 @@
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "kvk-registratie",
+			"conversationEnabled": false,
 			"gridColumns": 48,
 			"permissionLevel": "add_only",
 			"defaultFor": [

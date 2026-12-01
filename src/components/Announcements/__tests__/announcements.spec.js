@@ -285,6 +285,17 @@ describe('AnnouncementsWidget cards display', () => {
 		expect(card.find('.announcements-widget__card-body .announcements-widget__card-chip--inline').text()).toBe('Facilitair')
 		expect(card.find('[data-test="announcement-card-meta"]').exists()).toBe(true)
 	})
+
+	it('a card is a framed article whose title is its one button', async () => {
+		const wrapper = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
+		await flushPromises()
+		const card = wrapper.findAll('[data-test="announcement-tile"]')[0]
+		expect(card.element.tagName).toBe('ARTICLE')
+		expect(card.findAll('button')).toHaveLength(1)
+		await card.find('button.announcements-widget__card-title').trigger('click')
+		await flushPromises()
+		expect(wrapper.findComponent(AnnouncementModal).props('announcement')).toBeTruthy()
+	})
 })
 
 describe('NoticeBanner', () => {

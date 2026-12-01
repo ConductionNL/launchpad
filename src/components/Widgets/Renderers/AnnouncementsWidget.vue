@@ -56,12 +56,14 @@
 			:style="{ '--announcements-card-columns': cardColumns }"
 			data-test="announcements-cards">
 			<li v-for="item in shown" :key="item.uuid">
-				<button
-					type="button"
+				<!-- An article, not a button: the card is a framed box with a
+				     chip in it. The title is the one control; its ::after spans
+				     the card, so a click anywhere opens the item. -->
+				<article
 					class="announcements-widget__card"
-					:disabled="preview"
+					:class="{ 'announcements-widget__card--preview': preview }"
 					data-test="announcement-tile"
-					@click="open(item.uuid)">
+					@click="preview || open(item.uuid)">
 					<span v-if="cardMedia" class="announcements-widget__card-media">
 						<span v-if="item.category" class="announcements-widget__card-chip">{{ item.category }}</span>
 					</span>
@@ -69,14 +71,20 @@
 						<span
 							v-if="!cardMedia && item.category"
 							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ item.category }}</span>
-						<span class="announcements-widget__card-title">{{ item.title }}</span>
+						<button
+							type="button"
+							class="announcements-widget__card-title"
+							:disabled="preview"
+							@click.stop="open(item.uuid)">
+							{{ item.title }}
+						</button>
 						<span v-if="item.body" class="announcements-widget__card-lede">{{ item.body }}</span>
 						<span
 							v-if="!cardMedia && cardMeta(item)"
 							class="announcements-widget__card-meta"
 							data-test="announcement-card-meta">{{ cardMeta(item) }}</span>
 					</span>
-				</button>
+				</article>
 			</li>
 		</ul>
 
@@ -538,6 +546,12 @@ export default {
 	font-weight: normal;
 	text-align: start;
 	cursor: pointer;
+	position: relative;
+	box-sizing: border-box;
+}
+
+.announcements-widget__card--preview {
+	cursor: default;
 }
 
 .announcements-widget__card-media {
@@ -582,14 +596,32 @@ export default {
 }
 
 .announcements-widget__card-title {
+	all: unset;
+	color: inherit;
 	font-size: 16px;
 	font-weight: 500;
 	line-height: 1.3;
+	cursor: pointer;
+}
+
+.announcements-widget__card-title::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+}
+
+.announcements-widget__card-title:disabled {
+	cursor: default;
 }
 
 .announcements-widget__card:hover .announcements-widget__card-title,
-.announcements-widget__card:focus-visible .announcements-widget__card-title {
+.announcements-widget__card-title:focus-visible {
 	text-decoration: underline;
+}
+
+.announcements-widget__card-title:focus-visible::after {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: -2px;
 }
 
 .announcements-widget__card-lede {

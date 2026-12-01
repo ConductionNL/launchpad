@@ -1,0 +1,3 @@
+- [x] `kvk-boards.json`: users `sanne.verhoeven`, `yusuf.demir`, `esmee.vos`, `bas.wolters` (existing accounts) and `defaultFor` on the registratie and KCC pages
+- [x] PHPUnit: DemoSeedIntegrityTest, DemoSeedServiceTest
+- [ ] checked live by the kvk-demo compdiff job (lane PX)

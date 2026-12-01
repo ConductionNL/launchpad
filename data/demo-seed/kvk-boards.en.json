@@ -5,6 +5,13 @@
 	],
 	"language": "en",
 	"strings": {
+		"Vandaag {cases} op jouw naam, {questions} en {deadlines} deze week af.": "Today {cases} in your name, {questions} and {deadlines} this week.",
+		"staat er {n} zaak": "there is {n} case",
+		"staan er {n} zaken": "there are {n} cases",
+		"{n} vraag van het KCC": "{n} question from the contact centre",
+		"{n} vragen van het KCC": "{n} questions from the contact centre",
+		"{n} termijn loopt": "{n} deadline expires",
+		"{n} termijnen lopen": "{n} deadlines expire",
 		"Vandaag": "Today",
 		"Startpagina van team registratie": "Start page of the registration team",
 		"zaken op mijn naam": "cases in my name",

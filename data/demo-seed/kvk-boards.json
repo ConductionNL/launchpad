@@ -983,7 +983,54 @@
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
-						"showWeek": false
+						"showWeek": false,
+						"summary": {
+							"text": "Vandaag {cases} op jouw naam, {questions} en {deadlines} deze week af.",
+							"counts": [
+								{
+									"name": "cases",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "staat er {n} zaak",
+									"other": "staan er {n} zaken"
+								},
+								{
+									"name": "questions",
+									"register": "pipelinq",
+									"schema": "ticket",
+									"filter": {
+										"assignee": "@me",
+										"status": [
+											"new",
+											"in_progress",
+											"awaiting_customer"
+										]
+									},
+									"one": "{n} vraag van het KCC",
+									"other": "{n} vragen van het KCC"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} termijn loopt",
+									"other": "{n} termijnen lopen"
+								}
+							]
+						}
 					}
 				},
 				{

@@ -8,7 +8,7 @@
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 import { describe, expect, it, vi } from 'vitest'
-import { GRID_ROW_PITCH, inFirstViewport, preloadFirstViewportRenderers } from '../firstViewport.js'
+import { GRID_ROW_PITCH, inFirstViewport, preloadFirstLoadRenderers, preloadFirstViewportRenderers } from '../firstViewport.js'
 
 describe('inFirstViewport', () => {
 	it('is true for a placement whose top row starts on the first screen', () => {
@@ -55,5 +55,21 @@ describe('preloadFirstViewportRenderers', () => {
 
 	it('takes no placements', () => {
 		expect(preloadFirstViewportRenderers(undefined, () => null, 1000)).toBe(0)
+	})
+})
+
+describe('preloadFirstLoadRenderers', () => {
+	it('starts the first-screen renderers of the dashboard the page carries', () => {
+		const title = vi.fn()
+		const entries = { title: { renderer: { __cnLazy: { load: title } } } }
+		const firstLoad = { visible: [], active: { placements: [{ widgetId: 'title', gridY: 0 }] } }
+		expect(preloadFirstLoadRenderers(firstLoad, (type) => entries[type] || null, 1000)).toBe(1)
+		expect(title).toHaveBeenCalledTimes(1)
+	})
+
+	it('starts nothing without a carried dashboard', () => {
+		expect(preloadFirstLoadRenderers(null, () => null, 1000)).toBe(0)
+		expect(preloadFirstLoadRenderers({ visible: [], active: null }, () => null, 1000)).toBe(0)
+		expect(preloadFirstLoadRenderers({ visible: [], active: {} }, () => null, 1000)).toBe(0)
 	})
 })

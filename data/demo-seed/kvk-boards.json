@@ -1138,7 +1138,8 @@
 							"placement": "header"
 						},
 						"hideWhenUnavailable": true,
-						"titleIcon": "Briefcase"
+						"titleIcon": "Briefcase",
+						"showActions": false
 					}
 				},
 				{
@@ -1208,7 +1209,8 @@
 							"placement": "header"
 						},
 						"hideWhenUnavailable": true,
-						"titleIcon": "MessageTextOutline"
+						"titleIcon": "MessageTextOutline",
+						"showActions": false
 					}
 				},
 				{
@@ -1260,7 +1262,8 @@
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						},
-						"titleIcon": "Bullhorn"
+						"titleIcon": "Bullhorn",
+						"showActions": false
 					}
 				},
 				{

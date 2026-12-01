@@ -281,7 +281,36 @@
 						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
-						"showActions": false
+						"showActions": false,
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "cases-due-this-week",
+								"title": "Termijn deze week",
+								"reason": "{value} zaken met een termijn deze week",
+								"severity": "warning",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today+1d",
+										"deadline[lt]": "@today+8d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Zaak openen",
+									"path": "/cases"
+								}
+							}
+						]
 					}
 				},
 				{

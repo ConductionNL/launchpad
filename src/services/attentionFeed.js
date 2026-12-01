@@ -280,13 +280,99 @@ export function expandToRecords(entries, label) {
 	return items
 }
 
+const APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
+const ITEM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/
+const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
+const APP_PATH = /^(\/[A-Za-z0-9._~-]+)+\/?$/
+
+/**
+ * Whether a filter value is flat: a text, number or boolean, or a non-empty
+ * list of those. The count and the link are written from the same filter.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it is flat.
+ */
+function isFlat(value) {
+	const scalar = (entry) => ['string', 'number', 'boolean'].includes(typeof entry)
+	return scalar(value) || (Array.isArray(value) && value.length > 0 && value.every(scalar))
+}
+
+/**
+ * Check a source the widget itself declares (`content.sources`) and give it
+ * the shape the sources endpoint gives an app's declared item: the same
+ * rules as `appinfo/attention.json`, with the owning app named in `appId`.
+ * Its texts are written in the page's language, so they are not translated.
+ *
+ * @param {object} raw The declared source.
+ * @return {object} The source, defaults filled in, `action.path` inside `/apps/<appId>`.
+ * @throws {Error} With the reason when it breaks a rule.
+ * @spec openspec/changes/attention-widget-sources/specs/attention-feed/spec.md
+ */
+export function widgetSource(raw) {
+	const item = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+	if (typeof item.appId !== 'string' || !APP_ID.test(item.appId)) {
+		throw new Error('"appId" must be an app id')
+	}
+	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
+		throw new Error('"id" must be lower-case letters, digits and hyphens')
+	}
+	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+		if (typeof text !== 'string' || text.trim() === '') {
+			throw new Error(`"${name}" must be a text`)
+		}
+	}
+	const severity = item.severity ?? 'info'
+	if (!SEVERITIES.includes(severity)) {
+		throw new Error('"severity" must be error, warning or info')
+	}
+	const op = item.op ?? 'gt'
+	if (!Object.hasOwn(OPERATORS, op)) {
+		throw new Error('"op" must be gt, gte, lt, lte, eq or neq')
+	}
+	const value = item.value ?? 0
+	if (typeof value !== 'number' || !Number.isFinite(value)) {
+		throw new Error('"value" must be a number')
+	}
+	const source = item.source && typeof item.source === 'object' ? item.source : {}
+	for (const field of ['register', 'schema']) {
+		if (typeof source[field] !== 'string' || !SLUG.test(source[field])) {
+			throw new Error(`"source.${field}" must be a slug`)
+		}
+	}
+	const filter = source.filter ?? {}
+	if (typeof filter !== 'object' || filter === null || Array.isArray(filter)) {
+		throw new Error('"source.filter" must be an object')
+	}
+	for (const [key, entry] of Object.entries(filter)) {
+		if (!isFlat(entry)) {
+			throw new Error(`filter "${key}" must be a text, number, boolean or a list of those`)
+		}
+	}
+	const path = item.action.path
+	if (typeof path !== 'string' || !APP_PATH.test(path) || path.includes('..')) {
+		throw new Error('"action.path" must be a path inside the app, such as "/cases"')
+	}
+	return {
+		appId: item.appId,
+		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : item.appId,
+		id: item.id,
+		title: item.title,
+		reason: item.reason,
+		severity,
+		source: { register: source.register, schema: source.schema, filter },
+		op,
+		value,
+		action: { label: item.action.label, path: `/apps/${item.appId}${path}` },
+	}
+}
+
 /**
  * Load the whole feed: the declared sources, each one counted.
  *
  * Rejects only when the sources endpoint itself fails; the widget then says
  * the list could not be loaded.
  *
- * @param {{now?: Date, perSource?: number}} [ctx] When (default now), and how many records to list per source (default 1, only counted). Who asks comes from the endpoint.
+ * @param {{now?: Date, perSource?: number, sources?: Array<object>}} [ctx] When (default now), how many records to list per source (default 1, only counted), and the sources the widget itself declares (`content.sources`, after the apps' own). Who asks comes from the endpoint.
  * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, and how many sources were declared.
  * @spec openspec/specs/attention-feed/spec.md#req-att-005
  */
@@ -295,8 +381,18 @@ export async function loadAttentionFeed(ctx = {}) {
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
 	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1 }
-	const sources = Array.isArray(data?.sources) ? data.sources : []
-	const invalid = Array.isArray(data?.invalid) ? data.invalid : []
+	const sources = Array.isArray(data?.sources) ? [...data.sources] : []
+	const invalid = Array.isArray(data?.invalid) ? [...data.invalid] : []
+	// The widget's own sources (content.sources): checked by the same rules,
+	// an invalid one named as failed like an invalid app declaration.
+	for (const raw of Array.isArray(ctx.sources) ? ctx.sources : []) {
+		try {
+			sources.push(widgetSource(raw))
+		} catch (error) {
+			const appId = typeof raw?.appId === 'string' ? raw.appId : ''
+			invalid.push({ appId, appName: raw?.appName || appId || 'launchpad', message: error.message })
+		}
+	}
 
 	const entries = await Promise.all(
 		sources.map((source) => checkSource(source, context)),

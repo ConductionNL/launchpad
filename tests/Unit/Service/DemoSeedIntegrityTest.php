@@ -240,6 +240,7 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'today'               => 'f7a4d2e0-5c1b-4e8a-b3d6-000000000001',
+				'team-lead'           => 'f7a4d2e0-5c1b-4e8a-b3d6-000000000006',
 				'workplace'           => 'f7a4d2e0-5c1b-4e8a-b3d6-000000000002',
 				'intranet'            => 'f7a4d2e0-5c1b-4e8a-b3d6-000000000003',
 				'team-digital-policy' => 'f7a4d2e0-5c1b-4e8a-b3d6-000000000004',

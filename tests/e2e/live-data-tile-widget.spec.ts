@@ -454,10 +454,15 @@ test('REQ-LIVETILE-002: an off-list host is refused at save, an allowed one pers
 	const refusal = await (await refused).json()
 	expect(refusal.valid).toBe(false)
 	expect(refusal.errors).toContain('host_not_allowed')
-	await expect(form.getByText('This host is not on the allow-list.')).toBeVisible()
+	// The form names the host, why it is refused and where an administrator
+	// changes that (allowedSites.blockedMessage). Why depends on the host's
+	// lookup (off the list, or private when it does not resolve), so the
+	// shared second line is what is pinned.
+	const refusedLine = new RegExp(`^${BLOCKED_HOST.replace(/\./g, '\\.')} .*\\. An administrator changes this under Security\\.$`)
+	await expect(form.getByText(refusedLine)).toBeVisible()
 	const add = dialog.getByRole('button', { name: /^save$/i })
 	await expect(add, 'an off-list URL cannot be saved').toBeDisabled()
-	await expect(add).toHaveAttribute('title', 'This host is not on the allow-list.')
+	await expect(add).toHaveAttribute('title', refusedLine)
 
 	// A host on the allow-list saves, with the default refresh.
 	const allowed = `https://${ALLOWED_HOST}/stats.json`

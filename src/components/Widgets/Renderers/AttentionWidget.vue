@@ -180,7 +180,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Persisted widget content: `{ limit, layout, columns, itemCards }`; `itemCards` draws one card per record. */
+		/** Persisted widget content: `{ limit, layout, columns, itemCards, sources }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources. */
 		content: OBJECT_PROP,
 	},
 
@@ -338,7 +338,7 @@ export default {
 			this.loadFailed = false
 			try {
 				const perRecord = this.content?.itemCards === true
-				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1 })
+				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources })
 				this.items = perRecord
 					? expandToRecords(feed.items, (schema) => t('launchpad', 'Open {item}', { item: schema || t('launchpad', 'item') }))
 					: feed.items

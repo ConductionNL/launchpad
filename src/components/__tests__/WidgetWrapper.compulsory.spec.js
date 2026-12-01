@@ -70,6 +70,12 @@ describe('WidgetWrapper title widget (REQ-TTL-003)', () => {
 		expect(menu.props('note')).toBe('The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.')
 	})
 
+	it('offers no Hide for me on the title, also when its placement is not flagged compulsory', () => {
+		const wrapper = mountWidget({ canHideForMe: true, placement: { id: 12, widgetId: 'title', isCompulsory: 0 } })
+		expect(wrapper.find('.launchpad-widget__cog--reader').exists()).toBe(false)
+		expect(mountWidget({ canHideForMe: true, placement: { id: 13, widgetId: 'text', isCompulsory: 0 } }).find('.launchpad-widget__cog--reader').exists()).toBe(true)
+	})
+
 	it('keeps the full menu on any other widget', () => {
 		const menu = mountWidget({ editMode: true, placement: { id: 11, widgetId: 'text', isCompulsory: 0 } }).findComponent({ name: 'WidgetEditMenu' })
 		expect(menu.props('hideDuplicate')).toBe(false)

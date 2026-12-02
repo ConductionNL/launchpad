@@ -345,6 +345,20 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 			return wrapper
 		}
 
+		it('draws plain rows only with plainRows true (REQ-ATT-PLAIN-001)', async () => {
+			const plain = await mountList([withRecord('2026-12-01T11:00:00')], { plainRows: true })
+			expect(plain.find('.attention-widget').classes()).toContain('attention-widget--plain-rows')
+			const linked = await mountList([withRecord('2026-12-01T11:00:00')])
+			expect(linked.find('.attention-widget').classes()).not.toContain('attention-widget--plain-rows')
+		})
+
+		it('ignores plainRows outside the list layout', async () => {
+			loadAttentionFeed.mockResolvedValue(feed([withRecord('2026-12-01T11:00:00')]))
+			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'columns', plainRows: true } } })
+			await flushPromises()
+			expect(wrapper.find('.attention-widget').classes()).not.toContain('attention-widget--plain-rows')
+		})
+
 		it('draws each item as one link row with a when column and no app chip or button', async () => {
 			const wrapper = await mountList([withRecord('2026-12-01T11:00:00')])
 			const row = wrapper.find('.attention-widget__row')

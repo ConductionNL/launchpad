@@ -913,7 +913,7 @@ export default {
 	margin-top: 8px;
 	padding: 4px 8px;
 	font-size: 11px;
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	background: var(--color-background-dark);
 	border-radius: var(--border-radius);
 }

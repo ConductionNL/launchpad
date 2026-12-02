@@ -536,12 +536,15 @@ export default {
 	color: var(--launchpad-attention-when-color, var(--color-primary-element));
 }
 
+/* The severity's TEXT colour: on Nextcloud 34, --color-error and
+   --color-warning are pale backgrounds (#FFE7E7, #FFEEC5), unreadable as
+   text on a white card (REQ-ATT-WHEN-001). */
 .attention-widget__item--error .attention-widget__when {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .attention-widget__item--warning .attention-widget__when {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 }
 
 .attention-widget--list .attention-widget__text {

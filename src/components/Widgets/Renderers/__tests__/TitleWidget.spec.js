@@ -198,6 +198,16 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { inlineInset: 200 } }).attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
 	})
 
+	it('keeps figure lines on one line only when the content asks for it', () => {
+		const opts = (content) => ({
+			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], figureLinesOneLine: true })).classes()).toContain('lp-title-widget--figure-lines-one-line')
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure] })).classes()).not.toContain('lp-title-widget--figure-lines-one-line')
+		expect(mountTitle({ content: { figureLinesOneLine: true } }).classes()).not.toContain('lp-title-widget--figure-lines-one-line')
+	})
+
 	it('hides the page controls only when the content says so', () => {
 		const shown = mountTitle()
 		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')

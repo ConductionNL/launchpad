@@ -10,6 +10,7 @@
 			'attention-widget--columns': isColumns,
 			'attention-widget--list': isList,
 			'attention-widget--plain-rows': isList && content?.plainRows === true,
+			'attention-widget--rows-centred': isList && content?.rowAlign === 'center',
 		}"
 		:style="isColumns ? { '--attention-columns': columns } : undefined"
 		data-testid="attention-widget">
@@ -582,6 +583,15 @@ export default {
 .attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__reason {
 	color: var(--launchpad-attention-reason-color, var(--color-text-maxcontrast)) !important;
 	text-decoration: none !important;
+}
+
+/*
+ * `content.rowAlign: "center"` (REQ-ATT-ROW-ALIGN-001): a list row centres
+ * its "when" column and chevron on the row, so a one-line time sits in the
+ * middle of a two-line title and reason. Off by default (top-aligned).
+ */
+.attention-widget--rows-centred .attention-widget__row {
+	align-items: center;
 }
 
 .attention-widget--plain-rows .attention-widget__title {

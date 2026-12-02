@@ -231,6 +231,7 @@ export async function checkSource(source, ctx) {
 			count: total,
 			attention: needsAttention(total, source.op, source.value),
 			reason: source.reason.replace(/\{value\}/g, String(total)),
+			recordReason: typeof source.recordReason === 'string' ? source.recordReason : '',
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
 			schema: source.source.schema,
@@ -238,6 +239,49 @@ export async function checkSource(source, ctx) {
 	} catch (error) {
 		return { ...entry, failed: true, error: error?.message || String(error) }
 	}
+}
+
+/**
+ * A source's per-record line filled from one record (REQ-ATT-RECORD-REASON-001):
+ * `{path}` reads a field (dots for nested ones), `{path|longdate}` writes a
+ * date with the month in words ("3 december"). An empty field leaves its
+ * token empty; a line in which no token was filled reads as none.
+ *
+ * @param {string} template The line, or ''.
+ * @param {object} record The record.
+ * @param {string} [locale] The language for dates, the page's by default.
+ * @return {string} The line, or '' without a template or text.
+ * @spec openspec/changes/attention-row-meta/specs/attention-feed/spec.md
+ */
+export function recordLine(template, record, locale = (typeof document !== 'undefined' && document.documentElement.lang) || undefined) {
+	if (typeof template !== 'string' || template.trim() === '' || !record || typeof record !== 'object') {
+		return ''
+	}
+	let filled = false
+	const line = template.replace(/\{([A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
+		const value = path.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
+		if (value === undefined || value === null || value === '') {
+			return ''
+		}
+		if (format === 'longdate') {
+			const date = new Date(value)
+			if (Number.isNaN(date.getTime())) {
+				return ''
+			}
+			filled = true
+			try {
+				return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(date)
+			} catch {
+				return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' }).format(date)
+			}
+		}
+		if (typeof value === 'object') {
+			return ''
+		}
+		filled = true
+		return String(value)
+	})
+	return filled ? line.trim() : ''
 }
 
 /**
@@ -268,7 +312,9 @@ export function expandToRecords(entries, label) {
 				key: `${entry.key}/${id}`,
 				id: `${entry.id}/${id}`,
 				title: String(record.title || record.name || id),
-				reason: entry.title,
+				// The source's per-record line ("{identifier} · termijn
+				// {deadline|longdate}") when it sets one, else its title.
+				reason: recordLine(entry.recordReason, record) || entry.title,
 				// The source's own action ("Zaak openen") first (REQ-ATT-007).
 				actionLabel: entry.actionLabel || label(entry.schema, record),
 				href: generateUrl(`${entry.itemPath}/${encodeURIComponent(id)}`),
@@ -358,6 +404,7 @@ export function widgetSource(raw) {
 		id: item.id,
 		title: item.title,
 		reason: item.reason,
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
 		severity,
 		source: { register: source.register, schema: source.schema, filter },
 		op,

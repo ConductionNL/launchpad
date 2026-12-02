@@ -17,7 +17,7 @@ import ChartHost, { isMixedSeries, withDonutTotal } from '../ChartHost.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
-const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'endpointSource', 'valueFormat', 'barMax', 'barNorm', 'widgetId', 'selectable'], template: '<div />' }
+const CnChartWidget = { name: 'CnChartWidget', props: ['type', 'dataSource', 'options', 'series', 'labels', 'categories', 'legendValues', 'legendPosition', 'colorMap', 'barListFilter', 'barListTotal', 'footnote', 'endpointSource', 'valueFormat', 'barMax', 'barNorm', 'barListAvatars', 'widgetId', 'selectable'], template: '<div />' }
 const CnChartWidgetForm = {
 	name: 'CnChartWidgetForm',
 	props: ['value'],
@@ -135,5 +135,10 @@ describe('ChartSourceForm', () => {
 		expect(chart.props('endpointSource')).toEqual(endpointSource)
 		expect(chart.props('valueFormat')).toEqual({ name: 'number', decimals: 1 })
 		expect(chart.props('barNorm')).toEqual({ value: 5 })
+	})
+
+	it('hands content.barListAvatars through to the bar list', () => {
+		expect(chartOf({ chartKind: 'bar-list', barListAvatars: true }).props('barListAvatars')).toBe(true)
+		expect(chartOf({ chartKind: 'bar-list' }).props('barListAvatars')).toBeUndefined()
 	})
 })

@@ -11,6 +11,7 @@
 			'lp-title-widget--greeting-heading': greetingAsHeading,
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
+			'lp-title-widget--figure-lines-one-line': figureLinesOneLine,
 			'lp-title-widget--no-controls': !showControls,
 		}"
 		:style="insetStyle"
@@ -260,6 +261,18 @@ export default {
 		},
 
 		/**
+		 * Whether each figure's caption and note stay on one line
+		 * (`content.figureLinesOneLine`, board kvk/LpTeamLead), so a tile is as
+		 * wide as its longest line instead of wrapping at its minimum width.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
+		 */
+		figureLinesOneLine() {
+			return this.content?.figureLinesOneLine === true && this.figures.length > 0
+		},
+
+		/**
 		 * Whether the page's controls (More, the status line, the period)
 		 * show at the title's top right. `content.showControls: false` hides
 		 * them on this page (board kvk/LpStart draws none in its band); left
@@ -419,6 +432,12 @@ export default {
    is inline too. */
 .lp-title-widget .lp-title-widget__figures :deep(.cn-header-widget__content) {
 	display: none !important;
+}
+
+/* content.figureLinesOneLine: a tile's caption and note do not wrap; the tile
+   takes the width of its longest line. */
+.lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card__caption-line) {
+	white-space: nowrap;
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the

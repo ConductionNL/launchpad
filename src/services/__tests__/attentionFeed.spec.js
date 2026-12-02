@@ -25,6 +25,7 @@ import {
 	loadAttentionFeed,
 	needsAttention,
 	rank,
+	recordLine,
 	resolveToken,
 	widgetSource,
 } from '../attentionFeed.js'
@@ -442,6 +443,35 @@ describe('expandToRecords (LpToday one card per record)', () => {
 
 	it('keeps a source that listed no records as one item', () => {
 		expect(expandToRecords([{ ...entry, objects: [] }], () => 'Open')).toEqual([{ ...entry, objects: [] }])
+	})
+	it('writes each card\'s reason from the source\'s recordReason when it sets one (REQ-ATT-RECORD-REASON-001)', () => {
+		const items = expandToRecords([{ ...entry, recordReason: '{identifier} · due {deadline|longdate}', objects: [{ id: 'a1', title: 'A', identifier: 'HR-1', deadline: '2026-12-03T12:00:00' }, { id: 'b2', title: 'B' }] }], () => 'Open')
+		expect(items[0].reason).toMatch(/^HR-1 · due (3 December|December 3)$/)
+		// A record that fills none of the tokens keeps the source's title.
+		expect(items[1].reason).toBe('Cases past their deadline')
+	})
+})
+
+describe('recordLine (REQ-ATT-RECORD-REASON-001)', () => {
+	it('is carried by a widget source only when it is set', () => {
+		const base = { appId: 'dossiq', id: 'due', title: 'Due', reason: '{value} due', source: { register: 'dossiq', schema: 'case' }, action: { label: 'Open', path: '/cases' } }
+		expect(widgetSource({ ...base, recordReason: '{identifier}' }).recordReason).toBe('{identifier}')
+		expect(widgetSource(base)).not.toHaveProperty('recordReason')
+	})
+
+	it('fills fields, nested fields and long dates', () => {
+		expect(recordLine('{identifier} · {step.name} · {deadline|longdate}', { identifier: 'HR-7', step: { name: 'Check' }, deadline: '2026-12-03T10:00:00' }, 'nl-NL')).toBe('HR-7 · Check · 3 december')
+	})
+
+	it('reads as none without a template or with an empty result', () => {
+		expect(recordLine('', { a: 1 })).toBe('')
+		expect(recordLine(undefined, { a: 1 })).toBe('')
+		expect(recordLine('{missing}', { a: 1 })).toBe('')
+		expect(recordLine('{when|longdate}', { when: 'not a date' })).toBe('')
+	})
+
+	it('writes no object as text', () => {
+		expect(recordLine('{step}', { step: { name: 'x' } })).toBe('')
 	})
 })
 

@@ -209,6 +209,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
 	 */
 	public function testASeedOnExistingAccountsCreatesNone(): void {
 		$this->accounts->method('usesExisting')->willReturn(true);
@@ -222,9 +223,10 @@ class DemoSeedServiceTest extends TestCase {
 		$byName = $this->dashboardsByName();
 		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
 		$this->assertSame(expected: 'esmee.vos', actual: $byName['Dashboard']->getUserId());
-		// The KCC page draws the board's grey ground; a page without the key follows the theme.
+		// The KCC and registratie pages draw the board's grey ground (kvk-registratie-grey-page); a page without the key follows the theme.
 		$this->assertSame(expected: '#efefef', actual: $byName['Dashboard']->getThemeBackgroundColor());
-		$this->assertNull(actual: $byName['Vandaag']->getThemeBackgroundColor());
+		$this->assertSame(expected: '#efefef', actual: $byName['Vandaag']->getThemeBackgroundColor());
+		$this->assertNull(actual: $byName['Mijn team']->getThemeBackgroundColor());
 		// The registratie and KCC pages draw no discussion box (boards kvk/LpStart, kvk/Dashboard); the team lead page keeps the stored switch.
 		$this->assertSame(expected: 0, actual: $byName['Vandaag']->getConversationEnabled());
 		$this->assertSame(expected: 0, actual: $byName['Dashboard']->getConversationEnabled());

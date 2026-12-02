@@ -266,6 +266,19 @@
 	padding-inline: 0;
 }
 
+/* Nor a frame: outside edit mode a ground widget draws no border, corner
+   radius or background in the board look either; the card rule above
+   outranked the wrapper's borderless frame (board kvk/LpTeamLead "Nieuws van
+   KVK": a 1px hairline with rounded corners stood around its cards).
+   Edit mode keeps the card, so the widget stays findable while arranging.
+   @spec openspec/changes/kvk-team-lead-band-news/specs/widgets/spec.md */
+.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
 /* The card's link to its app sits at its foot under the rows' soft rule, on
    the card's 18px inset (LpToday "Agenda openen", LpDemo "Mail openen"). */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__link-footer {

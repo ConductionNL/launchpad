@@ -483,6 +483,9 @@ class DemoSeedServiceTest extends TestCase {
 			actual: array_column(array: $page['widgets'][0]['content']['figures'], column_key: 'caption')
 		);
 		$this->assertSame(expected: 'appointmentBooking', actual: $page['widgets'][0]['content']['figures'][1]['source']['schema']);
+		// Only the viewer's own balie appointments (kvk-registratie-balie-own-appointments).
+		$this->assertSame(expected: '@me', actual: $page['widgets'][0]['content']['figures'][1]['source']['filter']['assignee']);
+		$this->assertSame(expected: '@me', actual: $page['widgets'][0]['content']['summary']['counts'][0]['filter']['assignee']);
 		$this->assertSame(
 			expected: ['appointments', 'cases', 'deadlines'],
 			actual: array_column(array: $page['widgets'][0]['content']['summary']['counts'], column_key: 'name')

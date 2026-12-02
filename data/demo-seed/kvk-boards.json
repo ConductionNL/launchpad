@@ -642,7 +642,10 @@
 					"customTitle": "Team registratie Utrecht",
 					"content": {
 						"showActions": false,
-						"layout": "list",
+						"layout": "avatars",
+						"highlightUsers": [
+							"ruud.hofstede"
+						],
 						"filters": [
 							{
 								"fieldName": "group",
@@ -671,7 +674,13 @@
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "16px",
 							"--cn-widget-header-pad-top": "27.5px",
-							"--cn-widget-body-rule-width": "0"
+							"--cn-widget-body-rule-width": "0",
+							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
+							"--cn-people-avatars-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
+							"--cn-people-avatars-me-bg": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",
+							"--cn-people-avatars-me-fg": "var(--kvk-basis-color-accent-1-color-document, var(--color-primary-element-text))",
+							"--cn-people-avatars-highlight-bg": "var(--kvk-basis-color-highlight-bg-default, var(--color-warning))",
+							"--cn-people-avatars-highlight-fg": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
 						}
 					}
 				}

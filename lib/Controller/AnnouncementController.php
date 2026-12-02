@@ -171,9 +171,14 @@ class AnnouncementController extends Controller {
 	 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function forReader(Announcement $announcement): array {
-		$payload   = AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
-		$authorId  = (string)$announcement->getAuthorId();
-		$payload['authorName'] = $authorId === '' ? null : $this->users?->getDisplayName(uid: $authorId);
+		$payload  = AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
+		$authorId = (string)$announcement->getAuthorId();
+
+		$payload['authorName'] = null;
+		if ($authorId !== '') {
+			$payload['authorName'] = $this->users?->getDisplayName(uid: $authorId);
+		}
+
 		return $payload;
 	}//end forReader()
 

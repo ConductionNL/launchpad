@@ -3,7 +3,7 @@
 		"Start pages of the zuidwaard example set (the business setup: Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region) as launchpad data.",
 		"Uses the accounts and groups of OpenRegister's example set zuidwaard (\"accounts\": \"existing\"): install that set first, then occ launchpad:demo:load --seed zuidwaard-boards. The seed checks they exist and never creates or changes them.",
 		"One start page per role, each the default of its people: the owner (Het bedrijf vandaag), sales (a group page for verkoop), the planner (Planning, shared read-only with the technicians), the technicians (Mijn dag, a group page for monteurs) and finance (Financiën, shared read-only with the owner, and the start of office manager Ellen Vink, who keeps the office and its paperwork). The widgets read pipelinq, planninq, shillinq and humaniq rows of the same set.",
-		"The boards are the generic launchpad boards (LpManagement, LpDepartment, LpTeamLead, LpToday) until the business house style brings its own on /screens.",
+		"The boards are the zuidwaard set on /screens (LpOwner, LpSales, LpPlanner, LpTechnician, LpFinance); the widget titles follow their section headings where the widget shows the same thing.",
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "zuidwaard-boards",
@@ -181,7 +181,7 @@
 	"dashboards": [
 		{
 			"key": "eigenaar",
-			"board": "LpManagement",
+			"board": "zuidwaard/LpOwner",
 			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000001",
 			"name": "Het bedrijf vandaag",
 			"description": "Startpagina van de directie: verkoop, planning en geld in één oogopslag",
@@ -252,7 +252,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Aanvragen per fase",
+					"customTitle": "Pijplijn",
 					"content": {
 						"chartKind": "bar-list",
 						"barListAvatars": false,
@@ -437,7 +437,7 @@
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Berichten",
+					"customTitle": "Mededelingen",
 					"content": {
 						"category": "",
 						"limit": 3,
@@ -457,7 +457,7 @@
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 1,
-					"customTitle": "Zuidwaard vandaag",
+					"customTitle": "Team",
 					"content": {
 						"showActions": false,
 						"layout": "avatars",
@@ -488,7 +488,7 @@
 		},
 		{
 			"key": "verkoop",
-			"board": "LpDepartment",
+			"board": "zuidwaard/LpSales",
 			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000002",
 			"name": "Verkoop",
 			"description": "Startpagina van verkoop: aanvragen, offertes en terugbelverzoeken",
@@ -555,7 +555,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn aanvragen",
+					"customTitle": "Mijn leads",
 					"content": {
 						"register": "pipelinq",
 						"schema": "lead",
@@ -714,7 +714,7 @@
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Offertes die uitstaan",
+					"customTitle": "Offertes die wachten op antwoord",
 					"content": {
 						"register": "pipelinq",
 						"schema": "salesQuote",
@@ -809,7 +809,7 @@
 		},
 		{
 			"key": "planning",
-			"board": "LpTeamLead",
+			"board": "zuidwaard/LpPlanner",
 			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000003",
 			"name": "Planning",
 			"description": "Startpagina van de planner: klussen, ploegen en wat vastloopt",
@@ -1042,7 +1042,7 @@
 					"gridWidth": 8,
 					"gridHeight": 2,
 					"showTitle": 1,
-					"customTitle": "Buitendienst",
+					"customTitle": "Monteurs deze week",
 					"content": {
 						"showActions": false,
 						"layout": "avatars",
@@ -1140,7 +1140,7 @@
 		},
 		{
 			"key": "monteur",
-			"board": "LpToday",
+			"board": "zuidwaard/LpTechnician",
 			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000004",
 			"name": "Mijn dag",
 			"description": "Startpagina van de monteurs: de klussen van vandaag en morgen",
@@ -1347,7 +1347,7 @@
 		},
 		{
 			"key": "financien",
-			"board": "LpDepartment",
+			"board": "zuidwaard/LpFinance",
 			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000005",
 			"name": "Financiën",
 			"description": "Startpagina van financiën: debiteuren, inkoop en betalingen",
@@ -1431,7 +1431,7 @@
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Openstaande facturen",
+					"customTitle": "Openstaand bij klanten",
 					"content": {
 						"register": "shillinq",
 						"schema": "ARInvoice",

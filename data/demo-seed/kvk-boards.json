@@ -652,7 +652,7 @@
 								"fieldName": "group",
 								"operator": "in",
 								"values": [
-									"kvk-registratie"
+									"kvk-medewerkers"
 								]
 							}
 						],
@@ -1080,7 +1080,7 @@
 								"fieldName": "group",
 								"operator": "in",
 								"values": [
-									"kvk-registratie"
+									"kvk-medewerkers"
 								]
 							}
 						],

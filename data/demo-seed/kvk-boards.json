@@ -668,11 +668,13 @@
 						"presenceSummary": true,
 						"showSearch": false,
 						"headerLink": {
-							"label": "Weekstart om 09:30 in kamer 3.08",
+							"label": "weekstart om 09:30 in kamer 3.08",
 							"href": "/index.php/apps/calendar/",
-							"placement": "header"
+							"placement": "header",
+							"lead": "Ruud Hofstede is teamleider · "
 						},
-						"presenceSummaryPlacement": "header"
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig"
 					},
 					"styleConfig": {
 						"cssVars": {

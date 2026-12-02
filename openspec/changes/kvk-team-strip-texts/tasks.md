@@ -1,0 +1,4 @@
+- [x] WidgetWrapper passes headerLink.lead (vitest)
+- [x] kvk-boards.json team strip texts, kvk-boards.en.json strings
+- [x] DemoSeedServiceTest asserts them
+- [ ] lock bump to the nextcloud-vue release with #2672/#2673

@@ -153,6 +153,25 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		})
 	})
 
+	it('hands the link\'s lead text in the reader\'s language, and none when it is empty', () => {
+		const wrapper = mountWrapper({
+			id: 7,
+			widgetId: 'people',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'weekstart om 09:30 in kamer 3.08',
+					href: '/index.php/apps/calendar/',
+					placement: 'header',
+					lead: { nl: 'Ruud Hofstede is teamleider · ', en: 'Ruud Hofstede is team lead · ' },
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink.lead).toBe('Ruud Hofstede is team lead · ')
+		const none = mountWrapper({ id: 8, widgetId: 'people', showTitle: true, content: { headerLink: { label: 'x', href: '/x', lead: '' } } })
+		expect(none.vm.headerLink).toEqual({ label: 'x', href: '/x', placement: 'footer' })
+	})
+
 	it('puts the link where content.headerLink.placement says', () => {
 		for (const placement of ['header', 'title', 'footer']) {
 			const wrapper = mountWrapper({

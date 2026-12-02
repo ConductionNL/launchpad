@@ -395,7 +395,15 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertTrue(condition: $kcc['widgets'][1]['content']['hideHeader']);
 		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
 
-		// Each list row carries the board's coloured mark, by the date its due column reads.
+		// The rows read as the board's: a plain title over a muted meta line, no due column (the mark carries it).
+		foreach ([1, 2] as $index) {
+			$content = $kcc['widgets'][$index]['content'];
+			$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+			$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+			$this->assertStringContainsString(needle: ' · ', haystack: $content['columns'][0]['secondary']);
+		}
+
+		// Each list row carries the board's coloured mark, by the date it is due.
 		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);
 		$this->assertSame(expected: 'slaDeadline', actual: $kcc['widgets'][2]['content']['rowMark']['field']);
 

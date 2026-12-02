@@ -2,4 +2,4 @@
 - [x] `"accounts": "existing"`: `DemoSeedAccounts::missing()`, refuse before writing, no account created or changed
 - [x] `data/demo-seed/kvk-boards.json` + `kvk-boards.en.json`
 - [x] PHPUnit: seed ids, existing accounts (loads, refuses), `missing()`; integrity tests take seeds without files, announcements or first-run user
-- [ ] checked live (lane KS installs the set and the seed)
+- [x] checked live (lane KS installs the set and the seed): sandbox NC 34 + PostgreSQL, kvk example set then `--seed=kvk-boards` created 3 dashboards on the existing accounts; a seed file naming a missing user and group is listed as a seed id and refused (`Missing: user:nobody.here, group:kvk-missing-group`), no dashboard, user or group written

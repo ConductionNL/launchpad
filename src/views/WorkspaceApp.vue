@@ -132,6 +132,7 @@ import TileSidePanel from '../components/Workspace/TileSidePanel.vue'
 import Views from './Views.vue'
 import { useDashboardStore } from '../stores/dashboard.js'
 import { logger } from '../utils/logger.js'
+import { publishPageName } from '../utils/pageName.js'
 
 /**
  * The starter widgets a first dashboard gets, in the order the server seeds
@@ -287,6 +288,25 @@ export default {
 		},
 
 		/**
+		 * The name of the page shown: the open dashboard's name when the
+		 * route addresses a dashboard (`/dashboards/:id`), else ''.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
+		 */
+		pageName() {
+			const id = this.$route?.params?.id
+			if (id === undefined || id === null || id === '') {
+				return ''
+			}
+			const active = useDashboardStore().activeDashboard
+			if (!active || String(active.id) !== String(id) || typeof active.name !== 'string') {
+				return ''
+			}
+			return active.name
+		},
+
+		/**
 		 * Whether the resolver returned an active dashboard. Drives the
 		 * empty-state branch in Region 4 (REQ-SHELL-005).
 		 *
@@ -327,6 +347,21 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * The page's name for the chrome: the dashboard's name while a
+		 * dashboard is open by its address, nothing on the start page.
+		 *
+		 * @param {string} name The name, or ''.
+		 * @return {void}
+		 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
+		 */
+		pageName: {
+			immediate: true,
+			handler(name) {
+				publishPageName(name)
+			},
+		},
+
 		/**
 		 * `/dashboards/:id` selects the dashboard (dashboard-deeplinking).
 		 *
@@ -369,6 +404,16 @@ export default {
 				store.openDashboard(id)
 			},
 		},
+	},
+
+	/**
+	 * Leaving LaunchPad's workspace takes its page name away.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
+	 */
+	beforeUnmount() {
+		publishPageName('')
 	},
 
 	methods: {

@@ -1,0 +1,3 @@
+- [x] Termijnen in gevaar column widths as on the board
+- [x] Doorlooptijd header note
+- [ ] re-measure kvk/LpTeamLead

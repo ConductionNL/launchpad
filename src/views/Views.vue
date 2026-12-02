@@ -277,7 +277,7 @@
 				cellHeightCssVar="--launchpad-cell-height"
 				:itemKey="placementItemKey"
 				:itemLabel="placementItemLabel"
-				@layoutChange="updatePlacements"
+				@layoutChange="onGridLayoutChange"
 				@vue:mounted="onGridMounted">
 				<template #widget="{ item }">
 					<!-- tile-quick-search. Dimming is REACTIVE: the `search`
@@ -2543,6 +2543,25 @@ export default {
 		onWidgetAcknowledged() {
 			const dashboardStore = useDashboardStore()
 			dashboardStore.fetchPendingAcknowledgements()
+		},
+
+		/**
+		 * Store a layout the grid reports, in edit mode only. Outside edit mode
+		 * nobody can move or resize a card, so what the grid reports there is
+		 * its own measuring (a card sized to its content, packing): saving it
+		 * changed the authored layout and, on a dashboard with readers, wrote
+		 * a new unpublished version on every view, so the owner and editors
+		 * read "You are working in a draft" on a page they only opened.
+		 *
+		 * @param {Array<object>} placements Every placement, with the grid's geometry.
+		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/view-mode-keeps-the-layout/specs/grid-layout/spec.md#requirement-viewing-a-dashboard-stores-no-layout
+		 */
+		onGridLayoutChange(placements) {
+			if (!this.isEditMode) {
+				return undefined
+			}
+			return this.updatePlacements(placements)
 		},
 
 		/**

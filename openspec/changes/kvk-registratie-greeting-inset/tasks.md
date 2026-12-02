@@ -1,0 +1,3 @@
+- [x] kvk-boards.json registratie title: inlineInset 16
+- [x] DemoSeedServiceTest asserts it
+- [ ] compdiff kvk-LpStart pageHeader titleX after the next measurement

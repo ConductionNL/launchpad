@@ -180,6 +180,36 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { figuresWrap: true } }).classes()).not.toContain('lp-title-widget--figures-wrap')
 	})
 
+	it('puts the figures under the text only when the content asks for it', () => {
+		const opts = (content) => ({
+			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		const below = mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], figuresBelow: true, figuresWrap: true }))
+		expect(below.classes()).toContain('lp-title-widget--figures-below')
+		expect(below.classes()).not.toContain('lp-title-widget--figures-wrap')
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure] })).classes()).not.toContain('lp-title-widget--figures-below')
+		expect(mountTitle({ content: { figuresBelow: true } }).classes()).not.toContain('lp-title-widget--figures-below')
+	})
+
+	it('content.inlineInset sets the inline inset; default leaves the stylesheet 8px', () => {
+		expect(mountTitle({ content: { inlineInset: 16 } }).attributes('style')).toContain('--lp-title-inline-padding: 16px')
+		expect(mountTitle().attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
+		expect(mountTitle({ content: { inlineInset: 200 } }).attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
+	})
+
+	it('hides the page controls only when the content says so', () => {
+		const shown = mountTitle()
+		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')
+		expect(shown.find('[data-testid="title-widget-actions"]').classes()).not.toContain('lp-title-widget__actions--hidden')
+		const hidden = mountTitle({ content: { showControls: false } })
+		expect(hidden.classes()).toContain('lp-title-widget--no-controls')
+		const dock = hidden.find('[data-testid="title-widget-actions"]')
+		// The dock stays, so the controls do not fall back to another row.
+		expect(dock.classes()).toContain('launchpad-title-widget-dock')
+		expect(dock.classes()).toContain('lp-title-widget__actions--hidden')
+	})
+
 	it('draws no figures without them or on one row', () => {
 		expect(mountTitle().find('[data-testid="title-widget-figures"]').exists()).toBe(false)
 		const oneRow = mount(TitleWidget, {

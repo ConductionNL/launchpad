@@ -1,0 +1,4 @@
+- [x] `TitleWidget.showControls`, the hidden dock class and `--no-controls` (no controls column with figures below)
+- [x] vitest: the dock is hidden only with `showControls: false`, and stays in the DOM
+- [x] kvk seed `registratie`: title `figuresBelow`, `showControls: false`, `dateLineContext: "kantoor Utrecht"`
+- [ ] checked live by compdiff kvk-LpStart (greeting band: titleY 135, figure tiles under the sentence, no Meer)

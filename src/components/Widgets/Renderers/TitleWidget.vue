@@ -10,7 +10,10 @@
 			'lp-title-widget--one-line': oneLine,
 			'lp-title-widget--greeting-heading': greetingAsHeading,
 			'lp-title-widget--figures-wrap': figuresWrap,
+			'lp-title-widget--figures-below': figuresBelow,
+			'lp-title-widget--no-controls': !showControls,
 		}"
+		:style="insetStyle"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
@@ -40,8 +43,13 @@
 			data-testid="title-widget-figures" />
 		<!-- REQ-TTL-007: the page's More, Download and period controls are
 		     teleported in here at the top right (headerActionsDock.js); kiosk,
-		     share and embed put nothing here. -->
-		<div :class="dockClass" class="lp-title-widget__actions" data-testid="title-widget-actions" />
+		     share and embed put nothing here. With `content.showControls`
+		     false the dock stays, hidden, so the controls neither show here
+		     nor fall back to another row. -->
+		<div
+			:class="[dockClass, { 'lp-title-widget__actions--hidden': !showControls }]"
+			class="lp-title-widget__actions"
+			data-testid="title-widget-actions" />
 	</div>
 </template>
 
@@ -133,6 +141,20 @@ export default {
 
 	computed: {
 		/**
+		 * The inline inset of the text and figures (`content.inlineInset`, px,
+		 * 0 to 64); the stylesheet's 8px when left out.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		 */
+		insetStyle() {
+			const inset = Number(this.content?.inlineInset)
+			return Number.isFinite(inset) && inset >= 0 && inset <= 64 && this.content?.inlineInset !== null && this.content?.inlineInset !== ''
+				? { '--lp-title-inline-padding': `${inset}px` }
+				: {}
+		},
+
+		/**
 		 * @return {object} The dashboard context, unwrapped from a ref.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
 		 */
@@ -221,7 +243,33 @@ export default {
 		 * @spec openspec/changes/title-figures-wrap/specs/dashboard-title-widget/spec.md
 		 */
 		figuresWrap() {
-			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine
+			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine && !this.figuresBelow
+		},
+
+		/**
+		 * Whether the figures always form a row of their own under the text,
+		 * at its left, also when both would fit side by side
+		 * (`content.figuresBelow`, board kvk/LpTeamLead). The page's controls
+		 * stay at the top right.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-figures-below/specs/dashboard-title-widget/spec.md
+		 */
+		figuresBelow() {
+			return this.content?.figuresBelow === true && this.figures.length > 0 && !this.oneLine
+		},
+
+		/**
+		 * Whether the page's controls (More, the status line, the period)
+		 * show at the title's top right. `content.showControls: false` hides
+		 * them on this page (board kvk/LpStart draws none in its band); left
+		 * out, they show as before.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-controls-hidden/specs/dashboard-title-widget/spec.md
+		 */
+		showControls() {
+			return this.content?.showControls !== false
 		},
 
 		oneLine() {
@@ -342,7 +390,7 @@ export default {
 	gap: 12px 24px;
 	height: 100%;
 	min-width: 0;
-	padding: 0 8px;
+	padding: 0 var(--lp-title-inline-padding, 8px);
 	box-sizing: border-box;
 }
 
@@ -390,14 +438,49 @@ export default {
 	align-self: auto;
 }
 
+/* content.figuresBelow: the text, then the figures on a row of their own
+   under it at its left; the page's controls in a column at the top right. */
+.lp-title-widget--figures-below {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto auto;
+	align-content: center;
+	align-items: start;
+	gap: var(--lp-title-figures-below-gap, 20px) 24px;
+}
+
+.lp-title-widget--figures-below .lp-title-widget__text {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.lp-title-widget.lp-title-widget--figures-below .lp-title-widget__figures {
+	grid-column: 1;
+	grid-row: 2;
+	justify-self: start;
+	align-self: auto;
+}
+
+.lp-title-widget--figures-below .lp-title-widget__actions {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: start;
+}
+
 .lp-title-widget__actions {
 	flex: none;
 	display: flex;
 	align-items: center;
 }
 
-.lp-title-widget__actions:empty {
+.lp-title-widget__actions:empty,
+.lp-title-widget__actions.lp-title-widget__actions--hidden {
 	display: none;
+}
+
+/* content.showControls false with figures below: no controls column. */
+.lp-title-widget--figures-below.lp-title-widget--no-controls {
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .lp-title-widget__title {

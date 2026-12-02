@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AnnouncementDialog, { confirmBeforeIso, confirmBeforeProblem, endTimeProblem, groupChoices, previewNoteText, toIso, visibleUntilText } from '../../../dialogs/AnnouncementDialog.vue'
 import AnnouncementModal from '../../../modals/AnnouncementModal.vue'
-import AnnouncementsWidget, { publishedDayLabel, readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
+import AnnouncementsWidget, { firstSentence, publishedDayLabel, readConfirmationState } from '../../Widgets/Renderers/AnnouncementsWidget.vue'
 import AnnouncementsWidgetForm from '../../Widgets/Renderers/AnnouncementsWidgetForm.vue'
 import AnnouncementCard, { confirmBeforeLabel } from '../AnnouncementCard.vue'
 import NoticeBanner from '../NoticeBanner.vue'
@@ -297,6 +297,25 @@ describe('AnnouncementsWidget cards display', () => {
 		expect(cards).toHaveLength(1)
 		expect(cards[0].find('.announcements-widget__card-title').text()).toBe('Inloopspreekuur privacy')
 		expect(titles).toEqual(['Nieuwe werkplekken op de 3e verdieping', 'Inloopspreekuur privacy'])
+	})
+
+	it('firstSentence keeps the text up to the first sentence end', () => {
+		expect(firstSentence('Een opgave gaat naar de Minister van Financiën. De stappen zijn aangepast.')).toBe('Een opgave gaat naar de Minister van Financiën.')
+		expect(firstSentence('Klaar? Dan verder.')).toBe('Klaar?')
+		expect(firstSentence('  Eén zin zonder punt  ')).toBe('Eén zin zonder punt')
+		expect(firstSentence('Versie 2.3 is uit.')).toBe('Versie 2.3 is uit.')
+		expect(firstSentence(undefined)).toBe('')
+	})
+
+	it('content.ledeFirstSentence shows only the first sentence of a card lede; default the whole body', async () => {
+		const body = 'Extra afspraken voor starters. Wie wil meedraaien meldt zich.'
+		announcementsApi.list.mockResolvedValue({ announcements: [{ ...NEWS[0], body }], reactions: {}, followedCategories: [], canAuthor: false })
+		const whole = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
+		const short = mountWith(AnnouncementsWidget, { content: { display: 'cards', ledeFirstSentence: true } })
+		await flushPromises()
+		const ledes = (wrapper) => wrapper.findAll('.announcements-widget__card-lede').map((lede) => lede.text())
+		expect(ledes(whole)).toEqual([body])
+		expect(ledes(short)).toEqual(['Extra afspraken voor starters.'])
 	})
 
 	it('a card is a framed article whose title is its one button', async () => {

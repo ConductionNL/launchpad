@@ -31,6 +31,7 @@
 		<CnWidgetWrapper
 			class="launchpad-widget__wrapper"
 			:title="widgetTitle"
+			:translate="headerTranslate"
 			:showTitle="showHeader"
 			:chrome="wrapperChrome"
 			:iconUrl="widgetIconUrl"
@@ -57,8 +58,10 @@
 			     text so it never relies on colour alone. -->
 			<!-- REQ-WDG-056: a widget's header note ("9 of 11 present", the
 			     `header` event's `note`) right of the title, before the header link. -->
-			<template v-if="headNote" #actions>
-				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headNote }}</span>
+			<!-- REQ-WDG-057: or the placement's own `content.headerNote` when the
+			     widget reports none ("uit Dossiq en je agenda"). -->
+			<template v-if="headerNoteText" #actions>
+				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
 			<template v-if="headStatus.outage" #title-meta>
 				<span class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
@@ -208,6 +211,14 @@ import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+
+/**
+ * A text as written: the identity translate.
+ *
+ * @param {string} text The text.
+ * @return {string} The same text.
+ */
+const asWritten = (text) => text
 
 /**
  * Whether two links lead to the same page, ignoring the host, `/index.php`
@@ -618,6 +629,19 @@ export default {
 		 * @return {string|null}
 		 * @spec openspec/changes/widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
 		 */
+		/**
+		 * The translate function for the card head: the texts as the author
+		 * wrote them when the placement says `content.headerTextAsWritten: true`
+		 * (a Dutch title "Mail" stays "Mail"), else null so the app's catalogue
+		 * translates them as before.
+		 *
+		 * @return {((text: string) => string)|null}
+		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
+		 */
+		headerTranslate() {
+			return this.placement?.content?.headerTextAsWritten === true ? asWritten : null
+		},
+
 		titleIcon() {
 			const icon = this.placement?.content?.titleIcon
 			return typeof icon === 'string' && icon.trim() !== '' ? icon : null
@@ -653,6 +677,21 @@ export default {
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
+		/**
+		 * The note right of the title: the one the widget reports, else the
+		 * placement's own `content.headerNote` (REQ-WDG-057); '' shows none.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/attention-plain-rows/specs/widgets/spec.md#requirement-req-wdg-057-a-placement-can-set-its-own-header-note
+		 */
+		headerNoteText() {
+			if (this.headNote !== '') {
+				return this.headNote
+			}
+			const note = this.placement?.content?.headerNote
+			return note ? readerText(note) || '' : ''
+		},
+
 		headerLink() {
 			const link = this.placement?.content?.headerLink
 			const label = readerText(link?.label)

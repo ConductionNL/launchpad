@@ -270,6 +270,7 @@
 				:layout="gridLayout"
 				:editable="isEditMode"
 				:fillHeight="fillsHeight"
+				:float="!packsCardsUp"
 				:columns="activeDashboard.gridColumns || 12"
 				:cellHeight="68"
 				:margin="8"
@@ -277,7 +278,7 @@
 				cellHeightCssVar="--launchpad-cell-height"
 				:itemKey="placementItemKey"
 				:itemLabel="placementItemLabel"
-				@layoutChange="updatePlacements"
+				@layoutChange="onGridLayoutChange"
 				@vue:mounted="onGridMounted">
 				<template #widget="{ item }">
 					<!-- tile-quick-search. Dimming is REACTIVE: the `search`
@@ -1526,6 +1527,22 @@ export default {
 		},
 
 		/**
+		 * Whether the grid packs its cards upward: in view mode, on a dashboard
+		 * with a card that keeps its content's height (`content.sizeToContent`).
+		 * Such a card is shorter than its authored rows; without packing the
+		 * cards under it keep their row and a band of empty space stays. Every
+		 * other dashboard, and every dashboard in edit mode, keeps its cards on
+		 * their rows as before.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/size-to-content-cards-pack-up/specs/grid-layout/spec.md
+		 */
+		packsCardsUp() {
+			return !this.isEditMode
+				&& this.shownPlacements.some((p) => p?.content?.sizeToContent === true)
+		},
+
+		/**
 		 * Whether the dashboard fills the height below the top bar instead
 		 * of scrolling (LpToday): a placement asks for it with
 		 * `content.fillHeight: true`. The grid then divides its height over
@@ -1542,20 +1559,31 @@ export default {
 		 * The layout the grid draws: the shown placements, each carrying the
 		 * minimum height its widget type registers (a divider may be one row),
 		 * and outside edit mode a placement with `content.fitRows: true`
-		 * marked so its rows take its content's height on a filled grid.
+		 * marked so its rows take its content's height on a filled grid, and
+		 * one with `content.sizeToContent: true` marked so its card keeps the
+		 * height of its content instead of its authored rows.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/specs/divider-widget/spec.md#requirement-req-div-006-default-widget-sizing
+		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
 		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
-			if (this.isEditMode || !this.fillsHeight) {
+			if (this.isEditMode) {
 				return placements
 			}
-			return placements.map((p) =>
-				p?.content?.fitRows === true ? { ...p, fitRows: true } : p,
-			)
+			return placements.map((p) => {
+				let item = p
+				if (this.fillsHeight && p?.content?.fitRows === true) {
+					item = { ...item, fitRows: true }
+				}
+				// A card that keeps its own height: the grid sizes the cell to its content.
+				if (p?.content?.sizeToContent === true) {
+					item = { ...item, sizeToContent: true }
+				}
+				return item
+			})
 		},
 
 		/**
@@ -2532,6 +2560,24 @@ export default {
 		onWidgetAcknowledged() {
 			const dashboardStore = useDashboardStore()
 			dashboardStore.fetchPendingAcknowledgements()
+		},
+
+		/**
+		 * Store a layout the grid reports only while editing. Outside edit mode
+		 * the grid cannot be dragged, so what it reports is its own measuring
+		 * (a card sized to its content, packing); writing that back would
+		 * overwrite the authored layout, and a viewer of a group dashboard may
+		 * not write at all ("The layout could not be saved." on load).
+		 *
+		 * @param {Array<object>} placements Every placement with the grid's geometry.
+		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/view-mode-layout-not-saved/specs/grid-layout/spec.md
+		 */
+		onGridLayoutChange(placements) {
+			if (!this.isEditMode) {
+				return undefined
+			}
+			return this.updatePlacements(placements)
 		},
 
 		/**

@@ -36,6 +36,21 @@ describe('SectionHeadingWidget', () => {
 		expect(wrapper.find('p').text()).toBe('De tegels van het team')
 	})
 
+	it('draws a link at the right only with a label and an href, and the rule unless told not to', () => {
+		const plain = mount(SectionHeadingWidget, { props: { content: { title: 'Snel naar' } } })
+		expect(plain.find('[data-testid="section-heading-link"]').exists()).toBe(false)
+		expect(plain.classes()).not.toContain('lp-section-heading--no-rule')
+		const half = mount(SectionHeadingWidget, { props: { content: { title: 'Snel naar', link: { label: 'Aanpassen' } } } })
+		expect(half.find('[data-testid="section-heading-link"]').exists()).toBe(false)
+		const linked = mount(SectionHeadingWidget, {
+			props: { content: { title: 'Snel naar', link: { label: 'Snelkoppelingen aanpassen', href: '/index.php/apps/launchpad/' }, showRule: false } },
+		})
+		const link = linked.find('[data-testid="section-heading-link"]')
+		expect(link.text()).toBe('Snelkoppelingen aanpassen')
+		expect(link.attributes('href')).toBe('/index.php/apps/launchpad/')
+		expect(linked.classes()).toContain('lp-section-heading--no-rule')
+	})
+
 	it('leaves the explanation out when there is none, and shows a placeholder without a title', () => {
 		const wrapper = mount(SectionHeadingWidget, { props: { content: { title: '  ' } } })
 		expect(wrapper.find('h2').text()).toBe('Section heading')

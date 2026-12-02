@@ -1002,7 +1002,8 @@
 						},
 						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
 						"showActions": false,
-						"sizeToContent": true
+						"sizeToContent": true,
+						"headerNote": "werkdagen, afgesloten in de afgelopen maand"
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1049,15 +1050,18 @@
 									"caseType.title",
 									"title"
 								],
-								"secondary": "{identifier}"
+								"secondary": "{identifier}",
+								"width": "240px"
 							},
 							{
 								"key": "initiatorDisplayName",
-								"label": "Onderneming"
+								"label": "Onderneming",
+								"width": "320px"
 							},
 							{
 								"key": "initiatorSourceId",
-								"label": "KVK-nummer"
+								"label": "KVK-nummer",
+								"width": "120px"
 							},
 							{
 								"key": "deadline",
@@ -1088,7 +1092,8 @@
 											"variant": "warning"
 										}
 									]
-								}
+								},
+								"width": "180px"
 							},
 							{
 								"key": "assignee",
@@ -1097,7 +1102,8 @@
 								"widgetProps": {
 									"user": true,
 									"picture": false
-								}
+								},
+								"width": "170px"
 							},
 							{
 								"key": "pauseWaitingOn",

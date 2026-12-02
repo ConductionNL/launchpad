@@ -191,6 +191,7 @@
 									"schema": "appointmentBooking",
 									"metric": "count",
 									"filter": {
+										"assignee": "@me",
 										"startAt[gte]": "@today",
 										"startAt[lt]": "@today+1d",
 										"status": [
@@ -258,6 +259,7 @@
 									"register": "pipelinq",
 									"schema": "appointmentBooking",
 									"filter": {
+										"assignee": "@me",
 										"startAt[gte]": "@today",
 										"startAt[lt]": "@today+1d",
 										"status": [

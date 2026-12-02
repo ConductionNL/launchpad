@@ -392,6 +392,11 @@ class DemoSeedServiceTest extends TestCase {
 		$gaps = array_map(callback: static fn (array $widget): ?string => $widget['styleConfig']['cssVars']['--cn-widget-header-gap'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 4));
 		$this->assertSame(expected: ['13px', '13px', '15px'], actual: $gaps);
 
+		// The second row starts level, below the tallest card of the first (the grid's clear item).
+		foreach ($kcc['widgets'] as $index => $widget) {
+			$this->assertSame(expected: $index >= 4, actual: $widget['content']['clear'] ?? false, message: (string) $index);
+		}
+
 		// No card draws the overflow menu: the board's header holds the link only.
 		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
 			$this->assertFalse(condition: $widget['content']['showActions'] ?? true, message: $widget['customTitle']);

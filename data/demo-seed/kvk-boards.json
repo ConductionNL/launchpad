@@ -1577,7 +1577,8 @@
 						"titleIcon": "M20 5L20 19L4 19L4 5H20M20 3H4C2.89 3 2 3.89 2 5V19C2 20.11 2.89 21 4 21H20C21.11 21 22 20.11 22 19V5C22 3.89 21.11 3 20 3M18 15H6V17H18V15M10 7H6V13H10V7M12 9H18V7H12V9M18 11H12V13H18V11Z",
 						"sizeToContent": true,
 						"showActions": false,
-						"yesterdayWithTime": true
+						"yesterdayWithTime": true,
+						"clear": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1606,7 +1607,8 @@
 						},
 						"titleIcon": "M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z",
 						"sizeToContent": true,
-						"headerTextAsWritten": true
+						"headerTextAsWritten": true,
+						"clear": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1634,7 +1636,8 @@
 							"placement": "header"
 						},
 						"titleIcon": "FolderOutline",
-						"sizeToContent": true
+						"sizeToContent": true,
+						"clear": true
 					},
 					"styleConfig": {
 						"cssVars": {

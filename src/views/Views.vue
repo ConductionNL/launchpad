@@ -1562,12 +1562,15 @@ export default {
 		 * and outside edit mode a placement with `content.fitRows: true`
 		 * marked so its rows take its content's height on a filled grid, and
 		 * one with `content.sizeToContent: true` marked so its card keeps the
-		 * height of its content instead of its authored rows.
+		 * height of its content instead of its authored rows, and one with
+		 * `content.clear: true` marked so it starts below every card of the
+		 * earlier rows, in any column (a row of cards starts level).
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/specs/divider-widget/spec.md#requirement-req-div-006-default-widget-sizing
 		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
+		 * @spec openspec/changes/dashboard-row-clears/specs/grid-layout/spec.md
 		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
@@ -1582,6 +1585,10 @@ export default {
 				// A card that keeps its own height: the grid sizes the cell to its content.
 				if (p?.content?.sizeToContent === true) {
 					item = { ...item, sizeToContent: true }
+				}
+				// A card that starts below every card of the rows above it.
+				if (p?.content?.clear === true) {
+					item = { ...item, clear: true }
 				}
 				return item
 			})

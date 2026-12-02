@@ -96,4 +96,15 @@ describe('Views: a dashboard that fills the height', () => {
 		expect(editing.gridLayout[0]).toBe(own)
 		expect(editing.gridLayout[0].sizeToContent).toBeUndefined()
 	})
+
+	it('marks a card that clears the rows above it, outside edit mode only', () => {
+		const below = { id: 6, widgetId: 'announcements', gridY: 8, content: { sizeToContent: true, clear: true } }
+		const host = makeHost([below, tiles])
+		expect(host.gridLayout[0].clear).toBe(true)
+		expect(host.gridLayout[0].sizeToContent).toBe(true)
+		expect(host.gridLayout[1]).toBe(tiles)
+		const editing = makeHost([below, tiles], true)
+		expect(editing.gridLayout[0]).toBe(below)
+		expect(editing.gridLayout[0].clear).toBeUndefined()
+	})
 })

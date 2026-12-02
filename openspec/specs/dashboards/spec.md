@@ -2064,3 +2064,13 @@ The system MUST translate caught exceptions into JSON error responses via `$this
 
 - `ResponseHelper::error()` no longer has a "logger optional" path: the logger is a constructor dependency, so a caller cannot forget it (change `responsehelper-instance-api`).
 - `serializeList()` assumes every element implements `jsonSerialize()` — passing plain arrays results in a fatal `Error: Call to a member function jsonSerialize() on array`. This is a precondition, not a defensive check.
+
+### Requirement: Dashboards created in the same second keep their creation order
+
+Dashboard lists ordered by creation time MUST break a tie on the creation timestamp by the dashboard id, ascending, so dashboards created in the same second are listed in the order they were created, on every supported database.
+
+#### Scenario: Two child pages made in one go
+- GIVEN the group dashboard "HR" with the children "Onboarding" and then "Vacation rules", created in the same second
+- WHEN Sanne opens the dashboard switcher and expands "HR" on PostgreSQL
+- THEN "Onboarding" is listed before "Vacation rules", on every load
+@e2e tests/e2e/dashboards-tree-ui.spec.ts

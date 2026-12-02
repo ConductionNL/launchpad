@@ -669,6 +669,7 @@ export default {
 		 * placement? }`), by default at the foot of the card under a rule, as
 		 * LpToday draws "Agenda openen" and the LpDemo boards "Mail openen".
 		 * `placement` `header` puts it right of the title, `title` under it.
+		 * `lead` is plain text drawn right before a header link.
 		 * Null without a label and a link. The label is shown in the reader's
 		 * language.
 		 *
@@ -701,7 +702,9 @@ export default {
 			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
 				? link.placement
 				: 'footer'
-			return { label, href: link.href, placement }
+			// headerLink.lead: plain text before the link (nextcloud-vue CnWidgetWrapper).
+			const lead = readerText(link.lead)
+			return lead ? { label, href: link.href, placement, lead } : { label, href: link.href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */

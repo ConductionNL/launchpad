@@ -429,6 +429,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -465,6 +466,12 @@ class DemoSeedServiceTest extends TestCase {
 		$instructions = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Werkinstructies'))[0];
 		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-line-height']);
 		$this->assertSame(expected: 'var(--color-main-text)', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-label-color']);
+
+		// The team strip: the board's presence wording and the team lead before the weekstart link (kvk-team-strip-texts).
+		$team = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Team registratie Utrecht'))[0];
+		$this->assertSame(expected: "{total} collega's, {present} aanwezig", actual: $team['content']['presenceSummaryText']);
+		$this->assertSame(expected: 'Ruud Hofstede is teamleider · ', actual: $team['content']['headerLink']['lead']);
+		$this->assertSame(expected: 'weekstart om 09:30 in kamer 3.08', actual: $team['content']['headerLink']['label']);
 
 		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
 		$this->assertSame(

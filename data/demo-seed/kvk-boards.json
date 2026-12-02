@@ -284,6 +284,7 @@
 					"content": {
 						"layout": "list",
 						"plainRows": true,
+						"rowAlign": "center",
 						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
 						"whenField": "deadline",
@@ -297,6 +298,7 @@
 								"id": "cases-due-this-week",
 								"title": "Termijn deze week",
 								"reason": "{value} zaken met een termijn deze week",
+								"recordReason": "{identifier} · termijn {deadline|longdate}",
 								"severity": "warning",
 								"source": {
 									"register": "dossiq",
@@ -319,6 +321,11 @@
 								}
 							}
 						]
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{

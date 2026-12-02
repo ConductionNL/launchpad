@@ -623,7 +623,8 @@ export default {
 	align-items: flex-end;
 	box-sizing: border-box;
 	width: 100%;
-	height: 150px;
+	/* --cn-announcements-card-media-height: a placement's styleConfig.cssVars can set it (only --cn-* names pass). */
+	height: var(--cn-announcements-card-media-height, 150px);
 	padding: 12px 16px;
 	background: linear-gradient(135deg, var(--color-primary-element-light) 0%, var(--color-primary-element-light-hover) 100%);
 }

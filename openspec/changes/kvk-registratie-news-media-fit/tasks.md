@@ -1,0 +1,4 @@
+- [x] AnnouncementsWidget card image band height from `--cn-announcements-card-media-height` (default 150px)
+- [x] no unit test: CSS only (jsdom computes no styles); full vitest, lint and build run
+- [x] kvk seed `registratie`: news media 174px + sizeToContent, Werkinstructies sizeToContent + badge colour, team strip sizeToContent, blockOffset -26
+- [ ] checked live by compdiff kvk-LpStart

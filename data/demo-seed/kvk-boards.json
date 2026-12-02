@@ -152,7 +152,7 @@
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
 						"inlineInset": 16,
-						"blockOffset": -12,
+						"blockOffset": -26,
 						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
@@ -569,10 +569,14 @@
 							"placement": "header"
 						},
 						"yesterdayWithTime": true,
-						"cardMetaAuthor": true
+						"cardMetaAuthor": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
-						"surface": "ground"
+						"surface": "ground",
+						"cssVars": {
+							"--cn-announcements-card-media-height": "174px"
+						}
 					}
 				},
 				{
@@ -591,7 +595,8 @@
 							"--cn-links-widget-badge-radius": "9px",
 							"--cn-links-widget-badge-line-height": "18px",
 							"--cn-links-widget-text-card-line-height": "normal",
-							"--cn-links-widget-text-card-label-color": "var(--color-main-text)"
+							"--cn-links-widget-text-card-label-color": "var(--color-main-text)",
+							"--cn-links-widget-badge-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
 						}
 					},
 					"content": {
@@ -637,7 +642,8 @@
 							"href": "/index.php/apps/files/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
@@ -677,7 +683,8 @@
 						},
 						"presenceSummaryPlacement": "header",
 						"presenceSummaryText": "{total} collega's, {present} aanwezig",
-						"singleRow": true
+						"singleRow": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {

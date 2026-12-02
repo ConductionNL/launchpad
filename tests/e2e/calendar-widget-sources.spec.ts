@@ -60,6 +60,10 @@ import {
 const ADMIN_USER = process.env.NC_ADMIN_USER ?? 'admin'
 const STAMP = Date.now().toString(36)
 const ALLOW_LIST = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/calendar_widget_allowed_ics_hosts'
+// The allowed websites mode (REQ-ASET-022). A new install starts on Allow all,
+// under which every https host passes the list check (REQ-ASET-021), so the
+// calendar's own allow-list only decides under Only this list.
+const SITES_MODE = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/launchpad/allowed_sites_mode'
 
 let admin: APIRequestContext
 
@@ -83,6 +87,7 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 	test.describe.configure({ mode: 'serial' })
 
 	let previous: string | null = null
+	let previousMode: string | null = null
 	let dnsUnavailable = false
 	let dashboardId = 0
 
@@ -123,6 +128,13 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 		const value = res.ok() ? (await res.json())?.ocs?.data?.data : null
 		previous = typeof value === 'string' && value !== '' ? value : null
 
+		// Pin Only this list, whatever the install or an earlier spec left.
+		const modeRes = await admin.get(`${SITES_MODE}?format=json`)
+		const mode = modeRes.ok() ? (await modeRes.json())?.ocs?.data?.data : null
+		previousMode = typeof mode === 'string' && mode !== '' ? mode : null
+		const pin = await admin.post(`${SITES_MODE}?format=json`, { form: { value: 'list' } })
+		expect(pin.status(), await pin.text()).toBeLessThan(300)
+
 		const dash = await createDashboard(admin, `E2E Calendar allow-list ${STAMP}`)
 		dashboardId = dash.id
 
@@ -144,6 +156,11 @@ test.describe('REQ-CAL-006 external ICS allow-list', () => {
 
 	test.afterAll(async () => {
 		await setAllowList(previous === null ? null : JSON.parse(previous))
+		if (previousMode === null) {
+			await admin.delete(`${SITES_MODE}?format=json`)
+		} else {
+			await admin.post(`${SITES_MODE}?format=json`, { form: { value: previousMode } })
+		}
 		if (dashboardId !== 0) {
 			await admin.delete(`${API}/dashboard/${dashboardId}`)
 		}

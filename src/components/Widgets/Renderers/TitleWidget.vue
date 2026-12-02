@@ -143,16 +143,26 @@ export default {
 	computed: {
 		/**
 		 * The inline inset of the text and figures (`content.inlineInset`, px,
-		 * 0 to 64); the stylesheet's 8px when left out.
+		 * 0 to 64); the stylesheet's 8px when left out. And the vertical offset
+		 * of the centred block (`content.blockOffset`, px, -32 to 32); none when
+		 * left out.
 		 *
 		 * @return {object}
 		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/kvk-registratie-greeting-figures/specs/dashboard-title-widget/spec.md
 		 */
 		insetStyle() {
+			const style = {}
 			const inset = Number(this.content?.inlineInset)
-			return Number.isFinite(inset) && inset >= 0 && inset <= 64 && this.content?.inlineInset !== null && this.content?.inlineInset !== ''
-				? { '--lp-title-inline-padding': `${inset}px` }
-				: {}
+			if (Number.isFinite(inset) && inset >= 0 && inset <= 64 && this.content?.inlineInset !== null && this.content?.inlineInset !== '') {
+				style['--lp-title-inline-padding'] = `${inset}px`
+			}
+			// content.blockOffset: moves the centred text and figures up (negative) or down by padding the other end twice the offset.
+			const offset = Number(this.content?.blockOffset)
+			if (Number.isFinite(offset) && offset !== 0 && offset >= -32 && offset <= 32 && this.content?.blockOffset !== null && this.content?.blockOffset !== '') {
+				style[offset < 0 ? '--lp-title-block-end-padding' : '--lp-title-block-start-padding'] = `${Math.abs(offset) * 2}px`
+			}
+			return style
 		},
 
 		/**
@@ -403,7 +413,7 @@ export default {
 	gap: 12px 24px;
 	height: 100%;
 	min-width: 0;
-	padding: 0 var(--lp-title-inline-padding, 8px);
+	padding: var(--lp-title-block-start-padding, 0) var(--lp-title-inline-padding, 8px) var(--lp-title-block-end-padding, 0);
 	box-sizing: border-box;
 }
 

@@ -198,6 +198,16 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { inlineInset: 200 } }).attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
 	})
 
+	it('content.blockOffset moves the centred block; default and out of range leave it', () => {
+		const up = mountTitle({ content: { blockOffset: -12 } }).attributes('style')
+		expect(up).toContain('--lp-title-block-end-padding: 24px')
+		expect(up).not.toContain('--lp-title-block-start-padding')
+		expect(mountTitle({ content: { blockOffset: 5 } }).attributes('style')).toContain('--lp-title-block-start-padding: 10px')
+		expect(mountTitle().attributes('style') ?? '').not.toContain('--lp-title-block')
+		expect(mountTitle({ content: { blockOffset: 40 } }).attributes('style') ?? '').not.toContain('--lp-title-block')
+		expect(mountTitle({ content: { blockOffset: 'x' } }).attributes('style') ?? '').not.toContain('--lp-title-block')
+	})
+
 	it('keeps figure lines on one line only when the content asks for it', () => {
 		const opts = (content) => ({
 			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },

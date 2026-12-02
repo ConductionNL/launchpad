@@ -1,0 +1,4 @@
+- [x] TitleWidget `content.blockOffset` through `--lp-title-block-start-padding` / `--lp-title-block-end-padding`
+- [x] vitest: offset up, down, default and out of range
+- [x] kvk seed `registratie`: figureLinesOneLine, figure min width 162px, blockOffset -12
+- [ ] checked live by compdiff kvk-LpStart (titleY 135, figure tiles 162x77)

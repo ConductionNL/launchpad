@@ -1,0 +1,5 @@
+- [x] AttentionWidget: `content.rowAlign: "center"` class
+- [x] attentionFeed: `recordReason` on sources, `recordLine`, used by `expandToRecords`
+- [x] vitest: centred class only with `rowAlign: "center"`; recordLine fills fields, nested fields, long dates; falls back
+- [x] kvk seed `registratie` "Vandaag eerst": rowAlign, recordReason, header gap 11px
+- [ ] checked live by compdiff kvk-LpStart ("Vandaag eerst" firstRowInsetLeft 81, gapBelowTitle 25)

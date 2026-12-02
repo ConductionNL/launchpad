@@ -352,6 +352,13 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 			expect(linked.find('.attention-widget').classes()).not.toContain('attention-widget--plain-rows')
 		})
 
+		it('centres its rows only with rowAlign center (REQ-ATT-ROW-ALIGN-001)', async () => {
+			const centred = await mountList([withRecord('2026-12-01T11:00:00')], { rowAlign: 'center' })
+			expect(centred.find('.attention-widget').classes()).toContain('attention-widget--rows-centred')
+			const top = await mountList([withRecord('2026-12-01T11:00:00')])
+			expect(top.find('.attention-widget').classes()).not.toContain('attention-widget--rows-centred')
+		})
+
 		it('ignores plainRows outside the list layout', async () => {
 			loadAttentionFeed.mockResolvedValue(feed([withRecord('2026-12-01T11:00:00')]))
 			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'columns', plainRows: true } } })

@@ -453,6 +453,11 @@ class DemoSeedServiceTest extends TestCase {
 
 		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
 		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);
+
+		// The figures are 162px tiles with one-line captions and the greeting sits 12px higher (kvk-registratie-greeting-figures).
+		$this->assertSame(expected: -12, actual: $page['widgets'][0]['content']['blockOffset']);
+		$this->assertTrue(condition: $page['widgets'][0]['content']['figureLinesOneLine']);
+		$this->assertSame(expected: '162px', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-header-figure-min-width']);
 	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**

@@ -152,6 +152,8 @@
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
 						"inlineInset": 16,
+						"blockOffset": -12,
+						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -278,6 +280,11 @@
 									"other": "{n} termijnen"
 								}
 							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "162px"
 						}
 					}
 				},

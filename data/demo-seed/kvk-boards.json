@@ -711,6 +711,7 @@
 					"content": {
 						"heading": "greeting",
 						"figuresWrap": true,
+						"figuresBelow": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,

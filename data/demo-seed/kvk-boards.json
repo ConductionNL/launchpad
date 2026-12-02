@@ -1067,7 +1067,8 @@
 								"label": "Behandelaar",
 								"widget": "avatar",
 								"widgetProps": {
-									"user": true
+									"user": true,
+									"picture": false
 								}
 							},
 							{

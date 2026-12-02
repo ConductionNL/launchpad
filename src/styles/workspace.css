@@ -266,6 +266,16 @@
 	padding-inline: 0;
 }
 
+/* A widget on the page ground draws no card frame either: the card rule
+   above outranked the library's borderless frame, so a hairline box with
+   rounded corners stood around the widget (board kvk/LpTeamLead "Nieuws van
+   KVK": square cards straight on the page). Edit mode keeps the card look. */
+.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
 /* The card's link to its app sits at its foot under the rows' soft rule, on
    the card's 18px inset (LpToday "Agenda openen", LpDemo "Mail openen"). */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__link-footer {
@@ -469,9 +479,15 @@
 
 /* Outside edit mode the title and its line start on the cell's left edge and
    More stands on its right edge (LpToday, the LpDemo boards). */
-.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer,
+.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer {
+	padding: 0;
+}
+
+/* The title keeps the inline inset its placement asks for
+   (`content.inlineInset`, board kvk/LpTeamLead); none when it asks for none. */
 .launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
 	padding: 0;
+	padding-inline: var(--lp-title-inline-padding, 0);
 }
 
 /* A greeting's call to action at the right of the greeting row, as a plain

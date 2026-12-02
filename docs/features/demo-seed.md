@@ -13,12 +13,13 @@ occ launchpad:demo:load --password='another-password' # password for users this 
 occ launchpad:demo:load --lang=en                     # English only
 ```
 
-Two seeds ship with LaunchPad:
+Seeds that ship with LaunchPad include:
 
 | Seed | Organisation | Language | Default password |
 |---|---|---|---|
 | `zuiddrecht-boards` (default) | Gemeente Zuiddrecht, a fictitious Dutch municipality | English, with Dutch texts | `Zuiddrecht-demo-2026!` |
 | `frankendesk-boards` | Joint Office for Shared Workplaces, a fictitious European public body | English, with Dutch texts | `Frankendesk-demo-2026!` |
+| `voorbeeldzaken-boards` | Ministerie van Voorbeeldzaken, a fictitious Dutch ministry | Dutch, with English texts | `Voorbeeldzaken-demo-2026!` |
 
 A seed sets the password of the users it creates with its `defaultPassword`. A seed without one uses
 `Zuiddrecht-demo-2026!`. `--password` overrides both. The two seeds share no users, groups, dashboards or
@@ -140,3 +141,28 @@ The tiles for the rest of the stack link to paths on the demo host: `/openprojec
 address on your instance, taken from `overwrite.cli.url`. Route those paths to the services in your reverse proxy, or
 change the address of each entry in the app catalogue. A tile of a Nextcloud app that is not
 enabled, such as Mail or Talk, is left out until the app is enabled and the seed runs again.
+
+## The Ministerie van Voorbeeldzaken seed {#the-voorbeeldzaken-seed}
+
+`voorbeeldzaken-boards` fills the ministry setup of workspace-demo: the Ministerie van Voorbeeldzaken, a
+fictitious Dutch ministry that handles Woo requests, Kamervragen, subsidy decisions and policy notes. It is written
+in Dutch; `data/demo-seed/voorbeeldzaken-boards.en.json` holds its English texts.
+
+```bash
+occ launchpad:demo:load --seed=voorbeeldzaken-boards --retire-showcases --password="$password"
+```
+
+Its accounts and groups are those of OpenRegister's example set `voorbeeldzaken` (same ids, names, e-mail addresses
+and memberships), so the seed and the set can load in either order. Two accounts exist only in this seed: the
+workplace administrator `werkplekbeheer` and newcomer `jesse.kramer`, on his first visit.
+
+| User | Who | Lands on |
+|---|---|---|
+| `femke.dewit` | Femke de Wit, Woo-coördinator | Vandaag |
+| `hans.koster` | Hans Koster, afdelingshoofd Informatie en Parlement | Mijn team |
+| `daan.mulder`, `yasmin.bouzid`, `wouter.dijkstra`, `lieke.brouwer` | Case handlers for Woo, Kamervragen, policy and subsidies | |
+| `annemiek.vos` | Annemiek Vos, directeur Beleid, sees Managementinformatie | |
+| `sophie.vanleeuwen` | Sophie van Leeuwen, Communicatie, edits the intranet | |
+
+The boards are the generic Launchpad boards; the house style comes from thematiq. Tiles for Euro-Office, OpenProject,
+XWiki, Element and Docs link to the same relative paths as in `frankendesk-boards`.

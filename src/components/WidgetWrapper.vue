@@ -39,6 +39,7 @@
 			:styleConfig="styleConfig"
 			:buttons="widgetButtons"
 			:headerLink="headerLink"
+			:singleRow="singleRow"
 			:headerActions="headerActions"
 			:subtitle="headStatus.subtitle"
 			:borderless="isChromelessFrame || onGround"
@@ -60,13 +61,16 @@
 			     `header` event's `note`) right of the title, before the header link. -->
 			<!-- REQ-WDG-057: or the placement's own `content.headerNote` when the
 			     widget reports none ("uit Dossiq en je agenda"). -->
-			<template v-if="headerNoteText" #actions>
+			<!-- REQ-WDG-058: in a single-row card (`content.singleRow`) the note sits
+			     right after the title, before the body, instead of among the actions. -->
+			<template v-if="headerNoteText && !singleRow" #actions>
 				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
-			<template v-if="headStatus.outage" #title-meta>
-				<span class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
+			<template v-if="headStatus.outage || (singleRow && headerNoteText)" #title-meta>
+				<span v-if="headStatus.outage" class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
 				</span>
+				<span v-if="singleRow && headerNoteText" class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
 			<!-- REQ-WDG-044: the content below the fold mounts when it comes
 			     into view (or once the page has settled); the card shows at once. -->
@@ -691,6 +695,17 @@ export default {
 			}
 			const note = this.placement?.content?.headerNote
 			return note ? readerText(note) || '' : ''
+		},
+
+		/**
+		 * Whether the card lays out as one row: title, note, body, header link
+		 * (`content.singleRow`, nextcloud-vue CnWidgetWrapper `singleRow`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/kvk-team-strip-single-row/specs/widgets/spec.md#requirement-req-wdg-058-a-placement-can-lay-its-card-out-as-one-row
+		 */
+		singleRow() {
+			return this.placement?.content?.singleRow === true
 		},
 
 		headerLink() {

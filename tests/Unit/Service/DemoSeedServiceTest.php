@@ -473,6 +473,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'Ruud Hofstede is teamleider · ', actual: $team['content']['headerLink']['lead']);
 		$this->assertSame(expected: 'weekstart om 09:30 in kamer 3.08', actual: $team['content']['headerLink']['label']);
 
+		// The team strip is one row: title, presence, initials, team lead and link (kvk-team-strip-single-row).
+		$this->assertTrue(condition: $team['content']['singleRow']);
+		$this->assertSame(expected: '2px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-body-offset']);
+
 		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
 		$this->assertSame(
 			expected: ['zaken op mijn naam', 'afspraak balie', 'termijnen deze week', 'vragen van het KCC'],

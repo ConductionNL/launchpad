@@ -308,6 +308,26 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
 
 	/**
+	 * The team lead's "Doorlooptijd per zaaktype" averages only the cases closed in the past month, as its footnote
+	 * says: dossiq's breakdown otherwise counts every closed case ever, and one long case closed long ago set 126,0.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$params = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Doorlooptijd per zaaktype') {
+					$params[] = $widget['content']['endpointSource']['params'];
+				}
+			}
+		}
+
+		$this->assertSame(expected: [['period' => '1m', 'breakdownClosedWithin' => '1m']], actual: $params);
+	}//end testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *

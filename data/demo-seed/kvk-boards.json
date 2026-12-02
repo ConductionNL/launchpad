@@ -551,7 +551,7 @@
 					"gridX": 0,
 					"gridY": 13,
 					"gridWidth": 32,
-					"gridHeight": 5,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Nieuws van KVK",
 					"content": {
@@ -575,7 +575,7 @@
 					"gridX": 32,
 					"gridY": 13,
 					"gridWidth": 16,
-					"gridHeight": 5,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Werkinstructies",
 					"styleConfig": {
@@ -629,15 +629,16 @@
 							"label": "Alle instructies",
 							"href": "/index.php/apps/files/",
 							"placement": "header"
-						}
+						},
+						"showActions": false
 					}
 				},
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 19,
 					"gridWidth": 48,
-					"gridHeight": 3,
+					"gridHeight": 2,
 					"showTitle": 1,
 					"customTitle": "Team registratie Utrecht",
 					"content": {
@@ -665,7 +666,8 @@
 							"label": "Weekstart om 09:30 in kamer 3.08",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"presenceSummaryPlacement": "header"
 					},
 					"styleConfig": {
 						"cssVars": {

@@ -1,4 +1,4 @@
 - [x] kvk-boards.json Werkinstructies: line height and label colour variables
 - [x] DemoSeedServiceTest asserts them
-- [ ] lock bump to the nextcloud-vue release containing #2671
+- [x] lock bump to the nextcloud-vue release containing #2671 (2.290.0)
 - [ ] compdiff kvk-LpStart Werkinstructies after the next measurement

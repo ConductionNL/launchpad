@@ -448,7 +448,17 @@
 					"showTitle": 0,
 					"content": {
 						"title": "Snel naar",
-						"description": ""
+						"description": "",
+						"showRule": false,
+						"link": {
+							"label": "Snelkoppelingen aanpassen",
+							"href": "/index.php/apps/launchpad/"
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-section-heading-color": "var(--color-primary-element)"
+						}
 					}
 				},
 				{

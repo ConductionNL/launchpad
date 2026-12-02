@@ -388,6 +388,10 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertTrue(condition: $kcc['widgets'][5]['content']['headerTextAsWritten'] ?? false);
 
+		// The second-row cards open their body at the board's distance under the title (compdiff gapBelowTitle 30.8).
+		$gaps = array_map(callback: static fn (array $widget): ?string => $widget['styleConfig']['cssVars']['--cn-widget-header-gap'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 4));
+		$this->assertSame(expected: ['13px', '13px', '15px'], actual: $gaps);
+
 		// No card draws the overflow menu: the board's header holds the link only.
 		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
 			$this->assertFalse(condition: $widget['content']['showActions'] ?? true, message: $widget['customTitle']);

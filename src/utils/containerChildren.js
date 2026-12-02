@@ -11,7 +11,7 @@
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 
-import { childUseKey } from './tileSort.js'
+import { childUseKey, textOf } from './tileSort.js'
 
 /** A key an embed subject may carry (the server's `splitSubject`). */
 const EMBEDDABLE_KEY = /^[A-Za-z0-9_-]{1,64}$/
@@ -71,8 +71,9 @@ function listChildren(list, trail) {
  * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
  */
 export function childLabel(child) {
-	const candidates = [child?.customTitle, child?.content?.title, child?.content?.label, child?.tileTitle, child?.title]
-	const title = candidates.find((value) => typeof value === 'string' && value.trim() !== '')
+	// REQ-WTL-003: a title may arrive as a language map; name it in the reader's language.
+	const candidates = [child?.customTitle, child?.content?.title, child?.content?.label, child?.tileTitle, child?.title].map(textOf)
+	const title = candidates.find((value) => value.trim() !== '')
 	return title ? title.trim() : String(child?.type ?? '')
 }
 

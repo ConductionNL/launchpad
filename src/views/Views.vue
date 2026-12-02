@@ -683,6 +683,7 @@ import { dashboardGridColumnOpts } from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
+import { readerText } from '../utils/readerLanguage.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
@@ -2543,10 +2544,13 @@ export default {
 		 */
 		getTileData(placement) {
 			if (!this.isTilePlacement(placement)) return null
+			const fields = linkTileFields(placement)
 			return {
 				id: placement.id,
 				// REQ-TILE-PLACEMENT: a link tile made with the form keeps these in content.
-				...linkTileFields(placement),
+				...fields,
+				// REQ-WTL-003: the workspace payload sends the title as a language map.
+				title: readerText(fields.title),
 				// launcher-tile-internal-address REQ-TIA-002: the office-network address, in `content`.
 				internalUrl: (placement.content && placement.content.internalUrl) || '',
 			}

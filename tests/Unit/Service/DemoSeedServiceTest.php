@@ -314,7 +314,8 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth(): void {
-		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$file = DemoSeedFolder::directory() . '/kvk-boards.json';
+		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
 		$params = [];
 		foreach ($seed['dashboards'] as $dashboard) {
 			foreach ($dashboard['widgets'] ?? [] as $widget) {

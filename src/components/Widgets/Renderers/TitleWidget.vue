@@ -435,9 +435,18 @@ export default {
 }
 
 /* content.figureLinesOneLine: a tile's caption and note do not wrap; the tile
-   takes the width of its longest line. */
+   takes the width of its longest line. The library's tile is an inline-size
+   container (its number follows container queries), and size containment
+   keeps its content out of its own width: it stayed at the minimum and cut
+   "werkdagen doorlooptijd" off. The header figures fix their number size
+   (--cn-header-figure-value-size), so these tiles need no container.
+   @spec openspec/changes/kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md */
 .lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card__caption-line) {
 	white-space: nowrap;
+}
+
+.lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card) {
+	container-type: normal;
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the

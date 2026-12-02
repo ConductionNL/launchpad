@@ -428,6 +428,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -459,6 +460,11 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: -12, actual: $page['widgets'][0]['content']['blockOffset']);
 		$this->assertTrue(condition: $page['widgets'][0]['content']['figureLinesOneLine']);
 		$this->assertSame(expected: '162px', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-header-figure-min-width']);
+
+		// Werkinstructies: compact cards with dark titles, as the board (kvk-werkinstructies-compact).
+		$instructions = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Werkinstructies'))[0];
+		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-line-height']);
+		$this->assertSame(expected: 'var(--color-main-text)', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-label-color']);
 
 		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
 		$this->assertSame(

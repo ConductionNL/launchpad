@@ -4,10 +4,20 @@
 -->
 
 <template>
-	<div class="lp-section-heading" data-testid="section-heading-widget">
-		<h2 class="lp-section-heading__title">
-			{{ title }}
-		</h2>
+	<div
+		class="lp-section-heading"
+		:class="{ 'lp-section-heading--no-rule': !showRule }"
+		data-testid="section-heading-widget">
+		<div class="lp-section-heading__row">
+			<h2 class="lp-section-heading__title">
+				{{ title }}
+			</h2>
+			<a
+				v-if="link"
+				class="lp-section-heading__link"
+				:href="link.href"
+				data-testid="section-heading-link">{{ link.label }}</a>
+		</div>
 		<p v-if="description" class="lp-section-heading__description">
 			{{ description }}
 		</p>
@@ -32,9 +42,9 @@ export default {
 
 	props: {
 		/**
-		 * Persisted content: `{title, description}`.
+		 * Persisted content: `{title, description, link?: {label, href}, showRule?}`.
 		 *
-		 * @type {{title?: string, description?: string}}
+		 * @type {{title?: string, description?: string, link?: {label: string, href: string}, showRule?: boolean}}
 		 */
 		content: OBJECT_PROP,
 	},
@@ -59,6 +69,30 @@ export default {
 		 */
 		description() {
 			return typeof this.content?.description === 'string' ? this.content.description.trim() : ''
+		},
+
+		/**
+		 * The link at the heading's right (`content.link: {label, href}`),
+		 * null without a label and an href.
+		 *
+		 * @return {{label: string, href: string}|null}
+		 * @spec openspec/changes/section-heading-link-rule/specs/widgets/spec.md
+		 */
+		link() {
+			const label = typeof this.content?.link?.label === 'string' ? this.content.link.label.trim() : ''
+			const href = typeof this.content?.link?.href === 'string' ? this.content.link.href.trim() : ''
+			return label !== '' && href !== '' ? { label, href } : null
+		},
+
+		/**
+		 * Whether the rule under the heading shows; `content.showRule: false`
+		 * leaves it out.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/section-heading-link-rule/specs/widgets/spec.md
+		 */
+		showRule() {
+			return this.content?.showRule !== false
 		},
 	},
 }
@@ -86,9 +120,29 @@ export default {
 	border-bottom: 1px solid var(--color-border);
 }
 
+.lp-section-heading--no-rule {
+	border-bottom-color: transparent;
+}
+
+.lp-section-heading__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	min-width: 0;
+}
+
+.lp-section-heading__link {
+	flex: none;
+	color: var(--cn-widget-section-heading-link-color, var(--color-primary-element));
+	font-size: 14px;
+	line-height: 17px;
+	text-decoration: underline;
+}
+
 .lp-section-heading__title {
 	margin: 0;
-	color: var(--color-main-text);
+	color: var(--cn-widget-section-heading-color, var(--color-main-text));
 	font-size: 20px;
 	font-weight: 700;
 	line-height: 22px;

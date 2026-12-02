@@ -122,6 +122,8 @@ function accentStyle(accent) {
 
 /**
  * The background colour with black or white text, or nothing without one.
+ * The colour is also exposed as `--launchpad-look-background`, so a theme
+ * that narrows the dashboard column can carry it to the window's sides.
  *
  * @param {string|null} background The background colour.
  * @return {object}
@@ -132,7 +134,7 @@ function backgroundColorStyle(background) {
 		return {}
 	}
 	const text = textColorFor(background)
-	return { 'background-color': background, color: text, '--color-main-text': text }
+	return { 'background-color': background, '--launchpad-look-background': background, color: text, '--color-main-text': text }
 }
 
 /**

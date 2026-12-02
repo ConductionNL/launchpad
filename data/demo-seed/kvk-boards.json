@@ -281,6 +281,8 @@
 					"customTitle": "Vandaag eerst",
 					"content": {
 						"layout": "list",
+						"plainRows": true,
+						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
 						"whenField": "deadline",
 						"limit": 4,

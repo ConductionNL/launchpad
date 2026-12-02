@@ -566,7 +566,8 @@ export default {
 	margin: 0;
 	font-size: var(--lp-title-summary-size, 16px);
 	font-weight: 300;
-	line-height: 1.4;
+	/* A placement may tighten the sentence (styleConfig.cssVars); the default is unchanged. */
+	line-height: var(--lp-title-summary-line-height, 1.4);
 	color: var(--color-main-text);
 }
 

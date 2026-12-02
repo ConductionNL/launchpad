@@ -468,10 +468,17 @@
 }
 
 /* Outside edit mode the title and its line start on the cell's left edge and
-   More stands on its right edge (LpToday, the LpDemo boards). */
-.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer,
-.launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
+   More stands on its right edge (LpToday, the LpDemo boards). The grid item's
+   8px margin is already the default inset, so a placement's
+   `content.inlineInset` (--lp-title-inline-padding) adds only what it asks
+   beyond those 8px (kvk-team-lead-rhythm: inset 16 starts the greeting 16px
+   from the placement's edge). */
+.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer {
 	padding: 0;
+}
+
+.launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
+	padding: 0 max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px));
 }
 
 /* A greeting's call to action at the right of the greeting row, as a plain

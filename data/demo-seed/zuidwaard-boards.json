@@ -238,8 +238,8 @@
 									"filter": {
 										"lifecycleState": "overdue"
 									},
-									"one": "{n} factuur is te laat betaald",
-									"other": "{n} facturen zijn te laat betaald"
+									"one": "{n} factuur staat open na de vervaldatum",
+									"other": "{n} facturen staan open na de vervaldatum"
 								}
 							]
 						}
@@ -377,7 +377,7 @@
 					"gridWidth": 6,
 					"gridHeight": 5,
 					"showTitle": 1,
-					"customTitle": "Te laat betaald",
+					"customTitle": "Over de vervaldatum",
 					"content": {
 						"register": "shillinq",
 						"schema": "ARInvoice",
@@ -1397,8 +1397,8 @@
 									"filter": {
 										"lifecycleState": "overdue"
 									},
-									"one": "is {n} factuur te laat betaald",
-									"other": "zijn {n} facturen te laat betaald"
+									"one": "staat {n} factuur open na de vervaldatum",
+									"other": "staan {n} facturen open na de vervaldatum"
 								},
 								{
 									"name": "toPay",

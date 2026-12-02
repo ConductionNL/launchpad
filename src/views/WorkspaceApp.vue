@@ -289,7 +289,7 @@ export default {
 
 		/**
 		 * The name of the page shown: the open dashboard's name when the
-		 * route addresses a dashboard (`/dashboards/:id`), else ''.
+		 * route addresses it (`/dashboards/:id`, by id or uuid), else ''.
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
@@ -300,7 +300,8 @@ export default {
 				return ''
 			}
 			const active = useDashboardStore().activeDashboard
-			if (!active || String(active.id) !== String(id) || typeof active.name !== 'string') {
+			const addressed = active && (String(active.id) === String(id) || active.uuid === String(id))
+			if (!addressed || typeof active.name !== 'string') {
 				return ''
 			}
 			return active.name

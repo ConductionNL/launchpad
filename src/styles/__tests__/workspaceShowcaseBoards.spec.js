@@ -26,8 +26,15 @@ function body(selector) {
 
 describe('workspace.css on the showcase boards', () => {
 	it('puts the title widget on its cell\'s edge outside edit mode', () => {
-		expect(body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')).toMatch(/padding:\s*0;/)
+		expect(body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')).toMatch(/padding:\s*0 max\(0px, calc\(var\(--lp-title-inline-padding, 8px\) - 8px\)\);/)
 		expect(body(':has(.lp-title-widget) .widget-renderer')).toMatch(/padding:\s*0;/)
+	})
+
+	it('lets a title\'s inline inset through outside edit mode, beyond the grid item\'s 8px', () => {
+		// @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		const rule = body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')
+		expect(rule).toContain('var(--lp-title-inline-padding, 8px)')
+		expect(rule).not.toMatch(/padding:\s*0;/)
 	})
 
 	it('starts the grid 12px plus the 8px item margin under the top bar', () => {

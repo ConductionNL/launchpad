@@ -807,10 +807,41 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-text-maxcontrast)"
+							},
+							{
+								"caption": "afspraken balie vandaag",
+								"note": "balie Utrecht",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"metric": "count",
+									"filter": {
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"status": [
+											"confirmed",
+											"pending-deposit",
+											"completed"
+										]
+									}
+								},
+								"link": "/index.php/apps/calendar/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--kvk-basis-color-action-1-color-default, var(--color-primary-element))"
 							}
 						],
 						"inlineInset": 16,
-						"showControls": false
+						"showControls": false,
+						"figureLinesOneLine": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "156px"
+						}
 					}
 				},
 				{

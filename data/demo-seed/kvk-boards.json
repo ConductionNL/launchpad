@@ -545,7 +545,9 @@
 					"styleConfig": {
 						"surface": "ground",
 						"cssVars": {
-							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
+							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))",
+							"--cn-links-widget-tile-justify": "flex-start",
+							"--cn-links-widget-tile-label-color": "var(--color-main-text)"
 						}
 					}
 				},

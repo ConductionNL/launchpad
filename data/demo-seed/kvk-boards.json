@@ -850,7 +850,9 @@
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-text-maxcontrast)"
 							}
-						]
+						],
+						"inlineInset": 16,
+						"showControls": false
 					}
 				},
 				{
@@ -858,7 +860,7 @@
 					"gridX": 0,
 					"gridY": 4,
 					"gridWidth": 6,
-					"gridHeight": 5,
+					"gridHeight": 8,
 					"showTitle": 1,
 					"customTitle": "Werkvoorraad per medewerker",
 					"content": {
@@ -901,7 +903,7 @@
 					"gridX": 6,
 					"gridY": 4,
 					"gridWidth": 6,
-					"gridHeight": 5,
+					"gridHeight": 8,
 					"showTitle": 1,
 					"customTitle": "Doorlooptijd per zaaktype",
 					"content": {
@@ -941,9 +943,9 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 12,
 					"gridWidth": 12,
-					"gridHeight": 6,
+					"gridHeight": 7,
 					"showTitle": 1,
 					"customTitle": "Termijnen in gevaar",
 					"content": {
@@ -1071,9 +1073,9 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 15,
+					"gridY": 19,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 7,
 					"showTitle": 1,
 					"customTitle": "Team vandaag",
 					"content": {
@@ -1109,9 +1111,9 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 15,
+					"gridY": 19,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 7,
 					"showTitle": 1,
 					"customTitle": "Agenda",
 					"content": {
@@ -1146,9 +1148,9 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 8,
-					"gridY": 15,
+					"gridY": 19,
 					"gridWidth": 4,
-					"gridHeight": 6,
+					"gridHeight": 7,
 					"showTitle": 1,
 					"customTitle": "Nieuws van KVK",
 					"content": {
@@ -1165,7 +1167,8 @@
 							"label": "Alle berichten",
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
-						}
+						},
+						"ledeFirstSentence": true
 					},
 					"styleConfig": {
 						"surface": "ground",

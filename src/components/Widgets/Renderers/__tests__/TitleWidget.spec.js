@@ -192,6 +192,12 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { figuresBelow: true } }).classes()).not.toContain('lp-title-widget--figures-below')
 	})
 
+	it('content.inlineInset sets the inline inset; default leaves the stylesheet 8px', () => {
+		expect(mountTitle({ content: { inlineInset: 16 } }).attributes('style')).toContain('--lp-title-inline-padding: 16px')
+		expect(mountTitle().attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
+		expect(mountTitle({ content: { inlineInset: 200 } }).attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
+	})
+
 	it('hides the page controls only when the content says so', () => {
 		const shown = mountTitle()
 		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')

@@ -78,7 +78,7 @@
 							@click.stop="open(item.uuid)">
 							{{ item.title }}
 						</button>
-						<span v-if="item.body" class="announcements-widget__card-lede">{{ item.body }}</span>
+						<span v-if="item.body" class="announcements-widget__card-lede">{{ cardLede(item) }}</span>
 						<span
 							v-if="!cardMedia && cardMeta(item)"
 							class="announcements-widget__card-meta"
@@ -162,6 +162,21 @@ export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLo
 }
 
 /**
+ * The first sentence of a text: up to and including the first `.`, `!` or
+ * `?` that ends a word and is followed by white space; the whole text
+ * (trimmed) when it has no such end.
+ *
+ * @param {string} text The text.
+ * @return {string}
+ * @spec openspec/changes/kvk-team-lead-rhythm/specs/announcements/spec.md
+ */
+export function firstSentence(text) {
+	const value = String(text ?? '').trim()
+	const match = value.match(/^.*?[^\s.!?][.!?](?=\s)/s)
+	return match ? match[0] : value
+}
+
+/**
  * AnnouncementsWidget — the news announcements that reach the reader,
  * newest first, with a category filter (REQ-ANN-010). The widget only shows:
  * each item has the read row of REQ-ANN-007 (the check marks it read and
@@ -189,7 +204,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit` and `display` (`full`, `compact` or `cards`). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`) and `ledeFirstSentence` (a card shows only the body's first sentence). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -380,6 +395,15 @@ export default {
 		 */
 		rowMeta(item) {
 			return [item.category, publishedDayLabel(item.publishAt)].filter(Boolean).join(' · ')
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {string} The lede on a card: the body, or only its first sentence with `content.ledeFirstSentence`.
+		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/announcements/spec.md
+		 */
+		cardLede(item) {
+			return this.content?.ledeFirstSentence === true ? firstSentence(item.body) : item.body
 		},
 
 		/**

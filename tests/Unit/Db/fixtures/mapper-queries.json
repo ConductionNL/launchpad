@@ -1461,6 +1461,7 @@
                 "qb1.expr.eq(\"type\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"type\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)"
             ],
             "outcome": "returned array []"
@@ -1479,6 +1480,7 @@
                 "qb1.expr.eq(\"type\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"type\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)"
             ],
             "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
@@ -1727,6 +1729,7 @@
                 "qb1.expr.eq(\"group_id\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"group_id\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)"
             ],
             "outcome": "returned array []"
@@ -1745,6 +1748,7 @@
                 "qb1.expr.eq(\"group_id\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"group_id\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)"
             ],
             "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
@@ -1763,6 +1767,7 @@
                 "qb1.expr.eq(\"type\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"type\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)",
                 "qb2 new",
                 "qb2.select(\"*\")",
@@ -1776,6 +1781,7 @@
                 "qb2.expr.in(\"group_id\", \":p4\", null)",
                 "qb2.andWhere(\"in(\\\"group_id\\\", \\\":p4\\\", null)\")",
                 "qb2.orderBy(\"created_at\", \"ASC\")",
+                "qb2.addOrderBy(\"id\", \"ASC\")",
                 "qb2.executeQuery(null)",
                 "qb3 new",
                 "qb3.select(\"*\")",
@@ -1789,6 +1795,7 @@
                 "qb3.expr.eq(\"group_id\", \":p6\", null)",
                 "qb3.andWhere(\"eq(\\\"group_id\\\", \\\":p6\\\", null)\")",
                 "qb3.orderBy(\"created_at\", \"ASC\")",
+                "qb3.addOrderBy(\"id\", \"ASC\")",
                 "qb3.executeQuery(null)"
             ],
             "outcome": "returned array []"
@@ -1807,6 +1814,7 @@
                 "qb1.expr.eq(\"type\", \":p2\", null)",
                 "qb1.andWhere(\"eq(\\\"type\\\", \\\":p2\\\", null)\")",
                 "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.addOrderBy(\"id\", \"ASC\")",
                 "qb1.executeQuery(null)",
                 "qb2 new",
                 "qb2.select(\"*\")",
@@ -1820,6 +1828,7 @@
                 "qb2.expr.in(\"group_id\", \":p4\", null)",
                 "qb2.andWhere(\"in(\\\"group_id\\\", \\\":p4\\\", null)\")",
                 "qb2.orderBy(\"created_at\", \"ASC\")",
+                "qb2.addOrderBy(\"id\", \"ASC\")",
                 "qb2.executeQuery(null)",
                 "qb3 new",
                 "qb3.select(\"*\")",
@@ -1833,6 +1842,7 @@
                 "qb3.expr.eq(\"group_id\", \":p6\", null)",
                 "qb3.andWhere(\"eq(\\\"group_id\\\", \\\":p6\\\", null)\")",
                 "qb3.orderBy(\"created_at\", \"ASC\")",
+                "qb3.addOrderBy(\"id\", \"ASC\")",
                 "qb3.executeQuery(null)"
             ],
             "outcome": "returned array [\"array {\\\"dashboard\\\":\\\"OCA\\\\\\\\LaunchPad\\\\\\\\Db\\\\\\\\Dashboard {\\\\\\\"id\\\\\\\":5,\\\\\\\"uuid\\\\\\\":null,\\\\\\\"name\\\\\\\":null,\\\\\\\"description\\\\\\\":null,\\\\\\\"icon\\\\\\\":null,\\\\\\\"type\\\\\\\":\\\\\\\"user\\\\\\\",\\\\\\\"userId\\\\\\\":null,\\\\\\\"groupId\\\\\\\":null,\\\\\\\"basedOnTemplate\\\\\\\":null,\\\\\\\"gridColumns\\\\\\\":12,\\\\\\\"permissionLevel\\\\\\\":\\\\\\\"full\\\\\\\",\\\\\\\"targetGroups\\\\\\\":[],\\\\\\\"isDefault\\\\\\\":0,\\\\\\\"isActive\\\\\\\":0,\\\\\\\"commentsEnabled\\\\\\\":null,\\\\\\\"reactionsEnabled\\\\\\\":null,\\\\\\\"conversationEnabled\\\\\\\":null,\\\\\\\"createdAt\\\\\\\":null,\\\\\\\"updatedAt\\\\\\\":null,\\\\\\\"parentUuid\\\\\\\":null,\\\\\\\"slug\\\\\\\":null,\\\\\\\"sortOrder\\\\\\\":0,\\\\\\\"publicationStatus\\\\\\\":\\\\\\\"published\\\\\\\",\\\\\\\"publishAt\\\\\\\":null,\\\\\\\"publishedAt\\\\\\\":null,\\\\\\\"unpublishAt\\\\\\\":null,\\\\\\\"dashboardFooterMode\\\\\\\":\\\\\\\"inherit\\\\\\\",\\\\\\\"dashboardFooterHtml\\\\\\\":null,\\\\\\\"defaultLinkTarget\\\\\\\":null,\\\\\\\"hierarchies\\\\\\\":[],\\\\\\\"templateCategory\\\\\\\":null,\\\\\\\"templateDescription\\\\\\\":null,\\\\\\\"templatePreviewImage\\\\\\\":null,\\\\\\\"themeAccent\\\\\\\":null,\\\\\\\"themeBackgroundColor\\\\\\\":null,\\\\\\\"themeBackgroundResource\\\\\\\":null,\\\\\\\"themeTextColor\\\\\\\":null,\\\\\\\"customCss\\\\\\\":null}\\\",\\\"source\\\":\\\"\\\\\\\"user\\\\\\\"\\\"}\"]"

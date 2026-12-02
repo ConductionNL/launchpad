@@ -143,6 +143,7 @@
 						"figuresBelow": true,
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
+						"inlineInset": 16,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,

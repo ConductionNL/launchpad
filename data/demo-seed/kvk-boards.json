@@ -281,6 +281,8 @@
 					"customTitle": "Vandaag eerst",
 					"content": {
 						"layout": "list",
+						"plainRows": true,
+						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
 						"whenField": "deadline",
 						"limit": 4,
@@ -1313,39 +1315,10 @@
 							{
 								"key": "title",
 								"label": "Zaak",
-								"secondary": "{identifier}"
-							},
-							{
-								"key": "deadline",
-								"label": "Termijn",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 7,
-											"variant": "warning"
-										}
-									]
-								}
+								"secondary": "{identifier} · termijn {deadline|longdate}"
 							}
 						],
+						"rowTitle": "plain",
 						"headerLink": {
 							"label": "Werkvoorraad",
 							"href": "/index.php/apps/dossiq/",
@@ -1408,39 +1381,19 @@
 							{
 								"key": "title",
 								"label": "Vraag",
-								"secondary": "{reference}"
-							},
-							{
-								"key": "slaDeadline",
-								"label": "Terugbellen voor",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 7,
-											"variant": "warning"
-										}
-									]
+								"secondary": "{channel} · {occurredAt|soon} · {handoverNote}",
+								"secondaryLabels": {
+									"channel": {
+										"phone": "telefoon",
+										"email": "mail",
+										"chat": "chat",
+										"counter": "balie",
+										"letter": "brief"
+									}
 								}
 							}
 						],
+						"rowTitle": "plain",
 						"headerLink": {
 							"label": "Pipelinq",
 							"href": "/index.php/apps/pipelinq/",

@@ -6,7 +6,11 @@
 <template>
 	<div
 		class="attention-widget"
-		:class="{ 'attention-widget--columns': isColumns, 'attention-widget--list': isList }"
+		:class="{
+			'attention-widget--columns': isColumns,
+			'attention-widget--list': isList,
+			'attention-widget--plain-rows': isList && content?.plainRows === true,
+		}"
 		:style="isColumns ? { '--attention-columns': columns } : undefined"
 		data-testid="attention-widget">
 		<div v-if="heading" class="attention-widget__head">
@@ -560,6 +564,28 @@ export default {
 	flex: none;
 	align-self: center;
 	fill: var(--launchpad-attention-chevron-color, var(--color-primary-element));
+}
+
+/*
+ * `content.plainRows: true` (REQ-ATT-PLAIN-001): a list row reads as text,
+ * not as a prose link. Off by default. A theme that colours and underlines
+ * every link with `!important` (thematiq's nldesign sheets) painted the
+ * titles and reasons link blue and underlined; the two `:not(#…)` raise
+ * these rules above that one, as for `.attention-widget__action` below.
+ */
+.attention-widget--plain-rows .attention-widget__row.attention-widget__row:not(#attention-a):not(#attention-b),
+.attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__title {
+	color: var(--launchpad-attention-title-color, var(--color-main-text)) !important;
+	text-decoration: none !important;
+}
+
+.attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__reason {
+	color: var(--launchpad-attention-reason-color, var(--color-text-maxcontrast)) !important;
+	text-decoration: none !important;
+}
+
+.attention-widget--plain-rows .attention-widget__title {
+	font-weight: var(--launchpad-attention-title-weight, 500);
 }
 
 @media (max-width: 960px) {

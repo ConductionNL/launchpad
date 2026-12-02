@@ -950,4 +950,10 @@ export default {
 		opacity: 1;
 	}
 }
+
+@media (prefers-reduced-motion: reduce) {
+	.launchpad-widget__cog--reader {
+		transition: none;
+	}
+}
 </style>

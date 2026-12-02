@@ -888,12 +888,14 @@
 							}
 						],
 						"inlineInset": 16,
+						"blockOffset": -3.5,
 						"showControls": false,
 						"figureLinesOneLine": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-header-figure-min-width": "156px"
+							"--cn-header-figure-min-width": "156px",
+							"--lp-title-summary-line-height": "1.2"
 						}
 					}
 				},

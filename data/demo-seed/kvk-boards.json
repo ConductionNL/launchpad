@@ -974,6 +974,10 @@
 								"label": "Onderneming"
 							},
 							{
+								"key": "initiatorSourceId",
+								"label": "KVK-nummer"
+							},
+							{
 								"key": "deadline",
 								"label": "Termijn",
 								"widget": "date",

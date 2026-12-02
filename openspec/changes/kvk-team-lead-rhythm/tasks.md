@@ -2,4 +2,5 @@
 - [x] TitleWidget `content.inlineInset` through `--lp-title-inline-padding`
 - [x] vitest: firstSentence cases, lede option on and off, inset on, off and out of range
 - [x] kvk seed `teamleider`: row heights and positions, title inset 16, news first sentence
+- [x] kvk seed `teamleider`: "Termijnen in gevaar" gets the board's KVK-nummer column (`initiatorSourceId`, the case initiator's source number)
 - [ ] checked live by compdiff kvk-LpTeamLead (titleX 112, Termijnen six rows, news cards paired)

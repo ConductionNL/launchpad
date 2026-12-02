@@ -17,3 +17,5 @@ announcements carry a longer body that board kvk/LpStart shows in full.
   board 1403), title `inlineInset: 16` (x 112), news `ledeFirstSentence: true`.
 
 Zuiddrecht, La Frankendesk and the other kvk dashboards are unchanged: both options default to today's behaviour.
+- Follow-up: "Termijnen in gevaar" shows the board's "KVK-nummer" column after "Onderneming", from the case's
+  `initiatorSourceId` (Dossiq: the initiator's number in its source, the KvK-nummer for a company).

@@ -424,6 +424,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -447,6 +448,9 @@ class DemoSeedServiceTest extends TestCase {
 
 		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
 		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);
+
+		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
+		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);
 	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**

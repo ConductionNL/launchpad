@@ -121,6 +121,7 @@
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "kvk-registratie",
+			"conversationEnabled": false,
 			"gridColumns": 48,
 			"permissionLevel": "add_only",
 			"defaultFor": [
@@ -578,7 +579,13 @@
 					"showTitle": 1,
 					"customTitle": "Werkinstructies",
 					"styleConfig": {
-						"surface": "ground"
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-badge-background": "var(--kvk-basis-color-highlight-bg-default, var(--color-warning))",
+							"--cn-links-widget-badge-padding": "0 8px",
+							"--cn-links-widget-badge-radius": "9px",
+							"--cn-links-widget-badge-line-height": "18px"
+						}
 					},
 					"content": {
 						"sections": [
@@ -699,6 +706,8 @@
 						"greeting": true,
 						"showDate": true,
 						"showWeek": false,
+						"dateLineContext": "team registratie Utrecht",
+						"dateLineWeek": true,
 						"summary": {
 							"text": "Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.",
 							"counts": [
@@ -762,7 +771,8 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
+								"valueColor": "var(--color-primary-element)",
+								"note": "in het hele team"
 							},
 							{
 								"caption": "werkdagen doorlooptijd",
@@ -779,7 +789,9 @@
 								"valueField": "summary.avgDays",
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
+								"valueColor": "var(--color-primary-element)",
+								"note": "norm 5 werkdagen",
+								"noteVariant": "success"
 							},
 							{
 								"caption": "termijnen deze week",
@@ -800,28 +812,28 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
+								"valueColor": "var(--color-warning-text)",
+								"note": "inclusief over tijd",
+								"noteVariant": "error"
 							},
 							{
-								"caption": "over tijd",
+								"caption": "wacht op ondernemer",
+								"note": "klok staat stil",
 								"format": {
 									"style": "decimal",
 									"decimals": 0
 								},
 								"source": {
 									"register": "dossiq",
-									"schema": "case",
+									"schema": "deadlineInstance",
 									"metric": "count",
 									"filter": {
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false,
-										"deadline[lt]": "@today"
+										"status": "paused"
 									}
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-error-text)"
+								"valueColor": "var(--color-text-maxcontrast)"
 							}
 						]
 					}
@@ -1126,6 +1138,9 @@
 					"customTitle": "Nieuws van KVK",
 					"content": {
 						"category": "",
+						"excludeCategories": [
+							"IT"
+						],
 						"limit": 2,
 						"showActions": false,
 						"display": "cards",
@@ -1430,6 +1445,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
+						"agendaLayout": "start",
 						"internalCalendars": [
 							"personal"
 						],

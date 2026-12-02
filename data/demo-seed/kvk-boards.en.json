@@ -51,6 +51,8 @@
 		"open zaken": "open cases",
 		"werkdagen doorlooptijd": "working days lead time",
 		"Herverdelen in Dossiq": "Reassign in Dossiq",
+		"Je hebt geen toegang tot deze cijfers.": "You have no access to these figures.",
+		"werkdagen": "working days",
 		"Balk: open zaken per behandelaar, de drukste eerst.": "Bar: open cases per handler, busiest first.",
 		"Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.": "Working days from receipt to closure, closed in the past month. The clock stops while the entrepreneur is to act. Norm: 5 working days.",
 		"Onderneming": "Company",
@@ -95,6 +97,12 @@
 		"{n} open zaak": "{n} open case",
 		"{n} open zaken": "{n} open cases",
 		"{n} zaak is": "{n} case is",
-		"{n} zaken zijn": "{n} cases are"
+		"{n} zaken zijn": "{n} cases are",
+		"team registratie Utrecht": "registration team Utrecht",
+		"in het hele team": "across the team",
+		"norm 5 werkdagen": "standard 5 working days",
+		"inclusief over tijd": "including overdue",
+		"wacht op ondernemer": "waiting on the entrepreneur",
+		"klok staat stil": "clock stopped"
 	}
 }

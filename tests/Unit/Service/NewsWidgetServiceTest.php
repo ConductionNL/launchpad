@@ -354,6 +354,53 @@ class NewsWidgetServiceTest extends TestCase {
 		$this->assertFalse($this->service->checkAllowList(url: 'https://news.example.org/feed'));
 	}//end testCheckAllowListSubdomainNotImplied()
 
+	/**
+	 * Stub the app config per key, for the allowed websites mode tests.
+	 *
+	 * @param array<string, string> $values The stored values by key.
+	 *
+	 * @return void
+	 */
+	private function stubConfig(array $values): void {
+		$this->appConfig
+			->method('getValueString')
+			->willReturnCallback(static fn (string $app, string $key, string $default=''): string => $values[$key] ?? $default);
+	}//end stubConfig()
+
+	public function testCheckAllowListAllowAllIgnoresTheFeedList(): void {
+		// REQ-ASET-021: under Allow all every feed passes the list check, a stale feed list included.
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'all',
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['www.zuiddrecht.nl']),
+		]);
+
+		$this->assertTrue($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+	}//end testCheckAllowListAllowAllIgnoresTheFeedList()
+
+	public function testCheckAllowListAllowNoneRefusesListedHosts(): void {
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'none',
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['news.example.org']),
+		]);
+
+		$this->assertFalse($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+	}//end testCheckAllowListAllowNoneRefusesListedHosts()
+
+	public function testCheckAllowListOnlyThisListTakesFetchSites(): void {
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'list',
+			'allowed_sites'                  => json_encode(value: [
+				['host' => 'news.example.org', 'embed' => false, 'fetch' => true],
+				['host' => 'embed.example.org', 'embed' => true, 'fetch' => false],
+			]),
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['other.example.org']),
+		]);
+
+		$this->assertTrue($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+		$this->assertTrue($this->service->checkAllowList(url: 'https://other.example.org/feed'));
+		$this->assertFalse($this->service->checkAllowList(url: 'https://embed.example.org/feed'));
+	}//end testCheckAllowListOnlyThisListTakesFetchSites()
+
 	public function testCheckMetadataFilterRejectsWhenSpecNotImplemented(): void {
 		// Built without the metadata store: a configured filter never matches.
 		$this->assertFalse(

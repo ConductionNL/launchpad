@@ -25,7 +25,12 @@
 		"chart": [
 			"props.categories[]",
 			"props.labels[]",
-			"props.series[].name"
+			"props.series[].name",
+			"footnote",
+			"barListTotal",
+			"headerLink.label",
+			"endpointSource.refusedLabel",
+			"endpointSource.series[].name"
 		],
 		"clock": [],
 		"colleague-activity": [],
@@ -143,7 +148,9 @@
 			"summary.counts[].one",
 			"summary.counts[].other",
 			"figures[].label",
-			"figures[].caption"
+			"figures[].caption",
+			"figures[].note",
+			"dateLineContext"
 		],
 		"video": [],
 		"weather": [],

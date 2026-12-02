@@ -54,7 +54,7 @@ export function hasTitlePlacement(placements) {
  * a switch that is not false is on.
  *
  * @param {object|null|undefined} content The stored content.
- * @return {{subline: string, greeting: boolean, showDate: boolean, showWeek: boolean, heading?: 'greeting'}}
+ * @return {{subline: string, greeting: boolean, showDate: boolean, showWeek: boolean, heading?: 'greeting', dateLineContext?: string, dateLineWeek?: true}}
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
  */
 export function titleContent(content) {
@@ -69,6 +69,9 @@ export function titleContent(content) {
 		// Figures beside the title are configuration; an edit keeps them.
 		...(Array.isArray(content?.figures) && content.figures.length > 0 ? { figures: content.figures } : {}),
 		...(content?.summary && typeof content.summary === 'object' ? { summary: content.summary } : {}),
+		// The date line's extra parts are configuration too; an edit keeps them.
+		...(typeof content?.dateLineContext === 'string' && content.dateLineContext.trim() !== '' ? { dateLineContext: content.dateLineContext } : {}),
+		...(content?.dateLineWeek === true ? { dateLineWeek: true } : {}),
 	}
 }
 
@@ -132,20 +135,32 @@ export function greetingLine(content, reader) {
 /**
  * The heading and the line above it when the greeting is the heading
  * (`heading: 'greeting'`): "Good morning, Sanne" with the date written out
- * above it when `showDate` is on.
+ * above it when `showDate` is on. With the date on, `dateLineContext` (a
+ * text, e.g. the team) and `dateLineWeek` (the ISO week) follow it on that
+ * line, joined by " · "; both are off by default.
  *
  * @param {object} content The title's content (see {@link titleContent}).
  * @param {{displayName?: string, now: Date, locale?: string}} reader Who reads it, when and in which locale.
  * @return {{heading: string, dateLine: string}}
  * @spec openspec/changes/title-widget-greeting-heading/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
 export function greetingHeading(content, reader) {
-	const { showDate } = titleContent(content)
+	const { showDate, dateLineContext, dateLineWeek } = titleContent(content)
+	const parts = []
+	if (showDate) {
+		parts.push(reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+		// The extra parts follow the date: who the page is for, then the week.
+		if (dateLineContext) {
+			parts.push(dateLineContext.trim())
+		}
+		if (dateLineWeek) {
+			parts.push(t('launchpad', 'week {number}', { number: isoWeek(reader.now) }))
+		}
+	}
 	return {
 		heading: greetingFor(reader.now, reader.displayName),
-		dateLine: showDate
-			? reader.now.toLocaleDateString(reader.locale || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-			: '',
+		dateLine: parts.join(' · '),
 	}
 }
 

@@ -69,6 +69,28 @@ export const SOURCE_DEFAULT = 'default'
 export const SOURCE_SHARED = 'shared'
 
 /**
+ * The dashboard id an address names. A uuid resolves through the caller's
+ * dashboards; a numeric id stays as it is. Anything else is null, so an
+ * unknown link keeps the resolved dashboard: the by-id API casts a string to
+ * an integer, and a uuid starting with digits would open a different one.
+ *
+ * @param {Array<{id: (string|number), uuid: string}>} dashboards The caller's dashboards.
+ * @param {string|number|null} ref The id or uuid from the address.
+ * @return {string|number|null} The id to open, or null.
+ * @spec openspec/specs/manifest-routing/spec.md#requirement-req-route-003-a-dashboard-has-an-address
+ */
+export function dashboardIdForAddress(dashboards, ref) {
+	if (ref === null || ref === undefined || ref === '') {
+		return null
+	}
+	const byUuid = (dashboards || []).find((d) => d.uuid === String(ref))
+	if (byUuid) {
+		return byUuid.id
+	}
+	return /^\d+$/.test(String(ref)) ? ref : null
+}
+
+/**
  * Publication-state values mirrored from the PHP entity
  * (Dashboard::STATUS_DRAFT / STATUS_PUBLISHED / STATUS_SCHEDULED).
  * REQ-DASH-031..037.
@@ -982,7 +1004,7 @@ export const useDashboardStore = defineStore('dashboard', {
 				this.loadedOnce = true
 			}
 
-			const requested = this.requestedDashboardId
+			const requested = dashboardIdForAddress(this.dashboards, this.requestedDashboardId)
 			this.requestedDashboardId = null
 			if (requested !== null && String(this.activeDashboardId) !== String(requested)) {
 				await this.switchDashboard(requested)
@@ -990,11 +1012,12 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
-		 * Open the dashboard an address names (`/dashboards/:id`). Before the
-		 * first load has finished the request is kept and applied when it
-		 * does, so the stored active dashboard does not replace it.
+		 * Open the dashboard an address names (`/dashboards/:id`, by id or
+		 * uuid). Before the first load has finished the request is kept and
+		 * applied when it does, so the stored active dashboard does not
+		 * replace it.
 		 *
-		 * @param {string|number} dashboardId Id of the dashboard to open.
+		 * @param {string|number} dashboardId Id or uuid of the dashboard to open.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/manifest-routing/spec.md#requirement-req-route-003-a-dashboard-has-an-address
 		 */
@@ -1003,7 +1026,11 @@ export const useDashboardStore = defineStore('dashboard', {
 				this.requestedDashboardId = dashboardId
 				return
 			}
-			await this.switchDashboard(dashboardId)
+			const id = dashboardIdForAddress(this.dashboards, dashboardId)
+			if (id === null || String(this.activeDashboardId) === String(id)) {
+				return
+			}
+			await this.switchDashboard(id)
 		},
 
 		/**

@@ -22,11 +22,22 @@ beforeEach(() => {
 describe('widget text paths (REQ-WTL-008)', () => {
 	it('every type declares the paths the server knows', async () => {
 		await import('../widgetRegistry.js')
-		const own = ['tabs', 'livetile', 'search', 'section-heading', 'iframe', 'attention', 'pie-chart', 'graph']
+		const own = ['title', 'tabs', 'livetile', 'search', 'section-heading', 'iframe', 'attention', 'pie-chart', 'graph']
 		const drift = Object.entries(textPaths.paths)
 			.filter(([type]) => own.includes(type))
 			.map(([type, paths]) => [type, getTranslatablePaths(type).filter((path) => path !== 'customTitle'), paths])
 			.filter(([, client, server]) => JSON.stringify([...client].sort()) !== JSON.stringify([...server].sort()))
 		expect(drift).toEqual([])
+	})
+
+	it('the chart declares the texts its LaunchPad host reads, on both sides', async () => {
+		const { CHART_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
+		expect(CHART_HOST_TEXT_PATHS).toEqual(['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name'])
+		const client = getTranslatablePaths('chart')
+		for (const path of CHART_HOST_TEXT_PATHS) {
+			expect(client).toContain(path)
+			expect(textPaths.paths.chart).toContain(path)
+		}
+		expect(textPaths.paths.chart).toEqual(expect.arrayContaining(['props.categories[]', 'props.labels[]', 'props.series[].name']))
 	})
 })

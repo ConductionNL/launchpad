@@ -10,6 +10,7 @@
 			'lp-title-widget--one-line': oneLine,
 			'lp-title-widget--greeting-heading': greetingAsHeading,
 			'lp-title-widget--figures-wrap': figuresWrap,
+			'lp-title-widget--figures-below': figuresBelow,
 		}"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
@@ -221,7 +222,20 @@ export default {
 		 * @spec openspec/changes/title-figures-wrap/specs/dashboard-title-widget/spec.md
 		 */
 		figuresWrap() {
-			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine
+			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine && !this.figuresBelow
+		},
+
+		/**
+		 * Whether the figures always form a row of their own under the text,
+		 * at its left, also when both would fit side by side
+		 * (`content.figuresBelow`, board kvk/LpTeamLead). The page's controls
+		 * stay at the top right.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-figures-below/specs/dashboard-title-widget/spec.md
+		 */
+		figuresBelow() {
+			return this.content?.figuresBelow === true && this.figures.length > 0 && !this.oneLine
 		},
 
 		oneLine() {
@@ -388,6 +402,35 @@ export default {
 
 .lp-title-widget.lp-title-widget--figures-wrap .lp-title-widget__figures {
 	align-self: auto;
+}
+
+/* content.figuresBelow: the text, then the figures on a row of their own
+   under it at its left; the page's controls in a column at the top right. */
+.lp-title-widget--figures-below {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto auto;
+	align-content: center;
+	align-items: start;
+	gap: var(--lp-title-figures-below-gap, 20px) 24px;
+}
+
+.lp-title-widget--figures-below .lp-title-widget__text {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.lp-title-widget.lp-title-widget--figures-below .lp-title-widget__figures {
+	grid-column: 1;
+	grid-row: 2;
+	justify-self: start;
+	align-self: auto;
+}
+
+.lp-title-widget--figures-below .lp-title-widget__actions {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: start;
 }
 
 .lp-title-widget__actions {

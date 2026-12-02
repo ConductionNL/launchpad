@@ -1,0 +1,4 @@
+- [x] `TitleWidget.figuresBelow` and the `--figures-below` class (grid: text, figures under it, controls top right)
+- [x] vitest: class only with `figuresBelow: true` and figures, not on one row; it replaces `--figures-wrap`
+- [x] kvk seed `teamleider`: title `figuresBelow: true`
+- [ ] checked live by compdiff kvk-LpTeamLead (greeting band: titleY 135, figure tiles paired)

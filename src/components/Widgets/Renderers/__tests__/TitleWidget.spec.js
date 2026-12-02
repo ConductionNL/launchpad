@@ -180,6 +180,18 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { figuresWrap: true } }).classes()).not.toContain('lp-title-widget--figures-wrap')
 	})
 
+	it('puts the figures under the text only when the content asks for it', () => {
+		const opts = (content) => ({
+			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		const below = mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], figuresBelow: true, figuresWrap: true }))
+		expect(below.classes()).toContain('lp-title-widget--figures-below')
+		expect(below.classes()).not.toContain('lp-title-widget--figures-wrap')
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure] })).classes()).not.toContain('lp-title-widget--figures-below')
+		expect(mountTitle({ content: { figuresBelow: true } }).classes()).not.toContain('lp-title-widget--figures-below')
+	})
+
 	it('draws no figures without them or on one row', () => {
 		expect(mountTitle().find('[data-testid="title-widget-figures"]').exists()).toBe(false)
 		const oneRow = mount(TitleWidget, {

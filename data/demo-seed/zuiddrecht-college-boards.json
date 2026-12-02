@@ -1165,6 +1165,57 @@
 						"figureLinesOneLine": true,
 						"figures": [
 							{
+								"caption": "leerlingen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "learner-profile",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "active"
+									}
+								},
+								"link": "/index.php/apps/learniq/learner-profiles",
+								"hideWhenUnavailable": true
+							},
+							{
+								"caption": "lopende inschrijvingen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "enrolment",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "active"
+									}
+								},
+								"link": "/index.php/apps/learniq/enrolments",
+								"hideWhenUnavailable": true
+							},
+							{
+								"caption": "op de wachtlijst",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "admission",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "waitlisted"
+									}
+								},
+								"link": "/index.php/apps/learniq/admissions/applications",
+								"hideWhenUnavailable": true
+							},
+							{
 								"caption": "verlofaanvragen te beslissen",
 								"format": {
 									"style": "decimal",
@@ -1278,6 +1329,24 @@
 							{
 								"title": "Administratie",
 								"links": [
+									{
+										"label": "Leerlingen",
+										"url": "/index.php/apps/learniq/learner-profiles",
+										"icon": "AccountGroup",
+										"description": "dossiers en gegevens"
+									},
+									{
+										"label": "Inschrijvingen",
+										"url": "/index.php/apps/learniq/enrolments",
+										"icon": "BookOpenVariant",
+										"description": "per klas en vak"
+									},
+									{
+										"label": "Aanmeldingen",
+										"url": "/index.php/apps/learniq/admissions/applications",
+										"icon": "AccountPlusOutline",
+										"description": "intake en wachtlijst"
+									},
 									{
 										"label": "Verlof",
 										"url": "/index.php/apps/learniq/attendance/leave",

@@ -28,6 +28,7 @@ use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserManager;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,7 @@ class AnnouncementControllerTest extends TestCase {
 	 *
 	 * @return AnnouncementController
 	 */
-	private function controller(array $params = [], array $refused = [], ?AnnouncementCommentService $reactions = null): AnnouncementController {
+	private function controller(array $params = [], array $refused = [], ?AnnouncementCommentService $reactions = null, ?IUserManager $users = null): AnnouncementController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
@@ -86,7 +87,7 @@ class AnnouncementControllerTest extends TestCase {
 		});
 		$guard->method('sessionUser')->willReturn($user);
 
-		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions);
+		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions, null, $users);
 	}//end controller()
 
 	/**
@@ -135,6 +136,26 @@ class AnnouncementControllerTest extends TestCase {
 		$this->assertFalse($data['canAuthor']);
 		$this->assertSame(['announcement.read'], $this->checked);
 	}//end testIndexListsWhatTheUserSees()
+
+	/**
+	 * The reader gets the author's display name for a meta line; null when the account is gone or unset.
+	 *
+	 * @return void
+	 */
+	public function testTheReaderGetsTheAuthorsName(): void {
+		$known = $this->announcement();
+		$known->setAuthorId('iris.brouwer');
+		$gone = $this->announcement(title: 'Oud bericht');
+		$gone->setAuthorId('weg');
+		$unset = $this->announcement(title: 'Zonder auteur');
+		$this->service->method('visibleTo')->willReturn([$known, $gone, $unset]);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'iris.brouwer' ? 'Iris Brouwer' : null));
+
+		$data = $this->controller(users: $users)->index()->getData();
+
+		$this->assertSame(['Iris Brouwer', null, null], array_column($data['announcements'], 'authorName'));
+	}//end testTheReaderGetsTheAuthorsName()
 
 	/**
 	 * An announcement the user may not see is 404.

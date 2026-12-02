@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Service;
 use OCA\LaunchPad\Support\WidgetTexts;
 use OCA\LaunchPad\Support\AnnouncementTexts;
 use DateTime;
+use DateTimeZone;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
@@ -321,21 +322,50 @@ class DemoSeedContent {
 
 	/**
 	 * When a seeded announcement was published: now, or `publishedDaysAgo` whole days back, so a compact news list
-	 * reads "vandaag", "vrijdag", ... as the boards draw it (REQ-ANN-010).
+	 * reads "vandaag", "vrijdag", ... as the boards draw it (REQ-ANN-010). A past day may carry `publishedAtTime`
+	 * ("17:20", in `timezone`, else the server's zone), so a label with the time ("gisteren 17:20") reads as the
+	 * board; today keeps now, because a later time today would not be published yet.
 	 *
 	 * @param array<string, mixed> $entry The seed announcement.
 	 *
 	 * @return DateTime The publication moment.
+	 *
+	 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function publishedAt(array $entry): DateTime {
 		$moment = new DateTime();
 		$days   = max(0, (int)($entry['publishedDaysAgo'] ?? 0));
-		if ($days > 0) {
-			$moment->modify(modifier: '-'.$days.' days');
+		if ($days === 0) {
+			return $moment;
 		}
 
+		$time = (string)($entry['publishedAtTime'] ?? '');
+		if (preg_match(pattern: '/^([01]\d|2[0-3]):([0-5]\d)$/', subject: $time, matches: $parts) === 1) {
+			$zone   = $this->zone(name: (string)($entry['timezone'] ?? ''));
+			$moment = new DateTime(datetime: 'now', timezone: $zone);
+			$moment->setTime(hour: (int)$parts[1], minute: (int)$parts[2]);
+		}
+
+		$moment->modify(modifier: '-'.$days.' days');
+		// The table stores the wall time without its zone, so hand it over in the server's zone.
+		$moment->setTimezone(timezone: new DateTimeZone(timezone: date_default_timezone_get()));
 		return $moment;
 	}//end publishedAt()
+
+	/**
+	 * The named time zone, or the server's own for an empty or unknown name.
+	 *
+	 * @param string $name An IANA zone name such as Europe/Amsterdam.
+	 *
+	 * @return DateTimeZone The zone.
+	 */
+	private function zone(string $name): DateTimeZone {
+		if ($name !== '' && in_array(needle: $name, haystack: DateTimeZone::listIdentifiers(), strict: true) === true) {
+			return new DateTimeZone(timezone: $name);
+		}
+
+		return new DateTimeZone(timezone: date_default_timezone_get());
+	}//end zone()
 
 	/**
 	 * Until when a seeded announcement shows: `showForDays` whole days from now, by default

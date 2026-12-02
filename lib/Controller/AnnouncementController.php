@@ -43,6 +43,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserManager;
 
 /**
  * List, read, write, publish and follow announcements.
@@ -82,6 +83,7 @@ class AnnouncementController extends Controller {
 	 * @param AnnouncementFollowServiceInterface $follows The followed categories.
 	 * @param AnnouncementCommentServiceInterface|null $reactions Likes and comments through Nextcloud's comments service.
 	 * @param IFactory|null       $l10nFactory   The reader's language (REQ-ATL-004).
+	 * @param IUserManager|null   $users         The author's display name for the reader.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -90,6 +92,7 @@ class AnnouncementController extends Controller {
 		private readonly AnnouncementFollowServiceInterface $follows,
 		private readonly ?AnnouncementCommentServiceInterface $reactions = null,
 		private readonly ?IFactory $l10nFactory = null,
+		private readonly ?IUserManager $users = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -157,16 +160,26 @@ class AnnouncementController extends Controller {
 
 	/**
 	 * An announcement as its reader gets it: title and text in the reader's
-	 * Nextcloud language, else the primary (REQ-ATL-004).
+	 * Nextcloud language, else the primary (REQ-ATL-004), with the author's
+	 * display name (`authorName`, null when the account is gone) for a meta line.
 	 *
 	 * @param Announcement $announcement The announcement.
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
+	 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function forReader(Announcement $announcement): array {
-		return AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
+		$payload  = AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
+		$authorId = (string)$announcement->getAuthorId();
+
+		$payload['authorName'] = null;
+		if ($authorId !== '') {
+			$payload['authorName'] = $this->users?->getDisplayName(uid: $authorId);
+		}
+
+		return $payload;
 	}//end forReader()
 
 	/**

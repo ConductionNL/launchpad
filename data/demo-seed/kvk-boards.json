@@ -62,6 +62,12 @@
 			"groups": [
 				"kvk-kcc"
 			]
+		},
+		{
+			"id": "iris.brouwer",
+			"displayName": "Iris Brouwer",
+			"email": "iris.brouwer@kvk.example",
+			"groups": []
 		}
 	],
 	"announcements": [
@@ -73,7 +79,7 @@
 			"category": "Handelsregister",
 			"level": "info",
 			"dismissible": 0,
-			"author": "ruud.hofstede",
+			"author": "iris.brouwer",
 			"targetGroups": [
 				"kvk-registratie",
 				"kvk-kcc"
@@ -93,7 +99,9 @@
 				"kvk-registratie",
 				"kvk-kcc"
 			],
-			"publishedDaysAgo": 1
+			"publishedDaysAgo": 1,
+			"publishedAtTime": "17:20",
+			"timezone": "Europe/Amsterdam"
 		},
 		{
 			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0e03",
@@ -532,7 +540,9 @@
 							"label": "Alle berichten",
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
-						}
+						},
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true
 					},
 					"styleConfig": {
 						"surface": "ground"
@@ -1178,7 +1188,9 @@
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						},
-						"ledeFirstSentence": true
+						"ledeFirstSentence": true,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true
 					},
 					"styleConfig": {
 						"surface": "ground",
@@ -1473,7 +1485,8 @@
 						},
 						"titleIcon": "M20 5L20 19L4 19L4 5H20M20 3H4C2.89 3 2 3.89 2 5V19C2 20.11 2.89 21 4 21H20C21.11 21 22 20.11 22 19V5C22 3.89 21.11 3 20 3M18 15H6V17H18V15M10 7H6V13H10V7M12 9H18V7H12V9M18 11H12V13H18V11Z",
 						"sizeToContent": true,
-						"showActions": false
+						"showActions": false,
+						"yesterdayWithTime": true
 					}
 				},
 				{

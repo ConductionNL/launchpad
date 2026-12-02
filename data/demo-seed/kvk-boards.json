@@ -442,7 +442,7 @@
 					"widgetId": "links",
 					"gridX": 0,
 					"gridY": 11,
-					"gridWidth": 24,
+					"gridWidth": 48,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"customTitle": "Snel naar",
@@ -470,36 +470,7 @@
 										"label": "Werkinstructies",
 										"url": "/index.php/apps/files/",
 										"icon": "M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6M6,4H13V9H18V20H6V4M8,12V14H16V12H8M8,16V18H13V16H8Z"
-									}
-								]
-							}
-						],
-						"columns": 4,
-						"linkLayout": "tile",
-						"iconSize": "small",
-						"openInNewTab": false,
-						"showSectionTitles": false
-					},
-					"styleConfig": {
-						"surface": "ground",
-						"cssVars": {
-							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
-						}
-					}
-				},
-				{
-					"widgetId": "links",
-					"gridX": 24,
-					"gridY": 11,
-					"gridWidth": 24,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"customTitle": "Snel naar",
-					"content": {
-						"sections": [
-							{
-								"title": "Snel naar",
-								"links": [
+									},
 									{
 										"label": "Handelsregister zoeken",
 										"url": "/index.php/apps/dossiq/",
@@ -523,7 +494,7 @@
 								]
 							}
 						],
-						"columns": 4,
+						"columns": 8,
 						"linkLayout": "tile",
 						"iconSize": "small",
 						"openInNewTab": false,
@@ -1414,7 +1385,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
-						"agendaLayout": "start",
+						"agendaLayout": "marked",
 						"internalCalendars": [
 							"personal"
 						],

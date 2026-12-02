@@ -1040,10 +1040,11 @@
 											"other": "{count} dagen te laat"
 										},
 										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
+											"one": "{longdate}",
+											"other": "{longdate}"
 										}
 									},
+									"marker": "dot",
 									"variantWhen": [
 										{
 											"op": "lt",

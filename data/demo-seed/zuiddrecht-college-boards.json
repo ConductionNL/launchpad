@@ -337,7 +337,8 @@
 						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
-							"personal"
+							"personal",
+							"Lesrooster"
 						],
 						"externalIcsUrls": [],
 						"showActions": false,
@@ -718,7 +719,8 @@
 						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
-							"personal"
+							"personal",
+							"Lesrooster"
 						],
 						"externalIcsUrls": [],
 						"showActions": false,
@@ -1023,7 +1025,8 @@
 						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
-							"personal"
+							"personal",
+							"Lesrooster"
 						],
 						"externalIcsUrls": [],
 						"showActions": false,
@@ -1312,7 +1315,8 @@
 						"agendaLayout": "start",
 						"colorByCalendar": false,
 						"internalCalendars": [
-							"personal"
+							"personal",
+							"Lesrooster"
 						],
 						"externalIcsUrls": [],
 						"showActions": false,

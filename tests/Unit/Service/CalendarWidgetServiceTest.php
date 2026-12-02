@@ -499,6 +499,57 @@ class CalendarWidgetServiceTest extends TestCase {
 	}//end testInternalCalendarsMatchByUriAndName()
 
 	/**
+	 * A subscribed calendar of the signed-in user, which IManager::search()
+	 * does not reach, is searched too and matches by its name; a calendar the
+	 * manager already searched is not searched twice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calendar-widget-reads-subscriptions/specs/calendar-widget/spec.md
+	 */
+	public function testASubscribedCalendarIsSearchedToo(): void {
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-02T08:30:00+01:00'), []],
+		];
+		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal->method('getKey')->willReturn('8');
+		$personal->method('getUri')->willReturn('personal');
+		$personal->method('getDisplayName')->willReturn('Personal');
+		$personal->expects($this->never())->method('search');
+		$timetable = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$timetable->method('getKey')->willReturn('4');
+		$timetable->method('getUri')->willReturn('Lesrooster');
+		$timetable->method('getDisplayName')->willReturn('Lesrooster');
+		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands')]]]);
+
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$personal]);
+		$calendars->method('search')->willReturn([['calendar-key' => '8', 'objects' => [$event('Mentoruur voorbereiden')]]]);
+		$calendars->method('getCalendarsForPrincipal')->with('principals/users/vo-leerling-121')->willReturn([$personal, $timetable]);
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('vo-leerling-121');
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $this->logger,
+			calendarMgr: $calendars,
+			subscriptions: new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session)
+		);
+		$titles = static fn (array $principals): array => array_column(
+			array: $service->fetchInternalEvents(principals: $principals, from: '2026-12-02', to: '2026-12-03')['events'],
+			column_key: 'title'
+		);
+
+		$this->assertSame(expected: ['Mentoruur voorbereiden', 'Nederlands'], actual: $titles(['personal', 'Lesrooster']));
+		$this->assertSame(expected: ['Mentoruur voorbereiden'], actual: $titles(['personal']));
+	}//end testASubscribedCalendarIsSearchedToo()
+
+	/**
 	 * A cache miss re-validates the URL before any request; a refused URL is never fetched.
 	 *
 	 * @return void

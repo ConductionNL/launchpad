@@ -500,7 +500,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
 	 */
 	public function testSeedsAreTheFilesOfTheDataFolder(): void {
-		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'zuiddrecht-boards'], actual: DemoSeedFolder::seedIds());
+		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'zuiddrecht-boards', 'zuiddrecht-college-boards'], actual: DemoSeedFolder::seedIds());
 	}//end testSeedsAreTheFilesOfTheDataFolder()
 
 	/**

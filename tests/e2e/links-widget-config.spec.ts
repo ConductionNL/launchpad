@@ -288,6 +288,8 @@ test('linkLayout defaults to card and stores the chosen mode', async ({ page }) 
 				'Card',
 				'Card with address',
 				'Text card with arrow',
+				// nextcloud-vue links-widget-tile: the form offers "Tile" (board kvk/LpStart "Snel naar").
+				'Tile',
 				'Inline',
 				'Icon only',
 			])

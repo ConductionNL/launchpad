@@ -1063,7 +1063,8 @@
 										{
 											"label": "Volgen"
 										}
-									]
+									],
+									"bordered": true
 								}
 							}
 						],
@@ -1073,12 +1074,19 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"headerCount": true
 					},
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-accent-color": "var(--kvk-basis-color-negative-border-default, var(--color-error))",
-							"--cn-widget-header-gap": "12px"
+							"--cn-widget-header-gap": "12px",
+							"--cn-widget-count-background": "transparent",
+							"--cn-widget-count-padding": "0",
+							"--cn-widget-count-radius": "0",
+							"--cn-widget-count-color": "var(--color-text-maxcontrast)",
+							"--cn-widget-count-font-size": "15px",
+							"--cn-widget-count-font-weight": "400"
 						}
 					}
 				},

@@ -921,7 +921,8 @@
 						"endpointSource": {
 							"url": "/apps/dossiq/api/doorlooptijd/metrics",
 							"params": {
-								"period": "1m"
+								"period": "1m",
+								"breakdownClosedWithin": "1m"
 							},
 							"refusedLabel": "Je hebt geen toegang tot deze cijfers.",
 							"responsePath": "caseTypeBreakdown",

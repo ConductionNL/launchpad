@@ -11,6 +11,7 @@
 			'lp-title-widget--greeting-heading': greetingAsHeading,
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
+			'lp-title-widget--no-controls': !showControls,
 		}"
 		:style="insetStyle"
 		data-testid="title-widget">
@@ -42,8 +43,13 @@
 			data-testid="title-widget-figures" />
 		<!-- REQ-TTL-007: the page's More, Download and period controls are
 		     teleported in here at the top right (headerActionsDock.js); kiosk,
-		     share and embed put nothing here. -->
-		<div :class="dockClass" class="lp-title-widget__actions" data-testid="title-widget-actions" />
+		     share and embed put nothing here. With `content.showControls`
+		     false the dock stays, hidden, so the controls neither show here
+		     nor fall back to another row. -->
+		<div
+			:class="[dockClass, { 'lp-title-widget__actions--hidden': !showControls }]"
+			class="lp-title-widget__actions"
+			data-testid="title-widget-actions" />
 	</div>
 </template>
 
@@ -253,6 +259,19 @@ export default {
 			return this.content?.figuresBelow === true && this.figures.length > 0 && !this.oneLine
 		},
 
+		/**
+		 * Whether the page's controls (More, the status line, the period)
+		 * show at the title's top right. `content.showControls: false` hides
+		 * them on this page (board kvk/LpStart draws none in its band); left
+		 * out, they show as before.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-controls-hidden/specs/dashboard-title-widget/spec.md
+		 */
+		showControls() {
+			return this.content?.showControls !== false
+		},
+
 		oneLine() {
 			return Number(this.placement?.gridHeight ?? 2) <= 1
 		},
@@ -454,8 +473,14 @@ export default {
 	align-items: center;
 }
 
-.lp-title-widget__actions:empty {
+.lp-title-widget__actions:empty,
+.lp-title-widget__actions.lp-title-widget__actions--hidden {
 	display: none;
+}
+
+/* content.showControls false with figures below: no controls column. */
+.lp-title-widget--figures-below.lp-title-widget--no-controls {
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .lp-title-widget__title {

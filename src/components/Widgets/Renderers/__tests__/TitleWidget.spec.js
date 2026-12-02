@@ -198,6 +198,18 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { inlineInset: 200 } }).attributes('style') ?? '').not.toContain('--lp-title-inline-padding')
 	})
 
+	it('hides the page controls only when the content says so', () => {
+		const shown = mountTitle()
+		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')
+		expect(shown.find('[data-testid="title-widget-actions"]').classes()).not.toContain('lp-title-widget__actions--hidden')
+		const hidden = mountTitle({ content: { showControls: false } })
+		expect(hidden.classes()).toContain('lp-title-widget--no-controls')
+		const dock = hidden.find('[data-testid="title-widget-actions"]')
+		// The dock stays, so the controls do not fall back to another row.
+		expect(dock.classes()).toContain('launchpad-title-widget-dock')
+		expect(dock.classes()).toContain('lp-title-widget__actions--hidden')
+	})
+
 	it('draws no figures without them or on one row', () => {
 		expect(mountTitle().find('[data-testid="title-widget-figures"]').exists()).toBe(false)
 		const oneRow = mount(TitleWidget, {

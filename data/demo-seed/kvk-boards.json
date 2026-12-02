@@ -139,6 +139,9 @@
 					"content": {
 						"heading": "greeting",
 						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"dateLineContext": "kantoor Utrecht",
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -652,7 +655,7 @@
 								"fieldName": "group",
 								"operator": "in",
 								"values": [
-									"kvk-registratie"
+									"kvk-medewerkers"
 								]
 							}
 						],
@@ -848,7 +851,8 @@
 								"valueColor": "var(--color-text-maxcontrast)"
 							}
 						],
-						"inlineInset": 16
+						"inlineInset": 16,
+						"showControls": false
 					}
 				},
 				{
@@ -1081,7 +1085,7 @@
 								"fieldName": "group",
 								"operator": "in",
 								"values": [
-									"kvk-registratie"
+									"kvk-medewerkers"
 								]
 							}
 						],

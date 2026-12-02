@@ -118,6 +118,7 @@
 			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d01",
 			"name": "Vandaag",
 			"description": "Startpagina van team registratie",
+			"themeBackgroundColor": "#efefef",
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "kvk-registratie",

@@ -1026,11 +1026,18 @@
 							"dir": "asc"
 						},
 						"limit": 6,
+						"extend": [
+							"caseType"
+						],
 						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
 								"label": "Zaak",
+								"firstOf": [
+									"caseType.title",
+									"title"
+								],
 								"secondary": "{identifier}"
 							},
 							{

@@ -58,6 +58,8 @@ const CHART_PROP_KEYS = [
 	'valueFormat',
 	'barMax',
 	'barNorm',
+	// An initials avatar before each bar-list row (nextcloud-vue barListAvatars).
+	'barListAvatars',
 ]
 
 /**

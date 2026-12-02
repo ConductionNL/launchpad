@@ -854,6 +854,7 @@
 					"customTitle": "Werkvoorraad per medewerker",
 					"content": {
 						"chartKind": "bar-list",
+						"barListAvatars": true,
 						"dataSource": {
 							"register": "dossiq",
 							"schema": "case",

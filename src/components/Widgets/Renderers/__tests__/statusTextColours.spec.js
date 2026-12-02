@@ -6,7 +6,7 @@
  * `--color-error` and `--color-warning` are pale backgrounds (#FFE7E7,
  * #FFEEC5), so text in them is unreadable on a white card.
  *
- * @spec openspec/changes/attention-when-readable/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 import fs from 'node:fs'
 import path from 'node:path'

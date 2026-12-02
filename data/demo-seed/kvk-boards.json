@@ -1116,6 +1116,7 @@
 								}
 							}
 						],
+						"rowTitle": "plain",
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",

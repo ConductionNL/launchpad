@@ -284,6 +284,7 @@
 					"content": {
 						"layout": "list",
 						"plainRows": true,
+						"rowAlign": "center",
 						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
 						"whenField": "deadline",
@@ -297,6 +298,7 @@
 								"id": "cases-due-this-week",
 								"title": "Termijn deze week",
 								"reason": "{value} zaken met een termijn deze week",
+								"recordReason": "{identifier} · termijn {deadline|longdate}",
 								"severity": "warning",
 								"source": {
 									"register": "dossiq",
@@ -319,6 +321,11 @@
 								}
 							}
 						]
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{
@@ -442,7 +449,7 @@
 					"widgetId": "links",
 					"gridX": 0,
 					"gridY": 11,
-					"gridWidth": 24,
+					"gridWidth": 48,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"customTitle": "Snel naar",
@@ -470,36 +477,7 @@
 										"label": "Werkinstructies",
 										"url": "/index.php/apps/files/",
 										"icon": "M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6M6,4H13V9H18V20H6V4M8,12V14H16V12H8M8,16V18H13V16H8Z"
-									}
-								]
-							}
-						],
-						"columns": 4,
-						"linkLayout": "tile",
-						"iconSize": "small",
-						"openInNewTab": false,
-						"showSectionTitles": false
-					},
-					"styleConfig": {
-						"surface": "ground",
-						"cssVars": {
-							"--cn-links-widget-tile-icon-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
-						}
-					}
-				},
-				{
-					"widgetId": "links",
-					"gridX": 24,
-					"gridY": 11,
-					"gridWidth": 24,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"customTitle": "Snel naar",
-					"content": {
-						"sections": [
-							{
-								"title": "Snel naar",
-								"links": [
+									},
 									{
 										"label": "Handelsregister zoeken",
 										"url": "/index.php/apps/dossiq/",
@@ -523,7 +501,7 @@
 								]
 							}
 						],
-						"columns": 4,
+						"columns": 8,
 						"linkLayout": "tile",
 						"iconSize": "small",
 						"openInNewTab": false,
@@ -836,10 +814,41 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-text-maxcontrast)"
+							},
+							{
+								"caption": "afspraken balie vandaag",
+								"note": "balie Utrecht",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"metric": "count",
+									"filter": {
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"status": [
+											"confirmed",
+											"pending-deposit",
+											"completed"
+										]
+									}
+								},
+								"link": "/index.php/apps/calendar/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--kvk-basis-color-action-1-color-default, var(--color-primary-element))"
 							}
 						],
 						"inlineInset": 16,
-						"showControls": false
+						"showControls": false,
+						"figureLinesOneLine": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "156px"
+						}
 					}
 				},
 				{
@@ -852,6 +861,7 @@
 					"customTitle": "Werkvoorraad per medewerker",
 					"content": {
 						"chartKind": "bar-list",
+						"barListAvatars": true,
 						"dataSource": {
 							"register": "dossiq",
 							"schema": "case",
@@ -1414,7 +1424,7 @@
 						"title": "Agenda",
 						"viewMode": "agenda",
 						"daysAhead": 1,
-						"agendaLayout": "start",
+						"agendaLayout": "marked",
 						"internalCalendars": [
 							"personal"
 						],

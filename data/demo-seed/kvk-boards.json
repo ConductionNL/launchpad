@@ -359,7 +359,9 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "11px"
+							"--cn-widget-header-gap": "11px",
+							"--cn-attention-list-offset-top": "-15px",
+							"--cn-attention-title-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
 						}
 					}
 				},

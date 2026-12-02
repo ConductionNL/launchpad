@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use DateTime;
+use DateTimeZone;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Service\CatalogueService;
@@ -76,4 +77,26 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 			self::assertGreaterThan(expected: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
 		}
 	}//end testEverySeededAnnouncementHasAnEndTime()
+
+	/**
+	 * `publishedAtTime` sets the wall time of a past day in `timezone`; today keeps now; a bad time is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAPastDayTakesItsPublishedTime(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000003', 'kind' => 'news', 'title' => 'C', 'body' => 'c', 'publishedDaysAgo' => 1, 'publishedAtTime' => '17:20', 'timezone' => 'Europe/Amsterdam'],
+				['uuid' => '00000000-0000-4000-8000-000000000004', 'kind' => 'news', 'title' => 'D', 'body' => 'd', 'publishedAtTime' => '23:59'],
+				['uuid' => '00000000-0000-4000-8000-000000000005', 'kind' => 'news', 'title' => 'E', 'body' => 'e', 'publishedDaysAgo' => 2, 'publishedAtTime' => '25:00'],
+			]
+		);
+
+		$zone      = new DateTimeZone(timezone: 'Europe/Amsterdam');
+		$yesterday = (new DateTime(datetime: 'yesterday 17:20', timezone: $zone))->getTimestamp();
+		self::assertSame(expected: $yesterday, actual: $inserted[0]->getPublishAt()->getTimestamp());
+		self::assertLessThanOrEqual(expected: 5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
+		$twoDays = (new DateTime())->modify(modifier: '-2 days')->getTimestamp();
+		self::assertLessThanOrEqual(expected: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
+	}//end testAPastDayTakesItsPublishedTime()
 }//end class

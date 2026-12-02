@@ -80,7 +80,7 @@
 						</button>
 						<span v-if="item.body" class="announcements-widget__card-lede">{{ cardLede(item) }}</span>
 						<span
-							v-if="!cardMedia && cardMeta(item)"
+							v-if="(!cardMedia || cardMetaAuthor) && cardMeta(item)"
 							class="announcements-widget__card-meta"
 							data-test="announcement-card-meta">{{ cardMeta(item) }}</span>
 					</span>
@@ -137,15 +137,18 @@ export function readConfirmationState(state) {
 
 /**
  * The day an announcement was published, as a compact row shows it: "today",
- * the weekday within the past week, otherwise the date (REQ-ANN-010).
+ * the weekday within the past week, otherwise the date (REQ-ANN-010). With
+ * `yesterdayWithTime` the day before today reads as the locale's own word for
+ * yesterday plus the time ("gisteren 17:20"), from Intl, so no catalogue entry.
  *
  * @param {string} iso The publication moment.
  * @param {Date} now The current moment.
  * @param {string} locale The reader's locale.
+ * @param {boolean} yesterdayWithTime Name yesterday with its time instead of the weekday.
  * @return {string} The label, or '' without a valid date.
- * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
+ * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
  */
-export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale()) {
+export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale(), yesterdayWithTime = false) {
 	const date = iso ? new Date(iso) : null
 	if (!date || Number.isNaN(date.getTime())) {
 		return ''
@@ -154,6 +157,10 @@ export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLo
 	const days = Math.round((startOf(now) - startOf(date)) / 86400000)
 	if (days <= 0) {
 		return t('launchpad', 'today')
+	}
+	if (days === 1 && yesterdayWithTime) {
+		const yesterday = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day')
+		return yesterday + ' ' + date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 	}
 	if (days < 7) {
 		return date.toLocaleDateString(locale, { weekday: 'long' })
@@ -255,6 +262,15 @@ export default {
 		 */
 		cardMedia() {
 			return this.content?.cardMedia !== false
+		},
+
+		/**
+		 * @return {boolean} `content.cardMetaAuthor`: the meta line names the author after the day, and shows under
+		 *   a card with a picture band too (default off: the meta only under a card without one).
+		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+		 */
+		cardMetaAuthor() {
+			return this.content?.cardMetaAuthor === true
 		},
 
 		/**
@@ -394,7 +410,16 @@ export default {
 		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcements-widget-only-shows-req-ann-010
 		 */
 		rowMeta(item) {
-			return [item.category, publishedDayLabel(item.publishAt)].filter(Boolean).join(' · ')
+			return [item.category, this.dayLabel(item)].filter(Boolean).join(' · ')
+		},
+
+		/**
+		 * @param {object} item The announcement.
+		 * @return {string} The publish day, with the time for yesterday under `content.yesterdayWithTime`.
+		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+		 */
+		dayLabel(item) {
+			return publishedDayLabel(item.publishAt, new Date(), getCanonicalLocale(), this.content?.yesterdayWithTime === true)
 		},
 
 		/**
@@ -408,11 +433,13 @@ export default {
 
 		/**
 		 * @param {object} item The announcement.
-		 * @return {string} The publish day under a card without a picture band.
-		 * @spec openspec/changes/announcement-cards-without-media/specs/announcements/spec.md
+		 * @return {string} The publish day under a card without a picture band, then the author's name under
+		 *   `content.cardMetaAuthor` ("vandaag · Iris Brouwer").
+		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		cardMeta(item) {
-			return publishedDayLabel(item.publishAt)
+			const author = this.cardMetaAuthor ? item.authorName : ''
+			return [this.dayLabel(item), author].filter(Boolean).join(' · ')
 		},
 
 		/**

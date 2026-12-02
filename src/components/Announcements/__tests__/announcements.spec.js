@@ -79,7 +79,7 @@ const stubs = {
 const mountWith = (component, props = {}) => mount(component, { props, global: { stubs } })
 
 const NEWS = [
-	{ uuid: 'a', kind: 'news', title: 'Nieuwe werkplekken op de 3e verdieping', category: 'Facilitair', allowComments: true, publishAt: '2026-11-14T08:00:00Z' },
+	{ uuid: 'a', kind: 'news', title: 'Nieuwe werkplekken op de 3e verdieping', category: 'Facilitair', allowComments: true, publishAt: '2026-11-14T08:00:00Z', authorName: 'Iris Brouwer' },
 	{ uuid: 'b', kind: 'news', title: 'Inloopspreekuur privacy', category: 'Privacy', allowComments: false, publishAt: '2026-11-13T08:00:00Z' },
 	{ uuid: 'n', kind: 'notice', title: 'Onderhoud zaaksysteem', level: 'warning', dismissible: false, expiresAt: '2099-01-01T00:00:00Z' },
 ]
@@ -244,6 +244,14 @@ describe('AnnouncementsWidget compact display (REQ-ANN-010)', () => {
 		expect(publishedDayLabel(new Date(2026, 10, 2, 7, 0).toISOString(), now, 'nl-NL')).toBe('2 november')
 		expect(publishedDayLabel('', now, 'nl-NL')).toBe('')
 	})
+
+	it('names yesterday with its time only under yesterdayWithTime', () => {
+		const now = new Date(2026, 10, 30, 10, 0)
+		const yesterday = new Date(2026, 10, 29, 17, 20).toISOString()
+		expect(publishedDayLabel(yesterday, now, 'nl-NL', true)).toBe('gisteren 17:20')
+		expect(publishedDayLabel(yesterday, now, 'nl-NL')).toBe('zondag')
+		expect(publishedDayLabel(new Date(2026, 10, 27, 7, 0).toISOString(), now, 'nl-NL', true)).toBe('vrijdag')
+	})
 })
 
 describe('AnnouncementsWidget cards display', () => {
@@ -284,6 +292,24 @@ describe('AnnouncementsWidget cards display', () => {
 		expect(card.find('.announcements-widget__card-media').exists()).toBe(false)
 		expect(card.find('.announcements-widget__card-body .announcements-widget__card-chip--inline').text()).toBe('Facilitair')
 		expect(card.find('[data-test="announcement-card-meta"]').exists()).toBe(true)
+	})
+
+	it('content.cardMetaAuthor adds the author after the day; default shows the day only', async () => {
+		const plain = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMedia: false } })
+		await flushPromises()
+		const dayOnly = plain.findAll('[data-test="announcement-card-meta"]')[0].text()
+		expect(dayOnly).not.toContain('Iris Brouwer')
+
+		const byline = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMedia: false, cardMetaAuthor: true } })
+		await flushPromises()
+		const metas = byline.findAll('[data-test="announcement-card-meta"]').map((meta) => meta.text())
+		expect(metas[0]).toBe(dayOnly + ' · Iris Brouwer')
+		expect(metas[1]).not.toContain('·')
+
+		const banded = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMetaAuthor: true } })
+		await flushPromises()
+		expect(banded.find('.announcements-widget__card-media').exists()).toBe(true)
+		expect(banded.findAll('[data-test="announcement-card-meta"]')[0].text()).toBe(dayOnly + ' · Iris Brouwer')
 	})
 
 	it('content.excludeCategories hides those categories before the limit; default shows all', async () => {

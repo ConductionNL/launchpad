@@ -1,3 +1,3 @@
 - [x] kvk-boards.json KCC Agenda `agendaLayout: "marked"`
-- [ ] lock bump to the nextcloud-vue release with #2660
+- [x] lock bump to the nextcloud-vue release with #2660 (2.286.0 carries agendaLayout `marked`; locked in #3021)
 - [ ] compdiff kvk/Dashboard: no Agenda firstRowInsetLeft flag

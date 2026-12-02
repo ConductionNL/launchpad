@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * ZuidwaardBoardsTest
+ *
+ * The start pages of the zuidwaard example set (the business setup): one page
+ * per role, each the start of its people, reading the apps the set fills.
+ *
+ * @category  Test
+ * @package   OCA\LaunchPad\Tests\Unit\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/demo-data-showcases/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use OCA\LaunchPad\Service\DemoSeedAccounts;
+use OCA\LaunchPad\Service\DemoSeedFolder;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Reads data/demo-seed/zuidwaard-boards.json.
+ */
+class ZuidwaardBoardsTest extends TestCase {
+
+	/**
+	 * The seed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function seed(): array {
+		$raw = (string) file_get_contents(filename: DemoSeedFolder::directory().'zuidwaard-boards.json');
+
+		return json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR);
+	}//end seed()
+
+	/**
+	 * The seed runs on the set's accounts, in Dutch, with English beside it.
+	 *
+	 * @return void
+	 */
+	public function testTheSeedRunsOnTheSetsAccounts(): void {
+		$seed = self::seed();
+
+		$this->assertSame(expected: DemoSeedAccounts::ACCOUNTS_EXISTING, actual: $seed['accounts']);
+		$this->assertSame(expected: 'nl', actual: $seed['language']);
+		$this->assertFileExists(filename: DemoSeedFolder::directory().'zuidwaard-boards.en.json');
+		foreach ($seed['users'] as $user) {
+			$this->assertStringEndsWith(suffix: '@zuidwaard.example', string: $user['email'], message: $user['id']);
+		}
+	}//end testTheSeedRunsOnTheSetsAccounts()
+
+	/**
+	 * Every member of staff starts on exactly one page: owner, sales, planner, technician or finance.
+	 *
+	 * @return void
+	 */
+	public function testEveryoneStartsOnTheirRolePage(): void {
+		$seed  = self::seed();
+		$start = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['defaultFor'] ?? [] as $userId) {
+				$start[$userId][] = $dashboard['key'];
+			}
+		}
+
+		$this->assertSame(
+			expected: ['eigenaar', 'verkoop', 'planning', 'monteur', 'financien'],
+			actual: array_column(array: $seed['dashboards'], column_key: 'key')
+		);
+		foreach ($seed['users'] as $user) {
+			$this->assertCount(expectedCount: 1, haystack: ($start[$user['id']] ?? []), message: $user['id']);
+		}
+
+		$this->assertSame(expected: ['monteur'], actual: $start['niek.vandoorn']);
+		$this->assertSame(expected: ['verkoop'], actual: $start['lotte.bakkum']);
+	}//end testEveryoneStartsOnTheirRolePage()
+
+	/**
+	 * The lists and counts read the registers the zuidwaard set fills.
+	 *
+	 * @return void
+	 */
+	public function testTheWidgetsReadTheSetsApps(): void {
+		$read = [];
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				$content = $widget['content'] ?? [];
+				if (isset($content['register']) === true) {
+					$read[] = $content['register'];
+				}
+
+				if (isset($content['dataSource']['register']) === true) {
+					$read[] = $content['dataSource']['register'];
+				}
+
+				foreach ($content['summary']['counts'] ?? [] as $count) {
+					$read[] = $count['register'];
+				}
+			}
+		}
+
+		$read = array_values(array_unique($read));
+		sort($read);
+		$this->assertSame(expected: ['pipelinq', 'planninq', 'shillinq'], actual: $read);
+	}//end testTheWidgetsReadTheSetsApps()
+}//end class

@@ -674,7 +674,8 @@
 							"lead": "Ruud Hofstede is teamleider · "
 						},
 						"presenceSummaryPlacement": "header",
-						"presenceSummaryText": "{total} collega's, {present} aanwezig"
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"singleRow": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -684,6 +685,9 @@
 							"--cn-widget-title-size": "16px",
 							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0",
+							"--cn-widget-single-row-padding": "18px 22px",
+							"--cn-widget-single-row-gap": "16px",
+							"--cn-widget-single-row-body-offset": "2px",
 							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
 							"--cn-people-avatars-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
 							"--cn-people-avatars-me-bg": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",

@@ -1,0 +1,5 @@
+- [x] WidgetWrapper `singleRow` + note in title-meta
+- [x] kvk seed team strip singleRow + cssVars
+- [x] vitest WidgetWrapper.headNote, DemoSeedServiceTest assertions
+- [ ] lock bump to a nextcloud-vue release with #2677
+- [ ] compdiff kvk-LpStart re-measured

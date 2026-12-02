@@ -1,0 +1,5 @@
+- [x] AttentionWidget: `content.plainRows` class and colour variables
+- [x] WidgetWrapper: `content.headerNote` fallback for the header note
+- [x] vitest: plain-rows class only with `plainRows: true` on a list; configured note shows, reported note wins
+- [x] kvk seed `registratie`: "Vandaag eerst" plainRows + headerNote (+ English text)
+- [ ] checked live by compdiff kvk-LpStart ("Vandaag eerst" titles dark, note present)

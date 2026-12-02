@@ -917,10 +917,18 @@
 								"metric": "count",
 								"sort": "desc",
 								"limit": 8,
-								"users": true
+								"users": true,
+								"flag": {
+									"filter": {
+										"deadline": {
+											"lt": "@today"
+										}
+									},
+									"label": "{n} over tijd"
+								}
 							}
 						},
-						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",
+						"footnote": "Balk: open zaken. Het eerste getal is het aantal over tijd.",
 						"headerLink": {
 							"label": "Herverdelen in Dossiq",
 							"href": "/index.php/apps/dossiq/",

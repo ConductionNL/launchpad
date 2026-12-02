@@ -707,3 +707,14 @@ KCC"), so each list shows its first rows without a pager or more line, as board 
 - **GIVEN** the kvk-boards seed is loaded and esmee.vos has 5 open KCC questions
 - **WHEN** she opens her start page
 - **THEN** "Vragen van het KCC" shows its first rows and no pager
+
+### Requirement: REQ-DEMO-027 The team lead's lead time chart refuses quietly
+
+The kvk-boards seed SHALL set `endpointSource.refusedLabel` "Je hebt geen toegang tot deze cijfers." on the teamleider
+"Doorlooptijd per zaaktype" chart.
+
+#### Scenario: A reader without the reporting role
+- **GIVEN** the kvk-boards seed is loaded and the reader lacks Dossiq's reporting role
+- **WHEN** the reader opens "Mijn team"
+- **THEN** "Doorlooptijd per zaaktype" shows "Je hebt geen toegang tot deze cijfers." as a muted line
+- **AND** no English warning card is drawn

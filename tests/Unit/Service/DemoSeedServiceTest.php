@@ -268,6 +268,30 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testASeedOnExistingAccountsRefusesAMissingOne()
 
 	/**
+	 * The kvk team widgets (Team registratie Utrecht, Team vandaag) list the whole cast of eleven, as the boards count
+	 * them ("11 collega's, 9 aanwezig"; "9 van 11 aanwezig"): the group every cast member shares, not the three of
+	 * kvk-registratie.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkTeamWidgetsListTheWholeCast(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$groups = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				if (($widget['widgetId'] ?? '') === 'people') {
+					$groups[$widget['customTitle']] = $widget['content']['filters'][0]['values'];
+				}
+			}
+		}
+
+		$this->assertSame(
+			expected: ['Team registratie Utrecht' => ['kvk-medewerkers'], 'Team vandaag' => ['kvk-medewerkers']],
+			actual: $groups
+		);
+	}//end testTheKvkTeamWidgetsListTheWholeCast()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *

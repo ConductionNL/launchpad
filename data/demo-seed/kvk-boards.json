@@ -181,6 +181,30 @@
 								"valueColor": "var(--color-primary-element)"
 							},
 							{
+								"caption": "afspraak balie",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"metric": "count",
+									"filter": {
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"status": [
+											"confirmed",
+											"pending-deposit",
+											"completed"
+										]
+									}
+								},
+								"link": "/index.php/apps/calendar/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--kvk-basis-color-action-1-color-default, var(--color-primary-element))"
+							},
+							{
 								"caption": "termijnen deze week",
 								"format": {
 									"style": "decimal",
@@ -201,28 +225,6 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-warning-text)"
-							},
-							{
-								"caption": "over tijd",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "dossiq",
-									"schema": "case",
-									"metric": "count",
-									"filter": {
-										"assignee": "@me",
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false,
-										"deadline[lt]": "@today"
-									}
-								},
-								"link": "/index.php/apps/dossiq/",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-error-text)"
 							},
 							{
 								"caption": "vragen van het KCC",
@@ -249,8 +251,24 @@
 							}
 						],
 						"summary": {
-							"text": "Je hebt vandaag {cases} op je naam en {deadlines} die deze week aflopen.",
+							"text": "Je hebt vandaag {appointments}, {cases} op je naam en {deadlines} die deze week aflopen.",
 							"counts": [
+								{
+									"name": "appointments",
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"filter": {
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"status": [
+											"confirmed",
+											"pending-deposit",
+											"completed"
+										]
+									},
+									"one": "{n} afspraak aan de balie",
+									"other": "{n} afspraken aan de balie"
+								},
 								{
 									"name": "cases",
 									"register": "dossiq",

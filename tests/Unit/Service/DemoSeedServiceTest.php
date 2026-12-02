@@ -427,6 +427,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -458,6 +459,17 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: -12, actual: $page['widgets'][0]['content']['blockOffset']);
 		$this->assertTrue(condition: $page['widgets'][0]['content']['figureLinesOneLine']);
 		$this->assertSame(expected: '162px', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-header-figure-min-width']);
+
+		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
+		$this->assertSame(
+			expected: ['zaken op mijn naam', 'afspraak balie', 'termijnen deze week', 'vragen van het KCC'],
+			actual: array_column(array: $page['widgets'][0]['content']['figures'], column_key: 'caption')
+		);
+		$this->assertSame(expected: 'appointmentBooking', actual: $page['widgets'][0]['content']['figures'][1]['source']['schema']);
+		$this->assertSame(
+			expected: ['appointments', 'cases', 'deadlines'],
+			actual: array_column(array: $page['widgets'][0]['content']['summary']['counts'], column_key: 'name')
+		);
 	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**

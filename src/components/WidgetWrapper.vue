@@ -66,7 +66,13 @@
 			<template v-if="headerNoteText && !singleRow" #actions>
 				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
-			<template v-if="headStatus.outage || (singleRow && headerNoteText)" #title-meta>
+			<!-- REQ-WDG-059: the total a widget reports (`header` event `count`,
+			     the list's `content.headerCount: true`) right after the title. -->
+			<template v-if="headStatus.outage || headCount !== null || (singleRow && headerNoteText)" #title-meta>
+				<span
+					v-if="headCount !== null"
+					class="launchpad-widget__head-count"
+					data-testid="widget-head-count">{{ headCount }}</span>
 				<span v-if="headStatus.outage" class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
 				</span>
@@ -347,6 +353,7 @@ export default {
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
 			headNote: '',
+			headCount: null,
 			// Whether the content has settled: the renderer's `loaded`, or its
 			// first render when it does not emit one, or a failure to show.
 			// Until then the card waits in its placeholder (REQ-FPS-004,
@@ -768,14 +775,17 @@ export default {
 	methods: {
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
-		 * the title; '' clears it.
+		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),
+		 * drawn right after the title; a payload without one clears it.
 		 *
-		 * @param {{note?: string}|null} header The widget's `header` payload.
+		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
 		 * @return {void}
 		 * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
+		 * @spec openspec/changes/widget-header-count/specs/widgets/spec.md#requirement-req-wdg-058-a-widgets-reported-total-shows-after-the-title
 		 */
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''
+			this.headCount = Number.isFinite(header?.count) ? header.count : null
 		},
 
 		/**
@@ -800,6 +810,21 @@ export default {
 .launchpad-widget__head-note {
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
+	white-space: nowrap;
+}
+
+/* REQ-WDG-059: a reported total after the title. A chip by default; a
+   placement's --cn-widget-count-* variables (styleConfig.cssVars, the same
+   names nextcloud-vue's dashboard page reads) can draw it as plain text. */
+.launchpad-widget__head-count {
+	align-self: var(--cn-widget-count-align, center);
+	padding: var(--cn-widget-count-padding, 1px 8px);
+	border-radius: var(--cn-widget-count-radius, 10px);
+	background: var(--cn-widget-count-background, var(--color-background-dark));
+	color: var(--cn-widget-count-color, var(--color-main-text));
+	font-size: var(--cn-widget-count-font-size, 13px);
+	font-weight: var(--cn-widget-count-font-weight, 600);
+	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
 
@@ -938,6 +963,12 @@ export default {
 	.launchpad-widget:focus-within > .launchpad-widget__cog--reader,
 	.launchpad-widget__cog--reader:has([aria-expanded='true']) {
 		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.launchpad-widget__cog--reader {
+		transition: none;
 	}
 }
 </style>

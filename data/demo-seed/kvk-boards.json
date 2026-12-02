@@ -118,6 +118,7 @@
 			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d01",
 			"name": "Vandaag",
 			"description": "Startpagina van team registratie",
+			"themeBackgroundColor": "#efefef",
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "kvk-registratie",
@@ -142,6 +143,7 @@
 						"figuresBelow": true,
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
+						"inlineInset": 16,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -281,6 +283,8 @@
 					"customTitle": "Vandaag eerst",
 					"content": {
 						"layout": "list",
+						"plainRows": true,
+						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
 						"whenField": "deadline",
 						"limit": 4,
@@ -338,44 +342,16 @@
 							"field": "deadline",
 							"dir": "asc"
 						},
-						"limit": 5,
+						"limit": 4,
+						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
 								"label": "Zaak",
-								"secondary": "{identifier}"
-							},
-							{
-								"key": "deadline",
-								"label": "Termijn",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 7,
-											"variant": "warning"
-										}
-									]
-								}
+								"secondary": "{identifier} · termijn {deadline|longdate}"
 							}
 						],
+						"rowTitle": "plain",
 						"headerLink": {
 							"label": "Dossiq",
 							"href": "/index.php/apps/dossiq/",
@@ -398,6 +374,7 @@
 							]
 						},
 						"hideHeader": true,
+						"pager": false,
 						"showActions": false
 					},
 					"styleConfig": {
@@ -892,7 +869,8 @@
 						"endpointSource": {
 							"url": "/apps/dossiq/api/doorlooptijd/metrics",
 							"params": {
-								"period": "1m"
+								"period": "1m",
+								"breakdownClosedWithin": "1m"
 							},
 							"refusedLabel": "Je hebt geen toegang tot deze cijfers.",
 							"responsePath": "caseTypeBreakdown",
@@ -1283,39 +1261,10 @@
 							{
 								"key": "title",
 								"label": "Zaak",
-								"secondary": "{identifier}"
-							},
-							{
-								"key": "deadline",
-								"label": "Termijn",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 7,
-											"variant": "warning"
-										}
-									]
-								}
+								"secondary": "{identifier} · termijn {deadline|longdate}"
 							}
 						],
+						"rowTitle": "plain",
 						"headerLink": {
 							"label": "Werkvoorraad",
 							"href": "/index.php/apps/dossiq/",
@@ -1378,39 +1327,19 @@
 							{
 								"key": "title",
 								"label": "Vraag",
-								"secondary": "{reference}"
-							},
-							{
-								"key": "slaDeadline",
-								"label": "Terugbellen voor",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 7,
-											"variant": "warning"
-										}
-									]
+								"secondary": "{channel} · {occurredAt|soon} · {handoverNote}",
+								"secondaryLabels": {
+									"channel": {
+										"phone": "telefoon",
+										"email": "mail",
+										"chat": "chat",
+										"counter": "balie",
+										"letter": "brief"
+									}
 								}
 							}
 						],
+						"rowTitle": "plain",
 						"headerLink": {
 							"label": "Pipelinq",
 							"href": "/index.php/apps/pipelinq/",
@@ -1479,7 +1408,7 @@
 					}
 				},
 				{
-					"widgetId": "news",
+					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 8,
 					"gridWidth": 4,
@@ -1487,14 +1416,9 @@
 					"showTitle": 1,
 					"customTitle": "Nieuws van KVK",
 					"content": {
-						"feedUrls": [],
-						"layout": "list",
-						"itemLimit": 3,
-						"showThumbnails": false,
-						"showSummary": true,
-						"summaryMaxChars": 140,
-						"dateFormat": "relative",
-						"metadataFilter": null,
+						"category": "",
+						"limit": 3,
+						"display": "compact",
 						"headerLink": {
 							"label": "Intranet",
 							"href": "/index.php/apps/launchpad/",

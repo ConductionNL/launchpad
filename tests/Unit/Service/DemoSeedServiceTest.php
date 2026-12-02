@@ -292,6 +292,43 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamWidgetsListTheWholeCast()
 
 	/**
+	 * The KCC page's "Nieuws van KVK" lists the seeded announcements (Handelsregister, IT, Facilitair) as rows of
+	 * title and "category · day", as the board draws them; a news feed without feed URLs stays empty.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkKccNewsListsTheSeededAnnouncements(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$news = array_values(array: array_filter(array: $kcc['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Nieuws van KVK'))[0];
+
+		$this->assertSame(expected: 'announcements', actual: $news['widgetId']);
+		$this->assertSame(expected: 'compact', actual: $news['content']['display']);
+		$this->assertSame(expected: count(value: $seed['announcements']), actual: $news['content']['limit']);
+	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
+
+	/**
+	 * The team lead's "Doorlooptijd per zaaktype" averages only the cases closed in the past month, as its footnote
+	 * says: dossiq's breakdown otherwise counts every closed case ever, and one long case closed long ago set 126,0.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth(): void {
+		$file = DemoSeedFolder::directory() . '/kvk-boards.json';
+		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$params = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Doorlooptijd per zaaktype') {
+					$params[] = $widget['content']['endpointSource']['params'];
+				}
+			}
+		}
+
+		$this->assertSame(expected: [['period' => '1m', 'breakdownClosedWithin' => '1m']], actual: $params);
+	}//end testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *
@@ -358,7 +395,15 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertTrue(condition: $kcc['widgets'][1]['content']['hideHeader']);
 		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
 
-		// Each list row carries the board's coloured mark, by the date its due column reads.
+		// The rows read as the board's: a plain title over a muted meta line, no due column (the mark carries it).
+		foreach ([1, 2] as $index) {
+			$content = $kcc['widgets'][$index]['content'];
+			$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+			$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+			$this->assertStringContainsString(needle: ' · ', haystack: $content['columns'][0]['secondary']);
+		}
+
+		// Each list row carries the board's coloured mark, by the date it is due.
 		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);
 		$this->assertSame(expected: 'slaDeadline', actual: $kcc['widgets'][2]['content']['rowMark']['field']);
 
@@ -377,6 +422,9 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -386,9 +434,23 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $lists);
 		$content = $lists[0]['content'];
 		$this->assertSame(expected: 'deadline', actual: $content['rowMark']['field']);
-		$this->assertSame(expected: $content['columns'][1]['widgetProps']['variantWhen'], actual: $content['rowMark']['variantWhen']);
+		$this->assertSame(expected: ['lt', 'lte'], actual: array_column(array: $content['rowMark']['variantWhen'], column_key: 'op'));
 		$this->assertTrue(condition: $content['hideHeader']);
 		$this->assertFalse(condition: $content['showActions']);
+
+		// The board's plain list: one column with a meta line, four rows, no pager, no create button.
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+		$this->assertSame(expected: '{identifier} · termijn {deadline|longdate}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 4, actual: $content['limit']);
+		$this->assertFalse(condition: $content['pager']);
+		$this->assertFalse(condition: $content['allowCreate']);
+
+		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
+		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);
+
+		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
+		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);
 	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**

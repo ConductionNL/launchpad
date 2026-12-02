@@ -54,3 +54,31 @@ describe('WidgetWrapper header note', () => {
 		expect(wrapper.find('[data-testid="widget-head-note"]').exists()).toBe(false)
 	})
 })
+
+describe('WidgetWrapper configured header note (REQ-WDG-057)', () => {
+	function mountWith(content) {
+		return mount(WidgetWrapper, {
+			props: { placement: { id: 8, widgetId: 'attention', isCompulsory: 0, content } },
+			global: {
+				stubs: { WidgetRenderer: RendererStub, AcknowledgementPrompt: true },
+				mocks: { t: (_a, s) => s },
+			},
+		})
+	}
+
+	it('shows the placement note when the widget reports none', () => {
+		const wrapper = mountWith({ headerNote: 'uit Dossiq en je agenda' })
+		expect(wrapper.find('.actions [data-testid="widget-head-note"]').text()).toBe('uit Dossiq en je agenda')
+	})
+
+	it('lets a reported note take its place', async () => {
+		const wrapper = mountWith({ headerNote: 'uit Dossiq en je agenda' })
+		wrapper.findComponent(RendererStub).vm.$emit('header', { note: '3 open' })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="widget-head-note"]').text()).toBe('3 open')
+	})
+
+	it('shows no note without one', () => {
+		expect(mountWith({}).find('[data-testid="widget-head-note"]').exists()).toBe(false)
+	})
+})

@@ -270,6 +270,7 @@
 				:layout="gridLayout"
 				:editable="isEditMode"
 				:fillHeight="fillsHeight"
+				:float="!packsCardsUp"
 				:columns="activeDashboard.gridColumns || 12"
 				:cellHeight="68"
 				:margin="8"
@@ -277,7 +278,7 @@
 				cellHeightCssVar="--launchpad-cell-height"
 				:itemKey="placementItemKey"
 				:itemLabel="placementItemLabel"
-				@layoutChange="updatePlacements"
+				@layoutChange="onGridLayoutChange"
 				@vue:mounted="onGridMounted">
 				<template #widget="{ item }">
 					<!-- tile-quick-search. Dimming is REACTIVE: the `search`
@@ -1526,6 +1527,22 @@ export default {
 		},
 
 		/**
+		 * Whether the grid packs its cards upward: in view mode, on a dashboard
+		 * with a card that keeps its content's height (`content.sizeToContent`).
+		 * Such a card is shorter than its authored rows; without packing the
+		 * cards under it keep their row and a band of empty space stays. Every
+		 * other dashboard, and every dashboard in edit mode, keeps its cards on
+		 * their rows as before.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/size-to-content-cards-pack-up/specs/grid-layout/spec.md
+		 */
+		packsCardsUp() {
+			return !this.isEditMode
+				&& this.shownPlacements.some((p) => p?.content?.sizeToContent === true)
+		},
+
+		/**
 		 * Whether the dashboard fills the height below the top bar instead
 		 * of scrolling (LpToday): a placement asks for it with
 		 * `content.fillHeight: true`. The grid then divides its height over
@@ -2543,6 +2560,24 @@ export default {
 		onWidgetAcknowledged() {
 			const dashboardStore = useDashboardStore()
 			dashboardStore.fetchPendingAcknowledgements()
+		},
+
+		/**
+		 * Store a layout the grid reports only while editing. Outside edit mode
+		 * the grid cannot be dragged, so what it reports is its own measuring
+		 * (a card sized to its content, packing); writing that back would
+		 * overwrite the authored layout, and a viewer of a group dashboard may
+		 * not write at all ("The layout could not be saved." on load).
+		 *
+		 * @param {Array<object>} placements Every placement with the grid's geometry.
+		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/view-mode-layout-not-saved/specs/grid-layout/spec.md
+		 */
+		onGridLayoutChange(placements) {
+			if (!this.isEditMode) {
+				return undefined
+			}
+			return this.updatePlacements(placements)
 		},
 
 		/**

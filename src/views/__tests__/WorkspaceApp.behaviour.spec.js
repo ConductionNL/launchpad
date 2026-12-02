@@ -66,6 +66,41 @@ beforeEach(() => {
 	vi.clearAllMocks()
 	logged.length = 0
 	dashboardStore.activeDashboardId = null
+	dashboardStore.activeDashboard = null
+	document.documentElement.removeAttribute('data-page-name')
+})
+
+describe('WorkspaceApp page name', () => {
+	const pageName = () => document.documentElement.getAttribute('data-page-name')
+
+	it('names the page after the dashboard its address opens', () => {
+		dashboardStore.activeDashboardId = 'b'
+		dashboardStore.activeDashboard = { id: 'b', name: 'Dashboard' }
+		const wrapper = mountShell({ route: { params: { id: 'b' } } })
+
+		expect(pageName()).toBe('Dashboard')
+		wrapper.unmount()
+		expect(pageName()).toBe(null)
+	})
+
+	it('names nothing on the start page', () => {
+		dashboardStore.activeDashboardId = 'b'
+		dashboardStore.activeDashboard = { id: 'b', name: 'Start' }
+		mountShell().unmount()
+		const wrapper = mountShell()
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
+	it('names nothing while another dashboard than the addressed one is open', () => {
+		dashboardStore.activeDashboardId = 'a'
+		dashboardStore.activeDashboard = { id: 'a', name: 'Team' }
+		const wrapper = mountShell({ route: { params: { id: 'b' } } })
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
 })
 
 describe('WorkspaceApp route parameter', () => {

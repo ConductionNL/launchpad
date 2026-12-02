@@ -270,6 +270,7 @@
 				:layout="gridLayout"
 				:editable="isEditMode"
 				:fillHeight="fillsHeight"
+				:float="!packsCardsUp"
 				:columns="activeDashboard.gridColumns || 12"
 				:cellHeight="68"
 				:margin="8"
@@ -1523,6 +1524,22 @@ export default {
 		 */
 		hasTitleWidget() {
 			return this.shownPlacements.some(isTitlePlacement)
+		},
+
+		/**
+		 * Whether the grid packs its cards upward: in view mode, on a dashboard
+		 * with a card that keeps its content's height (`content.sizeToContent`).
+		 * Such a card is shorter than its authored rows; without packing the
+		 * cards under it keep their row and a band of empty space stays. Every
+		 * other dashboard, and every dashboard in edit mode, keeps its cards on
+		 * their rows as before.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/size-to-content-cards-pack-up/specs/grid-layout/spec.md
+		 */
+		packsCardsUp() {
+			return !this.isEditMode
+				&& this.shownPlacements.some((p) => p?.content?.sizeToContent === true)
 		},
 
 		/**

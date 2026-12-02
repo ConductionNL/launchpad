@@ -422,6 +422,9 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -431,9 +434,23 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $lists);
 		$content = $lists[0]['content'];
 		$this->assertSame(expected: 'deadline', actual: $content['rowMark']['field']);
-		$this->assertSame(expected: $content['columns'][1]['widgetProps']['variantWhen'], actual: $content['rowMark']['variantWhen']);
+		$this->assertSame(expected: ['lt', 'lte'], actual: array_column(array: $content['rowMark']['variantWhen'], column_key: 'op'));
 		$this->assertTrue(condition: $content['hideHeader']);
 		$this->assertFalse(condition: $content['showActions']);
+
+		// The board's plain list: one column with a meta line, four rows, no pager, no create button.
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+		$this->assertSame(expected: '{identifier} · termijn {deadline|longdate}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 4, actual: $content['limit']);
+		$this->assertFalse(condition: $content['pager']);
+		$this->assertFalse(condition: $content['allowCreate']);
+
+		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
+		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);
+
+		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
+		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);
 	}//end testTheKvkRegistratieWorkQueueRowsCarryAMark()
 
 	/**

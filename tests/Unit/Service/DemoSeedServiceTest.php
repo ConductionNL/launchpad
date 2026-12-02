@@ -292,6 +292,22 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamWidgetsListTheWholeCast()
 
 	/**
+	 * The KCC page's "Nieuws van KVK" lists the seeded announcements (Handelsregister, IT, Facilitair) as rows of
+	 * title and "category · day", as the board draws them; a news feed without feed URLs stays empty.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkKccNewsListsTheSeededAnnouncements(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$news = array_values(array: array_filter(array: $kcc['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Nieuws van KVK'))[0];
+
+		$this->assertSame(expected: 'announcements', actual: $news['widgetId']);
+		$this->assertSame(expected: 'compact', actual: $news['content']['display']);
+		$this->assertSame(expected: count(value: $seed['announcements']), actual: $news['content']['limit']);
+	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *

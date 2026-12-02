@@ -707,6 +707,7 @@
 			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d02",
 			"name": "Mijn team",
 			"description": "Startpagina van de teamleider registratie",
+			"themeBackgroundColor": "#efefef",
 			"icon": "AccountGroup",
 			"type": "user",
 			"owner": "ruud.hofstede",

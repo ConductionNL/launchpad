@@ -1145,7 +1145,8 @@
 						"presenceSummary": true,
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,
-						"showActions": false
+						"showActions": false,
+						"listAvatar": "initials"
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1153,7 +1154,14 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "18px",
-							"--cn-widget-header-gap": "9px"
+							"--cn-widget-header-gap": "9px",
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "9px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "500",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "32px",
+							"--cn-people-list-initials-font-size": "12px"
 						}
 					}
 				},

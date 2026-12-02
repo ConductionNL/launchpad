@@ -1153,7 +1153,9 @@
 							"--cn-widget-count-radius": "0",
 							"--cn-widget-count-color": "var(--color-text-maxcontrast)",
 							"--cn-widget-count-font-size": "15px",
-							"--cn-widget-count-font-weight": "400"
+							"--cn-widget-count-font-weight": "400",
+							"--cn-next-action-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))",
+							"--cn-next-action-border-color": "var(--kvk-basis-form-control-read-only-border-color, var(--color-border-dark))"
 						}
 					}
 				},

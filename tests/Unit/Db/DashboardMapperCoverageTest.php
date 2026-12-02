@@ -148,7 +148,32 @@ class DashboardMapperCoverageTest extends TestCase {
 	}//end testFindByUuid()
 
 	/**
-	 * findByUserId() reads personal dashboards oldest first.
+	 * findByGroup() reads a group's shared dashboards oldest first; dashboards
+	 * created in the same second keep their creation (id) order.
+	 *
+	 * @return void
+	 * @spec openspec/changes/dashboard-list-stable-order/specs/dashboards/spec.md#requirement-dashboards-created-in-the-same-second-keep-their-creation-order
+	 */
+	public function testFindByGroupKeepsCreationOrderOnTies(): void {
+		[$rows, $calls] = $this->invokeMapper('findByGroup', ['hr'], [['id' => 7], ['id' => 8]]);
+
+		$this->assertSame([7, 8], array_map(static fn (Dashboard $d): int => $d->getId(), $rows));
+		$this->assertSame(
+			array_merge(
+				self::SELECT,
+				$this->eq('where', 'type', '"group_shared"', 2, 1),
+				$this->eq('andWhere', 'group_id', '"hr"', 2, 2),
+				['qb1.orderBy("created_at", "ASC")', 'qb1.addOrderBy("id", "ASC")', 'qb1.executeQuery(null)']
+			),
+			$calls
+		);
+	}//end testFindByGroupKeepsCreationOrderOnTies()
+
+	/**
+	 * findByUserId() reads personal dashboards oldest first; dashboards created
+	 * in the same second keep their creation (id) order.
+	 *
+	 * @spec openspec/changes/dashboard-list-stable-order/specs/dashboards/spec.md#requirement-dashboards-created-in-the-same-second-keep-their-creation-order
 	 *
 	 * @return void
 	 */
@@ -161,7 +186,7 @@ class DashboardMapperCoverageTest extends TestCase {
 				self::SELECT,
 				$this->eq('where', 'user_id', '"alice"', 2, 1),
 				$this->eq('andWhere', 'type', '"user"', 2, 2),
-				['qb1.orderBy("created_at", "ASC")', 'qb1.executeQuery(null)']
+				['qb1.orderBy("created_at", "ASC")', 'qb1.addOrderBy("id", "ASC")', 'qb1.executeQuery(null)']
 			),
 			$calls
 		);
@@ -287,6 +312,7 @@ class DashboardMapperCoverageTest extends TestCase {
 					'qb1.expr.in("group_id", ":p2", null)',
 					'qb1.andWhere("in(\"group_id\", \":p2\", null)")',
 					'qb1.orderBy("created_at", "ASC")',
+					'qb1.addOrderBy("id", "ASC")',
 					'qb1.executeQuery(null)',
 				]
 			),

@@ -112,10 +112,12 @@ class DashboardMapper extends QBMapper {
 	 *
 	 * @return Dashboard[] The list of dashboards.
 	 * @spec   openspec/specs/dashboards/spec.md
+	 * @spec   openspec/changes/dashboard-list-stable-order/specs/dashboards/spec.md#requirement-dashboards-created-in-the-same-second-keep-their-creation-order
 	 */
 	public function findByUserId(string $userId): array {
 		$qb = $this->selectWhere(match: ['user_id' => $userId, 'type' => Dashboard::TYPE_USER]);
 		$qb->orderBy(sort: 'created_at', order: 'ASC');
+		$qb->addOrderBy(sort: 'id', order: 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findByUserId()
@@ -230,6 +232,7 @@ class DashboardMapper extends QBMapper {
 	 * @return Dashboard[] The group-shared dashboards in that group.
 	 * @spec   openspec/specs/dashboards/spec.md
 	 * @spec   openspec/changes/openregister-leaf-integrations/tasks.md#task-4
+	 * @spec   openspec/changes/dashboard-list-stable-order/specs/dashboards/spec.md#requirement-dashboards-created-in-the-same-second-keep-their-creation-order
 	 */
 	public function findByGroup(?string $groupId): array {
 		$match = ['type' => Dashboard::TYPE_GROUP_SHARED];
@@ -239,6 +242,7 @@ class DashboardMapper extends QBMapper {
 
 		$qb = $this->selectWhere(match: $match);
 		$qb->orderBy(sort: 'created_at', order: 'ASC');
+		$qb->addOrderBy(sort: 'id', order: 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findByGroup()
@@ -344,6 +348,7 @@ class DashboardMapper extends QBMapper {
 	 * @param string[] $groupIds The group IDs to match.
 	 *
 	 * @return Dashboard[] The matching group-shared dashboards.
+	 * @spec   openspec/changes/dashboard-list-stable-order/specs/dashboards/spec.md#requirement-dashboards-created-in-the-same-second-keep-their-creation-order
 	 */
 	private function findGroupSharedInGroups(array $groupIds): array {
 		if (empty($groupIds) === true) {
@@ -360,7 +365,8 @@ class DashboardMapper extends QBMapper {
 					)
 				)
 			)
-			->orderBy(sort: 'created_at', order: 'ASC');
+			->orderBy(sort: 'created_at', order: 'ASC')
+			->addOrderBy(sort: 'id', order: 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findGroupSharedInGroups()

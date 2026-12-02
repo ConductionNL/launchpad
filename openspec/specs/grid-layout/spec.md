@@ -566,6 +566,36 @@ push behaviour.
   `placeNewWidget()` already applies for drag-and-drop moves — no widget
   MUST silently overlap another after confirmation
 
+### Requirement: Cards that keep their content's height pack upward
+In view mode, a dashboard with a placement that sets `content.sizeToContent: true` MUST pack its cards upward, so the
+cards under a card that is shorter than its authored rows move up to it. A dashboard without such a placement, and any
+dashboard in edit mode, MUST keep its cards on their rows as before.
+
+#### Scenario: the KCC page's second row closes up
+- GIVEN a dashboard whose first-row cards set `sizeToContent` and are shorter than their six authored rows
+- WHEN it shows in view mode
+- THEN the second row of cards starts one grid gap under the tallest first-row card
+
+#### Scenario: a dashboard without size-to-content cards
+- GIVEN a dashboard where no placement sets `sizeToContent`
+- WHEN it shows
+- THEN every card stays on its authored row
+
+### Requirement: A layout the grid reports outside edit mode is not saved
+Launchpad MUST NOT save a layout the grid reports while the dashboard is not in edit mode, and MUST NOT show a
+save error for it. In edit mode a reported layout MUST be handled as before.
+
+#### Scenario: a viewer opens a page with cards sized to their content
+- GIVEN a group dashboard the user may only view, with cards that keep their content's height
+- WHEN the page loads and the grid reports the measured layout
+- THEN no layout is sent to the server
+- AND no "The layout could not be saved." message shows
+
+#### Scenario: a user moves a card while editing
+- GIVEN the dashboard in edit mode
+- WHEN the grid reports the moved layout
+- THEN it is handled as before
+
 ## Non-Functional Requirements
 
 - **Performance**: Grid initialization MUST complete within 500ms for dashboards with up to 30 widget placements. Drag and resize interactions MUST maintain 60fps with no visible lag.

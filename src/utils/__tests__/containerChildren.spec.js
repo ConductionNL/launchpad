@@ -85,4 +85,10 @@ describe('containerChildren', () => {
 		expect(deep.tabs[0].placements[0].content.placements[0]).toEqual({ type: 'clock', uuid: 'deep', content: { zone: 'UTC' } })
 		expect(patchChildIn(content, { key: 'nope', patch: {} })).toBeNull()
 	})
+
+	// lp-tile-label-langs, REQ-WTL-003.
+	it('names a child whose tile title is a language map by its text, not its type', () => {
+		expect(childLabel({ type: 'tile', tileTitle: { en: 'Element', nl: 'Element' } })).toBe('Element')
+		expect(childLabel({ type: 'tile', tileTitle: {} })).toBe('tile')
+	})
 })

@@ -102,7 +102,7 @@ import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
 import { placementContent } from '../utils/placementContent.js'
-import { readerContent } from '../utils/readerLanguage.js'
+import { readerContent, readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
 import { settleWhenRendered } from '../utils/widgetLoaded.js'
 
@@ -342,7 +342,8 @@ export default {
 			if (this.placement.tileType) {
 				return {
 					id: this.placement.id,
-					title: this.placement.tileTitle,
+					// REQ-WTL-003: the column arrives as a language map.
+					title: readerText(this.placement.tileTitle),
 					icon: this.placement.tileIcon,
 					iconType: this.placement.tileIconType,
 					backgroundColor: this.placement.tileBackgroundColor,

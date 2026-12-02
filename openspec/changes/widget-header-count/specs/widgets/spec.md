@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: REQ-WDG-058 A widget's reported total shows after the title
+### Requirement: REQ-WDG-059 A widget's reported total shows after the title
 When a widget's renderer reports a numeric `count` in its `header` event, the card SHALL draw that number right after
 the card title. A later `header` payload without a numeric `count` SHALL remove it. The number SHALL take its look from
 the `--cn-widget-count-*` variables (`background`, `padding`, `radius`, `color`, `font-size`, `font-weight`, `align`),

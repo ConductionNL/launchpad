@@ -135,6 +135,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @param FeedFetchTools  $fetch The HTTP client service, cache factory, URL validator and connection reporter.
 	 * @param LoggerInterface $logger Logger.
 	 * @param IManager|null   $calendarMgr NC Calendar manager (optional).
+	 * @param SubscribedCalendarSearch|null $subscriptions Searches the user's subscribed calendars too (optional).
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
@@ -143,6 +144,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		private readonly FeedFetchTools $fetch,
 		private readonly LoggerInterface $logger,
 		private readonly ?IManager $calendarMgr = null,
+		private readonly ?SubscribedCalendarSearch $subscriptions = null,
 	) {
 		$this->cache = $this->fetch->cacheFactory->createDistributed(prefix: self::CACHE_NAMESPACE);
 	}//end __construct()
@@ -312,7 +314,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		}
 
 		try {
-			$matches = $this->searchTimerange(calendars: $this->calendarMgr, timerange: $timerange);
+			$matches = [
+				...$this->searchTimerange(calendars: $this->calendarMgr, timerange: $timerange),
+				...($this->subscriptions?->search(calendars: $this->calendarMgr, timerange: $timerange) ?? []),
+			];
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				message: 'Calendar widget internal search failed: ' . $exception->getMessage()

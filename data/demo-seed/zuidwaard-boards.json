@@ -1,0 +1,1660 @@
+{
+	"_comment": [
+		"Start pages of the zuidwaard example set (the business setup: Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region) as launchpad data.",
+		"Uses the accounts and groups of OpenRegister's example set zuidwaard (\"accounts\": \"existing\"): install that set first, then occ launchpad:demo:load --seed zuidwaard-boards. The seed checks they exist and never creates or changes them.",
+		"One start page per role, each the default of its people: the owner (Het bedrijf vandaag), sales (a group page for verkoop), the planner (Planning, shared read-only with the technicians), the technicians (Mijn dag, a group page for monteurs) and finance (Financiën, shared read-only with the owner, and the start of office manager Ellen Vink, who keeps the office and its paperwork). The widgets read pipelinq, planninq, shillinq and humaniq rows of the same set.",
+		"The boards are the zuidwaard set on /screens (LpOwner, LpSales, LpPlanner, LpTechnician, LpFinance); the widget titles follow their section headings where the widget shows the same thing.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "zuidwaard-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "zuidwaard-medewerkers",
+			"name": "Zuidwaard medewerkers"
+		},
+		{
+			"id": "zuidwaard-directie",
+			"name": "Directie"
+		},
+		{
+			"id": "zuidwaard-verkoop",
+			"name": "Verkoop"
+		},
+		{
+			"id": "zuidwaard-planning",
+			"name": "Planning"
+		},
+		{
+			"id": "zuidwaard-monteurs",
+			"name": "Monteurs"
+		},
+		{
+			"id": "zuidwaard-financien",
+			"name": "Financiën"
+		},
+		{
+			"id": "zuidwaard-kantoor",
+			"name": "Kantoor en personeelszaken"
+		}
+	],
+	"users": [
+		{
+			"id": "marloes.verbrugge",
+			"displayName": "Marloes Verbrugge",
+			"email": "marloes.verbrugge@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-directie"
+			]
+		},
+		{
+			"id": "joost.hermans",
+			"displayName": "Joost Hermans",
+			"email": "joost.hermans@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-verkoop"
+			]
+		},
+		{
+			"id": "lotte.bakkum",
+			"displayName": "Lotte Bakkum",
+			"email": "lotte.bakkum@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-verkoop",
+				"zuidwaard-kantoor"
+			]
+		},
+		{
+			"id": "ilse.dewit",
+			"displayName": "Ilse de Wit",
+			"email": "ilse.dewit@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-planning"
+			]
+		},
+		{
+			"id": "kees.rozendaal",
+			"displayName": "Kees Rozendaal",
+			"email": "kees.rozendaal@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-monteurs"
+			]
+		},
+		{
+			"id": "bram.oosterhof",
+			"displayName": "Bram Oosterhof",
+			"email": "bram.oosterhof@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-monteurs"
+			]
+		},
+		{
+			"id": "youssef.haddaoui",
+			"displayName": "Youssef Haddaoui",
+			"email": "youssef.haddaoui@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-monteurs"
+			]
+		},
+		{
+			"id": "niek.vandoorn",
+			"displayName": "Niek van Doorn",
+			"email": "niek.vandoorn@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-monteurs"
+			]
+		},
+		{
+			"id": "femke.stam",
+			"displayName": "Femke Stam",
+			"email": "femke.stam@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-financien"
+			]
+		},
+		{
+			"id": "ellen.vink",
+			"displayName": "Ellen Vink",
+			"email": "ellen.vink@zuidwaard.example",
+			"groups": [
+				"zuidwaard-medewerkers",
+				"zuidwaard-kantoor"
+			]
+		}
+	],
+	"announcements": [
+		{
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000101",
+			"kind": "news",
+			"title": "Nieuwe subsidieregels voor warmtepompen in 2027",
+			"body": "Vanaf 1 januari gelden andere bedragen. Joost zet op een rij wat dat betekent voor de offertes die nu uitstaan.",
+			"category": "Verkoop",
+			"level": "info",
+			"dismissible": 0,
+			"author": "marloes.verbrugge",
+			"targetGroups": [
+				"zuidwaard-medewerkers"
+			],
+			"publishedDaysAgo": 1
+		},
+		{
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000102",
+			"kind": "news",
+			"title": "Werken op hoogte alleen met certificaat",
+			"body": "Vanaf 1 januari gaat niemand meer het dak op zonder geldig certificaat. Ellen plant de cursus; kijk in humaniq wanneer de jouwe verloopt.",
+			"category": "Veiligheid",
+			"level": "warning",
+			"dismissible": 0,
+			"author": "ellen.vink",
+			"targetGroups": [
+				"zuidwaard-monteurs",
+				"zuidwaard-planning"
+			],
+			"publishedDaysAgo": 2
+		},
+		{
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000103",
+			"kind": "news",
+			"title": "Kantoor dicht op eerste en tweede kerstdag",
+			"body": "Storingen in die dagen gaan naar de dienstdoende monteur. Het rooster staat in de agenda.",
+			"category": "Kantoor",
+			"level": "info",
+			"dismissible": 1,
+			"author": "ellen.vink",
+			"targetGroups": [
+				"zuidwaard-medewerkers"
+			],
+			"publishedDaysAgo": 4
+		}
+	],
+	"dashboards": [
+		{
+			"key": "eigenaar",
+			"board": "zuidwaard/LpOwner",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000001",
+			"name": "Het bedrijf vandaag",
+			"description": "Startpagina van de directie: verkoop, planning en geld in één oogopslag",
+			"icon": "ViewDashboard",
+			"type": "user",
+			"owner": "marloes.verbrugge",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"marloes.verbrugge"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Er {leads}, {jobs} en {invoices}.",
+							"counts": [
+								{
+									"name": "leads",
+									"register": "pipelinq",
+									"schema": "lead",
+									"filter": {
+										"status": "open"
+									},
+									"one": "loopt {n} aanvraag",
+									"other": "lopen {n} aanvragen"
+								},
+								{
+									"name": "jobs",
+									"register": "planninq",
+									"schema": "task",
+									"filter": {
+										"status": "blocked"
+									},
+									"one": "{n} klus staat vast",
+									"other": "{n} klussen staan vast"
+								},
+								{
+									"name": "invoices",
+									"register": "shillinq",
+									"schema": "ARInvoice",
+									"filter": {
+										"lifecycleState": "overdue"
+									},
+									"one": "{n} factuur staat open na de vervaldatum",
+									"other": "{n} facturen staan open na de vervaldatum"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Pijplijn",
+					"content": {
+						"chartKind": "bar-list",
+						"barListAvatars": false,
+						"dataSource": {
+							"register": "pipelinq",
+							"schema": "lead",
+							"filter": {
+								"status": "open"
+							},
+							"groupBy": {
+								"field": "stage",
+								"metric": "count",
+								"sort": "desc",
+								"limit": 8,
+								"users": false
+							}
+						},
+						"footnote": "Open aanvragen in de verkooppijplijn.",
+						"headerLink": {
+							"label": "Naar de pijplijn",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						},
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Grootste kansen",
+					"content": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"status": "open"
+						},
+						"sort": {
+							"field": "value",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Aanvraag",
+								"secondary": "{stage} · € {value}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Pipelinq",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "TrendingUp",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wacht op jou",
+					"content": {
+						"register": "shillinq",
+						"schema": "PurchaseOrder",
+						"filter": {
+							"statusCode": "draft"
+						},
+						"sort": {
+							"field": "expectedDeliveryDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "poNumber",
+								"label": "Inkooporder",
+								"secondary": "levering {expectedDeliveryDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Inkoop",
+							"href": "/index.php/apps/shillinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CartOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Over de vervaldatum",
+					"content": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": "overdue"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "invoiceNumber",
+								"label": "Factuur",
+								"secondary": "vervallen {dueDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Debiteuren",
+							"href": "/index.php/apps/shillinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CashClock",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "dueDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Mededelingen",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"display": "compact",
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Team",
+					"content": {
+						"showActions": false,
+						"layout": "avatars",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"zuidwaard-medewerkers"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"showSearch": false,
+						"singleRow": true,
+						"highlightUsers": [
+							"marloes.verbrugge"
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "verkoop",
+			"board": "zuidwaard/LpSales",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000002",
+			"name": "Verkoop",
+			"description": "Startpagina van verkoop: aanvragen, offertes en terugbelverzoeken",
+			"icon": "Handshake",
+			"type": "group_shared",
+			"group": "zuidwaard-verkoop",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"joost.hermans",
+				"lotte.bakkum"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Je hebt {leads} en {tasks}.",
+							"counts": [
+								{
+									"name": "leads",
+									"register": "pipelinq",
+									"schema": "lead",
+									"filter": {
+										"assignee": "@me",
+										"status": "open"
+									},
+									"one": "{n} open aanvraag",
+									"other": "{n} open aanvragen"
+								},
+								{
+									"name": "tasks",
+									"register": "pipelinq",
+									"schema": "crmTask",
+									"filter": {
+										"assigneeUserId": "@me",
+										"status": [
+											"open",
+											"in_progress"
+										]
+									},
+									"one": "{n} open taak",
+									"other": "{n} open taken"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn leads",
+					"content": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"assignee": "@me",
+							"status": "open"
+						},
+						"sort": {
+							"field": "expectedCloseDate",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Aanvraag",
+								"secondary": "{stage} · beslissing {expectedCloseDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Pijplijn",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "AccountCash",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "expectedCloseDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Terugbellen en opvolgen",
+					"content": {
+						"register": "pipelinq",
+						"schema": "crmTask",
+						"filter": {
+							"assigneeUserId": "@me",
+							"status": [
+								"open",
+								"in_progress"
+							]
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Taak",
+								"secondary": "{deadline|soon}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Mijn taken",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "PhoneOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "deadline",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"agendaLayout": "marked",
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						},
+						"titleIcon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z",
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Offertes die wachten op antwoord",
+					"content": {
+						"register": "pipelinq",
+						"schema": "salesQuote",
+						"filter": {
+							"status": "sent"
+						},
+						"sort": {
+							"field": "expiresAt",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Offerte",
+								"secondary": "{number} · geldig tot {expiresAt|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Offertes",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "FileDocumentOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "expiresAt",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Nieuwe aanvraag",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "Plus"
+									},
+									{
+										"label": "Klanten",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "AccountGroup"
+									},
+									{
+										"label": "Productcatalogus",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "PackageVariant"
+									},
+									{
+										"label": "Planning buitendienst",
+										"url": "/index.php/apps/planninq/",
+										"icon": "CalendarClock"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "planning",
+			"board": "zuidwaard/LpPlanner",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000003",
+			"name": "Planning",
+			"description": "Startpagina van de planner: klussen, ploegen en wat vastloopt",
+			"icon": "CalendarClock",
+			"type": "user",
+			"owner": "ilse.dewit",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"ilse.dewit"
+			],
+			"shares": [
+				{
+					"type": "group",
+					"with": "zuidwaard-monteurs",
+					"permissionLevel": "view_only"
+				}
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Vandaag {today}, {blocked} en {unplanned}.",
+							"counts": [
+								{
+									"name": "today",
+									"register": "planninq",
+									"schema": "task",
+									"filter": {
+										"status": [
+											"open",
+											"in_progress"
+										],
+										"dueDate": "@today"
+									},
+									"one": "staat er {n} klus",
+									"other": "staan er {n} klussen"
+								},
+								{
+									"name": "blocked",
+									"register": "planninq",
+									"schema": "task",
+									"filter": {
+										"status": "blocked"
+									},
+									"one": "{n} staat vast",
+									"other": "{n} staan vast"
+								},
+								{
+									"name": "unplanned",
+									"register": "planninq",
+									"schema": "task",
+									"filter": {
+										"status": "open",
+										"assignedTo": {
+											"isnull": true
+										}
+									},
+									"one": "{n} is nog niet ingepland",
+									"other": "{n} zijn nog niet ingepland"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Klussen deze week",
+					"content": {
+						"register": "planninq",
+						"schema": "task",
+						"filter": {
+							"status": [
+								"open",
+								"in_progress"
+							],
+							"dueDate[lte]": "@today+7d"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Klus",
+								"secondary": "{dueDate|soon}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Planning",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "Wrench",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "dueDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Werk per monteur",
+					"content": {
+						"chartKind": "bar-list",
+						"barListAvatars": true,
+						"dataSource": {
+							"register": "planninq",
+							"schema": "task",
+							"filter": {
+								"status": [
+									"open",
+									"in_progress",
+									"blocked"
+								]
+							},
+							"groupBy": {
+								"field": "assignedTo",
+								"metric": "count",
+								"sort": "desc",
+								"limit": 8,
+								"users": true
+							}
+						},
+						"footnote": "Open klussen per persoon.",
+						"headerLink": {
+							"label": "Herverdelen",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Loopt vast",
+					"content": {
+						"register": "planninq",
+						"schema": "task",
+						"filter": {
+							"status": "blocked"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Klus",
+								"secondary": "{dueDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Planninq",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "AlertOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 8,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Monteurs deze week",
+					"content": {
+						"showActions": false,
+						"layout": "avatars",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"zuidwaard-monteurs"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"showSearch": false,
+						"singleRow": true,
+						"highlightUsers": [
+							"kees.rozendaal"
+						]
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 8,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"agendaLayout": "marked",
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						},
+						"titleIcon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z",
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 8,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Planning buitendienst",
+										"url": "/index.php/apps/planninq/",
+										"icon": "CalendarClock"
+									},
+									{
+										"label": "Verlof en afwezigheid",
+										"url": "/index.php/apps/humaniq/",
+										"icon": "Beach"
+									},
+									{
+										"label": "Inkooporders",
+										"url": "/index.php/apps/shillinq/",
+										"icon": "CartOutline"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "monteur",
+			"board": "zuidwaard/LpTechnician",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000004",
+			"name": "Mijn dag",
+			"description": "Startpagina van de monteurs: de klussen van vandaag en morgen",
+			"icon": "Wrench",
+			"type": "group_shared",
+			"group": "zuidwaard-monteurs",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"kees.rozendaal",
+				"bram.oosterhof",
+				"youssef.haddaoui",
+				"niek.vandoorn"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Vandaag {jobs}.",
+							"counts": [
+								{
+									"name": "jobs",
+									"register": "planninq",
+									"schema": "task",
+									"filter": {
+										"assignedTo": "@me",
+										"status": [
+											"open",
+											"in_progress"
+										],
+										"dueDate[lte]": "@today"
+									},
+									"one": "heb je {n} klus",
+									"other": "heb je {n} klussen"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Mijn klussen",
+					"content": {
+						"register": "planninq",
+						"schema": "task",
+						"filter": {
+							"assignedTo": "@me",
+							"status": [
+								"open",
+								"in_progress"
+							]
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Klus",
+								"secondary": "{dueDate|soon}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Planninq",
+							"href": "/index.php/apps/planninq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "Wrench",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "dueDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 1,
+						"agendaLayout": "marked",
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						},
+						"titleIcon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z",
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Berichten",
+					"content": {
+						"category": "",
+						"limit": 2,
+						"display": "compact",
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 9,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Werkbonnen",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Handleidingen warmtepompen",
+										"url": "/index.php/apps/files/",
+										"icon": "BookOpenVariant"
+									},
+									{
+										"label": "Uren en verlof",
+										"url": "/index.php/apps/humaniq/",
+										"icon": "ClockOutline"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "financien",
+			"board": "zuidwaard/LpFinance",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000005",
+			"name": "Financiën",
+			"description": "Startpagina van financiën: debiteuren, inkoop en betalingen",
+			"icon": "Finance",
+			"type": "user",
+			"owner": "femke.stam",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"femke.stam",
+				"ellen.vink"
+			],
+			"shares": [
+				{
+					"type": "user",
+					"with": "marloes.verbrugge",
+					"permissionLevel": "view_only"
+				},
+				{
+					"type": "user",
+					"with": "ellen.vink",
+					"permissionLevel": "view_only"
+				}
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Er {overdue}, {toPay} en {runs}.",
+							"counts": [
+								{
+									"name": "overdue",
+									"register": "shillinq",
+									"schema": "ARInvoice",
+									"filter": {
+										"lifecycleState": "overdue"
+									},
+									"one": "staat {n} factuur open na de vervaldatum",
+									"other": "staan {n} facturen open na de vervaldatum"
+								},
+								{
+									"name": "toPay",
+									"register": "shillinq",
+									"schema": "SupplierInvoice",
+									"filter": {
+										"statusCode": "approved"
+									},
+									"one": "staat {n} inkoopfactuur klaar om te betalen",
+									"other": "staan {n} inkoopfacturen klaar om te betalen"
+								},
+								{
+									"name": "runs",
+									"register": "shillinq",
+									"schema": "PaymentRun",
+									"filter": {
+										"status": "draft"
+									},
+									"one": "wacht {n} betaalrun op akkoord",
+									"other": "wachten {n} betaalruns op akkoord"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Openstaand bij klanten",
+					"content": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"overdue"
+							]
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "invoiceNumber",
+								"label": "Factuur",
+								"secondary": "vervalt {dueDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Debiteuren",
+							"href": "/index.php/apps/shillinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CashClock",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "dueDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Klaar om te betalen",
+					"content": {
+						"register": "shillinq",
+						"schema": "SupplierInvoice",
+						"filter": {
+							"statusCode": "approved"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "invoiceNumber",
+								"label": "Inkoopfactuur",
+								"secondary": "vervalt {dueDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Crediteuren",
+							"href": "/index.php/apps/shillinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CashFast",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false,
+						"rowMark": {
+							"field": "dueDate",
+							"variantWhen": [
+								{
+									"op": "lt",
+									"value": 1,
+									"variant": "error"
+								},
+								{
+									"op": "lte",
+									"value": 3,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Inkooporders",
+					"content": {
+						"register": "shillinq",
+						"schema": "PurchaseOrder",
+						"filter": {
+							"statusCode": [
+								"draft",
+								"sent",
+								"partial_received"
+							]
+						},
+						"sort": {
+							"field": "expectedDeliveryDate",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "poNumber",
+								"label": "Inkooporder",
+								"secondary": "levering {expectedDeliveryDate|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Inkoop",
+							"href": "/index.php/apps/shillinq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "CartOutline",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Berichten",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"display": "compact",
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Verkoopfacturen",
+										"url": "/index.php/apps/shillinq/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Betaalruns",
+										"url": "/index.php/apps/shillinq/",
+										"icon": "BankTransfer"
+									},
+									{
+										"label": "Btw-aangifte",
+										"url": "/index.php/apps/shillinq/",
+										"icon": "Calculator"
+									},
+									{
+										"label": "Offertes",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "FileSign"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

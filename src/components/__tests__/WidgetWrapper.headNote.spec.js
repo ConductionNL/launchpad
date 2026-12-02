@@ -16,7 +16,8 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: {
 		name: 'CnWidgetWrapper',
-		template: '<div><div class="actions"><slot name="actions" /></div><slot /></div>',
+		props: ['singleRow'],
+		template: '<div :data-single-row="singleRow ? 1 : 0"><div class="meta"><slot name="title-meta" /></div><div class="actions"><slot name="actions" /></div><slot /></div>',
 	},
 	CnWidgetEditCog: { name: 'CnWidgetEditCog', template: '<div />' },
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
@@ -80,5 +81,34 @@ describe('WidgetWrapper configured header note (REQ-WDG-057)', () => {
 
 	it('shows no note without one', () => {
 		expect(mountWith({}).find('[data-testid="widget-head-note"]').exists()).toBe(false)
+	})
+})
+
+describe('WidgetWrapper single-row card (REQ-WDG-058)', () => {
+	function mountWith(content) {
+		return mount(WidgetWrapper, {
+			props: { placement: { id: 9, widgetId: 'people', isCompulsory: 0, content } },
+			global: {
+				stubs: { WidgetRenderer: RendererStub, AcknowledgementPrompt: true },
+				mocks: { t: (_a, s) => s },
+			},
+		})
+	}
+
+	it('passes singleRow on and puts the note after the title, not among the actions', async () => {
+		const wrapper = mountWith({ singleRow: true })
+		wrapper.findComponent(RendererStub).vm.$emit('header', { note: "11 collega's, 9 aanwezig" })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-single-row="1"]').exists()).toBe(true)
+		expect(wrapper.find('.meta [data-testid="widget-head-note"]').text()).toBe("11 collega's, 9 aanwezig")
+		expect(wrapper.find('.actions [data-testid="widget-head-note"]').exists()).toBe(false)
+	})
+
+	it('keeps the stacked card and the note among the actions by default', async () => {
+		const wrapper = mountWith({})
+		wrapper.findComponent(RendererStub).vm.$emit('header', { note: '9 of 11 present' })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-single-row="0"]').exists()).toBe(true)
+		expect(wrapper.find('.actions [data-testid="widget-head-note"]').exists()).toBe(true)
 	})
 })

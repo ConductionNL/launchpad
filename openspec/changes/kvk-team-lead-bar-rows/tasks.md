@@ -1,0 +1,3 @@
+- [x] kvk-boards teamleider: bar-list variables on both chart placements
+- [ ] lock bump to a nextcloud-vue release containing #2688
+- [ ] re-measure kvk/LpTeamLead

@@ -39,6 +39,7 @@
 			:styleConfig="styleConfig"
 			:buttons="widgetButtons"
 			:headerLink="headerLink"
+			:singleRow="singleRow"
 			:headerActions="headerActions"
 			:subtitle="headStatus.subtitle"
 			:borderless="isChromelessFrame || onGround"
@@ -60,12 +61,14 @@
 			     `header` event's `note`) right of the title, before the header link. -->
 			<!-- REQ-WDG-057: or the placement's own `content.headerNote` when the
 			     widget reports none ("uit Dossiq en je agenda"). -->
-			<template v-if="headerNoteText" #actions>
+			<!-- REQ-WDG-058: in a single-row card (`content.singleRow`) the note sits
+			     right after the title, before the body, instead of among the actions. -->
+			<template v-if="headerNoteText && !singleRow" #actions>
 				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
-			<!-- REQ-WDG-058: the total a widget reports (`header` event `count`,
+			<!-- REQ-WDG-059: the total a widget reports (`header` event `count`,
 			     the list's `content.headerCount: true`) right after the title. -->
-			<template v-if="headStatus.outage || headCount !== null" #title-meta>
+			<template v-if="headStatus.outage || headCount !== null || (singleRow && headerNoteText)" #title-meta>
 				<span
 					v-if="headCount !== null"
 					class="launchpad-widget__head-count"
@@ -73,6 +76,7 @@
 				<span v-if="headStatus.outage" class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
 				</span>
+				<span v-if="singleRow && headerNoteText" class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
 			<!-- REQ-WDG-044: the content below the fold mounts when it comes
 			     into view (or once the page has settled); the card shows at once. -->
@@ -700,6 +704,17 @@ export default {
 			return note ? readerText(note) || '' : ''
 		},
 
+		/**
+		 * Whether the card lays out as one row: title, note, body, header link
+		 * (`content.singleRow`, nextcloud-vue CnWidgetWrapper `singleRow`).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/kvk-team-strip-single-row/specs/widgets/spec.md#requirement-req-wdg-058-a-placement-can-lay-its-card-out-as-one-row
+		 */
+		singleRow() {
+			return this.placement?.content?.singleRow === true
+		},
+
 		headerLink() {
 			const link = this.placement?.content?.headerLink
 			const label = readerText(link?.label)
@@ -760,7 +775,7 @@ export default {
 	methods: {
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
-		 * the title; '' clears it. Also the total it reports (REQ-WDG-058),
+		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),
 		 * drawn right after the title; a payload without one clears it.
 		 *
 		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
@@ -798,7 +813,7 @@ export default {
 	white-space: nowrap;
 }
 
-/* REQ-WDG-058: a reported total after the title. A chip by default; a
+/* REQ-WDG-059: a reported total after the title. A chip by default; a
    placement's --cn-widget-count-* variables (styleConfig.cssVars, the same
    names nextcloud-vue's dashboard page reads) can draw it as plain text. */
 .launchpad-widget__head-count {

@@ -191,6 +191,7 @@
 									"schema": "appointmentBooking",
 									"metric": "count",
 									"filter": {
+										"assignee": "@me",
 										"startAt[gte]": "@today",
 										"startAt[lt]": "@today+1d",
 										"status": [
@@ -258,6 +259,7 @@
 									"register": "pipelinq",
 									"schema": "appointmentBooking",
 									"filter": {
+										"assignee": "@me",
 										"startAt[gte]": "@today",
 										"startAt[lt]": "@today+1d",
 										"status": [
@@ -674,7 +676,8 @@
 							"lead": "Ruud Hofstede is teamleider · "
 						},
 						"presenceSummaryPlacement": "header",
-						"presenceSummaryText": "{total} collega's, {present} aanwezig"
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"singleRow": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -684,6 +687,9 @@
 							"--cn-widget-title-size": "16px",
 							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0",
+							"--cn-widget-single-row-padding": "18px 22px",
+							"--cn-widget-single-row-gap": "16px",
+							"--cn-widget-single-row-body-offset": "2px",
 							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
 							"--cn-people-avatars-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
 							"--cn-people-avatars-me-bg": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",
@@ -701,6 +707,7 @@
 			"uuid": "3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d02",
 			"name": "Mijn team",
 			"description": "Startpagina van de teamleider registratie",
+			"themeBackgroundColor": "#efefef",
 			"icon": "AccountGroup",
 			"type": "user",
 			"owner": "ruud.hofstede",
@@ -934,11 +941,17 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "19px"
+							"--cn-widget-header-gap": "19px",
+							"--cn-chart-bar-list-gap": "20px",
+							"--cn-chart-bar-line-columns": "170px minmax(0, 1fr) 56px",
+							"--cn-chart-bar-track-height": "12px",
+							"--cn-chart-bar-track-radius": "0",
+							"--cn-chart-bar-value-weight": "500"
 						}
 					}
 				},
@@ -977,11 +990,17 @@
 							"value": 5
 						},
 						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "19px"
+							"--cn-widget-header-gap": "19px",
+							"--cn-chart-bar-list-gap": "15px",
+							"--cn-chart-bar-line-columns": "220px minmax(0, 1fr) 56px",
+							"--cn-chart-bar-track-height": "12px",
+							"--cn-chart-bar-track-radius": "0",
+							"--cn-chart-bar-value-weight": "500"
 						}
 					}
 				},
@@ -1007,11 +1026,18 @@
 							"dir": "asc"
 						},
 						"limit": 6,
+						"extend": [
+							"caseType"
+						],
 						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
 								"label": "Zaak",
+								"firstOf": [
+									"caseType.title",
+									"title"
+								],
 								"secondary": "{identifier}"
 							},
 							{
@@ -1034,10 +1060,11 @@
 											"other": "{count} dagen te laat"
 										},
 										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
+											"one": "{longdate}",
+											"other": "{longdate}"
 										}
 									},
+									"marker": "dot",
 									"variantWhen": [
 										{
 											"op": "lt",
@@ -1057,7 +1084,8 @@
 								"label": "Behandelaar",
 								"widget": "avatar",
 								"widgetProps": {
-									"user": true
+									"user": true,
+									"picture": false
 								}
 							},
 							{
@@ -1105,6 +1133,7 @@
 								}
 							}
 						],
+						"rowTitle": "plain",
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",
@@ -1112,7 +1141,8 @@
 							"placement": "header"
 						},
 						"showActions": false,
-						"headerCount": true
+						"headerCount": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1154,7 +1184,8 @@
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,
 						"showActions": false,
-						"listAvatar": "initials"
+						"listAvatar": "initials",
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1198,7 +1229,8 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1235,7 +1267,8 @@
 						},
 						"ledeFirstSentence": true,
 						"yesterdayWithTime": true,
-						"cardMetaAuthor": true
+						"cardMetaAuthor": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"surface": "ground",

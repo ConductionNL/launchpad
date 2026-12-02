@@ -473,12 +473,19 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'Ruud Hofstede is teamleider · ', actual: $team['content']['headerLink']['lead']);
 		$this->assertSame(expected: 'weekstart om 09:30 in kamer 3.08', actual: $team['content']['headerLink']['label']);
 
+		// The team strip is one row: title, presence, initials, team lead and link (kvk-team-strip-single-row).
+		$this->assertTrue(condition: $team['content']['singleRow']);
+		$this->assertSame(expected: '2px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-body-offset']);
+
 		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
 		$this->assertSame(
 			expected: ['zaken op mijn naam', 'afspraak balie', 'termijnen deze week', 'vragen van het KCC'],
 			actual: array_column(array: $page['widgets'][0]['content']['figures'], column_key: 'caption')
 		);
 		$this->assertSame(expected: 'appointmentBooking', actual: $page['widgets'][0]['content']['figures'][1]['source']['schema']);
+		// Only the viewer's own balie appointments (kvk-registratie-balie-own-appointments).
+		$this->assertSame(expected: '@me', actual: $page['widgets'][0]['content']['figures'][1]['source']['filter']['assignee']);
+		$this->assertSame(expected: '@me', actual: $page['widgets'][0]['content']['summary']['counts'][0]['filter']['assignee']);
 		$this->assertSame(
 			expected: ['appointments', 'cases', 'deadlines'],
 			actual: array_column(array: $page['widgets'][0]['content']['summary']['counts'], column_key: 'name')
@@ -493,7 +500,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
 	 */
 	public function testSeedsAreTheFilesOfTheDataFolder(): void {
-		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'zuiddrecht-boards'], actual: DemoSeedFolder::seedIds());
+		$this->assertSame(expected: ['frankendesk-boards', 'kvk-boards', 'voorbeeldzaken-boards', 'zuiddrecht-boards', 'zuiddrecht-college-boards', 'zuidwaard-boards'], actual: DemoSeedFolder::seedIds());
 	}//end testSeedsAreTheFilesOfTheDataFolder()
 
 	/**

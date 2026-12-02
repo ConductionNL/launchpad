@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The total a widget reports in its `header` event (`count`, a list with
- * `content.headerCount: true`) shows right after the card title (REQ-WDG-058).
+ * `content.headerCount: true`) shows right after the card title (REQ-WDG-059).
  *
  * @spec openspec/changes/widget-header-count/specs/widgets/spec.md#requirement-req-wdg-058-a-widgets-reported-total-shows-after-the-title
  */
@@ -35,7 +35,7 @@ function mountWidget() {
 	})
 }
 
-describe('WidgetWrapper header count (REQ-WDG-058)', () => {
+describe('WidgetWrapper header count (REQ-WDG-059)', () => {
 	it('draws no count until the widget reports one', () => {
 		expect(mountWidget().find('[data-testid="widget-head-count"]').exists()).toBe(false)
 	})

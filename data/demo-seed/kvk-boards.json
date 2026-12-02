@@ -1178,6 +1178,7 @@
 			"description": "Startpagina van het klantcontactcentrum",
 			"icon": "ViewDashboard",
 			"themeBackgroundColor": "#efefef",
+			"conversationEnabled": false,
 			"type": "user",
 			"owner": "esmee.vos",
 			"gridColumns": 12,
@@ -1440,6 +1441,11 @@
 						"hideHeader": true,
 						"pager": false,
 						"showActions": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px"
+						}
 					}
 				},
 				{

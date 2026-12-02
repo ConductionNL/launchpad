@@ -46,6 +46,7 @@ describe('dashboardLook', () => {
 			'--color-primary-element': '#1f5c3a',
 			'--color-primary-element-text': '#ffffff',
 			'background-color': '#12301f',
+			'--launchpad-look-background': '#12301f',
 			color: '#ffffff',
 			'--color-main-text': '#ffffff',
 			'background-image': 'url("/index.php/apps/launchpad/resource/resource_a.b.jpg")',

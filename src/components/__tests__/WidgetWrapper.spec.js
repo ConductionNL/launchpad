@@ -216,6 +216,27 @@ describe('WidgetWrapper — the placement\'s title icon', () => {
 	})
 })
 
+describe('WidgetWrapper — the card head as written', () => {
+	it('shows the head texts as written when content.headerTextAsWritten is true', () => {
+		const wrapper = mountWrapper({
+			id: 10,
+			widgetId: 'calendar',
+			showTitle: true,
+			customTitle: 'Mail',
+			content: { headerTextAsWritten: true },
+		})
+		expect(typeof wrapper.vm.headerTranslate).toBe('function')
+		expect(wrapper.vm.headerTranslate('Mail')).toBe('Mail')
+	})
+
+	it('leaves the head to the app catalogue otherwise', () => {
+		for (const content of [{}, { headerTextAsWritten: false }, { headerTextAsWritten: 'yes' }]) {
+			const wrapper = mountWrapper({ id: 11, widgetId: 'calendar', showTitle: true, content })
+			expect(wrapper.vm.headerTranslate).toBeNull()
+		}
+	})
+})
+
 describe('WidgetWrapper — footer buttons and the Nextcloud widget header', () => {
 	it('leaves out a footer button that leads where the header link does', () => {
 		const wrapper = shallowMount(WidgetWrapper, {

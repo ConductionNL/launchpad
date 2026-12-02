@@ -1329,7 +1329,8 @@
 							"placement": "header"
 						},
 						"hideWhenUnavailable": true,
-						"titleIcon": "Briefcase",
+						"titleIcon": "M20,6C20.58,6 21.05,6.2 21.42,6.59C21.8,7 22,7.45 22,8V19C22,19.55 21.8,20 21.42,20.41C21.05,20.8 20.58,21 20,21H4C3.42,21 2.95,20.8 2.58,20.41C2.2,20 2,19.55 2,19V8C2,7.45 2.2,7 2.58,6.59C2.95,6.2 3.42,6 4,6H8V4C8,3.42 8.2,2.95 8.58,2.58C8.95,2.2 9.42,2 10,2H14C14.58,2 15.05,2.2 15.42,2.58C15.8,2.95 16,3.42 16,4V6H20M4,8V19H20V8H4M14,6V4H10V6H14Z",
+						"sizeToContent": true,
 						"rowMark": {
 							"field": "deadline",
 							"variantWhen": [
@@ -1424,6 +1425,7 @@
 						},
 						"hideWhenUnavailable": true,
 						"titleIcon": "MessageTextOutline",
+						"sizeToContent": true,
 						"rowMark": {
 							"field": "slaDeadline",
 							"variantWhen": [
@@ -1474,7 +1476,8 @@
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
 						},
-						"titleIcon": "Calendar"
+						"titleIcon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z",
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1504,7 +1507,8 @@
 							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						},
-						"titleIcon": "Bullhorn",
+						"titleIcon": "M20 5L20 19L4 19L4 5H20M20 3H4C2.89 3 2 3.89 2 5V19C2 20.11 2.89 21 4 21H20C21.11 21 22 20.11 22 19V5C22 3.89 21.11 3 20 3M18 15H6V17H18V15M10 7H6V13H10V7M12 9H18V7H12V9M18 11H12V13H18V11Z",
+						"sizeToContent": true,
 						"showActions": false
 					}
 				},
@@ -1527,7 +1531,9 @@
 							"href": "/index.php/apps/mail/",
 							"placement": "header"
 						},
-						"titleIcon": "Email"
+						"titleIcon": "M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z",
+						"sizeToContent": true,
+						"headerTextAsWritten": true
 					}
 				},
 				{
@@ -1549,7 +1555,8 @@
 							"href": "/index.php/apps/files/",
 							"placement": "header"
 						},
-						"titleIcon": "FolderOutline"
+						"titleIcon": "FolderOutline",
+						"sizeToContent": true
 					}
 				}
 			]

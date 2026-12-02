@@ -310,9 +310,20 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertSame(expected: array_fill(start_index: 0, count: 6, value: 'header'), actual: $placements);
 
-		// Every card carries its board icon left of the title.
+		// Every card carries its board's outline icon left of the title: a registry key or an SVG path.
 		$icons = array_map(callback: static fn (array $widget): ?string => $widget['content']['titleIcon'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 1));
-		$this->assertSame(expected: ['Briefcase', 'MessageTextOutline', 'Calendar', 'Bullhorn', 'Email', 'FolderOutline'], actual: $icons);
+		$this->assertSame(expected: 'MessageTextOutline', actual: $icons[1]);
+		$this->assertSame(expected: 'FolderOutline', actual: $icons[5]);
+		foreach ([0, 2, 3, 4] as $index) {
+			$this->assertMatchesRegularExpression(pattern: '/^M[0-9]/', string: (string) $icons[$index]);
+		}
+
+		// Every card keeps the height of its content; the Mail card shows its title as written.
+		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {
+			$this->assertTrue(condition: $widget['content']['sizeToContent'] ?? false, message: $widget['customTitle']);
+		}
+
+		$this->assertTrue(condition: $kcc['widgets'][5]['content']['headerTextAsWritten'] ?? false);
 
 		// No card draws the overflow menu: the board's header holds the link only.
 		foreach (array_slice(array: $kcc['widgets'], offset: 1) as $widget) {

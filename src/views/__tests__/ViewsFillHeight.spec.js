@@ -86,4 +86,14 @@ describe('Views: a dashboard that fills the height', () => {
 		expect(host.gridLayout).toEqual(host.shownPlacements)
 		host.gridLayout.forEach((p, i) => expect(p).toBe(host.shownPlacements[i]))
 	})
+
+	it('marks a card that keeps its own height, outside edit mode only', () => {
+		const own = { id: 5, widgetId: 'object-list', content: { sizeToContent: true } }
+		const host = makeHost([own, tiles])
+		expect(host.gridLayout[0].sizeToContent).toBe(true)
+		expect(host.gridLayout[1]).toBe(tiles)
+		const editing = makeHost([own, tiles], true)
+		expect(editing.gridLayout[0]).toBe(own)
+		expect(editing.gridLayout[0].sizeToContent).toBeUndefined()
+	})
 })

@@ -1542,20 +1542,31 @@ export default {
 		 * The layout the grid draws: the shown placements, each carrying the
 		 * minimum height its widget type registers (a divider may be one row),
 		 * and outside edit mode a placement with `content.fitRows: true`
-		 * marked so its rows take its content's height on a filled grid.
+		 * marked so its rows take its content's height on a filled grid, and
+		 * one with `content.sizeToContent: true` marked so its card keeps the
+		 * height of its content instead of its authored rows.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/specs/divider-widget/spec.md#requirement-req-div-006-default-widget-sizing
+		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
 		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
-			if (this.isEditMode || !this.fillsHeight) {
+			if (this.isEditMode) {
 				return placements
 			}
-			return placements.map((p) =>
-				p?.content?.fitRows === true ? { ...p, fitRows: true } : p,
-			)
+			return placements.map((p) => {
+				let item = p
+				if (this.fillsHeight && p?.content?.fitRows === true) {
+					item = { ...item, fitRows: true }
+				}
+				// A card that keeps its own height: the grid sizes the cell to its content.
+				if (p?.content?.sizeToContent === true) {
+					item = { ...item, sizeToContent: true }
+				}
+				return item
+			})
 		},
 
 		/**

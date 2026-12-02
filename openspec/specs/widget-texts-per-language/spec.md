@@ -100,6 +100,12 @@ language at all, and MUST NOT appear for a single missing field.
 - **WHEN** Jan opens the dashboard in English
 - **THEN** each child MUST show its English texts, resolved by the child's own type, as a top-level card of that type does
 
+#### Scenario: A launcher tile's own title
+
+- **GIVEN** a tile whose name is kept in the placement's `tileTitle` column as `{"en": "Chat", "nl": "Chatten"}` and whose content has no title
+- **WHEN** Jan opens the dashboard in Dutch, as a link tile, an app tile, a legacy inline tile or a tile inside a container
+- **THEN** the tile MUST show "Chatten", never the language map as text, and a container MUST sort and name the tile by that text
+
 ### Requirement: The per-language tree copies are folded into the one tree (REQ-WTL-004)
 
 A repair step, also available as `occ launchpad:languages:fold [--dry-run]`, MUST fold every non-primary translation

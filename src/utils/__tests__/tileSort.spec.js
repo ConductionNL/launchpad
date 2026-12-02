@@ -86,6 +86,13 @@ describe('childTitle', () => {
 		expect(childTitle({ tileTitle: 'Zaaksysteem' })).toBe('Zaaksysteem')
 		expect(childTitle({})).toBe('')
 	})
+
+	// lp-tile-label-langs, REQ-WTL-003: a seeded tile's title is a language map.
+	it('reads a language-map tile title as text, never skipping it', () => {
+		expect(childTitle({ tileTitle: { en: 'Element', nl: 'Element' } })).toBe('Element')
+		expect(childTitle({ content: { title: { en: 'Mail' } } })).toBe('Mail')
+		expect(childTitle({ tileTitle: ['x'] })).toBe('')
+	})
 })
 
 describe('reflowChildren', () => {

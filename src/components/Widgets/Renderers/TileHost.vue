@@ -16,7 +16,7 @@
 		:style="{ '--lp-tile-text': textCss }">
 		<CnAppTileWidget
 			:content="appContent"
-			:placement="placement"
+			:placement="readerPlacement"
 			v-bind="$attrs" />
 	</div>
 	<!-- An icon-only link tile (REQ-ICT-001, the start page's square brand
@@ -26,7 +26,7 @@
 		:class="{ 'tile-host--icon-only': isIconOnly }"
 		:title="isIconOnly ? (linkContent.title || null) : null"
 		:content="linkContent"
-		:placement="placement"
+		:placement="readerPlacement"
 		v-bind="$attrs" />
 </template>
 
@@ -34,6 +34,7 @@
 import { CnAppTileWidget, CnDashTileWidget } from '@conduction/nextcloud-vue'
 import TileWidget from '../../TileWidget.vue'
 import { FLAG_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
+import { readerText } from '../../../utils/readerLanguage.js'
 import { appTileAsTileContent, appTileColourKey, RETIRED_APP_TILE, tileMode } from '../../../utils/tileMode.js'
 import { isTextColour, textColourValue, tileTextColour } from '../../../utils/tileTextColour.js'
 
@@ -68,6 +69,24 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The placement with its tile title in the reader's language. A
+		 * launcher tile keeps its name in the `tileTitle` column, which the
+		 * workspace payload sends as a language map, and the shared tile reads
+		 * that column when its content has no title (REQ-WTL-003).
+		 *
+		 * @return {object} The placement.
+		 * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+		 */
+		readerPlacement() {
+			const placement = this.placement || {}
+			const title = placement.tileTitle
+			if (title === null || title === undefined || typeof title === 'string') {
+				return placement
+			}
+			return { ...placement, tileTitle: readerText(title) }
+		},
+
 		/**
 		 * The content as an App or link tile: a retired app tile reads as a
 		 * tile in app mode.
@@ -152,7 +171,7 @@ export default {
 			const c = this.content || {}
 			return {
 				id: this.placement?.id ?? ('create-' + (c.linkValue || '')),
-				title: c.title || '',
+				title: readerText(c.title),
 				icon: c.icon || 'icon-filetype-file',
 				iconType: c.iconType || 'class',
 				backgroundColor: c.backgroundColor || '',

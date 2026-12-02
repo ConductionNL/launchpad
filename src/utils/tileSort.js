@@ -12,6 +12,8 @@
  * guarded, so blocked storage means the stored order, never an error.
  */
 
+import { readerText } from './readerLanguage.js'
+
 /** Storage key of the per-placement usage counts. */
 export const TILE_USE_KEY = 'launchpad.tileUse'
 
@@ -130,6 +132,24 @@ export function childUseKey(child) {
 }
 
 /**
+ * A title as text: a plain string as it is, a language map in the reader's
+ * language (REQ-WTL-003), anything else empty.
+ *
+ * @param {string|object|null|undefined} value The stored title.
+ * @return {string}
+ * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+ */
+export function textOf(value) {
+	if (typeof value === 'string') {
+		return value
+	}
+	if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+		return readerText(value) || ''
+	}
+	return ''
+}
+
+/**
  * The title a child is sorted by.
  *
  * @param {object} child The child placement.
@@ -137,8 +157,9 @@ export function childUseKey(child) {
  * @spec openspec/changes/launcher-tile-sorting/specs/container-widget/spec.md
  */
 export function childTitle(child) {
-	const candidates = [child?.content?.title, child?.content?.label, child?.tileTitle, child?.title]
-	const found = candidates.find((value) => typeof value === 'string' && value.trim() !== '')
+	// REQ-WTL-003: a title may arrive as a language map; sort by the reader's text.
+	const candidates = [child?.content?.title, child?.content?.label, child?.tileTitle, child?.title].map(textOf)
+	const found = candidates.find((value) => value.trim() !== '')
 	return found ? found.trim() : ''
 }
 

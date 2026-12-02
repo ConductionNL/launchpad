@@ -160,6 +160,12 @@ describe('WidgetRenderer dispatch computeds', () => {
 		})
 	})
 
+	// lp-tile-label-langs, REQ-WTL-003: the tileTitle column arrives as a language map.
+	it('builds an inline tile whose title is a language map as text', () => {
+		const placement = { id: 10, tileType: 'custom', tileTitle: { en: 'Element' } }
+		expect(computed.tileData.call({ isTileWidget: true, placement }).title).toBe('Element')
+	})
+
 	it('resolves a referenced tile from the tile store, and none for a non-tile', () => {
 		useTileStore().tiles = [{ id: 3, title: 'Three' }, { id: 4, title: 'Four' }]
 

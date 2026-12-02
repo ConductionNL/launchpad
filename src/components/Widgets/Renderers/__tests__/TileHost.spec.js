@@ -16,6 +16,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDashTileWidget: { name: 'CnDashTileWidget', props: ['content', 'placement', 'canEdit'], template: '<div class="cn-tile" />' },
 	CnAppTileWidget: { name: 'CnAppTileWidget', props: ['content', 'placement'], template: '<div class="cn-app-tile" />' },
 }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getLanguage: () => 'nl',
+}))
 vi.mock('../../../TileWidget.vue', () => ({
 	default: { name: 'TileWidget', props: ['tile', 'editMode'], template: '<div class="lp-tile" />' },
 }))
@@ -97,5 +101,36 @@ describe('TileHost', () => {
 		const shared = wrapper.findComponent({ name: 'CnDashTileWidget' })
 		expect(shared.classes()).not.toContain('tile-host--icon-only')
 		expect(shared.attributes('title')).toBeUndefined()
+	})
+
+	// lp-tile-label-langs, REQ-WTL-003: a launcher tile keeps its name in the
+	// `tileTitle` column, which the workspace payload sends as a language map.
+	it('hands the link tile its tile title in the reader\'s language', () => {
+		const placement = { id: 6, widgetId: 'tile', tileType: 'custom', tileTitle: { en: 'Chat', nl: 'Chatten' } }
+		const wrapper = mount(TileHost, { props: { content: { colour: 'work-ink' }, placement } })
+
+		expect(wrapper.findComponent({ name: 'CnDashTileWidget' }).props('placement')).toMatchObject({ id: 6, tileTitle: 'Chatten' })
+		expect(placement.tileTitle).toEqual({ en: 'Chat', nl: 'Chatten' })
+	})
+
+	it('hands the app tile its tile title in the reader\'s language', () => {
+		const placement = { id: 7, widgetId: 'tile', tileTitle: { en: 'Element', nl: 'Element NL' } }
+		const wrapper = mount(TileHost, { props: { content: { mode: 'app', appId: 'spreed' }, placement } })
+
+		expect(wrapper.findComponent({ name: 'CnAppTileWidget' }).props('placement').tileTitle).toBe('Element NL')
+	})
+
+	it('falls back to the first filled language when the reader\'s is missing', () => {
+		const placement = { id: 8, tileTitle: { en: 'Element' } }
+		const wrapper = mount(TileHost, { props: { content: {}, placement } })
+
+		expect(wrapper.findComponent({ name: 'CnDashTileWidget' }).props('placement').tileTitle).toBe('Element')
+	})
+
+	it('gives a create tile its title in the reader\'s language', () => {
+		const content = { title: { en: 'New document', nl: 'Nieuw document' }, linkType: 'create', linkValue: 'richdocuments:.docx' }
+		const wrapper = mount(TileHost, { props: { content, placement: { id: 9 } } })
+
+		expect(wrapper.findComponent({ name: 'TileWidget' }).props('tile').title).toBe('Nieuw document')
 	})
 })

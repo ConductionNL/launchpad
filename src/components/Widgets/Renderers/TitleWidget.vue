@@ -12,6 +12,7 @@
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
 		}"
+		:style="insetStyle"
 		data-testid="title-widget">
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
@@ -133,6 +134,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The inline inset of the text and figures (`content.inlineInset`, px,
+		 * 0 to 64); the stylesheet's 8px when left out.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		 */
+		insetStyle() {
+			const inset = Number(this.content?.inlineInset)
+			return Number.isFinite(inset) && inset >= 0 && inset <= 64 && this.content?.inlineInset !== null && this.content?.inlineInset !== ''
+				? { '--lp-title-inline-padding': `${inset}px` }
+				: {}
+		},
+
 		/**
 		 * @return {object} The dashboard context, unwrapped from a ref.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
@@ -356,7 +371,7 @@ export default {
 	gap: 12px 24px;
 	height: 100%;
 	min-width: 0;
-	padding: 0 8px;
+	padding: 0 var(--lp-title-inline-padding, 8px);
 	box-sizing: border-box;
 }
 

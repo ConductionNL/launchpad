@@ -1,0 +1,5 @@
+- [x] AnnouncementsWidget `content.ledeFirstSentence` and exported `firstSentence`
+- [x] TitleWidget `content.inlineInset` through `--lp-title-inline-padding`
+- [x] vitest: firstSentence cases, lede option on and off, inset on, off and out of range
+- [x] kvk seed `teamleider`: row heights and positions, title inset 16, news first sentence
+- [ ] checked live by compdiff kvk-LpTeamLead (titleX 112, Termijnen six rows, news cards paired)

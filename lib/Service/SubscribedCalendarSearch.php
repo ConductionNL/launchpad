@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/calendar-widget-reads-subscriptions/specs/calendar-widget/spec.md
+ * @spec openspec/specs/calendar-widget/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IUserSession;
  * searches the calendars registered for the request. This searches the rest,
  * each match tagged with its calendar's key, uri, name and colour.
  *
- * @spec openspec/changes/calendar-widget-reads-subscriptions/specs/calendar-widget/spec.md
+ * @spec openspec/specs/calendar-widget/spec.md
  */
 class SubscribedCalendarSearch {
 	/**
@@ -54,7 +54,7 @@ class SubscribedCalendarSearch {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/calendar-widget-reads-subscriptions/specs/calendar-widget/spec.md
+	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
 	public function search(IManager $calendars, array $timerange): array {
 		$user = $this->userSession->getUser();

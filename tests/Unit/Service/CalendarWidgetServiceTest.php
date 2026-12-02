@@ -505,7 +505,7 @@ class CalendarWidgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-widget-reads-subscriptions/specs/calendar-widget/spec.md
+	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
 	public function testASubscribedCalendarIsSearchedToo(): void {
 		$event = static fn (string $title): array => [

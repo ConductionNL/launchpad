@@ -83,6 +83,15 @@ describe('WorkspaceApp page name', () => {
 		expect(pageName()).toBe(null)
 	})
 
+	it('names the page after the dashboard its uuid opens', () => {
+		dashboardStore.activeDashboardId = 7
+		dashboardStore.activeDashboard = { id: 7, uuid: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03', name: 'Dashboard' }
+		const wrapper = mountShell({ route: { params: { id: '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03' } } })
+
+		expect(pageName()).toBe('Dashboard')
+		wrapper.unmount()
+	})
+
 	it('names nothing on the start page', () => {
 		dashboardStore.activeDashboardId = 'b'
 		dashboardStore.activeDashboard = { id: 'b', name: 'Start' }

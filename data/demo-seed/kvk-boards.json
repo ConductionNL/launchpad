@@ -940,7 +940,8 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -983,7 +984,8 @@
 							"value": 5
 						},
 						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1119,7 +1121,8 @@
 							"placement": "header"
 						},
 						"showActions": false,
-						"headerCount": true
+						"headerCount": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1161,7 +1164,8 @@
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,
 						"showActions": false,
-						"listAvatar": "initials"
+						"listAvatar": "initials",
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1205,7 +1209,8 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1242,7 +1247,8 @@
 						},
 						"ledeFirstSentence": true,
 						"yesterdayWithTime": true,
-						"cardMetaAuthor": true
+						"cardMetaAuthor": true,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"surface": "ground",

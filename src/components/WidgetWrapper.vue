@@ -31,6 +31,7 @@
 		<CnWidgetWrapper
 			class="launchpad-widget__wrapper"
 			:title="widgetTitle"
+			:translate="headerTranslate"
 			:showTitle="showHeader"
 			:chrome="wrapperChrome"
 			:iconUrl="widgetIconUrl"
@@ -208,6 +209,14 @@ import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+
+/**
+ * A text as written: the identity translate.
+ *
+ * @param {string} text The text.
+ * @return {string} The same text.
+ */
+const asWritten = (text) => text
 
 /**
  * Whether two links lead to the same page, ignoring the host, `/index.php`
@@ -618,6 +627,19 @@ export default {
 		 * @return {string|null}
 		 * @spec openspec/changes/widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
 		 */
+		/**
+		 * The translate function for the card head: the texts as the author
+		 * wrote them when the placement says `content.headerTextAsWritten: true`
+		 * (a Dutch title "Mail" stays "Mail"), else null so the app's catalogue
+		 * translates them as before.
+		 *
+		 * @return {((text: string) => string)|null}
+		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
+		 */
+		headerTranslate() {
+			return this.placement?.content?.headerTextAsWritten === true ? asWritten : null
+		},
+
 		titleIcon() {
 			const icon = this.placement?.content?.titleIcon
 			return typeof icon === 'string' && icon.trim() !== '' ? icon : null

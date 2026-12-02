@@ -109,6 +109,15 @@ describe('Views placements', () => {
 		expect(host.getTileData({ id: 1, tileType: 'preset' })).toBeNull()
 	})
 
+	// lp-tile-label-langs, REQ-WTL-003: a seeded launcher tile's name arrives as a language map.
+	it('draws a launcher tile whose title is a language map with its text, never the map', () => {
+		const host = makeHost()
+		const tile = { id: 12, widgetId: 'tile', tileType: 'custom', tileTitle: { en: 'Element', nl: 'Element' }, tileLinkType: 'url', tileLinkValue: '/element/' }
+
+		expect(host.getTileData(tile).title).toBe('Element')
+		expect(host.getTileData({ id: 13, widgetId: 'tile', content: { mode: 'link', title: { en: 'Wiki' } } }).title).toBe('Wiki')
+	})
+
 	// @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	it('draws a link tile that keeps its fields in content as a launcher tile, from its content', () => {
 		const host = makeHost()

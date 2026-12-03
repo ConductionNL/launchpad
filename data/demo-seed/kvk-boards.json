@@ -995,7 +995,8 @@
 						"blockOffset": -3.8,
 						"cellEndTrim": 3.4,
 						"showControls": false,
-						"figureLinesOneLine": true
+						"figureLinesOneLine": true,
+						"figureNoteSize": 12
 					},
 					"styleConfig": {
 						"cssVars": {

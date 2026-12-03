@@ -1,0 +1,3 @@
+- [x] kvk-boards.json: four figure notes and the Doorlooptijd footnote as on the board
+- [x] kvk-boards.en.json: English text for each
+- [x] DemoSeedServiceTest::testTheKvkTeamLeadFiguresCarryTheBoardsNotes

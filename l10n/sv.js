@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Skapa din första instrumentpanel för att komma igång",
     "Custom title" : "Anpassad titel",
     "Customize widget" : "Anpassa widget",
+    "Customize widgets" : "Anpassa widgets",
     "Cannot delete the only dashboard in the group" : "Det går inte att ta bort den enda instrumentpanelen i gruppen",
     "Cannot exceed maximum tree depth of 5 levels" : "Det går inte att överskrida maximalt träddjup på 5 nivåer",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Instrumentpanelen har underordnade. Använd ?cascade=true för att ta bort underträdet.",

@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Создайте свою первую панель управления, чтобы начать работу",
     "Custom title" : "Пользовательский заголовок",
     "Customize widget" : "Настроить виджет",
+    "Customize widgets" : "Настроить виджеты",
     "Cannot delete the only dashboard in the group" : "Невозможно удалить единственную панель управления в группе",
     "Cannot exceed maximum tree depth of 5 levels" : "Невозможно превысить максимальную глубину дерева в 5 уровней",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "У панели управления есть дочерние элементы. Используйте ?cascade=true для удаления поддерева.",

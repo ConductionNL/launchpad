@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Sukurkite savo pirmąjį valdymo skydą, kad pradėtumėte",
     "Custom title" : "Pasirinktinis pavadinimas",
     "Customize widget" : "Tinkinti valdiklį",
+    "Customize widgets" : "Tinkinti valdiklius",
     "Cannot delete the only dashboard in the group" : "Negalima ištrinti vienintelio grupės valdymo skydo",
     "Cannot exceed maximum tree depth of 5 levels" : "Negalima viršyti didžiausio 5 lygių medžio gylio",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Valdymo skydas turi antrinių elementų. Norėdami ištrinti pomedį, naudokite ?cascade=true.",

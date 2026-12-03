@@ -81,6 +81,7 @@
 					:canCreate="canCreatePersonalDashboard"
 					:detailFields="detailFields"
 					:isEditMode="isEditMode"
+					:triggerKind="moreMenuTriggerKind"
 					@switch="onSidebarSwitch"
 					@download="downloadActiveDashboard"
 					@toggleEdit="
@@ -689,7 +690,7 @@ import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle } from '../utils/tileSort.js'
-import { isTitlePlacement, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -1525,6 +1526,17 @@ export default {
 		 */
 		hasTitleWidget() {
 			return this.shownPlacements.some(isTitlePlacement)
+		},
+
+		/**
+		 * How the More menu's button reads: 'customize' when the title widget
+		 * asks for it (`content.menuButton`), else 'more'.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
+		 */
+		moreMenuTriggerKind() {
+			return menuButtonKind(this.shownPlacements)
 		},
 
 		/**

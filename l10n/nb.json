@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Opprett ditt første dashbord for å komme i gang",
         "Custom title": "Egendefinert tittel",
         "Customize widget": "Tilpass widget",
+        "Customize widgets": "Tilpass moduler",
         "Cannot delete the only dashboard in the group": "Kan ikke slette det eneste dashbordet i gruppen",
         "Cannot exceed maximum tree depth of 5 levels": "Kan ikke overstige maksimal tredybde på 5 nivåer",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Dashbordet har underordnede. Bruk ?cascade=true for å slette undertreet.",

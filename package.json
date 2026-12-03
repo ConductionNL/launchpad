@@ -38,7 +38,7 @@
 		"prepare": "git config core.hooksPath .githooks || true"
 	},
 	"dependencies": {
-		"@conduction/nextcloud-vue": "^2.311.0",
+		"@conduction/nextcloud-vue": "^2.312.0-dev.4",
 		"@mdi/js": "^7.4.47",
 		"@nextcloud/axios": "^2.6.0",
 		"@nextcloud/dialogs": "^8.0.0",
@@ -85,7 +85,7 @@
 		"terser-webpack-plugin": "^5.3.11",
 		"typescript": "^5.4.0",
 		"vitest": "^5.1.1",
-		"vue-eslint-parser": "^10.4.2"
+		"vue-eslint-parser": "^10.5.0"
 	},
 	"browserslist": [
 		"extends @nextcloud/browserslist-config"

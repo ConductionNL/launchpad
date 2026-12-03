@@ -487,7 +487,7 @@ class DemoSeedServiceTest extends TestCase {
 
 		// The figures are 162px tiles with one-line captions and the greeting sits 15px higher (title-block-offset-applies).
 		$this->assertSame(expected: -15, actual: $page['widgets'][0]['content']['blockOffset']);
-		$this->assertTrue(condition: $page['widgets'][0]['content']['figureNumbersAsHeading']);
+		$this->assertSame(expected: '1.2', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-header-figure-value-line-height']);
 		$this->assertSame(expected: '1.2', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-title-summary-line-height']);
 		$this->assertTrue(condition: $page['widgets'][0]['content']['figureLinesOneLine']);
 		$this->assertSame(expected: '162px', actual: $page['widgets'][0]['styleConfig']['cssVars']['--cn-header-figure-min-width']);

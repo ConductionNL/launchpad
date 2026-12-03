@@ -14,14 +14,14 @@ Generic (launchpad):
 - The view-mode padding reset of the title widget keeps `var(--lp-title-block-start-padding, 0)` and
   `var(--lp-title-block-end-padding, 0)`, so `content.blockOffset` works outside edit mode too. Both are unset unless a
   placement sets `blockOffset`; only the kvk seed does.
-- `content.figureNumbersAsHeading` (default off): the figure numbers take the face of
-  `--cn-title-figure-number-font-family` (default the inherited face), line height 1.2, no letter spacing.
-- The summary line height also reads `--cn-title-summary-line-height` (a placement's `styleConfig.cssVars` passes only
-  `--cn-*` names), falling back to `--lp-title-summary-line-height` and 1.4 as before.
+- No new widget option for the figure numbers: nextcloud-vue #2708 (main 374a855) added
+  `--cn-header-figure-value-font-family` / `--cn-header-figure-value-line-height`, and development's
+  `--cn-title-summary-line-height` (#3145) already covers the summary line.
 
 kvk configuration (data/demo-seed/kvk-boards.json, registratie dashboard only):
-- title: `blockOffset` -15 (was -26, never applied), `figureNumbersAsHeading: true`, cssVars
-  `--cn-title-summary-line-height: 1.2`, `--cn-title-figure-number-font-family: var(--kvk-basis-heading-font-family, inherit)`;
+- title: `blockOffset` -15 (was -26, never applied), cssVars `--cn-title-summary-line-height: 1.2`,
+  `--cn-header-figure-value-font-family: var(--kvk-basis-heading-font-family, inherit)`,
+  `--cn-header-figure-value-line-height: 1.2` (render once the lock carries a nextcloud-vue release >= 374a855);
   "termijnen deze week" `valueColor` `var(--kvk-basis-color-warning-color-default, var(--color-warning-text))`.
 - team strip: `--cn-widget-single-row-padding` 14px 22px (was 18px 22px): 76px high, title 28.5px from the top.
 

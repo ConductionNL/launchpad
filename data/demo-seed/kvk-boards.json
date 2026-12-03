@@ -154,7 +154,6 @@
 						"inlineInset": 16,
 						"blockOffset": -15,
 						"figureLinesOneLine": true,
-						"figureNumbersAsHeading": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
@@ -307,7 +306,8 @@
 						"cssVars": {
 							"--cn-header-figure-min-width": "162px",
 							"--cn-title-summary-line-height": "1.2",
-							"--cn-title-figure-number-font-family": "var(--kvk-basis-heading-font-family, inherit)"
+							"--cn-header-figure-value-font-family": "var(--kvk-basis-heading-font-family, inherit)",
+							"--cn-header-figure-value-line-height": "1.2"
 						}
 					}
 				},
@@ -852,7 +852,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)",
+								"valueColor": "var(--kvk-basis-color-warning-color-default, var(--color-warning-text))",
 								"note": "inclusief over tijd",
 								"noteVariant": "error"
 							},
@@ -902,14 +902,16 @@
 							}
 						],
 						"inlineInset": 16,
-						"blockOffset": -3.5,
+						"blockOffset": -9,
 						"showControls": false,
 						"figureLinesOneLine": true
 					},
 					"styleConfig": {
 						"cssVars": {
 							"--cn-header-figure-min-width": "156px",
-							"--lp-title-summary-line-height": "1.2"
+							"--cn-title-summary-line-height": "1.2",
+							"--cn-header-figure-value-font-family": "var(--kvk-basis-heading-font-family, inherit)",
+							"--cn-header-figure-value-line-height": "1.2"
 						}
 					}
 				},

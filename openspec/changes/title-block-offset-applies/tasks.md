@@ -1,5 +1,5 @@
 - [x] workspace.css: the view-mode title padding keeps the block paddings
-- [x] TitleWidget: `content.figureNumbersAsHeading`, `--cn-title-figure-number-font-family`, `--cn-title-summary-line-height`
-- [x] kvk-boards registratie: blockOffset -15, figure numbers as heading, summary 1.2, warning orange, team strip padding
-- [x] vitest (style and mount tests)
+- [x] kvk-boards registratie: blockOffset -15, summary 1.2, figure numbers via the library variables, warning orange, team strip padding
+- [x] vitest (style test)
+- [ ] lock bump to a nextcloud-vue release >= 374a855 (figure number variables)
 - [ ] re-measure kvk/LpStart

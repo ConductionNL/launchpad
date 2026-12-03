@@ -12,7 +12,6 @@
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
 			'lp-title-widget--figure-lines-one-line': figureLinesOneLine,
-			'lp-title-widget--figure-numbers-as-heading': figureNumbersAsHeading,
 			'lp-title-widget--no-controls': !showControls,
 		}"
 		:style="insetStyle"
@@ -272,19 +271,6 @@ export default {
 		},
 
 		/**
-		 * Whether the figure numbers are set like a heading
-		 * (`content.figureNumbersAsHeading`): the face of
-		 * `--cn-title-figure-number-font-family` (a placement's cssVars), line
-		 * height 1.2 and no letter spacing. Off: the library's number style.
-		 *
-		 * @return {boolean}
-		 * @spec openspec/changes/title-block-offset-applies/specs/dashboard-title-widget/spec.md
-		 */
-		figureNumbersAsHeading() {
-			return this.content?.figureNumbersAsHeading === true && this.figures.length > 0
-		},
-
-		/**
 		 * Whether each figure's caption and note stay on one line
 		 * (`content.figureLinesOneLine`, board kvk/LpTeamLead), so a tile is as
 		 * wide as its longest line instead of wrapping at its minimum width.
@@ -473,16 +459,6 @@ export default {
 	container-type: normal;
 }
 
-/* content.figureNumbersAsHeading: the numbers in the heading face a placement
-   names (--cn-title-figure-number-font-family, default the inherited face), at
-   line height 1.2 without letter spacing, as board kvk/LpStart draws them.
-   @spec openspec/changes/title-block-offset-applies/specs/dashboard-title-widget/spec.md */
-.lp-title-widget--figure-numbers-as-heading .lp-title-widget__figures :deep(.cn-kpi-card__value) {
-	font-family: var(--cn-title-figure-number-font-family, inherit);
-	line-height: 1.2;
-	letter-spacing: 0;
-}
-
 /* content.figuresWrap: the figures wrap onto a row of their own under the
    text, at its left, when the two do not fit side by side. */
 .lp-title-widget--figures-wrap {
@@ -590,8 +566,8 @@ export default {
 	margin: 0;
 	font-size: var(--lp-title-summary-size, 16px);
 	font-weight: 300;
-	/* A placement may tighten the sentence (styleConfig.cssVars passes --cn-* names only); the default is unchanged. */
-	line-height: var(--cn-title-summary-line-height, var(--lp-title-summary-line-height, 1.4));
+	/* A placement may tighten the sentence (styleConfig.cssVars passes only --cn-* names); the default is unchanged. */
+	line-height: var(--cn-title-summary-line-height, 1.4);
 	color: var(--color-main-text);
 }
 

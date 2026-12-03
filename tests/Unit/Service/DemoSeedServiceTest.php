@@ -607,6 +607,8 @@ class DemoSeedServiceTest extends TestCase {
 		// Werkinstructies: compact cards with dark titles, as the board (kvk-werkinstructies-compact).
 		$instructions = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Werkinstructies'))[0];
 		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-line-height']);
+		// Descriptions on the board's 15px line, not nextcloud-vue's default 1.4 (kvk-werkinstructies-description-line-height).
+		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-description-line-height']);
 		$this->assertSame(expected: 'var(--color-main-text)', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-label-color']);
 
 		// "Snel naar" in the board's petrol, from the kvk accent token (kvk-registratie-quick-links-heading-color).

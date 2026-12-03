@@ -681,6 +681,7 @@
 							"--cn-links-widget-badge-radius": "9px",
 							"--cn-links-widget-badge-line-height": "18px",
 							"--cn-links-widget-text-card-line-height": "normal",
+							"--cn-links-widget-text-card-description-line-height": "normal",
 							"--cn-links-widget-text-card-label-color": "var(--color-main-text)",
 							"--cn-links-widget-badge-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
 						}

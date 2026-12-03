@@ -1399,6 +1399,22 @@ them.
 - **WHEN** she presses the right arrow twice and Enter
 - **THEN** Calendar MUST be added to the draft two columns to the right of where the outline started
 
+### Requirement: A placement can size its widget head note
+The widget head note SHALL take its font size from `--cn-widget-head-note-font-size`, defaulting to 13px.
+
+#### Scenario: Default
+- **GIVEN** a placement that does not set the variable
+- **THEN** the head note renders at 13px as before
+
+### Requirement: A placement's header link can carry lead text
+WidgetWrapper MUST hand `content.headerLink.lead`, in the reader's language, to the card as the header link's `lead`
+when it is non-empty, and MUST leave the link object unchanged otherwise.
+
+#### Scenario: Team strip
+- GIVEN a placement with headerLink `{ label: "weekstart om 09:30 in kamer 3.08", href, placement: "header", lead: "Ruud Hofstede is teamleider · " }`
+- WHEN it renders
+- THEN the card header shows "Ruud Hofstede is teamleider ·" as text before the link
+
 ## Non-Functional Requirements
 
 - **Performance**: GET /api/widgets MUST return within 1 second even with 50+ registered widgets. Widget item fetching SHOULD be parallelized across widget types.
@@ -1581,19 +1597,3 @@ background colours (`--color-error`, `--color-warning`), so the date meets WCAG 
 #### Scenario: soon row
 - GIVEN a warning row whose "when" reads "5 dec"
 - THEN "5 dec" is drawn in the warning text colour (#664700 in the default theme)
-
-### Requirement: A placement can size its widget head note
-The widget head note SHALL take its font size from `--cn-widget-head-note-font-size`, defaulting to 13px.
-
-#### Scenario: Default
-- **GIVEN** a placement that does not set the variable
-- **THEN** the head note renders at 13px as before
-
-### Requirement: A placement's header link can carry lead text
-WidgetWrapper MUST hand `content.headerLink.lead`, in the reader's language, to the card as the header link's `lead`
-when it is non-empty, and MUST leave the link object unchanged otherwise.
-
-#### Scenario: Team strip
-- GIVEN a placement with headerLink `{ label: "weekstart om 09:30 in kamer 3.08", href, placement: "header", lead: "Ruud Hofstede is teamleider · " }`
-- WHEN it renders
-- THEN the card header shows "Ruud Hofstede is teamleider ·" as text before the link

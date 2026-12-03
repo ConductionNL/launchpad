@@ -1438,12 +1438,56 @@
 							"dir": "asc"
 						},
 						"limit": 4,
+						"extend": [
+							"caseType"
+						],
 						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
 								"label": "Zaak",
+								"template": "{caseType.title}, {initiatorDisplayName}",
 								"secondary": "{identifier} · termijn {deadline|longdate}"
+							},
+							{
+								"key": "caseType.category",
+								"label": "Soort",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"Inschrijven": "primary",
+									"Wijzigen": "primary",
+									"Uitschrijven": "primary"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "caseType.category",
+											"op": "eq",
+											"value": "Inschrijven"
+										},
+										"value": "Inschrijven"
+									},
+									{
+										"when": {
+											"field": "caseType.identifier",
+											"op": "in",
+											"value": [
+												"kvk-uitschrijving-onderneming",
+												"kvk-ontbinding-rechtspersoon"
+											]
+										},
+										"value": "Uitschrijven"
+									},
+									{
+										"when": {
+											"field": "caseType.category",
+											"op": "eq",
+											"value": "Wijzigen en uitschrijven"
+										},
+										"value": "Wijzigen"
+									}
+								]
 							}
 						],
 						"rowTitle": "plain",

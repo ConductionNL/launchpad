@@ -135,8 +135,9 @@ test('the form names dossiq\'s register and schema', async ({ browser }) => {
 		await page.locator('[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]').click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
 		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-assigned-cases"]'))
-		await expect(page.locator('[data-testid="assigned-cases-form-register"] input')).toHaveValue('dossiq')
-		await expect(page.locator('[data-testid="assigned-cases-form-schema"] input')).toHaveValue('case')
+		// NcTextField carries the test id on the input itself, so the field is found by its label.
+		await expect(page.getByRole('textbox', { name: 'Register', exact: true })).toHaveValue('dossiq')
+		await expect(page.getByRole('textbox', { name: 'Schema', exact: true })).toHaveValue('case')
 	} finally {
 		await context.close()
 	}

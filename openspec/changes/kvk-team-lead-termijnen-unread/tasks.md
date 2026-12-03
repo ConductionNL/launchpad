@@ -1,2 +1,2 @@
 - [x] kvk-boards.json: teamleider "Termijnen in gevaar" `showUnreadRows: false`
-- [ ] lock bump to the nextcloud-vue release with #2729
+- [x] lock bump to the nextcloud-vue release with #2729 (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains #2729)

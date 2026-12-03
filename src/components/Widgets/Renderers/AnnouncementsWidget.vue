@@ -34,7 +34,11 @@
 
 		<!-- REQ-ANN-010 compact: one row per item, title and "category · day";
 		     the row opens the view, where the read row is. -->
-		<ul v-if="compact" class="announcements-widget__compact" data-test="announcements-compact">
+		<ul
+			v-if="compact"
+			class="announcements-widget__compact"
+			:class="{ 'announcements-widget__compact--marked': marked }"
+			data-test="announcements-compact">
 			<li v-for="item in shown" :key="item.uuid">
 				<button
 					type="button"
@@ -42,8 +46,12 @@
 					:disabled="preview"
 					data-test="announcement-row"
 					@click="open(item.uuid)">
-					<span class="announcements-widget__row-title">{{ item.title }}</span>
-					<span v-if="rowMeta(item)" class="announcements-widget__row-meta">{{ rowMeta(item) }}</span>
+					<!-- REQ-ANN-013 itemLayout 'marked': a straight bar before the text. -->
+					<span v-if="marked" class="announcements-widget__row-mark" data-test="announcement-row-mark" />
+					<span class="announcements-widget__row-text">
+						<span class="announcements-widget__row-title">{{ item.title }}</span>
+						<span v-if="rowMeta(item)" class="announcements-widget__row-meta">{{ rowMeta(item) }}</span>
+					</span>
 				</button>
 			</li>
 		</ul>
@@ -211,7 +219,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`) and `ledeFirstSentence` (a card shows only the body's first sentence). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -239,6 +247,17 @@ export default {
 		 */
 		compact() {
 			return this.content?.display === 'compact'
+		},
+
+		/**
+		 * Whether compact rows are marked: a coloured bar before each row and a
+		 * one-line title (`content.itemLayout: 'marked'`).
+		 *
+		 * @return {boolean} The marked row layout (REQ-ANN-013).
+		 * @spec openspec/changes/announcements-marked-rows/specs/announcements/spec.md
+		 */
+		marked() {
+			return this.compact && this.content?.itemLayout === 'marked'
 		},
 
 		/**
@@ -578,6 +597,47 @@ export default {
 	font-size: 13px;
 	line-height: 1.35;
 	color: var(--color-text-maxcontrast);
+}
+
+.announcements-widget__row-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* itemLayout 'marked' (REQ-ANN-013): a straight 4px bar in
+   --announcements-row-mark-color (else the primary colour), then a one-line
+   title with an ellipsis and the meta line. */
+.announcements-widget__compact--marked .announcements-widget__row {
+	flex-direction: row;
+	align-items: stretch;
+	gap: 12px;
+	padding: 12px 0;
+}
+
+.announcements-widget__compact--marked li:first-child .announcements-widget__row {
+	padding-top: 12px;
+}
+
+.announcements-widget__row-mark {
+	flex: none;
+	width: 4px;
+	min-height: 36px;
+	border-radius: 0;
+	background: var(--announcements-row-mark-color, var(--color-primary-element));
+}
+
+.announcements-widget__compact--marked .announcements-widget__row-text {
+	flex: 1;
+}
+
+.announcements-widget__compact--marked .announcements-widget__row-title {
+	overflow: hidden;
+	font-weight: 500;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 .announcements-widget--cards {

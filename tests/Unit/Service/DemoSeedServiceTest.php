@@ -307,6 +307,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'announcements', actual: $news['widgetId']);
 		$this->assertSame(expected: 'compact', actual: $news['content']['display']);
 		$this->assertSame(expected: count(value: $seed['announcements']), actual: $news['content']['limit']);
+
+		// Each row carries the board's orange bar and a one-line title (REQ-ANN-013).
+		$this->assertSame(expected: 'marked', actual: $news['content']['itemLayout']);
+		$this->assertArrayHasKey(key: '--announcements-row-mark-color', array: $news['styleConfig']['cssVars']);
 	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
 
 	/**

@@ -236,6 +236,19 @@ describe('AnnouncementsWidget compact display (REQ-ANN-010)', () => {
 		expect(wrapper.findComponent(AnnouncementModal).props('announcement').uuid).toBe('b')
 	})
 
+	it('marks each row with a bar under itemLayout marked, none by default (REQ-ANN-013)', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: true })
+		const marked = mountWith(AnnouncementsWidget, { content: { display: 'compact', itemLayout: 'marked' } })
+		await flushPromises()
+		expect(marked.find('[data-test="announcements-compact"]').classes()).toContain('announcements-widget__compact--marked')
+		expect(marked.findAll('[data-test="announcement-row-mark"]')).toHaveLength(2)
+
+		const plain = mountWith(AnnouncementsWidget, { content: { display: 'compact' } })
+		await flushPromises()
+		expect(plain.find('[data-test="announcements-compact"]').classes()).not.toContain('announcements-widget__compact--marked')
+		expect(plain.findAll('[data-test="announcement-row-mark"]')).toHaveLength(0)
+	})
+
 	it('names the publication day: today, the weekday within a week, else the date', () => {
 		const now = new Date(2026, 10, 30, 10, 0)
 		expect(publishedDayLabel(new Date(2026, 10, 30, 7, 0).toISOString(), now, 'nl-NL')).toBe('today')

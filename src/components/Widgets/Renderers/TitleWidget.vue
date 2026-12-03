@@ -634,12 +634,15 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* overflow: hidden as the first-paint shell's line (.lp-fp__tw > *): the text then counts
+   as the same paint, not a larger one, so first useful content stays the shell's (REQ-FPS-007). */
 .lp-title-widget__subline {
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	min-width: 0;
 	margin: 0;
+	overflow: hidden;
 	font-size: 15px;
 	line-height: 1.2;
 	color: var(--color-text-maxcontrast);

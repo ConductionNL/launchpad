@@ -549,6 +549,14 @@ class DemoSeedServiceTest extends TestCase {
 		$quick = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['content']['title'] ?? '') === 'Snel naar'));
 		$this->assertTrue(condition: $quick[0]['content']['clear']);
 
+		// Vandaag eerst lists only its own sources, earliest first: today's appointment, today's callback, this week's termijnen (kvk-registratie-vandaag-eerst-rows).
+		$today = $byTitle['Vandaag eerst'];
+		$this->assertFalse(condition: $today['appSources']);
+		$this->assertSame(expected: 'when', actual: $today['order']);
+		$this->assertSame(expected: ['appointments-today', 'callbacks-today', 'cases-due-this-week'], actual: array_column(array: $today['sources'], column_key: 'id'));
+		$this->assertSame(expected: 'startAt', actual: $today['sources'][0]['whenField']);
+		$this->assertSame(expected: 'day', actual: $today['sources'][1]['whenPrecision']);
+
 		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
 		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);
 

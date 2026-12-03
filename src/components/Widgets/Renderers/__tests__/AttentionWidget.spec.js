@@ -20,10 +20,16 @@ vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 const loadAttentionFeed = vi.fn()
 const expandToRecords = vi.fn((items) => items.map((i) => ({ ...i, key: i.key + '/r', title: 'Record of ' + i.title })))
-vi.mock('../../../../services/attentionFeed.js', () => ({
-	loadAttentionFeed: (...args) => loadAttentionFeed(...args),
-	expandToRecords: (...args) => expandToRecords(...args),
-}))
+vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
+	const actual = await importOriginal()
+	return {
+		loadAttentionFeed: (...args) => loadAttentionFeed(...args),
+		expandToRecords: (...args) => expandToRecords(...args),
+		// The date rules are pure: the real ones.
+		whenDate: actual.whenDate,
+		orderByWhen: actual.orderByWhen,
+	}
+})
 
 import AttentionWidget from '../AttentionWidget.vue'
 
@@ -391,6 +397,34 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe('')
 			const noField = await mountList([withRecord('2026-12-01T11:00:00')], { whenField: '' })
 			expect(noField.find('[data-testid="attention-when"]').text()).toBe('')
+		})
+
+		it('reads a source\'s own whenField and whenPrecision day (REQ-ATT-WHEN-SOURCE-001)', async () => {
+			const wrapper = await mountList([
+				item('pipelinq', 'Pipelinq', 'info', 1, { key: 'a', id: 'a', whenField: 'startAt', record: { id: 'a', startAt: '2026-12-01T11:00:00' } }),
+				item('pipelinq', 'Pipelinq', 'warning', 1, { key: 'b', id: 'b', whenField: 'slaDeadline', whenPrecision: 'day', record: { id: 'b', slaDeadline: '2026-12-01T17:00:00' } }),
+			])
+			const whens = wrapper.findAll('[data-testid="attention-when"]').map((w) => w.text())
+			expect(whens).toEqual(['11:00', 'today'])
+		})
+
+		it('orders the rows by their when date only with order when (REQ-ATT-ORDER-WHEN-001)', async () => {
+			const rows = [
+				withRecord('2026-12-03', { key: 'late', id: 'late', title: 'Late' }),
+				item('dossiq', 'Dossiq', 'info', 1, { key: 'none', id: 'none', title: 'Undated' }),
+				withRecord('2026-12-01T11:00:00', { key: 'early', id: 'early', title: 'Early' }),
+			]
+			const ordered = await mountList(rows, { order: 'when' })
+			expect(ordered.findAll('.attention-widget__title').map((t) => t.text().replace(/^[^:]*: /, ''))).toEqual(['Early', 'Late', 'Undated'])
+			const ranked = await mountList(rows)
+			expect(ranked.findAll('.attention-widget__title').map((t) => t.text().replace(/^[^:]*: /, ''))).toEqual(['Late', 'Undated', 'Early'])
+		})
+
+		it('asks the feed to leave the apps\' own sources out only with appSources false (REQ-ATT-WIDGET-ONLY-001)', async () => {
+			await mountList([], { appSources: false })
+			expect(loadAttentionFeed).toHaveBeenLastCalledWith(expect.objectContaining({ appSources: false }))
+			await mountList([])
+			expect(loadAttentionFeed.mock.calls.at(-1)[0]).not.toHaveProperty('appSources')
 		})
 
 		it('keeps the old rows without the option', async () => {

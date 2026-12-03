@@ -154,7 +154,7 @@
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
-import { expandToRecords, loadAttentionFeed } from '../../../services/attentionFeed.js'
+import { expandToRecords, loadAttentionFeed, orderByWhen, whenDate } from '../../../services/attentionFeed.js'
 import { logger } from '../../../utils/logger.js'
 import { filterRows } from '../../../utils/rowFilter.js'
 
@@ -185,7 +185,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Persisted widget content: `{ limit, layout, columns, itemCards, sources }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources. */
+		/** Persisted widget content: `{ limit, layout, columns, itemCards, sources, appSources, order }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources, `appSources: false` leaves the apps' own out, `order: "when"` sorts rows by their when date. */
 		content: OBJECT_PROP,
 	},
 
@@ -343,10 +343,12 @@ export default {
 			this.loadFailed = false
 			try {
 				const perRecord = this.content?.itemCards === true
-				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources })
-				this.items = perRecord
+				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources, ...(this.content?.appSources === false ? { appSources: false } : {}) })
+				const items = perRecord
 					? expandToRecords(feed.items, (schema) => t('launchpad', 'Open {item}', { item: schema || t('launchpad', 'item') }))
 					: feed.items
+				// `content.order: "when"` (REQ-ATT-ORDER-WHEN-001): earliest first.
+				this.items = this.content?.order === 'when' ? orderByWhen(items, this.content?.whenField) : items
 				this.failedApps = feed.failedApps
 				this.sourceCount = feed.sourceCount
 			} catch (error) {
@@ -369,18 +371,17 @@ export default {
 		 * @spec openspec/changes/attention-list-layout/specs/attention-feed/spec.md
 		 */
 		whenLabel(item) {
-			const field = this.content?.whenField
+			const field = item.whenField || this.content?.whenField
 			const raw = typeof field === 'string' && field !== '' ? item.record?.[field] : undefined
-			if (!raw) {
-				return ''
-			}
-			const date = new Date(raw)
-			if (Number.isNaN(date.getTime())) {
+			const date = whenDate(item, this.content?.whenField)
+			if (!date) {
 				return ''
 			}
 			const now = this.now ? new Date(this.now) : new Date()
 			const sameDay = date.toDateString() === now.toDateString()
-			const dateOnly = typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+			// A date-only value, or a source that asks for the day only
+			// (`whenPrecision: "day"`, REQ-ATT-WHEN-SOURCE-001), reads "today".
+			const dateOnly = item.whenPrecision === 'day' || (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw))
 			if (sameDay) {
 				return dateOnly || (date.getHours() === 0 && date.getMinutes() === 0)
 					? t('launchpad', 'today')

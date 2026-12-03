@@ -232,6 +232,10 @@ export async function checkSource(source, ctx) {
 			attention: needsAttention(total, source.op, source.value),
 			reason: source.reason.replace(/\{value\}/g, String(total)),
 			recordReason: typeof source.recordReason === 'string' ? source.recordReason : '',
+			recordTitle: typeof source.recordTitle === 'string' ? source.recordTitle : '',
+			whenField: typeof source.whenField === 'string' ? source.whenField : '',
+			whenPrecision: source.whenPrecision === 'day' ? 'day' : '',
+			recordPath: typeof source.recordPath === 'string' ? source.recordPath : '',
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
 			schema: source.source.schema,
@@ -285,6 +289,34 @@ export function recordLine(template, record, locale = (typeof document !== 'unde
 }
 
 /**
+ * A record row's link (REQ-ATT-RECORD-PATH-001): the source's `recordPath`
+ * filled from the record when every field it names has a value, else the
+ * source's action path with the record's id.
+ *
+ * @param {object} entry The entry.
+ * @param {object} record The record.
+ * @param {string} id The record's id.
+ * @return {string} The path, inside the app.
+ */
+function recordHref(entry, record, id) {
+	if (entry.recordPath) {
+		let complete = true
+		const path = entry.recordPath.replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, field) => {
+			const value = field.split('.').reduce((at, key) => (at && typeof at === 'object' ? at[key] : undefined), record)
+			if (value === undefined || value === null || value === '' || typeof value === 'object') {
+				complete = false
+				return ''
+			}
+			return encodeURIComponent(String(value))
+		})
+		if (complete) {
+			return path
+		}
+	}
+	return `${entry.itemPath}/${encodeURIComponent(id)}`
+}
+
+/**
  * One card per record instead of one per source (LpToday "Vandaag eerst":
  * "Parkeervergunningen binnenstad … Zaak openen"): each record a source
  * counted becomes its own item, named by the record, with the source's title
@@ -311,13 +343,14 @@ export function expandToRecords(entries, label) {
 				...entry,
 				key: `${entry.key}/${id}`,
 				id: `${entry.id}/${id}`,
-				title: String(record.title || record.name || id),
+				// The source's title line ("{subject}") when it sets one.
+				title: recordLine(entry.recordTitle, record) || String(record.title || record.name || id),
 				// The source's per-record line ("{identifier} · termijn
 				// {deadline|longdate}") when it sets one, else its title.
 				reason: recordLine(entry.recordReason, record) || entry.title,
 				// The source's own action ("Zaak openen") first (REQ-ATT-007).
 				actionLabel: entry.actionLabel || label(entry.schema, record),
-				href: generateUrl(`${entry.itemPath}/${encodeURIComponent(id)}`),
+				href: generateUrl(recordHref(entry, record, id)),
 				// The record itself, for a layout that reads one of its fields.
 				record,
 			})
@@ -330,6 +363,8 @@ const APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const ITEM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/
 const APP_PATH = /^(\/[A-Za-z0-9._~-]+)+\/?$/
+const FIELD = /^[A-Za-z0-9_.]{1,128}$/
+const RECORD_PATH = /^(\/([A-Za-z0-9._~-]|\{[A-Za-z0-9_.]+\})+)+\/?$/
 
 /**
  * Whether a filter value is flat: a text, number or boolean, or a non-empty
@@ -405,6 +440,14 @@ export function widgetSource(raw) {
 		title: item.title,
 		reason: item.reason,
 		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
+		// A row's own title from the record (REQ-ATT-RECORD-TITLE-001) and the
+		// date its "when" column reads (REQ-ATT-WHEN-SOURCE-001).
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
+		...(typeof item.whenField === 'string' && FIELD.test(item.whenField) ? { whenField: item.whenField } : {}),
+		...(item.whenPrecision === 'day' ? { whenPrecision: 'day' } : {}),
+		// Where a record's row links to, inside the app (REQ-ATT-RECORD-PATH-001):
+		// "/clients/{customerId}" for a record without a page of its own.
+		...(typeof item.recordPath === 'string' && RECORD_PATH.test(item.recordPath) && !item.recordPath.includes('..') ? { recordPath: `/apps/${item.appId}${item.recordPath}` } : {}),
 		severity,
 		source: { register: source.register, schema: source.schema, filter },
 		op,
@@ -419,7 +462,7 @@ export function widgetSource(raw) {
  * Rejects only when the sources endpoint itself fails; the widget then says
  * the list could not be loaded.
  *
- * @param {{now?: Date, perSource?: number, sources?: Array<object>}} [ctx] When (default now), how many records to list per source (default 1, only counted), and the sources the widget itself declares (`content.sources`, after the apps' own). Who asks comes from the endpoint.
+ * @param {{now?: Date, perSource?: number, sources?: Array<object>, appSources?: boolean}} [ctx] When (default now), how many records to list per source (default 1, only counted), the sources the widget itself declares (`content.sources`, after the apps' own), and whether the apps' own sources count (default true). Who asks comes from the endpoint.
  * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, and how many sources were declared.
  * @spec openspec/specs/attention-feed/spec.md#req-att-005
  */
@@ -428,8 +471,11 @@ export async function loadAttentionFeed(ctx = {}) {
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
 	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1 }
-	const sources = Array.isArray(data?.sources) ? [...data.sources] : []
-	const invalid = Array.isArray(data?.invalid) ? [...data.invalid] : []
+	// `appSources: false` (REQ-ATT-WIDGET-ONLY-001): only the widget's own
+	// sources count; the apps' declarations are left out, not failed.
+	const withApps = ctx.appSources !== false
+	const sources = withApps && Array.isArray(data?.sources) ? [...data.sources] : []
+	const invalid = withApps && Array.isArray(data?.invalid) ? [...data.invalid] : []
 	// The widget's own sources (content.sources): checked by the same rules,
 	// an invalid one named as failed like an invalid app declaration.
 	for (const raw of Array.isArray(ctx.sources) ? ctx.sources : []) {
@@ -455,4 +501,37 @@ export async function loadAttentionFeed(ctx = {}) {
 		failedApps: [...new Set(failedApps)].sort((a, b) => a.localeCompare(b)),
 		sourceCount: sources.length + invalid.length,
 	}
+}
+
+/**
+ * The date a row's "when" column reads: the source's `whenField`, else the
+ * widget's (REQ-ATT-WHEN-SOURCE-001).
+ *
+ * @param {object} item A feed item; a per-record item carries `record`.
+ * @param {string} [fallback] The widget's `content.whenField`.
+ * @return {Date|null} The date, or null without one.
+ */
+export function whenDate(item, fallback = '') {
+	const field = item?.whenField || fallback
+	const raw = typeof field === 'string' && field !== '' ? item?.record?.[field] : undefined
+	if (!raw) {
+		return null
+	}
+	const date = new Date(raw)
+	return Number.isNaN(date.getTime()) ? null : date
+}
+
+/**
+ * Items in the order of their "when" date, earliest first; items without one
+ * keep their ranked order after them (`content.order: "when"`, REQ-ATT-ORDER-WHEN-001).
+ *
+ * @param {Array<object>} items The ranked items.
+ * @param {string} [fallback] The widget's `content.whenField`.
+ * @return {Array<object>} A new, ordered list.
+ */
+export function orderByWhen(items, fallback = '') {
+	return items
+		.map((item, index) => ({ item, index, at: whenDate(item, fallback)?.getTime() ?? Infinity }))
+		.sort((a, b) => a.at - b.at || a.index - b.index)
+		.map(({ item }) => item)
 }

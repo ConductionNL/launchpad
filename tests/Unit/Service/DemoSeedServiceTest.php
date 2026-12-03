@@ -567,6 +567,14 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertTrue(condition: $team['content']['singleRow']);
 		$this->assertSame(expected: '2px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-body-offset']);
 
+		// The board's nine badges, in its order, at 38px (kvk-registratie-team-strip-badges).
+		$this->assertSame(
+			expected: ['sanne.verhoeven', 'yusuf.demir', 'iris.brouwer', 'marco.hendriks', 'petra.kwakman', 'thomas.akkerman', 'noor.elidrissi', 'lotte.degraaf', 'ruud.hofstede'],
+			actual: $team['content']['order']
+		);
+		$this->assertSame(expected: 9, actual: $team['content']['limit']);
+		$this->assertSame(expected: '38px', actual: $team['styleConfig']['cssVars']['--cn-people-avatars-size']);
+
 		// The board's four figures, the balie appointment second, and the sentence names it first (kvk-registratie-balie-figure).
 		$this->assertSame(
 			expected: ['zaken op mijn naam', 'afspraak balie', 'termijnen deze week', 'vragen van het KCC'],

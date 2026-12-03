@@ -681,6 +681,18 @@
 							"role": true,
 							"status": true
 						},
+						"order": [
+							"sanne.verhoeven",
+							"yusuf.demir",
+							"iris.brouwer",
+							"marco.hendriks",
+							"petra.kwakman",
+							"thomas.akkerman",
+							"noor.elidrissi",
+							"lotte.degraaf",
+							"ruud.hofstede"
+						],
+						"limit": 9,
 						"presenceSummary": true,
 						"showSearch": false,
 						"headerLink": {
@@ -705,6 +717,7 @@
 							"--cn-widget-single-row-padding": "14px 22px",
 							"--cn-widget-single-row-gap": "16px",
 							"--cn-widget-single-row-body-offset": "2px",
+							"--cn-people-avatars-size": "38px",
 							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
 							"--cn-people-avatars-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
 							"--cn-people-avatars-me-bg": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",

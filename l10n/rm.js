@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Crear Sia emprima tabla da cumond per cumenzar",
     "Custom title" : "Titel persunalisà",
     "Customize widget" : "Persunalisar il widget",
+    "Customize widgets" : "Persunalisar ils widgets",
     "Cannot delete the only dashboard in the group" : "Impussibel da stizzar l'unica tabla da cumond da la gruppa",
     "Cannot exceed maximum tree depth of 5 levels" : "Impussibel da surpassar la profunditad maximala da l'arber da 5 nivels",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "La tabla da cumond ha uffants. Utilisai ?cascade=true per stizzar il suttarber.",

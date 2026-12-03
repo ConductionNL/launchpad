@@ -1,0 +1,4 @@
+- [x] WidgetWrapper: over-norm warning row fill and value read --cn-chart-bar-over-norm-*, library fallbacks
+- [x] stylesheet test
+- [x] kvk teamleider Doorlooptijd: orange fill, dark value
+- [ ] re-measure kvk/LpTeamLead

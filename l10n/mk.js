@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Создајте ја вашата прва контролна табла за да започнете",
     "Custom title" : "Прилагоден наслов",
     "Customize widget" : "Прилагоди виџет",
+    "Customize widgets" : "Прилагоди виџети",
     "Cannot delete the only dashboard in the group" : "Не може да се избрише единствената контролна табла во групата",
     "Cannot exceed maximum tree depth of 5 levels" : "Не може да се надмине максималната длабочина на стеблото од 5 нивоа",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Контролната табла има подставки. Користете ?cascade=true за да го избришете подстеблото.",

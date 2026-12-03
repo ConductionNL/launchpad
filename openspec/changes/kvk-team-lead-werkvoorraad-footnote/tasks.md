@@ -1,0 +1,2 @@
+- [x] kvk teamleider Werkvoorraad footnote as on the board
+- [ ] re-measure kvk/LpTeamLead

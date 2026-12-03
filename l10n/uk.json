@@ -249,6 +249,7 @@
         "Create your first dashboard to get started": "Створіть свій перший дашборд, щоб розпочати роботу",
         "Custom title": "Власний заголовок",
         "Customize widget": "Налаштувати віджет",
+        "Customize widgets": "Налаштувати віджети",
         "Cannot delete the only dashboard in the group": "Неможливо видалити єдиний дашборд у групі",
         "Cannot exceed maximum tree depth of 5 levels": "Неможливо перевищити максимальну глибину дерева в 5 рівнів",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Дашборд має дочірні елементи. Використовуйте ?cascade=true, щоб видалити піддерево.",

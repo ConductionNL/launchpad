@@ -249,6 +249,7 @@
         "Create your first dashboard to get started": "Norėdami pradėti, sukurkite savo pirmąjį skydelį",
         "Custom title": "Pasirinktinis pavadinimas",
         "Customize widget": "Tinkinti valdiklį",
+        "Customize widgets": "Tinkinti valdiklius",
         "Cannot delete the only dashboard in the group": "Negalima ištrinti vienintelio grupės skydelio",
         "Cannot exceed maximum tree depth of 5 levels": "Negalima viršyti didžiausio 5 lygių medžio gylio",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Skydelis turi vaikinių elementų. Norėdami ištrinti pomedį, naudokite ?cascade=true.",

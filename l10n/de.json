@@ -354,6 +354,7 @@
         "Create your first dashboard to get started": "Erstellen Sie Ihr erstes Dashboard, um zu beginnen",
         "Custom title": "Benutzerdefinierter Titel",
         "Customize widget": "Widget anpassen",
+        "Customize widgets": "Widgets anpassen",
         "Cannot delete the only dashboard in the group": "Das einzige Dashboard in der Gruppe kann nicht gelöscht werden",
         "Cannot exceed maximum tree depth of 5 levels": "Die maximale Baumtiefe von 5 Ebenen kann nicht überschritten werden",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Das Dashboard hat untergeordnete Elemente. Verwenden Sie ?cascade=true, um den Teilbaum zu löschen.",

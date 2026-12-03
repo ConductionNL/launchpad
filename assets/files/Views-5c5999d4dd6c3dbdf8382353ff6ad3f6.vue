@@ -81,6 +81,7 @@
 					:canCreate="canCreatePersonalDashboard"
 					:detailFields="detailFields"
 					:isEditMode="isEditMode"
+					:triggerKind="moreMenuTriggerKind"
 					@switch="onSidebarSwitch"
 					@download="downloadActiveDashboard"
 					@toggleEdit="
@@ -683,12 +684,13 @@ import { dashboardGridColumnOpts } from '../utils/narrowGridLayout.js'
 import { newWidgetSize } from '../utils/newWidgetSize.js'
 import { hiddenWidgetTitle, isPhoneReady, isPhoneWidth, phoneHiddenPlacements } from '../utils/phoneHiddenWidgets.js'
 import { publicationState } from '../utils/publication.js'
+import { readerText } from '../utils/readerLanguage.js'
 import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
 import { childTitle } from '../utils/tileSort.js'
-import { isTitlePlacement, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
+import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -1527,6 +1529,17 @@ export default {
 		},
 
 		/**
+		 * How the More menu's button reads: 'customize' when the title widget
+		 * asks for it (`content.menuButton`), else 'more'.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
+		 */
+		moreMenuTriggerKind() {
+			return menuButtonKind(this.shownPlacements)
+		},
+
+		/**
 		 * Whether the grid packs its cards upward: in view mode, on a dashboard
 		 * with a card that keeps its content's height (`content.sizeToContent`).
 		 * Such a card is shorter than its authored rows; without packing the
@@ -1561,12 +1574,15 @@ export default {
 		 * and outside edit mode a placement with `content.fitRows: true`
 		 * marked so its rows take its content's height on a filled grid, and
 		 * one with `content.sizeToContent: true` marked so its card keeps the
-		 * height of its content instead of its authored rows.
+		 * height of its content instead of its authored rows, and one with
+		 * `content.clear: true` marked so it starts below every card of the
+		 * earlier rows, in any column (a row of cards starts level).
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/specs/divider-widget/spec.md#requirement-req-div-006-default-widget-sizing
 		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
+		 * @spec openspec/changes/dashboard-row-clears/specs/grid-layout/spec.md
 		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
@@ -1581,6 +1597,10 @@ export default {
 				// A card that keeps its own height: the grid sizes the cell to its content.
 				if (p?.content?.sizeToContent === true) {
 					item = { ...item, sizeToContent: true }
+				}
+				// A card that starts below every card of the rows above it.
+				if (p?.content?.clear === true) {
+					item = { ...item, clear: true }
 				}
 				return item
 			})
@@ -2543,10 +2563,13 @@ export default {
 		 */
 		getTileData(placement) {
 			if (!this.isTilePlacement(placement)) return null
+			const fields = linkTileFields(placement)
 			return {
 				id: placement.id,
 				// REQ-TILE-PLACEMENT: a link tile made with the form keeps these in content.
-				...linkTileFields(placement),
+				...fields,
+				// REQ-WTL-003: the workspace payload sends the title as a language map.
+				title: readerText(fields.title),
 				// launcher-tile-internal-address REQ-TIA-002: the office-network address, in `content`.
 				internalUrl: (placement.content && placement.content.internalUrl) || '',
 			}

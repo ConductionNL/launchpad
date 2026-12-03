@@ -42,7 +42,7 @@ class FirstPaintShell {
 	/**
 	 * The placeholder kinds a frame can have.
 	 */
-	public const KINDS = ['rows', 'lines', 'block', 'tiles', 'counter', 'heading'];
+	public const KINDS = ['rows', 'dated', 'marked', 'timed', 'lines', 'block', 'tiles', 'counter', 'heading'];
 
 	/**
 	 * The widget types that are one launcher tile (a `tile-<id>` is `tile`).
@@ -161,7 +161,9 @@ class FirstPaintShell {
 
 	/**
 	 * The placeholder kind of a placement, in the order of REQ-FPS-009: the
-	 * manifest declaration the placement carries, the declaration of its type
+	 * manifest declaration the placement carries, the shape its content asks
+	 * for (first-paint-kinds.json `byContent`: a list in the layout it loads
+	 * into, skeletons-follow-the-loaded-layout), the declaration of its type
 	 * in nextcloud-vue's widget registry (widget-placeholders.json), the
 	 * Nextcloud widget's `placeholder` in the catalogue, the fallback table,
 	 * and otherwise its default. An invalid declaration at any step is skipped.
@@ -180,7 +182,8 @@ class FirstPaintShell {
 	public function kindOf(string $widgetId, array $entry=[], array $placement=[]): string {
 		$widgetId = self::typeOf(widgetId: $widgetId);
 		$registry = $this->registry();
-		foreach ([$placement['placeholder'] ?? null, $registry[$widgetId] ?? null, $entry['placeholder'] ?? null] as $declared) {
+		$byContent = self::contentShape(rules: (array) ($this->fallback()['byContent'][$widgetId] ?? []), content: (array) ($placement['content'] ?? []));
+		foreach ([$placement['placeholder'] ?? null, $byContent, $registry[$widgetId] ?? null, $entry['placeholder'] ?? null] as $declared) {
 			$shape = self::shapeOf(declared: $declared);
 			if ($shape !== null) {
 				return $shape;
@@ -191,6 +194,42 @@ class FirstPaintShell {
 
 		return $fallback['kinds'][$widgetId] ?? $fallback['default'];
 	}//end kindOf()
+
+	/**
+	 * The shape the first matching content rule names: a rule matches when its
+	 * `field` equals `equals`, is one of `in`, or (`present`) is set and not
+	 * empty; a rule without `field` always matches. Null when none matches.
+	 *
+	 * @param array<int|string, mixed> $rules   The type's rules, in order.
+	 * @param array<string, mixed>     $content The placement's content.
+	 *
+	 * @return string|null The rule's shape, or null.
+	 *
+	 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+	 */
+	public static function contentShape(array $rules, array $content): ?string {
+		foreach ($rules as $rule) {
+			if (is_array($rule) === false || is_string($rule['shape'] ?? null) === false) {
+				continue;
+			}
+
+			if (isset($rule['field']) === true) {
+				$value = $content[(string) $rule['field']] ?? null;
+				$match = match (true) {
+					array_key_exists('equals', $rule) => $value === $rule['equals'],
+					isset($rule['in']) === true       => in_array($value, (array) $rule['in'], true),
+					default                           => $value !== null && $value !== '' && $value !== [] && $value !== false,
+				};
+				if ($match === false) {
+					continue;
+				}
+			}
+
+			return $rule['shape'];
+		}//end foreach
+
+		return null;
+	}//end contentShape()
 
 	/**
 	 * The widget type a placement's widget id stands for: `tile` for a
@@ -412,10 +451,13 @@ class FirstPaintShell {
 			$read = json_decode((string) file_get_contents(__DIR__.'/first-paint-kinds.json'), true);
 			$own = (array) ($read['ownHeading'] ?? []);
 			unset($own['_comment']);
+			$byContent = (array) ($read['byContent'] ?? []);
+			unset($byContent['_comment']);
 			$this->fallback = [
 				'default'    => (string) ($read['default'] ?? 'rows'),
 				'kinds'      => (array) ($read['kinds'] ?? []),
 				'ownHeading' => $own,
+				'byContent'  => $byContent,
 			];
 		}
 

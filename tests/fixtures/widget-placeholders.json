@@ -22,6 +22,14 @@
 		{ "name": "wiki pages wait in rows, as LpLoading draws the Wiki card", "widgetId": "wiki-pages", "expected": "rows" },
 		{ "name": "weather waits as a counter, as LpLoading draws the temperature", "widgetId": "weather", "expected": "counter" },
 		{ "name": "a launcher tile from the tile endpoint is the tile type, one block", "widgetId": "tile-6b0aa10cab55d", "expected": "block" },
-		{ "name": "an unknown type draws the default", "widgetId": "never-heard-of", "expected": "rows" }
+		{ "name": "an unknown type draws the default", "widgetId": "never-heard-of", "expected": "rows" },
+		{ "name": "an attention list waits in dated rows", "widgetId": "attention", "placement": { "content": { "layout": "list", "title": "Vandaag eerst" } }, "expected": "dated" },
+		{ "name": "attention in columns keeps its type's rows", "widgetId": "attention", "placement": { "content": { "layout": "columns" } }, "expected": "rows" },
+		{ "name": "an object list with a row mark waits in marked rows", "widgetId": "object-list", "placement": { "content": { "rowMark": { "field": "deadline" } } }, "expected": "marked" },
+		{ "name": "an object list without a row mark keeps the registry's rows", "widgetId": "object-list", "placement": { "content": { "register": "dossiq" } }, "expected": "rows" },
+		{ "name": "a calendar in agenda view waits in timed rows", "widgetId": "calendar", "placement": { "content": { "viewMode": "agenda" } }, "expected": "timed" },
+		{ "name": "a calendar without a view mode opens on the agenda", "widgetId": "calendar", "expected": "timed" },
+		{ "name": "a calendar month waits in a block", "widgetId": "calendar", "placement": { "content": { "viewMode": "month" } }, "expected": "block" },
+		{ "name": "the placement's own declaration beats its content", "widgetId": "attention", "placement": { "placeholder": "lines", "content": { "layout": "list" } }, "expected": "lines" }
 	]
 }

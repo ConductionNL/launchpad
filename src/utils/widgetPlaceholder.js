@@ -31,8 +31,46 @@ export function placeholderRegistryEntry(type) {
 }
 
 /**
+ * The shape a placement's content asks for: the first matching rule of its
+ * type in `first-paint-kinds.json` `byContent`. A rule matches when its
+ * `field` equals `equals`, is one of `in`, or (neither given) is set and not
+ * empty; a rule without `field` always matches. The same rules as
+ * FirstPaintShell::contentShape on the server.
+ *
+ * @param {string|undefined} type The widget type.
+ * @param {object|null|undefined} content The placement's content.
+ * @return {string|null} The shape, or null when no rule matches.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+export function contentPlaceholder(type, content) {
+	const rules = typeof type === 'string' && Object.hasOwn(kinds.byContent ?? {}, type) ? kinds.byContent[type] : []
+	const bag = content && typeof content === 'object' ? content : {}
+	for (const rule of Array.isArray(rules) ? rules : []) {
+		if (!rule || typeof rule.shape !== 'string') {
+			continue
+		}
+		if (rule.field !== undefined) {
+			const value = bag[rule.field]
+			let match
+			if (Object.hasOwn(rule, 'equals')) {
+				match = value === rule.equals
+			} else if (Array.isArray(rule.in)) {
+				match = rule.in.includes(value)
+			} else {
+				match = value !== undefined && value !== null && value !== '' && value !== false && !(Array.isArray(value) && value.length === 0)
+			}
+			if (!match) {
+				continue
+			}
+		}
+		return rule.shape
+	}
+	return null
+}
+
+/**
  * The shape a placement waits in: the manifest's declaration on the
- * placement, the registry's for its type, the Nextcloud widget's from the
+ * placement, the shape its content asks for, the registry's for its type, the Nextcloud widget's from the
  * catalogue, else rows. The same order as FirstPaintShell on the server, so
  * the shell and the mounted card draw the same shape.
  *
@@ -42,5 +80,10 @@ export function placeholderRegistryEntry(type) {
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 export function placementPlaceholder(placement, catalogueWidget) {
-	return resolveWidgetPlaceholder(placement ?? {}, placeholderRegistryEntry(placement?.widgetId), catalogueWidget ?? undefined)
+	const type = typeof placement?.widgetId === 'string' && placement.widgetId.startsWith('tile-') ? 'tile' : placement?.widgetId
+	const byContent = contentPlaceholder(type, placement?.content)
+	// A shape the installed library does not know is skipped, so the type's own declaration decides.
+	const known = byContent !== null && resolveWidgetPlaceholder({ placeholder: byContent }).shape === byContent
+	const entry = known ? { placeholder: byContent } : placeholderRegistryEntry(placement?.widgetId)
+	return resolveWidgetPlaceholder(placement ?? {}, entry, catalogueWidget ?? undefined)
 }

@@ -192,7 +192,7 @@ describe('AttentionWidget', () => {
 		expect(wrapper.find('[data-testid="attention-none"]').exists()).toBe(false)
 	})
 
-	it('shows a loading line until the feed answers', async () => {
+	it('shows its loading state until the feed answers', async () => {
 		let resolve
 		loadAttentionFeed.mockReturnValue(
 			new Promise((r) => {
@@ -211,6 +211,20 @@ describe('AttentionWidget', () => {
 			false,
 		)
 		expect(wrapper.find('[data-testid="attention-clear"]').exists()).toBe(true)
+	})
+
+	it('waits in the rows it loads into, not a line of text (skeletons-follow-the-loaded-layout)', async () => {
+		loadAttentionFeed.mockReturnValue(new Promise(() => {}))
+		const list = mount(AttentionWidget, { props: { content: { layout: 'list', limit: 4 } } })
+		await list.vm.$nextTick()
+		const loading = list.find('[data-testid="attention-loading"]')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('dated')
+		expect(loading.findAll('.cn-widget-placeholder__row')).toHaveLength(4)
+		expect(loading.find('.attention-widget__sr').text()).toBe('Checking your apps…')
+
+		const columns = mount(AttentionWidget, { props: { content: { layout: 'columns' } } })
+		await columns.vm.$nextTick()
+		expect(columns.find('[data-testid="attention-loading"] .cn-widget-placeholder').attributes('data-shape')).toBe('rows')
 	})
 
 	it('shows at most the configured number of lines and counts the rest', async () => {

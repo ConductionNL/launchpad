@@ -32,11 +32,15 @@
 				}}
 			</span>
 		</div>
+		<!-- While the apps are asked, the list waits in the rows it loads into
+		     (a date column in `layout: "list"`), as the card's placeholder did;
+		     the words stay for assistive technology only. -->
 		<div
 			v-if="state === 'loading'"
-			class="attention-widget__state"
+			class="attention-widget__state attention-widget__state--loading"
 			data-testid="attention-loading">
-			{{ t('launchpad', 'Checking your apps…') }}
+			<CnWidgetPlaceholder :shape="isList ? 'dated' : 'rows'" :count="loadingRows" />
+			<span class="attention-widget__sr">{{ t('launchpad', 'Checking your apps…') }}</span>
 		</div>
 
 		<div
@@ -151,6 +155,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -175,6 +180,7 @@ export default {
 	name: 'AttentionWidget',
 
 	components: {
+		CnWidgetPlaceholder,
 		WidgetRowFilter,
 	},
 
@@ -206,6 +212,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * How many rows the list waits in while it loads: its limit, at most 6.
+		 *
+		 * @return {number} The row count.
+		 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-2
+		 */
+		loadingRows() {
+			return Math.min(this.limit, 6)
+		},
+
 		/**
 		 * How many lines to show, 1 to 10.
 		 *
@@ -655,6 +671,10 @@ export default {
 .attention-widget__failed,
 .attention-widget__state {
 	color: var(--color-text-maxcontrast);
+}
+
+.attention-widget__state--loading {
+	position: relative;
 }
 
 .attention-widget__app {

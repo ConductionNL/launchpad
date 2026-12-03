@@ -166,6 +166,23 @@ export default {
 		},
 
 		/**
+		 * How far the ground drawn for this title ends before its grid cell
+		 * does (`content.cellEndTrim`, px, 0 to 64), so a band can be shorter
+		 * than a whole number of grid rows; null when left out.
+		 *
+		 * @return {number|null}
+		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 */
+		cellEndTrim() {
+			const raw = this.content?.cellEndTrim
+			const trim = Number(raw)
+			if (raw === null || raw === undefined || raw === '' || !Number.isFinite(trim) || trim <= 0 || trim > 64) {
+				return null
+			}
+			return trim
+		},
+
+		/**
 		 * @return {object} The dashboard context, unwrapped from a ref.
 		 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007
 		 */
@@ -359,6 +376,10 @@ export default {
 	},
 
 	watch: {
+		cellEndTrim() {
+			this.applyCellEndTrim()
+		},
+
 		'content.summary': {
 			handler() {
 				this.loadSummary()
@@ -371,9 +392,43 @@ export default {
 	mounted() {
 		this.$emit('loaded')
 		this.loadSummary()
+		this.applyCellEndTrim()
+	},
+
+	beforeUnmount() {
+		this.trimmedItem?.style.removeProperty('--lp-cell-end-trim')
 	},
 
 	methods: {
+		/**
+		 * @return {HTMLElement|null} The grid item that holds this title, if any.
+		 */
+		gridItem() {
+			return this.$el?.closest?.('.grid-stack-item') ?? null
+		},
+
+		/**
+		 * Write `content.cellEndTrim` on the grid item as `--lp-cell-end-trim`,
+		 * where a theme drawing a ground under the title reads it; remove it
+		 * when the option is left out.
+		 *
+		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 */
+		applyCellEndTrim() {
+			const item = this.gridItem()
+			if (!item) {
+				return
+			}
+			if (this.cellEndTrim === null) {
+				item.style.removeProperty('--lp-cell-end-trim')
+				this.trimmedItem = null
+			} else {
+				item.style.setProperty('--lp-cell-end-trim', `${this.cellEndTrim}px`)
+				// Kept outside data: the element is only needed to undo the write on unmount.
+				this.trimmedItem = item
+			}
+		},
+
 		/**
 		 * Read every count the summary names; a count that does not answer
 		 * leaves the sentence out.

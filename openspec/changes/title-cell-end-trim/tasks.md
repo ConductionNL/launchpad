@@ -1,0 +1,5 @@
+- [x] TitleWidget: content.cellEndTrim writes --lp-cell-end-trim on the grid item
+- [x] vitest TitleWidget.cellEndTrim.spec.js
+- [x] kvk-boards registratie: cellEndTrim 19.4, blockOffset -6; DemoSeedServiceTest assertion
+- [ ] thematiq kvk band: rise 11px, inset-block-end var(--lp-cell-end-trim, 0)
+- [ ] re-measure kvk/LpStart

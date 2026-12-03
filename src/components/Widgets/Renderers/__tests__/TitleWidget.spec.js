@@ -218,6 +218,16 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { figureLinesOneLine: true } }).classes()).not.toContain('lp-title-widget--figure-lines-one-line')
 	})
 
+	it('sets figure numbers as a heading only when the content asks for it', () => {
+		const opts = (content) => ({
+			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], figureNumbersAsHeading: true })).classes()).toContain('lp-title-widget--figure-numbers-as-heading')
+		expect(mount(TitleWidget, opts({ heading: 'greeting', figures: [figure] })).classes()).not.toContain('lp-title-widget--figure-numbers-as-heading')
+		expect(mountTitle({ content: { figureNumbersAsHeading: true } }).classes()).not.toContain('lp-title-widget--figure-numbers-as-heading')
+	})
+
 	it('hides the page controls only when the content says so', () => {
 		const shown = mountTitle()
 		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')

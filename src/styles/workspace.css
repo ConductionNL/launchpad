@@ -485,13 +485,15 @@
    8px margin is already the default inset, so a placement's
    `content.inlineInset` (--lp-title-inline-padding) adds only what it asks
    beyond those 8px (kvk-team-lead-rhythm: inset 16 starts the greeting 16px
-   from the placement's edge). */
+   from the placement's edge). The block paddings of `content.blockOffset`
+   (--lp-title-block-*-padding) stay: without them the offset did nothing
+   outside edit mode (title-block-offset-applies). */
 .launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer {
 	padding: 0;
 }
 
 .launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
-	padding: 0 max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px));
+	padding: var(--lp-title-block-start-padding, 0) max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px)) var(--lp-title-block-end-padding, 0);
 }
 
 /* A greeting's call to action at the right of the greeting row, as a plain

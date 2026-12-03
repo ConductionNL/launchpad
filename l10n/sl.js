@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Za začetek ustvarite svojo prvo nadzorno ploščo",
     "Custom title" : "Naslov po meri",
     "Customize widget" : "Prilagodi gradnik",
+    "Customize widgets" : "Prilagodi gradnike",
     "Cannot delete the only dashboard in the group" : "Edine nadzorne plošče v skupini ni mogoče izbrisati",
     "Cannot exceed maximum tree depth of 5 levels" : "Največje globine drevesa 5 ravni ni mogoče preseči",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Nadzorna plošča ima podrejene elemente. Uporabite ?cascade=true za brisanje poddrevesa.",

@@ -26,7 +26,7 @@ function body(selector) {
 
 describe('workspace.css on the showcase boards', () => {
 	it('puts the title widget on its cell\'s edge outside edit mode', () => {
-		expect(body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')).toMatch(/padding:\s*0 max\(0px, calc\(var\(--lp-title-inline-padding, 8px\) - 8px\)\);/)
+		expect(body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')).toMatch(/padding:\s*var\(--lp-title-block-start-padding, 0\) max\(0px, calc\(var\(--lp-title-inline-padding, 8px\) - 8px\)\) var\(--lp-title-block-end-padding, 0\);/)
 		expect(body(':has(.lp-title-widget) .widget-renderer')).toMatch(/padding:\s*0;/)
 	})
 

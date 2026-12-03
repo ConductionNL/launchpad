@@ -1520,7 +1520,8 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "11px"
+							"--cn-widget-header-gap": "11px",
+							"--cn-board-tag-font-weight": "500"
 						}
 					}
 				},

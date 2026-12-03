@@ -337,7 +337,7 @@ class DemoSeedServiceTest extends TestCase {
 
 		// Each row carries the board's orange bar and a one-line title (REQ-ANN-013).
 		$this->assertSame(expected: 'marked', actual: $news['content']['itemLayout']);
-		$this->assertArrayHasKey(key: '--announcements-row-mark-color', array: $news['styleConfig']['cssVars']);
+		$this->assertArrayHasKey(key: '--cn-announcements-row-mark-color', array: $news['styleConfig']['cssVars']);
 	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
 
 	/**

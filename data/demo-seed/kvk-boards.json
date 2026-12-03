@@ -1676,7 +1676,7 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "9px",
-							"--announcements-row-mark-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
+							"--cn-announcements-row-mark-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
 						}
 					}
 				},

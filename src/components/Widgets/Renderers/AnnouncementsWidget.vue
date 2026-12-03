@@ -608,8 +608,10 @@ export default {
 }
 
 /* itemLayout 'marked' (REQ-ANN-013): a straight 4px bar in
-   --announcements-row-mark-color (else the primary colour), then a one-line
-   title with an ellipsis and the meta line. */
+   --cn-announcements-row-mark-color (a placement's styleConfig.cssVars passes
+   only --cn-* names; the old --announcements-row-mark-color still works when set
+   by a parent), else the primary colour, then a one-line title with an
+   ellipsis and the meta line. */
 .announcements-widget__compact--marked .announcements-widget__row {
 	flex-direction: row;
 	align-items: stretch;
@@ -626,7 +628,7 @@ export default {
 	width: 4px;
 	min-height: 36px;
 	border-radius: 0;
-	background: var(--announcements-row-mark-color, var(--color-primary-element));
+	background: var(--cn-announcements-row-mark-color, var(--announcements-row-mark-color, var(--color-primary-element)));
 }
 
 .announcements-widget__compact--marked .announcements-widget__row-text {

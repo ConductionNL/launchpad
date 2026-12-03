@@ -460,7 +460,15 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "13px"
+							"--cn-widget-header-gap": "13px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "46px",
+							"--cn-calendar-start-time-size": "13px",
+							"--cn-calendar-start-time-weight": "500",
+							"--cn-calendar-start-time-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "500",
+							"--cn-calendar-start-text-gap": "2px"
 						}
 					}
 				},
@@ -1313,7 +1321,15 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "18px",
-							"--cn-widget-header-gap": "14px"
+							"--cn-widget-header-gap": "14px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "46px",
+							"--cn-calendar-start-time-size": "13px",
+							"--cn-calendar-start-time-weight": "500",
+							"--cn-calendar-start-time-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "500",
+							"--cn-calendar-start-text-gap": "2px"
 						}
 					}
 				},

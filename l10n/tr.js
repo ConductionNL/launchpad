@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Başlamak için ilk panonuzu oluşturun",
     "Custom title" : "Özel başlık",
     "Customize widget" : "Aracı özelleştir",
+    "Customize widgets" : "Araçları özelleştir",
     "Cannot delete the only dashboard in the group" : "Gruptaki tek pano silinemez",
     "Cannot exceed maximum tree depth of 5 levels" : "En fazla 5 düzeylik ağaç derinliği aşılamaz",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Panonun alt öğeleri var. Alt ağacı silmek için ?cascade=true kullanın.",

@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Vytvorte si svoju prvú nástenku a začnite",
     "Custom title" : "Vlastný názov",
     "Customize widget" : "Prispôsobiť Widget",
+    "Customize widgets" : "Prispôsobiť widgety",
     "Cannot delete the only dashboard in the group" : "Nie je možné odstrániť jedinú nástenku v skupine",
     "Cannot exceed maximum tree depth of 5 levels" : "Nie je možné prekročiť maximálnu hĺbku stromu 5 úrovní",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Nástenka má potomkov. Na odstránenie podstromu použite ?cascade=true.",

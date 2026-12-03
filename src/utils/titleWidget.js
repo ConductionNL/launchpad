@@ -24,6 +24,9 @@ export const SUBLINE_MODES = ['greeting', 'description', 'none']
  */
 export const HEADING_MODES = ['name', 'greeting']
 
+/** How the page's More menu button can read (`content.menuButton`). */
+export const MENU_BUTTON_KINDS = ['more', 'customize']
+
 /** Milliseconds in a day. */
 const DAY_MS = 86400000
 
@@ -72,7 +75,24 @@ export function titleContent(content) {
 		// The date line's extra parts are configuration too; an edit keeps them.
 		...(typeof content?.dateLineContext === 'string' && content.dateLineContext.trim() !== '' ? { dateLineContext: content.dateLineContext } : {}),
 		...(content?.dateLineWeek === true ? { dateLineWeek: true } : {}),
+		// How the page's More button reads is configuration as well.
+		...(MENU_BUTTON_KINDS.includes(content?.menuButton) && content.menuButton !== 'more' ? { menuButton: content.menuButton } : {}),
 	}
+}
+
+/**
+ * How the page's More menu button reads, from the title widget's
+ * `content.menuButton`: 'customize' (pencil, "Customize widgets") or the
+ * default 'more'. The menu it opens is the same.
+ *
+ * @param {Array<object>} placements The dashboard's shown placements.
+ * @return {string} One of MENU_BUTTON_KINDS.
+ * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
+ */
+export function menuButtonKind(placements) {
+	const title = (Array.isArray(placements) ? placements : []).find(isTitlePlacement)
+	const kind = title?.content?.menuButton
+	return MENU_BUTTON_KINDS.includes(kind) ? kind : 'more'
 }
 
 /**

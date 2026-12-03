@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Δημιουργήστε τον πρώτο σας πίνακα για να ξεκινήσετε",
     "Custom title" : "Προσαρμοσμένος τίτλος",
     "Customize widget" : "Προσαρμογή γραφικού στοιχείου",
+    "Customize widgets" : "Προσαρμογή γραφικών στοιχείων",
     "Cannot delete the only dashboard in the group" : "Δεν είναι δυνατή η διαγραφή του μοναδικού πίνακα στην ομάδα",
     "Cannot exceed maximum tree depth of 5 levels" : "Δεν είναι δυνατή η υπέρβαση του μέγιστου βάθους δέντρου των 5 επιπέδων",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Ο πίνακας έχει θυγατρικά. Χρησιμοποιήστε το ?cascade=true για να διαγράψετε το υποδέντρο.",

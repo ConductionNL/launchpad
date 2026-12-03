@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Opret dit første dashboard for at komme i gang",
     "Custom title" : "Brugerdefineret titel",
     "Customize widget" : "Tilpas widget",
+    "Customize widgets" : "Tilpas widgets",
     "Cannot delete the only dashboard in the group" : "Kan ikke slette det eneste dashboard i gruppen",
     "Cannot exceed maximum tree depth of 5 levels" : "Kan ikke overskride den maksimale trædybde på 5 niveauer",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Dashboardet har underordnede. Brug ?cascade=true for at slette undertræet.",

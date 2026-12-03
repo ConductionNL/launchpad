@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Búið til fyrsta stjórnborðið yðar til að hefjast handa",
     "Custom title" : "Sérsniðinn titill",
     "Customize widget" : "Sérsníða græju",
+    "Customize widgets" : "Sérsníða græjur",
     "Cannot delete the only dashboard in the group" : "Ekki er hægt að eyða eina stjórnborðinu í hópnum",
     "Cannot exceed maximum tree depth of 5 levels" : "Ekki er hægt að fara yfir hámarksdýpt trés sem er 5 stig",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Stjórnborð á undirborð. Notið ?cascade=true til að eyða undirtrénu.",

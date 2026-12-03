@@ -1219,7 +1219,13 @@
 						"listAvatar": "initials",
 						"sizeToContent": true,
 						"profileLinks": false,
-						"limit": 7
+						"limit": 7,
+						"statusMarker": "dot",
+						"statusIcons": false,
+						"statusTones": {
+							"Thuis": "info",
+							"away": "muted"
+						}
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -1234,7 +1240,12 @@
 							"--cn-people-list-name-weight": "500",
 							"--cn-people-list-sub-size": "12px",
 							"--cn-people-list-initials-size": "32px",
-							"--cn-people-list-initials-font-size": "12px"
+							"--cn-people-list-initials-font-size": "12px",
+							"--cn-people-list-initials-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
+							"--cn-people-list-initials-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
+							"--cn-people-status-success-color": "var(--kvk-basis-color-positive-color-default, var(--color-success-text))",
+							"--cn-people-status-info-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))",
+							"--cn-people-status-muted-color": "var(--kvk-basis-color-default-color-subtle, var(--color-text-maxcontrast))"
 						}
 					}
 				},

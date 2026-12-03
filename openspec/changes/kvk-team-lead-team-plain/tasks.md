@@ -1,0 +1,2 @@
+- [x] kvk-boards teamleider Team vandaag profileLinks false, limit 7
+- [ ] lock bump; re-measure kvk/LpTeamLead

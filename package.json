@@ -68,7 +68,7 @@
 		"@nextcloud/stylelint-config": "^3.2.2",
 		"@nextcloud/webpack-vue-config": "^7.1.0",
 		"@playwright/test": "^1.63.0",
-		"@typescript-eslint/parser": "^8.71.0",
+		"@typescript-eslint/parser": "^8.74.0",
 		"@vitejs/plugin-vue": "^6.0.9",
 		"@vitest/coverage-v8": "^5.1.1",
 		"@vitest/ui": "^5.0.2",

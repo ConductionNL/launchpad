@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Створіть свою першу інформаційну панель, щоб розпочати",
     "Custom title" : "Власний заголовок",
     "Customize widget" : "Налаштувати віджет",
+    "Customize widgets" : "Налаштувати віджети",
     "Cannot delete the only dashboard in the group" : "Неможливо видалити єдину інформаційну панель у групі",
     "Cannot exceed maximum tree depth of 5 levels" : "Неможливо перевищити максимальну глибину дерева в 5 рівнів",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Інформаційна панель має дочірні елементи. Використовуйте ?cascade=true, щоб видалити піддерево.",

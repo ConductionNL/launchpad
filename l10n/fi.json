@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Aloita luomalla ensimmäinen koontinäyttösi",
         "Custom title": "Mukautettu otsikko",
         "Customize widget": "Mukauta sovelmaa",
+        "Customize widgets": "Mukauta pienoisohjelmia",
         "Cannot delete the only dashboard in the group": "Ryhmän ainoaa koontinäyttöä ei voi poistaa",
         "Cannot exceed maximum tree depth of 5 levels": "Puun enimmäissyvyyttä 5 tasoa ei voi ylittää",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Koontinäytöllä on alikoontinäyttöjä. Poista alipuu käyttämällä ?cascade=true.",

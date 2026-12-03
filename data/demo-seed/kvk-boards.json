@@ -1485,6 +1485,7 @@
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
+						"menuButton": "customize",
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,

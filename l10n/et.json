@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Alustamiseks loo oma esimene töölaud",
         "Custom title": "Kohandatud pealkiri",
         "Customize widget": "Kohanda vidinat",
+        "Customize widgets": "Kohanda vidinaid",
         "Cannot delete the only dashboard in the group": "Grupi ainsat töölauda ei saa kustutada",
         "Cannot exceed maximum tree depth of 5 levels": "Puu maksimaalset sügavust 5 taset ei tohi ületada",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Töölaual on alamtöölaudu. Alampuu kustutamiseks kasuta ?cascade=true.",

@@ -774,3 +774,191 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **GIVEN** learniq's `vo` set did not run
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
+
+### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
+The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
+styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard.
+
+#### Scenario: seeded Mijn werk card
+- GIVEN the kvk demo seed is installed
+- WHEN the "Mijn werk" placement is read
+- THEN its styleConfig.cssVars `--cn-board-tag-font-weight` is 500
+
+### Requirement: REQ-DEMO-030 Recente bestanden shows the board's three files
+
+The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to show at most three items and no
+"Show all" link, so the card lists the three files board kvk/Dashboard draws under its "Bestanden" header link.
+
+#### Scenario: Three recent files
+- **GIVEN** the kvk-boards seed
+- **THEN** the Recente bestanden widget's content has `limit` 3 and `showAll` false
+
+### Requirement: REQ-DEMO-031 The kvk registratie team strip starts its initials after the presence line
+The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget-single-row-title-grow` 0,
+`--cn-widget-single-row-body-offset` -6px, `--cn-widget-single-row-padding` 18px 22px and
+`--cn-widget-head-note-font-size` 14px.
+
+#### Scenario: Board spacing
+- **GIVEN** the kvk-boards seed
+- **THEN** the team strip's style variables hold those four values
+
+### Requirement: REQ-DEMO-032 The kvk team lead's Actie buttons match the board
+
+The kvk teamleider "Termijnen in gevaar" Actie buttons MUST draw #343434 text with a #bebebe border.
+
+#### Scenario: Termijnen in gevaar
+- GIVEN the kvk example set's teamleider page
+- WHEN a row draws its Actie button ("Herverdelen", "Voorrang geven", "Volgen")
+- THEN its label is #343434 and its border #bebebe, as kvk/LpTeamLead
+
+### Requirement: REQ-DEMO-033 The team lead's Behandelaar column shows a plain name
+The kvk teamleider "Termijnen in gevaar" Behandelaar column MUST set `widgetProps.picture: false`.
+
+#### Scenario: A case held by Iris Brouwer
+- GIVEN an open case at risk assigned to iris.brouwer
+- WHEN ruud.hofstede opens the start page
+- THEN its Behandelaar cell reads "Iris Brouwer" without an initials badge
+
+### Requirement: REQ-DEMO-034 The kvk team lead team card marks presence with a coloured dot
+The kvk teamleider "Team vandaag" placement MUST set `statusMarker: "dot"`, `statusIcons: false` and `statusTones` with
+"Thuis" as info and "away" as muted.
+
+#### Scenario: Presence look
+- GIVEN the kvk example set with Sanne Aanwezig, Petra Thuis and Thomas Verlof
+- WHEN Ruud opens the team lead start page
+- THEN Aanwezig shows a green dot, Thuis a petrol dot without emoji and Verlof a grey dot
+
+### Requirement: REQ-DEMO-035 The kvk team lead's Team vandaag list draws initials rows
+The kvk example set's teamleider page SHALL configure "Team vandaag" with `listAvatar: "initials"` and the board's
+row variables, so each row is a 32px initials badge, a 14px name at weight 500 over a 12px role, and the presence,
+with 9px above and below.
+
+#### Scenario: Seeded placement
+- **GIVEN** the kvk example set is installed
+- **WHEN** the teamleider page is read
+- **THEN** its "Team vandaag" placement has `content.listAvatar` "initials" and `--cn-people-list-row-padding` "9px 0"
+
+### Requirement: REQ-DEMO-036 The team lead's Termijn column reads as a status line
+The kvk teamleider "Termijnen in gevaar" Termijn column MUST set `widgetProps.marker: "dot"` and write an upcoming term
+as its date with the month written out.
+
+#### Scenario: A term in two days
+- GIVEN an open case whose deadline is 3 December and today is 1 December
+- WHEN ruud.hofstede opens the start page
+- THEN its Termijn cell reads "3 december" in the warning tone, led by a dot
+
+### Requirement: REQ-DEMO-037 The kvk team lead's Termijnen in gevaar rows read as on the board
+
+The kvk teamleider "Termijnen in gevaar" list MUST NOT mark unread rows.
+
+#### Scenario: An unread case in Termijnen in gevaar
+- GIVEN the kvk example set's teamleider page and a case unread for the team lead
+- WHEN the row draws
+- THEN no dot precedes the case title and the Onderneming, KVK-nummer and Behandelaar cells are regular weight, as kvk/LpTeamLead
+
+### Requirement: REQ-DEMO-038 The kvk registratie team strip speaks the board's words
+The kvk-boards seed's "Team registratie Utrecht" placement MUST word its presence line "{total} collega's, {present}
+aanwezig" and MUST show "Ruud Hofstede is teamleider · " before the link "weekstart om 09:30 in kamer 3.08".
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded and 9 of 11 colleagues are present
+- WHEN sanne.verhoeven opens her start page
+- THEN the team strip reads "11 collega's, 9 aanwezig" and "Ruud Hofstede is teamleider · weekstart om 09:30 in kamer 3.08"
+
+### Requirement: REQ-DEMO-039 Team vandaag lists team registratie in the board's order
+
+The kvk-boards seed SHALL configure Team vandaag to show Sanne Verhoeven, Yusuf Demir, Iris Brouwer, Petra Kwakman,
+Lotte de Graaf, Noor El Idrissi and Thomas Akkerman, in that order, each with their organisation line and status.
+
+#### Scenario: Seven in order
+- **GIVEN** the kvk-boards seed
+- **THEN** Team vandaag's `order` names those seven uids in that order and its `limit` is seven
+- **AND** its `showFields` are organisation and status
+
+### Requirement: The kvk team lead's header counts the late among this week's deadlines
+
+The kvk demo seed's team lead header SHALL count, as "deadlines this week", every open case due up to today + 7
+including those already past, and SHALL name the late ones as part of them ("{n} daarvan zijn al over tijd").
+
+#### Scenario: Two of six deadlines are late
+- GIVEN the kvk seed and the kvk example set, with six open cases due up to today + 7, two of them before today
+- WHEN Ruud Hofstede opens his team page
+- THEN the header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd"
+
+### Requirement: The KvK team lead page shows the board's copy
+The kvk example set's teamleider page SHALL show the figure notes, header note and footnote of board kvk/LpTeamLead.
+
+#### Scenario: Figure notes
+- GIVEN the kvk example set is installed
+- WHEN ruud.hofstede opens the team lead start page
+- THEN the figures read "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd", "klok staat stil" and "3 inschrijvingen" under their numbers
+
+#### Scenario: Doorlooptijd notes
+- GIVEN the same page
+- THEN Doorlooptijd per zaaktype shows "werkdagen, afgesloten in november" beside its title and the board's footnote below
+
+### Requirement: The kvk registratie team strip draws the board's nine badges
+
+The kvk-boards seed SHALL configure "Team registratie Utrecht" to draw 38px initials badges for Sanne Verhoeven,
+Yusuf Demir, Iris Brouwer, Marco Hendriks, Petra Kwakman, Thomas Akkerman, Noor El Idrissi, Lotte de Graaf and Ruud
+Hofstede, in that order.
+
+#### Scenario: Nine badges in order at 38px
+- **GIVEN** the kvk-boards seed
+- **THEN** the team strip's `order` names those nine uids in that order and its `limit` is nine
+- **AND** its `--cn-people-avatars-size` is 38px
+
+### Requirement: The kvk registratie balie figure counts the viewer's own appointments
+The kvk-boards seed's `registratie` title widget MUST count only today's balie appointments assigned to the viewer,
+in the "afspraak balie" figure and in the summary count `appointments`; the team page keeps counting the office.
+
+#### Scenario: Sanne has one of the office's nine appointments
+- GIVEN the kvk example set books nine balie appointments today, one assigned to sanne.verhoeven
+- WHEN sanne.verhoeven opens her start page
+- THEN the second figure reads "1 afspraak balie"
+- AND the sentence starts "Je hebt vandaag 1 afspraak aan de balie,"
+- AND the team page still reads "9 afspraken balie vandaag"
+
+### Requirement: The kvk Dashboard's sentence counts the reader's desk appointments today
+
+The kvk demo seed's Dashboard header SHALL say how many cases are on the reader's name, how many desk appointments the
+reader has today, and how many of the reader's deadlines fall this week.
+
+#### Scenario: Sanne has one desk appointment
+- GIVEN the kvk seed and example sets, with one confirmed desk appointment for Sanne Verhoeven today at 11:00
+- WHEN Sanne opens the Dashboard
+- THEN its sentence reads "Vandaag staan er 7 zaken op jouw naam, 1 afspraak aan de balie en 2 termijnen lopen deze week af."
+
+### Requirement: The kvk Dashboard writes mail and file rows as the board
+The kvk-boards seed SHALL give the KCC Dashboard's Mail placement `itemTitle` `["{title}: {subtitle}", "{title}"]` and
+`itemMeta` `"{since|relative:time-today}"`, and its Recente bestanden placement `itemMeta` `"{since|ago}"`.
+
+#### Scenario: Mail on one line
+- **GIVEN** the kvk-boards seed
+- **THEN** the Mail placement's title template reads "{title}: {subtitle}" and its meta template the sent time
+
+### Requirement: The kvk registratie Werkinstructies descriptions use a normal line height
+The kvk-boards seed SHALL set the registratie "Werkinstructies" placement's
+`--cn-links-widget-text-card-description-line-height` to `normal`.
+
+#### Scenario: Compact descriptions
+- **GIVEN** the kvk-boards seed
+- **THEN** the Werkinstructies placement's description line-height variable reads `normal`
+
+### Requirement: The kvk registratie "Snel naar" heading uses the kvk petrol token
+The kvk-boards seed SHALL set the "Snel naar" section heading's `--cn-widget-section-heading-color` to
+`var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))`.
+
+#### Scenario: Petrol heading
+- **GIVEN** the kvk-boards seed
+- **THEN** the "Snel naar" heading's colour variable reads the kvk accent-1 token first
+
+### Requirement: The kvk team lead figure shows the processing time to one decimal
+
+The kvk board seed's figure "werkdagen doorlooptijd" SHALL read `summary.avgDaysDecimal` of Dossiq's processing-time
+metrics.
+
+#### Scenario: the team lead page
+- GIVEN the kvk demo with its example set installed
+- WHEN Ruud opens the team lead page
+- THEN the figure "werkdagen doorlooptijd" reads 3,4

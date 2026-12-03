@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Opprett ditt første kontrollpanel for å komme i gang",
     "Custom title" : "Egendefinert tittel",
     "Customize widget" : "Tilpass modul",
+    "Customize widgets" : "Tilpass moduler",
     "Cannot delete the only dashboard in the group" : "Kan ikke slette det eneste kontrollpanelet i gruppen",
     "Cannot exceed maximum tree depth of 5 levels" : "Kan ikke overskride maksimal treddybde på 5 nivåer",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Kontrollpanelet har underordnede. Bruk ?cascade=true for å slette undertreet.",

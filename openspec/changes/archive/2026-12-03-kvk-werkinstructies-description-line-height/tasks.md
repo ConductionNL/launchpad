@@ -1,0 +1,2 @@
+- [x] kvk-boards seed Werkinstructies description line height
+- [x] DemoSeedServiceTest assertion

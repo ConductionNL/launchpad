@@ -249,6 +249,7 @@
         "Create your first dashboard to get started": "Креирајте своју прву контролну таблу да бисте почели",
         "Custom title": "Прилагођени наслов",
         "Customize widget": "Прилагоди виџет",
+        "Customize widgets": "Прилагоди виџете",
         "Cannot delete the only dashboard in the group": "Не може се обрисати једина контролна табла у групи",
         "Cannot exceed maximum tree depth of 5 levels": "Не може се прекорачити максимална дубина стабла од 5 нивоа",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Контролна табла има подређене ставке. Користите ?cascade=true да бисте обрисали подстабло.",

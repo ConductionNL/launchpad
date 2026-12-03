@@ -249,6 +249,7 @@
         "Create your first dashboard to get started": "Стварыце вашу першую панэль, каб пачаць",
         "Custom title": "Карыстальніцкі загаловак",
         "Customize widget": "Наладзіць віджэт",
+        "Customize widgets": "Наладзіць віджэты",
         "Cannot delete the only dashboard in the group": "Немагчыма выдаліць адзіную панэль у групе",
         "Cannot exceed maximum tree depth of 5 levels": "Немагчыма перавысіць максімальную глыбіню дрэва ў 5 узроўняў",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Панэль мае даччыныя элементы. Выкарыстоўвайце ?cascade=true для выдалення паддрэва.",

@@ -1332,7 +1332,7 @@
 					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 19,
-					"gridWidth": 16,
+					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Nieuws van het ministerie",
@@ -1348,10 +1348,45 @@
 					}
 				},
 				{
-					"widgetId": "links",
-					"gridX": 16,
+					"widgetId": "object-list",
+					"gridX": 12,
 					"gridY": 19,
-					"gridWidth": 16,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn notities",
+					"content": {
+						"register": "notes",
+						"schema": "nc-note",
+						"sort": {
+							"field": "created",
+							"dir": "desc"
+						},
+						"limit": 3,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "message",
+								"label": "Notitie",
+								"secondary": "{objectTitle}"
+							},
+							{
+								"key": "created",
+								"label": "Geschreven",
+								"widget": "date",
+								"align": "end"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 24,
+					"gridY": 19,
+					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Werkwijzen",
@@ -1397,9 +1432,9 @@
 				},
 				{
 					"widgetId": "people",
-					"gridX": 32,
+					"gridX": 36,
 					"gridY": 19,
-					"gridWidth": 16,
+					"gridWidth": 12,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Directie Beleid",

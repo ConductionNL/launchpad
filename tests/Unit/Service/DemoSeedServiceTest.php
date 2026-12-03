@@ -562,6 +562,8 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: '{since|ago}', actual: $kcc['widgets'][6]['content']['itemMeta']);
 		// Mijn werk draws no unread dot before the case title, as the board.
 		$this->assertFalse(condition: $kcc['widgets'][1]['content']['showUnreadRows']);
+		// Mijn werk's title takes the width the pill leaves (kvk-dashboard-work-fit-width).
+		$this->assertTrue(condition: $kcc['widgets'][1]['content']['fitWidth']);
 
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];

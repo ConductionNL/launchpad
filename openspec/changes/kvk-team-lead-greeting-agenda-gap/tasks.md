@@ -1,0 +1,3 @@
+- [x] kvk teamleider title: blockOffset -3.8
+- [x] kvk teamleider Agenda: --cn-widget-header-gap 10.4px
+- [ ] re-measure kvk/LpTeamLead

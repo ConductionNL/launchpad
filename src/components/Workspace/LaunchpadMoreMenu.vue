@@ -34,9 +34,12 @@
 				v-bind="attrs"
 				variant="secondary"
 				class="lp-more-menu__trigger"
+				:class="{ 'lp-more-menu__trigger--customize': isCustomize }"
+				:data-trigger-kind="isCustomize ? 'customize' : 'more'"
 				data-testid="launchpad-more-menu-trigger">
 				<template #icon>
-					<DotsHorizontal :size="20" />
+					<Pencil v-if="isCustomize" :size="16" />
+					<DotsHorizontal v-else :size="20" />
 				</template>
 				{{ triggerLabel }}
 			</NcButton>
@@ -212,6 +215,7 @@ import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
 import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
+import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import LaunchpadMoreMenuItem from './LaunchpadMoreMenuItem.vue'
@@ -235,6 +239,7 @@ export default {
 		LaunchpadMoreMenuItem,
 		NcButton,
 		MoreMenuFooter,
+		Pencil,
 		Star,
 		StarOutline,
 		NcPopover,
@@ -288,6 +293,17 @@ export default {
 		hideFooter: {
 			type: Boolean,
 			default: false,
+		},
+
+		/**
+		 * How the button that opens the menu reads: 'more' (dots, "More") or
+		 * 'customize' (pencil, "Customize widgets"). The menu is the same.
+		 *
+		 * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
+		 */
+		triggerKind: {
+			type: String,
+			default: 'more',
 		},
 	},
 
@@ -346,7 +362,17 @@ export default {
 		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-013-one-more-menu-the-same-on-every-page
 		 */
 		triggerLabel() {
-			return t('launchpad', 'More')
+			return this.isCustomize ? t('launchpad', 'Customize widgets') : t('launchpad', 'More')
+		},
+
+		/**
+		 * Whether the button reads "Customize widgets" instead of "More".
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/title-menu-button-customize/specs/dashboard-title-widget/spec.md
+		 */
+		isCustomize() {
+			return this.triggerKind === 'customize'
 		},
 
 		/**

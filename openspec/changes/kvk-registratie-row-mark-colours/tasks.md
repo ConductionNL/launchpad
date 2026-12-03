@@ -1,0 +1,3 @@
+- [x] kvk-boards seed: registratie work queue row mark colours
+- [x] DemoSeedServiceTest assertion
+- [ ] Measure kvk/LpStart (coordinator)

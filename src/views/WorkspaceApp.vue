@@ -289,18 +289,26 @@ export default {
 
 		/**
 		 * The name of the page shown: the open dashboard's name when the
-		 * route addresses it (`/dashboards/:id`, by id or uuid), else ''.
+		 * route addresses it (`/dashboards/:id` by id or uuid, or its slug
+		 * chain, whose last slug is the dashboard's), else ''.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
+		 * @spec openspec/changes/dashboard-page-name-by-slug/specs/manifest-routing/spec.md
 		 */
 		pageName() {
-			const id = this.$route?.params?.id
-			if (id === undefined || id === null || id === '') {
+			const active = useDashboardStore().activeDashboard
+			if (!active) {
 				return ''
 			}
-			const active = useDashboardStore().activeDashboard
-			const addressed = active && (String(active.id) === String(id) || active.uuid === String(id))
+			const id = this.$route?.params?.id
+			const chain = this.$route?.params?.pathMatch
+			const slug = Array.isArray(chain) ? chain[chain.length - 1] : chain
+			let addressed = false
+			if (id !== undefined && id !== null && id !== '') {
+				addressed = String(active.id) === String(id) || active.uuid === String(id)
+			} else if (typeof slug === 'string' && slug !== '') {
+				addressed = typeof active.slug === 'string' && active.slug !== '' && active.slug === slug
+			}
 			if (!addressed || typeof active.name !== 'string') {
 				return ''
 			}

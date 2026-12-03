@@ -559,16 +559,23 @@ export default {
 	min-width: 0;
 }
 
+/* --cn-attention-title-line-height, --cn-attention-reason-line-height and
+   --cn-attention-reason-white-space: a placement's styleConfig.cssVars can set
+   the row's line heights and let the reason wrap. Unset, the line height is
+   inherited (an unset var() makes the declaration inherit) and the reason
+   stays on one line with an ellipsis, as before. */
 .attention-widget--list .attention-widget__title {
 	font-size: 15px;
 	font-weight: 500;
+	line-height: var(--cn-attention-title-line-height);
 }
 
 .attention-widget--list .attention-widget__reason {
 	font-size: 13px;
+	line-height: var(--cn-attention-reason-line-height);
 	overflow: hidden;
 	text-overflow: ellipsis;
-	white-space: nowrap;
+	white-space: var(--cn-attention-reason-white-space, nowrap);
 }
 
 .attention-widget__chevron {

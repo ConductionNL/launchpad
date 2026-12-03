@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Búðu til fyrsta mælaborðið þitt til að byrja",
         "Custom title": "Sérsniðinn titill",
         "Customize widget": "Sérsníða viðmótshluta",
+        "Customize widgets": "Sérsníða græjur",
         "Cannot delete the only dashboard in the group": "Ekki er hægt að eyða eina mælaborðinu í hópnum",
         "Cannot exceed maximum tree depth of 5 levels": "Ekki er hægt að fara yfir hámarksdýpt trésins sem er 5 stig",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Mælaborð hefur undirborð. Notaðu ?cascade=true til að eyða undirtrénu.",

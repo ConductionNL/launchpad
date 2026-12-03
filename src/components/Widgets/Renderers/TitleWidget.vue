@@ -12,6 +12,7 @@
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
 			'lp-title-widget--figure-lines-one-line': figureLinesOneLine,
+			'lp-title-widget--figure-note-size': figureNoteSize !== null,
 			'lp-title-widget--no-controls': !showControls,
 		}"
 		:style="insetStyle"
@@ -162,6 +163,9 @@ export default {
 			if (Number.isFinite(offset) && offset !== 0 && offset >= -32 && offset <= 32 && this.content?.blockOffset !== null && this.content?.blockOffset !== '') {
 				style[offset < 0 ? '--lp-title-block-end-padding' : '--lp-title-block-start-padding'] = `${Math.abs(offset) * 2}px`
 			}
+			if (this.figureNoteSize !== null) {
+				style['--lp-title-figure-note-size'] = `${this.figureNoteSize}px`
+			}
 			return style
 		},
 
@@ -297,6 +301,24 @@ export default {
 		 */
 		figureLinesOneLine() {
 			return this.content?.figureLinesOneLine === true && this.figures.length > 0
+		},
+
+		/**
+		 * The font size of each figure's note line (`content.figureNoteSize`,
+		 * px, 8 to 24), so the note can be smaller than the caption (board
+		 * kvk/LpTeamLead: 12px under a 13px caption); null when left out, and
+		 * the note keeps the library's size.
+		 *
+		 * @return {number|null}
+		 * @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md
+		 */
+		figureNoteSize() {
+			const raw = this.content?.figureNoteSize
+			const size = Number(raw)
+			if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean' || !Number.isFinite(size) || size < 8 || size > 24 || this.figures.length === 0) {
+				return null
+			}
+			return size
 		},
 
 		/**
@@ -512,6 +534,13 @@ export default {
 
 .lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card) {
 	container-type: normal;
+}
+
+/* content.figureNoteSize: the note line under a figure's caption at its own
+   size; the caption keeps the library's.
+   @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md */
+.lp-title-widget--figure-note-size .lp-title-widget__figures :deep(.cn-stat-widget__note) {
+	font-size: var(--lp-title-figure-note-size);
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the

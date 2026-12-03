@@ -1,0 +1,5 @@
+- [x] `MENU_BUTTON_KINDS`, `menuButtonKind()` and `titleContent` keep `menuButton` (src/utils/titleWidget.js)
+- [x] `triggerKind` prop on LaunchpadMoreMenu and DashboardMoreMenu; Views passes it
+- [x] "Customize widgets" in every required locale
+- [x] kvk KCC page sets `menuButton: "customize"`
+- [x] Vitest for the trigger and the option

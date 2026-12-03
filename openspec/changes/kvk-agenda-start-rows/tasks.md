@@ -1,0 +1,3 @@
+- [x] kvk-boards.json: teamleider and registratie Agenda set `--cn-calendar-start-*`
+- [ ] lock bump to the nextcloud-vue release with #2723
+- [ ] re-measure kvk/LpTeamLead and kvk/LpStart

@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Creeu el vostre primer tauler per començar",
     "Custom title" : "Títol personalitzat",
     "Customize widget" : "Personalitza el giny",
+    "Customize widgets" : "Personalitza els ginys",
     "Cannot delete the only dashboard in the group" : "No es pot suprimir l'únic tauler del grup",
     "Cannot exceed maximum tree depth of 5 levels" : "No es pot superar la profunditat màxima de l'arbre de 5 nivells",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "El tauler té fills. Utilitzeu ?cascade=true per suprimir el subarbre.",

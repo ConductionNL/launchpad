@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Utwórz swój pierwszy pulpit, aby rozpocząć",
     "Custom title" : "Tytuł niestandardowy",
     "Customize widget" : "Dostosuj widżet",
+    "Customize widgets" : "Dostosuj widżety",
     "Cannot delete the only dashboard in the group" : "Nie można usunąć jedynego pulpitu w grupie",
     "Cannot exceed maximum tree depth of 5 levels" : "Nie można przekroczyć maksymalnej głębokości drzewa wynoszącej 5 poziomów",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Pulpit ma elementy podrzędne. Użyj ?cascade=true, aby usunąć poddrzewo.",

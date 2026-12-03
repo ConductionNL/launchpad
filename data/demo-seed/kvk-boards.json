@@ -1217,7 +1217,9 @@
 						"showSearch": false,
 						"showActions": false,
 						"listAvatar": "initials",
-						"sizeToContent": true
+						"sizeToContent": true,
+						"profileLinks": false,
+						"limit": 7
 					},
 					"styleConfig": {
 						"cssVars": {

@@ -1194,6 +1194,7 @@
 							}
 						],
 						"rowTitle": "plain",
+						"showUnreadRows": false,
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",

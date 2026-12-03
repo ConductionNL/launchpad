@@ -396,8 +396,9 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-team-lead-figure-notes/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkTeamLeadFiguresCarryTheBoardsNotes(): void {
-		$seed    = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
-		$english = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.en.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$folder  = DemoSeedFolder::directory();
+		$seed    = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$english = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.en.json'), associative: true, flags: JSON_THROW_ON_ERROR);
 		$notes   = [];
 		foreach ($seed['dashboards'] as $dashboard) {
 			foreach ($dashboard['widgets'] ?? [] as $widget) {

@@ -1122,7 +1122,9 @@
 							"--cn-chart-bar-line-columns": "220px minmax(0, 1fr) 56px",
 							"--cn-chart-bar-track-height": "12px",
 							"--cn-chart-bar-track-radius": "0",
-							"--cn-chart-bar-value-weight": "500"
+							"--cn-chart-bar-value-weight": "500",
+							"--cn-chart-bar-over-norm-fill": "var(--kvk-basis-color-warning-color-default, var(--color-element-warning, var(--color-warning)))",
+							"--cn-chart-bar-over-norm-value-color": "var(--color-main-text)"
 						}
 					}
 				},

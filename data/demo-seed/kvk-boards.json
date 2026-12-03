@@ -326,11 +326,70 @@
 						"rowAlign": "center",
 						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
+						"appSources": false,
+						"order": "when",
 						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false,
 						"sources": [
+							{
+								"appId": "pipelinq",
+								"appName": "Pipelinq",
+								"id": "appointments-today",
+								"title": "Afspraak vandaag",
+								"reason": "{value} afspraken vandaag",
+								"recordTitle": "Afspraak {location}: {subject}",
+								"recordReason": "{notes}",
+								"severity": "info",
+								"source": {
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"filter": {
+										"assignee": "@me",
+										"status": "confirmed",
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"_order[startAt]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"whenField": "startAt",
+								"recordPath": "/clients/{customerId}",
+								"action": {
+									"label": "Afspraak openen",
+									"path": "/clients"
+								}
+							},
+							{
+								"appId": "pipelinq",
+								"appName": "Pipelinq",
+								"id": "callbacks-today",
+								"title": "Terugbellen vandaag",
+								"reason": "{value} vragen om vandaag terug te bellen",
+								"recordReason": "{reference} · {handoverNote}",
+								"severity": "warning",
+								"source": {
+									"register": "pipelinq",
+									"schema": "ticket",
+									"filter": {
+										"assignee": "@me",
+										"status": "in_progress",
+										"ticketType": "request",
+										"slaDeadline[lt]": "@today+1d",
+										"_order[slaDeadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"whenField": "slaDeadline",
+								"whenPrecision": "day",
+								"action": {
+									"label": "Vraag openen",
+									"path": "/tickets"
+								}
+							},
 							{
 								"appId": "dossiq",
 								"appName": "Dossiq",
@@ -357,7 +416,9 @@
 								"action": {
 									"label": "Zaak openen",
 									"path": "/cases"
-								}
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
 							}
 						],
 						"sizeToContent": true

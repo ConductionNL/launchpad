@@ -337,6 +337,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -425,6 +426,12 @@ class DemoSeedServiceTest extends TestCase {
 		// Neither list draws an Add button, as the board.
 		$this->assertFalse(condition: $kcc['widgets'][1]['content']['allowCreate']);
 		$this->assertFalse(condition: $kcc['widgets'][2]['content']['allowCreate']);
+
+		// Mail and Recente bestanden draw marked rows (bar, title, meta), without avatars or thumbnails.
+		foreach ([5, 6] as $index) {
+			$this->assertSame(expected: 'marked', actual: $kcc['widgets'][$index]['content']['itemLayout']);
+			$this->assertArrayHasKey(key: '--cn-nc-widget-item-mark-color', array: $kcc['widgets'][$index]['styleConfig']['cssVars']);
+		}
 	}//end testTheKvkKccPageFollowsItsBoard()
 
 	/**

@@ -24,7 +24,8 @@
 		</template>
 
 		<div v-if="loading" class="news-widget__state news-widget__state--loading">
-			{{ t('launchpad', 'Loading news…') }}
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading news…') }}</span>
 		</div>
 
 		<div
@@ -153,6 +154,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import DOMPurify from 'dompurify'
@@ -274,6 +276,7 @@ export default {
 	name: 'NewsWidget',
 
 	components: {
+		CnWidgetPlaceholder,
 		BlockedSiteNotice,
 		ChevronLeft,
 		ChevronRight,

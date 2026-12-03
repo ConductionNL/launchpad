@@ -26,12 +26,13 @@
 			</NcButton>
 		</form>
 
-		<p
+		<div
 			v-if="loading"
 			class="activity-report__state"
 			data-testid="activity-report-loading">
-			{{ t('launchpad', 'Loading the activity report…') }}
-		</p>
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading the activity report…') }}</span>
+		</div>
 
 		<p
 			v-else-if="loadFailed"
@@ -132,6 +133,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -183,6 +185,7 @@ function daysBetween(from, to) {
 export default {
 	name: 'ActivityReportWidget',
 	components: {
+		CnWidgetPlaceholder,
 		NcButton,
 		NcTextField,
 	},

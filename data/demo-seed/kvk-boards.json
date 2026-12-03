@@ -1639,7 +1639,11 @@
 									"value": 7,
 									"variant": "warning"
 								}
-							]
+							],
+							"mutedWhen": {
+								"field": "pauseWaitingOn",
+								"op": "notEmpty"
+							}
 						},
 						"hideHeader": true,
 						"pager": false,

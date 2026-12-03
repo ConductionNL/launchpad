@@ -827,7 +827,7 @@
 										"period": "1m"
 									}
 								},
-								"valueField": "summary.avgDays",
+								"valueField": "summary.avgDaysDecimal",
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)",

@@ -813,7 +813,7 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)",
-								"note": "in het hele team"
+								"note": "+3 sinds vrijdag"
 							},
 							{
 								"caption": "werkdagen doorlooptijd",
@@ -831,7 +831,7 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)",
-								"note": "norm 5 werkdagen",
+								"note": "norm 5, vorige maand 3,9",
 								"noteVariant": "success"
 							},
 							{
@@ -854,7 +854,7 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--kvk-basis-color-warning-color-default, var(--color-warning-text))",
-								"note": "inclusief over tijd",
+								"note": "2 al over tijd",
 								"noteVariant": "error"
 							},
 							{
@@ -878,7 +878,7 @@
 							},
 							{
 								"caption": "afspraken balie vandaag",
-								"note": "balie Utrecht",
+								"note": "3 inschrijvingen",
 								"format": {
 									"style": "decimal",
 									"decimals": 0
@@ -1018,10 +1018,10 @@
 							"value": 5,
 							"mark": false
 						},
-						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
+						"footnote": "Gemeten van ontvangst tot bevestiging; de klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen voor een online opgave.",
 						"showActions": false,
 						"sizeToContent": true,
-						"headerNote": "werkdagen, afgesloten in de afgelopen maand",
+						"headerNote": "werkdagen, afgesloten in november",
 						"barMax": 7
 					},
 					"styleConfig": {

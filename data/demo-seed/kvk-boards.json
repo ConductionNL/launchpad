@@ -1028,7 +1028,7 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "19px",
-							"--cn-chart-bar-list-gap": "15px",
+							"--cn-chart-bar-list-gap": "20px",
 							"--cn-chart-bar-line-columns": "220px minmax(0, 1fr) 56px",
 							"--cn-chart-bar-track-height": "12px",
 							"--cn-chart-bar-track-radius": "0",

@@ -1483,7 +1483,7 @@
 						"showDate": true,
 						"showWeek": false,
 						"summary": {
-							"text": "Vandaag {cases} op jouw naam, {questions} en {deadlines} deze week af.",
+							"text": "Vandaag {cases} op jouw naam, {appointments} en {deadlines} deze week af.",
 							"counts": [
 								{
 									"name": "cases",
@@ -1499,19 +1499,21 @@
 									"other": "staan er {n} zaken"
 								},
 								{
-									"name": "questions",
+									"name": "appointments",
 									"register": "pipelinq",
-									"schema": "ticket",
+									"schema": "appointmentBooking",
 									"filter": {
 										"assignee": "@me",
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
 										"status": [
-											"new",
-											"in_progress",
-											"awaiting_customer"
+											"confirmed",
+											"pending-deposit",
+											"completed"
 										]
 									},
-									"one": "{n} vraag van het KCC",
-									"other": "{n} vragen van het KCC"
+									"one": "{n} afspraak aan de balie",
+									"other": "{n} afspraken aan de balie"
 								},
 								{
 									"name": "deadlines",

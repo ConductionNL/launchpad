@@ -445,9 +445,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'title', actual: $header['widgetId']);
 		$this->assertSame(expected: 'greeting', actual: $header['content']['heading']);
 		$this->assertSame(expected: 'none', actual: $header['content']['subline']);
-		// The board's sentence under the greeting: cases, questions and deadlines of the reader (REQ-TTL-010).
+		// The board's sentence under the greeting: cases, desk appointments today and deadlines of the reader
+		// (REQ-TTL-010): "Vandaag staan er 7 zaken op jouw naam, 1 afspraak aan de balie en 2 termijnen ...".
 		$this->assertSame(
-			expected: ['cases', 'questions', 'deadlines'],
+			expected: ['cases', 'appointments', 'deadlines'],
 			actual: array_column(array: $header['content']['summary']['counts'], column_key: 'name')
 		);
 		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);

@@ -200,7 +200,8 @@ white-space:nowrap;text-overflow:ellipsis}
 align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-template-columns:minmax(0,1fr)}
 .lp-fp__f--ghb .lp-fp__ght,.lp-fp__ghf{grid-column:1;grid-row:1}.lp-fp__ghf{grid-row:2}
 .lp-fp__f--ghb .lp-fp__a{grid-column:2;grid-row:1/span 2;align-self:start}
-.lp-fp__f--ghn .lp-fp__a{position:absolute}.lp-fp__f--ghn .lp-fp__b{display:none}.lp-fp__f--ghn .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lp-fp__f--ghn .lp-fp__a{position:absolute}.lp-fp__f--ghn .lp-fp__b{display:none}
+.lp-fp__f--ghn .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 		</style>
 		<?php endif; ?>
 		<?php foreach (($fp['notices'] ?? []) as $notice) :

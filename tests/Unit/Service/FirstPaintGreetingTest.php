@@ -108,7 +108,10 @@ class FirstPaintGreetingTest extends TestCase {
 			expected: ['date' => 'maandag 5 oktober 2026 · kantoor Utrecht · week 41', 'greeting' => 'Goedenavond, Sanne'],
 			actual: FirstPaintGreeting::heading(
 				l: $this->l10n(language: 'nl'),
-				input: self::reader(name: 'Sanne Verhoeven', locale: 'nl_NL') + ['now' => $now, 'content' => ['showDate' => true, 'dateLineContext' => ' kantoor Utrecht ', 'dateLineWeek' => true]]
+				input: self::reader(name: 'Sanne Verhoeven', locale: 'nl_NL') + [
+					'now'     => $now,
+					'content' => ['showDate' => true, 'dateLineContext' => ' kantoor Utrecht ', 'dateLineWeek' => true],
+				]
 			)
 		);
 		$this->assertSame(
@@ -117,7 +120,10 @@ class FirstPaintGreetingTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: ['date' => '', 'greeting' => 'Good evening'],
-			actual: FirstPaintGreeting::heading(l: $this->l10n(), input: self::reader(name: '') + ['now' => $now, 'content' => ['showDate' => false, 'dateLineWeek' => true]])
+			actual: FirstPaintGreeting::heading(
+				l: $this->l10n(),
+				input: self::reader(name: '') + ['now' => $now, 'content' => ['showDate' => false, 'dateLineWeek' => true]]
+			)
 		);
 	}//end testTheGreetingHeadingOfARoleStartPage()
 

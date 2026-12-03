@@ -107,7 +107,10 @@ class FirstPaintGreeting {
 
 		return [
 			'date'     => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
-			'greeting' => self::greeting(l: $l, input: ['content' => ['greeting' => true], 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]),
+			'greeting' => self::greeting(
+				l: $l,
+				input: ['content' => ['greeting' => true], 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]
+			),
 		];
 	}//end heading()
 

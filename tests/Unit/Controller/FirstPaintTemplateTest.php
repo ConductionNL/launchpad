@@ -292,7 +292,10 @@ class FirstPaintTemplateTest extends TestCase {
 		$frame = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
 
 		$this->assertSame(expected: 1, actual: substr_count($html, '<h1'));
-		$this->assertMatchesRegularExpression(pattern: '#<p class="lp-fp__ghd">[^<]+ · kantoor Utrecht</p>\s*<h1 class="lp-fp__ghh">Good (morning|afternoon|evening)</h1>#', string: $html);
+		$this->assertMatchesRegularExpression(
+			pattern: '#<p class="lp-fp__ghd">[^<]+ · kantoor Utrecht</p>\s*<h1 class="lp-fp__ghh">Good (morning|afternoon|evening)</h1>#',
+			string: $html
+		);
 		$this->assertStringNotContainsString(needle: '>Vandaag</h1>', haystack: $html);
 		$this->assertMatchesRegularExpression(pattern: '#^lp-fp__f [^"]*lp-fp__f--gh lp-fp__f--ghb lp-fp__f--ghn"#', string: $frame);
 		$this->assertMatchesRegularExpression(pattern: '#style="[^"]*--gi:8px;--ge:12px;"#', string: $frame);
@@ -302,12 +305,12 @@ class FirstPaintTemplateTest extends TestCase {
 
 		// A note under a caption adds a line to the row: 12 px notes, as kvk/LpTeamLead.
 		$title['content'] = ['figureNoteSize' => 12, 'figures' => [['caption' => 'open zaken', 'note' => '+3 sinds vrijdag']]] + $content;
-		$html             = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Mijn team'], placements: [$title]), context: $context));
+		$html             = $this->renderPage(name: 'Mijn team', title: $title, context: $context);
 		$this->assertStringContainsString(needle: 'class="lp-fp__ghf" style="height:91.8px"', haystack: $html);
 
 		// No figures below and controls on: no reserved row, the page's actions in their place, no padding.
 		$title['content'] = ['heading' => 'greeting', 'subline' => 'none', 'figures' => [['caption' => 'zaken']]];
-		$html             = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Dashboard'], placements: [$title]), context: $context));
+		$html             = $this->renderPage(name: 'Dashboard', title: $title, context: $context);
 		$frame            = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
 		$this->assertStringNotContainsString(needle: 'lp-fp__ghf', haystack: $frame);
 		$this->assertStringNotContainsString(needle: 'lp-fp__f--ghb', haystack: $frame);
@@ -316,10 +319,23 @@ class FirstPaintTemplateTest extends TestCase {
 
 		// A title by name prints no greeting rules: they come only with a greeting heading.
 		$title['content'] = ['subline' => 'none'];
-		$html             = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Dashboard'], placements: [$title]), context: $context));
+		$html             = $this->renderPage(name: 'Dashboard', title: $title, context: $context);
 		$this->assertStringNotContainsString(needle: '.lp-fp__ghh{', haystack: $html);
 		$this->assertStringContainsString(needle: '>Dashboard</h1>', haystack: $html);
 	}//end testAGreetingHeadingIsPrintedAsTheMountedTitleWidget()
+
+	/**
+	 * Render a dashboard of this name with one title placement.
+	 *
+	 * @param string               $name    The dashboard's name.
+	 * @param array<string, mixed> $title   The title placement.
+	 * @param array<string, mixed> $context The page context.
+	 *
+	 * @return string The HTML.
+	 */
+	private function renderPage(string $name, array $title, array $context): string {
+		return $this->render(params: FirstPaintPage::params(page: self::page(dashboard: ['name' => $name], placements: [$title]), context: $context));
+	}//end renderPage()
 
 	/**
 	 * The meta line holds the boxes DashboardPageHeader prints at mount: the

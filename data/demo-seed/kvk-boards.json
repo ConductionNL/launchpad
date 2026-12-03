@@ -1722,6 +1722,8 @@
 					"content": {
 						"title": "Recente bestanden",
 						"widgetId": "recommendations",
+						"limit": 3,
+						"showAll": false,
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,

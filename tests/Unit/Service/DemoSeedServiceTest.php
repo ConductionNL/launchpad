@@ -370,6 +370,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-recent-files-three/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -464,6 +465,10 @@ class DemoSeedServiceTest extends TestCase {
 			$this->assertSame(expected: 'marked', actual: $kcc['widgets'][$index]['content']['itemLayout']);
 			$this->assertArrayHasKey(key: '--cn-nc-widget-item-mark-color', array: $kcc['widgets'][$index]['styleConfig']['cssVars']);
 		}
+
+		// Recente bestanden lists the board's three files; the card's header link is the only link to the rest.
+		$this->assertSame(expected: 3, actual: $kcc['widgets'][6]['content']['limit']);
+		$this->assertFalse(condition: $kcc['widgets'][6]['content']['showAll']);
 
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];

@@ -490,7 +490,9 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "11px"
+							"--cn-widget-header-gap": "11px",
+							"--cn-row-mark-overdue": "var(--kvk-basis-color-negative-bg-default, var(--color-error))",
+							"--cn-row-mark-soon": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}
 					}
 				},

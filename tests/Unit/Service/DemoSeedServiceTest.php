@@ -518,6 +518,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
 	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
+	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -538,6 +539,11 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 4, actual: $content['limit']);
 		$this->assertFalse(condition: $content['pager']);
 		$this->assertFalse(condition: $content['allowCreate']);
+
+		// The marks take the KVK red and orange the Dashboard work queue uses (kvk-registratie-row-mark-colours).
+		$vars = $lists[0]['styleConfig']['cssVars'];
+		$this->assertSame(expected: 'var(--kvk-basis-color-negative-bg-default, var(--color-error))', actual: $vars['--cn-row-mark-overdue']);
+		$this->assertSame(expected: 'var(--kvk-basis-color-warning-bg-default, var(--color-warning))', actual: $vars['--cn-row-mark-soon']);
 
 		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
 		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);

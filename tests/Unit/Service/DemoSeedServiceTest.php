@@ -299,7 +299,7 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-team-today-order/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
+	 * @spec openspec/changes/archive/2026-12-03-kvk-team-today-order/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
 	 */
 	public function testTheKvkTeamTodayListsTheBoardsSevenInOrder(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -388,6 +388,37 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth()
 
 	/**
+	 * The team lead's band figures carry the board's second lines ("+3 sinds vrijdag", "norm 5, vorige maand 3,9",
+	 * "2 al over tijd", "klok staat stil", "3 inschrijvingen"), and every one has its English text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-lead-figure-notes/specs/demo-seed/spec.md
+	 */
+	public function testTheKvkTeamLeadFiguresCarryTheBoardsNotes(): void {
+		$folder  = DemoSeedFolder::directory();
+		$seed    = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$english = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.en.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$notes   = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				$figures = $widget['content']['figures'] ?? [];
+				if (($figures[0]['caption'] ?? '') === 'open zaken') {
+					$notes = array_map(callback: static fn (array $f): string => $f['note'] ?? '', array: $figures);
+				}
+			}
+		}
+
+		$this->assertSame(
+			expected: ['+3 sinds vrijdag', 'norm 5, vorige maand 3,9', '2 al over tijd', 'klok staat stil', '3 inschrijvingen'],
+			actual: $notes
+		);
+		foreach ($notes as $note) {
+			$this->assertArrayHasKey(key: $note, array: $english['strings']);
+		}
+	}//end testTheKvkTeamLeadFiguresCarryTheBoardsNotes()
+
+	/**
 	 * The team lead's header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd" as board kvk/LpTeamLead
 	 * does: the deadlines this week include the ones already past, as its figure "termijnen deze week" counts them.
 	 *
@@ -423,7 +454,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-recent-files-three/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-kvk-recent-files-three/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -551,7 +582,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
 	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
 	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md

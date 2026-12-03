@@ -84,6 +84,9 @@ export function placementPlaceholder(placement, catalogueWidget) {
 	const byContent = contentPlaceholder(type, placement?.content)
 	// A shape the installed library does not know is skipped, so the type's own declaration decides.
 	const known = byContent !== null && resolveWidgetPlaceholder({ placeholder: byContent }).shape === byContent
-	const entry = known ? { placeholder: byContent } : placeholderRegistryEntry(placement?.widgetId)
+	// A list's own limit says how many rows it loads, so its card waits that tall (at most 6).
+	const limit = Number(placement?.content?.limit)
+	const count = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 6) : undefined
+	const entry = known ? { placeholder: count ? { shape: byContent, count } : byContent } : placeholderRegistryEntry(placement?.widgetId)
 	return resolveWidgetPlaceholder(placement ?? {}, entry, catalogueWidget ?? undefined)
 }

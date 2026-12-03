@@ -507,6 +507,12 @@ export default {
 	overflow-y: visible;
 }
 
+/* --cn-attention-list-offset-top: a placement's styleConfig.cssVars can move the
+   list up or down under the title (only --cn-* names pass). Unset, 0 holds. */
+.attention-widget--list .attention-widget__list {
+	margin-top: var(--cn-attention-list-offset-top, 0px);
+}
+
 .attention-widget--list .attention-widget__item {
 	display: block;
 	padding: 0;
@@ -579,7 +585,7 @@ export default {
  */
 .attention-widget--plain-rows .attention-widget__row.attention-widget__row:not(#attention-a):not(#attention-b),
 .attention-widget--plain-rows .attention-widget__row:not(#attention-a):not(#attention-b) .attention-widget__title {
-	color: var(--launchpad-attention-title-color, var(--color-main-text)) !important;
+	color: var(--cn-attention-title-color, var(--launchpad-attention-title-color, var(--color-main-text))) !important;
 	text-decoration: none !important;
 }
 

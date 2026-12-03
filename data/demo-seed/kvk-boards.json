@@ -1819,6 +1819,8 @@
 					"content": {
 						"title": "Mail",
 						"widgetId": "mail-unread",
+						"itemTitle": ["{title}: {subtitle}", "{title}"],
+						"itemMeta": "{since|relative:time-today}",
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,
@@ -1851,6 +1853,7 @@
 					"content": {
 						"title": "Recente bestanden",
 						"widgetId": "recommendations",
+						"itemMeta": "{since|ago}",
 						"limit": 3,
 						"showAll": false,
 						"displayMode": "vertical",

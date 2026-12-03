@@ -1,0 +1,2 @@
+- [x] kvk-boards seed: Mail itemTitle/itemMeta, Recente bestanden itemMeta
+- [x] DemoSeedServiceTest assertions

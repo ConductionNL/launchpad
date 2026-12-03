@@ -10,9 +10,12 @@
 		:class="styleClasses"
 		v-bind="clickThroughAttrs"
 		@click="onActivate">
-		<div v-if="loading" class="live-tile-widget__state">
-			<NcLoadingIcon :size="32" />
-			<span>{{ t('launchpad', 'Loading…') }}</span>
+		<!-- While loading, the reading waits as a counter (a number and its
+		     label in grey), the shape it loads into; no spinner. The words stay
+		     for assistive technology. -->
+		<div v-if="loading" class="live-tile-widget__state live-tile-widget__state--loading" data-testid="live-tile-widget-loading">
+			<CnWidgetPlaceholder shape="counter" :count="1" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading…') }}</span>
 		</div>
 
 		<BlockedSiteNotice
@@ -145,8 +148,8 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcLoadingIcon } from '@nextcloud/vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
@@ -192,7 +195,7 @@ export default {
 
 	components: {
 		BlockedSiteNotice,
-		NcLoadingIcon,
+		CnWidgetPlaceholder,
 		AlertCircleOutline,
 		CloudOffOutline,
 	},

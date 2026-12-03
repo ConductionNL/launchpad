@@ -295,3 +295,15 @@ describe('LiveTileWidget — REQ-ASET-023 a refused website says why', () => {
 		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(false)
 	})
 })
+
+describe('LiveTileWidget while loading (skeletons-follow-the-loaded-layout)', () => {
+	it('waits as a counter, not a spinner, and keeps the words for assistive technology', async () => {
+		fetchLiveTileValue.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(LiveTileWidget, { propsData: { content: {}, placement: { id: 7 } } })
+		await wrapper.vm.$nextTick()
+		const loading = wrapper.find('[data-testid="live-tile-widget-loading"]')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(loading.find('.hidden-visually').exists()).toBe(true)
+		expect(wrapper.html()).not.toMatch(/loading-icon/i)
+	})
+})

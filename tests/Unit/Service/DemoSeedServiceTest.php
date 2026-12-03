@@ -517,6 +517,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
+	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -580,6 +581,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: 'var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))',
 			actual: $quickHeading['styleConfig']['cssVars']['--cn-widget-section-heading-color']
 		);
+
+		// The tiles draw the board's glyphs: three lines, a plain calendar, the currency sign (kvk-registratie-quick-tile-icons).
+		$tiles = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Snel naar'))[0];
+		$icons = array_column(array: $tiles['content']['sections'][0]['links'], column_key: 'icon', index_key: 'label');
+		$this->assertSame(expected: 'M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z', actual: $icons['Werkvoorraad']);
+		$this->assertStringEndsWith(suffix: 'M19 19H5V9H19V19M19 7H5V5H19V7Z', string: $icons['Afspraken balie']);
+		$this->assertStringStartsWith(prefix: 'M7,15H9C9,16.08', string: $icons['Tarieven 2026']);
 
 		// The team strip: the board's presence wording and the team lead before the weekstart link (kvk-team-strip-texts).
 		$team = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Team registratie Utrecht'))[0];

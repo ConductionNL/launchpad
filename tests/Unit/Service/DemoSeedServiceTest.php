@@ -358,6 +358,12 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertStringContainsString(needle: 'negative-bg-default', haystack: $byTitle['Mijn werk']['--cn-row-mark-overdue']);
 		$this->assertStringContainsString(needle: 'warning-bg-default', haystack: $byTitle['Mijn werk']['--cn-row-mark-soon']);
 		$this->assertStringContainsString(needle: 'warning-bg-default', haystack: $byTitle['Vragen van het KCC']['--cn-row-mark-overdue']);
+
+		// Agenda bars by kind of appointment: counter visits magenta, call backs orange (markVariantWhen).
+		$agenda = array_values(array: array_filter(array: $kcc['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Agenda'))[0];
+		$this->assertSame(expected: ['counter', 'phone'], actual: array_column(array: $agenda['content']['markVariantWhen'], column_key: 'variant'));
+		$this->assertStringContainsString(needle: 'action-1-bg-default', haystack: $byTitle['Agenda']['--cn-calendar-mark-counter']);
+		$this->assertStringContainsString(needle: 'warning-bg-default', haystack: $byTitle['Agenda']['--cn-calendar-mark-phone']);
 	}//end testTheKvkKccRowMarksFollowTheBoard()
 
 	/**

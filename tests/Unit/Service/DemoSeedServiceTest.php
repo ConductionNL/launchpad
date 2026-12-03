@@ -388,6 +388,33 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth()
 
 	/**
+	 * The team lead's header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd" as board kvk/LpTeamLead
+	 * does: the deadlines this week include the ones already past, as its figure "termijnen deze week" counts them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-summary-of-them/specs/demo-seed/spec.md
+	 */
+	public function testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines(): void {
+		$file = DemoSeedFolder::directory() . '/kvk-boards.json';
+		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$counts = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				$text = ($widget['content']['summary']['text'] ?? '');
+				if (str_contains(haystack: $text, needle: '{late}') === true) {
+					$counts = array_column(array: $widget['content']['summary']['counts'], column_key: null, index_key: 'name');
+				}
+			}
+		}
+
+		$this->assertArrayNotHasKey(key: 'deadline[gte]', array: $counts['deadlines']['filter']);
+		$this->assertSame(expected: '@today+7d', actual: $counts['deadlines']['filter']['deadline[lte]']);
+		$this->assertSame(expected: '@today', actual: $counts['late']['filter']['deadline[lt]']);
+		$this->assertSame(expected: ['{n} daarvan is', '{n} daarvan zijn'], actual: [$counts['late']['one'], $counts['late']['other']]);
+	}//end testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *

@@ -565,7 +565,11 @@ class DemoSeedServiceTest extends TestCase {
 
 		// The team strip is one row: title, presence, initials, team lead and link (kvk-team-strip-single-row).
 		$this->assertTrue(condition: $team['content']['singleRow']);
-		$this->assertSame(expected: '2px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-body-offset']);
+		// The initials follow the presence line, 18px after it as on the board (kvk-registratie-team-strip-badge-start).
+		$this->assertSame(expected: '-6px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-body-offset']);
+		$this->assertSame(expected: '0', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-title-grow']);
+		$this->assertSame(expected: '18px 22px', actual: $team['styleConfig']['cssVars']['--cn-widget-single-row-padding']);
+		$this->assertSame(expected: '14px', actual: $team['styleConfig']['cssVars']['--cn-widget-head-note-font-size']);
 
 		// The board's nine badges, in its order, at 38px (kvk-registratie-team-strip-badges).
 		$this->assertSame(

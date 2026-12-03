@@ -1,0 +1,4 @@
+- [x] WidgetWrapper head note reads --cn-widget-head-note-font-size (default 13px)
+- [x] kvk-boards seed team strip: title grow 0, body offset -6px, padding 18px 22px, head note 14px
+- [x] DemoSeedServiceTest assertions
+- [ ] lock bump to the nextcloud-vue release holding #2722 (title grow is inert until then)

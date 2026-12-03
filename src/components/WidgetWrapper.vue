@@ -807,9 +807,11 @@ export default {
 </script>
 
 <style scoped>
+/* --cn-widget-head-note-font-size: a placement's styleConfig can size the
+   note to its board (kvk team strip: 14px); 13px otherwise. */
 .launchpad-widget__head-note {
 	color: var(--color-text-maxcontrast);
-	font-size: 13px;
+	font-size: var(--cn-widget-head-note-font-size, 13px);
 	white-space: nowrap;
 }
 

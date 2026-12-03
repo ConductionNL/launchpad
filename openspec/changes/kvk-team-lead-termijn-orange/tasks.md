@@ -1,3 +1,3 @@
 - [x] kvk teamleider Termijnen in gevaar: --cn-cell-date-warning-color
-- [ ] nextcloud-vue release with #2720 and a lock bump
+- [x] nextcloud-vue release with #2720 and a lock bump (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains #2720)
 - [ ] re-measure kvk/LpTeamLead

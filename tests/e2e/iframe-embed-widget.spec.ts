@@ -26,7 +26,9 @@
  *    IFRAME_FIXTURE_HOST (falls back to LIVE_TILE_FIXTURE_HOST, then
  *    127.0.0.1). A Nextcloud that refuses local addresses
  *    (`allow_local_remote_servers` off) cannot reach it; that test then skips
- *    and says so.
+ *    and says so. LaunchPad's own egress guard refuses a local address too
+ *    (REQ-ASET-022), so that test opens `allowed_sites_reach_private` for its
+ *    run and restores the previous value afterwards.
  *
  * Three tests are written to their scenario and are expected to FAIL against
  * the product: each carries a "SUSPECTED BUG" comment naming the file and line
@@ -51,6 +53,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { addWidgetFromMore, MORE_MENU, saveEditDraft, switchToDashboard } from './support/dashboardSwitcher.ts'
+import { readAppValue, writeAppValue } from './support/scheduledExports.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const API = '/index.php/apps/launchpad/api'
@@ -66,6 +69,9 @@ const FIXTURE_HOST =
 	|| process.env.LIVE_TILE_FIXTURE_HOST
 	|| '127.0.0.1'
 const STAMP = Date.now().toString(36)
+
+/** The app value that lets the server reach a listed intranet host (REQ-ASET-022). */
+const REACH_PRIVATE = 'allowed_sites_reach_private'
 
 /** Never resolves (RFC 2606), so no runner can reach it. */
 const STATUS_HOST = 'status.e2e.invalid'
@@ -738,6 +744,25 @@ test('a target that refuses framing gets the fallback card, not a blank frame', 
 	page,
 }) => {
 	await setHosts([FIXTURE_HOST])
+	// The fixture server listens on a local address, which the egress guard
+	// refuses ('blocked-private', REQ-ASET-022) unless the deployment opened
+	// `allowed_sites_reach_private`. Open it for this test only, as an
+	// intranet deployment would, and put the previous value back after.
+	const hatchBefore = await readAppValue(REACH_PRIVATE)
+	await writeAppValue(REACH_PRIVATE, 'yes')
+	try {
+		await refusedTargetsShowTheFallback(page)
+	} finally {
+		await writeAppValue(REACH_PRIVATE, hatchBefore)
+	}
+})
+
+/**
+ * The body of the X-Frame-Options test, run with the private-address hatch open.
+ *
+ * @param page The test page.
+ */
+async function refusedTargetsShowTheFallback(page: Page): Promise<void> {
 	const targets = [
 		{
 			url: `${fixtureOrigin}/deny`,
@@ -806,7 +831,7 @@ test('a target that refuses framing gets the fallback card, not a blank frame', 
 	} finally {
 		await removeSeededDashboard(admin, dashboard)
 	}
-})
+}
 
 // @e2e iframe-embed-widget::fallback-state-is-not-colour-only-and-is-keyboard-reachable
 test('the fallback card carries an icon and text and its link works from the keyboard', async ({

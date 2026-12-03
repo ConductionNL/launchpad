@@ -1367,8 +1367,74 @@
 					}
 				},
 				{
-					"widgetId": "chart",
+					"widgetId": "object-list",
 					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 10,
+					"showTitle": 1,
+					"customTitle": "Te paraferen",
+					"content": {
+						"register": "tasks",
+						"schema": "nc-task",
+						"filter": {
+							"status": "in-process"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 7,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Stuk",
+								"secondary": "{description}"
+							},
+							{
+								"key": "dueDate",
+								"label": "Termijn",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"hideWhenUnavailable": true,
+						"headerLink": {
+							"label": "Open in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 24,
 					"gridY": 3,
 					"gridWidth": 24,
 					"gridHeight": 5,
@@ -1407,7 +1473,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 24,
-					"gridY": 3,
+					"gridY": 8,
 					"gridWidth": 24,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -1444,7 +1510,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 13,
 					"gridWidth": 48,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1568,7 +1634,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 19,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1600,7 +1666,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 16,
-					"gridY": 14,
+					"gridY": 19,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1628,7 +1694,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 32,
-					"gridY": 14,
+					"gridY": 19,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,

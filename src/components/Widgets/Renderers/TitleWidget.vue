@@ -12,6 +12,7 @@
 			'lp-title-widget--figures-wrap': figuresWrap,
 			'lp-title-widget--figures-below': figuresBelow,
 			'lp-title-widget--figure-lines-one-line': figureLinesOneLine,
+			'lp-title-widget--figure-note-size': figureNoteSize !== null,
 			'lp-title-widget--no-controls': !showControls,
 		}"
 		:style="insetStyle"
@@ -162,7 +163,27 @@ export default {
 			if (Number.isFinite(offset) && offset !== 0 && offset >= -32 && offset <= 32 && this.content?.blockOffset !== null && this.content?.blockOffset !== '') {
 				style[offset < 0 ? '--lp-title-block-end-padding' : '--lp-title-block-start-padding'] = `${Math.abs(offset) * 2}px`
 			}
+			if (this.figureNoteSize !== null) {
+				style['--lp-title-figure-note-size'] = `${this.figureNoteSize}px`
+			}
 			return style
+		},
+
+		/**
+		 * How far the ground drawn for this title ends before its grid cell
+		 * does (`content.cellEndTrim`, px, 0 to 64), so a band can be shorter
+		 * than a whole number of grid rows; null when left out.
+		 *
+		 * @return {number|null}
+		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 */
+		cellEndTrim() {
+			const raw = this.content?.cellEndTrim
+			const trim = Number(raw)
+			if (raw === null || raw === undefined || raw === '' || !Number.isFinite(trim) || trim <= 0 || trim > 64) {
+				return null
+			}
+			return trim
 		},
 
 		/**
@@ -283,6 +304,24 @@ export default {
 		},
 
 		/**
+		 * The font size of each figure's note line (`content.figureNoteSize`,
+		 * px, 8 to 24), so the note can be smaller than the caption (board
+		 * kvk/LpTeamLead: 12px under a 13px caption); null when left out, and
+		 * the note keeps the library's size.
+		 *
+		 * @return {number|null}
+		 * @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md
+		 */
+		figureNoteSize() {
+			const raw = this.content?.figureNoteSize
+			const size = Number(raw)
+			if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean' || !Number.isFinite(size) || size < 8 || size > 24 || this.figures.length === 0) {
+				return null
+			}
+			return size
+		},
+
+		/**
 		 * Whether the page's controls (More, the status line, the period)
 		 * show at the title's top right. `content.showControls: false` hides
 		 * them on this page (board kvk/LpStart draws none in its band); left
@@ -359,6 +398,10 @@ export default {
 	},
 
 	watch: {
+		cellEndTrim() {
+			this.applyCellEndTrim()
+		},
+
 		'content.summary': {
 			handler() {
 				this.loadSummary()
@@ -371,9 +414,43 @@ export default {
 	mounted() {
 		this.$emit('loaded')
 		this.loadSummary()
+		this.applyCellEndTrim()
+	},
+
+	beforeUnmount() {
+		this.trimmedItem?.style.removeProperty('--lp-cell-end-trim')
 	},
 
 	methods: {
+		/**
+		 * @return {HTMLElement|null} The grid item that holds this title, if any.
+		 */
+		gridItem() {
+			return this.$el?.closest?.('.grid-stack-item') ?? null
+		},
+
+		/**
+		 * Write `content.cellEndTrim` on the grid item as `--lp-cell-end-trim`,
+		 * where a theme drawing a ground under the title reads it; remove it
+		 * when the option is left out.
+		 *
+		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 */
+		applyCellEndTrim() {
+			const item = this.gridItem()
+			if (!item) {
+				return
+			}
+			if (this.cellEndTrim === null) {
+				item.style.removeProperty('--lp-cell-end-trim')
+				this.trimmedItem = null
+			} else {
+				item.style.setProperty('--lp-cell-end-trim', `${this.cellEndTrim}px`)
+				// Kept outside data: the element is only needed to undo the write on unmount.
+				this.trimmedItem = item
+			}
+		},
+
 		/**
 		 * Read every count the summary names; a count that does not answer
 		 * leaves the sentence out.
@@ -457,6 +534,13 @@ export default {
 
 .lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card) {
 	container-type: normal;
+}
+
+/* content.figureNoteSize: the note line under a figure's caption at its own
+   size; the caption keeps the library's.
+   @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md */
+.lp-title-widget--figure-note-size .lp-title-widget__figures :deep(.cn-stat-widget__note) {
+	font-size: var(--lp-title-figure-note-size);
 }
 
 /* content.figuresWrap: the figures wrap onto a row of their own under the

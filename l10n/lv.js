@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Izveidojiet savu pirmo vadības paneli, lai sāktu darbu",
     "Custom title" : "Pielāgots nosaukums",
     "Customize widget" : "Pielāgot sīkrīku",
+    "Customize widgets" : "Pielāgot sīkrīkus",
     "Cannot delete the only dashboard in the group" : "Nevar dzēst vienīgo vadības paneli grupā",
     "Cannot exceed maximum tree depth of 5 levels" : "Nevar pārsniegt maksimālo koka dziļumu — 5 līmeņus",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Vadības panelim ir apakšelementi. Izmantojiet ?cascade=true, lai dzēstu apakškoku.",

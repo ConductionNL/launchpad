@@ -1,0 +1,5 @@
+- [x] attentionFeed.js: recordTitle, whenField, whenPrecision, recordPath; appSources false; whenDate, orderByWhen
+- [x] AttentionWidget.vue: per-source when, order "when", appSources passed through
+- [x] vitest: attentionFeed.spec.js, AttentionWidget.spec.js
+- [x] kvk-boards.json: Vandaag eerst sources and options; en strings
+- [x] DemoSeedServiceTest assertions

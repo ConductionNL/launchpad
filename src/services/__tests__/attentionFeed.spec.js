@@ -24,9 +24,11 @@ import {
 	filterPairs,
 	loadAttentionFeed,
 	needsAttention,
+	orderByWhen,
 	rank,
 	recordLine,
 	resolveToken,
+	whenDate,
 	widgetSource,
 } from '../attentionFeed.js'
 
@@ -417,6 +419,21 @@ describe('loadAttentionFeed', () => {
 		})
 	})
 
+	it('leaves the apps\' own sources out with appSources false (REQ-ATT-WIDGET-ONLY-001)', async () => {
+		answerCounts({
+			__sources: { userId: 'pieter', sources: [dossiq], invalid: [{ appId: 'learniq', appName: 'Learniq', message: 'x' }] },
+			pipelinq: { total: 5 },
+		})
+		const own = { ...pipelinq, appId: 'pipelinq', id: 'tickets-today', title: 'Vandaag', reason: '{value}', action: { label: 'Open', path: '/tickets' } }
+
+		const feed = await loadAttentionFeed({ now: ctx.now, sources: [own], appSources: false })
+
+		expect(feed.items.map((item) => item.id)).toEqual(['tickets-today'])
+		expect(feed.failedApps).toEqual([])
+		expect(feed.sourceCount).toBe(1)
+		expect(get.mock.calls.some(([url]) => url.includes('/objects/dossiq/'))).toBe(false)
+	})
+
 	it('rejects when the sources endpoint itself fails', async () => {
 		get.mockRejectedValue(new Error('Request failed with status code 500'))
 
@@ -554,5 +571,54 @@ describe('widget sources (content.sources)', () => {
 		answerCounts({ __sources: { userId: 'pieter', sources: [], invalid: [] } })
 
 		expect(await loadAttentionFeed({ now: ctx.now, sources: undefined })).toEqual({ items: [], failedApps: [], sourceCount: 0 })
+	})
+})
+
+describe('record titles and when fields (REQ-ATT-RECORD-TITLE-001, REQ-ATT-WHEN-SOURCE-001)', () => {
+	const base = {
+		appId: 'pipelinq',
+		id: 'appointments-today',
+		title: 'Afspraken vandaag',
+		reason: '{value} afspraken',
+		source: { register: 'pipelinq', schema: 'appointmentBooking', filter: { assignee: '@me' } },
+		action: { label: 'Afspraak openen', path: '/appointments' },
+	}
+
+	it('keeps recordTitle, a field-shaped whenField and whenPrecision day, and drops anything else', () => {
+		const source = widgetSource({ ...base, recordTitle: '{subject}', whenField: 'startAt', whenPrecision: 'day' })
+		expect(source).toMatchObject({ recordTitle: '{subject}', whenField: 'startAt', whenPrecision: 'day' })
+		const loose = widgetSource({ ...base, recordTitle: ' ', whenField: 'a b', whenPrecision: 'hour' })
+		expect(loose).not.toHaveProperty('recordTitle')
+		expect(loose).not.toHaveProperty('whenField')
+		expect(loose).not.toHaveProperty('whenPrecision')
+	})
+
+	it('names a record by the source\'s recordTitle, else by its title', () => {
+		const entry = { key: 'pipelinq/a', id: 'a', appId: 'pipelinq', appName: 'Pipelinq', title: 'Afspraken', severity: 'info', itemPath: '/apps/pipelinq/appointments', schema: 'appointmentBooking', recordTitle: 'Afspraak {location}: {subject}', whenField: 'startAt' }
+		const [titled, plain] = expandToRecords([{ ...entry, objects: [{ id: 'r1', location: 'balie 2', subject: 'inschrijving' }] }, { ...entry, recordTitle: '', objects: [{ id: 'r2', title: 'Eigen titel' }] }], () => 'Open')
+		expect(titled.title).toBe('Afspraak balie 2: inschrijving')
+		expect(titled.whenField).toBe('startAt')
+		expect(plain.title).toBe('Eigen titel')
+	})
+
+	it('links a record by the source\'s recordPath inside the app, else by the action path and id (REQ-ATT-RECORD-PATH-001)', () => {
+		expect(widgetSource({ ...base, recordPath: '/clients/{customerId}' }).recordPath).toBe('/apps/pipelinq/clients/{customerId}')
+		expect(widgetSource({ ...base, recordPath: '//evil.example/{x}' })).not.toHaveProperty('recordPath')
+		expect(widgetSource({ ...base, recordPath: '/a/../{x}' })).not.toHaveProperty('recordPath')
+		const entry = { key: 'pipelinq/a', id: 'a', appId: 'pipelinq', appName: 'Pipelinq', title: 'Afspraken', severity: 'info', itemPath: '/apps/pipelinq/appointments', schema: 'appointmentBooking', recordPath: '/apps/pipelinq/clients/{customerId}' }
+		const [linked, missing] = expandToRecords([{ ...entry, objects: [{ id: 'r1', customerId: 'c 1' }, { id: 'r2' }] }], () => 'Open')
+		expect(linked.href).toBe('/index.php/apps/pipelinq/clients/c%201')
+		expect(missing.href).toBe('/index.php/apps/pipelinq/appointments/r2')
+	})
+
+	it('orders items by their own or the widget\'s when date, undated last in their ranked order', () => {
+		const items = [
+			{ id: 'u1' },
+			{ id: 'late', record: { deadline: '2026-12-03' } },
+			{ id: 'early', whenField: 'startAt', record: { startAt: '2026-12-01T11:00:00' } },
+			{ id: 'u2', record: {} },
+		]
+		expect(orderByWhen(items, 'deadline').map((item) => item.id)).toEqual(['early', 'late', 'u1', 'u2'])
+		expect(whenDate({ record: { deadline: 'not a date' } }, 'deadline')).toBeNull()
 	})
 })

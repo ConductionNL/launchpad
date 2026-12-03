@@ -1,0 +1,3 @@
+- [x] Team strip badge size 38px
+- [x] Team strip order and limit: the board's nine
+- [x] Unit test asserts both

@@ -152,7 +152,8 @@
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
 						"inlineInset": 16,
-						"blockOffset": -15,
+						"blockOffset": -6,
+						"cellEndTrim": 19.4,
 						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
@@ -325,11 +326,70 @@
 						"rowAlign": "center",
 						"headerNote": "uit Dossiq en je agenda",
 						"itemCards": true,
+						"appSources": false,
+						"order": "when",
 						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false,
 						"sources": [
+							{
+								"appId": "pipelinq",
+								"appName": "Pipelinq",
+								"id": "appointments-today",
+								"title": "Afspraak vandaag",
+								"reason": "{value} afspraken vandaag",
+								"recordTitle": "Afspraak {location}: {subject}",
+								"recordReason": "{notes}",
+								"severity": "info",
+								"source": {
+									"register": "pipelinq",
+									"schema": "appointmentBooking",
+									"filter": {
+										"assignee": "@me",
+										"status": "confirmed",
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
+										"_order[startAt]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"whenField": "startAt",
+								"recordPath": "/clients/{customerId}",
+								"action": {
+									"label": "Afspraak openen",
+									"path": "/clients"
+								}
+							},
+							{
+								"appId": "pipelinq",
+								"appName": "Pipelinq",
+								"id": "callbacks-today",
+								"title": "Terugbellen vandaag",
+								"reason": "{value} vragen om vandaag terug te bellen",
+								"recordReason": "{reference} · {handoverNote}",
+								"severity": "warning",
+								"source": {
+									"register": "pipelinq",
+									"schema": "ticket",
+									"filter": {
+										"assignee": "@me",
+										"status": "in_progress",
+										"ticketType": "request",
+										"slaDeadline[lt]": "@today+1d",
+										"_order[slaDeadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"whenField": "slaDeadline",
+								"whenPrecision": "day",
+								"action": {
+									"label": "Vraag openen",
+									"path": "/tickets"
+								}
+							},
 							{
 								"appId": "dossiq",
 								"appName": "Dossiq",
@@ -356,15 +416,21 @@
 								"action": {
 									"label": "Zaak openen",
 									"path": "/cases"
-								}
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
 							}
-						]
+						],
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "11px",
 							"--cn-attention-list-offset-top": "-15px",
-							"--cn-attention-title-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
+							"--cn-attention-title-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))",
+							"--cn-attention-title-line-height": "normal",
+							"--cn-attention-reason-line-height": "normal",
+							"--cn-attention-reason-white-space": "normal"
 						}
 					}
 				},
@@ -422,11 +488,14 @@
 						},
 						"hideHeader": true,
 						"pager": false,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "11px"
+							"--cn-widget-header-gap": "11px",
+							"--cn-row-mark-overdue": "var(--kvk-basis-color-negative-bg-default, var(--color-error))",
+							"--cn-row-mark-soon": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}
 					}
 				},
@@ -455,11 +524,20 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "13px"
+							"--cn-widget-header-gap": "13px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "46px",
+							"--cn-calendar-start-time-size": "13px",
+							"--cn-calendar-start-time-weight": "500",
+							"--cn-calendar-start-time-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "500",
+							"--cn-calendar-start-text-gap": "2px"
 						}
 					}
 				},
@@ -477,11 +555,12 @@
 						"link": {
 							"label": "Snelkoppelingen aanpassen",
 							"href": "/index.php/apps/launchpad/"
-						}
+						},
+						"clear": true
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-section-heading-color": "var(--color-primary-element)"
+							"--cn-widget-section-heading-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))"
 						}
 					}
 				},
@@ -501,7 +580,7 @@
 									{
 										"label": "Werkvoorraad",
 										"url": "/index.php/apps/dossiq/",
-										"icon": "M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"
+										"icon": "M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z"
 									},
 									{
 										"label": "Nieuwe zaak",
@@ -511,7 +590,7 @@
 									{
 										"label": "Afspraken balie",
 										"url": "/index.php/apps/calendar/",
-										"icon": "M19 3H18V1H16V3H8V1H6V3H5C3.9 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19M12 10C14 10 15 12.42 13.59 13.84C12.17 15.26 9.75 14.25 9.75 12.25C9.75 11 10.75 10 12 10M16.5 17.88V18H7.5V17.88C7.5 16.63 9.5 15.63 12 15.63S16.5 16.63 16.5 17.88Z"
+										"icon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z"
 									},
 									{
 										"label": "Werkinstructies",
@@ -531,7 +610,7 @@
 									{
 										"label": "Tarieven 2026",
 										"url": "/index.php/apps/files/",
-										"icon": "M15 18.5C12.5 18.5 10.32 17.08 9.24 15H15L16 13H8.58C8.53 12.67 8.5 12.34 8.5 12S8.53 11.33 8.58 11H15L16 9H9.24C10.32 6.92 12.5 5.5 15 5.5C16.61 5.5 18.09 6.09 19.23 7.07L21 5.3C19.41 3.87 17.3 3 15 3C11.08 3 7.76 5.5 6.5 9H3L2 11H6.06C6 11.33 6 11.66 6 12S6 12.67 6.06 13H3L2 15H6.5C7.76 18.5 11.08 21 15 21C17.31 21 19.41 20.13 21 18.7L19.22 16.93C18.09 17.91 16.62 18.5 15 18.5Z"
+										"icon": "M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,11.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.37,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z"
 									},
 									{
 										"label": "Verlof en rooster",
@@ -602,6 +681,7 @@
 							"--cn-links-widget-badge-radius": "9px",
 							"--cn-links-widget-badge-line-height": "18px",
 							"--cn-links-widget-text-card-line-height": "normal",
+							"--cn-links-widget-text-card-description-line-height": "normal",
 							"--cn-links-widget-text-card-label-color": "var(--color-main-text)",
 							"--cn-links-widget-badge-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
 						}
@@ -680,6 +760,18 @@
 							"role": true,
 							"status": true
 						},
+						"order": [
+							"sanne.verhoeven",
+							"yusuf.demir",
+							"iris.brouwer",
+							"marco.hendriks",
+							"petra.kwakman",
+							"thomas.akkerman",
+							"noor.elidrissi",
+							"lotte.degraaf",
+							"ruud.hofstede"
+						],
+						"limit": 9,
 						"presenceSummary": true,
 						"showSearch": false,
 						"headerLink": {
@@ -701,9 +793,12 @@
 							"--cn-widget-title-size": "16px",
 							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0",
-							"--cn-widget-single-row-padding": "14px 22px",
+							"--cn-widget-single-row-padding": "18px 22px",
 							"--cn-widget-single-row-gap": "16px",
-							"--cn-widget-single-row-body-offset": "2px",
+							"--cn-widget-single-row-body-offset": "-6px",
+							"--cn-widget-single-row-title-grow": "0",
+							"--cn-widget-head-note-font-size": "14px",
+							"--cn-people-avatars-size": "38px",
 							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",
 							"--cn-people-avatars-fg": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element-light-text))",
 							"--cn-people-avatars-me-bg": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",
@@ -771,7 +866,6 @@
 										"isFinalStatus": false,
 										"statusHiddenInLists": false,
 										"isDraft": false,
-										"deadline[gte]": "@today",
 										"deadline[lte]": "@today+7d"
 									},
 									"one": "{n} termijn loopt",
@@ -787,8 +881,8 @@
 										"isDraft": false,
 										"deadline[lt]": "@today"
 									},
-									"one": "{n} zaak is",
-									"other": "{n} zaken zijn"
+									"one": "{n} daarvan is",
+									"other": "{n} daarvan zijn"
 								}
 							]
 						},
@@ -826,7 +920,7 @@
 										"period": "1m"
 									}
 								},
-								"valueField": "summary.avgDays",
+								"valueField": "summary.avgDaysDecimal",
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)",
@@ -902,9 +996,11 @@
 							}
 						],
 						"inlineInset": 16,
-						"blockOffset": -9,
+						"blockOffset": -3.8,
+						"cellEndTrim": 3.4,
 						"showControls": false,
-						"figureLinesOneLine": true
+						"figureLinesOneLine": true,
+						"figureNoteSize": 12
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -953,7 +1049,7 @@
 								}
 							}
 						},
-						"footnote": "Balk: open zaken. Het eerste getal is het aantal over tijd.",
+						"footnote": "Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen.",
 						"headerLink": {
 							"label": "Herverdelen in Dossiq",
 							"href": "/index.php/apps/dossiq/",
@@ -1020,17 +1116,19 @@
 						"footnote": "Gemeten van ontvangst tot bevestiging; de klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen voor een online opgave.",
 						"showActions": false,
 						"sizeToContent": true,
-						"headerNote": "werkdagen, afgesloten in de afgelopen maand",
+						"headerNote": "werkdagen, afgesloten in november",
 						"barMax": 7
 					},
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "19px",
-							"--cn-chart-bar-list-gap": "15px",
+							"--cn-chart-bar-list-gap": "20px",
 							"--cn-chart-bar-line-columns": "220px minmax(0, 1fr) 56px",
 							"--cn-chart-bar-track-height": "12px",
 							"--cn-chart-bar-track-radius": "0",
-							"--cn-chart-bar-value-weight": "500"
+							"--cn-chart-bar-value-weight": "500",
+							"--cn-chart-bar-over-norm-fill": "var(--kvk-basis-color-warning-color-default, var(--color-element-warning, var(--color-warning)))",
+							"--cn-chart-bar-over-norm-value-color": "var(--color-main-text)"
 						}
 					}
 				},
@@ -1169,6 +1267,7 @@
 							}
 						],
 						"rowTitle": "plain",
+						"showUnreadRows": false,
 						"hideWhenUnavailable": true,
 						"headerLink": {
 							"label": "Open in Dossiq",
@@ -1190,7 +1289,8 @@
 							"--cn-widget-count-font-size": "15px",
 							"--cn-widget-count-font-weight": "400",
 							"--cn-next-action-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))",
-							"--cn-next-action-border-color": "var(--kvk-basis-form-control-read-only-border-color, var(--color-border-dark))"
+							"--cn-next-action-border-color": "var(--kvk-basis-form-control-read-only-border-color, var(--color-border-dark))",
+							"--cn-cell-date-warning-color": "var(--kvk-basis-color-warning-color-default, var(--color-text-warning))"
 						}
 					}
 				},
@@ -1297,7 +1397,15 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "18px",
-							"--cn-widget-header-gap": "14px"
+							"--cn-widget-header-gap": "10.4px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "46px",
+							"--cn-calendar-start-time-size": "13px",
+							"--cn-calendar-start-time-weight": "500",
+							"--cn-calendar-start-time-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "500",
+							"--cn-calendar-start-text-gap": "2px"
 						}
 					}
 				},
@@ -1377,12 +1485,13 @@
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
+						"menuButton": "customize",
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
 						"showWeek": false,
 						"summary": {
-							"text": "Vandaag {cases} op jouw naam, {questions} en {deadlines} deze week af.",
+							"text": "Vandaag {cases} op jouw naam, {appointments} en {deadlines} deze week af.",
 							"counts": [
 								{
 									"name": "cases",
@@ -1398,19 +1507,21 @@
 									"other": "staan er {n} zaken"
 								},
 								{
-									"name": "questions",
+									"name": "appointments",
 									"register": "pipelinq",
-									"schema": "ticket",
+									"schema": "appointmentBooking",
 									"filter": {
 										"assignee": "@me",
+										"startAt[gte]": "@today",
+										"startAt[lt]": "@today+1d",
 										"status": [
-											"new",
-											"in_progress",
-											"awaiting_customer"
+											"confirmed",
+											"pending-deposit",
+											"completed"
 										]
 									},
-									"one": "{n} vraag van het KCC",
-									"other": "{n} vragen van het KCC"
+									"one": "{n} afspraak aan de balie",
+									"other": "{n} afspraken aan de balie"
 								},
 								{
 									"name": "deadlines",
@@ -1505,6 +1616,7 @@
 							}
 						],
 						"rowTitle": "plain",
+						"showUnreadRows": false,
 						"headerLink": {
 							"label": "Werkvoorraad",
 							"href": "/index.php/apps/dossiq/",
@@ -1535,7 +1647,9 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "11px",
-							"--cn-board-tag-font-weight": "500"
+							"--cn-board-tag-font-weight": "500",
+							"--cn-row-mark-overdue": "var(--kvk-basis-color-negative-bg-default, var(--color-error))",
+							"--cn-row-mark-soon": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}
 					}
 				},
@@ -1610,7 +1724,9 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "11px"
+							"--cn-widget-header-gap": "11px",
+							"--cn-row-mark-overdue": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))",
+							"--cn-row-mark-soon": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}
 					}
 				},
@@ -1640,11 +1756,25 @@
 							"placement": "header"
 						},
 						"titleIcon": "M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.11 3.9 21 5 21H19C20.11 21 21 20.11 21 19V5C21 3.9 20.11 3 19 3M19 19H5V9H19V19M19 7H5V5H19V7Z",
-						"sizeToContent": true
+						"sizeToContent": true,
+						"markVariantWhen": [
+							{
+								"field": "location",
+								"contains": "balie",
+								"variant": "counter"
+							},
+							{
+								"field": "location",
+								"contains": "telefonisch",
+								"variant": "phone"
+							}
+						]
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "14px"
+							"--cn-widget-header-gap": "14px",
+							"--cn-calendar-mark-counter": "var(--kvk-basis-color-action-1-bg-default, var(--color-primary-element))",
+							"--cn-calendar-mark-phone": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}
 					}
 				},
@@ -1675,7 +1805,7 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-widget-header-gap": "9px",
-							"--announcements-row-mark-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
+							"--cn-announcements-row-mark-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
 						}
 					}
 				},
@@ -1690,6 +1820,9 @@
 					"content": {
 						"title": "Mail",
 						"widgetId": "mail-unread",
+						"itemTitle": ["{title}: {subtitle}", "{title}"],
+						"itemMeta": "{since|relative:time-today}",
+						"itemSort": "newest",
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,
@@ -1722,6 +1855,9 @@
 					"content": {
 						"title": "Recente bestanden",
 						"widgetId": "recommendations",
+						"itemMeta": "{since|ago}",
+						"limit": 3,
+						"showAll": false,
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,

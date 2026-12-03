@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Hozza létre első irányítópultját az induláshoz",
         "Custom title": "Egyéni cím",
         "Customize widget": "Modul testreszabása",
+        "Customize widgets": "Modulok testreszabása",
         "Cannot delete the only dashboard in the group": "A csoport egyetlen irányítópultja nem törölhető",
         "Cannot exceed maximum tree depth of 5 levels": "Nem haladható meg a legfeljebb 5 szintű famélység",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Az irányítópultnak vannak gyermekei. Az alfa törléséhez használja a ?cascade=true paramétert.",

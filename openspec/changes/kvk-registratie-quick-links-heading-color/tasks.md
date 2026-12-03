@@ -1,0 +1,2 @@
+- [x] kvk-boards seed "Snel naar" heading colour
+- [x] DemoSeedServiceTest assertion

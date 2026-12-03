@@ -1659,7 +1659,7 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "13px",
+							"--cn-widget-header-gap": "9px",
 							"--announcements-row-mark-color": "var(--kvk-basis-color-highlight-bg-default, var(--color-primary-element))"
 						}
 					}
@@ -1692,7 +1692,7 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-nc-widget-item-mark-color": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",
-							"--cn-widget-header-gap": "13px"
+							"--cn-widget-header-gap": "11px"
 						}
 					}
 				},
@@ -1723,7 +1723,7 @@
 					"styleConfig": {
 						"cssVars": {
 							"--cn-nc-widget-item-mark-color": "var(--kvk-basis-color-accent-1-bg-default, var(--color-primary-element))",
-							"--cn-widget-header-gap": "15px"
+							"--cn-widget-header-gap": "11px"
 						}
 					}
 				}

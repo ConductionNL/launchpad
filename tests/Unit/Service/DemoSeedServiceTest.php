@@ -527,7 +527,10 @@ class DemoSeedServiceTest extends TestCase {
 		// Mail reads "sender: subject" on one line with when it came in; files say how long ago (kvk-dashboard-mail-files-meta).
 		$this->assertSame(expected: ['{title}: {subtitle}', '{title}'], actual: $kcc['widgets'][5]['content']['itemTitle']);
 		$this->assertSame(expected: '{since|relative:time-today}', actual: $kcc['widgets'][5]['content']['itemMeta']);
+		$this->assertSame(expected: 'newest', actual: $kcc['widgets'][5]['content']['itemSort']);
 		$this->assertSame(expected: '{since|ago}', actual: $kcc['widgets'][6]['content']['itemMeta']);
+		// Mijn werk draws no unread dot before the case title, as the board.
+		$this->assertFalse(condition: $kcc['widgets'][1]['content']['showUnreadRows']);
 
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];

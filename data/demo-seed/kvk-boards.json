@@ -1616,6 +1616,7 @@
 							}
 						],
 						"rowTitle": "plain",
+						"showUnreadRows": false,
 						"headerLink": {
 							"label": "Werkvoorraad",
 							"href": "/index.php/apps/dossiq/",
@@ -1821,6 +1822,7 @@
 						"widgetId": "mail-unread",
 						"itemTitle": ["{title}: {subtitle}", "{title}"],
 						"itemMeta": "{since|relative:time-today}",
+						"itemSort": "newest",
 						"displayMode": "vertical",
 						"showActions": false,
 						"showHeader": false,

@@ -10,3 +10,7 @@ KvK config only: the kvk-boards seed's KCC Dashboard sets nextcloud-vue's generi
 Mail `itemTitle: ["{title}: {subtitle}", "{title}"]`, `itemMeta: "{since|relative:time-today}"`; Recente bestanden
 `itemMeta: "{since|ago}"`. Inert until launchpad's lock carries a nextcloud-vue build with #2753 (older builds ignore
 unknown content keys). No code change; other sets unchanged.
+
+Also: the Mijn werk placement sets `showUnreadRows: false`, so its rows lose the unread dot before the case title the
+board does not draw (an existing nextcloud-vue option). Mail sets `itemSort: "newest"` (nextcloud-vue follow-up) so the
+newest message is on top, as the board.

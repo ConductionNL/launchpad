@@ -406,7 +406,8 @@ test.describe('REQ-CAL-002 placement configuration', () => {
 
 		const widget = page.locator('.cn-calendar-widget')
 		await expect(widget).toHaveCount(1, { timeout: 15_000 })
-		await expect(widget.getByText('No events in the next 1 days')).toBeVisible({ timeout: 20_000 })
+		// A one-day window reads 'today or tomorrow' (nextcloud-vue#2678), not 'the next 1 days'.
+		await expect(widget.getByText('No events today or tomorrow')).toBeVisible({ timeout: 20_000 })
 		await expect(widget.getByText('Two days out')).toHaveCount(0)
 
 		// Week and month ignore the threshold.

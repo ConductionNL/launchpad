@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Krijoni pultin tuaj të parë për të filluar",
         "Custom title": "Titull i personalizuar",
         "Customize widget": "Personalizo widget-in",
+        "Customize widgets": "Personalizo veglat",
         "Cannot delete the only dashboard in the group": "Nuk mund të fshihet pulti i vetëm në grup",
         "Cannot exceed maximum tree depth of 5 levels": "Nuk mund të tejkalohet thellësia maksimale e pemës prej 5 nivelesh",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Pulti ka fëmijë. Përdorni ?cascade=true për të fshirë nënpemën.",

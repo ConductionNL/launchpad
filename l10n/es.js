@@ -389,6 +389,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Cree su primer panel para empezar",
     "Custom title" : "Título personalizado",
     "Customize widget" : "Personalizar widget",
+    "Customize widgets" : "Personalizar widgets",
     "Cannot delete the only dashboard in the group" : "No se puede eliminar el único panel del grupo",
     "Cannot exceed maximum tree depth of 5 levels" : "No se puede superar la profundidad máxima del árbol de 5 niveles",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "El panel tiene elementos secundarios. Use ?cascade=true para eliminar el subárbol.",

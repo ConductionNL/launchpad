@@ -251,6 +251,7 @@
         "Create your first dashboard to get started": "Oħloq l-ewwel dashboard tiegħek biex tibda",
         "Custom title": "Titlu personalizzat",
         "Customize widget": "Ippersonalizza l-widget",
+        "Customize widgets": "Personalizza l-widgets",
         "Cannot delete the only dashboard in the group": "Ma jistax jitħassar l-uniku dashboard fil-grupp",
         "Cannot exceed maximum tree depth of 5 levels": "Ma jistax jaqbeż il-fond massimu tas-siġra ta' 5 livelli",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Id-dashboard għandu wlied. Uża ?cascade=true biex tħassar is-subsiġra.",

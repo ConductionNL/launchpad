@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Luo ensimmäinen kojelautasi aloittaaksesi",
     "Custom title" : "Mukautettu otsikko",
     "Customize widget" : "Mukauta pienoisohjelmaa",
+    "Customize widgets" : "Mukauta pienoisohjelmia",
     "Cannot delete the only dashboard in the group" : "Ryhmän ainoaa kojelautaa ei voi poistaa",
     "Cannot exceed maximum tree depth of 5 levels" : "Puun enimmäissyvyyttä, joka on 5 tasoa, ei voi ylittää",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Kojelaudalla on alikohteita. Käytä ?cascade=true poistaaksesi alipuun.",

@@ -247,6 +247,7 @@
         "Create your first dashboard to get started": "Crie o seu primeiro painel para começar",
         "Custom title": "Título personalizado",
         "Customize widget": "Personalizar widget",
+        "Customize widgets": "Personalizar widgets",
         "Cannot delete the only dashboard in the group": "Não é possível eliminar o único painel do grupo",
         "Cannot exceed maximum tree depth of 5 levels": "Não é possível exceder a profundidade máxima da árvore de 5 níveis",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "O painel tem subpainéis. Utilize ?cascade=true para eliminar a subárvore.",

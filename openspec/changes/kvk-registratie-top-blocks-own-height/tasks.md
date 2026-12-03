@@ -1,0 +1,3 @@
+- [x] kvk-boards seed: sizeToContent on the registratie top blocks, clear on "Snel naar"
+- [x] DemoSeedServiceTest assertion
+- [ ] Measure kvk/LpStart (coordinator)

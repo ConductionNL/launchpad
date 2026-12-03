@@ -74,7 +74,7 @@
 		"@vitest/ui": "^5.0.2",
 		"@vue/compiler-sfc": "^3.5.46",
 		"@vue/server-renderer": "^3.5.43",
-		"@vue/test-utils": "^2.5.1",
+		"@vue/test-utils": "^2.6.0",
 		"@vue/tsconfig": "^0.9.1",
 		"axe-core": "~4.14.1",
 		"eslint": "^10.11.0",

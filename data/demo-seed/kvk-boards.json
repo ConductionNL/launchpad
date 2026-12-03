@@ -1214,9 +1214,18 @@
 							}
 						],
 						"showFields": {
-							"role": true,
+							"organisation": true,
 							"status": true
 						},
+						"order": [
+							"sanne.verhoeven",
+							"yusuf.demir",
+							"iris.brouwer",
+							"petra.kwakman",
+							"lotte.degraaf",
+							"noor.elidrissi",
+							"thomas.akkerman"
+						],
 						"presenceSummary": true,
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,

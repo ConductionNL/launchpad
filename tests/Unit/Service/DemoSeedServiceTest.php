@@ -294,6 +294,33 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamWidgetsListTheWholeCast()
 
 	/**
+	 * Team vandaag (board kvk/LpTeamLead) shows the seven colleagues of team registratie in the board's order, each with
+	 * the organisation line ("frontoffice · balie 2", "backoffice", ...) and not the profile role the header reads.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-today-order/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
+	 */
+	public function testTheKvkTeamTodayListsTheBoardsSevenInOrder(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$team = null;
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Team vandaag') {
+					$team = $widget['content'];
+				}
+			}
+		}
+
+		$this->assertSame(
+			expected: ['sanne.verhoeven', 'yusuf.demir', 'iris.brouwer', 'petra.kwakman', 'lotte.degraaf', 'noor.elidrissi', 'thomas.akkerman'],
+			actual: $team['order']
+		);
+		$this->assertSame(expected: count(value: $team['order']), actual: $team['limit']);
+		$this->assertSame(expected: ['organisation' => true, 'status' => true], actual: $team['showFields']);
+	}//end testTheKvkTeamTodayListsTheBoardsSevenInOrder()
+
+	/**
 	 * The KCC page's "Nieuws van KVK" lists the seeded announcements (Handelsregister, IT, Facilitair) as rows of
 	 * title and "category · day", as the board draws them; a news feed without feed URLs stays empty.
 	 *

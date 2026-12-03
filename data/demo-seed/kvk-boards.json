@@ -427,7 +427,10 @@
 						"cssVars": {
 							"--cn-widget-header-gap": "11px",
 							"--cn-attention-list-offset-top": "-15px",
-							"--cn-attention-title-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))"
+							"--cn-attention-title-color": "var(--kvk-basis-color-default-color-default, var(--color-main-text))",
+							"--cn-attention-title-line-height": "normal",
+							"--cn-attention-reason-line-height": "normal",
+							"--cn-attention-reason-white-space": "normal"
 						}
 					}
 				},

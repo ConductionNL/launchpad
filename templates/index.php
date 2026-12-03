@@ -184,6 +184,25 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 .lp-fp__t{flex:1 1 0;min-width:11ch;font-size:24px}.lp-fp__b{width:40px;padding:0;justify-content:center;font-size:0}
 .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lp-fp__ib{margin-inline:8px}}
 		</style>
+		<?php if ($header['mode'] === 'title' && ($header['content']['heading'] ?? '') === 'greeting') :
+			// The greeting as the title's heading, laid out as the mounted TitleWidget (only on such a page, so the
+			// shared block above keeps its budget).
+			?>
+		<style>
+.lp-fp__f--gh .lp-fp__d{gap:12px 24px;padding:var(--gs,0) var(--gi,0) var(--ge,0)}
+.lp-fp__ght{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.lp-fp__ght>*{margin:0;min-width:0}.lp-fp__ght .lp-fp__tx{display:flex;align-items:center;gap:10px;overflow:hidden;line-height:1.2}
+.lp-fp__ght .lp-fp__tl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-fp__ghd{font-size:15px;line-height:1.2;color:var(--color-text-maxcontrast)}
+.lp-fp__ghh{overflow:hidden;font-size:var(--lp-title-greeting-size,40px);font-weight:700;line-height:1.2;color:var(--color-main-text);
+white-space:nowrap;text-overflow:ellipsis}
+.lp-fp__f--ghb .lp-fp__d{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;
+align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-template-columns:minmax(0,1fr)}
+.lp-fp__f--ghb .lp-fp__ght,.lp-fp__ghf{grid-column:1;grid-row:1}.lp-fp__ghf{grid-row:2}
+.lp-fp__f--ghb .lp-fp__a{grid-column:2;grid-row:1/span 2;align-self:start}
+.lp-fp__f--ghn .lp-fp__a{position:absolute}.lp-fp__f--ghn .lp-fp__b{display:none}.lp-fp__f--ghn .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+		</style>
+		<?php endif; ?>
 		<?php foreach (($fp['notices'] ?? []) as $notice) :
 			// The notice banners NoticeBannerRegion shows above the dashboard, in
 			// their place (FirstPaintNotices); their buttons are drawn as a box.
@@ -293,6 +312,23 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 					$classes .= ' lp-fp__f--tt';
 				}
 
+				// The greeting as the heading (content.heading 'greeting'): the frame is laid out as the mounted
+				// TitleWidget's root, with the figures in a row of their own under the text (figuresBelow) and
+				// without the page's controls when content.showControls is false.
+				$greetingHeading = $title === true && ($header['content']['heading'] ?? '') === 'greeting';
+				if ($greetingHeading === true) {
+					$classes .= ' lp-fp__f--gh';
+					if (($header['content']['figuresBelow'] ?? false) === true) {
+						$classes .= ' lp-fp__f--ghb';
+					}
+
+					if (($header['content']['showControls'] ?? true) === false) {
+						$classes .= ' lp-fp__f--ghn';
+					}
+
+					$style .= (string) ($header['content']['padding'] ?? '');
+				}
+
 				if (($frame['tile'] ?? false) === true) {
 					$classes .= ' lp-fp__f--tile';
 				}
@@ -327,6 +363,44 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 							lines: ['greeting' => FirstPaintGreeting::line(l: $l, input: $greeting), 'kind' => '', 'rest' => $rest]
 						);
 						?>
+						<?php if ($greetingHeading === true) :
+							// REQ-FPS-001: the date line and the greeting as TitleWidget writes them; the h1 clips
+							// itself as the mounted one does, so the mounted heading is the same paint (REQ-FPS-007).
+							$gh      = $header['content'];
+							$heading = FirstPaintGreeting::heading(
+								l: $l,
+								input: [
+									'content'  => $gh,
+									'name'     => (string) ($fp['reader']['name'] ?? ''),
+									'timezone' => (string) ($fp['reader']['timezone'] ?? ''),
+									'locale'   => $l->getLocaleCode(),
+								]
+							);
+							?>
+							<div class="lp-fp__ght">
+								<?php if ($heading['date'] !== '') : ?>
+									<p class="lp-fp__ghd"><?php p($heading['date']); ?></p>
+								<?php endif; ?>
+								<h1 class="lp-fp__ghh"><?php p($heading['greeting']); ?></h1>
+								<?php if ($chip !== '' || $subline !== '') : ?>
+									<p class="lp-fp__tx">
+									<?php if ($chip !== '') : ?>
+										<span class="lp-fp__k"><svg class="lp-fp__ki" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
+											d="<?php p($kindIcon); ?>"/></svg><?php p($chip); ?></span>
+									<?php endif; ?>
+									<?php if ($subline !== '') : ?>
+										<span class="lp-fp__tl"><?php p($subline); ?></span>
+									<?php endif; ?>
+									</p>
+								<?php endif; ?>
+							</div>
+							<?php if (($gh['figuresBelow'] ?? false) === true) :
+								// The figures' row at its height, so the heading is centred where the mounted one is.
+								?>
+								<div class="lp-fp__ghf" style="height:<?php p((string) $gh['figureRowPx']); ?>px" aria-hidden="true"></div>
+							<?php endif; ?>
+							<?php $actions(); ?>
+						<?php else : ?>
 						<div class="lp-fp__tw">
 							<h1><?php p($header['title']); ?></h1>
 							<?php if ($chip !== '' || $subline !== '') : ?>
@@ -342,6 +416,7 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 							<?php endif; ?>
 						</div>
 						<?php $actions(); ?>
+						<?php endif; ?>
 					<?php elseif ($ground === true) : ?>
 						<div>
 							<h1><?php p($header['title']); ?></h1>

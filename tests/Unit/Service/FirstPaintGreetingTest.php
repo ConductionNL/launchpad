@@ -31,6 +31,7 @@ class FirstPaintGreetingTest extends TestCase {
 		'Good afternoon, {name}' => 'Goedemiddag, {name}',
 		'Good evening, {name}'   => 'Goedenavond, {name}',
 		'Good afternoon'         => 'Goedemiddag',
+		'Good evening'           => 'Goedenavond',
 		'week {number}'          => 'week {number}',
 	];
 
@@ -90,6 +91,35 @@ class FirstPaintGreetingTest extends TestCase {
 			actual: FirstPaintGreeting::line(l: $this->l10n(), input: self::reader() + ['content' => $content, 'now' => $now])
 		);
 	}//end testTheVandaagLineInDutchAndEnglish()
+
+	/**
+	 * The greeting heading of a role start page (content.heading 'greeting'): the date line with its context and
+	 * week above the greeting with the first name, as TitleWidget's greetingHeading writes them; without showDate
+	 * there is no date line, and a reader without a name is greeted without one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	public function testTheGreetingHeadingOfARoleStartPage(): void {
+		$now = new DateTimeImmutable('2026-10-05T17:10:00Z');
+
+		$this->assertSame(
+			expected: ['date' => 'maandag 5 oktober 2026 · kantoor Utrecht · week 41', 'greeting' => 'Goedenavond, Sanne'],
+			actual: FirstPaintGreeting::heading(
+				l: $this->l10n(language: 'nl'),
+				input: self::reader(name: 'Sanne Verhoeven', locale: 'nl_NL') + ['now' => $now, 'content' => ['showDate' => true, 'dateLineContext' => ' kantoor Utrecht ', 'dateLineWeek' => true]]
+			)
+		);
+		$this->assertSame(
+			expected: ['date' => 'Monday, October 5, 2026', 'greeting' => 'Good evening, Pieter'],
+			actual: FirstPaintGreeting::heading(l: $this->l10n(), input: self::reader() + ['now' => $now, 'content' => []])
+		);
+		$this->assertSame(
+			expected: ['date' => '', 'greeting' => 'Good evening'],
+			actual: FirstPaintGreeting::heading(l: $this->l10n(), input: self::reader(name: '') + ['now' => $now, 'content' => ['showDate' => false, 'dateLineWeek' => true]])
+		);
+	}//end testTheGreetingHeadingOfARoleStartPage()
 
 	/**
 	 * The hour decides the greeting, in the reader's zone, not the server's.

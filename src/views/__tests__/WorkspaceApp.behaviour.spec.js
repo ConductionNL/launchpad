@@ -92,6 +92,43 @@ describe('WorkspaceApp page name', () => {
 		wrapper.unmount()
 	})
 
+	it('names the page after the dashboard its slug address opens', () => {
+		dashboardStore.activeDashboardId = 7
+		dashboardStore.activeDashboard = { id: 7, slug: 'demo-kcc', name: 'Dashboard' }
+		const wrapper = mountShell({ route: { params: { pathMatch: ['demo-kcc'] } } })
+
+		expect(pageName()).toBe('Dashboard')
+		wrapper.unmount()
+		expect(pageName()).toBe(null)
+	})
+
+	it('names the page after the last slug of a slug chain', () => {
+		dashboardStore.activeDashboardId = 8
+		dashboardStore.activeDashboard = { id: 8, slug: 'team', name: 'Mijn team' }
+		const wrapper = mountShell({ route: { params: { pathMatch: ['afdeling', 'team'] } } })
+
+		expect(pageName()).toBe('Mijn team')
+		wrapper.unmount()
+	})
+
+	it('names nothing when the slug address is not the open dashboard\'s', () => {
+		dashboardStore.activeDashboardId = 7
+		dashboardStore.activeDashboard = { id: 7, slug: 'demo-vandaag', name: 'Vandaag' }
+		const wrapper = mountShell({ route: { params: { pathMatch: ['start'] } } })
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
+	it('names nothing for a slug address while the open dashboard has no slug', () => {
+		dashboardStore.activeDashboardId = 7
+		dashboardStore.activeDashboard = { id: 7, slug: null, name: 'Vandaag' }
+		const wrapper = mountShell({ route: { params: { pathMatch: ['demo-kcc'] } } })
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
 	it('names nothing on the start page', () => {
 		dashboardStore.activeDashboardId = 'b'
 		dashboardStore.activeDashboard = { id: 'b', name: 'Start' }

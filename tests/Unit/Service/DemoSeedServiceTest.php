@@ -394,9 +394,9 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertTrue(condition: $kcc['widgets'][5]['content']['headerTextAsWritten'] ?? false);
 
-		// The second-row cards open their body at the board's distance under the title (compdiff gapBelowTitle 30.8).
+		// The second-row cards open their body at the board's distance under the title (compdiff gapBelowTitle 30.8, marked rows).
 		$gaps = array_map(callback: static fn (array $widget): ?string => $widget['styleConfig']['cssVars']['--cn-widget-header-gap'] ?? null, array: array_slice(array: $kcc['widgets'], offset: 4));
-		$this->assertSame(expected: ['13px', '13px', '15px'], actual: $gaps);
+		$this->assertSame(expected: ['9px', '11px', '11px'], actual: $gaps);
 
 		// The second row starts level, below the tallest card of the first (the grid's clear item).
 		foreach ($kcc['widgets'] as $index => $widget) {

@@ -903,7 +903,8 @@
 							}
 						],
 						"inlineInset": 16,
-						"blockOffset": -9,
+						"blockOffset": -6,
+						"cellEndTrim": 3.4,
 						"showControls": false,
 						"figureLinesOneLine": true
 					},

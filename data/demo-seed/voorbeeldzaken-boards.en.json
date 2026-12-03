@@ -75,16 +75,7 @@
 		"Alle berichten": "All messages",
 		"Allemaal": "Everyone",
 		"Mijn team": "My team",
-		"Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.": "The team has {open}. {deadlines} this week, {late} already overdue.",
-		"{n} open zaak": "{n} open case",
-		"{n} open zaken": "{n} open cases",
-		"{n} termijn loopt": "{n} deadline ends",
-		"{n} termijnen lopen": "{n} deadlines end",
-		"{n} zaak is": "{n} case is",
-		"{n} zaken zijn": "{n} cases are",
-		"open zaken": "open cases",
 		"werkdagen doorlooptijd": "working days lead time",
-		"wacht op de verzoeker": "waiting on the requester",
 		"Werkvoorraad per behandelaar": "Workload per case handler",
 		"Balk: open zaken per behandelaar, de drukste eerst.": "Bar: open cases per case handler, busiest first.",
 		"Herverdelen in Dossiq": "Reassign in Dossiq",
@@ -252,6 +243,14 @@
 		"Parafeerroute in Dossiq vervangt de parafenmap": "An approval route in Dossiq replaces the initials folder",
 		"Vanaf 1 januari loopt elke nota als route van opsteller tot minister in Dossiq. De papieren parafenmap vervalt.": "From 1 January every memo runs as a route from drafter to minister in Dossiq. The paper initials folder is retired.",
 		"Te paraferen": "To sign off",
-		"Stuk": "Item"
+		"Stuk": "Item",
+		"Er {parafen} op je paraaf en {danger} gevaar.": "{parafen} for your sign-off and {danger} at risk.",
+		"wacht {n} stuk": "{n} item is waiting",
+		"wachten {n} stukken": "{n} items are waiting",
+		"{n} termijn van de afdeling loopt": "{n} deadline of the department is",
+		"{n} termijnen van de afdeling lopen": "{n} deadlines of the department are",
+		"parafen op mij": "sign-offs for me",
+		"Kamervragen afdeling": "parliamentary questions in the department",
+		"termijnen in gevaar": "deadlines at risk"
 	}
 }

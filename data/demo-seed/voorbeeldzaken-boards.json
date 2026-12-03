@@ -1238,52 +1238,54 @@
 						"showDate": true,
 						"showWeek": false,
 						"summary": {
-							"text": "Het team heeft {open}. {deadlines} deze week af, {late} al over tijd.",
+							"text": "Er {parafen} op je paraaf en {danger} gevaar.",
 							"counts": [
 								{
-									"name": "open",
-									"register": "dossiq",
-									"schema": "case",
+									"name": "parafen",
+									"register": "tasks",
+									"schema": "nc-task",
 									"filter": {
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false
+										"status": "in-process"
 									},
-									"one": "{n} open zaak",
-									"other": "{n} open zaken"
+									"one": "wacht {n} stuk",
+									"other": "wachten {n} stukken"
 								},
 								{
-									"name": "deadlines",
+									"name": "danger",
 									"register": "dossiq",
 									"schema": "case",
 									"filter": {
 										"isFinalStatus": false,
 										"statusHiddenInLists": false,
 										"isDraft": false,
-										"deadline[gte]": "@today",
 										"deadline[lte]": "@today+7d"
 									},
-									"one": "{n} termijn loopt",
-									"other": "{n} termijnen lopen"
-								},
-								{
-									"name": "late",
-									"register": "dossiq",
-									"schema": "case",
-									"filter": {
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false,
-										"deadline[lt]": "@today"
-									},
-									"one": "{n} zaak is",
-									"other": "{n} zaken zijn"
+									"one": "{n} termijn van de afdeling loopt",
+									"other": "{n} termijnen van de afdeling lopen"
 								}
 							]
 						},
 						"figures": [
 							{
-								"caption": "open zaken",
+								"caption": "parafen op mij",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "tasks",
+									"schema": "nc-task",
+									"metric": "count",
+									"filter": {
+										"status": "in-process"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "Kamervragen afdeling",
 								"format": {
 									"style": "decimal",
 									"decimals": 0
@@ -1295,12 +1297,34 @@
 									"filter": {
 										"isFinalStatus": false,
 										"statusHiddenInLists": false,
-										"isDraft": false
+										"isDraft": false,
+										"caseTypeIdentifier": "kamervragen"
 									}
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "termijnen in gevaar",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-error-text)"
 							},
 							{
 								"caption": "werkdagen doorlooptijd",
@@ -1318,50 +1342,6 @@
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--color-primary-element)"
-							},
-							{
-								"caption": "termijnen deze week",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "dossiq",
-									"schema": "case",
-									"metric": "count",
-									"filter": {
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false,
-										"deadline[lte]": "@today+7d"
-									}
-								},
-								"link": "/index.php/apps/dossiq/",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
-							},
-							{
-								"caption": "wacht op de verzoeker",
-								"format": {
-									"style": "decimal",
-									"decimals": 0
-								},
-								"source": {
-									"register": "dossiq",
-									"schema": "case",
-									"metric": "count",
-									"filter": {
-										"isFinalStatus": false,
-										"statusHiddenInLists": false,
-										"isDraft": false,
-										"pauseWaitingOn": {
-											"isnull": false
-										}
-									}
-								},
-								"link": "/index.php/apps/dossiq/",
-								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-text-maxcontrast)"
 							}
 						]
 					}

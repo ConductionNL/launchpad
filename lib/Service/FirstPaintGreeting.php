@@ -57,13 +57,8 @@ class FirstPaintGreeting {
 	 */
 	public static function line(IL10N $l, array $input): string {
 		$content = (array) ($input['content'] ?? []);
-		$now     = $input['now'] ?? null;
-		if (($now instanceof DateTimeImmutable) === false) {
-			$now = new DateTimeImmutable();
-		}
-
-		$local = $now->setTimezone(self::zone(timezone: (string) ($input['timezone'] ?? '')));
-		$parts = [
+		$local   = self::localNow(input: $input);
+		$parts   = [
 			self::greeting(l: $l, input: ['content' => $content, 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]),
 			self::date(moment: $local, input: ['content' => $content, 'locale' => (string) ($input['locale'] ?? '')]),
 		];
@@ -90,13 +85,8 @@ class FirstPaintGreeting {
 	 */
 	public static function heading(IL10N $l, array $input): array {
 		$content = (array) ($input['content'] ?? []);
-		$now     = $input['now'] ?? null;
-		if (($now instanceof DateTimeImmutable) === false) {
-			$now = new DateTimeImmutable();
-		}
-
-		$local = $now->setTimezone(self::zone(timezone: (string) ($input['timezone'] ?? '')));
-		$parts = [];
+		$local   = self::localNow(input: $input);
+		$parts   = [];
 		if (($content['showDate'] ?? true) !== false) {
 			$parts[] = self::date(moment: $local, input: ['content' => ['showDate' => true], 'locale' => (string) ($input['locale'] ?? '')]);
 			$parts[] = trim((string) ($content['dateLineContext'] ?? ''));
@@ -113,6 +103,24 @@ class FirstPaintGreeting {
 			),
 		];
 	}//end heading()
+
+	/**
+	 * The moment of the request (`now`, else the current time) in the reader's zone (`timezone`).
+	 *
+	 * @param array<string, mixed> $input With `now` and `timezone`.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	private static function localNow(array $input): DateTimeImmutable {
+		$now = $input['now'] ?? null;
+		if (($now instanceof DateTimeImmutable) === false) {
+			$now = new DateTimeImmutable();
+		}
+
+		return $now->setTimezone(self::zone(timezone: (string) ($input['timezone'] ?? '')));
+	}//end localNow()
 
 	/**
 	 * "Good afternoon, Pieter", by the hour, or '' when the header greets nobody.

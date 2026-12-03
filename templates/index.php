@@ -365,6 +365,23 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 							header: $header,
 							lines: ['greeting' => FirstPaintGreeting::line(l: $l, input: $greeting), 'kind' => '', 'rest' => $rest]
 						);
+						// The line under the title: the kind chip and the subline, under either heading.
+						$titleLine = static function () use ($chip, $subline, $kindIcon): void {
+							if ($chip === '' && $subline === '') {
+								return;
+							}
+							?>
+							<p class="lp-fp__tx">
+							<?php if ($chip !== '') : ?>
+								<span class="lp-fp__k"><svg class="lp-fp__ki" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
+									d="<?php p($kindIcon); ?>"/></svg><?php p($chip); ?></span>
+							<?php endif; ?>
+							<?php if ($subline !== '') : ?>
+								<span class="lp-fp__tl"><?php p($subline); ?></span>
+							<?php endif; ?>
+							</p>
+							<?php
+						};
 						?>
 						<?php if ($greetingHeading === true) :
 							// REQ-FPS-001: the date line and the greeting as TitleWidget writes them; the h1 clips
@@ -385,17 +402,7 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 									<p class="lp-fp__ghd"><?php p($heading['date']); ?></p>
 								<?php endif; ?>
 								<h1 class="lp-fp__ghh"><?php p($heading['greeting']); ?></h1>
-								<?php if ($chip !== '' || $subline !== '') : ?>
-									<p class="lp-fp__tx">
-									<?php if ($chip !== '') : ?>
-										<span class="lp-fp__k"><svg class="lp-fp__ki" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
-											d="<?php p($kindIcon); ?>"/></svg><?php p($chip); ?></span>
-									<?php endif; ?>
-									<?php if ($subline !== '') : ?>
-										<span class="lp-fp__tl"><?php p($subline); ?></span>
-									<?php endif; ?>
-									</p>
-								<?php endif; ?>
+								<?php $titleLine(); ?>
 							</div>
 							<?php if ($headingLayout['below'] === true) :
 								// The figures' row at its height, so the heading is centred where the mounted one is.
@@ -406,17 +413,7 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 						<?php else : ?>
 						<div class="lp-fp__tw">
 							<h1><?php p($header['title']); ?></h1>
-							<?php if ($chip !== '' || $subline !== '') : ?>
-								<p class="lp-fp__tx">
-								<?php if ($chip !== '') : ?>
-									<span class="lp-fp__k"><svg class="lp-fp__ki" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
-										d="<?php p($kindIcon); ?>"/></svg><?php p($chip); ?></span>
-								<?php endif; ?>
-								<?php if ($subline !== '') : ?>
-									<span class="lp-fp__tl"><?php p($subline); ?></span>
-								<?php endif; ?>
-								</p>
-							<?php endif; ?>
+							<?php $titleLine(); ?>
 						</div>
 						<?php $actions(); ?>
 						<?php endif; ?>

@@ -10,7 +10,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { readingOrder } from '../narrowGridLayout.js'
-import { descriptionLine, greetingHeading, greetingLine, isoWeek, titleContent, translatedDashboard, withTitlePlacement } from '../titleWidget.js'
+import { descriptionLine, greetingHeading, greetingLine, isoWeek, menuButtonKind, titleContent, translatedDashboard, withTitlePlacement } from '../titleWidget.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -110,5 +110,21 @@ describe('greetingHeading date line parts', () => {
 		expect(titleContent({ dateLineContext: 'team', dateLineWeek: true })).toMatchObject({ dateLineContext: 'team', dateLineWeek: true })
 		expect('dateLineContext' in titleContent({ dateLineContext: '  ' })).toBe(false)
 		expect('dateLineWeek' in titleContent({ dateLineWeek: 'yes' })).toBe(false)
+	})
+})
+
+describe('title menu button', () => {
+	it('reads the More button kind from the title placement', () => {
+		expect(menuButtonKind([{ widgetId: 'title', content: { menuButton: 'customize' } }])).toBe('customize')
+		expect(menuButtonKind([{ widgetId: 'title', content: {} }])).toBe('more')
+		expect(menuButtonKind([{ widgetId: 'notes', content: { menuButton: 'customize' } }])).toBe('more')
+		expect(menuButtonKind([{ widgetId: 'title', content: { menuButton: 'odd' } }])).toBe('more')
+		expect(menuButtonKind(null)).toBe('more')
+	})
+
+	it('keeps the menu button through an edit, and only a non-default one', () => {
+		expect(titleContent({ menuButton: 'customize' }).menuButton).toBe('customize')
+		expect('menuButton' in titleContent({ menuButton: 'more' })).toBe(false)
+		expect('menuButton' in titleContent({ menuButton: 'odd' })).toBe(false)
 	})
 })

@@ -473,6 +473,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Maak je eerste dashboard aan om te beginnen",
     "Custom title" : "Aangepaste titel",
     "Customize widget" : "Widget aanpassen",
+    "Customize widgets" : "Widgets aanpassen",
     "Dashboard creation not allowed" : "Dashboard aanmaken niet toegestaan",
     "Dashboard name" : "Dashboardnaam",
     "Dashboard templates" : "Dashboardsjablonen",

@@ -389,6 +389,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Créez votre premier tableau de bord pour commencer",
     "Custom title" : "Titre personnalisé",
     "Customize widget" : "Personnaliser le widget",
+    "Customize widgets" : "Personnaliser les widgets",
     "Cannot delete the only dashboard in the group" : "Impossible de supprimer le seul tableau de bord du groupe",
     "Cannot exceed maximum tree depth of 5 levels" : "Impossible de dépasser la profondeur d'arborescence maximale de 5 niveaux",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Le tableau de bord a des enfants. Utilisez ?cascade=true pour supprimer la sous-arborescence.",

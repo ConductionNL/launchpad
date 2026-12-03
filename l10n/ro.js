@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Creați primul dumneavoastră tablou de bord pentru a începe",
     "Custom title" : "Titlu personalizat",
     "Customize widget" : "Personalizați widgetul",
+    "Customize widgets" : "Personalizați widgeturile",
     "Cannot delete the only dashboard in the group" : "Nu se poate șterge singurul tablou de bord din grup",
     "Cannot exceed maximum tree depth of 5 levels" : "Nu se poate depăși adâncimea maximă a arborelui de 5 niveluri",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Tabloul de bord are descendenți. Utilizați ?cascade=true pentru a șterge subarborele.",

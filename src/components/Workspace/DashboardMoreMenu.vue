@@ -13,6 +13,7 @@
 		:settings="settings"
 		:actions="actions"
 		:notice="readOnlyNotice"
+		:triggerKind="triggerKind"
 		class="launchpad-more-menu"
 		data-testid="launchpad-more-menu"
 		@open="foldDashboards">
@@ -159,6 +160,12 @@ export default {
 		isEditMode: {
 			type: Boolean,
 			default: false,
+		},
+
+		/** How the menu's button reads: 'more' or 'customize' (LaunchpadMoreMenu). */
+		triggerKind: {
+			type: String,
+			default: 'more',
 		},
 	},
 

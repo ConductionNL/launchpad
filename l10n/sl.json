@@ -251,6 +251,7 @@
         "Create your first dashboard to get started": "Ustvarite svojo prvo nadzorno ploščo za začetek",
         "Custom title": "Naslov po meri",
         "Customize widget": "Prilagodi gradnik",
+        "Customize widgets": "Prilagodi gradnike",
         "Cannot delete the only dashboard in the group": "Edine nadzorne plošče v skupini ni mogoče izbrisati",
         "Cannot exceed maximum tree depth of 5 levels": "Največja globina drevesa 5 ravni ne sme biti presežena",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Nadzorna plošča ima podrejene elemente. Uporabite ?cascade=true za izbris poddrevesa.",

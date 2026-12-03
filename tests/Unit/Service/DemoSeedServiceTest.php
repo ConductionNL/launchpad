@@ -388,6 +388,64 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth()
 
 	/**
+	 * The team lead's band figures carry the board's second lines ("+3 sinds vrijdag", "norm 5, vorige maand 3,9",
+	 * "2 al over tijd", "klok staat stil", "3 inschrijvingen"), and every one has its English text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-lead-figure-notes/specs/demo-seed/spec.md
+	 */
+	public function testTheKvkTeamLeadFiguresCarryTheBoardsNotes(): void {
+		$folder  = DemoSeedFolder::directory();
+		$seed    = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$english = json_decode(json: (string)file_get_contents(filename: $folder . '/kvk-boards.en.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$notes   = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				$figures = $widget['content']['figures'] ?? [];
+				if (($figures[0]['caption'] ?? '') === 'open zaken') {
+					$notes = array_map(callback: static fn (array $f): string => $f['note'] ?? '', array: $figures);
+				}
+			}
+		}
+
+		$this->assertSame(
+			expected: ['+3 sinds vrijdag', 'norm 5, vorige maand 3,9', '2 al over tijd', 'klok staat stil', '3 inschrijvingen'],
+			actual: $notes
+		);
+		foreach ($notes as $note) {
+			$this->assertArrayHasKey(key: $note, array: $english['strings']);
+		}
+	}//end testTheKvkTeamLeadFiguresCarryTheBoardsNotes()
+
+	/**
+	 * The team lead's header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd" as board kvk/LpTeamLead
+	 * does: the deadlines this week include the ones already past, as its figure "termijnen deze week" counts them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-summary-of-them/specs/demo-seed/spec.md
+	 */
+	public function testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines(): void {
+		$file = DemoSeedFolder::directory() . '/kvk-boards.json';
+		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$counts = [];
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] ?? [] as $widget) {
+				$text = ($widget['content']['summary']['text'] ?? '');
+				if (str_contains(haystack: $text, needle: '{late}') === true) {
+					$counts = array_column(array: $widget['content']['summary']['counts'], column_key: null, index_key: 'name');
+				}
+			}
+		}
+
+		$this->assertArrayNotHasKey(key: 'deadline[gte]', array: $counts['deadlines']['filter']);
+		$this->assertSame(expected: '@today+7d', actual: $counts['deadlines']['filter']['deadline[lte]']);
+		$this->assertSame(expected: '@today', actual: $counts['late']['filter']['deadline[lt]']);
+		$this->assertSame(expected: ['{n} daarvan is', '{n} daarvan zijn'], actual: [$counts['late']['one'], $counts['late']['other']]);
+	}//end testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines()
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *
@@ -418,9 +476,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'title', actual: $header['widgetId']);
 		$this->assertSame(expected: 'greeting', actual: $header['content']['heading']);
 		$this->assertSame(expected: 'none', actual: $header['content']['subline']);
-		// The board's sentence under the greeting: cases, questions and deadlines of the reader (REQ-TTL-010).
+		// The board's sentence under the greeting: cases, desk appointments today and deadlines of the reader
+		// (REQ-TTL-010): "Vandaag staan er 7 zaken op jouw naam, 1 afspraak aan de balie en 2 termijnen ...".
 		$this->assertSame(
-			expected: ['cases', 'questions', 'deadlines'],
+			expected: ['cases', 'appointments', 'deadlines'],
 			actual: array_column(array: $header['content']['summary']['counts'], column_key: 'name')
 		);
 		$this->assertSame(expected: 2, actual: $kcc['widgets'][1]['gridY']);
@@ -496,6 +555,14 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 3, actual: $kcc['widgets'][6]['content']['limit']);
 		$this->assertFalse(condition: $kcc['widgets'][6]['content']['showAll']);
 
+		// Mail reads "sender: subject" on one line with when it came in; files say how long ago (kvk-dashboard-mail-files-meta).
+		$this->assertSame(expected: ['{title}: {subtitle}', '{title}'], actual: $kcc['widgets'][5]['content']['itemTitle']);
+		$this->assertSame(expected: '{since|relative:time-today}', actual: $kcc['widgets'][5]['content']['itemMeta']);
+		$this->assertSame(expected: 'newest', actual: $kcc['widgets'][5]['content']['itemSort']);
+		$this->assertSame(expected: '{since|ago}', actual: $kcc['widgets'][6]['content']['itemMeta']);
+		// Mijn werk draws no unread dot before the case title, as the board.
+		$this->assertFalse(condition: $kcc['widgets'][1]['content']['showUnreadRows']);
+
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];
 		$this->assertSame(expected: ['caseType'], actual: $work['extend']);
@@ -517,6 +584,8 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
+	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
+	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -537,6 +606,11 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 4, actual: $content['limit']);
 		$this->assertFalse(condition: $content['pager']);
 		$this->assertFalse(condition: $content['allowCreate']);
+
+		// The marks take the KVK red and orange the Dashboard work queue uses (kvk-registratie-row-mark-colours).
+		$vars = $lists[0]['styleConfig']['cssVars'];
+		$this->assertSame(expected: 'var(--kvk-basis-color-negative-bg-default, var(--color-error))', actual: $vars['--cn-row-mark-overdue']);
+		$this->assertSame(expected: 'var(--kvk-basis-color-warning-bg-default, var(--color-warning))', actual: $vars['--cn-row-mark-soon']);
 
 		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
 		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);
@@ -572,6 +646,8 @@ class DemoSeedServiceTest extends TestCase {
 		// Werkinstructies: compact cards with dark titles, as the board (kvk-werkinstructies-compact).
 		$instructions = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Werkinstructies'))[0];
 		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-line-height']);
+		// Descriptions on the board's 15px line, not nextcloud-vue's default 1.4 (kvk-werkinstructies-description-line-height).
+		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-description-line-height']);
 		$this->assertSame(expected: 'var(--color-main-text)', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-label-color']);
 
 		// "Snel naar" in the board's petrol, from the kvk accent token (kvk-registratie-quick-links-heading-color).
@@ -580,6 +656,13 @@ class DemoSeedServiceTest extends TestCase {
 			expected: 'var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))',
 			actual: $quickHeading['styleConfig']['cssVars']['--cn-widget-section-heading-color']
 		);
+
+		// The tiles draw the board's glyphs: three lines, a plain calendar, the currency sign (kvk-registratie-quick-tile-icons).
+		$tiles = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Snel naar'))[0];
+		$icons = array_column(array: $tiles['content']['sections'][0]['links'], column_key: 'icon', index_key: 'label');
+		$this->assertSame(expected: 'M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z', actual: $icons['Werkvoorraad']);
+		$this->assertStringEndsWith(suffix: 'M19 19H5V9H19V19M19 7H5V5H19V7Z', string: $icons['Afspraken balie']);
+		$this->assertStringStartsWith(prefix: 'M7,15H9C9,16.08', string: $icons['Tarieven 2026']);
 
 		// The team strip: the board's presence wording and the team lead before the weekstart link (kvk-team-strip-texts).
 		$team = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Team registratie Utrecht'))[0];

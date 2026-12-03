@@ -1776,6 +1776,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Workspace/DashboardMoreMenu.vue | triggerKind": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "more"
+	},
 	"../../components/Workspace/DashboardPageHeader.vue | versionLabel": {
 		"type": "String",
 		"required": false,
@@ -2033,6 +2039,12 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../components/Workspace/LaunchpadMoreMenu.vue | triggerKind": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "more"
 	},
 	"../../components/Workspace/LaunchpadMoreMenuItem.vue | item": {
 		"type": "Object",

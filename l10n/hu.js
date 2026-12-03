@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "A kezdéshez hozza létre első irányítópultját",
     "Custom title" : "Egyéni cím",
     "Customize widget" : "Modul testreszabása",
+    "Customize widgets" : "Modulok testreszabása",
     "Cannot delete the only dashboard in the group" : "A csoport egyetlen irányítópultja nem törölhető",
     "Cannot exceed maximum tree depth of 5 levels" : "Nem haladható meg az 5 szintes maximális famélység",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Az irányítópultnak vannak gyermekei. Az alfa törléséhez használja a ?cascade=true paramétert.",

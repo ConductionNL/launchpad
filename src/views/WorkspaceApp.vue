@@ -198,6 +198,12 @@ export default {
 			default: '',
 		},
 
+		// The slug address the server resolved the active dashboard to.
+		injectedDeepLinkPath: {
+			from: 'deepLinkPath',
+			default: '',
+		},
+
 		injectedAllowUserDashboards: {
 			from: 'allowUserDashboards',
 			default: false,
@@ -289,15 +295,17 @@ export default {
 
 		/**
 		 * The name of the page shown: the open dashboard's name when the
-		 * route addresses it (`/dashboards/:id`, by id or uuid), else ''.
+		 * route addresses it (`/dashboards/:id`, by id or uuid, or the slug
+		 * address the server resolved to it), else ''.
 		 *
 		 * @return {string}
 		 * @spec openspec/changes/dashboard-page-name/specs/manifest-routing/spec.md
+		 * @spec openspec/changes/page-name-on-slug-address/specs/manifest-routing/spec.md
 		 */
 		pageName() {
 			const id = this.$route?.params?.id
 			if (id === undefined || id === null || id === '') {
-				return ''
+				return this.slugAddressedName()
 			}
 			const active = useDashboardStore().activeDashboard
 			const addressed = active && (String(active.id) === String(id) || active.uuid === String(id))
@@ -418,6 +426,32 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The active dashboard's name when the page's address is the slug
+		 * address the server resolved to that dashboard (`/apps/launchpad/<slug>`,
+		 * the catch-all route), else ''. Any other address, or another
+		 * dashboard than the resolved one, names nothing.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/page-name-on-slug-address/specs/manifest-routing/spec.md
+		 */
+		slugAddressedName() {
+			const match = this.$route?.params?.pathMatch
+			const segments = (Array.isArray(match) ? match : [match]).filter((part) => typeof part === 'string' && part !== '')
+			const resolved = typeof this.injectedDeepLinkPath === 'string'
+				? this.injectedDeepLinkPath.replace(/^\/+|\/+$/g, '')
+				: ''
+			if (segments.length === 0 || resolved === '' || segments.join('/') !== resolved) {
+				return ''
+			}
+			const active = useDashboardStore().activeDashboard
+			const resolvedId = String(this.injectedActiveDashboardId ?? '')
+			if (!active || resolvedId === '' || String(active.uuid ?? active.id) !== resolvedId || typeof active.name !== 'string') {
+				return ''
+			}
+			return active.name
+		},
+
 		t,
 
 		/**

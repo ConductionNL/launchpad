@@ -102,6 +102,62 @@ describe('WorkspaceApp page name', () => {
 		wrapper.unmount()
 	})
 
+	it('names the page after the dashboard its slug address resolves to', () => {
+		const uuid = '3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03'
+		dashboardStore.activeDashboard = { id: 7, uuid, name: 'Dashboard' }
+		const wrapper = mountShell({
+			provide: { activeDashboardId: uuid, deepLinkPath: '/demo-kcc' },
+			route: { params: { pathMatch: ['demo-kcc'] } },
+		})
+
+		expect(pageName()).toBe('Dashboard')
+		wrapper.unmount()
+		expect(pageName()).toBe(null)
+	})
+
+	it('names the page after a nested slug address', () => {
+		const uuid = 'u-1'
+		dashboardStore.activeDashboard = { id: 7, uuid, name: 'Q1' }
+		const wrapper = mountShell({
+			provide: { activeDashboardId: uuid, deepLinkPath: '/finance/q1/' },
+			route: { params: { pathMatch: ['finance', 'q1'] } },
+		})
+
+		expect(pageName()).toBe('Q1')
+		wrapper.unmount()
+	})
+
+	it('names nothing on an address the server did not resolve', () => {
+		const uuid = 'u-1'
+		dashboardStore.activeDashboard = { id: 7, uuid, name: 'Vandaag' }
+		const wrapper = mountShell({
+			provide: { activeDashboardId: uuid, deepLinkPath: '/vandaag' },
+			route: { params: { pathMatch: ['start'] } },
+		})
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
+	it('names nothing on a slug address while another dashboard is open', () => {
+		dashboardStore.activeDashboard = { id: 8, uuid: 'other', name: 'Team' }
+		const wrapper = mountShell({
+			provide: { activeDashboardId: 'u-1', deepLinkPath: '/demo-kcc' },
+			route: { params: { pathMatch: ['demo-kcc'] } },
+		})
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
+	it('names nothing on the start page even when the server knows the slug', () => {
+		dashboardStore.activeDashboard = { id: 7, uuid: 'u-1', name: 'Vandaag' }
+		const wrapper = mountShell({ provide: { activeDashboardId: 'u-1', deepLinkPath: '/vandaag' } })
+
+		expect(pageName()).toBe(null)
+		wrapper.unmount()
+	})
+
 	it('names nothing while another dashboard than the addressed one is open', () => {
 		dashboardStore.activeDashboardId = 'a'
 		dashboardStore.activeDashboard = { id: 'a', name: 'Team' }

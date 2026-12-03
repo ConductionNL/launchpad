@@ -341,6 +341,26 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkKccNewsListsTheSeededAnnouncements()
 
 	/**
+	 * The kvk Dashboard colours its row bars as the board does: on "Mijn werk" an overdue case red and a case due soon
+	 * orange, on "Vragen van het KCC" an urgent question orange. Placement variables only; the default stays the theme's.
+	 *
+	 * @return void
+	 */
+	public function testTheKvkKccRowMarksFollowTheBoard(): void
+	{
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$byTitle = [];
+		foreach ($kcc['widgets'] as $widget) {
+			$byTitle[$widget['customTitle'] ?? ''] = $widget['styleConfig']['cssVars'] ?? [];
+		}
+
+		$this->assertStringContainsString(needle: 'negative-bg-default', haystack: $byTitle['Mijn werk']['--cn-row-mark-overdue']);
+		$this->assertStringContainsString(needle: 'warning-bg-default', haystack: $byTitle['Mijn werk']['--cn-row-mark-soon']);
+		$this->assertStringContainsString(needle: 'warning-bg-default', haystack: $byTitle['Vragen van het KCC']['--cn-row-mark-overdue']);
+	}//end testTheKvkKccRowMarksFollowTheBoard()
+
+	/**
 	 * The team lead's "Doorlooptijd per zaaktype" averages only the cases closed in the past month, as its footnote
 	 * says: dossiq's breakdown otherwise counts every closed case ever, and one long case closed long ago set 126,0.
 	 *

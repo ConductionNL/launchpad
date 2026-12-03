@@ -991,7 +991,7 @@
 							}
 						],
 						"inlineInset": 16,
-						"blockOffset": -6,
+						"blockOffset": -3.8,
 						"cellEndTrim": 3.4,
 						"showControls": false,
 						"figureLinesOneLine": true
@@ -1389,7 +1389,7 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "8px",
 							"--cn-widget-title-size": "18px",
-							"--cn-widget-header-gap": "14px",
+							"--cn-widget-header-gap": "10.4px",
 							"--cn-calendar-start-row-padding": "12px 0",
 							"--cn-calendar-start-row-gap": "4px",
 							"--cn-calendar-start-time-width": "46px",

@@ -35,6 +35,7 @@ use OCA\LaunchPad\Controller\FirstPaintPage;
 use OCA\LaunchPad\Service\FirstPaintGreeting;
 use OCA\LaunchPad\Service\FirstPaintMeta;
 use OCA\LaunchPad\Service\FirstPaintPlaceholder;
+use OCA\LaunchPad\Service\FirstPaintTitleHeading;
 
 // Nextcloud's template loader hands the parameters over as $_, a name we cannot choose.
 $vars = $_; // phpcs:ignore Squiz.NamingConventions.ValidVariableName.NotCamelCaps
@@ -184,7 +185,7 @@ background:var(--color-primary-element);color:var(--color-primary-element-text)}
 .lp-fp__t{flex:1 1 0;min-width:11ch;font-size:24px}.lp-fp__b{width:40px;padding:0;justify-content:center;font-size:0}
 .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lp-fp__ib{margin-inline:8px}}
 		</style>
-		<?php if ($header['mode'] === 'title' && ($header['content']['heading'] ?? '') === 'greeting') :
+		<?php if ($header['mode'] === 'title' && FirstPaintTitleHeading::applies(content: $header['content']) === true) :
 			// The greeting as the title's heading, laid out as the mounted TitleWidget (only on such a page, so the
 			// shared block above keeps its budget).
 			?>
@@ -316,18 +317,19 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 				// The greeting as the heading (content.heading 'greeting'): the frame is laid out as the mounted
 				// TitleWidget's root, with the figures in a row of their own under the text (figuresBelow) and
 				// without the page's controls when content.showControls is false.
-				$greetingHeading = $title === true && ($header['content']['heading'] ?? '') === 'greeting';
+				$greetingHeading = $title === true && FirstPaintTitleHeading::applies(content: $header['content']);
+				$headingLayout   = FirstPaintTitleHeading::layout(content: $header['content']);
 				if ($greetingHeading === true) {
 					$classes .= ' lp-fp__f--gh';
-					if (($header['content']['figuresBelow'] ?? false) === true) {
+					if ($headingLayout['below'] === true) {
 						$classes .= ' lp-fp__f--ghb';
 					}
 
-					if (($header['content']['showControls'] ?? true) === false) {
+					if ($headingLayout['controls'] === false) {
 						$classes .= ' lp-fp__f--ghn';
 					}
 
-					$style .= (string) ($header['content']['padding'] ?? '');
+					$style .= $headingLayout['padding'];
 				}
 
 				if (($frame['tile'] ?? false) === true) {
@@ -395,10 +397,10 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 									</p>
 								<?php endif; ?>
 							</div>
-							<?php if (($gh['figuresBelow'] ?? false) === true) :
+							<?php if ($headingLayout['below'] === true) :
 								// The figures' row at its height, so the heading is centred where the mounted one is.
 								?>
-								<div class="lp-fp__ghf" style="height:<?php p((string) $gh['figureRowPx']); ?>px" aria-hidden="true"></div>
+								<div class="lp-fp__ghf" style="height:<?php p((string) $headingLayout['figureRowPx']); ?>px" aria-hidden="true"></div>
 							<?php endif; ?>
 							<?php $actions(); ?>
 						<?php else : ?>

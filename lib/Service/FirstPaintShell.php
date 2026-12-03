@@ -40,22 +40,12 @@ namespace OCA\LaunchPad\Service;
 class FirstPaintShell {
 
 	/**
-	 * The height of the title's row of figures on the page (board look, one-line captions): nextcloud-vue's KPI
-	 * tile is as tall loading as loaded, so the shell reserves it and the greeting heading is centred where the
-	 * mounted one is (measured on kvk/LpStart, nextcloud-vue 2.312).
+	 * The title content keys the shell needs to draw a greeting heading (content.heading 'greeting') as the mounted
+	 * TitleWidget does; the template reads them through FirstPaintTitleHeading.
 	 */
-	public const GREETING_FIGURE_ROW_PX = 74.8;
-
-	/**
-	 * A note line under a figure's caption adds its font size times this (measured on kvk/LpTeamLead: 12 px
-	 * notes, a 91.8 px row).
-	 */
-	public const GREETING_FIGURE_NOTE_LINE = 17 / 12;
-
-	/**
-	 * The note's font size when the placement sets none.
-	 */
-	public const GREETING_FIGURE_NOTE_PX = 12.0;
+	public const GREETING_HEADING_KEYS = [
+		'heading', 'dateLineContext', 'dateLineWeek', 'showControls', 'figuresBelow', 'figures', 'figureNoteSize', 'inlineInset', 'blockOffset',
+	];
 
 	/**
 	 * The placeholder kinds a frame can have.
@@ -393,106 +383,10 @@ class FirstPaintShell {
 				'greeting' => ($content['greeting'] ?? true) !== false,
 				'showDate' => ($content['showDate'] ?? true) !== false,
 				'showWeek' => ($content['showWeek'] ?? true) !== false,
-			] + self::greetingHeading(content: $content),
+			] + array_intersect_key($content, array_flip(self::GREETING_HEADING_KEYS)),
 			'height'   => (int) ($placement['gridHeight'] ?? TitlePlacementService::HEIGHT),
 		] + $header;
 	}//end titleHeader()
-
-	/**
-	 * What the shell needs to draw a greeting heading (content.heading 'greeting') where the mounted TitleWidget
-	 * draws it: the date line's extra parts, the inline inset and block offset, whether the page's controls show,
-	 * and the row of figures under the text (figuresBelow) whose height centres the block: the count of figures
-	 * and whether any carries a note line. Nothing for a title by name.
-	 *
-	 * @param array<string, mixed> $content The title placement's content.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
-	 */
-	private static function greetingHeading(array $content): array {
-		if (($content['heading'] ?? '') !== 'greeting') {
-			return [];
-		}
-
-		$figures = array_values(array_filter((array) ($content['figures'] ?? []), 'is_array'));
-		$notes   = array_filter($figures, static fn (array $figure): bool => trim((string) ($figure['note'] ?? '')) !== '');
-
-		$below     = ($content['figuresBelow'] ?? false) === true && $figures !== [];
-		$figureRow = 0.0;
-		if ($below === true) {
-			$figureRow = self::GREETING_FIGURE_ROW_PX;
-			if ($notes !== []) {
-				$noteSize   = self::clampedNumber(value: $content['figureNoteSize'] ?? null, min: 8, max: 24) ?? self::GREETING_FIGURE_NOTE_PX;
-				$figureRow += round($noteSize * self::GREETING_FIGURE_NOTE_LINE, 1);
-			}
-		}
-
-		return [
-			'heading'         => 'greeting',
-			'dateLineContext' => trim((string) ($content['dateLineContext'] ?? '')),
-			'dateLineWeek'    => ($content['dateLineWeek'] ?? false) === true,
-			'showControls'    => ($content['showControls'] ?? true) !== false,
-			'figuresBelow'    => $below,
-			'figureRowPx'     => $figureRow,
-			'padding'         => self::greetingPadding(content: $content),
-		];
-	}//end greetingHeading()
-
-	/**
-	 * The title root's padding on the page, as custom properties for the shell's frame: the inline inset less the
-	 * 8 px the page's widget card already gives (`max(0, inset - 8)`, launchpad's page rule for the title), and the
-	 * block offset as TitleWidget writes it (twice the offset at the other end).
-	 *
-	 * @param array<string, mixed> $content The title placement's content.
-	 *
-	 * @return string The declarations, '' for none.
-	 *
-	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
-	 */
-	private static function greetingPadding(array $content): string {
-		$style = '';
-		$inset = self::clampedNumber(value: $content['inlineInset'] ?? null, min: 0, max: 64);
-		if ($inset !== null && $inset > 8) {
-			$style .= '--gi:'.($inset - 8).'px;';
-		}
-
-		$offset = self::clampedNumber(value: $content['blockOffset'] ?? null, min: -32, max: 32);
-		if ($offset !== null && $offset !== 0.0) {
-			$property = '--gs:';
-			if ($offset < 0) {
-				$property = '--ge:';
-			}
-
-			$style .= $property.(abs($offset) * 2).'px;';
-		}
-
-		return $style;
-	}//end greetingPadding()
-
-	/**
-	 * A number from the placement's content when it lies in range, else null (TitleWidget ignores it then too).
-	 *
-	 * @param mixed     $value The content value.
-	 * @param int|float $min   The smallest accepted value.
-	 * @param int|float $max   The largest accepted value.
-	 *
-	 * @return float|null
-	 *
-	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
-	 */
-	private static function clampedNumber(mixed $value, int|float $min, int|float $max): ?float {
-		if (is_int($value) === false && is_float($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
-			return null;
-		}
-
-		$number = (float) $value;
-		if ($number < $min || $number > $max) {
-			return null;
-		}
-
-		return $number;
-	}//end clampedNumber()
 
 	/**
 	 * The frame's title as the mounted card shows it: none when the title

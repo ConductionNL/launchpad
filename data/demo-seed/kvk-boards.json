@@ -862,7 +862,6 @@
 										"isFinalStatus": false,
 										"statusHiddenInLists": false,
 										"isDraft": false,
-										"deadline[gte]": "@today",
 										"deadline[lte]": "@today+7d"
 									},
 									"one": "{n} termijn loopt",
@@ -878,8 +877,8 @@
 										"isDraft": false,
 										"deadline[lt]": "@today"
 									},
-									"one": "{n} zaak is",
-									"other": "{n} zaken zijn"
+									"one": "{n} daarvan is",
+									"other": "{n} daarvan zijn"
 								}
 							]
 						},

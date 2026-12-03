@@ -774,3 +774,91 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **GIVEN** learniq's `vo` set did not run
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
+
+### Requirement: The kvk team lead's header counts the late among this week's deadlines
+
+The kvk demo seed's team lead header SHALL count, as "deadlines this week", every open case due up to today + 7
+including those already past, and SHALL name the late ones as part of them ("{n} daarvan zijn al over tijd").
+
+#### Scenario: Two of six deadlines are late
+- GIVEN the kvk seed and the kvk example set, with six open cases due up to today + 7, two of them before today
+- WHEN Ruud Hofstede opens his team page
+- THEN the header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd"
+
+### Requirement: The KvK team lead page shows the board's copy
+The kvk example set's teamleider page SHALL show the figure notes, header note and footnote of board kvk/LpTeamLead.
+
+#### Scenario: Figure notes
+- GIVEN the kvk example set is installed
+- WHEN ruud.hofstede opens the team lead start page
+- THEN the figures read "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd", "klok staat stil" and "3 inschrijvingen" under their numbers
+
+#### Scenario: Doorlooptijd notes
+- GIVEN the same page
+- THEN Doorlooptijd per zaaktype shows "werkdagen, afgesloten in november" beside its title and the board's footnote below
+
+### Requirement: The kvk registratie team strip draws the board's nine badges
+
+The kvk-boards seed SHALL configure "Team registratie Utrecht" to draw 38px initials badges for Sanne Verhoeven,
+Yusuf Demir, Iris Brouwer, Marco Hendriks, Petra Kwakman, Thomas Akkerman, Noor El Idrissi, Lotte de Graaf and Ruud
+Hofstede, in that order.
+
+#### Scenario: Nine badges in order at 38px
+- **GIVEN** the kvk-boards seed
+- **THEN** the team strip's `order` names those nine uids in that order and its `limit` is nine
+- **AND** its `--cn-people-avatars-size` is 38px
+
+### Requirement: The kvk registratie balie figure counts the viewer's own appointments
+The kvk-boards seed's `registratie` title widget MUST count only today's balie appointments assigned to the viewer,
+in the "afspraak balie" figure and in the summary count `appointments`; the team page keeps counting the office.
+
+#### Scenario: Sanne has one of the office's nine appointments
+- GIVEN the kvk example set books nine balie appointments today, one assigned to sanne.verhoeven
+- WHEN sanne.verhoeven opens her start page
+- THEN the second figure reads "1 afspraak balie"
+- AND the sentence starts "Je hebt vandaag 1 afspraak aan de balie,"
+- AND the team page still reads "9 afspraken balie vandaag"
+
+### Requirement: The kvk Dashboard's sentence counts the reader's desk appointments today
+
+The kvk demo seed's Dashboard header SHALL say how many cases are on the reader's name, how many desk appointments the
+reader has today, and how many of the reader's deadlines fall this week.
+
+#### Scenario: Sanne has one desk appointment
+- GIVEN the kvk seed and example sets, with one confirmed desk appointment for Sanne Verhoeven today at 11:00
+- WHEN Sanne opens the Dashboard
+- THEN its sentence reads "Vandaag staan er 7 zaken op jouw naam, 1 afspraak aan de balie en 2 termijnen lopen deze week af."
+
+### Requirement: The kvk Dashboard writes mail and file rows as the board
+The kvk-boards seed SHALL give the KCC Dashboard's Mail placement `itemTitle` `["{title}: {subtitle}", "{title}"]` and
+`itemMeta` `"{since|relative:time-today}"`, and its Recente bestanden placement `itemMeta` `"{since|ago}"`.
+
+#### Scenario: Mail on one line
+- **GIVEN** the kvk-boards seed
+- **THEN** the Mail placement's title template reads "{title}: {subtitle}" and its meta template the sent time
+
+### Requirement: The kvk registratie Werkinstructies descriptions use a normal line height
+The kvk-boards seed SHALL set the registratie "Werkinstructies" placement's
+`--cn-links-widget-text-card-description-line-height` to `normal`.
+
+#### Scenario: Compact descriptions
+- **GIVEN** the kvk-boards seed
+- **THEN** the Werkinstructies placement's description line-height variable reads `normal`
+
+### Requirement: The kvk registratie "Snel naar" heading uses the kvk petrol token
+The kvk-boards seed SHALL set the "Snel naar" section heading's `--cn-widget-section-heading-color` to
+`var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))`.
+
+#### Scenario: Petrol heading
+- **GIVEN** the kvk-boards seed
+- **THEN** the "Snel naar" heading's colour variable reads the kvk accent-1 token first
+
+### Requirement: The kvk team lead figure shows the processing time to one decimal
+
+The kvk board seed's figure "werkdagen doorlooptijd" SHALL read `summary.avgDaysDecimal` of Dossiq's processing-time
+metrics.
+
+#### Scenario: the team lead page
+- GIVEN the kvk demo with its example set installed
+- WHEN Ruud opens the team lead page
+- THEN the figure "werkdagen doorlooptijd" reads 3,4

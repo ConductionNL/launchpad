@@ -1,0 +1,3 @@
+- [x] kvk-boards seed: three quick tile icons as on the board
+- [x] DemoSeedServiceTest assertion
+- [ ] Measure kvk/LpStart (coordinator)

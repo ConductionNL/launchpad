@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Alustamiseks looge oma esimene töölaud",
     "Custom title" : "Kohandatud pealkiri",
     "Customize widget" : "Kohanda vidinat",
+    "Customize widgets" : "Kohanda vidinaid",
     "Cannot delete the only dashboard in the group" : "Grupi ainsat töölauda ei saa kustutada",
     "Cannot exceed maximum tree depth of 5 levels" : "Ei saa ületada puu maksimaalset sügavust 5 taset",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Töölaual on alamelemendid. Alampuu kustutamiseks kasutage ?cascade=true.",

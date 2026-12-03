@@ -964,7 +964,8 @@
 							"--cn-chart-bar-line-columns": "170px minmax(0, 1fr) 56px",
 							"--cn-chart-bar-track-height": "12px",
 							"--cn-chart-bar-track-radius": "0",
-							"--cn-chart-bar-value-weight": "500"
+							"--cn-chart-bar-value-weight": "500",
+							"--cn-chart-bar-flag-color": "var(--kvk-basis-color-negative-bg-default, var(--color-error))"
 						}
 					}
 				},

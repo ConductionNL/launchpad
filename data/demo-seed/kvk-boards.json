@@ -993,19 +993,29 @@
 									"path": "avgWorkingHours",
 									"scale": 0.125
 								}
-							]
+							],
+							"sort": "asc",
+							"labels": {
+								"Functionaris inschrijven, wijzigen of uitschrijven": "Functionaris",
+								"Inschrijving buitenlandse rechtspersoon": "Buitenlandse rechtspersoon",
+								"Inschrijving bv of nv": "Inschrijving bv via notaris",
+								"Uitschrijving eenmanszaak of samenwerkingsverband": "Uitschrijving",
+								"Wijziging ondernemingsgegevens": "Wijziging gegevens"
+							}
 						},
 						"valueFormat": {
 							"name": "number",
 							"decimals": 1
 						},
 						"barNorm": {
-							"value": 5
+							"value": 5,
+							"mark": false
 						},
 						"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. De klok staat stil als de ondernemer aan zet is. Norm: 5 werkdagen.",
 						"showActions": false,
 						"sizeToContent": true,
-						"headerNote": "werkdagen, afgesloten in de afgelopen maand"
+						"headerNote": "werkdagen, afgesloten in de afgelopen maand",
+						"barMax": 7
 					},
 					"styleConfig": {
 						"cssVars": {

@@ -516,6 +516,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -539,6 +540,14 @@ class DemoSeedServiceTest extends TestCase {
 
 		// The page below the band sits on the KVK grey ground, as the KCC dashboard (kvk-registratie-grey-page).
 		$this->assertSame(expected: '#efefef', actual: $page['themeBackgroundColor']);
+
+		// The top blocks keep their own height, top aligned, and "Snel naar" starts below the tallest (kvk-registratie-top-blocks-own-height).
+		$byTitle = array_column(array: $page['widgets'], column_key: 'content', index_key: 'customTitle');
+		foreach (['Vandaag eerst', 'Mijn werkvoorraad', 'Agenda'] as $title) {
+			$this->assertTrue(condition: $byTitle[$title]['sizeToContent']);
+		}
+		$quick = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['content']['title'] ?? '') === 'Snel naar'));
+		$this->assertTrue(condition: $quick[0]['content']['clear']);
 
 		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
 		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);

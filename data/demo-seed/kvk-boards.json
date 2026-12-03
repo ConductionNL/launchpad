@@ -359,7 +359,8 @@
 									"path": "/cases"
 								}
 							}
-						]
+						],
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -423,7 +424,8 @@
 						},
 						"hideHeader": true,
 						"pager": false,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -456,7 +458,8 @@
 							"label": "Open agenda",
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
-						}
+						},
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -486,7 +489,8 @@
 						"link": {
 							"label": "Snelkoppelingen aanpassen",
 							"href": "/index.php/apps/launchpad/"
-						}
+						},
+						"clear": true
 					},
 					"styleConfig": {
 						"cssVars": {

@@ -152,7 +152,7 @@
 						"showControls": false,
 						"dateLineContext": "kantoor Utrecht",
 						"inlineInset": 16,
-						"blockOffset": -26,
+						"blockOffset": -15,
 						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
@@ -225,7 +225,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
+								"valueColor": "var(--kvk-basis-color-warning-color-default, var(--color-warning-text))"
 							},
 							{
 								"caption": "vragen van het KCC",
@@ -304,7 +304,10 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-header-figure-min-width": "162px"
+							"--cn-header-figure-min-width": "162px",
+							"--cn-title-summary-line-height": "1.2",
+							"--cn-header-figure-value-font-family": "var(--kvk-basis-heading-font-family, inherit)",
+							"--cn-header-figure-value-line-height": "1.2"
 						}
 					}
 				},
@@ -698,7 +701,7 @@
 							"--cn-widget-title-size": "16px",
 							"--cn-widget-header-pad-top": "27.5px",
 							"--cn-widget-body-rule-width": "0",
-							"--cn-widget-single-row-padding": "18px 22px",
+							"--cn-widget-single-row-padding": "14px 22px",
 							"--cn-widget-single-row-gap": "16px",
 							"--cn-widget-single-row-body-offset": "2px",
 							"--cn-people-avatars-bg": "var(--kvk-basis-color-accent-1-bg-subtle, var(--color-primary-element-light))",

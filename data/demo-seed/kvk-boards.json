@@ -482,7 +482,7 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-section-heading-color": "var(--color-primary-element)"
+							"--cn-widget-section-heading-color": "var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))"
 						}
 					}
 				},

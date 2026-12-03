@@ -557,6 +557,13 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: 'normal', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-line-height']);
 		$this->assertSame(expected: 'var(--color-main-text)', actual: $instructions['styleConfig']['cssVars']['--cn-links-widget-text-card-label-color']);
 
+		// "Snel naar" in the board's petrol, from the kvk accent token (kvk-registratie-quick-links-heading-color).
+		$quickHeading = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['content']['title'] ?? '') === 'Snel naar'))[0];
+		$this->assertSame(
+			expected: 'var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))',
+			actual: $quickHeading['styleConfig']['cssVars']['--cn-widget-section-heading-color']
+		);
+
 		// The team strip: the board's presence wording and the team lead before the weekstart link (kvk-team-strip-texts).
 		$team = array_values(array: array_filter(array: $page['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Team registratie Utrecht'))[0];
 		$this->assertSame(expected: "{total} collega's, {present} aanwezig", actual: $team['content']['presenceSummaryText']);

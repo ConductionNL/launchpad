@@ -1,0 +1,4 @@
+- [x] AttentionWidget list title / reason line height and reason white space from `--cn-attention-*` (defaults unchanged)
+- [x] no unit test: CSS only (jsdom computes no styles); full vitest, lint and build run
+- [x] kvk seed `registratie` "Vandaag eerst": normal / normal / normal
+- [ ] checked live by compdiff kvk-LpStart (coordinator)

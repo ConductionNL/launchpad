@@ -280,6 +280,7 @@ OC.L10N.register(
     "Create your first dashboard to get started" : "Cruthaigh do chéad deais chun tús a chur leis",
     "Custom title" : "Teideal saincheaptha",
     "Customize widget" : "Saincheap giuirléid",
+    "Customize widgets" : "Saincheap giuirléidí",
     "Cannot delete the only dashboard in the group" : "Ní féidir an t-aon deais amháin sa ghrúpa a scriosadh",
     "Cannot exceed maximum tree depth of 5 levels" : "Ní féidir uasdoimhneacht crainn de 5 leibhéal a shárú",
     "Dashboard has children. Use ?cascade=true to delete the subtree." : "Tá leanaí ag an deais. Úsáid ?cascade=true chun an fhochrann a scriosadh.",

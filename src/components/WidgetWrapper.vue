@@ -880,6 +880,19 @@ export default {
 	padding: 0;
 }
 
+/* A placement can colour a bar-list row past its norm (default warning tone)
+   through --cn-chart-bar-over-norm-fill and --cn-chart-bar-over-norm-value-color
+   (styleConfig.cssVars passes only --cn-* names). Left unset, both fall back
+   to the library's own colours, so nothing changes.
+   @spec openspec/changes/chart-over-norm-colours/specs/widget-style-config/spec.md */
+.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-fill) {
+	background: var(--cn-chart-bar-over-norm-fill, var(--color-element-warning, var(--color-warning)));
+}
+
+.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-value) {
+	color: var(--cn-chart-bar-over-norm-value-color, var(--color-warning-text, var(--color-warning)));
+}
+
 /* The drag grip sits at the top left of a widget in edit mode; the card's
    title moves right to make room for it (LpEdit). On a tile both the
    grip and the menu are small white squares. */

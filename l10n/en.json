@@ -262,6 +262,7 @@
         "Create your first dashboard to get started": "Create your first dashboard to get started",
         "Custom title": "Custom title",
         "Customize widget": "Customize widget",
+        "Customize widgets": "Customize widgets",
         "Cannot delete the only dashboard in the group": "Cannot delete the only dashboard in the group",
         "Cannot exceed maximum tree depth of 5 levels": "Cannot exceed maximum tree depth of 5 levels",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Dashboard has children. Use ?cascade=true to delete the subtree.",

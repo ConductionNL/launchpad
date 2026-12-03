@@ -249,6 +249,7 @@
         "Create your first dashboard to get started": "Začnite vytvorením svojej prvej nástenky",
         "Custom title": "Vlastný názov",
         "Customize widget": "Prispôsobiť widget",
+        "Customize widgets": "Prispôsobiť widgety",
         "Cannot delete the only dashboard in the group": "Nemožno odstrániť jedinú nástenku v skupine",
         "Cannot exceed maximum tree depth of 5 levels": "Nemožno prekročiť maximálnu hĺbku stromu 5 úrovní",
         "Dashboard has children. Use ?cascade=true to delete the subtree.": "Nástenka má potomkov. Na odstránenie podstromu použite ?cascade=true.",

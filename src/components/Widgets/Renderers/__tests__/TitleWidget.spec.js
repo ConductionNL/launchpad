@@ -218,6 +218,22 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { figureLinesOneLine: true } }).classes()).not.toContain('lp-title-widget--figure-lines-one-line')
 	})
 
+	it('sizes the figure notes only when the content asks for it', () => {
+		const opts = (content) => ({
+			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },
+			global: { stubs: { CnHeaderWidget: true }, provide: { dashboardTitleContext: computed(() => ({ dashboard: { name: 'Vandaag' } })) } },
+		})
+		const sized = mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], figureNoteSize: 12 }))
+		expect(sized.classes()).toContain('lp-title-widget--figure-note-size')
+		expect(sized.attributes('style')).toContain('--lp-title-figure-note-size: 12px')
+		for (const content of [{}, { figureNoteSize: 4 }, { figureNoteSize: 'x' }, { figureNoteSize: true }, { figureNoteSize: '' }]) {
+			const plain = mount(TitleWidget, opts({ heading: 'greeting', figures: [figure], ...content }))
+			expect(plain.classes()).not.toContain('lp-title-widget--figure-note-size')
+			expect(plain.attributes('style') ?? '').not.toContain('--lp-title-figure-note-size')
+		}
+		expect(mountTitle({ content: { figureNoteSize: 12 } }).classes()).not.toContain('lp-title-widget--figure-note-size')
+	})
+
 	it('hides the page controls only when the content says so', () => {
 		const shown = mountTitle()
 		expect(shown.classes()).not.toContain('lp-title-widget--no-controls')

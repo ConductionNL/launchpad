@@ -1,2 +1,3 @@
 - [x] kvk-boards teamleider Team vandaag profileLinks false, limit 7
-- [ ] lock bump; re-measure kvk/LpTeamLead
+- [x] lock bump: launchpad#3254 locks 2.312.0-dev.6, whose CnPeopleWidget carries `profileLinks`
+- [ ] re-measure kvk/LpTeamLead (compdiff)

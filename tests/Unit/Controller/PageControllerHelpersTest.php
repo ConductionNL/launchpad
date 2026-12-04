@@ -351,12 +351,16 @@ class PageControllerHelpersTest extends TestCase {
 	}
 
 	/**
+	 * A `dashboards/<uuid>` address the caller can see is carried as the linked dashboard, without the tree resolver.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
 	 */
-	public function testDashboardAddressByUuidIsCarriedWithoutTheTreeResolver(): void {
-		$target = $this->dashboard(8, 'uuid-8');
+	public function testDashboardAddressIsCarriedWithoutTheTreeResolver(): void {
+		$target = $this->dashboard(id: 8, uuid: 'uuid-8');
 		$visible = [
-			['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group'],
+			['dashboard' => $this->dashboard(id: 5, uuid: 'uuid-5'), 'source' => 'group'],
 			['dashboard' => $target, 'source' => 'user'],
 		];
 		$active = ['dashboard' => $target, 'source' => 'user'];
@@ -368,41 +372,23 @@ class PageControllerHelpersTest extends TestCase {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
 		$linked = $this->call('resolveActive', 'alice', 'dashboards/uuid-8', 'sales', $visible);
 		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
-	}
+	}//end testDashboardAddressIsCarriedWithoutTheTreeResolver()
 
 	/**
-	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
-	 */
-	public function testDashboardAddressByIdReadsTheVisibleSetWhenNotGiven(): void {
-		$target = $this->dashboard(8, 'uuid-8');
-		$this->dashboards->expects($this->once())->method('getVisibleToUser')->with('alice')
-			->willReturn([['dashboard' => $target, 'source' => 'user']]);
-		$this->tree->expects($this->never())->method('resolvePath');
-
-		$this->assertSame(8, $this->call('addressedDashboardId', 'alice', 'dashboards/8', null));
-	}
-
-	/**
+	 * An address naming no visible dashboard goes on to the slug-chain resolver.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
 	 */
 	public function testUnknownDashboardAddressFallsThroughToTheSlugChain(): void {
-		$visible = [['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group']];
+		$visible = [['dashboard' => $this->dashboard(id: 5, uuid: 'uuid-5'), 'source' => 'group']];
 		$this->tree->expects($this->once())->method('resolvePath')->with('dashboards/uuid-9')->willReturn(null);
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
-		$this->assertNull($this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
-	}
-
-	/**
-	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
-	 */
-	public function testOnlyTheDashboardAddressShapeIsMatched(): void {
-		$visible = [['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group']];
-
-		$this->assertNull($this->call('addressedDashboardId', 'alice', 'team/ops', $visible));
-		$this->assertNull($this->call('addressedDashboardId', 'alice', 'dashboards/uuid-5/x', $visible));
-		$this->assertSame(5, $this->call('addressedDashboardId', 'alice', 'dashboards/uuid-5', $visible));
-	}
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
+		$this->assertNull(actual: $this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
+	}//end testUnknownDashboardAddressFallsThroughToTheSlugChain()
 
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
 		$fallback = ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group'];

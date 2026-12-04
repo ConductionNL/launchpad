@@ -584,7 +584,11 @@ class PageController extends Controller {
 	private function resolveDeepLink(string $userId, string $deepLink, ?array $visible=null): ?array {
 		$active = null;
 		try {
-			$dashboardId = $this->addressedDashboardId(userId: $userId, deepLink: $deepLink, visible: $visible);
+			$dashboardId = VisibleDashboards::addressed(
+				deepLink: $deepLink,
+				visible: $visible,
+				read: fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId)
+			);
 			if ($dashboardId === null) {
 				$dashboardId = $this->settings->treeService->resolvePath(path: $deepLink)?->getId();
 			}
@@ -614,36 +618,6 @@ class PageController extends Controller {
 
 		return $active;
 	}//end resolveDeepLink()
-
-	/**
-	 * The id of the visible dashboard a `dashboards/<id or uuid>` address
-	 * names, so the first load opens it instead of the default dashboard
-	 * followed by a switch; null for any other path or an unknown id.
-	 *
-	 * @param string     $userId   The caller's uid.
-	 * @param string     $deepLink The path from the URL.
-	 * @param array|null $visible  The user's visible dashboards when already read, or null.
-	 *
-	 * @return int|null The dashboard id, or null.
-	 *
-	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
-	 */
-	private function addressedDashboardId(string $userId, string $deepLink, ?array $visible): ?int {
-		if (preg_match(pattern: '#^dashboards/([^/]+)$#', subject: $deepLink, matches: $match) !== 1) {
-			return null;
-		}
-
-		$ref = $match[1];
-		$visible ??= $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-		foreach ($visible as $entry) {
-			$dashboard = $entry['dashboard'];
-			if ((string)$dashboard->getUuid() === $ref || (string)$dashboard->getId() === $ref) {
-				return (int)$dashboard->getId();
-			}
-		}
-
-		return null;
-	}//end addressedDashboardId()
 
 	/**
 	 * Derive the initial-state keys that describe the active dashboard.

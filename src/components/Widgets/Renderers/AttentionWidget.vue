@@ -265,7 +265,7 @@ export default {
 		 * the link, so the app chip and the action button are not drawn.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/attention-list-layout/specs/attention-feed/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-attention-list-layout/specs/attention-feed/spec.md
 		 */
 		isList() {
 			return this.content?.layout === 'list'
@@ -384,7 +384,7 @@ export default {
 		 *
 		 * @param {object} item The feed item; a per-record item carries `record`.
 		 * @return {string} The label, or ''.
-		 * @spec openspec/changes/attention-list-layout/specs/attention-feed/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-attention-list-layout/specs/attention-feed/spec.md
 		 */
 		whenLabel(item) {
 			const field = item.whenField || this.content?.whenField

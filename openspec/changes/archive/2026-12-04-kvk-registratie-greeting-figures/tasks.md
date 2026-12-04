@@ -1,0 +1,4 @@
+- [x] TitleWidget `content.blockOffset` through `--lp-title-block-start-padding` / `--lp-title-block-end-padding`
+- [x] vitest: offset up, down, default and out of range
+- [x] kvk seed `registratie`: figureLinesOneLine, figure min width 162px, blockOffset -12
+- [x] checked live by compdiff kvk-LpStart (titleY 135, figure tiles 162x77) (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

@@ -1,0 +1,3 @@
+- [x] `kvk-boards.json`: Snel naar heading and the board's eight shortcuts in one row, the first row 4/4/4, Nieuws van KVK from three seeded announcements, the four werkinstructies, team strip title
+- [x] `kvk-boards.en.json`: English for every new text
+- [x] checked live by the kvk-demo compdiff job (lane PX) (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

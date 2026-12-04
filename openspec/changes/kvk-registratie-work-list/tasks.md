@@ -1,3 +1,0 @@
-- [x] kvk-boards.json registratie: Mijn werkvoorraad as plain rows, one column with the meta line, 4 rows, no pager, no create
-- [x] DemoSeedServiceTest asserts the plain list
-- [ ] compdiff kvk-LpStart structure of Mijn werkvoorraad after the next measurement

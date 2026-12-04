@@ -248,3 +248,71 @@ record and URL-encoded, when every token has a value; otherwise to `<action path
 - GIVEN `recordPath: "/clients/{customerId}"` on a Pipelinq source
 - WHEN the appointment's customerId is `c1`
 - THEN the row links to `/apps/pipelinq/clients/c1`
+
+### Requirement: The attention widget can draw ruled rows with a when column
+The attention widget MUST, with `content.layout` set to `list`, draw each item as one link row holding a when
+column, the title over the reason, and a chevron, and MUST NOT draw the app chip, the action button or the row filter.
+With `content.whenField` set and a per-record item, the when column MUST show that record field's date: the time when
+it falls today and has one, "today" when it falls today without one, otherwise day and month. Otherwise the column
+MUST stay empty. Without `layout: "list"` the widget MUST draw as before.
+
+#### Scenario: a case due today at eleven
+- GIVEN an attention widget with `layout: "list"`, `itemCards: true`, `whenField: "deadline"`
+- AND a listed case whose deadline is today 11:00
+- WHEN the widget renders
+- THEN its row starts with "11:00" and the whole row links to the case
+
+#### Scenario: a widget without the option
+- GIVEN an attention widget without `layout`
+- WHEN it renders
+- THEN each item shows its app chip and action button as before
+
+### Requirement: REQ-ATT-ROW-ALIGN-001 An attention list can centre its rows
+An attention widget with `content.layout: "list"` and `content.rowAlign: "center"` SHALL centre each row's "when" column
+and chevron vertically on the row. Without it the rows SHALL stay top-aligned.
+
+#### Scenario: centred rows
+- GIVEN an attention placement with `layout: "list"` and `rowAlign: "center"`
+- WHEN a row has a two-line title and reason
+- THEN its time sits in the middle of the row, left of the title
+
+#### Scenario: option left out
+- GIVEN an attention placement without `rowAlign`
+- THEN the widget has no `attention-widget--rows-centred` class and renders as before
+
+### Requirement: REQ-ATT-RECORD-REASON-001 A source can write each record's line
+An attention source with `recordReason` SHALL, when the widget draws one item per record, use that template filled from
+the record as the item's reason: `{path}` reads a field, `{path|longdate}` writes a date with the month in words. A
+record that fills none of its tokens SHALL keep the source's title as its reason.
+
+#### Scenario: line from the record
+- GIVEN a source with `recordReason: "{identifier} · termijn {deadline|longdate}"`
+- WHEN it lists the case `HR-2026-0380` with deadline 3 December
+- THEN that row's reason reads "HR-2026-0380 · termijn 3 december"
+
+#### Scenario: nothing to fill
+- GIVEN the same source and a record without identifier and deadline
+- THEN that row's reason is the source's title
+
+### Requirement: The attention widget can carry its own sources
+The attention widget MUST, with `content.sources` set, count each listed source after the apps' declared sources, as
+the signed-in user, by the rules of an `appinfo/attention.json` item, with `appId` naming the app that owns the
+records and the link. It MUST name a source that breaks a rule as failed and keep the others. It MUST prefix the
+source's `action.path` with `/apps/<appId>`. Without `content.sources` the widget MUST read the apps' declarations only.
+
+#### Scenario: a case due in three days
+- GIVEN an attention widget whose `content.sources` lists Dossiq cases with assignee `@me` and a deadline from tomorrow
+  up to a week
+- AND the reader has one case due in three days and none past their deadline
+- WHEN the widget renders with `itemCards: true`
+- THEN it shows that case as a row linking to `/apps/dossiq/cases/<id>`
+
+#### Scenario: an invalid widget source
+- GIVEN a widget source with severity "loud"
+- WHEN the widget loads
+- THEN that source's app is named as failed and the other sources still show
+
+#### Scenario: a widget without the option
+- GIVEN an attention widget without `content.sources`
+- WHEN it loads
+- THEN it counts the apps' declared sources only, as before

@@ -18,7 +18,7 @@
  *   @e2e title-date-line-parts::the-date-is-off
  *   @e2e title-date-line-parts::the-context-in-the-readers-language
  *
- * @e2e openspec/changes/title-date-line-parts/specs/dashboard-title-widget/spec.md
+ * @e2e openspec/changes/archive/2026-12-04-title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

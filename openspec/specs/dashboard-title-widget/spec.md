@@ -258,3 +258,241 @@ permission rules SHALL be the same for both. An unknown value SHALL read as `mor
 - GIVEN a title widget with `menuButton: "customize"`
 - WHEN its content is normalised for an edit
 - THEN `menuButton` is kept
+
+### Requirement: The title's centred block can be offset vertically
+
+A title placement with `content.blockOffset` a non-zero number from -32 to 32 SHALL move its centred text and figures
+that many pixels down (positive) or up (negative) inside the placement. Without it, or with a value outside that range,
+the block SHALL stay centred.
+
+#### Scenario: Offset up
+
+- **GIVEN** a title placement with `blockOffset` -12
+- **WHEN** the page renders
+- **THEN** the greeting is 12px higher than it would be centred, and the placement's size is unchanged
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a title placement without `blockOffset`
+- **WHEN** the page renders
+- **THEN** the greeting and figures are centred in the placement as before
+
+### Requirement: Figure lines can stay on one line
+
+A title placement with figures and `content.figureLinesOneLine` `true` SHALL keep each figure's caption and note on one
+line, so each tile is as wide as its longest line (at least its minimum width). Without it the lines SHALL wrap at the
+tile's minimum width, as before.
+
+#### Scenario: One line
+
+- **GIVEN** a title placement with the figure caption "werkdagen doorlooptijd" and `figureLinesOneLine` `true`
+- **WHEN** the page renders
+- **THEN** the caption stands on one line and the tile is wider than its 128px minimum
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a title placement with figures and without `figureLinesOneLine`
+- **WHEN** the page renders
+- **THEN** a caption longer than the tile wraps
+
+### Requirement: The title's inline inset is configurable
+
+A title placement with `content.inlineInset` a number from 0 to 64 SHALL inset its text and figures by that many
+pixels at the start and end. Without it, or with a value outside that range, the inset SHALL stay 8px.
+
+#### Scenario: Inset set
+
+- **GIVEN** a title placement with `inlineInset` 16
+- **WHEN** the page renders
+- **THEN** the greeting starts 16px from the placement's left edge
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a title placement without `inlineInset`
+- **WHEN** the page renders
+- **THEN** the greeting starts 8px from the placement's left edge
+
+### Requirement: The title block offset applies outside edit mode
+
+The title widget's `content.blockOffset` SHALL move the centred text and figures on a page in view mode as it does in
+edit mode; the view-mode padding of the title SHALL keep `--lp-title-block-start-padding` and
+`--lp-title-block-end-padding`.
+
+#### Scenario: A placement with a negative offset
+- **GIVEN** a title placement with `content.blockOffset: -15`
+- **WHEN** the dashboard renders outside edit mode
+- **THEN** the title block's bottom padding is 30px and the block sits 15px higher in its cell
+
+#### Scenario: A placement without an offset
+- **GIVEN** a title placement without `blockOffset`
+- **WHEN** the dashboard renders outside edit mode
+- **THEN** the block has no vertical padding, as before
+
+### Requirement: A title can end its ground before its grid cell ends
+
+The title widget SHALL write `content.cellEndTrim` (px, greater than 0 and at most 64) on its grid item as the CSS
+variable `--lp-cell-end-trim`, and SHALL write nothing when the option is left out or out of range.
+
+#### Scenario: A placement with a trim
+- **GIVEN** a title placement with `content.cellEndTrim: 19.4`
+- **WHEN** the dashboard renders
+- **THEN** the title's grid item carries `--lp-cell-end-trim: 19.4px`
+
+#### Scenario: A placement without a trim
+- **GIVEN** a title placement without `cellEndTrim`
+- **WHEN** the dashboard renders
+- **THEN** the grid item carries no `--lp-cell-end-trim` and the page looks as before
+
+### Requirement: REQ-TTL-015 A title can hide the page's controls
+
+A title placement with `content.showControls` `false` SHALL NOT show the page's controls (More, the status line, the
+period control) while the page is read, and SHALL NOT move them to another row or let them float. A placement without
+it, or with `true`, SHALL show them at the title's top right as before. Edit mode SHALL keep its controls in the edit
+bar.
+
+#### Scenario: Band without More
+
+- **GIVEN** a role start page whose title placement sets `showControls` `false`
+- **WHEN** the reader opens the page
+- **THEN** no "Meer" button shows in the greeting band, nor above or beside it
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a title placement without `showControls`
+- **WHEN** the page renders
+- **THEN** More shows at the title's top right, as before
+
+### Requirement: REQ-TTL-013 The date line above a greeting heading can name who the page is for and the week
+
+The `title` widget with the greeting as its heading SHALL write, when the date is on, the text of
+`dateLineContext` and, with `dateLineWeek` true, the ISO week after the date, joined by " · ".
+Without them the date line SHALL be the date alone.
+
+#### Scenario: A team lead's date line
+- **GIVEN** a title with `heading` "greeting", `dateLineContext` "team registratie Utrecht" and `dateLineWeek` true
+- **WHEN** a Dutch reader opens the page on Monday 30 November 2026
+- **THEN** the line above the greeting reads "maandag 30 november 2026 · team registratie Utrecht · week 49"
+
+#### Scenario: Nothing asked
+- **GIVEN** a title with `heading` "greeting" and neither key
+- **WHEN** the page renders
+- **THEN** the line above the greeting is the date alone
+
+#### Scenario: The date is off
+- **GIVEN** a title with `showDate` false and both keys set
+- **WHEN** the page renders
+- **THEN** no date line is drawn
+
+### Requirement: REQ-TTL-014 A figure's second line shows in the reader's language
+
+The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` in the reader's language.
+
+#### Scenario: Both sides list the same texts
+- **GIVEN** `lib/widget-text-paths.json` lists the `title` paths
+- **WHEN** the frontend registry is loaded
+- **THEN** the `title` entry declares the same translatable paths
+
+### Requirement: A title can size its figures' note lines
+
+The title widget SHALL accept `content.figureNoteSize`, a number of pixels from 8 to 24. When it is set and the title
+draws figures, the note line under each figure's caption SHALL use that font size and the caption SHALL keep the
+library's size. When it is left out, out of range or not a number, the title SHALL render exactly as before.
+
+#### Scenario: A team lead band with smaller notes
+- **GIVEN** a title placement with figures and `"figureNoteSize": 12`
+- **WHEN** the start page renders
+- **THEN** each figure's note line is 12px and its caption keeps its size
+
+#### Scenario: A placement without the option
+- **GIVEN** a title placement with figures and no `figureNoteSize`
+- **WHEN** the start page renders
+- **THEN** no note-size class or variable is set and the notes keep the library's size
+
+### Requirement: REQ-TTL-014 The figures can always stand under the text
+
+A title placement with figures and `content.figuresBelow` `true` SHALL lay out its figures on a row of their own under
+the text, starting at the text's left edge, whether or not both would fit side by side, and SHALL keep the page's
+controls at the top right. A placement without it SHALL lay out as before.
+
+#### Scenario: Figures under a short sentence
+
+- **GIVEN** a title placement with five figures, `figuresBelow` `true` and a sentence that fits beside them
+- **WHEN** the page renders at 1440 wide
+- **THEN** the figures form a row under the sentence, starting at the text's left edge
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a title placement with figures and no `figuresBelow`
+- **WHEN** the page renders
+- **THEN** the figures stand beside the text, or wrap under it only with `figuresWrap`, as before
+
+### Requirement: REQ-TTL-011 The figures can wrap under the text
+
+A title placement with figures and `content.figuresWrap` `true` SHALL lay out its text and figures on a wrapping row, so
+the figures sit under the text, at its left, when both do not fit side by side. A placement without it SHALL keep the
+figures beside the text.
+
+#### Scenario: Figures under a long sentence
+
+- **GIVEN** a title placement with four figures, `figuresWrap` `true` and a sentence wider than the room beside them
+- **WHEN** the page renders
+- **THEN** the figures form a row under the sentence, starting at the text's left edge
+
+#### Scenario: Default stays beside
+
+- **GIVEN** a title placement with figures and no `figuresWrap`
+- **WHEN** the page renders
+- **THEN** the figures stand beside the text, as before
+
+### Requirement: REQ-TTL-011 The title widget can show figures beside the title
+
+A title widget whose `content.figures` holds figures SHALL draw them at its right, read as the header widget reads its
+figures; a one-row title and a title without figures SHALL draw none. Editing the title SHALL keep its figures.
+
+#### Scenario: A role start page with figures
+- **GIVEN** a title widget with `heading` "greeting" and four figures, three rows high
+- **WHEN** the dashboard renders
+- **THEN** the greeting is the page's h1 and the four figures stand to its right
+
+#### Scenario: Editing the subline
+- **GIVEN** that title widget
+- **WHEN** its subline is changed in the edit form
+- **THEN** its figures are still stored
+
+### Requirement: REQ-TTL-009 The title widget can greet as its heading
+
+A title widget whose content has `heading: 'greeting'` SHALL show the greeting for the time of day with the reader's
+first name as its heading, the date written out on a line above it when `showDate` is on, and no greeting line under it.
+A title widget without that key SHALL keep the dashboard's name as its heading.
+
+#### Scenario: A role start page greets its reader
+
+- **GIVEN** a dashboard whose title widget has `heading: 'greeting'` and `showDate: true`
+- **WHEN** Sanne opens it in the morning
+- **THEN** the heading reads "Goedemorgen, Sanne" and the line above it reads today's date
+
+#### Scenario: Any other dashboard
+
+- **GIVEN** a title widget without `heading`
+- **WHEN** the dashboard opens
+- **THEN** the heading is the dashboard's name, as before
+
+### Requirement: REQ-TTL-010 The title widget can say a sentence with live counts
+
+A title widget whose content has `summary.text` and `summary.counts` SHALL show, under its heading, the text with each
+`{name}` placeholder replaced by the live count of that named OpenRegister source the reader may read, written in the
+count's `one` form for 1 and its `other` form otherwise, `{n}` being the number. The sentence SHALL show only once every
+count is read, and SHALL be left out when any count does not answer. A title widget without a summary SHALL ask for no
+count.
+
+#### Scenario: The KCC page says what is waiting
+
+- **GIVEN** a title widget whose summary counts the reader's open cases and KCC questions
+- **WHEN** Esmee, with 7 open cases and 1 open question, opens the dashboard
+- **THEN** the line under the greeting reads "Vandaag staan er 7 zaken op jouw naam, 1 vraag van het KCC ..."
+
+#### Scenario: A count does not answer
+
+- **GIVEN** a summary whose questions source is not installed
+- **WHEN** the dashboard opens
+- **THEN** no sentence is shown and no number is guessed

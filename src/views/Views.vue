@@ -1581,8 +1581,8 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/specs/divider-widget/spec.md#requirement-req-div-006-default-widget-sizing
-		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
-		 * @spec openspec/changes/dashboard-row-clears/specs/grid-layout/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
+		 * @spec openspec/changes/archive/2026-12-04-dashboard-row-clears/specs/grid-layout/spec.md
 		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)

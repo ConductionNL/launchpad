@@ -5,7 +5,7 @@
  * content.cellEndTrim is written on the title's grid item as
  * --lp-cell-end-trim, where a theme drawing a ground under the title reads it.
  *
- * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/archive/2026-12-04-title-cell-end-trim/specs/dashboard-title-widget/spec.md
  */
 
 import { mount } from '@vue/test-utils'

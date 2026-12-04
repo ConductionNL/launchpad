@@ -1001,3 +1001,444 @@ The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWh
 - **GIVEN** a user who has seen tour 4
 - **WHEN** a seed for tour 3 is loaded
 - **THEN** the user keeps tour 4
+
+### Requirement: REQ-DEMO-016 A seed on existing accounts may choose their start dashboard
+
+A seed with `"accounts": "existing"` SHALL write a dashboard's `defaultFor` users' chosen start dashboard, as any seed
+does, without creating or changing those accounts. Each `defaultFor` user SHALL be listed under the seed's `users`.
+
+#### Scenario: A registratiemedewerker opens launchpad
+
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `sanne.verhoeven` opens `/apps/launchpad/`
+- **THEN** she sees the group dashboard of `kvk-registratie` (board kvk/LpStart), not the default template or Vandaag
+
+#### Scenario: A KCC colleague opens launchpad
+
+- **GIVEN** the same install
+- **WHEN** `esmee.vos` opens `/apps/launchpad/`
+- **THEN** she sees the group dashboard of `kvk-kcc`
+
+### Requirement: The kvk Dashboard agenda colours appointments by kind
+The kvk seed SHALL colour the `kcc` Agenda bars by the event's place: "balie" magenta, "telefonisch" orange, others the
+default.
+
+#### Scenario: a counter appointment
+- GIVEN Sanne has an appointment at "balie 2" today
+- WHEN the kvk Dashboard renders
+- THEN its Agenda bar is #aa418c
+
+#### Scenario: a call back
+- GIVEN Sanne has an appointment with place "telefonisch"
+- THEN its Agenda bar is #f56600
+
+### Requirement: REQ-DEMO-017 The kvk seed's KCC page carries the widgets of its board
+
+The `kcc` dashboard of the seed `kvk-boards` SHALL show, in this order, the reader's open cases, the reader's open
+contact questions, the agenda, news, mail and recent files, three to a row.
+
+#### Scenario: A KCC colleague opens launchpad
+
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `esmee.vos` opens `/apps/launchpad/`
+- **THEN** the first row shows "Mijn werk" (Dossiq cases), "Vragen van het KCC" (Pipelinq tickets) and "Agenda"
+- **AND** the second row shows "Nieuws van KVK", "Mail" and "Recente bestanden"
+
+### Requirement: REQ-DEMO-020 The kvk seed's KCC page greets on the page ground
+
+The `kcc` dashboard of the seed `kvk-boards` SHALL open with a header widget that greets the reader with today's date
+above the greeting, drawn on the page ground without a card or a page title.
+
+#### Scenario: A KCC colleague opens launchpad
+
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `esmee.vos` opens `/apps/launchpad/`
+- **THEN** the page opens with today's date and "Goedemorgen, Esmée" (by time of day) as the heading, without a card
+- **AND** the row "Mijn werk", "Vragen van het KCC", "Agenda" starts directly under it
+
+### Requirement: The kvk Dashboard row bars follow the board
+The kvk seed SHALL colour the row bars of the `kcc` dashboard's "Mijn werk" and "Vragen van het KCC" cards through
+placement variables only.
+
+#### Scenario: an overdue case on Mijn werk
+- GIVEN Sanne has a case whose deadline has passed
+- WHEN the kvk Dashboard renders
+- THEN its Mijn werk bar is the kvk negative colour (#bc3f38)
+
+#### Scenario: an urgent KCC question
+- GIVEN Sanne has a ticket whose SLA deadline has passed
+- WHEN the kvk Dashboard renders
+- THEN its Vragen van het KCC bar is the kvk warning colour (#f56600)
+
+### Requirement: The kvk KCC page is reachable for the registratie colleague its board shows
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST be a page of esmee.vos shared with group kvk-kcc (add_only) and
+with sanne.verhoeven (view_only), and MUST stay the start page of esmee.vos and bas.wolters.
+
+#### Scenario: Sanne opens the KCC page
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens /apps/launchpad/demo-kcc
+- THEN the KCC page renders with her own cases and tickets
+- AND her start page is still "Vandaag"
+
+### Requirement: The kvk KCC page lists draw the board's stacked rows
+The kvk-boards seed's `kcc` page (board kvk/Dashboard) MUST draw "Mijn werk" and "Vragen van het KCC" with
+`rowTitle: "plain"` and one column whose secondary line is the row's meta line, and MUST NOT draw a due column; the
+row mark carries the due state.
+
+#### Scenario: a KCC question taken by phone this morning
+- GIVEN the kvk-boards seed is loaded and a ticket assigned to sanne.verhoeven came in by phone today at 09:14
+- WHEN she opens the KCC page
+- THEN its row shows the title in the main text colour without an underline and under it "telefoon · 09:14" followed
+  by the handover note, and no deadline column
+
+#### Scenario: a case without a deadline
+- GIVEN a case assigned to sanne.verhoeven has no deadline
+- WHEN she opens the KCC page
+- THEN its row in "Mijn werk" reads its identifier alone, without a trailing separator
+
+### Requirement: The kvk KCC page lists draw no Add button
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.allowCreate: false` on Mijn werk and Vragen van
+het KCC.
+
+#### Scenario: Sanne opens the KCC page
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens the KCC page
+- THEN neither list shows an Add button
+
+### Requirement: The kvk KCC page lists draw no column header
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.hideHeader: true` on its object lists, so the
+rows start under the card title as the board draws them; the column names stay available to screen readers.
+
+#### Scenario: a KCC colleague opens the page
+- GIVEN the kvk-boards seed is loaded
+- WHEN esmee.vos opens her start page
+- THEN "Mijn werk" and "Vragen van het KCC" show no visible column header row
+
+### Requirement: The kvk KCC Mail and Recente bestanden cards draw marked rows
+
+The kvk `kcc` page's Mail and Recente bestanden placements SHALL set `content.itemLayout: "marked"` and a mark colour,
+so each row is a bar, a title and a meta line without avatars or thumbnails (board kvk/Dashboard).
+
+#### Scenario: Recente bestanden on the KCC page
+- **GIVEN** the kvk example set seeded
+- **THEN** the Recente bestanden placement has `itemLayout` `marked` and `--cn-nc-widget-item-mark-color` in its cssVars
+
+### Requirement: The kvk KCC page lists the seeded announcements as its news
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST place "Nieuws van KVK" as the `announcements` widget with
+`display: "compact"` and a limit equal to the number of seeded announcements, so the card lists them as rows of title
+and "category · day".
+
+#### Scenario: Sanne opens the KCC dashboard
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens the dashboard "Dashboard"
+- THEN "Nieuws van KVK" lists three rows: Handelsregister, IT and Facilitair items, newest first
+- AND the card does not read "Nog geen nieuws"
+
+### Requirement: The kvk KCC page cards carry no overflow menu
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.showActions: false` on every card, so a card
+header holds only its title, icon and header link, as the board draws it.
+
+#### Scenario: a KCC colleague opens the page
+- GIVEN the kvk-boards seed is loaded
+- WHEN esmee.vos opens her start page
+- THEN no card shows the overflow (three dots) menu outside edit mode
+
+### Requirement: REQ-DEMO-021 The kvk registratie page keeps its board's column proportions
+
+The `registratie` dashboard of the seed `kvk-boards` SHALL lay out its first row in the proportions 6:5:5 and its news
+row in 2:1, on a grid whose column count holds both exactly, and SHALL draw its team strip as a plain card.
+
+#### Scenario: A registratie colleague opens launchpad at 1440px
+
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `sanne.verhoeven` opens `/apps/launchpad/` in a 1440px window
+- **THEN** "Vandaag eerst" is 1.2 times as wide as "Mijn werkvoorraad" and "Agenda"
+- **AND** "Nieuws van KVK" is twice as wide as "Werkinstructies"
+- **AND** the "Team registratie Utrecht" card has a 1px top line and 8px corners
+
+### Requirement: REQ-DEMO-022 The kvk registratie page shows news and instructions on the page ground
+
+The `registratie` dashboard of the seed `kvk-boards` SHALL show "Nieuws van KVK" as a heading on the page ground over
+one card per announcement, and "Werkinstructies" as a heading on the page ground over one link row per instruction,
+each with its header link.
+
+#### Scenario: A registratie colleague reads the news
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `sanne.verhoeven` opens `/apps/launchpad/`
+- **THEN** "Nieuws van KVK" heads three news cards side by side, with "Alle berichten" on its right
+- **AND** "Werkinstructies" heads four instruction rows, with "Alle instructies" on its right
+
+### Requirement: A demo seed dashboard can switch its conversation off
+A demo seed dashboard MAY carry `conversationEnabled` as a boolean; loading the seed MUST store it as the dashboard's
+conversation switch (0 or 1). A dashboard without the key MUST keep its stored switch.
+
+#### Scenario: the kvk registratie page shows no discussion
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens the registratie page
+- THEN no discussion section is drawn above the greeting band, as board kvk/LpStart
+- AND the KCC page keeps its stored switch
+
+### Requirement: REQ-DEMO-017 The kvk registratie start page shows the sections of its board
+
+The seed `kvk-boards` SHALL give the registratie start page (board kvk/LpStart) the board's shortcut row, news and work
+instructions as configuration of existing widgets, and SHALL seed the news as announcements for the group
+`kvk-registratie`.
+
+#### Scenario: A registratiemedewerker reads the news
+
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `sanne.verhoeven` opens her start page
+- **THEN** "Nieuws van KVK" lists "Nieuwe werkinstructie UBO-opgave vanaf 1 december", "Storing Mijn KVK verholpen" and
+  "Balie Utrecht op zaterdag 5 december open", newest first
+
+#### Scenario: The shortcut row
+
+- **GIVEN** the same install
+- **WHEN** `sanne.verhoeven` opens her start page
+- **THEN** "Snel naar" shows eight shortcuts in one row, from "Werkvoorraad" to "Verlof en rooster", each with an icon above its label
+
+### Requirement: The kvk KCC Mijn werk rows name the case type, the company and the action
+
+The kvk `kcc` page's Mijn werk placement SHALL extend each case with its case type, read its title as
+"case type, company" and end each row in a badge naming the action (board kvk/Dashboard).
+
+#### Scenario: An inschrijving case on the KCC page
+- **GIVEN** the kvk example set seeded and a case of type "Inschrijving eenmanszaak" for "Bakkerij De Gouden Korst"
+- **THEN** its Mijn werk row reads "Inschrijving eenmanszaak, Bakkerij De Gouden Korst" with the badge "Inschrijven"
+
+#### Scenario: An uitschrijving case
+- **GIVEN** a case of type `kvk-uitschrijving-onderneming`
+- **THEN** its badge reads "Uitschrijven"
+
+### Requirement: The kvk registratie Agenda shows start times
+The kvk-boards seed's registratie page MUST set the Agenda's `agendaLayout` to `start`, MUST NOT give Vandaag eerst a
+second heading in its content, and MUST hide the team strip's overflow menu.
+
+#### Scenario: a meeting at half past nine
+- GIVEN the kvk-boards seed is loaded and sanne.verhoeven has a meeting today at 09:30
+- WHEN she opens her start page
+- THEN the Agenda row starts with "09:30" in the time column, without an end time
+
+### Requirement: The kvk registratie start page counts the balie appointments of today
+The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show the figures "zaken op mijn naam",
+"afspraak balie", "termijnen deze week" and "vragen van het KCC" in that order, the balie figure counting today's
+Pipelinq appointment bookings, and its summary MUST name the balie appointments first.
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded and one balie appointment is booked today
+- WHEN sanne.verhoeven opens her start page
+- THEN the second figure reads "1 afspraak balie"
+- AND the sentence starts "Je hebt vandaag 1 afspraak aan de balie,"
+
+### Requirement: The kvk registratie greeting sits at the board's inset
+The kvk-boards seed's `registratie` title placement (board kvk/LpStart) MUST set `content.inlineInset` to 16.
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens her start page
+- THEN the greeting and the figures under it start 16px inside the band, as on the board
+
+### Requirement: The kvk registratie start page sits on the KVK grey ground
+The kvk-boards seed's `registratie` dashboard (board kvk/LpStart) MUST set `themeBackgroundColor` to `#efefef`.
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens her start page
+- THEN the page below the band is KVK grey (rgb 239), as on the KCC dashboard
+
+### Requirement: The kvk registratie work queue rows carry a due mark
+The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.rowMark` on "Mijn werkvoorraad" to
+`deadline` with its due column's variant rules, and MUST hide the column header and the overflow menu.
+
+#### Scenario: an overdue case
+- GIVEN the kvk-boards seed is loaded and a case assigned to sanne.verhoeven is past its deadline
+- WHEN she opens her start page
+- THEN its row in "Mijn werkvoorraad" starts with a bar in the error colour and the list shows no column header
+
+### Requirement: The kvk registratie work list draws the board's plain rows
+The kvk-boards seed's `registratie` page (board kvk/LpStart) MUST draw "Mijn werkvoorraad" with `rowTitle: "plain"`,
+one column whose secondary line is the row's meta line, at most four rows, no pager and no create button.
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded and sanne.verhoeven has open cases with a deadline
+- WHEN she opens her start page
+- THEN "Mijn werkvoorraad" shows at most four rows, each with a dark title and under it "<identifier> · termijn <date>"
+- AND the list shows no due column, no pager and no "Toevoegen" button
+
+### Requirement: The team lead's agenda is a ruled list
+
+The kvk-boards seed SHALL set `agendaLayout: list` and `colorByCalendar: false` on the Agenda card of the teamleider
+dashboard, as board kvk/LpTeamLead draws it.
+
+#### Scenario: The team lead views today's agenda
+
+- **GIVEN** the kvk-boards seed is loaded and ruud.hofstede has two events today
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** the Agenda card shows each event as a time, a title and a second line, with a rule between the rows
+- **AND** no day header and no coloured chip background show
+
+### Requirement: The team lead's agenda uses the start page agenda rows
+
+The kvk-boards seed SHALL give the teamleider "Agenda" card `agendaLayout: 'start'` and a 14px `--cn-widget-header-gap`.
+
+#### Scenario: The team lead views Mijn team in the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** the Agenda card draws its rows like the registratie start page's Agenda
+- **AND** its first row starts about 25px under the title
+
+### Requirement: The team lead's greeting band wraps its figures under the text
+
+The kvk-boards seed SHALL configure the teamleider title widget with `figuresWrap: true` and gridHeight 4, and caption
+the lead-time figure "werkdagen doorlooptijd".
+
+#### Scenario: The team lead views Mijn team in the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** the band shows the greeting text with the figure cards on a row under it
+- **AND** the lead-time figure is captioned "werkdagen doorlooptijd"
+- **AND** the registratie and KCC pages are unchanged
+
+### Requirement: REQ-DEMO-016 The kvk team lead start page follows board LpTeamLead
+
+The seed `kvk-boards` SHALL give the team lead's start page the rows of board kvk/LpTeamLead: greeting, a row of
+figures, the two bar lists side by side, "Termijnen in gevaar" across the full width, and "Team vandaag", "Agenda" and
+"Nieuws van KVK" side by side in the last row. It SHALL do so as seed data only, leaving the shipped `teamleider`
+template and every other seed unchanged.
+
+#### Scenario: Ruud opens his start page
+
+- **GIVEN** the example set `kvk` and the seed `kvk-boards` are installed
+- **WHEN** `ruud.hofstede` opens Launchpad
+- **THEN** "Termijnen in gevaar" spans the full width with the column "Onderneming" and the link "Open in Dossiq"
+- **AND** "Team vandaag", "Agenda" and "Nieuws van KVK" share the last row, a third each
+
+#### Scenario: Other stories keep their pages
+
+- **GIVEN** the seed `zuiddrecht-boards`
+- **WHEN** it is loaded after this change
+- **THEN** its dashboards are the same as before
+
+### Requirement: The team lead cards carry the board's per-card line, corners and title size
+
+The kvk-boards seed SHALL give the teamleider dashboard's placements the per-card style of board kvk/LpTeamLead
+through `styleConfig.cssVars`: a negative (red) top line on "Termijnen in gevaar"; a 1px border-colour top line,
+8px corners and an 18px title on "Team vandaag" and "Agenda"; an 18px title on "Nieuws van KVK".
+
+#### Scenario: The team lead opens Mijn team under the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** "Termijnen in gevaar" has a red top line
+- **AND** "Team vandaag" and "Agenda" have a hairline top, 8px corners and an 18px title
+- **AND** "Werkvoorraad per medewerker" keeps the 4px orange line
+
+#### Scenario: Another set ignores the properties
+
+- **GIVEN** the zuiddrecht token set is active
+- **WHEN** the same dashboard renders
+- **THEN** its cards look as they did before, since no zuiddrecht rule reads `--cn-widget-accent-*`
+
+### Requirement: The team lead's cards open their body at the board's distance under the title
+
+The kvk-boards seed SHALL set `--cn-widget-header-gap` on the teamleider cards: 19px on "Werkvoorraad per medewerker"
+and "Doorlooptijd per zaaktype", 12px on "Termijnen in gevaar", 9px on "Team vandaag" (its title row carries the
+presence count).
+
+#### Scenario: The team lead views Mijn team in the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** the first person row of "Team vandaag" starts about 22px under its title row
+- **AND** cards on other pages keep the 8px header gap
+
+### Requirement: REQ-DEMO-019 The kvk team lead start page opens with a greeting band with figures
+
+The seed `kvk-boards` SHALL open the team lead start page (board kvk/LpTeamLead) with one header widget that greets the user, shows the date above the greeting and carries the team's figures at the right of the same band.
+
+#### Scenario: Ruud's greeting band
+- **GIVEN** the example set `kvk` ran and `occ launchpad:demo:load --seed kvk-boards` ran after it
+- **WHEN** `ruud.hofstede` opens his start page
+- **THEN** the first widget greets him by name under the date line, with tiles for "open zaken", "dagen doorlooptijd", "termijnen deze week" and "over tijd" beside the greeting
+- **AND** no separate row of stat widgets follows it
+
+#### Scenario: A figure caption in English
+- **GIVEN** the same install loaded without `--lang`
+- **WHEN** an English reader opens the page
+- **THEN** the figure captions read in English
+
+### Requirement: The kvk lead time per case type counts the cases closed in the past month
+The kvk team lead's "Doorlooptijd per zaaktype" widget MUST read dossiq's metrics with `breakdownClosedWithin=1m`.
+
+#### Scenario: a case closed long ago does not set a bar
+- GIVEN the kvk example set, where HR-2025-0211 closed 516 days ago after 182 days
+- WHEN ruud.hofstede opens Mijn team
+- THEN "Doorlooptijd per zaaktype" has no bar for Deponering jaarrekening
+
+### Requirement: The team lead's news stands on the page ground as article cards
+
+The kvk-boards seed SHALL place "Nieuws van KVK" on the teamleider dashboard as the announcements widget on the page
+ground, showing two announcements as stacked cards with an 18px heading and an "Alle berichten" link.
+
+#### Scenario: The team lead reads the news
+
+- **GIVEN** the kvk-boards seed is loaded
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** "Nieuws van KVK" has no card frame of its own
+- **AND** shows two announcement cards stacked under its heading
+
+### Requirement: The team lead's deadlines list is read-only
+
+The kvk-boards seed SHALL set `allowCreate: false` on the teamleider "Termijnen in gevaar" object-list placement.
+
+#### Scenario: The team lead views Mijn team in the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** "Termijnen in gevaar" shows its rows and the "Open in Dossiq" link
+- **AND** no "Toevoegen" button is drawn under the table
+
+### Requirement: The team lead's cards carry no overflow menu
+
+The kvk-boards seed SHALL set `showActions: false` on every card of the teamleider dashboard, so no card draws the
+widget overflow menu outside edit mode, as board kvk/LpTeamLead draws them.
+
+#### Scenario: The team lead views Mijn team
+
+- **GIVEN** the kvk-boards seed is loaded
+- **WHEN** ruud.hofstede opens "Mijn team" outside edit mode
+- **THEN** no card shows the "…" menu
+- **AND** each card title sits at the top padding of its card
+
+### Requirement: The team lead's page opens with the greeting band of its board
+
+The kvk-boards seed SHALL open the teamleider dashboard with the title widget: the date, the greeting as the heading,
+a sentence counting the team's open cases, the deadlines of this week and the overdue cases, and the four figures.
+Card links on that dashboard SHALL sit in the card header.
+
+#### Scenario: The team lead opens Mijn team
+
+- **GIVEN** the kvk-boards seed is loaded
+- **WHEN** ruud.hofstede opens "Mijn team" in the morning
+- **THEN** the page opens with "Goedemorgen, Ruud" as its heading and a sentence starting "Het team heeft"
+- **AND** "Werkvoorraad per medewerker" shows "Herverdelen in Dossiq" in its header
+
+### Requirement: The kvk registratie Werkinstructies are compact cards with dark titles
+The kvk-boards seed's registratie "Werkinstructies" placement MUST set the text-card line height to `normal` and the
+label colour to the main text colour.
+
+#### Scenario: Sanne opens her start page
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens her start page
+- THEN all four Werkinstructies cards show in full, with dark titles
+
+### Requirement: kvk KCC second-row cards open their body at the board's distance
+The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST set `--cn-widget-header-gap` to 9px,
+11px and 11px, so their first marked row sits 30.8px under the card title as on board kvk/Dashboard.
+
+#### Scenario: seeded kcc page
+- GIVEN the kvk demo seed is installed
+- WHEN the kcc page's placements 5 to 7 are read
+- THEN their styleConfig.cssVars `--cn-widget-header-gap` are 9px, 11px and 11px

@@ -1,3 +1,0 @@
-- [x] seed + text path + en strings
-- [x] lock on a nextcloud-vue release with #2637 (launchpad#2948, 2.284.0)
-- [ ] checked live by the kvk-demo compdiff job (kvk-LpStart, Werkinstructies)

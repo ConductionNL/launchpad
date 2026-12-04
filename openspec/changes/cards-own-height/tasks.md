@@ -1,5 +1,0 @@
-- [x] `Views.gridLayout`: `content.sizeToContent` becomes the grid item's `sizeToContent`, outside edit mode only
-- [x] `WidgetWrapper.headerTranslate`: identity translate for `content.headerTextAsWritten`
-- [x] vitest for both; PHPUnit DemoSeedServiceTest for the kvk `kcc` page
-- [x] kvk seed `kcc`: sizeToContent on every card, Mail as written, outline icons
-- [ ] checked live by the coordinator's compdiff of kvk/Dashboard

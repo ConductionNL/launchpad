@@ -267,7 +267,7 @@ export default {
 		 * compact chips (REQ-CAL-022).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
 		 */
 		isListLayout() {
 			return this.content?.agendaLayout === 'list'
@@ -278,7 +278,7 @@ export default {
 		 * every event falls on one day (REQ-CAL-022).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
 		 */
 		showDayHeaders() {
 			return !this.isListLayout || this.agendaGroups.length > 1
@@ -591,7 +591,7 @@ export default {
 		 *
 		 * @param {object} event The calendar event.
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
 		 */
 		eventMeta(event) {
 			for (const value of [event.location, event.calendarName]) {

@@ -209,7 +209,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
 	 */
 	public function testASeedOnExistingAccountsCreatesNone(): void {
 		$this->accounts->method('usesExisting')->willReturn(true);
@@ -451,9 +451,9 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-dashboard-board/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-kvk-recent-files-three/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
@@ -584,16 +584,16 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-work-list/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-kvk-team-strip-texts/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
-	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
-	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);

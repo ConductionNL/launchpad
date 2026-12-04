@@ -5,7 +5,7 @@
  * A widget on the page ground draws no frame in the board look outside edit
  * mode (board kvk/LpTeamLead "Nieuws van KVK"); edit mode keeps the card.
  *
- * @spec openspec/changes/kvk-team-lead-band-news/specs/widgets/spec.md
+ * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/widgets/spec.md
  */
 
 import { readFileSync } from 'node:fs'

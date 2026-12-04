@@ -149,8 +149,8 @@ export default {
 		 * left out.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
-		 * @spec openspec/changes/kvk-registratie-greeting-figures/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-greeting-figures/specs/dashboard-title-widget/spec.md
 		 */
 		insetStyle() {
 			const style = {}
@@ -175,7 +175,7 @@ export default {
 		 * than a whole number of grid rows; null when left out.
 		 *
 		 * @return {number|null}
-		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-cell-end-trim/specs/dashboard-title-widget/spec.md
 		 */
 		cellEndTrim() {
 			const raw = this.content?.cellEndTrim
@@ -252,7 +252,7 @@ export default {
 		 * figure shape), [] without them.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/title-widget-figures/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-widget-figures/specs/dashboard-title-widget/spec.md
 		 */
 		figures() {
 			return Array.isArray(this.content?.figures) ? this.content.figures.filter((figure) => figure && typeof figure === 'object') : []
@@ -272,7 +272,7 @@ export default {
 		 * fit side by side (`content.figuresWrap`, board kvk/LpStart).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/title-figures-wrap/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-figures-wrap/specs/dashboard-title-widget/spec.md
 		 */
 		figuresWrap() {
 			return this.content?.figuresWrap === true && this.figures.length > 0 && !this.oneLine && !this.figuresBelow
@@ -285,7 +285,7 @@ export default {
 		 * stay at the top right.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/title-figures-below/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-figures-below/specs/dashboard-title-widget/spec.md
 		 */
 		figuresBelow() {
 			return this.content?.figuresBelow === true && this.figures.length > 0 && !this.oneLine
@@ -297,7 +297,7 @@ export default {
 		 * wide as its longest line instead of wrapping at its minimum width.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
 		 */
 		figureLinesOneLine() {
 			return this.content?.figureLinesOneLine === true && this.figures.length > 0
@@ -310,7 +310,7 @@ export default {
 		 * the note keeps the library's size.
 		 *
 		 * @return {number|null}
-		 * @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-figure-note-size/specs/dashboard-title-widget/spec.md
 		 */
 		figureNoteSize() {
 			const raw = this.content?.figureNoteSize
@@ -328,7 +328,7 @@ export default {
 		 * out, they show as before.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/title-controls-hidden/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-controls-hidden/specs/dashboard-title-widget/spec.md
 		 */
 		showControls() {
 			return this.content?.showControls !== false
@@ -387,7 +387,7 @@ export default {
 		/**
 		 * @return {string} The summary sentence with its live counts, '' until
 		 *   every count is read or on one line.
-		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 * @spec openspec/changes/archive/2026-12-04-title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
 		 */
 		summary() {
 			if (this.oneLine) {
@@ -434,7 +434,7 @@ export default {
 		 * where a theme drawing a ground under the title reads it; remove it
 		 * when the option is left out.
 		 *
-		 * @spec openspec/changes/title-cell-end-trim/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-title-cell-end-trim/specs/dashboard-title-widget/spec.md
 		 */
 		applyCellEndTrim() {
 			const item = this.gridItem()
@@ -456,7 +456,7 @@ export default {
 		 * leaves the sentence out.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+		 * @spec openspec/changes/archive/2026-12-04-title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
 		 */
 		async loadSummary() {
 			const asked = this.content?.summary
@@ -527,7 +527,7 @@ export default {
    keeps its content out of its own width: it stayed at the minimum and cut
    "werkdagen doorlooptijd" off. The header figures fix their number size
    (--cn-header-figure-value-size), so these tiles need no container.
-   @spec openspec/changes/kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md */
+   @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md */
 .lp-title-widget--figure-lines-one-line .lp-title-widget__figures :deep(.cn-kpi-card__caption-line) {
 	white-space: nowrap;
 }
@@ -538,7 +538,7 @@ export default {
 
 /* content.figureNoteSize: the note line under a figure's caption at its own
    size; the caption keeps the library's.
-   @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md */
+   @spec openspec/changes/archive/2026-12-04-title-figure-note-size/specs/dashboard-title-widget/spec.md */
 .lp-title-widget--figure-note-size .lp-title-widget__figures :deep(.cn-stat-widget__note) {
 	font-size: var(--lp-title-figure-note-size);
 }

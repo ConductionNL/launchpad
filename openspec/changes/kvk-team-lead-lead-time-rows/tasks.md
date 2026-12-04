@@ -1,3 +1,0 @@
-- [x] kvk-boards teamleider Doorlooptijd: sort, short labels, no norm mark, barMax 7
-- [x] lock bump to a nextcloud-vue release with a9bd6ba (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains a9bd6ba)
-- [ ] re-measure kvk/LpTeamLead

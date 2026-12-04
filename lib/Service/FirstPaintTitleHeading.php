@@ -102,7 +102,7 @@ class FirstPaintTitleHeading {
 			if (trim((string) ($figure['note'] ?? '')) !== '') {
 				$size = self::inRange(value: $content['figureNoteSize'] ?? null, min: 8, max: 24) ?? self::FIGURE_NOTE_PX;
 
-				return round($size * self::FIGURE_NOTE_LINE, 1);
+				return round($size * (float) self::FIGURE_NOTE_LINE, 1);
 			}
 		}
 
@@ -124,7 +124,7 @@ class FirstPaintTitleHeading {
 		$style = '';
 		$inset = self::inRange(value: $content['inlineInset'] ?? null, min: 0, max: 64);
 		if ($inset !== null && $inset > 8) {
-			$style .= '--gi:'.($inset - 8).'px;';
+			$style .= '--gi:'.(string) ($inset - 8.0).'px;';
 		}
 
 		$offset = self::inRange(value: $content['blockOffset'] ?? null, min: -32, max: 32);
@@ -134,7 +134,7 @@ class FirstPaintTitleHeading {
 				$property = '--ge:';
 			}
 
-			$style .= $property.(abs($offset) * 2).'px;';
+			$style .= $property.(string) (abs($offset) * 2.0).'px;';
 		}
 
 		return $style;

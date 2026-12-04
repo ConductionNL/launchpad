@@ -22,7 +22,8 @@
 
 		<div class="calendar-widget__body">
 			<div v-if="loading" class="calendar-widget__loading">
-				{{ t('launchpad', 'Loading calendars…') }}
+				<CnWidgetPlaceholder :shape="activeMode === 'agenda' ? 'timed' : 'block'" :count="3" />
+				<span class="hidden-visually">{{ t('launchpad', 'Loading calendars…') }}</span>
 			</div>
 
 			<div v-else-if="error" class="calendar-widget__error">
@@ -177,6 +178,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import BlockedSiteNotice from '../BlockedSiteNotice.vue'
@@ -199,6 +201,7 @@ export default {
 	name: 'CalendarWidget',
 
 	components: {
+		CnWidgetPlaceholder,
 		BlockedSiteNotice,
 	},
 

@@ -1500,3 +1500,18 @@ for: Team Vergunningen for `marieke`, Management information for `hanneke`, the 
 - **THEN** she sees Management information (board LpManagement)
 - **AND WHEN** `communicatie` opens `/apps/launchpad/`
 - **THEN** they see the Zuiddrecht intranet (board LpIntranet)
+
+### Requirement: REQ-DEMO-040 A demo seed filters only on tokens the page resolves
+
+Every `@`-token in a shipped demo seed's widget filters SHALL be one
+nextcloud-vue's filter-token resolver knows (`@me`, `@myGroups`, `@myTeam`,
+`@now`, `@today`, `@today±Nd`, the period starts and ends, `@currentFiscalYear`,
+`@objectId`, and the `@range.`, `@object.`, `@workspace.`, `@config.`,
+`@context.` and `@resolved.` paths), so no tile filters on a literal token
+string.
+
+#### Scenario: The Zuiddrecht deadlines tile
+
+- **GIVEN** pieter has open dossiq cases with a deadline in the next seven days
+- **WHEN** he opens his "Today" board
+- **THEN** the "due this week" tile counts those cases

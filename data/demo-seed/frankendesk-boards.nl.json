@@ -215,6 +215,25 @@
 		"Give priority": "Voorrang geven",
 		"Follow": "Volgen",
 		"Open in Dossiq": "Open in Dossiq",
-		"Team today": "Team vandaag"
+		"Team today": "Team vandaag",
+		"My tasks": "Mijn taken",
+		"Task": "Taak",
+		"Due": "Termijn",
+		"Open tasks": "Open taken",
+		"My notes": "Mijn notities",
+		"Note": "Notitie",
+		"Written": "Geschreven",
+		"Hot-desking policy": "Flexplekbeleid",
+		"Card": "Kaart",
+		"Open the board": "Open het bord",
+		"My papers for decision": "Mijn stukken in besluitvorming",
+		"Decision": "Besluit",
+		"In the route": "In de route",
+		"Adopted": "Vastgesteld",
+		"Rejected": "Afgewezen",
+		"Returned": "Teruggestuurd",
+		"Decisions of the unit": "Besluiten van de afdeling",
+		"Route": "Route",
+		"Decidiq": "Decidiq"
 	}
 }

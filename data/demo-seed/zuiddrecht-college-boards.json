@@ -134,7 +134,7 @@
 			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0e02",
 			"kind": "news",
 			"title": "Mentorgesprekken: lokalen en tijden",
-			"body": "Elke mentor voert de gesprekken in het eigen lokaal. Ouders kiezen hun tijd in Mijn Zuiddrecht; het overzicht staat in learniq.",
+			"body": "Elke mentor voert de gesprekken in het eigen lokaal. De mentor nodigt de ouders uit; het overzicht staat in learniq.",
 			"category": "Mentoraat",
 			"level": "info",
 			"dismissible": 0,
@@ -384,8 +384,8 @@
 									},
 									{
 										"label": "Berichten",
-										"url": "/index.php/apps/portaliq/conversations",
-										"icon": "ForumOutline",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email",
 										"description": "leerlingen, ouders en collega's"
 									}
 								]
@@ -481,12 +481,6 @@
 										"url": "/index.php/apps/learniq/",
 										"icon": "BookOpenVariant",
 										"description": "lessen, leerlingen en cijfers"
-									},
-									{
-										"label": "portaliq",
-										"url": "/index.php/apps/portaliq/",
-										"icon": "ForumOutline",
-										"description": "berichten van leerlingen en ouders"
 									},
 									{
 										"label": "Bestanden",
@@ -778,8 +772,8 @@
 									},
 									{
 										"label": "Berichten",
-										"url": "/index.php/apps/portaliq/conversations",
-										"icon": "ForumOutline",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email",
 										"description": "leerlingen, ouders en collega's"
 									}
 								]
@@ -875,12 +869,6 @@
 										"url": "/index.php/apps/learniq/",
 										"icon": "BookOpenVariant",
 										"description": "lessen, leerlingen en cijfers"
-									},
-									{
-										"label": "portaliq",
-										"url": "/index.php/apps/portaliq/",
-										"icon": "ForumOutline",
-										"description": "berichten van leerlingen en ouders"
 									},
 									{
 										"label": "Bestanden",
@@ -1071,10 +1059,10 @@
 										"description": "inschrijven en plaatsen"
 									},
 									{
-										"label": "Mijn Zuiddrecht",
-										"url": "/index.php/apps/portaliq/site",
-										"icon": "Home",
-										"description": "berichten, documenten en mentorgesprek"
+										"label": "Mijn evaluaties",
+										"url": "/index.php/apps/learniq/my-evaluations",
+										"icon": "FileDocumentOutline",
+										"description": "cijfers en feedback van je docenten"
 									}
 								]
 							}
@@ -1464,12 +1452,6 @@
 										"url": "/index.php/apps/learniq/",
 										"icon": "BookOpenVariant",
 										"description": "lessen, leerlingen en cijfers"
-									},
-									{
-										"label": "portaliq",
-										"url": "/index.php/apps/portaliq/",
-										"icon": "ForumOutline",
-										"description": "berichten van leerlingen en ouders"
 									},
 									{
 										"label": "Bestanden",

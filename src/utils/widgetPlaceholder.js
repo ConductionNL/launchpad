@@ -40,7 +40,7 @@ export function placeholderRegistryEntry(type) {
  * @param {string|undefined} type The widget type.
  * @param {object|null|undefined} content The placement's content.
  * @return {string|null} The shape, or null when no rule matches.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 export function contentPlaceholder(type, content) {
 	const bag = content && typeof content === 'object' ? content : {}
@@ -53,7 +53,7 @@ export function contentPlaceholder(type, content) {
  *
  * @param {string|undefined} type The widget type.
  * @return {Array} The type's rules, in order.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function contentRules(type) {
 	const byContent = kinds.byContent ?? {}
@@ -68,7 +68,7 @@ function contentRules(type) {
  * @param {object|null} rule The rule.
  * @param {object} bag The placement's content.
  * @return {boolean} True when the rule applies.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function contentRuleMatches(rule, bag) {
 	if (!rule || typeof rule.shape !== 'string') {
@@ -84,7 +84,7 @@ function contentRuleMatches(rule, bag) {
  * @param {object} rule The rule.
  * @param {unknown} value The content field's value.
  * @return {boolean} True when the value meets the condition.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function contentFieldMatches(rule, value) {
 	if (Object.hasOwn(rule, 'equals')) {
@@ -101,7 +101,7 @@ function contentFieldMatches(rule, value) {
  *
  * @param {unknown} value The value.
  * @return {boolean} False for undefined, null, '', false and an empty list.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function isFilled(value) {
 	if ([undefined, null, '', false].includes(value)) {
@@ -136,7 +136,7 @@ export function placementPlaceholder(placement, catalogueWidget) {
  *
  * @param {string|undefined} widgetId The placement's widget id.
  * @return {string|undefined} The widget type.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function placementType(widgetId) {
 	return typeof widgetId === 'string' && widgetId.startsWith('tile-') ? 'tile' : widgetId
@@ -148,7 +148,7 @@ function placementType(widgetId) {
  *
  * @param {object|null|undefined} content The placement's content.
  * @return {number|undefined} The row count.
- * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 function loadingCount(content) {
 	const limit = Number(content?.limit)

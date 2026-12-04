@@ -446,7 +446,10 @@
 							"filter": {
 								"assignee": "@me",
 								"isFinalStatus": false,
-								"plannedEndDate": "@thisWeek"
+								"deadline": {
+									"gte": "@today",
+									"lte": "@today+7d"
+								}
 							}
 						},
 						"link": "/index.php/apps/dossiq/",

@@ -1,3 +1,0 @@
-- [x] kcc header: `greeting`, `showDate`, `ground`, 2 rows; widgets below one row up
-- [x] PHPUnit: DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard asserts the header content
-- [ ] checked live by the kvk-demo compdiff job

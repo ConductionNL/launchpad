@@ -1,4 +1,0 @@
-- [x] TitleWidget: content.figureNoteSize -> class + --lp-title-figure-note-size, note-only rule
-- [x] unit tests (component + stylesheet)
-- [x] kvk teamleider title: figureNoteSize 12
-- [ ] re-measure kvk/LpTeamLead (3,4 tile 170.3px wide)

@@ -316,21 +316,147 @@ announcement's view. It shows no category filter and no read row.
 - **THEN** three cards stand side by side, each with category, title and lede
 - **AND** clicking a card opens that announcement
 
-### Requirement: REQ-ANN-013 Compact announcement rows can be marked
+### Requirement: Compact announcements can draw marked rows (REQ-ANN-013)
+With `itemLayout: 'marked'` each row SHALL start with a straight 4px bar in `--cn-announcements-row-mark-color`, else
+`--announcements-row-mark-color`, else the primary colour. A placement sets the colour through `styleConfig.cssVars`.
 
-The announcements widget's compact display SHALL, when the placement sets `content.itemLayout: 'marked'`, draw a
-straight bar before each row in the colour `--announcements-row-mark-color` (else the primary colour) and keep each
-title on one line, cut with an ellipsis. Without the option the compact display SHALL render as before. The `full` and
-`cards` displays SHALL ignore the option.
+#### Scenario: a placement colours the bar
+- GIVEN a compact announcements placement with `itemLayout: 'marked'`
+- AND `styleConfig.cssVars` `{"--cn-announcements-row-mark-color": "#ff9300"}`
+- WHEN the widget renders
+- THEN each row's bar is #ff9300
 
-#### Scenario: A marked news list
+#### Scenario: no colour set
+- GIVEN the same placement without the variable
+- THEN each row's bar has the primary colour
 
-- **GIVEN** an announcements placement with `display: 'compact'` and `itemLayout: 'marked'`
-- **WHEN** it lists two announcements
-- **THEN** each row starts with a bar and its title stays on one line
+### Requirement: A news card is a framed article with its title as the control
 
-#### Scenario: The default compact list
+In `display: 'cards'` the announcements widget SHALL draw each item as an `<article>` whose title is the only button;
+a click anywhere on the card SHALL open the item, and in preview mode nothing opens.
 
-- **GIVEN** an announcements placement with `display: 'compact'` and no `itemLayout`
-- **WHEN** it lists two announcements
-- **THEN** no row carries a bar
+#### Scenario: A reader opens a news card
+
+- **GIVEN** an announcements widget with `display: 'cards'`
+- **WHEN** the reader clicks the card or tabs to its title and presses Enter
+- **THEN** the item opens in the announcement view
+- **AND** the card's category chip is part of the card, not of a button's name
+
+### Requirement: News cards can drop their picture band
+
+The announcements widget with `display: 'cards'` SHALL draw a picture band with the category chip on each card unless
+`content.cardMedia` is `false`. With `cardMedia: false` a card SHALL show the category chip, title, lede and the
+publish day in its body, without a picture band.
+
+#### Scenario: Default cards keep the picture band
+
+- **GIVEN** an announcements widget with `display: 'cards'` and no `cardMedia`
+- **WHEN** it renders
+- **THEN** every card opens with the picture band holding the category chip
+
+#### Scenario: Cards without a picture band
+
+- **GIVEN** an announcements widget with `display: 'cards'` and `cardMedia: false`
+- **WHEN** it renders
+- **THEN** no card has a picture band
+- **AND** each card shows its category chip above the title and its publish day under the lede
+
+### Requirement: A news card can name its author in the meta line
+
+The reader payload SHALL carry `authorName`, the author's display name, or null when the author is unset or the
+account no longer exists. With `content.cardMetaAuthor` the announcements widget SHALL show a meta line "day · author"
+under every card, with or without a picture band. Without it the widget SHALL show the day only, and only under a card
+without a picture band.
+
+#### Scenario: Default shows the day only
+
+- **GIVEN** a cards placement with `cardMedia: false` and no `cardMetaAuthor`
+- **WHEN** an item written by Iris Brouwer renders
+- **THEN** its meta line shows the day without the author
+
+#### Scenario: The option adds the author, also under a picture band
+
+- **GIVEN** a cards placement with `cardMetaAuthor: true`
+- **WHEN** an item published today by Iris Brouwer renders
+- **THEN** its meta line reads "vandaag · Iris Brouwer"
+- **AND** an item without an author name shows the day only
+
+### Requirement: Yesterday can read with its time
+
+With `content.yesterdayWithTime` the widget SHALL name an item published the day before today as the locale's word for
+yesterday followed by the time. Without it, yesterday SHALL read as its weekday, as before.
+
+#### Scenario: Yesterday with the time
+
+- **GIVEN** a placement with `yesterdayWithTime: true` and the nl-NL locale
+- **WHEN** an item was published yesterday at 17:20
+- **THEN** its day reads "gisteren 17:20"
+
+#### Scenario: Default keeps the weekday
+
+- **GIVEN** a placement without `yesterdayWithTime`
+- **WHEN** an item was published yesterday, a Sunday
+- **THEN** its day reads "zondag"
+
+### Requirement: A seeded announcement can carry its publication time
+
+A demo seed announcement with `publishedDaysAgo` of 1 or more SHALL be published at `publishedAtTime` (HH:MM) on that
+day, in `timezone` when it names a valid zone, else in the server's zone. Today and an invalid time SHALL keep the
+current time.
+
+#### Scenario: Yesterday at 17:20 Amsterdam time
+
+- **GIVEN** a seed announcement with `publishedDaysAgo: 1`, `publishedAtTime: "17:20"`, `timezone: "Europe/Amsterdam"`
+- **WHEN** the seed runs
+- **THEN** the announcement is published yesterday at 17:20 Europe/Amsterdam
+
+### Requirement: A news placement can leave out categories
+
+The announcements widget SHALL leave out every news item whose category is listed in `content.excludeCategories`,
+before `content.limit` is applied. Without `excludeCategories` the widget SHALL show every category.
+
+#### Scenario: Default shows every category
+
+- **GIVEN** an announcements widget without `excludeCategories`
+- **WHEN** it renders news in the categories Facilitair and Privacy
+- **THEN** both items are shown
+
+#### Scenario: Excluded category is skipped and the limit is filled from the rest
+
+- **GIVEN** an announcements widget with `excludeCategories: ["Facilitair"]` and `limit: 1`
+- **WHEN** the newest item is in Facilitair and the next one in Privacy
+- **THEN** the widget shows only the Privacy item
+
+### Requirement: A placement can set the height of the announcement cards' image band
+
+An announcements placement shown as cards SHALL draw each card's image band at `--cn-announcements-card-media-height`
+when the placement's `styleConfig.cssVars` sets it, and at 150px otherwise.
+
+#### Scenario: Height set
+
+- **GIVEN** an announcements placement with `display: 'cards'` and `--cn-announcements-card-media-height: 174px`
+- **WHEN** the page renders
+- **THEN** each card's image band is 174px high
+
+#### Scenario: Default unchanged
+
+- **GIVEN** an announcements placement with `display: 'cards'` and no such variable
+- **WHEN** the page renders
+- **THEN** each card's image band is 150px high, as before
+
+### Requirement: A card can show only the first sentence of its lede
+
+An announcements placement with `display` `cards` and `content.ledeFirstSentence` `true` SHALL show on each card only
+the first sentence of the announcement's body. Without it a card SHALL show the whole body, as before.
+
+#### Scenario: First sentence only
+
+- **GIVEN** a cards placement with `ledeFirstSentence` `true` and an announcement whose body is "Extra afspraken voor starters. Wie wil meedraaien meldt zich."
+- **WHEN** the widget renders
+- **THEN** the card's lede reads "Extra afspraken voor starters."
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a cards placement without `ledeFirstSentence`
+- **WHEN** the widget renders
+- **THEN** the card's lede is the whole body

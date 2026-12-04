@@ -1,0 +1,6 @@
+- [x] AnnouncementsWidget `content.ledeFirstSentence` and exported `firstSentence`
+- [x] TitleWidget `content.inlineInset` through `--lp-title-inline-padding`
+- [x] vitest: firstSentence cases, lede option on and off, inset on, off and out of range
+- [x] kvk seed `teamleider`: row heights and positions, title inset 16, news first sentence
+- [x] kvk seed `teamleider`: "Termijnen in gevaar" gets the board's KVK-nummer column (`initiatorSourceId`, the case initiator's source number)
+- [x] checked live by compdiff kvk-LpTeamLead (titleX 112, Termijnen six rows, news cards paired) (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

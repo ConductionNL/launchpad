@@ -154,7 +154,7 @@ export function readConfirmationState(state) {
  * @param {string} locale The reader's locale.
  * @param {boolean} yesterdayWithTime Name yesterday with its time instead of the weekday.
  * @return {string} The label, or '' without a valid date.
- * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+ * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
  */
 export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLocale(), yesterdayWithTime = false) {
 	const date = iso ? new Date(iso) : null
@@ -183,7 +183,7 @@ export function publishedDayLabel(iso, now = new Date(), locale = getCanonicalLo
  *
  * @param {string} text The text.
  * @return {string}
- * @spec openspec/changes/kvk-team-lead-rhythm/specs/announcements/spec.md
+ * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/announcements/spec.md
  */
 export function firstSentence(text) {
 	const value = String(text ?? '').trim()
@@ -277,7 +277,7 @@ export default {
 		 * sit in the card body.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/announcement-cards-without-media/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-announcement-cards-without-media/specs/announcements/spec.md
 		 */
 		cardMedia() {
 			return this.content?.cardMedia !== false
@@ -286,7 +286,7 @@ export default {
 		/**
 		 * @return {boolean} `content.cardMetaAuthor`: the meta line names the author after the day, and shows under
 		 *   a card with a picture band too (default off: the meta only under a card without one).
-		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		cardMetaAuthor() {
 			return this.content?.cardMetaAuthor === true
@@ -331,7 +331,7 @@ export default {
 		 * default none), applied before the limit.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/announcements-exclude-categories/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-announcements-exclude-categories/specs/announcements/spec.md
 		 */
 		excludedCategories() {
 			const list = this.content?.excludeCategories
@@ -435,7 +435,7 @@ export default {
 		/**
 		 * @param {object} item The announcement.
 		 * @return {string} The publish day, with the time for yesterday under `content.yesterdayWithTime`.
-		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		dayLabel(item) {
 			return publishedDayLabel(item.publishAt, new Date(), getCanonicalLocale(), this.content?.yesterdayWithTime === true)
@@ -444,7 +444,7 @@ export default {
 		/**
 		 * @param {object} item The announcement.
 		 * @return {string} The lede on a card: the body, or only its first sentence with `content.ledeFirstSentence`.
-		 * @spec openspec/changes/kvk-team-lead-rhythm/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/announcements/spec.md
 		 */
 		cardLede(item) {
 			return this.content?.ledeFirstSentence === true ? firstSentence(item.body) : item.body
@@ -454,7 +454,7 @@ export default {
 		 * @param {object} item The announcement.
 		 * @return {string} The publish day under a card without a picture band, then the author's name under
 		 *   `content.cardMetaAuthor` ("vandaag · Iris Brouwer").
-		 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		cardMeta(item) {
 			const author = this.cardMetaAuthor ? item.authorName : ''

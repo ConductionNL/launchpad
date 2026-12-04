@@ -1581,23 +1581,14 @@ carried dashboard requests nothing at start.
 
 ### Requirement: REQ-WDG-055 A widget can lie on the page ground
 
-A placement whose `styleConfig.surface` is `ground` SHALL render without card frame, background and body padding,
-with its title kept and starting at the widget's edge.
+A placement with `styleConfig.surface` `ground` SHALL draw no card frame (no border, no corner radius, no background)
+outside edit mode, also in the board look, while keeping its title. In edit mode it SHALL keep the card look.
 
-#### Scenario: A news widget on the ground
-- **GIVEN** an announcements placement with `customTitle` "Nieuws" and `styleConfig.surface` "ground"
-- **WHEN** the dashboard renders
-- **THEN** the widget shows the title "Nieuws" without a card border or background around it
+#### Scenario: Board look
 
-#### Scenario: A links widget on the ground
-- **GIVEN** a links placement with `styleConfig.surface` "ground"
-- **WHEN** the dashboard renders
-- **THEN** its link cards start at the widget's left edge, under the title, and end at its right edge (no inset of the
-  links widget's own)
-
-#### Scenario: Without the option
-- **GIVEN** a placement without `styleConfig.surface`
-- **THEN** it renders as a card, as before
+- **GIVEN** the board look and an announcements placement with `surface` `ground`
+- **WHEN** the page renders outside edit mode
+- **THEN** no hairline box stands around the title and the cards
 
 ### Requirement: REQ-ATT-WHEN-001 An attention row's "when" is readable text
 An attention widget SHALL draw the "when" column of an error row in the theme's error TEXT colour
@@ -1612,3 +1603,141 @@ background colours (`--color-error`, `--color-warning`), so the date meets WCAG 
 #### Scenario: soon row
 - GIVEN a warning row whose "when" reads "5 dec"
 - THEN "5 dec" is drawn in the warning text colour (#664700 in the default theme)
+
+### Requirement: REQ-ATT-PLAIN-001 An attention list can draw its rows as text
+An attention widget with `content.layout: "list"` and `content.plainRows: true` SHALL draw each row's title in the main
+text colour and its reason in the max-contrast colour, without underline, whatever colour the theme gives links.
+Without `plainRows: true` the rows SHALL look as before.
+
+#### Scenario: plain rows on
+- GIVEN an attention placement with `layout: "list"` and `plainRows: true`
+- WHEN it renders under a theme that colours and underlines every link
+- THEN the titles are dark, the reasons grey, and nothing is underlined
+
+#### Scenario: option left out
+- GIVEN an attention placement without `plainRows`
+- THEN the widget has no `attention-widget--plain-rows` class and renders as before
+
+### Requirement: REQ-WDG-057 A placement can set its own header note
+A placement's `content.headerNote` SHALL show right of the card title, where a widget's reported note (REQ-WDG-056)
+shows. A note the widget reports SHALL take its place.
+
+#### Scenario: configured note
+- GIVEN a placement with `content.headerNote: "uit Dossiq en je agenda"` whose widget reports no note
+- THEN the card head shows "uit Dossiq en je agenda" right of the title
+
+#### Scenario: reported note wins
+- GIVEN the same placement whose widget reports the note "3 open"
+- THEN the card head shows "3 open"
+
+### Requirement: A card can keep the height of its content
+
+A placement whose `content.sizeToContent` is `true` SHALL, outside edit mode, take the height of its content instead
+of its authored grid rows. A placement without it SHALL keep its authored rows.
+
+#### Scenario: A short list keeps its own height
+
+- **GIVEN** a placement six rows high with `content.sizeToContent` true whose list is three rows long
+- **WHEN** the dashboard renders it in view mode
+- **THEN** the card ends below its last row instead of at its sixth grid row
+
+#### Scenario: Editing keeps the authored rows
+
+- **GIVEN** the same placement
+- **WHEN** the dashboard is in edit mode
+- **THEN** the card takes its authored six rows
+
+### Requirement: A card head can show its texts as written
+
+A placement whose `content.headerTextAsWritten` is `true` SHALL show its title, subtitle and header link as written,
+without the app's translation catalogue. A placement without it SHALL be translated as before.
+
+#### Scenario: The title Mail stays Mail
+
+- **GIVEN** a placement titled "Mail" with `content.headerTextAsWritten` true and a Dutch reader
+- **WHEN** the dashboard renders it
+- **THEN** the card title reads "Mail", not "E-mail"
+
+### Requirement: REQ-WDG-054 A widget's link sits where its placement says
+
+A placement's `content.headerLink` (`{ label, href, placement? }`) SHALL render at the foot of the card when
+`placement` is missing or unknown, right of the title when it is `header`, and under the title when it is `title`.
+
+#### Scenario: A link in the header
+
+- **GIVEN** a placement with `content.headerLink` `{ "label": "Werkvoorraad", "href": "/index.php/apps/dossiq/", "placement": "header" }`
+- **WHEN** the dashboard renders it
+- **THEN** "Werkvoorraad" shows in the card header, right of the title, and not in the footer
+
+#### Scenario: An existing link keeps its place
+
+- **GIVEN** a placement with `content.headerLink` `{ "label": "Open agenda", "href": "/index.php/apps/calendar/" }`
+- **WHEN** the dashboard renders it
+- **THEN** "Open agenda" shows at the foot of the card, as before
+
+### Requirement: REQ-WDG-058 A placement can lay its card out as one row
+A placement with `content.singleRow: true` MUST render its card as one row (CnWidgetWrapper `singleRow`) and MUST show
+the widget's header note right after the title. Without it the card MUST stay stacked with the note among the actions.
+
+#### Scenario: Team strip
+- GIVEN the kvk registratie team strip with `singleRow: true`
+- WHEN the people widget reports "11 collega's, 9 aanwezig"
+- THEN the card is single-row and the note sits after the title, not among the actions
+
+#### Scenario: Default
+- GIVEN a placement without `singleRow`
+- THEN the card is stacked and the note sits among the header actions, as before
+
+### Requirement: REQ-WDG-070 A section heading can carry a link and leave out its rule
+
+A section heading placement with `content.link` holding a non-empty `label` and `href` SHALL draw that link at the
+heading's right. With `content.showRule` `false` it SHALL NOT draw the rule under the heading. Its title and link
+colours SHALL follow `--cn-widget-section-heading-color` and `--cn-widget-section-heading-link-color` when set. A
+placement without these SHALL render as before.
+
+#### Scenario: Heading with a link and no rule
+
+- **GIVEN** a section heading "Snel naar" with link "Snelkoppelingen aanpassen" and `showRule` `false`
+- **WHEN** the page renders
+- **THEN** the link shows at the heading's right and no line shows under the heading
+
+#### Scenario: Default unchanged
+
+- **GIVEN** a section heading with only a title and a description
+- **WHEN** the page renders
+- **THEN** it shows the title, the description and the rule, in the main text colour, as before
+
+### Requirement: REQ-WDG-056 A widget's header note shows right of the title
+
+A widget card SHALL show the `note` of the last `header` event its widget emitted in the card header's actions area,
+right of the title. An empty note or a payload without a string `note` SHALL clear it. A widget that emits no `header`
+event SHALL render as before.
+
+#### Scenario: The people widget reports presence
+
+- **GIVEN** a people placement with `presenceSummary: true` and `presenceSummaryPlacement: 'header'`
+- **WHEN** the widget emits `header` with note "9 of 11 present"
+- **THEN** "9 of 11 present" shows in the card header right of the title
+
+#### Scenario: The note clears
+
+- **GIVEN** a card showing a header note
+- **WHEN** the widget emits `header` with no note
+- **THEN** no note shows
+
+### Requirement: REQ-WDG-055 A placement can carry its own title icon
+
+A placement whose `content.titleIcon` is a non-empty string SHALL show that icon (registry key, URL or SVG path) left of
+the card title. A placement without one SHALL render as before.
+
+#### Scenario: A card with its own icon
+
+- **GIVEN** a placement with `content.titleIcon` `"Calendar"` and the title "Agenda"
+- **WHEN** the dashboard renders it
+- **THEN** a calendar icon shows left of "Agenda"
+
+#### Scenario: A card without one
+
+- **GIVEN** a placement without `content.titleIcon`
+- **WHEN** the dashboard renders it
+- **THEN** the card header is unchanged

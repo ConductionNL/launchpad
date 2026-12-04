@@ -11,7 +11,7 @@
  * shape of nextcloud-vue's CnHeaderWidget) is read the same way. No app is
  * named here: the counts are register sources read with tileCount.
  *
- * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+ * @spec openspec/changes/archive/2026-12-04-title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
  */
 
 /**

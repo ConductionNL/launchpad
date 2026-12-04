@@ -271,7 +271,7 @@
    outranked the wrapper's borderless frame (board kvk/LpTeamLead "Nieuws van
    KVK": a 1px hairline with rounded corners stood around its cards).
    Edit mode keeps the card, so the widget stays findable while arranging.
-   @spec openspec/changes/kvk-team-lead-band-news/specs/widgets/spec.md */
+   @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/widgets/spec.md */
 .cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
 	border: 0;
 	border-radius: 0;

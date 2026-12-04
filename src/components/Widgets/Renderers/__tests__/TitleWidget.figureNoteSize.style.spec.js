@@ -6,7 +6,7 @@
  * size, only under the opt-in class; the caption keeps the library's size.
  * jsdom has no layout, so the stylesheet itself is checked.
  *
- * @spec openspec/changes/title-figure-note-size/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/archive/2026-12-04-title-figure-note-size/specs/dashboard-title-widget/spec.md
  */
 
 import { readFileSync } from 'node:fs'

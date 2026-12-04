@@ -330,7 +330,7 @@ class DemoSeedContent {
 	 *
 	 * @return DateTime The publication moment.
 	 *
-	 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function publishedAt(array $entry): DateTime {
 		$moment = new DateTime();

@@ -76,7 +76,7 @@ export default {
 		 * null without a label and an href.
 		 *
 		 * @return {{label: string, href: string}|null}
-		 * @spec openspec/changes/section-heading-link-rule/specs/widgets/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-section-heading-link-rule/specs/widgets/spec.md
 		 */
 		link() {
 			const label = typeof this.content?.link?.label === 'string' ? this.content.link.label.trim() : ''
@@ -89,7 +89,7 @@ export default {
 		 * leaves it out.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/section-heading-link-rule/specs/widgets/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-section-heading-link-rule/specs/widgets/spec.md
 		 */
 		showRule() {
 			return this.content?.showRule !== false

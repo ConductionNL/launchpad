@@ -8,7 +8,7 @@
  * kvk/LpTeamLead "werkdagen doorlooptijd"). jsdom has no layout, so the
  * stylesheet itself is checked.
  *
- * @spec openspec/changes/kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/dashboard-title-widget/spec.md
  */
 
 import { readFileSync } from 'node:fs'

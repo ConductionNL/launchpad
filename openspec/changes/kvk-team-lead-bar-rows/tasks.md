@@ -1,3 +1,0 @@
-- [x] kvk-boards teamleider: bar-list variables on both chart placements
-- [x] lock bump to a nextcloud-vue release containing #2688 (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains #2688)
-- [ ] re-measure kvk/LpTeamLead

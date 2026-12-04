@@ -1,5 +1,0 @@
-- [x] `WidgetWrapper.headerLink` honours `content.headerLink.placement` (`footer` default, `header`, `title`)
-- [x] vitest: placement passed through; unknown placement keeps the footer
-- [x] kvk seed `kcc`: links in the header, news card "Intranet"
-- [x] PHPUnit: DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard asserts the header placements
-- [ ] checked live by the kvk-demo compdiff job

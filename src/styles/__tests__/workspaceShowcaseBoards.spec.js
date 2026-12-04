@@ -31,7 +31,7 @@ describe('workspace.css on the showcase boards', () => {
 	})
 
 	it('lets a title\'s inline inset through outside edit mode, beyond the grid item\'s 8px', () => {
-		// @spec openspec/changes/kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
+		// @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
 		const rule = body('.launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget')
 		expect(rule).toContain('var(--lp-title-inline-padding, 8px)')
 		expect(rule).not.toMatch(/padding:\s*0;/)

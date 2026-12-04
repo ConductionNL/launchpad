@@ -5,7 +5,7 @@
  * A widget's header note ("9 of 11 present") shows right of the title
  * (REQ-WDG-056).
  *
- * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
+ * @spec openspec/changes/archive/2026-12-04-widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
  */
 
 import { mount } from '@vue/test-utils'

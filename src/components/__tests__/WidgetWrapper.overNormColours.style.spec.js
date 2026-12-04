@@ -7,7 +7,7 @@
  * unset, both fall back to the library's own colours. jsdom has no layout,
  * so the stylesheet itself is checked.
  *
- * @spec openspec/changes/chart-over-norm-colours/specs/widget-style-config/spec.md
+ * @spec openspec/changes/archive/2026-12-04-chart-over-norm-colours/specs/widget-style-config/spec.md
  */
 
 import { readFileSync } from 'node:fs'

@@ -74,7 +74,7 @@ export function registerQuery(filter, uid, now = new Date()) {
  * @param {string} uid The viewer.
  * @param {Date} now The current moment.
  * @return {unknown} the value to send.
- * @spec openspec/changes/title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
+ * @spec openspec/changes/archive/2026-12-04-title-widget-summary/specs/dashboard-title-widget/spec.md#requirement-req-ttl-010-the-title-widget-can-say-a-sentence-with-live-counts
  */
 export function resolveToken(value, uid, now = new Date()) {
 	if (value === '@me') {

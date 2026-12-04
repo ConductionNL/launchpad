@@ -1,5 +1,0 @@
-- [x] `greetingHeading`: date, then `dateLineContext`, then `dateLineWeek`; `titleContent` keeps them
-- [x] `title` translatable paths += `figures[].note`, `dateLineContext` (registry + widget-text-paths.json)
-- [x] vitest: default date only, parts in order, none without the date, kept through an edit
-- [x] kvk teamleider seed: date line context and week; four board figures with notes; English strings
-- [ ] checked live on kvk/LpTeamLead (compdiff)

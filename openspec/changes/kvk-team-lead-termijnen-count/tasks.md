@@ -1,3 +1,0 @@
-- [x] kvk-boards.json: headerCount, count variables, bordered Actie
-- [x] Lock bump to the nextcloud-vue release containing #2668 (2.289.0)
-- [ ] Measure kvk-LpTeamLead (coordinator)

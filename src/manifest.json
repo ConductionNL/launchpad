@@ -124,7 +124,7 @@
       "label": "Marketplace",
       "icon": "StoreOutline",
       "route": "Store",
-      "section": "footer",
+      "section": "settings",
       "order": 92
     },
     {

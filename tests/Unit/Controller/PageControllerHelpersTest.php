@@ -350,6 +350,46 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
 	}
 
+	/**
+	 * A `dashboards/<uuid>` address the caller can see is carried as the linked dashboard, without the tree resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testDashboardAddressIsCarriedWithoutTheTreeResolver(): void {
+		$target = $this->dashboard(id: 8, uuid: 'uuid-8');
+		$visible = [
+			['dashboard' => $this->dashboard(id: 5, uuid: 'uuid-5'), 'source' => 'group'],
+			['dashboard' => $target, 'source' => 'user'],
+		];
+		$active = ['dashboard' => $target, 'source' => 'user'];
+		$this->tree->expects($this->never())->method('resolvePath');
+		$this->dashboards->expects($this->never())->method('getVisibleToUser');
+		$this->dashboards->expects($this->once())->method('getDashboardForUser')->with(8, 'alice')->willReturn($active);
+		$this->dashboards->expects($this->never())->method('resolveActiveDashboard');
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
+		$linked = $this->call('resolveActive', 'alice', 'dashboards/uuid-8', 'sales', $visible);
+		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
+	}//end testDashboardAddressIsCarriedWithoutTheTreeResolver()
+
+	/**
+	 * An address naming no visible dashboard goes on to the slug-chain resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testUnknownDashboardAddressFallsThroughToTheSlugChain(): void {
+		$visible = [['dashboard' => $this->dashboard(id: 5, uuid: 'uuid-5'), 'source' => 'group']];
+		$this->tree->expects($this->once())->method('resolvePath')->with('dashboards/uuid-9')->willReturn(null);
+		$this->dashboards->expects($this->never())->method('getDashboardForUser');
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
+		$this->assertNull(actual: $this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
+	}//end testUnknownDashboardAddressFallsThroughToTheSlugChain()
+
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
 		$fallback = ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group'];
 		$this->tree->method('resolvePath')->willReturn($this->dashboard(8, 'uuid-8'));

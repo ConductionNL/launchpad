@@ -40,6 +40,14 @@ namespace OCA\LaunchPad\Service;
 class FirstPaintShell {
 
 	/**
+	 * The title content keys the shell needs to draw a greeting heading (content.heading 'greeting') as the mounted
+	 * TitleWidget does; the template reads them through FirstPaintTitleHeading.
+	 */
+	public const GREETING_HEADING_KEYS = [
+		'heading', 'dateLineContext', 'dateLineWeek', 'showControls', 'figuresBelow', 'figures', 'figureNoteSize', 'inlineInset', 'blockOffset',
+	];
+
+	/**
 	 * The placeholder kinds a frame can have.
 	 */
 	public const KINDS = ['rows', 'dated', 'marked', 'timed', 'lines', 'block', 'tiles', 'counter', 'heading'];
@@ -431,7 +439,7 @@ class FirstPaintShell {
 				'greeting' => ($content['greeting'] ?? true) !== false,
 				'showDate' => ($content['showDate'] ?? true) !== false,
 				'showWeek' => ($content['showWeek'] ?? true) !== false,
-			],
+			] + array_intersect_key($content, array_flip(self::GREETING_HEADING_KEYS)),
 			'height'   => (int) ($placement['gridHeight'] ?? TitlePlacementService::HEIGHT),
 		] + $header;
 	}//end titleHeader()

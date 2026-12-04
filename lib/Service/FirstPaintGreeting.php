@@ -57,13 +57,8 @@ class FirstPaintGreeting {
 	 */
 	public static function line(IL10N $l, array $input): string {
 		$content = (array) ($input['content'] ?? []);
-		$now     = $input['now'] ?? null;
-		if (($now instanceof DateTimeImmutable) === false) {
-			$now = new DateTimeImmutable();
-		}
-
-		$local = $now->setTimezone(self::zone(timezone: (string) ($input['timezone'] ?? '')));
-		$parts = [
+		$local   = self::localNow(input: $input);
+		$parts   = [
 			self::greeting(l: $l, input: ['content' => $content, 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]),
 			self::date(moment: $local, input: ['content' => $content, 'locale' => (string) ($input['locale'] ?? '')]),
 		];
@@ -73,6 +68,59 @@ class FirstPaintGreeting {
 
 		return implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
 	}//end line()
+
+	/**
+	 * The title widget's greeting heading (content.heading 'greeting'): the date line above it and the greeting,
+	 * as the mounted TitleWidget writes them (greetingHeading in src/utils/titleWidget.js): the long date, then
+	 * content.dateLineContext, then "week N" with content.dateLineWeek, joined by " · "; the greeting by the hour
+	 * with the reader's first name.
+	 *
+	 * @param IL10N                $l     The app's translations, in the reader's language.
+	 * @param array<string, mixed> $input `content` (showDate, dateLineContext, dateLineWeek), `name` (the reader's
+	 *                                    display name), `timezone`, `locale` and `now` (DateTimeImmutable).
+	 *
+	 * @return array{date: string, greeting: string}
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	public static function heading(IL10N $l, array $input): array {
+		$content = (array) ($input['content'] ?? []);
+		$local   = self::localNow(input: $input);
+		$parts   = [];
+		if (($content['showDate'] ?? true) !== false) {
+			$parts[] = self::date(moment: $local, input: ['content' => ['showDate' => true], 'locale' => (string) ($input['locale'] ?? '')]);
+			$parts[] = trim((string) ($content['dateLineContext'] ?? ''));
+			if (($content['dateLineWeek'] ?? false) === true) {
+				$parts[] = self::fill(text: $l->t('week {number}'), values: ['number' => (int) $local->format('W')]);
+			}
+		}
+
+		return [
+			'date'     => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
+			'greeting' => self::greeting(
+				l: $l,
+				input: ['content' => ['greeting' => true], 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]
+			),
+		];
+	}//end heading()
+
+	/**
+	 * The moment of the request (`now`, else the current time) in the reader's zone (`timezone`).
+	 *
+	 * @param array<string, mixed> $input With `now` and `timezone`.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	private static function localNow(array $input): DateTimeImmutable {
+		$now = $input['now'] ?? null;
+		if (($now instanceof DateTimeImmutable) === false) {
+			$now = new DateTimeImmutable();
+		}
+
+		return $now->setTimezone(self::zone(timezone: (string) ($input['timezone'] ?? '')));
+	}//end localNow()
 
 	/**
 	 * "Good afternoon, Pieter", by the hour, or '' when the header greets nobody.

@@ -41,6 +41,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
  * @uses   \OCA\LaunchPad\Service\DashboardLook
  * @uses   \OCA\LaunchPad\Service\FirstPaintMeta
  * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
+ * @uses   \OCA\LaunchPad\Service\FirstPaintTitleHeading
  */
 class FirstPaintTemplateTest extends TestCase {
 
@@ -269,6 +270,73 @@ class FirstPaintTemplateTest extends TestCase {
 		$frame = substr($html, (int) strpos($html, 'lp-fp__f--tt'));
 		$this->assertStringContainsString(needle: 'class="lp-fp__a"', haystack: $frame);
 	}//end testTheTitleWidgetIsTheOnlyH1()
+
+	/**
+	 * A title widget with the greeting as its heading prints the date line and the greeting (the only h1, clipping
+	 * itself as the mounted one does), not the dashboard's name; with figures below, their row is reserved at its
+	 * height (a note line adds to it) and the page's padding follows the placement; without controls the status
+	 * line stays for a screen reader and the More box is not drawn.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
+	 */
+	public function testAGreetingHeadingIsPrintedAsTheMountedTitleWidget(): void {
+		$content = ['heading' => 'greeting', 'subline' => 'none', 'showDate' => true, 'dateLineContext' => 'kantoor Utrecht', 'figuresBelow' => true,
+			'showControls' => false, 'inlineInset' => 16, 'blockOffset' => -6, 'figures' => [['caption' => 'zaken'], ['caption' => 'afspraken']]];
+		$title   = ['id' => 5, 'widgetId' => 'title', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 12, 'gridHeight' => 4, 'isVisible' => 1, 'showTitle' => 0,
+			'content' => $content];
+		$page    = self::page(dashboard: ['name' => 'Vandaag'], placements: [$title]);
+		$context = ['user' => null, 'timezone' => 'Europe/Amsterdam'];
+
+		$html  = $this->render(params: FirstPaintPage::params(page: $page, context: $context));
+		$frame = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
+
+		$this->assertSame(expected: 1, actual: substr_count($html, '<h1'));
+		$this->assertMatchesRegularExpression(
+			pattern: '#<p class="lp-fp__ghd">[^<]+ · kantoor Utrecht</p>\s*<h1 class="lp-fp__ghh">Good (morning|afternoon|evening)</h1>#',
+			string: $html
+		);
+		$this->assertStringNotContainsString(needle: '>Vandaag</h1>', haystack: $html);
+		$this->assertMatchesRegularExpression(pattern: '#^lp-fp__f [^"]*lp-fp__f--gh lp-fp__f--ghb lp-fp__f--ghn"#', string: $frame);
+		$this->assertMatchesRegularExpression(pattern: '#style="[^"]*--gi:8px;--ge:12px;"#', string: $frame);
+		$this->assertStringContainsString(needle: '<div class="lp-fp__ghf" style="height:74.8px" aria-hidden="true">', haystack: $frame);
+		$this->assertStringContainsString(needle: 'class="lp-fp__s" role="status"', haystack: $frame);
+		$this->assertMatchesRegularExpression(pattern: '#\.lp-fp__ghh\{overflow:hidden;#', string: $html);
+
+		// A note under a caption adds a line to the row: 12 px notes, as kvk/LpTeamLead.
+		$title['content'] = ['figureNoteSize' => 12, 'figures' => [['caption' => 'open zaken', 'note' => '+3 sinds vrijdag']]] + $content;
+		$html             = $this->renderPage(name: 'Mijn team', title: $title, context: $context);
+		$this->assertStringContainsString(needle: 'class="lp-fp__ghf" style="height:91.8px"', haystack: $html);
+
+		// No figures below and controls on: no reserved row, the page's actions in their place, no padding.
+		$title['content'] = ['heading' => 'greeting', 'subline' => 'none', 'figures' => [['caption' => 'zaken']]];
+		$html             = $this->renderPage(name: 'Dashboard', title: $title, context: $context);
+		$frame            = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
+		$this->assertStringNotContainsString(needle: 'lp-fp__ghf', haystack: $frame);
+		$this->assertStringNotContainsString(needle: 'lp-fp__f--ghb', haystack: $frame);
+		$this->assertStringNotContainsString(needle: '--gi:', haystack: $frame);
+		$this->assertStringContainsString(needle: 'class="lp-fp__a"', haystack: $frame);
+
+		// A title by name prints no greeting rules: they come only with a greeting heading.
+		$title['content'] = ['subline' => 'none'];
+		$html             = $this->renderPage(name: 'Dashboard', title: $title, context: $context);
+		$this->assertStringNotContainsString(needle: '.lp-fp__ghh{', haystack: $html);
+		$this->assertStringContainsString(needle: '>Dashboard</h1>', haystack: $html);
+	}//end testAGreetingHeadingIsPrintedAsTheMountedTitleWidget()
+
+	/**
+	 * Render a dashboard of this name with one title placement.
+	 *
+	 * @param string               $name    The dashboard's name.
+	 * @param array<string, mixed> $title   The title placement.
+	 * @param array<string, mixed> $context The page context.
+	 *
+	 * @return string The HTML.
+	 */
+	private function renderPage(string $name, array $title, array $context): string {
+		return $this->render(params: FirstPaintPage::params(page: self::page(dashboard: ['name' => $name], placements: [$title]), context: $context));
+	}//end renderPage()
 
 	/**
 	 * The meta line holds the boxes DashboardPageHeader prints at mount: the

@@ -790,9 +790,14 @@ class PageController extends Controller {
 	 * protected or has expired, the visitor goes to the login form with
 	 * `direct=1`, which never sends them back here.
 	 *
+	 * A signed-in user never sees it: `/start` is also the address of the
+	 * dashboard with the slug `start` (the default group's start page,
+	 * REQ-DWB-008), which the workspace puts in the address bar, so a reload
+	 * there opens the workspace on that dashboard, as the deep-link route would.
+	 *
 	 * Rate limit: the same generous volume ceiling as {@see self::publicShare()}.
 	 *
-	 * @return TemplateResponse|RedirectResponse The start page, or the login form.
+	 * @return TemplateResponse|RedirectResponse The start page, the workspace, or the login form.
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-signed-out-visitors-land-on-the-start-page-req-psp-002
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
@@ -801,6 +806,10 @@ class PageController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function start(): TemplateResponse|RedirectResponse {
+		if ($this->userSession->isLoggedIn() === true) {
+			return $this->index(deepLink: 'start');
+		}
+
 		$share = $this->settings->publicStartPage->active();
 		if ($share === null) {
 			return new RedirectResponse(

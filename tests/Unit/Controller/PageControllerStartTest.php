@@ -72,11 +72,12 @@ class PageControllerStartTest extends TestCase {
 	/**
 	 * The controller over a start page that shows the given link.
 	 *
-	 * @param PublicShare|null $active The link, or null when the start page is off.
+	 * @param PublicShare|null $active   The link, or null when the start page is off.
+	 * @param bool             $signedIn Whether somebody is signed in.
 	 *
 	 * @return PageController
 	 */
-	private function controller(?PublicShare $active): PageController {
+	private function controller(?PublicShare $active, bool $signedIn=false): PageController {
 		$initialState = $this->createMock(originalClassName: IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->state[$key] = $value;
@@ -90,6 +91,9 @@ class PageControllerStartTest extends TestCase {
 			static fn (string $route, array $arguments = []): string => '/index.php/' . $route . '?' . http_build_query($arguments)
 		);
 
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('isLoggedIn')->willReturn($signedIn);
+
 		return new class(
 			request: $this->createMock(originalClassName: IRequest::class),
 			sources: new PageSources(
@@ -98,7 +102,7 @@ class PageControllerStartTest extends TestCase {
 				dashboards: new PageDashboards(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
 				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
 			),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $session,
 			settings: new PageSettingsSources(
 				roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
 				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
@@ -117,6 +121,25 @@ class PageControllerStartTest extends TestCase {
 			 * @return void
 			 */
 			protected function addAssets(string $script): void {
+			}
+
+			/**
+			 * The deep link the workspace was asked for, or null when it was not rendered.
+			 *
+			 * @var string|null
+			 */
+			public ?string $workspaceFor = null;
+
+			/**
+			 * Records the workspace render instead of building it.
+			 *
+			 * @param string $deepLink The slug chain.
+			 *
+			 * @return TemplateResponse
+			 */
+			public function index(string $deepLink = ''): TemplateResponse {
+				$this->workspaceFor = $deepLink;
+				return new TemplateResponse(appName: 'launchpad', templateName: 'index');
 			}
 		};
 	}//end controller()
@@ -153,6 +176,29 @@ class PageControllerStartTest extends TestCase {
 		self::assertSame('/index.php/core.login.showLoginForm?direct=1', $response->getRedirectURL());
 		self::assertSame([], $this->state);
 	}//end testAStartPageThatIsOffFallsBackToTheLoginForm()
+
+	/**
+	 * A signed-in user reloading `/start`, the address of the dashboard with the
+	 * slug `start`, gets the workspace on that dashboard, never the public page,
+	 * whether the start page is on or off.
+	 *
+	 * @return void
+	 */
+	public function testASignedInUserGetsTheWorkspaceOnTheStartDashboard(): void {
+		$share = new PublicShare();
+		$share->setToken('Bib1Noord');
+
+		foreach ([$share, null] as $active) {
+			$this->state = [];
+			$controller = $this->controller(active: $active, signedIn: true);
+			$response = $controller->start();
+
+			self::assertInstanceOf(expected: TemplateResponse::class, actual: $response);
+			self::assertSame(expected: 'index', actual: $response->getTemplateName());
+			self::assertSame(expected: 'start', actual: $controller->workspaceFor);
+			self::assertArrayNotHasKey(key: 'publicStartToken', array: $this->state);
+		}
+	}//end testASignedInUserGetsTheWorkspaceOnTheStartDashboard()
 
 	/**
 	 * `/start` opens without signing in, without a CSRF token, under the public-share rate limit.

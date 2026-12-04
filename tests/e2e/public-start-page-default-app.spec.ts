@@ -30,7 +30,7 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { readSettings, writeSettings } from './support/adminSettings.ts'
 import { adminTab } from './support/adminTab.ts'
-import { BASE_URL } from './support/baseUrl.ts'
+import { BASE_URL, LOGIN_FORM } from './support/baseUrl.ts'
 import { describeRun, runOcc } from './support/occ.ts'
 import {
 	adminContext,
@@ -105,7 +105,7 @@ async function signInFresh(browser: Browser): Promise<Page> {
 		storageState: { cookies: [], origins: [] },
 	})
 	const page = await context.newPage()
-	await page.goto('/index.php/login')
+	await page.goto(LOGIN_FORM)
 	await page.locator('input[name="user"]').fill(p.username)
 	await page.locator('input[name="password"]').fill(p.password)
 	await page.locator('button[type="submit"]').click({ noWaitAfter: true })

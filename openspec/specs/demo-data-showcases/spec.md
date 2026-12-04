@@ -980,3 +980,11 @@ kvk-boards.en.json.
 - **GIVEN** the kvk-boards seed
 - **THEN** the band figures' notes are those five texts in that order
 - **AND** each note is a key of kvk-boards.en.json's strings
+
+### Requirement: The kvk Dashboard marks a case waiting on the company grey
+The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWhen` on `pauseWaitingOn` not empty.
+
+#### Scenario: A paused case
+- **GIVEN** a case of the user with `pauseWaitingOn` "initiator" and a deadline within 7 days
+- **WHEN** the kvk Dashboard renders Mijn werk
+- **THEN** that row draws the muted bar, not the warning bar

@@ -11,9 +11,10 @@
 		<p v-else-if="used.length === 0" class="connections-widget__state" data-testid="connections-none">
 			{{ t('launchpad', 'No widget on this dashboard uses an outside connection') }}
 		</p>
-		<p v-else-if="state === 'loading'" class="connections-widget__state" data-testid="connections-loading">
-			{{ t('launchpad', 'Loading connection states …') }}
-		</p>
+		<div v-else-if="state === 'loading'" class="connections-widget__state" data-testid="connections-loading">
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading connection states …') }}</span>
+		</div>
 		<p v-else-if="state === 'error'" class="connections-widget__state" data-testid="connections-error">
 			{{ t('launchpad', 'The connection states could not be loaded. Try again later.') }}
 		</p>
@@ -44,6 +45,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { connectionsUsedBy, fetchConnectionRows, joinConnectionStates } from '../../../services/dashboardConnections.js'
@@ -63,6 +65,8 @@ import { connectionsUsedBy, fetchConnectionRows, joinConnectionStates } from '..
  */
 export default {
 	name: 'ConnectionsWidget',
+
+	components: { CnWidgetPlaceholder },
 
 	inject: {
 		/** Which apps behind the integration widgets are enabled for the viewer. */

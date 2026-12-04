@@ -72,7 +72,7 @@ class FirstPaintPlaceholder {
 	 * its scripts load (live 28 Nov: ~450 placeholder elements on LpToday,
 	 * 168 of them squares, held the page back by about 100 ms).
 	 *
-	 * @param string   $shape  rows, lines, block, tiles, counter or heading.
+	 * @param string   $shape  rows, dated, marked, timed, lines, block, tiles, counter or heading.
 	 * @param int      $height The content area's height in px.
 	 * @param int|null $width  The content area's widest width in px, or null when unknown.
 	 *
@@ -86,6 +86,18 @@ class FirstPaintPlaceholder {
 		$items = match ($shape) {
 			'rows'    => str_repeat(
 				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__icon"></span>'.$line.$short.'</div>',
+				self::fit(space: $height, pitch: self::ROW_PITCH)
+			),
+			'dated'   => str_repeat(
+				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__date"></span>'.$line.$short.'</div>',
+				self::fit(space: $height, pitch: self::ROW_PITCH)
+			),
+			'marked'  => str_repeat(
+				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__mark"></span>'.$line.$short.'</div>',
+				self::fit(space: $height, pitch: self::ROW_PITCH)
+			),
+			'timed'   => str_repeat(
+				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__time"></span>'.$line.'</div>',
 				self::fit(space: $height, pitch: self::ROW_PITCH)
 			),
 			'lines'   => str_repeat($line, (self::fit(space: $height, pitch: self::LINE_PITCH) - 1)).$short,

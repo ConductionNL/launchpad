@@ -21,12 +21,13 @@
 			}}
 		</p>
 
-		<p
+		<div
 			v-else-if="state === 'loading'"
 			class="communities-widget__state"
 			data-testid="communities-loading">
-			{{ t('launchpad', 'Loading communities…') }}
-		</p>
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading communities…') }}</span>
+		</div>
 
 		<p
 			v-else-if="state === 'error'"
@@ -113,6 +114,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -133,7 +135,7 @@ import { logger } from '../../../utils/logger.js'
 export default {
 	name: 'CommunitiesWidget',
 
-	components: { NcButton },
+	components: { CnWidgetPlaceholder, NcButton },
 
 	inject: {
 		/** Whether Talk is enabled for the viewer, from the initial state (REQ-COMM-004). */

@@ -5,12 +5,13 @@
 
 <template>
 	<div class="colleague-activity" data-testid="colleague-activity-widget">
-		<p
+		<div
 			v-if="loading"
 			class="colleague-activity__state"
 			data-testid="colleague-activity-loading">
-			{{ t('launchpad', 'Loading recent activity…') }}
-		</p>
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading recent activity…') }}</span>
+		</div>
 
 		<p
 			v-else-if="loadFailed"
@@ -67,6 +68,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import WidgetRowFilter from '../WidgetRowFilter.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -104,6 +106,7 @@ function bounded(value, fallback, max) {
 export default {
 	name: 'ColleagueActivityWidget',
 	components: {
+		CnWidgetPlaceholder,
 		WidgetRowFilter,
 	},
 

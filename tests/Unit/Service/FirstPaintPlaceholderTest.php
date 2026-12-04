@@ -32,7 +32,7 @@ class FirstPaintPlaceholderTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryShapeUsesTheLibraryMarkup(): void {
-		foreach (['rows', 'lines', 'block', 'tiles', 'counter'] as $shape) {
+		foreach (['rows', 'dated', 'marked', 'timed', 'lines', 'block', 'tiles', 'counter'] as $shape) {
 			$html = FirstPaintPlaceholder::markup(shape: $shape, height: 200);
 			$this->assertStringStartsWith(
 				prefix: '<div class="cn-widget-placeholder cn-widget-placeholder--'.$shape.'" aria-hidden="true" data-shape="'.$shape.'">',
@@ -41,6 +41,22 @@ class FirstPaintPlaceholderTest extends TestCase {
 			$this->assertStringEndsWith(suffix: '</div>', string: $html);
 		}
 	}//end testEveryShapeUsesTheLibraryMarkup()
+
+	/**
+	 * The row variants lead with the list's own column (skeletons-follow-the-loaded-layout):
+	 * a date, a mark or a time, at the rows pitch, and no icon square.
+	 *
+	 * @return void
+	 */
+	public function testRowVariantsLeadWithTheListsColumn(): void {
+		foreach (['dated' => ['date', 2], 'marked' => ['mark', 2], 'timed' => ['time', 1]] as $shape => [$lead, $lines]) {
+			$html = FirstPaintPlaceholder::markup(shape: $shape, height: 200);
+			$this->assertSame(expected: 4, actual: substr_count($html, 'cn-widget-placeholder__row'), message: $shape);
+			$this->assertSame(expected: 4, actual: substr_count($html, 'cn-widget-placeholder__'.$lead.'"'), message: $shape);
+			$this->assertSame(expected: 4 * $lines, actual: substr_count($html, 'class="cn-widget-placeholder__line'), message: $shape);
+			$this->assertStringNotContainsString(needle: '__icon', haystack: $html);
+		}
+	}//end testRowVariantsLeadWithTheListsColumn()
 
 	/**
 	 * Rows and lines fill the content height as the library measures it; the last line is short.
@@ -123,10 +139,11 @@ class FirstPaintPlaceholderTest extends TestCase {
 	}//end testTheLibraryRulesAreInlinedCompact()
 
 	/**
-	 * The shell's whole inline style block, with the library rules in it, stays under 7.75 KB
+	 * The shell's whole inline style block, with the library rules in it, stays under 8 KB
 	 * (6.25 KB with the phone's install-offer box, 28 Nov; 7285 B with the LpLoadingFailed
 	 * notice and the text widget's prose; 7.5 KB until More and the kind chip moved into the
-	 * title frame, 29 Nov; design.md D8).
+	 * title frame, 29 Nov; 7.75 KB until the dated, marked and timed rows a list waits in,
+	 * 3 Dec, 8151 B, skeletons-follow-the-loaded-layout; design.md D8).
 	 *
 	 * @return void
 	 */
@@ -135,6 +152,6 @@ class FirstPaintPlaceholderTest extends TestCase {
 		$this->assertSame(expected: 1, actual: preg_match('#<style>(.*?)</style>#s', $template, $match));
 		$block = str_replace('<?php print_unescaped(FirstPaintPlaceholder::css()); ?>', FirstPaintPlaceholder::css(), $match[1]);
 		$this->assertStringNotContainsString(needle: '<?php', haystack: $block);
-		$this->assertLessThan(expected: 7936, actual: strlen($block));
+		$this->assertLessThan(expected: 8192, actual: strlen($block));
 	}//end testTheStyleBlockStaysInsideTheBudget()
 }//end class

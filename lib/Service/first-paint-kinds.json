@@ -29,5 +29,34 @@
 		"_comment": "Types whose renderer draws its own heading from a content field with the card title off (REQ-FPS-002, board LpLoading): the shell prints that field as the frame title. attention: AttentionWidget heading(); stat: CnStatWidget resolvedLabel().",
 		"attention": "title",
 		"stat": "label"
+	},
+	"byContent": {
+		"_comment": "skeletons-follow-the-loaded-layout (Ruben's KVK-movie review, 3 Dec 2026, item 1): the shape a placement's content asks for, before its type's declaration, so a list waits in the rows it loads into. Per type, rules in order: `field` equals `equals`, is one of `in`, or is set (no `equals`/`in`); a rule without `field` always matches. Read by FirstPaintShell::kindOf and src/utils/widgetPlaceholder.js.",
+		"attention": [
+			{
+				"field": "layout",
+				"equals": "list",
+				"shape": "dated"
+			}
+		],
+		"object-list": [
+			{
+				"field": "rowMark",
+				"shape": "marked"
+			}
+		],
+		"calendar": [
+			{
+				"field": "viewMode",
+				"in": [
+					"month",
+					"week"
+				],
+				"shape": "block"
+			},
+			{
+				"shape": "timed"
+			}
+		]
 	}
 }

@@ -36,7 +36,7 @@ class WidgetFormatter {
 	/**
 	 * The placeholder shapes a widget may declare (REQ-FPS-009).
 	 */
-	public const PLACEHOLDER_SHAPES = ['rows', 'lines', 'block', 'tiles', 'counter', 'heading'];
+	public const PLACEHOLDER_SHAPES = ['rows', 'dated', 'marked', 'timed', 'lines', 'block', 'tiles', 'counter', 'heading'];
 
 	/**
 	 * The lowest and highest placeholder count a widget may declare.

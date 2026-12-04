@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\PublicShareMapper;
+use OCA\LaunchPad\Service\Embed\EmbedSubjectCache;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,6 +54,7 @@ class DashboardAudience {
 	 * @param LoggerInterface           $logger       Notes a lookup that failed.
 	 * @param ContainerInterface|null   $container    Resolves the embed token service on first use; its
 	 *                                                dependencies are too heavy to build on every request.
+	 * @param EmbedSubjectCache|null    $subjects     Keeps the boards the embed tokens name between requests.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
@@ -63,6 +65,7 @@ class DashboardAudience {
 		private readonly KioskPlaylistMapper $kiosk,
 		private readonly LoggerInterface $logger,
 		private readonly ?ContainerInterface $container=null,
+		private readonly ?EmbedSubjectCache $subjects=null,
 	) {
 	}//end __construct()
 
@@ -127,30 +130,26 @@ class DashboardAudience {
 	 * @return bool True when a token names it as its subject.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
 	 */
 	private function isEmbedded(Dashboard $dashboard): bool {
 		if ($this->container === null) {
 			return false;
 		}
 
-		$ids = [(string)$dashboard->getUuid(), (string)$dashboard->getId()];
-		try {
-			$tokens = $this->container->get(EmbedTokenService::class)->listTokens();
-		} catch (Throwable) {
-			// Without a readable token store no embed can render the dashboard either.
-			return false;
-		}
-
-		foreach ($tokens as $token) {
-			$subject = $token['subject'] ?? [];
-			if (is_array($subject) === true
-				&& ($subject['type'] ?? '') === 'dashboard'
-				&& in_array((string)($subject['id'] ?? ''), $ids, true) === true
-			) {
-				return true;
+		$subjects = $this->subjects?->read();
+		if ($subjects === null) {
+			try {
+				$tokens = $this->container->get(EmbedTokenService::class)->listTokens();
+			} catch (Throwable) {
+				// Without a readable token store no embed can render the dashboard either.
+				return false;
 			}
+
+			$subjects = $this->subjects?->keep(tokens: $tokens) ?? EmbedSubjectCache::subjectsOf(tokens: $tokens);
 		}
 
-		return false;
+		$ids = [(string)$dashboard->getUuid(), (string)$dashboard->getId()];
+		return array_intersect($ids, $subjects) !== [];
 	}//end isEmbedded()
 }//end class

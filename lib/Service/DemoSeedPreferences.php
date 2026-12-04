@@ -102,6 +102,26 @@ class DemoSeedPreferences {
 	}//end markTourSeen()
 
 	/**
+	 * Record that a user has seen the tour of `version`, unless they already
+	 * saw a newer one: a seed never sends a reader back to an older tour.
+	 *
+	 * @param string $userId  The user.
+	 * @param string $version The tour version seen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-a-demo-seed-marks-the-current-tour-seen-for-its-whole-cast
+	 */
+	public function markTourSeenAtLeast(string $userId, string $version): void {
+		$current = $this->config->getUserValue($userId, Application::APP_ID, self::WALKTHROUGH_PREF_KEY, '');
+		if (is_numeric($current) === true && is_numeric($version) === true && (float)$current >= (float)$version) {
+			return;
+		}
+
+		$this->markTourSeen(userId: $userId, version: $version);
+	}//end markTourSeenAtLeast()
+
+	/**
 	 * Set organisation-wide dashboards aside for a user, so they do not
 	 * open for that user and do not cover the first-visit empty state.
 	 * Nothing is deleted: the dashboards stay for everyone else.

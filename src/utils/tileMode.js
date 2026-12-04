@@ -106,13 +106,14 @@ export function asAppOrLinkTile(item) {
  */
 const BRANDS = Object.freeze([
 	{ name: 'Conduction', hosts: ['conduction.nl'], icon: 'conduction-logo-white.svg', backgroundColor: '#21468B', asProvided: true },
-	{ name: 'Sendent', hosts: ['sendent.com', 'sendent.nl'], icon: 'sendent-logo-white.svg', backgroundColor: '#141B62', asProvided: true },
+	{ name: 'Sendent', hosts: ['sendent.com', 'sendent.nl'], icon: 'sendent-mark-white.svg', backgroundColor: '#141B62', asProvided: true, earlierIcons: ['sendent-logo-white.svg'] },
 	{ name: 'Nextcloud', hosts: ['nextcloud.com'], icon: 'nextcloud-white.svg', backgroundColor: '#0082C9' },
 ])
 
 /**
  * Whether an icon is one of the press kit logos (`asProvided`), which are
- * shown as the brand made them and never repainted in a text colour.
+ * shown as the brand made them and never repainted in a text colour. An
+ * icon an earlier version picked for the brand counts too.
  *
  * @param {string} icon The tile's icon URL.
  * @return {boolean} True for a press kit logo under the app's img/.
@@ -120,7 +121,7 @@ const BRANDS = Object.freeze([
  */
 export function isBrandLogo(icon) {
 	const file = String(icon || '').split(/[?#]/)[0].split('/').pop()
-	return BRANDS.some((brand) => brand.asProvided === true && brand.icon === file)
+	return BRANDS.some((brand) => brand.asProvided === true && (brand.icon === file || (brand.earlierIcons || []).includes(file)))
 }
 
 /**

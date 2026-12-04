@@ -218,7 +218,7 @@ test.describe.serial('default widget bundle (REQ-DWB-001, 002, 005, 006)', () =>
 		})
 		// REQ-DWB-007: each brand tile is its own white logo on the brand colour.
 		expect(String(tiles[0].tileIcon)).toMatch(/conduction-logo-white\.svg$/)
-		expect(String(tiles[1].tileIcon)).toMatch(/sendent-logo-white\.svg$/)
+		expect(String(tiles[1].tileIcon)).toMatch(/sendent-mark-white\.svg$/)
 		expect(String(tiles[2].tileIcon)).toMatch(/nextcloud-white\.svg$/)
 		expect(tiles.map((tile) => String(tile.tileBackgroundColor).toUpperCase())).toEqual(['#21468B', '#141B62', '#0082C9'])
 		expect(tiles.map((tile) => tile.tileTextColor)).toEqual(['#ffffff', '#ffffff', '#ffffff'])

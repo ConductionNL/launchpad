@@ -59,7 +59,8 @@ SPDX-License-Identifier = "Apache-2.0"
 # https://identity.conduction.nl/downloads/ (hex avatar, wordmarks);
 # sendent's "Primary logo, white" and "Primary logo, dark" from
 # https://sendent.com/press-kit/ (published as PNG only, so
-# sendent-logo-white.svg carries that PNG as is).
+# sendent-logo-white.svg carries that PNG as is; sendent-mark-white.svg
+# crops it to the mark with its viewBox, the pixels unchanged).
 [[annotations]]
 path = [
     "img/conduction-avatar.svg",
@@ -72,7 +73,7 @@ SPDX-FileCopyrightText = "Conduction B.V. <info@conduction.nl>, https://identity
 SPDX-License-Identifier = "LicenseRef-Brand-Logo"
 
 [[annotations]]
-path = ["img/sendent-logo.png", "img/sendent-logo-white.svg"]
+path = ["img/sendent-logo.png", "img/sendent-logo-white.svg", "img/sendent-mark-white.svg"]
 precedence = "override"
 SPDX-FileCopyrightText = "Sendent, https://sendent.com/press-kit/"
 SPDX-License-Identifier = "LicenseRef-Brand-Logo"

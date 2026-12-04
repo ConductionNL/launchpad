@@ -332,6 +332,9 @@
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false,
+						"internalCalendars": [
+							"personal"
+						],
 						"sources": [
 							{
 								"appId": "pipelinq",
@@ -419,6 +422,25 @@
 								},
 								"whenField": "deadline",
 								"whenPrecision": "day"
+							},
+							{
+								"kind": "calendar",
+								"appName": "Agenda",
+								"id": "instruction-sessions-today",
+								"title": "Werkinstructie vandaag",
+								"reason": "{value} werkinstructies vandaag",
+								"recordTitle": "{title} lezen",
+								"recordReason": "{description}",
+								"severity": "info",
+								"titleContains": "Werkinstructie",
+								"from": "@now",
+								"to": "@today+1d",
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Agenda openen",
+									"path": "/"
+								}
 							}
 						],
 						"sizeToContent": true

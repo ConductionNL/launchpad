@@ -641,6 +641,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/Renderers/AttentionWidget.vue | placement": {
+		"type": "Object",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
 	"../../components/Widgets/Renderers/AttentionWidget.vue | content": {
 		"type": "Object",
 		"required": false,

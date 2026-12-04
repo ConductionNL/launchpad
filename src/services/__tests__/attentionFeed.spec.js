@@ -622,3 +622,91 @@ describe('record titles and when fields (REQ-ATT-RECORD-TITLE-001, REQ-ATT-WHEN-
 		expect(whenDate({ record: { deadline: 'not a date' } }, 'deadline')).toBeNull()
 	})
 })
+
+describe('calendar sources (REQ-ATT-CALENDAR-001)', () => {
+	const session = {
+		kind: 'calendar',
+		appName: 'Agenda',
+		id: 'instruction-sessions',
+		title: 'Werkinstructie vandaag',
+		reason: '{value} werkinstructies vandaag',
+		recordTitle: '{title} lezen',
+		recordReason: '{description}',
+		titleContains: 'werkinstructie',
+		action: { label: 'Agenda openen', path: '/' },
+	}
+	// Monday 5 October 2026, 08:30 local time.
+	const morning = new Date(2026, 9, 5, 8, 30, 0)
+	const events = [
+		{ uid: 'early', title: 'Werkinstructie vorige week', start: '2026-10-05T07:00:00', end: '2026-10-05T07:30:00' },
+		{ uid: 'weekstart', title: 'Weekstart team registratie', start: '2026-10-05T09:30:00', end: '2026-10-05T10:00:00' },
+		{ uid: 'ubo', title: 'Werkinstructie UBO-opgave 2.3', start: '2026-10-05T15:30:00', end: '2026-10-05T16:00:00', description: 'geldt vanaf 1 december' },
+	]
+
+	/**
+	 * Answers the sources endpoint and the placement's calendar events.
+	 *
+	 * @param {object|Error} calendar The events answer, or the failure.
+	 */
+	function answerCalendar(calendar) {
+		get.mockImplementation((url) => {
+			if (url.endsWith('/api/attention/sources')) {
+				return Promise.resolve({ data: { userId: 'sanne', sources: [], invalid: [] } })
+			}
+			if (url.includes('/api/widgets/calendar/')) {
+				return calendar instanceof Error ? Promise.reject(calendar) : Promise.resolve({ data: calendar })
+			}
+			return Promise.reject(new Error(`unexpected ${url}`))
+		})
+	}
+
+	it('gives a calendar source its defaults and refuses a broken one', () => {
+		const source = widgetSource(session)
+		expect(source).toMatchObject({
+			kind: 'calendar',
+			appId: 'calendar',
+			appName: 'Agenda',
+			whenField: 'start',
+			from: '@now',
+			to: '@today+1d',
+			recordPath: '/apps/calendar',
+			action: { label: 'Agenda openen', path: '/apps/calendar' },
+		})
+		expect(actionPath(source)).toBe('/apps/calendar')
+		expect(() => widgetSource({ ...session, from: '2026-10-05' })).toThrow('from')
+		expect(() => widgetSource({ ...session, titleContains: ' ' })).toThrow('titleContains')
+		expect(() => widgetSource({ ...session, action: { label: 'x', path: '//evil.example' } })).toThrow('action.path')
+	})
+
+	it('lists the events still to come whose title matches, read through the placement', async () => {
+		answerCalendar({ events })
+
+		const feed = await loadAttentionFeed({ now: morning, perSource: 4, appSources: false, sources: [session], placementId: 42 })
+		const items = expandToRecords(feed.items, () => 'Open')
+
+		expect(feed.failedApps).toEqual([])
+		expect(items).toHaveLength(1)
+		expect(items[0]).toMatchObject({
+			title: 'Werkinstructie UBO-opgave 2.3 lezen',
+			reason: 'geldt vanaf 1 december',
+			href: '/index.php/apps/calendar',
+			whenField: 'start',
+		})
+		expect(whenDate(items[0])?.getHours()).toBe(15)
+		const [url, options] = get.mock.calls.find(([called]) => called.includes('/api/widgets/calendar/'))
+		expect(url).toContain('/api/widgets/calendar/')
+		expect(options.params.from).toBe(morning.toISOString())
+		expect(options.params.to).toBe(new Date(2026, 9, 6).toISOString())
+	})
+
+	it('fails the source, never a zero, when the calendar cannot be read or the placement is unknown', async () => {
+		answerCalendar(new Error('500'))
+		let feed = await loadAttentionFeed({ now: morning, appSources: false, sources: [session], placementId: 42 })
+		expect(feed.items).toEqual([])
+		expect(feed.failedApps).toEqual(['Agenda'])
+
+		answerCalendar({ events })
+		feed = await loadAttentionFeed({ now: morning, appSources: false, sources: [session] })
+		expect(feed.failedApps).toEqual(['Agenda'])
+	})
+})

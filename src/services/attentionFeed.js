@@ -150,7 +150,8 @@ export function countPath(source, ctx) {
  * @spec openspec/specs/attention-feed/spec.md#req-att-003
  */
 export function actionPath(source) {
-	const query = toQuery(filterPairs(source.source.filter))
+	// A calendar source (REQ-ATT-CALENDAR-001) has no filter: its plain path.
+	const query = toQuery(filterPairs(source.source?.filter ?? {}))
 	return query === '' ? source.action.path : `${source.action.path}?${query}`
 }
 
@@ -219,6 +220,9 @@ export async function checkSource(source, ctx) {
 		actionLabel: source.action.label,
 		href: generateUrl(actionPath(source)),
 	}
+	if (source.kind === 'calendar') {
+		return checkCalendarSource(source, ctx, entry)
+	}
 	try {
 		const { data } = await axios.get(generateUrl(countPath(source, ctx)))
 		const total = data?.total
@@ -239,6 +243,38 @@ export async function checkSource(source, ctx) {
 			objects: Array.isArray(data?.results) ? data.results : [],
 			itemPath: source.action.path,
 			schema: source.source.schema,
+		}
+	} catch (error) {
+		return { ...entry, failed: true, error: error?.message || String(error) }
+	}
+}
+
+/**
+ * Count a calendar source: as {@link checkSource}, its events the records.
+ *
+ * @param {object} source A calendar source.
+ * @param {{userId: string, now: Date, perSource?: number, placementId?: number|string}} ctx Who asks, when, how many rows, and which placement.
+ * @param {object} entry The entry fields every source carries.
+ * @return {Promise<object>} The entry, checked or failed.
+ * @spec openspec/changes/attention-calendar-source/specs/attention-feed/spec.md
+ */
+async function checkCalendarSource(source, ctx, entry) {
+	try {
+		const events = await calendarEvents(source, ctx)
+		return {
+			...entry,
+			failed: false,
+			count: events.length,
+			attention: needsAttention(events.length, source.op, source.value),
+			reason: source.reason.replace(/\{value\}/g, String(events.length)),
+			recordReason: source.recordReason || '',
+			recordTitle: source.recordTitle || '',
+			whenField: source.whenField,
+			whenPrecision: '',
+			recordPath: source.recordPath,
+			objects: events.slice(0, Math.max(1, ctx.perSource || 1)),
+			itemPath: source.action.path,
+			schema: '',
 		}
 	} catch (error) {
 		return { ...entry, failed: true, error: error?.message || String(error) }
@@ -391,6 +427,9 @@ function isFlat(value) {
  */
 export function widgetSource(raw) {
 	const item = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+	if (item.kind === 'calendar') {
+		return calendarSource(item)
+	}
 	if (typeof item.appId !== 'string' || !APP_ID.test(item.appId)) {
 		throw new Error('"appId" must be an app id')
 	}
@@ -456,13 +495,132 @@ export function widgetSource(raw) {
 	}
 }
 
+const CALENDAR_APP = 'calendar'
+const WINDOW_TOKEN = /^@(now|today|today[+-]\d+d)$/
+
+/**
+ * Check a widget source of `kind: "calendar"` (REQ-ATT-CALENDAR-001): the
+ * reader's events from the calendars the placement names, in a window and,
+ * optionally, with a text in their title. Rows link into the Calendar app.
+ *
+ * @param {object} item The declared source.
+ * @return {object} The source, defaults filled in.
+ * @throws {Error} With the reason when it breaks a rule.
+ * @spec openspec/changes/attention-calendar-source/specs/attention-feed/spec.md
+ */
+export function calendarSource(item) {
+	if (typeof item.id !== 'string' || !ITEM_ID.test(item.id)) {
+		throw new Error('"id" must be lower-case letters, digits and hyphens')
+	}
+	for (const [name, text] of [['title', item.title], ['reason', item.reason], ['action.label', item.action?.label]]) {
+		if (typeof text !== 'string' || text.trim() === '') {
+			throw new Error(`"${name}" must be a text`)
+		}
+	}
+	const severity = item.severity ?? 'info'
+	if (!SEVERITIES.includes(severity)) {
+		throw new Error('"severity" must be error, warning or info')
+	}
+	const op = item.op ?? 'gt'
+	if (!Object.hasOwn(OPERATORS, op)) {
+		throw new Error('"op" must be gt, gte, lt, lte, eq or neq')
+	}
+	const value = item.value ?? 0
+	if (typeof value !== 'number' || !Number.isFinite(value)) {
+		throw new Error('"value" must be a number')
+	}
+	const from = item.from ?? '@now'
+	const to = item.to ?? '@today+1d'
+	for (const [name, token] of [['from', from], ['to', to]]) {
+		if (typeof token !== 'string' || !WINDOW_TOKEN.test(token)) {
+			throw new Error(`"${name}" must be @now, @today or @today+Nd`)
+		}
+	}
+	if (item.titleContains !== undefined && (typeof item.titleContains !== 'string' || item.titleContains.trim() === '')) {
+		throw new Error('"titleContains" must be a text')
+	}
+	const path = item.action.path ?? '/'
+	if (typeof path !== 'string' || (path !== '/' && (!APP_PATH.test(path) || path.includes('..')))) {
+		throw new Error('"action.path" must be a path inside the Calendar app, such as "/"')
+	}
+	const href = `/apps/${CALENDAR_APP}${path === '/' ? '' : path}`
+	return {
+		kind: 'calendar',
+		appId: CALENDAR_APP,
+		appName: typeof item.appName === 'string' && item.appName.trim() !== '' ? item.appName : CALENDAR_APP,
+		id: item.id,
+		title: item.title,
+		reason: item.reason,
+		...(typeof item.recordReason === 'string' && item.recordReason.trim() !== '' ? { recordReason: item.recordReason } : {}),
+		...(typeof item.recordTitle === 'string' && item.recordTitle.trim() !== '' ? { recordTitle: item.recordTitle } : {}),
+		whenField: typeof item.whenField === 'string' && FIELD.test(item.whenField) ? item.whenField : 'start',
+		...(typeof item.titleContains === 'string' ? { titleContains: item.titleContains } : {}),
+		recordPath: href,
+		severity,
+		op,
+		value,
+		from,
+		to,
+		action: { label: item.action.label, path: href },
+	}
+}
+
+/**
+ * A window token as a moment: `@now` as is, a day token at local midnight.
+ *
+ * @param {string} token The token.
+ * @param {{userId: string, now: Date}} ctx Who asks, and when.
+ * @return {string} An ISO 8601 time.
+ */
+function windowBound(token, ctx) {
+	const at = resolveToken(token, { ...ctx, userId: ctx.userId || '-' })
+	if (/^\d{4}-\d{2}-\d{2}$/.test(at)) {
+		const [year, month, day] = at.split('-').map(Number)
+		return new Date(year, month - 1, day).toISOString()
+	}
+	return at
+}
+
+/**
+ * Count a calendar source (REQ-ATT-CALENDAR-001) from the calendar events
+ * endpoint of the widget's own placement. Events that ended before the
+ * window opened, or whose title lacks `titleContains`, are left out.
+ *
+ * @param {object} source A calendar source from {@link calendarSource}.
+ * @param {{userId: string, now: Date, perSource?: number, placementId?: number|string}} ctx Who asks, when, how many rows, and which placement.
+ * @return {Promise<Array<object>>} The events, each with an `id`.
+ * @throws {Error} When the placement is unknown or the endpoint fails.
+ */
+async function calendarEvents(source, ctx) {
+	if (ctx.placementId === undefined || ctx.placementId === null || ctx.placementId === '') {
+		throw new Error('a calendar source needs its placement')
+	}
+	const from = windowBound(source.from, ctx)
+	const to = windowBound(source.to, ctx)
+	const { data } = await axios.get(
+		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', { placementId: ctx.placementId }),
+		{ params: { from, to } },
+	)
+	const events = data?.events
+	if (!Array.isArray(events)) {
+		throw new Error('the answer has no events')
+	}
+	const opened = new Date(from).getTime()
+	const needle = typeof source.titleContains === 'string' ? source.titleContains.toLocaleLowerCase() : ''
+	return events
+		.filter((event) => event && typeof event === 'object')
+		.filter((event) => needle === '' || String(event.title || '').toLocaleLowerCase().includes(needle))
+		.filter((event) => !(new Date(event.end || event.start).getTime() < opened))
+		.map((event, index) => ({ ...event, id: String(event.uid || `${event.start}/${index}`) }))
+}
+
 /**
  * Load the whole feed: the declared sources, each one counted.
  *
  * Rejects only when the sources endpoint itself fails; the widget then says
  * the list could not be loaded.
  *
- * @param {{now?: Date, perSource?: number, sources?: Array<object>, appSources?: boolean}} [ctx] When (default now), how many records to list per source (default 1, only counted), the sources the widget itself declares (`content.sources`, after the apps' own), and whether the apps' own sources count (default true). Who asks comes from the endpoint.
+ * @param {{now?: Date, perSource?: number, sources?: Array<object>, appSources?: boolean, placementId?: number|string}} [ctx] When (default now), how many records to list per source (default 1, only counted), the sources the widget itself declares (`content.sources`, after the apps' own), whether the apps' own sources count (default true), and the widget's placement (for a calendar source). Who asks comes from the endpoint.
  * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, and how many sources were declared.
  * @spec openspec/specs/attention-feed/spec.md#req-att-005
  */
@@ -470,7 +628,7 @@ export async function loadAttentionFeed(ctx = {}) {
 	const { data } = await axios.get(
 		generateUrl('/apps/launchpad/api/attention/sources'),
 	)
-	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1 }
+	const context = { userId: data?.userId || '', now: ctx.now || new Date(), perSource: ctx.perSource || 1, placementId: ctx.placementId }
 	// `appSources: false` (REQ-ATT-WIDGET-ONLY-001): only the widget's own
 	// sources count; the apps' declarations are left out, not failed.
 	const withApps = ctx.appSources !== false

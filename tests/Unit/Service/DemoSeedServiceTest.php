@@ -711,9 +711,15 @@ class DemoSeedServiceTest extends TestCase {
 		$today = $byTitle['Vandaag eerst'];
 		$this->assertFalse(condition: $today['appSources']);
 		$this->assertSame(expected: 'when', actual: $today['order']);
-		$this->assertSame(expected: ['appointments-today', 'callbacks-today', 'cases-due-this-week'], actual: array_column(array: $today['sources'], column_key: 'id'));
+		$this->assertSame(expected: ['appointments-today', 'callbacks-today', 'cases-due-this-week', 'instruction-sessions-today'], actual: array_column(array: $today['sources'], column_key: 'id'));
 		$this->assertSame(expected: 'startAt', actual: $today['sources'][0]['whenField']);
 		$this->assertSame(expected: 'day', actual: $today['sources'][1]['whenPrecision']);
+
+		// The fourth row is today's work instruction session from the reader's own calendar (attention-calendar-source).
+		$this->assertSame(expected: ['personal'], actual: $today['internalCalendars']);
+		$this->assertSame(expected: 'calendar', actual: $today['sources'][3]['kind']);
+		$this->assertSame(expected: 'Werkinstructie', actual: $today['sources'][3]['titleContains']);
+		$this->assertSame(expected: '{title} lezen', actual: $today['sources'][3]['recordTitle']);
 
 		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
 		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);

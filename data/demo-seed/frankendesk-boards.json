@@ -326,9 +326,19 @@
 					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 0,
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "158px"
+						}
+					},
 					"content": {
 						"heading": "greeting",
-						"figuresWrap": false,
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"inlineInset": 16,
+						"blockOffset": -12,
+						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,

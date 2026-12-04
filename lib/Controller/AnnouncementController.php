@@ -168,7 +168,7 @@ class AnnouncementController extends Controller {
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
-	 * @spec openspec/changes/announcement-meta-author-and-time/specs/announcements/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function forReader(Announcement $announcement): array {
 		$payload  = AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());

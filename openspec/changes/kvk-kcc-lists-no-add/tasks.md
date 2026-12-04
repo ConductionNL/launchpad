@@ -1,3 +1,0 @@
-- [x] kvk-boards.json kcc: allowCreate false on Mijn werk and Vragen van het KCC
-- [x] DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard asserts it
-- [ ] compdiff kvk/Dashboard: no extra "Toevoegen"

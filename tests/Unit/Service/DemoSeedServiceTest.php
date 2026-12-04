@@ -209,7 +209,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
 	 */
 	public function testASeedOnExistingAccountsCreatesNone(): void {
 		$this->accounts->method('usesExisting')->willReturn(true);
@@ -446,14 +446,35 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines()
 
 	/**
+	 * The KCC page's Agenda opens its body at the board's distance below the title, as Mijn werk and Vragen van het KCC:
+	 * since the marked agenda rows (kvk-kcc-agenda-marked) its header gap is 11px, not 14px (compdiff 33.8 vs 30.8).
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-kvk-kcc-board-ground/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheKvkKccAgendaOpensItsBodyAsTheWorkLists(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$gaps = [];
+		foreach ($kcc['widgets'] as $widget) {
+			if (isset($widget['customTitle']) === true) {
+				$gaps[$widget['customTitle']] = $widget['styleConfig']['cssVars']['--cn-widget-header-gap'] ?? null;
+			}
+		}
+
+		$this->assertSame(expected: '11px', actual: $gaps['Agenda']);
+		$this->assertSame(expected: $gaps['Mijn werk'], actual: $gaps['Agenda']);
+		$this->assertSame(expected: $gaps['Vragen van het KCC'], actual: $gaps['Agenda']);
+	}
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-dashboard-board/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-kvk-recent-files-three/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
@@ -584,16 +605,16 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-work-list/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-row-marks/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-work-list/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-grey-page/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/archive/2026-12-03-kvk-team-strip-texts/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
-	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
-	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-row-mark-colours/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkRegistratieWorkQueueRowsCarryAMark(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);

@@ -1,4 +1,0 @@
-- [x] SectionHeadingWidget: `content.link`, `content.showRule`, the two colour variables
-- [x] vitest: link only with label and href; no-rule class only with `showRule: false`
-- [x] kvk seed `registratie`: "Snel naar" link, no rule, primary colour
-- [ ] checked live by compdiff kvk-LpStart ("Snel naar" heading paired, link present, no rule)

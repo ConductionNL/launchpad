@@ -162,8 +162,8 @@ export function greetingLine(content, reader) {
  * @param {object} content The title's content (see {@link titleContent}).
  * @param {{displayName?: string, now: Date, locale?: string}} reader Who reads it, when and in which locale.
  * @return {{heading: string, dateLine: string}}
- * @spec openspec/changes/title-widget-greeting-heading/specs/dashboard-title-widget/spec.md
- * @spec openspec/changes/title-date-line-parts/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/archive/2026-12-04-title-widget-greeting-heading/specs/dashboard-title-widget/spec.md
+ * @spec openspec/changes/archive/2026-12-04-title-date-line-parts/specs/dashboard-title-widget/spec.md
  */
 export function greetingHeading(content, reader) {
 	const { showDate, dateLineContext, dateLineWeek } = titleContent(content)

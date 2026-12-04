@@ -255,7 +255,7 @@ export async function checkSource(source, ctx) {
  * @param {object} record The record.
  * @param {string} [locale] The language for dates, the page's by default.
  * @return {string} The line, or '' without a template or text.
- * @spec openspec/changes/attention-row-meta/specs/attention-feed/spec.md
+ * @spec openspec/changes/archive/2026-12-04-attention-row-meta/specs/attention-feed/spec.md
  */
 export function recordLine(template, record, locale = (typeof document !== 'undefined' && document.documentElement.lang) || undefined) {
 	if (typeof template !== 'string' || template.trim() === '' || !record || typeof record !== 'object') {
@@ -387,7 +387,7 @@ function isFlat(value) {
  * @param {object} raw The declared source.
  * @return {object} The source, defaults filled in, `action.path` inside `/apps/<appId>`.
  * @throws {Error} With the reason when it breaks a rule.
- * @spec openspec/changes/attention-widget-sources/specs/attention-feed/spec.md
+ * @spec openspec/changes/archive/2026-12-04-attention-widget-sources/specs/attention-feed/spec.md
  */
 export function widgetSource(raw) {
 	const item = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}

@@ -640,7 +640,7 @@ export default {
 		 * Null when the placement names none.
 		 *
 		 * @return {string|null}
-		 * @spec openspec/changes/widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
+		 * @spec openspec/changes/archive/2026-12-04-widget-title-icon/specs/widgets/spec.md#requirement-req-wdg-055-a-placement-can-carry-its-own-title-icon
 		 */
 		/**
 		 * The translate function for the card head: the texts as the author
@@ -649,7 +649,7 @@ export default {
 		 * translates them as before.
 		 *
 		 * @return {((text: string) => string)|null}
-		 * @spec openspec/changes/cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
+		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
 		 */
 		headerTranslate() {
 			return this.placement?.content?.headerTextAsWritten === true ? asWritten : null
@@ -687,7 +687,7 @@ export default {
 		 * language.
 		 *
 		 * @return {{label: string, href: string, placement: string}|null}
-		 * @spec openspec/changes/header-link-placement/specs/widgets/spec.md#requirement-req-wdg-054-a-widgets-link-sits-where-its-placement-says
+		 * @spec openspec/changes/archive/2026-12-04-header-link-placement/specs/widgets/spec.md#requirement-req-wdg-054-a-widgets-link-sits-where-its-placement-says
 		 * @spec openspec/changes/lpvandaag-start-page/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-fits-the-screen
 		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
 		 */
@@ -696,7 +696,7 @@ export default {
 		 * placement's own `content.headerNote` (REQ-WDG-057); '' shows none.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/attention-plain-rows/specs/widgets/spec.md#requirement-req-wdg-057-a-placement-can-set-its-own-header-note
+		 * @spec openspec/changes/archive/2026-12-04-attention-plain-rows/specs/widgets/spec.md#requirement-req-wdg-057-a-placement-can-set-its-own-header-note
 		 */
 		headerNoteText() {
 			if (this.headNote !== '') {
@@ -711,7 +711,7 @@ export default {
 		 * (`content.singleRow`, nextcloud-vue CnWidgetWrapper `singleRow`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/kvk-team-strip-single-row/specs/widgets/spec.md#requirement-req-wdg-058-a-placement-can-lay-its-card-out-as-one-row
+		 * @spec openspec/changes/archive/2026-12-04-kvk-team-strip-single-row/specs/widgets/spec.md#requirement-req-wdg-058-a-placement-can-lay-its-card-out-as-one-row
 		 */
 		singleRow() {
 			return this.placement?.content?.singleRow === true
@@ -782,7 +782,7 @@ export default {
 		 *
 		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
 		 * @return {void}
-		 * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
+		 * @spec openspec/changes/archive/2026-12-04-widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-059-a-widgets-reported-total-shows-after-the-title
 		 */
 		onRendererHeader(header) {
@@ -886,7 +886,7 @@ export default {
    through --cn-chart-bar-over-norm-fill and --cn-chart-bar-over-norm-value-color
    (styleConfig.cssVars passes only --cn-* names). Left unset, both fall back
    to the library's own colours, so nothing changes.
-   @spec openspec/changes/chart-over-norm-colours/specs/widget-style-config/spec.md */
+   @spec openspec/changes/archive/2026-12-04-chart-over-norm-colours/specs/widget-style-config/spec.md */
 .launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-fill) {
 	background: var(--cn-chart-bar-over-norm-fill, var(--color-element-warning, var(--color-warning)));
 }

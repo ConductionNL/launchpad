@@ -1,4 +1,0 @@
-- [x] DemoSeedDashboards: optional `conversationEnabled`
-- [x] kvk-boards.json registratie page: `conversationEnabled: false`
-- [x] DemoSeedServiceTest asserts the registratie switch and that the KCC page keeps its own
-- [ ] compdiff kvk/LpStart: no extra "Gesprek" card, pageHeader titleY closer to the board

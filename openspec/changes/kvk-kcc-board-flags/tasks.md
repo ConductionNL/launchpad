@@ -1,5 +1,0 @@
-- [x] kvk-boards.json kcc: `conversationEnabled: false`, KCC list header gap 11px
-- [x] dashboardLook: `--launchpad-look-background` beside `background-color`; spec asserts it
-- [x] DemoSeedServiceTest asserts the KCC page's discussion switch is off
-- [x] thematiq kvk.css: the ground reaches the window's sides (thematiq#2628, watermark over it #2635)
-- [ ] compdiff kvk/Dashboard: no Gesprek card, no page background, titleY or KCC gapBelowTitle flags

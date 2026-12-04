@@ -1,4 +1,0 @@
-- [x] `WidgetWrapper.titleIcon` from `content.titleIcon`; `CnDashboardIcon` in the `title-icon` slot, left
-- [x] vitest: icon handed through; none for missing, blank or non-string values
-- [x] kvk seed `kcc`: an icon per card; PHPUnit assertion in DemoSeedServiceTest
-- [ ] checked live by the kvk-demo compdiff job

@@ -23,7 +23,8 @@ class DemoSeedFilterTokensTest extends TestCase {
 	/**
 	 * The tokens nextcloud-vue's resolveFilterTokens knows, whole or as a prefix.
 	 */
-	private const RESOLVABLE = '/^@(me|myGroups|myTeam|now|today([+-]\d+d)?|monthStart|monthEnd|nextMonthStart|quarterStart|yearStart|currentFiscalYear|objectId)$|^@(range|object|workspace|config|context|resolved)\./';
+	private const RESOLVABLE = '/^@(me|myGroups|myTeam|now|today([+-]\d+d)?|monthStart|monthEnd|nextMonthStart|quarterStart|yearStart'
+		. '|currentFiscalYear|objectId)$|^@(range|object|workspace|config|context|resolved)\./';
 
 	/**
 	 * One case per shipped demo seed file.
@@ -50,7 +51,11 @@ class DemoSeedFilterTokensTest extends TestCase {
 	 */
 	private static function filterValues(mixed $node, string $path='', bool $inside=false): array {
 		if (is_array(value: $node) === false) {
-			return ($inside === true && is_string(value: $node) === true) ? [$path => $node] : [];
+			if ($inside === true && is_string(value: $node) === true) {
+				return [$path => $node];
+			}
+
+			return [];
 		}
 
 		$values = [];

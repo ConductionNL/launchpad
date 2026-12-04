@@ -159,18 +159,24 @@ test('Deck is discovered, placed in one click and then marked as on this dashboa
 		await expect(entry.locator('.tile-app-chooser__icon')).toHaveAttribute('style', /url\(/)
 		await expect(entry).not.toContainText('On this dashboard')
 
-		const placed = page.waitForResponse((res) =>
-			/\/api\/dashboard\/\d+\/widgets$/.test(res.url()) && res.request().method() === 'POST',
-		)
 		await entry.getByRole('checkbox').check()
 		await page.getByTestId('tile-editor-save').click()
-		const response = await placed
-		expect(response.status(), await response.text()).toBeLessThan(300)
-		expect(response.request().postDataJSON()).toMatchObject({
-			widgetId: 'tile',
-			content: { mode: 'app', appId: 'deck' },
-		})
 		await expect(chooser).toBeHidden({ timeout: 10_000 })
+
+		// dashboards REQ-EDIT-001/002: the tile joins the draft, and the edit
+		// bar's Save stores the whole draft in one PUT with the Deck app tile.
+		await expect(page.getByTestId('launchpad-edit-bar-draft')).toContainText(/1 change/)
+		const saved = page.waitForResponse((res) =>
+			res.request().method() === 'PUT'
+			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname),
+		)
+		await page.getByTestId('launchpad-edit-bar-save').click()
+		const response = await saved
+		expect(response.status(), await response.text()).toBeLessThan(300)
+		const placements: Array<{ widgetId?: string; content?: { mode?: string; appId?: string } }> =
+			response.request().postDataJSON()?.placements ?? []
+		expect(placements.some((p) => p.widgetId === 'tile' && p.content?.mode === 'app' && p.content?.appId === 'deck'),
+			'the saved draft holds the Deck app tile').toBe(true)
 
 		const tile = page.getByRole('link', { name: new RegExp(`^${deck!.name}`) }).and(page.locator('[data-testid="cn-app-tile"]'))
 		await expect(tile).toBeVisible({ timeout: 10_000 })

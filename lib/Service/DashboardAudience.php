@@ -54,7 +54,6 @@ class DashboardAudience {
 	 * @param LoggerInterface           $logger       Notes a lookup that failed.
 	 * @param ContainerInterface|null   $container    Resolves the embed token service on first use; its
 	 *                                                dependencies are too heavy to build on every request.
-	 * @param EmbedSubjectCache|null    $subjects     Keeps the boards the embed tokens name between requests.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 */
@@ -65,7 +64,6 @@ class DashboardAudience {
 		private readonly KioskPlaylistMapper $kiosk,
 		private readonly LoggerInterface $logger,
 		private readonly ?ContainerInterface $container=null,
-		private readonly ?EmbedSubjectCache $subjects=null,
 	) {
 	}//end __construct()
 
@@ -137,7 +135,8 @@ class DashboardAudience {
 			return false;
 		}
 
-		$subjects = $this->subjects?->read();
+		$cache    = $this->subjectCache();
+		$subjects = $cache->read();
 		if ($subjects === null) {
 			try {
 				$tokens = $this->container->get(EmbedTokenService::class)->listTokens();
@@ -146,10 +145,31 @@ class DashboardAudience {
 				return false;
 			}
 
-			$subjects = $this->subjects?->keep(tokens: $tokens) ?? EmbedSubjectCache::subjectsOf(tokens: $tokens);
+			$subjects = $cache->keep(tokens: $tokens);
 		}
 
 		$ids = [(string)$dashboard->getUuid(), (string)$dashboard->getId()];
 		return array_intersect($ids, $subjects) !== [];
 	}//end isEmbedded()
+
+	/**
+	 * The kept embed subjects; one that keeps nothing when the container has none.
+	 *
+	 * @return EmbedSubjectCache
+	 *
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
+	 */
+	private function subjectCache(): EmbedSubjectCache {
+		try {
+			$cache = $this->container?->get(EmbedSubjectCache::class);
+		} catch (Throwable) {
+			$cache = null;
+		}
+
+		if ($cache instanceof EmbedSubjectCache) {
+			return $cache;
+		}
+
+		return new EmbedSubjectCache();
+	}//end subjectCache()
 }//end class

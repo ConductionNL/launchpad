@@ -105,7 +105,12 @@ class DashboardAudienceTest extends TestCase {
 			}
 
 			$container = $this->createMock(originalClassName: ContainerInterface::class);
-			$container->method('get')->willReturn($embeds);
+			$byId = [EmbedTokenService::class => $embeds];
+			if ($subjects !== null) {
+				$byId[EmbedSubjectCache::class] = $subjects;
+			}
+
+			$container->method('get')->willReturnCallback(static fn (string $id): object => $byId[$id] ?? $embeds);
 		}
 
 		return new DashboardAudience(
@@ -114,8 +119,7 @@ class DashboardAudienceTest extends TestCase {
 			publicShares: $public,
 			kiosk: $kiosk,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $container,
-			subjects: $subjects
+			container: $container
 		);
 	}//end audience()
 

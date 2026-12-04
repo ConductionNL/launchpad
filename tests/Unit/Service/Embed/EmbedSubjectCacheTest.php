@@ -42,7 +42,7 @@ class EmbedSubjectCacheTest extends TestCase {
 			['subject' => 'dashboard'],
 			[],
 		];
-		$this->assertSame(['mijn-week', '12'], EmbedSubjectCache::subjectsOf(tokens: $tokens));
+		$this->assertSame(expected: ['mijn-week', '12'], actual: EmbedSubjectCache::subjectsOf(tokens: $tokens));
 	}//end testSubjectsAreTheDashboardsTheTokensName()
 
 	/**
@@ -52,15 +52,15 @@ class EmbedSubjectCacheTest extends TestCase {
 	 */
 	public function testKeepThenReadThenForget(): void {
 		$subjects = new EmbedSubjectCache(cacheFactory: $this->inMemoryCacheFactory());
-		$this->assertNull($subjects->read());
+		$this->assertNull(actual: $subjects->read());
 
 		$kept = $subjects->keep(tokens: [['subject' => ['type' => 'dashboard', 'id' => 'mijn-week']]]);
-		$this->assertSame(['mijn-week'], $kept);
-		$this->assertSame(['mijn-week'], $subjects->read());
-		$this->assertSame(EmbedSubjectCache::TTL, $this->ttl);
+		$this->assertSame(expected: ['mijn-week'], actual: $kept);
+		$this->assertSame(expected: ['mijn-week'], actual: $subjects->read());
+		$this->assertSame(expected: EmbedSubjectCache::TTL, actual: $this->ttl);
 
 		$subjects->forget();
-		$this->assertNull($subjects->read());
+		$this->assertNull(actual: $subjects->read());
 	}//end testKeepThenReadThenForget()
 
 	/**
@@ -71,7 +71,7 @@ class EmbedSubjectCacheTest extends TestCase {
 	public function testNoTokensIsKeptAsAnEmptyList(): void {
 		$subjects = new EmbedSubjectCache(cacheFactory: $this->inMemoryCacheFactory());
 		$subjects->keep(tokens: []);
-		$this->assertSame([], $subjects->read());
+		$this->assertSame(expected: [], actual: $subjects->read());
 	}//end testNoTokensIsKeptAsAnEmptyList()
 
 	/**
@@ -81,15 +81,15 @@ class EmbedSubjectCacheTest extends TestCase {
 	 */
 	public function testWithoutACacheNothingIsKept(): void {
 		$none = new EmbedSubjectCache();
-		$this->assertSame(['a'], $none->keep(tokens: [['subject' => ['type' => 'dashboard', 'id' => 'a']]]));
-		$this->assertNull($none->read());
+		$this->assertSame(expected: ['a'], actual: $none->keep(tokens: [['subject' => ['type' => 'dashboard', 'id' => 'a']]]));
+		$this->assertNull(actual: $none->read());
 		$none->forget();
 
-		$broken = $this->createMock(ICacheFactory::class);
+		$broken = $this->createMock(originalClassName: ICacheFactory::class);
 		$broken->method('createDistributed')->willThrowException(new RuntimeException('no redis'));
 		$failing = new EmbedSubjectCache(cacheFactory: $broken);
 		$failing->keep(tokens: []);
-		$this->assertNull($failing->read());
+		$this->assertNull(actual: $failing->read());
 		$failing->forget();
 	}//end testWithoutACacheNothingIsKept()
 }//end class

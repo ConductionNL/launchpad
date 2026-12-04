@@ -60,22 +60,22 @@ class EmbedObjectStoreTest extends TestCase {
 
 		$subjects->keep(tokens: $kept);
 		$store->save(schema: 'tenant_theme', object: ['name' => 'Zeist']);
-		$this->assertSame(['mijn-week'], $subjects->read());
+		$this->assertSame(expected: ['mijn-week'], actual: $subjects->read());
 
 		$token = $store->save(schema: 'embed_token', object: ['name' => 'Website']);
-		$this->assertNull($subjects->read());
+		$this->assertNull(actual: $subjects->read());
 
 		$subjects->keep(tokens: $kept);
-		$this->assertTrue($store->delete(schema: 'embed_token', id: (string)$token['id']));
-		$this->assertNull($subjects->read());
+		$this->assertTrue(condition: $store->delete(schema: 'embed_token', id: (string)$token['id']));
+		$this->assertNull(actual: $subjects->read());
 
 		$subjects->keep(tokens: $kept);
 		$this->objects->failSaves = true;
 		try {
 			$store->save(schema: 'embed_token', object: []);
-			$this->fail('expected a refusal');
+			$this->fail(message: 'expected a refusal');
 		} catch (RuntimeException) {
-			$this->assertNull($subjects->read());
+			$this->assertNull(actual: $subjects->read());
 		}
 	}//end testATokenWriteDropsTheKeptSubjects()
 

@@ -37,7 +37,7 @@ trait InMemoryDistributedCache {
 	 * @return ICacheFactory
 	 */
 	private function inMemoryCacheFactory(): ICacheFactory {
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createMock(originalClassName: ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => $this->held[$key] ?? null);
 		$cache->method('set')->willReturnCallback(function (string $key, mixed $value, int $ttl=0): bool {
 			$this->held[$key] = $value;
@@ -48,7 +48,7 @@ trait InMemoryDistributedCache {
 			unset($this->held[$key]);
 			return true;
 		});
-		$factory = $this->createMock(ICacheFactory::class);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		return $factory;

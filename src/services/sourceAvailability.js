@@ -72,14 +72,16 @@ export function hidesWhenUnavailable(placement) {
  *
  * @param {string} register The register slug.
  * @param {string} schema The schema slug.
+ * @param {boolean} [alone] Send it as its own request now, not in the next
+ *   shared read batch (at boot that batch waits for the app's first render).
  * @return {Promise<boolean|null>} true: there; false: OpenRegister says
  *   404; null: could not tell (any other failure).
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
-export function isSourceAvailable(register, schema) {
+export function isSourceAvailable(register, schema, alone = false) {
 	const key = `${register}/${schema}`
 	if (!probes.has(key)) {
-		probes.set(key, probe(register, schema))
+		probes.set(key, probe(register, schema, alone))
 	}
 	return probes.get(key)
 }
@@ -89,7 +91,9 @@ export function isSourceAvailable(register, schema) {
  * carries (`dashboardFirstLoad.active.placements`), so the answer is in or
  * under way when the grid renders. The widgets still wait for it
  * (REQ-TMPL-022); they no longer wait for a question sent only after the
- * first render. {@link isSourceAvailable} shares the answer with the view.
+ * first render. Each question leaves at once, outside nextcloud-vue's read
+ * batch (whose timer fires only after the boot's first render).
+ * {@link isSourceAvailable} shares the answer with the view.
  *
  * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
  * @return {number} How many sources were asked.
@@ -103,7 +107,7 @@ export function probeFirstLoadSources(firstLoad) {
 	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
 	for (const key of keys) {
 		const [register, schema] = key.split('/')
-		isSourceAvailable(register, schema)
+		isSourceAvailable(register, schema, true)
 	}
 	return keys.size
 }
@@ -122,17 +126,20 @@ export function resetSourceAvailability() {
  *
  * @param {string} register The register slug.
  * @param {string} schema The schema slug.
+ * @param {boolean} alone Whether it leaves at once, outside the read batch.
  * @return {Promise<boolean|null>} See {@link isSourceAvailable}.
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
-async function probe(register, schema) {
+async function probe(register, schema, alone) {
 	try {
 		await axios.get(
 			generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
 				register,
 				schema,
 			}),
-			{ params: { _limit: 1 } },
+			// cnObjectReadBatch: nextcloud-vue's read batch flushes on a timer, which
+			// at boot fires only after the first render; a boot question leaves now.
+			alone ? { params: { _limit: 1 }, cnObjectReadBatch: false } : { params: { _limit: 1 } },
 		)
 		return true
 	} catch (error) {

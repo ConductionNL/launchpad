@@ -136,6 +136,8 @@ describe('probeFirstLoadSources', () => {
 			'/index.php/apps/openregister/api/objects/dossiq/case',
 			'/index.php/apps/openregister/api/objects/pipelinq/ticket',
 		])
+		// Each leaves at once, outside nextcloud-vue's timer-flushed read batch.
+		expect(axios.get.mock.calls.every(([, config]) => config.cnObjectReadBatch === false && config.params._limit === 1)).toBe(true)
 	})
 
 	it('shares its answer with the view, which asks no second time', async () => {
@@ -150,5 +152,11 @@ describe('probeFirstLoadSources', () => {
 		expect(probeFirstLoadSources({ active: null })).toBe(0)
 		expect(probeFirstLoadSources({ active: { placements: 'no' } })).toBe(0)
 		expect(axios.get).not.toHaveBeenCalled()
+	})
+
+	it('leaves the view\'s own question in the read batch', async () => {
+		axios.get.mockResolvedValue({ data: {} })
+		await isSourceAvailable('dossiq', 'case')
+		expect(axios.get.mock.calls[0][1]).toEqual({ params: { _limit: 1 } })
 	})
 })

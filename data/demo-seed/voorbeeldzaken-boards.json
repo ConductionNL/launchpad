@@ -933,7 +933,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-error))"
+								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-text-error, var(--color-error-text)))"
 							},
 							{
 								"caption": "taken te verwerken",
@@ -2180,7 +2180,7 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 48,
-					"gridHeight": 3,
+					"gridHeight": 4,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
@@ -2278,7 +2278,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-error))",
+								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-text-error, var(--color-error-text)))",
 								"note": "uitstelbericht overwegen",
 								"noteVariant": "error"
 							},
@@ -2301,7 +2301,7 @@
 								"note": "norm 4, vorige maand 5,1"
 							}
 						],
-						"figuresBelow": false,
+						"figuresBelow": true,
 						"showControls": false,
 						"dateLineContext": "afdeling Informatie en Parlement, 14 medewerkers",
 						"figureLinesOneLine": true
@@ -2317,7 +2317,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 18,
 					"gridHeight": 8,
 					"showTitle": 1,
@@ -2394,7 +2394,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 18,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 8,
 					"showTitle": 1,
@@ -2441,7 +2441,7 @@
 							"--cn-chart-bar-track-height": "12px",
 							"--cn-chart-bar-track-radius": "0",
 							"--cn-chart-bar-value-weight": "600",
-							"--cn-chart-bar-over-norm-fill": "var(--rijkshuisstijl-color-negative-500, var(--color-error))",
+							"--cn-chart-bar-over-norm-fill": "var(--rijkshuisstijl-color-negative-500, var(--color-element-error, var(--color-error-text)))",
 							"--cn-chart-bar-over-norm-value-color": "var(--color-main-text)"
 						}
 					}
@@ -2449,7 +2449,7 @@
 				{
 					"widgetId": "chart",
 					"gridX": 33,
-					"gridY": 3,
+					"gridY": 4,
 					"gridWidth": 15,
 					"gridHeight": 8,
 					"showTitle": 1,
@@ -2507,7 +2507,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 12,
 					"gridWidth": 48,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -2670,7 +2670,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 16,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2732,7 +2732,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 16,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 16,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2777,7 +2777,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 32,
-					"gridY": 17,
+					"gridY": 18,
 					"gridWidth": 16,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2812,7 +2812,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 24,
+					"gridY": 25,
 					"gridWidth": 48,
 					"gridHeight": 6,
 					"showTitle": 1,

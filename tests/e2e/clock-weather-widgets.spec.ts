@@ -57,7 +57,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { gotoLaunchPad } from './fixtures/widget-flow.ts'
-import { BASE_URL } from './support/baseUrl.ts'
+import { BASE_URL, LOGIN_FORM } from './support/baseUrl.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
 import {
 	removeSeededDashboard,
@@ -244,7 +244,7 @@ async function loginInZone(
 	})
 	await installBundleOverride(context)
 	const page = await context.newPage()
-	await page.goto('/index.php/login')
+	await page.goto(LOGIN_FORM)
 	await page.locator('input[name="user"]').fill(user.username)
 	await page.locator('input[name="password"]').fill(user.password)
 	await page.locator('button[type="submit"]').first().click({ noWaitAfter: true })

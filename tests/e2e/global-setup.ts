@@ -24,7 +24,7 @@ import { execSync } from 'child_process'
 import * as fs from 'fs'
 import * as path from 'path'
 import { healLeftoverWidgetRestriction } from './fixtures/role-feature-permissions.ts'
-import { BASE_URL } from './support/baseUrl.ts'
+import { BASE_URL, LOGIN_FORM } from './support/baseUrl.ts'
 
 const AUTH_DIR = path.resolve(__dirname, '.auth')
 const STORAGE_STATE = path.join(AUTH_DIR, 'admin.json')
@@ -101,7 +101,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 
 	// Hit the login form so the CSRF token + session passphrase land in the
 	// browser jar.
-	await page.goto('/index.php/login')
+	await page.goto(LOGIN_FORM)
 	await page.locator('input[name="user"]').fill(username)
 	await page.locator('input[name="password"]').fill(password)
 	await page.locator('button[type="submit"]').first().click()

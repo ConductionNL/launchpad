@@ -627,9 +627,262 @@
 					}
 				},
 				{
-					"widgetId": "section-heading",
+					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My tasks",
+					"content": {
+						"register": "tasks",
+						"schema": "nc-task",
+						"filter": {
+							"status": [
+								"needs-action",
+								"in-process"
+							]
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Task",
+								"secondary": "{description}"
+							},
+							{
+								"key": "dueDate",
+								"label": "Due",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open tasks",
+							"href": "/index.php/apps/tasks/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 12,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My notes",
+					"content": {
+						"register": "notes",
+						"schema": "nc-note",
+						"sort": {
+							"field": "created",
+							"dir": "desc"
+						},
+						"limit": 3,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "message",
+								"label": "Note",
+								"secondary": "{objectTitle}"
+							},
+							{
+								"key": "created",
+								"label": "Written",
+								"widget": "date",
+								"align": "end"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 24,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Hot-desking policy",
+					"content": {
+						"register": "deck",
+						"schema": "nc-card",
+						"sort": {
+							"field": "duedate",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Card"
+							},
+							{
+								"key": "duedate",
+								"label": "Due",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open the board",
+							"href": "/index.php/apps/deck/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 36,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My papers for decision",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Decision",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In the route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Adopted"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Rejected"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Returned"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 21,
 					"gridWidth": 48,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -641,63 +894,63 @@
 				{
 					"tile": "mail",
 					"gridX": 0,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "calendar",
 					"gridX": 6,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "files",
 					"gridX": 12,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "office",
 					"gridX": 18,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "chat",
 					"gridX": 24,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "projects",
 					"gridX": 30,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "wiki",
 					"gridX": 36,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"tile": "docs",
 					"gridX": 42,
-					"gridY": 16,
+					"gridY": 22,
 					"gridWidth": 6,
 					"gridHeight": 3
 				},
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 25,
 					"gridWidth": 32,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -716,7 +969,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 32,
-					"gridY": 19,
+					"gridY": 25,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -758,7 +1011,8 @@
 			"type": "user",
 			"owner": "anneli",
 			"defaultFor": [
-				"anneli"
+				"anneli",
+				"lukas"
 			],
 			"gridColumns": 48,
 			"permissionLevel": "full",
@@ -1179,6 +1433,91 @@
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 20,
+					"gridWidth": 48,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Decisions of the unit",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Decision",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In the route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Adopted"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Rejected"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Returned"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
 							"placement": "header"
 						}
 					}

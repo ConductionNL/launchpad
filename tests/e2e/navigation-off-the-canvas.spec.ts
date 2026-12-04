@@ -8,7 +8,7 @@
  * renders the standard app navigation with the active entry, no More and no
  * end padding for one.
  *
- * @e2e openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ * @e2e openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 import type { Locator, Page } from '@playwright/test'
 

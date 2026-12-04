@@ -360,12 +360,12 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 		})
 	}
 
-	// @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
+	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 	it('creates the widget while its source is being asked for, so it reads beside the question', () => {
 		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
 	})
 
-	// @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
+	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 	it('keeps the placeholder until the answer is in, even when the content has loaded', async () => {
 		const wrapper = shallowMount(WidgetWrapper, {
 			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, holdContent: true },

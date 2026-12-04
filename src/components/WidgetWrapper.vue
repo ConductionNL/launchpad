@@ -783,7 +783,7 @@ export default {
 		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
 		 * @return {void}
 		 * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
-		 * @spec openspec/changes/widget-header-count/specs/widgets/spec.md#requirement-req-wdg-058-a-widgets-reported-total-shows-after-the-title
+		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-059-a-widgets-reported-total-shows-after-the-title
 		 */
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''

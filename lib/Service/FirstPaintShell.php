@@ -213,16 +213,8 @@ class FirstPaintShell {
 				continue;
 			}
 
-			if (isset($rule['field']) === true) {
-				$value = $content[(string) $rule['field']] ?? null;
-				$match = match (true) {
-					array_key_exists('equals', $rule) => $value === $rule['equals'],
-					isset($rule['in']) === true       => in_array($value, (array) $rule['in'], true),
-					default                           => $value !== null && $value !== '' && $value !== [] && $value !== false,
-				};
-				if ($match === false) {
-					continue;
-				}
+			if (self::contentRuleMatches(rule: $rule, content: $content) === false) {
+				continue;
 			}
 
 			return $rule['shape'];
@@ -230,6 +222,31 @@ class FirstPaintShell {
 
 		return null;
 	}//end contentShape()
+
+	/**
+	 * Whether one content rule matches: without `field` it always does; with
+	 * one, the field's value equals `equals`, is one of `in`, or (neither
+	 * given) is set and not empty.
+	 *
+	 * @param array<string, mixed> $rule    The rule.
+	 * @param array<string, mixed> $content The placement's content.
+	 *
+	 * @return bool True when the rule applies.
+	 *
+	 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+	 */
+	private static function contentRuleMatches(array $rule, array $content): bool {
+		if (isset($rule['field']) === false) {
+			return true;
+		}
+
+		$value = $content[(string) $rule['field']] ?? null;
+		return match (true) {
+			array_key_exists('equals', $rule) => $value === $rule['equals'],
+			isset($rule['in']) === true       => in_array($value, (array) $rule['in'], true),
+			default                           => $value !== null && $value !== '' && $value !== [] && $value !== false,
+		};
+	}//end contentRuleMatches()
 
 	/**
 	 * The widget type a placement's widget id stands for: `tile` for a

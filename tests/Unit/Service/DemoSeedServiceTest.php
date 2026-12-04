@@ -564,6 +564,8 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertFalse(condition: $kcc['widgets'][1]['content']['showUnreadRows']);
 		// Mijn werk's title takes the width the pill leaves (kvk-dashboard-work-fit-width).
 		$this->assertTrue(condition: $kcc['widgets'][1]['content']['fitWidth']);
+		// A case waiting on the company draws the muted (grey) row mark, not its deadline colour (kvk-dashboard-work-muted-mark).
+		$this->assertSame(expected: ['field' => 'pauseWaitingOn', 'op' => 'notEmpty'], actual: $kcc['widgets'][1]['content']['rowMark']['mutedWhen']);
 
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];

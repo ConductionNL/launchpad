@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use Closure;
+use OCA\LaunchPad\Support\SeedTileBrands;
+
 /**
  * Expand demo seed widget entries into placement payloads.
  *
@@ -77,11 +80,14 @@ class DemoSeedWidgets {
 	 * @param array<string, array<string, mixed>> $tiles       The seed's tile catalogue, keyed by tile key.
 	 * @param array<string, true>                 $knownTypes  The widget types this instance renders.
 	 * @param array<string, true>                 $enabledApps The app ids enabled on this instance.
+	 * @param Closure|null                        $imagePath   Turns a file under launchpad's `img/` into its web path
+	 *                                                         (a brand tile's logo); null for `/apps/launchpad/img/<file>`.
 	 */
 	public function __construct(
 		private readonly array $tiles,
 		private readonly array $knownTypes,
 		private readonly array $enabledApps,
+		private readonly ?Closure $imagePath = null,
 	) {
 	}//end __construct()
 
@@ -235,6 +241,11 @@ class DemoSeedWidgets {
 	 * @return array<string, mixed>|null The placement fields, null when the tile cannot work here.
 	 */
 	private function tileFields(array $tile): ?array {
+		$brand = $tile['brand'] ?? null;
+		if (is_string($brand) === true && isset(SeedTileBrands::BRANDS[$brand]) === true) {
+			return $this->brandTileFields(tile: $tile, brand: $brand);
+		}
+
 		$colour   = (string)($tile['colour'] ?? 'primary');
 		$appId    = (string)($tile['appId'] ?? '');
 		$enabled  = $appId !== '' && isset($this->enabledApps[$appId]) === true;
@@ -272,6 +283,40 @@ class DemoSeedWidgets {
 
 		return $this->launcherTileFields(tile: $tile, colour: $colour);
 	}//end tileFields()
+
+	/**
+	 * The fields of a brand tile: the brand's white logo on the brand's own
+	 * colour, as the default bundle seeds the Conduction, Sendent and
+	 * Nextcloud tiles (REQ-DWB-007), so a seed draws the same tiles as the
+	 * start page beside its welcome banner (board LpToday).
+	 *
+	 * @param array<string, mixed> $tile  The catalogue tile, with `brand` one of SeedTileBrands::BRANDS.
+	 * @param string               $brand The brand.
+	 *
+	 * @return array<string, mixed> The placement fields.
+	 *
+	 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+	 */
+	private function brandTileFields(array $tile, string $brand): array {
+		$look = SeedTileBrands::BRANDS[$brand];
+		$icon = '/apps/launchpad/img/' . $look['icon'];
+		if ($this->imagePath !== null) {
+			$icon = (string)($this->imagePath)($look['icon']);
+		}
+
+		return [
+			'widgetId'            => 'tile',
+			'tileType'            => 'custom',
+			'tileTitle'           => (string)($tile['name'] ?? $brand),
+			'tileIcon'            => $icon,
+			'tileIconType'        => 'url',
+			'tileBackgroundColor' => $look['backgroundColor'],
+			'tileTextColor'       => SeedTileBrands::TEXT_COLOR,
+			'tileLinkType'        => 'url',
+			'tileLinkValue'       => (string)($tile['url'] ?? ''),
+			'content'             => [],
+		];
+	}//end brandTileFields()
 
 	/**
 	 * The fields of a launcher tile in the tile's colour.

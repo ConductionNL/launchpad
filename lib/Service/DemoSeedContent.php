@@ -158,6 +158,23 @@ class DemoSeedContent {
 	}//end mergeAppConfig()
 
 	/**
+	 * The web path of a file under launchpad's `img/` on this instance.
+	 *
+	 * @param string $file The file name, such as `nextcloud-white.svg`.
+	 *
+	 * @return string The path.
+	 *
+	 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+	 */
+	public function imagePath(string $file): string {
+		if ($this->urlGenerator === null) {
+			return '/apps/launchpad/img/' . $file;
+		}
+
+		return $this->urlGenerator->imagePath(appName: 'launchpad', file: $file);
+	}//end imagePath()
+
+	/**
 	 * Add or update one catalogue entry per seeded tile, matched by name, or
 	 * by the app or address it opens (so a seed loaded in another language
 	 * renames its entries instead of adding a second set).
@@ -179,6 +196,11 @@ class DemoSeedContent {
 		$counts   = ['created' => 0, 'updated' => 0];
 		$position = 0;
 		foreach ($tiles as $tile) {
+			// A brand tile opens the vendor's site, not an app of the organisation.
+			if (isset($tile['brand']) === true) {
+				continue;
+			}
+
 			$input = $this->catalogueInput(tile: $tile, position: $position++);
 			$uuid  = ($byName[$input['name']] ?? $byLink[$input['linkType'] . ':' . $input['linkValue']] ?? null);
 			if ($uuid !== null) {

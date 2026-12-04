@@ -1,0 +1,5 @@
+- [x] Seed tiles with `brand` expand to the bundle's brand tile (DemoSeedWidgets, unit tests)
+- [x] Brand tiles stay out of the app catalogue (DemoSeedContent::seedCatalogue)
+- [x] zuiddrecht seed "Today": title row, banner + brand tiles + weather, no counter cards, no apps bar
+- [x] Dutch strings: banner line added, strings of the removed widgets dropped
+- [ ] Measure LpToday (zuiddrecht and zuiddrecht STYLE=baarn) on a workspace-demo runner

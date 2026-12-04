@@ -250,6 +250,21 @@
 			"colour": "work-text",
 			"url": "https://personeelsgids.zuiddrecht.nl/",
 			"description": "Policies for employees."
+		},
+		"conduction": {
+			"name": "Conduction",
+			"brand": "Conduction",
+			"url": "https://conduction.nl"
+		},
+		"sendent": {
+			"name": "Sendent",
+			"brand": "Sendent",
+			"url": "https://sendent.com"
+		},
+		"nextcloud": {
+			"name": "Nextcloud",
+			"brand": "Nextcloud",
+			"url": "https://nextcloud.com"
 		}
 	},
 	"appConfig": {
@@ -381,87 +396,65 @@
 					"widgetId": "header",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 6,
+					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
 						"title": "Today",
-						"greeting": true,
+						"greeting": false,
 						"showDate": true,
 						"showWeek": true,
-						"greetingLine": true,
+						"greetingLine": false,
 						"ground": true,
 						"emblem": true
 					}
 				},
 				{
-					"widgetId": "stat",
-					"gridX": 6,
-					"gridY": 0,
-					"gridWidth": 2,
-					"gridHeight": 2,
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"label": "dossiq · Cases",
-						"caption": "open cases",
-						"icon": "Briefcase",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"isFinalStatus": false
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true
+						"title": "Today",
+						"banner": true,
+						"greeting": true,
+						"showDate": false,
+						"showWeek": false,
+						"subtitle": "What needs attention today is below."
 					}
 				},
 				{
-					"widgetId": "stat",
-					"gridX": 8,
-					"gridY": 0,
+					"tile": "conduction",
+					"gridX": 4,
+					"gridY": 2,
 					"gridWidth": 2,
-					"gridHeight": 2,
-					"showTitle": 0,
-					"content": {
-						"label": "dossiq · Deadlines",
-						"caption": "due this week",
-						"icon": "Gavel",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "dossiq",
-							"schema": "case",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"isFinalStatus": false,
-								"deadline": {
-									"gte": "@today",
-									"lte": "@today+7d"
-								}
-							}
-						},
-						"link": "/index.php/apps/dossiq/",
-						"hideWhenUnavailable": true
-					}
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "sendent",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "nextcloud",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"iconOnly": true
 				},
 				{
 					"widgetId": "weather",
 					"gridX": 10,
-					"gridY": 0,
+					"gridY": 2,
 					"gridWidth": 2,
-					"gridHeight": 2,
+					"gridHeight": 3,
 					"showTitle": 0,
 					"customTitle": "Weather Zuiddrecht",
 					"content": {
@@ -473,7 +466,7 @@
 				{
 					"widgetId": "attention",
 					"gridX": 0,
-					"gridY": 2,
+					"gridY": 5,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 0,
@@ -490,7 +483,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 8,
-					"gridY": 2,
+					"gridY": 5,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -507,7 +500,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 8,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -519,7 +512,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 0,
-					"gridY": 6,
+					"gridY": 9,
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -539,7 +532,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 3,
-					"gridY": 6,
+					"gridY": 9,
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -566,7 +559,7 @@
 				{
 					"widgetId": "assigned-cases",
 					"gridX": 6,
-					"gridY": 6,
+					"gridY": 9,
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -581,7 +574,7 @@
 				{
 					"widgetId": "work-packages",
 					"gridX": 9,
-					"gridY": 6,
+					"gridY": 9,
 					"gridWidth": 3,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -596,7 +589,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 16,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -608,7 +601,7 @@
 				{
 					"widgetId": "wiki-pages",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -622,7 +615,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 4,
-					"gridY": 14,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -636,7 +629,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 8,
-					"gridY": 14,
+					"gridY": 17,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -651,7 +644,7 @@
 				},
 				{
 					"gridX": 8,
-					"gridY": 17,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -686,7 +679,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 20,
+					"gridY": 23,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -698,7 +691,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 0,
-					"gridY": 21,
+					"gridY": 24,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -719,7 +712,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 4,
-					"gridY": 21,
+					"gridY": 24,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -737,7 +730,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 8,
-					"gridY": 21,
+					"gridY": 24,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -754,7 +747,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 26,
+					"gridY": 29,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -766,7 +759,7 @@
 				{
 					"widgetId": "menu",
 					"gridX": 0,
-					"gridY": 27,
+					"gridY": 30,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -842,7 +835,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 4,
-					"gridY": 27,
+					"gridY": 30,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -858,7 +851,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 8,
-					"gridY": 27,
+					"gridY": 30,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -919,128 +912,6 @@
 						"showLinkDescriptions": false,
 						"showActions": false
 					}
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 0,
-					"gridY": 34,
-					"gridWidth": 6,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "My apps",
-						"description": "One tile per app, each its own widget"
-					}
-				},
-				{
-					"widgetId": "section-heading",
-					"gridX": 6,
-					"gridY": 34,
-					"gridWidth": 6,
-					"gridHeight": 1,
-					"showTitle": 0,
-					"content": {
-						"title": "Collaborate",
-						"description": "The tiles of the team"
-					}
-				},
-				{
-					"tile": "zaaksysteem",
-					"gridX": 0,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true,
-					"pinned": true
-				},
-				{
-					"tile": "outlook",
-					"gridX": 1,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true,
-					"pinned": true
-				},
-				{
-					"tile": "topdesk",
-					"gridX": 2,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "raadsinformatie",
-					"gridX": 3,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "kadaster",
-					"gridX": 4,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "declaraties",
-					"gridX": 5,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "talk",
-					"gridX": 6,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "agenda",
-					"gridX": 7,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "word",
-					"gridX": 8,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "bestanden",
-					"gridX": 9,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "smoelenboek",
-					"gridX": 10,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
-				},
-				{
-					"tile": "verlof",
-					"gridX": 11,
-					"gridY": 35,
-					"gridWidth": 1,
-					"gridHeight": 3,
-					"iconOnly": true
 				}
 			]
 		},

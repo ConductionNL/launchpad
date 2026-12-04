@@ -76,12 +76,18 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end placementsOf()
 
 	/**
-	 * Every catalogue tile has an app tile colour.
+	 * Every catalogue tile has an app tile colour; a brand tile wears its
+	 * brand's own colour (SeedTileBrands).
 	 *
 	 * @return void
 	 */
 	public function testEveryTileHasAnAppTileColour(): void {
 		foreach (self::seed()['tiles'] as $key => $tile) {
+			if (isset($tile['brand']) === true) {
+				$this->assertArrayHasKey(key: $tile['brand'], array: \OCA\LaunchPad\Support\SeedTileBrands::BRANDS, message: $key);
+				continue;
+			}
+
 			$this->assertContains(needle: $tile['colour'], haystack: self::TILE_COLOURS, message: $key);
 		}
 	}//end testEveryTileHasAnAppTileColour()
@@ -94,15 +100,14 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	 */
 	public function testGroupsAreHeadedBySectionHeadings(): void {
 		$expected = [
-			'Vandaag'              => ['Vandaag aan het werk', 'Kennis en nieuws', "Collega's", 'Wegwijs', 'Mijn apps', 'Samenwerken'],
+			'Vandaag'              => ['Vandaag aan het werk', 'Kennis en nieuws', "Collega's", 'Wegwijs'],
 			'Intranet Zuiddrecht'  => ['Samenwerken', 'Nieuws en media', "Collega's", 'Wegwijs'],
 			'Team Vergunningen'    => ['Apps van het team'],
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
 		];
-		// LpToday heads its two groups of tiles side by side, each half the width.
-		// LpWorkspace heads them in the first two thirds, beside the clock.
+		// LpWorkspace heads its two groups of tiles in the first two thirds,
+		// beside the clock. LpToday has no apps bar: the app menu lists the apps.
 		$headingWidths = [
-			'Vandaag'       => ['Mijn apps' => 6, 'Samenwerken' => 6],
 			'Mijn werkplek' => ['Mijn apps' => 4, 'Samenwerken' => 4],
 		];
 		foreach (self::seed()['dashboards'] as $dashboard) {
@@ -153,8 +158,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 
 	/**
 	 * The start page is the one page of the working day (board LpToday):
-	 * the greeting with the counters and the weather, then the work of today,
-	 * then knowledge and the intranet, then the app tiles. It scrolls, so no
+	 * the title, then the welcome banner with the Conduction, Sendent and
+	 * Nextcloud tiles and the weather, then the work of today, then knowledge
+	 * and the intranet; no apps bar closes it. It scrolls, so no
 	 * placement asks it to fill the screen, and My workspace follows LpWorkspace.
 	 *
 	 * @return void
@@ -170,9 +176,10 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			$this->assertContains(needle: $type, haystack: $types);
 		}
 
-		$this->assertCount(expectedCount: 12, haystack: array_keys(array: $types, filter_value: 'tile'));
+		$tiles = array_values(array_filter(array: $boards['vandaag']['widgets'], callback: static fn (array $w): bool => isset($w['tile'])));
+		$this->assertSame(expected: ['conduction', 'sendent', 'nextcloud'], actual: array_column(array: $tiles, column_key: 'tile'));
 		$order = [];
-		foreach (['header', 'attention', 'nc-widget', 'wiki-pages', 'tile'] as $type) {
+		foreach (['header', 'tile', 'attention', 'nc-widget', 'wiki-pages'] as $type) {
 			$rows = [];
 			foreach ($boards['vandaag']['widgets'] as $widget) {
 				if (($widget['widgetId'] ?? 'tile') === $type) {

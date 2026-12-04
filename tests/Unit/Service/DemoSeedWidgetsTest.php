@@ -298,4 +298,47 @@ class DemoSeedWidgetsTest extends TestCase {
 		$this->assertSame(expected: 'activity', actual: $result['placed'][0]['content']['widgetId']);
 		$this->assertSame(expected: ['nc-widget (Mail)'], actual: $result['skipped']);
 	}//end testNcWidgetOfAnUnregisteredNextcloudWidgetIsSkipped()
+	/**
+	 * A brand tile is the default bundle's brand tile: the brand's white logo
+	 * on its own colour, icon only when the entry asks, whatever apps run.
+	 *
+	 * @return void
+	 */
+	public function testBrandTileIsTheBundlesBrandTile(): void {
+		$expander = new DemoSeedWidgets(
+			tiles: ['nextcloud' => ['name' => 'Nextcloud', 'brand' => 'Nextcloud', 'url' => 'https://nextcloud.com']],
+			knownTypes: ['tile' => true, 'app-tile' => true],
+			enabledApps: [],
+			imagePath: static fn (string $file): string => '/custom_apps/launchpad/img/' . $file
+		);
+
+		$placed = $expander->expand(entries: [['tile' => 'nextcloud', 'gridX' => 8, 'gridY' => 2, 'gridWidth' => 2, 'gridHeight' => 3, 'iconOnly' => true]])['placed'][0];
+
+		$this->assertSame(expected: 'tile', actual: $placed['widgetId']);
+		$this->assertSame(expected: 'Nextcloud', actual: $placed['tileTitle']);
+		$this->assertSame(expected: '/custom_apps/launchpad/img/nextcloud-white.svg', actual: $placed['tileIcon']);
+		$this->assertSame(expected: 'url', actual: $placed['tileIconType']);
+		$this->assertSame(expected: '#0082C9', actual: $placed['tileBackgroundColor']);
+		$this->assertSame(expected: 'https://nextcloud.com', actual: $placed['tileLinkValue']);
+		$this->assertSame(expected: ['iconOnly' => true], actual: $placed['content']);
+		$this->assertSame(expected: [8, 2, 2, 3], actual: [$placed['gridX'], $placed['gridY'], $placed['gridWidth'], $placed['gridHeight']]);
+	}//end testBrandTileIsTheBundlesBrandTile()
+
+	/**
+	 * An unknown brand is an ordinary launcher tile.
+	 *
+	 * @return void
+	 */
+	public function testUnknownBrandIsALauncherTile(): void {
+		$expander = new DemoSeedWidgets(
+			tiles: ['other' => ['name' => 'Other', 'brand' => 'Other', 'icon' => 'Web', 'url' => 'https://example.org']],
+			knownTypes: ['tile' => true],
+			enabledApps: []
+		);
+
+		$placed = $expander->expand(entries: [['tile' => 'other']])['placed'][0];
+
+		$this->assertSame(expected: 'mdi', actual: $placed['tileIconType']);
+		$this->assertSame(expected: '#3669a5', actual: $placed['tileBackgroundColor']);
+	}//end testUnknownBrandIsALauncherTile()
 }//end class

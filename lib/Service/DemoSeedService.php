@@ -453,7 +453,8 @@ class DemoSeedService {
 		$expander = new DemoSeedWidgets(
 			tiles: (array)($seed['tiles'] ?? []),
 			knownTypes: $this->showcases->renderableWidgetTypes(),
-			enabledApps: array_fill_keys(keys: $this->appManager->getEnabledApps(), value: true)
+			enabledApps: array_fill_keys(keys: $this->appManager->getEnabledApps(), value: true),
+			imagePath: fn (string $file): string => $this->content->imagePath(file: $file)
 		);
 
 		$result = [];

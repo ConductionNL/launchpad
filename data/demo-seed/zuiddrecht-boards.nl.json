@@ -37,10 +37,6 @@
 		"Today": "Vandaag",
 		"Today first": "Vandaag eerst",
 		"Calendar today": "Agenda vandaag",
-		"dossiq · Cases": "dossiq · Zaken",
-		"open cases": "open zaken",
-		"dossiq · Deadlines": "dossiq · Termijnen",
-		"due this week": "termijn deze week",
 		"Continue where you were": "Verder waar u was",
 		"My workspace": "Mijn werkplek",
 		"My apps": "Mijn apps",
@@ -214,6 +210,10 @@
 		"TOPdesk": "TOPdesk",
 		"Talk": "Talk",
 		"Word": "Word",
-		"Start date": "In dienst sinds"
+		"Start date": "In dienst sinds",
+		"What needs attention today is below.": "Wat vandaag aandacht vraagt, staat hieronder.",
+		"Conduction": "Conduction",
+		"Sendent": "Sendent",
+		"Nextcloud": "Nextcloud"
 	}
 }

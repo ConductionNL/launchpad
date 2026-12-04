@@ -1777,7 +1777,7 @@
 					},
 					"styleConfig": {
 						"cssVars": {
-							"--cn-widget-header-gap": "14px",
+							"--cn-widget-header-gap": "11px",
 							"--cn-calendar-mark-counter": "var(--kvk-basis-color-action-1-bg-default, var(--color-primary-element))",
 							"--cn-calendar-mark-phone": "var(--kvk-basis-color-warning-bg-default, var(--color-warning))"
 						}

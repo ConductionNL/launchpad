@@ -446,6 +446,27 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines()
 
 	/**
+	 * The KCC page's Agenda opens its body at the board's distance below the title, as Mijn werk and Vragen van het KCC:
+	 * since the marked agenda rows (kvk-kcc-agenda-marked) its header gap is 11px, not 14px (compdiff 33.8 vs 30.8).
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-kvk-kcc-board-ground/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheKvkKccAgendaOpensItsBodyAsTheWorkLists(): void {
+		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
+		$kcc = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => $d['key'] === 'kcc'))[0];
+		$gaps = [];
+		foreach ($kcc['widgets'] as $widget) {
+			if (isset($widget['customTitle']) === true) {
+				$gaps[$widget['customTitle']] = $widget['styleConfig']['cssVars']['--cn-widget-header-gap'] ?? null;
+			}
+		}
+
+		$this->assertSame(expected: '11px', actual: $gaps['Agenda']);
+		$this->assertSame(expected: $gaps['Mijn werk'], actual: $gaps['Agenda']);
+		$this->assertSame(expected: $gaps['Vragen van het KCC'], actual: $gaps['Agenda']);
+	}
+
+	/**
 	 * The KCC page of the kvk seed follows its board: Mijn werk (cases), Vragen van het KCC (tickets) and Agenda on the
 	 * first row, then news, mail and recent files.
 	 *

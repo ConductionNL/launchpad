@@ -1442,3 +1442,22 @@ The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST 
 - GIVEN the kvk demo seed is installed
 - WHEN the kcc page's placements 5 to 7 are read
 - THEN their styleConfig.cssVars `--cn-widget-header-gap` are 9px, 11px and 11px
+
+### Requirement: A demo seed dashboard can set its background colour
+A demo seed dashboard MAY carry `themeBackgroundColor` as a `#rrggbb` (or `#rgb`) colour; loading the seed MUST store it
+as the dashboard's look background. A dashboard without the key MUST keep its stored background.
+
+#### Scenario: the kvk KCC page draws its grey ground
+- GIVEN the kvk-boards seed is loaded
+- WHEN sanne.verhoeven opens the KCC page
+- THEN the page region is #efefef, as board kvk/Dashboard
+- AND the "Vandaag" page follows the theme
+
+### Requirement: The kvk KCC page list rows carry a due mark
+The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.rowMark` on its object lists to the date field
+their due column reads, with that column's variant rules.
+
+#### Scenario: an overdue KCC question
+- GIVEN the kvk-boards seed is loaded and a ticket assigned to esmee.vos is past its callback time
+- WHEN she opens her start page
+- THEN its row in "Vragen van het KCC" starts with a bar in the error colour

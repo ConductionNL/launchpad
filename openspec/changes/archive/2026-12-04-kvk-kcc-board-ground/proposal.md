@@ -9,5 +9,5 @@ Mijn werk 27.8 vs 30.8.
 - Generic: a demo seed dashboard may carry `themeBackgroundColor` (`#rrggbb`), written to the dashboard's existing look
   field (REQ-THM-001). Absent: the field is left as it is, so every existing seed behaves as before.
 - kvk-boards.json, kcc page: `themeBackgroundColor: "#efefef"`; Mijn werk `--cn-widget-header-gap: 11px`, Agenda
-  `14px` in `styleConfig.cssVars` (thematiq kvk.css default 8px), as kvk-lpstart-card-body-gaps did for the
+  `14px` (11px since the marked agenda rows of kvk-kcc-agenda-marked, which add their own 3px) in `styleConfig.cssVars` (thematiq kvk.css default 8px), as kvk-lpstart-card-body-gaps did for the
   registratie page.

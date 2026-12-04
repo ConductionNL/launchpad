@@ -12,3 +12,10 @@ user's name and the deadlines this week, as board frankendesk-LpToday draws it.
 - **WHEN** `ines` opens `/apps/launchpad/`
 - **THEN** the first row is one full-width title widget with the greeting, the date and two figures
 - **AND** no weather or clock widget sits beside it
+
+#### Scenario: The figures sit under the sentence
+
+- **GIVEN** the same seed
+- **WHEN** `ines` opens `/apps/launchpad/` at 1440px
+- **THEN** the figure tiles sit under the summary sentence, each 158px wide, and the band shows no More button
+- **AND** the greeting starts at the board's left edge and height (x 112, y about 124)

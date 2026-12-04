@@ -281,6 +281,29 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testFrankendeskIsFictitiousAndHostNeutral()
 
 	/**
+	 * Inês's Today page opens on board LpToday's band: the figure tiles under the sentence at the board's width,
+	 * no More button, the text at the board's left edge and height (compdiff frankendesk-LpToday titleX 112,
+	 * titleY 124.8 vs 124).
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-frankendesk-today-band/specs/demo-data-showcases/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFrankendeskTodayBandFollowsTheBoard(): void {
+		$seed  = self::seed(seedId: 'frankendesk-boards');
+		$today = array_values(array: array_filter(array: $seed['dashboards'], callback: static fn (array $d): bool => ($d['key'] ?? '') === 'today'))[0];
+		$title = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['widgetId'] ?? '') === 'title'))[0];
+
+		$this->assertSame(expected: 48, actual: $title['gridWidth']);
+		$this->assertTrue(condition: $title['content']['figuresBelow']);
+		$this->assertTrue(condition: $title['content']['figuresWrap']);
+		$this->assertFalse(condition: $title['content']['showControls']);
+		$this->assertSame(expected: 16, actual: $title['content']['inlineInset']);
+		$this->assertSame(expected: -12, actual: $title['content']['blockOffset']);
+		$this->assertSame(expected: '158px', actual: $title['styleConfig']['cssVars']['--cn-header-figure-min-width']);
+	}//end testFrankendeskTodayBandFollowsTheBoard()
+
+	/**
 	 * Every translation of a seed by language: `<seed>.<lang>.json`'s strings.
 	 *
 	 * @param string $seedId The seed id.

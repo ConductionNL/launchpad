@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AnnouncementController;
+use OCA\LaunchPad\Controller\AnnouncementReadController;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\DashboardPayloads;
 use OCA\LaunchPad\Controller\PageDashboards;
@@ -740,9 +741,15 @@ class PageControllerIndexTest extends TestCase {
 		$announcements->expects($this->once())->method('index')->willReturn(new JSONResponse(['announcements' => []]));
 		$preferences = $this->createMock(originalClassName: PreferencesController::class);
 		$preferences->method('getPreference')->willReturn(new JSONResponse(['value' => '[]']));
+		$readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$readState->method('state')->willReturn(new JSONResponse(['confirmed' => [], 'receipts' => []]));
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => [AnnouncementController::class => $announcements, PreferencesController::class => $preferences][$id]
+			static fn (string $id): object => [
+				AnnouncementController::class     => $announcements,
+				PreferencesController::class      => $preferences,
+				AnnouncementReadController::class => $readState,
+			][$id]
 		);
 		$payloads = new DashboardPayloads(
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
@@ -756,7 +763,7 @@ class PageControllerIndexTest extends TestCase {
 		$this->params = [];
 		$this->controller(payloads: $payloads)->index();
 		$this->assertSame(
-			expected: ['/api/announcements', '/api/preferences/dismissed-notices'],
+			expected: ['/api/announcements', '/api/preferences/dismissed-notices', '/api/announcements/read-state'],
 			actual: array_column($this->state['workspaceApiReads'], 'path')
 		);
 	}//end testAnAppPageCarriesNoWorkspaceApiReads()

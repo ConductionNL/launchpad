@@ -39,6 +39,9 @@ use Throwable;
  * payload stays exactly the one the endpoint gives.
  *
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each read is answered by the
+ *     controller action the browser would call; those controllers are the feature.
  */
 class WorkspaceApiReads {
 
@@ -86,6 +89,7 @@ class WorkspaceApiReads {
 	 * @return list<array{path: string, params: array<string, mixed>, data: mixed}>|null The reads, or null when none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
 	 */
 	public function firstLoad(string $userId, array $opening): ?array {
 		if ($userId === '' || ($opening['appPage'] ?? false) === true) {
@@ -105,12 +109,25 @@ class WorkspaceApiReads {
 
 		$dashboard = $opening['dashboard'] ?? null;
 		if ($dashboard instanceof Dashboard) {
+			$layout = (array)($opening['layout'] ?? []);
 			$reads = [
 				...$reads,
-				...$this->dashboardReads(userId: $userId, dashboard: $dashboard, visible: $opening['visible'] ?? null),
-				...$this->filesReads(layout: (array)($opening['layout'] ?? [])),
+				...$this->dashboardReads(
+					userId: $userId,
+					dashboard: $dashboard,
+					visible: $opening['visible'] ?? null
+				),
+				...$this->resolvedReads(dashboard: $dashboard, opening: $opening),
+				...$this->filesReads(layout: $layout),
+				...$this->attentionReads(layout: $layout),
 			];
 		}
+
+		// The announcements' read state: every workspace asks it while it boots.
+		$reads[] = $this->read(
+			request: ['path' => '/api/announcements/read-state'],
+			read: fn (): mixed => $this->container->get(AnnouncementReadController::class)->state()
+		);
 
 		$reads = array_values(array_filter($reads, static fn (?array $read): bool => $read !== null));
 		if ($reads === []) {
@@ -153,6 +170,31 @@ class WorkspaceApiReads {
 
 		return $reads;
 	}//end dashboardReads()
+
+	/**
+	 * GET /api/dashboards/{uuid}/resolved, which the workspace asks only for a
+	 * dashboard with more than one language version (`hasVariants` in the opening).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param array     $opening   The opening the page renders; see firstLoad().
+	 *
+	 * @return list<array|null> The read, or none.
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	private function resolvedReads(Dashboard $dashboard, array $opening): array {
+		$uuid = (string)$dashboard->getUuid();
+		if ($uuid === '' || ($opening['hasVariants'] ?? false) !== true) {
+			return [];
+		}
+
+		return [
+			$this->read(
+				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/resolved'],
+				read: fn (): mixed => $this->container->get(DashboardTranslationApiController::class)->resolved(uuid: $uuid)
+			),
+		];
+	}//end resolvedReads()
 
 	/**
 	 * GET /api/dashboards/{id}/personal-layer, checked against the visible
@@ -229,6 +271,31 @@ class WorkspaceApiReads {
 
 		return $ids;
 	}//end filesPlacementIds()
+
+	/**
+	 * GET /api/attention/sources, which every attention widget asks first,
+	 * when the dashboard shows one.
+	 *
+	 * @param array $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The read, or none.
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	private function attentionReads(array $layout): array {
+		foreach ($layout as $placement) {
+			if (($placement['widgetId'] ?? null) === 'attention' && (int)($placement['isVisible'] ?? 1) === 1) {
+				return [
+					$this->read(
+						request: ['path' => '/api/attention/sources'],
+						read: fn (): mixed => $this->container->get(AttentionController::class)->sources()
+					),
+				];
+			}
+		}
+
+		return [];
+	}//end attentionReads()
 
 	/**
 	 * Make one read; keep it only when it answered 200.

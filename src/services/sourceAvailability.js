@@ -122,6 +122,23 @@ export function resetSourceAvailability() {
 }
 
 /**
+ * The request options of one probe. `cnObjectReadBatch: false` sends it on
+ * its own: nextcloud-vue's read batch flushes on a timer, which at boot fires
+ * only after the first render, and a boot question leaves now.
+ *
+ * @param {boolean} alone Whether it leaves at once, outside the read batch.
+ * @return {object} The axios options.
+ * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ */
+function probeOptions(alone) {
+	const options = { params: { _limit: 1 } }
+	if (alone) {
+		options.cnObjectReadBatch = false
+	}
+	return options
+}
+
+/**
  * The request behind {@link isSourceAvailable}.
  *
  * @param {string} register The register slug.
@@ -137,9 +154,7 @@ async function probe(register, schema, alone) {
 				register,
 				schema,
 			}),
-			// cnObjectReadBatch: nextcloud-vue's read batch flushes on a timer, which
-			// at boot fires only after the first render; a boot question leaves now.
-			alone ? { params: { _limit: 1 }, cnObjectReadBatch: false } : { params: { _limit: 1 } },
+			probeOptions(alone),
 		)
 		return true
 	} catch (error) {

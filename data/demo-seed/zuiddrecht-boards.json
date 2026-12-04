@@ -318,7 +318,9 @@
 			"level": "warning",
 			"dismissible": 1,
 			"author": "beheer",
-			"targetGroups": []
+			"targetGroups": [
+				"communicatie"
+			]
 		},
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a13",

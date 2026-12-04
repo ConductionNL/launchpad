@@ -39,6 +39,9 @@ use Throwable;
  * payload stays exactly the one the endpoint gives.
  *
  * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each read is answered by the
+ *     controller action the browser would call; those controllers are the feature.
  */
 class WorkspaceApiReads {
 
@@ -112,9 +115,9 @@ class WorkspaceApiReads {
 				...$this->dashboardReads(
 					userId: $userId,
 					dashboard: $dashboard,
-					visible: $opening['visible'] ?? null,
-					hasVariants: ($opening['hasVariants'] ?? false) === true
+					visible: $opening['visible'] ?? null
 				),
+				...$this->resolvedReads(dashboard: $dashboard, opening: $opening),
 				...$this->filesReads(layout: $layout),
 				...$this->attentionReads(layout: $layout),
 			];
@@ -139,31 +142,21 @@ class WorkspaceApiReads {
 	 * and the viewer's personal layer when somebody else owns it (the
 	 * workspace reads it only then).
 	 *
-	 * @param string     $userId      The viewer.
-	 * @param Dashboard  $dashboard   The dashboard.
-	 * @param array|null $visible     The viewer's visible dashboards, or null to read them.
-	 * @param bool       $hasVariants Whether the dashboard has more than one language
-	 *                                version: only then the workspace asks its resolved one.
+	 * @param string     $userId    The viewer.
+	 * @param Dashboard  $dashboard The dashboard.
+	 * @param array|null $visible   The viewer's visible dashboards, or null to read them.
 	 *
 	 * @return list<array|null> The reads, null where one was left out.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
 	 */
-	private function dashboardReads(string $userId, Dashboard $dashboard, ?array $visible, bool $hasVariants=false): array {
+	private function dashboardReads(string $userId, Dashboard $dashboard, ?array $visible): array {
 		$reads = [];
 		$uuid = (string)$dashboard->getUuid();
 		if ($uuid !== '') {
 			$reads[] = $this->read(
 				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/reactions'],
 				read: fn (): mixed => $this->container->get(DashboardReactionApiController::class)->getReactions(uuid: $uuid)
-			);
-		}
-
-		if ($uuid !== '' && $hasVariants === true) {
-			$reads[] = $this->read(
-				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/resolved'],
-				read: fn (): mixed => $this->container->get(DashboardTranslationApiController::class)->resolved(uuid: $uuid)
 			);
 		}
 
@@ -177,6 +170,31 @@ class WorkspaceApiReads {
 
 		return $reads;
 	}//end dashboardReads()
+
+	/**
+	 * GET /api/dashboards/{uuid}/resolved, which the workspace asks only for a
+	 * dashboard with more than one language version (`hasVariants` in the opening).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param array     $opening   The opening the page renders; see firstLoad().
+	 *
+	 * @return list<array|null> The read, or none.
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	private function resolvedReads(Dashboard $dashboard, array $opening): array {
+		$uuid = (string)$dashboard->getUuid();
+		if ($uuid === '' || ($opening['hasVariants'] ?? false) !== true) {
+			return [];
+		}
+
+		return [
+			$this->read(
+				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/resolved'],
+				read: fn (): mixed => $this->container->get(DashboardTranslationApiController::class)->resolved(uuid: $uuid)
+			),
+		];
+	}//end resolvedReads()
 
 	/**
 	 * GET /api/dashboards/{id}/personal-layer, checked against the visible

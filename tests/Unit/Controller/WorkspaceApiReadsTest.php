@@ -51,10 +51,13 @@ class WorkspaceApiReadsTest extends TestCase {
 	/** @var FilesWidgetController&MockObject */
 	private FilesWidgetController $files;
 
+	/** @var AnnouncementReadController&MockObject */
 	private AnnouncementReadController $readState;
 
+	/** @var DashboardTranslationApiController&MockObject */
 	private DashboardTranslationApiController $translations;
 
+	/** @var AttentionController&MockObject */
 	private AttentionController $attention;
 
 	/** @var list<string> The controllers the container was asked for. */

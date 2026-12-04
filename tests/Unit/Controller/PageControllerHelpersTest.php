@@ -350,6 +350,60 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
 	}
 
+	/**
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testDashboardAddressByUuidIsCarriedWithoutTheTreeResolver(): void {
+		$target = $this->dashboard(8, 'uuid-8');
+		$visible = [
+			['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group'],
+			['dashboard' => $target, 'source' => 'user'],
+		];
+		$active = ['dashboard' => $target, 'source' => 'user'];
+		$this->tree->expects($this->never())->method('resolvePath');
+		$this->dashboards->expects($this->never())->method('getVisibleToUser');
+		$this->dashboards->expects($this->once())->method('getDashboardForUser')->with(8, 'alice')->willReturn($active);
+		$this->dashboards->expects($this->never())->method('resolveActiveDashboard');
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
+		$linked = $this->call('resolveActive', 'alice', 'dashboards/uuid-8', 'sales', $visible);
+		$this->assertSame(expected: $active + ['linked' => true], actual: $linked);
+	}
+
+	/**
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testDashboardAddressByIdReadsTheVisibleSetWhenNotGiven(): void {
+		$target = $this->dashboard(8, 'uuid-8');
+		$this->dashboards->expects($this->once())->method('getVisibleToUser')->with('alice')
+			->willReturn([['dashboard' => $target, 'source' => 'user']]);
+		$this->tree->expects($this->never())->method('resolvePath');
+
+		$this->assertSame(8, $this->call('addressedDashboardId', 'alice', 'dashboards/8', null));
+	}
+
+	/**
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testUnknownDashboardAddressFallsThroughToTheSlugChain(): void {
+		$visible = [['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group']];
+		$this->tree->expects($this->once())->method('resolvePath')->with('dashboards/uuid-9')->willReturn(null);
+		$this->dashboards->expects($this->never())->method('getDashboardForUser');
+
+		$this->assertNull($this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
+	}
+
+	/**
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testOnlyTheDashboardAddressShapeIsMatched(): void {
+		$visible = [['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group']];
+
+		$this->assertNull($this->call('addressedDashboardId', 'alice', 'team/ops', $visible));
+		$this->assertNull($this->call('addressedDashboardId', 'alice', 'dashboards/uuid-5/x', $visible));
+		$this->assertSame(5, $this->call('addressedDashboardId', 'alice', 'dashboards/uuid-5', $visible));
+	}
+
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
 		$fallback = ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => 'group'];
 		$this->tree->method('resolvePath')->willReturn($this->dashboard(8, 'uuid-8'));

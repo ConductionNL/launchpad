@@ -61,4 +61,59 @@ final class VisibleDashboardsTest extends TestCase {
 			actual: VisibleDashboards::holding(visible: [self::entry(uuid: 'a')], active: self::entry(uuid: 'copy'), read: static fn (): array => $again)
 		);
 	}//end testAListWithoutTheOpenedDashboardIsReadAgain()
+	/**
+	 * A `dashboards/<id or uuid>` address gives the id of the visible dashboard it names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testADashboardAddressNamesAVisibleDashboard(): void {
+		$entry = self::entry(uuid: 'uuid-8');
+		$entry['dashboard']->setId(8);
+		$read = function (): array {
+			$this->fail(message: 'read again');
+		};
+
+		$this->assertSame(expected: 8, actual: VisibleDashboards::addressed(deepLink: 'dashboards/uuid-8', visible: [$entry], read: $read));
+		$this->assertSame(expected: 8, actual: VisibleDashboards::addressed(deepLink: 'dashboards/8', visible: [$entry], read: $read));
+		$this->assertNull(actual: VisibleDashboards::addressed(deepLink: 'dashboards/uuid-9', visible: [$entry], read: $read));
+	}//end testADashboardAddressNamesAVisibleDashboard()
+
+	/**
+	 * Other paths are not addresses and never read the list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testOtherPathsAreNotAddresses(): void {
+		$read = function (): array {
+			$this->fail(message: 'read');
+		};
+
+		$this->assertNull(actual: VisibleDashboards::addressed(deepLink: 'team/ops', visible: null, read: $read));
+		$this->assertNull(actual: VisibleDashboards::addressed(deepLink: 'dashboards/uuid-8/x', visible: null, read: $read));
+		$this->assertNull(actual: VisibleDashboards::addressed(deepLink: 'dashboards', visible: null, read: $read));
+	}//end testOtherPathsAreNotAddresses()
+
+	/**
+	 * Without a list given, an address reads the visible dashboards once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public function testAnAddressReadsTheListWhenNoneIsGiven(): void {
+		$entry = self::entry(uuid: 'uuid-8');
+		$entry['dashboard']->setId(8);
+		$reads = 0;
+		$read = function () use ($entry, &$reads): array {
+			$reads++;
+			return [$entry];
+		};
+
+		$this->assertSame(expected: 8, actual: VisibleDashboards::addressed(deepLink: 'dashboards/uuid-8', visible: null, read: $read));
+		$this->assertSame(expected: 1, actual: $reads);
+	}//end testAnAddressReadsTheListWhenNoneIsGiven()
 }//end class

@@ -58,4 +58,34 @@ final class VisibleDashboards {
 
 		return $read();
 	}//end holding()
+
+	/**
+	 * The id of the visible dashboard a `dashboards/<id or uuid>` address names
+	 * (REQ-ROUTE-003), so the first load opens it instead of the default
+	 * dashboard followed by a switch.
+	 *
+	 * @param string     $deepLink The path from the URL.
+	 * @param array|null $visible  The visible dashboards when already read, or null.
+	 * @param callable(): array $read Reads the visible dashboards; called only for an address when none were given.
+	 *
+	 * @return int|null The dashboard id; null for any other path or an id or uuid the caller cannot see.
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 */
+	public static function addressed(string $deepLink, ?array $visible, callable $read): ?int {
+		$match = [];
+		if (preg_match(pattern: '#^dashboards/([^/]+)$#', subject: $deepLink, matches: $match) !== 1) {
+			return null;
+		}
+
+		$ref = $match[1];
+		foreach ($visible ?? $read() as $entry) {
+			$dashboard = $entry['dashboard'];
+			if ((string)$dashboard->getUuid() === $ref || (string)$dashboard->getId() === $ref) {
+				return (int)$dashboard->getId();
+			}
+		}
+
+		return null;
+	}//end addressed()
 }//end class

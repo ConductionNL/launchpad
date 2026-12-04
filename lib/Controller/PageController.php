@@ -552,7 +552,7 @@ class PageController extends Controller {
 	): ?array {
 		$active = null;
 		if ($deepLink !== '') {
-			$active = $this->resolveDeepLink(userId: $userId, deepLink: $deepLink);
+			$active = $this->resolveDeepLink(userId: $userId, deepLink: $deepLink, visible: $visible);
 		}
 
 		if ($active !== null) {
@@ -568,26 +568,38 @@ class PageController extends Controller {
 	}//end resolveActive()
 
 	/**
-	 * Resolve a slug-chain to a dashboard the caller may read.
+	 * Resolve a deep link to a dashboard the caller may read: the address
+	 * `dashboards/<id or uuid>` (REQ-ROUTE-003) or a slug-chain.
 	 *
 	 * Every failure mode — unresolvable path, dashboard not visible, or a
 	 * throwing resolver — returns null after logging, so the caller can
 	 * fall back to the default resolver.
 	 *
-	 * @param string $userId The caller's uid.
-	 * @param string $deepLink The slug-chain from the URL.
+	 * @param string     $userId   The caller's uid.
+	 * @param string     $deepLink The address or slug-chain from the URL.
+	 * @param array|null $visible  The user's visible dashboards when already read, or null.
 	 *
 	 * @return array{dashboard: Dashboard, source: string}|null The matched
 	 *                                                          entry, or
 	 *                                                          null.
+	 *
+	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
 	 */
-	private function resolveDeepLink(string $userId, string $deepLink): ?array {
+	private function resolveDeepLink(string $userId, string $deepLink, ?array $visible=null): ?array {
 		$active = null;
 		try {
-			$resolved = $this->settings->treeService->resolvePath(path: $deepLink);
-			if ($resolved !== null) {
+			$dashboardId = VisibleDashboards::addressed(
+				deepLink: $deepLink,
+				visible: $visible,
+				read: fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId)
+			);
+			if ($dashboardId === null) {
+				$dashboardId = $this->settings->treeService->resolvePath(path: $deepLink)?->getId();
+			}
+
+			if ($dashboardId !== null) {
 				$active = $this->sources->dashboards->dashboardService->getDashboardForUser(
-					dashboardId: $resolved->getId(),
+					dashboardId: $dashboardId,
 					userId: $userId
 				);
 			}

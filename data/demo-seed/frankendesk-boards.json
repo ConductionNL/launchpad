@@ -1011,8 +1011,7 @@
 			"type": "user",
 			"owner": "anneli",
 			"defaultFor": [
-				"anneli",
-				"lukas"
+				"anneli"
 			],
 			"gridColumns": 48,
 			"permissionLevel": "full",
@@ -1433,91 +1432,6 @@
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "object-list",
-					"gridX": 0,
-					"gridY": 20,
-					"gridWidth": 48,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Decisions of the unit",
-					"content": {
-						"register": "decidiq",
-						"schema": "decision",
-						"filter": {
-							"approvalRouteStatus": {
-								"isnull": false
-							}
-						},
-						"sort": {
-							"field": "@self.updated",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"allowCreate": false,
-						"columns": [
-							{
-								"key": "title",
-								"label": "Decision",
-								"secondary": "{subjectLabel}"
-							},
-							{
-								"key": "approvalRouteStatus",
-								"label": "Route",
-								"widget": "badge",
-								"align": "end",
-								"colorMap": {
-									"In the route": "warning",
-									"Adopted": "success",
-									"Rejected": "error",
-									"Returned": "default"
-								},
-								"valueWhen": [
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "running"
-										},
-										"value": "In the route"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "approved"
-										},
-										"value": "Adopted"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "rejected"
-										},
-										"value": "Rejected"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "returned"
-										},
-										"value": "Returned"
-									}
-								]
-							}
-						],
-						"rowTitle": "plain",
-						"hideWhenUnavailable": true,
-						"showActions": false,
-						"headerLink": {
-							"label": "Decidiq",
-							"href": "/index.php/apps/decidiq/",
 							"placement": "header"
 						}
 					}
@@ -2688,7 +2602,95 @@
 						"contentMode": "markdown",
 						"showActions": false
 					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Decisions of the unit",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Decision",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In the route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Adopted"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Rejected"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Returned"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
+							"placement": "header"
+						}
+					}
 				}
+			],
+			"defaultFor": [
+				"lukas"
 			]
 		},
 		{

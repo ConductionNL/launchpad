@@ -19,7 +19,7 @@
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
-import { BASE_URL } from './support/baseUrl.ts'
+import { BASE_URL, LOGIN_FORM } from './support/baseUrl.ts'
 import { publishWorkingCopy } from './support/dashboardsSpec.ts'
 
 const ADMIN = {
@@ -96,7 +96,13 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (before !== null) {
-		await admin.put(`${API}/admin/public-start`, { data: before })
+		// The link chosen before can be gone (a run that stopped early deleted
+		// its dashboard), and the API refuses it; then the page goes off, so it
+		// is never left on for the rest of the suite.
+		const restored = await admin.put(`${API}/admin/public-start`, { data: before })
+		if (restored.ok() === false) {
+			await admin.put(`${API}/admin/public-start`, { data: { enabled: false, token: '' } })
+		}
 	}
 	if (dashboardId !== 0) {
 		await admin.delete(`${API}/dashboard/${dashboardId}`)
@@ -167,6 +173,25 @@ test('a deep link still gets the login form and lands where it pointed', async (
 		expect(page.url()).toContain('redirect_url=')
 		await signIn(page)
 		await expect(page).toHaveURL(/\/apps\/files/, { timeout: 60_000 })
+	} finally {
+		await page.context().close()
+	}
+})
+
+// @e2e dashboard-public-share::staff-member-signs-in
+test('a signed-in staff member who reloads /apps/launchpad/start stays in the workspace', async ({ browser }) => {
+	// `/start` is also the address of the dashboard with the slug `start` (the
+	// default group's start page), which the workspace writes into the address
+	// bar; a reload there must not open the public page for somebody signed in.
+	const page = await visitor(browser)
+	try {
+		await page.goto(LOGIN_FORM)
+		await signIn(page)
+		await expect(page.locator('#user-menu')).toBeVisible({ timeout: 60_000 })
+		await page.goto('/index.php/apps/launchpad/start')
+		await expect(page.locator('#user-menu')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.public-share-view')).toHaveCount(0)
+		await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
 	} finally {
 		await page.context().close()
 	}

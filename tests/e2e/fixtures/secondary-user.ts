@@ -22,7 +22,7 @@ import type {
 } from '@playwright/test'
 
 import { request as pwRequest } from '@playwright/test'
-import { BASE_URL as BASE } from '../support/baseUrl.ts'
+import { BASE_URL as BASE, LOGIN_FORM } from '../support/baseUrl.ts'
 import { installBundleOverride } from '../support/bundleOverride.ts'
 
 const ADMIN = {
@@ -187,7 +187,7 @@ export async function loginAs(
 	await page.goto(
 		options.tour === true
 			? `/index.php/login?redirect_url=${encodeURIComponent('/index.php/settings/user')}`
-			: '/index.php/login',
+			: LOGIN_FORM,
 	)
 	await page.locator('input[name="user"]').fill(username)
 	await page.locator('input[name="password"]').fill(password)

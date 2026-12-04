@@ -985,12 +985,19 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		)
 		await expect(inactiveB).toBeVisible()
 		// The one list has no filter since #2744 (board LpAdminSharing): with
-		// every leftover group listed B can sit below the fold, so bring it
-		// into view before the drag starts.
+		// every leftover group listed, B can sit far below the active column.
+		// On an instance with many groups (a demo seed loaded) no scroll shows
+		// both, and a pointer drag that scrolls the dialog mid-drag never drops.
+		// So the drag fires the list's own HTML5 events with one DataTransfer,
+		// wherever the two sit.
 		await inactiveB.scrollIntoViewIfNeeded()
+		const activeColumn = root.locator('[data-test="group-priority-active"]')
+		const transfer = await page.evaluateHandle(() => new DataTransfer())
 
 		const saved = groupSave(page)
-		await inactiveB.dragTo(root.locator('[data-test="group-priority-active"]'))
+		await inactiveB.dispatchEvent('dragstart', { dataTransfer: transfer })
+		await activeColumn.dispatchEvent('dragover', { dataTransfer: transfer })
+		await activeColumn.dispatchEvent('drop', { dataTransfer: transfer })
 		expect((await saved).status()).toBe(200)
 		await expect(
 			root.locator(

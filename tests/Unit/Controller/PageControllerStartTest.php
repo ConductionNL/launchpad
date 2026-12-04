@@ -193,10 +193,10 @@ class PageControllerStartTest extends TestCase {
 			$controller = $this->controller(active: $active, signedIn: true);
 			$response = $controller->start();
 
-			self::assertInstanceOf(TemplateResponse::class, $response);
-			self::assertSame('index', $response->getTemplateName());
-			self::assertSame('start', $controller->workspaceFor);
-			self::assertArrayNotHasKey('publicStartToken', $this->state);
+			self::assertInstanceOf(expected: TemplateResponse::class, actual: $response);
+			self::assertSame(expected: 'index', actual: $response->getTemplateName());
+			self::assertSame(expected: 'start', actual: $controller->workspaceFor);
+			self::assertArrayNotHasKey(key: 'publicStartToken', array: $this->state);
 		}
 	}//end testASignedInUserGetsTheWorkspaceOnTheStartDashboard()
 

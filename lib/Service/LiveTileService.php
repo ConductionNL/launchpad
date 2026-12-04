@@ -237,6 +237,7 @@ class LiveTileService {
 	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`, plus `reason` and `host` for a refused website.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
 	 */
 	private function valueFor(int $placementId, array $config): array {
 		$blocked = new LiveTileBlockedSite(
@@ -256,20 +257,25 @@ class LiveTileService {
 			return $this->publicShape(reading: $cached, config: $config, stale: false);
 		}
 
-		$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
-		if ($fresh === null) {
-			$byGuard = $blocked->byGuard(config: $config);
-			if ($byGuard !== null) {
-				return $this->staleOrEmpty(cached: null, config: $config) + $byGuard;
+		$failures = new LiveTileFailures(cache: $cache);
+		$byGuard  = $failures->recall(cacheKey: $cacheKey);
+		if ($byGuard === null) {
+			$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
+			if ($fresh !== null) {
+				$fresh['fetchedAtTs'] = time();
+				$cache?->set(key: $cacheKey, value: json_encode($fresh), ttl: max(self::LAST_KNOWN_TTL_SECONDS, $this->refreshOf(config: $config)));
+				return $this->publicShape(reading: $fresh, config: $config, stale: false);
 			}
 
-			return $this->staleOrEmpty(cached: $cached, config: $config);
+			$byGuard = $blocked->byGuard(config: $config) ?? [];
+			$failures->remember(cacheKey: $cacheKey, byGuard: $byGuard, refresh: $this->refreshOf(config: $config));
 		}
 
-		$fresh['fetchedAtTs'] = time();
-		$cache?->set(key: $cacheKey, value: json_encode($fresh), ttl: max(self::LAST_KNOWN_TTL_SECONDS, $this->refreshOf(config: $config)));
+		if ($byGuard !== []) {
+			return $this->staleOrEmpty(cached: null, config: $config) + $byGuard;
+		}
 
-		return $this->publicShape(reading: $fresh, config: $config, stale: false);
+		return $this->staleOrEmpty(cached: $cached, config: $config);
 	}//end valueFor()
 
 	/**

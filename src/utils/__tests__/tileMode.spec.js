@@ -65,7 +65,8 @@ describe('the retired app tile', () => {
 describe('isBrandLogo', () => {
 	it('knows the bundled brand logos whatever web root serves them', () => {
 		expect(isBrandLogo('/custom_apps/launchpad/img/conduction-logo-white.svg')).toBe(true)
-		expect(isBrandLogo('/apps/launchpad/img/sendent-logo-white.svg?v=2')).toBe(true)
+		expect(isBrandLogo('/apps/launchpad/img/sendent-mark-white.svg?v=2')).toBe(true)
+		expect(isBrandLogo('/apps/launchpad/img/sendent-logo-white.svg')).toBe(true)
 		expect(isBrandLogo('/apps/launchpad/img/app.svg')).toBe(false)
 		expect(isBrandLogo('/apps/launchpad/img/nextcloud-white.svg')).toBe(false)
 		expect(isBrandLogo('')).toBe(false)

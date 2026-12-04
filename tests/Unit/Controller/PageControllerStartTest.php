@@ -178,13 +178,14 @@ class PageControllerStartTest extends TestCase {
 	}//end testAStartPageThatIsOffFallsBackToTheLoginForm()
 
 	/**
-	 * A signed-in user reloading `/start`, the address of the dashboard with the
-	 * slug `start`, gets the workspace on that dashboard, never the public page,
-	 * whether the start page is on or off.
+	 * A signed-in user opening `/start`, the address of the dashboard with the
+	 * slug `start`, gets the workspace as the root opens it (their own start
+	 * page when they chose one), never the public page, whether the start page
+	 * is on or off (REQ-PSP-004).
 	 *
 	 * @return void
 	 */
-	public function testASignedInUserGetsTheWorkspaceOnTheStartDashboard(): void {
+	public function testASignedInUserGetsTheWorkspaceOnTheirStartPage(): void {
 		$share = new PublicShare();
 		$share->setToken('Bib1Noord');
 
@@ -195,10 +196,10 @@ class PageControllerStartTest extends TestCase {
 
 			self::assertInstanceOf(expected: TemplateResponse::class, actual: $response);
 			self::assertSame(expected: 'index', actual: $response->getTemplateName());
-			self::assertSame(expected: 'start', actual: $controller->workspaceFor);
+			self::assertSame(expected: '', actual: $controller->workspaceFor);
 			self::assertArrayNotHasKey(key: 'publicStartToken', array: $this->state);
 		}
-	}//end testASignedInUserGetsTheWorkspaceOnTheStartDashboard()
+	}//end testASignedInUserGetsTheWorkspaceOnTheirStartPage()
 
 	/**
 	 * `/start` opens without signing in, without a CSRF token, under the public-share rate limit.

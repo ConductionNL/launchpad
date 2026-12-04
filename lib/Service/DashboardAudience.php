@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\PublicShareMapper;
+use OCA\LaunchPad\Service\Embed\EmbedSubjectCache;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -127,30 +128,48 @@ class DashboardAudience {
 	 * @return bool True when a token names it as its subject.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
 	 */
 	private function isEmbedded(Dashboard $dashboard): bool {
 		if ($this->container === null) {
 			return false;
 		}
 
-		$ids = [(string)$dashboard->getUuid(), (string)$dashboard->getId()];
-		try {
-			$tokens = $this->container->get(EmbedTokenService::class)->listTokens();
-		} catch (Throwable) {
-			// Without a readable token store no embed can render the dashboard either.
-			return false;
-		}
-
-		foreach ($tokens as $token) {
-			$subject = $token['subject'] ?? [];
-			if (is_array($subject) === true
-				&& ($subject['type'] ?? '') === 'dashboard'
-				&& in_array((string)($subject['id'] ?? ''), $ids, true) === true
-			) {
-				return true;
+		$cache    = $this->subjectCache();
+		$subjects = $cache->read();
+		if ($subjects === null) {
+			try {
+				$tokens = $this->container->get(EmbedTokenService::class)->listTokens();
+			} catch (Throwable) {
+				// Without a readable token store no embed can render the dashboard either.
+				return false;
 			}
+
+			$subjects = $cache->keep(tokens: $tokens);
 		}
 
-		return false;
+		$ids = [(string)$dashboard->getUuid(), (string)$dashboard->getId()];
+		return array_intersect($ids, $subjects) !== [];
 	}//end isEmbedded()
+
+	/**
+	 * The kept embed subjects; one that keeps nothing when the container has none.
+	 *
+	 * @return EmbedSubjectCache
+	 *
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
+	 */
+	private function subjectCache(): EmbedSubjectCache {
+		try {
+			$cache = $this->container?->get(EmbedSubjectCache::class);
+		} catch (Throwable) {
+			$cache = null;
+		}
+
+		if ($cache instanceof EmbedSubjectCache) {
+			return $cache;
+		}
+
+		return new EmbedSubjectCache();
+	}//end subjectCache()
 }//end class

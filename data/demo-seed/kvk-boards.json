@@ -1617,6 +1617,7 @@
 						],
 						"rowTitle": "plain",
 						"showUnreadRows": false,
+						"fitWidth": true,
 						"headerLink": {
 							"label": "Werkvoorraad",
 							"href": "/index.php/apps/dossiq/",
@@ -1638,7 +1639,11 @@
 									"value": 7,
 									"variant": "warning"
 								}
-							]
+							],
+							"mutedWhen": {
+								"field": "pauseWaitingOn",
+								"op": "notEmpty"
+							}
 						},
 						"hideHeader": true,
 						"pager": false,

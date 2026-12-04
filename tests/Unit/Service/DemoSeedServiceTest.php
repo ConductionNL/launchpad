@@ -299,7 +299,7 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-team-today-order/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
+	 * @spec openspec/changes/archive/2026-12-03-kvk-team-today-order/specs/demo-seed/spec.md#requirement-team-vandaag-lists-team-registratie-in-the-boards-order
 	 */
 	public function testTheKvkTeamTodayListsTheBoardsSevenInOrder(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -454,7 +454,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-dashboard-board/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-kcc-marked-rows/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-mijn-werk-case-type-pill/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-recent-files-three/specs/demo-seed/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-kvk-recent-files-three/specs/demo-seed/spec.md
 	 */
 	public function testTheKvkKccPageFollowsItsBoard(): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: DemoSeedFolder::directory() . '/kvk-boards.json'), associative: true, flags: JSON_THROW_ON_ERROR);
@@ -562,6 +562,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: '{since|ago}', actual: $kcc['widgets'][6]['content']['itemMeta']);
 		// Mijn werk draws no unread dot before the case title, as the board.
 		$this->assertFalse(condition: $kcc['widgets'][1]['content']['showUnreadRows']);
+		// Mijn werk's title takes the width the pill leaves (kvk-dashboard-work-fit-width).
+		$this->assertTrue(condition: $kcc['widgets'][1]['content']['fitWidth']);
+		// A case waiting on the company draws the muted (grey) row mark, not its deadline colour (kvk-dashboard-work-muted-mark).
+		$this->assertSame(expected: ['field' => 'pauseWaitingOn', 'op' => 'notEmpty'], actual: $kcc['widgets'][1]['content']['rowMark']['mutedWhen']);
 
 		// Mijn werk reads "case type, company" and ends each row in a pill naming the action.
 		$work = $kcc['widgets'][1]['content'];
@@ -582,7 +586,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/kvk-registratie-greeting-inset/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-balie-figure/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-werkinstructies-compact/specs/demo-data-showcases/spec.md
-	 * @spec openspec/changes/kvk-team-strip-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-kvk-team-strip-texts/specs/demo-data-showcases/spec.md
 	 * @spec openspec/changes/kvk-registratie-top-blocks-own-height/specs/demo-seed/spec.md
 	 * @spec openspec/changes/kvk-registratie-quick-tile-icons/specs/demo-seed/spec.md
 	 * @spec openspec/changes/kvk-registratie-row-mark-colours/specs/demo-seed/spec.md

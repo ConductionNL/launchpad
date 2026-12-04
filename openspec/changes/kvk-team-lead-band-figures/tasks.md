@@ -1,4 +1,4 @@
 - [x] TitleWidget summary line-height reads `--cn-title-summary-line-height`
 - [x] kvk teamleider title: line-height, figure value font, block offset, warning value colour
-- [ ] nextcloud-vue release with #2708 and a lock bump (the figure font and line-height are inert until then)
+- [x] nextcloud-vue release with #2708 and a lock bump (the figure font and line-height are inert until then) (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains #2708)
 - [ ] re-measure kvk/LpTeamLead

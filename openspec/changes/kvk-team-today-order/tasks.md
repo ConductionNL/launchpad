@@ -1,3 +1,0 @@
-- [x] kvk-boards.json Team vandaag: order, organisation line
-- [x] DemoSeedServiceTest::testTheKvkTeamTodayListsTheBoardsSevenInOrder
-- [ ] lock bump to the nextcloud-vue release with content.order (follow-up)

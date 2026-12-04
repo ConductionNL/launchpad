@@ -1,5 +1,5 @@
 - [x] workspace.css: the view-mode title padding keeps the block paddings
 - [x] kvk-boards registratie: blockOffset -15, summary 1.2, figure numbers via the library variables, warning orange, team strip padding
 - [x] vitest (style test)
-- [ ] lock bump to a nextcloud-vue release >= 374a855 (figure number variables)
+- [x] lock bump to a nextcloud-vue release >= 374a855 (figure number variables) (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains 374a855)
 - [ ] re-measure kvk/LpStart

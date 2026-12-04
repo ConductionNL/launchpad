@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	hidesWhenUnavailable,
 	isSourceAvailable,
+	probeFirstLoadSources,
 	resetSourceAvailability,
 	sourceKey,
 } from '../sourceAvailability.js'
@@ -110,5 +111,44 @@ describe('isSourceAvailable', () => {
 		resetSourceAvailability()
 		await isSourceAvailable('r', 's')
 		expect(axios.get).toHaveBeenCalledTimes(3)
+	})
+})
+
+describe('probeFirstLoadSources', () => {
+	const list = (register, schema, extra = {}) => ({ widgetId: 'object-list', content: { register, schema, hideWhenUnavailable: true, ...extra } })
+
+	it('asks once per hideable source of the carried dashboard, at boot', async () => {
+		axios.get.mockResolvedValue({ data: {} })
+		const asked = probeFirstLoadSources({
+			active: {
+				placements: [
+					list('dossiq', 'case'),
+					list('dossiq', 'case', { _limit: 4 }),
+					{ widgetId: 'stat', content: { source: { register: 'pipelinq', schema: 'ticket' }, hideWhenUnavailable: true } },
+					{ widgetId: 'object-list', content: { register: 'x', schema: 'y' } },
+					{ widgetId: 'news', content: {} },
+				],
+			},
+		})
+		expect(asked).toBe(2)
+		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
+			'/index.php/apps/openregister/api/objects/dossiq/case',
+			'/index.php/apps/openregister/api/objects/pipelinq/ticket',
+		])
+	})
+
+	it('shares its answer with the view, which asks no second time', async () => {
+		axios.get.mockRejectedValue({ response: { status: 404 } })
+		probeFirstLoadSources({ active: { placements: [list('gone', 'x')] } })
+		await expect(isSourceAvailable('gone', 'x')).resolves.toBe(false)
+		expect(axios.get).toHaveBeenCalledTimes(1)
+	})
+
+	it('asks nothing without a carried dashboard', () => {
+		expect(probeFirstLoadSources(null)).toBe(0)
+		expect(probeFirstLoadSources({ active: null })).toBe(0)
+		expect(probeFirstLoadSources({ active: { placements: 'no' } })).toBe(0)
+		expect(axios.get).not.toHaveBeenCalled()
 	})
 })

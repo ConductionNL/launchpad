@@ -85,6 +85,30 @@ export function isSourceAvailable(register, schema) {
 }
 
 /**
+ * Ask, at boot, about every hideable source of the dashboard the page
+ * carries (`dashboardFirstLoad.active.placements`), so the answer is in or
+ * under way when the grid renders. The widgets still wait for it
+ * (REQ-TMPL-022); they no longer wait for a question sent only after the
+ * first render. {@link isSourceAvailable} shares the answer with the view.
+ *
+ * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
+ * @return {number} How many sources were asked.
+ * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ */
+export function probeFirstLoadSources(firstLoad) {
+	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
+	if (!Array.isArray(placements)) {
+		return 0
+	}
+	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
+	for (const key of keys) {
+		const [register, schema] = key.split('/')
+		isSourceAvailable(register, schema)
+	}
+	return keys.size
+}
+
+/**
  * Forget every answer (tests, and a page that re-reads after an install).
  *
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022

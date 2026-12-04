@@ -49,6 +49,7 @@ import { getWidgetTypeEntry } from './constants/widgetRegistry.js'
 import { LAUNCHPAD_ICONS } from './icons.js'
 import bundledStub from './manifest.json'
 import registry from './registry.js'
+import { probeFirstLoadSources } from './services/sourceAvailability.js'
 // Captures the boot address before the router's catch-all redirects it.
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
@@ -157,6 +158,9 @@ applyCustomCss(GLOBAL_STYLE_ID, initialState.customCss)
 // the placements the page carries, instead of once the dashboard view mounts
 // (~300-400 ms later, after the app's first render).
 preloadFirstLoadRenderers(initialState.dashboardFirstLoad, getWidgetTypeEntry)
+// Lists and numbers that hide when their source is not here wait for that
+// answer (REQ-TMPL-022): ask it now, not after the dashboard view renders.
+probeFirstLoadSources(initialState.dashboardFirstLoad)
 
 // --- Runtime manifest loader (ADR-036 Decision 8) ---
 //

@@ -45,7 +45,7 @@ final class SeedTileBrands {
 	 */
 	public const BRANDS = [
 		'Conduction' => ['icon' => 'conduction-logo-white.svg', 'backgroundColor' => '#21468B'],
-		'Sendent'    => ['icon' => 'sendent-logo-white.svg', 'backgroundColor' => '#141B62'],
+		'Sendent'    => ['icon' => 'sendent-mark-white.svg', 'backgroundColor' => '#141B62'],
 		'Nextcloud'  => ['icon' => 'nextcloud-white.svg', 'backgroundColor' => '#0082C9'],
 	];
 
@@ -57,7 +57,7 @@ final class SeedTileBrands {
 	 */
 	public const LEGACY_ICONS = [
 		'Conduction' => ['%/conduction-logo.png', '%/conduction-white.svg'],
-		'Sendent'    => ['%/sendent-logo.png', '%/sendent-white.svg'],
+		'Sendent'    => ['%/sendent-logo.png', '%/sendent-white.svg', '%/sendent-logo-white.svg'],
 		'Nextcloud'  => ['icon-nextcloud'],
 	];
 }//end class

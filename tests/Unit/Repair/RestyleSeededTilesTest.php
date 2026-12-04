@@ -89,6 +89,7 @@ class RestyleSeededTilesTest extends TestCase {
 		$this->assertTrue(condition: $this->matchesLegacy(title: 'Conduction', icon: '/apps-extra/launchpad/img/conduction-white.svg'));
 		$this->assertTrue(condition: $this->matchesLegacy(title: 'Sendent', icon: '/apps/launchpad/img/sendent-logo.png'));
 		$this->assertTrue(condition: $this->matchesLegacy(title: 'Sendent', icon: '/apps/launchpad/img/sendent-white.svg'));
+		$this->assertTrue(condition: $this->matchesLegacy(title: 'Sendent', icon: '/custom_apps/launchpad/img/sendent-logo-white.svg'));
 		foreach (SeedTileBrands::BRANDS as $title => $brand) {
 			$this->assertFalse(condition: $this->matchesLegacy(title: $title, icon: '/apps/launchpad/img/'.$brand['icon']));
 		}

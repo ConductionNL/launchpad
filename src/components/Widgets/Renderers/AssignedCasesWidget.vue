@@ -90,7 +90,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the counts per status show above the list (default true).
-		 * @spec openspec/changes/assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
 		 */
 		showCounts() {
 			return this.content?.showCounts !== false
@@ -98,7 +98,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the "All n open cases" link shows under the list (default true).
-		 * @spec openspec/changes/assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
 		 */
 		showAllLink() {
 			return this.content?.showAllLink !== false

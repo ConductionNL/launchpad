@@ -192,7 +192,7 @@ class FirstPaintPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
+	 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/tasks.md#task-1.6
 	 */
 	public function testNoShellOnTheAppPages(): void {
 		$appPages = ['store', 'reports', 'reports/dashboards', 'flows', 'flows/abc-123', 'features-roadmap', 'settings/integrations', '/store/'];

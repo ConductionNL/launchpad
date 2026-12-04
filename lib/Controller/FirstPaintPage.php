@@ -92,7 +92,7 @@ class FirstPaintPage {
 	 * @return array{firstPaint: array<string, mixed>|null, reloadUrl: string, customCss: string}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
-	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
+	 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/tasks.md#task-1.6
 	 */
 	public static function params(array $page, array $context): array {
 		$model = null;
@@ -123,7 +123,7 @@ class FirstPaintPage {
 	 *
 	 * @return bool True for `/store`, `/reports`, `/flows`, `/features-roadmap`, `/settings/...` and below.
 	 *
-	 * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-1.6
+	 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/tasks.md#task-1.6
 	 */
 	public static function isAppPage(string $deepLink): bool {
 		$segment = explode('/', trim($deepLink, '/'))[0];

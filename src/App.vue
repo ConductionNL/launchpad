@@ -73,7 +73,7 @@ import { readerLanguage } from './utils/readerLanguage.js'
  * The routes that are the dashboard canvas, whose workspace carries its own
  * More menu and which render no navigation panel (REQ-SHELL-009).
  *
- * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 export const DASHBOARD_ROUTES = ['Workspace', 'dashboard-detail']
 
@@ -95,7 +95,7 @@ const PANEL_SECTIONS = ['main', 'footer', 'settings']
  * @param {object} manifest The bundled manifest (with fragments merged).
  * @param {string[]} permissions The permission strings this account holds.
  * @return {object[]} The entries, in panel order.
- * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 export function panelEntriesFor(manifest, permissions) {
 	const roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null
@@ -256,7 +256,7 @@ export default {
 		 * renders the standard app navigation (REQ-SHELL-020).
 		 *
 		 * @return {boolean} True to hide the navigation on this route.
-		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 		 */
 		hideMenu() {
@@ -274,7 +274,7 @@ export default {
 		 * menu that renders these.
 		 *
 		 * @return {object[]} The visible menu entries, sorted by `order`.
-		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 */
 		chromeMenuEntries() {
 			return panelEntriesFor(this.manifest, this.permissions)
@@ -286,7 +286,7 @@ export default {
 		 * hidden, the menus carry its entries.
 		 *
 		 * @return {{ railSuppressed: boolean, entries: object[], isAdmin: boolean, canManageAnnouncements: boolean, includePersonalSettings: boolean }}
-		 * @spec openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-10
 		 */
 		chromeState() {

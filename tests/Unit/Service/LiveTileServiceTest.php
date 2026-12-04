@@ -27,6 +27,7 @@ use OCA\LaunchPad\Service\LiveTileSettings;
 use OCA\LaunchPad\Service\ReadingSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\LiveTileFailures;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
@@ -324,7 +325,7 @@ class LiveTileServiceTest extends TestCase {
 		$this->placementMapper->method('find')->willReturn($placement);
 
 		$client = $this->createMock(originalClassName: IClient::class);
-		$client->expects($this->exactly(2))->method('get')->willReturnOnConsecutiveCalls(
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
 			$this->mockHttpResponse(status: 503, body: []),
 			$this->mockHttpResponse(status: 200, body: ['count' => 12])
 		);
@@ -337,7 +338,7 @@ class LiveTileServiceTest extends TestCase {
 		$this->assertSame(expected: $first, actual: $second, message: 'within the backoff the tile answers without a new fetch');
 
 		$failureKey = 'failed_value_21_' . hash('sha256', (string)json_encode($placement->getContentArray()));
-		$this->assertSame(expected: LiveTileService::FAILURE_BACKOFF_SECONDS, actual: $this->cache->ttls[$failureKey]);
+		$this->assertSame(expected: LiveTileFailures::BACKOFF_SECONDS, actual: $this->cache->ttls[$failureKey]);
 
 		// The backoff is over: the next load fetches again.
 		$this->cache->remove($failureKey);
@@ -365,7 +366,7 @@ class LiveTileServiceTest extends TestCase {
 		$this->placementMapper->method('find')->willReturn($placement);
 
 		$client = $this->createMock(originalClassName: IClient::class);
-		$client->expects($this->exactly(2))->method('get')->willReturnOnConsecutiveCalls(
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
 			$this->mockHttpResponse(status: 200, body: ['count' => 9]),
 			$this->mockHttpResponse(status: 500, body: [])
 		);

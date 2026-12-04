@@ -223,10 +223,10 @@ class DemoSeedServiceTest extends TestCase {
 		$byName = $this->dashboardsByName();
 		$this->assertSame(expected: 'kvk-registratie', actual: $byName['Vandaag']->getGroupId());
 		$this->assertSame(expected: 'esmee.vos', actual: $byName['Dashboard']->getUserId());
-		// The KCC and registratie pages draw the board's grey ground (kvk-registratie-grey-page); a page without the key follows the theme.
+		// The KCC, registratie and team lead pages draw the board's grey ground (kvk-registratie-grey-page, kvk-team-lead-grey-ground).
 		$this->assertSame(expected: '#efefef', actual: $byName['Dashboard']->getThemeBackgroundColor());
 		$this->assertSame(expected: '#efefef', actual: $byName['Vandaag']->getThemeBackgroundColor());
-		$this->assertNull(actual: $byName['Mijn team']->getThemeBackgroundColor());
+		$this->assertSame(expected: '#efefef', actual: $byName['Mijn team']->getThemeBackgroundColor());
 		// The registratie and KCC pages draw no discussion box (boards kvk/LpStart, kvk/Dashboard); the team lead page keeps the stored switch.
 		$this->assertSame(expected: 0, actual: $byName['Vandaag']->getConversationEnabled());
 		$this->assertSame(expected: 0, actual: $byName['Dashboard']->getConversationEnabled());
@@ -526,12 +526,16 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertTrue(condition: $kcc['widgets'][2]['content']['hideHeader']);
 
 		// The rows read as the board's: a plain title over a muted meta line, no due column (the mark carries it).
-		foreach ([1, 2] as $index) {
+		// Mijn werk ends each row on its action pill (Soort, #3130); the other list has the title only.
+		foreach ([1 => 2, 2 => 1] as $index => $columns) {
 			$content = $kcc['widgets'][$index]['content'];
 			$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
-			$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+			$this->assertCount(expectedCount: $columns, haystack: $content['columns']);
 			$this->assertStringContainsString(needle: ' · ', haystack: $content['columns'][0]['secondary']);
 		}
+
+		$this->assertSame(expected: 'caseType.category', actual: $kcc['widgets'][1]['content']['columns'][1]['key']);
+		$this->assertSame(expected: 'badge', actual: $kcc['widgets'][1]['content']['columns'][1]['widget']);
 
 		// Each list row carries the board's coloured mark, by the date it is due.
 		$this->assertSame(expected: 'deadline', actual: $kcc['widgets'][1]['content']['rowMark']['field']);

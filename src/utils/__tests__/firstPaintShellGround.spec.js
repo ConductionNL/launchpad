@@ -14,6 +14,10 @@ describe('the first-paint shell looks like the loaded page', () => {
 		expect(shell?.replace(/\s/g, '')).toBe(mounted.replace(/\s/g, ''))
 	})
 
+	it('carries the content region class, so a house style that repaints the loaded content region repaints the shell', () => {
+		expect(template).toMatch(/<div class="lp-fp__c app-content"/)
+	})
+
 	it('reads its card corner and top line from options whose defaults are the previous look', () => {
 		const card = (template.match(/\.lp-fp__d\{[^}]*\}/) ?? [''])[0]
 		expect(card).toContain('border-radius:var(--lp-first-paint-card-radius,12px)')

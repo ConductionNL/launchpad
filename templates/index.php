@@ -226,7 +226,7 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 				<span class="lp-fp__na" aria-hidden="true"></span>
 			</div>
 		<?php endforeach; ?>
-		<div class="lp-fp__c"<?php if (($fp['look'] ?? '') !== '') : ?> style="<?php p((string) $fp['look']); ?>"<?php endif; ?>>
+		<div class="lp-fp__c app-content"<?php if (($fp['look'] ?? '') !== '') : ?> style="<?php p((string) $fp['look']); ?>"<?php endif; ?>>
 		<?php if ($header['mode'] === 'page') : ?>
 			<header class="lp-fp__h">
 				<div class="lp-fp__r">

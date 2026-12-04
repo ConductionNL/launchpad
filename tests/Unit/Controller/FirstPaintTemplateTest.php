@@ -127,7 +127,7 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertSame(expected: 1, actual: substr_count($html, '<style id="launchpad-custom-css">'));
 		$this->assertStringContainsString(needle: '.launchpad-workspace a{color:red}\3c /style>\3c b></style>', haystack: $html);
 		$this->assertLessThan(expected: strpos($html, 'id="launchpad-first-paint"'), actual: strpos($html, 'id="launchpad-custom-css"'));
-		$region = '<div class="lp-fp__c" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
+		$region = '<div class="lp-fp__c app-content" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
 		// REQ-FPS-008, board LpLoadingFailed: one notice under the title, before the grid, with
@@ -139,11 +139,11 @@ class FirstPaintTemplateTest extends TestCase {
 			string: $html
 		);
 		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
-		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__c"'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__x"'));
 
 		$plain = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'launchpad-custom-css', haystack: $plain);
-		$this->assertStringContainsString(needle: '<div class="lp-fp__c">', haystack: $plain);
+		$this->assertStringContainsString(needle: '<div class="lp-fp__c app-content">', haystack: $plain);
 	}//end testCustomCssAndLookArePrinted()
 
 	/**
@@ -215,7 +215,7 @@ class FirstPaintTemplateTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '<div class="lp-fp__n lp-fp__n--w">', haystack: $html);
 		$this->assertStringContainsString(needle: '<b>&lt;i&gt;Down&lt;/i&gt;</b>', haystack: $html);
-		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__c"'), actual: strpos($html, 'class="lp-fp__n'));
+		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__n'));
 
 		$none = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__n', haystack: $none);

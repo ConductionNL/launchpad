@@ -713,14 +713,22 @@ test.describe('the tile-click salt', () => {
 			'no separate tile-analytics salt',
 		).toEqual([SALT_KEY, SALT_DATE_KEY].sort())
 
-		const jobs = await runOcc('background-job:list', '--output=json', '--limit=10000')
-		expect(jobs.code, describeRun(jobs)).toBe(0)
+		// Page through the whole job list: an instance without cron can hold tens
+		// of thousands of core jobs (the files-metadata UpdateSingleMetadata jobs
+		// after the file specs), which push this app's jobs past any single page.
+		const PAGE = 10000
+		const classes: string[] = []
+		for (let offset = 0; ; offset += PAGE) {
+			const jobs = await runOcc('background-job:list', '--output=json', `--limit=${PAGE}`, `--offset=${offset}`)
+			expect(jobs.code, describeRun(jobs)).toBe(0)
+			const page = JSON.parse(jobs.stdout) as Array<{ class: string }>
+			classes.push(...page.map((j) => j.class))
+			if (page.length < PAGE) {
+				break
+			}
+		}
 		const saltJobs = [
-			...new Set(
-				(JSON.parse(jobs.stdout) as Array<{ class: string }>)
-					.map((j) => j.class)
-					.filter((c) => c.startsWith('OCA\\LaunchPad\\') && /salt/i.test(c)),
-			),
+			...new Set(classes.filter((c) => c.startsWith('OCA\\LaunchPad\\') && /salt/i.test(c))),
 		]
 		expect(saltJobs, 'one rotation job').toEqual(['OCA\\LaunchPad\\BackgroundJob\\SaltRotationJob'])
 	})

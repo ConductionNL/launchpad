@@ -396,6 +396,14 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 			expect(wrapper.find('.attention-widget').classes()).toContain('attention-widget--list')
 		})
 
+		it('reads an afternoon time in 24 hours in English too, as the calendar widget does', async () => {
+			loadAttentionFeed.mockResolvedValue(feed([withRecord('2026-12-01T15:30:00')]))
+			const wrapper = mount(AttentionWidget, { props: { content: { layout: 'list', whenField: 'deadline' } } })
+			await wrapper.setData({ now: '2026-12-01T08:00:00', locale: 'en' })
+			await flushPromises()
+			expect(wrapper.find('[data-testid="attention-when"]').text()).toBe('15:30')
+		})
+
 		it('says today for a date without a time today, and day and month for another day', async () => {
 			const wrapper = await mountList([
 				withRecord('2026-12-01', { key: 'a', id: 'a' }),

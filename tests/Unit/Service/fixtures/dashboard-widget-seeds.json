@@ -26,7 +26,7 @@
             "sortOrder": 1,
             "tile": {
                 "title": "Sendent",
-                "icon": "/apps/launchpad/img/sendent-logo-white.svg",
+                "icon": "/apps/launchpad/img/sendent-mark-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#141B62",
                 "textColor": "#ffffff",
@@ -88,7 +88,7 @@
             "sortOrder": 1,
             "tile": {
                 "title": "Sendent",
-                "icon": "/custom/launchpad/sendent-logo-white.svg",
+                "icon": "/custom/launchpad/sendent-mark-white.svg",
                 "iconType": "url",
                 "backgroundColor": "#141B62",
                 "textColor": "#ffffff",

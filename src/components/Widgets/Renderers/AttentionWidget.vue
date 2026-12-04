@@ -191,6 +191,9 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
+		/** The placement the widget renders, whose id a calendar source reads its events through (REQ-ATT-CALENDAR-001). */
+		placement: { type: Object, default: null },
+
 		/** Persisted widget content: `{ limit, layout, columns, itemCards, sources, appSources, order }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources, `appSources: false` leaves the apps' own out, `order: "when"` sorts rows by their when date. */
 		content: OBJECT_PROP,
 	},
@@ -353,13 +356,14 @@ export default {
 		 *
 		 * @spec openspec/specs/attention-feed/spec.md#req-att-005
 		 * @spec openspec/changes/archive/2026-11-24-start-page-board-sync/specs/attention-feed/spec.md#requirement-vandaag-eerst-can-draw-one-card-per-record-req-att-007
+		 * @spec openspec/changes/attention-calendar-source/specs/attention-feed/spec.md
 		 */
 		async load() {
 			this.loading = true
 			this.loadFailed = false
 			try {
 				const perRecord = this.content?.itemCards === true
-				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources, ...(this.content?.appSources === false ? { appSources: false } : {}) })
+				const feed = await loadAttentionFeed({ perSource: perRecord ? this.limit : 1, sources: this.content?.sources, placementId: this.placement?.id, ...(this.content?.appSources === false ? { appSources: false } : {}) })
 				const items = perRecord
 					? expandToRecords(feed.items, (schema) => t('launchpad', 'Open {item}', { item: schema || t('launchpad', 'item') }))
 					: feed.items

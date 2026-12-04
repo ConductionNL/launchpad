@@ -419,6 +419,61 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTheKvkTeamLeadFiguresCarryTheBoardsNotes()
 
 	/**
+	 * Hans's "Mijn team" header holds the date line, the greeting, the summary and the figure tiles below it, as board
+	 * rijkshuisstijl/LpTeamLead draws them: 4 rows, figures below. In 3 rows the tiles wrapped under a summary with
+	 * live counts and ran out of the cell.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheMinistryTeamLeadHeaderHoldsItsFiguresBelowTheSummary(): void {
+		$file = DemoSeedFolder::directory() . '/voorbeeldzaken-boards.json';
+		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$title = null;
+		foreach ($seed['dashboards'] as $dashboard) {
+			if (in_array(needle: 'hans.koster', haystack: (array)($dashboard['defaultFor'] ?? []), strict: true) === true) {
+				$title = $dashboard['widgets'][0];
+			}
+		}
+
+		$this->assertNotNull(actual: $title);
+		$this->assertSame(expected: 'title', actual: $title['widgetId']);
+		$this->assertSame(expected: 4, actual: $title['gridHeight']);
+		$this->assertTrue(condition: $title['content']['figuresBelow']);
+	}//end testTheMinistryTeamLeadHeaderHoldsItsFiguresBelowTheSummary()
+
+	/**
+	 * No seed colours a figure value or a chart fill with `var(--color-error)` as its last fallback: on Nextcloud 32
+	 * and later that is the light error background (#FFE7E7), so without the token set the number is near-white.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
+	 */
+	public function testNoSeedDrawsAValueOrFillInTheLightErrorBackground(): void {
+		$found = [];
+		foreach (glob(pattern: DemoSeedFolder::directory() . '/*.json') as $file) {
+			if (preg_match(pattern: '/\.[a-z]{2}\.json$/', subject: $file) === 1) {
+				continue;
+			}
+
+			$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+			array_walk_recursive(
+				array: $seed,
+				callback: static function (mixed $value, mixed $key) use (&$found, $file): void {
+					$colourKey = ($key === 'valueColor' || (is_string(value: $key) === true && str_ends_with(haystack: $key, needle: '-fill') === true));
+					if ($colourKey === true && is_string(value: $value) === true && str_ends_with(haystack: $value, needle: 'var(--color-error))') === true) {
+						$found[] = basename(path: $file) . ' ' . $key . ': ' . $value;
+					}
+				}
+			);
+		}
+
+		$this->assertSame(expected: [], actual: $found);
+	}//end testNoSeedDrawsAValueOrFillInTheLightErrorBackground()
+
+	/**
 	 * The team lead's header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd" as board kvk/LpTeamLead
 	 * does: the deadlines this week include the ones already past, as its figure "termijnen deze week" counts them.
 	 *
@@ -656,9 +711,15 @@ class DemoSeedServiceTest extends TestCase {
 		$today = $byTitle['Vandaag eerst'];
 		$this->assertFalse(condition: $today['appSources']);
 		$this->assertSame(expected: 'when', actual: $today['order']);
-		$this->assertSame(expected: ['appointments-today', 'callbacks-today', 'cases-due-this-week'], actual: array_column(array: $today['sources'], column_key: 'id'));
+		$this->assertSame(expected: ['appointments-today', 'callbacks-today', 'cases-due-this-week', 'instruction-sessions-today'], actual: array_column(array: $today['sources'], column_key: 'id'));
 		$this->assertSame(expected: 'startAt', actual: $today['sources'][0]['whenField']);
 		$this->assertSame(expected: 'day', actual: $today['sources'][1]['whenPrecision']);
+
+		// The fourth row is today's work instruction session from the reader's own calendar (attention-calendar-source).
+		$this->assertSame(expected: ['personal'], actual: $today['internalCalendars']);
+		$this->assertSame(expected: 'calendar', actual: $today['sources'][3]['kind']);
+		$this->assertSame(expected: 'Werkinstructie', actual: $today['sources'][3]['titleContains']);
+		$this->assertSame(expected: '{title} lezen', actual: $today['sources'][3]['recordTitle']);
 
 		// The greeting and its figures start 16px in, as on the board and the teamleider page (kvk-registratie-greeting-inset).
 		$this->assertSame(expected: 16, actual: $page['widgets'][0]['content']['inlineInset']);

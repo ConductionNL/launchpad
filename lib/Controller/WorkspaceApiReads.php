@@ -86,6 +86,7 @@ class WorkspaceApiReads {
 	 * @return list<array{path: string, params: array<string, mixed>, data: mixed}>|null The reads, or null when none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
 	 */
 	public function firstLoad(string $userId, array $opening): ?array {
 		if ($userId === '' || ($opening['appPage'] ?? false) === true) {
@@ -105,12 +106,25 @@ class WorkspaceApiReads {
 
 		$dashboard = $opening['dashboard'] ?? null;
 		if ($dashboard instanceof Dashboard) {
+			$layout = (array)($opening['layout'] ?? []);
 			$reads = [
 				...$reads,
-				...$this->dashboardReads(userId: $userId, dashboard: $dashboard, visible: $opening['visible'] ?? null),
-				...$this->filesReads(layout: (array)($opening['layout'] ?? [])),
+				...$this->dashboardReads(
+					userId: $userId,
+					dashboard: $dashboard,
+					visible: $opening['visible'] ?? null,
+					hasVariants: ($opening['hasVariants'] ?? false) === true
+				),
+				...$this->filesReads(layout: $layout),
+				...$this->attentionReads(layout: $layout),
 			];
 		}
+
+		// The announcements' read state: every workspace asks it while it boots.
+		$reads[] = $this->read(
+			request: ['path' => '/api/announcements/read-state'],
+			read: fn (): mixed => $this->container->get(AnnouncementReadController::class)->state()
+		);
 
 		$reads = array_values(array_filter($reads, static fn (?array $read): bool => $read !== null));
 		if ($reads === []) {
@@ -125,21 +139,31 @@ class WorkspaceApiReads {
 	 * and the viewer's personal layer when somebody else owns it (the
 	 * workspace reads it only then).
 	 *
-	 * @param string     $userId    The viewer.
-	 * @param Dashboard  $dashboard The dashboard.
-	 * @param array|null $visible   The viewer's visible dashboards, or null to read them.
+	 * @param string     $userId      The viewer.
+	 * @param Dashboard  $dashboard   The dashboard.
+	 * @param array|null $visible     The viewer's visible dashboards, or null to read them.
+	 * @param bool       $hasVariants Whether the dashboard has more than one language
+	 *                                version: only then the workspace asks its resolved one.
 	 *
 	 * @return list<array|null> The reads, null where one was left out.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
 	 */
-	private function dashboardReads(string $userId, Dashboard $dashboard, ?array $visible): array {
+	private function dashboardReads(string $userId, Dashboard $dashboard, ?array $visible, bool $hasVariants=false): array {
 		$reads = [];
 		$uuid = (string)$dashboard->getUuid();
 		if ($uuid !== '') {
 			$reads[] = $this->read(
 				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/reactions'],
 				read: fn (): mixed => $this->container->get(DashboardReactionApiController::class)->getReactions(uuid: $uuid)
+			);
+		}
+
+		if ($uuid !== '' && $hasVariants === true) {
+			$reads[] = $this->read(
+				request: ['path' => '/api/dashboards/'.rawurlencode($uuid).'/resolved'],
+				read: fn (): mixed => $this->container->get(DashboardTranslationApiController::class)->resolved(uuid: $uuid)
 			);
 		}
 
@@ -229,6 +253,31 @@ class WorkspaceApiReads {
 
 		return $ids;
 	}//end filesPlacementIds()
+
+	/**
+	 * GET /api/attention/sources, which every attention widget asks first,
+	 * when the dashboard shows one.
+	 *
+	 * @param array $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The read, or none.
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	private function attentionReads(array $layout): array {
+		foreach ($layout as $placement) {
+			if (($placement['widgetId'] ?? null) === 'attention' && (int)($placement['isVisible'] ?? 1) === 1) {
+				return [
+					$this->read(
+						request: ['path' => '/api/attention/sources'],
+						read: fn (): mixed => $this->container->get(AttentionController::class)->sources()
+					),
+				];
+			}
+		}
+
+		return [];
+	}//end attentionReads()
 
 	/**
 	 * Make one read; keep it only when it answered 200.

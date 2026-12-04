@@ -165,8 +165,7 @@ A seeded tile MUST NOT name a CSS icon class or an image that is not
 shipped. An existing seeded tile that still carries a previous seed
 (the Conduction or Sendent PNG, the earlier `conduction-white.svg`,
 `sendent-white.svg` or `sendent-logo-white.svg`, or the `icon-nextcloud`
-class) MUST be restyled on
-upgrade; a tile its owner changed is kept.
+class) MUST be restyled on upgrade; a tile its owner changed is kept.
 
 #### Scenario: Every seeded tile icon is a shipped white SVG
 - **GIVEN** the default widget seeds
@@ -177,6 +176,11 @@ upgrade; a tile its owner changed is kept.
 - **GIVEN** a placement seeded with `icon-nextcloud` and one whose owner set their own icon
 - **WHEN** the post-migration repair runs
 - **THEN** the first MUST show `nextcloud-white.svg` on `#0082C9` and the second MUST be unchanged
+
+#### Scenario: The Sendent tile shows the mark without the wordmark
+- **GIVEN** a start page seeded before this change, whose Sendent tile carries `sendent-logo-white.svg`
+- **WHEN** the app upgrades
+- **THEN** the tile MUST carry `sendent-mark-white.svg`, so the Conduction, Sendent and Nextcloud tiles all show a mark only
 
 ### Requirement: REQ-DWB-008 The start page is the Vandaag layout
 

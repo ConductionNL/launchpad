@@ -98,6 +98,31 @@ let cards = 0
 let counts = 0
 
 /**
+ * The page's HTML with the carried `/api/attention/sources` read answered by
+ * `sources`: the `workspaceApiReads` initial state is base64 JSON in a hidden
+ * input. A page that carries no sources read is left as it was.
+ *
+ * @param html The page as the server sent it.
+ * @param sources The sources answer to carry.
+ * @return The page.
+ */
+function withCarriedSources(html: string, sources: object): string {
+	return html.replace(
+		/(id="initial-state-launchpad-workspaceApiReads" value=")([^"]*)(")/,
+		(whole, before: string, value: string, after: string) => {
+			const reads = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+			if (!Array.isArray(reads)) {
+				return whole
+			}
+			const patched = reads.map((read: { path?: string }) =>
+				read?.path === '/api/attention/sources' ? { ...read, data: sources } : read,
+			)
+			return before + Buffer.from(JSON.stringify(patched), 'utf8').toString('base64') + after
+		},
+	)
+}
+
+/**
  * Answer dossiq's attention source and its OpenRegister search in Pieter's
  * browser: the search lists up to `_limit` of the two cases due today and
  * reports their total.
@@ -106,11 +131,27 @@ let counts = 0
  * @return nothing.
  */
 async function stageDossiq(context: BrowserContext): Promise<void> {
+	const sources = { userId: pieter!.username, sources: [DOSSIQ_SOURCE], invalid: [] }
+	// The page carries the sources read in `workspaceApiReads` and the first
+	// attention widget takes it from there without a request
+	// (workspace-carries-its-boot-reads), so the page itself carries dossiq's
+	// source too; the second widget asks the endpoint as before.
+	await context.route(
+		(url) => /\/apps\/launchpad\/?$/.test(url.pathname),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			await route.fulfill({ response, body: withCarriedSources(await response.text(), sources) })
+		},
+	)
 	await context.route('**/apps/launchpad/api/attention/sources', (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
-			body: JSON.stringify({ userId: pieter!.username, sources: [DOSSIQ_SOURCE], invalid: [] }),
+			body: JSON.stringify(sources),
 		}),
 	)
 	await context.route((url) => isOrApi(url.pathname, 'objects/dossiq/zaak', { exact: true }), (route) => {

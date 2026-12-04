@@ -793,7 +793,8 @@ class PageController extends Controller {
 	 * A signed-in user never sees it: `/start` is also the address of the
 	 * dashboard with the slug `start` (the default group's start page,
 	 * REQ-DWB-008), which the workspace puts in the address bar, so a reload
-	 * there opens the workspace on that dashboard, as the deep-link route would.
+	 * there opens the workspace as the root does (REQ-PSP-004): the user's own
+	 * start page when they chose one, else that start page.
 	 *
 	 * Rate limit: the same generous volume ceiling as {@see self::publicShare()}.
 	 *
@@ -801,13 +802,14 @@ class PageController extends Controller {
 	 *
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-signed-out-visitors-land-on-the-start-page-req-psp-002
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-the-start-page-offers-a-way-in-for-staff-req-psp-003
+	 * @spec openspec/changes/signed-in-start-opens-own-start-page/specs/dashboard-public-share/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function start(): TemplateResponse|RedirectResponse {
 		if ($this->userSession->isLoggedIn() === true) {
-			return $this->index(deepLink: 'start');
+			return $this->index();
 		}
 
 		$share = $this->settings->publicStartPage->active();

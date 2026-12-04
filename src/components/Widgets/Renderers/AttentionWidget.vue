@@ -216,7 +216,7 @@ export default {
 		 * How many rows the list waits in while it loads: its limit, at most 6.
 		 *
 		 * @return {number} The row count.
-		 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-2
 		 */
 		loadingRows() {
 			return Math.min(this.limit, 6)

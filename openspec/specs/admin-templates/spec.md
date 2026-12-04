@@ -1062,6 +1062,19 @@ LaunchPad does not know on the server which registers an instance has. So the li
 - WHEN Pieter enters edit mode
 - THEN the list MUST be on the page
 
+### Requirement: REQ-TMPL-022a The source question of the first dashboard is asked at boot
+
+The page SHALL ask whether each hideable source (REQ-TMPL-022) of the dashboard
+it carries in its initial state is on the instance when the app boots, before
+the dashboard view renders, once per source. The view SHALL use that answer
+and SHALL NOT ask a second time.
+
+#### Scenario: A board with a hideable list
+
+- **GIVEN** the reader's start board holds an object-list with `hideWhenUnavailable: true` on dossiq/case
+- **WHEN** the page loads
+- **THEN** the question for dossiq/case leaves with the app's boot, the list still shows only after the answer, and no second question is sent
+
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 
 On a copy made from an admin template whose permission level is not `full`, the widget's own menu MUST NOT offer "Delete widget" for a compulsory widget, and the right-click menu MUST NOT offer "Remove" for it. Nothing is sent and the page does not change; the server would answer 403 (REQ-TMPL-006). When a delete of a compulsory widget is still asked for (the page's `removeWidget`), the page MUST say that the widget is part of the start page the administrator set for their group and cannot be removed, naming the widget by its title, and MUST NOT send the delete.

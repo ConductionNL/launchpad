@@ -97,7 +97,7 @@ export function isSourceAvailable(register, schema, alone = false) {
  *
  * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
  * @return {number} How many sources were asked.
- * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ * @spec openspec/changes/archive/2026-12-04-hideable-sources-asked-at-boot/specs/admin-templates/spec.md
  */
 export function probeFirstLoadSources(firstLoad) {
 	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
@@ -128,7 +128,7 @@ export function resetSourceAvailability() {
  *
  * @param {boolean} alone Whether it leaves at once, outside the read batch.
  * @return {object} The axios options.
- * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ * @spec openspec/changes/archive/2026-12-04-hideable-sources-asked-at-boot/specs/admin-templates/spec.md
  */
 function probeOptions(alone) {
 	const options = { params: { _limit: 1 } }

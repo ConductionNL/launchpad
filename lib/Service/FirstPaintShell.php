@@ -213,7 +213,7 @@ class FirstPaintShell {
 	 *
 	 * @return string|null The rule's shape, or null.
 	 *
-	 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
 	 */
 	public static function contentShape(array $rules, array $content): ?string {
 		foreach ($rules as $rule) {
@@ -241,7 +241,7 @@ class FirstPaintShell {
 	 *
 	 * @return bool True when the rule applies.
 	 *
-	 * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
 	 */
 	private static function contentRuleMatches(array $rule, array $content): bool {
 		if (isset($rule['field']) === false) {

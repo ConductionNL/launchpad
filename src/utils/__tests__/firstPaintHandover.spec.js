@@ -10,7 +10,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { handOver, handOverOffTheWorkspace, holdMountWhileShellShows, MOUNT_ID, SHELL_ID, workspacePageIds } from '../firstPaintHandover.js'
+import { handOver, handOverOffTheWorkspace, holdMountWhileShellShows, MOUNT_FRAME_CAP_MS, MOUNT_ID, mountAfterFirstFrame, SHELL_ID, workspacePageIds } from '../firstPaintHandover.js'
 
 /**
  * A page with the mount point and, when asked, the shell beside it.
@@ -226,5 +226,75 @@ describe('whenShellPaintReported', () => {
 		expect(frames).toHaveLength(1)
 		frames[0]()
 		expect(document.getElementById(SHELL_ID)).toBeNull()
+	})
+})
+
+describe('mountAfterFirstFrame', () => {
+	/**
+	 * Stand-ins for requestAnimationFrame and setTimeout that run only when told.
+	 *
+	 * @return {object} The queues and the stand-ins.
+	 */
+	function clock() {
+		const frames = []
+		const timers = []
+		return {
+			frames,
+			timers,
+			frame: (fn) => frames.push(fn),
+			later: (fn, ms) => timers.push({ fn, ms }),
+		}
+	}
+
+	it('mounts in a task after the first frame, not before', () => {
+		const c = clock()
+		const mount = vi.fn()
+		mountAfterFirstFrame(mount, { doc: { visibilityState: 'visible' }, frame: c.frame, later: c.later })
+		expect(mount).not.toHaveBeenCalled()
+		expect(c.frames).toHaveLength(1)
+		c.frames[0]()
+		expect(mount).not.toHaveBeenCalled()
+		const afterFrame = c.timers.find((t) => t.ms === 0)
+		afterFrame.fn()
+		expect(mount).toHaveBeenCalledTimes(1)
+	})
+
+	it('mounts once, whichever of the frame and the cap comes first', () => {
+		const c = clock()
+		const mount = vi.fn()
+		mountAfterFirstFrame(mount, { doc: { visibilityState: 'visible' }, frame: c.frame, later: c.later })
+		const cap = c.timers.find((t) => t.ms === MOUNT_FRAME_CAP_MS)
+		cap.fn()
+		c.frames[0]()
+		c.timers.filter((t) => t.ms === 0).forEach((t) => t.fn())
+		expect(mount).toHaveBeenCalledTimes(1)
+	})
+
+	it('mounts at once in a hidden tab, which draws no frames', () => {
+		const c = clock()
+		const mount = vi.fn()
+		mountAfterFirstFrame(mount, { doc: { visibilityState: 'hidden' }, frame: c.frame, later: c.later })
+		expect(mount).toHaveBeenCalledTimes(1)
+		expect(c.frames).toHaveLength(0)
+	})
+
+	it('mounts at once without requestAnimationFrame', () => {
+		const c = clock()
+		const mount = vi.fn()
+		mountAfterFirstFrame(mount, { doc: { visibilityState: 'visible' }, frame: undefined, later: c.later })
+		expect(mount).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('main.js', () => {
+	it('mounts the workspace through mountAfterFirstFrame, after holding the mount point', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const source = readFileSync(resolve(__dirname, '..', '..', 'main.js'), 'utf8')
+		const hold = source.indexOf('holdMountWhileShellShows()')
+		const mount = source.indexOf("mountAfterFirstFrame(() => app.mount('#workspace-vue'))")
+		expect(hold).toBeGreaterThan(-1)
+		expect(mount).toBeGreaterThan(hold)
+		expect(source).not.toMatch(/^app\.mount\(/m)
 	})
 })

@@ -54,7 +54,7 @@ import { probeFirstLoadSources } from './services/sourceAvailability.js'
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
-import { handOverOffTheWorkspace, holdMountWhileShellShows, workspacePageIds } from './utils/firstPaintHandover.js'
+import { handOverOffTheWorkspace, holdMountWhileShellShows, mountAfterFirstFrame, workspacePageIds } from './utils/firstPaintHandover.js'
 import { preloadFirstLoadRenderers } from './utils/firstViewport.js'
 import { loadInitialState } from './utils/loadInitialState.js'
 import { logger } from './utils/logger.js'
@@ -286,6 +286,7 @@ app.provide('manifestLoading', manifestLoading)
 // first-paint-skeleton D4: while the server's shell shows, the mounted page
 // is laid out but hidden; the grid's first layout hands over (Views.vue).
 holdMountWhileShellShows()
-app.mount('#workspace-vue')
+// After the first frame, so the shell paints and core's scripts start before the boot task.
+mountAfterFirstFrame(() => app.mount('#workspace-vue'))
 
 export default app

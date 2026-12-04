@@ -193,3 +193,48 @@ export function handOverOffTheWorkspace(route, workspacePages, doc = document, f
 	}
 	return handOver(doc, frame)
 }
+
+/** How long a mount waits for a frame that does not come (a tab hidden mid-load). */
+export const MOUNT_FRAME_CAP_MS = 1000
+
+/**
+ * Run the mount once the browser has drawn its first frame: a task after the
+ * next animation frame. Mounting inside the deferred script held the page's
+ * DOMContentLoaded, core's scripts behind it (notifications, user status) and
+ * the first frame behind a ~230 ms boot task; after the frame the shell paints
+ * first and the rest of the page starts its work ~90 ms earlier.
+ *
+ * A hidden page, or one without requestAnimationFrame, mounts at once (a
+ * hidden tab draws no frames); a frame that does not come within the cap
+ * mounts anyway. The mount runs once.
+ *
+ * @param {() => void} mount Mounts the app.
+ * @param {object} [env] Stand-ins for tests.
+ * @param {Document} [env.doc] The document.
+ * @param {Function} [env.frame] requestAnimationFrame.
+ * @param {Function} [env.later] setTimeout.
+ * @param {number} [env.capMs] The cap.
+ * @return {void}
+ * @spec openspec/changes/mount-after-first-frame/specs/first-paint-shell/spec.md#requirement-the-page-mounts-after-its-first-frame
+ */
+export function mountAfterFirstFrame(mount, {
+	doc = document,
+	frame = globalThis.requestAnimationFrame?.bind(globalThis),
+	later = globalThis.setTimeout.bind(globalThis),
+	capMs = MOUNT_FRAME_CAP_MS,
+} = {}) {
+	let mounted = false
+	const run = () => {
+		if (mounted) {
+			return
+		}
+		mounted = true
+		mount()
+	}
+	if (typeof frame !== 'function' || doc.visibilityState === 'hidden') {
+		run()
+		return
+	}
+	frame(() => later(run, 0))
+	later(run, capMs)
+}

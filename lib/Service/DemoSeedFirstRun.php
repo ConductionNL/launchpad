@@ -28,6 +28,7 @@ namespace OCA\LaunchPad\Service;
 use DateTimeImmutable;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
+use OCP\IGroupManager;
 
 /**
  * Reset the first-run user and mark the tour as seen for the others.
@@ -35,17 +36,28 @@ use OCA\LaunchPad\Event\DashboardDeletedEvent;
  * @spec openspec/specs/demo-data-showcases/spec.md
  */
 class DemoSeedFirstRun {
+
+	/**
+	 * The app manifest, whose `walkthrough.version` is the tour a reader sees
+	 * until they have completed that version.
+	 */
+	public const MANIFEST_PATH = __DIR__.'/../../src/manifest.json';
+
 	/**
 	 * Constructor.
 	 *
 	 * @param ShowcaseStores      $stores      The dashboard and placement mappers.
 	 * @param DemoSeedPreferences $preferences Dashboard choices and tour progress.
 	 * @param ShowcasePlatform    $platform    Announces deleted dashboards so their rows are cleaned up.
+	 * @param IGroupManager|null  $groups      Finds the members of the seed's groups, whose tour is marked seen too.
+	 * @param string              $manifest    The app manifest the tour version is read from.
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
 		private readonly DemoSeedPreferences $preferences,
 		private readonly ShowcasePlatform $platform,
+		private readonly ?IGroupManager $groups=null,
+		private readonly string $manifest=self::MANIFEST_PATH,
 	) {
 	}//end __construct()
 
@@ -62,6 +74,146 @@ class DemoSeedFirstRun {
 	public function markTourSeen(string $userId, string $version): void {
 		$this->preferences->markTourSeen(userId: $userId, version: $version);
 	}//end markTourSeen()
+
+	/**
+	 * Mark the tour seen for every demo user of a seed: the users it lists and
+	 * every member of the groups it declares (the cast an example set adds to
+	 * those groups is not listed), never a first-run user. The version is the
+	 * newer of the seed's `walkthroughSeenVersion` and the manifest's
+	 * `walkthrough.version`, so a seed written before a tour bump does not show
+	 * the new tour to the cast; a user who saw a newer version keeps it.
+	 *
+	 * @param array<int, array<string, mixed>> $users       The seed users.
+	 * @param array<int, mixed>                $groups      The seed groups (`{id}` entries or ids).
+	 * @param string                           $seedVersion The seed's `walkthroughSeenVersion`, '' for none.
+	 *
+	 * @return array<int, string> The users marked, in order.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-a-demo-seed-marks-the-current-tour-seen-for-its-whole-cast
+	 */
+	public function markTourSeenForSeed(array $users, array $groups, string $seedVersion): array {
+		$version = self::newestVersion(versions: [$seedVersion, $this->manifestTourVersion()]);
+		if ($version === '') {
+			return [];
+		}
+
+		$firstRun = [];
+		$userIds  = [];
+		foreach ($users as $user) {
+			$userId = (string)($user['id'] ?? '');
+			if ($userId === '') {
+				continue;
+			}
+
+			if (($user['firstRun'] ?? false) === true) {
+				$firstRun[$userId] = true;
+				continue;
+			}
+
+			$userIds[$userId] = true;
+		}
+
+		foreach ($this->groupMembers(groups: $groups) as $userId) {
+			if (isset($firstRun[$userId]) === false) {
+				$userIds[$userId] = true;
+			}
+		}
+
+		$marked = [];
+		foreach (array_keys($userIds) as $userId) {
+			$this->preferences->markTourSeenAtLeast(userId: (string)$userId, version: $version);
+			$marked[] = (string)$userId;
+		}
+
+		return $marked;
+	}//end markTourSeenForSeed()
+
+	/**
+	 * The tour version the manifest declares, '' when it declares none.
+	 *
+	 * @return string The version.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-a-demo-seed-marks-the-current-tour-seen-for-its-whole-cast
+	 */
+	public function manifestTourVersion(): string {
+		if (is_file(filename: $this->manifest) === false) {
+			return '';
+		}
+
+		$manifest = json_decode(json: (string)file_get_contents(filename: $this->manifest), associative: true);
+		if (is_array(value: $manifest) === false) {
+			return '';
+		}
+
+		$version = $manifest['walkthrough']['version'] ?? '';
+		if (is_scalar(value: $version) === false) {
+			return '';
+		}
+
+		return (string)$version;
+	}//end manifestTourVersion()
+
+	/**
+	 * The newest of some tour versions, compared as numbers; '' when none is one.
+	 *
+	 * @param array<int, string> $versions The versions.
+	 *
+	 * @return string The newest.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-a-demo-seed-marks-the-current-tour-seen-for-its-whole-cast
+	 */
+	public static function newestVersion(array $versions): string {
+		$newest = '';
+		foreach ($versions as $version) {
+			if (is_numeric(value: $version) === false) {
+				continue;
+			}
+
+			if ($newest === '' || (float)$version > (float)$newest) {
+				$newest = (string)$version;
+			}
+		}
+
+		return $newest;
+	}//end newestVersion()
+
+	/**
+	 * The user ids of the members of the seed's groups.
+	 *
+	 * @param array<int, mixed> $groups The seed groups.
+	 *
+	 * @return array<int, string> The members.
+	 */
+	private function groupMembers(array $groups): array {
+		if ($this->groups === null) {
+			return [];
+		}
+
+		$members = [];
+		foreach ($groups as $group) {
+			$groupId = '';
+			if (is_array(value: $group) === true) {
+				$groupId = (string)($group['id'] ?? '');
+			} else if (is_string(value: $group) === true) {
+				$groupId = $group;
+			}
+
+			if ($groupId === '') {
+				continue;
+			}
+
+			$found = $this->groups->get(gid: $groupId);
+			if ($found === null) {
+				continue;
+			}
+
+			foreach ($found->getUsers() as $user) {
+				$members[] = $user->getUID();
+			}
+		}
+
+		return $members;
+	}//end groupMembers()
 
 	/**
 	 * Remove a user's own dashboards, dashboard choices and tour progress,

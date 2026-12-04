@@ -104,6 +104,22 @@ class LiveTileService {
 	public const MIN_REFRESH_SECONDS = 30;
 
 	/**
+	 * Cache key prefix of a remembered failed fetch.
+	 *
+	 * @var string
+	 */
+	private const FAILURE_PREFIX = 'failed_';
+
+	/**
+	 * How long a failed fetch is remembered, in seconds (at most the tile's
+	 * refresh interval): meanwhile the tile answers stale or empty at once
+	 * instead of waiting for the same failure on every page load.
+	 *
+	 * @var integer
+	 */
+	public const FAILURE_BACKOFF_SECONDS = 60;
+
+	/**
 	 * HTTP connect timeout in seconds for the direct-URL fetch.
 	 *
 	 * @var integer
@@ -237,6 +253,7 @@ class LiveTileService {
 	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`, plus `reason` and `host` for a refused website.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
 	 */
 	private function valueFor(int $placementId, array $config): array {
 		$blocked = new LiveTileBlockedSite(
@@ -256,14 +273,20 @@ class LiveTileService {
 			return $this->publicShape(reading: $cached, config: $config, stale: false);
 		}
 
+		$failed = $this->rememberedFailure(cache: $cache, cacheKey: $cacheKey);
+		if ($failed !== null) {
+			return $this->failedShape(cached: $cached, config: $config, byGuard: $failed);
+		}
+
 		$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
 		if ($fresh === null) {
-			$byGuard = $blocked->byGuard(config: $config);
-			if ($byGuard !== null) {
-				return $this->staleOrEmpty(cached: null, config: $config) + $byGuard;
-			}
-
-			return $this->staleOrEmpty(cached: $cached, config: $config);
+			$byGuard = $blocked->byGuard(config: $config) ?? [];
+			$cache?->set(
+				key: self::FAILURE_PREFIX . $cacheKey,
+				value: json_encode(['failedAt' => time(), 'byGuard' => $byGuard]),
+				ttl: min(self::FAILURE_BACKOFF_SECONDS, $this->refreshOf(config: $config))
+			);
+			return $this->failedShape(cached: $cached, config: $config, byGuard: $byGuard);
 		}
 
 		$fresh['fetchedAtTs'] = time();
@@ -271,6 +294,51 @@ class LiveTileService {
 
 		return $this->publicShape(reading: $fresh, config: $config, stale: false);
 	}//end valueFor()
+
+	/**
+	 * A failed fetch of this reading remembered within the backoff, as the
+	 * guard's refusal it carried (empty when none), or null when none is.
+	 *
+	 * @param ICache|null $cache    The value cache.
+	 * @param string      $cacheKey The reading's cache key.
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 */
+	private function rememberedFailure(?ICache $cache, string $cacheKey): ?array {
+		$failed = $cache?->get(self::FAILURE_PREFIX . $cacheKey);
+		if (is_string($failed) === false) {
+			return null;
+		}
+
+		$marker = json_decode(json: $failed, associative: true);
+		if (is_array($marker) === false || isset($marker['failedAt']) === false) {
+			return null;
+		}
+
+		return is_array($marker['byGuard'] ?? null) === true ? $marker['byGuard'] : [];
+	}//end rememberedFailure()
+
+	/**
+	 * The answer for a failed fetch: a guard refusal with its reason and no
+	 * value, else the last-known value as stale, else the empty stale shape.
+	 *
+	 * @param array<string,mixed>|null $cached  The cached reading, if any.
+	 * @param array<string,mixed>      $config  The placement's resolved config.
+	 * @param array<string,mixed>      $byGuard The guard's refusal (`reason`, `host`), or empty.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 */
+	private function failedShape(?array $cached, array $config, array $byGuard): array {
+		if ($byGuard !== []) {
+			return $this->staleOrEmpty(cached: null, config: $config) + $byGuard;
+		}
+
+		return $this->staleOrEmpty(cached: $cached, config: $config);
+	}//end failedShape()
 
 	/**
 	 * A reading in the shape that is cached: for a list, table or key-value

@@ -2433,15 +2433,15 @@ export default {
 
 		/**
 		 * Whether a placement waits for the answer about its source: a list or
-		 * number that hides when its source is not here does not read before
-		 * OpenRegister answered (REQ-TMPL-022). The boot renders the grid in
-		 * the same task that sends the question, so without the wait such a
-		 * widget read its source (twice for a number) and showed before it
-		 * was hidden. Edit mode shows every widget, so nothing waits there.
+		 * number that hides when its source is not here keeps its placeholder
+		 * until OpenRegister answered (REQ-TMPL-022), so it never shows before
+		 * it is hidden. It reads meanwhile, beside the question (REQ-TMPL-022b).
+		 * Edit mode shows every widget, so nothing waits there.
 		 *
 		 * @param {object} placement A widget placement.
 		 * @return {boolean} True while the answer is outstanding.
 		 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+		 * @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
 		 */
 		awaitsSourceAnswer(placement) {
 			return !this.isEditMode

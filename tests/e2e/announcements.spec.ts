@@ -14,7 +14,7 @@
  * @e2e openspec/specs/announcements/spec.md
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import {
@@ -62,6 +62,23 @@ async function publishAnnouncement(data: Record<string, unknown>): Promise<strin
 	const published = await admin.post(`${API}/announcements/${uuid}/publish`)
 	expect(published.status(), await published.text()).toBeLessThan(300)
 	return uuid
+}
+
+/**
+ * The answer the page carries for one API read in its `workspaceApiReads`
+ * initial state (base64 JSON in a hidden input), without a request.
+ *
+ * @param page The page.
+ * @param path The read's path below /apps/launchpad.
+ * @return The carried answer.
+ */
+async function carriedRead(page: Page, path: string): Promise<unknown> {
+	const value = await page.locator('#initial-state-launchpad-workspaceApiReads').getAttribute('value')
+	expect(value, 'the page carries its API reads').toBeTruthy()
+	const reads = JSON.parse(Buffer.from(value!, 'base64').toString('utf8')) as Array<{ path?: string, data?: unknown }>
+	const read = reads.find((entry) => entry?.path === path)
+	expect(read, `the page carries ${path}`).toBeTruthy()
+	return read!.data
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -131,8 +148,8 @@ test('a published notice is a banner above the reader\'s dashboard; every notice
 	const fixed = `Onderhoud zaaksysteem ${STAMP}`
 	const closable = `Nieuwe koffieautomaat ${STAMP}`
 	// A stored "may not be dismissed" is ignored: that notice gets the x too.
-	await publishAnnouncement({ kind: 'notice', level: 'warning', title: fixed, dismissible: false, expiresAt: tomorrow() })
-	await publishAnnouncement({ kind: 'notice', level: 'info', title: closable, dismissible: true, expiresAt: tomorrow() })
+	const fixedUuid = await publishAnnouncement({ kind: 'notice', level: 'warning', title: fixed, dismissible: false, expiresAt: tomorrow() })
+	const closableUuid = await publishAnnouncement({ kind: 'notice', level: 'info', title: closable, dismissible: true, expiresAt: tomorrow() })
 
 	const { context, page } = await loginAs(browser, member!.username, member!.password)
 	try {
@@ -149,9 +166,12 @@ test('a published notice is a banner above the reader\'s dashboard; every notice
 		await info.locator('[data-test="notice-dismiss"]').click()
 		await expect(info).toHaveCount(0)
 
-		const readState = page.waitForResponse((res) => res.url().endsWith('/api/announcements/read-state'), { timeout: 30_000 })
+		// The page carries the reader's read state (workspace-carries-its-boot-reads):
+		// after a reload both notices are in it, confirmed (check) and closed (x).
 		await page.reload()
-		expect((await readState).status()).toBe(200)
+		const read = await carriedRead(page, '/api/announcements/read-state') as { confirmed?: string[], closed?: string[] }
+		expect(read.confirmed ?? []).toContain(fixedUuid)
+		expect([...(read.confirmed ?? []), ...(read.closed ?? [])]).toContain(closableUuid)
 		await expect(page.locator('.notice-banner').filter({ hasText: fixed })).toHaveCount(0)
 		await expect(page.locator('.notice-banner').filter({ hasText: closable })).toHaveCount(0)
 	} finally {

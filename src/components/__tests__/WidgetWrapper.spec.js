@@ -360,13 +360,29 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 		})
 	}
 
-	it('does not create the widget while its source is being asked for', () => {
-		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(false)
+	// @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
+	it('creates the widget while its source is being asked for, so it reads beside the question', () => {
+		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
 	})
 
-	it('creates the widget once the answer is in', async () => {
-		const wrapper = mountHeld(true)
+	// @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
+	it('keeps the placeholder until the answer is in, even when the content has loaded', async () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, holdContent: true },
+			mocks: { t: (_app, key) => key },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { props: ['loading'], template: '<div :data-loading="String(loading)"><slot /></div>' },
+					LazyMount: false,
+					WidgetErrorBoundary: false,
+				},
+			},
+		})
+		const loading = () => wrapper.find('[data-loading]').attributes('data-loading')
+		wrapper.findComponent({ name: 'WidgetRenderer' }).vm.$emit('loaded')
+		await wrapper.vm.$nextTick()
+		expect(loading()).toBe('true')
 		await wrapper.setProps({ holdContent: false })
-		expect(wrapper.findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
+		expect(loading()).toBe('false')
 	})
 })

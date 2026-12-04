@@ -240,3 +240,15 @@ describe('WeatherWidget — no weather source set up', () => {
 		expect(wrapper.find('.weather-widget__hint').text()).toContain('administrator')
 	})
 })
+
+describe('WeatherWidget while loading (skeletons-follow-the-loaded-layout)', () => {
+	it('waits as a counter, not a spinner, and keeps the words for assistive technology', async () => {
+		fetchWeatherReading.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 42 } } })
+		await wrapper.vm.$nextTick()
+		const loading = wrapper.find('[data-testid="weather-widget-loading"]')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(loading.find('.hidden-visually').exists()).toBe(true)
+		expect(wrapper.html()).not.toMatch(/loading-icon/i)
+	})
+})

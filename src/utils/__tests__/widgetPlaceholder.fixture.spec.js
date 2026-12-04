@@ -56,3 +56,11 @@ describe('placementPlaceholder', () => {
 		expect(placementPlaceholder({ widgetId: 'nc-some-widget' }, { placeholder: 'block' }).shape).toBe('block')
 	})
 })
+
+describe('a content-picked shape', () => {
+	it('carries the list\'s limit as its count, at most 6', () => {
+		expect(placementPlaceholder({ widgetId: 'object-list', content: { rowMark: { field: 'deadline' }, limit: 4 } })).toEqual({ shape: 'marked', count: 4 })
+		expect(placementPlaceholder({ widgetId: 'attention', content: { layout: 'list', limit: 20 } })).toEqual({ shape: 'dated', count: 6 })
+		expect(placementPlaceholder({ widgetId: 'calendar', content: {} })).toEqual({ shape: 'timed' })
+	})
+})

@@ -17,6 +17,18 @@
 	justify-content: center;
 }
 
+.weather-widget__state--loading,
+.live-tile-widget__state--loading {
+	align-self: stretch;
+	align-items: stretch;
+	justify-content: center;
+}
+
+.weather-widget__state--loading .cn-widget-placeholder,
+.live-tile-widget__state--loading .cn-widget-placeholder {
+	height: auto;
+}
+
 .weather-widget__state,
 .live-tile-widget__state {
 	display: flex;

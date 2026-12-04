@@ -5,9 +5,10 @@
 
 <template>
 	<div class="recent-work" data-testid="recent-work-widget">
-		<p v-if="loading" class="recent-work__state" data-testid="recent-work-loading">
-			{{ t('launchpad', 'Loading your recent work…') }}
-		</p>
+		<div v-if="loading" class="recent-work__state" data-testid="recent-work-loading">
+			<CnWidgetPlaceholder shape="rows" :count="3" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading your recent work…') }}</span>
+		</div>
 		<p v-else-if="unavailable" class="recent-work__state" data-testid="recent-work-unavailable">
 			{{ t('launchpad', 'Recent work needs the Activity app.') }}
 		</p>
@@ -29,6 +30,7 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -170,7 +172,7 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 export default {
 	name: 'RecentWorkWidget',
 
-	components: { ChevronRight },
+	components: { CnWidgetPlaceholder, ChevronRight },
 
 	props: {
 		/**

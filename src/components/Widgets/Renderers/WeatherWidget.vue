@@ -5,9 +5,12 @@
 
 <template>
 	<div class="weather-widget">
-		<div v-if="loading" class="weather-widget__state">
-			<NcLoadingIcon :size="32" />
-			<span>{{ t('launchpad', 'Loading weather…') }}</span>
+		<!-- While loading, the reading waits as a counter (a number and its
+		     label in grey), the shape it loads into; no spinner. The words stay
+		     for assistive technology. -->
+		<div v-if="loading" class="weather-widget__state weather-widget__state--loading" data-testid="weather-widget-loading">
+			<CnWidgetPlaceholder shape="counter" :count="1" />
+			<span class="hidden-visually">{{ t('launchpad', 'Loading weather…') }}</span>
 		</div>
 
 		<div
@@ -65,8 +68,8 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcLoadingIcon } from '@nextcloud/vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import WeatherCloudy from 'vue-material-design-icons/WeatherCloudy.vue'
 import WeatherFog from 'vue-material-design-icons/WeatherFog.vue'
@@ -124,7 +127,7 @@ export default {
 	name: 'WeatherWidget',
 
 	components: {
-		NcLoadingIcon,
+		CnWidgetPlaceholder,
 		AlertCircleOutline,
 		WeatherPartlyCloudy,
 	},

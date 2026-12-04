@@ -72,16 +72,44 @@ export function hidesWhenUnavailable(placement) {
  *
  * @param {string} register The register slug.
  * @param {string} schema The schema slug.
+ * @param {boolean} [alone] Send it as its own request now, not in the next
+ *   shared read batch (at boot that batch waits for the app's first render).
  * @return {Promise<boolean|null>} true: there; false: OpenRegister says
  *   404; null: could not tell (any other failure).
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
-export function isSourceAvailable(register, schema) {
+export function isSourceAvailable(register, schema, alone = false) {
 	const key = `${register}/${schema}`
 	if (!probes.has(key)) {
-		probes.set(key, probe(register, schema))
+		probes.set(key, probe(register, schema, alone))
 	}
 	return probes.get(key)
+}
+
+/**
+ * Ask, at boot, about every hideable source of the dashboard the page
+ * carries (`dashboardFirstLoad.active.placements`), so the answer is in or
+ * under way when the grid renders. The widgets still wait for it
+ * (REQ-TMPL-022); they no longer wait for a question sent only after the
+ * first render. Each question leaves at once, outside nextcloud-vue's read
+ * batch (whose timer fires only after the boot's first render).
+ * {@link isSourceAvailable} shares the answer with the view.
+ *
+ * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
+ * @return {number} How many sources were asked.
+ * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ */
+export function probeFirstLoadSources(firstLoad) {
+	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
+	if (!Array.isArray(placements)) {
+		return 0
+	}
+	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
+	for (const key of keys) {
+		const [register, schema] = key.split('/')
+		isSourceAvailable(register, schema, true)
+	}
+	return keys.size
 }
 
 /**
@@ -94,21 +122,39 @@ export function resetSourceAvailability() {
 }
 
 /**
+ * The request options of one probe. `cnObjectReadBatch: false` sends it on
+ * its own: nextcloud-vue's read batch flushes on a timer, which at boot fires
+ * only after the first render, and a boot question leaves now.
+ *
+ * @param {boolean} alone Whether it leaves at once, outside the read batch.
+ * @return {object} The axios options.
+ * @spec openspec/changes/hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ */
+function probeOptions(alone) {
+	const options = { params: { _limit: 1 } }
+	if (alone) {
+		options.cnObjectReadBatch = false
+	}
+	return options
+}
+
+/**
  * The request behind {@link isSourceAvailable}.
  *
  * @param {string} register The register slug.
  * @param {string} schema The schema slug.
+ * @param {boolean} alone Whether it leaves at once, outside the read batch.
  * @return {Promise<boolean|null>} See {@link isSourceAvailable}.
  * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
  */
-async function probe(register, schema) {
+async function probe(register, schema, alone) {
 	try {
 		await axios.get(
 			generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
 				register,
 				schema,
 			}),
-			{ params: { _limit: 1 } },
+			probeOptions(alone),
 		)
 		return true
 	} catch (error) {

@@ -304,6 +304,23 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testFrankendeskTodayBandFollowsTheBoard()
 
 	/**
+	 * The zuiddrecht maintenance notice reaches the communications team
+	 * only: board LpIntranet1440 draws it, the Today, start, department and
+	 * management boards do not.
+	 *
+	 * @spec openspec/changes/demo-seed-notice-on-intranet/specs/demo-data-showcases/spec.md
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtMaintenanceNoticeIsForTheIntranetReaders(): void {
+		$seed    = self::seed(seedId: 'zuiddrecht-boards');
+		$notices = array_values(array: array_filter(array: $seed['announcements'], callback: static fn (array $a): bool => ($a['kind'] ?? '') === 'notice'));
+
+		$this->assertCount(expectedCount: 1, haystack: $notices);
+		$this->assertSame(expected: ['communicatie'], actual: $notices[0]['targetGroups']);
+	}//end testZuiddrechtMaintenanceNoticeIsForTheIntranetReaders()
+
+	/**
 	 * Every translation of a seed by language: `<seed>.<lang>.json`'s strings.
 	 *
 	 * @param string $seedId The seed id.

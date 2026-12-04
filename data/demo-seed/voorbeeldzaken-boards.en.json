@@ -247,7 +247,6 @@
 		"Vastgesteld": "Adopted",
 		"Afgewezen": "Rejected",
 		"Teruggestuurd": "Returned",
-		"Besluiten van de afdeling": "Decisions of the department",
 		"Annemiek Vos is directeur Beleid · ": "Annemiek Vos is director of Policy · ",
 		"Dossiq": "Dossiq",
 		"Je hebt vandaag {notes} in de route en {questions} waarvan de termijn deze week afloopt.": "Today you have {notes} in their approval route and {questions} due this week.",
@@ -312,6 +311,13 @@
 		"Verhuizing naar de B-vleugel op 8 december": "Move to the B wing on 8 December",
 		"Ministerstaf van donderdag: agenda vastgesteld": "Thursday's minister's staff meeting: agenda adopted",
 		"Facilitair": "Facilities",
-		"Bureau SG": "Secretary-General's office"
+		"Bureau SG": "Secretary-General's office",
+		"van 14 aanwezig": "of 14 present",
+		"2 verlof, 1 ziek": "2 on leave, 1 sick",
+		"Wouter Dijkstra": "Wouter Dijkstra",
+		"Femke de Wit": "Femke de Wit",
+		"Lieke Brouwer": "Lieke Brouwer",
+		"Yasmin Bouzid": "Yasmin Bouzid",
+		"Sophie van Leeuwen": "Sophie van Leeuwen"
 	}
 }

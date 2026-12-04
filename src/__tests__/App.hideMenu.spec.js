@@ -7,7 +7,7 @@
  * renders the standard navigation and no floating More. The stand-in
  * `CnAppRoot` honours `hideMenu` as the library does.
  *
- * @spec openspec/changes/standard-navigation-on-app-pages/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/tasks.md#task-2.1
  */
 
 import { mount } from '@vue/test-utils'

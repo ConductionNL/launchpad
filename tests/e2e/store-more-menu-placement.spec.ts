@@ -6,7 +6,7 @@
  * Publish is the last button of the header's action row and no More button is
  * rendered on the page; the app navigation marks Marketplace active.
  *
- * @e2e openspec/changes/standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ * @e2e openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
  */
 
 import { expect, test } from '@playwright/test'

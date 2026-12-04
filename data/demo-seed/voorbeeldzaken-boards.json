@@ -1040,42 +1040,42 @@
 									{
 										"label": "Mijn dossiers",
 										"url": "/index.php/apps/dossiq/",
-										"icon": "Folder"
+										"icon": "FolderOutline"
 									},
 									{
 										"label": "Nieuwe nota",
 										"url": "/index.php/apps/dossiq/",
-										"icon": "NoteEditOutline"
+										"icon": "Plus"
 									},
 									{
 										"label": "Kamervragen",
 										"url": "/index.php/apps/dossiq/",
-										"icon": "AccountVoice"
+										"icon": "CommentQuestionOutline"
 									},
 									{
 										"label": "Werkwijzen",
 										"url": "/xwiki/",
-										"icon": "BookOpenPageVariantOutline"
+										"icon": "FileDocumentOutline"
 									},
 									{
 										"label": "Stakeholders",
 										"url": "/index.php/apps/pipelinq/",
-										"icon": "AccountGroupOutline"
+										"icon": "Phone"
 									},
 									{
 										"label": "Kamerstukken",
 										"url": "/index.php/apps/files/",
-										"icon": "FileDocumentCheckOutline"
+										"icon": "TextBoxOutline"
 									},
 									{
 										"label": "Wetgevingsagenda",
 										"url": "/openproject/",
-										"icon": "CalendarMonthOutline"
+										"icon": "CalendarOutline"
 									},
 									{
 										"label": "Verlof en rooster",
 										"url": "/index.php/apps/launchpad/",
-										"icon": "CalendarClock"
+										"icon": "ClockOutline"
 									}
 								]
 							}

@@ -164,11 +164,14 @@ describe('Route no loss: every panel destination stays reachable', () => {
 		expect(of('footer')).toContain('FeaturesRoadmapMenu')
 	})
 
-	it('puts Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
-		const settings = panelEntriesFor(manifest, ['user', 'admin'])
+	it('puts Marketplace, Templates, Reports and Flows in the Settings foldout, in the More menu\'s order', () => {
+		const entries = panelEntriesFor(manifest, ['user', 'admin'])
+		const settings = entries
 			.filter((e) => e.section === 'settings')
 			.map((e) => e.id)
-		expect(settings.slice(0, 3)).toEqual(['admin-templates', 'ReportsMenu', 'FlowsMenu'])
+		expect(settings.slice(0, 4)).toEqual(['StoreMenu', 'admin-templates', 'ReportsMenu', 'FlowsMenu'])
+		// REQ-SHELL-020: Marketplace left the footer for the foldout.
+		expect(entries.filter((e) => e.section === 'footer').map((e) => e.id)).not.toContain('StoreMenu')
 	})
 
 	it.each([

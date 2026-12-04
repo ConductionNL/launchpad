@@ -177,56 +177,54 @@ The shared library's first-open support note (`CnSupportDialog`: donate, get sup
 
 ### Requirement: REQ-SHELL-009 No navigation panel; the destinations are in the More menu
 
-LaunchPad MUST NOT render a left navigation panel on any of its own pages. `App.vue` passes `hideMenu` to `CnAppRoot`, so
-neither `CnAppNav` nor the `#menu` slot renders and `NcAppContent` takes the full width. LaunchPad is a dashboard app
-whose canvas is the page; hydra ADR-114 Decision 10 exempts it from rendering the app chrome in a left panel.
+LaunchPad MUST NOT render a left navigation panel on the dashboard canvas, and MUST render the standard app navigation
+on every other page of the app. The dashboard canvas is the `Workspace` route (`/`) and the `dashboard-detail` route
+(`/dashboards/:id`), also when reached through `/start` or a dashboard's slug path; there `App.vue` passes `hideMenu`
+to `CnAppRoot`, so neither `CnAppNav` nor the `#menu` slot renders and `NcAppContent` takes the full width, as core's
+Dashboard does. On every other page (Marketplace, Reports, the dashboards report, Flows, a flow, Features & roadmap)
+`hideMenu` MUST be false, `CnAppNav` MUST render from the manifest menu (REQ-SHELL-020), the content MUST keep the
+normal content padding, and no floating More button MUST be rendered.
 
-Everything the panel offered MUST stay reachable through the More menu: the panel's entries (`manifest.menu` in the
-sections main, footer and settings, after the same permission filter the panel applied), the personal settings dialog,
-and the links into Launchpad's admin page in Nextcloud's settings (admin-settings REQ-ADM-036). That covers
-Documentation, Marketplace and Features & roadmap (the panel's footer) and Reports, Flows, Templates and the settings
-(its Advanced foldout).
+On the dashboard canvas everything the navigation offers MUST stay reachable through the More menu: the manifest's
+menu entries (after the same permission filter the navigation applies), the personal settings dialog, and the links
+into Launchpad's admin page in Nextcloud's settings (admin-settings REQ-ADM-036).
 
-- On the dashboard view (`/` and `/dashboards/:id`) the workspace's own More menu (`DashboardMoreMenu`) carries them
-  under its expandable Settings item, beside the dashboards and the open dashboard's actions. A member without an active
-  dashboard gets the same menu (`StartPageMenu`) in the empty state.
-- Both are the one menu of REQ-SHELL-013 (board LpMore), with the items under Settings in this order: Personal
-  settings, Admin settings for an administrator, then Marketplace, Templates, Reports, Flows, Integrations,
-  Documentation, Features & roadmap (nl Persoonlijke instellingen, Beheerinstellingen, Marktplaats, Sjablonen,
-  Rapporten, Flows, Koppelingen, Documentatie, Functies en roadmap). An entry the board does not name follows at the
-  end. Admin settings links to `/settings/admin/launchpad`, Templates
-  to its Templates tab and Announcements to its Announcements tab; they are links out of the app, not app routes. The
-  manifest's `dashboards` entry is the Dashboards group.
-- On every other page of the app (Marketplace, Reports, Flows, Features & roadmap) `App.vue` renders the same More menu
-  through `CnAppRoot`'s `#header-actions` slot. When the page header draws an action row (the store page's, an index
-  page's header buttons), More is that row's last button, after the page's own actions such as Publish (board LpStore).
-  Without such a row it sits at the top end of the content, and that column is kept free so a page's own header actions
-  are never covered. Its Dashboards group is how a member gets back.
-- The admin page is not a page of the app: it is rendered by Nextcloud's settings framework and shows neither the More
-  menu nor Launchpad's header (admin-settings REQ-ADM-036).
-- A kiosk view (`?kiosk=1`, REQ-KIOSK-001) renders neither.
+- On the dashboard view the workspace's own More menu (`DashboardMoreMenu`) carries them under its expandable Settings
+  item, beside the dashboards and the open dashboard's actions. A member without an active dashboard gets the same menu
+  (`StartPageMenu`) in the empty state. Both are the one menu of REQ-SHELL-013 (board LpMore).
+- On every other page the navigation carries them; `App.vue` renders no More through `CnAppRoot`'s `#header-actions`
+  slot and adds no end padding for one.
+- The admin page is not a page of the app: it is rendered by Nextcloud's settings framework, shows Nextcloud's settings
+  navigation and neither the More menu nor Launchpad's header (admin-settings REQ-ADM-036).
+- A kiosk view (`?kiosk=1`, REQ-KIOSK-001) renders neither the navigation nor More.
 
-The menus are keyboard reachable with visible focus and use no colour of their own. An external destination opens in a
-new tab, as the panel's did.
+The menus and the navigation are keyboard reachable with visible focus and use no colour of their own. An external
+destination opens in a new tab.
 
 The admin option "Start page without navigation panel" is no longer offered. Neither the frontend nor the backend reads
 or writes it any more; a stored `start_page_without_navigation` row stays unread (admin-settings REQ-ASET-001).
 
-**Why.** Ruben's review of 22 Nov 2026: the left panel makes no sense for Launchpad. Ruben's review of 27 Nov 2026, item
-19: the admin page belongs to Nextcloud's settings framework, not to the app shell.
+**Why.** Ruben's review of 22 Nov 2026: the left panel makes no sense on the dashboard canvas. Ruben's decision of
+29 Nov 2026 (rule of 28 Nov, no page differs from another in the shell): only the canvas hides the navigation; the
+other pages show it like every app. Ruben's review of 27 Nov 2026, item 19: the admin page belongs to Nextcloud's
+settings framework, not to the app shell.
 
 #### Scenario: More is the last button of the store page header
 
 - **GIVEN** a member on the Marketplace page, whose header draws Publish
 - **WHEN** the page renders
-- **THEN** the More menu MUST sit in the page header's action row, after Publish
-- **AND** it MUST NOT be placed outside the content column
+- **THEN** Publish MUST be the last button of the page header's action row and no More button MUST be rendered there or anywhere on the page
+- **AND** the app navigation MUST be shown on the left with Marketplace as the active entry
+
+@e2e openspec/specs/runtime-shell/spec.md#req-shell-009
 
 #### Scenario: No route renders the panel
 
 - **GIVEN** a member opens Launchpad
-- **WHEN** they visit the dashboard view, the Marketplace, Reports or Flows
-- **THEN** no navigation panel MUST be rendered and the content MUST take the full width
+- **WHEN** they visit `/`, `/start`, `/dashboards/:id` or a dashboard's slug path
+- **THEN** no navigation panel MUST be rendered and the canvas MUST take the full width
+- **AND WHEN** they visit `/store`, `/reports`, `/reports/dashboards`, `/flows`, `/flows/:id` or `/features-roadmap`
+- **THEN** the app navigation MUST be rendered and the content MUST keep the normal content padding
 
 @e2e openspec/specs/runtime-shell/spec.md#req-shell-009
 
@@ -241,33 +239,34 @@ or writes it any more; a stored `start_page_without_navigation` row stays unread
 
 #### Scenario: Another page carries More at its top
 
-- **GIVEN** a member on the Marketplace page
+- **GIVEN** a member on the Reports page
 - **WHEN** the page renders
-- **THEN** the More menu MUST be at the top end of the content, and its Dashboards group MUST lead back to the dashboard
-  view
+- **THEN** no More button MUST be at the top end of the content and no end padding MUST be reserved for one
+- **AND** the navigation's Dashboards entry MUST lead back to the dashboard view
 
 @e2e openspec/specs/runtime-shell/spec.md#req-shell-009
 
 #### Scenario: No destination is lost
 
 - **GIVEN** the app's manifest
-- **WHEN** the menu is built for a member and for an administrator
-- **THEN** every entry the panel would have shown MUST have a destination in the menu, every router destination MUST be
-  a page the app declares, and Admin settings MUST link to `/settings/admin/launchpad`
+- **WHEN** the navigation and the More menu are built for a member and for an administrator
+- **THEN** every manifest menu entry that passes the permission filter MUST be a destination in both, every router
+  destination MUST be a page the app declares, and Admin settings MUST link to `/settings/admin/launchpad`
 
 @e2e openspec/specs/runtime-shell/spec.md#req-shell-009
 
 ### Requirement: REQ-SHELL-013 One More menu, the same on every page
 
-The page header MUST carry one control: More. There MUST be no "Startpagina aanpassen" button, no Menu button, no Edit
-button, no "Add widget" button and no Download button in the header; editing starts from More, and the edit bar carries
-the edit actions.
+The page header of the dashboard canvas MUST carry one control: More. There MUST be no "Startpagina aanpassen" button,
+no Menu button, no Edit button, no "Add widget" button and no Download button in the header; editing starts from More,
+and the edit bar carries the edit actions.
 
-More MUST be the same menu on every page of the app (board `launchpad/LpMore`): on the start page, on any dashboard, in
-the empty state and on every other launchpad page. It is a popover of 600 px with two columns and a footer: the left
-column holds only Dashboards (REQ-SHELL-014), the right column This dashboard and below it Settings, the footer runs
-under both columns (REQ-SHELL-017). Below 960 px it is one column in the order Dashboards, This dashboard, Settings,
-footer. Off the dashboard view there is no This dashboard group and Settings stands alone in the right column:
+More MUST be the same menu on every dashboard canvas page (board `launchpad/LpMore`): on the start page, on any
+dashboard and in the empty state. It MUST NOT be rendered on the app's other pages, which carry the app navigation
+instead (REQ-SHELL-009, REQ-SHELL-020). It is a popover of 600 px with two columns and a footer: the left column holds
+only Dashboards (REQ-SHELL-014), the right column This dashboard and below it Settings, the footer runs under both
+columns (REQ-SHELL-017). Below 960 px it is one column in the order Dashboards, This dashboard, Settings, footer. In the
+empty state there is no This dashboard group and Settings stands alone in the right column:
 
 - **Dashboards** (left): REQ-SHELL-014 and REQ-SHELL-015.
 - **This dashboard** (right, only where a dashboard is open): Edit, Add widget, Sharing, Copy link to this dashboard,
@@ -294,9 +293,9 @@ The menu is a WAI-ARIA menu: the arrow keys move through every visible item over
 (Dashboards, This dashboard, Settings and its unfolded group, the footer links last), Home and End jump to the first
 and last, Right unfolds Settings and Left folds it, and Escape closes the menu and returns focus to More.
 
-**Why.** Ruben's decisions of 22 and 23 Nov 2026 (one menu, identical everywhere) and of 27 Nov 2026, items 4 to 8:
-no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMore, LpMoreAll,
-LpWorkspace, LpToday).
+**Why.** Ruben's decisions of 22 and 23 Nov 2026 (one menu, identical everywhere on the canvas) and of 27 Nov 2026,
+items 4 to 8: no sidebar, favourites in the menu, the logos in its footer and Download as a menu action (boards LpMore,
+LpMoreAll, LpWorkspace, LpToday). Ruben's decision of 29 Nov 2026: More lives on the dashboard canvas only.
 
 #### Scenario: The header carries only More
 
@@ -331,6 +330,12 @@ LpWorkspace, LpToday).
 - **GIVEN** Femke may manage announcements and is not an administrator, and Pieter may not
 - **WHEN** each opens More and unfolds Settings
 - **THEN** Femke MUST see Announcements and no Admin settings, and Pieter MUST see neither
+
+#### Scenario: More stays on the canvas
+
+- **GIVEN** a member on the start page who opens Flows from More
+- **WHEN** the Flows page renders
+- **THEN** no More button MUST be rendered and the app navigation MUST show Flows as the active entry
 
 ### Requirement: REQ-SHELL-010 First-visit tour
 
@@ -679,3 +684,59 @@ stays in the entry.
 - GIVEN a page on which no toast has been shown yet
 - WHEN launchpad shows a toast
 - THEN the toast library loads and the toast shows, in the order the calls were made
+
+### Requirement: The navigation on LaunchPad's app pages (REQ-SHELL-020)
+
+On every page of the app other than the dashboard canvas, LaunchPad MUST render `CnAppNav` from the manifest menu,
+like every Conduction app. The main section MUST hold one entry, Dashboards (to the `Workspace` route). The footer
+MUST hold Documentation (external, new tab) and Features & roadmap (`/features-roadmap`). The Settings foldout
+`CnAppNav` draws MUST hold, in the order the More menu groups them: Personal settings, Admin settings for an
+administrator (`/settings/admin/launchpad`, new tab), Marketplace (`/store`), Templates for an administrator (the
+Templates tab of that page), Reports (`/reports`) and Flows (`/flows`). Exactly one entry MUST be active per route,
+and when that entry sits in the Settings foldout the foldout MUST be open when the page loads:
+
+| Route | Active entry |
+|---|---|
+| `/store` | Marketplace |
+| `/reports`, `/reports/dashboards` | Reports |
+| `/flows`, `/flows/:id` | Flows |
+| `/features-roadmap` | Features & roadmap |
+
+Labels MUST be translated (nl Dashboards, Marktplaats, Rapporten, Flows, Documentatie, Functies en roadmap,
+Persoonlijke instellingen, Beheerinstellingen, Sjablonen), and the navigation's look MUST be the shared one thematiq
+and nextcloud-vue draw for every app, with no LaunchPad rule of its own.
+
+#### Scenario: The Marketplace shows the navigation
+
+- **GIVEN** Pieter, a member, on `/store`
+- **WHEN** the page renders
+- **THEN** the navigation's main section shows only Dashboards
+- **AND** its footer shows Documentation and Features & roadmap
+- **AND** its Settings foldout is open and shows Personal settings, Marketplace, Reports and Flows, with Marketplace active and without Admin settings or Templates
+
+#### Scenario: A flow keeps Flows active
+
+- **GIVEN** Pieter on `/flows/12`
+- **WHEN** the page renders
+- **THEN** the Settings foldout is open and Flows is the active entry
+
+#### Scenario: An administrator sees the admin links
+
+- **GIVEN** Noor, an administrator, on `/reports/dashboards`
+- **WHEN** she opens the Settings foldout
+- **THEN** it shows Personal settings, Admin settings, Marketplace, Templates, Reports and Flows in that order
+- **AND** Admin settings opens `/settings/admin/launchpad` in a new tab, and Reports is the active entry
+
+#### Scenario: Dashboards leads back to the canvas
+
+- **GIVEN** Pieter on `/features-roadmap`
+- **WHEN** he chooses Dashboards in the navigation
+- **THEN** the dashboard view opens without the navigation and with More in its header
+
+#### Scenario: The same navigation as another app
+
+- **GIVEN** thematiq's light layout on the instance
+- **WHEN** Pieter opens `/store` and then `/apps/deck/`
+- **THEN** the navigation has the same width, row height and selected-entry look on both pages
+
+@e2e exclude a cross-app shell measurement owned by thematiq's same-shell-every-page e2e; this change adds /apps/launchpad/store to that spec's page list (tasks.md 4.3) instead of duplicating it here

@@ -112,14 +112,18 @@ test.describe('app chrome (ADR-114)', () => {
 				'utf-8',
 			),
 		)
-		const footer = (manifest.menu ?? [])
-			.filter((e: any) => e.section === 'footer')
+		// Marketplace sits in the settings foldout (standard-navigation-on-app-pages
+		// REQ-SHELL-020, ADR-114 Decision 4's documented launchpad exception), so
+		// the chrome is the footer plus that one foldout entry.
+		const chrome = (manifest.menu ?? [])
+			.filter((e: any) => e.section === 'footer' || e.id === 'StoreMenu')
 			.sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
+		const footer = chrome
 
 		expect(
-			footer.map((e: any) => e.label),
-			'the footer declares three destinations, in this order; Reports sits in the Advanced foldout',
-		).toEqual(['Documentation', 'Marketplace', 'Features & roadmap'])
+			footer.map((e: any) => `${e.label}:${e.section}`),
+			'Documentation and Features & roadmap in the footer, Marketplace in the settings foldout; Reports sits there too',
+		).toEqual(['Documentation:footer', 'Marketplace:settings', 'Features & roadmap:footer'])
 
 		// A GLYPH ON EVERY ONE. An icon name that is not registered renders no
 		// glyph — not a fallback, not a console error; this app shipped one.
@@ -154,7 +158,7 @@ test.describe('app chrome (ADR-114)', () => {
 			),
 		)
 		const footer = (manifest.menu ?? [])
-			.filter((e: any) => e.section === 'footer' && e.route)
+			.filter((e: any) => (e.section === 'footer' || e.id === 'StoreMenu') && e.route)
 			.sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
 		const pages = new Map(
 			(manifest.pages ?? []).map((p: any) => [p.id, p.route]),

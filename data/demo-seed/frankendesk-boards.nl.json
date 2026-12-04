@@ -232,6 +232,8 @@
 		"Adopted": "Vastgesteld",
 		"Rejected": "Afgewezen",
 		"Returned": "Teruggestuurd",
-		"Decisions of the unit": "Besluiten van de afdeling"
+		"Decisions of the unit": "Besluiten van de afdeling",
+		"Route": "Route",
+		"Decidiq": "Decidiq"
 	}
 }

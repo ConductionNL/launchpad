@@ -112,6 +112,17 @@ describe('WidgetBridge OCA.Dashboard exposure (CnNcWidgetWidget contract)', () =
 		expect(meta.callback).toBe(cb)
 	})
 
+	it('setWidgetMetadata passes on the items API versions a widget serves', () => {
+		widgetBridge.setWidgetMetadata([
+			{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] },
+			{ id: 'tasks', title: 'Tasks', itemApiVersions: [] },
+			{ id: 'notes', title: 'Notes' },
+		])
+		expect(window.OCA.Dashboard.getWidget('recommendations').itemApiVersions).toEqual([1])
+		expect(window.OCA.Dashboard.getWidget('tasks').itemApiVersions).toEqual([])
+		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
+	})
+
 	it('setWidgetMetadata tolerates non-array input', () => {
 		expect(() => widgetBridge.setWidgetMetadata(null)).not.toThrow()
 	})

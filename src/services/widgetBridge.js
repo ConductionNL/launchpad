@@ -14,6 +14,24 @@
 import { logger } from '../utils/logger.js'
 
 /**
+ * One widget's registry entry: what was registered before (its render
+ * `callback`), with the descriptor's id, title and icon over it, and the
+ * items API versions it serves when the descriptor names them.
+ *
+ * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}} w The available-widget descriptor.
+ * @param {object|undefined} previous The entry registered before, if any.
+ * @return {object} The merged entry.
+ * @spec openspec/changes/nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+ */
+function widgetMetadata(w, previous) {
+	const entry = { ...(previous || {}), id: w.id, title: w.title, iconUrl: w.iconUrl, iconClass: w.iconClass }
+	if (Array.isArray(w.itemApiVersions)) {
+		entry.itemApiVersions = w.itemApiVersions
+	}
+	return entry
+}
+
+/**
  * Bridge for legacy Nextcloud widgets that use the callback registration pattern
  * (window.OCA.Dashboard.register)
  */
@@ -110,14 +128,7 @@ class WidgetBridge {
 			if (!w || !w.id) {
 				continue
 			}
-			dash.widgets[w.id] = {
-				...(dash.widgets[w.id] || {}),
-				id: w.id,
-				title: w.title,
-				iconUrl: w.iconUrl,
-				iconClass: w.iconClass,
-				...(Array.isArray(w.itemApiVersions) ? { itemApiVersions: w.itemApiVersions } : {}),
-			}
+			dash.widgets[w.id] = widgetMetadata(w, dash.widgets[w.id])
 		}
 	}
 

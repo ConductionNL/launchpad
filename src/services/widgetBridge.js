@@ -21,7 +21,7 @@ import { logger } from '../utils/logger.js'
  * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}} w The available-widget descriptor.
  * @param {object|undefined} previous The entry registered before, if any.
  * @return {object} The merged entry.
- * @spec openspec/changes/nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+ * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
  */
 function widgetMetadata(w, previous) {
 	const entry = { ...(previous || {}), id: w.id, title: w.title, iconUrl: w.iconUrl, iconClass: w.iconClass }
@@ -113,7 +113,7 @@ class WidgetBridge {
 	 *
 	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}>} widgets available widgets.
 	 * @return {void}
-	 * @spec openspec/changes/nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
 	 */
 	setWidgetMetadata(widgets) {
 		if (!Array.isArray(widgets)) {

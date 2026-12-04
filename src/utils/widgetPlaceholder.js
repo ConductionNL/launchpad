@@ -43,29 +43,71 @@ export function placeholderRegistryEntry(type) {
  * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
  */
 export function contentPlaceholder(type, content) {
-	const rules = typeof type === 'string' && Object.hasOwn(kinds.byContent ?? {}, type) ? kinds.byContent[type] : []
 	const bag = content && typeof content === 'object' ? content : {}
-	for (const rule of Array.isArray(rules) ? rules : []) {
-		if (!rule || typeof rule.shape !== 'string') {
-			continue
-		}
-		if (rule.field !== undefined) {
-			const value = bag[rule.field]
-			let match
-			if (Object.hasOwn(rule, 'equals')) {
-				match = value === rule.equals
-			} else if (Array.isArray(rule.in)) {
-				match = rule.in.includes(value)
-			} else {
-				match = value !== undefined && value !== null && value !== '' && value !== false && !(Array.isArray(value) && value.length === 0)
-			}
-			if (!match) {
-				continue
-			}
-		}
-		return rule.shape
+	const rule = contentRules(type).find((candidate) => contentRuleMatches(candidate, bag))
+	return rule === undefined ? null : rule.shape
+}
+
+/**
+ * The `byContent` rules of a widget type, an empty list when it has none.
+ *
+ * @param {string|undefined} type The widget type.
+ * @return {Array} The type's rules, in order.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function contentRules(type) {
+	const byContent = kinds.byContent ?? {}
+	const rules = typeof type === 'string' && Object.hasOwn(byContent, type) ? byContent[type] : []
+	return Array.isArray(rules) ? rules : []
+}
+
+/**
+ * Whether one `byContent` rule matches a placement's content: a rule needs a
+ * string `shape`; without `field` it always matches.
+ *
+ * @param {object|null} rule The rule.
+ * @param {object} bag The placement's content.
+ * @return {boolean} True when the rule applies.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function contentRuleMatches(rule, bag) {
+	if (!rule || typeof rule.shape !== 'string') {
+		return false
 	}
-	return null
+	return rule.field === undefined || contentFieldMatches(rule, bag[rule.field])
+}
+
+/**
+ * Whether a content value meets a rule's condition: `equals`, else `in`,
+ * else set and not empty.
+ *
+ * @param {object} rule The rule.
+ * @param {unknown} value The content field's value.
+ * @return {boolean} True when the value meets the condition.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function contentFieldMatches(rule, value) {
+	if (Object.hasOwn(rule, 'equals')) {
+		return value === rule.equals
+	}
+	if (Array.isArray(rule.in)) {
+		return rule.in.includes(value)
+	}
+	return isFilled(value)
+}
+
+/**
+ * Whether a content value is set and not empty.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} False for undefined, null, '', false and an empty list.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function isFilled(value) {
+	if ([undefined, null, '', false].includes(value)) {
+		return false
+	}
+	return !(Array.isArray(value) && value.length === 0)
 }
 
 /**
@@ -80,13 +122,35 @@ export function contentPlaceholder(type, content) {
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/specs/first-paint-shell/spec.md#requirement-the-placeholder-shape-comes-from-the-widgets-declaration-req-fps-009
  */
 export function placementPlaceholder(placement, catalogueWidget) {
-	const type = typeof placement?.widgetId === 'string' && placement.widgetId.startsWith('tile-') ? 'tile' : placement?.widgetId
-	const byContent = contentPlaceholder(type, placement?.content)
+	const byContent = contentPlaceholder(placementType(placement?.widgetId), placement?.content)
 	// A shape the installed library does not know is skipped, so the type's own declaration decides.
 	const known = byContent !== null && resolveWidgetPlaceholder({ placeholder: byContent }).shape === byContent
-	// A list's own limit says how many rows it loads, so its card waits that tall (at most 6).
-	const limit = Number(placement?.content?.limit)
-	const count = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 6) : undefined
+	const count = loadingCount(placement?.content)
 	const entry = known ? { placeholder: count ? { shape: byContent, count } : byContent } : placeholderRegistryEntry(placement?.widgetId)
 	return resolveWidgetPlaceholder(placement ?? {}, entry, catalogueWidget ?? undefined)
+}
+
+/**
+ * The widget type of a placement's widget id: `tile` for a launcher tile
+ * (`tile-<id>`), the id itself otherwise.
+ *
+ * @param {string|undefined} widgetId The placement's widget id.
+ * @return {string|undefined} The widget type.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function placementType(widgetId) {
+	return typeof widgetId === 'string' && widgetId.startsWith('tile-') ? 'tile' : widgetId
+}
+
+/**
+ * How many rows a list waits in: its own limit, at most 6, so its card waits
+ * as tall as what it loads. Undefined when the content names no limit.
+ *
+ * @param {object|null|undefined} content The placement's content.
+ * @return {number|undefined} The row count.
+ * @spec openspec/changes/skeletons-follow-the-loaded-layout/tasks.md#task-1
+ */
+function loadingCount(content) {
+	const limit = Number(content?.limit)
+	return Number.isInteger(limit) && limit > 0 ? Math.min(limit, 6) : undefined
 }

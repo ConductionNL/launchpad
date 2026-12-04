@@ -161,7 +161,8 @@ workplace administrator `werkplekbeheer` and newcomer `jesse.kramer`, on his fir
 | `femke.dewit` | Femke de Wit, Woo-coördinator | Vandaag |
 | `wouter.dijkstra` | Wouter Dijkstra, senior beleidsmedewerker, directie Beleid | Vandaag as board rijkshuisstijl/LpToday draws it: quick links, Vandaag eerst, his notes in the approval route, his agenda, ministry news, ways of working, directie Beleid |
 | `hans.koster` | Hans Koster, afdelingshoofd Informatie en Parlement | Mijn team |
-| `daan.mulder`, `yasmin.bouzid`, `lieke.brouwer` | Case handlers for Woo, Kamervragen and subsidies | |
+| `daan.mulder` | Daan Mulder, jurist, Juridische Zaken | Vandaag with Mijn taken first: his open tasks, the approval steps a Decidiq route assigns to him among them (OpenRegister puts each step in his calendar as a task), then Vandaag eerst, his agenda, his cases, documents and Juridische Zaken |
+| `yasmin.bouzid`, `lieke.brouwer` | Case handlers for Woo, Kamervragen and subsidies | |
 | `annemiek.vos` | Annemiek Vos, directeur Beleid, sees Managementinformatie | |
 | `sophie.vanleeuwen` | Sophie van Leeuwen, Communicatie, edits the intranet | |
 

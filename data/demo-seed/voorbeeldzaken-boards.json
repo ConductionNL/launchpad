@@ -296,7 +296,8 @@
 			"dismissible": 0,
 			"author": "sophie.vanleeuwen",
 			"targetGroups": [
-				"mvz-beleid"
+				"mvz-beleid",
+				"mvz-parlementaire-zaken"
 			]
 		},
 		{
@@ -309,7 +310,8 @@
 			"dismissible": 0,
 			"author": "sophie.vanleeuwen",
 			"targetGroups": [
-				"mvz-beleid"
+				"mvz-beleid",
+				"mvz-parlementaire-zaken"
 			]
 		},
 		{
@@ -363,6 +365,36 @@
 			"targetGroups": [
 				"mvz-medewerkers"
 			]
+		},
+		{
+			"kind": "news",
+			"body": "",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sophie.vanleeuwen",
+			"targetGroups": [
+				"mvz-parlementaire-zaken",
+				"mvz-woo"
+			],
+			"uuid": "e3b1c7a0-4d2f-4a6e-9c58-100000000013",
+			"title": "Verhuizing naar de B-vleugel op 8 december",
+			"category": "Facilitair",
+			"publishedDaysAgo": 4
+		},
+		{
+			"kind": "news",
+			"body": "",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sophie.vanleeuwen",
+			"targetGroups": [
+				"mvz-parlementaire-zaken",
+				"mvz-woo"
+			],
+			"uuid": "e3b1c7a0-4d2f-4a6e-9c58-100000000014",
+			"title": "Ministerstaf van donderdag: agenda vastgesteld",
+			"category": "Bureau SG",
+			"publishedDaysAgo": 1
 		}
 	],
 	"dashboards": [
@@ -819,6 +851,885 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 48,
+					"gridHeight": 4,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"dateLineContext": "directie Beleid",
+						"inlineInset": 16,
+						"blockOffset": -6,
+						"cellEndTrim": 19.4,
+						"figureLinesOneLine": true,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"figures": [
+							{
+								"caption": "nota's in de route",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))"
+							},
+							{
+								"caption": "Kamervragen op mijn naam",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--rijkshuisstijl-color-foreground-link, var(--color-primary-element))"
+							},
+							{
+								"caption": "termijn deze week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-error))"
+							},
+							{
+								"caption": "taken te verwerken",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "tasks",
+									"schema": "nc-task",
+									"metric": "count",
+									"filter": {
+										"status": [
+											"needs-action",
+											"in-process"
+										]
+									}
+								},
+								"link": "/index.php/apps/tasks/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))"
+							}
+						],
+						"summary": {
+							"text": "Je hebt vandaag {notes} in de route en {questions} waarvan de termijn deze week afloopt.",
+							"counts": [
+								{
+									"name": "notes",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+									},
+									"one": "{n} nota",
+									"other": "{n} nota's"
+								},
+								{
+									"name": "questions",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} Kamervraag",
+									"other": "{n} Kamervragen"
+								}
+							]
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "162px",
+							"--cn-title-summary-line-height": "1.2",
+							"--cn-header-figure-value-line-height": "1.2"
+						}
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 48,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Snel naar",
+						"description": "",
+						"showRule": false,
+						"link": {
+							"label": "Snelkoppelingen aanpassen",
+							"href": "/index.php/apps/launchpad/"
+						},
+						"clear": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-section-heading-color": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 48,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"customTitle": "Snel naar",
+					"content": {
+						"sections": [
+							{
+								"title": "Snel naar",
+								"links": [
+									{
+										"label": "Mijn dossiers",
+										"url": "/index.php/apps/dossiq/",
+										"icon": "Folder"
+									},
+									{
+										"label": "Nieuwe nota",
+										"url": "/index.php/apps/dossiq/",
+										"icon": "NoteEditOutline"
+									},
+									{
+										"label": "Kamervragen",
+										"url": "/index.php/apps/dossiq/",
+										"icon": "AccountVoice"
+									},
+									{
+										"label": "Werkwijzen",
+										"url": "/xwiki/",
+										"icon": "BookOpenPageVariantOutline"
+									},
+									{
+										"label": "Stakeholders",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "AccountGroupOutline"
+									},
+									{
+										"label": "Kamerstukken",
+										"url": "/index.php/apps/files/",
+										"icon": "FileDocumentCheckOutline"
+									},
+									{
+										"label": "Wetgevingsagenda",
+										"url": "/openproject/",
+										"icon": "CalendarMonthOutline"
+									},
+									{
+										"label": "Verlof en rooster",
+										"url": "/index.php/apps/launchpad/",
+										"icon": "CalendarClock"
+									}
+								]
+							}
+						],
+						"showActions": false,
+						"columns": 8,
+						"linkLayout": "tile",
+						"iconSize": "small",
+						"openInNewTab": false,
+						"showSectionTitles": false
+					},
+					"styleConfig": {
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-tile-icon-color": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+							"--cn-links-widget-tile-label-color": "var(--color-main-text)"
+						}
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 18,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"headerNote": "uit Dossiq en je agenda",
+						"itemCards": true,
+						"appSources": false,
+						"order": "when",
+						"whenField": "deadline",
+						"limit": 4,
+						"fitRows": true,
+						"showActions": false,
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "cases-due-today",
+								"title": "Termijn vandaag",
+								"reason": "{value} zaken met een termijn vandaag",
+								"recordReason": "{identifier} · termijn {deadline|longdate}",
+								"severity": "error",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today+1d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Zaak openen",
+									"path": "/cases"
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
+							},
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "cases-due-this-week",
+								"title": "Termijn deze week",
+								"reason": "{value} zaken met een termijn deze week",
+								"recordReason": "{identifier} · termijn {deadline|longdate}",
+								"severity": "warning",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today+1d",
+										"deadline[lt]": "@today+8d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Zaak openen",
+									"path": "/cases"
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
+							},
+							{
+								"appId": "tasks",
+								"appName": "Taken",
+								"id": "tasks-due",
+								"title": "Taak",
+								"reason": "{value} taken",
+								"recordReason": "{description}",
+								"severity": "info",
+								"source": {
+									"register": "tasks",
+									"schema": "nc-task",
+									"filter": {
+										"status": [
+											"needs-action",
+											"in-process"
+										],
+										"_order[dueDate]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"whenField": "dueDate",
+								"whenPrecision": "day",
+								"action": {
+									"label": "Taak openen",
+									"path": "/"
+								}
+							}
+						],
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "11px",
+							"--cn-attention-list-offset-top": "-15px",
+							"--cn-attention-title-color": "var(--color-main-text)",
+							"--cn-attention-title-line-height": "normal",
+							"--cn-attention-reason-line-height": "normal",
+							"--cn-attention-reason-white-space": "normal"
+						}
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 18,
+					"gridY": 7,
+					"gridWidth": 15,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn nota's in de route",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false,
+						"headerLink": {
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 33,
+					"gridY": 7,
+					"gridWidth": 15,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						},
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "13px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "46px",
+							"--cn-calendar-start-time-size": "13px",
+							"--cn-calendar-start-time-weight": "500",
+							"--cn-calendar-start-time-color": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "500",
+							"--cn-calendar-start-text-gap": "2px"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 32,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Nieuws van het ministerie",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						},
+						"display": "cards",
+						"columns": 3,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"surface": "ground",
+						"cssVars": {
+							"--cn-announcements-card-media-height": "174px"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 32,
+					"gridY": 13,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Werkwijzen",
+					"content": {
+						"sections": [
+							{
+								"title": "Werkwijzen",
+								"links": [
+									{
+										"label": "Nota schrijven en paraferen 3.0",
+										"description": "van opsteller tot minister in Dossiq, formats en sjablonen",
+										"url": "/xwiki/",
+										"icon": "FileDocumentOutline",
+										"badge": "nieuw"
+									},
+									{
+										"label": "Kamervragen beantwoorden",
+										"description": "termijn van drie weken, uitstelbericht, afstemming met woordvoering",
+										"url": "/xwiki/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Internetconsultatie verwerken",
+										"description": "reacties bundelen, het verslag en hoe je wijzigingen vastlegt",
+										"url": "/xwiki/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Woo-verzoek op je dossier",
+										"description": "wat je aanlevert en binnen welke termijn",
+										"url": "/xwiki/bin/view/Woo/WorkInstructions",
+										"icon": "FileDocumentOutline"
+									}
+								]
+							}
+						],
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle werkwijzen",
+							"href": "/xwiki/",
+							"placement": "header"
+						},
+						"columns": 1,
+						"linkLayout": "text-card",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"surface": "ground",
+						"cssVars": {
+							"--cn-links-widget-badge-background": "var(--rijkshuisstijl-color-geel-500, var(--color-warning))",
+							"--cn-links-widget-badge-padding": "0 8px",
+							"--cn-links-widget-badge-radius": "0",
+							"--cn-links-widget-badge-line-height": "18px",
+							"--cn-links-widget-text-card-line-height": "normal",
+							"--cn-links-widget-text-card-description-line-height": "normal",
+							"--cn-links-widget-text-card-label-color": "var(--color-main-text)",
+							"--cn-links-widget-badge-color": "var(--color-main-text)"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 19,
+					"gridWidth": 48,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Directie Beleid",
+					"content": {
+						"showActions": false,
+						"layout": "avatars",
+						"highlightUsers": [
+							"annemiek.vos"
+						],
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"mvz-beleid"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"order": [
+							"wouter.dijkstra",
+							"daan.mulder",
+							"femke.dewit",
+							"sophie.vanleeuwen",
+							"yasmin.bouzid",
+							"lieke.brouwer",
+							"hans.koster",
+							"annemiek.vos"
+						],
+						"limit": 8,
+						"presenceSummary": true,
+						"showSearch": false,
+						"headerLink": {
+							"label": "directieoverleg woensdag 10:00 in kamer B 3.10",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header",
+							"lead": "Annemiek Vos is directeur Beleid · "
+						},
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"singleRow": true,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "16px",
+							"--cn-widget-header-pad-top": "27.5px",
+							"--cn-widget-body-rule-width": "0",
+							"--cn-widget-single-row-padding": "18px 22px",
+							"--cn-widget-single-row-gap": "16px",
+							"--cn-widget-single-row-body-offset": "-6px",
+							"--cn-widget-single-row-title-grow": "0",
+							"--cn-widget-head-note-font-size": "14px",
+							"--cn-people-avatars-size": "38px",
+							"--cn-people-avatars-bg": "var(--rijkshuisstijl-color-cool-grey-200, var(--color-primary-element-light))",
+							"--cn-people-avatars-fg": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+							"--cn-people-avatars-me-bg": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+							"--cn-people-avatars-me-fg": "var(--color-primary-element-text)",
+							"--cn-people-avatars-highlight-bg": "var(--rijkshuisstijl-color-geel-500, var(--color-warning))",
+							"--cn-people-avatars-highlight-fg": "var(--color-main-text)"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 21,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn taken",
+					"content": {
+						"register": "tasks",
+						"schema": "nc-task",
+						"filter": {
+							"status": [
+								"needs-action",
+								"in-process"
+							]
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Taak",
+								"secondary": "{description}"
+							},
+							{
+								"key": "dueDate",
+								"label": "Termijn",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open taken",
+							"href": "/index.php/apps/tasks/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 12,
+					"gridY": 21,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wet digitale toegang overheid",
+					"content": {
+						"register": "deck",
+						"schema": "nc-card",
+						"sort": {
+							"field": "duedate",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Kaart"
+							},
+							{
+								"key": "duedate",
+								"label": "Klaar op",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "nog {count} dag",
+											"other": "nog {count} dagen"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open het bord",
+							"href": "/index.php/apps/deck/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 24,
+					"gridY": 21,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn stukken in besluitvorming",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Besluit",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In de route": "warning",
+									"Vastgesteld": "success",
+									"Afgewezen": "error",
+									"Teruggestuurd": "default",
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In de route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Vastgesteld"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Afgewezen"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Teruggestuurd"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 36,
+					"gridY": 21,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn notities",
+					"content": {
+						"register": "notes",
+						"schema": "nc-note",
+						"sort": {
+							"field": "created",
+							"dir": "desc"
+						},
+						"limit": 3,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "message",
+								"label": "Notitie",
+								"secondary": "{objectTitle}"
+							},
+							{
+								"key": "created",
+								"label": "Geschreven",
+								"widget": "date",
+								"align": "end"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "today-legal",
+			"board": "LpToday",
+			"uuid": "e3b1c7a0-4d2f-4a6e-9c58-000000000008",
+			"name": "Vandaag",
+			"icon": "Home",
+			"type": "user",
+			"owner": "daan.mulder",
+			"defaultFor": [
+				"daan.mulder"
+			],
+			"gridColumns": 48,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
@@ -910,138 +1821,9 @@
 					}
 				},
 				{
-					"widgetId": "links",
-					"gridX": 0,
-					"gridY": 3,
-					"gridWidth": 12,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Snel naar",
-					"content": {
-						"sections": [
-							{
-								"title": "Snel naar",
-								"links": [
-									{
-										"label": "Mijn dossiers",
-										"url": "/index.php/apps/dossiq/",
-										"icon": "Folder"
-									},
-									{
-										"label": "Nieuwe nota",
-										"url": "/index.php/apps/dossiq/",
-										"icon": "NoteEditOutline"
-									},
-									{
-										"label": "Kamervragen",
-										"url": "/index.php/apps/dossiq/",
-										"icon": "AccountVoice"
-									},
-									{
-										"label": "Werkwijzen",
-										"url": "/xwiki/",
-										"icon": "BookOpenPageVariantOutline"
-									},
-									{
-										"label": "Stakeholders",
-										"url": "/index.php/apps/pipelinq/",
-										"icon": "AccountGroupOutline"
-									},
-									{
-										"label": "Kamerstukken",
-										"url": "/index.php/apps/files/",
-										"icon": "FileDocumentCheckOutline"
-									},
-									{
-										"label": "Wetgevingsagenda",
-										"url": "/openproject/",
-										"icon": "CalendarMonthOutline"
-									},
-									{
-										"label": "Verlof en rooster",
-										"url": "/index.php/apps/launchpad/",
-										"icon": "CalendarClock"
-									}
-								]
-							}
-						],
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "attention",
-					"gridX": 12,
-					"gridY": 3,
-					"gridWidth": 12,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Vandaag eerst",
-					"content": {
-						"layout": "list",
-						"itemCards": false,
-						"whenField": "deadline",
-						"limit": 4,
-						"fitRows": true,
-						"showActions": false,
-						"headerLink": {
-							"label": "Dossiq",
-							"href": "/index.php/apps/dossiq/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "assigned-cases",
-					"gridX": 24,
-					"gridY": 3,
-					"gridWidth": 12,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Mijn nota's in de route",
-					"content": {
-						"register": "dossiq",
-						"schema": "case",
-						"limit": 4,
-						"showActions": false,
-						"headerLink": {
-							"label": "Alle zaken",
-							"href": "/index.php/apps/dossiq/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "calendar",
-					"gridX": 36,
-					"gridY": 3,
-					"gridWidth": 12,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Agenda",
-					"content": {
-						"title": "Agenda",
-						"viewMode": "agenda",
-						"daysAhead": 0,
-						"agendaLayout": "start",
-						"colorByCalendar": false,
-						"internalCalendars": [
-							"personal"
-						],
-						"externalIcsUrls": [],
-						"showActions": false,
-						"showTitle": false,
-						"showViewModes": false,
-						"headerLink": {
-							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/",
-							"placement": "header"
-						}
-					}
-				},
-				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 9,
+					"gridY": 3,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1064,8 +1846,7 @@
 						"columns": [
 							{
 								"key": "title",
-								"label": "Taak",
-								"secondary": "{description}"
+								"label": "Taak"
 							},
 							{
 								"key": "dueDate",
@@ -1109,153 +1890,149 @@
 					}
 				},
 				{
-					"widgetId": "object-list",
+					"widgetId": "attention",
 					"gridX": 16,
-					"gridY": 9,
+					"gridY": 3,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Wet digitale toegang overheid",
+					"customTitle": "Vandaag eerst",
 					"content": {
-						"register": "deck",
-						"schema": "nc-card",
-						"sort": {
-							"field": "duedate",
-							"dir": "desc"
-						},
+						"layout": "list",
+						"itemCards": false,
+						"whenField": "deadline",
 						"limit": 4,
-						"allowCreate": false,
-						"columns": [
-							{
-								"key": "title",
-								"label": "Kaart"
-							},
-							{
-								"key": "duedate",
-								"label": "Klaar op",
-								"widget": "date",
-								"widgetProps": {
-									"due": {
-										"todayLabel": "vandaag",
-										"overdueLabel": {
-											"one": "{count} dag te laat",
-											"other": "{count} dagen te laat"
-										},
-										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
-										}
-									},
-									"variantWhen": [
-										{
-											"op": "lt",
-											"value": 1,
-											"variant": "error"
-										},
-										{
-											"op": "lte",
-											"value": 2,
-											"variant": "warning"
-										}
-									]
-								}
-							}
-						],
-						"rowTitle": "plain",
-						"hideWhenUnavailable": true,
+						"fitRows": true,
 						"showActions": false,
 						"headerLink": {
-							"label": "Open het bord",
-							"href": "/index.php/apps/deck/",
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						}
 					}
 				},
 				{
-					"widgetId": "object-list",
+					"widgetId": "calendar",
+					"gridX": 32,
+					"gridY": 3,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn zaken",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle zaken",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 16,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Documenten",
+					"content": {
+						"limit": 6,
+						"showActions": false,
+						"apps": [
+							"files",
+							"deck",
+							"dav"
+						],
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					},
+					"fallback": {
+						"widgetId": "nc-widget",
+						"gridX": 32,
+						"gridY": 9,
+						"gridWidth": 16,
+						"gridHeight": 6,
+						"showTitle": 1,
+						"customTitle": "Documenten",
+						"content": {
+							"title": "Documenten",
+							"widgetId": "activity",
+							"displayMode": "vertical",
+							"showHeader": false,
+							"showActions": false,
+							"headerLink": {
+								"label": "Bestanden",
+								"href": "/index.php/apps/files/",
+								"placement": "header"
+							}
+						}
+					}
+				},
+				{
+					"widgetId": "people",
 					"gridX": 32,
 					"gridY": 9,
 					"gridWidth": 16,
 					"gridHeight": 6,
 					"showTitle": 1,
-					"customTitle": "Mijn stukken in besluitvorming",
+					"customTitle": "Juridische Zaken",
 					"content": {
-						"register": "decidiq",
-						"schema": "decision",
-						"filter": {
-							"approvalRouteStatus": {
-								"isnull": false
-							}
-						},
-						"sort": {
-							"field": "@self.updated",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"allowCreate": false,
-						"columns": [
+						"layout": "list",
+						"filters": [
 							{
-								"key": "title",
-								"label": "Besluit",
-								"secondary": "{subjectLabel}"
-							},
-							{
-								"key": "approvalRouteStatus",
-								"label": "Route",
-								"widget": "badge",
-								"align": "end",
-								"colorMap": {
-									"In de route": "warning",
-									"Vastgesteld": "success",
-									"Afgewezen": "error",
-									"Teruggestuurd": "default",
-									"In the route": "warning",
-									"Adopted": "success",
-									"Rejected": "error",
-									"Returned": "default"
-								},
-								"valueWhen": [
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "running"
-										},
-										"value": "In de route"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "approved"
-										},
-										"value": "Vastgesteld"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "rejected"
-										},
-										"value": "Afgewezen"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "returned"
-										},
-										"value": "Teruggestuurd"
-									}
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"mvz-juridische-zaken"
 								]
 							}
 						],
-						"rowTitle": "plain",
-						"hideWhenUnavailable": true,
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
 						"showActions": false,
+						"showSearch": false,
 						"headerLink": {
-							"label": "Decidiq",
-							"href": "/index.php/apps/decidiq/",
+							"label": "Allemaal",
+							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						}
 					}
@@ -1332,7 +2109,7 @@
 					"widgetId": "announcements",
 					"gridX": 0,
 					"gridY": 19,
-					"gridWidth": 12,
+					"gridWidth": 24,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Nieuws van het ministerie",
@@ -1349,9 +2126,9 @@
 				},
 				{
 					"widgetId": "object-list",
-					"gridX": 12,
+					"gridX": 24,
 					"gridY": 19,
-					"gridWidth": 12,
+					"gridWidth": 24,
 					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Mijn notities",
@@ -1381,88 +2158,6 @@
 						"hideWhenUnavailable": true,
 						"showActions": false
 					}
-				},
-				{
-					"widgetId": "links",
-					"gridX": 24,
-					"gridY": 19,
-					"gridWidth": 16,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Werkwijzen",
-					"content": {
-						"sections": [
-							{
-								"title": "Werkwijzen",
-								"links": [
-									{
-										"label": "Nota schrijven en paraferen 3.0",
-										"description": "Van opsteller tot minister in Dossiq, formats en sjablonen",
-										"url": "/xwiki/",
-										"icon": "BookOpenPageVariantOutline"
-									},
-									{
-										"label": "Kamervragen beantwoorden",
-										"description": "Termijn van drie weken, uitstelbericht, afstemming met woordvoering",
-										"url": "/xwiki/",
-										"icon": "BookOpenPageVariantOutline"
-									},
-									{
-										"label": "Internetconsultatie verwerken",
-										"description": "Reacties bundelen, het verslag en hoe je wijzigingen vastlegt",
-										"url": "/xwiki/",
-										"icon": "BookOpenPageVariantOutline"
-									},
-									{
-										"label": "Woo-verzoek op je dossier",
-										"description": "Wat je aanlevert en binnen welke termijn",
-										"url": "/xwiki/bin/view/Woo/WorkInstructions",
-										"icon": "BookOpenPageVariantOutline"
-									}
-								]
-							}
-						],
-						"showActions": false,
-						"headerLink": {
-							"label": "Alle werkwijzen",
-							"href": "/xwiki/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "people",
-					"gridX": 40,
-					"gridY": 19,
-					"gridWidth": 8,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Directie Beleid",
-					"content": {
-						"layout": "list",
-						"filters": [
-							{
-								"fieldName": "group",
-								"operator": "in",
-								"values": [
-									"mvz-beleid"
-								]
-							}
-						],
-						"excludeDisabled": true,
-						"sortBy": "displayName",
-						"showFields": {
-							"role": true,
-							"status": true
-						},
-						"showActions": false,
-						"showSearch": false,
-						"headerLink": {
-							"label": "Allemaal",
-							"href": "/index.php/apps/launchpad/",
-							"placement": "header"
-						}
-					}
 				}
 			]
 		},
@@ -1489,13 +2184,13 @@
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
-						"figuresWrap": false,
+						"figuresWrap": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
 						"showWeek": false,
 						"summary": {
-							"text": "Er {parafen} op je paraaf en {danger} gevaar.",
+							"text": "Er {parafen} op je paraaf, {danger} gevaar en de ministerstaf is donderdag.",
 							"counts": [
 								{
 									"name": "parafen",
@@ -1504,8 +2199,8 @@
 									"filter": {
 										"status": "in-process"
 									},
-									"one": "wacht {n} stuk",
-									"other": "wachten {n} stukken"
+									"one": "wacht {n} nota",
+									"other": "wachten {n} nota's"
 								},
 								{
 									"name": "danger",
@@ -1539,7 +2234,8 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
+								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+								"note": "+2 sinds gisteren"
 							},
 							{
 								"caption": "Kamervragen afdeling",
@@ -1560,7 +2256,8 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
+								"valueColor": "var(--rijkshuisstijl-color-foreground-link, var(--color-primary-element))",
+								"note": "2 binnen deze week"
 							},
 							{
 								"caption": "termijnen in gevaar",
@@ -1581,10 +2278,12 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-error-text)"
+								"valueColor": "var(--rijkshuisstijl-color-negative-500, var(--color-error))",
+								"note": "uitstelbericht overwegen",
+								"noteVariant": "error"
 							},
 							{
-								"caption": "werkdagen doorlooptijd",
+								"caption": "dagen parafeerroute",
 								"format": {
 									"style": "decimal",
 									"decimals": 1
@@ -1598,17 +2297,29 @@
 								"valueField": "summary.avgDays",
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-primary-element)"
+								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+								"note": "norm 4, vorige maand 5,1"
 							}
-						]
+						],
+						"figuresBelow": false,
+						"showControls": false,
+						"dateLineContext": "afdeling Informatie en Parlement, 14 medewerkers",
+						"figureLinesOneLine": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "118px",
+							"--cn-title-summary-line-height": "1.2",
+							"--cn-header-figure-value-line-height": "1.2"
+						}
 					}
 				},
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 3,
-					"gridWidth": 24,
-					"gridHeight": 10,
+					"gridWidth": 18,
+					"gridHeight": 8,
 					"showTitle": 1,
 					"customTitle": "Te paraferen",
 					"content": {
@@ -1621,7 +2332,7 @@
 							"field": "dueDate",
 							"dir": "asc"
 						},
-						"limit": 7,
+						"limit": 5,
 						"allowCreate": false,
 						"columns": [
 							{
@@ -1666,17 +2377,28 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"rowTitle": "plain",
+						"sizeToContent": true,
+						"headerCount": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px"
+						}
 					}
 				},
 				{
 					"widgetId": "chart",
-					"gridX": 24,
+					"gridX": 18,
 					"gridY": 3,
-					"gridWidth": 24,
-					"gridHeight": 5,
+					"gridWidth": 15,
+					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Werkvoorraad per behandelaar",
+					"customTitle": "Werkvoorraad per medewerker",
 					"content": {
 						"chartKind": "bar-list",
 						"dataSource": {
@@ -1698,56 +2420,94 @@
 								"users": true
 							}
 						},
-						"footnote": "Balk: open zaken per behandelaar, de drukste eerst.",
-						"headerLink": {
-							"label": "Herverdelen in Dossiq",
-							"href": "/index.php/apps/dossiq/",
-							"placement": "header"
+						"footnote": "rood: meer dan 10 open items, de grens van de afdeling",
+						"showActions": false,
+						"headerNote": "open items",
+						"barNorm": {
+							"value": 10,
+							"mark": false,
+							"tone": "error"
 						},
-						"showActions": false
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px",
+							"--cn-chart-bar-list-gap": "0px",
+							"--cn-chart-bar-line-columns": "170px minmax(0, 1fr) 48px",
+							"--cn-chart-bar-track-height": "12px",
+							"--cn-chart-bar-track-radius": "0",
+							"--cn-chart-bar-value-weight": "600",
+							"--cn-chart-bar-over-norm-fill": "var(--rijkshuisstijl-color-negative-500, var(--color-error))",
+							"--cn-chart-bar-over-norm-value-color": "var(--color-main-text)"
+						}
 					}
 				},
 				{
 					"widgetId": "chart",
-					"gridX": 24,
-					"gridY": 8,
-					"gridWidth": 24,
-					"gridHeight": 5,
+					"gridX": 33,
+					"gridY": 3,
+					"gridWidth": 15,
+					"gridHeight": 8,
 					"showTitle": 1,
-					"customTitle": "Doorlooptijd per zaaktype",
+					"customTitle": "Parafeertijd per stap",
 					"content": {
 						"chartKind": "bar-list",
-						"endpointSource": {
-							"url": "/apps/dossiq/api/doorlooptijd/metrics",
-							"params": {
-								"period": "1m"
-							},
-							"refusedLabel": "Je hebt geen toegang tot deze cijfers.",
-							"responsePath": "caseTypeBreakdown",
-							"labelsPath": "title",
-							"series": [
-								{
-									"name": "werkdagen",
-									"path": "avgWorkingHours",
-									"scale": 0.125
-								}
-							]
-						},
+						"source": "manual",
+						"labels": [
+							"naar afdelingshoofd",
+							"naar directeur",
+							"naar directeur-generaal",
+							"naar minister"
+						],
+						"series": [
+							{
+								"name": "dagen",
+								"data": [
+									1.1,
+									0.9,
+									1.4,
+									0.8
+								]
+							}
+						],
 						"valueFormat": {
 							"name": "number",
 							"decimals": 1
 						},
+						"barMax": 2,
 						"barNorm": {
-							"value": 20
+							"value": 1,
+							"tone": "warning"
 						},
-						"footnote": "Gemeten van ontvangst tot besluit; de klok staat stil als de zaak is opgeschort. Norm: 20 werkdagen voor een Woo-besluit.",
-						"showActions": false
+						"headerNote": "dagen, laatste 30 dagen",
+						"footnote": "de streep is de norm van 1 dag per stap; van opsteller tot minister gemiddeld 4,2 dagen",
+						"showActions": false,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px",
+							"--cn-chart-bar-list-gap": "0px",
+							"--cn-chart-bar-line-columns": "170px minmax(0, 1fr) 48px",
+							"--cn-chart-bar-track-height": "12px",
+							"--cn-chart-bar-track-radius": "0",
+							"--cn-chart-bar-value-weight": "600",
+							"--cn-chart-bar-over-norm-fill": "var(--rijkshuisstijl-color-oranje-500, var(--color-element-warning, var(--color-warning)))",
+							"--cn-chart-bar-over-norm-value-color": "var(--color-main-text)"
+						}
 					}
 				},
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 13,
+					"gridY": 11,
 					"gridWidth": 48,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1759,23 +2519,34 @@
 							"isFinalStatus": false,
 							"statusHiddenInLists": false,
 							"isDraft": false,
-							"deadline[lte]": "@today+7d"
+							"deadline[lte]": "@today+10d"
 						},
 						"sort": {
 							"field": "deadline",
 							"dir": "asc"
 						},
-						"limit": 6,
+						"limit": 4,
 						"allowCreate": false,
 						"columns": [
 							{
-								"key": "title",
-								"label": "Zaak",
-								"secondary": "{identifier}"
+								"key": "identifier",
+								"label": "Nummer",
+								"width": "140px"
 							},
 							{
-								"key": "initiatorDisplayName",
-								"label": "Verzoeker"
+								"key": "title",
+								"label": "Onderwerp",
+								"secondary": "{caseType.title}"
+							},
+							{
+								"key": "assignee",
+								"label": "Behandelaar",
+								"widget": "avatar",
+								"widgetProps": {
+									"user": true,
+									"picture": false
+								},
+								"width": "165px"
 							},
 							{
 								"key": "deadline",
@@ -1789,8 +2560,27 @@
 											"other": "{count} dagen te laat"
 										},
 										"upcomingLabel": {
-											"one": "nog {count} dag",
-											"other": "nog {count} dagen"
+											"one": "{longdate}",
+											"other": "{longdate}"
+										}
+									}
+								},
+								"width": "150px"
+							},
+							{
+								"key": "deadline",
+								"label": "Nog",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "vandaag",
+										"overdueLabel": {
+											"one": "{count} dag te laat",
+											"other": "{count} dagen te laat"
+										},
+										"upcomingLabel": {
+											"one": "{count} dag",
+											"other": "{count} dagen"
 										}
 									},
 									"variantWhen": [
@@ -1801,59 +2591,54 @@
 										},
 										{
 											"op": "lte",
+											"value": 3,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
 											"value": 7,
 											"variant": "warning"
 										}
 									]
-								}
-							},
-							{
-								"key": "assignee",
-								"label": "Behandelaar",
-								"widget": "avatar",
-								"widgetProps": {
-									"user": true
-								}
+								},
+								"width": "105px"
 							},
 							{
 								"key": "pauseWaitingOn",
 								"label": "Actie",
 								"widget": "nextAction",
+								"width": "240px",
 								"widgetProps": {
 									"href": "/index.php/apps/dossiq/#/cases/{id}",
+									"bordered": true,
 									"rules": [
 										{
 											"when": {
-												"field": "pauseWaitingOn",
-												"op": "notEmpty"
+												"all": [
+													{
+														"field": "caseTypeIdentifier",
+														"op": "eq",
+														"value": "kamervragen"
+													},
+													{
+														"field": "deadline",
+														"op": "lte",
+														"value": "@today+3d"
+													}
+												]
 											},
-											"label": "Rappel sturen"
-										},
-										{
-											"when": {
-												"field": "assignee",
-												"op": "empty"
-											},
-											"label": "Toewijzen"
-										},
-										{
-											"when": {
-												"field": "deadline",
-												"op": "lt",
-												"value": "@today"
-											},
-											"label": "Herverdelen"
+											"label": "Uitstelbericht voorbereiden"
 										},
 										{
 											"when": {
 												"field": "deadline",
 												"op": "lte",
-												"value": "@today"
+												"value": "@today+7d"
 											},
-											"label": "Voorrang geven"
+											"label": "Voortgang vragen"
 										},
 										{
-											"label": "Volgen"
+											"label": "Openen"
 										}
 									]
 								}
@@ -1861,17 +2646,173 @@
 						],
 						"hideWhenUnavailable": true,
 						"headerLink": {
-							"label": "Open in Dossiq",
+							"label": "Alle Kamervragen van de afdeling",
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"extend": [
+							"caseType"
+						],
+						"headerCount": true,
+						"rowTitle": "plain",
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 17,
+					"gridWidth": 16,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Vandaag in de afdeling",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"mvz-medewerkers"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"showSearch": false,
+						"showActions": false,
+						"order": [
+							"wouter.dijkstra",
+							"daan.mulder",
+							"femke.dewit",
+							"yasmin.bouzid",
+							"lieke.brouwer",
+							"sophie.vanleeuwen"
+						],
+						"limit": 6,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"sizeToContent": true,
+						"statusMarker": "dot",
+						"statusIcons": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px",
+							"--cn-people-list-gap": "0px",
+							"--cn-people-list-row-padding": "12px 0",
+							"--cn-people-list-name-size": "16px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "14px",
+							"--cn-people-list-initials-size": "34px",
+							"--cn-people-list-initials-font-size": "14px",
+							"--cn-people-list-initials-bg": "var(--rijkshuisstijl-color-primary-100, var(--color-primary-element-light))",
+							"--cn-people-list-initials-fg": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 16,
+					"gridY": 17,
+					"gridWidth": 16,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						},
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px",
+							"--cn-calendar-start-row-padding": "12px 0",
+							"--cn-calendar-start-row-gap": "4px",
+							"--cn-calendar-start-time-width": "50px",
+							"--cn-calendar-start-time-size": "14px",
+							"--cn-calendar-start-time-weight": "600",
+							"--cn-calendar-start-time-color": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+							"--cn-calendar-start-title-weight": "600",
+							"--cn-calendar-start-text-gap": "2px"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 32,
+					"gridY": 17,
+					"gridWidth": 16,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Nieuws van het ministerie",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"showActions": false,
+						"headerLink": {
+							"label": "Intranet",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						},
+						"display": "compact",
+						"itemLayout": "marked",
+						"excludeCategories": [
+							"Voorbeeldzaken",
+							"Beleid"
+						],
+						"yesterdayWithTime": true,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-accent-width": "1px",
+							"--cn-widget-accent-color": "var(--color-border)",
+							"--cn-widget-radius": "0",
+							"--cn-widget-title-size": "24px"
+						}
 					}
 				},
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 24,
 					"gridWidth": 48,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -1953,85 +2894,6 @@
 						"headerLink": {
 							"label": "Decidiq",
 							"href": "/index.php/apps/decidiq/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "people",
-					"gridX": 0,
-					"gridY": 25,
-					"gridWidth": 16,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Team vandaag",
-					"content": {
-						"layout": "list",
-						"filters": [
-							{
-								"fieldName": "group",
-								"operator": "in",
-								"values": [
-									"mvz-woo",
-									"mvz-parlementaire-zaken"
-								]
-							}
-						],
-						"excludeDisabled": true,
-						"sortBy": "displayName",
-						"showFields": {
-							"role": true,
-							"status": true
-						},
-						"presenceSummary": true,
-						"presenceSummaryPlacement": "header",
-						"showSearch": false,
-						"showActions": false
-					}
-				},
-				{
-					"widgetId": "calendar",
-					"gridX": 16,
-					"gridY": 25,
-					"gridWidth": 16,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Agenda",
-					"content": {
-						"title": "Agenda",
-						"viewMode": "agenda",
-						"daysAhead": 0,
-						"agendaLayout": "start",
-						"colorByCalendar": false,
-						"internalCalendars": [
-							"personal"
-						],
-						"externalIcsUrls": [],
-						"showActions": false,
-						"showTitle": false,
-						"showViewModes": false,
-						"headerLink": {
-							"label": "Open agenda",
-							"href": "/index.php/apps/calendar/",
-							"placement": "header"
-						}
-					}
-				},
-				{
-					"widgetId": "announcements",
-					"gridX": 32,
-					"gridY": 25,
-					"gridWidth": 16,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Nieuws van het ministerie",
-					"content": {
-						"category": "",
-						"limit": 2,
-						"showActions": false,
-						"headerLink": {
-							"label": "Alle berichten",
-							"href": "/index.php/apps/launchpad/",
 							"placement": "header"
 						}
 					}

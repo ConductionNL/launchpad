@@ -1,0 +1,4 @@
+- [x] `showCounts` and `showAllLink` in AssignedCasesWidget, default true
+- [x] The form keeps keys it does not edit
+- [x] frankendesk-boards seed: both false on "My cases"
+- [x] Vitest: defaults and both off

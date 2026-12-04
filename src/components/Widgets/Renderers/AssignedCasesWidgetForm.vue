@@ -85,7 +85,9 @@ export default {
 		 */
 		update(change) {
 			Object.assign(this, change)
-			this.$emit('update:content', { register: this.register.trim(), schema: this.schema.trim(), limit: this.limit })
+			// Keys this form does not edit (showCounts, showAllLink) are kept.
+			const initial = this.editingWidget?.content || this.value || {}
+			this.$emit('update:content', { ...initial, register: this.register.trim(), schema: this.schema.trim(), limit: this.limit })
 		},
 
 		/**

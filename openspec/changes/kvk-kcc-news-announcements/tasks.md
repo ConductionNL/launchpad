@@ -1,3 +1,0 @@
-- [x] kvk-boards.json kcc: "Nieuws van KVK" is announcements, compact, limit 3
-- [x] DemoSeedServiceTest asserts it
-- [ ] compdiff kvk/Dashboard: news rows present

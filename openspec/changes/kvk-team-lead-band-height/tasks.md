@@ -1,2 +1,0 @@
-- [x] kvk teamleider title: cellEndTrim 3.4, blockOffset -6
-- [ ] re-measure kvk/LpTeamLead with thematiq >= 31fd213

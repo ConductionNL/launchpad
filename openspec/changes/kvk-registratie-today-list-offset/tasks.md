@@ -1,5 +1,0 @@
-- [x] AttentionWidget list top margin from `--cn-attention-list-offset-top` (default 0px)
-- [x] AttentionWidget plain row title colour from `--cn-attention-title-color` (falls back to today's chain)
-- [x] no unit test: CSS only (jsdom computes no styles); full vitest, lint and build run
-- [x] kvk seed `registratie` "Vandaag eerst": offset -15px, title colour on the kvk default text token
-- [ ] checked live by compdiff kvk-LpStart

@@ -1,3 +1,0 @@
-- [x] kvk-boards.json kcc: showActions false on Mijn werk, Vragen van het KCC, Nieuws van KVK
-- [x] DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard asserts no card menu
-- [ ] compdiff kvk/Dashboard: header.actions 1 on every card

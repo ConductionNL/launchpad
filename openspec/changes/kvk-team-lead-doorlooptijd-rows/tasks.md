@@ -1,2 +1,0 @@
-- [x] kvk teamleider Doorlooptijd: --cn-chart-bar-list-gap 20px
-- [ ] re-measure kvk/LpTeamLead

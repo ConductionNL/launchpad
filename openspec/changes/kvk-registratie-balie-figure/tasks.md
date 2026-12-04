@@ -1,5 +1,0 @@
-- [x] kvk-boards.json registratie: figure "afspraak balie" second, "over tijd" removed
-- [x] kvk-boards.json registratie: summary count `appointments` first in the sentence
-- [x] kvk-boards.en.json: strings for the new texts, stale "over tijd" removed
-- [x] DemoSeedServiceTest asserts the figure order and the summary counts
-- [ ] compdiff kvk-LpStart figures and summary after the next measurement

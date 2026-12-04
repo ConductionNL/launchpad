@@ -1,3 +1,0 @@
-- [x] TitleWidget: summary line-height reads `--lp-title-summary-line-height` (default 1.4)
-- [x] kvk-boards teamleider title: line-height 1.2 and blockOffset -3.5
-- [ ] re-measure kvk/LpTeamLead (greeting titleY 135)

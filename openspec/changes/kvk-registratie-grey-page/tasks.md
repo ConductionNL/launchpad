@@ -1,3 +1,0 @@
-- [x] kvk-boards.json registratie: themeBackgroundColor #efefef
-- [x] DemoSeedServiceTest asserts it
-- [ ] compdiff kvk-LpStart page ground after the next measurement

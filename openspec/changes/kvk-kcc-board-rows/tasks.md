@@ -1,4 +1,0 @@
-- [x] kvk-boards.json kcc: rowTitle plain, one column with the board's meta line on both lists
-- [x] kvk-boards.en.json: English for the new strings
-- [x] DemoSeedServiceTest asserts plain rows with one column and a meta line
-- [ ] compdiff kvk-Dashboard structure of Mijn werk / Vragen van het KCC after the next measurement

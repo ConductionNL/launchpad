@@ -27,6 +27,7 @@ use OCA\LaunchPad\Service\LiveTileSettings;
 use OCA\LaunchPad\Service\ReadingSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\LiveTileFailures;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
@@ -303,6 +304,86 @@ class LiveTileServiceTest extends TestCase {
 		$this->assertSame(9, $second['value'], 'stale fallback MUST serve the last-known value');
 		$this->assertTrue($second['stale']);
 	}//end testStaleFallbackServesLastKnownValueOnUpstreamFailure()
+
+	/**
+	 * A failed fetch is remembered for the backoff: the next load answers at
+	 * once without fetching again; once the backoff is over it fetches again.
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 *
+	 * @return void
+	 */
+	public function testAFailedFetchIsRememberedForTheBackoff(): void {
+		$this->allowHost(host: 'example.com');
+		$config    = [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.count',
+			'refresh' => 300,
+		];
+		$placement = $this->placementWithConfig(id: 21, config: $config);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
+			$this->mockHttpResponse(status: 503, body: []),
+			$this->mockHttpResponse(status: 200, body: ['count' => 12])
+		);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$first  = $this->service->resolveForPlacement(placementId: 21);
+		$second = $this->service->resolveForPlacement(placementId: 21);
+		$this->assertNull(actual: $first['value']);
+		$this->assertTrue(condition: $first['stale']);
+		$this->assertSame(expected: $first, actual: $second, message: 'within the backoff the tile answers without a new fetch');
+
+		$failureKey = 'failed_value_21_' . hash('sha256', (string)json_encode($placement->getContentArray()));
+		$this->assertSame(expected: LiveTileFailures::BACKOFF_SECONDS, actual: $this->cache->ttls[$failureKey]);
+
+		// The backoff is over: the next load fetches again.
+		$this->cache->remove($failureKey);
+		$third = $this->service->resolveForPlacement(placementId: 21);
+		$this->assertSame(expected: 12, actual: $third['value']);
+		$this->assertFalse(condition: $third['stale']);
+	}//end testAFailedFetchIsRememberedForTheBackoff()
+
+	/**
+	 * Within the backoff the last-known value is served stale; the backoff is
+	 * never longer than the tile's own refresh interval.
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 *
+	 * @return void
+	 */
+	public function testARememberedFailureServesTheLastKnownValue(): void {
+		$this->allowHost(host: 'example.com');
+		$placement = $this->placementWithConfig(id: 22, config: [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.count',
+			'refresh' => 30,
+		]);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
+			$this->mockHttpResponse(status: 200, body: ['count' => 9]),
+			$this->mockHttpResponse(status: 500, body: [])
+		);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$this->service->resolveForPlacement(placementId: 22);
+		$this->expireCacheEntryFor(placementId: 22, config: $placement->getContentArray());
+		$failed = $this->service->resolveForPlacement(placementId: 22);
+		$again  = $this->service->resolveForPlacement(placementId: 22);
+
+		$this->assertSame(expected: 9, actual: $failed['value']);
+		$this->assertTrue(condition: $failed['stale']);
+		$this->assertSame(expected: 9, actual: $again['value']);
+		$this->assertTrue(condition: $again['stale']);
+		$failureKey = 'failed_value_22_' . hash('sha256', (string)json_encode($placement->getContentArray()));
+		$this->assertSame(expected: 30, actual: $this->cache->ttls[$failureKey]);
+	}//end testARememberedFailureServesTheLastKnownValue()
 
 	public function testCachedReadingOutlivesTheRefreshIntervalForTheStaleFallback(): void {
 		$this->allowHost(host: 'example.com');

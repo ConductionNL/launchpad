@@ -32,16 +32,21 @@ use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\PublicShare;
 use OCA\LaunchPad\Db\PublicShareMapper;
 use OCA\LaunchPad\Service\DashboardAudience;
+use OCA\LaunchPad\Service\Embed\EmbedSubjectCache;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Unit\Service\Embed\Support\InMemoryDistributedCache;
+
+require_once __DIR__ . '/Embed/Support/InMemoryDistributedCache.php';
 
 /**
  * Each kind of reader, and none.
  */
 class DashboardAudienceTest extends TestCase {
+	use InMemoryDistributedCache;
 
 	/**
 	 * A private personal dashboard.
@@ -58,13 +63,21 @@ class DashboardAudienceTest extends TestCase {
 	}//end personal()
 
 	/**
+	 * How often the token store was read.
+	 *
+	 * @var integer
+	 */
+	private int $tokenReads = 0;
+
+	/**
 	 * The audience over the given lookups.
 	 *
-	 * @param array<string, mixed> $found What each lookup answers.
+	 * @param array<string, mixed>   $found    What each lookup answers.
+	 * @param EmbedSubjectCache|null $subjects The kept embed subjects, if any.
 	 *
 	 * @return DashboardAudience
 	 */
-	private function audience(array $found=[]): DashboardAudience {
+	private function audience(array $found=[], ?EmbedSubjectCache $subjects=null): DashboardAudience {
 		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
 		$dashboards->method('findByParent')->willReturn($found['children'] ?? []);
 		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
@@ -85,11 +98,19 @@ class DashboardAudienceTest extends TestCase {
 			if ($found['tokens'] === 'fail') {
 				$embeds->method('listTokens')->willThrowException(new RuntimeException('no store'));
 			} else {
-				$embeds->method('listTokens')->willReturn($found['tokens']);
+				$embeds->method('listTokens')->willReturnCallback(function () use ($found): array {
+					$this->tokenReads++;
+					return $found['tokens'];
+				});
 			}
 
 			$container = $this->createMock(originalClassName: ContainerInterface::class);
-			$container->method('get')->willReturn($embeds);
+			$byId = [EmbedTokenService::class => $embeds];
+			if ($subjects !== null) {
+				$byId[EmbedSubjectCache::class] = $subjects;
+			}
+
+			$container->method('get')->willReturnCallback(static fn (string $id): object => $byId[$id] ?? $embeds);
 		}
 
 		return new DashboardAudience(
@@ -164,4 +185,40 @@ class DashboardAudienceTest extends TestCase {
 	public function testAFailedLookupCountsAsReaders(): void {
 		$this->assertTrue(condition: $this->audience(found: ['sharesFail' => true])->hasReaders(dashboard: self::personal()));
 	}//end testAFailedLookupCountsAsReaders()
+
+	/**
+	 * A kept subject list answers without reading the token store; a miss reads it
+	 * once and keeps it; a failed read is not kept.
+	 *
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
+	 *
+	 * @return void
+	 */
+	public function testTheEmbedSubjectsAreReadOnce(): void {
+		$subjects = new EmbedSubjectCache(cacheFactory: $this->inMemoryCacheFactory());
+		$embedded = ['tokens' => [['subject' => ['type' => 'dashboard', 'id' => '3']]]];
+
+		$this->tokenReads = 0;
+		$audience         = $this->audience(found: $embedded, subjects: $subjects);
+		$this->assertTrue(condition: $audience->hasReaders(dashboard: self::personal()));
+		$this->assertTrue(condition: $audience->hasReaders(dashboard: self::personal()));
+		$this->assertSame(expected: 1, actual: $this->tokenReads);
+		$this->assertSame(expected: ['3'], actual: $subjects->read());
+
+		// The kept list answers, also for a fresh audience over a token store that now says otherwise.
+		$this->tokenReads = 0;
+		$this->assertTrue(condition: $this->audience(found: ['tokens' => []], subjects: $subjects)->hasReaders(dashboard: self::personal()));
+		$this->assertSame(expected: 0, actual: $this->tokenReads);
+
+		// Once forgotten, the store is read again.
+		$subjects->forget();
+		$this->assertFalse(condition: $this->audience(found: ['tokens' => []], subjects: $subjects)->hasReaders(dashboard: self::personal()));
+		$this->assertSame(expected: 1, actual: $this->tokenReads);
+		$this->assertSame(expected: [], actual: $subjects->read());
+
+		// A store that cannot be read keeps nothing.
+		$subjects->forget();
+		$this->assertFalse(condition: $this->audience(found: ['tokens' => 'fail'], subjects: $subjects)->hasReaders(dashboard: self::personal()));
+		$this->assertNull(actual: $subjects->read());
+	}//end testTheEmbedSubjectsAreReadOnce()
 }//end class

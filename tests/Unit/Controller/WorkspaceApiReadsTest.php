@@ -15,7 +15,10 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AnnouncementController;
+use OCA\LaunchPad\Controller\AnnouncementReadController;
+use OCA\LaunchPad\Controller\AttentionController;
 use OCA\LaunchPad\Controller\DashboardReactionApiController;
+use OCA\LaunchPad\Controller\DashboardTranslationApiController;
 use OCA\LaunchPad\Controller\FilesWidgetController;
 use OCA\LaunchPad\Controller\PersonalLayerApiController;
 use OCA\LaunchPad\Controller\PreferencesController;
@@ -48,6 +51,15 @@ class WorkspaceApiReadsTest extends TestCase {
 	/** @var FilesWidgetController&MockObject */
 	private FilesWidgetController $files;
 
+	/** @var AnnouncementReadController&MockObject */
+	private AnnouncementReadController $readState;
+
+	/** @var DashboardTranslationApiController&MockObject */
+	private DashboardTranslationApiController $translations;
+
+	/** @var AttentionController&MockObject */
+	private AttentionController $attention;
+
 	/** @var list<string> The controllers the container was asked for. */
 	private array $built = [];
 
@@ -67,6 +79,12 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
 		$this->layers->method('layerFor')->willReturn(['hasLayer' => false]);
 		$this->files = $this->createMock(originalClassName: FilesWidgetController::class);
+		$this->readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$this->readState->method('state')->willReturn(new JSONResponse(['confirmed' => [], 'receipts' => []]));
+		$this->translations = $this->createMock(originalClassName: DashboardTranslationApiController::class);
+		$this->translations->method('resolved')->willReturn(new JSONResponse(['currentLanguage' => 'nl', 'isFallback' => false]));
+		$this->attention = $this->createMock(originalClassName: AttentionController::class);
+		$this->attention->method('sources')->willReturn(new JSONResponse(['userId' => 'pieter', 'sources' => [], 'invalid' => []]));
 		$this->files->method('contents')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['items' => [], 'placement' => $placementId])
 		);
@@ -84,6 +102,9 @@ class WorkspaceApiReadsTest extends TestCase {
 			DashboardReactionApiController::class => $this->reactions,
 			PersonalLayerApiController::class => $this->layers,
 			FilesWidgetController::class => $this->files,
+			AnnouncementReadController::class => $this->readState,
+			DashboardTranslationApiController::class => $this->translations,
+			AttentionController::class => $this->attention,
 		];
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -143,6 +164,7 @@ class WorkspaceApiReadsTest extends TestCase {
 				'/api/dashboards/d-uuid/reactions',
 				'/api/dashboards/7/personal-layer',
 				'/api/widgets/files/4/contents',
+				'/api/announcements/read-state',
 			],
 			actual: self::paths(reads: $reads)
 		);
@@ -199,7 +221,7 @@ class WorkspaceApiReadsTest extends TestCase {
 
 		$reads = $this->reads()->firstLoad(userId: 'pieter', opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => []]);
 
-		$this->assertSame(expected: ['/api/preferences/dismissed-notices'], actual: self::paths(reads: $reads));
+		$this->assertSame(expected: ['/api/preferences/dismissed-notices', '/api/announcements/read-state'], actual: self::paths(reads: $reads));
 	}//end testARefusedOrFailingReadIsLeftOut()
 
 	/**
@@ -242,4 +264,66 @@ class WorkspaceApiReadsTest extends TestCase {
 
 		$this->assertCount(expectedCount: WorkspaceApiReads::MAX_FILES_WIDGETS, haystack: $files);
 	}//end testOnlyTheFirstFilesWidgetsAreCarried()
+	/**
+	 * A dashboard with language versions carries its resolved version; one
+	 * without carries none (the workspace asks it only with versions).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	public function testTheResolvedVersionIsCarriedOnlyForADashboardWithVersions(): void {
+		$opening = ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => []];
+
+		$with = $this->reads()->firstLoad(userId: 'pieter', opening: $opening + ['hasVariants' => true]);
+		$this->assertContains(needle: '/api/dashboards/d-uuid/resolved', haystack: self::paths(reads: $with));
+		$resolved = array_values(array_filter($with, static fn (array $read): bool => $read['path'] === '/api/dashboards/d-uuid/resolved'));
+		$this->assertSame(expected: ['currentLanguage' => 'nl', 'isFallback' => false], actual: $resolved[0]['data']);
+
+		$this->built = [];
+		$without = $this->reads()->firstLoad(userId: 'pieter', opening: $opening);
+		$this->assertNotContains(needle: '/api/dashboards/d-uuid/resolved', haystack: self::paths(reads: $without));
+		$this->assertNotContains(needle: DashboardTranslationApiController::class, haystack: $this->built);
+	}//end testTheResolvedVersionIsCarriedOnlyForADashboardWithVersions()
+
+	/**
+	 * The attention sources are carried when the dashboard shows an attention
+	 * widget, and not for a hidden one or none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	public function testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget(): void {
+		$with = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 2, 'widgetId' => 'attention', 'isVisible' => 1]]]
+		);
+		$this->assertContains(needle: '/api/attention/sources', haystack: self::paths(reads: $with));
+
+		$this->built = [];
+		$hidden = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 2, 'widgetId' => 'attention', 'isVisible' => 0]]]
+		);
+		$this->assertNotContains(needle: '/api/attention/sources', haystack: self::paths(reads: $hidden));
+		$this->assertNotContains(needle: AttentionController::class, haystack: $this->built);
+	}//end testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget()
+
+	/**
+	 * Every workspace carries the announcements' read state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 */
+	public function testTheReadStateIsCarried(): void {
+		$reads = $this->reads()->firstLoad(userId: 'pieter', opening: ['layout' => []]);
+
+		$this->assertSame(
+			expected: ['/api/announcements', '/api/preferences/dismissed-notices', '/api/announcements/read-state'],
+			actual: self::paths(reads: $reads)
+		);
+		$this->assertSame(expected: ['confirmed' => [], 'receipts' => []], actual: $reads[2]['data']);
+	}//end testTheReadStateIsCarried()
 }//end class

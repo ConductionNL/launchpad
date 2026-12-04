@@ -238,8 +238,10 @@ class PageController extends Controller {
 			$opening = $active;
 		}
 
+		$firstLoad = $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening);
+
 		return [
-			'firstLoad'   => $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening),
+			'firstLoad'   => $firstLoad,
 			'apps'        => $this->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
@@ -253,6 +255,8 @@ class PageController extends Controller {
 				opening: ($active ?? []) + $state + [
 					'appPage' => FirstPaintPage::isAppPage(deepLink: (string) $this->request->getParam(key: 'deepLink', default: '')),
 					'visible' => $visible,
+					// Only a dashboard with language versions asks its resolved one.
+					'hasVariants' => ($firstLoad['active']['hasVariants'] ?? false) === true,
 				]
 			),
 			'active'      => $active,

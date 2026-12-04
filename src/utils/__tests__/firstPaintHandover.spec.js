@@ -281,7 +281,7 @@ describe('mountAfterFirstFrame', () => {
 	it('mounts at once without requestAnimationFrame', () => {
 		const c = clock()
 		const mount = vi.fn()
-		mountAfterFirstFrame(mount, { doc: { visibilityState: 'visible' }, frame: undefined, later: c.later })
+		mountAfterFirstFrame(mount, { doc: { visibilityState: 'visible' }, frame: null, later: c.later })
 		expect(mount).toHaveBeenCalledTimes(1)
 	})
 })

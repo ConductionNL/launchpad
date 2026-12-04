@@ -211,8 +211,8 @@ export const MOUNT_FRAME_CAP_MS = 1000
  * @param {() => void} mount Mounts the app.
  * @param {object} [env] Stand-ins for tests.
  * @param {Document} [env.doc] The document.
- * @param {Function} [env.frame] requestAnimationFrame.
- * @param {Function} [env.later] setTimeout.
+ * @param {((callback: () => void) => unknown)|null} [env.frame] requestAnimationFrame.
+ * @param {(callback: () => void, ms: number) => unknown} [env.later] setTimeout.
  * @param {number} [env.capMs] The cap.
  * @return {void}
  * @spec openspec/changes/mount-after-first-frame/specs/first-paint-shell/spec.md#requirement-the-page-mounts-after-its-first-frame

@@ -425,7 +425,7 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
 	 */
 	public function testTheMinistryTeamLeadHeaderHoldsItsFiguresBelowTheSummary(): void {
 		$file = DemoSeedFolder::directory() . '/voorbeeldzaken-boards.json';
@@ -449,7 +449,7 @@ class DemoSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-ministry-team-lead-header-fits/specs/demo-data-showcases/spec.md
 	 */
 	public function testNoSeedDrawsAValueOrFillInTheLightErrorBackground(): void {
 		$found = [];

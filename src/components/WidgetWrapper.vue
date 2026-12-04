@@ -47,7 +47,7 @@
 			:showRefresh="false"
 			:showRequestFeature="false"
 			:showActions="showActionsMenu"
-			:loading="!contentLoaded"
+			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
 			titleIconPosition="left">
 			<!-- REQ-WDG-055: the placement's own icon left of the title
@@ -87,8 +87,9 @@
 			<!-- REQ-FPS-004: the card leaves its placeholder when the renderer
 			     says its first content has settled (`loaded`), or fails to show. -->
 			<!-- REQ-TMPL-022: a widget whose source is still being asked for keeps
-			     its placeholder, so it neither reads nor shows before the answer. -->
-			<LazyMount v-if="!holdContent" :eager="mountsAtOnce">
+			     its placeholder, so it does not show before the answer; it is
+			     created and reads beside the question (REQ-TMPL-022b). -->
+			<LazyMount :eager="mountsAtOnce">
 				<WidgetErrorBoundary @failed="contentLoaded = true">
 					<WidgetRenderer
 						:widget="widget"
@@ -319,8 +320,9 @@ export default {
 
 		editMode: FLAG_PROP,
 
-		// REQ-TMPL-022: keep the placeholder and do not create the widget yet,
-		// while the page asks whether the widget's source is on this instance.
+		// REQ-TMPL-022: keep the placeholder while the page asks whether the
+		// widget's source is on this instance; the widget is created and reads
+		// meanwhile (REQ-TMPL-022b).
 		holdContent: FLAG_PROP,
 
 		// REQ-ACK-002: whether this placement is an outstanding mandatory-read
@@ -781,7 +783,7 @@ export default {
 		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
 		 * @return {void}
 		 * @spec openspec/changes/widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
-		 * @spec openspec/changes/widget-header-count/specs/widgets/spec.md#requirement-req-wdg-058-a-widgets-reported-total-shows-after-the-title
+		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-059-a-widgets-reported-total-shows-after-the-title
 		 */
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''

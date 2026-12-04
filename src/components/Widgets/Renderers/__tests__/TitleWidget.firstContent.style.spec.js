@@ -34,3 +34,13 @@ describe('TitleWidget subline clips as the first-paint shell does', () => {
 		expect(ruleBody(style, '.lp-title-widget__subline')).toContain('overflow: hidden;')
 	})
 })
+
+// @spec openspec/changes/shell-title-weight/specs/first-paint-shell/spec.md#requirement-req-fps-007a-the-shell-draws-the-title-in-the-widgets-weight
+describe('the shell draws the title in the weight of the mounted title', () => {
+	it('both title rules name the same font-weight', () => {
+		const shellWeight = (template.match(/\.lp-fp__tw h1\{[^}]*font-weight:(\d+)/) ?? [])[1]
+		const widgetWeight = (ruleBody(style, '.lp-title-widget__title').match(/font-weight: (\d+);/) ?? [])[1]
+		expect(widgetWeight).toBeDefined()
+		expect(shellWeight).toBe(widgetWeight)
+	})
+})

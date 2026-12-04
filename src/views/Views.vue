@@ -2441,7 +2441,7 @@ export default {
 		 * @param {object} placement A widget placement.
 		 * @return {boolean} True while the answer is outstanding.
 		 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
-		 * @spec openspec/changes/hideable-widgets-read-with-the-question/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
 		 */
 		awaitsSourceAnswer(placement) {
 			return !this.isEditMode

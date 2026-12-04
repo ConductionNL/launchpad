@@ -196,7 +196,7 @@ class DemoSeedServiceTest extends TestCase {
 			actual: [$share->getShareType(), $share->getShareWith(), $share->getPermissionLevel()]
 		);
 
-		$this->assertSame(expected: '2', actual: $this->prefs['pieter/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
+		$this->assertSame(expected: '3', actual: $this->prefs['pieter/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
 		$this->assertArrayNotHasKey(key: 'nieuw/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
 		$this->assertCount(expectedCount: 13, haystack: $this->catalogue);
 		$this->assertContains(needle: 'www.zuiddrecht.nl', haystack: json_decode(json: $this->appValues['iframe_allowed_hosts'], associative: true));
@@ -902,7 +902,7 @@ class DemoSeedServiceTest extends TestCase {
 			array: $this->shares
 		));
 		$this->assertSame(expected: [['group', 'digital-policy', 'add_only']], actual: $shares);
-		$this->assertSame(expected: '2', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
+		$this->assertSame(expected: '3', actual: $this->prefs['ines/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY]);
 		$this->assertArrayNotHasKey(key: 'newcomer/' . DemoSeedPreferences::WALKTHROUGH_PREF_KEY, array: $this->prefs);
 		$this->assertCount(expectedCount: 14, haystack: $this->catalogue);
 		$this->assertCount(expectedCount: 4, haystack: $this->announcementRows);

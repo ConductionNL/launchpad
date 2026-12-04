@@ -250,9 +250,11 @@ class DemoSeedService {
 
 		$this->publishing->mergeAdminSettings(values: (array)($seed['adminSettings'] ?? []));
 		$report['published'] = $this->publish(definition: (array)($seed['publishing'] ?? []));
-		$report['firstRun']      = $this->resetFirstRunUsers(
+		$report['firstRun']      = $this->resetFirstRunUsers(users: (array)($seed['users'] ?? []));
+		$report['tourSeen']      = $this->parts->firstRun->markTourSeenForSeed(
 			users: (array)($seed['users'] ?? []),
-			tourVersion: (string)($seed['walkthroughSeenVersion'] ?? '')
+			groups: (array)($seed['groups'] ?? []),
+			seedVersion: (string)($seed['walkthroughSeenVersion'] ?? '')
 		);
 
 		return $report;
@@ -478,25 +480,19 @@ class DemoSeedService {
 	}//end seedDashboards()
 
 	/**
-	 * Reset every first-run user to a first visit, and mark the tour as seen
-	 * for every other demo user.
+	 * Reset every first-run user to a first visit. The tour of every other
+	 * demo user is marked seen by DemoSeedFirstRun::markTourSeenForSeed().
 	 *
-	 * @param array<int, array<string, mixed>> $users       The seed users.
-	 * @param string                           $tourVersion The tour version to mark as seen, '' for none.
+	 * @param array<int, array<string, mixed>> $users The seed users.
 	 *
 	 * @return array<string, int> Per first-run user, the dashboards removed.
 	 */
-	private function resetFirstRunUsers(array $users, string $tourVersion): array {
+	private function resetFirstRunUsers(array $users): array {
 		$removed = [];
 		foreach ($users as $user) {
-			$userId = (string)$user['id'];
 			if (($user['firstRun'] ?? false) === true) {
+				$userId           = (string)$user['id'];
 				$removed[$userId] = $this->parts->firstRun->resetToFirstRun(userId: $userId);
-				continue;
-			}
-
-			if ($tourVersion !== '') {
-				$this->parts->firstRun->markTourSeen(userId: $userId, version: $tourVersion);
 			}
 		}
 

@@ -10,7 +10,7 @@
 	"seedVersion": 1,
 	"language": "en",
 	"defaultPassword": "Frankendesk-demo-2026!",
-	"walkthroughSeenVersion": "2",
+	"walkthroughSeenVersion": "3",
 	"groups": [
 		{
 			"id": "staff",

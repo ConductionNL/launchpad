@@ -2230,7 +2230,8 @@
 									"metric": "count",
 									"filter": {
 										"status": "in-process"
-									}
+									},
+									"via": "list"
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
@@ -2288,17 +2289,24 @@
 									"style": "decimal",
 									"decimals": 1
 								},
-								"endpointSource": {
-									"url": "/apps/dossiq/api/doorlooptijd/metrics",
-									"params": {
-										"period": "1m"
-									}
-								},
-								"valueField": "summary.avgDays",
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
 								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
-								"note": "norm 4, vorige maand 5,1"
+								"note": "norm 4, vorige maand 5,1",
+								"staticValue": 4.2,
+								"noteVariant": "success"
+							},
+							{
+								"caption": "van 14 aanwezig",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"staticValue": 11,
+								"link": "/index.php/apps/launchpad/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--rijkshuisstijl-color-primary-500, var(--color-primary-element))",
+								"note": "2 verlof, 1 ziek"
 							}
 						],
 						"figuresBelow": true,
@@ -2401,25 +2409,33 @@
 					"customTitle": "Werkvoorraad per medewerker",
 					"content": {
 						"chartKind": "bar-list",
-						"dataSource": {
-							"register": "dossiq",
-							"schema": "case",
-							"filter": {
-								"isFinalStatus": false,
-								"statusHiddenInLists": false,
-								"isDraft": false,
-								"assignee": {
-									"isnull": false
-								}
-							},
-							"groupBy": {
-								"field": "assignee",
-								"metric": "count",
-								"sort": "desc",
-								"limit": 8,
-								"users": true
+						"source": "manual",
+						"labels": [
+							"Wouter Dijkstra",
+							"Daan Mulder",
+							"Femke de Wit",
+							"Lieke Brouwer",
+							"Yasmin Bouzid",
+							"Sophie van Leeuwen"
+						],
+						"series": [
+							{
+								"name": "open items",
+								"data": [
+									9,
+									7,
+									11,
+									6,
+									12,
+									4
+								]
 							}
+						],
+						"valueFormat": {
+							"name": "number",
+							"decimals": 0
 						},
+						"barMax": 14,
 						"footnote": "rood: meer dan 10 open items, de grens van de afdeling",
 						"showActions": false,
 						"headerNote": "open items",
@@ -2806,95 +2822,6 @@
 							"--cn-widget-accent-color": "var(--color-border)",
 							"--cn-widget-radius": "0",
 							"--cn-widget-title-size": "24px"
-						}
-					}
-				},
-				{
-					"widgetId": "object-list",
-					"gridX": 0,
-					"gridY": 25,
-					"gridWidth": 48,
-					"gridHeight": 6,
-					"showTitle": 1,
-					"customTitle": "Besluiten van de afdeling",
-					"content": {
-						"register": "decidiq",
-						"schema": "decision",
-						"filter": {
-							"approvalRouteStatus": {
-								"isnull": false
-							}
-						},
-						"sort": {
-							"field": "@self.updated",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"allowCreate": false,
-						"columns": [
-							{
-								"key": "title",
-								"label": "Besluit",
-								"secondary": "{subjectLabel}"
-							},
-							{
-								"key": "approvalRouteStatus",
-								"label": "Route",
-								"widget": "badge",
-								"align": "end",
-								"colorMap": {
-									"In de route": "warning",
-									"Vastgesteld": "success",
-									"Afgewezen": "error",
-									"Teruggestuurd": "default",
-									"In the route": "warning",
-									"Adopted": "success",
-									"Rejected": "error",
-									"Returned": "default"
-								},
-								"valueWhen": [
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "running"
-										},
-										"value": "In de route"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "approved"
-										},
-										"value": "Vastgesteld"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "rejected"
-										},
-										"value": "Afgewezen"
-									},
-									{
-										"when": {
-											"field": "approvalRouteStatus",
-											"op": "eq",
-											"value": "returned"
-										},
-										"value": "Teruggestuurd"
-									}
-								]
-							}
-						],
-						"rowTitle": "plain",
-						"hideWhenUnavailable": true,
-						"showActions": false,
-						"headerLink": {
-							"label": "Decidiq",
-							"href": "/index.php/apps/decidiq/",
-							"placement": "header"
 						}
 					}
 				}

@@ -539,6 +539,8 @@
 						"schema": "case",
 						"limit": 4,
 						"showActions": false,
+						"showCounts": false,
+						"showAllLink": false,
 						"headerLink": {
 							"label": "All cases",
 							"href": "/index.php/apps/dossiq/",

@@ -11,12 +11,12 @@
 		<template v-else>
 			<CnStatusList
 				:items="items"
-				:counts="state === 'ok' ? counts : []"
+				:counts="state === 'ok' && showCounts ? counts : []"
 				:loading="state === 'loading'"
 				:error="state === 'error' ? t('launchpad', 'The cases could not be loaded. Try again later.') : ''"
 				:emptyLabel="t('launchpad', 'No open cases are assigned to you')" />
 			<a
-				v-if="state === 'ok' && total > items.length"
+				v-if="showAllLink && state === 'ok' && total > items.length"
 				:href="allCasesUrl"
 				class="assigned-cases-widget__all"
 				data-testid="assigned-cases-all">
@@ -43,8 +43,11 @@ import { loadAssignedCases } from '../../../services/assignedCases.js'
  * The case app is the one the initial state's `integrationApps.dossiq` names,
  * the id dossiq is installed under, so a renamed install keeps working.
  *
- * `content`: `{ register, schema, limit }`, by default dossiq's `dossiq`
- * register and `case` schema and 4 cases.
+ * `content`: `{ register, schema, limit, showCounts, showAllLink }`, by
+ * default dossiq's `dossiq` register and `case` schema and 4 cases.
+ * `showCounts: false` leaves out the counts per status above the list and
+ * `showAllLink: false` the "All n open cases" link under it (a board whose
+ * card links to the case list from its header); both default to true.
  *
  * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md
  */
@@ -83,6 +86,22 @@ export default {
 		caseApp() {
 			const app = this.integrationApps?.dossiq
 			return typeof app === 'string' ? app : ''
+		},
+
+		/**
+		 * @return {boolean} Whether the counts per status show above the list (default true).
+		 * @spec openspec/changes/assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
+		 */
+		showCounts() {
+			return this.content?.showCounts !== false
+		},
+
+		/**
+		 * @return {boolean} Whether the "All n open cases" link shows under the list (default true).
+		 * @spec openspec/changes/assigned-cases-widget-optional-counts/specs/assigned-cases-widget/spec.md
+		 */
+		showAllLink() {
+			return this.content?.showAllLink !== false
 		},
 
 		/**

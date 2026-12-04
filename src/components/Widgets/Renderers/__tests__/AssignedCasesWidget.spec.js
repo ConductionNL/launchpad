@@ -85,6 +85,19 @@ describe('AssignedCasesWidget', () => {
 		expect(wrapper.getComponent(CnStatusList).props('items')[0].href).toBe('/index.php/apps/procest/cases/c0')
 	})
 
+	it('shows the counts and the all-cases link by default', async () => {
+		const wrapper = await mountWidget({ limit: 4 })
+		expect(wrapper.findComponent(CnStatusList).props('counts')).toHaveLength(1)
+		expect(wrapper.find('[data-testid="assigned-cases-all"]').exists()).toBe(true)
+	})
+
+	it('leaves out the counts and the all-cases link when the content says so', async () => {
+		const wrapper = await mountWidget({ limit: 4, showCounts: false, showAllLink: false })
+		expect(wrapper.findComponent(CnStatusList).props('counts')).toEqual([])
+		expect(wrapper.findComponent(CnStatusList).props('items')).toHaveLength(4)
+		expect(wrapper.find('[data-testid="assigned-cases-all"]').exists()).toBe(false)
+	})
+
 	it('reads nothing without dossiq', async () => {
 		const wrapper = await mountWidget({}, { dossiq: false })
 		expect(loadAssignedCases).not.toHaveBeenCalled()

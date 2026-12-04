@@ -405,7 +405,9 @@ export default {
 			if (sameDay) {
 				return dateOnly || (date.getHours() === 0 && date.getMinutes() === 0)
 					? t('launchpad', 'today')
-					: date.toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit' })
+					// 24-hour, as the calendar widget: "03:30 PM" (en) does not
+					// fit the narrow when column and wraps to two lines.
+					: date.toLocaleTimeString(this.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 			}
 			return date.toLocaleDateString(this.locale, { day: 'numeric', month: 'short' }).replace('.', '')
 		},

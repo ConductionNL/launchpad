@@ -93,10 +93,12 @@ class EmbedObjectStore {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Resolves OpenRegister's object service.
+	 * @param ContainerInterface     $container Resolves OpenRegister's object service.
+	 * @param EmbedSubjectCache|null $subjects  Dropped on every token write, so audiences see the change.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
+		private readonly ?EmbedSubjectCache $subjects=null,
 	) {
 	}//end __construct()
 
@@ -118,6 +120,8 @@ class EmbedObjectStore {
 			$saved = $service->saveObject(object: $object, _rbac: false, _multitenancy: false);
 		} catch (Throwable $failure) {
 			throw new RuntimeException(message: 'The ' . $schema . ' object could not be saved.', previous: $failure);
+		} finally {
+			$this->forgetSubjects(schema: $schema);
 		}
 
 		return self::toArray(entity: $saved) ?? throw new RuntimeException(message: 'The ' . $schema . ' object could not be saved.');
@@ -206,8 +210,25 @@ class EmbedObjectStore {
 			return $service->deleteObject(deletion: new ObjectDeletion(uuid: $id), _rbac: false, _multitenancy: false) === true;
 		} catch (Throwable $failure) {
 			throw new RuntimeException(message: 'The ' . $schema . ' object could not be deleted.', previous: $failure);
+		} finally {
+			$this->forgetSubjects(schema: $schema);
 		}
 	}//end delete()
+
+	/**
+	 * Drop the kept embed subjects after a write to the tokens.
+	 *
+	 * @param string $schema The schema slug written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
+	 */
+	private function forgetSubjects(string $schema): void {
+		if ($schema === self::TOKENS) {
+			$this->subjects?->forget();
+		}
+	}//end forgetSubjects()
 
 	/**
 	 * The object service, pointed at the launchpad register and a schema.

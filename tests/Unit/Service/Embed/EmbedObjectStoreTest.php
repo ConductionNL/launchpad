@@ -14,16 +14,21 @@ declare(strict_types=1);
 namespace Unit\Service\Embed;
 
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
+use OCA\LaunchPad\Service\Embed\EmbedSubjectCache;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Unit\Service\Embed\Support\InMemoryDistributedCache;
 use Unit\Service\Embed\Support\InMemoryObjectService;
 
 require_once __DIR__ . '/../../../Stubs/OpenRegisterStubs.php';
+require_once __DIR__ . '/Support/InMemoryDistributedCache.php';
 
 #[CoversClass(EmbedObjectStore::class)]
 class EmbedObjectStoreTest extends TestCase {
+
+	use InMemoryDistributedCache;
 
 	private InMemoryObjectService $objects;
 
@@ -32,13 +37,47 @@ class EmbedObjectStoreTest extends TestCase {
 	 *
 	 * @return EmbedObjectStore
 	 */
-	private function store(): EmbedObjectStore {
+	private function store(?EmbedSubjectCache $subjects=null): EmbedObjectStore {
 		$this->objects = new InMemoryObjectService();
 		$container     = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($this->objects);
 
-		return new EmbedObjectStore($container);
+		return new EmbedObjectStore($container, $subjects);
 	}//end store()
+
+	/**
+	 * A token save or delete drops the kept embed subjects (also when the write
+	 * fails); a write to another schema keeps them.
+	 *
+	 * @spec openspec/changes/embed-subjects-read-once/specs/dashboards/spec.md#requirement-req-pub-002a-the-embed-subjects-are-read-once-not-per-page-render
+	 *
+	 * @return void
+	 */
+	public function testATokenWriteDropsTheKeptSubjects(): void {
+		$subjects = new EmbedSubjectCache(cacheFactory: $this->inMemoryCacheFactory());
+		$store    = $this->store(subjects: $subjects);
+		$kept     = [['subject' => ['type' => 'dashboard', 'id' => 'mijn-week']]];
+
+		$subjects->keep(tokens: $kept);
+		$store->save(schema: 'tenant_theme', object: ['name' => 'Zeist']);
+		$this->assertSame(expected: ['mijn-week'], actual: $subjects->read());
+
+		$token = $store->save(schema: 'embed_token', object: ['name' => 'Website']);
+		$this->assertNull(actual: $subjects->read());
+
+		$subjects->keep(tokens: $kept);
+		$this->assertTrue(condition: $store->delete(schema: 'embed_token', id: (string)$token['id']));
+		$this->assertNull(actual: $subjects->read());
+
+		$subjects->keep(tokens: $kept);
+		$this->objects->failSaves = true;
+		try {
+			$store->save(schema: 'embed_token', object: []);
+			$this->fail(message: 'expected a refusal');
+		} catch (RuntimeException) {
+			$this->assertNull(actual: $subjects->read());
+		}
+	}//end testATokenWriteDropsTheKeptSubjects()
 
 	/**
 	 * A save without id creates, a save with the id updates; both as the system,

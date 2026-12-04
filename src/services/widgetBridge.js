@@ -89,10 +89,13 @@ class WidgetBridge {
 	 * registry so CnNcWidgetWidget's header shows a human title rather than the
 	 * raw widget id. `register()` only carries the render callback, so titles
 	 * come from the available-widgets descriptor (the dashboard widgets API).
-	 * Merges (never clobbers a previously-registered `callback`).
+	 * Merges (never clobbers a previously-registered `callback`). The items API
+	 * versions the widget serves (`itemApiVersions`) go along, so the widget
+	 * is asked only on the API it serves.
 	 *
-	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string}>} widgets available widgets.
+	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}>} widgets available widgets.
 	 * @return {void}
+	 * @spec openspec/changes/nc-widget-items-on-the-declared-api/specs/widgets/spec.md
 	 */
 	setWidgetMetadata(widgets) {
 		if (!Array.isArray(widgets)) {
@@ -113,6 +116,7 @@ class WidgetBridge {
 				title: w.title,
 				iconUrl: w.iconUrl,
 				iconClass: w.iconClass,
+				...(Array.isArray(w.itemApiVersions) ? { itemApiVersions: w.itemApiVersions } : {}),
 			}
 		}
 	}

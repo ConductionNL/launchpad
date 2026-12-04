@@ -980,3 +980,24 @@ kvk-boards.en.json.
 - **GIVEN** the kvk-boards seed
 - **THEN** the band figures' notes are those five texts in that order
 - **AND** each note is a key of kvk-boards.en.json's strings
+
+### Requirement: The kvk Dashboard marks a case waiting on the company grey
+The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWhen` on `pauseWaitingOn` not empty.
+
+#### Scenario: A paused case
+- **GIVEN** a case of the user with `pauseWaitingOn` "initiator" and a deadline within 7 days
+- **WHEN** the kvk Dashboard renders Mijn werk
+- **THEN** that row draws the muted bar, not the warning bar
+
+### Requirement: A demo seed marks the current tour seen for its whole cast
+`launchpad:demo:load` SHALL mark the getting-started tour as seen for every user the seed lists and every member of every group the seed declares, except a first-run user, at the newer of the seed's `walkthroughSeenVersion` and `src/manifest.json`'s `walkthrough.version` (the manifest's alone when the seed names none). It SHALL NOT lower a version a user already has.
+
+#### Scenario: A seed written for an older tour
+- **GIVEN** the manifest's tour is version 3, the zuiddrecht-boards seed says 2, and marleen.postma is in its group medewerkers without being listed
+- **WHEN** the seed is loaded
+- **THEN** marleen.postma and every listed user have seen tour 3, and the first-run user has seen none
+
+#### Scenario: A user who saw a newer tour
+- **GIVEN** a user who has seen tour 4
+- **WHEN** a seed for tour 3 is loaded
+- **THEN** the user keeps tour 4

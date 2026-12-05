@@ -24,6 +24,7 @@
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--ground': onGround,
+			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -493,6 +494,19 @@ export default {
 		 */
 		framedAsAnnouncement() {
 			return this.placement?.content?.frame === 'announcement'
+		},
+
+		/**
+		 * REQ-MENU-014: whether a menu placement draws its links as rows
+		 * (`content.linkRows: true`): each link a 34px row on the card's inset
+		 * with a chevron at its end, the groups as small captions (board
+		 * LpDepartment). Absent or false keeps the flat link list.
+		 *
+		 * @spec openspec/changes/menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+		 * @return {boolean}
+		 */
+		drawsMenuLinkRows() {
+			return this.placement?.widgetId === 'menu' && this.placement?.content?.linkRows === true
 		},
 
 		/**

@@ -967,6 +967,53 @@
 	display: none;
 }
 
+/* A menu placement with `content.linkRows: true` (REQ-MENU-014) draws each
+   link as a row, as board LpDepartment "Wegwijs Vergunningen": the card's
+   own 18px inset, 34px rows 8px in with the link in ink at 14px and a muted
+   chevron at the end, rows 2px apart, each group 4px under the last with its
+   caption 4px above its rows. Without the option the flat list stays. */
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding-inline: 18px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+	padding: 4px 0 4px !important;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 + .cn-menu-tree-node--depth-1 {
+	margin-top: 8px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+	--nldesign-color-on-surface: var(--color-main-text);
+	--nldesign-component-link-color: var(--color-main-text);
+	display: flex;
+	align-items: center;
+	min-height: 34px;
+	padding: 0 8px !important;
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row .cn-menu-tree-node__label-button {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row::after {
+	content: '';
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background: var(--color-text-maxcontrast);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 /* A tree with icons as LpMenuWidget draws it: a heading in ink at 600 with its
    icon in the primary colour and its chevron at the end (up when open), the
    items under it 36px in, the third level 52px in, the new-tab icon at the

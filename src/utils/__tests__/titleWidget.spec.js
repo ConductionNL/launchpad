@@ -31,6 +31,8 @@ describe('titleWidget', () => {
 		expect(titleContent({ subline: 'banner' }).subline).toBe('greeting')
 		expect(titleContent({ heading: 'greeting' }).heading).toBe('greeting')
 		expect('heading' in titleContent({ heading: 'banner' })).toBe(false)
+		expect(titleContent({ kindText: 'Department dashboard' }).kindText).toBe('Department dashboard')
+		expect('kindText' in titleContent({ kindText: '  ' })).toBe(false)
 	})
 
 	it('writes the greeting line with the first name, the date and the week (REQ-TTL-005)', () => {

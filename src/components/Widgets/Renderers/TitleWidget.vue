@@ -371,10 +371,16 @@ export default {
 		 * @return {string} The kind chip in description mode: personal (and
 		 *   whether it opens first), the group, or shared; '' otherwise.
 		 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
+		 * @spec openspec/changes/title-kind-text/specs/dashboard-title-widget/spec.md
 		 */
 		kindLabel() {
-			if (this.oneLine || titleContent(this.content).subline !== 'description') {
+			const content = titleContent(this.content)
+			if (this.oneLine || content.subline !== 'description') {
 				return ''
+			}
+			// A configured chip text wins over the computed kind (REQ-TTL-017).
+			if (content.kindText) {
+				return content.kindText.trim()
 			}
 			return dashboardKindText(this.context.dashboard, this.context.source ?? 'user', this.context.isDefault === true)
 		},

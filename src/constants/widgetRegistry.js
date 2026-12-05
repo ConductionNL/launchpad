@@ -544,7 +544,7 @@ registerDashboardWidget('title', {
 	// REQ-TTL-010: the summary sentence and its count forms are reader texts,
 	// and so are the figures' labels, captions and notes and the date line's
 	// context (lib/widget-text-paths.json).
-	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'figures[].label', 'figures[].caption', 'figures[].note', 'dateLineContext'],
+	translatable: ['summary.text', 'summary.counts[].one', 'summary.counts[].other', 'figures[].label', 'figures[].caption', 'figures[].note', 'dateLineContext', 'kindText'],
 	defaultContent: {
 		subline: 'greeting',
 		greeting: true,

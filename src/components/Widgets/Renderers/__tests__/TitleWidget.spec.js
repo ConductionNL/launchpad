@@ -72,6 +72,13 @@ describe('TitleWidget', () => {
 		expect(mountTitle().find('[data-testid="title-widget-kind"]').exists()).toBe(false)
 	})
 
+	it('draws a configured kind text as the chip instead of the computed kind (REQ-TTL-017)', () => {
+		const configured = mountTitle({ content: { subline: 'description', kindText: ' Department dashboard · shared by Marieke Jansen ' }, isDefault: true })
+		expect(configured.find('[data-testid="title-widget-kind"]').text()).toBe('Department dashboard · shared by Marieke Jansen')
+		expect(mountTitle({ content: { subline: 'description', kindText: '   ' }, isDefault: true }).find('[data-testid="title-widget-kind"]').text()).toBe('Personal dashboard · opens first')
+		expect(mountTitle({ content: { subline: 'greeting', kindText: 'Department dashboard' } }).find('[data-testid="title-widget-kind"]').exists()).toBe(false)
+	})
+
 	it('has a slot at its right for the page controls, hidden while empty (REQ-TTL-007)', () => {
 		const slot = mountTitle().find('[data-testid="title-widget-actions"]')
 		expect(slot.classes()).toContain('launchpad-title-widget-dock')

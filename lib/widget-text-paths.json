@@ -150,7 +150,8 @@
 			"figures[].label",
 			"figures[].caption",
 			"figures[].note",
-			"dateLineContext"
+			"dateLineContext",
+			"kindText"
 		],
 		"video": [],
 		"weather": [],

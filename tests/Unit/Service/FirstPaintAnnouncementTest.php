@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for FirstPaintAnnouncement.
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
  */
 class FirstPaintAnnouncementTest extends TestCase {
 
@@ -102,13 +103,15 @@ class FirstPaintAnnouncementTest extends TestCase {
 		$card  = new FirstPaintAnnouncement();
 		$reads = self::reads(announcements: [['uuid' => 'w', 'kind' => 'news', 'category' => 'Announcement', 'title' => 'Woo']]);
 
-		$this->assertNull($card->card(widgetId: 'text', content: self::TODAY, reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: ['frame' => ''] + self::TODAY, reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: ['display' => 'compact'] + self::TODAY, reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: ['display' => 'cards'] + self::TODAY, reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: ['showFilter' => true] + self::TODAY, reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: array_diff_key(self::TODAY, ['showFilter' => 0]), reads: $reads));
-		$this->assertNull($card->card(widgetId: 'announcements', content: self::TODAY, reads: self::reads(announcements: $reads[0]['data']['announcements'], closed: ['w'])));
-		$this->assertNull($card->card(widgetId: 'announcements', content: self::TODAY, reads: []));
+		$this->assertNull(actual: $card->card(widgetId: 'text', content: self::TODAY, reads: $reads));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: ['frame' => ''] + self::TODAY, reads: $reads));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: ['display' => 'compact'] + self::TODAY, reads: $reads));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: ['display' => 'cards'] + self::TODAY, reads: $reads));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: ['showFilter' => true] + self::TODAY, reads: $reads));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: array_diff_key(self::TODAY, ['showFilter' => 0]), reads: $reads));
+		$items  = $reads[0]['data']['announcements'];
+		$closed = self::reads(announcements: $items, closed: ['w']);
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: self::TODAY, reads: $closed));
+		$this->assertNull(actual: $card->card(widgetId: 'announcements', content: self::TODAY, reads: []));
 	}//end testThePlaceholderStays()
 }//end class

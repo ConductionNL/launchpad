@@ -53,66 +53,64 @@ class FirstPaintAnnouncement {
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.1
 	 */
 	public function card(string $widgetId, array $content, array $reads): ?array {
-		if ($widgetId !== 'announcements'
-			|| ($content['frame'] ?? '') !== 'announcement'
-			|| in_array((string) ($content['display'] ?? ''), ['', 'full'], true) === false
-			|| ($content['showFilter'] ?? true) !== false
-		) {
+		if (self::applies(widgetId: $widgetId, content: $content) === false) {
 			return null;
 		}
 
-		$closed   = $this->closed(data: $this->dataOf(reads: $reads, path: '/api/announcements/read-state'));
-		$category = (string) ($content['category'] ?? '');
-		$excluded = array_filter((array) ($content['excludeCategories'] ?? []), static fn (mixed $name): bool => is_string($name) === true && $name !== '');
-		foreach ((array) ($this->dataOf(reads: $reads, path: '/api/announcements')['announcements'] ?? []) as $item) {
-			if (is_array($item) === false || ($item['kind'] ?? '') === 'notice') {
-				continue;
+		$state  = FirstPaintNotices::dataOf(reads: $reads, path: '/api/announcements/read-state');
+		$closed = array_values(array_filter((array) ($state['closed'] ?? []), 'is_string'));
+		foreach ((array) (FirstPaintNotices::dataOf(reads: $reads, path: '/api/announcements')['announcements'] ?? []) as $item) {
+			if (is_array($item) === true && self::shows(item: $item, content: $content, closed: $closed) === true) {
+				return [
+					'category' => (string) ($item['category'] ?? ''),
+					'title'    => (string) ($item['title'] ?? ''),
+					'body'     => (string) ($item['body'] ?? ''),
+				];
 			}
-
-			$itemCategory = (string) ($item['category'] ?? '');
-			if (in_array((string) ($item['uuid'] ?? ''), $closed, true) === true
-				|| ($category !== '' && $itemCategory !== $category)
-				|| in_array($itemCategory, $excluded, true) === true
-			) {
-				continue;
-			}
-
-			return [
-				'category' => $itemCategory,
-				'title'    => (string) ($item['title'] ?? ''),
-				'body'     => (string) ($item['body'] ?? ''),
-			];
-		}//end foreach
+		}
 
 		return null;
 	}//end card()
 
 	/**
-	 * The data of one carried read, or an empty array.
+	 * Whether the placement is the announcements widget in the announcement
+	 * frame, showing its list in full without a toolbar.
 	 *
-	 * @param list<array<string, mixed>> $reads The page's API reads.
-	 * @param string                     $path  The read's path.
+	 * @param string               $widgetId The placement's widget type.
+	 * @param array<string, mixed> $content  The placement's content.
 	 *
-	 * @return array<string, mixed>
+	 * @return bool
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.1
 	 */
-	private function dataOf(array $reads, string $path): array {
-		foreach ($reads as $read) {
-			if (is_array($read) === true && ($read['path'] ?? '') === $path) {
-				return (array) ($read['data'] ?? []);
-			}
-		}
-
-		return [];
-	}//end dataOf()
+	private static function applies(string $widgetId, array $content): bool {
+		return $widgetId === 'announcements'
+			&& ($content['frame'] ?? '') === 'announcement'
+			&& in_array((string) ($content['display'] ?? ''), ['', 'full'], true) === true
+			&& ($content['showFilter'] ?? true) === false;
+	}//end applies()
 
 	/**
-	 * The uuids the reader closed, from the read state.
+	 * Whether the widget lists this announcement: no notice, not closed by the
+	 * reader, of the placement's category when it names one, of no excluded
+	 * category (AnnouncementsWidget `shown`).
 	 *
-	 * @param array<string, mixed> $data The read state.
+	 * @param array<string, mixed> $item    The announcement.
+	 * @param array<string, mixed> $content The placement's content.
+	 * @param list<string>         $closed  The uuids the reader closed.
 	 *
-	 * @return list<string>
+	 * @return bool
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.1
 	 */
-	private function closed(array $data): array {
-		return array_values(array_filter((array) ($data['closed'] ?? []), 'is_string'));
-	}//end closed()
+	private static function shows(array $item, array $content, array $closed): bool {
+		$category = (string) ($content['category'] ?? '');
+		$excluded = array_filter((array) ($content['excludeCategories'] ?? []), 'is_string');
+		$itemOf   = (string) ($item['category'] ?? '');
+
+		return ($item['kind'] ?? '') !== 'notice'
+			&& in_array((string) ($item['uuid'] ?? ''), $closed, true) === false
+			&& ($category === '' || $itemOf === $category)
+			&& in_array($itemOf, $excluded, true) === false;
+	}//end shows()
 }//end class

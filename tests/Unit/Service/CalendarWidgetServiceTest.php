@@ -550,6 +550,44 @@ class CalendarWidgetServiceTest extends TestCase {
 	}//end testASubscribedCalendarIsSearchedToo()
 
 	/**
+	 * A calendar outside the widget's calendars is not searched at all: its
+	 * matches would be dropped anyway (OpenRegister's register calendars cost
+	 * ~9 ms per events read on a dossiq + pipelinq instance).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-2
+	 */
+	public function testACalendarOutsideTheScopeIsNotSearched(): void {
+		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal->method('getKey')->willReturn('8');
+		$personal->method('getUri')->willReturn('personal');
+		$personal->method('getDisplayName')->willReturn('Personal');
+		$register = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$register->method('getKey')->willReturn('openregister-cases');
+		$register->method('getUri')->willReturn('cases');
+		$register->method('getDisplayName')->willReturn('Cases');
+		$register->expects($this->never())->method('search');
+		$byName = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$byName->method('getKey')->willReturn('sub-2');
+		$byName->method('getUri')->willReturn('school');
+		$byName->method('getDisplayName')->willReturn('Lesrooster');
+		$byName->expects($this->once())->method('search')->willReturn([]);
+
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$personal]);
+		$calendars->method('search')->willReturn([]);
+		$calendars->method('getCalendarsForPrincipal')->willReturn([$personal, $register, $byName]);
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('ines');
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
+		$this->assertSame(expected: [], actual: $search->search(calendars: $calendars, timerange: [], principals: ['personal', 'Lesrooster']));
+	}//end testACalendarOutsideTheScopeIsNotSearched()
+
+	/**
 	 * A cache miss re-validates the URL before any request; a refused URL is never fetched.
 	 *
 	 * @return void

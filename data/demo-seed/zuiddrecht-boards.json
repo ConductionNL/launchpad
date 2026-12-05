@@ -876,6 +876,7 @@
 						"orientation": "vertical",
 						"showIcons": false,
 						"expandedByDefault": true,
+						"groupRows": true,
 						"activeItemHighlight": "none",
 						"showActions": false
 					}
@@ -1843,6 +1844,7 @@
 						"orientation": "vertical",
 						"showIcons": false,
 						"expandedByDefault": true,
+						"groupRows": true,
 						"activeItemHighlight": "none",
 						"showActions": false
 					}

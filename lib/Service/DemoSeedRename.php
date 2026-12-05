@@ -132,8 +132,8 @@ final class DemoSeedRename {
 				$column,
 				$qb->createFunction(
 					call: 'REPLACE(' . $qb->getColumnName(column: $column) . ', '
-					. $qb->createNamedParameter(value: $from) . ', '
-					. $qb->createNamedParameter(value: $to) . ')'
+					. (string) $qb->createNamedParameter(value: $from) . ', '
+					. (string) $qb->createNamedParameter(value: $to) . ')'
 				)
 			)
 			->where(

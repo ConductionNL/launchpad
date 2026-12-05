@@ -162,7 +162,7 @@ export default {
 		 * @return {object}
 		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
 		 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-greeting-figures/specs/dashboard-title-widget/spec.md
-		 * @spec openspec/changes/title-text-gap/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-title-text-gap/specs/dashboard-title-widget/spec.md
 		 */
 		insetStyle() {
 			const style = {}

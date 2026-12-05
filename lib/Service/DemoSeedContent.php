@@ -352,7 +352,7 @@ class DemoSeedContent {
 	 *
 	 * @return DateTime|null The deadline.
 	 *
-	 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-today-announcement-card/specs/announcements/spec.md
 	 */
 	private function confirmBefore(array $entry): ?DateTime {
 		$days = (int)($entry['confirmBeforeDays'] ?? 0);

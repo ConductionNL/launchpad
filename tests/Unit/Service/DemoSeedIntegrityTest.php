@@ -308,7 +308,7 @@ class DemoSeedIntegrityTest extends TestCase {
 	 * only: board LpIntranet1440 draws it, the Today, start, department and
 	 * management boards do not.
 	 *
-	 * @spec openspec/changes/demo-seed-notice-on-intranet/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-notice-on-intranet/specs/demo-data-showcases/spec.md
 	 *
 	 * @return void
 	 */
@@ -325,7 +325,7 @@ class DemoSeedIntegrityTest extends TestCase {
 	 * LpToday): an announcements placement on its own category without filter,
 	 * no blocking acknowledgement on Today, and News does not repeat it.
 	 *
-	 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-today-announcement-card/specs/announcements/spec.md
 	 *
 	 * @return void
 	 */

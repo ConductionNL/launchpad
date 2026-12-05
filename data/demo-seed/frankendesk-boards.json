@@ -546,6 +546,7 @@
 					"showTitle": 1,
 					"customTitle": "Element",
 					"content": {
+						"showActions": false,
 						"sections": [
 							{
 								"title": "Element",

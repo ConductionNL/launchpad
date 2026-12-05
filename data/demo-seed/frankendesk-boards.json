@@ -1028,7 +1028,8 @@
 						"display": "cards",
 						"columns": 1,
 						"cardMedia": false,
-						"cardMetaAuthor": true,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta",
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",

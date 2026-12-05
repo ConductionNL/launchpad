@@ -14,7 +14,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+ * @spec      openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Rename the organisation in the stored demo texts.
  *
- * @spec openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+ * @spec openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
  */
 class DemoRenameCommand extends Command {
 	/**
@@ -53,7 +53,7 @@ class DemoRenameCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -77,7 +77,7 @@ class DemoRenameCommand extends Command {
 	 *
 	 * @return integer The exit code.
 	 *
-	 * @spec openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

@@ -14,7 +14,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+ * @spec      openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ use OCP\IDBConnection;
 /**
  * Replace a name in the stored dashboard, widget and announcement texts.
  *
- * @spec openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+ * @spec openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
  */
 final class DemoSeedRename {
 	/**
@@ -71,7 +71,7 @@ final class DemoSeedRename {
 	 *
 	 * @throws InvalidArgumentException When a name is empty, too long, equal to the other or would break a stored text.
 	 *
-	 * @spec openspec/changes/demo-rename-texts/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-rename-texts/specs/demo-data-showcases/spec.md
 	 */
 	public function rename(string $from, string $to): array {
 		self::assertName(name: $from, which: 'from');

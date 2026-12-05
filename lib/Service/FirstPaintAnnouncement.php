@@ -57,9 +57,10 @@ class FirstPaintAnnouncement {
 			return null;
 		}
 
-		$state  = FirstPaintNotices::dataOf(reads: $reads, path: '/api/announcements/read-state');
-		$closed = array_values(array_filter((array) ($state['closed'] ?? []), 'is_string'));
-		foreach ((array) (FirstPaintNotices::dataOf(reads: $reads, path: '/api/announcements')['announcements'] ?? []) as $item) {
+		$notices = new FirstPaintNotices();
+		$state   = $notices->dataOf(reads: $reads, path: '/api/announcements/read-state');
+		$closed  = array_values(array_filter((array) ($state['closed'] ?? []), 'is_string'));
+		foreach ((array) ($notices->dataOf(reads: $reads, path: '/api/announcements')['announcements'] ?? []) as $item) {
 			if (is_array($item) === true && self::shows(item: $item, content: $content, closed: $closed) === true) {
 				return [
 					'category' => (string) ($item['category'] ?? ''),

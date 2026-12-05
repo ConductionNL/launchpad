@@ -51,8 +51,8 @@ class FirstPaintNotices {
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-8
 	 */
 	public function shown(array $reads, int $now): array {
-		$announcements = self::dataOf(reads: $reads, path: '/api/announcements');
-		$dismissed     = $this->dismissed(data: self::dataOf(reads: $reads, path: '/api/preferences/dismissed-notices'));
+		$announcements = $this->dataOf(reads: $reads, path: '/api/announcements');
+		$dismissed     = $this->dismissed(data: $this->dataOf(reads: $reads, path: '/api/preferences/dismissed-notices'));
 		$shown         = [];
 		foreach ((array) ($announcements['announcements'] ?? []) as $item) {
 			if (is_array($item) === false || ($item['kind'] ?? '') !== 'notice') {
@@ -85,7 +85,7 @@ class FirstPaintNotices {
 	 *
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.1
 	 */
-	public static function dataOf(array $reads, string $path): array {
+	public function dataOf(array $reads, string $path): array {
 		foreach ($reads as $read) {
 			if (is_array($read) === true && ($read['path'] ?? '') === $path) {
 				return (array) ($read['data'] ?? []);

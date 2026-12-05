@@ -344,6 +344,28 @@ describe('AnnouncementsWidget cards display', () => {
 		expect(banded.findAll('[data-test="announcement-card-meta"]')[0].text()).toBe(dayOnly + ' · Iris Brouwer')
 	})
 
+	it('content.cardCategory "meta" puts the category first on the meta line instead of a chip; default keeps the chip', async () => {
+		const chip = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMedia: false } })
+		await flushPromises()
+		const first = chip.findAll('[data-test="announcement-tile"]')[0]
+		const category = first.find('.announcements-widget__card-chip--inline').text()
+		const day = first.find('[data-test="announcement-card-meta"]').text()
+		expect(category).not.toBe('')
+		expect(day).not.toContain(category)
+
+		const meta = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardMedia: false, cardCategory: 'meta' } })
+		await flushPromises()
+		const card = meta.findAll('[data-test="announcement-tile"]')[0]
+		expect(card.find('.announcements-widget__card-chip').exists()).toBe(false)
+		expect(card.find('[data-test="announcement-card-meta"]').text()).toBe(category + ' · ' + day)
+
+		const banded = mountWith(AnnouncementsWidget, { content: { display: 'cards', cardCategory: 'meta' } })
+		await flushPromises()
+		const bandedCard = banded.findAll('[data-test="announcement-tile"]')[0]
+		expect(bandedCard.find('.announcements-widget__card-chip').exists()).toBe(false)
+		expect(bandedCard.find('[data-test="announcement-card-meta"]').text()).toBe(category + ' · ' + day)
+	})
+
 	it('content.excludeCategories hides those categories before the limit; default shows all', async () => {
 		const all = mountWith(AnnouncementsWidget, { content: { display: 'cards' } })
 		await flushPromises()

@@ -1499,7 +1499,27 @@
 						"presenceSummary": true,
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,
-						"showActions": false
+						"showActions": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"statusMarker": "dot",
+						"statusIcons": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "9px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "500",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "32px",
+							"--cn-people-list-initials-font-size": "12px",
+							"--cn-people-list-initials-bg": "var(--frankendesk-workplace-soft, var(--color-primary-element-light))",
+							"--cn-people-list-initials-fg": "var(--frankendesk-workplace-link, var(--color-primary-element-light-text))",
+							"--cn-people-status-success-color": "var(--nldesign-color-success, var(--color-success-text))",
+							"--cn-people-status-info-color": "var(--frankendesk-workplace-link, var(--color-primary-element))",
+							"--cn-people-status-muted-color": "var(--frankendesk-workplace-muted, var(--color-text-maxcontrast))"
+						}
 					}
 				},
 				{

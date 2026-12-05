@@ -1,0 +1,5 @@
+- [x] TitleWidget reads content.textGap (0 to 48 px) into --lp-title-text-gap; the text column's gap falls back to 4px (6px for a greeting heading)
+- [x] Vitest: set, zero, absent, out of range, non-number
+- [x] zuiddrecht seed: Permits team title textGap 16, blockOffset -16
+- [x] Measure zuiddrecht style=baarn LpDepartment (titleY 95, chip gap 16)
+  - DONE 5 Dec (done-launchpad): NC 34.0.6 + PostgreSQL 16 (APCu + Redis), launchpad development 56cc93b8, OpenRegister main fcffde7d, thematiq development d918fe5, `launchpad:demo:load --seed zuiddrecht-boards`, marieke (teamlead row), compdiff design-system 291a78e LpDepartment --lang en. --ds baarn (set baarn, rename Zuiddrecht=Baarn): titleY 95.5/95, gapBelowTitle 16.6/16.3, 0 header flags, counts 6/7. --ds zuiddrecht: titleY 96.5/96, gapBelowTitle 17.6/17.5, 0 header flags, counts 7/6 (baseline 11/4; the medium rows are tiles the sandbox has no app for: TOPdesk, Council information, Talk).

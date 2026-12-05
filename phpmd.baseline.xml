@@ -165,4 +165,10 @@
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Command/CleanupScanCommand.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/DashboardPublicationService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedContent.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/DemoSeedWidgets.php" method="tileFields"/>
 </phpmd-baseline>

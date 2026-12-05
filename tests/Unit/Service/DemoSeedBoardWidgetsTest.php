@@ -317,7 +317,10 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			}
 
 			foreach ($dashboard['widgets'] as $widget) {
-				if (isset($widget['widgetId']) === false || $widget['widgetId'] === 'section-heading') {
+				// A section heading and the title widget are chromeless (WidgetWrapper isChromelessType): no card
+				// header, so no Actions menu to hide; the title widget carries More (29 Nov decision).
+				$chromeless = in_array(needle: $widget['widgetId'] ?? '', haystack: ['section-heading', 'title'], strict: true);
+				if (isset($widget['widgetId']) === false || $chromeless === true) {
 					continue;
 				}
 
@@ -397,9 +400,9 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testNewColleaguePlacementsListByStartDate()
 
 	/**
-	 * "Nieuwe collega's" and "Verjaardagen" are lists to read, drawn without a
-	 * search box (boards LpToday, LpIntranet), as the department's "Collega's"
-	 * (board LpDepartment); "Vind een collega op expertise" keeps its search.
+	 * "Nieuwe collega's", "Verjaardagen" and the department's "Collega's" are
+	 * lists to read, drawn without a search box (boards LpToday, LpIntranet,
+	 * LpDepartment); "Vind een collega op expertise" keeps its search.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
 	 *

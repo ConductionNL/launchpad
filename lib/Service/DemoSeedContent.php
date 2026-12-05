@@ -164,7 +164,7 @@ class DemoSeedContent {
 	 *
 	 * @return string The path.
 	 *
-	 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
 	 */
 	public function imagePath(string $file): string {
 		if ($this->urlGenerator === null) {
@@ -391,7 +391,8 @@ class DemoSeedContent {
 			return $moment;
 		}
 
-		$time = (string)($entry['publishedAtTime'] ?? '');
+		$time  = (string)($entry['publishedAtTime'] ?? '');
+		$parts = [];
 		if (preg_match(pattern: '/^([01]\d|2[0-3]):([0-5]\d)$/', subject: $time, matches: $parts) === 1) {
 			$zone   = $this->zone(name: (string)($entry['timezone'] ?? ''));
 			$moment = new DateTime(datetime: 'now', timezone: $zone);

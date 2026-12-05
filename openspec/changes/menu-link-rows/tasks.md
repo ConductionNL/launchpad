@@ -1,5 +1,0 @@
-- [x] WidgetWrapper: `drawsMenuLinkRows` adds `launchpad-widget--menu-link-rows`
-- [x] workspace.css: rows, inset, chevron
-- [x] Seed: zuiddrecht Permits guide `linkRows: true`
-- [x] Vitest
-- [ ] Measure zuiddrecht style=baarn LpDepartment (Permits guide inset 19, rows 34px)

@@ -22,6 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
+// With OpenRegister beside LaunchPad under the Nextcloud bootstrap, its real classes apply.
+if ((require __DIR__ . '/openregister-real-classes.php') === true) {
+	return;
+}
+
 if (class_exists(ObjectFindTarget::class) === false) {
 	/**
 	 * Stub: the register and schema an operation targets.

@@ -1330,12 +1330,20 @@
 							"dir": "asc"
 						},
 						"limit": 6,
+						"extend": [
+							"caseType"
+						],
 						"allowCreate": false,
 						"columns": [
 							{
 								"key": "title",
 								"label": "Case",
-								"secondary": "{identifier}"
+								"secondary": "{identifier}",
+								"firstOf": [
+									"caseType.title",
+									"title"
+								],
+								"width": "240px"
 							},
 							{
 								"key": "initiatorDisplayName",
@@ -1368,16 +1376,20 @@
 											"value": 7,
 											"variant": "warning"
 										}
-									]
-								}
+									],
+									"marker": "dot"
+								},
+								"width": "230px"
 							},
 							{
 								"key": "assignee",
 								"label": "Handler",
 								"widget": "avatar",
 								"widgetProps": {
-									"user": true
-								}
+									"user": true,
+									"picture": false
+								},
+								"width": "180px"
 							},
 							{
 								"key": "pauseWaitingOn",
@@ -1419,8 +1431,10 @@
 										{
 											"label": "Follow"
 										}
-									]
-								}
+									],
+									"bordered": true
+								},
+								"width": "160px"
 							}
 						],
 						"hideWhenUnavailable": true,
@@ -1429,7 +1443,25 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						},
-						"showActions": false
+						"showActions": false,
+						"rowTitle": "plain",
+						"showUnreadRows": false,
+						"headerCount": true,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "12px",
+							"--cn-widget-count-background": "transparent",
+							"--cn-widget-count-padding": "0",
+							"--cn-widget-count-radius": "0",
+							"--cn-widget-count-color": "var(--color-text-maxcontrast)",
+							"--cn-widget-count-font-size": "15px",
+							"--cn-widget-count-font-weight": "400",
+							"--cn-next-action-color": "var(--color-primary-element)",
+							"--cn-next-action-border-color": "var(--color-primary-element)",
+							"--cn-cell-date-warning-color": "var(--color-text-warning, var(--color-warning))"
+						}
 					}
 				},
 				{

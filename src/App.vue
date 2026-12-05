@@ -67,8 +67,8 @@ import { buildPeopleSource } from './services/widgetDataAdapters.js'
 import { isKioskMode } from './utils/kioskMode.js'
 import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
-import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
 import { readerLanguage } from './utils/readerLanguage.js'
+import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own

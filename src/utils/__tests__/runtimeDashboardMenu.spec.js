@@ -4,8 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { linkRuntimeMenu } from '../runtimeDashboardMenu.js'
 import bundledStub from '../../manifest.json'
+import { linkRuntimeMenu } from '../runtimeDashboardMenu.js'
 
 const UUID = 'e7ca0df0-ba08-4f3d-9452-89966249f71c'
 const runtimePages = [{ id: `dashboard-${UUID}`, route: `/${UUID}`, type: 'dashboard', title: 'Team' }]

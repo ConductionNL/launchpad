@@ -120,7 +120,17 @@ describe('widgets store', () => {
 
 		expect(api.getAvailableWidgets).not.toHaveBeenCalled()
 		expect(store.availableWidgets).toEqual(widgets)
-		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets)
+		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, { complete: true })
+	})
+
+	it('marks the initial catalogue incomplete when a role allow-list applies', async () => {
+		const store = useWidgetStore()
+		const widgets = [{ id: 'activity', title: 'Activity' }]
+		initialState.values = { widgets, allowedWidgets: ['activity'] }
+
+		await store.loadAvailableWidgets()
+
+		expect(widgetBridge.setWidgetMetadata).toHaveBeenCalledWith(widgets, { complete: false })
 	})
 
 	it('falls back to GET /api/widgets when the initial state carries no catalogue', async () => {

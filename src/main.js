@@ -50,6 +50,7 @@ import { LAUNCHPAD_ICONS } from './icons.js'
 import bundledStub from './manifest.json'
 import registry from './registry.js'
 import { probeFirstLoadSources } from './services/sourceAvailability.js'
+import { widgetBridge } from './services/widgetBridge.js'
 // Captures the boot address before the router's catch-all redirects it.
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
@@ -64,7 +65,6 @@ import { currentPermissions } from './utils/permissions.js'
 import { runtimeManifestRequest } from './utils/runtimeManifestRequest.js'
 
 import './publicPath.js'
-import './services/widgetBridge.js'
 // Captures the browser's install prompt early, for the phone install banner
 // (platform-baseline REQ-PLB-009).
 import './utils/installPrompt.js'
@@ -149,6 +149,11 @@ const pinia = createPinia()
 // declared in REQ-INIT-002 is filled (defaults applied for missing keys
 // by the reader); descendants `inject(key, default)` to read.
 const initialState = loadInitialState('workspace')
+
+// The widget catalogue goes on OCA.Dashboard before any card mounts, so a
+// card asks only the items API its widget serves (none for a widget the
+// server does not have, when no role allow-list narrows the catalogue).
+widgetBridge.setWidgetMetadata(initialState.widgets, { complete: initialState.allowedWidgets === null })
 
 // platform-dashboard-theme-and-css REQ-THM-003 / D4: the administrator CSS for
 // all of LaunchPad, already cleaned and scoped by the server, inserted as text.

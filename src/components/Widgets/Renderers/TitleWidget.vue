@@ -156,11 +156,13 @@ export default {
 		 * The inline inset of the text and figures (`content.inlineInset`, px,
 		 * 0 to 64); the stylesheet's 8px when left out. And the vertical offset
 		 * of the centred block (`content.blockOffset`, px, -32 to 32); none when
-		 * left out.
+		 * left out. And the space between the title and its line
+		 * (`content.textGap`, px, 0 to 48); the stylesheet's when left out.
 		 *
 		 * @return {object}
 		 * @spec openspec/changes/archive/2026-12-04-kvk-team-lead-rhythm/specs/dashboard-title-widget/spec.md
 		 * @spec openspec/changes/archive/2026-12-04-kvk-registratie-greeting-figures/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/title-text-gap/specs/dashboard-title-widget/spec.md
 		 */
 		insetStyle() {
 			const style = {}
@@ -172,6 +174,11 @@ export default {
 			const offset = Number(this.content?.blockOffset)
 			if (Number.isFinite(offset) && offset !== 0 && offset >= -32 && offset <= 32 && this.content?.blockOffset !== null && this.content?.blockOffset !== '') {
 				style[offset < 0 ? '--lp-title-block-end-padding' : '--lp-title-block-start-padding'] = `${Math.abs(offset) * 2}px`
+			}
+			// content.textGap: the space between the title and its line (REQ-TTL-018), px 0 to 48.
+			const gap = Number(this.content?.textGap)
+			if (Number.isFinite(gap) && gap >= 0 && gap <= 48 && this.content?.textGap !== null && this.content?.textGap !== '' && typeof this.content?.textGap !== 'boolean') {
+				style['--lp-title-text-gap'] = `${gap}px`
 			}
 			if (this.figureNoteSize !== null) {
 				style['--lp-title-figure-note-size'] = `${this.figureNoteSize}px`
@@ -548,7 +555,7 @@ export default {
 	flex: 1 1 auto;
 	flex-direction: column;
 	justify-content: center;
-	gap: 4px;
+	gap: var(--lp-title-text-gap, 4px);
 	min-width: 0;
 }
 
@@ -668,7 +675,7 @@ export default {
 /* The greeting as the heading (a role start page, board kvk/Dashboard): the
    date line above a 40px greeting. A token set colours it. */
 .lp-title-widget--greeting-heading .lp-title-widget__text {
-	gap: 6px;
+	gap: var(--lp-title-text-gap, 6px);
 }
 
 .lp-title-widget--greeting-heading .lp-title-widget__title {

@@ -255,3 +255,27 @@ describe('TitleWidget figures', () => {
 		expect(oneRow.find('[data-testid="title-widget-figures"]').exists()).toBe(false)
 	})
 })
+
+describe('TitleWidget emblem (REQ-TTL-016)', () => {
+	it('draws the theme emblem beside the title when the theme names one', () => {
+		document.documentElement.style.setProperty('--nldesign-emblem-url', 'url(/arms.png)')
+		const wrapper = mountTitle({ content: { emblem: true } })
+		const emblem = wrapper.find('[data-testid="title-widget-emblem"]')
+		expect(emblem.exists()).toBe(true)
+		expect(emblem.classes()).toContain('lp-title-widget__emblem--theme')
+		document.documentElement.style.removeProperty('--nldesign-emblem-url')
+	})
+
+	it('leaves the emblem out when the theme names none', async () => {
+		const wrapper = mountTitle({ content: { emblem: true } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
+	})
+
+	it('draws an emblem URL as an image and nothing without the key or at one row', () => {
+		const url = mountTitle({ content: { emblem: '/apps/x/emblem.svg' } })
+		expect(url.find('img[data-testid="title-widget-emblem"]').attributes('src')).toBe('/apps/x/emblem.svg')
+		expect(mountTitle().find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
+		expect(mountTitle({ content: { emblem: '/apps/x/emblem.svg' }, gridHeight: 1 }).find('[data-testid="title-widget-emblem"]').exists()).toBe(false)
+	})
+})

@@ -17,6 +17,20 @@
 		}"
 		:style="insetStyle"
 		data-testid="title-widget">
+		<!-- REQ-TTL-016: the emblem beside the title (`content.emblem`): a URL,
+		     or `true` for the theme's emblem (--nldesign-emblem-url), left out
+		     when the theme names none. Decoration. -->
+		<img
+			v-if="emblem !== null && emblem !== true"
+			class="lp-title-widget__emblem"
+			:src="emblem"
+			alt=""
+			data-testid="title-widget-emblem">
+		<span
+			v-else-if="emblem === true"
+			class="lp-title-widget__emblem lp-title-widget__emblem--theme"
+			aria-hidden="true"
+			data-testid="title-widget-emblem" />
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
 				{{ dateLine }}
@@ -67,6 +81,21 @@ import { resolveTileCount } from '../../../services/tileCount.js'
 import { TITLE_WIDGET_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { summaryCounts, summaryText } from '../../../utils/titleSummary.js'
 import { dashboardKindText, descriptionLine, greetingHeading, greetingLine, titleContent } from '../../../utils/titleWidget.js'
+
+/**
+ * Whether the theme leaves `--nldesign-emblem-url` empty where an element
+ * sits, so `emblem: true` has no emblem to draw.
+ *
+ * @param {Element} el The element.
+ * @return {boolean} True when the theme names no emblem.
+ */
+function themeEmblemMissing(el) {
+	if (!el || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') {
+		return false
+	}
+	const value = window.getComputedStyle(el).getPropertyValue('--nldesign-emblem-url').trim()
+	return value === '' || value === 'none'
+}
 
 /**
  * The reader's display name, '' when unknown.
@@ -138,10 +167,30 @@ export default {
 	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
 		// summaryValues: the counts of `content.summary`, by name; null until all are read.
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null }
+		// themeEmblemMissing: `emblem: true` while the theme names no emblem.
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null, themeEmblemMissing: false }
 	},
 
 	computed: {
+		/**
+		 * The emblem beside the title (`content.emblem`): a URL, `true` for the
+		 * theme's emblem, or null without the key (or when `true` finds none).
+		 * At one row high only the title shows, so no emblem.
+		 *
+		 * @return {string|boolean|null}
+		 * @spec openspec/changes/title-keeps-emblem/specs/dashboard-title-widget/spec.md#requirement-req-ttl-016-the-title-can-carry-the-emblem
+		 */
+		emblem() {
+			const value = this.content?.emblem
+			if (this.oneLine) {
+				return null
+			}
+			if (value === true) {
+				return this.themeEmblemMissing ? null : true
+			}
+			return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+		},
+
 		/**
 		 * The inline inset of the text and figures (`content.inlineInset`, px,
 		 * 0 to 64); the stylesheet's 8px when left out. And the vertical offset
@@ -412,6 +461,9 @@ export default {
 	},
 
 	mounted() {
+		if (this.content?.emblem === true) {
+			this.themeEmblemMissing = themeEmblemMissing(this.$el)
+		}
 		this.$emit('loaded')
 		this.loadSummary()
 		this.applyCellEndTrim()
@@ -482,6 +534,21 @@ export default {
 </script>
 
 <style scoped>
+/* REQ-TTL-016: the emblem beside the title, 52px high
+   (--lp-title-emblem-size), 16px before the text (--lp-title-emblem-gap; the
+   row's own gap is 24px). */
+.lp-title-widget__emblem {
+	flex: none;
+	width: auto;
+	height: var(--lp-title-emblem-size, 52px);
+	margin-inline-end: calc(var(--lp-title-emblem-gap, 16px) - 24px);
+}
+
+.lp-title-widget__emblem--theme {
+	width: var(--lp-title-emblem-size, 52px);
+	background: var(--nldesign-emblem-url) center / contain no-repeat;
+}
+
 /* Board LpTitleWidget: the title and its line, centred in the cell, each on
    one line with an ellipsis; the page's controls at the right. */
 .lp-title-widget {

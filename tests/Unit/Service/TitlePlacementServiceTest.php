@@ -118,6 +118,25 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame(2, $tiles->getGridY());
 	}
 
+	public function testAGroundGreetingKeepsItsEmblemBesideTheTitle(): void {
+		$theme = self::placement(id: 1, widgetId: 'header', gridY: 0);
+		$theme->setContentArray(content: ['ground' => true, 'greeting' => false, 'showDate' => true, 'showWeek' => true, 'emblem' => true]);
+		TitlePlacementService::convertGroundHeader(header: $theme, now: '2026-12-05 10:00:00');
+		$this->assertSame(['subline' => 'greeting', 'greeting' => false, 'showDate' => true, 'showWeek' => true, 'emblem' => true], $theme->getContentArray());
+
+		$url = self::placement(id: 2, widgetId: 'header', gridY: 0);
+		$url->setContentArray(content: ['ground' => true, 'emblem' => '/apps/x/emblem.svg']);
+		TitlePlacementService::convertGroundHeader(header: $url, now: '2026-12-05 10:00:00');
+		$this->assertSame('/apps/x/emblem.svg', $url->getContentArray()['emblem']);
+
+		foreach ([false, '', '  ', 3] as $value) {
+			$none = self::placement(id: 3, widgetId: 'header', gridY: 0);
+			$none->setContentArray(content: ['ground' => true, 'emblem' => $value]);
+			TitlePlacementService::convertGroundHeader(header: $none, now: '2026-12-05 10:00:00');
+			$this->assertArrayNotHasKey('emblem', $none->getContentArray());
+		}
+	}
+
 	public function testADashboardWithItsTitleIsLeftAlone(): void {
 		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'title', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 2)]);
 		$this->placements->expects($this->never())->method('update');

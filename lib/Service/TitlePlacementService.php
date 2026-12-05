@@ -196,20 +196,27 @@ class TitlePlacementService {
 	 */
 	public static function convertGroundHeader(WidgetPlacement $header, string $now): void {
 		$content = $header->getContentArray();
+		$title   = self::content(
+			subline: self::SUBLINE_GREETING,
+			switches: [
+				'greeting' => ($content['greeting'] ?? true) !== false,
+				'showDate' => ($content['showDate'] ?? false) === true,
+				'showWeek' => ($content['showWeek'] ?? false) === true,
+			]
+		);
+
+		// The emblem beside the greeting (`emblem`: true for the theme's,
+		// or a URL) stays beside the title (REQ-TTL-016).
+		$emblem = ($content['emblem'] ?? null);
+		if ($emblem === true || (is_string($emblem) === true && trim($emblem) !== '')) {
+			$title['emblem'] = $emblem;
+		}
+
 		$header->setWidgetId(self::WIDGET_ID);
 		$header->setIsCompulsory(1);
 		$header->setIsVisible(1);
 		$header->setShowTitle(0);
-		$header->setContentArray(
-			content: self::content(
-				subline: self::SUBLINE_GREETING,
-				switches: [
-					'greeting' => ($content['greeting'] ?? true) !== false,
-					'showDate' => ($content['showDate'] ?? false) === true,
-					'showWeek' => ($content['showWeek'] ?? false) === true,
-				]
-			)
-		);
+		$header->setContentArray(content: $title);
 		$header->setUpdatedAt($now);
 	}//end convertGroundHeader()
 

@@ -391,7 +391,8 @@ class DemoSeedContent {
 			return $moment;
 		}
 
-		$time = (string)($entry['publishedAtTime'] ?? '');
+		$time  = (string)($entry['publishedAtTime'] ?? '');
+		$parts = [];
 		if (preg_match(pattern: '/^([01]\d|2[0-3]):([0-5]\d)$/', subject: $time, matches: $parts) === 1) {
 			$zone   = $this->zone(name: (string)($entry['timezone'] ?? ''));
 			$moment = new DateTime(datetime: 'now', timezone: $zone);

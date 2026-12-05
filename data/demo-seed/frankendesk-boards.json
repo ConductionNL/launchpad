@@ -1467,6 +1467,7 @@
 							"--cn-widget-count-font-weight": "400",
 							"--cn-next-action-color": "var(--color-primary-element)",
 							"--cn-next-action-border-color": "var(--color-primary-element)",
+							"--lasuite--contextuals--content--semantic--brand--tertiary": "var(--color-primary-element)",
 							"--cn-cell-date-warning-color": "var(--color-text-warning, var(--color-warning))"
 						}
 					}

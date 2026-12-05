@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\AppInfo;
 
-use OCA\LaunchPad\Mcp\LaunchPadToolProvider;
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCA\LaunchPad\Controller\HealthController;
 use OCA\LaunchPad\Dashboard\LinksWidget;
@@ -66,6 +65,8 @@ use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\User\Events\BeforeUserDeletedEvent;
 use OCP\User\Events\UserDeletedEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use OCA\LaunchPad\Listener\McpToolProvidersListener;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 
 /**
  * Application bootstrap.
@@ -137,16 +138,12 @@ class Application extends App implements IBootstrap {
 	}//end register()
 
 	/**
-	 * Register LaunchPad's MCP tool provider under the key OpenRegister enumerates.
+	 * Announce this app's MCP tool provider to OpenRegister.
 	 *
-	 * OpenRegister looks providers up as `'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . $appId`,
-	 * so the suffix must stay this app's id. The alias is a string pair: nothing
-	 * is autoloaded at registration, so an instance without OpenRegister boots
-	 * as before and simply never resolves it (mcp-tool-surface task 2, ADR-083).
-	 *
-	 * OpenRegister resolves that key through the server container, which does not
-	 * see this app's aliases, so the provider is found by its class name
-	 * `OCA\<namespace>\Mcp\<namespace>ToolProvider` (namespace from info.xml).
+	 * OpenRegister dispatches RegisterMcpToolProvidersEvent when it builds its
+	 * tool catalogue; the listener registers the provider on it. The event class
+	 * is only named, never autoloaded, so an instance without OpenRegister boots
+	 * as before and the listener never runs.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -155,9 +152,9 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/mcp-tool-surface/specs/mcp-tools/spec.md
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::launchpad',
-			LaunchPadToolProvider::class
+		$context->registerEventListener(
+			event: RegisterMcpToolProvidersEvent::class,
+			listener: McpToolProvidersListener::class
 		);
 	}//end registerMcpToolProvider()
 

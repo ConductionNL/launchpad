@@ -7,13 +7,13 @@ LaunchPad offers its user actions as MCP tools through OpenRegister's MCP endpoi
 
 ### Requirement: REQ-MCP-001 Provider class, DI alias, and tool id namespace
 
-LaunchPad MUST implement `OCA\OpenRegister\Mcp\IMcpToolProvider` in a new class `OCA\LaunchPad\Mcp\LaunchPadToolProvider` (dispatcher + catalogue constant, handlers in domain-grouped classes, per the decidesk layout). It MUST be registered in `lib/AppInfo/Application.php` under the string DI alias `OCA\OpenRegister\Mcp\IMcpToolProvider::launchpad` (string alias so registration triggers no autoload and the app boots without OpenRegister, matching decidesk's `IMcpToolProvider::decidesk` registration). Every tool id MUST use the `launchpad.{toolName}` namespace.
+LaunchPad MUST implement `OCA\OpenRegister\Mcp\IMcpToolProvider` in a new class `OCA\LaunchPad\Mcp\LaunchPadToolProvider` (dispatcher + catalogue constant, handlers in domain-grouped classes, per the decidesk layout). It MUST be announced on OpenRegister's `RegisterMcpToolProvidersEvent` by `OCA\LaunchPad\Listener\McpToolProvidersListener`, wired in `lib/AppInfo/Application.php` with `registerEventListener()` (the event class is only named, so registration triggers no autoload and the app boots without OpenRegister; OpenRegister change `or-mcp-registration-event` retired the `IMcpToolProvider::launchpad` alias scan). Every tool id MUST use the `launchpad.{toolName}` namespace.
 
-#### Scenario: Provider resolves through the alias
+#### Scenario: Provider is announced on the registration event
 
 - **GIVEN** an instance with OpenRegister and launchpad enabled
-- **WHEN** the container resolves `OCA\OpenRegister\Mcp\IMcpToolProvider::launchpad`
-- **THEN** it MUST return a `LaunchPadToolProvider` instance
+- **WHEN** OpenRegister dispatches `RegisterMcpToolProvidersEvent`
+- **THEN** the listener MUST register a `LaunchPadToolProvider` instance on it
 - **AND** every id in its catalogue MUST start with `launchpad.`
 
 #### Scenario: Boot without OpenRegister

@@ -1,0 +1,466 @@
+{
+	"templateId": "teamleider",
+	"templateVersion": 1,
+	"language": "nl",
+	"dashboard": {
+		"uuid": "44ea661a-d83e-5d7d-a697-3f3eaee44434",
+		"name": "Mijn team",
+		"description": "Startpagina voor een teamleider: hoe het team ervoor staat, wie wat oppakt, hoe lang zaken duren tegen de norm, welke termijnen in gevaar zijn en wie er vandaag is.",
+		"icon": null,
+		"type": "admin_template",
+		"userId": null,
+		"gridColumns": 12,
+		"permissionLevel": "add_only",
+		"targetGroups": [],
+		"slug": null,
+		"sortOrder": 0,
+		"publicationStatus": "published",
+		"templateCategory": "Werkplek",
+		"templateDescription": "Startpagina voor een teamleider. Toont de open zaken van het team, de werkvoorraad per medewerker, de doorlooptijd per zaaktype tegen een norm, de termijnen die deze week aflopen met per zaak de volgende stap, wie er vandaag aanwezig is, de agenda en het nieuws. Leest Dossiq; zet de groep van het team in de lijst Team vandaag.",
+		"widgets": [
+			{
+				"widgetId": "header",
+				"gridX": 0,
+				"gridY": 0,
+				"gridWidth": 12,
+				"gridHeight": 3,
+				"isCompulsory": 1,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"title": "Mijn team",
+					"greeting": true,
+					"showDate": true,
+					"showWeek": true,
+					"greetingLine": true,
+					"fillHeight": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 0
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Dossiq · Zaken",
+					"caption": "open zaken in het team",
+					"icon": "BriefcaseOutline",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						}
+					},
+					"link": "/index.php/apps/dossiq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 3,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Dossiq · Doorlooptijd",
+					"caption": "dagen doorlooptijd, gemiddeld",
+					"icon": "TimerSandComplete",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 1
+					},
+					"endpointSource": {
+						"url": "/apps/dossiq/api/doorlooptijd/metrics",
+						"params": {
+							"period": "1m"
+						}
+					},
+					"valueField": "summary.avgDays",
+					"link": "/index.php/apps/dossiq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 6,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Dossiq · Zaken",
+					"caption": "termijnen deze week",
+					"icon": "BriefcaseOutline",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false,
+							"deadline[lte]": "@today+7d"
+						}
+					},
+					"link": "/index.php/apps/dossiq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 3
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 9,
+				"gridY": 3,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Dossiq · Zaken",
+					"caption": "over tijd",
+					"icon": "BriefcaseOutline",
+					"layout": "horizontal",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false,
+							"deadline[lt]": "@today"
+						}
+					},
+					"link": "/index.php/apps/dossiq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 4
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 0,
+				"gridY": 5,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Werkvoorraad per medewerker",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar-list",
+					"dataSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						},
+						"groupBy": {
+							"field": "assignee",
+							"metric": "count",
+							"sort": "desc",
+							"limit": 8
+						}
+					},
+					"footnote": "Open zaken per behandelaar, de drukste eerst."
+				},
+				"showTitle": 1,
+				"sortOrder": 5
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 6,
+				"gridY": 5,
+				"gridWidth": 6,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Doorlooptijd per zaaktype",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar-list",
+					"endpointSource": {
+						"url": "/apps/dossiq/api/doorlooptijd/metrics",
+						"params": {
+							"period": "1m"
+						},
+						"responsePath": "caseTypeBreakdown",
+						"labelsPath": "title",
+						"series": [
+							{
+								"name": "werkdagen",
+								"path": "avgWorkingHours",
+								"scale": 0.125
+							}
+						]
+					},
+					"valueFormat": {
+						"name": "number",
+						"decimals": 1
+					},
+					"barNorm": {
+						"value": 5
+					},
+					"footnote": "Werkdagen van ontvangst tot afsluiting, afgesloten in de afgelopen maand. Norm: 5 werkdagen."
+				},
+				"showTitle": 1,
+				"sortOrder": 6
+			},
+			{
+				"widgetId": "object-list",
+				"gridX": 0,
+				"gridY": 10,
+				"gridWidth": 8,
+				"gridHeight": 6,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Termijnen in gevaar",
+				"customIcon": null,
+				"content": {
+					"register": "dossiq",
+					"schema": "case",
+					"filter": {
+						"isFinalStatus": false,
+						"statusHiddenInLists": false,
+						"isDraft": false,
+						"deadline[lte]": "@today+7d"
+					},
+					"sort": {
+						"field": "deadline",
+						"dir": "asc"
+					},
+					"limit": 6,
+					"columns": [
+						{
+							"key": "title",
+							"label": "Zaak",
+							"secondary": "{identifier}"
+						},
+						{
+							"key": "initiatorDisplayName",
+							"label": "Aanvrager"
+						},
+						{
+							"key": "deadline",
+							"label": "Termijn",
+							"widget": "date",
+							"widgetProps": {
+								"due": {
+									"todayLabel": "vandaag",
+									"overdueLabel": {
+										"one": "{count} dag te laat",
+										"other": "{count} dagen te laat"
+									},
+									"upcomingLabel": {
+										"one": "nog {count} dag",
+										"other": "nog {count} dagen"
+									}
+								},
+								"variantWhen": [
+									{
+										"op": "lt",
+										"value": 1,
+										"variant": "error"
+									},
+									{
+										"op": "lte",
+										"value": 7,
+										"variant": "warning"
+									}
+								]
+							}
+						},
+						{
+							"key": "assignee",
+							"label": "Behandelaar",
+							"widget": "avatar",
+							"widgetProps": {
+								"user": true
+							}
+						},
+						{
+							"key": "pauseWaitingOn",
+							"label": "Actie",
+							"widget": "nextAction",
+							"widgetProps": {
+								"href": "/index.php/apps/dossiq/#/cases/{id}",
+								"rules": [
+									{
+										"when": {
+											"field": "pauseWaitingOn",
+											"op": "notEmpty"
+										},
+										"label": "Rappel sturen"
+									},
+									{
+										"when": {
+											"field": "assignee",
+											"op": "empty"
+										},
+										"label": "Toewijzen"
+									},
+									{
+										"when": {
+											"field": "deadline",
+											"op": "lt",
+											"value": "@today"
+										},
+										"label": "Herverdelen"
+									},
+									{
+										"when": {
+											"field": "deadline",
+											"op": "lte",
+											"value": "@today"
+										},
+										"label": "Voorrang geven"
+									},
+									{
+										"label": "Volgen"
+									}
+								]
+							}
+						}
+					],
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 7
+			},
+			{
+				"widgetId": "people",
+				"gridX": 8,
+				"gridY": 10,
+				"gridWidth": 4,
+				"gridHeight": 6,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Team vandaag",
+				"customIcon": null,
+				"content": {
+					"layout": "list",
+					"filters": [],
+					"showFields": {
+						"role": true,
+						"status": true
+					},
+					"presenceSummary": true,
+					"showSearch": false
+				},
+				"showTitle": 1,
+				"sortOrder": 8
+			},
+			{
+				"widgetId": "calendar",
+				"gridX": 0,
+				"gridY": 16,
+				"gridWidth": 6,
+				"gridHeight": 4,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Agenda",
+				"customIcon": null,
+				"content": {
+					"title": "Agenda",
+					"viewMode": "agenda",
+					"daysAhead": 1,
+					"internalCalendars": [
+						"personal"
+					],
+					"externalIcsUrls": [],
+					"showActions": false,
+					"showTitle": false,
+					"showViewModes": false,
+					"headerLink": {
+						"label": "Open agenda",
+						"href": "/index.php/apps/calendar/"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 9
+			},
+			{
+				"widgetId": "news",
+				"gridX": 6,
+				"gridY": 16,
+				"gridWidth": 6,
+				"gridHeight": 4,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Nieuws",
+				"customIcon": null,
+				"content": {
+					"feedUrls": [],
+					"layout": "list",
+					"itemLimit": 3,
+					"showThumbnails": false,
+					"showSummary": true,
+					"summaryMaxChars": 140,
+					"dateFormat": "relative",
+					"metadataFilter": null
+				},
+				"showTitle": 1,
+				"sortOrder": 10
+			}
+		]
+	}
+}

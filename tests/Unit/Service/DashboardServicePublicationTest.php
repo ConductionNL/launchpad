@@ -28,6 +28,11 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardOutlets;
+use OCA\LaunchPad\Service\DashboardPlatform;
+use OCA\LaunchPad\Service\DashboardStructure;
+use OCA\LaunchPad\Service\DashboardBuilders;
+use OCA\LaunchPad\Service\DashboardStores;
 use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSettingMapper;
@@ -96,21 +101,31 @@ class DashboardServicePublicationTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new DashboardService(
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $placementMapper,
-			settingMapper: $settingMapper,
-			templateService: $templateService,
-			dashboardFactory: $dashboardFactory,
-			dashResolver: $dashResolver,
-			treeService: $treeService,
-			groupManager: $this->groupManager,
-			adminTemplateService: $adminTemplateService,
-			db: $db,
-			config: $config,
-			l10nFactory: $l10nFactory,
-			logger: $logger,
-			personalLayers: $this->createMock(PersonalLayerService::class),
-			footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class),
+			stores: new DashboardStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $placementMapper,
+				settingMapper: $settingMapper
+			),
+			builders: new DashboardBuilders(
+				templateService: $templateService,
+				dashboardFactory: $dashboardFactory,
+				dashResolver: $dashResolver,
+				adminTemplateService: $adminTemplateService
+			),
+			structure: new DashboardStructure(
+				treeService: $treeService,
+				personalLayers: $this->createMock(PersonalLayerService::class),
+				footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class)
+			),
+			platform: new DashboardPlatform(
+				groupManager: $this->groupManager,
+				db: $db,
+				config: $config,
+				l10nFactory: $l10nFactory
+			),
+			outlets: new DashboardOutlets(
+				logger: $logger
+			)
 		);
 	}//end setUp()
 
@@ -400,6 +415,37 @@ class DashboardServicePublicationTest extends TestCase {
 	}//end testTakeDownBeforeGoLiveIsRefused()
 
 	/**
+	 * A take-down at the go-live moment is refused too, and schedule() is owner-gated.
+	 *
+	 * @return void
+	 */
+	public function testTakeDownAtGoLiveIsRefusedAndScheduleIsOwnerGated(): void {
+		$dashboard = $this->makeDraftDashboard(userId: 'alice');
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->never())->method('update');
+		$at = (new \DateTime('+2 days'))->format('c');
+
+		try {
+			$this->service->schedule(uuid: 'd-uuid-1', publishAt: $at, userId: 'alice', unpublishAt: $at);
+			$this->fail('equal times accepted');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(DashboardService::ERR_UNPUBLISH_BEFORE_PUBLISH, $e->getMessage());
+		}
+
+		try {
+			$this->service->schedule(uuid: 'd-uuid-1', publishAt: null, userId: 'alice', unpublishAt: '  ');
+			$this->fail('no times accepted');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(DashboardService::ERR_SCHEDULE_PAST_DATE, $e->getMessage());
+		}
+
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage(DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
+		$this->service->schedule(uuid: 'd-uuid-1', publishAt: $at, userId: 'mallory');
+	}//end testTakeDownAtGoLiveIsRefusedAndScheduleIsOwnerGated()
+
+	/**
 	 * A take-down time alone keeps a published dashboard published until then.
 	 *
 	 * @return void
@@ -461,4 +507,84 @@ class DashboardServicePublicationTest extends TestCase {
 		$result = $this->service->unpublish(uuid: 'd-uuid-1', userId: 'alice');
 		$this->assertNull($result->getUnpublishAt());
 	}//end testPublishAndUnpublishClearAPassedTakeDownTime()
+
+	/**
+	 * publication-is-a-version: with the publication service wired, publish,
+	 * take offline, schedule and cancel move the version pointers through it,
+	 * after the owner-or-admin check, and a scheduled version that went live
+	 * counts as materialised.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function testThePublicationServiceMovesThePointers(): void {
+		$dashboard = $this->makeDraftDashboard(userId: 'alice');
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);
+		$publication = $this->createMock(\OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$publication->expects($this->once())->method('publish')
+			->with(dashboard: $dashboard, userId: 'alice', unpublishAt: null)->willReturn($dashboard);
+		$publication->expects($this->once())->method('unpublish')->with(dashboard: $dashboard)->willReturn($dashboard);
+		$publication->expects($this->once())->method('schedule')
+			->with(dashboard: $dashboard, userId: 'alice', publishAt: '2099-10-12 06:00:00', unpublishAt: null)
+			->willReturn($dashboard);
+		$publication->expects($this->once())->method('cancelSchedule')->with(dashboard: $dashboard)->willReturn($dashboard);
+		$publication->method('materialiseDue')->willReturn([$dashboard]);
+		$this->dashboardMapper->expects($this->never())->method('update');
+
+		$service = $this->serviceWith(publication: $publication);
+		$service->publishDashboard(uuid: 'd-uuid-1', userId: 'alice');
+		$service->unpublish(uuid: 'd-uuid-1', userId: 'alice');
+		$service->schedule(uuid: 'd-uuid-1', publishAt: '2099-10-12 06:00:00', userId: 'alice');
+		$service->cancelSchedule(uuid: 'd-uuid-1', userId: 'alice');
+		$this->assertSame(expected: 1, actual: $service->materialiseScheduledDashboards());
+
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->expectException(\Exception::class);
+		$service->cancelSchedule(uuid: 'd-uuid-1', userId: 'mallory');
+	}//end testThePublicationServiceMovesThePointers()
+
+	/**
+	 * Without the publication service, Cancel schedule turns a scheduled dashboard back into a draft.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function testCancellingWithoutThePublicationService(): void {
+		$dashboard = $this->makeDraftDashboard(userId: 'alice');
+		$dashboard->setPublicationStatus(Dashboard::STATUS_SCHEDULED);
+		$dashboard->setPublishAt('2099-10-12 06:00:00');
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+		$this->dashboardMapper->method('update')->willReturnArgument(0);
+
+		$saved = $this->service->cancelSchedule(uuid: 'd-uuid-1', userId: 'alice');
+
+		$this->assertSame(expected: Dashboard::STATUS_DRAFT, actual: $saved->getPublicationStatus());
+		$this->assertNull(actual: $saved->getPublishAt());
+	}//end testCancellingWithoutThePublicationService()
+
+	/**
+	 * The service under test with a publication service wired.
+	 *
+	 * @param \OCA\LaunchPad\Service\DashboardPublicationService $publication The publication double.
+	 *
+	 * @return DashboardService
+	 */
+	private function serviceWith(\OCA\LaunchPad\Service\DashboardPublicationService $publication): DashboardService {
+		$reflection = new \ReflectionClass(objectOrClass: $this->service);
+		$part = fn (string $name) => $reflection->getProperty(name: $name)->getValue(object: $this->service);
+
+		return new DashboardService(
+			stores: $part('stores'),
+			builders: $part('builders'),
+			structure: $part('structure'),
+			platform: $part('platform'),
+			outlets: new DashboardOutlets(
+				logger: $this->createMock(LoggerInterface::class),
+				publication: $publication
+			)
+		);
+	}//end serviceWith()
 }//end class

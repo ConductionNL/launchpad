@@ -36,6 +36,8 @@ use OCP\IDBConnection;
  * @extends QBMapper<DashboardVersion>
  */
 class DashboardVersionMapper extends QBMapper {
+	use ColumnMatchQueries;
+
 
 	/**
 	 * Default per-dashboard retention limit (REQ-VERS-006).
@@ -65,16 +67,8 @@ class DashboardVersionMapper extends QBMapper {
 	 * @return DashboardVersion[] The version rows ordered by versionNumber DESC.
 	 */
 	public function findByDashboardUuid(string $dashboardUuid): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			)
-			->orderBy(sort: 'version_number', order: 'DESC');
+		$qb = $this->selectWhere(match: ['dashboard_uuid' => $dashboardUuid]);
+		$qb->orderBy(sort: 'version_number', order: 'DESC');
 
 		return $this->findEntities(query: $qb);
 	}//end findByDashboardUuid()
@@ -91,16 +85,8 @@ class DashboardVersionMapper extends QBMapper {
 		string $dashboardUuid,
 		int $limit,
 	): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			)
-			->orderBy(sort: 'version_number', order: 'DESC')
+		$qb = $this->selectWhere(match: ['dashboard_uuid' => $dashboardUuid]);
+		$qb->orderBy(sort: 'version_number', order: 'DESC')
 			->setMaxResults(maxResults: $limit);
 
 		return $this->findEntities(query: $qb);
@@ -120,27 +106,26 @@ class DashboardVersionMapper extends QBMapper {
 		string $dashboardUuid,
 		int $versionNumber,
 	): DashboardVersion {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			)
-			->andWhere(
-				$qb->expr()->eq(
-					x: 'version_number',
-					y: $qb->createNamedParameter(
-						value: $versionNumber,
-						type: IQueryBuilder::PARAM_INT
-					)
-				)
-			);
+		$qb = $this->selectWhere(match: ['dashboard_uuid' => $dashboardUuid, 'version_number' => $versionNumber]);
 
 		return $this->findEntity(query: $qb);
 	}//end findByDashboardAndVersion()
+
+	/**
+	 * Find a single version row by its id (publication-is-a-version: the
+	 * dashboard's published and scheduled pointers hold version ids).
+	 *
+	 * @param integer $id The version id.
+	 *
+	 * @return DashboardVersion The version row.
+	 *
+	 * @throws DoesNotExistException When the row does not exist.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function findById(int $id): DashboardVersion {
+		return $this->findEntity(query: $this->selectWhere(match: ['id' => $id]));
+	}//end findById()
 
 	/**
 	 * Find the highest versionNumber currently stored for a dashboard.
@@ -157,23 +142,10 @@ class DashboardVersionMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$qb->select($qb->func()->max('version_number'))
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			);
+			->from(from: $this->getTableName());
+		(new DashboardUuidCondition())->restrict(qb: $qb, dashboardUuid: $dashboardUuid);
 
-		$result = $qb->executeQuery();
-		$value = $result->fetchOne();
-		$result->closeCursor();
-
-		if ($value === false || $value === null) {
-			return 0;
-		}
-
-		return (int)$value;
+		return self::fetchScalar(qb: $qb);
 	}//end findMaxVersionNumber()
 
 	/**
@@ -187,14 +159,21 @@ class DashboardVersionMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$qb->select($qb->func()->count('*'))
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			);
+			->from(from: $this->getTableName());
+		(new DashboardUuidCondition())->restrict(qb: $qb, dashboardUuid: $dashboardUuid);
 
+		return self::fetchScalar(qb: $qb);
+	}//end countByDashboard()
+
+	/**
+	 * Run a single-value aggregate query and return its value as an
+	 * integer; 0 when it yields nothing.
+	 *
+	 * @param IQueryBuilder $qb The aggregate query.
+	 *
+	 * @return int The value.
+	 */
+	private static function fetchScalar(IQueryBuilder $qb): int {
 		$result = $qb->executeQuery();
 		$value = $result->fetchOne();
 		$result->closeCursor();
@@ -204,7 +183,7 @@ class DashboardVersionMapper extends QBMapper {
 		}
 
 		return (int)$value;
-	}//end countByDashboard()
+	}//end fetchScalar()
 
 	/**
 	 * Delete the oldest rows for a dashboard until at most `$keepCount`
@@ -217,12 +196,16 @@ class DashboardVersionMapper extends QBMapper {
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
 	 * @param integer $keepCount The maximum row count to retain.
+	 * @param list<int> $protectedIds Version ids never pruned: the published and the scheduled one.
 	 *
 	 * @return integer The number of rows deleted.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
 	 */
 	public function pruneOldVersions(
 		string $dashboardUuid,
 		int $keepCount = self::DEFAULT_RETENTION,
+		array $protectedIds = [],
 	): int {
 		$total = $this->countByDashboard(dashboardUuid: $dashboardUuid);
 		if ($total <= $keepCount) {
@@ -237,19 +220,19 @@ class DashboardVersionMapper extends QBMapper {
 			dashboardUuid: $dashboardUuid,
 			keepCount: $keepCount
 		);
+		// A protected version below the cutoff stays and counts towards the
+		// limit, so the cutoff moves up by one for each (REQ-VERS-006).
+		$kept = $this->countProtectedBelow(dashboardUuid: $dashboardUuid, cutoff: $cutoff, protectedIds: $protectedIds);
+		if ($kept > 0) {
+			$cutoff = $this->findCutoffVersionNumber(dashboardUuid: $dashboardUuid, keepCount: max(1, $keepCount - $kept));
+		}
+
 		if ($cutoff === null) {
 			return 0;
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(delete: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			)
-			->andWhere(
+		$qb = $this->deleteWhere(match: ['dashboard_uuid' => $dashboardUuid]);
+		$qb->andWhere(
 				$qb->expr()->lt(
 					x: 'version_number',
 					y: $qb->createNamedParameter(
@@ -258,9 +241,47 @@ class DashboardVersionMapper extends QBMapper {
 					)
 				)
 			);
+		if ($protectedIds !== []) {
+			$qb->andWhere(
+				$qb->expr()->notIn(
+					x: 'id',
+					y: $qb->createNamedParameter(value: $protectedIds, type: IQueryBuilder::PARAM_INT_ARRAY)
+				)
+			);
+		}
 
 		return $qb->executeStatement();
 	}//end pruneOldVersions()
+
+	/**
+	 * How many protected versions sit below the cutoff.
+	 *
+	 * @param string    $dashboardUuid The dashboard.
+	 * @param int|null  $cutoff        The lowest version number kept, or null.
+	 * @param list<int> $protectedIds  The version ids never pruned.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	private function countProtectedBelow(string $dashboardUuid, ?int $cutoff, array $protectedIds): int {
+		if ($cutoff === null || $protectedIds === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$qb->select($qb->func()->count('id', 'kept'))
+			->from(from: $this->getTableName())
+			->where($qb->expr()->eq(x: 'dashboard_uuid', y: $qb->createNamedParameter(value: $dashboardUuid)))
+			->andWhere($qb->expr()->lt(x: 'version_number', y: $qb->createNamedParameter(value: $cutoff, type: IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->in(x: 'id', y: $qb->createNamedParameter(value: $protectedIds, type: IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$kept   = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $kept;
+	}//end countProtectedBelow()
 
 	/**
 	 * Delete every version row for a given dashboard (cascade cleanup).
@@ -273,14 +294,7 @@ class DashboardVersionMapper extends QBMapper {
 	 * @return integer The number of rows deleted.
 	 */
 	public function deleteByDashboardUuid(string $dashboardUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(delete: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			);
+		$qb = $this->deleteWhere(match: ['dashboard_uuid' => $dashboardUuid]);
 
 		return $qb->executeStatement();
 	}//end deleteByDashboardUuid()
@@ -302,13 +316,8 @@ class DashboardVersionMapper extends QBMapper {
 	): ?int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('version_number')
-			->from(from: $this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					x: 'dashboard_uuid',
-					y: $qb->createNamedParameter(value: $dashboardUuid)
-				)
-			)
+			->from(from: $this->getTableName());
+		(new DashboardUuidCondition())->restrict(qb: $qb, dashboardUuid: $dashboardUuid)
 			->orderBy(sort: 'version_number', order: 'DESC')
 			->setMaxResults(maxResults: $keepCount);
 

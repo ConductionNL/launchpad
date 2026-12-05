@@ -1,0 +1,298 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
+
+<template>
+	<header
+		class="launchpad-page-header"
+		:class="{ 'launchpad-page-header--actions': titleInGrid }"
+		data-testid="dashboard-page-header">
+		<div class="launchpad-page-header__row">
+			<!-- REQ-TTL-007: with the title widget in the grid this row holds
+			     the page's actions only. -->
+			<h1 v-if="!titleInGrid" class="launchpad-page-header__title">
+				{{ dashboard.name }}
+			</h1>
+			<div class="launchpad-page-header__actions">
+				<!-- REQ-DPD-002: the period the dated widgets follow, shown only
+				     when one of them names a period field. -->
+				<DashboardPeriodControl
+					v-if="showsPeriod && !titleInGrid"
+					:period="period"
+					@update:period="$emit('update:period', $event)" />
+				<!-- REQ-DPD-003: Download lives in the More menu's This dashboard
+				     group now (Ruben's review item 8); the header keeps only More. -->
+				<!-- The top-right controls teleport in here (headerActionsDock.js). -->
+				<div :class="dockClass" />
+			</div>
+		</div>
+		<p v-if="versionLabel" class="launchpad-page-header__meta" data-testid="dashboard-page-header-version">
+			<span v-if="metaDescription" class="launchpad-page-header__description">{{ metaDescription }}</span>
+			<span class="launchpad-page-header__version">{{ versionLabel }}</span>
+			<span class="launchpad-page-header__rest">{{ t('launchpad', 'read-only') }}</span>
+		</p>
+		<p v-else-if="!titleInGrid && (kindLabel || metaLine)" class="launchpad-page-header__meta">
+			<span v-if="kindLabel" class="launchpad-page-header__kind" data-testid="dashboard-page-header-kind">
+				<component :is="kindIcon" :size="18" />
+				{{ kindLabel }}
+			</span>
+			<!-- The description is a flex item of its own, the same box the
+			     first-paint shell prints, so taking the page over paints no
+			     larger text than the shell did (its paint stays the first
+			     useful content). Rights and last change follow in a second one. -->
+			<span v-if="metaDescription" class="launchpad-page-header__description">{{ metaDescription }}</span>
+			<span
+				v-if="metaRest"
+				class="launchpad-page-header__rest"
+				:class="{ 'launchpad-page-header__rest--joined': metaDescription !== '' }">{{ metaDescription !== '' ? ' · ' + metaRest : metaRest }}</span>
+		</p>
+	</header>
+</template>
+
+<script>
+import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
+import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
+import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
+import DashboardPeriodControl from './DashboardPeriodControl.vue'
+import { PAGE_HEADER_DOCK_CLASS } from '../../utils/headerActionsDock.js'
+import { dashboardKindText, lastChangedText, rightsText } from '../../utils/titleWidget.js'
+
+export { lastChangedText, rightsText }
+
+/**
+ * DashboardPageHeader: the page title row of a dashboard without a greeting
+ * on the page ground (LpWorkspace, LpIntranet, LpDepartment, LpManagement): the
+ * dashboard name, the docked "Meer" menu (Download is in it, REQ-DPD-003), and a line
+ * saying what kind of dashboard it is and when it last changed.
+ *
+ * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
+ * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-reader-can-download-the-dashboard-req-dpd-003
+ */
+export default {
+	name: 'DashboardPageHeader',
+
+	components: { DashboardPeriodControl },
+
+	props: {
+		/** "Version 12 of 15" while an older version is shown read-only (REQ-VERSUI-006). */
+		versionLabel: {
+			type: String,
+			default: '',
+		},
+
+		/** The active dashboard (`name`, `description`, `updatedAt`). */
+		dashboard: {
+			type: Object,
+			required: true,
+		},
+
+		/**
+		 * Whether the title is a widget in the grid (REQ-TTL-007): the row then
+		 * holds the actions only, right-aligned, without the name and line.
+		 */
+		titleInGrid: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Where the dashboard comes from: `user`, `group`, `default` or `shared`. */
+		source: {
+			type: String,
+			default: 'user',
+		},
+
+		/** Whether this dashboard opens first for the reader. */
+		isDefault: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** The reader's rights on it: `full`, `add_only` or `view_only`. */
+		permissionLevel: {
+			type: String,
+			default: 'full',
+		},
+
+		/** Whether a widget on the dashboard names a period field (REQ-DPD-002). */
+		showsPeriod: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** The chosen period: `month`, `quarter` or `year`. */
+		period: {
+			type: String,
+			default: 'month',
+		},
+	},
+
+	emits: ['update:period'],
+
+	/** @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu */
+	data() {
+		return { dockClass: PAGE_HEADER_DOCK_CLASS }
+	},
+
+	computed: {
+		/**
+		 * @return {string} The kind of dashboard for the chip: personal, the
+		 *   group it belongs to, or shared; '' for the organisation-wide one.
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+		 */
+		kindLabel() {
+			return dashboardKindText(this.dashboard, this.source, this.isDefault)
+		},
+
+		/**
+		 * @return {object} The chip icon.
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+		 */
+		kindIcon() {
+			if (this.source === 'shared') {
+				return ShareVariant
+			}
+			return this.source === 'group' ? AccountGroupOutline : AccountOutline
+		},
+
+		/**
+		 * The description, what the reader may do and the last change,
+		 * joined as one line.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/runtime-shell/spec.md#requirement-req-shell-009-no-navigation-panel-the-destinations-are-in-the-more-menu
+		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+		 */
+		metaLine() {
+			return [this.metaDescription, this.metaRest].filter((part) => part !== '').join(' · ')
+		},
+
+		/**
+		 * The dashboard's description, the first part of the meta line.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md
+		 */
+		metaDescription() {
+			return (this.dashboard.description ?? '').trim()
+		},
+
+		/**
+		 * What the reader may do and the last change, the rest of the meta line.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
+		 */
+		metaRest() {
+			return [
+				rightsText(this.permissionLevel),
+				lastChangedText(this.dashboard.updatedAt, new Date(), getCanonicalLocale()),
+			].filter((part) => part !== '').join(' · ')
+		},
+	},
+
+	methods: {
+		t,
+	},
+}
+</script>
+
+<style scoped>
+.launchpad-page-header__version {
+	padding: 2px 10px;
+	border-radius: var(--border-radius-pill);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* The title starts on the grid's 28px line (the container's 20px inset plus
+   8px here) and the meta line sits 14px under it (LpWorkspace). */
+.launchpad-page-header {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 16px 8px 8px;
+}
+
+.launchpad-page-header__row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px 24px;
+}
+
+.launchpad-page-header__title {
+	flex: 1 1 320px;
+	min-width: 0;
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--color-main-text);
+}
+
+.launchpad-page-header--actions .launchpad-page-header__row {
+	justify-content: flex-end;
+}
+
+.launchpad-page-header__actions {
+	flex: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.launchpad-page-header__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0;
+	font-size: 15px;
+	color: var(--color-text-maxcontrast);
+}
+
+/* The rest follows the description as if on one line: the 12px gap less
+   8px leaves the width of the space the joined line had before the dot. */
+.launchpad-page-header__rest--joined {
+	margin-inline-start: -8px;
+}
+
+/* On a phone the title (24px) and More share one row, More as a 40px
+   square (LpMobile). */
+@media (max-width: 640px) {
+	.launchpad-page-header__row {
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* A pending-confirmations chip beside More moves them under a title
+	   narrower than 11 characters instead of squeezing it to nothing. */
+	.launchpad-page-header__title {
+		flex: 1 1 0;
+		min-width: 11ch;
+		font-size: 24px;
+	}
+}
+
+.launchpad-page-header__kind {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 12px 3px 8px;
+	border-radius: var(--border-radius-pill, 14px);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+</style>

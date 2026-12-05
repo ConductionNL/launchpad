@@ -4,16 +4,11 @@
 -->
 
 <template>
-	<div class="launchpad-export-import">
-		<h3>{{ t('launchpad', 'Backup, restore & migrate dashboards') }}</h3>
-
+	<CnSettingsSection
+		:name="t('launchpad', 'Export and import')"
+		class="launchpad-export-import">
 		<p class="launchpad-export-import__hint">
-			{{
-				t(
-					'launchpad',
-					'Download a versioned ZIP archive of all dashboards in this LaunchPad instance, or upload a previously exported archive to restore or migrate it. The archive is portable across Nextcloud installations.',
-				)
-			}}
+			{{ t('launchpad', 'Move dashboards to another server, or put them back.') }}
 		</p>
 
 		<!-- Export controls -->
@@ -42,17 +37,12 @@
 		<!-- Import controls -->
 		<div
 			class="launchpad-export-import__row launchpad-export-import__row--column">
-			<label
-				for="launchpad-import-file"
-				class="launchpad-export-import__label">
-				{{ t('launchpad', 'Import a dashboard archive (.zip)') }}
-			</label>
-			<input
-				id="launchpad-import-file"
-				type="file"
+			<FileDropZone
+				:text="t('launchpad', 'Drop an export file here: a dashboard archive (.zip) from this or another Launchpad.')"
 				accept=".zip,application/zip"
-				data-test="import-file-input"
-				@change="onFileSelected" />
+				inputId="launchpad-import-file"
+				inputTest="import-file-input"
+				@select="onFileSelected" />
 
 			<NcCheckboxRadioSwitch v-model="preserveUuids">
 				{{
@@ -102,13 +92,14 @@
 				{{ importError }}
 			</span>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
+import FileDropZone from './FileDropZone.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -116,6 +107,8 @@ export default {
 	name: 'DashboardExportImport',
 
 	components: {
+		FileDropZone,
+		CnSettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		Download,
@@ -156,12 +149,11 @@ export default {
 		/**
 		 * Capture the chosen archive from the file input.
 		 *
-		 * @param {Event} event The input's change event.
+		 * @param {File|null} file The dropped or chosen file.
 		 * @spec openspec/specs/dashboard-export-import/spec.md
 		 */
-		onFileSelected(event) {
-			const files = event?.target?.files
-			this.selectedFile = files && files.length > 0 ? files[0] : null
+		onFileSelected(file) {
+			this.selectedFile = file ?? null
 			this.importResult = null
 			this.importError = ''
 		},

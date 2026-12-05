@@ -56,6 +56,7 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The identifier.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return self::NAME;
 	}//end getName()
@@ -65,6 +66,7 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 *
 	 * @return string The label.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Widget placements without a parent dashboard';
 	}//end getDisplayName()
@@ -73,10 +75,13 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 * Tier-B — placements may carry recoverable user configuration.
 	 *
 	 * @return bool False.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-cleanup-category-boolean-getter-name/tasks.md#task-2
 	 */
-	public function getSafeToPurgeAutomatically(): bool {
+	#[\Override]
+	public function isSafeToPurgeAutomatically(): bool {
 		return false;
-	}//end getSafeToPurgeAutomatically()
+	}//end isSafeToPurgeAutomatically()
 
 	/**
 	 * Always available — `launchpad_widget_placements` ships in the core
@@ -84,6 +89,7 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 *
 	 * @return bool True.
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return true;
 	}//end isAvailable()
@@ -95,6 +101,7 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function scan(): int {
 		return $this->placementMapper->countOrphaned();
 	}//end scan()
@@ -108,6 +115,7 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
+	#[\Override]
 	public function purge(bool $dryRun = false): int {
 		return $this->placementMapper->deleteOrphaned();
 	}//end purge()

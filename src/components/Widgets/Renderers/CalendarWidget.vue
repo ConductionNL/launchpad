@@ -22,7 +22,8 @@
 
 		<div class="calendar-widget__body">
 			<div v-if="loading" class="calendar-widget__loading">
-				{{ t('launchpad', 'Loading calendars…') }}
+				<CnWidgetPlaceholder :shape="activeMode === 'agenda' ? 'timed' : 'block'" :count="3" />
+				<span class="hidden-visually">{{ t('launchpad', 'Loading calendars…') }}</span>
 			</div>
 
 			<div v-else-if="error" class="calendar-widget__error">
@@ -118,13 +119,16 @@
 			</div>
 
 			<!-- Agenda view: chronological list grouped by day. -->
-			<ul v-else class="calendar-widget__agenda">
+			<ul
+				v-else
+				class="calendar-widget__agenda"
+				:class="{ 'calendar-widget__agenda--list': isListLayout }">
 				<!-- Vue 3 keys the whole `<template v-for>` fragment, so the key
 				     belongs on the `<template>` itself; a key on a child of a
 				     `<template v-for>` is ignored (it was the required form in
 				     Vue 2), leaving the agenda list effectively unkeyed. -->
 				<template v-for="group in agendaGroups" :key="group.iso">
-					<li class="calendar-widget__agenda-header">
+					<li v-if="showDayHeaders" class="calendar-widget__agenda-header">
 						{{ group.label }}
 					</li>
 					<li
@@ -135,19 +139,38 @@
 						<span class="calendar-widget__agenda-time">{{
 							formatTime(event)
 						}}</span>
-						<span class="calendar-widget__agenda-title">{{
-							event.title
-						}}</span>
-						<span
-							v-if="event.calendarName"
-							class="calendar-widget__agenda-cal">
-							{{ event.calendarName }}
+						<span v-if="isListLayout" class="calendar-widget__agenda-text">
+							<span class="calendar-widget__agenda-title">{{
+								event.title
+							}}</span>
+							<span
+								v-if="eventMeta(event)"
+								class="calendar-widget__agenda-meta">{{ eventMeta(event) }}</span>
 						</span>
+						<template v-else>
+							<span class="calendar-widget__agenda-title">{{
+								event.title
+							}}</span>
+							<span
+								v-if="event.calendarName"
+								class="calendar-widget__agenda-cal">
+								{{ event.calendarName }}
+							</span>
+						</template>
 					</li>
 				</template>
 			</ul>
 
-			<p v-if="failures.length" class="calendar-widget__failures">
+			<BlockedSiteNotice
+				v-for="feed in blocked"
+				:key="feed.host + feed.reason"
+				class="calendar-widget__blocked"
+				:reason="feed.reason"
+				:url="feed.host"
+				:iconSize="20"
+				purpose="fetch" />
+
+			<p v-if="otherFailureCount > 0" class="calendar-widget__failures">
 				{{ failureSummary }}
 			</p>
 		</div>
@@ -155,8 +178,11 @@
 </template>
 
 <script>
+import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import BlockedSiteNotice from '../BlockedSiteNotice.vue'
+import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 const VIEW_MODES = ['month', 'week', 'agenda']
 
@@ -174,15 +200,17 @@ const VIEW_MODES = ['month', 'week', 'agenda']
 export default {
 	name: 'CalendarWidget',
 
+	components: {
+		CnWidgetPlaceholder,
+		BlockedSiteNotice,
+	},
+
 	props: {
 		/**
 		 * Persisted placement content. Must contain at least one of
 		 * `internalCalendars` or `externalIcsUrls` for events to load.
 		 */
-		content: {
-			type: Object,
-			default: () => ({}),
-		},
+		content: OBJECT_PROP,
 
 		/**
 		 * Placement id used for the events endpoint (when present). When
@@ -203,6 +231,7 @@ export default {
 			activeMode: initialMode,
 			events: [],
 			failures: [],
+			blocked: [],
 			loading: false,
 			error: null,
 			today: new Date(),
@@ -232,6 +261,29 @@ export default {
 			return Number.isFinite(value) && value > 0 ? value : 14
 		},
 
+		/**
+		 * The agenda's row layout: `list` draws ruled two-line rows (time
+		 * column, title, location or calendar below); anything else the
+		 * compact chips (REQ-CAL-022).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		isListLayout() {
+			return this.content?.agendaLayout === 'list'
+		},
+
+		/**
+		 * Day headers above the agenda rows. The list layout drops them when
+		 * every event falls on one day (REQ-CAL-022).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		showDayHeaders() {
+			return !this.isListLayout || this.agendaGroups.length > 1
+		},
+
 		/** @spec openspec/specs/calendar-widget/spec.md */
 		colorByCalendar() {
 			return this.content?.colorByCalendar !== false
@@ -250,9 +302,20 @@ export default {
 			)
 		},
 
+		/**
+		 * The sources that failed for a reason other than a refused website,
+		 * which says its own sentence (REQ-ASET-023).
+		 *
+		 * @return {number}
+		 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+		 */
+		otherFailureCount() {
+			return Math.max(0, this.failures.length - this.blocked.length)
+		},
+
 		/** @spec openspec/specs/calendar-widget/spec.md */
 		failureSummary() {
-			const count = this.failures.length
+			const count = this.otherFailureCount
 			return t('launchpad', '{N} calendar source(s) unavailable').replace(
 				'{N}',
 				String(count),
@@ -444,6 +507,7 @@ export default {
 			if (!this.placementId || !this.hasSources) {
 				this.events = []
 				this.failures = []
+				this.blocked = []
 				return
 			}
 			const { from, to } = this.computeRange()
@@ -464,6 +528,7 @@ export default {
 				this.failures = Array.isArray(payload.failures)
 					? payload.failures
 					: []
+				this.blocked = Array.isArray(payload.blocked) ? payload.blocked : []
 			} catch (err) {
 				this.error = err
 				this.events = []
@@ -518,6 +583,23 @@ export default {
 			const hh = String(start.getHours()).padStart(2, '0')
 			const mm = String(start.getMinutes()).padStart(2, '0')
 			return `${hh}:${mm}`
+		},
+
+		/**
+		 * Second line of a list-layout row: the location, else the
+		 * calendar's name, else nothing.
+		 *
+		 * @param {object} event The calendar event.
+		 * @return {string} The line, or ''.
+		 * @spec openspec/changes/archive/2026-12-04-calendar-agenda-list-layout/specs/calendar-widget/spec.md
+		 */
+		eventMeta(event) {
+			for (const value of [event.location, event.calendarName]) {
+				if (typeof value === 'string' && value.trim() !== '') {
+					return value.trim()
+				}
+			}
+			return ''
 		},
 
 		/**
@@ -781,11 +863,60 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* List layout (REQ-CAL-022): ruled two-line rows, time in a fixed column.
+   The rule sits between rows; the card above draws the first one, if any. */
+.calendar-widget__agenda--list .calendar-widget__agenda-row {
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 0;
+	margin-bottom: 0;
+	background: none;
+	border-radius: 0;
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-row + .calendar-widget__agenda-row {
+	border-top: 1px solid var(--launchpad-agenda-rule-color, var(--color-border));
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-time {
+	flex: none;
+	width: var(--launchpad-agenda-time-width, 46px);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+	color: var(--launchpad-agenda-time-color, var(--color-primary-element));
+}
+
+.calendar-widget__agenda-text {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.calendar-widget__agenda--list .calendar-widget__agenda-title {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.calendar-widget__agenda-meta {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.calendar-widget__blocked {
+	margin-top: 8px;
+}
+
 .calendar-widget__failures {
 	margin-top: 8px;
 	padding: 4px 8px;
 	font-size: 11px;
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	background: var(--color-background-dark);
 	border-radius: var(--border-radius);
 }

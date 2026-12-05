@@ -1,0 +1,2970 @@
+{
+	"_comment": [
+		"Launchpad demo seed: every board on identity.conduction.nl/screens (launchpad/*) as data.",
+		"Spec: ConductionNL/design-system screens-src/launchpad/DEMO-SEED.md. Loaded by occ launchpad:demo:load.",
+		"Widgets with a `fallback` are placed as the fallback until their own type is registered;",
+		"a widget without one is skipped while its type is unknown. A `tile` entry expands from `tiles`.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "zuiddrecht-boards",
+	"seedVersion": 1,
+	"language": "en",
+	"walkthroughSeenVersion": "3",
+	"groups": [
+		{
+			"id": "medewerkers",
+			"name": "Medewerkers"
+		},
+		{
+			"id": "vergunningen",
+			"name": "Team Vergunningen"
+		},
+		{
+			"id": "teamleiders",
+			"name": "Teamleiders"
+		},
+		{
+			"id": "bestuurszaken",
+			"name": "Bestuurszaken"
+		},
+		{
+			"id": "directie",
+			"name": "Directie"
+		},
+		{
+			"id": "communicatie",
+			"name": "Communicatie"
+		},
+		{
+			"id": "bedrijfsvoering",
+			"name": "Bedrijfsvoering"
+		},
+		{
+			"id": "launchpad-beheer",
+			"name": "Launchpad beheer"
+		}
+	],
+	"users": [
+		{
+			"id": "pieter",
+			"displayName": "Pieter Jansen",
+			"email": "pieter@zuiddrecht.example",
+			"groups": [
+				"vergunningen",
+				"medewerkers",
+				"bedrijfsvoering"
+			]
+		},
+		{
+			"id": "marieke",
+			"displayName": "Marieke Jansen",
+			"email": "marieke@zuiddrecht.example",
+			"groups": [
+				"vergunningen",
+				"teamleiders",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "sanne",
+			"displayName": "Sanne de Vries",
+			"email": "sanne@zuiddrecht.example",
+			"groups": [
+				"vergunningen",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "thomas",
+			"displayName": "Thomas Brouwer",
+			"email": "thomas@zuiddrecht.example",
+			"groups": [
+				"vergunningen",
+				"bestuurszaken",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "yasmina",
+			"displayName": "Yasmina El Amrani",
+			"email": "yasmina@zuiddrecht.example",
+			"groups": [
+				"vergunningen",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "hanneke",
+			"displayName": "Hanneke Visser",
+			"email": "hanneke@zuiddrecht.example",
+			"groups": [
+				"directie",
+				"bedrijfsvoering",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "communicatie",
+			"displayName": "Team Communicatie",
+			"email": "communicatie@zuiddrecht.example",
+			"groups": [
+				"communicatie",
+				"medewerkers"
+			]
+		},
+		{
+			"id": "beheer",
+			"displayName": "Functioneel beheerder",
+			"email": "beheer@zuiddrecht.example",
+			"groups": [
+				"admin",
+				"launchpad-beheer"
+			]
+		},
+		{
+			"id": "nieuw",
+			"displayName": "Noor Nieuw",
+			"email": "nieuw@zuiddrecht.example",
+			"groups": [],
+			"firstRun": true
+		},
+		{
+			"id": "lotte",
+			"displayName": "Lotte Verhoeven",
+			"email": "lotte@zuiddrecht.example",
+			"groups": [
+				"medewerkers"
+			]
+		}
+	],
+	"tiles": {
+		"zaaksysteem": {
+			"name": "Case system",
+			"icon": "Briefcase",
+			"colour": "primary",
+			"appId": "dossiq",
+			"url": "/index.php/apps/dossiq/",
+			"description": "My cases in dossiq.",
+			"countSource": {
+				"register": "dossiq",
+				"schema": "case",
+				"filter": {
+					"assignee": "@me",
+					"isFinalStatus": false
+				}
+			}
+		},
+		"outlook": {
+			"name": "Outlook web",
+			"icon": "Email",
+			"colour": "primary-deep",
+			"url": "/index.php/apps/mail/",
+			"description": "Email, signing in with your municipal account.",
+			"appId": "mail",
+			"countSource": {
+				"dashboardWidget": "mail-unread"
+			}
+		},
+		"topdesk": {
+			"name": "TOPdesk",
+			"icon": "Headset",
+			"colour": "accent",
+			"url": "https://zuiddrecht.topdesk.net/",
+			"description": "Requests to the service desk."
+		},
+		"raadsinformatie": {
+			"name": "Council information",
+			"icon": "Gavel",
+			"colour": "work-field",
+			"url": "https://raadsinformatie.zuiddrecht.nl/",
+			"description": "Council meetings and documents.",
+			"healthCheck": true
+		},
+		"kadaster": {
+			"name": "Land registry",
+			"icon": "Map",
+			"colour": "work-muted",
+			"url": "https://kadaster.zuiddrecht.nl/",
+			"description": "Parcels and owners."
+		},
+		"declaraties": {
+			"name": "Expense claims",
+			"icon": "Receipt",
+			"colour": "work-text",
+			"url": "https://declaraties.zuiddrecht.nl/",
+			"description": "Claim travel and other expenses."
+		},
+		"talk": {
+			"name": "Talk",
+			"icon": "ForumOutline",
+			"colour": "work-ink",
+			"appId": "spreed",
+			"url": "/index.php/apps/spreed/",
+			"description": "Chat and video calls.",
+			"countSource": {
+				"dashboardWidget": "spreed"
+			}
+		},
+		"agenda": {
+			"name": "Calendar",
+			"icon": "Calendar",
+			"colour": "primary",
+			"appId": "calendar",
+			"url": "/index.php/apps/calendar/",
+			"description": "Your calendar and meetings."
+		},
+		"word": {
+			"name": "Word",
+			"icon": "FileDocument",
+			"colour": "primary-deep",
+			"appId": "richdocuments",
+			"url": "/index.php/apps/files/?dir=/Vergunningen",
+			"description": "Create a new document."
+		},
+		"bestanden": {
+			"name": "Files",
+			"icon": "FolderOutline",
+			"colour": "work-muted",
+			"appId": "files",
+			"url": "/index.php/apps/files/",
+			"description": "Your files and shared folders."
+		},
+		"smoelenboek": {
+			"name": "Staff directory",
+			"icon": "AccountGroup",
+			"colour": "accent-deep",
+			"appId": "contacts",
+			"url": "/index.php/apps/contacts/",
+			"description": "Find a colleague."
+		},
+		"verlof": {
+			"name": "Leave planner",
+			"icon": "Airplane",
+			"colour": "work-text",
+			"url": "https://rooster.zuiddrecht.nl/",
+			"description": "Request leave and see your roster."
+		},
+		"personeelsgids": {
+			"name": "Staff handbook",
+			"icon": "BookOpenVariant",
+			"colour": "work-text",
+			"url": "https://personeelsgids.zuiddrecht.nl/",
+			"description": "Policies for employees."
+		},
+		"conduction": {
+			"name": "Conduction",
+			"brand": "Conduction",
+			"url": "https://conduction.nl"
+		},
+		"sendent": {
+			"name": "Sendent",
+			"brand": "Sendent",
+			"colour": "work-text",
+			"url": "https://sendent.com"
+		},
+		"nextcloud": {
+			"name": "Nextcloud",
+			"brand": "Nextcloud",
+			"url": "https://nextcloud.com"
+		}
+	},
+	"appConfig": {
+		"iframe_allowed_hosts": [
+			"www.zuiddrecht.nl",
+			"app.powerbi.com",
+			"kcc-api.zuiddrecht.nl",
+			"www.youtube-nocookie.com",
+			"personeelsgids.zuiddrecht.nl"
+		],
+		"news_widget_allowed_feed_hosts": [
+			"www.zuiddrecht.nl",
+			"zuiddrecht.sharepoint.com"
+		],
+		"livetile_allowed_hosts": [
+			"kcc-api.zuiddrecht.nl"
+		]
+	},
+	"files": {
+		"owner": "marieke",
+		"folder": "Vergunningen",
+		"directory": "files/zuiddrecht-boards",
+		"shareWithGroup": "vergunningen",
+		"names": [
+			"Besluit kapvergunning Molenweg 4.docx",
+			"Advies welstand Havenpark.pdf",
+			"Checklist omgevingsvergunning.xlsx",
+			"Planning Havenpark Q4.xlsx"
+		]
+	},
+	"announcements": [
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11",
+			"kind": "news",
+			"title": "New way of working for Woo requests from 1 November",
+			"body": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
+			"category": "Announcement",
+			"requiresConfirmation": 1,
+			"confirmBeforeDays": 4,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a12",
+			"kind": "notice",
+			"title": "Case system maintenance on Saturday, 08:00 to 12:00",
+			"body": "You cannot open or update cases then. Reports from residents come in afterwards.",
+			"category": "Maintenance",
+			"level": "warning",
+			"dismissible": 1,
+			"author": "beheer",
+			"targetGroups": [
+				"communicatie"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a13",
+			"kind": "news",
+			"title": "Municipality of Zuiddrecht starts shared car trial in Oosthaven",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 0,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a14",
+			"kind": "news",
+			"title": "Council approves new city centre parking policy",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 3,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a15",
+			"kind": "news",
+			"title": "Drop-in evening Havenpark on 14 October",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 4,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a16",
+			"kind": "news",
+			"title": "The 2027 waste collection calendar is online",
+			"body": "",
+			"category": "zuiddrecht.nl",
+			"publishedDaysAgo": 5,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "vandaag",
+			"board": "LpToday",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000001",
+			"name": "Today",
+			"icon": "Home",
+			"type": "user",
+			"owner": "pieter",
+			"defaultFor": [
+				"pieter"
+			],
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"title": "Today",
+						"greeting": false,
+						"showDate": true,
+						"showWeek": true,
+						"greetingLine": false,
+						"ground": true,
+						"emblem": true
+					}
+				},
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"title": "Today",
+						"banner": true,
+						"greeting": true,
+						"showDate": false,
+						"showWeek": false,
+						"subtitle": "What needs attention today is below."
+					}
+				},
+				{
+					"tile": "conduction",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "sendent",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"tile": "nextcloud",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 10,
+					"gridY": 2,
+					"gridWidth": 2,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Weather Zuiddrecht",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Today first",
+					"content": {
+						"title": "Today first",
+						"layout": "columns",
+						"columns": 2,
+						"limit": 2,
+						"showActions": false,
+						"itemCards": true
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 8,
+					"gridY": 5,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Announcement",
+					"content": {
+						"category": "Announcement",
+						"limit": 1,
+						"showFilter": false,
+						"frame": "announcement",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Today's work",
+						"description": "Mail, calendar, cases and work packages"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Unread mail",
+					"content": {
+						"title": "Unread mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open Mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 3,
+					"gridY": 9,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Calendar today",
+					"content": {
+						"title": "Calendar today",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "list"
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 6,
+					"gridY": 9,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 9,
+					"gridY": 9,
+					"gridWidth": 3,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Knowledge and news",
+						"description": "The wiki, news from Communications and where you left off"
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"excludeCategories": [
+							"Announcement"
+						],
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "From the municipal secretary",
+					"content": {
+						"text": "The 2027 budget is with the council. Thank you to everyone who put in extra hours these past weeks. On Thursday at 12:30 I will bring you up to date in the canteen.\n\n*Hanneke Visser, municipal secretary*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"gridX": 8,
+					"gridY": 20,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Continue where you were",
+					"widgetId": "recent-work",
+					"content": {
+						"limit": 6,
+						"showActions": false,
+						"apps": [
+							"files",
+							"deck",
+							"dav"
+						]
+					},
+					"fallback": {
+						"widgetId": "nc-widget",
+						"gridX": 8,
+						"gridY": 17,
+						"gridWidth": 4,
+						"gridHeight": 3,
+						"showTitle": 1,
+						"customTitle": "Continue where you were",
+						"content": {
+							"title": "Continue where you were",
+							"widgetId": "activity",
+							"displayMode": "vertical",
+							"showHeader": false,
+							"showActions": false
+						}
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 23,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Colleagues",
+						"description": "Who is new, whose birthday it is and who knows what"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New colleagues",
+					"content": {
+						"layout": "list",
+						"selectionMode": "new",
+						"newSinceDays": 30,
+						"newUntilDays": 14,
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "createdAt",
+						"showActions": false,
+						"showSearch": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"showFields": {
+							"role": true,
+							"organisation": true
+						},
+						"limit": 3,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "10px 0",
+							"--cn-people-list-name-size": "15px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "13px",
+							"--cn-people-list-initials-size": "44px",
+							"--cn-people-list-initials-font-size": "13px",
+							"--cn-people-list-initials-bg": "var(--color-primary-element)",
+							"--cn-people-list-initials-fg": "var(--color-primary-element-text)"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Birthdays",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "birthday",
+						"showActions": false,
+						"showSearch": false,
+						"profileLinks": false,
+						"showFields": {
+							"avatar": false,
+							"organisation": true
+						},
+						"limit": 3,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "10px 0",
+							"--cn-people-list-name-size": "15px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "13px"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Find a colleague by expertise",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 29,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Find your way",
+						"description": "Straight to the fixed places of the intranet"
+					}
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 30,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Intranet menu",
+					"content": {
+						"items": [
+							{
+								"label": "Work at Zuiddrecht",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Vacancies",
+										"url": "https://werkenbij.zuiddrecht.nl/"
+									},
+									{
+										"label": "Onboarding",
+										"url": "https://intranet.zuiddrecht.nl/onboarding"
+									},
+									{
+										"label": "Programmes",
+										"url": "https://intranet.zuiddrecht.nl/opleidingen"
+									}
+								]
+							},
+							{
+								"label": "Facilities",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Book a room",
+										"url": "https://intranet.zuiddrecht.nl/ruimtes"
+									},
+									{
+										"label": "Parking",
+										"url": "https://intranet.zuiddrecht.nl/parkeren"
+									},
+									{
+										"label": "Canteen",
+										"url": "https://intranet.zuiddrecht.nl/kantine"
+									}
+								]
+							},
+							{
+								"label": "Organisation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Departments",
+										"url": "https://intranet.zuiddrecht.nl/afdelingen"
+									},
+									{
+										"label": "Works council",
+										"url": "https://intranet.zuiddrecht.nl/or"
+									},
+									{
+										"label": "Board",
+										"url": "https://www.zuiddrecht.nl/bestuur"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 30,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Working at the city office",
+					"content": {
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 30,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Legislation",
+								"links": [
+									{
+										"label": "Omgevingsloket",
+										"url": "https://omgevingswet.overheid.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "wetten.overheid.nl",
+										"url": "https://wetten.overheid.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Cards",
+								"links": [
+									{
+										"label": "Land Registry BAG viewer",
+										"url": "https://bagviewer.kadaster.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "PDOK aerial photo",
+										"url": "https://www.pdok.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "https://personeelsgids.zuiddrecht.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Work instructions Permits",
+										"url": "https://intranet.zuiddrecht.nl/werkinstructies",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "werkplek",
+			"board": "LpWorkspace",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000002",
+			"name": "My workspace",
+			"icon": "ViewDashboard",
+			"type": "user",
+			"owner": "pieter",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "My apps",
+						"description": "One tile per app, each its own widget"
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Collaborate",
+						"description": "The tiles of the team"
+					}
+				},
+				{
+					"widgetId": "clock",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Clock",
+					"content": {
+						"style": "digital",
+						"hourFormat": "24",
+						"timezone": "Europe/Amsterdam",
+						"showDate": true,
+						"showActions": false
+					}
+				},
+				{
+					"tile": "zaaksysteem",
+					"gridX": 0,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "outlook",
+					"gridX": 1,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "topdesk",
+					"gridX": 2,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "raadsinformatie",
+					"gridX": 3,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "kadaster",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "declaraties",
+					"gridX": 1,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 4,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "agenda",
+					"gridX": 5,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "word",
+					"gridX": 6,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "smoelenboek",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "verlof",
+					"gridX": 5,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "search",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Internet search",
+					"content": {
+						"placeholder": "Search the internet",
+						"fallbackTarget": "",
+						"showActions": false,
+						"layout": "web",
+						"engine": {
+							"name": "DuckDuckGo",
+							"url": "https://duckduckgo.com/?q={q}"
+						}
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open Mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 8,
+					"gridY": 8,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Weather Zuiddrecht",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "list"
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 4,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Files",
+					"content": {
+						"folderPath": "/Vergunningen",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": true,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Legislation",
+								"links": [
+									{
+										"label": "Omgevingsloket",
+										"url": "https://omgevingswet.overheid.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "wetten.overheid.nl",
+										"url": "https://wetten.overheid.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Cards",
+								"links": [
+									{
+										"label": "Land Registry BAG viewer",
+										"url": "https://bagviewer.kadaster.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "PDOK aerial photo",
+										"url": "https://www.pdok.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "https://personeelsgids.zuiddrecht.nl/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Work instructions Permits",
+										"url": "https://intranet.zuiddrecht.nl/werkinstructies",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 8,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "ai-assistant",
+					"showTitle": 1,
+					"customTitle": "Assistant",
+					"content": {
+						"showActions": false
+					},
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 8,
+					"gridHeight": 5
+				},
+				{
+					"widgetId": "quicklinks",
+					"gridX": 8,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Shortcuts",
+					"content": {
+						"links": [
+							{
+								"label": "Request leave",
+								"url": "https://rooster.zuiddrecht.nl/",
+								"icon": "M20.56,3.91C21.15,4.5 21.15,5.45 20.56,6.03L16.67,9.92L18.79,19.11L17.38,20.53L13.5,13.1L9.6,17L9.96,19.47L8.89,20.53L7.13,17.35L3.94,15.58L5,14.5L7.5,14.87L11.37,11L3.94,7.09L5.36,5.68L14.55,7.8L18.44,3.91C19,3.33 20,3.33 20.56,3.91Z"
+							},
+							{
+								"label": "Expense claim",
+								"url": "https://declaraties.zuiddrecht.nl/",
+								"icon": "M3,22L4.5,20.5L6,22L7.5,20.5L9,22L10.5,20.5L12,22L13.5,20.5L15,22L16.5,20.5L18,22L19.5,20.5L21,22V2L19.5,3.5L18,2L16.5,3.5L15,2L13.5,3.5L12,2L10.5,3.5L9,2L7.5,3.5L6,2L4.5,3.5L3,2M18,9H6V7H18M18,13H6V11H18M18,17H6V15H18V17Z"
+							},
+							{
+								"label": "IT ticket",
+								"url": "https://zuiddrecht.topdesk.net/",
+								"icon": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"
+							},
+							{
+								"label": "Phone list",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"
+							},
+							{
+								"label": "Order lunch",
+								"url": "https://intranet.zuiddrecht.nl/kantine",
+								"icon": "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z"
+							},
+							{
+								"label": "Staff directory",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"
+							}
+						],
+						"iconSize": "medium",
+						"showLabels": true,
+						"columns": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 29,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Notes",
+					"content": {
+						"text": "- Forward the design review advice for Havenpark\n- Call M. de Graaf back at 13:00",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "link",
+					"gridX": 8,
+					"gridY": 29,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Quick start",
+					"content": {
+						"label": "New Word document in Vergunningen",
+						"url": "/index.php/apps/files/?dir=/Vergunningen",
+						"icon": "FileDocument",
+						"actionType": "internal",
+						"displayMode": "button",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 32,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "Organisation menu",
+					"content": {
+						"items": [
+							{
+								"label": "Organisation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "About Zuiddrecht",
+										"url": "https://www.zuiddrecht.nl/over"
+									},
+									{
+										"label": "Organisation chart",
+										"url": "https://intranet.zuiddrecht.nl/organogram"
+									},
+									{
+										"label": "Council and executive",
+										"url": "https://www.zuiddrecht.nl/bestuur"
+									}
+								]
+							},
+							{
+								"label": "Careers",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Staff handbook",
+										"url": "https://personeelsgids.zuiddrecht.nl/"
+									},
+									{
+										"label": "Leave and absence",
+										"url": "https://personeelsgids.zuiddrecht.nl/verlof"
+									},
+									{
+										"label": "Programmes",
+										"url": "https://intranet.zuiddrecht.nl/opleidingen"
+									}
+								]
+							},
+							{
+								"label": "Help",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "IT service desk",
+										"url": "https://zuiddrecht.topdesk.net/"
+									},
+									{
+										"label": "Facility services",
+										"url": "https://intranet.zuiddrecht.nl/facilitair"
+									},
+									{
+										"label": "Confidential adviser",
+										"url": "https://intranet.zuiddrecht.nl/vertrouwenspersoon"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "havenpark",
+			"board": "LpMore",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000006",
+			"name": "Project Havenpark",
+			"icon": "ChartBar",
+			"type": "user",
+			"owner": "pieter",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "work-packages",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Havenpark work packages",
+					"content": {
+						"scope": "project",
+						"project": "havenpark",
+						"limit": 6,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Files",
+					"content": {
+						"folderPath": "/Vergunningen",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": false,
+						"mimeTypeFilter": [],
+						"allowUpload": false,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"layout": "compact",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 6,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 4,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "havenpark-planning",
+			"board": "LpMore",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000007",
+			"name": "Havenpark: planning",
+			"icon": "Calendar",
+			"type": "user",
+			"owner": "pieter",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "Havenpark planning",
+					"content": {
+						"title": "Havenpark planning",
+						"viewMode": "week",
+						"daysAhead": 7,
+						"colorByCalendar": true,
+						"internalCalendars": [
+							"personal",
+							"team"
+						],
+						"externalIcsUrls": [],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 5,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "intranet",
+			"board": "LpIntranet",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000003",
+			"name": "Zuiddrecht intranet",
+			"description": "Group dashboard of Communications",
+			"icon": "Bullhorn",
+			"type": "group_shared",
+			"group": "medewerkers",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"communicatie"
+			],
+			"reactionsEnabled": 1,
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Municipality of Zuiddrecht",
+					"content": {
+						"title": "Good morning, colleagues",
+						"subtitle": "The city office is open on Saturday for passports and driving licences",
+						"textAlign": "left",
+						"height": "small",
+						"cta": null
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Collaborate",
+						"description": "App tiles of Communications, one tile per app, each its own widget"
+					}
+				},
+				{
+					"tile": "talk",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "agenda",
+					"gridX": 1,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "bestanden",
+					"gridX": 2,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "word",
+					"gridX": 3,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "smoelenboek",
+					"gridX": 4,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "personeelsgids",
+					"gridX": 5,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "verlof",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"colour": "accent"
+				},
+				{
+					"tile": "declaraties",
+					"gridX": 7,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"colour": "work-field"
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "New way of working for Woo requests from 1 November",
+					"content": {
+						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
+						"contentMode": "markdown",
+						"showActions": false
+					},
+					"requiresAcknowledgement": 1,
+					"acknowledgementPrompt": "I have read the new way of working",
+					"acknowledgementDeadline": "+4 days"
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "From the municipal secretary",
+					"content": {
+						"text": "The 2027 budget is with the council. Thank you to everyone who put in extra hours these past weeks. On Thursday at 12:30 I will bring you up to date in the canteen.\n\n*Hanneke Visser, municipal secretary*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "zuiddrecht.nl",
+						"limit": 4,
+						"display": "compact",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 23,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Intranet menu",
+					"content": {
+						"items": [
+							{
+								"label": "Work at Zuiddrecht",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Vacancies",
+										"url": "https://werkenbij.zuiddrecht.nl/"
+									},
+									{
+										"label": "Onboarding",
+										"url": "https://intranet.zuiddrecht.nl/onboarding"
+									},
+									{
+										"label": "Programmes",
+										"url": "https://intranet.zuiddrecht.nl/opleidingen"
+									}
+								]
+							},
+							{
+								"label": "Facilities",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Book a room",
+										"url": "https://intranet.zuiddrecht.nl/ruimtes"
+									},
+									{
+										"label": "Parking",
+										"url": "https://intranet.zuiddrecht.nl/parkeren"
+									},
+									{
+										"label": "Canteen",
+										"url": "https://intranet.zuiddrecht.nl/kantine"
+									}
+								]
+							},
+							{
+								"label": "Organisation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Departments",
+										"url": "https://intranet.zuiddrecht.nl/afdelingen"
+									},
+									{
+										"label": "Works council",
+										"url": "https://intranet.zuiddrecht.nl/or"
+									},
+									{
+										"label": "Board",
+										"url": "https://www.zuiddrecht.nl/bestuur"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 23,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Working at the city office",
+					"content": {
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "News and media",
+						"description": "From zuiddrecht.nl and from Communications"
+					}
+				},
+				{
+					"widgetId": "video",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Video",
+					"content": {
+						"sourceType": "url",
+						"videoUrl": "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+						"autoplay": false,
+						"muted": true,
+						"controls": true,
+						"aspectRatio": "16:9",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "image",
+					"gridX": 8,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Image",
+					"content": {
+						"url": "/index.php/apps/theming/image/background",
+						"alt": "The Zuiddrecht city office",
+						"link": "",
+						"fit": "cover",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Colleagues",
+						"description": "Who is new, whose birthday it is and who knows what"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New colleagues",
+					"content": {
+						"layout": "list",
+						"selectionMode": "new",
+						"newSinceDays": 30,
+						"newUntilDays": 14,
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "createdAt",
+						"showActions": false,
+						"showSearch": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"showFields": {
+							"role": true,
+							"organisation": true
+						},
+						"limit": 3,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "10px 0",
+							"--cn-people-list-name-size": "15px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "13px",
+							"--cn-people-list-initials-size": "44px",
+							"--cn-people-list-initials-font-size": "13px",
+							"--cn-people-list-initials-bg": "var(--color-primary-element)",
+							"--cn-people-list-initials-fg": "var(--color-primary-element-text)"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Birthdays",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "birthday",
+						"showActions": false,
+						"showSearch": false,
+						"profileLinks": false,
+						"showFields": {
+							"avatar": false,
+							"organisation": true
+						},
+						"limit": 3,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "10px 0",
+							"--cn-people-list-name-size": "15px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "13px"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 17,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Find a colleague by expertise",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 22,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Find your way",
+						"description": "Straight to the fixed places of the intranet"
+					}
+				}
+			]
+		},
+		{
+			"key": "team-vergunningen",
+			"board": "LpDepartment",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000004",
+			"name": "Permits team",
+			"description": "Team apps, cases and agreements of the Permits team",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "marieke",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"defaultFor": [
+				"marieke"
+			],
+			"shares": [
+				{
+					"type": "group",
+					"with": "vergunningen",
+					"permissionLevel": "add_only"
+				}
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"subline": "description",
+						"greeting": false,
+						"showDate": false,
+						"showWeek": false,
+						"kindText": "Department dashboard · shared by Marieke Jansen",
+						"textGap": 16,
+						"blockOffset": -16
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Team apps",
+						"description": "One tile per app, placed by Marieke for the team, each its own widget"
+					}
+				},
+				{
+					"tile": "zaaksysteem",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "kadaster",
+					"gridX": 1,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "topdesk",
+					"gridX": 2,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "raadsinformatie",
+					"gridX": 3,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "word",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "bestanden",
+					"gridX": 5,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"colour": "work-text"
+				},
+				{
+					"tile": "talk",
+					"gridX": 6,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "Permits guide",
+					"content": {
+						"items": [
+							{
+								"label": "Working agreements",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Environment Act deadlines",
+										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Termijnen"
+									},
+									{
+										"label": "Decision templates",
+										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Sjablonen"
+									},
+									{
+										"label": "Mandate rules",
+										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Mandaat"
+									}
+								]
+							},
+							{
+								"label": "Consultation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Case meeting Wednesday",
+										"url": "/index.php/apps/calendar/"
+									},
+									{
+										"label": "Aesthetics committee",
+										"url": "/index.php/apps/calendar/"
+									},
+									{
+										"label": "Team channel in Talk",
+										"url": "/index.php/apps/spreed/"
+									}
+								]
+							},
+							{
+								"label": "Help",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Work instruction felling permits",
+										"url": "https://wiki.zuiddrecht.nl/Vergunningen/Kapvergunningen"
+									},
+									{
+										"label": "Service desk",
+										"url": "https://zuiddrecht.topdesk.net/"
+									},
+									{
+										"label": "Ask the team leader",
+										"url": "/index.php/apps/spreed/"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false,
+						"linkRows": true
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 5,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "From the team lead",
+					"content": {
+						"text": "This week we celebrate the **1,000th environmental permit** under the Environment and Planning Act. There is cake on Friday at 15:30. Thank you all for your hard work.\n\n*Marieke Jansen, team leader Permits*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 0,
+					"gridY": 13,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 13,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team work packages",
+					"content": {
+						"scope": "project",
+						"project": "havenpark",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 8,
+					"gridY": 13,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 20,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team calendar",
+					"content": {
+						"title": "Team calendar",
+						"viewMode": "agenda",
+						"daysAhead": 7,
+						"colorByCalendar": true,
+						"internalCalendars": [
+							"vergunningen"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"agendaLayout": "stacked"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 20,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Colleagues",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"vergunningen"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showActions": false,
+						"showSearch": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"order": [
+							"marieke",
+							"pieter",
+							"sanne",
+							"thomas",
+							"yasmina"
+						],
+						"limit": 5,
+						"statusMarker": "dot",
+						"statusIcons": false,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "7px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "34px",
+							"--cn-people-list-initials-font-size": "12px"
+						}
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 8,
+					"gridY": 20,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team files",
+					"content": {
+						"folderPath": "/Vergunningen",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": false,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				}
+			]
+		},
+		{
+			"key": "management",
+			"board": "LpManagement",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000005",
+			"name": "Management information",
+			"description": "Group dashboard of Operations",
+			"icon": "ChartLine",
+			"type": "group_shared",
+			"group": "bedrijfsvoering",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"defaultFor": [
+				"hanneke"
+			],
+			"widgets": [
+				{
+					"widgetId": "active-filters",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "container",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Permits this month",
+					"content": {
+						"title": "Permits this month",
+						"padding": "medium",
+						"backgroundColor": "transparent",
+						"placements": [
+							{
+								"type": "stat",
+								"gridX": 0,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Received",
+									"caption": "cases",
+									"icon": "Inbox",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"statusRole": "intake"
+										}
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 1,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "In progress",
+									"caption": "cases",
+									"icon": "Briefcase",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"statusRole": "in-progress"
+										}
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 2,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Waiting for applicant",
+									"caption": "cases",
+									"icon": "History",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"statusRole": "pending-info"
+										}
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 3,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Completed",
+									"caption": "cases",
+									"icon": "CheckCircleOutline",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"statusRole": "closed"
+										}
+									}
+								}
+							}
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "pie-chart",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Cases by status",
+					"content": {
+						"chartKind": "donut",
+						"source": "manual",
+						"labels": [
+							"In progress",
+							"Waiting for applicant",
+							"Waiting for advice",
+							"Completed this month"
+						],
+						"series": [
+							138,
+							74,
+							46,
+							54
+						],
+						"showTotal": true,
+						"legendValues": true,
+						"legendPosition": "bottom",
+						"colors": [
+							"var(--sc-primary, #3669a5)",
+							"var(--sc-accent, #cc0000)",
+							"var(--sc-work-field, #828a95)",
+							"var(--sc-primary-deep, #234a78)"
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "graph",
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Applications and decisions per month",
+					"content": {
+						"chartKind": "bar",
+						"source": "manual",
+						"categories": [
+							"Apr",
+							"May",
+							"Jun",
+							"Jul",
+							"Aug",
+							"Sep"
+						],
+						"series": [
+							{
+								"name": "Applications",
+								"type": "column",
+								"data": [
+									112,
+									98,
+									130,
+									121,
+									142,
+									136
+								]
+							},
+							{
+								"name": "Decisions",
+								"type": "line",
+								"data": [
+									95,
+									104,
+									118,
+									110,
+									125,
+									140
+								]
+							}
+						],
+						"legendPosition": "bottom",
+						"options": {
+							"yaxis": {
+								"min": 0,
+								"max": 150
+							}
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Open cases per case type",
+					"content": {
+						"chartKind": "bar",
+						"props": {
+							"horizontal": true,
+							"series": [
+								{
+									"name": "Cases",
+									"data": [
+										96,
+										54,
+										72,
+										31,
+										25,
+										34
+									]
+								}
+							],
+							"categories": [
+								"Environmental permit",
+								"Woo request",
+								"Public space report",
+								"Objection",
+								"Grant",
+								"Parking permit"
+							]
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "livetile",
+					"gridX": 8,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "KCC waiting time",
+					"content": {
+						"label": "KCC waiting time",
+						"sourceMode": "url",
+						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
+						"valueExpr": "$.minutes",
+						"refresh": 300,
+						"format": {
+							"prefix": "",
+							"suffix": " min",
+							"thousands": false
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "spend-analytics",
+					"gridX": 0,
+					"gridY": 15,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Spending per department",
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "status-report",
+					"gridX": 8,
+					"gridY": 15,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Compliance",
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "iframe",
+					"gridX": 0,
+					"gridY": 20,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Report Social domain",
+					"content": {
+						"url": "https://app.powerbi.com/reportEmbed?reportId=sociaal-domein",
+						"title": "Report Social domain",
+						"height": 360,
+						"aspect": "none",
+						"sandbox": [
+							"allow-scripts",
+							"allow-same-origin"
+						],
+						"allowListChecked": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "status-report",
+					"gridX": 8,
+					"gridY": 20,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Security and access",
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "map",
+					"gridX": 0,
+					"gridY": 26,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Public space reports on the map",
+					"content": {
+						"tileSource": "pdok",
+						"register": "dossiq",
+						"schema": "case",
+						"showActions": false,
+						"center": [
+							51.92,
+							4.47
+						],
+						"zoom": 12,
+						"height": "100%",
+						"clustering": true,
+						"autoFit": true
+					}
+				},
+				{
+					"widgetId": "connections",
+					"gridX": 0,
+					"gridY": 32,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Connections of this dashboard",
+					"content": {
+						"showActions": false
+					},
+					"fallback": {
+						"widgetId": "text",
+						"gridX": 0,
+						"gridY": 31,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": 1,
+						"customTitle": "Connections of this dashboard",
+						"content": {
+							"text": "This dashboard reads from **dossiq** (the Cases register), **pipelinq** (Customer contact), Power BI and the contact centre queue.",
+							"fontSize": "14px",
+							"textAlign": "left",
+							"contentMode": "markdown",
+							"showActions": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "publiek",
+			"board": "LpPublic",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
+			"name": "Public start page",
+			"icon": "Earth",
+			"type": "user",
+			"owner": "communicatie",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"widgets": [
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Opening hours",
+					"content": {
+						"text": "- City office: Monday to Friday 08:30 to 17:00\n- Saturday: 09:00 to 12:00, passports and driving licences only",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Outages",
+					"content": {
+						"text": "No outages right now. Saturday, 08:00 to 12:00: maintenance of the case system.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Contact",
+					"content": {
+						"text": "Call 14 0180 or mail info@zuiddrecht.nl. Staff log in at the top right.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				}
+			],
+			"description": "For residents, business owners and visitors"
+		},
+		{
+			"key": "kiosk",
+			"board": "LpKiosk",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000009",
+			"name": "Today in Zuiddrecht",
+			"icon": "Television",
+			"type": "user",
+			"owner": "communicatie",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"widgets": [
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Lunch menu",
+					"content": {
+						"text": "- Pea soup with rye bread\n- Healthy sandwich\n- Goat's cheese salad\n- Fruit of the day",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Weather Zuiddrecht",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "livetile",
+					"gridX": 8,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Waiting time at the desk",
+					"content": {
+						"label": "Waiting time at the desk",
+						"sourceMode": "url",
+						"url": "https://kcc-api.zuiddrecht.nl/wachttijd",
+						"valueExpr": "$.minutes",
+						"refresh": 300,
+						"format": {
+							"prefix": "",
+							"suffix": " min",
+							"thousands": false
+						},
+						"showActions": false
+					}
+				}
+			]
+		}
+	],
+	"adminSettings": {
+		"announcement_editor_groups": [
+			"communicatie",
+			"launchpad-beheer"
+		]
+	},
+	"publishing": {
+		"publisher": "beheer",
+		"startPage": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
+		"enableStartPage": false,
+		"kioskPlaylists": [
+			{
+				"name": "Kantine stadskantoor",
+				"refresh": 300,
+				"entries": [
+					{
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000008",
+						"dwellSeconds": 30
+					},
+					{
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000009",
+						"dwellSeconds": 30
+					},
+					{
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000003",
+						"dwellSeconds": 30
+					},
+					{
+						"dashboardUuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000005",
+						"dwellSeconds": 30
+					}
+				]
+			}
+		]
+	},
+	"startDates": {
+		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Lotte started 4 days ago, Thomas 7 days ago.",
+		"field": {
+			"key": "start_date",
+			"label": "Start date"
+		},
+		"offsets": {
+			"yasmina": 5,
+			"lotte": -4,
+			"thomas": -7
+		}
+	}
+}

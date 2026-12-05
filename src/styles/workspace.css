@@ -144,3 +144,967 @@
 .vs__dropdown-menu {
 	--vs-dropdown-z-index: 10100;
 }
+
+/* =========================================================
+   A list widget on a dashboard keeps every column inside its card.
+   The case lists of "Mijn werkdag" are six columns wide and hold four
+   columns (number, case, status, deadline). Under the table's automatic
+   layout a long case number or title widened its column and pushed
+   Status and Termijn past the card edge, where they were cut off
+   (LpStart, :8080 07 Oct). A fixed layout shares the width between the
+   columns, and a value too long for its column ends in an ellipsis; the
+   whole value stays in the cell's title on the row's detail page.
+   ========================================================= */
+.launchpad-container .cn-object-list-widget table.cn-data-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.launchpad-container .cn-object-list-widget table.cn-data-table td,
+.launchpad-container .cn-object-list-widget table.cn-data-table th {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* =========================================================
+   A dashboard without a navigation panel (REQ-SHELL-009) runs from edge to
+   edge, 28px in from the window: 20px here and the grid's own 8px item
+   margin (LpToday, LpWorkspace, LpIntranet). The first row starts 20px
+   under the top bar: 12px here and the same 8px margin.
+   The container is also the page's scroller, so the inset is padding, not a
+   max-width: the scrollbar sits at the window edge. The id outranks the
+   page's own scoped `padding: 8px 0 0`.
+   ========================================================= */
+#content.app-launchpad .launchpad-container {
+	box-sizing: border-box;
+	width: 100%;
+	padding-block-start: 12px;
+	padding-inline: 20px;
+}
+
+/* On a phone the page runs 16px in from the window: 8px here and the
+   grid's 8px item margin (LpMobile). */
+@media (max-width: 640px) {
+	#content.app-launchpad .launchpad-container {
+		padding-block-start: 8px;
+		padding-inline: 8px;
+	}
+
+	/* The notices above the grid line up with the cards: 16px in. */
+	#content.app-launchpad .launchpad-install-banner,
+	#content.app-launchpad .launchpad-phone-hidden {
+		margin-inline: 8px;
+	}
+}
+
+/* =========================================================
+   A widget card in the board look, as the Launchpad boards draw it: a white
+   card with a hairline and a 12px radius, a 16px bold title 16px from the
+   top and 18px in, its content on that same inset, and no title icon. The
+   Nextcloud look keeps the native dashboard panel (chrome="nc-dashboard").
+   ========================================================= */
+.cn-look-board .launchpad-container .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+	border: 1px solid var(--cn-board-hairline, var(--color-border));
+	border-radius: var(--cn-board-card-radius, 12px);
+	background: var(--color-main-background);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+	padding: 16px 18px 8px;
+}
+
+/* A list card draws a hairline under its title, then its rows (LpDepartment
+   "Teambestanden", "Teamagenda"; LpIntranet "Nieuws"; LpManagement
+   "Compliance", "Beveiliging en toegang"). The files, calendar, news and
+   status-report renderers start their first row without one; the people
+   lists already draw it as their first item's top border, so they are left
+   out here. The rule sits 8px under the title and the first row's own 10px
+   padding follows it, as the boards draw it. */
+/* The type's class (WidgetWrapper `drawsListHead`) draws it while the card
+   still waits, so the rows do not drop when the renderer arrives. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__content :is(.cn-files-widget, .cn-calendar-widget, .announcements-widget, .status-report)) > .cn-widget-wrapper__header,
+.cn-look-board .launchpad-container .launchpad-widget--list-head > .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header {
+	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
+}
+
+/* LpEdit: in edit mode every card carries the field border and a light
+   shadow, so what can be moved reads apart from the page ground. */
+.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+	border-color: var(--sc-work-field, var(--color-border-maxcontrast));
+	box-shadow: 0 1px 2px rgba(27, 28, 29, 0.06);
+}
+
+/* LpEdit: in edit mode the drag grip sits at the card's top left and the
+   title starts right of it. This rule outranks the header padding above, which
+   otherwise kept the title at 18px under the grip. */
+.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+	padding-inline-start: 46px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__icon {
+	display: none;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title {
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding: 0 18px 12px;
+}
+
+/* A widget on the page ground (`styleConfig.surface: 'ground'`) draws no body
+   inset: the card padding above outranked the wrapper's flush, so its items
+   started 18px in from the column (board kvk/LpTeamLead "Nieuws van KVK": 355
+   wide cards in a 392 column). Edit mode keeps the card look. */
+.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content {
+	padding-inline: 0;
+}
+
+/* Nor a frame: outside edit mode a ground widget draws no border, corner
+   radius or background in the board look either; the card rule above
+   outranked the wrapper's borderless frame (board kvk/LpTeamLead "Nieuws van
+   KVK": a 1px hairline with rounded corners stood around its cards).
+   Edit mode keeps the card, so the widget stays findable while arranging.
+   @spec openspec/changes/archive/2026-12-04-kvk-team-lead-band-news/specs/widgets/spec.md */
+.cn-look-board .launchpad-container .launchpad-widget--ground:not(.launchpad-widget--editing) .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+/* The card's link to its app sits at its foot under the rows' soft rule, on
+   the card's 18px inset (LpToday "Agenda openen", LpDemo "Mail openen"). */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__link-footer {
+	padding: 0 18px 12px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header-link--footer {
+	border-top-color: var(--sc-work-soft, var(--color-border));
+}
+
+/* The card gives the inset; a widget inside it adds none of its own, so its
+   first line starts on the title's 18px (the agenda, recent work, mail, a
+   text card such as "Van de gemeentesecretaris", the people lists). The
+   renderer's own padding (16px, the text widget's 16px, the people widget's
+   8px, the status report's 12px and spend analytics' 8px: LpManagement
+   "Compliance", "Uitgaven per afdeling") added a second inset. The text widget sets its padding inline, hence
+   the !important on its own rule. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-people-widget,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .status-report,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-spend-analytics-widget {
+	padding: 0;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget {
+	padding: 0 !important;
+}
+
+/* A text card with a title reads from the top left, under its title (LpIntranet
+   "Van de gemeentesecretaris", "Werken op het stadskantoor", the Woo notice;
+   LpWorkspace "Notities"). The text widget centres its text inline in both
+   directions, which left 27-86px between the title and the first line; the
+   boards draw 12-14px. A text card without a title keeps the centring. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard:has(> .cn-widget-wrapper__header .cn-widget-wrapper__title) .cn-text-widget {
+	align-items: flex-start !important;
+	justify-content: flex-start !important;
+}
+
+/* The first line stands 10px under the title, as LpIntranet draws its text
+   cards: the header's 8px and 2px here, not the paragraph's 4px margin. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget__content > :first-child {
+	margin-top: 2px;
+}
+
+/* A table in a text card is the boards' table (LpToday, LpIntranet
+   "Werken op het stadskantoor"): 13px, cells 6px 8px with only a rule under
+   each row, the head row semibold and muted, no box around it. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget table {
+	width: 100%;
+	border: 0;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget :is(th, td) {
+	padding: 6px 8px;
+	border: 0;
+	border-bottom: 1px solid var(--cn-board-hairline, var(--color-border));
+	line-height: 1.5;
+	text-align: start;
+	vertical-align: top;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-text-widget th {
+	background: none;
+	color: var(--color-text-maxcontrast);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* A placement that asks for a read confirmation is an announcement (REQ-ACK-011,
+   LpToday, LpIntranet "Nieuwe werkwijze Woo-verzoeken"): a 4px bar in the
+   primary colour on its left edge, 24px in on the left and 20px on the
+   right, a 17px title. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard {
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+	padding: 16px 20px 8px 24px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--editing.launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header {
+	padding-inline-start: 46px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding: 0 20px 16px 24px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title {
+	font-size: 17px;
+	line-height: 1.3;
+}
+
+/* A placement framed as an announcement by its content (`frame:
+   'announcement'`, REQ-ACK-012; LpToday's top right) is the card itself: the
+   announcement inside draws no box of its own, starts 16px from the top, its
+   category is a chip in the primary tint with the date beside it, and its
+   title takes the frame's 17px with 11px to the 14px body below it. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding-top: 16px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__header {
+	justify-content: flex-start;
+	align-items: center;
+	font-size: 13px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__category {
+	padding: 2px 8px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__title {
+	margin: 8px 0;
+	font-size: 17px;
+	line-height: 1.3;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__body {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* "Vandaag eerst" draws its own heading inside the card, 14px from the top
+   (LpToday); the card's title row is not shown for it. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer:has(> .attention-widget) {
+	padding: 14px 0 4px;
+}
+
+/* Bookmark groups are headed by a small uppercase label (LpWorkspace). The
+   grey needs !important: thematiq paints every h3 in the text colour with
+   !important (element-overrides.css). */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget__section-title {
+	margin: 0;
+	color: var(--color-text-maxcontrast) !important;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* A list in a card starts with a rule under the title, as the boards draw
+   the rows of recent work, mail, the agenda and status lists. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__item--vertical:first-child,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-calendar-widget__list-row:first-child,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-status-list__item:first-child {
+	border-top: 1px solid var(--color-border);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-calendar-widget__body,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__body {
+	padding: 0;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-nc-widget-widget__body--vertical {
+	gap: 0;
+}
+
+/* =========================================================
+   Mijn werkdag 4 on the start page, as LpStart draws it. Each rule keys on
+   a widget the template declares, so a dashboard that declares none of
+   them looks as before.
+   ========================================================= */
+
+/* The greeting and the section labels sit on the page ground, not in a
+   card: thematiq's solid-background rule paints `.widget`, `.dashboard-widget`
+   and `.widget-default/-custom/-access` with ID-level specificity and made
+   them white boxes. Each selector ends in a class: a rule that ends in an
+   attribute test such as [class*='widget'] is tried against every element on
+   every style recalculation. */
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground):not(#lp-ground-a):not(
+		#lp-ground-b
+	),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.dashboard-widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-default:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-custom:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-header-widget--ground)
+	.widget-access:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget):not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.dashboard-widget:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-default:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-custom:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.widget-access:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-section-heading):not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-section-heading)
+	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-title-widget):not(#lp-ground-a):not(#lp-ground-b),
+.launchpad-container
+	.launchpad-widget:has(.lp-title-widget)
+	.cn-widget-wrapper:not(#lp-ground-a):not(#lp-ground-b) {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+}
+
+/* Outside edit mode the title and its line start on the cell's left edge and
+   More stands on its right edge (LpToday, the LpDemo boards). The grid item's
+   8px margin is already the default inset, so a placement's
+   `content.inlineInset` (--lp-title-inline-padding) adds only what it asks
+   beyond those 8px (kvk-team-lead-rhythm: inset 16 starts the greeting 16px
+   from the placement's edge). The block paddings of `content.blockOffset`
+   (--lp-title-block-*-padding) stay: without them the offset did nothing
+   outside edit mode (title-block-offset-applies). */
+.launchpad-container .launchpad-widget:not(.launchpad-widget--editing):has(.lp-title-widget) .widget-renderer {
+	padding: 0;
+}
+
+.launchpad-container .launchpad-widget:not(.launchpad-widget--editing) .lp-title-widget {
+	padding: var(--lp-title-block-start-padding, 0) max(0px, calc(var(--lp-title-inline-padding, 8px) - 8px)) var(--lp-title-block-end-padding, 0);
+}
+
+/* A greeting's call to action at the right of the greeting row, as a plain
+   outlined button. */
+.launchpad-container .cn-header-widget--ground {
+	position: relative;
+}
+
+/* A plain or ground greeting has no banner height of its own. The library
+   says so (`--plain` resets its 120px banner minimum), but the same scoped
+   rules arrive more than once on this page (other apps' bundles inject the
+   library CSS too), and a later copy of the 120px rule beat the reset. The
+   greeting then stood taller than its cell, and the cell scrolled. */
+.launchpad-container .cn-header-widget.cn-header-widget--plain {
+	min-height: 0;
+}
+
+/* Every header fills its cell and no more: the library's 120px banner
+   minimum stood taller than a two-row cell, and the card scrolled.
+   The weather card's content is clipped the same way, so neither shows an
+   inner scrollbar (REQ-DWB-008). */
+.launchpad-container .launchpad-widget[data-widget-id='header'] .cn-header-widget {
+	min-height: 0;
+}
+
+.launchpad-container .launchpad-widget[data-widget-id='header'] .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget[data-widget-id='weather'] .cn-widget-wrapper__content {
+	overflow: hidden;
+}
+
+/* The welcome banner (board LpIntranet "Welkom", REQ-DWB-008): the brand
+   colour running from deep to light, the skyline along its foot, the
+   organisation as an upper-case kicker over the greeting and its line. */
+.launchpad-container .launchpad-widget--banner .cn-widget-wrapper {
+	border: none;
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget {
+	border-radius: 12px;
+	background-color: var(--color-primary-element) !important;
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.22' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E"),
+		linear-gradient(
+			120deg,
+			color-mix(in srgb, var(--color-primary-element) 65%, #000000) 0%,
+			var(--color-primary-element) 70%,
+			var(--color-primary-element-light) 140%
+		) !important;
+	background-repeat: no-repeat !important;
+	background-position: left bottom, center !important;
+	background-size: 100% 60%, cover !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__content {
+	gap: 4px;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__date {
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__title {
+	margin: 0;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--color-primary-element-text) !important;
+}
+
+.launchpad-container .launchpad-widget--banner .cn-header-widget__subtitle {
+	margin: 0;
+	font-size: 16px;
+	color: color-mix(in srgb, var(--color-primary-element-text) 85%, transparent) !important;
+}
+
+.launchpad-container .cn-header-widget--ground .cn-header-widget__cta {
+	position: absolute;
+	inset-inline-end: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	padding: 8px 16px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text) !important;
+	font-weight: 600;
+	text-decoration: none !important;
+}
+
+/* With the workspace controls docked in the greeting row
+   (headerActionsDock.js), the row is the greeting, then the actions at its
+   right, as LpStart draws it. A call to action stays at the right of the
+   greeting text, which now ends where the controls begin, so the two never
+   overlap. */
+.launchpad-container .cn-header-widget--ground:has(> .launchpad-header-actions) {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	position: static;
+}
+
+.launchpad-container
+	.cn-header-widget--ground:has(> .launchpad-header-actions)
+	> .cn-header-widget__content {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* The library's 8px top margin would put the button 8px below the
+   controls' centre line. */
+.launchpad-container
+	.cn-header-widget--ground:has(> .launchpad-header-actions)
+	.cn-header-widget__cta {
+	margin-top: 0;
+}
+
+.launchpad-container .launchpad-header-actions {
+	flex: none;
+	display: flex;
+	align-items: center;
+}
+
+/* On a phone the greeting takes the row, and a call to action wraps
+   under it with the controls at its right, instead of covering the heading
+   (LpToday at 390px). */
+@media (max-width: 640px) {
+	.launchpad-container .cn-header-widget--ground:has(> .launchpad-header-actions) {
+		flex-wrap: wrap;
+	}
+
+	.launchpad-container
+		.cn-header-widget--ground:has(> .launchpad-header-actions)
+		> .cn-header-widget__content {
+		flex-basis: 100%;
+	}
+
+	.launchpad-container
+		.cn-header-widget--ground:has(> .launchpad-header-actions)
+		.cn-header-widget__cta {
+		position: static;
+		align-self: flex-start;
+		margin-top: 8px;
+		transform: none;
+	}
+
+	.launchpad-container .cn-header-widget--ground > .launchpad-header-actions {
+		position: absolute;
+		inset-inline-end: 0;
+		bottom: 0;
+	}
+}
+
+/* A section label reads as a heading at the left edge. */
+.launchpad-container .cn-label-widget {
+	justify-content: flex-start !important;
+	align-items: flex-end !important;
+	padding-inline: 0;
+}
+
+/* The app tiles: the number card fills its cell. The wrapper's and the
+   renderer's 16px padding left a 64px card for an 81px tile, which cut
+   the label and the caption off. */
+.launchpad-container
+	.launchpad-widget:has(.cn-stat-widget)
+	.cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.cn-stat-widget) .widget-renderer {
+	padding: 0;
+}
+
+/* A section label starts at the card edge below it, as LpStart draws it. */
+.launchpad-container
+	.launchpad-widget:has(.cn-label-widget)
+	.cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.cn-label-widget) .widget-renderer,
+.launchpad-container .cn-label-widget.cn-label-widget {
+	padding: 0;
+}
+
+/* =========================================================
+   A counter in the board look, as LpToday draws "Mijn werk": the app's
+   glyph in a 36px tinted square beside two lines, the label in 13px muted
+   and the number in 26px bold with its caption on the same baseline, the
+   card padded 12px 16px. The glyph leaves the title row so it can sit
+   beside both lines.
+   ========================================================= */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board {
+	padding: 12px 16px !important;
+	border: none !important;
+	color: var(--color-main-text) !important;
+	text-decoration: none !important;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__body {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	column-gap: 12px;
+	row-gap: 1px;
+	align-items: center;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__title {
+	display: contents;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__glyph {
+	display: flex;
+	grid-row: 1 / span 2;
+	grid-column: 1;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	background: var(--color-primary-element-light, #eaf0f7);
+	color: var(--color-primary-element-light-text, #234a78);
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__title-text {
+	grid-column: 2;
+	overflow: hidden;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__value-row {
+	display: flex;
+	grid-column: 2;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__value {
+	color: var(--color-main-text);
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board .cn-kpi-card__label {
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+/* A counter with its icon in a 40px square at the start (`iconPlacement:
+   "start"`, the LpDemo boards): the square is the card's own, so the body is
+   one column of label and number, the card padded 14px 18px, the number 28px. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) {
+	padding: 14px 18px !important;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__title {
+	display: flex;
+	min-width: 0;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value {
+	font-size: 28px;
+}
+
+/* The caption beside the number wraps when the card is narrow (the LpDemo
+   boards at 1440 px, up to three lines beside "6/10"), instead of ending in
+   an ellipsis. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__label {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-height: 1.2;
+	white-space: normal;
+}
+
+/* A caption whose longest word does not fit beside the number goes under it
+   (LpDemoDrilldown1440 "50.000 / meldingen"), never broken inside a word. */
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row {
+	flex-wrap: wrap;
+	gap: 0 6px;
+}
+
+.cn-look-board .launchpad-container .cn-kpi-card--horizontal.cn-kpi-card--board:has(> .cn-kpi-card__badge--start) .cn-kpi-card__value-row .cn-kpi-card__label {
+	flex: 1 1 0;
+	min-width: min-content;
+}
+
+/* The active-filters panel is the card itself (LpDemoDrilldown, a section
+   named "Actieve filters"): the wrapper around it draws no frame and no inset. */
+.launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper,
+.launchpad-container .launchpad-widget:has(.active-filters--card) .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.active-filters--card) .widget-renderer {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.launchpad-container .active-filters--card {
+	border: 1px solid var(--sc-work-line, var(--color-border));
+	border-radius: 12px;
+	background: var(--color-main-background);
+}
+
+/* Link cards in the board look (LpDemoKcc "Kennisbank"): 8px corners, a
+   hairline and a near-white ground. */
+.cn-look-board .launchpad-container .cn-links-widget__link--card-row {
+	border-color: var(--cn-board-hairline, var(--color-border));
+	border-radius: 8px;
+	background-color: color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background));
+}
+
+.cn-look-board .launchpad-container .cn-links-widget__link--card-row .cn-links-widget__label {
+	color: var(--color-main-text);
+	line-height: 1.2;
+}
+
+/* Link-card sections as LpDemoKcc "Kennisbank" draws them: the label padded
+   8px over and 4px under on a normal line, 2px between label, cards and the
+   next section, 10px between cards. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section {
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__section-title {
+	padding: 8px 0 4px;
+	line-height: normal;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-links-widget--card-row .cn-links-widget__items {
+	gap: 10px;
+}
+
+/* The counter pads itself; its card adds no inset. */
+.cn-look-board .launchpad-container .launchpad-widget:has(.cn-stat-widget) .cn-widget-wrapper__content {
+	padding: 0;
+}
+
+/* A tile on a dashboard that fills the screen is square: its rows take the
+   tile's own size (fitRows) and the cards beside it take the rest of the
+   height (LpToday). The square comes from the cell's width. */
+.launchpad-container--fill .grid-stack-item:is([data-cn-widget-id='tile'], [data-cn-widget-id='app-tile']) {
+	aspect-ratio: 1 / 1;
+}
+
+/* An app tile fills its cell like a launcher tile: the renderer's 16px
+   padding made it a 68px square in a 100px cell. */
+.launchpad-container .launchpad-widget:has(.cn-app-tile-widget) .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.cn-app-tile-widget) .widget-renderer {
+	padding: 0;
+}
+
+/* One tile spacing everywhere (review item 29, board LpToday): every tile
+   fills its own cell, so the only space between two tiles is the grid's 16px
+   gutter, as between the tiles in a well. An App/Link tile (`tile`) kept the
+   renderer's 16px padding, so two tiles side by side stood 48px apart
+   ('Working together') and were 32px smaller than their cell; and its 4px
+   corners differed from the app tiles' 8px, which the board draws. */
+.launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .cn-widget-wrapper__content,
+.launchpad-container .launchpad-widget:has(.cn-dash-tile-widget) .widget-renderer {
+	padding: 0;
+}
+
+.launchpad-container .cn-dash-tile-widget,
+.launchpad-container .cn-dash-tile-widget__link {
+	border-radius: 8px;
+}
+
+/* A horizontal menu bar wraps its items onto the next line when the card is
+   narrower than the bar (LpMenuWidget), instead of running out of the card. */
+.cn-look-board .launchpad-container .cn-menu-widget__bar:not(.cn-menu-widget__bar--vertical) {
+	flex-wrap: wrap;
+}
+
+/* A tree without icons as LpWorkspace draws its organisation menu: each group
+   a small uppercase label and its links in a flat list on the card's inset,
+   no carets. The
+   board's menu opens fully (expandedByDefault); a tree that starts closed
+   keeps its carets, or its children could never be opened (REQ-MENU-005). */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+	padding: 6px 0 2px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+	display: none;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__label {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+	padding-inline-start: 0 !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node__label-button {
+	min-height: 0;
+	margin: 0;
+	padding-inline: 0;
+}
+
+/* The first group label stands 14px under the title (LpWorkspace). */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1:first-child > .cn-menu-tree-node__row {
+	padding-top: 6px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)).cn-menu-widget--expanded .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row :is(.cn-menu-tree-node__caret, .cn-menu-tree-node__caret-spacer) {
+	display: none;
+}
+
+/* A menu placement with `content.linkRows: true` (REQ-MENU-014) draws each
+   link as a row, as board LpDepartment "Wegwijs Vergunningen": the card's
+   own 18px inset, 34px rows 8px in with the link in ink at 14px and a muted
+   chevron at the end, rows 2px apart, each group 4px under the last with its
+   caption 4px above its rows. Without the option the flat list stays. */
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper.cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding-inline: 18px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+	padding: 4px 0 4px !important;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 + .cn-menu-tree-node--depth-1 {
+	margin-top: 8px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+	--nldesign-color-on-surface: var(--color-main-text);
+	--nldesign-component-link-color: var(--color-main-text);
+	display: flex;
+	align-items: center;
+	min-height: 34px;
+	padding: 0 8px !important;
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row .cn-menu-tree-node__label-button {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--menu-link-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row::after {
+	content: '';
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background: var(--color-text-maxcontrast);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A tree with icons as LpMenuWidget draws it: a heading in ink at 600 with its
+   icon in the primary colour and its chevron at the end (up when open), the
+   items under it 36px in, the third level 52px in, the new-tab icon at the
+   row's end, the active item on the primary tint. A second level with
+   children in a tree that opens fully draws no chevron. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) :is(.cn-menu-widget__tree, .cn-menu-tree-node__children) {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__tree {
+	gap: 10px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__row {
+	--nldesign-color-on-surface: var(--color-main-text);
+	--nldesign-component-link-color: var(--color-main-text);
+	min-height: 34px;
+	padding: 0 8px !important;
+	border-radius: 6px;
+	color: var(--color-main-text);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row {
+	min-height: 36px;
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
+	padding-inline-start: 36px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-3 > .cn-menu-tree-node__row {
+	min-height: 32px;
+	padding-inline-start: 52px !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__label-button {
+	gap: 10px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__icon {
+	color: var(--color-primary-element);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__icon--hidden,
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret-spacer {
+	display: none !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__new-tab {
+	margin-inline-start: auto;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret {
+	display: inline-flex !important;
+	order: 2;
+	margin-inline-start: auto;
+	color: var(--color-text-maxcontrast);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--expanded .cn-menu-tree-node:not(.cn-menu-tree-node--depth-1) > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
+	display: none !important;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret .material-design-icon {
+	transform: none;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-tree-node__caret--open .material-design-icon {
+	transform: rotate(180deg);
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon).cn-menu-widget--highlight-background .cn-menu-tree-node__row.cn-menu-widget__item--active {
+	--nldesign-color-on-surface: var(--color-primary-element-light-text);
+	--nldesign-component-link-color: var(--color-primary-element-light-text);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:has(.cn-menu-tree-node__icon) .cn-menu-widget__groups-line {
+	margin: 0;
+	padding: 4px 8px 0;
+}

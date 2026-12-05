@@ -5,86 +5,194 @@
 
 <template>
 	<div class="kiosk-tab" data-testid="kiosk-tab">
-		<h3>{{ t('launchpad', 'Kiosk screens') }}</h3>
-		<p class="kiosk-tab__intro">
-			{{
-				t(
-					'launchpad',
-					'A playlist shows dashboards one after another on a screen in a lobby or canteen. Anyone with the link can watch it, without logging in.',
-				)
-			}}
-		</p>
-
-		<NcButton variant="primary" data-testid="kiosk-new" @click="openForm(null)">
-			{{ t('launchpad', 'New playlist') }}
-		</NcButton>
+		<!-- Board LpAdminKiosk (REQ-KIOSK-008, REQ-ADM-037): three cards, the
+		     switch with its Save, the playlists and the screen links. -->
+		<CnSettingsSection
+			:name="t('launchpad', 'Screen display')"
+			:description="t('launchpad', 'A kiosk link shows a dashboard on a screen without logging in. People who may share a dashboard make a screen link on the Sharing tab of that dashboard.')"
+			data-testid="kiosk-screen-display-card">
+			<!-- REQ-KIOSK-007: held until the card's Save (REQ-ASET-008). -->
+			<NcCheckboxRadioSwitch
+				type="switch"
+				:modelValue="screenLinksAllowed"
+				:disabled="savingSwitch"
+				data-testid="kiosk-screen-links-allowed"
+				@update:modelValue="screenLinksAllowed = $event === true">
+				{{ t('launchpad', 'Allow showing dashboards on a screen') }}
+			</NcCheckboxRadioSwitch>
+			<p class="kiosk-tab__hint">
+				{{ t('launchpad', 'Off: every kiosk link and screen link stops at once. The lists below stay.') }}
+			</p>
+			<AdminCardSave
+				testid="kiosk-screen-display-save"
+				:disabled="savingSwitch"
+				@save="saveScreenLinksAllowed" />
+		</CnSettingsSection>
 
 		<p v-if="error" class="kiosk-tab__error" role="alert">
 			{{ error }}
 		</p>
 
-		<p
-			v-if="!store.loading && store.playlists.length === 0"
-			class="kiosk-tab__empty">
-			{{ t('launchpad', 'No playlists yet.') }}
-		</p>
-		<table v-else class="kiosk-tab__table">
-			<thead>
-				<tr>
-					<th scope="col">
-						{{ t('launchpad', 'Name') }}
-					</th>
-					<th scope="col">
-						{{ t('launchpad', 'Dashboards') }}
-					</th>
-					<th scope="col">
-						{{ t('launchpad', 'Link') }}
-					</th>
-					<th scope="col">
-						<span class="hidden-visually">{{
-							t('launchpad', 'Actions')
-						}}</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr
-					v-for="playlist in store.playlists"
-					:key="playlist.id"
-					data-testid="kiosk-row">
-					<td>{{ playlist.name }}</td>
-					<td>{{ (playlist.entries || []).length }}</td>
-					<td>
-						<code class="kiosk-tab__link">{{ linkFor(playlist) }}</code>
-						<NcButton
-							variant="tertiary"
-							:aria-label="
-								t('launchpad', 'Copy the link to {name}', {
-									name: playlist.name,
-								})
-							"
-							data-testid="kiosk-copy"
-							@click="copyLink(playlist)">
-							{{ t('launchpad', 'Copy link') }}
-						</NcButton>
-					</td>
-					<td>
-						<NcButton
-							variant="tertiary"
-							data-testid="kiosk-edit"
-							@click="openForm(playlist)">
-							{{ t('launchpad', 'Edit') }}
-						</NcButton>
-						<NcButton
-							variant="tertiary"
-							data-testid="kiosk-revoke"
-							@click="revokeTarget = playlist">
-							{{ t('launchpad', 'Revoke') }}
-						</NcButton>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<CnSettingsSection
+			:name="t('launchpad', 'Playlists')"
+			:description="t('launchpad', 'A playlist shows dashboards one after another on one screen. Set the order, the time per dashboard, the transition and the refresh per playlist.')"
+			data-testid="kiosk-playlists-card">
+			<p
+				v-if="!store.loading && playlists.length === 0"
+				class="kiosk-tab__empty">
+				{{ t('launchpad', 'No playlists yet.') }}
+			</p>
+			<table v-else class="kiosk-tab__table" data-testid="kiosk-playlists-table">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('launchpad', 'Name') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Dashboards') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Transition') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Refresh') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Link') }}
+						</th>
+						<th scope="col">
+							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="playlist in playlists"
+						:key="playlist.id"
+						data-testid="kiosk-row">
+						<td class="kiosk-tab__name">
+							{{ playlist.name }}
+						</td>
+						<td data-testid="kiosk-row-dashboards">
+							{{ entryTitles(playlist) }}
+						</td>
+						<td data-testid="kiosk-row-transition">
+							{{ transitionLabel(playlist.transition || DEFAULT_TRANSITION) }}
+						</td>
+						<td data-testid="kiosk-row-refresh">
+							{{ refreshLabel(playlist.refreshSeconds || DEFAULT_REFRESH) }}
+						</td>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ shortLinkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: playlist.name })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
+						</td>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									data-testid="kiosk-edit"
+									@click="openForm(playlist)">
+									{{ t('launchpad', 'Edit') }}
+								</NcButton>
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="kiosk-tab__foot">
+				<NcButton variant="primary" data-testid="kiosk-new" @click="openForm(null)">
+					{{ t('launchpad', 'New playlist') }}
+				</NcButton>
+			</div>
+		</CnSettingsSection>
+
+		<CnSettingsSection
+			:name="t('launchpad', 'Screen links')"
+			:description="t('launchpad', 'One dashboard on a screen, made from the dashboard itself. An administrator can revoke any screen link; editing happens on the dashboard.')"
+			data-testid="kiosk-screen-links-card">
+			<p
+				v-if="!store.loading && screenLinks.length === 0"
+				class="kiosk-tab__empty"
+				data-testid="kiosk-screen-links-empty">
+				{{ t('launchpad', 'No screen links yet.') }}
+			</p>
+			<table v-else class="kiosk-tab__table" data-testid="kiosk-screen-links-table">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('launchpad', 'Dashboard') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Made by') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Since') }}
+						</th>
+						<th scope="col">
+							{{ t('launchpad', 'Link') }}
+						</th>
+						<th scope="col">
+							<span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="playlist in screenLinks"
+						:key="playlist.id"
+						data-testid="kiosk-screen-link-row">
+						<td class="kiosk-tab__name">
+							{{ dashboardTitle(playlist) }}
+						</td>
+						<td data-testid="kiosk-screen-link-maker">
+							{{ playlist.createdByName || playlist.createdBy || '' }}
+						</td>
+						<td>{{ sinceLabel(playlist.createdAt) }}</td>
+						<td>
+							<div class="kiosk-tab__link-cell">
+								<code class="kiosk-tab__link" :title="linkFor(playlist)">{{ shortLinkFor(playlist) }}</code>
+								<NcButton
+									variant="tertiary"
+									:aria-label="t('launchpad', 'Copy the link to {name}', { name: dashboardTitle(playlist) })"
+									data-testid="kiosk-copy"
+									@click="copyLink(playlist)">
+									{{ t('launchpad', 'Copy') }}
+								</NcButton>
+							</div>
+						</td>
+						<td>
+							<div class="kiosk-tab__actions">
+								<NcButton
+									variant="secondary"
+									class="kiosk-tab__revoke"
+									data-testid="kiosk-revoke"
+									@click="revokeTarget = playlist">
+									{{ t('launchpad', 'Revoke') }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="kiosk-tab__hint">
+				{{ t('launchpad', 'Revoke asks first. After that the link shows an empty page and the owner can make a new one.') }}
+			</p>
+		</CnSettingsSection>
 
 		<KioskPlaylistDialog
 			:open="formOpen"
@@ -93,25 +201,35 @@
 			@update:open="formOpen = $event"
 			@save="savePlaylist" />
 
-		<RevokeKioskPlaylistDialog
-			:open="revokeTarget !== null"
-			:name="revokeTarget?.name ?? ''"
-			@update:open="
-				(v) => {
-					if (!v) revokeTarget = null
-				}
+		<CnConfirmDialog
+			v-if="revokeTarget !== null"
+			:dialogTitle="t('launchpad', 'Revoke this playlist?')"
+			:message="
+				t(
+					'launchpad',
+					'Screens showing {name} stop at their next check, and the link stops working for good.',
+					{ name: revokeTarget.name ?? '' },
+				)
 			"
-			@confirm="revoke" />
+			:confirmLabel="t('launchpad', 'Revoke')"
+			variant="error"
+			@confirm="revoke"
+			@close="revokeTarget = null" />
 	</div>
 </template>
 
 <script>
-import { NcButton } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, CnSettingsSection, NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import KioskPlaylistDialog from '../../../dialogs/KioskPlaylistDialog.vue'
-import RevokeKioskPlaylistDialog from '../../../dialogs/RevokeKioskPlaylistDialog.vue'
+import KioskPlaylistDialog, {
+	DEFAULT_REFRESH,
+	DEFAULT_TRANSITION,
+	refreshLabel,
+	transitionLabel,
+} from '../../../dialogs/KioskPlaylistDialog.vue'
+import AdminCardSave from '../AdminCardSave.vue'
 import { api } from '../../../services/api.js'
 import { useKioskPlaylistStore } from '../../../stores/kioskPlaylists.js'
 
@@ -126,14 +244,17 @@ export default {
 	name: 'KioskTab',
 
 	components: {
+		AdminCardSave,
+		CnSettingsSection,
 		KioskPlaylistDialog,
 		NcButton,
-		RevokeKioskPlaylistDialog,
+		NcCheckboxRadioSwitch,
+		CnConfirmDialog,
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
 	setup() {
-		return { store: useKioskPlaylistStore() }
+		return { store: useKioskPlaylistStore(), DEFAULT_REFRESH, DEFAULT_TRANSITION }
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
@@ -144,11 +265,36 @@ export default {
 			editing: null,
 			revokeTarget: null,
 			error: '',
+			screenLinksAllowed: true,
+			savingSwitch: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * The playlists made on the Kiosk tab (REQ-KIOSK-008).
+		 *
+		 * @return {object[]}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		playlists() {
+			return this.store.playlists.filter((p) => !this.isScreenLink(p))
+		},
+
+		/**
+		 * The screen links, each made from one dashboard (REQ-KIOSK-008).
+		 *
+		 * @return {object[]}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		screenLinks() {
+			return this.store.playlists.filter((p) => this.isScreenLink(p))
+		},
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
 	async mounted() {
+		this.loadSwitch()
 		try {
 			await this.store.fetchPlaylists()
 			const { data } = await api.getVisibleDashboards()
@@ -160,6 +306,99 @@ export default {
 
 	methods: {
 		t,
+		refreshLabel,
+		transitionLabel,
+
+		/**
+		 * The titles of a playlist's dashboards in playing order, joined by
+		 * " · "; a deleted dashboard is named as such, never by its uuid.
+		 *
+		 * @param {object} playlist Playlist row.
+		 * @return {string}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		entryTitles(playlist) {
+			return (playlist.entries || [])
+				.map((entry) => entry.title || this.dashboards.find((d) => d.uuid === entry.dashboardUuid)?.name || t('launchpad', 'Deleted dashboard'))
+				.join(' · ')
+		},
+
+		/**
+		 * The date a screen link was made, in the reader's locale.
+		 *
+		 * @param {string|null} createdAt The stored timestamp.
+		 * @return {string} "12 October", with the year when it is not this year.
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		sinceLabel(createdAt) {
+			const date = createdAt ? new Date(String(createdAt).replace(' ', 'T')) : null
+			if (!date || Number.isNaN(date.getTime())) {
+				return ''
+			}
+			const options = { day: 'numeric', month: 'long' }
+			if (date.getFullYear() !== new Date().getFullYear()) {
+				options.year = 'numeric'
+			}
+			return date.toLocaleDateString(undefined, options)
+		},
+
+		/**
+		 * Whether a row is the screen link of one dashboard (REQ-KIOSK-008).
+		 *
+		 * @param {object} playlist Playlist row.
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-6
+		 */
+		isScreenLink(playlist) {
+			return typeof playlist?.screenDashboardUuid === 'string' && playlist.screenDashboardUuid !== ''
+		},
+
+		/**
+		 * The title of a screen link's dashboard, or the link's own name.
+		 *
+		 * @param {object} playlist Screen link row.
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-6
+		 */
+		dashboardTitle(playlist) {
+			const dashboard = this.dashboards.find((d) => d.uuid === playlist.screenDashboardUuid)
+			return playlist.entries?.[0]?.title || dashboard?.name || playlist.name || ''
+		},
+
+		/**
+		 * Read the screen link switch (REQ-KIOSK-007); on when not set.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-6
+		 */
+		async loadSwitch() {
+			try {
+				const { data } = await api.getAdminSettings()
+				const settings = data?.data ?? data ?? {}
+				this.screenLinksAllowed = settings.screenLinksAllowed !== false
+			} catch {
+				this.screenLinksAllowed = true
+			}
+		},
+
+		/**
+		 * The Screen display card's Save: stores the switch (REQ-ASET-008).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-3
+		 */
+		async saveScreenLinksAllowed() {
+			this.savingSwitch = true
+			this.error = ''
+			try {
+				await api.updateSharingPolicy({ screenLinksAllowed: this.screenLinksAllowed })
+				showSuccess(t('launchpad', 'Saved'))
+			} catch {
+				this.error = t('launchpad', 'The setting could not be saved.')
+			} finally {
+				this.savingSwitch = false
+			}
+		},
 
 		/**
 		 * The public link of a playlist.
@@ -175,6 +414,20 @@ export default {
 					`/apps/launchpad/kiosk/${encodeURIComponent(playlist.token)}`,
 				)
 			)
+		},
+
+		/**
+		 * The link as the table shows it (board LpAdminKiosk): the app path and the
+		 * first characters of the token, without the host. The full link stays in the
+		 * tooltip and on the clipboard.
+		 *
+		 * @param {object} playlist Playlist row.
+		 * @return {string} Short label such as "launchpad/kiosk/k7Qx…".
+		 * @spec openspec/changes/kiosk-playlist-transitions/specs/dashboard-kiosk-mode/spec.md
+		 */
+		shortLinkFor(playlist) {
+			const token = String(playlist.token || '')
+			return `launchpad/kiosk/${token.length > 4 ? token.slice(0, 4) + '…' : token}`
 		},
 
 		/**
@@ -257,25 +510,66 @@ export default {
 </script>
 
 <style scoped>
-.kiosk-tab__intro {
-	margin: 8px 0 16px;
-}
-
 .kiosk-tab__table {
 	width: 100%;
-	margin-top: 16px;
 	border-collapse: collapse;
 }
 
-.kiosk-tab__table th,
-.kiosk-tab__table td {
-	padding: 4px 8px;
+.kiosk-tab__table th {
+	padding: 8px 12px;
+	background: var(--color-background-dark);
+	color: var(--color-text-maxcontrast);
+	font-weight: 600;
 	text-align: start;
+	white-space: nowrap;
+}
+
+.kiosk-tab__table td {
+	padding: 8px 12px;
 	border-bottom: 1px solid var(--color-border);
+	vertical-align: middle;
+}
+
+.kiosk-tab__name {
+	font-weight: 600;
+}
+
+.kiosk-tab__link-cell {
+	display: flex;
+	align-items: center;
+	gap: 4px;
 }
 
 .kiosk-tab__link {
-	word-break: break-all;
+	display: inline-block;
+	max-width: 18ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kiosk-tab__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.kiosk-tab__revoke :deep(.button-vue__text),
+.kiosk-tab__revoke {
+	color: var(--color-error-text);
+}
+
+.kiosk-tab__foot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+.kiosk-tab__hint,
+.kiosk-tab__empty {
+	margin: 8px 0 0;
+	color: var(--color-text-maxcontrast);
 }
 
 .kiosk-tab__error {

@@ -1,0 +1,429 @@
+<?php
+
+/**
+ * DashboardPayloads
+ *
+ * The two dashboard answers the workspace reads first: the visible list and
+ * the active dashboard. The API controller sends them, and the main page
+ * carries the same payloads in its initial state, so they are built in one
+ * place and cannot drift apart.
+ *
+ * @category  Controller
+ * @package   OCA\LaunchPad\Controller
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Controller;
+
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Service\StartPageReaderTexts;
+
+/**
+ * Builds the visible-dashboards list and the active-dashboard envelope.
+ *
+ * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+ */
+class DashboardPayloads {
+	/**
+	 * Constructor.
+	 *
+	 * @param DashboardApiServices   $services The dashboard, quota, translation and visibility services.
+	 * @param RequestActor|null      $actor    The action matrix check; without it no first load is given.
+	 * @param WorkspaceApiReads|null $apiReads The workspace's first API reads, answered with the page.
+	 */
+	public function __construct(
+		private readonly DashboardApiServices $services,
+		private readonly ?RequestActor $actor=null,
+		public readonly ?WorkspaceApiReads $apiReads=null,
+	) {
+	}//end __construct()
+
+	/**
+	 * What the workspace's first dashboard load would fetch, so the page can
+	 * carry it in its initial state: `{visible, active}` with the payloads of
+	 * `GET /api/dashboards/visible` and `GET /api/dashboard`. Null when the
+	 * caller may not read either of them, or without the action check, so
+	 * the store then asks the API as before.
+	 *
+	 * @param string                                            $userId  The caller's uid.
+	 * @param list<array{dashboard: Dashboard, source: string}> $visible The visible entries the page read.
+	 * @param array|null                                        $opening The dashboard the address names, as
+	 *                                                                   DashboardService::getDashboardForUser()
+	 *                                                                   answers it; null for the start page.
+	 *
+	 * @return array{visible: array, active: array|null}|null The first load, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-2
+	 */
+	public function firstLoad(string $userId, array $visible, ?array $opening=null): ?array {
+		if ($userId === '' || $this->actor === null) {
+			return null;
+		}
+
+		foreach (['dashboard.visible', 'dashboard.get-active'] as $action) {
+			if ($this->actor->refusal(userId: $userId, action: $action) !== null) {
+				return null;
+			}
+		}
+
+		return [
+			'visible' => $this->visibleList(userId: $userId, items: $visible),
+			'active' => $this->active(userId: $userId, opening: $opening, visible: $visible),
+		];
+	}//end firstLoad()
+
+	/**
+	 * The visible-dashboards payload: each row serialised with its source,
+	 * whether the caller owns it and its name in the reader's language
+	 * (REQ-DASH-045), inside `{items, quota}` when the quota service is
+	 * there, else the bare list (REQ-QUOTA-006).
+	 *
+	 * @param string                                            $userId The caller's uid.
+	 * @param list<array{dashboard: Dashboard, source: string}> $items  The visible entries.
+	 *
+	 * @return array The payload.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	public function visibleList(string $userId, array $items): array {
+		$names      = $this->readerNames(items: $items);
+		$serialized = [];
+		foreach ($items as $entry) {
+			$row = $entry['dashboard']->jsonSerialize();
+			$row['name']   = $names[(string)$entry['dashboard']->getUuid()] ?? $row['name'];
+			$row['source'] = $entry['source'];
+			// Only personal rows owned by the caller take the id-based
+			// `is_active` path; group/default rows are activated by UUID.
+			$row['isOwner'] = ($entry['dashboard']->getUserId() === $userId);
+			$serialized[] = $row;
+		}
+
+		if ($this->services->quotaService === null) {
+			return $serialized;
+		}
+
+		return [
+			'items' => $serialized,
+			'quota' => $this->services->quotaService->getQuotaStatus(userId: $userId),
+		];
+	}//end visibleList()
+
+	/**
+	 * The names of the visible dashboards in the reader's Nextcloud language,
+	 * by UUID; empty without the reader-names service or the language.
+	 *
+	 * @param list<array{dashboard: Dashboard, source: string}> $items The visible entries.
+	 *
+	 * @return array<string, string> The names by UUID.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+	 */
+	private function readerNames(array $items): array {
+		if ($this->services->readerNames === null || $this->services->l10nFactory === null || $items === []) {
+			return [];
+		}
+
+		$uuids = [];
+		foreach ($items as $entry) {
+			$uuids[] = (string)$entry['dashboard']->getUuid();
+		}
+
+		$names = $this->services->readerNames->namesInLanguage(
+			dashboardUuids: $uuids,
+			language: $this->services->l10nFactory->findLanguage()
+		);
+
+		return $names + $this->startPage()->names(items: $items);
+	}//end readerNames()
+
+	/**
+	 * The start page's texts in the reader's language.
+	 *
+	 * @return StartPageReaderTexts The helper.
+	 */
+	private function startPage(): StartPageReaderTexts {
+		return new StartPageReaderTexts(l10nFactory: $this->services->l10nFactory);
+	}//end startPage()
+
+	/**
+	 * The active-dashboard envelope: the dashboard, its rendered placements,
+	 * the caller's permission level and ownership. Null when the caller has
+	 * no dashboard.
+	 *
+	 * A page opened on a dashboard's address carries that dashboard, so the
+	 * workspace opens it at once instead of opening the start page and then
+	 * switching (a switch read, an activate write and the start page's reads).
+	 *
+	 * @param string     $userId  The caller's uid.
+	 * @param array|null $opening The dashboard the address names (dashboard, placements,
+	 *                            permissionLevel), or null for the effective dashboard.
+	 * @param array      $visible The caller's visible dashboards when the caller has them
+	 *                            already, so resolving the effective one reads them no second time.
+	 *
+	 * @return array|null The envelope, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	public function active(string $userId, ?array $opening=null, array $visible=[]): ?array {
+		$result = $opening;
+		if ($result === null || ($result['dashboard'] ?? null) instanceof Dashboard === false || isset($result['placements']) === false) {
+			$result = $this->services->dashboardService->getEffectiveDashboard(userId: $userId, visible: $visible);
+		}
+
+		if ($result === null) {
+			return null;
+		}
+
+		// The effective dashboard can be a group/default dashboard the user
+		// does not own, so ownership is tagged rather than assumed.
+		$dashboard = $result['dashboard'];
+		$isOwner = ($dashboard->getUserId() === $userId);
+		$sharedBy = null;
+		if ($isOwner === false) {
+			$sharedBy = $dashboard->getUserId();
+		}
+
+		// REQ-PUB-003: a reader gets the published version, an editor the working copy.
+		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: (string)$result['permissionLevel'], userId: $userId);
+		$placements = $result['placements'];
+		$fields     = [];
+		$rows       = $this->variantsOf(uuid: (string)$dashboard->getUuid());
+		$languages  = self::languagesOf(variants: $rows);
+		$variants   = count($rows) > 1;
+		// A reader gets the start page's own texts in their language; an editor keeps the stored ones.
+		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: $mayChange);
+		if ($this->services->reader !== null && $mayChange === false) {
+			// The published version, with the reader's own layer over it (REQ-PERSUI-001).
+			$placements = $this->services->dashboardService->withReaderLayer(
+				placements: $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+				dashboard: $dashboard,
+				userId: $userId
+			);
+			$fields     = $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false);
+			$published  = $this->services->reader->languagesForViewer(dashboard: $dashboard, mayChange: false);
+			if ($published !== null) {
+				$languages = ['primaryLanguage' => $published['primary'], 'availableLanguages' => $published['available']];
+				$variants  = count($published['available']) > 1;
+			}
+		}
+
+		return [
+			'dashboard' => $readerTexts + $fields + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
+			'placements' => $this->renderedPlacements(
+				placements: $placements,
+				permissionLevel: (string)$result['permissionLevel'],
+				userId: $userId
+			),
+			'permissionLevel' => $result['permissionLevel'],
+			'isOwner' => $isOwner,
+			'sharedBy' => $sharedBy,
+			'hasVariants' => $variants,
+			'languages' => $languages,
+		];
+	}//end active()
+
+	/**
+	 * The placements a dashboard renders for the caller, with the widget
+	 * visibility rules applied: a viewer does not get a hidden widget, the
+	 * owner and editors get it marked `hiddenForViewers` (REQ-VIS-013). A
+	 * widget the caller's role does not permit comes back with `isVisible` 0
+	 * (REQ-RFP-001, REQ-RFP-003, REQ-RFP-004).
+	 *
+	 * @param array  $placements      The dashboard's placement entities.
+	 * @param string $permissionLevel The caller's permission level on the dashboard.
+	 * @param string $userId          The caller's uid.
+	 *
+	 * @return array The serialised placements.
+	 *
+	 * @spec openspec/specs/conditional-visibility/spec.md
+	 * @spec openspec/specs/role-feature-permissions/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 */
+	public function renderedPlacements(array $placements, string $permissionLevel, string $userId): array {
+		$serialized = [];
+		foreach ($placements as $placement) {
+			$serialized[] = $placement->jsonSerialize();
+		}
+
+		if ($this->services->widgets->roleWidgets !== null) {
+			$serialized = $this->services->widgets->roleWidgets->hideUnpermittedPlacements(
+				placements: $serialized,
+				userId: $userId
+			);
+		}
+
+		if ($this->services->widgets->visibility === null) {
+			return $serialized;
+		}
+
+		return $this->services->widgets->visibility->visiblePlacements(
+			placements: $serialized,
+			userId: $userId,
+			canEdit: $permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY
+		);
+	}//end renderedPlacements()
+
+	/**
+	 * Whether the user may change the dashboard: more than view rights, or
+	 * the right to publish it (owner, administrator).
+	 *
+	 * @param Dashboard $dashboard       The dashboard.
+	 * @param string    $permissionLevel The user's rights on it.
+	 * @param string    $userId          The user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	private function mayChange(Dashboard $dashboard, string $permissionLevel, string $userId): bool {
+		if ($permissionLevel !== Dashboard::PERMISSION_VIEW_ONLY) {
+			return true;
+		}
+
+		return $this->services->publication?->guard->mayPublish(dashboard: $dashboard, actorUserId: $userId) ?? true;
+	}//end mayChange()
+
+	/**
+	 * The placements and dashboard fields a caller gets: a reader the
+	 * published version's, an editor the working copy's.
+	 *
+	 * @param Dashboard $dashboard       The dashboard.
+	 * @param array     $placements      The working copy's placement entities.
+	 * @param string    $permissionLevel The caller's rights on it.
+	 * @param string    $userId          The caller.
+	 *
+	 * @return array{placements: array, fields: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	public function forCaller(Dashboard $dashboard, array $placements, string $permissionLevel, string $userId): array {
+		if ($this->mayChange(dashboard: $dashboard, permissionLevel: $permissionLevel, userId: $userId) === true) {
+			return ['placements' => $placements, 'fields' => []];
+		}
+
+		// A reader gets the start page's own texts in their language.
+		$readerTexts = $this->startPage()->forReader(dashboard: $dashboard, mayChange: false);
+		if ($this->services->reader === null) {
+			return ['placements' => $placements, 'fields' => $readerTexts];
+		}
+
+		// The published version, with the reader's own layer over it ("Hide for me", REQ-PERSUI-001).
+		return [
+			'placements' => $this->services->dashboardService->withReaderLayer(
+				placements: $this->services->reader->forViewer(dashboard: $dashboard, mayChange: false),
+				dashboard: $dashboard,
+				userId: $userId
+			),
+			'fields'     => $readerTexts + $this->services->reader->dashboardFieldsForViewer(dashboard: $dashboard, mayChange: false),
+		];
+	}//end forCaller()
+
+	/**
+	 * The dashboard payload with its publication fields: the published, draft
+	 * and scheduled version as this user reads them (publication-is-a-version).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The reader.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	public function dashboardJson(Dashboard $dashboard, string $userId): array {
+		$json = $dashboard->jsonSerialize();
+		if ($this->services->publication === null) {
+			return $json;
+		}
+
+		return $this->services->publication->describe(dashboard: $dashboard, viewerId: $userId) + $json;
+	}//end dashboardJson()
+
+	/**
+	 * Whether a dashboard has more than one language version, so the page
+	 * asks for the resolved variant only when it can differ.
+	 *
+	 * @param string $uuid The dashboard UUID.
+	 *
+	 * @return bool True with two or more variants.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
+	 */
+	public function hasVariants(string $uuid): bool {
+		return count($this->variantsOf(uuid: $uuid)) > 1;
+	}//end hasVariants()
+
+	/**
+	 * The dashboard's language versions; none without the translation service.
+	 *
+	 * @param string $uuid The dashboard UUID.
+	 *
+	 * @return array The DashboardTranslation rows.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	private function variantsOf(string $uuid): array {
+		if ($this->services->translationService === null || $uuid === '') {
+			return [];
+		}
+
+		return $this->services->translationService->listVariants(dashboardUuid: $uuid);
+	}//end variantsOf()
+
+	/**
+	 * The dashboard's languages: the primary and every language it has, the
+	 * primary first. A plain widget text is the primary's value (REQ-WTL-002).
+	 *
+	 * @param string $uuid The dashboard uuid.
+	 *
+	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	public function languages(string $uuid): array {
+		return self::languagesOf(variants: $this->variantsOf(uuid: $uuid));
+	}//end languages()
+
+	/**
+	 * The primary and every language of these language versions, the primary first.
+	 *
+	 * @param array $variants The DashboardTranslation rows.
+	 *
+	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 */
+	private static function languagesOf(array $variants): array {
+		$primary   = '';
+		$available = [];
+		foreach ($variants as $variant) {
+			$code = strtolower((string)$variant->getLanguageCode());
+			if ($code === '' || in_array($code, $available, true) === true) {
+				continue;
+			}
+
+			if ((int)$variant->getIsPrimary() === 1) {
+				$primary = $code;
+				array_unshift($available, $code);
+				continue;
+			}
+
+			$available[] = $code;
+		}
+
+		return ['primaryLanguage' => $primary, 'availableLanguages' => $available];
+	}//end languagesOf()
+}//end class

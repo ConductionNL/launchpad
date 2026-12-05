@@ -83,6 +83,7 @@ class Version002005Date20260710000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/role-based-content/specs/role-feature-permissions/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,
@@ -103,6 +104,7 @@ class Version002005Date20260710000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/role-based-content/specs/role-feature-permissions/spec.md
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
 		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');

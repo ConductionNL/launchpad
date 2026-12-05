@@ -16,24 +16,21 @@
 -->
 
 <template>
-	<NcModal
+	<!--
+		In the dialog shell (CnDialog): the title is the dialog's accessible
+		name with the close button in line, the fields are the body and the
+		footer reads Cancel, then Save (REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+		`data-testid` falls through to the dialog element, so it holds the
+		title and the footer as well as the fields.
+	-->
+	<CnDialog
 		v-if="open"
-		:name="
-			isEdit
-				? t('launchpad', 'Edit template')
-				: t('launchpad', 'Create template')
-		"
+		:name="title"
 		size="large"
-		@close="$emit('close')">
-		<div class="launchpad-admin__modal" data-testid="admin-template-editor">
-			<h2>
-				{{
-					isEdit
-						? t('launchpad', 'Edit template')
-						: t('launchpad', 'Create template')
-				}}
-			</h2>
-
+		data-testid="admin-template-editor"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
+		<div class="launchpad-admin__modal">
 			<!--
 				The visible text moves from a bare `<label>` onto
 				NcTextField's own `label` prop.
@@ -62,12 +59,12 @@
 			</div>
 
 			<div class="launchpad-admin__field">
-				<label>{{ t('launchpad', 'Target groups') }}</label>
-				<NcSelectTags
+				<NcSelect
 					v-model="form.targetGroups"
+					class="launchpad-admin__target-groups"
 					:options="availableGroups"
 					:multiple="true"
-					:aria-label-combobox="t('launchpad', 'Target groups')"
+					:inputLabel="t('launchpad', 'Target groups')"
 					:placeholder="
 						t('launchpad', 'Select groups (leave empty for all users)')
 					" />
@@ -87,28 +84,28 @@
 				{{ t('launchpad', 'Set as default template') }}
 			</NcCheckboxRadioSwitch>
 
-			<div class="launchpad-admin__modal-actions">
-				<NcButton variant="secondary" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" @click="saveTemplate">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" @click="saveTemplate">
+				{{ t('launchpad', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
 import {
+	CnDialog,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcModal,
 	NcSelect,
-	NcSelectTags,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
+import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 
@@ -135,26 +132,19 @@ export default {
 	components: {
 		NcButton,
 		NcSelect,
-		NcSelectTags,
 		NcTextField,
 		NcCheckboxRadioSwitch,
-		NcModal,
+		CnDialog,
 	},
 
 	props: {
 		/** Visibility toggle owned by the parent page. */
-		open: {
-			type: Boolean,
-			default: false,
-		},
+		open: FLAG_PROP,
 
 		/**
 		 * The template to edit, or `null` to open a blank create form.
 		 */
-		template: {
-			type: Object,
-			default: null,
-		},
+		template: NULLABLE_OBJECT_PROP,
 	},
 
 	emits: ['close', 'saved'],
@@ -172,6 +162,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dialog title: Edit for a stored template, Create for a new one.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		title() {
+			return this.isEdit
+				? t('launchpad', 'Edit template')
+				: t('launchpad', 'Create template')
+		},
+
 		/**
 		 * Whether the modal is editing an existing template rather than
 		 * creating one.
@@ -197,6 +199,7 @@ export default {
 			handler(isOpen) {
 				if (isOpen) {
 					this.seedForm()
+					this.loadGroups()
 				}
 			},
 		},
@@ -210,7 +213,39 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		t,
+
+		/**
+		 * Load the Nextcloud group ids the target groups field offers, once.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-templates/spec.md
+		 */
+		async loadGroups() {
+			if (this.availableGroups.length > 0) {
+				return
+			}
+			try {
+				const { data } = await api.getAdminGroups()
+				this.availableGroups = [...(data?.active || []), ...(data?.inactive || [])]
+			} catch (error) {
+				logger.error('Failed to load groups:', error)
+			}
+		},
 
 		/**
 		 * Build the working copy from the `template` prop.
@@ -276,18 +311,7 @@ export default {
 	font-weight: 500;
 }
 
-.launchpad-admin__modal {
-	padding: 24px;
-}
-
-.launchpad-admin__modal h2 {
-	margin: 0 0 24px;
-}
-
-.launchpad-admin__modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 12px;
-	margin-top: 24px;
+.launchpad-admin__target-groups {
+	width: 100%;
 }
 </style>

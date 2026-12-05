@@ -1,0 +1,5 @@
+- [x] workspace.css: the view-mode title padding keeps the block paddings
+- [x] kvk-boards registratie: blockOffset -15, summary 1.2, figure numbers via the library variables, warning orange, team strip padding
+- [x] vitest (style test)
+- [x] lock bump to a nextcloud-vue release >= 374a855 (figure number variables) (done: the lock carries nextcloud-vue 2.312.0-dev.4, which contains 374a855)
+- [x] re-measure kvk/LpStart (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

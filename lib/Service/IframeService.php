@@ -88,11 +88,13 @@ class IframeService {
 	 * @param IAppConfig $appConfig Admin config: allow-listed hosts.
 	 * @param IClientService $clientService HTTP client used for the server-side framability probe.
 	 * @param LoggerInterface $logger Logger for probe failures.
+	 * @param PublicAddressGuard|null $guard The public address check for the probe under Allow all; null uses DNS.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IClientService $clientService,
 		private readonly LoggerInterface $logger,
+		private readonly ?PublicAddressGuard $guard = null,
 	) {
 	}//end __construct()
 
@@ -117,10 +119,36 @@ class IframeService {
 	 * @return array{framable: bool, reason: string} Whether the URL may be framed and why.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
-		if ($this->isHostAllowed(url: $url) === false) {
-			return ['framable' => false, 'reason' => 'host_not_allowed'];
+		$listRefusal = $this->refusalOf(url: $url);
+		if ($listRefusal !== null) {
+			return ['framable' => false, 'reason' => $listRefusal];
+		}
+
+		// The probe is a server-side request: under Allow all an unlisted
+		// host must be public (REQ-ASET-023).
+		$refusal = (new HostAllowList(
+			appConfig: $this->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_EMBED,
+			guard: $this->guard
+		))->refusal(url: $url);
+		if ($refusal !== null) {
+			return ['framable' => false, 'reason' => $refusal];
+		}
+
+		// The probe is a server-side request: it passes the egress guard in
+		// every mode and follows no redirect (REQ-ASET-022).
+		$reachPrivate = EgressGuard::mayReachPrivate(appConfig: $this->appConfig);
+		$blocked      = (new EgressGuard())->refusal(url: $url, reachPrivate: $reachPrivate);
+		if ($blocked !== null) {
+			$this->logger->info(
+				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,
+				context: ['app' => Application::APP_ID]
+			);
+			return ['framable' => false, 'reason' => $blocked];
 		}
 
 		try {
@@ -130,7 +158,8 @@ class IframeService {
 				options: [
 					'timeout' => 8,
 					'connect_timeout' => 5,
-					'allow_redirects' => ['max' => 3],
+					'allow_redirects' => false,
+					'nextcloud' => ['allow_local_address' => $reachPrivate],
 					// Never surface upstream bodies; we only need the headers.
 					'headers' => ['Accept' => 'text/html'],
 				]
@@ -252,11 +281,18 @@ class IframeService {
 	 * @return boolean True only when the host is explicitly allow-listed.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function isHostAllowed(string $url): bool {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
 		if (is_string(value: $host) === false || $host === '') {
 			return false;
+		}
+
+		// Allow all embeds every https page; the frame loads in the reader's
+		// browser, so no address check applies here (REQ-ASET-022).
+		if ($this->sitesMode() === AllowedSitesService::MODE_ALL) {
+			return strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME)) === 'https';
 		}
 
 		$needle = strtolower(string: $host);
@@ -270,36 +306,59 @@ class IframeService {
 	}//end isHostAllowed()
 
 	/**
+	 * Why the mode and the list refuse to embed a URL (REQ-ASET-023), or
+	 * null when they allow it: `blocked-none` under Allow none, otherwise
+	 * `blocked-list`.
+	 *
+	 * @param string $url The candidate embed URL.
+	 *
+	 * @return string|null `blocked-none`, `blocked-list`, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 */
+	public function refusalOf(string $url): ?string {
+		if ($this->isHostAllowed(url: $url) === true) {
+			return null;
+		}
+
+		if ($this->sitesMode() === AllowedSitesService::MODE_NONE) {
+			return AllowedSitesService::REASON_SITES_NONE;
+		}
+
+		return AllowedSitesService::REASON_HOST_NOT_ALLOWED;
+	}//end refusalOf()
+
+	/**
 	 * The full admin-configured allow-list, decoded and normalised. Empty
 	 * (never null) when the config key is missing/blank/malformed —
 	 * FAIL-CLOSED (REQ-IFRAME-002, REQ-IFRAME-003 "Non-allow-listed hosts
 	 * are never added").
 	 *
+	 * Also holds the allowed websites with purpose embed (REQ-ASET-021).
+	 *
 	 * @return string[] Lower-case-safe hostnames (original casing preserved), deduplicated.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
 	public function getAllowedHosts(): array {
-		$raw = $this->appConfig->getValueString(
-			app: Application::APP_ID,
-			key: self::CONFIG_KEY_ALLOWED_HOSTS,
-			default: ''
-		);
-
-		$decoded = json_decode(json: $raw, associative: true);
-		if (is_array(value: $decoded) === false || $decoded === []) {
-			return [];
-		}
-
-		$hosts = [];
-		foreach ($decoded as $host) {
-			if (is_string(value: $host) === true && trim(string: $host) !== '') {
-				$hosts[] = trim(string: $host);
-			}
-		}
-
-		return array_values(array: array_unique(array: $hosts));
+		return (new HostAllowList(
+			appConfig: $this->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_EMBED
+		))->hosts();
 	}//end getAllowedHosts()
+
+	/**
+	 * The allowed websites mode (REQ-ASET-022), for the CSP.
+	 *
+	 * @return string `all`, `none` or `list`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/iframe-embed-widget/spec.md#requirement-req-iframe-003-contribute-allow-listed-hosts-to-the-frame-src-csp
+	 */
+	public function sitesMode(): string {
+		return (new AllowedSitesService(appConfig: $this->appConfig))->mode();
+	}//end sitesMode()
 
 	/**
 	 * Strip any forbidden token (defence-in-depth — the config form never

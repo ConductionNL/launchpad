@@ -23,6 +23,11 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardOutlets;
+use OCA\LaunchPad\Service\DashboardPlatform;
+use OCA\LaunchPad\Service\DashboardStructure;
+use OCA\LaunchPad\Service\DashboardBuilders;
+use OCA\LaunchPad\Service\DashboardStores;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
@@ -108,21 +113,31 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new DashboardService(
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $this->placementMapper,
-			settingMapper: $this->settingMapper,
-			templateService: $this->templateService,
-			dashboardFactory: new DashboardFactory(),
-			dashResolver: $this->dashResolver,
-			treeService: $this->createMock(\OCA\LaunchPad\Service\DashboardTreeService::class),
-			groupManager: $this->groupManager,
-			adminTemplateService: $this->adminTemplateService,
-			db: $this->db,
-			config: $this->config,
-			l10nFactory: $this->l10nFactory,
-			logger: $this->logger,
-			personalLayers: $this->createMock(PersonalLayerService::class),
-			footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class),
+			stores: new DashboardStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+				settingMapper: $this->settingMapper
+			),
+			builders: new DashboardBuilders(
+				templateService: $this->templateService,
+				dashboardFactory: new DashboardFactory(),
+				dashResolver: $this->dashResolver,
+				adminTemplateService: $this->adminTemplateService
+			),
+			structure: new DashboardStructure(
+				treeService: $this->createMock(\OCA\LaunchPad\Service\DashboardTreeService::class),
+				personalLayers: $this->createMock(PersonalLayerService::class),
+				footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class)
+			),
+			platform: new DashboardPlatform(
+				groupManager: $this->groupManager,
+				db: $this->db,
+				config: $this->config,
+				l10nFactory: $this->l10nFactory
+			),
+			outlets: new DashboardOutlets(
+				logger: $this->logger
+			)
 		);
 	}//end setUp()
 
@@ -179,29 +194,35 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end stubVisible()
 
 	/**
-	 * REQ-DASH-018 step 1 (happy path): saved pref UUID resolves and is
-	 * returned with the source attached by the visible-list builder.
+	 * REQ-DASH-018 step 1 (happy path): the chosen start dashboard
+	 * resolves and is returned with the source attached by the
+	 * visible-list builder.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 *
 	 * @return void
 	 */
-	public function testStep1HonoursSavedPreference(): void {
+	public function testStep1HonoursChosenStartDashboard(): void {
 		$personal = $this->makeDashboard('uuid-pref', Dashboard::TYPE_USER, null, 0, 'alice');
+		$groupDefault = $this->makeDashboard(
+			uuid: 'uuid-group-default',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: 'marketing',
+			isDefault: 1
+		);
 		$this->stubVisible('alice', [
+			['dashboard' => $groupDefault, 'source' => Dashboard::SOURCE_GROUP],
 			['dashboard' => $personal, 'source' => Dashboard::SOURCE_USER],
 		]);
 
-		// Wave3.7 added a Step 0 default-dashboard pref read before the
-		// active-dashboard pref. Return '' for the default key so the
-		// resolver falls through to Step 1, which is what the original
-		// assertion exercises.
 		$this->config
 			->method('getUserValue')
 			->willReturnCallback(function ($uid, $app, $key, $default) {
 				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
-					return '';
+					return 'uuid-pref';
 				}
 				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
-					return 'uuid-pref';
+					return 'uuid-group-default';
 				}
 				return $default;
 			});
@@ -217,7 +238,83 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->assertNotNull($result);
 		$this->assertSame('uuid-pref', $result['dashboard']->getUuid());
 		$this->assertSame(Dashboard::SOURCE_USER, $result['source']);
-	}//end testStep1HonoursSavedPreference()
+	}//end testStep1HonoursChosenStartDashboard()
+
+	/**
+	 * A visible list the caller has read is used as is: the resolver reads
+	 * no list of its own.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAVisibleListFromTheCallerIsNotReadAgain(): void {
+		$vandaag = $this->makeDashboard(
+			uuid: 'uuid-vandaag',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->config->method('getUserValue')->willReturnArgument(3);
+
+		$result = $this->service->resolveActiveDashboard(
+			userId: 'pieter',
+			primaryGroupId: null,
+			visible: [['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame(expected: 'uuid-vandaag', actual: $result['dashboard']->getUuid());
+	}//end testAVisibleListFromTheCallerIsNotReadAgain()
+
+	/**
+	 * REQ-DASH-018: the dashboard looked at last (`active_dashboard_uuid`)
+	 * does not decide where launchpad opens. Without a chosen start
+	 * dashboard the start page Vandaag (default-group default) wins, and
+	 * the last-used pref is neither honoured nor cleared.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLastUsedDashboardDoesNotWinOverTheStartPage(): void {
+		$team = $this->makeDashboard(
+			uuid: 'uuid-team',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: 'vergunningen'
+		);
+		$vandaag = $this->makeDashboard(
+			uuid: 'uuid-vandaag',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$this->stubVisible(userId: 'pieter', visible: [
+			['dashboard' => $team, 'source' => Dashboard::SOURCE_GROUP],
+			['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT],
+		]);
+		$this->config
+			->method('getUserValue')
+			->willReturnCallback(function ($uid, $app, $key, $default) {
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+					return 'uuid-team';
+				}
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+					return '';
+				}
+				return $default;
+			});
+		$this->config->expects($this->never())->method('deleteUserValue');
+
+		$result = $this->service->resolveActiveDashboard(
+			userId: 'pieter',
+			primaryGroupId: null
+		);
+
+		$this->assertNotNull(actual: $result);
+		$this->assertSame(expected: 'uuid-vandaag', actual: $result['dashboard']->getUuid());
+		$this->assertSame(expected: Dashboard::SOURCE_DEFAULT, actual: $result['source']);
+	}//end testLastUsedDashboardDoesNotWinOverTheStartPage()
 
 	/**
 	 * REQ-DASH-018 stale-pref: saved UUID is no longer visible — the
@@ -237,15 +334,15 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 			['dashboard' => $groupDefault, 'source' => Dashboard::SOURCE_GROUP],
 		]);
 
-		// Wave3.7: keep the default-key read empty so the stale-pref
-		// exercise applies to the active-key path the test was written for.
+		// The start dashboard (default key) is stale; the last-used key is
+		// not read by the chain at all.
 		$this->config
 			->method('getUserValue')
 			->willReturnCallback(function ($uid, $app, $key, $default) {
-				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
 					return '';
 				}
-				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
 					return 'stale-uuid';
 				}
 				return $default;
@@ -254,13 +351,13 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->config
 			->expects($this->once())
 			->method('deleteUserValue')
-			->with('alice', Application::APP_ID, DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY);
+			->with('alice', Application::APP_ID, DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY);
 
 		$this->logger
 			->expects($this->once())
 			->method('warning')
 			->with(
-				$this->stringContains('stale active_dashboard_uuid'),
+				$this->stringContains(string: 'stale default_dashboard_uuid'),
 				$this->callback(function ($context) {
 					return ($context['uuid'] ?? null) === 'stale-uuid'
 						&& ($context['user'] ?? null) === 'alice';
@@ -482,15 +579,14 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 			['dashboard' => $current, 'source' => Dashboard::SOURCE_GROUP],
 		]);
 
-		// Wave3.7: keep default-key empty so the stale exercise applies
-		// to the active-key path only.
+		// The chosen start dashboard sits in a group she left.
 		$this->config
 			->method('getUserValue')
 			->willReturnCallback(function ($uid, $app, $key, $default) {
-				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
 					return '';
 				}
-				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
 					return 'uuid-old-engineering';
 				}
 				return $default;
@@ -521,17 +617,14 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	 */
 	public function testStalePrefDeletedExactlyOncePerResolve(): void {
 		$this->stubVisible('alice', []);
-		// Wave3.7: only the active-key read returns the stale value; the
-		// default-key returns '' so Step 0 is skipped and the assertion
-		// about exactly-one deleteUserValue continues to apply to the
-		// active-key clear.
+		// Only the start-dashboard key holds a (stale) value.
 		$this->config
 			->method('getUserValue')
 			->willReturnCallback(function ($uid, $app, $key, $default) {
-				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
 					return '';
 				}
-				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
 					return 'stale';
 				}
 				return $default;
@@ -598,9 +691,9 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end testSetActivePreferenceEmptyStringClears()
 
 	/**
-	 * REQ-DASH-019 regression: getEffectiveDashboard (the API view
-	 * resolver behind `GET /api/dashboard`) MUST honour the saved
-	 * last-used preference against the full visible set — including a
+	 * REQ-DASH-018 regression: getEffectiveDashboard (the API view
+	 * resolver behind `GET /api/dashboard`) MUST honour the chosen
+	 * start dashboard against the full visible set — including a
 	 * group/default (showcase) dashboard whose `user_id` is NULL — so the
 	 * view matches the landing URL that resolveActiveDashboard() produces.
 	 * Previously it only consulted the legacy `is_active` column, 404'ing
@@ -608,7 +701,7 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testGetEffectiveDashboardHonoursActivePrefForGroupDashboard(): void {
+	public function testGetEffectiveDashboardHonoursStartDashboardForGroupDashboard(): void {
 		$showcase = $this->makeDashboard(
 			uuid: 'uuid-showcase',
 			type: Dashboard::TYPE_GROUP_SHARED,
@@ -624,10 +717,10 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->config
 			->method('getUserValue')
 			->willReturnCallback(function ($uid, $app, $key, $default) {
-				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
 					return '';
 				}
-				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
 					return 'uuid-showcase';
 				}
 				return $default;
@@ -651,6 +744,275 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$result = $this->service->getEffectiveDashboard(userId: 'alice');
 
 		$this->assertSame($expected, $result);
-	}//end testGetEffectiveDashboardHonoursActivePrefForGroupDashboard()
+	}//end testGetEffectiveDashboardHonoursStartDashboardForGroupDashboard()
+
+	/**
+	 * Given the caller's visible list, the start dashboard resolves from
+	 * it and the visible dashboards are not read again.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList(): void {
+		$showcase = $this->makeDashboard(
+			uuid: 'uuid-showcase',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID
+		);
+		$showcase->setId(4242);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->stubPrefs(default: 'uuid-showcase', active: '');
+
+		$expected = [
+			'dashboard' => $showcase,
+			'placements' => [],
+			'permissionLevel' => 'view',
+		];
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->dashResolver
+			->method('buildResult')
+			->with(dashboard: $showcase, placements: [])
+			->willReturn($expected);
+
+		$result = $this->service->getEffectiveDashboard(
+			userId: 'alice',
+			visible: [['dashboard' => $showcase, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame(expected: $expected, actual: $result);
+	}//end testGetEffectiveDashboardResolvesTheStartDashboardFromAGivenVisibleList()
+
+	/**
+	 * Without a chosen start dashboard, the group rung resolves the start
+	 * page from the given visible list too, without reading it again.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveDashboardResolvesTheGroupRungFromAGivenVisibleList(): void {
+		$vandaag = $this->makeDashboard(
+			uuid: 'uuid-vandaag',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$vandaag->setId(4243);
+		$this->dashboardMapper->expects($this->never())->method('findVisibleToUser');
+		$this->stubPrefs(default: '', active: '');
+		$expected = [
+			'dashboard' => $vandaag,
+			'placements' => [],
+			'permissionLevel' => 'view',
+		];
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->dashResolver->method('buildResult')->willReturn($expected);
+
+		$result = $this->service->getEffectiveDashboard(
+			userId: 'admin',
+			visible: [['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT]]
+		);
+
+		$this->assertSame(expected: 'uuid-vandaag', actual: $result['dashboard']->getUuid());
+	}//end testGetEffectiveDashboardResolvesTheGroupRungFromAGivenVisibleList()
+
+	/**
+	 * Wire both preference keys.
+	 *
+	 * @param string $default The pinned default UUID.
+	 * @param string $active  The last-used UUID.
+	 *
+	 * @return void
+	 */
+	private function stubPrefs(string $default, string $active): void {
+		$this->config
+			->method('getUserValue')
+			->willReturnCallback(function ($uid, $app, $key, $fallback) use ($default, $active) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+					return $default;
+				}
+				if ($key === DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY) {
+					return $active;
+				}
+				return $fallback;
+			});
+	}//end stubPrefs()
+
+	/**
+	 * Run the private effective-dashboard chain.
+	 *
+	 * @return array|null
+	 */
+	private function resolveEffective(): ?array {
+		return (new \ReflectionMethod(DashboardService::class, 'resolveEffectiveDashboard'))->invoke($this->service, 'alice');
+	}//end resolveEffective()
+
+	/**
+	 * The pinned default beats the last-used preference when both are visible.
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardPinnedDefaultBeatsLastUsed(): void {
+		$pinned = $this->makeDashboard(uuid: 'uuid-pin', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$pinned->setId(1);
+		$last = $this->makeDashboard(uuid: 'uuid-last', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$last->setId(2);
+		$this->stubVisible('alice', [
+			['dashboard' => $last, 'source' => Dashboard::SOURCE_USER],
+			['dashboard' => $pinned, 'source' => Dashboard::SOURCE_USER],
+		]);
+		$this->stubPrefs(default: 'uuid-pin', active: 'uuid-last');
+		$this->placementMapper->expects($this->once())->method('findByDashboardId')->with(1)->willReturn([]);
+		$this->dashResolver->method('buildResult')->willReturnCallback(
+			static fn (Dashboard $dashboard, array $placements): array => ['built' => $dashboard->getUuid()]
+		);
+		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
+
+		$this->assertSame(['built' => 'uuid-pin'], $this->resolveEffective());
+	}//end testEffectiveDashboardPinnedDefaultBeatsLastUsed()
+
+	/**
+	 * An invisible start dashboard does NOT fall back to a visible
+	 * last-used preference: `GET /api/dashboard` follows the page chain
+	 * and goes on to the next rung (REQ-DASH-018).
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardIgnoresTheLastUsedPreference(): void {
+		$last = $this->makeDashboard(uuid: 'uuid-last', type: Dashboard::TYPE_GROUP_SHARED, groupId: 'staff');
+		$last->setId(2);
+		$this->stubVisible(userId: 'alice', visible: [['dashboard' => $last, 'source' => Dashboard::SOURCE_GROUP]]);
+		$this->stubPrefs(default: 'uuid-gone', active: 'uuid-last');
+		$this->dashResolver->expects($this->never())->method('buildResult');
+		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
+
+		$this->assertNull(actual: $this->resolveEffective());
+	}//end testEffectiveDashboardIgnoresTheLastUsedPreference()
+
+	/**
+	 * The spec's scenario "The start page wins over the last-used
+	 * dashboard", on the API side: Pieter opened his own dashboard last
+	 * (its `is_active` row), yet `GET /api/dashboard` answers Vandaag, as
+	 * the page shell does. Before, the grid opened the last-used dashboard
+	 * while the shell drew Vandaag.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardStartPageBeatsTheLastUsedOwnDashboard(): void {
+		$own = $this->makeDashboard(uuid: 'uuid-team', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$own->setId(1);
+		$own->setIsActive(1);
+		$vandaag = $this->makeDashboard(uuid: 'uuid-vandaag', type: Dashboard::TYPE_GROUP_SHARED, groupId: Dashboard::DEFAULT_GROUP_ID, isDefault: 1);
+		$vandaag->setId(2);
+		$this->stubVisible(userId: 'alice', visible: [
+			['dashboard' => $own, 'source' => Dashboard::SOURCE_USER],
+			['dashboard' => $vandaag, 'source' => Dashboard::SOURCE_DEFAULT],
+		]);
+		$this->stubPrefs(default: '', active: 'uuid-team');
+		$this->stubBuild();
+		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
+
+		$this->assertSame(expected: ['built' => 'uuid-vandaag'], actual: $this->resolveEffective());
+		$this->assertSame(
+			expected: 'uuid-vandaag',
+			actual: (string)$this->service->resolveActiveDashboard(userId: 'alice', primaryGroupId: null)['dashboard']->getUuid(),
+			message: 'Premise: the page shell opens the same dashboard.'
+		);
+	}//end testEffectiveDashboardStartPageBeatsTheLastUsedOwnDashboard()
+
+	/**
+	 * Step 2 on the API side: the primary group's default dashboard beats
+	 * both the `default` group's and the user's own dashboard.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardPrimaryGroupDefaultWins(): void {
+		$own = $this->makeDashboard(uuid: 'uuid-own', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$own->setId(1);
+		$everyone = $this->makeDashboard(uuid: 'uuid-everyone', type: Dashboard::TYPE_GROUP_SHARED, groupId: Dashboard::DEFAULT_GROUP_ID, isDefault: 1);
+		$everyone->setId(2);
+		$engineering = $this->makeDashboard(uuid: 'uuid-eng', type: Dashboard::TYPE_GROUP_SHARED, groupId: 'engineering', isDefault: 1);
+		$engineering->setId(3);
+		$this->stubVisible(userId: 'alice', visible: [
+			['dashboard' => $own, 'source' => Dashboard::SOURCE_USER],
+			['dashboard' => $everyone, 'source' => Dashboard::SOURCE_DEFAULT],
+			['dashboard' => $engineering, 'source' => Dashboard::SOURCE_GROUP],
+		]);
+		$this->adminTemplateService->method('resolvePrimaryGroup')->with(userId: 'alice')->willReturn('engineering');
+		$this->stubPrefs(default: '', active: '');
+		$this->stubBuild();
+
+		$this->assertSame(expected: ['built' => 'uuid-eng'], actual: $this->resolveEffective());
+	}//end testEffectiveDashboardPrimaryGroupDefaultWins()
+
+	/**
+	 * Step 6 on the API side: without any group dashboard the user's first
+	 * personal dashboard opens, not the `is_active` (last-used) one.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardFirstPersonalDashboardWithoutGroupDashboards(): void {
+		$first = $this->makeDashboard(uuid: 'uuid-first', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$first->setId(1);
+		$last = $this->makeDashboard(uuid: 'uuid-last', type: Dashboard::TYPE_USER, groupId: null, userId: 'alice');
+		$last->setId(2);
+		$last->setIsActive(1);
+		$this->stubVisible(userId: 'alice', visible: [
+			['dashboard' => $first, 'source' => Dashboard::SOURCE_USER],
+			['dashboard' => $last, 'source' => Dashboard::SOURCE_USER],
+		]);
+		$this->stubPrefs(default: '', active: 'uuid-last');
+		$this->stubBuild();
+		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
+		$this->dashResolver->expects($this->never())->method('tryActivateExistingDashboard');
+
+		$this->assertSame(expected: ['built' => 'uuid-first'], actual: $this->resolveEffective());
+	}//end testEffectiveDashboardFirstPersonalDashboardWithoutGroupDashboards()
+
+	/**
+	 * Invisible preferences clear nothing on the API read and fall through
+	 * to activating an owned dashboard outside the visible set.
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardInvisiblePrefsFallThroughToAnOwnedDashboard(): void {
+		$this->stubVisible(userId: 'alice', visible: []);
+		$this->stubPrefs(default: 'uuid-gone', active: 'uuid-also-gone');
+		$this->config->expects($this->never())->method('deleteUserValue');
+		$this->dashResolver->expects($this->never())->method('tryGetActiveDashboard');
+		$this->dashResolver->method('tryActivateExistingDashboard')->with(userId: 'alice')->willReturn(['activated' => true]);
+
+		$this->assertSame(expected: ['activated' => true], actual: $this->resolveEffective());
+	}//end testEffectiveDashboardInvisiblePrefsFallThroughToAnOwnedDashboard()
+
+	/**
+	 * Without preferences or any visible dashboard an existing dashboard is activated.
+	 *
+	 * @return void
+	 */
+	public function testEffectiveDashboardWithoutPrefsActivatesAnExistingDashboard(): void {
+		$this->stubVisible(userId: 'alice', visible: []);
+		$this->stubPrefs(default: '', active: '');
+		$this->dashResolver->method('tryActivateExistingDashboard')->with(userId: 'alice')->willReturn(['activated' => true]);
+
+		$this->assertSame(expected: ['activated' => true], actual: $this->resolveEffective());
+	}//end testEffectiveDashboardWithoutPrefsActivatesAnExistingDashboard()
+
+	/**
+	 * Build results as `['built' => <uuid>]`, placements empty.
+	 *
+	 * @return void
+	 */
+	private function stubBuild(): void {
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->dashResolver->method('buildResult')->willReturnCallback(
+			static fn (Dashboard $dashboard, array $placements): array => ['built' => $dashboard->getUuid()]
+		);
+	}//end stubBuild()
 
 }//end class

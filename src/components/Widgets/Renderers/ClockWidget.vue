@@ -37,6 +37,12 @@
 		</div>
 
 		<div v-else class="clock-widget__digital" :aria-label="accessibleLabel">
+			<!-- REQ-CLOCK-004: the caption inside the card (LpDemoKcc "Nu ·
+			     Europe/Amsterdam"), for a card without a title row. -->
+			<div v-if="captionText" class="clock-widget__caption" aria-hidden="true">
+				<ClockOutline :size="16" />
+				{{ captionText }}
+			</div>
 			<div class="clock-widget__time" aria-hidden="true">
 				{{ timeText }}
 			</div>
@@ -49,12 +55,14 @@
 
 <script>
 import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
+import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
 /**
  * Persisted-content field defaults (REQ-CLOCK-002). `timezone: ''` means
- * "follow the browser/device timezone" — the widget never fetches the
- * server-held Nextcloud user timezone, keeping the clock fully
- * client-side (REQ-CLOCK-001: no backend endpoint, no data fetch).
+ * "the viewer's Nextcloud timezone", which the page hands over in its
+ * initial state; where there is none (a public page) the device zone is used.
+ * The clock itself never fetches anything (REQ-CLOCK-001).
  */
 const DEFAULT_CONTENT = Object.freeze({
 	style: 'digital',
@@ -78,16 +86,20 @@ const DEFAULT_CONTENT = Object.freeze({
 export default {
 	name: 'ClockWidget',
 
+	components: { ClockOutline },
+
+	inject: {
+		/** The viewer's Nextcloud timezone, from the initial state, or ''. */
+		userTimezone: { from: 'userTimezone', default: '' },
+	},
+
 	props: {
 		/**
 		 * Persisted widget content blob.
 		 *
-		 * @type {{style?: string, hourFormat?: string, timezone?: string, showDate?: boolean}}
+		 * @type {{style?: string, hourFormat?: string, timezone?: string, showDate?: boolean, showSeconds?: boolean, caption?: string}}
 		 */
-		content: {
-			type: Object,
-			default: () => ({}),
-		},
+		content: OBJECT_PROP,
 	},
 
 	data() {
@@ -145,15 +157,20 @@ export default {
 		},
 
 		/**
-		 * Resolved IANA timezone, or '' to use the browser/device timezone.
+		 * Resolved IANA timezone: the configured one, else the viewer's
+		 * Nextcloud timezone, else '' for the browser/device timezone.
 		 *
 		 * @return {string} the IANA timezone name, or the empty string.
 		 * @spec openspec/specs/clock-weather-widgets/spec.md
 		 */
 		timezone() {
-			return typeof this.content?.timezone === 'string'
+			const configured = typeof this.content?.timezone === 'string'
 				? this.content.timezone
 				: DEFAULT_CONTENT.timezone
+			if (configured !== '') {
+				return configured
+			}
+			return typeof this.userTimezone === 'string' ? this.userTimezone : ''
 		},
 
 		/**
@@ -169,6 +186,33 @@ export default {
 				return false
 			}
 			return this.content?.showDate !== false
+		},
+
+		/**
+		 * Whether the digital time shows seconds; on unless the content says
+		 * `showSeconds: false` (LpDemoKcc draws HH:MM).
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-clock-004-a-digital-clock-can-carry-a-caption-and-hide-its-seconds
+		 * @return {boolean}
+		 */
+		showSeconds() {
+			return this.content?.showSeconds !== false
+		},
+
+		/**
+		 * The caption line inside the card: the content's `caption` and the
+		 * timezone it shows, joined by " · " ("Nu · Europe/Amsterdam"). ''
+		 * without a caption.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-clock-004-a-digital-clock-can-carry-a-caption-and-hide-its-seconds
+		 * @return {string}
+		 */
+		captionText() {
+			const caption = typeof this.content?.caption === 'string' ? this.content.caption.trim() : ''
+			if (caption === '') {
+				return ''
+			}
+			return this.timezone !== '' ? `${caption} · ${this.timezone}` : caption
 		},
 
 		/**
@@ -194,7 +238,9 @@ export default {
 			const options = {
 				hour: '2-digit',
 				minute: '2-digit',
-				second: '2-digit',
+			}
+			if (this.showSeconds) {
+				options.second = '2-digit'
 			}
 			if (this.hour12 !== undefined) {
 				options.hour12 = this.hour12
@@ -465,6 +511,42 @@ export default {
 	justify-content: center;
 	gap: 4px;
 	text-align: center;
+}
+
+/* With a caption the card reads from the top left, as LpDemoKcc draws its
+   clock: caption, time and date under each other. */
+.clock-widget:has(.clock-widget__caption) {
+	justify-content: flex-start;
+	/* The card body has no top padding and 12px at the bottom; this centres
+	   the block on the card, as the board does (14px padding all round). */
+	box-sizing: border-box;
+	padding-top: 12px;
+}
+
+.clock-widget__digital:has(.clock-widget__caption) {
+	align-items: flex-start;
+	gap: 2px;
+	text-align: start;
+}
+
+.clock-widget__caption {
+	display: flex;
+	line-height: 16px;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+.clock-widget__digital:has(.clock-widget__caption) .clock-widget__time {
+	font-size: 32px;
+	font-weight: 700;
+}
+
+.clock-widget__digital:has(.clock-widget__caption) .clock-widget__date {
+	font-size: 13px;
+	line-height: 1.2;
+	color: var(--color-main-text);
 }
 
 .clock-widget__time {

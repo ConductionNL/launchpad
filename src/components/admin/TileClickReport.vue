@@ -5,10 +5,6 @@
 
 <template>
 	<section class="tile-click-report" data-testid="tile-click-report">
-		<h4 class="launchpad-analytics__subheader">
-			{{ t('launchpad', 'Tiles') }}
-		</h4>
-
 		<p v-if="loading" class="launchpad-analytics__hint">
 			{{ t('launchpad', 'Loading analytics…') }}
 		</p>

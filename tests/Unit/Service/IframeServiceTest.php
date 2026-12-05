@@ -130,8 +130,23 @@ class IframeServiceTest extends TestCase {
 		$result = $this->service->checkFramable(url: 'https://evil.test/x');
 
 		$this->assertFalse($result['framable']);
-		$this->assertSame('host_not_allowed', $result['reason']);
+		$this->assertSame(expected: 'blocked-list', actual: $result['reason']);
 	}//end testFramableFalseWhenHostNotAllowed_NoFetch()
+
+	/**
+	 * A listed host on a private address is refused before any request (REQ-ASET-022).
+	 *
+	 * @return void
+	 */
+	public function testFramableFalseForAListedPrivateAddress_NoFetch(): void {
+		$this->allowHosts(hosts: ['10.20.4.8']);
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$result = $this->service->checkFramable(url: 'https://10.20.4.8/board');
+
+		$this->assertFalse(condition: $result['framable']);
+		$this->assertSame(expected: 'blocked-private', actual: $result['reason']);
+	}//end testFramableFalseForAListedPrivateAddress_NoFetch()
 
 	public function testFramableFalseWhenTargetUnreachable(): void {
 		$this->allowHosts(['example.com']);

@@ -76,3 +76,16 @@ export const BASE_URL: string = assertInstancePermitted(RAW.replace(/\/+$/, ''))
 export function absoluteUrl(pathname: string): string {
 	return `${BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`
 }
+
+/**
+ * The login form, always as a form.
+ *
+ * A signed-out GET of the bare `/index.php/login` is sent on to the public
+ * start page when an administrator switched one on (sharing-public-start-page
+ * REQ-PSP-002); `direct=1` is one of the parameters that keeps the form
+ * (PublicStartRedirectListener::FORM_PARAMETERS). public-start-page.spec.ts
+ * switches the start page on for the whole instance while it runs, and a run
+ * that stops before its afterAll leaves it on, so every login that wants to
+ * type a password goes here, or the next run's global setup finds no form.
+ */
+export const LOGIN_FORM = '/index.php/login?direct=1'

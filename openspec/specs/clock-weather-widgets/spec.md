@@ -8,6 +8,7 @@ TBD - created by archiving change clock-weather-widgets. Update Purpose after ar
 The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard Widget API (v2) that is rendered entirely client-side, with no backend endpoint and no data fetch on discovery.
 
 #### Scenario: Widget appears in discovery
+@e2e exclude never built: no `launchpad_clock` or `launchpad_weather` widget is registered with Nextcloud's dashboard (no widget provider class in lib/, no registerWidget call; `git log --all -Slaunchpad_clock -- src lib appinfo templates` returns nothing). LaunchPad's own Add Widget modal offers the types as `clock` and `weather` (src/constants/widgetRegistry.js), which is not the id this scenario names; the written-out test is kept as test.fixme in tests/e2e/clock-weather-widgets.spec.ts
 - GIVEN the LaunchPad app is installed and enabled
 - WHEN the user opens the "Add Widget" modal on a dashboard
 - THEN the clock widget MUST appear in the widget list with id `launchpad_clock`
@@ -15,11 +16,13 @@ The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard
 - AND the widget MUST NOT fetch any data on discovery — it is fully client-side
 
 #### Scenario: Registration via IManager
+@e2e exclude a PHP boot-time call with no browser surface, and never built: lib/ holds no ClockWidgetProvider and no registerWidget call, `git log --all -SClockWidgetProvider -- src lib appinfo templates` returns nothing, and no unit test pins it
 - GIVEN `OCP\Dashboard\IManager` is available
 - WHEN the LaunchPad app boots
 - THEN the app MUST register `ClockWidgetProvider` by calling `$manager->registerWidget(...)`
 
 #### Scenario: No backend endpoint or migration
+@e2e exclude asserts that source artefacts are absent across an app upgrade (no clock route, no migration); an upgrade and the migration list cannot be observed from Playwright. The client-side half is pinned by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (renders without ever importing axios or calling a LaunchPad endpoint); nothing pins the absence of a migration
 - GIVEN the clock widget is implemented
 - WHEN the LaunchPad app is upgraded
 - THEN NO custom API endpoint (e.g. `/api/clock/...`) MUST exist for the clock
@@ -65,17 +68,37 @@ The system MUST render the clock in the browser using the configured timezone an
 - WHEN a screen reader accesses the widget
 - THEN the widget MUST expose the current time as text (e.g. via `aria-label` or a visually-hidden element), so the time is not conveyed by the analog face alone
 
+### Requirement: REQ-CLOCK-004 A digital clock can carry a caption and hide its seconds
+
+A digital clock MUST draw `content.caption`, when it is not blank, as a line above the time inside the card, followed by
+the timezone it shows (" · Europe/Amsterdam"), and MUST then read from the top left. With `content.showSeconds: false`
+the time MUST show hours and minutes only. The clock form MUST offer both and MUST persist them only when they differ
+from the default (no caption, seconds shown), so a plain digital clock keeps the REQ-CLOCK-002 shape.
+
+#### Scenario: LpDemoKcc clock
+- GIVEN a digital clock with `{ hourFormat: "24h", timezone: "Europe/Amsterdam", caption: "Nu", showSeconds: false }`
+- WHEN the widget renders
+- THEN the card shows "Nu · Europe/Amsterdam" above the time as HH:MM and the date under it
+
+#### Scenario: Plain digital clock
+- GIVEN a digital clock without `caption` and `showSeconds`
+- WHEN the author saves the form unchanged
+- THEN the content MUST persist as `{ style, hourFormat, timezone, showDate }`
+- AND the time MUST keep its seconds
+
 ### Requirement: REQ-WEATHER-001 Register weather widget with server-side fetch
 
 The system MUST register a `launchpad_weather` widget (v2) whose reading is fetched server-side, so any provider API key stays on the server and the browser calls only a LaunchPad endpoint.
 
 #### Scenario: Widget appears in discovery
+@e2e exclude never built: no `launchpad_clock` or `launchpad_weather` widget is registered with Nextcloud's dashboard (no widget provider class in lib/, no registerWidget call; `git log --all -Slaunchpad_clock -- src lib appinfo templates` returns nothing). LaunchPad's own Add Widget modal offers the types as `clock` and `weather` (src/constants/widgetRegistry.js), which is not the id this scenario names; the written-out test is kept as test.fixme in tests/e2e/clock-weather-widgets.spec.ts
 - GIVEN the LaunchPad app is installed and enabled
 - WHEN the user opens the "Add Widget" modal on a dashboard
 - THEN the weather widget MUST appear in the widget list with id `launchpad_weather`
 - AND the widget MUST have a title and an icon
 
 #### Scenario: Registration via IManager
+@e2e exclude a PHP boot-time call with no browser surface, and never built: lib/ holds no WeatherWidgetProvider and no registerWidget call, `git log --all -SWeatherWidgetProvider -- src lib appinfo templates` returns nothing, and no unit test pins it
 - GIVEN `OCP\Dashboard\IManager` is available
 - WHEN the LaunchPad app boots
 - THEN the app MUST register `WeatherWidgetProvider` by calling `$manager->registerWidget(...)`
@@ -96,6 +119,7 @@ The system MUST register a `launchpad_weather` widget (v2) whose reading is fetc
 The system MUST resolve the weather reading via the Nextcloud `weather_status` provider when available, otherwise via a configurable provider URL with a server-held API key, fetching via `OCP\Http\Client` and caching in `ICache`.
 
 #### Scenario: Reuse weather_status when present
+@e2e exclude the weather_status path fetches from met.no, an external service the CI fixture cannot reach, and its provider URL is not configurable; pinned by tests/Unit/Service/WeatherServiceBranchesTest.php (testWeatherStatusMetricReadingUsesNextHourSymbolAndAddress, testWeatherStatusImperialReadingFallsBackToSixHourSymbolAndDefaultLabel, testWeatherStatusDisabledGivesUnavailable)
 - GIVEN the Nextcloud `weather_status` provider is available on the instance
 - WHEN `WeatherService` resolves a placement's location
 - THEN it MUST obtain the reading through the `weather_status` provider pattern rather than a bespoke external call
@@ -115,6 +139,12 @@ The system MUST resolve the weather reading via the Nextcloud `weather_status` p
 - WHEN resolution fails and a previously cached reading exists
 - THEN the endpoint MUST return the last-known reading with `stale = true`
 - AND WHEN no cached reading exists THEN it MUST return an error shape and the widget MUST render an error state, never crash
+
+#### Scenario: No weather source is not an upstream failure
+- GIVEN a weather placement with an author location and no admin-configured provider URL, or without a location while the viewer has no location in `weather_status`
+- WHEN the widget calls `GET /api/weather/{placementId}` and no fresh cached reading exists
+- THEN the endpoint MUST answer 200 with `{ configured: false }` and MUST NOT perform a fetch
+- AND the widget MUST render its empty state saying what to set up, not the error state, so the browser console shows no failed request
 
 ### Requirement: REQ-WEATHER-003 Locale-aware units and language, WCAG AA
 

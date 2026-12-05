@@ -1,0 +1,2 @@
+- [x] kvk-boards seed: Mijn werk fitWidth true
+- [x] DemoSeedServiceTest assertion

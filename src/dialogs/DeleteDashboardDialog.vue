@@ -4,15 +4,15 @@
 -->
 
 <template>
-	<NcDialog
-		:name="t('launchpad', 'Delete dashboard')"
+	<CnDialog
+		:name="t('launchpad', 'Delete dashboard?')"
+		:kicker="t('launchpad', 'Dashboard settings')"
+		variant="danger"
 		:open="open"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
-			<p>
-				{{
-					t('launchpad', 'Delete {name}? This cannot be undone.', { name })
-				}}
+			<p data-testid="delete-dashboard-message">
+				{{ t('launchpad', '{name} disappears for everyone who sees it.', { name }) }}
 			</p>
 			<p v-if="childCount > 0" data-testid="delete-dashboard-children">
 				{{
@@ -23,24 +23,31 @@
 					)
 				}}
 			</p>
+			<p class="delete-dashboard__note">
+				{{ t('launchpad', 'This cannot be undone. Versions, share links, embed tokens and scheduled exports of the dashboard go too.') }}
+			</p>
 		</template>
 		<template #actions>
-			<NcButton variant="tertiary" @click="$emit('update:open', false)">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('update:open', false)">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton
 				variant="error"
 				data-testid="delete-dashboard-confirm"
 				@click="$emit('confirm')">
-				{{ t('launchpad', 'Delete') }}
+				{{ childCount > 0 ? n('launchpad', 'Delete with {count} dashboard', 'Delete with {count} dashboards', childCount, { count: childCount }) : t('launchpad', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@conduction/nextcloud-vue'
-import { t } from '@nextcloud/l10n'
+import { CnDialog, NcButton } from '@conduction/nextcloud-vue'
+import { n, t } from '@nextcloud/l10n'
+import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 
 /**
  * DeleteDashboardDialog: the confirmation before a dashboard is deleted.
@@ -55,19 +62,13 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {
-		open: {
-			type: Boolean,
-			required: true,
-		},
+		open: REQUIRED_FLAG_PROP,
 
-		name: {
-			type: String,
-			default: '',
-		},
+		name: TEXT_PROP,
 
 		/** Dashboards under this one, once the server has told us. */
 		childCount: {
@@ -79,7 +80,14 @@ export default {
 	emits: ['update:open', 'confirm'],
 
 	methods: {
+		n,
 		t,
 	},
 }
 </script>
+
+<style scoped>
+.delete-dashboard__note {
+	color: var(--color-text-maxcontrast);
+}
+</style>

@@ -4,134 +4,131 @@
 -->
 
 <template>
-	<section class="launchpad-analytics">
-		<header class="launchpad-analytics__header">
-			<h3>{{ t('launchpad', 'View analytics') }}</h3>
-			<p class="launchpad-analytics__hint">
-				{{
-					t(
-						'launchpad',
-						'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.',
-					)
-				}}
-			</p>
-		</header>
+	<div class="launchpad-analytics">
+		<!-- Board LpAdminAnalytics: views per dashboard and tile clicks are two
+		     cards of the board look (CnSettingsSection), as on the other tabs.
+		     The comment sits inside the root so the caller's attributes reach it. -->
+		<CnSettingsSection
+			:name="t('launchpad', 'Views per dashboard')"
+			:description="t('launchpad', 'Aggregate, privacy-preserving view counts per dashboard. Unique-viewer dedup uses a daily-rotating salted hash; no user identifiers are stored.')"
+			data-testid="admin-analytics-views">
+			<!-- Board LpAdminAnalytics: the period is a group of radios. -->
+			<fieldset class="launchpad-analytics__field" data-testid="analytics-period">
+				<legend class="launchpad-analytics__label">
+					{{ t('launchpad', 'Period') }}
+				</legend>
+				<NcCheckboxRadioSwitch
+					v-for="choice in periodChoices"
+					:key="choice.id"
+					:modelValue="period"
+					:value="choice.id"
+					type="radio"
+					name="launchpad-analytics-period"
+					:data-testid="`analytics-period-${choice.id}`"
+					@update:modelValue="choosePeriod">
+					{{ choice.label }}
+				</NcCheckboxRadioSwitch>
+			</fieldset>
 
-		<!-- Period selector -->
-		<div class="launchpad-analytics__field">
-			<label
-				for="launchpad-analytics-period"
-				class="launchpad-analytics__label">
-				{{ t('launchpad', 'Period') }}
-			</label>
-			<select
-				id="launchpad-analytics-period"
-				v-model="period"
-				class="launchpad-analytics__select"
-				@change="reload">
-				<option value="7d">
-					{{ t('launchpad', 'Last 7 days') }}
-				</option>
-				<option value="30d">
-					{{ t('launchpad', 'Last 30 days') }}
-				</option>
-				<option value="90d">
-					{{ t('launchpad', 'Last 90 days') }}
-				</option>
-			</select>
-		</div>
-
-		<div v-if="loading" class="launchpad-analytics__loading">
-			{{ t('launchpad', 'Loading analytics…') }}
-		</div>
-
-		<div v-else-if="error" class="launchpad-analytics__error">
-			{{ error }}
-		</div>
-
-		<template v-else>
-			<!-- Instance summary -->
-			<div class="launchpad-analytics__summary">
-				<div class="launchpad-analytics__metric">
-					<div class="launchpad-analytics__metric-label">
-						{{ t('launchpad', 'Total views') }}
-					</div>
-					<div class="launchpad-analytics__metric-value">
-						{{ summary.totalViewCount }}
-					</div>
-				</div>
-				<div class="launchpad-analytics__metric">
-					<div class="launchpad-analytics__metric-label">
-						{{ t('launchpad', 'Unique viewers') }}
-					</div>
-					<div class="launchpad-analytics__metric-value">
-						{{ summary.totalUniqueViewers }}
-					</div>
-				</div>
-				<div class="launchpad-analytics__metric">
-					<div class="launchpad-analytics__metric-label">
-						{{ t('launchpad', 'Dashboards seen') }}
-					</div>
-					<div class="launchpad-analytics__metric-value">
-						{{ summary.dashboardCount }}
-					</div>
-				</div>
+			<div v-if="loading" class="launchpad-analytics__loading">
+				{{ t('launchpad', 'Loading analytics…') }}
 			</div>
 
-			<!-- Top dashboards table -->
-			<h4 class="launchpad-analytics__subheader">
-				{{ t('launchpad', 'Top dashboards') }}
-			</h4>
-			<table v-if="topDashboards.length" class="launchpad-analytics__table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('launchpad', 'Dashboard') }}</th>
-						<th scope="col" class="launchpad-analytics__num">
-							{{ t('launchpad', 'Views') }}
-						</th>
-						<th scope="col" class="launchpad-analytics__num">
+			<div v-else-if="error" class="launchpad-analytics__error">
+				{{ error }}
+			</div>
+
+			<template v-else>
+				<!-- Instance summary -->
+				<div class="launchpad-analytics__summary">
+					<div class="launchpad-analytics__metric">
+						<div class="launchpad-analytics__metric-label">
+							{{ t('launchpad', 'Total views') }}
+						</div>
+						<div class="launchpad-analytics__metric-value">
+							{{ summary.totalViewCount }}
+						</div>
+					</div>
+					<div class="launchpad-analytics__metric">
+						<div class="launchpad-analytics__metric-label">
 							{{ t('launchpad', 'Unique viewers') }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in topDashboards" :key="row.dashboardUuid">
-						<td>{{ row.name || row.dashboardUuid }}</td>
-						<td class="launchpad-analytics__num">
-							{{ row.viewCount }}
-						</td>
-						<td class="launchpad-analytics__num">
-							{{ row.uniqueViewerCount }}
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<p v-else class="launchpad-analytics__hint">
-				{{ t('launchpad', 'No view events recorded yet for this period.') }}
-			</p>
+						</div>
+						<div class="launchpad-analytics__metric-value">
+							{{ summary.totalUniqueViewers }}
+						</div>
+					</div>
+					<div class="launchpad-analytics__metric">
+						<div class="launchpad-analytics__metric-label">
+							{{ t('launchpad', 'Dashboards seen') }}
+						</div>
+						<div class="launchpad-analytics__metric-value">
+							{{ summary.dashboardCount }}
+						</div>
+					</div>
+				</div>
 
-			<!-- Export CSV button -->
-			<div class="launchpad-analytics__actions">
-				<button
-					type="button"
-					class="launchpad-analytics__button"
-					:disabled="exporting"
-					@click="exportCsv">
-					{{
-						exporting
-							? t('launchpad', 'Exporting…')
-							: t('launchpad', 'Export analytics (CSV)')
-					}}
-				</button>
-			</div>
-		</template>
+				<!-- Top dashboards table (board LpAdminAnalytics draws it without a subheading) -->
+				<table v-if="topDashboards.length" class="launchpad-analytics__table">
+					<thead>
+						<tr>
+							<th scope="col">{{ t('launchpad', 'Dashboard') }}</th>
+							<th scope="col" class="launchpad-analytics__num">
+								{{ t('launchpad', 'Views') }}
+							</th>
+							<th scope="col" class="launchpad-analytics__num">
+								{{ t('launchpad', 'Unique viewers') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="row in topDashboards" :key="row.dashboardUuid">
+							<td>{{ row.name || row.dashboardUuid }}</td>
+							<td class="launchpad-analytics__num">
+								{{ row.viewCount }}
+							</td>
+							<td class="launchpad-analytics__num">
+								{{ row.uniqueViewerCount }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<p v-else class="launchpad-analytics__hint">
+					{{ t('launchpad', 'No view events recorded yet for this period.') }}
+				</p>
+
+				<!-- Export CSV button -->
+				<div class="launchpad-analytics__actions">
+					<button
+						type="button"
+						class="launchpad-analytics__button"
+						:disabled="exporting"
+						@click="exportCsv">
+						{{
+							exporting
+								? t('launchpad', 'Exporting…')
+								: t('launchpad', 'Export analytics (CSV)')
+						}}
+					</button>
+				</div>
+			</template>
+		</CnSettingsSection>
 
 		<!-- launcher-tile-click-report: most clicked tiles for the same period. -->
-		<TileClickReport :period="period" />
-	</section>
+		<CnSettingsSection
+			:name="t('launchpad', 'Tile clicks')"
+			data-testid="admin-analytics-tile-clicks">
+			<TileClickReport :period="period" />
+		</CnSettingsSection>
+
+		<!-- The tab's further cards. They sit beside the two above, so the
+		     settings shell frames each as a card (it frames a card one wrapper
+		     deep, not two). -->
+		<slot />
+	</div>
 </template>
 
 <script>
+import { CnSettingsSection, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import TileClickReport from './TileClickReport.vue'
 import { api } from '../../services/api.js'
@@ -141,6 +138,8 @@ export default {
 	name: 'AdminAnalytics',
 
 	components: {
+		CnSettingsSection,
+		NcCheckboxRadioSwitch,
 		TileClickReport,
 	},
 
@@ -162,11 +161,38 @@ export default {
 		}
 	},
 
+	computed: {
+		/**
+		 * The period radios of board LpAdminAnalytics.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
+		 */
+		periodChoices() {
+			return [
+				{ id: '7d', label: t('launchpad', '7 days') },
+				{ id: '30d', label: t('launchpad', '30 days') },
+				{ id: '90d', label: t('launchpad', '90 days') },
+			]
+		},
+	},
+
 	created() {
 		this.reload()
 	},
 
 	methods: {
+		/**
+		 * Choose a period and load its figures.
+		 *
+		 * @param {string} period `7d`, `30d` or `90d`.
+		 * @spec openspec/changes/archive/2026-11-29-admin-board-differences/specs/admin-settings/spec.md
+		 */
+		choosePeriod(period) {
+			this.period = period
+			this.reload()
+		},
+
 		t,
 		/**
 		 * REQ-ANLT-006 / REQ-ANLT-008 — fetch the summary + top 10
@@ -239,9 +265,9 @@ export default {
 
 <style scoped>
 .launchpad-analytics {
-	margin-top: 24px;
-	padding-top: 16px;
-	border-top: 1px solid var(--color-border);
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
 .launchpad-analytics__hint {
@@ -251,18 +277,17 @@ export default {
 }
 
 .launchpad-analytics__field {
-	margin: 12px 0;
+	margin: 12px 0 0;
+	padding: 0;
+	border: 0;
 	display: flex;
-	align-items: center;
-	gap: 8px;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .launchpad-analytics__label {
+	padding: 0 0 8px;
 	font-weight: 600;
-}
-
-.launchpad-analytics__select {
-	min-width: 160px;
 }
 
 .launchpad-analytics__summary {
@@ -290,9 +315,6 @@ export default {
 	margin-top: 4px;
 }
 
-.launchpad-analytics__subheader {
-	margin-top: 16px;
-}
 
 .launchpad-analytics__table {
 	width: 100%;
@@ -304,11 +326,11 @@ export default {
 .launchpad-analytics__table td {
 	padding: 6px 8px;
 	border-bottom: 1px solid var(--color-border);
-	text-align: left;
+	text-align: start;
 }
 
 .launchpad-analytics__num {
-	text-align: right;
+	text-align: end;
 }
 
 .launchpad-analytics__actions {

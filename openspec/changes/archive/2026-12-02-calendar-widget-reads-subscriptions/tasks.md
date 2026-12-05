@@ -1,0 +1,3 @@
+- [x] CalendarWidgetService searches the user's subscribed calendars (PHPUnit CalendarWidgetServiceTest::testASubscribedCalendarIsSearchedToo)
+- [x] Seed zuiddrecht-college-boards: calendar widgets read `personal` and `Lesrooster`
+- [x] Live: NC 34 + PostgreSQL 16, learniq vo set, Fenna's Calendar subscribed to her timetable feed: her Mijn dag calendar widget lists today's 7 lessons

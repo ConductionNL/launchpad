@@ -1,0 +1,7 @@
+- [x] seed: banner 4 columns, brand tiles 2 columns each, no "My apps" bar (`StartPageWidgetSeeds`)
+- [x] repair: `ArrangeStartPageTop` widens the tiles on existing start pages (seven-wide banner, two or three rows)
+- [x] `ShowWelcomeBannerOnStartPage` keeps the legacy seven-column banner so the older chain still ends in the new row
+- [x] PHPUnit: seeds, repair (older page, older seed, previous row, moved widgets, idempotence), create golden re-recorded
+- [x] e2e `start-page.spec.ts` follows the new row and the missing apps bar
+- [x] board LpToday in design-system main follows
+- [x] checked live (sandbox NC 34.0.6, sqlite: fresh seed via start-page.spec.ts 3/3 green; an install seeded before #2872 upgraded to development: the repair first moved only Conduction onto Sendent's column, fixed by laying out the page's own banner object, then banner 0/4, tiles 4/6/8 two wide, weather 10, row three high; second run lays out 0 pages)

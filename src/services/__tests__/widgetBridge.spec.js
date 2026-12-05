@@ -112,7 +112,43 @@ describe('WidgetBridge OCA.Dashboard exposure (CnNcWidgetWidget contract)', () =
 		expect(meta.callback).toBe(cb)
 	})
 
+	it('setWidgetMetadata passes on the items API versions a widget serves', () => {
+		widgetBridge.setWidgetMetadata([
+			{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] },
+			{ id: 'tasks', title: 'Tasks', itemApiVersions: [] },
+			{ id: 'notes', title: 'Notes' },
+		])
+		expect(window.OCA.Dashboard.getWidget('recommendations').itemApiVersions).toEqual([1])
+		expect(window.OCA.Dashboard.getWidget('tasks').itemApiVersions).toEqual([])
+		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
+	})
+
 	it('setWidgetMetadata tolerates non-array input', () => {
 		expect(() => widgetBridge.setWidgetMetadata(null)).not.toThrow()
+	})
+})
+
+describe('WidgetBridge mounting clears the container without HTML injection', () => {
+	it('removes the previous content before calling a dashboard widget callback', () => {
+		const container = document.createElement('div')
+		container.appendChild(document.createElement('span'))
+		const seen = []
+		widgetBridge.widgetCallbacks.set('notes', (el) => seen.push(el.childNodes.length))
+
+		widgetBridge.mountWidget('notes', container, {})
+
+		expect(seen).toEqual([0])
+	})
+
+	it('removes the previous content before calling a status widget callback', () => {
+		const container = document.createElement('div')
+		container.appendChild(document.createElement('span'))
+		const seen = []
+		widgetBridge.statusCallbacks.set('weather', (el) => seen.push(el.childNodes.length))
+
+		widgetBridge.mountStatusWidget('weather', container)
+
+		expect(seen).toEqual([0])
+		widgetBridge.statusCallbacks.delete('weather')
 	})
 })

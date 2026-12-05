@@ -14,6 +14,24 @@
 import { logger } from '../utils/logger.js'
 
 /**
+ * One widget's registry entry: what was registered before (its render
+ * `callback`), with the descriptor's id, title and icon over it, and the
+ * items API versions it serves when the descriptor names them.
+ *
+ * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}} w The available-widget descriptor.
+ * @param {object|undefined} previous The entry registered before, if any.
+ * @return {object} The merged entry.
+ * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+ */
+function widgetMetadata(w, previous) {
+	const entry = { ...(previous || {}), id: w.id, title: w.title, iconUrl: w.iconUrl, iconClass: w.iconClass }
+	if (Array.isArray(w.itemApiVersions)) {
+		entry.itemApiVersions = w.itemApiVersions
+	}
+	return entry
+}
+
+/**
  * Bridge for legacy Nextcloud widgets that use the callback registration pattern
  * (window.OCA.Dashboard.register)
  */
@@ -89,10 +107,13 @@ class WidgetBridge {
 	 * registry so CnNcWidgetWidget's header shows a human title rather than the
 	 * raw widget id. `register()` only carries the render callback, so titles
 	 * come from the available-widgets descriptor (the dashboard widgets API).
-	 * Merges (never clobbers a previously-registered `callback`).
+	 * Merges (never clobbers a previously-registered `callback`). The items API
+	 * versions the widget serves (`itemApiVersions`) go along, so the widget
+	 * is asked only on the API it serves.
 	 *
-	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string}>} widgets available widgets.
+	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}>} widgets available widgets.
 	 * @return {void}
+	 * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
 	 */
 	setWidgetMetadata(widgets) {
 		if (!Array.isArray(widgets)) {
@@ -107,13 +128,7 @@ class WidgetBridge {
 			if (!w || !w.id) {
 				continue
 			}
-			dash.widgets[w.id] = {
-				...(dash.widgets[w.id] || {}),
-				id: w.id,
-				title: w.title,
-				iconUrl: w.iconUrl,
-				iconClass: w.iconClass,
-			}
+			dash.widgets[w.id] = widgetMetadata(w, dash.widgets[w.id])
 		}
 	}
 
@@ -138,7 +153,7 @@ class WidgetBridge {
 		if (callback && typeof callback === 'function') {
 			try {
 				// Clear container first
-				container.innerHTML = ''
+				container.replaceChildren()
 				logger.debug('[WidgetBridge] Calling widget callback for:', widgetId)
 
 				// Call the widget's callback with the container and widget data
@@ -175,7 +190,7 @@ class WidgetBridge {
 
 		if (callback && typeof callback === 'function') {
 			try {
-				container.innerHTML = ''
+				container.replaceChildren()
 				callback(container)
 				logger.debug('LaunchPad: Mounted status widget:', widgetId)
 			} catch (error) {

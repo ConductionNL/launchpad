@@ -9,7 +9,7 @@
 			{{
 				t(
 					'launchpad',
-					'Readers see the version in their own Nextcloud language, or the primary one when there is none.',
+					'Readers see the dashboard in the language of their Nextcloud. When a text is not in that language, they see the primary language. Widget texts are translated in the window of each widget.',
 				)
 			}}
 		</p>
@@ -25,145 +25,120 @@
 			<li
 				v-for="variant in variants"
 				:key="variant.languageCode"
+				class="languages-tab__language"
 				data-testid="language-row">
 				<div class="languages-tab__head">
-					<strong>{{ languageName(variant.languageCode) }}</strong>
-					<span v-if="isPrimary(variant)" class="languages-tab__badge">{{
-						t('launchpad', 'Primary')
-					}}</span>
+					<strong class="languages-tab__name">{{ languageName(variant.languageCode) }}</strong>
+					<span v-if="isPrimary(variant)" class="languages-tab__badge">{{ t('launchpad', 'Primary language') }}</span>
+					<span class="languages-tab__completeness" data-testid="language-completeness">
+						<span
+							v-if="!isPrimary(variant)"
+							class="languages-tab__bar"
+							aria-hidden="true">
+							<span class="languages-tab__bar-fill" :style="{ width: completePercent(variant) + '%' }" />
+						</span>
+						{{ completeness(variant) }}
+					</span>
 				</div>
-				<NcTextField
-					:modelValue="drafts[variant.languageCode]?.name ?? ''"
-					:label="t('launchpad', 'Name')"
-					@update:modelValue="
-						setDraft(variant.languageCode, 'name', $event)
-					" />
-				<NcTextField
-					:modelValue="drafts[variant.languageCode]?.description ?? ''"
-					:label="t('launchpad', 'Description')"
-					@update:modelValue="
-						setDraft(variant.languageCode, 'description', $event)
-					" />
-				<div class="languages-tab__actions">
+				<div class="languages-tab__fields">
+					<NcTextField
+						:modelValue="drafts[variant.languageCode]?.name ?? ''"
+						:label="t('launchpad', 'Name')"
+						:placeholder="isPrimary(variant) ? '' : primaryVariant?.name || ''"
+						@update:modelValue="setDraft(variant.languageCode, 'name', $event)"
+						@blur="save(variant)" />
+					<NcTextField
+						:modelValue="drafts[variant.languageCode]?.description ?? ''"
+						:label="t('launchpad', 'Description')"
+						:placeholder="isPrimary(variant) ? '' : primaryVariant?.description || ''"
+						@update:modelValue="setDraft(variant.languageCode, 'description', $event)"
+						@blur="save(variant)" />
+				</div>
+				<div v-if="!isPrimary(variant)" class="languages-tab__actions">
 					<NcButton
 						variant="secondary"
-						data-testid="language-save"
-						@click="save(variant)">
-						{{ t('launchpad', 'Save') }}
-					</NcButton>
-					<NcButton
-						v-if="!isPrimary(variant)"
-						variant="tertiary"
 						data-testid="language-make-primary"
 						@click="makePrimary(variant)">
-						{{ t('launchpad', 'Make primary') }}
+						{{ t('launchpad', 'Make primary language') }}
 					</NcButton>
 					<NcButton
-						v-if="!isPrimary(variant)"
 						variant="tertiary"
 						data-testid="language-delete"
-						@click="remove(variant)">
-						{{ t('launchpad', 'Delete') }}
+						@click="removing = variant">
+						{{ t('launchpad', 'Remove language') }}
 					</NcButton>
 				</div>
+				<p v-if="!isPrimary(variant)" class="languages-tab__hint">
+					{{ t('launchpad', 'Removing also removes the {language} widget texts, after a confirmation.', { language: languageName(variant.languageCode) }) }}
+				</p>
 			</li>
 		</ul>
 
 		<fieldset class="languages-tab__add">
 			<legend>{{ t('launchpad', 'Add language') }}</legend>
-			<NcSelect
-				v-model="newLanguage"
-				:inputLabel="t('launchpad', 'Language')"
-				:options="languageOptions"
-				label="name"
-				trackBy="code" />
-			<NcSelect
-				v-model="copyFrom"
-				:inputLabel="t('launchpad', 'Start from')"
-				:options="copyOptions"
-				label="name"
-				trackBy="code"
-				:clearable="false" />
-			<NcButton
-				variant="primary"
-				:disabled="!newLanguage"
-				data-testid="language-add"
-				@click="add">
-				{{ t('launchpad', 'Add language') }}
-			</NcButton>
+			<div class="languages-tab__add-row">
+				<NcSelect
+					v-model="newLanguage"
+					:inputLabel="t('launchpad', 'Language')"
+					:options="languageOptions"
+					label="name"
+					trackBy="code" />
+				<NcButton
+					variant="primary"
+					:disabled="!newLanguage"
+					data-testid="language-add"
+					@click="add">
+					{{ t('launchpad', 'Add') }}
+				</NcButton>
+			</div>
+			<p class="languages-tab__hint">
+				{{ t('launchpad', 'A new language starts empty: readers in that language see the primary language until you fill in the texts.') }}
+			</p>
 		</fieldset>
+
+		<CnConfirmDialog
+			v-if="removing"
+			:dialogTitle="t('launchpad', 'Remove {language}?', { language: languageName(removing.languageCode) })"
+			:message="t('launchpad', 'The name, the description and every {language} widget text of this dashboard are removed. Readers in {language} then see the primary language.', { language: languageName(removing.languageCode) })"
+			:confirmLabel="t('launchpad', 'Remove language')"
+			variant="error"
+			data-testid="language-remove-confirm"
+			@confirm="remove(removing)"
+			@close="removing = null" />
 	</div>
 </template>
 
 <script>
-import { NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { CnConfirmDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { getLanguage, t } from '@nextcloud/l10n'
+import { LANGUAGE_CODES } from '../../../constants/languageCodes.js'
+import { REQUIRED_TEXT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 
-/** The languages LaunchPad ships, offered for new versions. */
-export const LANGUAGE_CODES = [
-	'en',
-	'nl',
-	'de',
-	'fr',
-	'es',
-	'it',
-	'bg',
-	'hr',
-	'cs',
-	'da',
-	'et',
-	'fi',
-	'el',
-	'hu',
-	'ga',
-	'lv',
-	'lt',
-	'mt',
-	'pl',
-	'pt',
-	'ro',
-	'sk',
-	'sl',
-	'sv',
-	'sq',
-	'is',
-	'nb',
-	'sr',
-	'bs',
-	'mk',
-	'uk',
-	'be',
-	'ru',
-	'tr',
-	'ca',
-	'lb',
-	'rm',
-]
+export { LANGUAGE_CODES }
 
 /**
- * LanguagesTab: the dashboard's language versions in the settings dialog.
- * Lists each with its language and marks the primary; adds one blank or
- * copied from another language; edits name and description; deletes a
- * non-primary one; makes another one primary. All through the existing
- * translation endpoints (DashboardTranslationApiController).
+ * LanguagesTab: the dashboard's languages in the settings dialog, as board
+ * LpDashboardSettings draws them. Each language has its name and
+ * description and says how many widget texts it has; the primary is marked.
+ * A new language starts empty; removing one also removes its widget texts,
+ * after a confirmation. The widget texts themselves are edited in the widget
+ * window, not here (REQ-WTL-006, REQ-LANGUI-001).
  *
- * @spec openspec/specs/dashboard-language-content/spec.md
+ * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
  */
 export default {
 	name: 'LanguagesTab',
 
 	components: {
+		CnConfirmDialog,
 		NcButton,
 		NcSelect,
 		NcTextField,
 	},
 
 	props: {
-		dashboardUuid: {
-			type: String,
-			required: true,
-		},
+		dashboardUuid: REQUIRED_TEXT_PROP,
 	},
 
 	/** @spec openspec/specs/dashboard-language-content/spec.md */
@@ -172,7 +147,7 @@ export default {
 			variants: [],
 			drafts: {},
 			newLanguage: null,
-			copyFrom: null,
+			removing: null,
 			error: '',
 		}
 	},
@@ -191,19 +166,11 @@ export default {
 		},
 
 		/**
-		 * @return {Array<{code: string, name: string}>} "Blank" plus each existing version.
-		 * @spec openspec/specs/dashboard-language-content/spec.md
+		 * @return {object|null} The primary language's row.
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
 		 */
-		copyOptions() {
-			return [
-				{ code: '', name: t('launchpad', 'Blank') },
-				...this.variants.map((v) => ({
-					code: v.languageCode,
-					name: t('launchpad', 'Copy from {language}', {
-						language: this.languageName(v.languageCode),
-					}),
-				})),
-			]
+		primaryVariant() {
+			return this.variants.find((variant) => this.isPrimary(variant)) || null
 		},
 	},
 
@@ -242,6 +209,38 @@ export default {
 		},
 
 		/**
+		 * How complete a language is: the primary has every text, another
+		 * language "9 of 14 widget texts, 5 fall back to Dutch".
+		 *
+		 * @param {object} variant A language row with `textsFilled` and `textsTotal`.
+		 * @return {string}
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
+		 */
+		completeness(variant) {
+			const total = Number(variant.textsTotal) || 0
+			const filled = Math.min(Number(variant.textsFilled) || 0, total)
+			if (this.isPrimary(variant)) {
+				return t('launchpad', 'All {total} widget texts filled', { total })
+			}
+			return t('launchpad', '{filled} of {total} widget texts, {missing} fall back to {primary}', {
+				filled,
+				total,
+				missing: total - filled,
+				primary: this.languageName(this.primaryVariant?.languageCode || ''),
+			})
+		},
+
+		/**
+		 * @param {object} variant A language row.
+		 * @return {number} The share of its widget texts that is filled, 0 to 100.
+		 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-languages-tab-shows-how-complete-each-language-is-req-wtl-006
+		 */
+		completePercent(variant) {
+			const total = Number(variant.textsTotal) || 0
+			return total === 0 ? 0 : Math.round(Math.min(Number(variant.textsFilled) || 0, total) / total * 100)
+		},
+
+		/**
 		 * @param {object} variant A version.
 		 * @return {boolean} Whether it is the primary one.
 		 * @spec openspec/specs/dashboard-language-content/spec.md
@@ -271,7 +270,6 @@ export default {
 					}
 				}
 				this.drafts = drafts
-				this.copyFrom = this.copyOptions[0]
 			} catch {
 				this.error = t(
 					'launchpad',
@@ -330,9 +328,6 @@ export default {
 				return
 			}
 			const body = { languageCode: this.newLanguage.code }
-			if (this.copyFrom?.code) {
-				body.copyFrom = this.copyFrom.code
-			}
 			try {
 				await api.createTranslation(this.dashboardUuid, body)
 				this.newLanguage = null
@@ -350,6 +345,10 @@ export default {
 		 * @spec openspec/specs/dashboard-language-content/spec.md
 		 */
 		async save(variant) {
+			const draft = this.drafts[variant.languageCode]
+			if (!draft || (draft.name === (variant.name ?? '') && draft.description === (variant.description ?? ''))) {
+				return
+			}
 			try {
 				await api.updateTranslation(
 					this.dashboardUuid,
@@ -389,6 +388,7 @@ export default {
 		 * @spec openspec/specs/dashboard-language-content/spec.md
 		 */
 		async remove(variant) {
+			this.removing = null
 			try {
 				await api.deleteTranslation(this.dashboardUuid, variant.languageCode)
 				await this.load()
@@ -401,40 +401,108 @@ export default {
 </script>
 
 <style scoped>
-.languages-tab__list {
+.languages-tab {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	margin: 12px 0;
+}
+
+.languages-tab__intro {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+}
+
+.languages-tab__list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
+.languages-tab__language {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 14px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
 .languages-tab__head {
 	display: flex;
-	gap: 8px;
+	flex-wrap: wrap;
+	gap: 8px 16px;
 	align-items: center;
 }
 
+.languages-tab__name {
+	font-size: 15px;
+}
+
 .languages-tab__badge {
-	padding: 0 6px;
+	padding: 0 8px;
 	border-radius: var(--border-radius-pill);
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text);
+	font-size: 12px;
+	font-weight: 600;
 }
 
-.languages-tab__actions {
+.languages-tab__completeness {
 	display: flex;
+	gap: 10px;
+	align-items: center;
+	margin-inline-start: auto;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
+}
+
+.languages-tab__bar {
+	display: inline-block;
+	overflow: hidden;
+	width: 120px;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--color-background-dark);
+}
+
+.languages-tab__bar-fill {
+	display: block;
+	height: 100%;
+	background: var(--color-primary-element);
+}
+
+.languages-tab__fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px 18px;
+	align-items: start;
+}
+
+.languages-tab__actions,
+.languages-tab__add-row {
+	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
-	margin-top: 4px;
+	align-items: flex-end;
+}
+
+.languages-tab__hint {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 13px;
 }
 
 .languages-tab__add {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	border: none;
+	margin: 0;
 	padding: 0;
+	border: none;
 }
 
 .languages-tab__error {

@@ -111,6 +111,15 @@ class RoleFeaturePermissionService {
 	}//end __construct()
 
 	/**
+	 * The allow-lists resolved in this request, by user; a saved or deleted
+	 * permission row clears them. One Workspace render asks for the same
+	 * user's list from more than one place.
+	 *
+	 * @var array<string, array{0: array|null}>
+	 */
+	private array $allowedByUser = [];
+
+	/**
 	 * List all RoleFeaturePermission rows for the admin UI.
 	 *
 	 * @return RoleFeaturePermission[] All rows.
@@ -147,6 +156,7 @@ class RoleFeaturePermissionService {
 			throw new InvalidArgumentException(message: 'groupId is required');
 		}
 
+		$this->allowedByUser = [];
 		$entity = $this->resolvePermissionEntity(groupId: $groupId);
 		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
@@ -290,6 +300,7 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function deletePermission(int $id): void {
+		$this->allowedByUser = [];
 		$entity = $this->permissionMapper->find(id: $id);
 		$this->permissionMapper->delete(entity: $entity);
 	}//end deletePermission()
@@ -507,6 +518,22 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function getAllowedWidgetIds(string $userId): ?array {
+		$this->allowedByUser[$userId] ??= [$this->resolveAllowedWidgetIds(userId: $userId)];
+
+		return $this->allowedByUser[$userId][0];
+	}//end getAllowedWidgetIds()
+
+	/**
+	 * The allow-list behind {@see self::getAllowedWidgetIds()}, read from
+	 * the permission rows.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array|null Sorted list of allowed widget IDs, or null.
+	 *
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	private function resolveAllowedWidgetIds(string $userId): ?array {
 		// Admin break-glass: Nextcloud admins are never restricted by the
 		// role-feature-permission allow-list (mirrors the admin short-circuit
 		// in ActionAuthService::requireAction and PermissionService::
@@ -532,7 +559,7 @@ class RoleFeaturePermissionService {
 		);
 		sort(array: $effective);
 		return $effective;
-	}//end getAllowedWidgetIds()
+	}//end resolveAllowedWidgetIds()
 
 	/**
 	 * Walk the configured `group_order` and fold the matching user's
@@ -621,8 +648,46 @@ class RoleFeaturePermissionService {
 			return true;
 		}
 
-		return in_array(needle: $widgetId, haystack: $allowed, strict: true);
+		// REQ-TTL-003: every dashboard has its title, whatever the role; the
+		// active filters show only what the reader set.
+		return in_array(needle: $widgetId, haystack: [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS], strict: true);
 	}//end isWidgetAllowed()
+
+	/**
+	 * Mark the placements whose widget the user's role does not permit as
+	 * hidden (`isVisible` 0), keeping them, so a placement made under an
+	 * earlier role comes back when the role does (REQ-RFP-003, REQ-RFP-004).
+	 *
+	 * A tile placement (`tile-<uniqid>`) counts as the `tile` widget type.
+	 *
+	 * @param array<int, array<string, mixed>> $placements The serialised placements.
+	 * @param string                           $userId     The user the dashboard renders for.
+	 *
+	 * @return array<int, array<string, mixed>> The placements, the unpermitted ones hidden.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md
+	 */
+	public function hideUnpermittedPlacements(array $placements, string $userId): array {
+		$allowed = $this->getAllowedWidgetIds(userId: $userId);
+		if ($allowed === null) {
+			return $placements;
+		}
+
+		// REQ-TTL-003: no role hides the title widget, nor the active filters.
+		$allowed = [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS];
+		foreach ($placements as $index => $placement) {
+			$widgetId = (string)($placement['widgetId'] ?? '');
+			if (str_starts_with(haystack: $widgetId, needle: 'tile-') === true) {
+				$widgetId = 'tile';
+			}
+
+			if ($widgetId !== '' && in_array(needle: $widgetId, haystack: $allowed, strict: true) === false) {
+				$placements[$index]['isVisible'] = 0;
+			}
+		}
+
+		return $placements;
+	}//end hideUnpermittedPlacements()
 
 	/**
 	 * Whether this user has RoleLayoutDefault rows to be seeded from.
@@ -679,7 +744,8 @@ class RoleFeaturePermissionService {
 	 * RoleLayoutDefault rows attached to the user's primary group.
 	 *
 	 * No-op when the dashboard already has placements (REQ-RFP-002 scenario 3
-	 * — never overwrite personal customisations).
+	 * — never overwrite personal customisations). The title widget every new
+	 * dashboard gets (REQ-TTL-002) does not count: the defaults go under it.
 	 *
 	 * Resolves the user's primary group by walking `group_order` and taking
 	 * the first match that has at least one RoleLayoutDefault row.
@@ -690,13 +756,19 @@ class RoleFeaturePermissionService {
 	 * @return int The number of placements created (0 when no-op).
 	 *
 	 * @spec openspec/specs/admin-roles/spec.md
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function seedLayoutFromRoleDefaults(string $userId, Dashboard $dashboard): int {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		if (count(value: $existing) > 0) {
-			return 0;
+		$firstRow = 0;
+		foreach ($existing as $placement) {
+			if ($placement->isTitleWidget() === false) {
+				return 0;
+			}
+
+			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
 		}
 
 		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
@@ -715,7 +787,7 @@ class RoleFeaturePermissionService {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridX($default->getGridX());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY());
+			$placement->setGridY($default->getGridY() + $firstRow);
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridWidth($default->getGridWidth());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters

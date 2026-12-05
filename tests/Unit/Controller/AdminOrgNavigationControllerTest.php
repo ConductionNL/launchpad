@@ -3,8 +3,8 @@
 /**
  * AdminOrgNavigationControllerTest
  *
- * Unit tests for the org-wide navigation editor controller
- * (REQ-ONAV-002, REQ-ONAV-003, REQ-ONAV-004).
+ * The former organisation menu endpoints answer 410 Gone with the dashboard
+ * the menu went to (menu-widget task 6).
  *
  * @category  Test
  * @package   OCA\LaunchPad\Tests\Unit\Controller
@@ -20,29 +20,32 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\Controller\AdminOrgNavigationController;
-use OCA\LaunchPad\Db\AdminSettingMapper;
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Service\ActionAuthService;
-use OCA\LaunchPad\Service\OrgNavigationService;
+use OCA\LaunchPad\Service\OrgMenuMigration;
+use OCA\LaunchPad\Service\RequestGuard;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
+ */
 class AdminOrgNavigationControllerTest extends TestCase {
 
-	/** @var IRequest&MockObject */
-	private $request;
+	/** @var OrgMenuMigration&MockObject */
+	private $migration;
 
-	/** @var OrgNavigationService&MockObject */
-	private $service;
-
-	/** @var AdminSettingMapper&MockObject */
-	private $settings;
+	/** @var DashboardMapper&MockObject */
+	private $dashboards;
 
 	/** @var IGroupManager&MockObject */
 	private $groupManager;
@@ -53,163 +56,159 @@ class AdminOrgNavigationControllerTest extends TestCase {
 	/** @var ActionAuthService&MockObject */
 	private $actionAuth;
 
+	/** @var AdminOrgNavigationController The controller under test. */
 	private AdminOrgNavigationController $controller;
 
+	/**
+	 * Build the controller over mocked services.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(IRequest::class);
-		$this->service = $this->createMock(OrgNavigationService::class);
-		$this->settings = $this->createMock(AdminSettingMapper::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->migration    = $this->createMock(originalClassName: OrgMenuMigration::class);
+		$this->dashboards   = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->userSession  = $this->createMock(originalClassName: IUserSession::class);
+		$this->actionAuth   = $this->createMock(originalClassName: ActionAuthService::class);
 
 		$this->controller = new AdminOrgNavigationController(
-			request: $this->request,
-			service: $this->service,
-			settings: $this->settings,
-			userSession: $this->userSession,
-			groupManager: $this->groupManager,
-			actionAuth: $this->actionAuth,
+			request: $this->createMock(originalClassName: IRequest::class),
+			migration: $this->migration,
+			dashboards: $this->dashboards,
+			guard: new RequestGuard(userSession: $this->userSession, groupManager: $this->groupManager, actionAuth: $this->actionAuth),
 		);
-
 	}//end setUp()
 
+	/**
+	 * Sign a user in.
+	 *
+	 * @param string $uid   The user id.
+	 * @param bool   $admin Whether the user is an administrator.
+	 *
+	 * @return void
+	 */
 	private function loginAs(string $uid, bool $admin): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
-		$this->groupManager->method('isAdmin')
-			->with($uid)
-			->willReturn($admin);
-
+		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);
 	}//end loginAs()
 
-	public function testGetReturnsUnauthorizedWhenNoUser(): void {
-		$this->userSession->method('getUser')->willReturn(null);
+	/**
+	 * Record a migration onto a dashboard.
+	 *
+	 * @param string $uuid The dashboard uuid.
+	 * @param string $name The dashboard name.
+	 * @param string $slug The dashboard slug.
+	 *
+	 * @return void
+	 */
+	private function migratedTo(string $uuid, string $name, string $slug): void {
+		$this->migration->method('recorded')->willReturn(['dashboardUuid' => $uuid, 'placementIds' => [7]]);
+		$dashboard = new Dashboard();
+		$dashboard->setUuid($uuid);
+		$dashboard->setName($name);
+		$dashboard->setSlug($slug);
+		$this->dashboards->method('findByUuid')->with($uuid)->willReturn($dashboard);
+	}//end migratedTo()
+
+	/**
+	 * The read answers 410 and names the dashboard.
+	 *
+	 * @return void
+	 */
+	public function testTheReadIsGoneAndNamesTheDashboard(): void {
+		$this->loginAs(uid: 'bob', admin: false);
+		$this->migratedTo(uuid: 'd-1', name: 'Today', slug: 'today');
 
 		$response = $this->controller->getOrgNavigation();
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
-	}//end testGetReturnsUnauthorizedWhenNoUser()
+		$this->assertSame(expected: Http::STATUS_GONE, actual: $response->getStatus());
+		$this->assertSame(expected: 'd-1', actual: $response->getData()['dashboardUuid']);
+		$this->assertSame(expected: 'Today', actual: $response->getData()['dashboardName']);
+		$this->assertSame(expected: 'today', actual: $response->getData()['dashboardSlug']);
+	}//end testTheReadIsGoneAndNamesTheDashboard()
 
-	public function testGetReturnsFilteredTreeForLoggedInUser(): void {
-		$this->loginAs('alice', false);
+	/**
+	 * A visitor is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testTheReadRefusesAVisitorFirst(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->migration->expects($this->never())->method('recorded');
 
-		$this->service->method('getTree')
-			->with('nl')
-			->willReturn([['id' => 'x', 'label' => 'Raw']]);
-		$this->service->method('filterTreeByUserGroups')
-			->willReturn([['id' => 'x', 'label' => 'Filtered']]);
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller->getOrgNavigation()->getStatus());
+	}//end testTheReadRefusesAVisitorFirst()
 
-		$response = $this->controller->getOrgNavigation(lang: 'nl');
-		$body = $response->getData();
+	/**
+	 * The read keeps its action check.
+	 *
+	 * @return void
+	 */
+	public function testTheReadKeepsTheActionCheck(): void {
+		$this->loginAs(uid: 'bob', admin: false);
+		$this->actionAuth->method('requireAction')->willThrowException(new OCSForbiddenException());
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('nl', $body['language']);
-		$this->assertSame('Filtered', $body['tree'][0]['label']);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->getOrgNavigation()->getStatus());
+	}//end testTheReadKeepsTheActionCheck()
 
-	}//end testGetReturnsFilteredTreeForLoggedInUser()
+	/**
+	 * The write answers 410 for an administrator.
+	 *
+	 * @return void
+	 */
+	public function testTheWriteIsGoneForAnAdministrator(): void {
+		$this->loginAs(uid: 'alice', admin: true);
+		$this->migratedTo(uuid: 'd-1', name: 'Today', slug: 'today');
 
-	public function testGetRejectsUnsupportedLanguage(): void {
-		$this->loginAs('alice', false);
+		$response = $this->controller->updateOrgNavigation();
 
-		$response = $this->controller->getOrgNavigation(lang: 'de');
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_GONE, actual: $response->getStatus());
+		$this->assertSame(expected: 'd-1', actual: $response->getData()['dashboardUuid']);
+	}//end testTheWriteIsGoneForAnAdministrator()
 
-	}//end testGetRejectsUnsupportedLanguage()
+	/**
+	 * The write refuses a non-administrator first.
+	 *
+	 * @return void
+	 */
+	public function testTheWriteRefusesANonAdministrator(): void {
+		$this->loginAs(uid: 'bob', admin: false);
+		$this->migration->expects($this->never())->method('recorded');
 
-	public function testUpdateReturns403ForNonAdmin(): void {
-		$this->loginAs('bob', false);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->updateOrgNavigation()->getStatus());
+	}//end testTheWriteRefusesANonAdministrator()
 
-		$this->service->expects($this->never())->method('setTree');
+	/**
+	 * Without a migration no dashboard is named.
+	 *
+	 * @return void
+	 */
+	public function testNothingMigratedNamesNoDashboard(): void {
+		$this->loginAs(uid: 'bob', admin: false);
+		$this->migration->method('recorded')->willReturn(['dashboardUuid' => '', 'placementIds' => []]);
+		$this->dashboards->expects($this->never())->method('findByUuid');
 
-		$response = $this->controller->updateOrgNavigation(tree: []);
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$response = $this->controller->getOrgNavigation();
 
-	}//end testUpdateReturns403ForNonAdmin()
+		$this->assertSame(expected: Http::STATUS_GONE, actual: $response->getStatus());
+		$this->assertSame(expected: '', actual: $response->getData()['dashboardUuid']);
+	}//end testNothingMigratedNamesNoDashboard()
 
-	public function testUpdateReturns400WhenTreeMissing(): void {
-		$this->loginAs('admin', true);
+	/**
+	 * A deleted dashboard is not named.
+	 *
+	 * @return void
+	 */
+	public function testADeletedDashboardIsNotNamed(): void {
+		$this->loginAs(uid: 'bob', admin: false);
+		$this->migration->method('recorded')->willReturn(['dashboardUuid' => 'gone', 'placementIds' => [7]]);
+		$this->dashboards->method('findByUuid')->willThrowException(new DoesNotExistException('none'));
 
-		$response = $this->controller->updateOrgNavigation(tree: null);
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$data = $this->controller->getOrgNavigation()->getData();
 
-	}//end testUpdateReturns400WhenTreeMissing()
-
-	public function testUpdateReturns400OnValidationFailure(): void {
-		$this->loginAs('admin', true);
-
-		$this->service->method('setTree')
-			->willThrowException(
-				new InvalidArgumentException('Tree depth cannot exceed 3 levels')
-			);
-
-		$response = $this->controller->updateOrgNavigation(tree: [['id' => 'x']]);
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString(
-			'Tree depth',
-			(string)$response->getData()['error']
-		);
-
-	}//end testUpdateReturns400OnValidationFailure()
-
-	public function testUpdatePersistsTree(): void {
-		$this->loginAs('admin', true);
-
-		$tree = [['id' => 'one', 'label' => 'A']];
-		$this->service->expects($this->once())
-			->method('setTree')
-			->with($tree, 'en');
-
-		$response = $this->controller->updateOrgNavigation(tree: $tree, lang: 'en');
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('en', $response->getData()['language']);
-
-	}//end testUpdatePersistsTree()
-
-	public function testGetPositionReturnsDefaultWhenUnset(): void {
-		$this->loginAs('alice', false);
-
-		$this->settings->method('getValue')
-			->with(AdminOrgNavigationController::SETTING_KEY_POSITION, 'hidden')
-			->willReturn('hidden');
-
-		$response = $this->controller->getPosition();
-		$this->assertSame('hidden', $response->getData()['position']);
-
-	}//end testGetPositionReturnsDefaultWhenUnset()
-
-	public function testUpdatePositionRejectsBadValue(): void {
-		$this->loginAs('admin', true);
-
-		$this->settings->expects($this->never())->method('setSetting');
-
-		$response = $this->controller->updatePosition(position: 'sideways');
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-
-	}//end testUpdatePositionRejectsBadValue()
-
-	public function testUpdatePositionPersistsAccepted(): void {
-		$this->loginAs('admin', true);
-
-		$this->settings->expects($this->once())
-			->method('setSetting')
-			->with(AdminOrgNavigationController::SETTING_KEY_POSITION, 'left');
-
-		$response = $this->controller->updatePosition(position: 'left');
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('left', $response->getData()['position']);
-
-	}//end testUpdatePositionPersistsAccepted()
-
-	public function testUpdatePositionRejectsNonAdmin(): void {
-		$this->loginAs('bob', false);
-
-		$this->settings->expects($this->never())->method('setSetting');
-
-		$response = $this->controller->updatePosition(position: 'left');
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-
-	}//end testUpdatePositionRejectsNonAdmin()
-
+		$this->assertSame(expected: '', actual: $data['dashboardUuid']);
+		$this->assertSame(expected: '', actual: $data['dashboardName']);
+	}//end testADeletedDashboardIsNotNamed()
 }//end class

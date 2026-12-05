@@ -33,7 +33,7 @@
 			{{ t('launchpad', 'This host is allow-listed.') }}
 		</p>
 
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="title"
 			:label="t('launchpad', 'Title')"
 			:placeholder="t('launchpad', 'e.g. Status page')"
@@ -88,9 +88,16 @@
 </template>
 
 <script>
+import { CnTranslatableTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText, hasWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 import { validateIframeUrl } from '../../../services/iframeClient.js'
+import { allowListMessage, urlFieldErrors } from '../../../utils/urlAllowList.js'
 
 const DEFAULT_HEIGHT = 400
 
@@ -129,10 +136,14 @@ function sandboxTokenOptions() {
  * blur so authors get fast feedback, surfaced through the synchronous
  * `validate()` the modal's submit gate calls.
  */
+/** Validation codes that mean the URL itself was not confirmed allow-listed. */
+const URL_CHECK_FAILURES = ['url_required', 'invalid_url', 'host_not_allowed', 'validation_unavailable']
+
 export default {
 	name: 'IframeWidgetForm',
 
 	components: {
+		CnTranslatableTextField,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
@@ -144,20 +155,14 @@ export default {
 		 *
 		 * @type {{content: object}|null}
 		 */
-		editingWidget: {
-			type: Object,
-			default: null,
-		},
+		editingWidget: NULLABLE_OBJECT_PROP,
 
 		/**
 		 * Initial content values — used when not editing.
 		 *
 		 * @type {object}
 		 */
-		value: {
-			type: Object,
-			default: () => ({ ...DEFAULT_CONTENT }),
-		},
+		value: objectProp(DEFAULT_CONTENT),
 	},
 
 	emits: ['update:content'],
@@ -166,7 +171,7 @@ export default {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
 			url: initial.url ?? DEFAULT_CONTENT.url,
-			title: initial.title ?? DEFAULT_CONTENT.title,
+			title: asWidgetText(initial.title, DEFAULT_CONTENT.title),
 			height: initial.height ?? DEFAULT_CONTENT.height,
 			aspect: initial.aspect ?? DEFAULT_CONTENT.aspect,
 			sandbox: this.sanitiseInitialSandbox(initial.sandbox),
@@ -325,23 +330,12 @@ export default {
 				return
 			}
 			const result = await validateIframeUrl(this.assembledContent)
+			// The check runs on leaving the URL field, often before a title is
+			// typed: only errors about the URL itself decide the host's status.
 			this.allowListChecked = result.valid === true
-			if (
-				result.valid === false
-				&& result.errors.includes('host_not_allowed')
-			) {
-				this.urlAllowListError = t(
-					'launchpad',
-					'This host is not on the allow-list.',
-				)
-			} else if (
-				result.valid === false
-				&& result.errors.includes('invalid_url')
-			) {
-				this.urlAllowListError = t('launchpad', 'Enter a valid http(s) URL.')
-			} else {
-				this.urlAllowListError = ''
-			}
+				|| (Array.isArray(result.errors)
+					&& !result.errors.some((code) => URL_CHECK_FAILURES.includes(code)))
+			this.urlAllowListError = allowListMessage(result, this.url.trim(), 'embed')
 			this.emitUpdate()
 		},
 
@@ -355,18 +349,9 @@ export default {
 		 * @spec openspec/specs/iframe-embed-widget/spec.md
 		 */
 		validate() {
-			const errors = []
+			const errors = urlFieldErrors(this.url, this.urlAllowListError)
 
-			if (typeof this.url !== 'string' || this.url.trim() === '') {
-				errors.push(t('launchpad', 'URL is required'))
-			} else if (!/^https?:\/\/.+/i.test(this.url.trim())) {
-				errors.push(t('launchpad', 'Enter a valid http(s) URL.'))
-			}
-			if (this.urlAllowListError) {
-				errors.push(this.urlAllowListError)
-			}
-
-			if (typeof this.title !== 'string' || this.title.trim() === '') {
+			if (!hasWidgetText(this.title)) {
 				errors.push(t('launchpad', 'Title is required'))
 			}
 

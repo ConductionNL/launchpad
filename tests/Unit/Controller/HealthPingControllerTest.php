@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\SessionLog;
 use OCA\LaunchPad\Controller\HealthPingController;
 use OCA\LaunchPad\Service\HealthPingService;
 use OCA\LaunchPad\Service\PermissionService;
@@ -81,8 +82,10 @@ class HealthPingControllerTest extends TestCase {
 			request: $this->request,
 			healthPingService: $this->healthPingService,
 			permissionService: $this->permissionService,
-			userSession: $this->userSession,
-			logger: $this->logger,
+			session: new SessionLog(
+				userSession: $this->userSession,
+				logger: $this->logger
+			)
 		);
 	}//end setUp()
 
@@ -205,6 +208,7 @@ class HealthPingControllerTest extends TestCase {
 			'healthUrl' => 'https://blocked.example.com',
 		]);
 		$this->healthPingService->method('validateConfig')->willReturn(['host_not_allowed']);
+		$this->healthPingService->method('refusalOf')->with(url: 'https://blocked.example.com')->willReturn(value: 'blocked-none');
 
 		$response = $this->controller->validate();
 		$data = $response->getData();
@@ -212,5 +216,6 @@ class HealthPingControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertFalse($data['valid']);
 		$this->assertSame(['host_not_allowed'], $data['errors']);
+		$this->assertSame(expected: 'blocked-none', actual: $data['reason']);
 	}//end testValidateReturnsErrorsFromService()
 }//end class

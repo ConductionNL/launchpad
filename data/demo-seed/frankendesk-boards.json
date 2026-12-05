@@ -1182,6 +1182,7 @@
 					"customTitle": "Workload per adviser",
 					"content": {
 						"chartKind": "bar-list",
+						"barListAvatars": true,
 						"dataSource": {
 							"register": "dossiq",
 							"schema": "case",

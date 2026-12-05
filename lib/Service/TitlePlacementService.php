@@ -200,16 +200,22 @@ class TitlePlacementService {
 		$header->setIsCompulsory(1);
 		$header->setIsVisible(1);
 		$header->setShowTitle(0);
-		$header->setContentArray(
-			content: self::content(
-				subline: self::SUBLINE_GREETING,
-				switches: [
-					'greeting' => ($content['greeting'] ?? true) !== false,
-					'showDate' => ($content['showDate'] ?? false) === true,
-					'showWeek' => ($content['showWeek'] ?? false) === true,
-				]
-			)
+		$title = self::content(
+			subline: self::SUBLINE_GREETING,
+			switches: [
+				'greeting' => ($content['greeting'] ?? true) !== false,
+				'showDate' => ($content['showDate'] ?? false) === true,
+				'showWeek' => ($content['showWeek'] ?? false) === true,
+			]
 		);
+		// The header's emblem beside the title (board LpToday): `true` for
+		// the house style's emblem, or an image address.
+		$emblem = $content['emblem'] ?? null;
+		if ($emblem === true || (is_string($emblem) === true && trim($emblem) !== '')) {
+			$title['emblem'] = $emblem;
+		}
+
+		$header->setContentArray(content: $title);
 		$header->setUpdatedAt($now);
 	}//end convertGroundHeader()
 

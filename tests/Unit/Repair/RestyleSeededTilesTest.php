@@ -51,12 +51,14 @@ class RestyleSeededTilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->once())->method('info')->with('Restyled 5 seeded brand tile(s).');
+		// One statement per legacy icon of every brand (six since #3320 added Sendent's third).
+		$patterns = array_sum(array: array_map(callback: 'count', array: SeedTileBrands::LEGACY_ICONS));
+		$output   = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('Restyled '.$patterns.' seeded brand tile(s).');
 
 		$this->step(db: $this->db(changed: 1))->run($output);
 
-		$this->assertCount(expectedCount: 5, haystack: $this->statements);
+		$this->assertCount(expectedCount: $patterns, haystack: $this->statements);
 		$index = 0;
 		foreach (SeedTileBrands::BRANDS as $title => $brand) {
 			foreach (SeedTileBrands::LEGACY_ICONS[$title] as $legacyIcon) {

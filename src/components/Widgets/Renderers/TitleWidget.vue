@@ -17,6 +17,15 @@
 		}"
 		:style="insetStyle"
 		data-testid="title-widget">
+		<!-- The emblem beside the title (`content.emblem`, board LpToday): an
+		     image address, or `true` for the house style's emblem
+		     (--nldesign-emblem-url), at its own width. Decoration. -->
+		<img
+			v-if="emblem !== null"
+			class="lp-title-widget__emblem"
+			:src="emblem"
+			alt=""
+			data-testid="title-widget-emblem">
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
 				{{ dateLine }}
@@ -138,7 +147,8 @@ export default {
 	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
 		// summaryValues: the counts of `content.summary`, by name; null until all are read.
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null }
+		// themeEmblem: the house style's emblem address for `content.emblem: true`, '' while unread or when it has none.
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null, themeEmblem: '' }
 	},
 
 	computed: {
@@ -167,6 +177,25 @@ export default {
 				style['--lp-title-figure-note-size'] = `${this.figureNoteSize}px`
 			}
 			return style
+		},
+
+		/**
+		 * The emblem beside the title: the image `content.emblem` names, the
+		 * house style's emblem for `true`, or null (none asked, the house style
+		 * has none, or the title is one line).
+		 *
+		 * @return {string|null}
+		 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+		 */
+		emblem() {
+			const value = this.content?.emblem
+			if (this.oneLine) {
+				return null
+			}
+			if (value === true) {
+				return this.themeEmblem !== '' ? this.themeEmblem : null
+			}
+			return typeof value === 'string' && value.trim() !== '' ? value : null
 		},
 
 		/**
@@ -412,6 +441,10 @@ export default {
 	},
 
 	mounted() {
+		if (this.content?.emblem === true && typeof window.getComputedStyle === 'function') {
+			const value = window.getComputedStyle(this.$el).getPropertyValue('--nldesign-emblem-url').trim()
+			this.themeEmblem = value.match(/^url\(\s*(['"]?)(.+?)\1\s*\)$/)?.[2] ?? ''
+		}
 		this.$emit('loaded')
 		this.loadSummary()
 		this.applyCellEndTrim()
@@ -492,6 +525,16 @@ export default {
 	min-width: 0;
 	padding: var(--lp-title-block-start-padding, 0) var(--lp-title-inline-padding, 8px) var(--lp-title-block-end-padding, 0);
 	box-sizing: border-box;
+}
+
+/* The emblem beside the title (board LpToday): 52px high, 16px before the
+   text (the row's 24px gap less 8px). */
+.lp-title-widget__emblem {
+	flex: none;
+	align-self: center;
+	height: var(--lp-title-emblem-size, 52px);
+	width: auto;
+	margin-inline-end: -8px;
 }
 
 .lp-title-widget__text {

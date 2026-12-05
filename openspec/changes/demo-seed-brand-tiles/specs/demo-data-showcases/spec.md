@@ -22,3 +22,9 @@ weather (two columns). It MUST NOT place counter cards in the title row or an ap
 - GIVEN an instance without demo data
 - WHEN an administrator runs `occ launchpad:demo:load`
 - THEN Pieter's "Today" shows the banner, the three brand tiles and the weather in its first row and no "My apps" heading
+
+#### Scenario: The title row draws the house style's emblem and Sendent wears the work-text colour
+@e2e exclude Unit: vitest TitleWidget.emblem.spec.js, phpunit TitlePlacementServiceTest (ground greeting keeps its emblem), DemoSeedWidgetsTest (brand tile wears the seed's colour token)
+- GIVEN the zuiddrecht seed's Today, whose ground header sets `emblem: true`, and its Sendent tile with `colour: work-text`
+- WHEN Pieter opens it in a house style that defines an emblem
+- THEN the title row shows that emblem 52px high before "Vandaag", at its own width, and the Sendent tile sits on --sc-work-text

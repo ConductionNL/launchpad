@@ -19,7 +19,8 @@
 		class="launchpad-widget"
 		:class="{
 			'launchpad-widget--editing': editMode,
-			'launchpad-widget--announcement': asksForConfirmation,
+			'launchpad-widget--announcement': asksForConfirmation || framedAsAnnouncement,
+			'launchpad-widget--announcement-flat': framedAsAnnouncement,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--ground': onGround,
@@ -481,6 +482,17 @@ export default {
 		 */
 		asksForConfirmation() {
 			return Number(this.placement?.requiresAcknowledgement) === 1
+		},
+
+		/**
+		 * REQ-ACK-012: whether the placement asks for the announcement frame
+		 * itself (`content.frame: 'announcement'`), without a read gate. Its
+		 * card is then the frame: the item inside draws no box of its own.
+		 *
+		 * @return {boolean}
+		 */
+		framedAsAnnouncement() {
+			return this.placement?.content?.frame === 'announcement'
 		},
 
 		/**

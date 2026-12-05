@@ -376,6 +376,41 @@
 	line-height: 1.3;
 }
 
+/* A placement framed as an announcement by its content (`frame:
+   'announcement'`, REQ-ACK-012; LpToday's top right) is the card itself: the
+   announcement inside draws no box of its own, starts 16px from the top, its
+   category is a chip in the primary tint with the date beside it, and its
+   title takes the frame's 17px. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content {
+	padding-top: 16px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__header {
+	justify-content: flex-start;
+	align-items: center;
+	font-size: 13px;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__category {
+	padding: 2px 8px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-weight: 600;
+}
+
+.cn-look-board .launchpad-container .launchpad-widget--announcement-flat .announcement-card__title {
+	margin: 8px 0 4px;
+	font-size: 17px;
+	line-height: 1.3;
+}
+
 /* "Vandaag eerst" draws its own heading inside the card, 14px from the top
    (LpToday); the card's title row is not shown for it. */
 .cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .widget-renderer:has(> .attention-widget) {

@@ -53,6 +53,23 @@ describe('WidgetWrapper announcement frame', () => {
 	})
 })
 
+const FLAT = 'launchpad-widget--announcement-flat'
+
+describe('a placement framed as an announcement by its content (REQ-ACK-012)', () => {
+	it('wears the frame and a flat card without asking for a confirmation', () => {
+		const wrapper = mountWidget({ placement: { id: 11, widgetId: 'announcements', content: { frame: 'announcement' } } })
+		expect(wrapper.classes()).toContain(ANNOUNCEMENT)
+		expect(wrapper.classes()).toContain(FLAT)
+	})
+
+	it('keeps the old look without the key', () => {
+		const wrapper = mountWidget({ placement: { id: 12, widgetId: 'announcements', content: { limit: 1 } } })
+		expect(wrapper.classes()).not.toContain(ANNOUNCEMENT)
+		expect(wrapper.classes()).not.toContain(FLAT)
+		expect(mountWidget({}).classes()).not.toContain(FLAT)
+	})
+})
+
 describe('the announcement frame in the board look', () => {
 	it('draws the 4px primary bar, the 24px/20px inset and the 17px title', async () => {
 		const { readFileSync } = await import('node:fs')
@@ -61,5 +78,7 @@ describe('the announcement frame in the board look', () => {
 		expect(css).toMatch(/launchpad-widget--announcement \.cn-widget-wrapper--nc-dashboard \{\s*box-shadow: inset 4px 0 0 var\(--color-primary-element\);/)
 		expect(css).toMatch(/launchpad-widget--announcement[^{]*__header \{\s*padding: 16px 20px 8px 24px;/)
 		expect(css).toMatch(/launchpad-widget--announcement[^{]*__title \{\s*font-size: 17px;/)
+		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card \{\s*padding: 0;\s*border: 0;\s*border-radius: 0;/)
+		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card__category \{[^}]*background: var\(--color-primary-element-light\);/)
 	})
 })

@@ -259,6 +259,7 @@
 		"sendent": {
 			"name": "Sendent",
 			"brand": "Sendent",
+			"colour": "work-text",
 			"url": "https://sendent.com"
 		},
 		"nextcloud": {

@@ -398,8 +398,8 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 
 	/**
 	 * "Nieuwe collega's" and "Verjaardagen" are lists to read, drawn without a
-	 * search box (boards LpToday, LpIntranet); "Vind een collega op
-	 * expertise" keeps its search.
+	 * search box (boards LpToday, LpIntranet), as the department's "Collega's"
+	 * (board LpDepartment); "Vind een collega op expertise" keeps its search.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
 	 *
@@ -410,7 +410,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 		foreach (self::placementsOf(type: 'people') as $placement) {
 			$title = (string)($placement['customTitle'] ?? '');
 			$seen[$title] = true;
-			$expected = in_array(needle: $title, haystack: ["Nieuwe collega's", 'Verjaardagen'], strict: true) === false;
+			$expected = in_array(needle: $title, haystack: ["Nieuwe collega's", 'Verjaardagen', "Collega's"], strict: true) === false;
 			$this->assertSame(
 				expected: $expected,
 				actual: ($placement['content']['showSearch'] ?? true),

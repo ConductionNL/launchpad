@@ -2056,6 +2056,7 @@
 					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
+						"showActions": false,
 						"subline": "description",
 						"greeting": false,
 						"showDate": false,

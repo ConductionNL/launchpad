@@ -234,6 +234,12 @@
 		"Returned": "Teruggestuurd",
 		"Decisions of the unit": "Besluiten van de afdeling",
 		"Route": "Route",
-		"Decidiq": "Decidiq"
+		"Decidiq": "Decidiq",
+		"Deadline today": "Termijn vandaag",
+		"{value} cases with a deadline today": "{value} zaken met een termijn vandaag",
+		"Case {identifier}, the deadline ends today": "Zaak {identifier}, termijn loopt vandaag af",
+		"Open case": "Zaak openen",
+		"Meeting today": "Afspraak vandaag",
+		"{value} meetings today": "{value} afspraken vandaag"
 	}
 }

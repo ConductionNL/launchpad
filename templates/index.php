@@ -166,12 +166,6 @@ border-top:var(--lp-first-paint-card-accent,1px solid var(--sc-work-field,var(--
 <?php print_unescaped(FirstPaintPlaceholder::css()); ?>
 .lp-fp__d>.cn-widget-placeholder{flex:1 1 auto;min-height:0}
 .lp-fp__f--tiles .lp-fp__d,.lp-fp__f--tile .lp-fp__d{padding:0;border:0}
-.lp-fp__n{display:flex;flex:none;align-items:center;gap:10px 16px;padding:12px 28px;font-size:15px;
-background:var(--color-primary-element-light);color:var(--color-primary-element-light-text)}
-.lp-fp__n--w{background:var(--color-primary-element-hover);color:var(--color-primary-element-text)}
-.lp-fp__ni{flex:none;width:20px;height:20px}.lp-fp__na{flex:none;width:72px;height:32px}
-.lp-fp__nt{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
-.lp-fp__nt b{font-weight:600}.lp-fp__nt span{flex:1 1 260px}
 .lp-fp__ib{display:none;margin:4px 0 14px;padding:14px 16px 14px 68px;border-radius:12px;font-size:14px;line-height:19.6px;
 background:var(--color-primary-element);color:var(--color-primary-element-text)}.lp-fp__ib b{display:block;margin-bottom:2px;font-size:16px;
 line-height:20px}.lp-fp__ib i{display:block;height:38px;margin-top:10px}
@@ -218,6 +212,18 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 color:var(--color-primary-element-light-text);font-weight:600}
 .lp-fp__at{margin:8px 0 4px;font-size:17px;font-weight:600;line-height:1.3}
 .lp-fp__ab{display:-webkit-box;margin:0;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:pre-line}
+		</style>
+		<?php endif; ?>
+		<?php if (($fp['notices'] ?? []) !== []) :
+			// The notice banners' rules, only on a page that has one (the shared block above keeps its budget).
+			?>
+		<style>
+.lp-fp__n{display:flex;flex:none;align-items:center;gap:10px 16px;padding:12px 28px;font-size:15px;
+background:var(--color-primary-element-light);color:var(--color-primary-element-light-text)}
+.lp-fp__n--w{background:var(--color-primary-element-hover);color:var(--color-primary-element-text)}
+.lp-fp__ni{flex:none;width:20px;height:20px}.lp-fp__na{flex:none;width:72px;height:32px}
+.lp-fp__nt{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-width:0}
+.lp-fp__nt b{font-weight:600}.lp-fp__nt span{flex:1 1 260px}
 		</style>
 		<?php endif; ?>
 		<?php foreach (($fp['notices'] ?? []) as $notice) :

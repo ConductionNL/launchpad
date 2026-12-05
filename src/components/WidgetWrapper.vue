@@ -502,7 +502,7 @@ export default {
 		 * with a chevron at its end, the groups as small captions (board
 		 * LpDepartment). Absent or false keeps the flat link list.
 		 *
-		 * @spec openspec/changes/menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-014-a-menu-placement-can-draw-its-links-as-rows
 		 * @return {boolean}
 		 */
 		drawsMenuLinkRows() {

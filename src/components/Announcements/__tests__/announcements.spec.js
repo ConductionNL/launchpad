@@ -113,6 +113,25 @@ describe('AnnouncementsWidget', () => {
 		expect(wrapper.find('[data-test="announcements-new"]').exists()).toBe(false)
 	})
 
+	it('hides the toolbar with showFilter false and keeps the card with its read row', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: true })
+		const wrapper = mountWith(AnnouncementsWidget, { content: { category: 'Privacy', limit: 1, showFilter: false } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-test="announcements-category"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="announcements-manage"]').exists()).toBe(false)
+		expect(wrapper.findAll('[data-test="announcement-card"]')).toHaveLength(1)
+		expect(wrapper.find('[data-test="announcement-confirm-read"]').exists()).toBe(true)
+	})
+
+	it('shows the toolbar by default', async () => {
+		announcementsApi.list.mockResolvedValue({ announcements: NEWS, reactions: {}, followedCategories: [], canAuthor: true })
+		const wrapper = mountWith(AnnouncementsWidget)
+		await flushPromises()
+
+		expect(wrapper.find('[data-test="announcements-category"]').exists()).toBe(true)
+	})
+
 	it('shows no like, comment or follow button on the items (REQ-ANN-010)', async () => {
 		const wrapper = mountWith(AnnouncementsWidget, { content: { category: 'Privacy' } })
 		await flushPromises()

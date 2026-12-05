@@ -300,8 +300,10 @@
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a11",
 			"kind": "news",
 			"title": "New way of working for Woo requests from 1 November",
-			"body": "From 1 November, register every Open Government Act request in dossiq. Information team.",
-			"category": "Information",
+			"body": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
+			"category": "Announcement",
+			"requiresConfirmation": 1,
+			"confirmBeforeDays": 4,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -483,21 +485,19 @@
 					}
 				},
 				{
-					"widgetId": "text",
+					"widgetId": "announcements",
 					"gridX": 8,
 					"gridY": 5,
 					"gridWidth": 4,
 					"gridHeight": 3,
-					"showTitle": 1,
-					"customTitle": "New way of working for Woo requests from 1 November",
+					"showTitle": 0,
+					"customTitle": "Announcement",
 					"content": {
-						"text": "From 1 November you register every Woo request in dossiq, even if it comes in via the service desk or the phone. The information team then reviews it within two working days. Read the work instruction before you take on a new request.",
-						"contentMode": "markdown",
+						"category": "Announcement",
+						"limit": 1,
+						"showFilter": false,
 						"showActions": false
-					},
-					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "I have read the new way of working",
-					"acknowledgementDeadline": "+4 days"
+					}
 				},
 				{
 					"widgetId": "section-heading",
@@ -624,6 +624,9 @@
 					"customTitle": "News",
 					"content": {
 						"category": "",
+						"excludeCategories": [
+							"Announcement"
+						],
 						"limit": 4,
 						"showActions": false
 					}

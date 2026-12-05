@@ -5,7 +5,7 @@
 
 <template>
 	<section class="announcements-widget" :class="{ 'announcements-widget--compact': compact, 'announcements-widget--cards': cards }" data-test="announcements-widget">
-		<div v-if="!compact && !cards" class="announcements-widget__toolbar">
+		<div v-if="!compact && !cards && showFilter" class="announcements-widget__toolbar">
 			<NcSelect
 				v-model="category"
 				:options="categoryOptions"
@@ -219,7 +219,7 @@ export default {
 		 */
 		preview: { type: Boolean, default: false },
 
-		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
+		/** Placement content: `category` (initial filter), `excludeCategories` (categories never shown), `limit`, `display` (`full`, `compact` or `cards`), `showFilter` (false hides the full display's toolbar), `ledeFirstSentence` (a card shows only the body's first sentence) and `itemLayout` (`marked`: compact rows carry a bar and a one-line title). */
 		content: {
 			type: Object,
 			default: () => ({}),
@@ -269,6 +269,19 @@ export default {
 		 */
 		cards() {
 			return this.content?.display === 'cards'
+		},
+
+		/**
+		 * Whether the full display shows its toolbar, the category filter and
+		 * Manage (`content.showFilter`, default true). Off, a placement that
+		 * shows one fixed category reads as the card alone (board LpToday's
+		 * announcement); a manager still has Manage on the card.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+		 */
+		showFilter() {
+			return this.content?.showFilter !== false
 		},
 
 		/**

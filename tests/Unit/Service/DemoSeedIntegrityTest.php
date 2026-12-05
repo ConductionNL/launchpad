@@ -321,6 +321,37 @@ class DemoSeedIntegrityTest extends TestCase {
 	}//end testZuiddrechtMaintenanceNoticeIsForTheIntranetReaders()
 
 	/**
+	 * Today's top right is the Woo announcement as an announcement card (board
+	 * LpToday): an announcements placement on its own category without filter,
+	 * no blocking acknowledgement on Today, and News does not repeat it.
+	 *
+	 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtTodayShowsTheAnnouncementCard(): void {
+		$seed  = self::seed(seedId: 'zuiddrecht-boards');
+		$today = $seed['dashboards'][0];
+		$this->assertSame(expected: 'Today', actual: $today['name']);
+
+		$cards = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['widgetId'] ?? '') === 'announcements' && ($w['content']['category'] ?? '') === 'Announcement'));
+		$this->assertCount(expectedCount: 1, haystack: $cards);
+		$this->assertFalse(condition: $cards[0]['content']['showFilter']);
+		$this->assertSame(expected: 1, actual: $cards[0]['content']['limit']);
+
+		$acks = array_filter(array: $today['widgets'], callback: static fn (array $w): bool => (int)($w['requiresAcknowledgement'] ?? 0) === 1);
+		$this->assertSame(expected: [], actual: $acks);
+
+		$news = array_values(array: array_filter(array: $today['widgets'], callback: static fn (array $w): bool => ($w['customTitle'] ?? '') === 'News'));
+		$this->assertSame(expected: ['Announcement'], actual: $news[0]['content']['excludeCategories']);
+
+		$woo = array_values(array: array_filter(array: $seed['announcements'], callback: static fn (array $a): bool => ($a['category'] ?? '') === 'Announcement'));
+		$this->assertCount(expectedCount: 1, haystack: $woo);
+		$this->assertSame(expected: 1, actual: $woo[0]['requiresConfirmation']);
+		$this->assertSame(expected: 4, actual: $woo[0]['confirmBeforeDays']);
+	}//end testZuiddrechtTodayShowsTheAnnouncementCard()
+
+	/**
 	 * Every translation of a seed by language: `<seed>.<lang>.json`'s strings.
 	 *
 	 * @param string $seedId The seed id.

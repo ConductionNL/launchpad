@@ -154,7 +154,7 @@ class DemoSeedFiles {
 	 *
 	 * @return int|null The Unix time, null for no entry or one strtotime cannot read.
 	 *
-	 * @spec openspec/changes/seed-file-dates/specs/demo-data-showcases/spec.md
+	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	public static function modifiedAt(string $spec, int $now): ?int {
 		if (trim(string: $spec) === '') {

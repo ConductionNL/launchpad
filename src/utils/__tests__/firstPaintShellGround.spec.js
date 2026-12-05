@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const template = readFileSync(resolve(__dirname, '../../../templates/index.php'), 'utf8')
 const appRoot = readFileSync(resolve(__dirname, '../../../node_modules/@conduction/nextcloud-vue/src/components/CnAppRoot/CnAppRoot.vue'), 'utf8')
 
-// @spec openspec/changes/first-paint-ground-and-corners/specs/first-paint-shell/spec.md#requirement-req-fps-011-the-shell-draws-the-loaded-pages-ground-and-card-shape
+// @spec openspec/changes/archive/2026-12-05-first-paint-ground-and-corners/specs/first-paint-shell/spec.md#requirement-req-fps-011-the-shell-draws-the-loaded-pages-ground-and-card-shape
 describe('the first-paint shell looks like the loaded page', () => {
 	it('draws the ground the mounted app root draws (pageGround)', () => {
 		const mounted = (appRoot.match(/\.cn-app-root--page-ground #app-content-vue \{\s*background-color: ([^;]+);/) ?? [])[1]

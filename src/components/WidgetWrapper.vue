@@ -25,6 +25,7 @@
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--ground': onGround,
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
+			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
 		}"
 		:data-testid="
 			placement?.id ? `widget-placement-${placement.id}` : 'widget-placement'
@@ -507,6 +508,19 @@ export default {
 		 */
 		drawsMenuLinkRows() {
 			return this.placement?.widgetId === 'menu' && this.placement?.content?.linkRows === true
+		},
+
+		/**
+		 * REQ-MENU-015: whether a menu placement draws its groups as
+		 * collapsible headings over indented links (`content.groupRows: true`):
+		 * a chevron at the start of each heading, the links along a rule
+		 * (board LpToday "Intranet menu"). Absent or false keeps the flat list.
+		 *
+		 * @spec openspec/changes/menu-group-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links-req-menu-015
+		 * @return {boolean}
+		 */
+		drawsMenuGroupRows() {
+			return this.placement?.widgetId === 'menu' && this.placement?.content?.groupRows === true
 		},
 
 		/**

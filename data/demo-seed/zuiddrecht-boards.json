@@ -1955,7 +1955,7 @@
 			"board": "LpDepartment",
 			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-000000000004",
 			"name": "Permits team",
-			"description": "Department dashboard of Marieke Jansen · you may add widgets",
+			"description": "Team apps, cases and agreements of the Permits team",
 			"icon": "AccountGroup",
 			"type": "user",
 			"owner": "marieke",
@@ -1973,9 +1973,24 @@
 			],
 			"widgets": [
 				{
-					"widgetId": "section-heading",
+					"widgetId": "title",
 					"gridX": 0,
 					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"subline": "description",
+						"greeting": false,
+						"showDate": false,
+						"showWeek": false,
+						"kindText": "Department dashboard · shared by Marieke Jansen"
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 2,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -1987,7 +2002,7 @@
 				{
 					"tile": "zaaksysteem",
 					"gridX": 0,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true,
@@ -1996,7 +2011,7 @@
 				{
 					"tile": "kadaster",
 					"gridX": 1,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2004,7 +2019,7 @@
 				{
 					"tile": "topdesk",
 					"gridX": 2,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2012,7 +2027,7 @@
 				{
 					"tile": "raadsinformatie",
 					"gridX": 3,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2020,7 +2035,7 @@
 				{
 					"tile": "word",
 					"gridX": 4,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2028,7 +2043,7 @@
 				{
 					"tile": "bestanden",
 					"gridX": 5,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2036,7 +2051,7 @@
 				{
 					"tile": "talk",
 					"gridX": 6,
-					"gridY": 1,
+					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
 					"iconOnly": true
@@ -2044,7 +2059,7 @@
 				{
 					"widgetId": "menu",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 4,
 					"gridHeight": 8,
 					"showTitle": 1,
@@ -2120,7 +2135,7 @@
 				{
 					"widgetId": "text",
 					"gridX": 4,
-					"gridY": 3,
+					"gridY": 5,
 					"gridWidth": 8,
 					"gridHeight": 3,
 					"showTitle": 1,
@@ -2136,7 +2151,7 @@
 				{
 					"widgetId": "assigned-cases",
 					"gridX": 0,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2151,7 +2166,7 @@
 				{
 					"widgetId": "work-packages",
 					"gridX": 4,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2166,7 +2181,7 @@
 				{
 					"widgetId": "wiki-pages",
 					"gridX": 8,
-					"gridY": 11,
+					"gridY": 13,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2180,7 +2195,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 0,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2203,7 +2218,7 @@
 				{
 					"widgetId": "people",
 					"gridX": 4,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,
@@ -2228,7 +2243,7 @@
 				{
 					"widgetId": "files",
 					"gridX": 8,
-					"gridY": 18,
+					"gridY": 20,
 					"gridWidth": 4,
 					"gridHeight": 7,
 					"showTitle": 1,

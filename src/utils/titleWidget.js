@@ -75,6 +75,9 @@ export function titleContent(content) {
 		// The date line's extra parts are configuration too; an edit keeps them.
 		...(typeof content?.dateLineContext === 'string' && content.dateLineContext.trim() !== '' ? { dateLineContext: content.dateLineContext } : {}),
 		...(content?.dateLineWeek === true ? { dateLineWeek: true } : {}),
+		// A configured kind chip text (e.g. "Department dashboard · shared by
+		// Marieke Jansen") replaces the computed one; an edit keeps it.
+		...(typeof content?.kindText === 'string' && content.kindText.trim() !== '' ? { kindText: content.kindText } : {}),
 		// The emblem beside the title (board LpToday) is configuration; an edit keeps it.
 		...(content?.emblem === true || (typeof content?.emblem === 'string' && content.emblem.trim() !== '') ? { emblem: content.emblem } : {}),
 		// How the page's More button reads is configuration as well.

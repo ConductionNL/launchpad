@@ -91,7 +91,6 @@
 		"Canteen": "Kantine",
 		"Works council": "Ondernemingsraad",
 		"Working at the city office": "Werken op het stadskantoor",
-		"Department dashboard of Marieke Jansen · you may add widgets": "Afdelingsdashboard van Marieke Jansen · u mag widgets toevoegen",
 		"Team apps": "Apps van het team",
 		"One tile per app, placed by Marieke for the team, each its own widget": "Eén tegel per app, door Marieke voor het team geplaatst, elk een eigen widget",
 		"Permits guide": "Wegwijs Vergunningen",
@@ -213,6 +212,8 @@
 		"What needs attention today is below.": "Wat vandaag aandacht vraagt, staat hieronder.",
 		"Conduction": "Conduction",
 		"Sendent": "Sendent",
-		"Nextcloud": "Nextcloud"
+		"Nextcloud": "Nextcloud",
+		"Team apps, cases and agreements of the Permits team": "Teamapps, zaken en afspraken van team Vergunningen",
+		"Department dashboard · shared by Marieke Jansen": "Afdelingsdashboard · gedeeld door Marieke Jansen"
 	}
 }

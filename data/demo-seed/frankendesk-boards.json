@@ -1027,11 +1027,17 @@
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
-						"figuresWrap": false,
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"inlineInset": 16,
+						"blockOffset": -12,
+						"figureLinesOneLine": true,
 						"subline": "none",
 						"greeting": true,
 						"showDate": true,
 						"showWeek": false,
+						"dateLineWeek": true,
 						"summary": {
 							"text": "The team has {open}. {deadlines} this week, {late} already overdue.",
 							"counts": [
@@ -1159,6 +1165,11 @@
 								"valueColor": "var(--color-text-maxcontrast)"
 							}
 						]
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "158px"
+						}
 					}
 				},
 				{

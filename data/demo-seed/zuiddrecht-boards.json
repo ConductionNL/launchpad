@@ -641,7 +641,7 @@
 							"label": "Open calendar",
 							"href": "/index.php/apps/calendar/"
 						},
-						"agendaLayout": "list"
+						"agendaLayout": "start"
 					}
 				},
 				{

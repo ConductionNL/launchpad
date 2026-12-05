@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -127,20 +128,15 @@ class HideableSourceAnswers {
 			return null;
 		}
 
-		// A list names its source at the top of its content, a number under `source`.
-		$from = $content;
-		if (empty($content['register']) === true && is_array($content['source'] ?? null) === true) {
-			$from = $content['source'];
-		}
-
-		$register = $from['register'] ?? null;
-		$schema   = $from['schema'] ?? null;
-		if (is_string($register) === false || is_string($schema) === false || $register === '' || $schema === '' || str_contains($register, '/') === true) {
+		// The same key the calculated fields use: a list names its source at the top of its content, a number under `source`.
+		$parts = explode('/', (new CalculatedFieldSources())->sourceKey(content: $content));
+		if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
 			return null;
 		}
 
-		return [$register, $schema];
+		return [$parts[0], $parts[1]];
 	}//end sourceOf()
+
 
 	/**
 	 * Whether a register exists, before any rights or organisation filter.

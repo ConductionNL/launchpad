@@ -84,7 +84,7 @@ class HideableSourceAnswersTest extends TestCase {
 	 * @return HideableSourceAnswers The service.
 	 */
 	private function answers(?object $mapper): HideableSourceAnswers {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		if ($mapper === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no OpenRegister'));
 		} else {

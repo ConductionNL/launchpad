@@ -454,7 +454,7 @@ class DashboardPayloadsTest extends TestCase {
 			'permissionLevel' => Dashboard::PERMISSION_FULL,
 		]);
 		$answers = $this->createMock(originalClassName: HideableSourceAnswers::class);
-		$answers->expects(self::exactly(2))->method('absent')
+		$answers->expects(self::exactly(count: 2))->method('absent')
 			->with([['id' => 7, 'widgetId' => 'object-list']])
 			->willReturnOnConsecutiveCalls(['decidiq/decision' => false], []);
 		$payloads = new DashboardPayloads(

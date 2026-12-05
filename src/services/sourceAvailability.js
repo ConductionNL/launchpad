@@ -109,22 +109,32 @@ export function probeFirstLoadSources(firstLoad) {
 	if (!Array.isArray(placements)) {
 		return 0
 	}
-	const answers = (firstLoad && firstLoad.sourceAnswers) || {}
 	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
-	let asked = 0
-	for (const key of keys) {
-		// The page said this source's register is not here (REQ-TMPL-022c): no question.
-		if (answers[key] === false) {
-			if (!probes.has(key)) {
-				probes.set(key, Promise.resolve(false))
-			}
-			continue
-		}
+	const asked = [...keys].filter((key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key))
+	for (const key of asked) {
 		const [register, schema] = key.split('/')
 		isSourceAvailable(register, schema, true)
-		asked++
 	}
-	return asked
+	return asked.length
+}
+
+/**
+ * Remember a source the page answered as not here (REQ-TMPL-022c), so the
+ * view gets `false` without a question.
+ *
+ * @param {object|undefined} answers The page's `sourceAnswers`.
+ * @param {string} key The source key.
+ * @return {boolean} True when the page answered it.
+ * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
+ */
+function takeCarriedAnswer(answers, key) {
+	if (!answers || answers[key] !== false) {
+		return false
+	}
+	if (!probes.has(key)) {
+		probes.set(key, Promise.resolve(false))
+	}
+	return true
 }
 
 /**

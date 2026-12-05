@@ -253,14 +253,34 @@ class DemoSeedAccounts {
 			return;
 		}
 
-		$account = $this->accountManager->getAccount(user: $user);
-		$changed = false;
+		$values = [];
 		foreach (self::PROFILE_FIELDS as $key => $property) {
 			$value = self::textIn(value: $fields[$key] ?? null, language: $language);
-			if ($value === null) {
-				continue;
+			if ($value !== null) {
+				$values[$property] = $value;
 			}
+		}
 
+		$this->writeProperties(user: $user, values: $values);
+	}//end applyProfileFields()
+
+	/**
+	 * Write account properties, keeping each one's scope and verification,
+	 * and update the account only when a value changed.
+	 *
+	 * @param IUser                 $user   The user.
+	 * @param array<string, string> $values Each account property and its value.
+	 *
+	 * @return void
+	 */
+	private function writeProperties(IUser $user, array $values): void {
+		if ($this->accountManager === null || $values === []) {
+			return;
+		}
+
+		$account = $this->accountManager->getAccount(user: $user);
+		$changed = false;
+		foreach ($values as $property => $value) {
 			$current = $account->getProperty(property: $property);
 			if ($current->getValue() === $value) {
 				continue;
@@ -278,7 +298,46 @@ class DemoSeedAccounts {
 		if ($changed === true) {
 			$this->accountManager->updateAccount(account: $account);
 		}
-	}//end applyProfileFields()
+	}//end writeProperties()
+
+	/**
+	 * Write each seeded birthday to the person's profile birthdate, as a
+	 * number of days from the day the seed loads, so a birthdays list stays
+	 * current: `{offsets: {uid: days}, year: 1985}`. The year (default
+	 * 1985) only sets the age; a 29 February birthday takes 1984. A user
+	 * that does not exist is skipped.
+	 *
+	 * @param array<string, mixed> $entry The seed's `birthdays`.
+	 * @param string               $today Today, `YYYY-MM-DD`.
+	 *
+	 * @return array<string, string> The birthdate written per person.
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	public function seedBirthdays(array $entry, string $today): array {
+		$offsets = (array)($entry['offsets'] ?? []);
+		if ($this->accountManager === null || $offsets === []) {
+			return [];
+		}
+
+		$year    = (int)($entry['year'] ?? 1985);
+		$base    = (int)strtotime(datetime: $today.' 12:00:00 UTC');
+		$written = [];
+		foreach ($offsets as $userId => $days) {
+			$user = $this->userManager->get(uid: (string)$userId);
+			if ($user === null) {
+				continue;
+			}
+
+			$monthDay = gmdate(format: 'm-d', timestamp: $base + ((int)$days * 86400));
+			$born     = ($monthDay === '02-29' && checkdate(2, 29, $year) === false) ? 1984 : $year;
+			$date     = sprintf('%04d-%s', $born, $monthDay);
+			$this->writeProperties(user: $user, values: [IAccountManager::PROPERTY_BIRTHDATE => $date]);
+			$written[(string)$userId] = $date;
+		}
+
+		return $written;
+	}//end seedBirthdays()
 
 	/**
 	 * One text of a profile value: the text itself, or from a map by

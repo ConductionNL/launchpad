@@ -76,6 +76,8 @@ class PeopleWidgetController extends Controller {
 	 *  - `excludeDisabled` 1/0 boolean (default 1).
 	 *  - `showBirthdays`   1/0 boolean (default 1).
 	 *  - `sortBy`          One of `displayName` (default), `group`,
+	 *                      `birthday` (people with a birthdate the caller
+	 *                      may see, the next birthday first),
 	 *                      `recent-activity` (rejected with 400).
 	 *  - `limit`           1..100 (default 50).
 	 *  - `offset`          >= 0 (default 0).

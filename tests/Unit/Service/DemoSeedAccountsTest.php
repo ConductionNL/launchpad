@@ -152,6 +152,47 @@ class DemoSeedAccountsTest extends TestCase {
 	}//end testAUsersProfileFieldsAreWrittenToTheAccount()
 
 	/**
+	 * Seeded birthdays are written as birthdates counted from today, the
+	 * year only setting the age; an unknown user is skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	public function testBirthdaysAreWrittenFromToday(): void {
+		$stored  = [];
+		$account = $this->createMock(originalClassName: IAccount::class);
+		$account->method('getProperty')->willReturnCallback(function (string $property) use (&$stored): IAccountProperty {
+			$prop = $this->createMock(originalClassName: IAccountProperty::class);
+			$prop->method('getValue')->willReturn($stored[$property] ?? '');
+			$prop->method('getScope')->willReturn(IAccountManager::SCOPE_LOCAL);
+			$prop->method('getVerified')->willReturn(IAccountManager::NOT_VERIFIED);
+			return $prop;
+		});
+		$account->method('setProperty')->willReturnCallback(function (string $property, string $value) use (&$stored, $account): IAccount {
+			$stored[$property] = $value;
+			return $account;
+		});
+		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager->method('getAccount')->willReturn($account);
+
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'ghost' ? null : $this->createMock(originalClassName: IUser::class));
+		$accounts = new DemoSeedAccounts(
+			userManager: $userManager,
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			accountManager: $manager
+		);
+
+		$written = $accounts->seedBirthdays(entry: ['year' => 1985, 'offsets' => ['sanne' => 0, 'kees' => 1, 'leap' => 1, 'ghost' => 2]], today: '2027-12-31');
+		$this->assertSame(expected: ['sanne' => '1985-12-31', 'kees' => '1985-01-01', 'leap' => '1985-01-01'], actual: $written);
+
+		$written = $accounts->seedBirthdays(entry: ['offsets' => ['sanne' => 1]], today: '2028-02-28');
+		$this->assertSame(expected: ['sanne' => '1984-02-29'], actual: $written);
+		$this->assertSame(expected: '1984-02-29', actual: $stored[IAccountManager::PROPERTY_BIRTHDATE]);
+	}//end testBirthdaysAreWrittenFromToday()
+
+	/**
 	 * A group double that records its members.
 	 *
 	 * @param string $gid The group id.

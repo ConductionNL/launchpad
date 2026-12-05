@@ -227,6 +227,7 @@ class DemoSeedService {
 
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
 		$report['catalogue']     = $this->content->seedCatalogue(tiles: (array)($seed['tiles'] ?? []));
+		$report['birthdays']     = $this->parts->accounts->seedBirthdays(entry: (array)($seed['birthdays'] ?? []), today: gmdate(format: 'Y-m-d'));
 		$report['startDates']    = $this->content->seedStartDates(entry: (array)($seed['startDates'] ?? []), today: gmdate(format: 'Y-m-d'));
 		$report['files']         = $this->parts->files->ensureSafely(definition: $seed['files'] ?? null);
 

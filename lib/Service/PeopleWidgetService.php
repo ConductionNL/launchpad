@@ -105,6 +105,13 @@ class PeopleWidgetService {
 	public const MIN_QUERY_LENGTH = 2;
 
 	/**
+	 * The sort that lists the people with a birthday, the next one first.
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	public const SORT_BIRTHDAY = 'birthday';
+
+	/**
 	 * The user the current listing is for; decides which fields they may
 	 * see and match (REQ-PEX-004). Set at the start of every listUsers() call.
 	 *
@@ -253,7 +260,7 @@ class PeopleWidgetService {
 		// (plus any disabled users skipped inside it). This avoids the
 		// former full-directory `IUserManager::search('')` scan on every
 		// People-widget render. REQ-PPL-003.
-		if ($groupFilter === null && $request->sortBy !== 'group') {
+		if ($groupFilter === null && in_array(needle: $request->sortBy, haystack: ['group', self::SORT_BIRTHDAY], strict: true) === false) {
 			return $this->listDirectoryPageByDisplayName(window: $request->page);
 		}
 
@@ -741,11 +748,15 @@ class PeopleWidgetService {
 	 * Stable ordering helper.
 	 *
 	 * @param IUser[] $users Candidate list.
-	 * @param string $sortBy One of `displayName` (default) or `group`.
+	 * @param string $sortBy One of `displayName` (default), `group` or `birthday`.
 	 *
 	 * @return IUser[]
 	 */
 	private function sortCandidates(array $users, string $sortBy): array {
+		if ($sortBy === self::SORT_BIRTHDAY) {
+			return $this->byNextBirthday(users: $users);
+		}
+
 		if ($sortBy === 'group') {
 			usort(
 				array: $users,
@@ -777,6 +788,55 @@ class PeopleWidgetService {
 
 		return $users;
 	}//end sortCandidates()
+
+	/**
+	 * The people whose birthdate the viewer may see, the next birthday
+	 * first (today is 0 days), equal days by display name. People without
+	 * a visible birthdate are left out: a birthdays list names only
+	 * birthdays.
+	 *
+	 * @param IUser[] $users Candidate list.
+	 *
+	 * @return IUser[] The people with a birthday, soonest first.
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	private function byNextBirthday(array $users): array {
+		$ranked = [];
+		foreach ($users as $user) {
+			$days = $this->daysToVisibleBirthday(user: $user);
+			if ($days !== null) {
+				$ranked[] = ['user' => $user, 'days' => $days];
+			}
+		}
+
+		usort(
+			array: $ranked,
+			callback: static fn (array $left, array $right): int => ($left['days'] <=> $right['days'])
+				?: strcasecmp(string1: $left['user']->getDisplayName(), string2: $right['user']->getDisplayName())
+		);
+
+		return array_column(array: $ranked, column_key: 'user');
+	}//end byNextBirthday()
+
+	/**
+	 * Days to a person's next birthday when the viewer may see their
+	 * birthdate, else null.
+	 *
+	 * @param IUser $user The person.
+	 *
+	 * @return int|null Days until the next birthday, null when there is none to see.
+	 */
+	private function daysToVisibleBirthday(IUser $user): ?int {
+		try {
+			$account = $this->accountManager->getAccount(user: $user);
+		} catch (Exception) {
+			return null;
+		}
+
+		$value = $this->visibleValue(account: $account, property: IAccountManager::PROPERTY_BIRTHDATE, ownerId: $user->getUID(), viewerId: $this->viewerId);
+		return self::computeDaysToBirthday(birthdate: $value);
+	}//end daysToVisibleBirthday()
 
 	/**
 	 * First (alphabetical) group id the user belongs to, or empty string.

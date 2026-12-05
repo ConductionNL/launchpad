@@ -672,6 +672,7 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 4,
+						"statusVariants": {"New": "default"},
 						"showActions": false
 					}
 				},
@@ -1404,6 +1405,7 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 4,
+						"statusVariants": {"New": "default"},
 						"showActions": false
 					}
 				},
@@ -1615,6 +1617,7 @@
 						"scope": "project",
 						"project": "havenpark",
 						"limit": 6,
+						"statusVariants": {"New": "default"},
 						"showActions": false
 					}
 				},
@@ -1715,6 +1718,7 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 5,
+						"statusVariants": {"New": "default"},
 						"showActions": false
 					}
 				}
@@ -2388,6 +2392,7 @@
 						"scope": "project",
 						"project": "havenpark",
 						"limit": 4,
+						"statusVariants": {"New": "default"},
 						"showActions": false
 					}
 				},

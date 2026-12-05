@@ -335,12 +335,35 @@ class DemoSeedContent {
 		$announcement->setStatus(Announcement::STATUS_PUBLISHED);
 		$announcement->setPublishAt($this->publishedAt(entry: $entry));
 		$announcement->setExpiresAt($this->showUntil(entry: $entry));
+		$announcement->setRequiresConfirmation((int)($entry['requiresConfirmation'] ?? 0));
+		$announcement->setConfirmBefore($this->confirmBefore(entry: $entry));
 		$announcement->setAllowComments(0);
 		$announcement->setAuthorId((string)($entry['author'] ?? 'admin'));
 		$announcement->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		return $announcement;
 	}//end applyAnnouncement()
+
+	/**
+	 * The date a seeded announcement asks to be confirmed before: `confirmBeforeDays` whole days from now, or none
+	 * without a positive offset or without `requiresConfirmation` (REQ-ANN-007: the deadline lies after publication).
+	 *
+	 * @param array<string, mixed> $entry The seed announcement.
+	 *
+	 * @return DateTime|null The deadline.
+	 *
+	 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+	 */
+	private function confirmBefore(array $entry): ?DateTime {
+		$days = (int)($entry['confirmBeforeDays'] ?? 0);
+		if ((int)($entry['requiresConfirmation'] ?? 0) !== 1 || $days <= 0) {
+			return null;
+		}
+
+		$moment = new DateTime();
+		$moment->modify(modifier: '+'.$days.' days');
+		return $moment;
+	}//end confirmBefore()
 
 	/**
 	 * When a seeded announcement was published: now, or `publishedDaysAgo` whole days back, so a compact news list

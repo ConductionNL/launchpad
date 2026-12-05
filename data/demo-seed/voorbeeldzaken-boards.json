@@ -1085,7 +1085,8 @@
 						"linkLayout": "tile",
 						"iconSize": "small",
 						"openInNewTab": false,
-						"showSectionTitles": false
+						"showSectionTitles": false,
+						"sizeToContent": true
 					},
 					"styleConfig": {
 						"surface": "ground",
@@ -1229,6 +1230,8 @@
 						"register": "dossiq",
 						"schema": "case",
 						"limit": 4,
+						"showCounts": false,
+						"showAllLink": false,
 						"showActions": false,
 						"headerLink": {
 							"label": "Dossiq",

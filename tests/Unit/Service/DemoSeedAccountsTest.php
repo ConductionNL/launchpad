@@ -20,6 +20,9 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DemoSeedAccounts;
+use OCP\Accounts\IAccount;
+use OCP\Accounts\IAccountManager;
+use OCP\Accounts\IAccountProperty;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -89,6 +92,64 @@ class DemoSeedAccountsTest extends TestCase {
 		$this->assertSame(expected: ['pieter' => true], actual: $this->members['vergunningen']);
 		$this->assertSame(expected: ['pieter' => true], actual: $this->members['medewerkers']);
 	}//end testUsersAndGroupsAreCreatedOnceWithTheirMemberships()
+
+	/**
+	 * A seed user's profile writes role, organisation and headline to the
+	 * account, in the run's language, keeping each field's scope; an
+	 * unchanged profile writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-user-profile/specs/demo-data-showcases/spec.md
+	 */
+	public function testAUsersProfileFieldsAreWrittenToTheAccount(): void {
+		$stored  = [];
+		$updates = 0;
+		$account = $this->createMock(originalClassName: IAccount::class);
+		$account->method('getProperty')->willReturnCallback(function (string $property) use (&$stored): IAccountProperty {
+			$prop = $this->createMock(originalClassName: IAccountProperty::class);
+			$prop->method('getValue')->willReturn($stored[$property]['value'] ?? '');
+			$prop->method('getScope')->willReturn(IAccountManager::SCOPE_LOCAL);
+			$prop->method('getVerified')->willReturn(IAccountManager::NOT_VERIFIED);
+			return $prop;
+		});
+		$account->method('setProperty')->willReturnCallback(function (string $property, string $value, string $scope) use (&$stored, $account): IAccount {
+			$stored[$property] = ['value' => $value, 'scope' => $scope];
+			return $account;
+		});
+		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager->method('getAccount')->willReturn($account);
+		$manager->method('updateAccount')->willReturnCallback(function () use (&$updates): void {
+			$updates++;
+		});
+
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$user        = $this->createMock(originalClassName: IUser::class);
+		$userManager->method('get')->willReturn($user);
+		$accounts = new DemoSeedAccounts(
+			userManager: $userManager,
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			accountManager: $manager
+		);
+
+		$seed = ['users' => [[
+			'id'      => 'yasmina',
+			'profile' => ['role' => ['en' => 'Permits adviser', 'nl' => 'Adviseur vergunningen'], 'organisation' => 'Permits team'],
+		]]];
+		$accounts->ensureUsers(seed: $seed, password: 'pw', language: 'nl');
+
+		$this->assertSame(expected: ['value' => 'Adviseur vergunningen', 'scope' => IAccountManager::SCOPE_LOCAL], actual: $stored[IAccountManager::PROPERTY_ROLE]);
+		$this->assertSame(expected: 'Permits team', actual: $stored[IAccountManager::PROPERTY_ORGANISATION]['value']);
+		$this->assertArrayNotHasKey(key: IAccountManager::PROPERTY_HEADLINE, array: $stored);
+		$this->assertSame(expected: 1, actual: $updates);
+
+		$accounts->ensureUsers(seed: $seed, password: 'pw', language: 'nl');
+		$this->assertSame(expected: 1, actual: $updates);
+
+		$accounts->ensureUsers(seed: $seed, password: 'pw');
+		$this->assertSame(expected: 'Permits adviser', actual: $stored[IAccountManager::PROPERTY_ROLE]['value']);
+		$this->assertSame(expected: 2, actual: $updates);
+	}//end testAUsersProfileFieldsAreWrittenToTheAccount()
 
 	/**
 	 * A group double that records its members.

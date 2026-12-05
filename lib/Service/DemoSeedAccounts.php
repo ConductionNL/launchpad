@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCP\Accounts\IAccountManager;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -37,14 +38,25 @@ use RuntimeException;
  */
 class DemoSeedAccounts {
 	/**
+	 * The seed user's profile keys and the account properties they write.
+	 */
+	private const PROFILE_FIELDS = [
+		'role'         => IAccountManager::PROPERTY_ROLE,
+		'organisation' => IAccountManager::PROPERTY_ORGANISATION,
+		'headline'     => IAccountManager::PROPERTY_HEADLINE,
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager  $userManager  Creates and finds users.
-	 * @param IGroupManager $groupManager Creates groups and memberships.
+	 * @param IUserManager         $userManager    Creates and finds users.
+	 * @param IGroupManager        $groupManager   Creates groups and memberships.
+	 * @param IAccountManager|null $accountManager Writes the seeded profile fields (role, organisation, headline).
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
 		private readonly IGroupManager $groupManager,
+		private readonly ?IAccountManager $accountManager=null,
 	) {
 	}//end __construct()
 
@@ -122,8 +134,13 @@ class DemoSeedAccounts {
 	 *
 	 * The seed manages its own groups and `admin`.
 	 *
+	 * A user's `profile` (`role`, `organisation`, `headline`) is written to
+	 * the account's profile fields, each a text or a map of texts by
+	 * language.
+	 *
 	 * @param array<string, mixed> $seed     The seed, with its `users` and `groups`.
 	 * @param string               $password The password for users this run creates.
+	 * @param string               $language The language the run is in, '' for the seed's own.
 	 *
 	 * @return array<int, string> The ids of the users created by this run.
 	 *
@@ -131,7 +148,7 @@ class DemoSeedAccounts {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
-	public function ensureUsers(array $seed, string $password): array {
+	public function ensureUsers(array $seed, string $password, string $language=''): array {
 		$managed = [...array_column(array: (array)($seed['groups'] ?? []), column_key: 'id'), 'admin'];
 		$created = [];
 		foreach ((array)($seed['users'] ?? []) as $definition) {
@@ -143,6 +160,7 @@ class DemoSeedAccounts {
 			}
 
 			$this->applyProfile(user: $user, definition: $definition);
+			$this->applyProfileFields(user: $user, fields: (array)($definition['profile'] ?? []), language: $language);
 			$this->applyMemberships(user: $user, membership: ['wanted' => (array)($definition['groups'] ?? []), 'managed' => $managed]);
 		}
 
@@ -215,6 +233,80 @@ class DemoSeedAccounts {
 			$user->setSystemEMailAddress(mailAddress: $email);
 		}
 	}//end applyProfile()
+
+	/**
+	 * Write a seed user's profile fields (`role`, `organisation`,
+	 * `headline`) to their account, keeping each field's visibility. A
+	 * field's value is a text, or a map of texts by language of which the
+	 * run's language is taken, else English, else the first.
+	 *
+	 * @param IUser                $user     The user.
+	 * @param array<string, mixed> $fields   The seed user's `profile`.
+	 * @param string               $language The language the run is in, '' for the seed's own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-user-profile/specs/demo-data-showcases/spec.md
+	 */
+	private function applyProfileFields(IUser $user, array $fields, string $language): void {
+		if ($this->accountManager === null || $fields === []) {
+			return;
+		}
+
+		$account = $this->accountManager->getAccount(user: $user);
+		$changed = false;
+		foreach (self::PROFILE_FIELDS as $key => $property) {
+			$value = self::textIn(value: $fields[$key] ?? null, language: $language);
+			if ($value === null) {
+				continue;
+			}
+
+			$current = $account->getProperty(property: $property);
+			if ($current->getValue() === $value) {
+				continue;
+			}
+
+			$account->setProperty(
+				property: $property,
+				value: $value,
+				scope: $current->getScope(),
+				verified: $current->getVerified()
+			);
+			$changed = true;
+		}
+
+		if ($changed === true) {
+			$this->accountManager->updateAccount(account: $account);
+		}
+	}//end applyProfileFields()
+
+	/**
+	 * One text of a profile value: the text itself, or from a map by
+	 * language the run's language, else English, else the first text.
+	 *
+	 * @param mixed  $value    A text or a map of texts by language.
+	 * @param string $language The language the run is in, '' for the seed's own.
+	 *
+	 * @return string|null The text, null when there is none.
+	 */
+	private static function textIn(mixed $value, string $language): ?string {
+		if (is_string(value: $value) === true) {
+			return $value;
+		}
+
+		if (is_array(value: $value) === false || $value === []) {
+			return null;
+		}
+
+		foreach ([$language, 'en'] as $wanted) {
+			if ($wanted !== '' && is_string(value: ($value[$wanted] ?? null)) === true) {
+				return $value[$wanted];
+			}
+		}
+
+		$first = reset(array: $value);
+		return is_string(value: $first) === true ? $first : null;
+	}//end textIn()
 
 	/**
 	 * Add the user to its seeded groups and remove it from the other seed

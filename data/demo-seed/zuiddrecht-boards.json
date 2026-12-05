@@ -78,6 +78,16 @@
 			"id": "thomas",
 			"displayName": "Thomas Brouwer",
 			"email": "thomas@zuiddrecht.example",
+			"profile": {
+				"role": {
+					"en": "KCC employee",
+					"nl": "Medewerker KCC"
+				},
+				"organisation": {
+					"en": "Services",
+					"nl": "Dienstverlening"
+				}
+			},
 			"groups": [
 				"vergunningen",
 				"bestuurszaken",
@@ -88,6 +98,16 @@
 			"id": "yasmina",
 			"displayName": "Yasmina El Amrani",
 			"email": "yasmina@zuiddrecht.example",
+			"profile": {
+				"role": {
+					"en": "Permits adviser",
+					"nl": "Adviseur vergunningen"
+				},
+				"organisation": {
+					"en": "Permits team",
+					"nl": "team Vergunningen"
+				}
+			},
 			"groups": [
 				"vergunningen",
 				"medewerkers"
@@ -132,6 +152,16 @@
 			"id": "lotte",
 			"displayName": "Lotte Verhoeven",
 			"email": "lotte@zuiddrecht.example",
+			"profile": {
+				"role": {
+					"en": "Legal adviser",
+					"nl": "Jurist"
+				},
+				"organisation": {
+					"en": "Governance affairs",
+					"nl": "Bestuurszaken"
+				}
+			},
 			"groups": [
 				"medewerkers"
 			]
@@ -2967,15 +2997,15 @@
 		]
 	},
 	"startDates": {
-		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Lotte started 4 days ago, Thomas 7 days ago.",
+		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",
 		"field": {
 			"key": "start_date",
 			"label": "Start date"
 		},
 		"offsets": {
 			"yasmina": 5,
-			"lotte": -4,
-			"thomas": -7
+			"thomas": -4,
+			"lotte": -7
 		}
 	}
 }

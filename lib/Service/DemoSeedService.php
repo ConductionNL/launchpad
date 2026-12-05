@@ -221,7 +221,7 @@ class DemoSeedService {
 			$password = self::defaultPasswordOf(seed: $seed);
 		}
 
-		$report = $this->seedAccounts(seed: $seed, password: $password);
+		$report = $this->seedAccounts(seed: $seed, password: $password, language: $applied['language']);
 
 		$report['language'] = self::languageApplied(source: $source, requested: $language, applied: $applied['language']);
 
@@ -403,17 +403,18 @@ class DemoSeedService {
 	 *
 	 * @param array<string, mixed> $seed     The seed.
 	 * @param string               $password The password for users this run creates.
+	 * @param string               $language The translation applied, '' for none.
 	 *
 	 * @return array{createdGroups: array<int, string>, createdUsers: array<int, string>} What this run created.
 	 */
-	private function seedAccounts(array $seed, string $password): array {
+	private function seedAccounts(array $seed, string $password, string $language=''): array {
 		if ($this->parts->accounts->usesExisting(seed: $seed) === true) {
 			return ['createdGroups' => [], 'createdUsers' => []];
 		}
 
 		return [
 			'createdGroups' => $this->parts->accounts->ensureGroups(groups: (array)($seed['groups'] ?? [])),
-			'createdUsers'  => $this->parts->accounts->ensureUsers(seed: $seed, password: $password),
+			'createdUsers'  => $this->parts->accounts->ensureUsers(seed: $seed, password: $password, language: $language),
 		];
 	}//end seedAccounts()
 

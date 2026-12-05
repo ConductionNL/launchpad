@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\FirstPaintShell
  * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
  * @uses   \OCA\LaunchPad\Service\FirstPaintProse
+ * @uses   \OCA\LaunchPad\Service\FirstPaintAnnouncement
  */
 class FirstPaintShellTest extends TestCase {
 
@@ -202,6 +203,36 @@ class FirstPaintShellTest extends TestCase {
 			actual: array_column($model['frames'], 'prose')
 		);
 	}//end testASimpleProseTextWidgetPrintsItsHtml()
+
+	/**
+	 * An announcement-frame placement carries the first announcement of the
+	 * page's carried reads into its frame; another placement carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.4
+	 */
+	public function testAnAnnouncementFrameCarriesItsFirstCard(): void {
+		$item  = ['uuid' => 'w', 'kind' => 'news', 'category' => 'Announcement', 'title' => 'Woo', 'body' => 'From 1 November.'];
+		$reads = [['path' => '/api/announcements', 'params' => [], 'data' => ['announcements' => [$item]]]];
+		$frame = ['category' => 'Announcement', 'showFilter' => false, 'frame' => 'announcement'];
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Today', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'announcements', extra: ['content' => $frame]),
+					self::placement(id: 2, widgetId: 'announcements', extra: ['content' => ['category' => '']]),
+				],
+				'reads'      => $reads,
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(
+			expected: [['category' => 'Announcement', 'title' => 'Woo', 'body' => 'From 1 November.'], null],
+			actual: array_column($model['frames'], 'announcement')
+		);
+	}//end testAnAnnouncementFrameCarriesItsFirstCard()
 
 	/**
 	 * A widget that draws its own heading from its content with the card

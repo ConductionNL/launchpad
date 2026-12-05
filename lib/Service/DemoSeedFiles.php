@@ -85,7 +85,7 @@ class DemoSeedFiles {
 	/**
 	 * Ensure the folder, its files and its group share exist.
 	 *
-	 * @param array<string, mixed> $definition `{owner, folder, directory, shareWithGroup, names}`.
+	 * @param array<string, mixed> $definition `{owner, folder, directory, shareWithGroup, names, modified}`; `modified` maps a name to a relative time.
 	 *
 	 * @return array{createdFiles: int, shared: bool} What this run added.
 	 *
@@ -97,16 +97,19 @@ class DemoSeedFiles {
 		$home       = $this->rootFolder->getUserFolder(userId: $owner);
 
 		$folder = $this->folderIn(home: $home, name: $folderName);
+		$modified     = (array)($definition['modified'] ?? []);
 		$createdFiles = 0;
 		foreach ((array)($definition['names'] ?? []) as $name) {
 			$content = self::shippedContent(directory: (string)($definition['directory'] ?? ''), name: (string)$name);
 			if ($folder->nodeExists(path: (string)$name) === true) {
-				$this->fillEmpty(node: $folder->get(path: (string)$name), content: $content);
-				continue;
+				$node = $folder->get(path: (string)$name);
+				$this->fillEmpty(node: $node, content: $content);
+			} else {
+				$node = $folder->newFile(path: (string)$name, content: $content);
+				$createdFiles++;
 			}
 
-			$folder->newFile(path: (string)$name, content: $content);
-			$createdFiles++;
+			$this->date(node: $node, spec: (string)($modified[(string)$name] ?? ''));
 		}
 
 		$group  = (string)($definition['shareWithGroup'] ?? '');
@@ -140,6 +143,46 @@ class DemoSeedFiles {
 
 		return (string)file_get_contents(filename: $path);
 	}//end shippedContent()
+
+	/**
+	 * The moment a seed file was last changed, from its `modified` entry: a
+	 * time relative to now as strtotime reads it ("today 10:12", "-3 days
+	 * 09:30"), so the demo's files keep their age on any day.
+	 *
+	 * @param string $spec The entry, '' for none.
+	 * @param int    $now  The current Unix time.
+	 *
+	 * @return int|null The Unix time, null for no entry or one strtotime cannot read.
+	 *
+	 * @spec openspec/changes/seed-file-dates/specs/demo-data-showcases/spec.md
+	 */
+	public static function modifiedAt(string $spec, int $now): ?int {
+		if (trim(string: $spec) === '') {
+			return null;
+		}
+
+		$time = strtotime(datetime: $spec, baseTimestamp: $now);
+		if ($time === false) {
+			return null;
+		}
+
+		return $time;
+	}//end modifiedAt()
+
+	/**
+	 * Set a seed file's change time when the seed gives one.
+	 *
+	 * @param mixed  $node The file.
+	 * @param string $spec Its `modified` entry, '' for none.
+	 *
+	 * @return void
+	 */
+	private function date(mixed $node, string $spec): void {
+		$time = self::modifiedAt(spec: $spec, now: time());
+		if ($time !== null && $node instanceof File) {
+			$node->touch(mtime: $time);
+		}
+	}//end date()
 
 	/**
 	 * Give an existing empty file the shipped document, so a placeholder an

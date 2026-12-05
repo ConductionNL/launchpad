@@ -294,7 +294,13 @@
 			"Advies welstand Havenpark.pdf",
 			"Checklist omgevingsvergunning.xlsx",
 			"Planning Havenpark Q4.xlsx"
-		]
+		],
+		"modified": {
+			"Besluit kapvergunning Molenweg 4.docx": "today 10:12",
+			"Advies welstand Havenpark.pdf": "-3 days 11:40",
+			"Checklist omgevingsvergunning.xlsx": "-7 days 15:05",
+			"Planning Havenpark Q4.xlsx": "-10 days 09:20"
+		}
 	},
 	"announcements": [
 		{
@@ -2361,7 +2367,10 @@
 						"sortBy": "modified",
 						"sortDescending": true,
 						"showActions": false,
-						"layout": "compact"
+						"layout": "compact",
+						"folderLine": false,
+						"headerNote": "Files · folder Permits",
+						"sizeToContent": true
 					}
 				}
 			]

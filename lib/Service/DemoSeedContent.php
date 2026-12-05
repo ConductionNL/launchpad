@@ -258,23 +258,30 @@ class DemoSeedContent {
 	 * @param DemoSeedLanguages|null           $languages The languages of the run: title and text are written in
 	 *                                                    each, the first is primary (REQ-ATL-005); null for the
 	 *                                                    entries as they are, in English.
+	 * @param array<string, string>            $display   The strings of the language single texts are written in:
+	 *                                                    the category is one text, so it takes that language.
 	 *
 	 * @return integer The number of announcements written.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-demo-seed-writes-announcement-texts-per-language-req-atl-005
 	 */
-	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null): int {
+	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): int {
 		$now      = new DateTime();
 		$language = AnnouncementTexts::FALLBACK_LANGUAGE;
 		if ($languages !== null) {
 			$language = $languages->languages()[0];
 			$entries  = array_map(
-				static function (array $entry) use ($languages): array {
+				static function (array $entry) use ($languages, $display): array {
 					foreach (AnnouncementTexts::FIELDS as $field) {
 						if (isset($entry[$field]) === true) {
 							$entry[$field] = $languages->text(value: $entry[$field]);
 						}
+					}
+
+					$category = $entry['category'] ?? null;
+					if (is_string(value: $category) === true && isset($display[$category]) === true) {
+						$entry['category'] = $display[$category];
 					}
 
 					return $entry;

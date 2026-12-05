@@ -15,6 +15,7 @@ use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Service\DemoSeedContent;
+use OCA\LaunchPad\Service\DemoSeedLanguages;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -32,11 +33,13 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	/**
 	 * Seed the given entries into an empty mapper and return what was inserted.
 	 *
-	 * @param list<array<string, mixed>> $entries The seed announcements.
+	 * @param list<array<string, mixed>> $entries   The seed announcements.
+	 * @param DemoSeedLanguages|null     $languages The languages of the run, null for the entries as written.
+	 * @param array<string, string>      $display   The strings of the language single texts are written in.
 	 *
 	 * @return list<Announcement>
 	 */
-	private function seed(array $entries): array {
+	private function seed(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): array {
 		$inserted = [];
 		$mapper   = $this->createMock(originalClassName: AnnouncementMapper::class);
 		$mapper->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'none'));
@@ -51,7 +54,7 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 			announcements: $mapper,
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 		);
-		$content->seedAnnouncements(entries: $entries);
+		$content->seedAnnouncements(entries: $entries, languages: $languages, display: $display);
 
 		return $inserted;
 	}//end seed()
@@ -99,4 +102,24 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		$twoDays = (new DateTime())->modify(modifier: '-2 days')->getTimestamp();
 		self::assertLessThanOrEqual(expected: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
 	}//end testAPastDayTakesItsPublishedTime()
+
+	/**
+	 * A seed loaded in every language writes the category, a single text, in the display language, as the chip on
+	 * board LpToday reads "Aankondiging" for a Dutch first user; a category the strings do not name stays.
+	 *
+	 * @return void
+	 */
+	public function testTheCategoryTakesTheDisplayLanguage(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000006', 'kind' => 'news', 'title' => 'F', 'body' => 'f', 'category' => 'Announcement'],
+				['uuid' => '00000000-0000-4000-8000-000000000007', 'kind' => 'news', 'title' => 'G', 'body' => 'g', 'category' => 'zuiddrecht.nl'],
+			],
+			languages: new DemoSeedLanguages(source: 'en', translations: ['nl' => ['Announcement' => 'Aankondiging']]),
+			display: ['Announcement' => 'Aankondiging']
+		);
+
+		self::assertSame(expected: 'Aankondiging', actual: $inserted[0]->getCategory());
+		self::assertSame(expected: 'zuiddrecht.nl', actual: $inserted[1]->getCategory());
+	}//end testTheCategoryTakesTheDisplayLanguage()
 }//end class

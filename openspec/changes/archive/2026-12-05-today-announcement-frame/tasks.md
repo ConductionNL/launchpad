@@ -12,3 +12,7 @@
     the title (was 7) and the body at 14px/21 (was 15px). Left, by design: the board draws the read-gate footer (Read, dismiss,
     'Before Friday · 128 of 164 confirmed', Open) and an author meta; since launchpad#3504 this slot is an announcements
     widget without a read gate, so the card shows the date and the confirm-before line (one `structure` flag).
+- [x] 2.2 The chip read "Announcement" on a Dutch Today: a seed loaded in every language wrote the category, a single
+  text, from the English source. `DemoSeedContent::seedAnnouncements` now takes the display strings, so the category
+  is written in the first user's language ("Aankondiging"), as the placement's category filter already is; unit test
+  DemoSeedAnnouncementEndTest::testTheCategoryTakesTheDisplayLanguage, live re-measured: chip "Aankondiging".

@@ -242,7 +242,8 @@ class DemoSeedService {
 		// Announcement titles and texts as the dashboards' widget texts: a map of every language, or the one applied (REQ-ATL-005).
 		$report['announcements'] = $this->content->seedAnnouncements(
 			entries: (array)($dashboards['announcements'] ?? []),
-			languages: $languages
+			languages: $languages,
+			display: $display
 		);
 
 		$report['languages']  = $languages->languages();

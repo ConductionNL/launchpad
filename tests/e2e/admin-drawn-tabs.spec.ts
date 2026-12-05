@@ -96,6 +96,13 @@ test.describe('REQ-ADM-032 the administration shows the twelve drawn tabs', () =
 		const target = (await list.json()).items[0]
 		expect(target, 'the admin sees a dashboard').toBeTruthy()
 		await runOcc('config:app:set', 'launchpad', MIGRATED_KEY, `--value=${JSON.stringify({ dashboardUuid: target.uuid, placementIds: [] })}`)
+		// Nextcloud keeps app config in the web server's local cache (APCu) for
+		// a few seconds, and an occ write cannot clear it there. Wait until the
+		// former read answers with the recorded dashboard, so the page reads it too.
+		await expect.poll(async () => {
+			const gone = await page.request.get('/index.php/apps/launchpad/api/admin/org-navigation', { headers: { 'OCS-APIRequest': 'true' } })
+			return (await gone.json()).dashboardUuid
+		}, { timeout: 15_000 }).toBe(target.uuid)
 		try {
 			await page.goto(`${ADMIN_PAGE}#org-navigation`)
 			await expect(adminTab(page, 'general')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 })

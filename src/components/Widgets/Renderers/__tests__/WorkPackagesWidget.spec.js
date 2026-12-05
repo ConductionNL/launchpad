@@ -61,6 +61,25 @@ describe('WorkPackagesWidget', () => {
 		expect(wrapper.getComponent(CnStatusList).props('items')[0].meta).toBe('Havenpark · Pieter Jansen')
 	})
 
+	it('colours a status by name from content.statusVariants, info otherwise', async () => {
+		loadWorkPackages.mockResolvedValue({
+			state: 'ok',
+			workPackages: [
+				{ ...WELSTAND, id: 1, status: 'New' },
+				{ ...WELSTAND, id: 2, status: 'In progress' },
+				{ ...WELSTAND, id: 3, status: 'On hold' },
+				{ ...WELSTAND, id: 4, status: 'Closed' },
+			],
+			connectUrl: '',
+		})
+		const wrapper = await mountWidget({ statusVariants: { New: 'default', 'On hold': 'warning', Closed: 'rainbow' } })
+		expect(wrapper.getComponent(CnStatusList).props('items').map((item) => item.status.variant)).toEqual(['default', 'info', 'warning', 'info'])
+	})
+
+	it('keeps every status info when statusVariants is absent or not a map', async () => {
+		expect((await mountWidget({ statusVariants: ['default'] })).getComponent(CnStatusList).props('items')[0].status.variant).toBe('info')
+	})
+
 	it('asks the person to connect OpenProject when their account is not connected', async () => {
 		loadWorkPackages.mockResolvedValue({ state: 'not-connected', workPackages: [], connectUrl: '/index.php/settings/user/openproject' })
 		const wrapper = await mountWidget()

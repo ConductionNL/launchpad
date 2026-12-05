@@ -27,6 +27,9 @@ import { translate as t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { loadWorkPackages } from '../../../services/workPackages.js'
 
+/** The badge variants a placement may give a status (CnStatusBadge's set). */
+const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'info', 'purple', 'teal']
+
 /**
  * WorkPackagesWidget: the `work-packages` widget (board LpWorkspace "Mijn
  * werkpakketten", LpDepartment "Werkpakketten van het team"). The open
@@ -34,8 +37,11 @@ import { loadWorkPackages } from '../../../services/workPackages.js'
  * with its status, project and due date. They are read through the official
  * OpenProject integration with the person's own token.
  *
- * `content`: `{ scope, project, limit }`. `scope` `mine` (default) lists the
- * person's own; `project` lists every open one of `project`. `limit` defaults to 4.
+ * `content`: `{ scope, project, limit, statusVariants }`. `scope` `mine`
+ * (default) lists the person's own; `project` lists every open one of
+ * `project`. `limit` defaults to 4. `statusVariants` maps a status name to a
+ * badge variant (`{ "New": "default", "On hold": "warning" }`); a status it
+ * does not name, or a variant the badge does not know, keeps `info`.
  *
  * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md
  */
@@ -58,7 +64,7 @@ export default {
 		// eslint-disable-next-line vue/no-unused-properties
 		placement: OBJECT_PROP,
 
-		/** Persisted widget content: `{ scope, project, limit }`. */
+		/** Persisted widget content: `{ scope, project, limit, statusVariants }`. */
 		content: OBJECT_PROP,
 	},
 
@@ -92,7 +98,7 @@ export default {
 					? `${workPackage.project} · ${workPackage.assignee}`
 					: workPackage.project,
 				due: workPackage.dueDate,
-				status: workPackage.status ? { label: workPackage.status, variant: 'info' } : null,
+				status: workPackage.status ? { label: workPackage.status, variant: this.statusVariant(workPackage.status) } : null,
 			}))
 		},
 	},
@@ -116,7 +122,23 @@ export default {
 		this.state = result.state
 	},
 
-	methods: { t },
+	methods: {
+		t,
+
+		/**
+		 * The badge variant of a status: the one `content.statusVariants` names
+		 * for it, `info` otherwise (and for a variant the badge does not know).
+		 *
+		 * @param {string} status The status name as OpenProject gives it.
+		 * @return {string} A badge variant.
+		 * @spec openspec/changes/work-packages-status-variants/specs/work-packages-widget/spec.md#requirement-a-placement-colours-a-status-by-name-req-wp-005
+		 */
+		statusVariant(status) {
+			const map = this.content?.statusVariants
+			const variant = map && typeof map === 'object' && !Array.isArray(map) && Object.hasOwn(map, status) ? map[status] : null
+			return STATUS_VARIANTS.includes(variant) ? variant : 'info'
+		},
+	},
 }
 </script>
 

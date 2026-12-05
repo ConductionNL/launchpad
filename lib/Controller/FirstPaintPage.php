@@ -184,6 +184,7 @@ class FirstPaintPage {
 							&& self::offered(widgetId: (string) ($placement['widgetId'] ?? ''), apps: $apps)
 					)
 				),
+				'reads'      => array_values(array_filter((array) ($page['apiReads'] ?? []), 'is_array')),
 			],
 			catalogue: array_values(array_filter((array) ($page['widgets'] ?? []), 'is_array'))
 		);

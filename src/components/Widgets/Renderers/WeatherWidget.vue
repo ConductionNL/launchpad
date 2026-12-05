@@ -377,9 +377,15 @@ export default {
 	color: var(--color-text-maxcontrast, var(--color-main-text));
 }
 
-/* `content.layout: 'row'` (board LpToday "Weer"). */
+/* `content.layout: 'row'` (board LpToday "Weer"). The board centres the
+   row in the whole card; the card's content box keeps a 12px inset under a
+   headerless widget, which put the row 6px above the card's middle
+   (live-launchpad-1, 5 Dec 2026: content inset top 63.8 vs 69.8). The same
+   12px above puts it back in the middle. */
 .weather-widget--row {
 	justify-content: flex-start;
+	box-sizing: border-box;
+	padding-top: 12px;
 }
 
 .weather-widget__reading--row {

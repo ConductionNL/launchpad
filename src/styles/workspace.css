@@ -309,6 +309,19 @@
 	padding: 0 !important;
 }
 
+/* A card's own title icon (`content.titleIcon`) stands 8px before its title,
+   as the boards draw it (LpToday and LpIntranet "Birthdays": an 18px cake,
+   8px, the title). The dashboard chrome's 16px header gap and the icon's own
+   8px margin put the title 16px further right (live-launchpad-1, 5 Dec 2026:
+   titleInsetLeft 61 vs 45). A set that draws its own gap (kvk) keeps it. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 8px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title-icon:first-child {
+	margin-inline: 0;
+}
+
 /* A text card with a title reads from the top left, under its title (LpIntranet
    "Van de gemeentesecretaris", "Werken op het stadskantoor", the Woo notice;
    LpWorkspace "Notities"). The text widget centres its text inline in both

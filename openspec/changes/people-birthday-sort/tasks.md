@@ -3,6 +3,10 @@
 - [x] PHPUnit: order, total/hasMore, private birthdate left out
 - [x] Seed `birthdays` offsets (DemoSeedAccounts::seedBirthdays) + PHPUnit
 - [x] zuiddrecht seed: Sanne 0, Kees 1, Fatima 2; users kees and fatima; organisations
-- [x] nextcloud-vue: the day chip (Today / Tomorrow / weekday) on a birthdays list
+- [x] nextcloud-vue: the day chip (Today / Tomorrow / weekday) on a birthdays list (nextcloud-vue#2939, development 98ce3034)
   - Done: nextcloud-vue#2939 (`content.birthdayDay`, 98ce3034) is in 2.312.0-dev.30, the version the lock carries; the zuiddrecht seed sets `birthdayDay: true` on both Birthdays placements. Checked 6 Dec 2026 (live-3).
+- [x] zuiddrecht seed: Birthdays carries the board's cake as `titleIcon` (Today, Intranet)
+- [x] Board look: a title icon stands 8px before its title (workspace.css)
+- [x] launchpad's lock carries the nextcloud-vue -dev release with #2939 and #2926 (after 2.312.0-dev.22)
+  - Done: the lock is on 2.312.0-dev.30 (launchpad#3622); dev.30 (gitHead 4e47fec5) contains #2939 (98ce3034) and #2926 (31e2de3d). Checked 6 Dec 2026 (live-3).
 - [ ] Measure zuiddrecht style=baarn LpToday Birthdays

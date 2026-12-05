@@ -434,11 +434,67 @@
 					"customTitle": "First things today",
 					"content": {
 						"layout": "list",
-						"itemCards": false,
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"appSources": false,
+						"order": "when",
 						"whenField": "deadline",
 						"limit": 4,
 						"fitRows": true,
 						"showActions": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "cases-due-today",
+								"title": "Deadline today",
+								"reason": "{value} cases with a deadline today",
+								"recordReason": "Case {identifier}, the deadline ends today",
+								"severity": "error",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lt]": "@today+1d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open case",
+									"path": "/cases"
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
+							},
+							{
+								"kind": "calendar",
+								"appName": "Calendar",
+								"id": "meetings-today",
+								"title": "Meeting today",
+								"reason": "{value} meetings today",
+								"recordReason": "{description}",
+								"severity": "info",
+								"from": "@now",
+								"to": "@today+1d",
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open calendar",
+									"path": "/"
+								}
+							}
+						],
 						"headerLink": {
 							"label": "Dossiq",
 							"href": "/index.php/apps/dossiq/",

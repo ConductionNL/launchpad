@@ -40,6 +40,7 @@ class WidgetBridge {
 	constructor() {
 		this.widgetCallbacks = new Map()
 		this.statusCallbacks = new Map()
+		this.catalogueComplete = false
 		this.interceptRegistration()
 	}
 
@@ -65,7 +66,7 @@ class WidgetBridge {
 		dash.callbacks = dash.callbacks || {}
 		dash.widgets = dash.widgets || {}
 		if (typeof dash.getWidget !== 'function') {
-			dash.getWidget = (id) => dash.widgets[id] || null
+			dash.getWidget = (id) => dash.widgets[id] || this.absentWidget(id)
 		}
 
 		// Store original methods if they exist
@@ -111,11 +112,16 @@ class WidgetBridge {
 	 * versions the widget serves (`itemApiVersions`) go along, so the widget
 	 * is asked only on the API it serves.
 	 *
+	 * With `complete`, the list is every widget the server has for this user,
+	 * so `getWidget` answers an id outside it as serving no items API.
+	 *
 	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}>} widgets available widgets.
+	 * @param {{complete?: boolean}} [options] Whether the list is complete.
 	 * @return {void}
 	 * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+	 * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
-	setWidgetMetadata(widgets) {
+	setWidgetMetadata(widgets, { complete = false } = {}) {
 		if (!Array.isArray(widgets)) {
 			return
 		}
@@ -123,6 +129,7 @@ class WidgetBridge {
 		if (!dash) {
 			return
 		}
+		this.catalogueComplete = complete === true && widgets.length > 0
 		dash.widgets = dash.widgets || {}
 		for (const w of widgets) {
 			if (!w || !w.id) {
@@ -130,6 +137,19 @@ class WidgetBridge {
 			}
 			dash.widgets[w.id] = widgetMetadata(w, dash.widgets[w.id])
 		}
+	}
+
+	/**
+	 * The entry for a widget the complete catalogue does not hold: no items
+	 * API, so the card shows its unavailable state without asking the
+	 * widget-items API twice. Null while the catalogue is not known complete.
+	 *
+	 * @param {string} id The widget id.
+	 * @return {{id: string, itemApiVersions: number[]}|null} The entry, or null.
+	 * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+	 */
+	absentWidget(id) {
+		return this.catalogueComplete === true && id ? { id, itemApiVersions: [] } : null
 	}
 
 	/**

@@ -356,6 +356,18 @@ export function initialWidgetCatalogue() {
 }
 
 /**
+ * The widget ids the reader's role allows (REQ-RFP-010), or null when no
+ * role allow-list applies (the catalogue is then every widget).
+ *
+ * @return {string[]|null} The allowed ids, or null.
+ * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+ */
+export function initialAllowedWidgets() {
+	const allowed = readKey('allowedWidgets', null)
+	return Array.isArray(allowed) ? allowed : null
+}
+
+/**
  * Wrap loadState so a missing key (the helper throws) silently degrades
  * to the documented default. The reader contract guarantees no
  * `undefined` reads — the JS bundle never crashes when PHP omits a key.

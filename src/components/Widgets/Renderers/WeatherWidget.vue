@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<div class="weather-widget">
+	<div class="weather-widget" :class="{ 'weather-widget--row': rowLayout }">
 		<!-- While loading, the reading waits as a counter (a number and its
 		     label in grey), the shape it loads into; no spinner. The words stay
 		     for assistive technology. -->
@@ -29,6 +29,29 @@
 			<WeatherPartlyCloudy :size="32" />
 			<span>{{ t('launchpad', 'Weather is not set up') }}</span>
 			<span class="weather-widget__hint">{{ notConfiguredHint }}</span>
+		</div>
+
+		<!-- `content.layout: 'row'`: the icon at the start,
+		     then the place over the temperature and condition on one line. -->
+		<div
+			v-else-if="reading && rowLayout"
+			class="weather-widget__reading weather-widget__reading--row"
+			data-testid="weather-widget-row">
+			<component
+				:is="conditionIcon"
+				:size="44"
+				:title="reading.conditionText"
+				class="weather-widget__icon" />
+			<div class="weather-widget__details">
+				<span v-if="reading.stale" class="weather-widget__badge" role="status">
+					{{ t('launchpad', 'Showing last known reading') }}
+				</span>
+				<span class="weather-widget__location">{{ reading.location }}</span>
+				<span class="weather-widget__line">
+					<strong class="weather-widget__temp" :aria-label="temperatureAriaLabel">{{ temperatureText }}</strong>
+					<span class="weather-widget__condition-text">{{ reading.conditionText }}</span>
+				</span>
+			</div>
 		</div>
 
 		<div v-else-if="reading" class="weather-widget__reading">
@@ -188,6 +211,18 @@ export default {
 		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
 		 * @return {boolean}
 		 */
+		/**
+		 * Whether the reading is one row (`content.layout: 'row'`): the icon
+		 * at the start, then the place over the temperature and the
+		 * condition on one line. Default: the centred column.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/weather-row-layout/specs/clock-weather-widgets/spec.md
+		 */
+		rowLayout() {
+			return this.content?.layout === 'row'
+		},
+
 		notConfigured() {
 			return this.reading?.configured === false
 		},
@@ -340,5 +375,52 @@ export default {
 
 .weather-widget__condition-text {
 	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+/* `content.layout: 'row'` (board LpToday "Weer"). */
+.weather-widget--row {
+	justify-content: flex-start;
+}
+
+.weather-widget__reading--row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.weather-widget__reading--row .weather-widget__icon {
+	flex: none;
+	color: var(--lp-weather-icon-color, var(--color-warning, #e0a030));
+}
+
+.weather-widget__reading--row .weather-widget__details {
+	gap: 2px;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.weather-widget__reading--row .weather-widget__location {
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--color-text-maxcontrast, var(--color-main-text));
+}
+
+.weather-widget__line {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.weather-widget__reading--row .weather-widget__temp {
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.weather-widget__reading--row .weather-widget__condition-text {
+	font-size: 14px;
+	color: var(--color-main-text);
 }
 </style>

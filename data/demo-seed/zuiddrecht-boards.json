@@ -547,6 +547,7 @@
 					"showTitle": 0,
 					"customTitle": "Weather Zuiddrecht",
 					"content": {
+						"layout": "row",
 						"location": "",
 						"unitsOverride": "metric",
 						"showActions": false

@@ -9,9 +9,9 @@ requests in series at the end of every Workspace load (~190 ms each on the
 reference stack) before the card showed its unavailable state. The card did
 not know the widget is absent because `OCA.Dashboard` had no entry for it.
 
-Also, the widget catalogue reached `OCA.Dashboard` only from the Workspace
-view's boot, after the first cards had mounted, so those cards did not see the
-declared `itemApiVersions` either (change `nc-widget-items-on-the-declared-api`).
+The catalogue reached `OCA.Dashboard` from the Workspace view's boot; handing
+it over in `main.js` before mount makes it independent of which component
+mounts first.
 
 ## What
 

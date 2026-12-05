@@ -500,6 +500,13 @@
 							"href": "/index.php/apps/dossiq/",
 							"placement": "header"
 						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-attention-list-offset-top": "-13px",
+							"--cn-attention-title-line-height": "normal",
+							"--cn-attention-reason-line-height": "normal"
+						}
 					}
 				},
 				{

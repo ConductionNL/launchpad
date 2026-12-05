@@ -66,7 +66,6 @@ use OCP\User\Events\BeforeUserDeletedEvent;
 use OCP\User\Events\UserDeletedEvent;
 use OCP\User\Events\UserLoggedInEvent;
 use OCA\LaunchPad\Listener\McpToolProvidersListener;
-use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 
 /**
  * Application bootstrap.
@@ -153,7 +152,7 @@ class Application extends App implements IBootstrap {
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
 		$context->registerEventListener(
-			event: RegisterMcpToolProvidersEvent::class,
+			event: 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent',
 			listener: McpToolProvidersListener::class
 		);
 	}//end registerMcpToolProvider()

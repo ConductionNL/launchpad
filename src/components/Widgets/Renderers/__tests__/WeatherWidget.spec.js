@@ -252,3 +252,38 @@ describe('WeatherWidget while loading (skeletons-follow-the-loaded-layout)', () 
 		expect(wrapper.html()).not.toMatch(/loading-icon/i)
 	})
 })
+
+describe('WeatherWidget — content.layout row (board LpToday "Weer")', () => {
+	const reading = {
+		location: 'Zuiddrecht',
+		tempValue: -1,
+		units: 'metric',
+		condition: 'clear',
+		conditionText: 'Clear',
+		language: 'en',
+		fetchedAt: '2026-12-05T08:00:00Z',
+		stale: false,
+	}
+
+	it('puts the icon first and the temperature and condition on one line under the place', async () => {
+		fetchWeatherReading.mockResolvedValue(reading)
+		const wrapper = mount(WeatherWidget, { propsData: { content: { layout: 'row' }, placement: { id: 7 } } })
+		await flushPromises()
+		const row = wrapper.find('[data-testid="weather-widget-row"]')
+		expect(row.exists()).toBe(true)
+		expect(wrapper.classes()).toContain('weather-widget--row')
+		expect(row.element.firstElementChild.classList.contains('weather-widget__icon')).toBe(true)
+		expect(row.find('.weather-widget__location').text()).toBe('Zuiddrecht')
+		const line = row.find('.weather-widget__line')
+		expect(line.find('.weather-widget__temp').exists()).toBe(true)
+		expect(line.find('.weather-widget__condition-text').text()).toBe('Clear')
+	})
+
+	it('keeps the centred column by default', async () => {
+		fetchWeatherReading.mockResolvedValue(reading)
+		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 7 } } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="weather-widget-row"]').exists()).toBe(false)
+		expect(wrapper.classes()).not.toContain('weather-widget--row')
+	})
+})

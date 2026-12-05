@@ -308,7 +308,7 @@ export default {
 		/**
 		 * @return {boolean} `content.cardCategory: "meta"`: a card names its category at the start of the meta line
 		 *   ("Communicatie · 25 november") instead of in a chip (default "chip": the chip, as before).
-		 * @spec openspec/changes/announcement-card-category-in-meta/specs/announcements/spec.md
+		 * @spec openspec/specs/announcements/spec.md
 		 */
 		categoryInMeta() {
 			return this.content?.cardCategory === 'meta'

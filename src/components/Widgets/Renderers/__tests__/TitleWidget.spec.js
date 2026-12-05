@@ -215,6 +215,15 @@ describe('TitleWidget figures', () => {
 		expect(mountTitle({ content: { blockOffset: 'x' } }).attributes('style') ?? '').not.toContain('--lp-title-block')
 	})
 
+	it('content.textGap sets the space between the title and its line; default and out of range leave it', () => {
+		expect(mountTitle({ content: { textGap: 16 } }).attributes('style')).toContain('--lp-title-text-gap: 16px')
+		expect(mountTitle({ content: { textGap: 0 } }).attributes('style')).toContain('--lp-title-text-gap: 0px')
+		expect(mountTitle().attributes('style') ?? '').not.toContain('--lp-title-text-gap')
+		expect(mountTitle({ content: { textGap: 60 } }).attributes('style') ?? '').not.toContain('--lp-title-text-gap')
+		expect(mountTitle({ content: { textGap: 'x' } }).attributes('style') ?? '').not.toContain('--lp-title-text-gap')
+		expect(mountTitle({ content: { textGap: true } }).attributes('style') ?? '').not.toContain('--lp-title-text-gap')
+	})
+
 	it('keeps figure lines on one line only when the content asks for it', () => {
 		const opts = (content) => ({
 			props: { content, placement: { widgetId: 'title', gridHeight: 4 }, now: NOW },

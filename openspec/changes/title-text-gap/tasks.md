@@ -1,0 +1,4 @@
+- [x] TitleWidget reads content.textGap (0 to 48 px) into --lp-title-text-gap; the text column's gap falls back to 4px (6px for a greeting heading)
+- [x] Vitest: set, zero, absent, out of range, non-number
+- [x] zuiddrecht seed: Permits team title textGap 16, blockOffset -16
+- [ ] Measure zuiddrecht style=baarn LpDepartment (titleY 95, chip gap 16)

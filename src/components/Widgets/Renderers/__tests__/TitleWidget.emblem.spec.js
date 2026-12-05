@@ -37,13 +37,14 @@ function themeEmblem(value) {
 describe('TitleWidget emblem', () => {
 	afterEach(() => vi.restoreAllMocks())
 
-	it('draws the house style emblem before the title for emblem: true', () => {
-		themeEmblem('url(/apps/thematiq/img/logos/zuiddrecht-emblem.svg)')
+	it('draws the house style emblem before the title for emblem: true', async () => {
+		themeEmblem('url("/apps/thematiq/img/logos/zuiddrecht-emblem.svg")')
 		const wrapper = mountTitle({ emblem: true })
+		await wrapper.vm.$nextTick()
 		const emblem = wrapper.find('[data-testid="title-widget-emblem"]')
 		expect(emblem.exists()).toBe(true)
-		expect(emblem.classes()).toContain('lp-title-widget__emblem--theme')
-		expect(emblem.attributes('aria-hidden')).toBe('true')
+		expect(emblem.attributes('src')).toBe('/apps/thematiq/img/logos/zuiddrecht-emblem.svg')
+		expect(emblem.attributes('alt')).toBe('')
 		expect(wrapper.element.firstElementChild).toBe(emblem.element)
 	})
 

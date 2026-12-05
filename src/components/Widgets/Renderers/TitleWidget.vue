@@ -19,18 +19,13 @@
 		data-testid="title-widget">
 		<!-- The emblem beside the title (`content.emblem`, board LpToday): an
 		     image address, or `true` for the house style's emblem
-		     (--nldesign-emblem-url). Decoration. -->
+		     (--nldesign-emblem-url), at its own width. Decoration. -->
 		<img
-			v-if="emblem !== null && emblem !== true"
+			v-if="emblem !== null"
 			class="lp-title-widget__emblem"
 			:src="emblem"
 			alt=""
 			data-testid="title-widget-emblem">
-		<span
-			v-else-if="emblem === true"
-			class="lp-title-widget__emblem lp-title-widget__emblem--theme"
-			aria-hidden="true"
-			data-testid="title-widget-emblem" />
 		<div class="lp-title-widget__text">
 			<p v-if="dateLine !== ''" class="lp-title-widget__date" data-testid="title-widget-date">
 				{{ dateLine }}
@@ -152,8 +147,8 @@ export default {
 	/** @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-every-route-renders-the-title-widget-the-same-req-ttl-007 */
 	data() {
 		// summaryValues: the counts of `content.summary`, by name; null until all are read.
-		// themeEmblemMissing: `content.emblem: true` and the house style defines no emblem.
-		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null, themeEmblemMissing: false }
+		// themeEmblem: the house style's emblem address for `content.emblem: true`, '' while unread or when it has none.
+		return { dockClass: TITLE_WIDGET_DOCK_CLASS, summaryValues: null, themeEmblem: '' }
 	},
 
 	computed: {
@@ -185,11 +180,11 @@ export default {
 		},
 
 		/**
-		 * The emblem beside the title: the image `content.emblem` names, `true`
-		 * for the house style's emblem, or null (none asked, the house style
+		 * The emblem beside the title: the image `content.emblem` names, the
+		 * house style's emblem for `true`, or null (none asked, the house style
 		 * has none, or the title is one line).
 		 *
-		 * @return {string|true|null}
+		 * @return {string|null}
 		 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
 		 */
 		emblem() {
@@ -198,7 +193,7 @@ export default {
 				return null
 			}
 			if (value === true) {
-				return this.themeEmblemMissing ? null : true
+				return this.themeEmblem !== '' ? this.themeEmblem : null
 			}
 			return typeof value === 'string' && value.trim() !== '' ? value : null
 		},
@@ -447,8 +442,8 @@ export default {
 
 	mounted() {
 		if (this.content?.emblem === true && typeof window.getComputedStyle === 'function') {
-			const url = window.getComputedStyle(this.$el).getPropertyValue('--nldesign-emblem-url').trim()
-			this.themeEmblemMissing = url === '' || url === 'none'
+			const value = window.getComputedStyle(this.$el).getPropertyValue('--nldesign-emblem-url').trim()
+			this.themeEmblem = value.match(/^url\(\s*(['"]?)(.+?)\1\s*\)$/)?.[2] ?? ''
 		}
 		this.$emit('loaded')
 		this.loadSummary()
@@ -540,11 +535,6 @@ export default {
 	height: var(--lp-title-emblem-size, 52px);
 	width: auto;
 	margin-inline-end: -8px;
-}
-
-.lp-title-widget__emblem--theme {
-	width: var(--lp-title-emblem-size, 52px);
-	background: var(--nldesign-emblem-url) center / contain no-repeat;
 }
 
 .lp-title-widget__text {

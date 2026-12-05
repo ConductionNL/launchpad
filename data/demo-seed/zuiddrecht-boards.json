@@ -1984,6 +1984,7 @@
 						"greeting": false,
 						"showDate": false,
 						"showWeek": false,
+						"blockOffset": -23,
 						"kindText": "Department dashboard · shared by Marieke Jansen"
 					}
 				},

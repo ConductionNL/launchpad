@@ -371,7 +371,7 @@ export default {
 		 * @return {string} The kind chip in description mode: personal (and
 		 *   whether it opens first), the group, or shared; '' otherwise.
 		 * @spec openspec/changes/archive/2026-11-29-title-widget-holds-more/specs/dashboard-title-widget/spec.md#requirement-the-subline-is-a-choice-per-dashboard-req-ttl-005
-		 * @spec openspec/changes/title-kind-text/specs/dashboard-title-widget/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-title-kind-text/specs/dashboard-title-widget/spec.md
 		 */
 		kindLabel() {
 			const content = titleContent(this.content)

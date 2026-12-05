@@ -112,4 +112,49 @@ class ZuidwaardBoardsTest extends TestCase {
 		sort($read);
 		$this->assertSame(expected: ['pipelinq', 'planninq', 'shillinq'], actual: $read);
 	}//end testTheWidgetsReadTheSetsApps()
+
+	/**
+	 * Board zuidwaard/LpSales: the quotes waiting for an answer are one full-width table of the sent
+	 * quotes, with the board's columns (client, what, amount, sent, valid until), each with an English label.
+	 *
+	 * @return void
+	 */
+	public function testTheSalesPageListsTheQuotesAsTheBoardsTable(): void {
+		$sales = null;
+		foreach (self::seed()['dashboards'] as $dashboard) {
+			if (($dashboard['board'] ?? '') === 'zuidwaard/LpSales') {
+				$sales = $dashboard;
+			}
+		}
+
+		$this->assertNotNull(actual: $sales);
+		$quotes = array_values(
+			array_filter(
+				$sales['widgets'],
+				static fn (array $w): bool => ($w['content']['schema'] ?? '') === 'salesQuote'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $quotes);
+		$this->assertSame(expected: 12, actual: $quotes[0]['gridWidth']);
+
+		$content = $quotes[0]['content'];
+		$this->assertSame(expected: ['status' => 'sent'], actual: $content['filter']);
+		$this->assertSame(expected: 6, actual: $content['limit']);
+		$this->assertSame(expected: ['client'], actual: $content['extend']);
+		$this->assertSame(
+			expected: ['client.name' => 'Klant', 'title' => 'Wat', 'total' => 'Bedrag', 'sentAt' => 'Verstuurd', 'expiresAt' => 'Geldig tot'],
+			actual: array_column($content['columns'], 'label', 'key')
+		);
+
+		$english = json_decode(
+			json: (string) file_get_contents(filename: DemoSeedFolder::directory().'zuidwaard-boards.en.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+		foreach ($content['columns'] as $column) {
+			$this->assertArrayHasKey(key: $column['label'], array: $english['strings']);
+		}
+
+		$this->assertArrayHasKey(key: $content['columns'][4]['widgetProps']['due']['tomorrowLabel'], array: $english['strings']);
+	}//end testTheSalesPageListsTheQuotesAsTheBoardsTable()
 }//end class

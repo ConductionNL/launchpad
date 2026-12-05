@@ -711,8 +711,8 @@
 					"widgetId": "object-list",
 					"gridX": 0,
 					"gridY": 8,
-					"gridWidth": 6,
-					"gridHeight": 5,
+					"gridWidth": 12,
+					"gridHeight": 6,
 					"showTitle": 1,
 					"customTitle": "Offertes die wachten op antwoord",
 					"content": {
@@ -725,13 +725,44 @@
 							"field": "expiresAt",
 							"dir": "asc"
 						},
-						"limit": 4,
+						"limit": 6,
 						"allowCreate": false,
 						"columns": [
 							{
+								"key": "client.name",
+								"label": "Klant",
+								"width": "240px"
+							},
+							{
 								"key": "title",
-								"label": "Offerte",
-								"secondary": "{number} · geldig tot {expiresAt|longdate}"
+								"label": "Wat"
+							},
+							{
+								"key": "total",
+								"label": "Bedrag",
+								"format": "currency",
+								"align": "right",
+								"width": "120px"
+							},
+							{
+								"key": "sentAt",
+								"label": "Verstuurd",
+								"widget": "date",
+								"width": "120px"
+							},
+							{
+								"key": "expiresAt",
+								"label": "Geldig tot",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"nearWithin": 7,
+										"tomorrowLabel": "morgen",
+										"soonWithin": 2,
+										"todayLabel": "vandaag"
+									}
+								},
+								"width": "160px"
 							}
 						],
 						"rowTitle": "plain",
@@ -759,7 +790,10 @@
 									"variant": "warning"
 								}
 							]
-						}
+						},
+						"extend": [
+							"client"
+						]
 					},
 					"styleConfig": {
 						"cssVars": {
@@ -769,10 +803,10 @@
 				},
 				{
 					"widgetId": "links",
-					"gridX": 6,
-					"gridY": 8,
-					"gridWidth": 6,
-					"gridHeight": 5,
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 12,
+					"gridHeight": 3,
 					"showTitle": 1,
 					"customTitle": "Snel naar",
 					"content": {

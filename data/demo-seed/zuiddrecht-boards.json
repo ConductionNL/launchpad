@@ -440,10 +440,24 @@
 		{
 			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a16",
 			"kind": "news",
-			"title": "The 2027 waste collection calendar is online",
+			"title": "Waste calendar 2027 is online",
 			"body": "",
 			"category": "zuiddrecht.nl",
 			"publishedDaysAgo": 5,
+			"level": "info",
+			"dismissible": 0,
+			"author": "communicatie",
+			"targetGroups": [
+				"medewerkers"
+			]
+		},
+		{
+			"uuid": "5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a17",
+			"kind": "news",
+			"title": "The cycle bridge over the Stadshaven is open",
+			"body": "",
+			"category": "Communications",
+			"publishedDaysAgo": 6,
 			"level": "info",
 			"dismissible": 0,
 			"author": "communicatie",
@@ -699,7 +713,9 @@
 						"excludeCategories": [
 							"Announcement"
 						],
-						"limit": 4,
+						"display": "compact",
+						"headerNote": "Communications and zuiddrecht.nl",
+						"limit": 5,
 						"showActions": false
 					}
 				},

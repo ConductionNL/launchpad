@@ -2018,6 +2018,7 @@
 		},
 		{
 			"key": "intranet",
+			"conversationEnabled": false,
 			"board": "LpIntranet",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000003",
 			"name": "Intranet",
@@ -2444,6 +2445,7 @@
 		},
 		{
 			"key": "team-digital-policy",
+			"conversationEnabled": false,
 			"board": "LpDepartment",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000004",
 			"name": "Digital policy unit",
@@ -2834,6 +2836,7 @@
 		},
 		{
 			"key": "management",
+			"conversationEnabled": false,
 			"board": "LpManagement",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000005",
 			"name": "Management view",

@@ -2239,8 +2239,36 @@
 						],
 						"excludeDisabled": true,
 						"sortBy": "displayName",
-						"columns": 2,
-						"showActions": false
+						"showActions": false,
+						"showSearch": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"order": [
+							"marieke",
+							"pieter",
+							"sanne",
+							"thomas",
+							"yasmina"
+						],
+						"limit": 5,
+						"statusMarker": "dot",
+						"statusIcons": false,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "7px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "600",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "34px",
+							"--cn-people-list-initials-font-size": "12px"
+						}
 					}
 				},
 				{

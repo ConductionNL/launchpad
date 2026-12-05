@@ -1,5 +1,0 @@
-- [x] WidgetWrapper: `drawsMenuGroupRows` adds `launchpad-widget--menu-group-rows`
-- [x] workspace.css: 18px inset, heading rows with chevron, links along a 2px rule
-- [x] Seed: zuiddrecht "Intranet menu" (LpToday, LpIntranet) `groupRows: true`
-- [x] Vitest
-- [ ] Measure zuiddrecht style=baarn LpToday (Intranet menu inset 19, gap below title about 20.7)

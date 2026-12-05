@@ -546,6 +546,7 @@
 					"showTitle": 1,
 					"customTitle": "Element",
 					"content": {
+						"showActions": false,
 						"sections": [
 							{
 								"title": "Element",
@@ -1027,7 +1028,8 @@
 						"display": "cards",
 						"columns": 1,
 						"cardMedia": false,
-						"cardMetaAuthor": true,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta",
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",
@@ -1206,7 +1208,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
+								"valueColor": "var(--nldesign-color-warning, var(--color-warning-text))"
 							},
 							{
 								"caption": "waiting on the organisation",
@@ -1499,7 +1501,27 @@
 						"presenceSummary": true,
 						"presenceSummaryPlacement": "header",
 						"showSearch": false,
-						"showActions": false
+						"showActions": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"statusMarker": "dot",
+						"statusIcons": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "9px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "500",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "32px",
+							"--cn-people-list-initials-font-size": "12px",
+							"--cn-people-list-initials-bg": "var(--frankendesk-workplace-soft, var(--color-primary-element-light))",
+							"--cn-people-list-initials-fg": "var(--frankendesk-workplace-link, var(--color-primary-element-light-text))",
+							"--cn-people-status-success-color": "var(--nldesign-color-success, var(--color-success-text))",
+							"--cn-people-status-info-color": "var(--frankendesk-workplace-link, var(--color-primary-element))",
+							"--cn-people-status-muted-color": "var(--frankendesk-workplace-muted, var(--color-text-maxcontrast))"
+						}
 					}
 				},
 				{
@@ -1996,6 +2018,7 @@
 		},
 		{
 			"key": "intranet",
+			"conversationEnabled": false,
 			"board": "LpIntranet",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000003",
 			"name": "Intranet",
@@ -2422,6 +2445,7 @@
 		},
 		{
 			"key": "team-digital-policy",
+			"conversationEnabled": false,
 			"board": "LpDepartment",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000004",
 			"name": "Digital policy unit",
@@ -2807,11 +2831,14 @@
 				}
 			],
 			"defaultFor": [
-				"lukas"
+				"lukas",
+				"matteo",
+				"aoife"
 			]
 		},
 		{
 			"key": "management",
+			"conversationEnabled": false,
 			"board": "LpManagement",
 			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000005",
 			"name": "Management view",

@@ -1567,6 +1567,19 @@ quotes, backslashes or angle brackets, and then change nothing.
 - WHEN the command is given `Ba"arn` as the new name
 - THEN it fails with a message and no text changes
 
+### Requirement: a seed file can carry its change date as an offset
+
+The demo seed's `files` entry MAY carry `modified`, a map from file name to a time relative to now as PHP strtotime reads it. Each seed run MUST set the change time of every named file that has a readable entry, new or existing, and MUST leave the others alone.
+
+#### Scenario: the Team files of the department dashboard
+- GIVEN `modified: { "Besluit kapvergunning Molenweg 4.docx": "today 10:12", "Planning Havenpark Q4.xlsx": "-10 days 09:20" }`
+- WHEN the seed runs on 5 October 2026
+- THEN the first file changed on 5 October at 10:12 and the last on 25 September at 09:20
+
+#### Scenario: no entry
+- GIVEN a file without a `modified` entry
+- THEN its change time is not touched
+
 ### Requirement: A demo seed can place the brand tiles
 A tile of a seed's tile catalogue with `brand` set to `Conduction`, `Sendent` or `Nextcloud` MUST be placed as that
 brand's tile of the default widget bundle: the brand's white logo on the brand's own colour, white text, linking to

@@ -210,6 +210,55 @@ class DemoSeedFilesTest extends TestCase {
 	}//end testFilesAreCopiesOfTheShippedDocuments()
 
 	/**
+	 * A `modified` entry dates the file, new or existing, relative to now;
+	 * a file without one keeps its time.
+	 *
+	 * @return void
+	 */
+	public function testModifiedEntriesDateTheFiles(): void {
+		$new      = $this->createMock(originalClassName: File::class);
+		$existing = $this->createMock(originalClassName: File::class);
+		$plain    = $this->createMock(originalClassName: File::class);
+		$folder   = $this->teamFolder(existing: ['Notulen.md']);
+		$folder->method('get')->willReturn($existing);
+		$folder->method('newFile')->willReturnCallback(
+			callback: fn (string $path): File => $path === 'Plan.md' ? $new : $plain
+		);
+		$this->home->method('nodeExists')->willReturn(false);
+		$this->home->method('newFolder')->willReturn($folder);
+
+		$before = time();
+		$new->expects($this->once())->method('touch')->with(
+			$this->callback(callback: static fn (int $t): bool => $t <= $before - (3 * 86400) + 5 && $t >= $before - (4 * 86400))
+		);
+		$existing->expects($this->once())->method('touch');
+		$plain->expects($this->never())->method('touch');
+
+		$this->service()->ensure(
+			definition: [
+				'owner'    => 'pieter',
+				'folder'   => 'Team',
+				'names'    => ['Plan.md', 'Notulen.md', 'Agenda.md'],
+				'modified' => ['Plan.md' => '-3 days 09:30', 'Notulen.md' => 'today 10:12'],
+			]
+		);
+	}//end testModifiedEntriesDateTheFiles()
+
+	/**
+	 * A relative time is read against the given now; an empty or unreadable entry gives none.
+	 *
+	 * @return void
+	 */
+	public function testModifiedAtReadsARelativeTime(): void {
+		$now = mktime(hour: 14, minute: 0, second: 0, month: 10, day: 5, year: 2026);
+
+		$this->assertSame(expected: mktime(hour: 10, minute: 12, second: 0, month: 10, day: 5, year: 2026), actual: DemoSeedFiles::modifiedAt(spec: 'today 10:12', now: $now));
+		$this->assertSame(expected: mktime(hour: 9, minute: 30, second: 0, month: 10, day: 2, year: 2026), actual: DemoSeedFiles::modifiedAt(spec: '-3 days 09:30', now: $now));
+		$this->assertNull(actual: DemoSeedFiles::modifiedAt(spec: '', now: $now));
+		$this->assertNull(actual: DemoSeedFiles::modifiedAt(spec: 'not a time at all', now: $now));
+	}//end testModifiedAtReadsARelativeTime()
+
+	/**
 	 * No directory, an unknown file or a path that climbs out gives no content.
 	 *
 	 * @return void

@@ -496,3 +496,36 @@ count.
 - **GIVEN** a summary whose questions source is not installed
 - **WHEN** the dashboard opens
 - **THEN** no sentence is shown and no number is guessed
+
+### Requirement: REQ-TTL-017 A title can carry its own kind chip text
+The title widget's content MAY carry `kindText`, a reader text. In description mode, at two or more rows high, a
+non-blank `kindText` SHALL be drawn as the kind chip instead of the computed kind of dashboard. A blank or absent
+`kindText` SHALL keep the computed chip; in greeting or none mode no chip SHALL be drawn.
+
+#### Scenario: A department dashboard names itself and who shared it
+- GIVEN a title in description mode with kindText "Department dashboard · shared by Marieke Jansen"
+- WHEN the dashboard opens
+- THEN the chip reads "Department dashboard · shared by Marieke Jansen"
+
+#### Scenario: Without kindText nothing changes
+- GIVEN a title in description mode without kindText on the reader's default personal dashboard
+- THEN the chip reads "Personal dashboard · opens first"
+
+#### Scenario: The seed's department dashboard
+- GIVEN the zuiddrecht demo seed is loaded
+- WHEN the Permits team dashboard opens
+- THEN its title row shows the name and the chip "Department dashboard · shared by Marieke Jansen", not the greeting
+
+### Requirement: REQ-TTL-018 The space between the title and its line is configurable
+The title widget's content MAY carry `textGap`, a number of pixels from 0 to 48. The widget SHALL draw that space
+between the title and its line. An absent, non-numeric or out-of-range `textGap` SHALL keep the stylesheet's gap
+(4px, 6px for a greeting heading).
+
+#### Scenario: A department dashboard with its chip under the name
+- GIVEN a title in description mode with textGap 16
+- WHEN the dashboard opens
+- THEN the kind chip stands 16px under the name
+
+#### Scenario: Without textGap nothing changes
+- GIVEN a title without textGap
+- THEN the title and its line stand 4px apart

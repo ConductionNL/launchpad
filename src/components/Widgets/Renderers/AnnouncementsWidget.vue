@@ -73,11 +73,11 @@
 					data-test="announcement-tile"
 					@click="preview || open(item.uuid)">
 					<span v-if="cardMedia" class="announcements-widget__card-media">
-						<span v-if="item.category" class="announcements-widget__card-chip">{{ item.category }}</span>
+						<span v-if="item.category && !categoryInMeta" class="announcements-widget__card-chip">{{ item.category }}</span>
 					</span>
 					<span class="announcements-widget__card-body">
 						<span
-							v-if="!cardMedia && item.category"
+							v-if="!cardMedia && item.category && !categoryInMeta"
 							class="announcements-widget__card-chip announcements-widget__card-chip--inline">{{ item.category }}</span>
 						<button
 							type="button"
@@ -88,7 +88,7 @@
 						</button>
 						<span v-if="item.body" class="announcements-widget__card-lede">{{ cardLede(item) }}</span>
 						<span
-							v-if="(!cardMedia || cardMetaAuthor) && cardMeta(item)"
+							v-if="(!cardMedia || cardMetaAuthor || categoryInMeta) && cardMeta(item)"
 							class="announcements-widget__card-meta"
 							data-test="announcement-card-meta">{{ cardMeta(item) }}</span>
 					</span>
@@ -306,6 +306,15 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} `content.cardCategory: "meta"`: a card names its category at the start of the meta line
+		 *   ("Communicatie · 25 november") instead of in a chip (default "chip": the chip, as before).
+		 * @spec openspec/specs/announcements/spec.md
+		 */
+		categoryInMeta() {
+			return this.content?.cardCategory === 'meta'
+		},
+
+		/**
 		 * The number of cards in a row: `content.columns` (1 to 6), else 3.
 		 *
 		 * @return {number}
@@ -466,12 +475,13 @@ export default {
 		/**
 		 * @param {object} item The announcement.
 		 * @return {string} The publish day under a card without a picture band, then the author's name under
-		 *   `content.cardMetaAuthor` ("vandaag · Iris Brouwer").
+		 *   `content.cardMetaAuthor` ("vandaag · Iris Brouwer"); the category first under `content.cardCategory: "meta"`.
 		 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 		 */
 		cardMeta(item) {
 			const author = this.cardMetaAuthor ? item.authorName : ''
-			return [this.dayLabel(item), author].filter(Boolean).join(' · ')
+			const category = this.categoryInMeta ? item.category : ''
+			return [category, this.dayLabel(item), author].filter(Boolean).join(' · ')
 		},
 
 		/**

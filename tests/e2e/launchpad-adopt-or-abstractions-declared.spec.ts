@@ -173,13 +173,14 @@ test('the deployed composer.json requires no OpenRegister package, and no class 
 	// Today that is the MCP tool provider, and nothing else.
 	expect(builtOnOr, 'the only LaunchPad class built on an OR type').toEqual(['lib/Mcp/LaunchPadToolProvider.php'])
 
-	// It is registered under a string alias, so booting LaunchPad never
-	// autoloads OpenRegister's interface; only OpenRegister, when present,
-	// resolves it.
+	// It is announced on OpenRegister's RegisterMcpToolProvidersEvent, named
+	// by a string, so booting LaunchPad never autoloads an OpenRegister class;
+	// only OpenRegister, when present, dispatches the event.
 	const application = await readOnInstance(`${appPath}/lib/AppInfo/Application.php`)
 	expect(
 		application,
-		'the provider is registered by a string alias, not a class reference to the OR interface',
-	).toMatch(/registerServiceAlias\(\s*'OCA\\\\OpenRegister\\\\Mcp\\\\IMcpToolProvider::launchpad',\s*LaunchPadToolProvider::class/)
+		'the provider listener is wired to the event by a string, not a class reference to an OR type',
+	).toMatch(/registerEventListener\(\s*event:\s*'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent',\s*listener:\s*McpToolProvidersListener::class/)
+	expect(application, 'the IMcpToolProvider alias scan is retired').not.toMatch(/IMcpToolProvider::launchpad/)
 	expect(application, 'Application imports no OR type').not.toMatch(/^use OCA\\(OpenRegister|OpenConnector)\\/m)
 })

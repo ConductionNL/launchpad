@@ -1,0 +1,4 @@
+- [x] DemoSeedFiles: `modified` entries, `modifiedAt()` helper, touch per file
+- [x] Unit tests: new and existing files dated, a file without entry untouched, relative times read
+- [x] zuiddrecht seed: Team files folderLine false, headerNote, sizeToContent, file dates; nl string
+- [ ] nextcloud-vue lock to a dev release with #2879 (follow-up)

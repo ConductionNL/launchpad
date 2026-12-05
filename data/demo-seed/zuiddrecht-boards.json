@@ -742,6 +742,7 @@
 					"content": {
 						"layout": "list",
 						"selectionMode": "new",
+						"fieldsOnOneLine": true,
 						"newSinceDays": 30,
 						"newUntilDays": 14,
 						"filters": [],
@@ -1964,6 +1965,7 @@
 					"content": {
 						"layout": "list",
 						"selectionMode": "new",
+						"fieldsOnOneLine": true,
 						"newSinceDays": 30,
 						"newUntilDays": 14,
 						"filters": [],

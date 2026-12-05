@@ -3,5 +3,9 @@
 - [x] PHPUnit: order, total/hasMore, private birthdate left out
 - [x] Seed `birthdays` offsets (DemoSeedAccounts::seedBirthdays) + PHPUnit
 - [x] zuiddrecht seed: Sanne 0, Kees 1, Fatima 2; users kees and fatima; organisations
-- [ ] nextcloud-vue: the day chip (Today / Tomorrow / weekday) on a birthdays list
-- [ ] Measure zuiddrecht style=baarn LpToday Birthdays
+- [x] nextcloud-vue: the day chip (Today / Tomorrow / weekday) on a birthdays list (nextcloud-vue#2939, development 98ce3034)
+- [x] zuiddrecht seed: Birthdays carries the board's cake as `titleIcon` (Today, Intranet)
+- [x] Board look: a title icon stands 8px before its title (workspace.css)
+- [ ] launchpad's lock carries the nextcloud-vue -dev release with #2939 and #2926 (after 2.312.0-dev.22)
+- [x] Measure zuiddrecht style=baarn LpToday Birthdays
+  - MEASURED 5 Dec (live-launchpad-1): NC 34.0.6 + PostgreSQL 16, php -S, launchpad development 26e4569 with nextcloud-vue development fe8f986d linked (carries #2926 and #2939; launchpad's lock still has 2.312.0-dev.21), OpenRegister main 0b96bd1a, thematiq development 6f41731, `launchpad:demo:load --seed zuiddrecht-boards --lang en`, baarn applied as workspace-demo apply_style (set confirmed, logo, logoheader, name, rename Zuiddrecht=Baarn, emails, menu pinned [], weather Baarn), pieter, compdiff (design-system 5b0aafe) LpToday --lang en --ds baarn --width 1920. Birthdays card 0 flags with thematiq#3015 (baarn rows on the 1.5 line): Sanne de Vries / Today, Kees Mulder / Tomorrow, Fatima Ouali / Monday (the seed's +2 days; the board's English text still says 'Donderdag'), soonest first; cake icon 18px with the title 8px after it (titleInsetLeft 45/45, was 61 before the workspace.css gap); square chips, Today light blue. Without the linked nextcloud-vue the chips are absent (lock task above).

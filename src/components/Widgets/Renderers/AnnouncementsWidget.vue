@@ -278,7 +278,7 @@ export default {
 		 * announcement); a manager still has Manage on the card.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/demo-seed-today-announcement-card/specs/announcements/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-demo-seed-today-announcement-card/specs/announcements/spec.md
 		 */
 		showFilter() {
 			return this.content?.showFilter !== false

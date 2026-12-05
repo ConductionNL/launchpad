@@ -81,4 +81,12 @@ describe('the announcement frame in the board look', () => {
 		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card \{\s*padding: 0;\s*border: 0;\s*border-radius: 0;/)
 		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card__category \{[^}]*background: var\(--color-primary-element-light\);/)
 	})
+
+	it('keeps 11px under the flat title and sets the body at 14px on 21px, as LpToday draws', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { join } = await import('node:path')
+		const css = readFileSync(join(__dirname, '../../styles/workspace.css'), 'utf8')
+		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card__title \{\s*margin: 8px 0;/)
+		expect(css).toMatch(/launchpad-widget--announcement-flat \.announcement-card__body \{\s*font-size: 14px;\s*line-height: 1\.5;/)
+	})
 })

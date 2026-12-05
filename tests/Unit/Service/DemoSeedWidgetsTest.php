@@ -325,6 +325,26 @@ class DemoSeedWidgetsTest extends TestCase {
 	}//end testBrandTileIsTheBundlesBrandTile()
 
 	/**
+	 * A brand tile with a seed colour token wears that token (board LpToday's
+	 * Sendent tile on --sc-work-text), keeping its brand logo.
+	 *
+	 * @return void
+	 */
+	public function testBrandTileWearsTheSeedsColourToken(): void {
+		$expander = new DemoSeedWidgets(
+			tiles: ['sendent' => ['name' => 'Sendent', 'brand' => 'Sendent', 'colour' => 'work-text', 'url' => 'https://sendent.com']],
+			knownTypes: ['tile' => true],
+			enabledApps: []
+		);
+
+		$placed = $expander->expand(entries: [['tile' => 'sendent', 'iconOnly' => true]])['placed'][0];
+
+		$this->assertSame(expected: '/apps/launchpad/img/sendent-mark-white.svg', actual: $placed['tileIcon']);
+		$this->assertSame(expected: '#3d4047', actual: $placed['tileBackgroundColor']);
+		$this->assertSame(expected: ['colour' => 'work-text', 'colourToken' => '--sc-work-text', 'iconOnly' => true], actual: $placed['content']);
+	}//end testBrandTileWearsTheSeedsColourToken()
+
+	/**
 	 * An unknown brand is an ordinary launcher tile.
 	 *
 	 * @return void

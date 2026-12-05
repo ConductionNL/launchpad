@@ -208,6 +208,18 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 .lp-fp__f--ghn .lp-fp__s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 		</style>
 		<?php endif; ?>
+		<?php if (array_filter(array_column($fp['frames'], 'announcement')) !== []) :
+			// An announcement frame's card as AnnouncementCard draws it in the flat frame (REQ-FPS-012), only on such a page.
+			?>
+		<style>
+.lp-fp__f--an .lp-fp__d{padding:16px 20px 16px 24px;box-shadow:inset 4px 0 0 var(--color-primary-element)}
+.lp-fp__ah{display:flex;align-items:center;gap:8px;font-size:13px;line-height:19.5px;color:var(--color-text-maxcontrast)}
+.lp-fp__ac{padding:2px 8px;border-radius:var(--border-radius,3px);background:var(--color-primary-element-light);
+color:var(--color-primary-element-light-text);font-weight:600}
+.lp-fp__at{margin:8px 0 4px;font-size:17px;font-weight:600;line-height:1.3}
+.lp-fp__ab{display:-webkit-box;margin:0;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:pre-line}
+		</style>
+		<?php endif; ?>
 		<?php foreach (($fp['notices'] ?? []) as $notice) :
 			// The notice banners NoticeBannerRegion shows above the dashboard, in
 			// their place (FirstPaintNotices); their buttons are drawn as a box.
@@ -339,6 +351,12 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 					$classes .= ' lp-fp__f--tile';
 				}
 
+				// The announcement frame's first card as text (REQ-FPS-012).
+				$announcement = $frame['announcement'] ?? null;
+				if (is_array($announcement) === true) {
+					$classes .= ' lp-fp__f--an';
+				}
+
 				if ($frame['phoneHidden'] === true) {
 					$classes .= ' lp-fp__f--ph';
 				}
@@ -433,6 +451,18 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 						<?php if ($frame['kind'] === 'heading') : ?>
 							<?php if ($frame['text'] !== '') : ?>
 								<p class="lp-fp__tx"><?php p($frame['text']); ?></p>
+							<?php endif; ?>
+						<?php elseif (is_array($announcement) === true) :
+							// As AnnouncementCard prints it in the flat frame; the date is the browser's own format, so it waits.
+							?>
+							<div class="lp-fp__ah">
+								<?php if ($announcement['category'] !== '') : ?>
+									<span class="lp-fp__ac"><?php p($announcement['category']); ?></span>
+								<?php endif; ?>
+							</div>
+							<h4 class="lp-fp__at"><?php p($announcement['title']); ?></h4>
+							<?php if ($announcement['body'] !== '') : ?>
+								<p class="lp-fp__ab"><?php p($announcement['body']); ?></p>
 							<?php endif; ?>
 						<?php elseif (($frame['prose'] ?? '') !== '') :
 							// FirstPaintShell::proseOf escaped the text before it put in its own tags.

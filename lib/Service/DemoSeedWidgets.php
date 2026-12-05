@@ -304,17 +304,29 @@ class DemoSeedWidgets {
 			$icon = (string)($this->imagePath)($look['icon']);
 		}
 
+		// A seed may put a brand tile on one of its colour tokens (board
+		// LpToday draws the Sendent tile on --sc-work-text): the tile then
+		// stores that token's hex and keeps the token in its content, as a
+		// launcher tile does, so another house style recolours it.
+		$background = $look['backgroundColor'];
+		$content    = [];
+		$colour     = $tile['colour'] ?? null;
+		if (is_string($colour) === true && isset(self::TOKEN_FALLBACKS[$colour]) === true) {
+			$background = self::TOKEN_FALLBACKS[$colour];
+			$content    = ['colour' => $colour, 'colourToken' => '--sc-' . $colour];
+		}
+
 		return [
 			'widgetId'            => 'tile',
 			'tileType'            => 'custom',
 			'tileTitle'           => (string)($tile['name'] ?? $brand),
 			'tileIcon'            => $icon,
 			'tileIconType'        => 'url',
-			'tileBackgroundColor' => $look['backgroundColor'],
+			'tileBackgroundColor' => $background,
 			'tileTextColor'       => SeedTileBrands::TEXT_COLOR,
 			'tileLinkType'        => 'url',
 			'tileLinkValue'       => (string)($tile['url'] ?? ''),
-			'content'             => [],
+			'content'             => $content,
 		];
 	}//end brandTileFields()
 

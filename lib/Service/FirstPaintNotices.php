@@ -82,8 +82,10 @@ class FirstPaintNotices {
 	 * @param string                     $path  The path.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.1
 	 */
-	private function dataOf(array $reads, string $path): array {
+	public function dataOf(array $reads, string $path): array {
 		foreach ($reads as $read) {
 			if (is_array($read) === true && ($read['path'] ?? '') === $path) {
 				return (array) ($read['data'] ?? []);

@@ -65,6 +65,13 @@ class FirstPaintShell {
 	private array $entries = [];
 
 	/**
+	 * The page's API reads of the current build (WorkspaceApiReads), for frames drawn from data.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $reads = [];
+
+	/**
 	 * The fallback kinds, read once per request.
 	 *
 	 * @var array{default: string, kinds: array<string, string>}|null
@@ -95,18 +102,21 @@ class FirstPaintShell {
 	 *
 	 * @param array<string, mixed>       $page      The opened page: `dashboard` (name, description, gridColumns),
 	 *                                              `placements` as the page's layout carries them, and `hidden`,
-	 *                                              the placement ids the personal layer hides for this reader.
+	 *                                              the placement ids the personal layer hides for this reader, and `reads`,
+	 *                                              the API reads the page carries (path, params, data).
 	 * @param list<array<string, mixed>> $catalogue The widget catalogue the page carries (id, title, placeholder, mobileReady).
 	 *
 	 * @return array{header: array<string, mixed>, columns: list<int>, frames: list<array<string, mixed>>, fill: bool, tracks: list<string>}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
 	public function build(array $page, array $catalogue): array {
 		$dashboard     = (array) ($page['dashboard'] ?? []);
 		$placements    = (array) ($page['placements'] ?? []);
 		$columns       = (int) ($dashboard['gridColumns'] ?? 12);
 		$this->entries = [];
+		$this->reads   = array_values(array_filter((array) ($page['reads'] ?? []), 'is_array'));
 		foreach ($catalogue as $entry) {
 			$this->entries[(string) ($entry['id'] ?? '')] = $entry;
 		}
@@ -325,6 +335,8 @@ class FirstPaintShell {
 	 * @param array<int, array<string, array{x: int, y: int, w: int, h: int}>> $positions Positions per column count.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
 	private function frame(array $placement, array $positions): array {
 		$id        = (string) ($placement['id'] ?? '');
@@ -352,24 +364,26 @@ class FirstPaintShell {
 		}
 
 		return [
-			'id'          => $id,
-			'widgetId'    => $widgetId,
-			'title'       => $title,
-			'text'        => $text,
-			'kind'        => $kind,
-			'prose'       => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
-			'positions'   => $byColumns,
-			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
+			'id'           => $id,
+			'widgetId'     => $widgetId,
+			'title'        => $title,
+			'text'         => $text,
+			'kind'         => $kind,
+			'prose'        => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
+			// The first announcement of an announcement frame, as text (REQ-FPS-012).
+			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
+			'positions'    => $byColumns,
+			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
-			'tile'        => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
+			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.
-			'cell'        => [
+			'cell'         => [
 				'x' => (int) ($placement['gridX'] ?? 0),
 				'y' => (int) ($placement['gridY'] ?? 0),
 				'w' => (int) ($placement['gridWidth'] ?? 1),
 				'h' => (int) ($placement['gridHeight'] ?? 1),
 			],
-			'fitRows'     => ($content['fitRows'] ?? false) === true,
+			'fitRows'      => ($content['fitRows'] ?? false) === true,
 		];
 	}//end frame()
 

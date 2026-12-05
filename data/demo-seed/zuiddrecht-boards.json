@@ -69,6 +69,12 @@
 			"id": "sanne",
 			"displayName": "Sanne de Vries",
 			"email": "sanne@zuiddrecht.example",
+			"profile": {
+				"organisation": {
+					"en": "Public services",
+					"nl": "Publiekszaken"
+				}
+			},
 			"groups": [
 				"vergunningen",
 				"medewerkers"
@@ -160,6 +166,34 @@
 				"organisation": {
 					"en": "Governance affairs",
 					"nl": "Bestuurszaken"
+				}
+			},
+			"groups": [
+				"medewerkers"
+			]
+		},
+		{
+			"id": "kees",
+			"displayName": "Kees Mulder",
+			"email": "kees@zuiddrecht.example",
+			"profile": {
+				"organisation": {
+					"en": "Neighbourhood management",
+					"nl": "Wijkbeheer"
+				}
+			},
+			"groups": [
+				"medewerkers"
+			]
+		},
+		{
+			"id": "fatima",
+			"displayName": "Fatima Ouali",
+			"email": "fatima@zuiddrecht.example",
+			"profile": {
+				"organisation": {
+					"en": "Finance",
+					"nl": "Financiën"
 				}
 			},
 			"groups": [
@@ -2997,6 +3031,15 @@
 				]
 			}
 		]
+	},
+	"birthdays": {
+		"_note": "people-birthday-sort: the Birthdays card of board LpToday. Days from the day the seed loads, so the card stays current: Sanne today, Kees tomorrow, Fatima in two days (the board's Thursday on its Tuesday).",
+		"year": 1985,
+		"offsets": {
+			"sanne": 0,
+			"kees": 1,
+			"fatima": 2
+		}
 	},
 	"startDates": {
 		"_note": "people-new-colleagues REQ-PPL-014: the new colleagues of board LpIntranet. Days from the day the seed loads, so New colleagues stays current: Yasmina starts in 5 days, Thomas started 4 days ago, Lotte 7 days ago, in the order of the board. Their role and team are each user's profile (users[].profile).",

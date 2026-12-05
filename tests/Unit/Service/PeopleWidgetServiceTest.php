@@ -522,6 +522,58 @@ class PeopleWidgetServiceTest extends TestCase {
 	}//end testBirthdateIsNormalisedToIso()
 
 	/**
+	 * `sortBy: birthday` lists only the people with a birthdate, the next
+	 * birthday first, equal days by name, across the whole directory.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	public function testBirthdaySortListsTheNextBirthdaysFirst(): void {
+		$today  = new \DateTimeImmutable(datetime: 'today');
+		$on     = static fn (int $days): string => $today->modify(modifier: '+' . $days . ' days')->format(format: '1985-m-d');
+		$people = [
+			'anouk'  => [$this->makeUser(uid: 'anouk', display: 'Anouk Bakker'), ''],
+			'fatima' => [$this->makeUser(uid: 'fatima', display: 'Fatima Ouali'), $on(3)],
+			'kees'   => [$this->makeUser(uid: 'kees', display: 'Kees Mulder'), $on(1)],
+			'sanne'  => [$this->makeUser(uid: 'sanne', display: 'Sanne de Vries'), $on(0)],
+			'bram'   => [$this->makeUser(uid: 'bram', display: 'Bram Hoekstra'), $on(3)],
+		];
+		$this->userManager->method('search')->willReturn(array_column(array: $people, column_key: 0));
+		$this->accountManager->method('getAccount')->willReturnCallback(
+			fn (IUser $user): IAccount => $this->makeAccount(properties: [IAccountManager::PROPERTY_BIRTHDATE => $people[$user->getUID()][1]])
+		);
+
+		$result = $this->listUsers(sortBy: PeopleWidgetService::SORT_BIRTHDAY, limit: 3, viewerId: 'pieter');
+
+		$this->assertSame(expected: ['sanne', 'kees', 'bram'], actual: array_column(array: $result['users'], column_key: 'uid'));
+		$this->assertSame(expected: 4, actual: $result['total']);
+		$this->assertTrue(condition: $result['hasMore']);
+	}//end testBirthdaySortListsTheNextBirthdaysFirst()
+
+	/**
+	 * A birthdate the viewer may not see does not list the person.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 */
+	public function testBirthdaySortLeavesOutAPrivateBirthdate(): void {
+		$sanne = $this->makeUser(uid: 'sanne', display: 'Sanne de Vries');
+		$this->userManager->method('search')->willReturn([$sanne]);
+		$this->accountManager->method('getAccount')->willReturn(
+			$this->makeAccount(
+				properties: [IAccountManager::PROPERTY_BIRTHDATE => '1985-01-01'],
+				scopes: [IAccountManager::PROPERTY_BIRTHDATE => IAccountManager::SCOPE_PRIVATE]
+			)
+		);
+
+		$result = $this->listUsers(sortBy: PeopleWidgetService::SORT_BIRTHDAY, viewerId: 'pieter');
+
+		$this->assertSame(expected: [], actual: $result['users']);
+	}//end testBirthdaySortLeavesOutAPrivateBirthdate()
+
+	/**
 	 * @return void
 	 */
 	public function testShowBirthdaysFalseStripsBirthdate(): void {

@@ -33,7 +33,7 @@ final class PeopleQuery {
 	 * Constructor
 	 *
 	 * @param array       $filters Filter predicates `{fieldName, operator, values}`.
-	 * @param string      $sortBy  One of `displayName`, `group` or `recent-activity`.
+	 * @param string      $sortBy  One of `displayName`, `group`, `birthday` or `recent-activity`.
 	 * @param string|null $search  Search text (2 or more characters), or null.
 	 * @param PeoplePage  $page    Disabled users, birthdates, page size and offset.
 	 */

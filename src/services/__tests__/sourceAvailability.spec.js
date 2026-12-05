@@ -12,7 +12,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	hidesWhenUnavailable,
 	isSourceAvailable,
+	LIST_READ_FALLBACK_MS,
+	listReadKey,
+	observeListReads,
 	probeFirstLoadSources,
+	readsOnFirstScreen,
 	resetSourceAvailability,
 	sourceKey,
 } from '../sourceAvailability.js'
@@ -182,5 +186,98 @@ describe('probeFirstLoadSources', () => {
 		axios.get.mockResolvedValue({ data: {} })
 		await isSourceAvailable('dossiq', 'case')
 		expect(axios.get.mock.calls[0][1]).toEqual({ params: { _limit: 1 } })
+	})
+})
+
+describe('a first-screen list answers its source question with its own read (REQ-TMPL-022d)', () => {
+	const onScreen = (register, schema, extra = {}) => ({ widgetId: 'object-list', gridY: 0, content: { register, schema, hideWhenUnavailable: true, ...extra } })
+	const fakeClient = () => {
+		const client = { interceptors: { request: { use: (fn) => { client.onRequest = fn } }, response: { use: (ok, fail) => { client.onOk = ok; client.onFail = fail } } } }
+		return client
+	}
+	const read = (url) => ({ method: 'get', url, params: { _limit: 4 } })
+
+	it('asks no question for a list on the first screen; its read answers', async () => {
+		const client = fakeClient()
+		observeListReads(client)
+		const asked = probeFirstLoadSources({ active: { placements: [onScreen('pipelinq', 'ticket'), onScreen('decidiq', 'decision')] } })
+		expect(asked).toBe(0)
+		expect(axios.get).not.toHaveBeenCalled()
+
+		client.onRequest(read('/index.php/apps/openregister/api/v1/objects/pipelinq/ticket'))
+		client.onOk({ status: 200, config: read('/index.php/apps/openregister/api/v1/objects/pipelinq/ticket') })
+		await expect(isSourceAvailable('pipelinq', 'ticket')).resolves.toBe(true)
+
+		const refused = { response: { status: 404 }, config: read('/index.php/apps/openregister/api/objects/decidiq/decision') }
+		await expect(client.onFail(refused)).rejects.toBe(refused)
+		await expect(isSourceAvailable('decidiq', 'decision')).resolves.toBe(false)
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
+	it('takes any other failure of the read as "could not tell"', async () => {
+		const client = fakeClient()
+		observeListReads(client)
+		probeFirstLoadSources({ active: { placements: [onScreen('dossiq', 'case')] } })
+		await client.onFail({ response: { status: 500 }, config: read('/index.php/apps/openregister/api/v1/objects/dossiq/case') }).catch(() => {})
+		await expect(isSourceAvailable('dossiq', 'case')).resolves.toBeNull()
+	})
+
+	it('asks the question itself when no read started in time', async () => {
+		vi.useFakeTimers()
+		try {
+			axios.get.mockResolvedValue({ data: {} })
+			observeListReads(fakeClient())
+			probeFirstLoadSources({ active: { placements: [onScreen('dossiq', 'case')] } })
+			expect(axios.get).not.toHaveBeenCalled()
+			vi.advanceTimersByTime(LIST_READ_FALLBACK_MS)
+			expect(axios.get).toHaveBeenCalledTimes(1)
+			expect(axios.get.mock.calls[0][1]).toEqual({ params: { _limit: 1 }, cnObjectReadBatch: false })
+			await vi.runAllTimersAsync()
+			await expect(isSourceAvailable('dossiq', 'case')).resolves.toBe(true)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('waits for a read that started, however long it takes', async () => {
+		vi.useFakeTimers()
+		try {
+			const client = fakeClient()
+			observeListReads(client)
+			probeFirstLoadSources({ active: { placements: [onScreen('dossiq', 'case')] } })
+			client.onRequest(read('/index.php/apps/openregister/api/v1/objects/dossiq/case'))
+			vi.advanceTimersByTime(LIST_READ_FALLBACK_MS * 3)
+			expect(axios.get).not.toHaveBeenCalled()
+			client.onOk({ status: 200, config: read('/index.php/apps/openregister/api/v1/objects/dossiq/case') })
+			await expect(isSourceAvailable('dossiq', 'case')).resolves.toBe(true)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('still asks for a list below the first screen, a number, or a list with a context token', () => {
+		axios.get.mockResolvedValue({ data: {} })
+		observeListReads(fakeClient())
+		const asked = probeFirstLoadSources({
+			active: {
+				placements: [
+					{ ...onScreen('below', 'x'), gridY: 400 },
+					{ widgetId: 'stat', gridY: 0, content: { source: { register: 'stat', schema: 'x' }, hideWhenUnavailable: true } },
+					onScreen('ctx', 'x', { filter: { assignee: '@user.uid' } }),
+				],
+			},
+		})
+		expect(asked).toBe(3)
+		expect(axios.get).toHaveBeenCalledTimes(3)
+	})
+
+	it('knows a list read from the other OpenRegister reads', () => {
+		expect(listReadKey(read('/index.php/apps/openregister/api/objects/dossiq/case'))).toBe('dossiq/case')
+		expect(listReadKey(read('/index.php/apps/openregister/api/v1/objects/dossiq/case?x=1'))).toBe('dossiq/case')
+		expect(listReadKey(read('/index.php/apps/openregister/api/v1/objects/dossiq/reads'))).toBe('')
+		expect(listReadKey(read('/index.php/apps/openregister/api/v1/objects/dossiq/case/abc'))).toBe('')
+		expect(listReadKey({ method: 'post', url: '/index.php/apps/openregister/api/v1/objects/dossiq/case' })).toBe('')
+		expect(listReadKey(undefined)).toBe('')
+		expect(readsOnFirstScreen(onScreen('dossiq', 'case'))).toBe(true)
 	})
 })

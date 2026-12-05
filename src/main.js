@@ -49,7 +49,7 @@ import { getWidgetTypeEntry } from './constants/widgetRegistry.js'
 import { LAUNCHPAD_ICONS } from './icons.js'
 import bundledStub from './manifest.json'
 import registry from './registry.js'
-import { probeFirstLoadSources } from './services/sourceAvailability.js'
+import { observeListReads, probeFirstLoadSources } from './services/sourceAvailability.js'
 // Captures the boot address before the router's catch-all redirects it.
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
@@ -160,6 +160,8 @@ applyCustomCss(GLOBAL_STYLE_ID, initialState.customCss)
 preloadFirstLoadRenderers(initialState.dashboardFirstLoad, getWidgetTypeEntry)
 // Lists and numbers that hide when their source is not here wait for that
 // answer (REQ-TMPL-022): ask it now, not after the dashboard view renders.
+// A list on the first screen answers that question with its own rows read.
+observeListReads()
 probeFirstLoadSources(initialState.dashboardFirstLoad)
 
 // --- Runtime manifest loader (ADR-036 Decision 8) ---

@@ -5,6 +5,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { inFirstViewport } from '../utils/firstViewport.js'
 
 /**
  * Whether a register and schema exist on this instance, asked once per
@@ -22,6 +23,29 @@ import { generateUrl } from '@nextcloud/router'
  * @type {Map<string, Promise<boolean|null>>}
  */
 const probes = new Map()
+
+/**
+ * Sources whose first-screen list's own rows read answers the question
+ * (REQ-TMPL-022d), by key: `{ settle, seen }`. Removed once settled.
+ *
+ * @type {Map<string, {settle: function((boolean|null)): void, seen: boolean}>}
+ */
+const awaitingReads = new Map()
+
+/**
+ * How long a source waits for its list's rows read to start before the page
+ * asks the question itself (a list that did not mount at once or does not
+ * read on mount). The question then leaves as it did before.
+ */
+export const LIST_READ_FALLBACK_MS = 1000
+
+/**
+ * An OpenRegister list read: `/apps/openregister/api[/v1]/objects/{register}/{schema}`.
+ */
+const LIST_READ_PATH = /\/apps\/openregister\/api\/(?:v1\/)?objects\/([^/?#]+)\/([^/?#]+)\/?(?:[?#]|$)/
+
+/** Segments after `objects/{register}/` that are actions, not schemas. */
+const NOT_A_SCHEMA = ['reads', 'counts', 'aggregations', 'batch']
 
 /**
  * The widget types that read one register and schema and can hide when it
@@ -109,13 +133,129 @@ export function probeFirstLoadSources(firstLoad) {
 	if (!Array.isArray(placements)) {
 		return 0
 	}
-	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
+	const hideable = placements.filter(hidesWhenUnavailable)
+	const keys = new Set(hideable.map((placement) => sourceKey(placement.content)))
+	const answeredByRead = new Set(hideable.filter(readsOnFirstScreen).map((placement) => sourceKey(placement.content)))
 	const asked = [...keys].filter((key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key))
+	let sent = 0
 	for (const key of asked) {
 		const [register, schema] = key.split('/')
+		if (answeredByRead.has(key) && !probes.has(key)) {
+			awaitListRead(key, register, schema)
+			continue
+		}
 		isSourceAvailable(register, schema, true)
+		sent++
 	}
-	return asked.length
+	return sent
+}
+
+/**
+ * Whether a placement is an object list that reads its rows as soon as the
+ * page mounts it: on the first screen (mounted at once, REQ-WDG-047) and
+ * without a context token in its content (such a list waits for the token
+ * before it reads).
+ *
+ * @param {object} placement A hideable placement.
+ * @return {boolean}
+ * @spec openspec/changes/list-read-answers-the-source-question/tasks.md#task-1
+ */
+export function readsOnFirstScreen(placement) {
+	return placement.widgetId === 'object-list'
+		&& inFirstViewport(placement)
+		&& !JSON.stringify(placement.content).includes('@')
+}
+
+/**
+ * Let the list's own rows read answer the source question: OpenRegister
+ * answers it through the same index() action as the question, for the same
+ * reader, so a 404 there means the same "not here" (REQ-TMPL-022d). When
+ * no such read has started after {@link LIST_READ_FALLBACK_MS}, the question
+ * is asked as before.
+ *
+ * @param {string} key The source key.
+ * @param {string} register The register slug.
+ * @param {string} schema The schema slug.
+ * @spec openspec/changes/list-read-answers-the-source-question/tasks.md#task-1
+ */
+function awaitListRead(key, register, schema) {
+	let settle
+	probes.set(key, new Promise((resolve) => {
+		settle = resolve
+	}))
+	const entry = { settle, seen: false }
+	awaitingReads.set(key, entry)
+	setTimeout(() => {
+		if (awaitingReads.get(key) === entry && !entry.seen) {
+			awaitingReads.delete(key)
+			probe(register, schema, true).then(settle)
+		}
+	}, LIST_READ_FALLBACK_MS)
+}
+
+/**
+ * The source key of an OpenRegister list read, or ''.
+ *
+ * @param {object} config An axios request config.
+ * @return {string} `register/schema`, or ''.
+ * @spec openspec/changes/list-read-answers-the-source-question/tasks.md#task-1
+ */
+export function listReadKey(config) {
+	if (!config || (config.method || 'get').toLowerCase() !== 'get' || typeof config.url !== 'string') {
+		return ''
+	}
+	const match = LIST_READ_PATH.exec(config.url)
+	if (!match || NOT_A_SCHEMA.includes(match[2])) {
+		return ''
+	}
+	return `${decodeURIComponent(match[1])}/${decodeURIComponent(match[2])}`
+}
+
+/**
+ * Settle a source that waits for its list's read: true for an answer, false
+ * for a 404, null for any other failure (the list then renders and shows its
+ * own error line, as after an unclear question).
+ *
+ * @param {string} key The source key.
+ * @param {boolean|null} answer The answer.
+ */
+function settleRead(key, answer) {
+	const entry = awaitingReads.get(key)
+	if (entry) {
+		awaitingReads.delete(key)
+		entry.settle(answer)
+	}
+}
+
+/**
+ * Watch the app's OpenRegister list reads so a first-screen list's own read
+ * answers its source question (REQ-TMPL-022d). Idempotent per client.
+ *
+ * @param {object} [client] The axios client; the app's `@nextcloud/axios` by default.
+ * @return {boolean} True when the watch is installed.
+ * @spec openspec/changes/list-read-answers-the-source-question/tasks.md#task-1
+ */
+export function observeListReads(client = axios) {
+	if (!client || !client.interceptors || client.__lpListReadsObserved === true) {
+		return false
+	}
+	client.interceptors.request.use((config) => {
+		const entry = awaitingReads.get(listReadKey(config))
+		if (entry) {
+			entry.seen = true
+		}
+		return config
+	})
+	client.interceptors.response.use((response) => {
+		settleRead(listReadKey(response && response.config), true)
+		return response
+	}, (error) => {
+		const status = error && error.response && error.response.status
+		settleRead(listReadKey(error && error.config), status === 404 ? false : null)
+		return Promise.reject(error)
+	})
+	Object.defineProperty(client, '__lpListReadsObserved', { value: true, enumerable: false })
+	return true
 }
 
 /**
@@ -144,6 +284,7 @@ function takeCarriedAnswer(answers, key) {
  */
 export function resetSourceAvailability() {
 	probes.clear()
+	awaitingReads.clear()
 }
 
 /**

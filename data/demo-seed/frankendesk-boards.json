@@ -1017,6 +1017,10 @@
 						"category": "",
 						"limit": 2,
 						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": true,
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",
@@ -1499,6 +1503,10 @@
 						"category": "",
 						"limit": 2,
 						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": true,
 						"headerLink": {
 							"label": "All messages",
 							"href": "/index.php/apps/launchpad/",

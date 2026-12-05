@@ -2,12 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * firstViewport: which workspace placements a viewer sees without scrolling.
+ * firstViewport: which workspace placements a viewer sees without scrolling,
+ * and which lie within LazyMount's reach (one viewport height below) at load.
  *
- * Widgets in the first screen are mounted in the first render and their
+ * Widgets within that reach are mounted in the first render and their
  * renderer chunks are fetched as soon as the placements are known, instead
- * of after an IntersectionObserver round (one frame after the first paint)
- * and a chunk fetch that only starts then.
+ * of after an IntersectionObserver round (which fires only after the board's
+ * first render) and a chunk fetch that only starts then.
  *
  * @module utils/firstViewport
  */
@@ -43,15 +44,30 @@ export function inFirstViewport(placement, viewportHeight) {
 }
 
 /**
- * The widget types of the placements on the first screen, each once.
+ * Whether a placement starts within LazyMount's reach at load: on the first
+ * screen or within one viewport height below it (LazyMount's ROOT_MARGIN),
+ * where the observer would mount it as soon as it first reports.
+ *
+ * @param {object} placement The placement (`gridY` in rows).
+ * @param {number} [viewportHeight] The screen height in pixels; the window's by default.
+ * @return {boolean} True when its top row is within two screen heights of the top.
+ * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ */
+export function inFirstReach(placement, viewportHeight) {
+	const y = Number(placement ? placement.gridY : NaN)
+	return Number.isFinite(y) && y * GRID_ROW_PITCH < 2 * screenHeight(viewportHeight)
+}
+
+/**
+ * The widget types of the placements within reach at load, each once.
  *
  * @param {object[]} placements The placements.
  * @param {number} [viewportHeight] The screen height in pixels.
  * @return {string[]} The types.
- * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 function firstScreenTypes(placements, viewportHeight) {
-	const onScreen = (placements || []).filter((p) => typeof p?.widgetId === 'string' && inFirstViewport(p, viewportHeight))
+	const onScreen = (placements || []).filter((p) => typeof p?.widgetId === 'string' && inFirstReach(p, viewportHeight))
 	return [...new Set(onScreen.map((p) => p.widgetId))]
 }
 
@@ -68,13 +84,15 @@ function rendererLoad(entry) {
 }
 
 /**
- * Start fetching the renderer chunk of every widget on the first screen.
+ * Start fetching the renderer chunk of every widget within reach at load
+ * (first screen and one viewport height below).
  *
  * @param {object[]} placements The dashboard's placements.
  * @param {(type: string) => (object|null)} resolveEntry Looks up a widget type's registry entry.
  * @param {number} [viewportHeight] The screen height in pixels.
  * @return {number} How many renderer loads were started (or were already done).
  * @spec openspec/changes/archive/2026-11-27-first-viewport-widgets/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+ * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
  */
 export function preloadFirstViewportRenderers(placements, resolveEntry, viewportHeight) {
 	const loads = firstScreenTypes(placements, viewportHeight).map((type) => rendererLoad(resolveEntry(type))).filter(Boolean)

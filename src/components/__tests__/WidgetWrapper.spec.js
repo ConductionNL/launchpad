@@ -339,6 +339,15 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 		expect(below.vm.mountsAtOnce).toBe(false)
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
 	})
+
+	// @spec openspec/changes/widgets-within-reach-mount-at-once/tasks.md#task-2
+	it('mounts a widget one screen below at once, where the observer would mount it on its first report', () => {
+		const rows = Math.floor((1.5 * window.innerHeight) / 68)
+		const near = mountWrapper({ id: 23, widgetId: 'data', gridY: rows, styleConfig: {} })
+		const far = mountWrapper({ id: 24, widgetId: 'data', gridY: Math.ceil((2 * window.innerHeight) / 68), styleConfig: {} })
+		expect(near.vm.mountsAtOnce).toBe(true)
+		expect(far.vm.mountsAtOnce).toBe(false)
+	})
 })
 
 describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {

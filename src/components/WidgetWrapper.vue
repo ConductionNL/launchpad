@@ -219,7 +219,7 @@ import {
 } from '../constants/propDefinitions.js'
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
-import { inFirstViewport } from '../utils/firstViewport.js'
+import { inFirstReach } from '../utils/firstViewport.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
@@ -432,14 +432,16 @@ export default {
 		/**
 		 * Whether the content mounts at once instead of when it comes into
 		 * view: in edit mode, in the headless export render (`?export=1`),
-		 * which prints the whole dashboard, and on the first screen, where
-		 * waiting for the observer only delays the first paint by a frame.
+		 * which prints the whole dashboard, and within the observer's reach at
+		 * load (first screen and one viewport height below), where waiting
+		 * for the observer only starts the source read after the first render.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
+		 * @spec openspec/changes/widgets-within-reach-mount-at-once/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 		 */
 		mountsAtOnce() {
-			return this.editMode || isExportRender() || inFirstViewport(this.placement)
+			return this.editMode || isExportRender() || inFirstReach(this.placement)
 		},
 
 		/**

@@ -44,12 +44,6 @@
 	"conflict-resolve": {
 		"shape": "block"
 	},
-	"contact-cases": {
-		"shape": "rows"
-	},
-	"contact-search": {
-		"shape": "rows"
-	},
 	"container": {
 		"shape": "block"
 	},
@@ -219,9 +213,6 @@
 		"shape": "block"
 	},
 	"share-list": {
-		"shape": "rows"
-	},
-	"shared-with-me": {
 		"shape": "rows"
 	},
 	"slot-grid": {

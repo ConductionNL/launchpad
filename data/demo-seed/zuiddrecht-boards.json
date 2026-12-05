@@ -1984,8 +1984,9 @@
 						"greeting": false,
 						"showDate": false,
 						"showWeek": false,
-						"blockOffset": -23,
-						"kindText": "Department dashboard · shared by Marieke Jansen"
+						"kindText": "Department dashboard · shared by Marieke Jansen",
+						"textGap": 16,
+						"blockOffset": -16
 					}
 				},
 				{
@@ -2047,7 +2048,8 @@
 					"gridY": 3,
 					"gridWidth": 1,
 					"gridHeight": 2,
-					"iconOnly": true
+					"iconOnly": true,
+					"colour": "work-text"
 				},
 				{
 					"tile": "talk",

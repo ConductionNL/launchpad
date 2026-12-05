@@ -1206,7 +1206,7 @@
 								},
 								"link": "/index.php/apps/dossiq/",
 								"hideWhenUnavailable": true,
-								"valueColor": "var(--color-warning-text)"
+								"valueColor": "var(--nldesign-color-warning, var(--color-warning-text))"
 							},
 							{
 								"caption": "waiting on the organisation",

@@ -33,6 +33,7 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DashboardReaderNames;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
+use OCA\LaunchPad\Service\HideableSourceAnswers;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\L10N\IFactory;
@@ -435,6 +436,36 @@ class DashboardPayloadsTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $firstLoad['visible']);
 		self::assertNull(actual: $firstLoad['active']);
 	}//end testFirstLoadCarriesBothPayloads()
+
+	/**
+	 * The first load carries the opened dashboard's hideable sources whose
+	 * register is not here, and leaves the key out when there is none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-3
+	 */
+	public function testFirstLoadCarriesTheAbsentSourceAnswers(): void {
+		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'object-list']);
+		$this->dashboardService->method('getEffectiveDashboard')->willReturn([
+			'dashboard' => $this->dashboard(uuid: 'g', userId: 'alice'),
+			'placements' => [$placement],
+			'permissionLevel' => Dashboard::PERMISSION_FULL,
+		]);
+		$answers = $this->createMock(originalClassName: HideableSourceAnswers::class);
+		$answers->expects(self::exactly(count: 2))->method('absent')
+			->with([['id' => 7, 'widgetId' => 'object-list']])
+			->willReturnOnConsecutiveCalls(['decidiq/decision' => false], []);
+		$payloads = new DashboardPayloads(
+			services: new DashboardApiServices(dashboardService: $this->dashboardService),
+			actor: new RequestActor(userSession: $this->userSession, actionAuth: $this->actionAuth),
+			sourceAnswers: $answers
+		);
+
+		self::assertSame(expected: ['decidiq/decision' => false], actual: $payloads->firstLoad(userId: 'alice', visible: [])['sourceAnswers']);
+		self::assertArrayNotHasKey(key: 'sourceAnswers', array: $payloads->firstLoad(userId: 'alice', visible: []));
+	}//end testFirstLoadCarriesTheAbsentSourceAnswers()
 
 	/**
 	 * The first load hands its visible list to the effective-dashboard

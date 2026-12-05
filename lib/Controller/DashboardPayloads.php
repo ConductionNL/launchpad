@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Service\HideableSourceAnswers;
 use OCA\LaunchPad\Service\StartPageReaderTexts;
 
 /**
@@ -41,11 +42,13 @@ class DashboardPayloads {
 	 * @param DashboardApiServices   $services The dashboard, quota, translation and visibility services.
 	 * @param RequestActor|null      $actor    The action matrix check; without it no first load is given.
 	 * @param WorkspaceApiReads|null $apiReads The workspace's first API reads, answered with the page.
+	 * @param HideableSourceAnswers|null $sourceAnswers Which hideable sources of the opened dashboard are not here.
 	 */
 	public function __construct(
 		private readonly DashboardApiServices $services,
 		private readonly ?RequestActor $actor=null,
 		public readonly ?WorkspaceApiReads $apiReads=null,
+		private readonly ?HideableSourceAnswers $sourceAnswers=null,
 	) {
 	}//end __construct()
 
@@ -62,9 +65,11 @@ class DashboardPayloads {
 	 *                                                                   DashboardService::getDashboardForUser()
 	 *                                                                   answers it; null for the start page.
 	 *
-	 * @return array{visible: array, active: array|null}|null The first load, or null.
+	 * @return array{visible: array, active: array|null, sourceAnswers?: array<string, false>}|null The first
+	 *         load, or null; `sourceAnswers` only when a hideable source's register is not here.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-2
+	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
 	 */
 	public function firstLoad(string $userId, array $visible, ?array $opening=null): ?array {
 		if ($userId === '' || $this->actor === null) {
@@ -77,10 +82,19 @@ class DashboardPayloads {
 			}
 		}
 
-		return [
+		$load = [
 			'visible' => $this->visibleList(userId: $userId, items: $visible),
 			'active' => $this->active(userId: $userId, opening: $opening, visible: $visible),
 		];
+
+		// The opened dashboard's hideable sources whose register is not here,
+		// so the browser asks no question for them (REQ-TMPL-022c).
+		$absent = $this->sourceAnswers?->absent(placements: $load['active']['placements'] ?? []) ?? [];
+		if ($absent !== []) {
+			$load['sourceAnswers'] = $absent;
+		}
+
+		return $load;
 	}//end firstLoad()
 
 	/**

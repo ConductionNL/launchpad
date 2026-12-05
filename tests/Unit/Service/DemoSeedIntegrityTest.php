@@ -338,6 +338,8 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $cards);
 		$this->assertFalse(condition: $cards[0]['content']['showFilter']);
 		$this->assertSame(expected: 1, actual: $cards[0]['content']['limit']);
+		// REQ-ACK-012: the placement is the card itself, in the announcement frame.
+		$this->assertSame(expected: 'announcement', actual: $cards[0]['content']['frame']);
 
 		$acks = array_filter(array: $today['widgets'], callback: static fn (array $w): bool => (int)($w['requiresAcknowledgement'] ?? 0) === 1);
 		$this->assertSame(expected: [], actual: $acks);

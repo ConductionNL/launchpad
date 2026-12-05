@@ -496,6 +496,7 @@
 						"category": "Announcement",
 						"limit": 1,
 						"showFilter": false,
+						"frame": "announcement",
 						"showActions": false
 					}
 				},

@@ -95,21 +95,36 @@ export function isSourceAvailable(register, schema, alone = false) {
  * batch (whose timer fires only after the boot's first render).
  * {@link isSourceAvailable} shares the answer with the view.
  *
+ * A source the page already answered as not here (`sourceAnswers`, set
+ * when its register does not exist on the instance) is not asked: the view
+ * gets `false` at once.
+ *
  * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
  * @return {number} How many sources were asked.
  * @spec openspec/changes/archive/2026-12-04-hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
  */
 export function probeFirstLoadSources(firstLoad) {
 	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
 	if (!Array.isArray(placements)) {
 		return 0
 	}
+	const answers = (firstLoad && firstLoad.sourceAnswers) || {}
 	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
+	let asked = 0
 	for (const key of keys) {
+		// The page said this source's register is not here (REQ-TMPL-022c): no question.
+		if (answers[key] === false) {
+			if (!probes.has(key)) {
+				probes.set(key, Promise.resolve(false))
+			}
+			continue
+		}
 		const [register, schema] = key.split('/')
 		isSourceAvailable(register, schema, true)
+		asked++
 	}
-	return keys.size
+	return asked
 }
 
 /**

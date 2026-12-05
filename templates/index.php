@@ -110,11 +110,11 @@ if (is_array($fp) === false) {
 	$actions  = static function () use ($l): void {
 		?><div class="lp-fp__a">
 			<p class="lp-fp__s" role="status"><?php p($l->t('Loading widgets')); ?></p>
-			<span class="lp-fp__b" aria-hidden="true">··· <?php p($l->t('More')); ?></span>
+			<span class="lp-fp__b" aria-hidden="true"><span class="lp-fp__bi">···</span><?php p($l->t('More')); ?></span>
 		</div><?php
 	};
 	?>
-	<div id="launchpad-first-paint" class="lp-fp">
+	<div id="launchpad-first-paint" class="lp-fp cn-look-board">
 		<style>
 #app-workspace{position:relative;flex:1 1 auto;min-width:0;min-height:calc(100vh - var(--header-height) - var(--body-container-margin))}
 .lp-fp{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;overflow:hidden;
@@ -127,8 +127,9 @@ background:var(--nldesign-component-content-surface-background-color,var(--color
 .lp-fp__r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}
 .lp-fp__t{flex:1 1 320px;min-width:0;margin:0;font-size:28px;font-weight:700;line-height:1.2}
 .lp-fp__a{display:flex;flex:none;align-items:center;gap:10px;margin-inline-start:auto;white-space:nowrap}
-.lp-fp__b{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;
-border:2px solid var(--color-border-dark);border-radius:var(--border-radius-element);font-weight:700}
+.lp-fp__b{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;
+border:1px solid var(--cn-board-control-border,var(--color-border-dark));border-radius:var(--border-radius-element);font-size:14px;
+font-weight:var(--font-weight-element,600)}.lp-fp__bi{flex:none;width:16px;overflow:hidden;text-align:center}
 .lp-fp__s{margin:0;font-size:13px;color:var(--color-text-maxcontrast)}
 .lp-fp__m{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;font-size:15px;color:var(--color-text-maxcontrast)}
 .lp-fp__mr--j{margin-inline-start:-8px}

@@ -68,6 +68,7 @@ import { isKioskMode } from './utils/kioskMode.js'
 import { readCanManageAnnouncements } from './utils/loadInitialState.js'
 import { permits } from './utils/permissions.js'
 import { readerLanguage } from './utils/readerLanguage.js'
+import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
 
 /**
  * The routes that are the dashboard canvas, whose workspace carries its own
@@ -380,7 +381,12 @@ export default {
 					...(runtime.pages ?? []),
 				]),
 
-				menu: byId([...(this.manifest.menu ?? []), ...(runtime.menu ?? [])]),
+				// The router knows only the bundled pages: a runtime dashboard
+				// entry links to `/dashboards/:id`, not to its own page id.
+				menu: byId([
+					...(this.manifest.menu ?? []),
+					...linkRuntimeMenu(runtime.menu, runtime.pages, this.manifest.pages),
+				]),
 			}
 		},
 	},

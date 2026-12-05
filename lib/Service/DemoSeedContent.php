@@ -164,7 +164,7 @@ class DemoSeedContent {
 	 *
 	 * @return string The path.
 	 *
-	 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
 	 */
 	public function imagePath(string $file): string {
 		if ($this->urlGenerator === null) {

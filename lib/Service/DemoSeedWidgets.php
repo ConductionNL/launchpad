@@ -295,7 +295,7 @@ class DemoSeedWidgets {
 	 *
 	 * @return array<string, mixed> The placement fields.
 	 *
-	 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
 	 */
 	private function brandTileFields(array $tile, string $brand): array {
 		$look = SeedTileBrands::BRANDS[$brand];

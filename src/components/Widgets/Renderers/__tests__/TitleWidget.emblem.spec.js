@@ -6,7 +6,7 @@
  * style's emblem for `true`, an image for an address, nothing when the house
  * style has no emblem or the title is one row high.
  *
- * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+ * @spec openspec/changes/archive/2026-12-05-demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
  */
 
 import { mount } from '@vue/test-utils'

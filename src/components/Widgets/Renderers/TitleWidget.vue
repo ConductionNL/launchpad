@@ -192,7 +192,7 @@ export default {
 		 * has none, or the title is one line).
 		 *
 		 * @return {string|null}
-		 * @spec openspec/changes/demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-demo-seed-brand-tiles/specs/demo-data-showcases/spec.md
 		 */
 		emblem() {
 			const value = this.content?.emblem

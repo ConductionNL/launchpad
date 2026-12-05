@@ -1,0 +1,6 @@
+- [x] WidgetWrapper: `drawsMenuLinkRows` adds `launchpad-widget--menu-link-rows`
+- [x] workspace.css: rows, inset, chevron
+- [x] Seed: zuiddrecht Permits guide `linkRows: true`
+- [x] Vitest
+- [x] Measure zuiddrecht style=baarn LpDepartment (Permits guide inset 19, rows 34px)
+  - MEASURED 5 Dec (live-launchpad-1): NC 34.0.6 + PG16, php -S, launchpad development c54077bb, OR main, thematiq development, `launchpad:demo:load --seed zuiddrecht-boards`, marieke, compdiff (design-system main, workspace-demo zuiddrecht.tsv / zuiddrecht-baarn.tsv rows) at 1440. baarn (set confirmed on the sandbox, logo, name, rename Zuiddrecht=Baarn, menu pinned []): Permits guide card 0 flags, title and content inset 19/19, structure caption/rows equal to the board; nine link rows 34px each (board 34px), 14px ink rgb(51,51,51). zuiddrecht: inset 19/19, rows 34px; LpDepartment 6/10 (baseline 11/4; medium extras are the sandbox's missing apps' tiles and pills). Card height 528 vs board 480 (baarn) / 463 (zuiddrecht) is its grid cell, not flagged.

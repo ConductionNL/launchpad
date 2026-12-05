@@ -6,7 +6,7 @@
  * a chevron (REQ-MENU-014, board LpDepartment): the wrapper marks it
  * launchpad-widget--menu-link-rows. Without the option nothing changes.
  *
- * @spec openspec/changes/menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+ * @spec openspec/changes/archive/2026-12-05-menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
  */
 
 import { mount } from '@vue/test-utils'

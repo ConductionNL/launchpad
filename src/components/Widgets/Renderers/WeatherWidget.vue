@@ -217,7 +217,7 @@ export default {
 		 * condition on one line. Default: the centred column.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/weather-row-layout/specs/clock-weather-widgets/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-weather-row-layout/specs/clock-weather-widgets/spec.md
 		 */
 		rowLayout() {
 			return this.content?.layout === 'row'

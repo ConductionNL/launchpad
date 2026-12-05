@@ -118,6 +118,22 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame(2, $tiles->getGridY());
 	}
 
+	public function testAGroundGreetingKeepsItsEmblem(): void {
+		$header = self::placement(id: 1, widgetId: 'header', gridY: 0);
+		$header->setContentArray(content: ['ground' => true, 'greeting' => false, 'showDate' => true, 'showWeek' => true, 'emblem' => true]);
+		$this->placements->method('findByDashboardId')->willReturn([$header]);
+		$this->placements->method('update')->willReturnArgument(0);
+
+		(new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7);
+
+		$this->assertSame(['subline' => 'greeting', 'greeting' => false, 'showDate' => true, 'showWeek' => true, 'emblem' => true], $header->getContentArray());
+
+		$other = self::placement(id: 2, widgetId: 'header', gridY: 0);
+		$other->setContentArray(content: ['ground' => true, 'emblem' => '']);
+		TitlePlacementService::convertGroundHeader(header: $other, now: '2026-12-05 10:00:00');
+		$this->assertArrayNotHasKey('emblem', $other->getContentArray());
+	}
+
 	public function testADashboardWithItsTitleIsLeftAlone(): void {
 		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'title', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 2)]);
 		$this->placements->expects($this->never())->method('update');

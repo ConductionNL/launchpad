@@ -941,7 +941,7 @@ class DemoSeedServiceTest extends TestCase {
 		$contents = array_map(callback: fn (WidgetPlacement $p): string => (string)$p->getContent(), array: $this->placements);
 		$joined   = implode(separator: "\n", array: $contents);
 		$this->assertStringContainsString(needle: '"title":"Today"', haystack: $joined);
-		$this->assertStringContainsString(needle: '"assignee":"@me"', haystack: $joined);
+		$this->assertStringContainsString(needle: '"register":"dossiq"', haystack: $joined);
 		$this->assertStringContainsString(needle: '"statusRole":"in-progress"', haystack: $joined);
 	}//end testEnglishRunTranslatesInPlace()
 
@@ -1063,9 +1063,10 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: ['en' => ['Today', 1], 'nl' => ['Vandaag', 0]], actual: $this->rowsOf(name: 'Today'));
 		$this->assertCount(expectedCount: 18, haystack: $this->translationRows);
 
+		// Today opens with the title row (no greeting, board LpToday), then the welcome banner.
 		$header = $this->contentOf(name: 'Today', widgetId: 'header');
 		$this->assertSame(expected: ['en' => 'Today', 'nl' => 'Vandaag'], actual: $header['title']);
-		$this->assertTrue(condition: $header['greeting']);
+		$this->assertFalse(condition: $header['greeting']);
 
 		$columns = array_map(
 			callback: fn (WidgetPlacement $p): array => $p->getTextTranslationsArray(),

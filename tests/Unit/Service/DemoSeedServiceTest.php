@@ -249,6 +249,27 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testStartCardsKeepTheirContentHeight()
 
 	/**
+	 * Today's unread mail rows show the sender's initials in a tile (board LpToday).
+	 *
+	 * @return void
+	 */
+	public function testTodayMailRowsShowInitials(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$todayId = $this->dashboardsByName()['Today']->getId();
+		$found   = false;
+		foreach ($this->placements as $placement) {
+			$content = $placement->getContentArray();
+			if ($placement->getDashboardId() === $todayId && ($content['widgetId'] ?? null) === 'mail-unread') {
+				$this->assertSame(expected: 'initials', actual: $content['itemIcon'] ?? null);
+				$found = true;
+			}
+		}
+
+		$this->assertTrue(condition: $found);
+	}//end testTodayMailRowsShowInitials()
+
+	/**
 	 * First run creates the board dashboards.
 	 *
 	 * @return void

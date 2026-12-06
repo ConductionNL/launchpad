@@ -49,14 +49,20 @@ class SubscribedCalendarSearch {
 	/**
 	 * The matches in the time range of the user's calendars the manager does not search.
 	 *
-	 * @param IManager              $calendars The calendar manager.
-	 * @param array<string, object> $timerange The `start`/`end` range.
+	 * A calendar outside `$principals` (when given) is not searched: its
+	 * matches would be dropped by the caller's scope filter anyway, and a
+	 * provider's search can be costly (OpenRegister's register calendars).
+	 *
+	 * @param IManager              $calendars  The calendar manager.
+	 * @param array<string, object> $timerange  The `start`/`end` range.
+	 * @param array<int, string>    $principals Calendar keys, URIs or names in scope; empty for all.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
 	 */
-	public function search(IManager $calendars, array $timerange): array {
+	public function search(IManager $calendars, array $timerange, array $principals=[]): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return [];
@@ -80,6 +86,10 @@ class SubscribedCalendarSearch {
 				'calendar-name'  => (string)$calendar->getDisplayName(),
 				'calendar-color' => null,
 			];
+			if (self::inScope(tag: $tag, principals: $principals) === false) {
+				continue;
+			}
+
 			if (method_exists(object_or_class: $calendar, method: 'getDisplayColor') === true) {
 				$tag['calendar-color'] = $calendar->getDisplayColor();
 			}
@@ -91,4 +101,30 @@ class SubscribedCalendarSearch {
 
 		return $matches;
 	}//end search()
+
+	/**
+	 * Whether a calendar is in scope by its key, URI or name (the identifiers
+	 * CalendarWidgetService::isCalendarInScope() keeps a match by).
+	 *
+	 * @param array<string, string|null> $tag        The calendar's key, uri and name.
+	 * @param array<int, string>         $principals The identifiers in scope; empty for all.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
+	 */
+	private static function inScope(array $tag, array $principals): bool {
+		if ($principals === []) {
+			return true;
+		}
+
+		foreach (['calendar-key', 'calendar-uri', 'calendar-name'] as $field) {
+			$identifier = (string) ($tag[$field] ?? '');
+			if ($identifier !== '' && in_array(needle: $identifier, haystack: $principals, strict: true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inScope()
 }//end class

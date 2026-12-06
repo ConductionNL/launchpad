@@ -296,6 +296,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
 	 */
 	public function fetchInternalEvents(array $principals, string $from, string $to): array {
 		if ($this->calendarMgr === null) {
@@ -316,7 +317,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		try {
 			$matches = [
 				...$this->searchTimerange(calendars: $this->calendarMgr, timerange: $timerange),
-				...($this->subscriptions?->search(calendars: $this->calendarMgr, timerange: $timerange) ?? []),
+				...($this->subscriptions?->search(calendars: $this->calendarMgr, timerange: $timerange, principals: $principals) ?? []),
 			];
 		} catch (Throwable $exception) {
 			$this->logger->warning(

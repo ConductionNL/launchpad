@@ -15,6 +15,8 @@
 		<CnStatusList
 			v-else
 			:items="items"
+			:badgePosition="badgePosition"
+			:dueFormat="dueFormat"
 			:loading="state === 'loading'"
 			:error="state === 'error' ? t('launchpad', 'The work packages could not be loaded. Try again later.') : ''"
 			:emptyLabel="scope === 'project' ? t('launchpad', 'This project has no open work packages') : t('launchpad', 'You have no open work packages')" />
@@ -37,14 +39,17 @@ const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'i
  * with its status, project and due date. They are read through the official
  * OpenProject integration with the person's own token.
  *
- * `content`: `{ scope, project, limit, statusVariants, noteOpenCount }`. `scope` `mine`
+ * `content`: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat }`. `scope` `mine`
  * (default) lists the person's own; `project` lists every open one of
  * `project`. `limit` defaults to 4. `statusVariants` maps a status name to a
  * badge variant (`{ "New": "default", "On hold": "warning" }`); a status it
  * does not name, or a variant the badge does not know, keeps `info`.
  * `noteOpenCount` `true` reports "%n open" (the number listed) as the
  * card's header note, after the placement's own `headerNote` with " · ";
- * absent or false reports nothing, as before.
+ * absent or false reports nothing, as before. `badgePosition` `below` puts
+ * each status pill under its title and `dueFormat` `relative` writes a due
+ * date as today / tomorrow / a weekday (CnStatusList's props); anything else
+ * keeps the list's defaults (`end`, `label`).
  *
  * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md
  */
@@ -67,7 +72,7 @@ export default {
 		// eslint-disable-next-line vue/no-unused-properties
 		placement: OBJECT_PROP,
 
-		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount }`. */
+		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat }`. */
 		content: OBJECT_PROP,
 	},
 
@@ -84,6 +89,22 @@ export default {
 		 */
 		scope() {
 			return this.content?.scope === 'project' ? 'project' : 'mine'
+		},
+
+		/**
+		 * @return {string} `below` when the placement asks for it, `end` otherwise.
+		 * @spec openspec/changes/work-packages-row-layout/specs/work-packages-widget/spec.md#requirement-a-placement-chooses-the-row-layout-and-due-date-wording-req-wp-007
+		 */
+		badgePosition() {
+			return this.content?.badgePosition === 'below' ? 'below' : 'end'
+		},
+
+		/**
+		 * @return {string} `relative` when the placement asks for it, `label` otherwise.
+		 * @spec openspec/changes/work-packages-row-layout/specs/work-packages-widget/spec.md#requirement-a-placement-chooses-the-row-layout-and-due-date-wording-req-wp-007
+		 */
+		dueFormat() {
+			return this.content?.dueFormat === 'relative' ? 'relative' : 'label'
 		},
 
 		/**

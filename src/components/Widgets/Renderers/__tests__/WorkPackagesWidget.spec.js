@@ -22,7 +22,7 @@ vi.mock('../../../../services/workPackages.js', () => ({ loadWorkPackages: (...a
 import WorkPackagesWidget from '../WorkPackagesWidget.vue'
 import WorkPackagesWidgetForm from '../WorkPackagesWidgetForm.vue'
 
-const CnStatusList = { name: 'CnStatusList', props: ['items', 'loading', 'error', 'emptyLabel'], template: '<div class="list" />' }
+const CnStatusList = { name: 'CnStatusList', props: ['items', 'loading', 'error', 'emptyLabel', 'badgePosition', 'dueFormat'], template: '<div class="list" />' }
 
 const WELSTAND = { id: 12, subject: 'Welstandsadvies verwerken', status: 'In uitvoering', project: 'Havenpark', assignee: 'Pieter Jansen', dueDate: '2026-10-05', url: 'https://op/work_packages/12' }
 
@@ -114,6 +114,20 @@ describe('WorkPackagesWidget', () => {
 		expect((await mountWidget({ headerNote: 'OpenProject' })).emitted('header')).toBeUndefined()
 		loadWorkPackages.mockResolvedValue({ state: 'error', workPackages: [], connectUrl: '' })
 		expect((await mountWidget({ noteOpenCount: true })).emitted('header')).toBeUndefined()
+	})
+
+	it('passes badgePosition below and dueFormat relative to the list (REQ-WP-007)', async () => {
+		const list = (await mountWidget({ badgePosition: 'below', dueFormat: 'relative' })).getComponent(CnStatusList)
+		expect(list.props('badgePosition')).toBe('below')
+		expect(list.props('dueFormat')).toBe('relative')
+	})
+
+	it('keeps the list defaults without the options or with an unknown value', async () => {
+		for (const content of [{}, { badgePosition: 'left', dueFormat: 'iso' }]) {
+			const list = (await mountWidget(content)).getComponent(CnStatusList)
+			expect(list.props('badgePosition')).toBe('end')
+			expect(list.props('dueFormat')).toBe('label')
+		}
 	})
 })
 

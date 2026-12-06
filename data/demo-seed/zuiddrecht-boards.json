@@ -837,7 +837,7 @@
 						"sortBy": "createdAt",
 						"showActions": false,
 						"showSearch": false,
-						"listAvatar": "initials",
+						"listAvatar": "picture",
 						"profileLinks": false,
 						"showFields": {
 							"role": true,
@@ -2093,7 +2093,7 @@
 						"sortBy": "createdAt",
 						"showActions": false,
 						"showSearch": false,
-						"listAvatar": "initials",
+						"listAvatar": "picture",
 						"profileLinks": false,
 						"showFields": {
 							"role": true,

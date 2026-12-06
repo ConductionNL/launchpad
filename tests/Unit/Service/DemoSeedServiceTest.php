@@ -270,6 +270,26 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testTodayMailRowsShowInitials()
 
 	/**
+	 * Both New colleagues placements draw picture placeholders (listAvatar picture).
+	 *
+	 * @return void
+	 */
+	public function testNewColleaguesShowPictures(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$found = 0;
+		foreach ($this->placements as $placement) {
+			$content = $placement->getContentArray();
+			if ($placement->getWidgetId() === 'people' && ($content['selectionMode'] ?? null) === 'new') {
+				$this->assertSame(expected: 'picture', actual: $content['listAvatar'] ?? null);
+				$found++;
+			}
+		}
+
+		$this->assertSame(expected: 2, actual: $found);
+	}//end testNewColleaguesShowPictures()
+
+	/**
 	 * The Today Wiki shows the board's pages while no wiki is connected (REQ-WIKI-004).
 	 *
 	 * @return void

@@ -450,9 +450,11 @@ export default {
 	pointer-events: none;
 }
 
+/* Nextcloud's input rule (a long :not() chain) outranks this class and sets the clickable-area height, and
+   thematiq's nldesign theme sets every field's font size with !important; the board's field keeps its own. */
 .wiki-pages-widget__search-input {
 	width: 100%;
-	height: var(--wiki-pages-search-height, 36px);
+	height: var(--wiki-pages-search-height, 36px) !important;
 	min-height: 0;
 	box-sizing: border-box;
 	margin: 0;
@@ -462,7 +464,7 @@ export default {
 	border-radius: var(--border-radius-element, 8px);
 	background: var(--color-main-background);
 	color: var(--color-main-text);
-	font-size: var(--wiki-pages-search-font-size, 14px);
+	font-size: var(--wiki-pages-search-font-size, 14px) !important;
 	font-weight: 400;
 }
 

@@ -8,6 +8,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => {
@@ -223,5 +225,13 @@ describe('WikiPagesWidget', () => {
 		const wrapper = await mountWidget({})
 		expect(wrapper.find('form[role="search"]').exists()).toBe(false)
 		expect(wrapper.get('input.search').attributes('aria-label')).toBe('Search the wiki')
+	})
+
+	it('keeps the compact field at its own height and font size over Nextcloud\'s input rule and a theme\'s !important (REQ-WIKI-006)', () => {
+		const sfc = readFileSync(resolve(__dirname, '../WikiPagesWidget.vue'), 'utf8')
+		const at = sfc.indexOf('.wiki-pages-widget__search-input {')
+		const rule = sfc.slice(at, sfc.indexOf('}', at))
+		expect(rule).toContain('height: var(--wiki-pages-search-height, 36px) !important')
+		expect(rule).toContain('font-size: var(--wiki-pages-search-font-size, 14px) !important')
 	})
 })

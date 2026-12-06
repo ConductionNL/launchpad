@@ -95,9 +95,14 @@ export function isSourceAvailable(register, schema, alone = false) {
  * batch (whose timer fires only after the boot's first render).
  * {@link isSourceAvailable} shares the answer with the view.
  *
+ * A source the page already answered as not here (`sourceAnswers`, set
+ * when its register does not exist on the instance) is not asked: the view
+ * gets `false` at once.
+ *
  * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
  * @return {number} How many sources were asked.
  * @spec openspec/changes/archive/2026-12-04-hideable-sources-asked-at-boot/specs/admin-templates/spec.md
+ * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
  */
 export function probeFirstLoadSources(firstLoad) {
 	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
@@ -105,11 +110,31 @@ export function probeFirstLoadSources(firstLoad) {
 		return 0
 	}
 	const keys = new Set(placements.filter(hidesWhenUnavailable).map((placement) => sourceKey(placement.content)))
-	for (const key of keys) {
+	const asked = [...keys].filter((key) => !takeCarriedAnswer(firstLoad.sourceAnswers, key))
+	for (const key of asked) {
 		const [register, schema] = key.split('/')
 		isSourceAvailable(register, schema, true)
 	}
-	return keys.size
+	return asked.length
+}
+
+/**
+ * Remember a source the page answered as not here (REQ-TMPL-022c), so the
+ * view gets `false` without a question.
+ *
+ * @param {object|undefined} answers The page's `sourceAnswers`.
+ * @param {string} key The source key.
+ * @return {boolean} True when the page answered it.
+ * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
+ */
+function takeCarriedAnswer(answers, key) {
+	if (!answers || answers[key] !== false) {
+		return false
+	}
+	if (!probes.has(key)) {
+		probes.set(key, Promise.resolve(false))
+	}
+	return true
 }
 
 /**

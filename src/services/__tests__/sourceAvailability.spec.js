@@ -147,6 +147,30 @@ describe('probeFirstLoadSources', () => {
 		expect(axios.get).toHaveBeenCalledTimes(1)
 	})
 
+	it('asks nothing for a source the page answered as not here', async () => {
+		axios.get.mockResolvedValue({ data: {} })
+		const asked = probeFirstLoadSources({
+			active: { placements: [list('decidiq', 'decision'), list('dossiq', 'case')] },
+			sourceAnswers: { 'decidiq/decision': false },
+		})
+		expect(asked).toBe(1)
+		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
+			'/index.php/apps/openregister/api/objects/dossiq/case',
+		])
+		await expect(isSourceAvailable('decidiq', 'decision')).resolves.toBe(false)
+		await expect(isSourceAvailable('dossiq', 'case')).resolves.toBe(true)
+		expect(axios.get).toHaveBeenCalledTimes(1)
+	})
+
+	it('still asks a source the page answered with anything but false', () => {
+		axios.get.mockResolvedValue({ data: {} })
+		probeFirstLoadSources({
+			active: { placements: [list('dossiq', 'case')] },
+			sourceAnswers: { 'dossiq/case': true },
+		})
+		expect(axios.get).toHaveBeenCalledTimes(1)
+	})
+
 	it('asks nothing without a carried dashboard', () => {
 		expect(probeFirstLoadSources(null)).toBe(0)
 		expect(probeFirstLoadSources({ active: null })).toBe(0)

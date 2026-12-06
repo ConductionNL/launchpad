@@ -3158,7 +3158,8 @@
 						},
 						"note": "3 deadlines this week",
 						"noteVariant": "error",
-						"fitRows": true
+						"fitRows": true,
+						"showActions": false
 					}
 				},
 				{
@@ -3179,7 +3180,8 @@
 							"decimals": 0
 						},
 						"note": "2 waiting for you",
-						"fitRows": true
+						"fitRows": true,
+						"showActions": false
 					}
 				},
 				{
@@ -3200,7 +3202,8 @@
 							"decimals": 0
 						},
 						"note": "council meets on Tuesday",
-						"fitRows": true
+						"fitRows": true,
+						"showActions": false
 					}
 				},
 				{
@@ -3221,7 +3224,8 @@
 							"decimals": 0
 						},
 						"note": "1 for today",
-						"fitRows": true
+						"fitRows": true,
+						"showActions": false
 					}
 				},
 				{

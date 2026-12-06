@@ -204,6 +204,20 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testStartShowsOneCountCardPerAppUnderMyWork()
 
 	/**
+	 * The Start dashboard's title sits at the board's height (board LpStart):
+	 * 16px up in its cell, 6px between the title and its line.
+	 *
+	 * @return void
+	 */
+	public function testStartTitleSitsAtTheBoardHeight(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$header = $this->contentOf(name: 'Start', widgetId: 'header');
+		$this->assertSame(expected: -16, actual: $header['blockOffset']);
+		$this->assertSame(expected: 6, actual: $header['textGap']);
+	}//end testStartTitleSitsAtTheBoardHeight()
+
+	/**
 	 * First run creates the board dashboards.
 	 *
 	 * @return void

@@ -3097,7 +3097,9 @@
 						"showWeek": false,
 						"greetingLine": true,
 						"ground": true,
-						"emblem": true
+						"emblem": true,
+						"blockOffset": -16,
+						"textGap": 6
 					}
 				},
 				{

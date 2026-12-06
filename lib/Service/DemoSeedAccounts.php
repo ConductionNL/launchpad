@@ -312,7 +312,7 @@ class DemoSeedAccounts {
 	 *
 	 * @return array<string, string> The birthdate written per person.
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	public function seedBirthdays(array $entry, string $today): array {
 		$offsets = (array)($entry['offsets'] ?? []);

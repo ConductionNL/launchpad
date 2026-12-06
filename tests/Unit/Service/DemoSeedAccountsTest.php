@@ -157,7 +157,7 @@ class DemoSeedAccountsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	public function testBirthdaysAreWrittenFromToday(): void {
 		$stored  = [];

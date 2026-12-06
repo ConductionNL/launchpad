@@ -107,7 +107,7 @@ class PeopleWidgetService {
 	/**
 	 * The sort that lists the people with a birthday, the next one first.
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	public const SORT_BIRTHDAY = 'birthday';
 
@@ -799,7 +799,7 @@ class PeopleWidgetService {
 	 *
 	 * @return IUser[] The people with a birthday, soonest first.
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	private function byNextBirthday(array $users): array {
 		$ranked = [];

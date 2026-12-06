@@ -527,7 +527,7 @@ class PeopleWidgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	public function testBirthdaySortListsTheNextBirthdaysFirst(): void {
 		$today  = new \DateTimeImmutable(datetime: 'today');
@@ -556,7 +556,7 @@ class PeopleWidgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-birthday-sort/specs/people-widget/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-people-birthday-sort/specs/people-widget/spec.md
 	 */
 	public function testBirthdaySortLeavesOutAPrivateBirthdate(): void {
 		$sanne = $this->makeUser(uid: 'sanne', display: 'Sanne de Vries');

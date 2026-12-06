@@ -380,6 +380,28 @@ async function memberOpens(
 	return { who, copyId: copy.dashboard.id, context, page, ids }
 }
 
+/**
+ * The page's HTML without the `sourceAnswers` its `dashboardFirstLoad`
+ * initial state carries (base64 JSON in a hidden input). A page that
+ * carries none is left as it was.
+ *
+ * @param html The page as the server sent it.
+ * @return The page.
+ */
+function withoutSourceAnswers(html: string): string {
+	return html.replace(
+		/(id="initial-state-launchpad-dashboardFirstLoad" value=")([^"]*)(")/,
+		(whole, before: string, value: string, after: string) => {
+			const load = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+			if (!load || typeof load !== 'object' || !('sourceAnswers' in load)) {
+				return whole
+			}
+			delete load.sourceAnswers
+			return before + Buffer.from(JSON.stringify(load), 'utf8').toString('base64') + after
+		},
+	)
+}
+
 test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 	const REGISTER = `e2e-absent-${RUN}`
 	const listWidget = (title: string): SeedWidget => ({
@@ -408,6 +430,22 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 			'src500',
 			[textWidget(marker, { x: 0, y: 0 }), listWidget(title)],
 			async (context) => {
+				// On an instance with OpenRegister the page itself answers this
+				// register as not here (REQ-TMPL-022c) and the browser never
+				// asks; drop that carried answer, so the page reads as one
+				// whose server could not rule the register out and the
+				// browser's question meets the 500 below.
+				await context.route(
+					(url) => /\/apps\/launchpad\/?$/.test(url.pathname),
+					async (route) => {
+						if (route.request().resourceType() !== 'document') {
+							await route.fallback()
+							return
+						}
+						const response = await route.fetch()
+						await route.fulfill({ response, body: withoutSourceAnswers(await response.text()) })
+					},
+				)
 				await context.route(
 					(url) => isOrApi(url.pathname, `objects/${REGISTER}/`),
 					(route) =>

@@ -1,0 +1,3 @@
+- [x] Start dashboard: "My work" heading `showRule: false`
+- [x] Start dashboard custom CSS: count tiles inset by `--gs-x` (16px gaps, 292px tiles)
+- [x] Measure zuiddrecht style=baarn LpStart (tile x 112/420/728/1036, no heading rule): live 6 Dec 2026 (live-3, NC 34 + PG 16, launchpad development 4b58846a, zuiddrecht-boards seed --lang en, thematiq baarn): compdiff LpStart --lang en --ds baarn as pieter pairs 9/9; the four tiles (dossiq, pipelinq, decidiq, Tasks) stand at x 112/420/728/1036, 292 wide, as board; the "My work" heading carries lp-section-heading--no-rule (bottom border transparent, header.separator 0/0). Other flags on the tiles are their content insets and counts (apps not seeded here), not this change

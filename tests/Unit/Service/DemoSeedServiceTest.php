@@ -178,6 +178,10 @@ class DemoSeedServiceTest extends TestCase {
 			haystack: (string)$byName['Start']->getCustomCss()
 		);
 		$this->assertStringContainsString(
+			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .calendar-widget__agenda--list .calendar-widget__agenda-row:not(#lp-start-card) {\n  align-items: flex-start !important;",
+			haystack: (string)$byName['Start']->getCustomCss()
+		);
+		$this->assertStringContainsString(
 			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.cn-kpi-card):not(#lp-start-card) {\n  padding: 20px !important;",
 			haystack: (string)$byName['Start']->getCustomCss()
 		);

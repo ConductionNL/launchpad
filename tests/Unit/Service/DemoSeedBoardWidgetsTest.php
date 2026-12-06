@@ -243,7 +243,10 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testWikiWidgetsReadASpace()
 
 	/**
-	 * The work package widgets name their scope; a project list names its project.
+	 * The work package widgets name their scope; a project list names its project:
+	 * the demo's OpenProject project `zuiddrecht` (workspace-demo
+	 * demos/zuiddrecht/snapshot/openproject/seed.rb), the only one it keeps. A
+	 * project it lacks answers 404 and the card says it could not be loaded.
 	 *
 	 * @return void
 	 */
@@ -254,7 +257,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			$this->assertSame(expected: ['scope', 'project', 'limit'], actual: array_slice(array_keys($widget['content']), 0, 3));
 			$this->assertContains(needle: $widget['content']['scope'], haystack: ['mine', 'project']);
 			if ($widget['content']['scope'] === 'project') {
-				$this->assertSame(expected: 'havenpark', actual: $widget['content']['project']);
+				$this->assertSame(expected: 'zuiddrecht', actual: $widget['content']['project']);
 			}
 		}
 	}//end testWorkPackageWidgetsNameTheirScope()

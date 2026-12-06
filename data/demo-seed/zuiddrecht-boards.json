@@ -1648,7 +1648,7 @@
 					"customTitle": "Havenpark work packages",
 					"content": {
 						"scope": "project",
-						"project": "havenpark",
+						"project": "zuiddrecht",
 						"limit": 6,
 						"statusVariants": {
 							"New": "default"
@@ -2420,11 +2420,15 @@
 					"customTitle": "Team work packages",
 					"content": {
 						"scope": "project",
-						"project": "havenpark",
+						"project": "zuiddrecht",
 						"limit": 4,
 						"statusVariants": {
 							"New": "default"
 						},
+						"headerNote": "OpenProject · Havenpark",
+						"badgePosition": "below",
+						"dueFormat": "relative",
+						"listLink": "Project in OpenProject",
 						"showActions": false
 					}
 				},

@@ -173,6 +173,10 @@ class DemoSeedServiceTest extends TestCase {
 			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .attention-widget__head:not(#lp-start-card) {\n  margin-bottom: 0 !important;",
 			haystack: (string)$byName['Start']->getCustomCss()
 		);
+		$this->assertStringContainsString(
+			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .calendar-widget__agenda--list:not(#lp-start-card) {\n  --launchpad-agenda-time-width: 92px;",
+			haystack: (string)$byName['Start']->getCustomCss()
+		);
 		$this->assertNull(actual: $byName['Today']->getCustomCss());
 	}//end testSeededCustomCssIsScopedToTheDashboard()
 

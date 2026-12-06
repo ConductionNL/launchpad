@@ -3081,7 +3081,7 @@
 			"owner": "pieter",
 			"gridColumns": 12,
 			"permissionLevel": "full",
-			"customCss": ".grid-stack { max-width: 1240px; margin-inline: auto; } .grid-stack > .grid-stack-item > .grid-stack-item-content { left: 12px; right: 12px; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header:not(#lp-start-card) { padding: 24px 24px 14px !important; } .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:not(#lp-start-card) { padding: 0 24px 12px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.attention-widget__head):not(#lp-start-card) { padding: 8px 24px 8px !important; } .attention-widget__head:not(#lp-start-card) { margin-bottom: 0 !important; padding-bottom: 14px !important; border-bottom: 1px solid var(--color-border) !important; } .attention-widget__heading:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .attention-widget__head:not(#lp-start-card) + .attention-widget__list { padding-top: 6px !important; }",
+			"customCss": ".grid-stack { max-width: 1240px; margin-inline: auto; } .grid-stack > .grid-stack-item > .grid-stack-item-content { left: 12px; right: 12px; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header:not(#lp-start-card) { padding: 24px 24px 14px !important; } .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:not(#lp-start-card) { padding: 0 24px 12px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.attention-widget__head):not(#lp-start-card) { padding: 8px 24px 8px !important; } .attention-widget__head:not(#lp-start-card) { margin-bottom: 0 !important; padding-bottom: 14px !important; border-bottom: 1px solid var(--color-border) !important; } .attention-widget__heading:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .attention-widget__head:not(#lp-start-card) + .attention-widget__list { padding-top: 6px !important; } .calendar-widget__agenda--list:not(#lp-start-card) { --launchpad-agenda-time-width: 92px; --launchpad-agenda-time-color: var(--color-main-text); } .calendar-widget__agenda--list .calendar-widget__agenda-row:not(#lp-start-card) { gap: 14px !important; } .calendar-widget__agenda--list .calendar-widget__agenda-time:not(#lp-start-card) { font-size: 14px !important; font-weight: 600 !important; line-height: 21px !important; font-variant-numeric: tabular-nums; }",
 			"widgets": [
 				{
 					"widgetId": "header",
@@ -3250,9 +3250,10 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Open calendar",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
 						},
-						"agendaLayout": "start"
+						"agendaLayout": "list"
 					}
 				},
 				{

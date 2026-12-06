@@ -177,6 +177,29 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testSeededCustomCssIsScopedToTheDashboard()
 
 	/**
+	 * The Start dashboard shows one count card per app under "My work"
+	 * (board LpStart): the dossiq card counts the open cases live.
+	 *
+	 * @return void
+	 */
+	public function testStartShowsOneCountCardPerAppUnderMyWork(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$startId = $this->dashboardsByName()['Start']->getId();
+		$labels  = [];
+		foreach ($this->placements as $placement) {
+			if ($placement->getDashboardId() === $startId && $placement->getWidgetId() === 'stat') {
+				$labels[] = $placement->getContentArray()['label'];
+			}
+		}
+
+		$this->assertSame(expected: ['dossiq', 'pipelinq', 'decidiq', 'Tasks'], actual: $labels);
+		$dossiq = $this->contentOf(name: 'Start', widgetId: 'stat');
+		$this->assertSame(expected: 'dossiq', actual: $dossiq['source']['register']);
+		$this->assertSame(expected: 'count', actual: $dossiq['source']['metric']);
+	}//end testStartShowsOneCountCardPerAppUnderMyWork()
+
+	/**
 	 * First run creates the board dashboards.
 	 *
 	 * @return void

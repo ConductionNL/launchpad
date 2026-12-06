@@ -159,8 +159,15 @@ class DemoSeedServiceTest extends TestCase {
 
 		$byName = $this->dashboardsByName();
 		$this->assertSame(
-			expected: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .grid-stack {\n  max-width: 1216px;\n  margin-inline: auto;\n}",
-			actual: $byName['Start']->getCustomCss()
+			expected: 0,
+			actual: strpos(
+				(string)$byName['Start']->getCustomCss(),
+				".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .grid-stack {\n  max-width: 1240px;\n  margin-inline: auto;\n}"
+			)
+		);
+		$this->assertStringContainsString(
+			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) {\n  font-size: 18px !important;",
+			haystack: (string)$byName['Start']->getCustomCss()
 		);
 		$this->assertNull(actual: $byName['Today']->getCustomCss());
 	}//end testSeededCustomCssIsScopedToTheDashboard()

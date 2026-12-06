@@ -3079,7 +3079,7 @@
 			"owner": "pieter",
 			"gridColumns": 12,
 			"permissionLevel": "full",
-			"customCss": ".grid-stack { max-width: 1216px; margin-inline: auto; }",
+			"customCss": ".grid-stack { max-width: 1240px; margin-inline: auto; } .grid-stack > .grid-stack-item > .grid-stack-item-content { left: 12px; right: 12px; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header:not(#lp-start-card) { padding: 24px 24px 14px !important; } .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:not(#lp-start-card) { padding: 0 24px 12px !important; }",
 			"widgets": [
 				{
 					"widgetId": "header",

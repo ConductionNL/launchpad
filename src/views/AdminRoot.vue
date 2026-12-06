@@ -147,3 +147,12 @@ export default {
 	width: 100%;
 }
 </style>
+
+<style>
+/* Board look (LpAdmin*): the page header stands 28px under the top bar.
+   Nextcloud's settings page adds 22px above every app section, so the
+   header stood 22px lower than drawn; the board look takes it out. */
+.settings-content:has(.launchpad-admin-root .cn-admin-settings-shell.cn-look-board) {
+	padding-top: 0;
+}
+</style>

@@ -149,6 +149,23 @@ class DemoSeedServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * A seeded dashboard's own CSS is cleaned and scoped to its region, as the
+	 * look editor stores it; a dashboard without the key keeps none.
+	 *
+	 * @return void
+	 */
+	public function testSeededCustomCssIsScopedToTheDashboard(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$byName = $this->dashboardsByName();
+		$this->assertSame(
+			expected: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .grid-stack {\n  max-width: 1216px;\n  margin-inline: auto;\n}",
+			actual: $byName['Start']->getCustomCss()
+		);
+		$this->assertNull(actual: $byName['Today']->getCustomCss());
+	}//end testSeededCustomCssIsScopedToTheDashboard()
+
+	/**
 	 * First run creates the board dashboards.
 	 *
 	 * @return void
@@ -159,13 +176,13 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'Vandaag', 'Mijn werkplek', 'Project Havenpark', 'Havenpark: planning',
-				'Intranet Zuiddrecht', 'Team Vergunningen', 'Managementinformatie', 'Openbare startpagina', 'Vandaag in Zuiddrecht',
+				'Intranet Zuiddrecht', 'Team Vergunningen', 'Managementinformatie', 'Openbare startpagina', 'Vandaag in Zuiddrecht', 'Start',
 			],
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
 		$created = array_column(array: $report['dashboards'], column_key: 'created');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 9, value: true), actual: $created);
-		$this->assertCount(expectedCount: 9, haystack: $this->dashboards);
+		$this->assertSame(expected: array_fill(start_index: 0, count: 10, value: true), actual: $created);
+		$this->assertCount(expectedCount: 10, haystack: $this->dashboards);
 
 		$byName = $this->dashboardsByName();
 		$this->assertSame(expected: 'pieter', actual: $byName['Vandaag']->getUserId());
@@ -858,7 +875,7 @@ class DemoSeedServiceTest extends TestCase {
 		$report = $this->service->load(seedId: 'zuiddrecht-boards');
 
 		$created = array_column(array: $report['dashboards'], column_key: 'created');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 9, value: false), actual: $created);
+		$this->assertSame(expected: array_fill(start_index: 0, count: 10, value: false), actual: $created);
 		$this->assertSame(expected: $first, actual: $this->snapshot());
 		$this->assertSame(expected: ['created' => 0, 'updated' => 13], actual: $report['catalogue']);
 	}//end testSecondRunLeavesTheSameState()
@@ -922,13 +939,13 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'Today', 'My workspace', 'Project Havenpark', 'Havenpark: planning', 'Zuiddrecht intranet', 'Permits team',
-				'Management information', 'Public start page', 'Today in Zuiddrecht',
+				'Management information', 'Public start page', 'Today in Zuiddrecht', 'Start',
 			],
 			actual: array_column(array: $report['dashboards'], column_key: 'name')
 		);
 		$created = array_column(array: $report['dashboards'], column_key: 'created');
-		$this->assertSame(expected: array_fill(start_index: 0, count: 9, value: false), actual: $created);
-		$this->assertCount(expectedCount: 9, haystack: $this->dashboards);
+		$this->assertSame(expected: array_fill(start_index: 0, count: 10, value: false), actual: $created);
+		$this->assertCount(expectedCount: 10, haystack: $this->dashboards);
 
 		$names = array_map(callback: fn (CatalogueApp $app): string => (string)$app->getName(), array: array_values(array: $this->catalogue));
 		$this->assertCount(expectedCount: 13, haystack: $names);
@@ -1061,7 +1078,7 @@ class DemoSeedServiceTest extends TestCase {
 		$this->assertSame(expected: ['en', 'nl'], actual: $report['languages']);
 		$this->assertSame(expected: 'Today', actual: $report['dashboards'][0]['name']);
 		$this->assertSame(expected: ['en' => ['Today', 1], 'nl' => ['Vandaag', 0]], actual: $this->rowsOf(name: 'Today'));
-		$this->assertCount(expectedCount: 18, haystack: $this->translationRows);
+		$this->assertCount(expectedCount: 20, haystack: $this->translationRows);
 
 		// Today opens with the title row (no greeting, board LpToday), then the welcome banner.
 		$header = $this->contentOf(name: 'Today', widgetId: 'header');
@@ -1092,7 +1109,7 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['en'], actual: $report['languages']);
 		$this->assertSame(expected: ['en' => ['Today', 1]], actual: $this->rowsOf(name: 'Today'));
-		$this->assertCount(expectedCount: 9, haystack: $this->translationRows);
+		$this->assertCount(expectedCount: 10, haystack: $this->translationRows);
 		$this->assertSame(expected: 'Today', actual: $this->contentOf(name: 'Today', widgetId: 'header')['title']);
 	}//end testOneLanguageLeavesOnePrimaryRow()
 

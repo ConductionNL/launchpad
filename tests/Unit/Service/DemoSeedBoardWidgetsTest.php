@@ -104,7 +104,10 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 			'Intranet Zuiddrecht'  => ['Samenwerken', 'Nieuws en media', "Collega's", 'Wegwijs'],
 			'Team Vergunningen'    => ['Apps van het team'],
 			'Mijn werkplek'        => ['Mijn apps', 'Samenwerken'],
+			'Start'                => ['Mijn werk', 'Alle apps'],
 		];
+		// LpStart heads its groups with a title only, no line under it.
+		$titleOnly = ['Start'];
 		// LpWorkspace heads its two groups of tiles in the first two thirds,
 		// beside the clock. LpToday has no apps bar: the app menu lists the apps.
 		$headingWidths = [
@@ -121,6 +124,11 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 				$titles[] = $widget['content']['title'];
 				$width = ($headingWidths[$dashboard['name']][$widget['content']['title']] ?? $dashboard['gridColumns']);
 				$this->assertSame(expected: $width, actual: $widget['gridWidth'], message: $widget['content']['title']);
+				if (in_array(needle: $dashboard['name'], haystack: $titleOnly, strict: true) === true) {
+					$this->assertArrayNotHasKey(key: 'description', array: $widget['content'], message: $widget['content']['title']);
+					continue;
+				}
+
 				$this->assertNotSame(expected: '', actual: $widget['content']['description'], message: $widget['content']['title']);
 			}
 

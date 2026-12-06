@@ -1,3 +1,0 @@
-- [x] Start dashboard: "My work" heading `showRule: false`
-- [x] Start dashboard custom CSS: count tiles inset by `--gs-x` (16px gaps, 292px tiles)
-- [ ] Measure zuiddrecht style=baarn LpStart (tile x 112/420/728/1036, no heading rule)

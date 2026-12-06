@@ -116,6 +116,22 @@ describe('WorkPackagesWidget', () => {
 		expect((await mountWidget({ noteOpenCount: true })).emitted('header')).toBeUndefined()
 	})
 
+	it('reports a foot link to the list in OpenProject with listLink, beside the note (REQ-WP-008)', async () => {
+		loadWorkPackages.mockResolvedValue({ state: 'ok', workPackages: [WELSTAND], connectUrl: '', listUrl: 'https://op/work_packages' })
+		const wrapper = await mountWidget({ noteOpenCount: true, headerNote: 'OpenProject', listLink: 'Everything in OpenProject' })
+		expect(wrapper.emitted('header')).toEqual([[{ note: 'OpenProject · 1 open', link: { label: 'Everything in OpenProject', href: 'https://op/work_packages' } }]])
+	})
+
+	it('reports no link without listLink, without an OpenProject address, or after a failed read', async () => {
+		loadWorkPackages.mockResolvedValue({ state: 'ok', workPackages: [WELSTAND], connectUrl: '', listUrl: 'https://op/work_packages' })
+		expect((await mountWidget({})).emitted('header')).toBeUndefined()
+		expect((await mountWidget({ listLink: '  ' })).emitted('header')).toBeUndefined()
+		loadWorkPackages.mockResolvedValue({ state: 'ok', workPackages: [WELSTAND], connectUrl: '', listUrl: '' })
+		expect((await mountWidget({ listLink: 'Everything in OpenProject' })).emitted('header')).toBeUndefined()
+		loadWorkPackages.mockResolvedValue({ state: 'error', workPackages: [], connectUrl: '', listUrl: 'https://op/work_packages' })
+		expect((await mountWidget({ listLink: 'Everything in OpenProject' })).emitted('header')).toBeUndefined()
+	})
+
 	it('passes badgePosition below and dueFormat relative to the list (REQ-WP-007)', async () => {
 		const list = (await mountWidget({ badgePosition: 'below', dueFormat: 'relative' })).getComponent(CnStatusList)
 		expect(list.props('badgePosition')).toBe('below')

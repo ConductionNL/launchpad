@@ -148,6 +148,7 @@ class WorkPackagesServiceTest extends TestCase {
 			]],
 			actual: $result['workPackages']
 		);
+		$this->assertSame(expected: 'https://op.zuiddrecht.example/work_packages', actual: $result['listUrl']);
 		[$userId, $endpoint, $params] = $this->api->lastRequest;
 		$this->assertSame(expected: 'pieter', actual: $userId);
 		$this->assertSame(expected: 'work_packages', actual: $endpoint);
@@ -168,8 +169,9 @@ class WorkPackagesServiceTest extends TestCase {
 		$service = $this->service();
 		$this->api->response = ['_embedded' => ['elements' => []]];
 
-		$service->openWorkPackages(userId: 'marieke', scope: 'project', project: 'havenpark', limit: 99);
+		$result = $service->openWorkPackages(userId: 'marieke', scope: 'project', project: 'havenpark', limit: 99);
 
+		$this->assertSame(expected: 'https://op.zuiddrecht.example/projects/havenpark/work_packages', actual: $result['listUrl']);
 		[, $endpoint, $params] = $this->api->lastRequest;
 		$this->assertSame(expected: 'projects/havenpark/work_packages', actual: $endpoint);
 		$this->assertSame(expected: [['status' => ['operator' => 'o', 'values' => []]]], actual: json_decode($params['filters'], true));

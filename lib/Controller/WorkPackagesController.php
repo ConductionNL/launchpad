@@ -65,7 +65,7 @@ class WorkPackagesController extends Controller {
 	 * @param string $project The project identifier for scope `project`.
 	 * @param int    $limit   How many to list.
 	 *
-	 * @return JSONResponse {state, workPackages, connectUrl?}, or 401.
+	 * @return JSONResponse {state, workPackages, connectUrl?, listUrl?}, or 401.
 	 *
 	 * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md#requirement-the-widget-lists-open-work-packages-due-date-first-req-wp-001
 	 */

@@ -679,6 +679,7 @@
 						"noteOpenCount": true,
 						"badgePosition": "below",
 						"dueFormat": "relative",
+						"listLink": "Everything in OpenProject",
 						"showActions": false
 					}
 				},

@@ -16,7 +16,7 @@ import { generateUrl } from '@nextcloud/router'
  * Read the open work packages.
  *
  * @param {{scope: string, project: string, limit: number}} query What to list.
- * @return {Promise<{state: string, workPackages: Array<object>, connectUrl?: string}>}
+ * @return {Promise<{state: string, workPackages: Array<object>, connectUrl?: string, listUrl?: string}>}
  *   `state` is `ok`, `not-installed`, `not-connected` or `error`.
  * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md#requirement-the-widget-lists-open-work-packages-due-date-first-req-wp-001
  */
@@ -29,8 +29,10 @@ export async function loadWorkPackages({ scope, project, limit }) {
 			state: typeof data?.state === 'string' ? data.state : 'error',
 			workPackages: Array.isArray(data?.workPackages) ? data.workPackages : [],
 			connectUrl: typeof data?.connectUrl === 'string' ? generateUrl(data.connectUrl) : '',
+			// The list's own page in OpenProject (an absolute http(s) address), '' without one.
+			listUrl: typeof data?.listUrl === 'string' && /^https?:\/\//i.test(data.listUrl) ? data.listUrl : '',
 		}
 	} catch {
-		return { state: 'error', workPackages: [], connectUrl: '' }
+		return { state: 'error', workPackages: [], connectUrl: '', listUrl: '' }
 	}
 }

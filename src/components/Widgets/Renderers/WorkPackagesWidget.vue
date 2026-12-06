@@ -39,7 +39,7 @@ const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'i
  * with its status, project and due date. They are read through the official
  * OpenProject integration with the person's own token.
  *
- * `content`: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat }`. `scope` `mine`
+ * `content`: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat, listLink }`. `scope` `mine`
  * (default) lists the person's own; `project` lists every open one of
  * `project`. `limit` defaults to 4. `statusVariants` maps a status name to a
  * badge variant (`{ "New": "default", "On hold": "warning" }`); a status it
@@ -49,7 +49,8 @@ const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'i
  * absent or false reports nothing, as before. `badgePosition` `below` puts
  * each status pill under its title and `dueFormat` `relative` writes a due
  * date as today / tomorrow / a weekday (CnStatusList's props); anything else
- * keeps the list's defaults (`end`, `label`).
+ * keeps the list's defaults (`end`, `label`). `listLink` (a label) puts
+ * a link to the same list in OpenProject at the card's foot, once read.
  *
  * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md
  */
@@ -72,14 +73,14 @@ export default {
 		// eslint-disable-next-line vue/no-unused-properties
 		placement: OBJECT_PROP,
 
-		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat }`. */
+		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat, listLink }`. */
 		content: OBJECT_PROP,
 	},
 
 	emits: ['header'],
 
 	data() {
-		return { state: 'loading', workPackages: [], connectUrl: '' }
+		return { state: 'loading', workPackages: [], connectUrl: '', listUrl: '' }
 	},
 
 	computed: {
@@ -145,30 +146,45 @@ export default {
 		})
 		this.workPackages = result.workPackages
 		this.connectUrl = result.connectUrl
+		this.listUrl = result.listUrl || ''
 		this.state = result.state
-		this.reportOpenCount()
+		this.reportHeader()
 	},
 
 	methods: {
 		t,
 
 		/**
-		 * With `content.noteOpenCount`, report the number of listed work
-		 * packages as the header note ("OpenProject · 4 open" when the
-		 * placement's `headerNote` is "OpenProject"). Only once they are
-		 * read: a failed or unconnected read reports nothing.
+		 * Report the card head once the work packages are read: with
+		 * `content.noteOpenCount` the number listed as the header note
+		 * ("OpenProject · 4 open" when the placement's `headerNote` is
+		 * "OpenProject"), and with `content.listLink` (a label, plain or per
+		 * language) a link to the same list in OpenProject at the card's
+		 * foot. A failed or unconnected read reports nothing; a link without
+		 * an OpenProject address is left out.
 		 *
 		 * @return {void}
 		 * @spec openspec/changes/work-packages-open-count-note/specs/work-packages-widget/spec.md#requirement-a-placement-notes-the-number-of-open-work-packages-req-wp-006
+		 * @spec openspec/changes/work-packages-list-link/specs/work-packages-widget/spec.md#requirement-a-placement-links-the-card-to-the-list-in-openproject-req-wp-008
 		 */
-		reportOpenCount() {
-			if (this.content?.noteOpenCount !== true || this.state !== 'ok') {
+		reportHeader() {
+			if (this.state !== 'ok') {
 				return
 			}
-			const count = this.workPackages.length
-			const open = n('launchpad', '%n open', '%n open', count)
-			const lead = typeof this.content?.headerNote === 'string' ? this.content.headerNote.trim() : ''
-			this.$emit('header', { note: lead === '' ? open : `${lead} · ${open}` })
+			const header = {}
+			if (this.content?.noteOpenCount === true) {
+				const count = this.workPackages.length
+				const open = n('launchpad', '%n open', '%n open', count)
+				const lead = typeof this.content?.headerNote === 'string' ? this.content.headerNote.trim() : ''
+				header.note = lead === '' ? open : `${lead} · ${open}`
+			}
+			const label = this.content?.listLink
+			if (this.listUrl !== '' && label && (typeof label === 'string' ? label.trim() !== '' : typeof label === 'object')) {
+				header.link = { label, href: this.listUrl }
+			}
+			if (Object.keys(header).length > 0) {
+				this.$emit('header', header)
+			}
 		},
 
 		/**

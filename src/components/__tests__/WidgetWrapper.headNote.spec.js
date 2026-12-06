@@ -112,3 +112,38 @@ describe('WidgetWrapper single-row card (REQ-WDG-058)', () => {
 		expect(wrapper.find('.actions [data-testid="widget-head-note"]').exists()).toBe(true)
 	})
 })
+
+describe('WidgetWrapper reported foot link (REQ-WDG-060)', () => {
+	function mountWith(content) {
+		return mount(WidgetWrapper, {
+			props: { placement: { id: 10, widgetId: 'work-packages', isCompulsory: 0, content } },
+			global: {
+				stubs: { WidgetRenderer: RendererStub, AcknowledgementPrompt: true },
+				mocks: { t: (_a, s) => s },
+			},
+		})
+	}
+
+	it('makes the link a widget reports the card foot link', async () => {
+		const wrapper = mountWith({})
+		expect(wrapper.vm.headerLink).toBeNull()
+		wrapper.findComponent(RendererStub).vm.$emit('header', { note: '4 open', link: { label: 'Everything in OpenProject', href: 'https://op/work_packages' } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.headerLink).toEqual({ label: 'Everything in OpenProject', href: 'https://op/work_packages', placement: 'footer' })
+	})
+
+	it('keeps the placement link over a reported one, and clears a reported one on a payload without it', async () => {
+		const wrapper = mountWith({ headerLink: { label: 'Open', href: '/apps/x/' } })
+		const renderer = wrapper.findComponent(RendererStub)
+		renderer.vm.$emit('header', { link: { label: 'Other', href: 'https://op/' } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.headerLink.href).toBe('/apps/x/')
+
+		const bare = mountWith({})
+		bare.findComponent(RendererStub).vm.$emit('header', { link: { label: 'Other', href: 'https://op/' } })
+		await bare.vm.$nextTick()
+		bare.findComponent(RendererStub).vm.$emit('header', { note: '1 open' })
+		await bare.vm.$nextTick()
+		expect(bare.vm.headerLink).toBeNull()
+	})
+})

@@ -177,6 +177,10 @@ class DemoSeedServiceTest extends TestCase {
 			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .calendar-widget__agenda--list:not(#lp-start-card) {\n  --launchpad-agenda-time-width: 92px;",
 			haystack: (string)$byName['Start']->getCustomCss()
 		);
+		$this->assertStringContainsString(
+			needle: ".launchpad-dashboard[data-dashboard-uuid=\"8a3e5c10-1f2b-4c3d-9e4f-00000000000a\"] .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.cn-kpi-card):not(#lp-start-card) {\n  padding: 20px !important;",
+			haystack: (string)$byName['Start']->getCustomCss()
+		);
 		$this->assertNull(actual: $byName['Today']->getCustomCss());
 	}//end testSeededCustomCssIsScopedToTheDashboard()
 
@@ -197,7 +201,7 @@ class DemoSeedServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: ['dossiq', 'pipelinq', 'decidiq', 'Tasks'], actual: $labels);
+		$this->assertSame(expected: ['dossiq · Cases', 'pipelinq · Customer contact', 'decidiq · Decision-making', 'Tasks · From all apps'], actual: $labels);
 		$dossiq = $this->contentOf(name: 'Start', widgetId: 'stat');
 		$this->assertSame(expected: 'dossiq', actual: $dossiq['source']['register']);
 		$this->assertSame(expected: 'count', actual: $dossiq['source']['metric']);

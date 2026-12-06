@@ -672,7 +672,9 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 4,
-						"statusVariants": {"New": "default"},
+						"statusVariants": {
+							"New": "default"
+						},
 						"headerNote": "OpenProject",
 						"noteOpenCount": true,
 						"badgePosition": "below",
@@ -1409,7 +1411,9 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 4,
-						"statusVariants": {"New": "default"},
+						"statusVariants": {
+							"New": "default"
+						},
 						"showActions": false
 					}
 				},
@@ -1621,7 +1625,9 @@
 						"scope": "project",
 						"project": "havenpark",
 						"limit": 6,
-						"statusVariants": {"New": "default"},
+						"statusVariants": {
+							"New": "default"
+						},
 						"showActions": false
 					}
 				},
@@ -1722,7 +1728,9 @@
 						"scope": "mine",
 						"project": "",
 						"limit": 5,
-						"statusVariants": {"New": "default"},
+						"statusVariants": {
+							"New": "default"
+						},
 						"showActions": false
 					}
 				}
@@ -2396,7 +2404,9 @@
 						"scope": "project",
 						"project": "havenpark",
 						"limit": 4,
-						"statusVariants": {"New": "default"},
+						"statusVariants": {
+							"New": "default"
+						},
 						"showActions": false
 					}
 				},
@@ -3081,7 +3091,7 @@
 			"owner": "pieter",
 			"gridColumns": 12,
 			"permissionLevel": "full",
-			"customCss": ".grid-stack { max-width: 1240px; margin-inline: auto; } .grid-stack > .grid-stack-item > .grid-stack-item-content { left: 12px; right: 12px; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header:not(#lp-start-card) { padding: 24px 24px 14px !important; } .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:not(#lp-start-card) { padding: 0 24px 12px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.attention-widget__head):not(#lp-start-card) { padding: 8px 24px 8px !important; } .attention-widget__head:not(#lp-start-card) { margin-bottom: 0 !important; padding-bottom: 14px !important; border-bottom: 1px solid var(--color-border) !important; } .attention-widget__heading:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .attention-widget__head:not(#lp-start-card) + .attention-widget__list { padding-top: 6px !important; } .calendar-widget__agenda--list:not(#lp-start-card) { --launchpad-agenda-time-width: 92px; --launchpad-agenda-time-color: var(--color-main-text); } .calendar-widget__agenda--list .calendar-widget__agenda-row:not(#lp-start-card) { gap: 14px !important; } .calendar-widget__agenda--list .calendar-widget__agenda-time:not(#lp-start-card) { font-size: 14px !important; font-weight: 600 !important; line-height: 21px !important; font-variant-numeric: tabular-nums; }",
+			"customCss": ".grid-stack { max-width: 1240px; margin-inline: auto; } .grid-stack > .grid-stack-item > .grid-stack-item-content { left: 12px; right: 12px; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__header:not(#lp-start-card) { padding: 24px 24px 14px !important; } .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:not(#lp-start-card) { padding: 0 24px 12px !important; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.attention-widget__head):not(#lp-start-card) { padding: 8px 24px 8px !important; } .attention-widget__head:not(#lp-start-card) { margin-bottom: 0 !important; padding-bottom: 14px !important; border-bottom: 1px solid var(--color-border) !important; } .attention-widget__heading:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; } .attention-widget__head:not(#lp-start-card) + .attention-widget__list { padding-top: 6px !important; } .calendar-widget__agenda--list:not(#lp-start-card) { --launchpad-agenda-time-width: 92px; --launchpad-agenda-time-color: var(--color-main-text); } .calendar-widget__agenda--list .calendar-widget__agenda-row:not(#lp-start-card) { gap: 14px !important; } .calendar-widget__agenda--list .calendar-widget__agenda-time:not(#lp-start-card) { font-size: 14px !important; font-weight: 600 !important; line-height: 21px !important; font-variant-numeric: tabular-nums; } .cn-widget-wrapper--nc-dashboard > .cn-widget-wrapper__content:has(.cn-kpi-card):not(#lp-start-card) { padding: 20px !important; } .cn-kpi-card--board.cn-stat-widget:not(#lp-start-card) { position: relative !important; display: block !important; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; } .cn-kpi-card--board > .cn-kpi-card__badge--start:not(#lp-start-card) { position: absolute !important; top: 0 !important; left: 0 !important; width: 36px !important; height: 36px !important; } .cn-kpi-card--board > .cn-kpi-card__badge--start svg:not(#lp-start-card) { width: 20px !important; height: 20px !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__body:not(#lp-start-card) { gap: 14px !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__title:not(#lp-start-card) { min-height: 36px !important; padding-inline-start: 46px !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__title-text:not(#lp-start-card) { display: flex !important; flex-direction: column !important; font-size: 13px !important; font-weight: 400 !important; line-height: 1.2 !important; color: var(--color-text-maxcontrast) !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__title-source:not(#lp-start-card) { font-size: 16px !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__title-sep:not(#lp-start-card) { display: none !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__value-row:not(#lp-start-card) { gap: 8px !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__value:not(#lp-start-card) { font-size: 34px !important; font-weight: 700 !important; line-height: 1 !important; color: var(--color-main-text) !important; } .cn-kpi-card--board.cn-stat-widget .cn-kpi-card__value-row .cn-kpi-card__label:not(#lp-start-card) { font-size: 14px !important; } .cn-kpi-card--board.cn-stat-widget .cn-stat-widget__note:not(#lp-start-card) { font-size: 14px !important; font-weight: 500 !important; line-height: normal !important; } .cn-kpi-card--board.cn-stat-widget .cn-stat-widget__note.cn-kpi-card__label--error:not(#lp-start-card) { font-weight: 600 !important; }",
 			"widgets": [
 				{
 					"widgetId": "header",
@@ -3139,8 +3149,10 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"label": "dossiq",
+						"label": "dossiq · Cases",
 						"icon": "BriefcaseOutline",
+						"iconPlacement": "start",
+						"layout": "horizontal",
 						"caption": "open cases",
 						"source": {
 							"register": "dossiq",
@@ -3172,8 +3184,10 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"label": "pipelinq",
+						"label": "pipelinq · Customer contact",
 						"icon": "MessageTextOutline",
+						"iconPlacement": "start",
+						"layout": "horizontal",
 						"caption": "open questions",
 						"staticValue": 5,
 						"link": "/index.php/apps/pipelinq/",
@@ -3194,8 +3208,10 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"label": "decidiq",
+						"label": "decidiq · Decision-making",
 						"icon": "Gavel",
+						"iconPlacement": "start",
+						"layout": "horizontal",
 						"caption": "to initial",
 						"staticValue": 2,
 						"link": "/index.php/apps/decidiq/",
@@ -3216,8 +3232,10 @@
 					"gridHeight": 3,
 					"showTitle": 0,
 					"content": {
-						"label": "Tasks",
+						"label": "Tasks · From all apps",
 						"icon": "FormatListChecks",
+						"iconPlacement": "start",
+						"layout": "horizontal",
 						"caption": "tasks",
 						"staticValue": 4,
 						"link": "/index.php/apps/tasks/",

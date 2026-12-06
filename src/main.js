@@ -74,7 +74,6 @@ import 'gridstack/dist/gridstack.min.css'
 // (PageController::stylesFor), so the browser keeps it parsed between loads
 // instead of this bundle inserting ~1 MB of CSS text on every page load.
 import './styles/workspace.css'
-import './styles/modals.css'
 import './styles/kiosk.css'
 import './styles/print.css'
 registerBuiltinDashboardWidgets()

@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Minden cseréje a sablonra",
     "Personal changes are lost." : "A személyes módosítások elvesznek.",
     "{count} people changed their dashboard." : "{count} ember módosította az irányítópultját.",
+    "1 person changed their dashboard." : "1 ember módosította az irányítópultját.",
     "Sharing allowed for" : "Megosztás engedélyezve",
     "Only these groups" : "Csak ezeknek a csoportoknak",
     "Nobody" : "Senkinek",

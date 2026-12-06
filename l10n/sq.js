@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Zëvendëso gjithçka me shabllonin",
     "Personal changes are lost." : "Ndryshimet personale humbasin.",
     "{count} people changed their dashboard." : "{count} persona ndryshuan panelin e tyre.",
+    "1 person changed their dashboard." : "1 person ndryshoi panelin e vet.",
     "Sharing allowed for" : "Ndarja lejohet për",
     "Only these groups" : "Vetëm këto grupe",
     "Nobody" : "Askush",

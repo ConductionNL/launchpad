@@ -1767,6 +1767,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Alles duerch d'Schabloun ersetzen",
     "Personal changes are lost." : "Perséinlech Ännerunge ginn verluer.",
     "{count} people changed their dashboard." : "{count} Leit hunn hiren Dashboard geännert.",
+    "1 person changed their dashboard." : "1 Persoun huet hiren Dashboard geännert.",
     "Sharing allowed for" : "Deelen erlaabt fir",
     "Only these groups" : "Nëmmen dës Gruppen",
     "Nobody" : "Keen",

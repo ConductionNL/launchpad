@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Αντικατάσταση όλων με το πρότυπο",
     "Personal changes are lost." : "Οι προσωπικές αλλαγές χάνονται.",
     "{count} people changed their dashboard." : "{count} άτομα άλλαξαν τον πίνακα ελέγχου τους.",
+    "1 person changed their dashboard." : "1 άτομο άλλαξε τον πίνακα ελέγχου του.",
     "Sharing allowed for" : "Η κοινή χρήση επιτρέπεται για",
     "Only these groups" : "Μόνο αυτές τις ομάδες",
     "Nobody" : "Κανέναν",

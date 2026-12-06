@@ -125,9 +125,11 @@
 				class="launchpad-resync__changed"
 				data-testid="template-resync-changed-count">
 				{{
-					t('launchpad', '{count} people changed their dashboard.', {
-						count: plan.changedByOwnerCount,
-					})
+					plan.changedByOwnerCount === 1
+						? t('launchpad', '1 person changed their dashboard.')
+						: t('launchpad', '{count} people changed their dashboard.', {
+							count: plan.changedByOwnerCount,
+						})
 				}}
 			</p>
 

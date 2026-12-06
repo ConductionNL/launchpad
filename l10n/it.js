@@ -1885,6 +1885,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Sostituisci tutto con il modello",
     "Personal changes are lost." : "Le modifiche personali vanno perse.",
     "{count} people changed their dashboard." : "{count} persone hanno modificato la propria dashboard.",
+    "1 person changed their dashboard." : "1 persona ha modificato la propria dashboard.",
     "Sharing allowed for" : "Condivisione consentita a",
     "Only these groups" : "Solo questi gruppi",
     "Nobody" : "Nessuno",

@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Asenda kõik malliga",
     "Personal changes are lost." : "Isiklikud muudatused lähevad kaotsi.",
     "{count} people changed their dashboard." : "{count} inimest muutsid oma töölauda.",
+    "1 person changed their dashboard." : "1 inimene muutis oma töölauda.",
     "Sharing allowed for" : "Jagamine lubatud",
     "Only these groups" : "Ainult need grupid",
     "Nobody" : "Mitte keegi",

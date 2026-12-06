@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Substituir tudo pelo modelo",
     "Personal changes are lost." : "As alterações pessoais perdem-se.",
     "{count} people changed their dashboard." : "{count} pessoas alteraram o seu painel.",
+    "1 person changed their dashboard." : "1 pessoa alterou o seu painel.",
     "Sharing allowed for" : "Partilha permitida para",
     "Only these groups" : "Apenas estes grupos",
     "Nobody" : "Ninguém",

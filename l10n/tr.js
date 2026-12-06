@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Her şeyi şablonla değiştir",
     "Personal changes are lost." : "Kişisel değişiklikler kaybolur.",
     "{count} people changed their dashboard." : "{count} kişi panosunu değiştirdi.",
+    "1 person changed their dashboard." : "1 kişi panosunu değiştirdi.",
     "Sharing allowed for" : "Paylaşıma izin verilenler",
     "Only these groups" : "Yalnızca bu gruplar",
     "Nobody" : "Hiç kimse",

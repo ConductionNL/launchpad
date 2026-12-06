@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Zamenjaj vse s predlogo",
     "Personal changes are lost." : "Osebne prilagoditve se izgubijo.",
     "{count} people changed their dashboard." : "{count} oseb je spremenilo svojo nadzorno ploščo.",
+    "1 person changed their dashboard." : "1 oseba je spremenila svojo nadzorno ploščo.",
     "Sharing allowed for" : "Deljenje dovoljeno za",
     "Only these groups" : "Samo te skupine",
     "Nobody" : "Nihče",

@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Înlocuiește totul cu șablonul",
     "Personal changes are lost." : "Modificările personale se pierd.",
     "{count} people changed their dashboard." : "{count} persoane și-au modificat tabloul de bord.",
+    "1 person changed their dashboard." : "1 persoană și-a modificat tabloul de bord.",
     "Sharing allowed for" : "Partajare permisă pentru",
     "Only these groups" : "Doar aceste grupuri",
     "Nobody" : "Nimeni",

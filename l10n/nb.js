@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Erstatt alt med malen",
     "Personal changes are lost." : "Personlige endringer går tapt.",
     "{count} people changed their dashboard." : "{count} personer har endret dashbordet sitt.",
+    "1 person changed their dashboard." : "1 person har endret dashbordet sitt.",
     "Sharing allowed for" : "Deling tillatt for",
     "Only these groups" : "Bare disse gruppene",
     "Nobody" : "Ingen",

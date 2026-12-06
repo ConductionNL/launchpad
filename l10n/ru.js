@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Заменить всё шаблоном",
     "Personal changes are lost." : "Личные изменения будут потеряны.",
     "{count} people changed their dashboard." : "{count} человек изменили свою панель.",
+    "1 person changed their dashboard." : "1 человек изменил свою панель.",
     "Sharing allowed for" : "Делиться разрешено",
     "Only these groups" : "Только этим группам",
     "Nobody" : "Никому",

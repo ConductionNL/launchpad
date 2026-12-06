@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Aizstāt visu ar veidni",
     "Personal changes are lost." : "Personīgās izmaiņas tiek zaudētas.",
     "{count} people changed their dashboard." : "{count} cilvēki mainīja savu informācijas paneli.",
+    "1 person changed their dashboard." : "1 cilvēks mainīja savu informācijas paneli.",
     "Sharing allowed for" : "Kopīgošana atļauta",
     "Only these groups" : "Tikai šīs grupas",
     "Nobody" : "Nevienam",

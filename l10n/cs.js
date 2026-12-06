@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Nahradit vše šablonou",
     "Personal changes are lost." : "Osobní úpravy budou ztraceny.",
     "{count} people changed their dashboard." : "{count} lidí upravilo svou nástěnku.",
+    "1 person changed their dashboard." : "1 člověk upravil svou nástěnku.",
     "Sharing allowed for" : "Sdílení povoleno pro",
     "Only these groups" : "Pouze tyto skupiny",
     "Nobody" : "Nikdo",

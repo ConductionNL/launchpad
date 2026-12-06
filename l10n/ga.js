@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Cuir an teimpléad in ionad gach rud",
     "Personal changes are lost." : "Cailltear athruithe pearsanta.",
     "{count} people changed their dashboard." : "D'athraigh {count} duine a ndeais.",
+    "1 person changed their dashboard." : "D'athraigh 1 duine a dheais.",
     "Sharing allowed for" : "Comhroinnt ceadaithe do",
     "Only these groups" : "Na grúpaí seo amháin",
     "Nobody" : "Duine ar bith",

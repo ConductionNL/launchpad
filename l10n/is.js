@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Skipta öllu út fyrir sniðmátið",
     "Personal changes are lost." : "Persónulegar breytingar tapast.",
     "{count} people changed their dashboard." : "{count} manns breyttu stjórnborðinu sínu.",
+    "1 person changed their dashboard." : "1 manneskja breytti stjórnborðinu sínu.",
     "Sharing allowed for" : "Deiling leyfð fyrir",
     "Only these groups" : "Aðeins þessa hópa",
     "Nobody" : "Engan",

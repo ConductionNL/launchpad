@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Zastąp wszystko szablonem",
     "Personal changes are lost." : "Zmiany osobiste zostaną utracone.",
     "{count} people changed their dashboard." : "{count} osób zmieniło swój pulpit.",
+    "1 person changed their dashboard." : "1 osoba zmieniła swój pulpit.",
     "Sharing allowed for" : "Udostępnianie dozwolone dla",
     "Only these groups" : "Tylko te grupy",
     "Nobody" : "Nikt",

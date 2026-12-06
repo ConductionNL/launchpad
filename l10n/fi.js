@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Korvaa kaikki mallilla",
     "Personal changes are lost." : "Omat muutokset menetetään.",
     "{count} people changed their dashboard." : "{count} henkilöä on muuttanut koontinäyttöään.",
+    "1 person changed their dashboard." : "1 henkilö on muuttanut koontinäyttöään.",
     "Sharing allowed for" : "Jakaminen sallittu",
     "Only these groups" : "Vain nämä ryhmät",
     "Nobody" : "Ei kukaan",

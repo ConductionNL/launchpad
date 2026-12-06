@@ -1776,6 +1776,7 @@ OC.L10N.register(
     "Replace everything with the template" : "Viską pakeisti šablonu",
     "Personal changes are lost." : "Asmeniniai pakeitimai prarandami.",
     "{count} people changed their dashboard." : "{count} žmonės pakeitė savo skydelį.",
+    "1 person changed their dashboard." : "1 žmogus pakeitė savo skydelį.",
     "Sharing allowed for" : "Bendrinti leidžiama",
     "Only these groups" : "Tik šioms grupėms",
     "Nobody" : "Niekam",

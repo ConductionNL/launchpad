@@ -23,7 +23,7 @@
 
 <script>
 import { CnStatusList } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { loadWorkPackages } from '../../../services/workPackages.js'
 
@@ -37,11 +37,14 @@ const STATUS_VARIANTS = ['default', 'primary', 'success', 'warning', 'error', 'i
  * with its status, project and due date. They are read through the official
  * OpenProject integration with the person's own token.
  *
- * `content`: `{ scope, project, limit, statusVariants }`. `scope` `mine`
+ * `content`: `{ scope, project, limit, statusVariants, noteOpenCount }`. `scope` `mine`
  * (default) lists the person's own; `project` lists every open one of
  * `project`. `limit` defaults to 4. `statusVariants` maps a status name to a
  * badge variant (`{ "New": "default", "On hold": "warning" }`); a status it
  * does not name, or a variant the badge does not know, keeps `info`.
+ * `noteOpenCount` `true` reports "%n open" (the number listed) as the
+ * card's header note, after the placement's own `headerNote` with " · ";
+ * absent or false reports nothing, as before.
  *
  * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md
  */
@@ -64,9 +67,11 @@ export default {
 		// eslint-disable-next-line vue/no-unused-properties
 		placement: OBJECT_PROP,
 
-		/** Persisted widget content: `{ scope, project, limit, statusVariants }`. */
+		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount }`. */
 		content: OBJECT_PROP,
 	},
+
+	emits: ['header'],
 
 	data() {
 		return { state: 'loading', workPackages: [], connectUrl: '' }
@@ -120,10 +125,30 @@ export default {
 		this.workPackages = result.workPackages
 		this.connectUrl = result.connectUrl
 		this.state = result.state
+		this.reportOpenCount()
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * With `content.noteOpenCount`, report the number of listed work
+		 * packages as the header note ("OpenProject · 4 open" when the
+		 * placement's `headerNote` is "OpenProject"). Only once they are
+		 * read: a failed or unconnected read reports nothing.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/work-packages-open-count-note/specs/work-packages-widget/spec.md#requirement-a-placement-notes-the-number-of-open-work-packages-req-wp-006
+		 */
+		reportOpenCount() {
+			if (this.content?.noteOpenCount !== true || this.state !== 'ok') {
+				return
+			}
+			const count = this.workPackages.length
+			const open = n('launchpad', '%n open', '%n open', count)
+			const lead = typeof this.content?.headerNote === 'string' ? this.content.headerNote.trim() : ''
+			this.$emit('header', { note: lead === '' ? open : `${lead} · ${open}` })
+		},
 
 		/**
 		 * The badge variant of a status: the one `content.statusVariants` names

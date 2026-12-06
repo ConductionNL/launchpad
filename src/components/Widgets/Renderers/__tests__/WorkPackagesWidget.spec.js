@@ -10,7 +10,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/l10n', async (importOriginal) => ({ ...(await importOriginal()), translate: (_app, text) => text }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	translate: (_app, text) => text,
+	translatePlural: (_app, one, more, count) => (count === 1 ? one : more).replace('%n', String(count)),
+}))
 
 const loadWorkPackages = vi.fn()
 vi.mock('../../../../services/workPackages.js', () => ({ loadWorkPackages: (...args) => loadWorkPackages(...args) }))
@@ -93,6 +97,23 @@ describe('WorkPackagesWidget', () => {
 		expect((await mountWidget()).find('[data-testid="work-packages-not-installed"]').exists()).toBe(true)
 		loadWorkPackages.mockResolvedValue({ state: 'error', workPackages: [], connectUrl: '' })
 		expect((await mountWidget()).getComponent(CnStatusList).props('error')).toBe('The work packages could not be loaded. Try again later.')
+	})
+
+	it('reports the number listed as the header note after headerNote with noteOpenCount (REQ-WP-006)', async () => {
+		loadWorkPackages.mockResolvedValue({ state: 'ok', workPackages: [WELSTAND, { ...WELSTAND, id: 13 }], connectUrl: '' })
+		const wrapper = await mountWidget({ noteOpenCount: true, headerNote: 'OpenProject' })
+		expect(wrapper.emitted('header')).toEqual([[{ note: 'OpenProject · 2 open' }]])
+	})
+
+	it('reports the count alone without a headerNote', async () => {
+		const wrapper = await mountWidget({ noteOpenCount: true })
+		expect(wrapper.emitted('header')).toEqual([[{ note: '1 open' }]])
+	})
+
+	it('reports nothing without noteOpenCount, or when the read did not succeed', async () => {
+		expect((await mountWidget({ headerNote: 'OpenProject' })).emitted('header')).toBeUndefined()
+		loadWorkPackages.mockResolvedValue({ state: 'error', workPackages: [], connectUrl: '' })
+		expect((await mountWidget({ noteOpenCount: true })).emitted('header')).toBeUndefined()
 	})
 })
 

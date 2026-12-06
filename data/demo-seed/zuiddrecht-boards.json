@@ -673,6 +673,8 @@
 						"project": "",
 						"limit": 4,
 						"statusVariants": {"New": "default"},
+						"headerNote": "OpenProject",
+						"noteOpenCount": true,
 						"showActions": false
 					}
 				},

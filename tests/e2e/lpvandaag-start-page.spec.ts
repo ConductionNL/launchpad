@@ -154,6 +154,13 @@ async function stageDossiq(context: BrowserContext): Promise<void> {
 			body: JSON.stringify(sources),
 		}),
 	)
+	// An OpenRegister that serves `objectReadBatch` (main since 6 Dec) gets the
+	// feed's reads as one POST objects/reads, which would answer the real
+	// register and pass the route below by. Answer it as a server that cannot
+	// batch: nextcloud-vue then sends each read as its own GET.
+	await context.route((url) => isOrApi(url.pathname, 'objects/reads', { exact: true }), (route) =>
+		route.fulfill({ status: 503, contentType: 'application/json', body: '{"batchable":false}' }),
+	)
 	await context.route((url) => isOrApi(url.pathname, 'objects/dossiq/zaak', { exact: true }), (route) => {
 		const limit = Number(new URL(route.request().url()).searchParams.get('_limit') ?? '1')
 		route.fulfill({

@@ -61,7 +61,7 @@ const LEGES = { reference: 'Vergunningen.Leges', title: 'Legesverordening 2026',
 async function mountWidget(content = {}) {
 	const wrapper = mount(WikiPagesWidget, {
 		props: { content, placement: {} },
-		global: { stubs: { CnStatusList, NcButton, NcTextField, Star: true, StarOutline: true } },
+		global: { stubs: { CnStatusList, NcButton, NcTextField, Magnify: true, Star: true, StarOutline: true } },
 	})
 	await flushPromises()
 	return wrapper
@@ -202,5 +202,26 @@ describe('WikiPagesWidget', () => {
 		const wrapper = await mountWidget({})
 		expect(wrapper.find('[data-testid="wiki-pages-links"]').exists()).toBe(false)
 		expect(wrapper.get('[data-testid="wiki-pages-recent"] h3').text()).toBe('Recent')
+	})
+	it('draws the compact search field with a magnifier, a placeholder and a hidden label, and searches from it (REQ-WIKI-006)', async () => {
+		const wrapper = await mountWidget({ layout: 'compact' })
+		expect(wrapper.find('input.search').exists()).toBe(false)
+		const form = wrapper.get('form[role="search"]')
+		const input = form.get('input[type="search"]')
+		expect(input.attributes('placeholder')).toBe('Search the wiki')
+		expect(form.get('label').attributes('for')).toBe(input.attributes('id'))
+		expect(form.get('label').text()).toBe('Search the wiki')
+		expect(form.find('.wiki-pages-widget__search-icon').exists()).toBe(true)
+		searchWikiPages.mockResolvedValueOnce({ state: 'ok', pages: [LEGES] })
+		await input.setValue('leges')
+		await vi.advanceTimersByTimeAsync(300)
+		await flushPromises()
+		expect(searchWikiPages).toHaveBeenLastCalledWith('leges', 10)
+	})
+
+	it('keeps the labelled text field without a layout (REQ-WIKI-006)', async () => {
+		const wrapper = await mountWidget({})
+		expect(wrapper.find('form[role="search"]').exists()).toBe(false)
+		expect(wrapper.get('input.search').attributes('aria-label')).toBe('Search the wiki')
 	})
 })

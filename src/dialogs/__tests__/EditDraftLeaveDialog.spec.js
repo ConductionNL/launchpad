@@ -62,6 +62,16 @@ describe('EditDraftLeaveDialog', () => {
 		expect(wrapper.findAll('button').map((b) => b.text())).toEqual(['Discard', 'Keep editing'])
 	})
 
+	// Board LpDiscardChanges: the destructive act is never the primary; it is outlined in the danger colour.
+	it('draws Discard and Don\'t save outlined in the danger colour, never as the primary', () => {
+		for (const mode of ['cancel', 'leave']) {
+			const wrapper = mount(EditDraftLeaveDialog, { props: { open: true, mode, count: 1 } })
+			const discard = wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.attributes('data-testid') === 'edit-draft-discard')
+			expect(discard.classes()).toContain('cn-dialog__danger-outline')
+			expect(discard.props('variant')).toBe('secondary')
+		}
+	})
+
 	it('keeps editing when it is closed', async () => {
 		const wrapper = mount(EditDraftLeaveDialog, { props: { open: true } })
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)

@@ -21,7 +21,8 @@
 		</p>
 		<template #actions>
 			<NcButton
-				variant="tertiary"
+				variant="secondary"
+				class="cn-dialog__danger-outline"
 				data-testid="edit-draft-discard"
 				@click="$emit('choose', 'discard')">
 				{{ mode === 'cancel' ? t('launchpad', 'Discard') : t('launchpad', 'Don\'t save') }}

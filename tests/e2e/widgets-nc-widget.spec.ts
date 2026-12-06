@@ -18,6 +18,10 @@
  *  - widget items: the renderer (nextcloud-vue CnNcWidgetWidget) reads them
  *    from Nextcloud's `GET /ocs/v2.php/apps/dashboard/api/v2/widget-items`,
  *    which is answered here with fixed items for a widget id of this run.
+ *    That widget id also goes into the catalogue the page carries
+ *    (`offerInCatalogue`): with no role allow-list the catalogue is complete,
+ *    and a card of a widget outside it asks no items API at all
+ *    (legacy-widget-bridge, a card of a widget the server does not have).
  *
  * Gate-19 @e2e traceability:
  *   @e2e widgets::form-picker-lists-discovered-widgets
@@ -206,6 +210,48 @@ function fourItems(): Array<Record<string, unknown>> {
 }
 
 /**
+ * Serve the workspace page with `widgetId` in its initial-state widget
+ * catalogue (`widgets`, REQ-RFP-010), declaring both items APIs, as the
+ * server would list a widget it has.
+ *
+ * @param page the page, before it navigates.
+ * @param widgetId the Nextcloud widget id.
+ * @return nothing.
+ */
+async function offerInCatalogue(page: Page, widgetId: string): Promise<void> {
+	await page.route(
+		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			const html = (await response.text()).replace(
+				/(<input[^>]*id="initial-state-launchpad-widgets"[^>]*value=")([^"]*)(")/,
+				(_all, head: string, value: string, tail: string) => {
+					const list = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+					list.push({
+						id: widgetId,
+						title: `E2E ${widgetId}`,
+						order: 0,
+						iconClass: 'icon-category-dashboard',
+						iconUrl: '',
+						widgetUrl: null,
+						itemApiVersions: [1, 2],
+					})
+					return `${head}${Buffer.from(JSON.stringify(list)).toString('base64')}${tail}`
+				},
+			)
+			const headers = { ...response.headers() }
+			delete headers['content-encoding']
+			delete headers['content-length']
+			await route.fulfill({ status: response.status(), headers, body: html })
+		},
+	)
+}
+
+/**
  * Every request either Nextcloud widget-items API (v1 or v2) receives for
  * `widgetId`, collected from the moment of the call.
  *
@@ -391,6 +437,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-late-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		const served = await serveItems(page, widgetId, fourItems())
 		const placement = await ncWidget('late', {
 			widgetId,
@@ -424,6 +471,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-never-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		const served = await serveItems(page, widgetId, fourItems().slice(1, 3))
 		const placement = await ncWidget('never', {
 			widgetId,
@@ -474,6 +522,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-vertical-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		await serveItems(page, widgetId, fourItems())
 		const placement = await ncWidget('vertical', {
 			widgetId,
@@ -525,6 +574,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-horizontal-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		await serveItems(page, widgetId, fourItems())
 		const placement = await ncWidget(
 			'horizontal',
@@ -560,6 +610,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 	// @e2e widgets::default-item-limit-is-7
 	test('the API fallback asks for seven items', async ({ page }) => {
 		const widgetId = `e2e-limit-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		const served = await serveItems(page, widgetId, fourItems())
 		const placement = await ncWidget('limit', {
 			widgetId,
@@ -580,6 +631,7 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		page,
 	}) => {
 		const widgetId = `e2e-empty-${RUN}`
+		await offerInCatalogue(page, widgetId)
 		const served = await serveItems(page, widgetId, [])
 		const placement = await ncWidget('empty', {
 			widgetId,

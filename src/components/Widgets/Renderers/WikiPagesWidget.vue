@@ -6,7 +6,7 @@
 <template>
 	<div class="wiki-pages-widget" data-testid="wiki-pages-widget">
 		<p
-			v-if="state === 'not-connected' || state === 'unavailable'"
+			v-if="(state === 'not-connected' || state === 'unavailable') && !showsPagesWhenNotConnected"
 			class="wiki-pages-widget__state"
 			data-testid="wiki-pages-not-connected">
 			{{ state === 'not-connected'
@@ -75,9 +75,12 @@ const SEARCH_DELAY_MS = 300
  * OpenRegister's XWiki integration, so the wiki's address and credentials
  * stay on the server; the favourites are the person's own.
  *
- * `content`: `{ space, limit }`. `space` keeps only the pages of one
- * wiki space ("Vergunningen"); `limit` is how many favourites and recent
- * pages show (default 3).
+ * `content`: `{ space, limit, pagesWhenNotConnected }`. `space` keeps only
+ * the pages of one wiki space ("Vergunningen"); `limit` is how many
+ * favourites and recent pages show (default 3). `pagesWhenNotConnected`
+ * (`{ favourites, recent }`, each a list of `{ title, url?, meta? }`) are
+ * the pages a placement shows while no wiki is connected, instead of the
+ * "not connected" line (an example set; unset keeps that line).
  *
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md
  */
@@ -153,7 +156,42 @@ export default {
 		 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-a-person-keeps-favourite-pages-req-wiki-002
 		 */
 		shownFavourites() {
-			return this.inSpace(this.favourites).slice(0, this.limit)
+			const favourites = this.showsPagesWhenNotConnected ? this.favourites : this.inSpace(this.favourites)
+			return favourites.slice(0, this.limit)
+		},
+
+		/**
+		 * The placement's pages for while no wiki is connected, as wiki
+		 * pages; null when it sets none.
+		 *
+		 * @return {{favourites: Array<object>, recent: Array<object>}|null}
+		 * @spec openspec/changes/wiki-pages-when-not-connected/specs/wiki-widget/spec.md#requirement-a-placement-can-show-pages-while-no-wiki-is-connected-req-wiki-004
+		 */
+		pagesWhenNotConnected() {
+			const set = this.content?.pagesWhenNotConnected
+			if (!set || typeof set !== 'object') {
+				return null
+			}
+			const pages = (list, kind) => (Array.isArray(list) ? list : [])
+				.filter((page) => page && typeof page.title === 'string' && page.title.trim() !== '')
+				.slice(0, this.limit)
+				.map((page, index) => ({
+					reference: `${kind}-${index}`,
+					title: page.title,
+					url: typeof page.url === 'string' && page.url !== '' ? page.url : undefined,
+					space: typeof page.meta === 'string' ? page.meta : '',
+				}))
+			const favourites = pages(set.favourites, 'favourite')
+			const recent = pages(set.recent, 'recent')
+			return favourites.length === 0 && recent.length === 0 ? null : { favourites, recent }
+		},
+
+		/**
+		 * @return {boolean} Whether the placement's pages stand in for a wiki that is not connected.
+		 * @spec openspec/changes/wiki-pages-when-not-connected/specs/wiki-widget/spec.md#requirement-a-placement-can-show-pages-while-no-wiki-is-connected-req-wiki-004
+		 */
+		showsPagesWhenNotConnected() {
+			return this.state === 'not-connected' && this.pagesWhenNotConnected !== null
 		},
 	},
 
@@ -169,9 +207,14 @@ export default {
 			searchWikiPages('', this.space ? 50 : this.limit),
 			readWikiFavourites(),
 		])
+		this.state = recent.state
+		if (this.showsPagesWhenNotConnected) {
+			this.favourites = this.pagesWhenNotConnected.favourites
+			this.recent = this.pagesWhenNotConnected.recent
+			return
+		}
 		this.favourites = favourites
 		this.recent = this.inSpace(recent.pages).slice(0, this.limit)
-		this.state = recent.state
 	},
 
 	beforeUnmount() {

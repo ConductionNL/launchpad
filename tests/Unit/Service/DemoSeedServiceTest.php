@@ -260,7 +260,7 @@ class DemoSeedServiceTest extends TestCase {
 		$found   = false;
 		foreach ($this->placements as $placement) {
 			$content = $placement->getContentArray();
-			if ($placement->getDashboardId() === $todayId && ($content['widgetId'] ?? null) === 'mail-unread') {
+			if ($placement->getDashboardId() === $todayId && $placement->getWidgetId() === 'mail-unread') {
 				$this->assertSame(expected: 'initials', actual: $content['itemIcon'] ?? null);
 				$found = true;
 			}
@@ -268,6 +268,29 @@ class DemoSeedServiceTest extends TestCase {
 
 		$this->assertTrue(condition: $found);
 	}//end testTodayMailRowsShowInitials()
+
+	/**
+	 * The Today Wiki shows the board's pages while no wiki is connected (REQ-WIKI-004).
+	 *
+	 * @return void
+	 */
+	public function testTodayWikiShowsPagesWhenNotConnected(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$todayId = $this->dashboardsByName()['Today']->getId();
+		$found   = false;
+		foreach ($this->placements as $placement) {
+			$content = $placement->getContentArray();
+			if ($placement->getDashboardId() === $todayId && $placement->getWidgetId() === 'wiki-pages') {
+				$pages = (array) ($content['pagesWhenNotConnected'] ?? []);
+				$this->assertCount(expectedCount: 3, haystack: (array) ($pages['favourites'] ?? []));
+				$this->assertCount(expectedCount: 3, haystack: (array) ($pages['recent'] ?? []));
+				$found = true;
+			}
+		}
+
+		$this->assertTrue(condition: $found);
+	}//end testTodayWikiShowsPagesWhenNotConnected()
 
 	/**
 	 * First run creates the board dashboards.

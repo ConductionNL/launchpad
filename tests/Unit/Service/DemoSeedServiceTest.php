@@ -222,6 +222,29 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testStartTitleSitsAtTheBoardHeight()
 
 	/**
+	 * The Start dashboard's cards keep the height of their content (board LpStart).
+	 *
+	 * @return void
+	 */
+	public function testStartCardsKeepTheirContentHeight(): void {
+		$this->service->load(seedId: 'zuiddrecht-boards');
+
+		$startId = $this->dashboardsByName()['Start']->getId();
+		$checked = 0;
+		foreach ($this->placements as $placement) {
+			if ($placement->getDashboardId() === $startId
+				&& in_array(needle: $placement->getWidgetId(), haystack: ['attention', 'stat', 'calendar', 'recent-work', 'announcements'], strict: true) === true
+			) {
+				$this->assertTrue(condition: $placement->getContentArray()['sizeToContent'] ?? false, message: $placement->getWidgetId());
+				$checked++;
+			}
+		}
+
+		// Seven or eight: Continue where you were falls back to nc-widget where recent-work is absent.
+		$this->assertGreaterThanOrEqual(expected: 7, actual: $checked);
+	}//end testStartCardsKeepTheirContentHeight()
+
+	/**
 	 * First run creates the board dashboards.
 	 *
 	 * @return void

@@ -3173,7 +3173,8 @@
 						"note": "3 deadlines this week",
 						"noteVariant": "error",
 						"fitRows": true,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
@@ -3197,7 +3198,8 @@
 						},
 						"note": "2 waiting for you",
 						"fitRows": true,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
@@ -3221,7 +3223,8 @@
 						},
 						"note": "council meets on Tuesday",
 						"fitRows": true,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
@@ -3245,7 +3248,8 @@
 						},
 						"note": "1 for today",
 						"fitRows": true,
-						"showActions": false
+						"showActions": false,
+						"sizeToContent": true
 					}
 				},
 				{
@@ -3273,7 +3277,8 @@
 							"href": "/index.php/apps/calendar/",
 							"placement": "header"
 						},
-						"agendaLayout": "list"
+						"agendaLayout": "list",
+						"sizeToContent": true
 					}
 				},
 				{
@@ -3291,7 +3296,8 @@
 							"files",
 							"deck",
 							"dav"
-						]
+						],
+						"sizeToContent": true
 					},
 					"fallback": {
 						"widgetId": "nc-widget",
@@ -3306,7 +3312,8 @@
 							"widgetId": "activity",
 							"displayMode": "vertical",
 							"showHeader": false,
-							"showActions": false
+							"showActions": false,
+							"sizeToContent": true
 						}
 					}
 				},

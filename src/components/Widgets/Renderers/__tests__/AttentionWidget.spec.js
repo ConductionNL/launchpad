@@ -456,3 +456,35 @@ describe('AttentionWidget one card per record (LpToday)', () => {
 		})
 	})
 })
+
+describe('AttentionWidget rows layout (LpStart "Today first")', () => {
+	const feed = {
+		items: [
+			item('dossiq', 'dossiq', 'error', 1),
+			item('pipelinq', 'pipelinq', 'warning', 1),
+		],
+		failedApps: [],
+		sourceCount: 2,
+	}
+
+	it('draws a mark, the text, the app chip and the action in one row, without a filter', async () => {
+		const wrapper = await mountWith(feed, { title: 'Today first', layout: 'rows', limit: 3 })
+		expect(wrapper.find('.attention-widget').classes()).toContain('attention-widget--rows')
+		expect(wrapper.findComponent({ name: 'WidgetRowFilter' }).exists()).toBe(false)
+		const row = wrapper.findAll('.attention-widget__item')[0]
+		const parts = row.element.children
+		expect(Array.from(parts).map((el) => el.className)).toEqual([
+			'attention-widget__mark',
+			'attention-widget__text',
+			'attention-widget__app',
+			'attention-widget__action',
+		])
+		expect(row.find('.attention-widget__mark').attributes('aria-hidden')).toBe('true')
+	})
+
+	it('draws no mark without the option', async () => {
+		const wrapper = await mountWith(feed, { layout: 'columns' })
+		expect(wrapper.find('.attention-widget__mark').exists()).toBe(false)
+		expect(wrapper.find('.attention-widget').classes()).not.toContain('attention-widget--rows')
+	})
+})

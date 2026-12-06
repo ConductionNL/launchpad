@@ -3130,9 +3130,108 @@
 					}
 				},
 				{
-					"widgetId": "calendar",
+					"widgetId": "stat",
 					"gridX": 0,
 					"gridY": 8,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "dossiq",
+						"icon": "BriefcaseOutline",
+						"caption": "open cases",
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "3 deadlines this week",
+						"noteVariant": "error",
+						"fitRows": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 8,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "pipelinq",
+						"icon": "MessageTextOutline",
+						"caption": "open questions",
+						"staticValue": 5,
+						"link": "/index.php/apps/pipelinq/",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "2 waiting for you",
+						"fitRows": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "decidiq",
+						"icon": "Gavel",
+						"caption": "to initial",
+						"staticValue": 2,
+						"link": "/index.php/apps/decidiq/",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "council meets on Tuesday",
+						"fitRows": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 9,
+					"gridY": 8,
+					"gridWidth": 3,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"label": "Tasks",
+						"icon": "FormatListChecks",
+						"caption": "tasks",
+						"staticValue": 4,
+						"link": "/index.php/apps/tasks/",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"note": "1 for today",
+						"fitRows": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 11,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -3158,7 +3257,7 @@
 				},
 				{
 					"gridX": 6,
-					"gridY": 8,
+					"gridY": 11,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -3176,7 +3275,7 @@
 					"fallback": {
 						"widgetId": "nc-widget",
 						"gridX": 6,
-						"gridY": 8,
+						"gridY": 11,
 						"gridWidth": 6,
 						"gridHeight": 6,
 						"showTitle": 1,
@@ -3193,7 +3292,7 @@
 				{
 					"widgetId": "announcements",
 					"gridX": 0,
-					"gridY": 14,
+					"gridY": 17,
 					"gridWidth": 12,
 					"gridHeight": 5,
 					"showTitle": 1,
@@ -3212,7 +3311,7 @@
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 19,
+					"gridY": 22,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -3223,7 +3322,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 20,
+					"gridY": 23,
 					"gridWidth": 12,
 					"gridHeight": 2,
 					"showTitle": 0,

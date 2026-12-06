@@ -1,4 +1,4 @@
 # Tasks
 - [x] New colleagues placements set listAvatar picture
 - [x] DemoSeedServiceTest case
-- [ ] Lock bump to a nextcloud-vue -dev carrying #3096
+- [x] Lock bump to @conduction/nextcloud-vue 2.312.0-dev.30 (carries #3096)

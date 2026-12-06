@@ -14,4 +14,4 @@ The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement wit
 #### Scenario: The time column rule is scoped to the Start dashboard
 - GIVEN the same seed
 - WHEN the Start dashboard's custom CSS is read
-- THEN it holds the rule setting `--launchpad-agenda-time-width: 92px`, scoped to that dashboard's region
+- THEN it holds the rule giving the calendar list rows (`.cn-calendar-widget__list-row`) a 92px time column, scoped to that dashboard's region

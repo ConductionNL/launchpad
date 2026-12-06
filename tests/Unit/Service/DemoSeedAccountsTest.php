@@ -100,7 +100,7 @@ class DemoSeedAccountsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-seed-user-profile/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-demo-seed-user-profile/specs/demo-data-showcases/spec.md
 	 */
 	public function testAUsersProfileFieldsAreWrittenToTheAccount(): void {
 		$stored  = [];

@@ -610,6 +610,7 @@
 						"title": "Unread mail",
 						"widgetId": "mail-unread",
 						"displayMode": "vertical",
+						"itemIcon": "initials",
 						"showActions": false,
 						"showHeader": false,
 						"headerLink": {

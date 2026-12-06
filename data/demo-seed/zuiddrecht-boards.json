@@ -3065,6 +3065,216 @@
 					}
 				}
 			]
+		},
+		{
+			"key": "start",
+			"board": "LpStart",
+			"uuid": "8a3e5c10-1f2b-4c3d-9e4f-00000000000a",
+			"name": "Start",
+			"description": "The calm start page: what needs you today, your work, your agenda and the apps",
+			"icon": "Home",
+			"type": "user",
+			"owner": "pieter",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"customCss": ".grid-stack { max-width: 1216px; margin-inline: auto; }",
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"title": "Today",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"greetingLine": true,
+						"ground": true,
+						"emblem": true
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"showTitle": 0,
+					"customTitle": "Today first",
+					"content": {
+						"title": "Today first",
+						"layout": "columns",
+						"columns": 1,
+						"limit": 3,
+						"showActions": false,
+						"itemCards": true,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "My work"
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar today",
+					"content": {
+						"title": "Calendar today",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "start"
+					}
+				},
+				{
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Continue where you were",
+					"widgetId": "recent-work",
+					"content": {
+						"limit": 4,
+						"showActions": false,
+						"apps": [
+							"files",
+							"deck",
+							"dav"
+						]
+					},
+					"fallback": {
+						"widgetId": "nc-widget",
+						"gridX": 6,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": 1,
+						"customTitle": "Continue where you were",
+						"content": {
+							"title": "Continue where you were",
+							"widgetId": "activity",
+							"displayMode": "vertical",
+							"showHeader": false,
+							"showActions": false
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 12,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "From the organisation",
+					"content": {
+						"category": "",
+						"excludeCategories": [
+							"Announcement"
+						],
+						"display": "compact",
+						"limit": 3,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 19,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "All apps"
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 20,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"customTitle": "All apps",
+					"content": {
+						"linkLayout": "inline",
+						"showSectionTitles": false,
+						"showActions": false,
+						"sizeToContent": true,
+						"sections": [
+							{
+								"title": "All apps",
+								"links": [
+									{
+										"label": "dossiq",
+										"url": "/index.php/apps/dossiq/"
+									},
+									{
+										"label": "pipelinq",
+										"url": "/index.php/apps/pipelinq/"
+									},
+									{
+										"label": "decidiq",
+										"url": "/index.php/apps/decidiq/"
+									},
+									{
+										"label": "learniq",
+										"url": "/index.php/apps/learniq/"
+									},
+									{
+										"label": "Files",
+										"url": "/index.php/apps/files/"
+									},
+									{
+										"label": "Calendar",
+										"url": "/index.php/apps/calendar/"
+									},
+									{
+										"label": "Mail",
+										"url": "/index.php/apps/mail/"
+									},
+									{
+										"label": "Talk",
+										"url": "/index.php/apps/spreed/"
+									},
+									{
+										"label": "Contacts",
+										"url": "/index.php/apps/contacts/"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
 		}
 	],
 	"adminSettings": {

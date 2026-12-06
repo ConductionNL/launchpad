@@ -191,6 +191,22 @@ class DemoSeedDashboards {
 			$dashboard->setThemeBackgroundColor($background);
 		}
 
+		// The dashboard's own CSS (REQ-THM-003), cleaned and scoped to its
+		// region exactly as the look editor stores it; only an explicit value
+		// is written, so a seed without the key keeps the stored one.
+		if (array_key_exists(key: 'customCss', array: $definition) === true) {
+			$result = (new CustomCssSanitiser())->sanitise(
+				css: (string)$definition['customCss'],
+				scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+			);
+			$stored = null;
+			if ($result['css'] !== '') {
+				$stored = $result['css'];
+			}
+
+			$dashboard->setCustomCss($stored);
+		}
+
 		// The dashboard's conversation switch (REQ-LEAF-006): only an explicit
 		// value is written, so a seed without the key keeps the stored one.
 		if (array_key_exists(key: 'conversationEnabled', array: $definition) === true) {

@@ -443,7 +443,7 @@ class DashboardPayloadsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-3
+	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
 	 */
 	public function testFirstLoadCarriesTheAbsentSourceAnswers(): void {
 		$placement = $this->createMock(originalClassName: WidgetPlacement::class);

@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-3
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * Unit tests for HideableSourceAnswers.
  *
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-3
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 class HideableSourceAnswersTest extends TestCase {
 	/**

@@ -69,7 +69,7 @@ class DashboardPayloads {
 	 *         load, or null; `sourceAnswers` only when a hideable source's register is not here.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-2
-	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
+	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
 	 */
 	public function firstLoad(string $userId, array $visible, ?array $opening=null): ?array {
 		if ($userId === '' || $this->actor === null) {

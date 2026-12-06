@@ -3,19 +3,10 @@
 /**
  * AdminOrgNavigationController
  *
- * REST controller for the org-wide navigation tree
- * (REQ-ONAV-001..012). Two surfaces:
- *
- *  - `GET  /api/admin/org-navigation?lang={nl|en}` — any logged-in
- *    user reads the tree; the response is filtered by group
- *    visibility (REQ-ONAV-002).
- *  - `PUT  /api/admin/org-navigation?lang={nl|en}` — admin-only
- *    wholesale replace, validates, persists (REQ-ONAV-003).
- *  - `PUT  /api/admin/org-navigation/position`     — admin-only,
- *    persists the global `org_navigation_position` setting
- *    (REQ-ONAV-004).
- *  - `GET  /api/admin/org-navigation/position`     — any logged-in
- *    user reads the position so the panel knows where to render.
+ * The former organisation menu endpoints. The menu is a Menu widget on a
+ * dashboard now (menu-widget, REQ-MENU-013), so for one release
+ * `GET /api/admin/org-navigation` and `PUT /api/admin/org-navigation`
+ * answer 410 Gone with the dashboard the menu went to; then the routes go.
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller
@@ -33,301 +24,94 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Db\AdminSettingMapper;
-use OCA\LaunchPad\Service\ActionAuthService;
-use OCA\LaunchPad\Service\OrgNavigationService;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Service\OrgMenuMigration;
+use OCA\LaunchPad\Service\RequestGuard;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
- * Org-wide navigation editor REST surface.
+ * The organisation menu endpoints that answer 410 Gone for one release.
+ *
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
 class AdminOrgNavigationController extends Controller {
 	/**
-	 * Setting key for the global navigation rail position
-	 * (REQ-ONAV-004). Stored in `launchpad_admin_settings` rather than
-	 * `IAppData` because it is a scalar enum, not a tree.
-	 *
-	 * @var string
-	 */
-	public const SETTING_KEY_POSITION = 'org_navigation_position';
-
-	/**
-	 * Allowed values for the position setting (REQ-ONAV-004).
-	 *
-	 * @var array<int, string>
-	 */
-	public const ALLOWED_POSITIONS = ['left', 'right', 'top', 'hidden'];
-
-	/**
-	 * Default position when the setting is unset (REQ-ONAV-004).
-	 *
-	 * @var string
-	 */
-	public const DEFAULT_POSITION = 'hidden';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request Inbound request.
-	 * @param OrgNavigationService $service Tree storage + filter
-	 *                                      service.
-	 * @param AdminSettingMapper $settings Persistence layer for
-	 *                                     the position scalar.
-	 * @param IUserSession $userSession Current user session.
-	 * @param IGroupManager $groupManager Admin check for write endpoints.
-	 * @param ActionAuthService $actionAuth ADR-023 action authorization.
+	 * @param IRequest         $request    Inbound request.
+	 * @param OrgMenuMigration $migration  What the migration to the Menu widget recorded.
+	 * @param DashboardMapper  $dashboards The dashboard the menu went to, for its name.
+	 * @param RequestGuard     $guard      The sign-in, action and administrator checks.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly OrgNavigationService $service,
-		private readonly AdminSettingMapper $settings,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly ActionAuthService $actionAuth,
+		private readonly OrgMenuMigration $migration,
+		private readonly DashboardMapper $dashboards,
+		private readonly RequestGuard $guard,
 	) {
-		parent::__construct(
-			appName: Application::APP_ID,
-			request: $request
-		);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
-	 * Inline admin guard (returns null when the caller is an NC admin).
+	 * The former tree read: 410 Gone with the dashboard the menu went to.
 	 *
-	 * @return JSONResponse|null Non-null = caller must be rejected.
-	 */
-	private function assertAdmin(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
-		}
-
-		if ($this->groupManager->isAdmin(userId: $user->getUID()) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Admin required'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end assertAdmin()
-
-	/**
-	 * Read the org-navigation tree filtered for the current user.
+	 * @return JSONResponse 410 with `dashboardUuid`, `dashboardName` and `dashboardSlug`, or the refusal.
 	 *
-	 * Accessible to any logged-in user (REQ-ONAV-002).
-	 *
-	 * @param string $lang Language code (defaults to `nl`).
-	 *
-	 * @return JSONResponse The filtered tree under `tree` plus the
-	 *                      effective `language`.
-	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	#[NoAdminRequired]
-	public function getOrgNavigation(string $lang = OrgNavigationService::DEFAULT_LANGUAGE): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$this->actionAuth->requireAction($user, 'admin-org-navigation.get-org-navigation');
-		} catch (OCSForbiddenException) {
-			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$language = $this->validateLanguage(language: $lang);
-		if ($language === null) {
-			return new JSONResponse(
-				data: ['error' => 'Unsupported language'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		$tree = $this->service->getTree(language: $language);
-		$filtered = $this->service->filterTreeByUserGroups(
-			tree: $tree,
-			userId: $user->getUID()
-		);
-
-		return ResponseHelper::success(
-			data: [
-				'tree' => $filtered,
-				'language' => $language,
-			]
-		);
+	public function getOrgNavigation(): JSONResponse {
+		return $this->guard->actionRefusal(action: 'admin-org-navigation.get-org-navigation') ?? $this->gone();
 	}//end getOrgNavigation()
 
 	/**
-	 * Replace the org-navigation tree for the given language.
+	 * The former tree write: 410 Gone with the dashboard the menu went to.
 	 *
-	 * Admin-only (REQ-ONAV-003); validates and persists in one go.
+	 * @return JSONResponse 410 with `dashboardUuid`, `dashboardName` and `dashboardSlug`, or the refusal.
 	 *
-	 * @param array|null $tree The full replacement tree.
-	 * @param string $lang Language code (defaults to `nl`).
-	 *
-	 * @return JSONResponse The persisted tree (unchanged) on success.
-	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function updateOrgNavigation(
-		?array $tree = null,
-		string $lang = OrgNavigationService::DEFAULT_LANGUAGE,
-	): JSONResponse {
-		$guard = $this->assertAdmin();
-		if ($guard !== null) {
-			return $guard;
-		}
-
-		$language = $this->validateLanguage(language: $lang);
-		if ($language === null) {
-			return new JSONResponse(
-				data: ['error' => 'Unsupported language'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		if (is_array($tree) === false) {
-			return new JSONResponse(
-				data: ['error' => 'tree must be an array of node objects'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		try {
-			$this->service->setTree(tree: $tree, language: $language);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		return ResponseHelper::success(
-			data: [
-				'tree' => $tree,
-				'language' => $language,
-			]
-		);
+	public function updateOrgNavigation(): JSONResponse {
+		return $this->guard->refusal() ?? $this->gone();
 	}//end updateOrgNavigation()
 
 	/**
-	 * Read the global rail-position setting (REQ-ONAV-004).
+	 * The 410 answer, naming the dashboard the migration placed the menu on
+	 * ('' when nothing was migrated or the dashboard is gone).
 	 *
-	 * @return JSONResponse The current effective position.
-	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
+	 * @return JSONResponse The 410 response.
 	 */
-	#[NoAdminRequired]
-	public function getPosition(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+	private function gone(): JSONResponse {
+		$uuid = $this->migration->recorded()['dashboardUuid'];
+		$name = '';
+		$slug = '';
+		if ($uuid !== '') {
+			try {
+				$dashboard = $this->dashboards->findByUuid(uuid: $uuid);
+				$name      = (string) $dashboard->getName();
+				$slug      = (string) $dashboard->getSlug();
+			} catch (DoesNotExistException) {
+				$uuid = '';
+			}
 		}
 
-		try {
-			$this->actionAuth->requireAction($user, 'admin-org-navigation.get-position');
-		} catch (OCSForbiddenException) {
-			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return ResponseHelper::success(
-			data: ['position' => $this->readPosition()]
+		return new JSONResponse(
+			data: [
+				'error'         => 'The organisation menu is now a Menu widget on a dashboard.',
+				'dashboardUuid' => $uuid,
+				'dashboardName' => $name,
+				'dashboardSlug' => $slug,
+			],
+			statusCode: Http::STATUS_GONE
 		);
-	}//end getPosition()
-
-	/**
-	 * Replace the global rail-position setting (REQ-ONAV-004).
-	 *
-	 * Admin-only. Accepts `{position: 'left'|'right'|'top'|'hidden'}`.
-	 *
-	 * @param string|null $position The desired position.
-	 *
-	 * @return JSONResponse The persisted position on success.
-	 *
-	 * @spec openspec/specs/navigation-editor-org/spec.md
-	 */
-	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function updatePosition(?string $position = null): JSONResponse {
-		$guard = $this->assertAdmin();
-		if ($guard !== null) {
-			return $guard;
-		}
-
-		if ($position === null
-			|| in_array(needle: $position, haystack: self::ALLOWED_POSITIONS, strict: true) === false
-		) {
-			return new JSONResponse(
-				data: ['error' => 'position must be one of: ' . implode(separator: ', ', array: self::ALLOWED_POSITIONS)],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		$this->settings->setSetting(
-			key: self::SETTING_KEY_POSITION,
-			value: $position
-		);
-
-		return ResponseHelper::success(
-			data: ['position' => $position]
-		);
-	}//end updatePosition()
-
-	/**
-	 * Validate that a language code is one LaunchPad supports in v1.
-	 *
-	 * @param string $language The candidate language code.
-	 *
-	 * @return string|null The normalised language code, or `null`
-	 *                     when the value is not supported.
-	 */
-	private function validateLanguage(string $language): ?string {
-		$lower = strtolower(string: trim(string: $language));
-		if (in_array(
-			needle: $lower,
-			haystack: OrgNavigationService::SUPPORTED_LANGUAGES,
-			strict: true
-		) === false
-		) {
-			return null;
-		}
-
-		return $lower;
-	}//end validateLanguage()
-
-	/**
-	 * Read the persisted position with a default fallback.
-	 *
-	 * @return string Always one of {@see self::ALLOWED_POSITIONS}.
-	 */
-	private function readPosition(): string {
-		$raw = $this->settings->getValue(
-			key: self::SETTING_KEY_POSITION,
-			default: self::DEFAULT_POSITION
-		);
-
-		if (is_string($raw) === false
-			|| in_array(needle: $raw, haystack: self::ALLOWED_POSITIONS, strict: true) === false
-		) {
-			return self::DEFAULT_POSITION;
-		}
-
-		return $raw;
-	}//end readPosition()
+	}//end gone()
 }//end class

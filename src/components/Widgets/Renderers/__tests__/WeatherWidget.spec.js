@@ -175,3 +175,115 @@ describe('WeatherWidget — REQ-WEATHER-002 stale + error degradation', () => {
 		expect(wrapper.find('.weather-widget__state--error').exists()).toBe(false)
 	})
 })
+
+describe('WeatherWidget — REQ-PSHR-011 a public screen passes its own reading source', () => {
+	it('reads through readingSource instead of the signed-in endpoint', async () => {
+		const readingSource = vi.fn().mockResolvedValue({
+			location: 'Zuiddrecht',
+			tempValue: 12,
+			units: 'metric',
+			condition: 'rain',
+			conditionText: 'Light rain',
+			stale: false,
+		})
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 2 }, readingSource },
+		})
+		await flushPromises()
+		expect(readingSource).toHaveBeenCalledWith(2)
+		expect(fetchWeatherReading).not.toHaveBeenCalled()
+		expect(wrapper.vm.reading.tempValue).toBe(12)
+	})
+
+	it('shows the error state when the token-scoped read is refused', async () => {
+		const readingSource = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 2 }, readingSource },
+		})
+		await flushPromises()
+		expect(wrapper.vm.reading).toBeNull()
+		expect(wrapper.find('.weather-widget__state--error').exists()).toBe(true)
+	})
+
+	// add-widget-dialog-with-miniatures REQ-WDG-048: the weather card's miniature.
+	it('draws its sample reading as a miniature and fetches nothing', async () => {
+		const sampleReading = { location: 'Utrecht', tempValue: 7, units: 'metric', conditionCode: 'rain', conditionText: 'Light rain', stale: false }
+		const wrapper = mount(WeatherWidget, { propsData: { content: { sampleReading }, placement: { id: 0 }, preview: true } })
+		await flushPromises()
+		expect(fetchWeatherReading).not.toHaveBeenCalled()
+		expect(wrapper.text()).toContain('Utrecht')
+		expect(wrapper.text()).toContain('Light rain')
+		expect(wrapper.text()).toContain('7')
+	})
+})
+
+// @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+describe('WeatherWidget — no weather source set up', () => {
+	it('shows the empty state, not the error state, on {configured: false}', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 5 } },
+		})
+		await flushPromises()
+		expect(wrapper.find('.weather-widget__state--empty').exists()).toBe(true)
+		expect(wrapper.find('.weather-widget__state--error').exists()).toBe(false)
+		expect(wrapper.find('.weather-widget__reading').exists()).toBe(false)
+		expect(wrapper.find('.weather-widget__hint').text()).toContain('weather status')
+	})
+
+	it('points at the admin when the widget has its own location', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: { location: 'Utrecht' }, placement: { id: 5 } },
+		})
+		await flushPromises()
+		expect(wrapper.find('.weather-widget__hint').text()).toContain('administrator')
+	})
+})
+
+describe('WeatherWidget while loading (skeletons-follow-the-loaded-layout)', () => {
+	it('waits as a counter, not a spinner, and keeps the words for assistive technology', async () => {
+		fetchWeatherReading.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 42 } } })
+		await wrapper.vm.$nextTick()
+		const loading = wrapper.find('[data-testid="weather-widget-loading"]')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(loading.find('.hidden-visually').exists()).toBe(true)
+		expect(wrapper.html()).not.toMatch(/loading-icon/i)
+	})
+})
+
+describe('WeatherWidget — content.layout row (board LpToday "Weer")', () => {
+	const reading = {
+		location: 'Zuiddrecht',
+		tempValue: -1,
+		units: 'metric',
+		condition: 'clear',
+		conditionText: 'Clear',
+		language: 'en',
+		fetchedAt: '2026-12-05T08:00:00Z',
+		stale: false,
+	}
+
+	it('puts the icon first and the temperature and condition on one line under the place', async () => {
+		fetchWeatherReading.mockResolvedValue(reading)
+		const wrapper = mount(WeatherWidget, { propsData: { content: { layout: 'row' }, placement: { id: 7 } } })
+		await flushPromises()
+		const row = wrapper.find('[data-testid="weather-widget-row"]')
+		expect(row.exists()).toBe(true)
+		expect(wrapper.classes()).toContain('weather-widget--row')
+		expect(row.element.firstElementChild.classList.contains('weather-widget__icon')).toBe(true)
+		expect(row.find('.weather-widget__location').text()).toBe('Zuiddrecht')
+		const line = row.find('.weather-widget__line')
+		expect(line.find('.weather-widget__temp').exists()).toBe(true)
+		expect(line.find('.weather-widget__condition-text').text()).toBe('Clear')
+	})
+
+	it('keeps the centred column by default', async () => {
+		fetchWeatherReading.mockResolvedValue(reading)
+		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 7 } } })
+		await flushPromises()
+		expect(wrapper.find('[data-testid="weather-widget-row"]').exists()).toBe(false)
+		expect(wrapper.classes()).not.toContain('weather-widget--row')
+	})
+})

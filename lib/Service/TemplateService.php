@@ -19,14 +19,20 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
+use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IAppConfig;
 
 /**
  * Service for managing admin dashboard templates.
+ *
+ * @spec openspec/specs/admin-templates/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A copy reads the template, its placements and its published version.
  */
 class TemplateService {
 	/**
@@ -39,22 +45,34 @@ class TemplateService {
 	 *                                                   for
 	 *                                                   `IGroupManager::getUserGroupIds`
 	 *                                                   (REQ-TMPL-013).
+	 * @param IAppConfig $appConfig Says which template is the installed
+	 *                              copy of a shipped one (REQ-TMPL-021).
+	 * @param PlacementReader|null $reader Gives a copy the template's published version (REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly AdminTemplateService $adminTemplateService,
+		private readonly IAppConfig $appConfig,
+		private readonly ?PlacementReader $reader=null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Get the applicable admin template for a user.
 	 *
+	 * A template that targets one of the user's groups goes before the
+	 * default template. When several target the user's groups, one rule
+	 * picks, the same on every instance and every visit (REQ-TMPL-021):
+	 * the installed copy of a shipped template first, the newest shipped
+	 * version first among those, then the lowest id.
+	 *
 	 * @param string $userId The user ID.
 	 *
 	 * @return Dashboard|null The applicable template or null.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-7
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
 	 */
 	public function getApplicableTemplate(string $userId): ?Dashboard {
 		$templates = $this->dashboardMapper->findAdminTemplates();
@@ -62,27 +80,34 @@ class TemplateService {
 		// Group memberships are read through the routing resolver so the
 		// single-source-of-truth invariant (REQ-TMPL-013) holds. An empty
 		// result means either an unknown user OR a known user with no
-		// group memberships — in both cases we skip the per-template
-		// intersection scan and fall through to the default template
-		// lookup at the end of the method (preserving legacy behaviour).
+		// group memberships — in both cases no template can match and the
+		// default template lookup at the end decides.
 		$userGroups = $this->adminTemplateService->getUserGroupIdsFor(
 			userId: $userId
 		);
 
-		// Find template that matches user's groups.
+		$shippedVersions = $this->shippedVersionsByUuid();
+		$best = null;
+		$bestVersion = 0;
 		foreach ($templates as $template) {
-			$targetGroups = $template->getTargetGroupsArray();
-
-			// Empty target groups means applies to all users.
-			if (empty($targetGroups) === true) {
+			// A template without target groups is not group-targeted; only
+			// the default flag can hand it out.
+			if (empty(array_intersect($userGroups, $template->getTargetGroupsArray())) === true) {
 				continue;
-				// Check for more specific templates first.
 			}
 
-			// Check if user is in any target group.
-			if (empty(array_intersect($userGroups, $targetGroups)) === false) {
-				return $template;
+			$version = ($shippedVersions[(string)$template->getUuid()] ?? 0);
+			if ($best === null
+				|| $version > $bestVersion
+				|| ($version === $bestVersion && $template->getId() < $best->getId())
+			) {
+				$best = $template;
+				$bestVersion = $version;
 			}
+		}
+
+		if ($best !== null) {
+			return $best;
 		}
 
 		// Return default template if exists.
@@ -92,6 +117,40 @@ class TemplateService {
 			return null;
 		}
 	}//end getApplicableTemplate()
+
+	/**
+	 * The shipped version each installed shipped template carries, by the
+	 * template's UUID. A template an administrator made by hand, and an
+	 * earlier copy a forced install left behind, are not in the list.
+	 *
+	 * @return array<string, int> Template UUID to shipped version.
+	 */
+	private function shippedVersionsByUuid(): array {
+		$versions = [];
+		foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
+			$uuid = $this->appConfig->getValueString(
+				Application::APP_ID,
+				ShippedTemplateService::CONFIG_PREFIX . $id,
+				''
+			);
+			if ($uuid === '') {
+				continue;
+			}
+
+			// At least 1: a recorded install without a recorded version is
+			// still the shipped one.
+			$versions[$uuid] = max(
+				1,
+				$this->appConfig->getValueInt(
+					Application::APP_ID,
+					ShippedTemplateService::CONFIG_VERSION_PREFIX . $id,
+					0
+				)
+			);
+		}
+
+		return $versions;
+	}//end shippedVersionsByUuid()
 
 	/**
 	 * Create a user dashboard based on an admin template.
@@ -120,7 +179,7 @@ class TemplateService {
 
 		// Copy widget placements from template.
 		$this->copyTemplatePlacements(
-			templateId: $template->getId(),
+			template: $template,
 			dashboardId: $dashboard->getId()
 		);
 
@@ -134,17 +193,19 @@ class TemplateService {
 	 * @param Dashboard $template The admin template.
 	 *
 	 * @return Dashboard The built dashboard entity.
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function buildDashboardFromTemplate(
 		string $userId,
 		Dashboard $template,
 	): Dashboard {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$published = $this->reader?->dashboardFieldsForViewer(dashboard: $template, mayChange: false) ?? [];
 		$dashboard = new Dashboard();
-		$dashboard->setUuid($this->generateUuid());
-		$dashboard->setName($template->getName());
+		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setName($published['name'] ?? $template->getName());
 		$dashboard->setDescription(
-			$template->getDescription()
+			$published['description'] ?? $template->getDescription()
 		);
 		$dashboard->setType(Dashboard::TYPE_USER);
 		$dashboard->setUserId($userId);
@@ -152,11 +213,13 @@ class TemplateService {
 			$template->getId()
 		);
 		$dashboard->setGridColumns(
-			$template->getGridColumns()
+			$published['gridColumns'] ?? $template->getGridColumns()
 		);
 		$dashboard->setPermissionLevel(
 			$template->getPermissionLevel()
 		);
+		// REQ-CWF-011: a dashboard made from a template drills down as the template does.
+		$dashboard->setHierarchiesArray($template->getHierarchiesArray());
 		$dashboard->setIsActive(1);
 		$dashboard->setCreatedAt($now);
 		$dashboard->setUpdatedAt($now);
@@ -165,35 +228,20 @@ class TemplateService {
 	}//end buildDashboardFromTemplate()
 
 	/**
-	 * Generate a v4 UUID using random_bytes (no external dependency).
+	 * Copy widget placements from a template to a new dashboard: those of
+	 * the template's published version (publication-is-a-version REQ-PUB-003).
 	 *
-	 * @return string A v4 UUID.
-	 */
-	private function generateUuid(): string {
-		$data = random_bytes(length: 16);
-		$data[6] = chr((ord($data[6]) & 0x0F) | 0x40);
-		$data[8] = chr((ord($data[8]) & 0x3F) | 0x80);
-		return vsprintf(
-			format: '%s%s-%s-%s-%s-%s%s%s',
-			values: str_split(string: bin2hex(string: $data), length: 4)
-		);
-	}//end generateUuid()
-
-	/**
-	 * Copy widget placements from a template to a new dashboard.
-	 *
-	 * @param int $templateId The template dashboard ID.
+	 * @param Dashboard $template The template.
 	 * @param int $dashboardId The target dashboard ID.
 	 *
 	 * @return void
 	 */
 	private function copyTemplatePlacements(
-		int $templateId,
+		Dashboard $template,
 		int $dashboardId,
 	): void {
-		$templatePlacements = $this->placementMapper->findByDashboardId(
-			dashboardId: $templateId
-		);
+		$templatePlacements = $this->reader?->forTemplateCopy(template: $template)
+			?? $this->placementMapper->findByDashboardId(dashboardId: $template->getId());
 
 		foreach ($templatePlacements as $templatePlacement) {
 			$placement = $this->clonePlacement(
@@ -225,6 +273,8 @@ class TemplateService {
 	 * @param int $dashboardId The target dashboard ID.
 	 *
 	 * @return WidgetPlacement The cloned placement entity.
+	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
 	 */
 	private function clonePlacement(
 		WidgetPlacement $source,
@@ -249,9 +299,12 @@ class TemplateService {
 		$placement->setCustomTitle(
 			$source->getCustomTitle()
 		);
+		$placement->setTextTranslations($source->getTextTranslations());
 		$placement->setCustomIcon($source->getCustomIcon());
 		$placement->setShowTitle($source->getShowTitle());
 		$placement->setSortOrder($source->getSortOrder());
+		// REQ-VIS-014: how the visibility rules combine travels with the copy.
+		$placement->setRuleMatch($source->getRuleMatch());
 		// REQ-DASH-020: `content` carries the widget configuration — for
 		// `nc-widget` rows the `{"widgetId": ...}` JSON that tells the
 		// renderer what to load. Dropping it distributes widgets into a
@@ -282,6 +335,9 @@ class TemplateService {
 		// admin re-sync can reconcile this placement against the template
 		// while leaving genuinely user-added placements alone.
 		$placement->setTemplatePlacementId($source->getId());
+		// REQ-RESYNC-007: the layout the template gave this copy, so a later
+		// `merge` re-sync can tell whether the owner moved the widget.
+		(new PlacementLayout())->stamp(placement: $placement);
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$placement->setCreatedAt($now);
 		$placement->setUpdatedAt($now);

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\SessionLog;
 use OCA\LaunchPad\Controller\LiveTileController;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCA\LaunchPad\Service\PermissionService;
@@ -81,8 +82,10 @@ class LiveTileControllerTest extends TestCase {
 			request: $this->request,
 			liveTileService: $this->liveTileService,
 			permissionService: $this->permissionService,
-			userSession: $this->userSession,
-			logger: $this->logger,
+			session: new SessionLog(
+				userSession: $this->userSession,
+				logger: $this->logger
+			)
 		);
 	}//end setUp()
 
@@ -216,6 +219,7 @@ class LiveTileControllerTest extends TestCase {
 		$this->authAsUser(uid: 'alice');
 		$this->request->method('getParam')->with('config')->willReturn(['sourceMode' => 'url', 'url' => 'https://blocked.example.com']);
 		$this->liveTileService->method('validateSourceConfig')->willReturn(['host_not_allowed']);
+		$this->liveTileService->method('refusalOf')->with(url: 'https://blocked.example.com')->willReturn(value: 'blocked-none');
 
 		$response = $this->controller->validateSource();
 		$data = $response->getData();
@@ -223,5 +227,6 @@ class LiveTileControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertFalse($data['valid']);
 		$this->assertSame(['host_not_allowed'], $data['errors']);
+		$this->assertSame(expected: 'blocked-none', actual: $data['reason']);
 	}//end testValidateSourceReturnsErrorsFromService()
 }//end class

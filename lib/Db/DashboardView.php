@@ -89,6 +89,7 @@ class DashboardView extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized aggregate row.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

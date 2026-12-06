@@ -10,7 +10,7 @@
  * container size (REQ-CONT-002):
  *
  *   - column      : 4   (vs 12 outer)
- *   - cellHeight  : 40  (vs 60 outer)
+ *   - cellHeight  : 40  (vs 68 outer)
  *   - margin      : 4   (vs 8 outer)
  *   - disableOneColumnMode : true — nested grids do NOT respond to
  *     viewport breakpoints; they retain 4 columns regardless of viewport

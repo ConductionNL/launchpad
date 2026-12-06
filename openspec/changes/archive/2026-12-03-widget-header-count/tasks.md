@@ -1,0 +1,3 @@
+- [x] WidgetWrapper: keep the header event's `count`, draw it after the title with the --cn-widget-count-* variables
+- [x] vitest: WidgetWrapper.headCount.spec.js
+- [x] checked live on kvk/LpTeamLead ("Termijnen in gevaar 6", grey 15px plain text)

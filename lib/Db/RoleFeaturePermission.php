@@ -185,6 +185,7 @@ class RoleFeaturePermission extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized representation.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

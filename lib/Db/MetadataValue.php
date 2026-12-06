@@ -72,6 +72,7 @@ class MetadataValue extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised value record.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

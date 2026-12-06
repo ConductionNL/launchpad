@@ -163,7 +163,9 @@ class DashboardTranslationServiceTest extends TestCase {
 		$this->service->createVariant(
 			dashboardUuid: 'uuid-x',
 			languageCode: 'nl_NL',
-			name: 'Mijn',
+			content: [
+				'name' => 'Mijn',
+			]
 		);
 	}
 
@@ -205,7 +207,8 @@ class DashboardTranslationServiceTest extends TestCase {
 			->willReturnCallback(function (DashboardTranslation $t) {
 				$this->assertSame('Marketing', $t->getName());
 				$this->assertSame('English desc', $t->getDescription());
-				$this->assertSame('{"widgets":[1]}', $t->getWidgetTreeJson());
+				// REQ-DASH-040: a new language copies no widget tree.
+				$this->assertNull($t->getWidgetTreeJson());
 				$this->assertSame('de', $t->getLanguageCode());
 				return $t;
 			});
@@ -213,7 +216,27 @@ class DashboardTranslationServiceTest extends TestCase {
 		$this->service->createVariant(
 			dashboardUuid: 'uuid-x',
 			languageCode: 'de',
+			content: ['copyFromLanguage' => 'primary'],
 		);
+	}
+
+	/**
+	 * REQ-DASH-040: a new language without copyFrom starts empty.
+	 *
+	 * @return void
+	 */
+	public function testCreateVariantStartsEmpty(): void {
+		$this->translationMapper->method('findByDashboardUuidAndLanguage')->willReturn(null);
+		$this->translationMapper
+			->expects($this->once())
+			->method('insert')
+			->willReturnCallback(function (DashboardTranslation $t) {
+				$this->assertNull($t->getName());
+				$this->assertNull($t->getDescription());
+				return $t;
+			});
+
+		$this->service->createVariant(dashboardUuid: 'uuid-x', languageCode: 'de');
 	}
 
 	public function testDeleteVariantRejectsLast(): void {
@@ -238,6 +261,27 @@ class DashboardTranslationServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * REQ-DASH-042: the only variant is always the primary too; it is
+	 * refused as the only one, with the message the scenario names.
+	 *
+	 * @return void
+	 */
+	public function testTheOnlyVariantIsRefusedAsTheOnlyOneThoughItIsPrimary(): void {
+		$only = new DashboardTranslation();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$only->setLanguageCode('en');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$only->setIsPrimary(1);
+		$this->translationMapper->method('findByDashboardUuidAndLanguage')->willReturn($only);
+		$this->translationMapper->method('countByDashboardUuid')->willReturn(1);
+
+		$this->expectException(exception: Exception::class);
+		$this->expectExceptionMessage(message: 'Cannot delete the only language variant. Promote another variant to primary first.');
+
+		$this->service->deleteVariant(dashboardUuid: 'uuid-x', languageCode: 'en');
+	}//end testTheOnlyVariantIsRefusedAsTheOnlyOneThoughItIsPrimary()
+
 	public function testDeleteVariantRejectsPrimary(): void {
 		$primary = new DashboardTranslation();
 		$primary->setLanguageCode('en');
@@ -246,6 +290,10 @@ class DashboardTranslationServiceTest extends TestCase {
 		$this->translationMapper
 			->method('findByDashboardUuidAndLanguage')
 			->willReturn($primary);
+
+		$this->translationMapper
+			->method('countByDashboardUuid')
+			->willReturn(3);
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage(DashboardTranslationService::ERR_DELETE_PRIMARY);

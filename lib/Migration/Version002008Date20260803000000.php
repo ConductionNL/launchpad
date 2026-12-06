@@ -124,6 +124,7 @@ class Version002008Date20260803000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -176,6 +177,7 @@ class Version002008Date20260803000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
 		$table = $prefix . 'launchpad_widget_placements';

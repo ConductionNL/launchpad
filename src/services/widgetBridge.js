@@ -14,6 +14,24 @@
 import { logger } from '../utils/logger.js'
 
 /**
+ * One widget's registry entry: what was registered before (its render
+ * `callback`), with the descriptor's id, title and icon over it, and the
+ * items API versions it serves when the descriptor names them.
+ *
+ * @param {{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}} w The available-widget descriptor.
+ * @param {object|undefined} previous The entry registered before, if any.
+ * @return {object} The merged entry.
+ * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+ */
+function widgetMetadata(w, previous) {
+	const entry = { ...(previous || {}), id: w.id, title: w.title, iconUrl: w.iconUrl, iconClass: w.iconClass }
+	if (Array.isArray(w.itemApiVersions)) {
+		entry.itemApiVersions = w.itemApiVersions
+	}
+	return entry
+}
+
+/**
  * Bridge for legacy Nextcloud widgets that use the callback registration pattern
  * (window.OCA.Dashboard.register)
  */
@@ -22,6 +40,7 @@ class WidgetBridge {
 	constructor() {
 		this.widgetCallbacks = new Map()
 		this.statusCallbacks = new Map()
+		this.catalogueComplete = false
 		this.interceptRegistration()
 	}
 
@@ -47,7 +66,7 @@ class WidgetBridge {
 		dash.callbacks = dash.callbacks || {}
 		dash.widgets = dash.widgets || {}
 		if (typeof dash.getWidget !== 'function') {
-			dash.getWidget = (id) => dash.widgets[id] || null
+			dash.getWidget = (id) => dash.widgets[id] || this.absentWidget(id)
 		}
 
 		// Store original methods if they exist
@@ -89,12 +108,20 @@ class WidgetBridge {
 	 * registry so CnNcWidgetWidget's header shows a human title rather than the
 	 * raw widget id. `register()` only carries the render callback, so titles
 	 * come from the available-widgets descriptor (the dashboard widgets API).
-	 * Merges (never clobbers a previously-registered `callback`).
+	 * Merges (never clobbers a previously-registered `callback`). The items API
+	 * versions the widget serves (`itemApiVersions`) go along, so the widget
+	 * is asked only on the API it serves.
 	 *
-	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string}>} widgets available widgets.
+	 * With `complete`, the list is every widget the server has for this user,
+	 * so `getWidget` answers an id outside it as serving no items API.
+	 *
+	 * @param {Array<{id: string, title?: string, iconUrl?: string, iconClass?: string, itemApiVersions?: number[]}>} widgets available widgets.
+	 * @param {{complete?: boolean}} [options] Whether the list is complete.
 	 * @return {void}
+	 * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
-	setWidgetMetadata(widgets) {
+	setWidgetMetadata(widgets, { complete = false } = {}) {
 		if (!Array.isArray(widgets)) {
 			return
 		}
@@ -102,19 +129,27 @@ class WidgetBridge {
 		if (!dash) {
 			return
 		}
+		this.catalogueComplete = complete === true && widgets.length > 0
 		dash.widgets = dash.widgets || {}
 		for (const w of widgets) {
 			if (!w || !w.id) {
 				continue
 			}
-			dash.widgets[w.id] = {
-				...(dash.widgets[w.id] || {}),
-				id: w.id,
-				title: w.title,
-				iconUrl: w.iconUrl,
-				iconClass: w.iconClass,
-			}
+			dash.widgets[w.id] = widgetMetadata(w, dash.widgets[w.id])
 		}
+	}
+
+	/**
+	 * The entry for a widget the complete catalogue does not hold: no items
+	 * API, so the card shows its unavailable state without asking the
+	 * widget-items API twice. Null while the catalogue is not known complete.
+	 *
+	 * @param {string} id The widget id.
+	 * @return {{id: string, itemApiVersions: number[]}|null} The entry, or null.
+	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+	 */
+	absentWidget(id) {
+		return this.catalogueComplete === true && id ? { id, itemApiVersions: [] } : null
 	}
 
 	/**
@@ -138,7 +173,7 @@ class WidgetBridge {
 		if (callback && typeof callback === 'function') {
 			try {
 				// Clear container first
-				container.innerHTML = ''
+				container.replaceChildren()
 				logger.debug('[WidgetBridge] Calling widget callback for:', widgetId)
 
 				// Call the widget's callback with the container and widget data
@@ -175,7 +210,7 @@ class WidgetBridge {
 
 		if (callback && typeof callback === 'function') {
 			try {
-				container.innerHTML = ''
+				container.replaceChildren()
 				callback(container)
 				logger.debug('LaunchPad: Mounted status widget:', widgetId)
 			} catch (error) {

@@ -59,10 +59,7 @@ class IframeController extends Controller {
 		private readonly IframeService $iframeService,
 		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(
-			appName: Application::APP_ID,
-			request: $request
-		);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -73,9 +70,10 @@ class IframeController extends Controller {
 	 * fail-closed). Requires only an authenticated caller — the allow-list
 	 * itself is admin-controlled, not per-user.
 	 *
-	 * @return JSONResponse `{valid: bool, errors: string[]}`.
+	 * @return JSONResponse `{valid: bool, errors: string[], reason?: string}`; `reason` names why a host is refused.
 	 *
 	 * @spec openspec/specs/iframe-embed-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	#[NoAdminRequired]
 	public function validateUrl(): JSONResponse {
@@ -92,11 +90,12 @@ class IframeController extends Controller {
 		}
 
 		$errors = $this->iframeService->validateConfig(config: $config);
+		$data   = ['valid' => ($errors === []), 'errors' => $errors];
+		if (in_array(needle: 'host_not_allowed', haystack: $errors, strict: true) === true) {
+			$data['reason'] = $this->iframeService->refusalOf(url: trim(string: (string) ($config['url'] ?? '')));
+		}
 
-		return new JSONResponse(
-			data: ['valid' => ($errors === []), 'errors' => $errors],
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
 	}//end validateUrl()
 
 	/**

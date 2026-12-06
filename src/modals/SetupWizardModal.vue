@@ -3,270 +3,159 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 
+<!-- Board LpSetup, in the wizard shell (CnWizardDialog): the kicker
+     with the step count over the step's title, the five steps in a row,
+     the step's body, and Skip step at the left of Cancel, Back and Next. -->
 <template>
-	<NcModal
-		:name="t('launchpad', 'LaunchPad setup wizard')"
-		size="large"
-		@close="onClose">
-		<div class="setup-wizard" data-test="setup-wizard">
-			<header class="setup-wizard__header">
-				<h2>{{ t('launchpad', 'LaunchPad setup wizard') }}</h2>
-				<p class="setup-wizard__counter" data-test="setup-wizard-counter">
-					{{
-						t('launchpad', 'Step {n} / {total}', {
-							n: currentStep,
-							total: totalSteps,
-						})
-					}}
-				</p>
-			</header>
+	<CnWizardDialog
+		ref="wizard"
+		look="board"
+		:steps="steps"
+		:dialogTitle="stepTitles[stepIndex]"
+		:eyebrowContext="t('launchpad', 'Set up Launchpad')"
+		:stepEyebrow="t('launchpad', '{context}, step {step} of {total}')"
+		:validate="validateStep"
+		:skipLabel="t('launchpad', 'Skip step')"
+		:cancelLabel="t('launchpad', 'Cancel')"
+		:backLabel="t('launchpad', 'Back')"
+		:nextLabel="t('launchpad', 'Next')"
+		:submitLabel="t('launchpad', 'Finish')"
+		class="setup-wizard"
+		data-test="setup-wizard"
+		@stepChange="onStepChange"
+		@submit="onFinish"
+		@close="$emit('close')">
+		<template #step-welcome>
+			<p class="setup-wizard__text">
+				{{ t('launchpad', 'This setup sets the groups, the example dashboards and the roles, in five steps. Existing dashboards stay as they are.') }}
+			</p>
+		</template>
 
-			<section class="setup-wizard__body">
-				<!-- Step 1 — Welcome -->
-				<div v-if="currentStep === 1" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Welcome') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Configure your LaunchPad instance with storage, group ordering, demo data, admin roles, and footer settings.',
-							)
-						}}
-					</p>
-				</div>
+		<!-- REQ-WIZ-004: the group priority order, the existing admin UI. -->
+		<template #step-groups>
+			<p class="setup-wizard__text">
+				{{ t('launchpad', 'Pick the order Nextcloud groups appear when LaunchPad routes users to a workspace.') }}
+			</p>
+			<GroupPriorityOrder :initialActive="[]" />
+		</template>
 
-				<!-- Step 2 — Storage backend (REQ-WIZ-003) -->
-				<div v-else-if="currentStep === 2" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Storage backend') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Choose how LaunchPad stores dashboard content.',
-							)
-						}}
-					</p>
+		<!-- REQ-WIZ-005: each card installs its sample on Load; Next installs nothing. -->
+		<template #step-samples>
+			<div data-test="wizard-samples-step">
+				<WizardSampleCards />
+			</div>
+		</template>
 
-					<label class="setup-wizard__radio">
-						<input
-							v-model="storage"
-							type="radio"
-							value="database"
-							data-test="storage-database" />
-						<div>
-							<strong>{{
-								t('launchpad', 'Database (default)')
-							}}</strong>
-							<p class="setup-wizard__hint">
-								{{
-									t(
-										'launchpad',
-										'Store dashboard content in the LaunchPad database table.',
-									)
-								}}
-							</p>
-						</div>
-					</label>
+		<!-- REQ-WIZ-006: one group gets the admin role on Next. -->
+		<template #step-roles>
+			<p class="setup-wizard__text">
+				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate LaunchPad administration to group members.") }}
+			</p>
+			<NcSelect
+				v-model="roleGroup"
+				:options="roleGroups"
+				:inputLabel="t('launchpad', 'Group')"
+				:placeholder="t('launchpad', 'No group')"
+				:loading="roleGroupsLoading"
+				data-test="setup-wizard-role-group" />
+		</template>
 
-					<label
-						class="setup-wizard__radio"
-						:class="{
-							'setup-wizard__radio--disabled': !groupfolderAvailable,
-						}"
-						:title="
-							groupfolderAvailable
-								? ''
-								: t(
-										'launchpad',
-										'GroupFolder app is not installed. Install \'Nextcloud GroupFolders\' to use this option.',
-									)
-						">
-						<input
-							v-model="storage"
-							type="radio"
-							value="groupfolder"
-							:disabled="!groupfolderAvailable"
-							data-test="storage-groupfolder" />
-						<div>
-							<strong>{{
-								t(
-									'launchpad',
-									'GroupFolder (recommended for org use)',
-								)
-							}}</strong>
-							<p class="setup-wizard__hint">
-								{{
-									t(
-										'launchpad',
-										'Store dashboard content in Nextcloud GroupFolders for collaborative access.',
-									)
-								}}
-							</p>
-						</div>
-					</label>
-				</div>
-
-				<!-- Step 3 — Group priority order (REQ-WIZ-004; embeds existing UI) -->
-				<div v-else-if="currentStep === 3" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Group priority order') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Pick the order Nextcloud groups appear when LaunchPad routes users to a workspace.',
-							)
-						}}
-					</p>
-					<GroupPriorityOrder :initialActive="[]" />
-				</div>
-
-				<!-- Step 4 — Demo data (REQ-WIZ-005; delivered by demo-data-showcases sibling). -->
-				<div v-else-if="currentStep === 4" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Demo data') }}</h3>
-					<AdminDemoData data-test="demo-data-panel" />
-				</div>
-
-				<!-- Step 5 — Admin roles (REQ-WIZ-006; sibling capability pending) -->
-				<!-- TODO: admin-roles integration — admin-roles capability is delivered through
-				     AdminController role endpoints (POST/DELETE /api/admin/roles), not a Vue
-				     panel; build a dedicated AdminRolesPanel.vue and swap the stub below. -->
-				<div v-else-if="currentStep === 5" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Admin roles') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Assign the "Dashboard Admin" role to a Nextcloud group to delegate LaunchPad administration.',
-							)
-						}}
-					</p>
-					<p class="setup-wizard__note" data-test="admin-roles-stub">
-						{{
-							t(
-								'launchpad',
-								'The admin-roles capability is not yet available; this step will activate once it ships.',
-							)
-						}}
-					</p>
-				</div>
-
-				<!-- Step 6 — Footer config (REQ-WIZ-007; sibling capability pending) -->
-				<!-- TODO: footer-customization integration — footer is currently
-				     surfaced through admin endpoints (FooterService + AdminSetting
-				     KEY_FOOTER_*); build a FooterSettingsPanel.vue and swap the
-				     stub below. -->
-				<div v-else-if="currentStep === 6" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'Footer configuration') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Customize the footer content and appearance for your intranet.',
-							)
-						}}
-					</p>
-					<p class="setup-wizard__note" data-test="footer-stub">
-						{{
-							t(
-								'launchpad',
-								'The footer-customization capability is not yet available; this step will activate once it ships.',
-							)
-						}}
-					</p>
-				</div>
-
-				<!-- Step 7 — Done (REQ-WIZ-002 final step) -->
-				<div v-else-if="currentStep === 7" class="setup-wizard__step">
-					<h3>{{ t('launchpad', 'All set') }}</h3>
-					<p>
-						{{
-							t(
-								'launchpad',
-								'Your setup is complete. Click Finish to save changes and dismiss the setup banner.',
-							)
-						}}
-					</p>
-				</div>
-			</section>
-
-			<footer class="setup-wizard__footer">
-				<NcButton
-					variant="tertiary"
-					:disabled="currentStep <= 1"
-					data-test="setup-wizard-back"
-					@click="onBack">
-					{{ t('launchpad', 'Back') }}
-				</NcButton>
-				<NcButton
-					v-if="!isFinalStep"
-					variant="secondary"
-					data-test="setup-wizard-skip"
-					@click="onSkip">
-					{{ t('launchpad', 'Skip') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="loading"
-					data-test="setup-wizard-next"
-					@click="onNext">
-					{{
-						isFinalStep
-							? t('launchpad', 'Finish')
-							: t('launchpad', 'Next')
-					}}
-				</NcButton>
-			</footer>
-		</div>
-	</NcModal>
+		<!-- REQ-WIZ-012: the final step. -->
+		<template #step-done>
+			<p class="setup-wizard__text">
+				{{ t('launchpad', 'Your setup is complete. Click Finish to save changes and dismiss the setup banner.') }}
+			</p>
+		</template>
+	</CnWizardDialog>
 </template>
 
 <script>
-import { NcButton, NcModal } from '@conduction/nextcloud-vue'
-import AdminDemoData from '../components/admin/AdminDemoData.vue'
+import { CnWizardDialog, NcSelect } from '@conduction/nextcloud-vue'
 import GroupPriorityOrder from '../components/admin/GroupPriorityOrder.vue'
+import WizardSampleCards from '../components/WizardSampleCards.vue'
 import { api } from '../services/api.js'
 import { logger } from '../utils/logger.js'
 
+/** The five steps, in order (REQ-WIZ-012). */
+const STEP_IDS = Object.freeze(['welcome', 'groups', 'samples', 'roles', 'done'])
+
 /**
- * SetupWizardModal — multi-step first-run wizard (REQ-WIZ-002).
+ * SetupWizardModal — the five-step first-run wizard (REQ-WIZ-012):
+ * Welcome, Groups, Examples, Roles, Done.
  *
  * The shell owns navigation state; per-step bodies inline simple UI for
- * Welcome / Storage / Done and embed canonical sibling components for
- * Group order. Steps 4-6 render lightweight stubs because their sibling
- * capabilities (demo-data-showcases, admin-roles, footer-customization)
- * ship on parallel branches; the merge agent reconciles by replacing
- * the stub blocks with the real embeds.
+ * Welcome / Done and embed components for the group order and the sample
+ * cards. The storage step was retired (decision 131) and the footer step
+ * too: the footer is set on its own admin tab. Step 3's cards install a
+ * sample on Load and Next installs nothing (REQ-WIZ-005); Step 4 gives the
+ * one selected group the admin role on Next.
+ *
+ * @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
  */
 export default {
 	name: 'SetupWizardModal',
 
 	components: {
-		AdminDemoData,
+		CnWizardDialog,
 		GroupPriorityOrder,
-		NcButton,
-		NcModal,
+		NcSelect,
+		WizardSampleCards,
 	},
 
 	emits: ['close', 'completed'],
 
+	/** @spec openspec/changes/archive/2026-11-24-setup-five-steps-and-admin-tour/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps */
 	data() {
 		return {
-			currentStep: 1,
-			totalSteps: 7,
-			loading: false,
-			storage: 'database',
-			groupfolderAvailable: false,
+			// The index of the step shown, as the wizard shell reports it.
+			stepIndex: 0,
 			completed: false,
+			// Step 4: the group ids, and the one chosen for the admin role.
+			roleGroups: [],
+			roleGroupsLoading: false,
+			roleGroup: null,
 		}
 	},
 
 	computed: {
-		isFinalStep() {
-			return this.currentStep === this.totalSteps
+		/**
+		 * @return {string[]} Each step's title, shown under the kicker.
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		stepTitles() {
+			return [
+				this.t('launchpad', 'Welcome'),
+				this.t('launchpad', 'Group priority order'),
+				this.t('launchpad', 'Sample dashboards'),
+				this.t('launchpad', 'Admin roles'),
+				this.t('launchpad', 'All set'),
+			]
+		},
+
+		/**
+		 * @return {string[]} The five steps as the row names them (LpSetup).
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		stepLabels() {
+			return [
+				this.t('launchpad', 'Welcome'),
+				this.t('launchpad', 'Groups'),
+				this.t('launchpad', 'Samples'),
+				this.t('launchpad', 'Roles'),
+				this.t('launchpad', 'Done'),
+			]
+		},
+
+		/**
+		 * @return {Array<{id: string, label: string, skippable: boolean}>} The five steps for the wizard shell; every step but the last can be skipped.
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		steps() {
+			return STEP_IDS.map((id, index) => ({ id, label: this.stepLabels[index], skippable: index < STEP_IDS.length - 1 }))
 		},
 	},
 
-	async created() {
+	async mounted() {
 		await this.loadState()
 	},
 
@@ -275,145 +164,117 @@ export default {
 		async loadState() {
 			try {
 				const { data } = await api.getSetupWizardState()
-				if (data) {
-					this.storage = data.contentStorage || 'database'
-					this.groupfolderAvailable = !!data.groupfolderAvailable
-					if (data.currentRecommendedStep && !data.complete) {
-						this.currentStep = Math.max(
-							1,
-							Math.min(data.currentRecommendedStep, this.totalSteps),
-						)
+				if (data?.currentRecommendedStep && !data.complete) {
+					const step = Math.max(1, Math.min(data.currentRecommendedStep, STEP_IDS.length))
+					if (step > 1) {
+						this.$refs.wizard?.jumpTo(STEP_IDS[step - 1])
 					}
 				}
 			} catch (error) {
 				// REQ-WIZ-008: a failed state read MUST NOT block the wizard.
-				// Default to Step 1 with a Database default.
+				// Default to Step 1.
 				logger.warn('Failed to load wizard state', error)
 			}
 		},
 
-		/** @spec openspec/specs/setup-wizard/spec.md */
-		async onNext() {
-			if (this.loading) {
-				return
+		/**
+		 * Keep track of the step shown, and load the groups when the roles step opens.
+		 *
+		 * @param {{stepId: string, stepIndex: number}} change The step now shown.
+		 * @return {void}
+		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
+		 */
+		onStepChange({ stepId, stepIndex }) {
+			this.stepIndex = stepIndex
+			if (stepId === 'roles') {
+				this.loadRoleGroups()
 			}
-			this.loading = true
-			try {
-				if (this.currentStep === 2) {
-					await api.setSetupWizardStorage(this.storage)
-				}
+		},
 
-				if (this.isFinalStep) {
-					await api.completeSetupWizard()
-					this.completed = true
-					this.$emit('completed')
-					this.$emit('close')
-					return
-				}
-				this.currentStep += 1
+		/**
+		 * Next on the roles step gives the chosen group the admin role first.
+		 *
+		 * @param {string} stepId The step Next was pressed on.
+		 * @return {Promise<boolean|string>} True to move on, or the error to show.
+		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
+		 */
+		async validateStep(stepId) {
+			if (stepId !== 'roles' || !this.roleGroup) {
+				return true
+			}
+			try {
+				await this.assignRoleGroup()
+				return true
 			} catch (error) {
 				logger.error('Wizard step failed', error)
+				return this.t('launchpad', 'The admin role could not be given to this group. Try again.')
+			}
+		},
+
+		/**
+		 * Finish marks the setup complete and closes the wizard.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-012-multi-step-wizard-flow-with-5-steps
+		 */
+		async onFinish() {
+			try {
+				await api.completeSetupWizard()
+				this.completed = true
+				this.$emit('completed')
+				this.$emit('close')
+			} catch (error) {
+				logger.error('Wizard step failed', error)
+				this.$refs.wizard?.setError(this.t('launchpad', 'The setup could not be finished. Try again.'))
+			}
+		},
+
+		/**
+		 * Load the Nextcloud groups Step 4 offers, once.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
+		 */
+		async loadRoleGroups() {
+			if (this.roleGroups.length > 0 || this.roleGroupsLoading) {
+				return
+			}
+			this.roleGroupsLoading = true
+			try {
+				const { data } = await api.getAdminGroups()
+				this.roleGroups = [...(data?.active || []), ...(data?.inactive || [])]
+			} catch (error) {
+				logger.warn('Failed to load groups', error)
 			} finally {
-				this.loading = false
+				this.roleGroupsLoading = false
 			}
 		},
 
-		/** @spec openspec/specs/setup-wizard/spec.md */
-		onBack() {
-			if (this.currentStep > 1) {
-				this.currentStep -= 1
+		/**
+		 * Give the selected group the admin role. A group that already has
+		 * it is left as it is.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
+		 */
+		async assignRoleGroup() {
+			try {
+				await api.assignAdminRoleToGroup(this.roleGroup)
+			} catch (error) {
+				if (error?.response?.status !== 409) {
+					throw error
+				}
 			}
-		},
-
-		/** @spec openspec/specs/setup-wizard/spec.md */
-		onSkip() {
-			if (!this.isFinalStep) {
-				this.currentStep += 1
-			}
-		},
-
-		/** @spec openspec/specs/setup-wizard/spec.md */
-		onClose() {
-			this.$emit('close')
 		},
 	},
 }
 </script>
 
 <style scoped>
-.setup-wizard {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 24px;
-	min-height: 360px;
-}
-
-.setup-wizard__header {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 16px;
-	border-bottom: 1px solid var(--color-border);
-	padding-bottom: 12px;
-}
-
-.setup-wizard__header h2 {
-	margin: 0;
-}
-
-.setup-wizard__counter {
-	color: var(--color-text-maxcontrast);
-	margin: 0;
-	font-size: 14px;
-}
-
-.setup-wizard__body {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-}
-
-.setup-wizard__step h3 {
-	margin: 0 0 8px;
-}
-
-.setup-wizard__radio {
-	display: flex;
-	gap: 12px;
-	padding: 12px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	cursor: pointer;
-}
-
-.setup-wizard__radio--disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
-}
-
-.setup-wizard__hint {
-	color: var(--color-text-maxcontrast);
-	margin: 4px 0 0;
-	font-size: 13px;
-}
-
-.setup-wizard__note {
-	padding: 12px;
-	background: var(--color-background-dark);
-	border-left: 3px solid var(--color-primary-element);
-	border-radius: var(--border-radius);
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-	margin: 0;
-}
-
-.setup-wizard__footer {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	border-top: 1px solid var(--color-border);
-	padding-top: 12px;
+/* Board LpSetup. */
+.setup-wizard__text {
+	margin: 0 0 12px;
+	font-size: 15px;
+	line-height: 1.5;
 }
 </style>

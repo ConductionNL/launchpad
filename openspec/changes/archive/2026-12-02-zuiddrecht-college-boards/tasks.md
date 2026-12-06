@@ -1,0 +1,3 @@
+- [x] `zuiddrecht-college-boards.json` (nl) and `.en.json`: four role pages, four news items, existing accounts only
+- [x] PHPUnit: the seed passes DemoSeedIntegrityTest (ids, references, both languages) and the seed list test names it
+- [x] Live: on Nextcloud 34 + PostgreSQL 16 with OpenRegister and learniq's `vo` set, `occ launchpad:demo:load --seed zuiddrecht-college-boards` loads and each of the four people gets their page

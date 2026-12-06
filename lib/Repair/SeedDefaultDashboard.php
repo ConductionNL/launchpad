@@ -80,6 +80,7 @@ class SeedDefaultDashboard implements IRepairStep {
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the default LaunchPad dashboard';
 	}//end getName()
@@ -93,6 +94,7 @@ class SeedDefaultDashboard implements IRepairStep {
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			// @var DashboardService $dashboardService
@@ -119,7 +121,7 @@ class SeedDefaultDashboard implements IRepairStep {
 			message: '[SeedDefaultDashboard] provisioned the default dashboard.'
 		);
 		$output->info(
-			message: 'LaunchPad default dashboard seeded (Conduction, Sendent, Nextcloud + Files).'
+			message: 'LaunchPad start page seeded (board LpToday).'
 		);
 	}//end run()
 }//end class

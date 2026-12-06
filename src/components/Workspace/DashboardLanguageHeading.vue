@@ -5,14 +5,14 @@
 
 <template>
 	<header
-		v-if="translation"
+		v-if="translation && (!titleInGrid || isFallback)"
 		class="dashboard-language-heading"
 		data-testid="dashboard-language-heading">
-		<h2 class="dashboard-language-heading__name">
+		<h2 v-if="!titleInGrid" class="dashboard-language-heading__name">
 			{{ translation.name || dashboard?.name }}
 		</h2>
 		<p
-			v-if="translation.description"
+			v-if="translation.description && !titleInGrid"
 			class="dashboard-language-heading__description">
 			{{ translation.description }}
 		</p>
@@ -27,6 +27,7 @@
 
 <script>
 import { t } from '@nextcloud/l10n'
+import { NULLABLE_OBJECT_PROP } from '../../constants/propDefinitions.js'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -44,11 +45,18 @@ export default {
 
 	props: {
 		/** The active dashboard (`uuid`, `name`, `hasVariants`). */
-		dashboard: {
-			type: Object,
-			default: null,
+		dashboard: NULLABLE_OBJECT_PROP,
+		/**
+		 * Whether the title widget shows the name and description: only the
+		 * fallback note stays here (dashboard-title-widget REQ-TTL-001).
+		 */
+		titleInGrid: {
+			type: Boolean,
+			default: false,
 		},
 	},
+
+	emits: ['resolved'],
 
 	/** @spec openspec/specs/dashboard-language-content/spec.md */
 	data() {
@@ -84,12 +92,14 @@ export default {
 			if (!dashboard?.uuid || dashboard.hasVariants !== true) {
 				this.translation = null
 				this.isFallback = false
+				this.$emit('resolved', null)
 				return
 			}
 			try {
 				const { data } = await api.getResolvedDashboard(dashboard.uuid)
 				this.translation = data?.translation ?? null
 				this.isFallback = data?.isFallback === true
+				this.$emit('resolved', this.translation)
 			} catch (error) {
 				logger.warn(
 					'[DashboardLanguageHeading] could not resolve the language',
@@ -97,6 +107,7 @@ export default {
 				)
 				this.translation = null
 				this.isFallback = false
+				this.$emit('resolved', null)
 			}
 		},
 	},

@@ -1,0 +1,3 @@
+- [x] `title` registry entry: `figures[].label`, `figures[].caption` translatable
+- [x] vitest: text-path parity covers `title` (fails without the fix)
+- [x] checked live on kvk/LpTeamLead and kvk/LpStart (captions under the band figures): NC 34 sandbox, kvk-boards seed, nl and en readers

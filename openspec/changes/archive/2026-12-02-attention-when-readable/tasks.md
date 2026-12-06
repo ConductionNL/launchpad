@@ -1,0 +1,4 @@
+- [x] AttentionWidget: severity "when" colours from the text variants
+- [x] CalendarWidget: failure note in the warning text colour
+- [x] vitest: statusTextColours.spec.js
+- [x] checked live on Nextcloud 34 (kvk/LpStart as sanne.verhoeven): "vandaag" and "5 dec" readable

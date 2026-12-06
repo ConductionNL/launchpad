@@ -197,6 +197,7 @@ class FeedCache extends Entity implements JsonSerializable {
 	 * @return array The serialized feed-cache row.
 	 * @spec   openspec/specs/background-job-feed-refresh/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

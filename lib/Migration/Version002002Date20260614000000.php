@@ -48,6 +48,7 @@ class Version002002Date20260614000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/dashboard-kiosk-mode/tasks.md#task-1
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,

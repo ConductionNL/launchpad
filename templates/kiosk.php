@@ -18,7 +18,10 @@
  */
 
 \OCP\Util::addScript('launchpad', 'launchpad-kiosk');
-\OCP\Util::addStyle('launchpad', 'launchpad');
+// The library stylesheet too, so the screen's cards and tiles are drawn as on the dashboard page.
+foreach (\OCA\LaunchPad\Controller\PageController::stylesFor(script: 'launchpad-kiosk') as $style) {
+	\OCP\Util::addStyle('launchpad', $style);
+}
 ?>
 
 <div id="app-kiosk" class="launchpad-kiosk">

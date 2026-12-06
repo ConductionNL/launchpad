@@ -43,6 +43,14 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreatedAt(?string $createdAt)
  * @method string|null getNote()
  * @method void setNote(?string $note)
+ * @method string|null getPublishAt()
+ * @method void setPublishAt(?string $publishAt)
+ * @method string|null getPublishedAt()
+ * @method void setPublishedAt(?string $publishedAt)
+ * @method string|null getPublishedBy()
+ * @method void setPublishedBy(?string $publishedBy)
+ * @method string|null getUnpublishAt()
+ * @method void setUnpublishAt(?string $unpublishAt)
  */
 class DashboardVersion extends Entity implements JsonSerializable {
 
@@ -100,6 +108,35 @@ class DashboardVersion extends Entity implements JsonSerializable {
 	protected ?string $note = null;
 
 	/**
+	 * When this version goes live, while it is the scheduled version
+	 * (publication-is-a-version REQ-PUB-004).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $publishAt = null;
+
+	/**
+	 * When this version became the published version (REQ-PUB-001).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $publishedAt = null;
+
+	/**
+	 * Who made this version the published version (REQ-PUB-001).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $publishedBy = null;
+
+	/**
+	 * When the dashboard comes down while this version is live (REQ-PUB-004).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $unpublishAt = null;
+
+	/**
 	 * Constructor — registers integer column types for proper ORM hydration.
 	 *
 	 * @return void
@@ -120,6 +157,7 @@ class DashboardVersion extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized version metadata.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$size = 0;
 		if ($this->snapshotJson !== null) {

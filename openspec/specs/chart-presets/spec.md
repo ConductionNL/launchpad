@@ -1,0 +1,64 @@
+# chart-presets Specification
+
+## Purpose
+A pie chart and a graph an author can pick and fill without knowing chart types.
+
+## Requirements
+
+### Requirement: A pie chart is a donut with its total in the centre (REQ-CHARTP-001)
+
+The `pie-chart` widget SHALL draw a donut with a legend that writes each slice's value, and the total of the slices
+in the centre.
+
+#### Scenario: Cases per status
+
+- **GIVEN** a pie chart with In behandeling 138, Wacht op aanvrager 74, Wacht op advies 46 and Afgerond 54
+- **THEN** the donut shows four slices, the legend names each with its value, and the centre says Total 312
+
+### Requirement: A graph draws bars and lines (REQ-CHARTP-002)
+
+The `graph` widget SHALL draw bars over time from a register query, and from entered values any number of named
+series, each as bars or a line, in one chart with axes and a legend.
+
+#### Scenario: Applications and decisions per month
+
+- **GIVEN** a graph with axis labels April to September, a series "Aanvragen" as bars and "Besluiten" as a line
+- **THEN** one chart shows the bars and the line over the six months, with a legend naming both
+
+### Requirement: A chart reads a register query or entered values (REQ-CHARTP-003)
+
+Both forms SHALL offer "A register query", edited by the shared chart form, and "Values you enter". Entered values
+SHALL be saved in the placement and SHALL NOT make the chart read a register. A form SHALL not save without a
+register query, or without at least one labelled value (pie chart) or axis labels and one named series (graph).
+
+#### Scenario: Entered values
+
+- **WHEN** an author picks "Pie chart", chooses "Values you enter" and enters two labelled values
+- **THEN** the chart shows those two slices and reads no register
+
+### Requirement: A bar list can draw as a filter list with its total (REQ-CHARTP-004)
+
+A `bar-list` chart placement SHALL pass `barListFilter`, `barListTotal` and `footnote` from its content to the chart, so a filtering dashboard draws a total line over the rows, the chosen row bold with a darker bar, and a caption under a rule.
+
+#### Scenario: LpDemoDrilldown Provincies
+
+- **GIVEN** the drilldown showcase with Utrecht chosen
+- **THEN** the Provincies card reads "Totaal 50.000 meldingen" over twelve rows, Utrecht is bold with a darker bar, and the caption "Klik op een provincie: de gemeenten, wijken en statussen volgen." sits under a rule
+
+### Requirement: A bar list can show an initials avatar per row
+
+A content-based chart placement with `chartKind: 'bar-list'` and `content.barListAvatars: true` SHALL hand
+`barListAvatars` to the chart widget, which draws an initials avatar before each row label. Without the key the
+placement SHALL hand nothing, so the bar list is unchanged.
+
+#### Scenario: Avatars switched on
+
+- **GIVEN** a bar-list placement with `barListAvatars: true`
+- **WHEN** the page renders the chart
+- **THEN** the chart widget receives `barListAvatars` true
+
+#### Scenario: Default
+
+- **GIVEN** a bar-list placement without `barListAvatars`
+- **WHEN** the page renders the chart
+- **THEN** the chart widget receives no `barListAvatars`

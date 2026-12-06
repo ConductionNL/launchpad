@@ -1,0 +1,3056 @@
+{
+	"_comment": [
+		"LaunchPad demo seed for the La Frankendesk demo: a fictitious public body, the Joint Office for Shared Workplaces, written in English.",
+		"Every person, the organisation and the mail domain are made up. Loaded by occ launchpad:demo:load --seed=frankendesk-boards.",
+		"Tiles for the wider stack (OpenProject, XWiki, Element, Docs) link to relative paths such as /openproject/;",
+		"point them at the real hosts in the app catalogue. Widgets with a `fallback` are placed as the fallback until their own type is registered.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "frankendesk-boards",
+	"seedVersion": 1,
+	"language": "en",
+	"defaultPassword": "Frankendesk-demo-2026!",
+	"walkthroughSeenVersion": "3",
+	"groups": [
+		{
+			"id": "staff",
+			"name": "All staff"
+		},
+		{
+			"id": "digital-policy",
+			"name": "Digital policy unit"
+		},
+		{
+			"id": "team-leads",
+			"name": "Team leads"
+		},
+		{
+			"id": "management-info",
+			"name": "Management information"
+		},
+		{
+			"id": "communications",
+			"name": "Communications"
+		},
+		{
+			"id": "workplace-admins",
+			"name": "Workplace administrators"
+		}
+	],
+	"users": [
+		{
+			"id": "ines",
+			"displayName": "Inês Carvalho",
+			"email": "ines@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"management-info"
+			]
+		},
+		{
+			"id": "lukas",
+			"displayName": "Lukas Novák",
+			"email": "lukas@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"team-leads"
+			]
+		},
+		{
+			"id": "aoife",
+			"displayName": "Aoife Byrne",
+			"email": "aoife@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy"
+			]
+		},
+		{
+			"id": "matteo",
+			"displayName": "Matteo Ferrante",
+			"email": "matteo@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy"
+			]
+		},
+		{
+			"id": "zofia",
+			"displayName": "Zofia Kowalczyk",
+			"email": "zofia@joint-office.example",
+			"groups": [
+				"staff",
+				"management-info",
+				"team-leads"
+			]
+		},
+		{
+			"id": "anneli",
+			"displayName": "Anneli Koskinen",
+			"email": "anneli@joint-office.example",
+			"groups": [
+				"staff",
+				"digital-policy",
+				"team-leads"
+			]
+		},
+		{
+			"id": "sanna",
+			"displayName": "Sanna Virtanen",
+			"email": "sanna@joint-office.example",
+			"groups": [
+				"staff",
+				"communications"
+			]
+		},
+		{
+			"id": "operator",
+			"displayName": "Workplace administrator",
+			"email": "operator@joint-office.example",
+			"groups": [
+				"admin",
+				"workplace-admins"
+			]
+		},
+		{
+			"id": "newcomer",
+			"displayName": "Elif Aydın",
+			"email": "newcomer@joint-office.example",
+			"groups": [],
+			"firstRun": true
+		}
+	],
+	"tiles": {
+		"mail": {
+			"name": "Mail",
+			"icon": "Email",
+			"colour": "primary",
+			"appId": "mail",
+			"url": "/index.php/apps/mail/",
+			"description": "Your mail.",
+			"countSource": {
+				"dashboardWidget": "mail-unread"
+			}
+		},
+		"calendar": {
+			"name": "Calendar",
+			"icon": "Calendar",
+			"colour": "primary-deep",
+			"appId": "calendar",
+			"url": "/index.php/apps/calendar/",
+			"description": "Your calendar and meetings."
+		},
+		"files": {
+			"name": "Files",
+			"icon": "FolderOutline",
+			"colour": "work-muted",
+			"appId": "files",
+			"url": "/index.php/apps/files/",
+			"description": "Your files and shared folders."
+		},
+		"office": {
+			"name": "Office",
+			"icon": "FileDocument",
+			"colour": "accent",
+			"appId": "eurooffice",
+			"url": "/index.php/apps/files/?dir=/Digital%20policy",
+			"description": "Documents, spreadsheets and slides."
+		},
+		"talk": {
+			"name": "Talk",
+			"icon": "Headset",
+			"colour": "work-ink",
+			"appId": "spreed",
+			"url": "/index.php/apps/spreed/",
+			"description": "Video calls and chat in Nextcloud.",
+			"countSource": {
+				"dashboardWidget": "spreed"
+			}
+		},
+		"contacts": {
+			"name": "People directory",
+			"icon": "AccountGroup",
+			"colour": "accent-deep",
+			"appId": "contacts",
+			"url": "/index.php/apps/contacts/",
+			"description": "Find a colleague."
+		},
+		"deck": {
+			"name": "Task boards",
+			"icon": "ClipboardList",
+			"colour": "work-text",
+			"appId": "deck",
+			"url": "/index.php/apps/deck/",
+			"description": "Boards and cards for small tasks."
+		},
+		"projects": {
+			"name": "OpenProject",
+			"icon": "ChartGantt",
+			"colour": "primary",
+			"url": "/openproject/",
+			"description": "Projects, work packages and the travel desk."
+		},
+		"wiki": {
+			"name": "XWiki",
+			"icon": "BookOpenVariant",
+			"colour": "primary-deep",
+			"url": "/xwiki/",
+			"description": "The wiki of every unit."
+		},
+		"chat": {
+			"name": "Element",
+			"icon": "ForumOutline",
+			"colour": "work-ink",
+			"url": "/element/",
+			"description": "Chat with other organisations over Matrix."
+		},
+		"docs": {
+			"name": "Docs",
+			"icon": "FileDocument",
+			"colour": "accent",
+			"url": "/docs/",
+			"description": "Write together in La Suite Docs."
+		},
+		"handbook": {
+			"name": "Staff handbook",
+			"icon": "BookOpenVariant",
+			"colour": "work-field",
+			"url": "/xwiki/bin/view/Handbook/",
+			"description": "Leave, travel, expenses and other arrangements for staff."
+		},
+		"cases": {
+			"name": "Cases",
+			"icon": "Briefcase",
+			"colour": "primary-deep",
+			"appId": "dossiq",
+			"url": "/index.php/apps/dossiq/",
+			"description": "Your cases in Dossiq."
+		},
+		"customers": {
+			"name": "Customers",
+			"icon": "AccountGroup",
+			"colour": "accent-deep",
+			"appId": "pipelinq",
+			"url": "/index.php/apps/pipelinq/",
+			"description": "Customers and leads in Pipelinq."
+		}
+	},
+	"appConfig": {},
+	"files": {
+		"owner": "lukas",
+		"folder": "Digital policy",
+		"directory": "files/frankendesk-boards",
+		"shareWithGroup": "digital-policy",
+		"names": [
+			"Draft position paper on open standards.docx",
+			"Interoperability survey 2026.xlsx",
+			"Notes from the November workshop.pdf",
+			"Roadmap 2027.xlsx"
+		]
+	},
+	"announcements": [
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000001",
+			"kind": "news",
+			"title": "New travel policy from 1 January",
+			"body": "From 1 January you book every work trip through the travel desk in OpenProject. Communications.",
+			"category": "Policy",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000003",
+			"kind": "news",
+			"title": "Staff assembly on Friday at 14:00 in the atrium",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000004",
+			"kind": "news",
+			"title": "Meeting notes now live in Docs",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		},
+		{
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-100000000005",
+			"kind": "news",
+			"title": "The language café is back on Thursdays",
+			"body": "",
+			"category": "Joint Office",
+			"level": "info",
+			"dismissible": 0,
+			"author": "sanna",
+			"targetGroups": [
+				"staff"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "today",
+			"board": "LpToday",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000001",
+			"name": "Today",
+			"icon": "Home",
+			"type": "user",
+			"owner": "ines",
+			"defaultFor": [
+				"ines"
+			],
+			"gridColumns": 48,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "158px"
+						}
+					},
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"inlineInset": 16,
+						"blockOffset": -12,
+						"figureLinesOneLine": true,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"figures": [
+							{
+								"caption": "cases in my name",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "deadlines this week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							}
+						],
+						"summary": {
+							"text": "You have {cases} in your name today and {deadlines} this week.",
+							"counts": [
+								{
+									"name": "cases",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} case",
+									"other": "{n} cases"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} deadline",
+									"other": "{n} deadlines"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 18,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "First things today",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"appSources": false,
+						"order": "when",
+						"whenField": "deadline",
+						"limit": 4,
+						"fitRows": true,
+						"showActions": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "cases-due-today",
+								"title": "Deadline today",
+								"reason": "{value} cases with a deadline today",
+								"recordReason": "Case {identifier}, the deadline ends today",
+								"severity": "error",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lt]": "@today+1d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open case",
+									"path": "/cases"
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
+							},
+							{
+								"kind": "calendar",
+								"appName": "Calendar",
+								"id": "meetings-today",
+								"title": "Meeting today",
+								"reason": "{value} meetings today",
+								"recordReason": "{description}",
+								"severity": "info",
+								"from": "@now",
+								"to": "@today+1d",
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open calendar",
+									"path": "/"
+								}
+							}
+						],
+						"headerLink": {
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-attention-list-offset-top": "-13px",
+							"--cn-attention-title-line-height": "normal",
+							"--cn-attention-reason-line-height": "normal"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 18,
+					"gridY": 3,
+					"gridWidth": 15,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 33,
+					"gridY": 3,
+					"gridWidth": 15,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Element",
+					"content": {
+						"showActions": false,
+						"sections": [
+							{
+								"title": "Element",
+								"links": [
+									{
+										"label": "#workplace-admin",
+										"description": "Keycloak realm for the new tenant is ready",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "#tenant-freiburg",
+										"description": "Can we move the intake to 11:00?",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "Jonas Weber",
+										"description": "I updated the runbook in the wiki",
+										"url": "/element/",
+										"icon": "AccountOutline"
+									},
+									{
+										"label": "#communications",
+										"description": "The travel policy news goes out on Monday",
+										"url": "/element/",
+										"icon": "ForumOutline"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "card-row",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"headerLink": {
+							"label": "Open Element",
+							"href": "/element/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My cases",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false,
+						"showCounts": false,
+						"showAllLink": false,
+						"headerLink": {
+							"label": "All cases",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 16,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Customer questions",
+					"content": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							]
+						},
+						"limit": 4,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Question"
+							}
+						],
+						"hideHeader": true,
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Pipelinq",
+							"href": "/index.php/apps/pipelinq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 32,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Documents",
+					"content": {
+						"limit": 6,
+						"showActions": false,
+						"apps": [
+							"files",
+							"deck",
+							"dav"
+						],
+						"headerLink": {
+							"label": "Files",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					},
+					"fallback": {
+						"widgetId": "nc-widget",
+						"gridX": 32,
+						"gridY": 9,
+						"gridWidth": 16,
+						"gridHeight": 6,
+						"showTitle": 1,
+						"customTitle": "Documents",
+						"content": {
+							"title": "Documents",
+							"widgetId": "activity",
+							"displayMode": "vertical",
+							"showHeader": false,
+							"showActions": false,
+							"headerLink": {
+								"label": "Files",
+								"href": "/index.php/apps/files/",
+								"placement": "header"
+							}
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My tasks",
+					"content": {
+						"register": "tasks",
+						"schema": "nc-task",
+						"filter": {
+							"status": [
+								"needs-action",
+								"in-process"
+							]
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Task",
+								"secondary": "{description}"
+							},
+							{
+								"key": "dueDate",
+								"label": "Due",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open tasks",
+							"href": "/index.php/apps/tasks/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 12,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My notes",
+					"content": {
+						"register": "notes",
+						"schema": "nc-note",
+						"sort": {
+							"field": "created",
+							"dir": "desc"
+						},
+						"limit": 3,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "message",
+								"label": "Note",
+								"secondary": "{objectTitle}"
+							},
+							{
+								"key": "created",
+								"label": "Written",
+								"widget": "date",
+								"align": "end"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 24,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Hot-desking policy",
+					"content": {
+						"register": "deck",
+						"schema": "nc-card",
+						"sort": {
+							"field": "duedate",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Card"
+							},
+							{
+								"key": "duedate",
+								"label": "Due",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 2,
+											"variant": "warning"
+										}
+									]
+								}
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Open the board",
+							"href": "/index.php/apps/deck/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 36,
+					"gridY": 15,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My papers for decision",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Decision",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In the route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Adopted"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Rejected"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Returned"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 21,
+					"gridWidth": 48,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Your workplace",
+						"description": "One tile per app in this workplace"
+					}
+				},
+				{
+					"tile": "mail",
+					"gridX": 0,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "calendar",
+					"gridX": 6,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "files",
+					"gridX": 12,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "office",
+					"gridX": 18,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "chat",
+					"gridX": 24,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "projects",
+					"gridX": 30,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "wiki",
+					"gridX": 36,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"tile": "docs",
+					"gridX": 42,
+					"gridY": 22,
+					"gridWidth": 6,
+					"gridHeight": 3
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 25,
+					"gridWidth": 32,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News from the office",
+					"content": {
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta",
+						"headerLink": {
+							"label": "All messages",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 32,
+					"gridY": 25,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team workplaces",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"showActions": false,
+						"showSearch": false,
+						"headerLink": {
+							"label": "Everyone",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "team-lead",
+			"board": "frankendesk/LpTeamLead",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000006",
+			"name": "My team",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "anneli",
+			"defaultFor": [
+				"anneli"
+			],
+			"gridColumns": 48,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"inlineInset": 16,
+						"blockOffset": -12,
+						"figureLinesOneLine": true,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"dateLineWeek": true,
+						"summary": {
+							"text": "The team has {open}. {deadlines} this week, {late} already overdue.",
+							"counts": [
+								{
+									"name": "open",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} open case",
+									"other": "{n} open cases"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} deadline ends",
+									"other": "{n} deadlines end"
+								},
+								{
+									"name": "late",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"one": "{n} case is",
+									"other": "{n} cases are"
+								}
+							]
+						},
+						"figures": [
+							{
+								"caption": "open cases",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "working days lead time",
+								"format": {
+									"style": "decimal",
+									"decimals": 1
+								},
+								"endpointSource": {
+									"url": "/apps/dossiq/api/doorlooptijd/metrics",
+									"params": {
+										"period": "1m"
+									}
+								},
+								"valueField": "summary.avgDays",
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "deadlines this week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--nldesign-color-warning, var(--color-warning-text))"
+							},
+							{
+								"caption": "waiting on the organisation",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"pauseWaitingOn": {
+											"isnull": false
+										}
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-text-maxcontrast)"
+							}
+						]
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-header-figure-min-width": "158px"
+						}
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Workload per adviser",
+					"content": {
+						"chartKind": "bar-list",
+						"barListAvatars": true,
+						"dataSource": {
+							"register": "dossiq",
+							"schema": "case",
+							"filter": {
+								"isFinalStatus": false,
+								"statusHiddenInLists": false,
+								"isDraft": false,
+								"assignee": {
+									"isnull": false
+								}
+							},
+							"groupBy": {
+								"field": "assignee",
+								"metric": "count",
+								"sort": "desc",
+								"limit": 8,
+								"users": true
+							}
+						},
+						"footnote": "Bar: open cases per adviser, the busiest first.",
+						"headerLink": {
+							"label": "Reassign in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 24,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Lead time per case type",
+					"content": {
+						"chartKind": "bar-list",
+						"endpointSource": {
+							"url": "/apps/dossiq/api/doorlooptijd/metrics",
+							"params": {
+								"period": "1m"
+							},
+							"refusedLabel": "You have no access to these figures.",
+							"responsePath": "caseTypeBreakdown",
+							"labelsPath": "title",
+							"series": [
+								{
+									"name": "working days",
+									"path": "avgWorkingHours",
+									"scale": 0.125
+								}
+							]
+						},
+						"valueFormat": {
+							"name": "number",
+							"decimals": 1
+						},
+						"barNorm": {
+							"value": 10
+						},
+						"footnote": "Measured from intake to delivery; the clock stops while the organisation is to act. Norm: 10 working days for an onboarding.",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 48,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Deadlines at risk",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false,
+							"deadline[lte]": "@today+7d"
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"extend": [
+							"caseType"
+						],
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Case",
+								"secondary": "{identifier}",
+								"firstOf": [
+									"caseType.title",
+									"title"
+								],
+								"width": "240px"
+							},
+							{
+								"key": "initiatorDisplayName",
+								"label": "Organisation"
+							},
+							{
+								"key": "deadline",
+								"label": "Deadline",
+								"widget": "date",
+								"widgetProps": {
+									"due": {
+										"todayLabel": "today",
+										"overdueLabel": {
+											"one": "{count} day late",
+											"other": "{count} days late"
+										},
+										"upcomingLabel": {
+											"one": "{count} day left",
+											"other": "{count} days left"
+										}
+									},
+									"variantWhen": [
+										{
+											"op": "lt",
+											"value": 1,
+											"variant": "error"
+										},
+										{
+											"op": "lte",
+											"value": 7,
+											"variant": "warning"
+										}
+									],
+									"marker": "dot"
+								},
+								"width": "230px"
+							},
+							{
+								"key": "assignee",
+								"label": "Handler",
+								"widget": "avatar",
+								"widgetProps": {
+									"user": true,
+									"picture": false
+								},
+								"width": "180px"
+							},
+							{
+								"key": "pauseWaitingOn",
+								"label": "Action",
+								"widget": "nextAction",
+								"widgetProps": {
+									"href": "/index.php/apps/dossiq/#/cases/{id}",
+									"rules": [
+										{
+											"when": {
+												"field": "pauseWaitingOn",
+												"op": "notEmpty"
+											},
+											"label": "Send a reminder"
+										},
+										{
+											"when": {
+												"field": "assignee",
+												"op": "empty"
+											},
+											"label": "Assign"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lt",
+												"value": "@today"
+											},
+											"label": "Reassign"
+										},
+										{
+											"when": {
+												"field": "deadline",
+												"op": "lte",
+												"value": "@today"
+											},
+											"label": "Give priority"
+										},
+										{
+											"label": "Follow"
+										}
+									],
+									"bordered": true
+								},
+								"width": "160px"
+							}
+						],
+						"hideWhenUnavailable": true,
+						"headerLink": {
+							"label": "Open in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"showActions": false,
+						"rowTitle": "plain",
+						"showUnreadRows": false,
+						"headerCount": true,
+						"sizeToContent": true
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-widget-header-gap": "12px",
+							"--cn-widget-count-background": "transparent",
+							"--cn-widget-count-padding": "0",
+							"--cn-widget-count-radius": "0",
+							"--cn-widget-count-color": "var(--color-text-maxcontrast)",
+							"--cn-widget-count-font-size": "15px",
+							"--cn-widget-count-font-weight": "400",
+							"--cn-next-action-color": "var(--color-primary-element)",
+							"--cn-next-action-border-color": "var(--color-primary-element)",
+							"--cn-cell-date-warning-color": "var(--color-text-warning, var(--color-warning))"
+						}
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team today",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"showSearch": false,
+						"showActions": false,
+						"listAvatar": "initials",
+						"profileLinks": false,
+						"statusMarker": "dot",
+						"statusIcons": false
+					},
+					"styleConfig": {
+						"cssVars": {
+							"--cn-people-list-gap": "12px",
+							"--cn-people-list-row-padding": "9px 0",
+							"--cn-people-list-name-size": "14px",
+							"--cn-people-list-name-weight": "500",
+							"--cn-people-list-sub-size": "12px",
+							"--cn-people-list-initials-size": "32px",
+							"--cn-people-list-initials-font-size": "12px",
+							"--cn-people-list-initials-bg": "var(--frankendesk-workplace-soft, var(--color-primary-element-light))",
+							"--cn-people-list-initials-fg": "var(--frankendesk-workplace-link, var(--color-primary-element-light-text))",
+							"--cn-people-status-success-color": "var(--nldesign-color-success, var(--color-success-text))",
+							"--cn-people-status-info-color": "var(--frankendesk-workplace-link, var(--color-primary-element))",
+							"--cn-people-status-muted-color": "var(--frankendesk-workplace-muted, var(--color-text-maxcontrast))"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 16,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 32,
+					"gridY": 14,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News from the office",
+					"content": {
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": true,
+						"headerLink": {
+							"label": "All messages",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "workplace",
+			"board": "LpWorkspace",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000002",
+			"name": "My workplace",
+			"icon": "ViewDashboard",
+			"type": "user",
+			"owner": "ines",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"widgets": [
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "My apps",
+						"description": "One tile per app in this workplace"
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Across the stack",
+						"description": "Projects, wiki, chat and documents next door"
+					}
+				},
+				{
+					"widgetId": "clock",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Clock",
+					"content": {
+						"style": "digital",
+						"hourFormat": "24",
+						"timezone": "Europe/Brussels",
+						"showDate": true,
+						"showActions": false
+					}
+				},
+				{
+					"tile": "mail",
+					"gridX": 0,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "calendar",
+					"gridX": 1,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "files",
+					"gridX": 2,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "contacts",
+					"gridX": 1,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "projects",
+					"gridX": 4,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 5,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 6,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 7,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "deck",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "handbook",
+					"gridX": 5,
+					"gridY": 3,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "weather",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Weather",
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "search",
+					"gridX": 0,
+					"gridY": 5,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Search the web",
+					"content": {
+						"placeholder": "Search the web",
+						"fallbackTarget": "",
+						"showActions": false,
+						"layout": "web",
+						"engine": {
+							"name": "DuckDuckGo",
+							"url": "https://duckduckgo.com/?q={q}"
+						}
+					}
+				},
+				{
+					"widgetId": "quicklinks",
+					"gridX": 8,
+					"gridY": 5,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Shortcuts",
+					"content": {
+						"links": [
+							{
+								"label": "Book a trip",
+								"url": "/openproject/projects/travel-desk/work_packages/new",
+								"icon": "M20.56,3.91C21.15,4.5 21.15,5.45 20.56,6.03L16.67,9.92L18.79,19.11L17.38,20.53L13.5,13.1L9.6,17L9.96,19.47L8.89,20.53L7.13,17.35L3.94,15.58L5,14.5L7.5,14.87L11.37,11L3.94,7.09L5.36,5.68L14.55,7.8L18.44,3.91C19,3.33 20,3.33 20.56,3.91Z"
+							},
+							{
+								"label": "Expense claim",
+								"url": "/xwiki/bin/view/Handbook/Expenses",
+								"icon": "M3,22L4.5,20.5L6,22L7.5,20.5L9,22L10.5,20.5L12,22L13.5,20.5L15,22L16.5,20.5L18,22L19.5,20.5L21,22V2L19.5,3.5L18,2L16.5,3.5L15,2L13.5,3.5L12,2L10.5,3.5L9,2L7.5,3.5L6,2L4.5,3.5L3,2M18,9H6V7H18M18,13H6V11H18M18,17H6V15H18V17Z"
+							},
+							{
+								"label": "Report an IT issue",
+								"url": "/openproject/projects/it-support/work_packages/new",
+								"icon": "M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z"
+							},
+							{
+								"label": "Phone list",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"
+							},
+							{
+								"label": "Canteen menu",
+								"url": "/xwiki/bin/view/Intranet/Canteen",
+								"icon": "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z"
+							},
+							{
+								"label": "People directory",
+								"url": "/index.php/apps/contacts/",
+								"icon": "M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"
+							}
+						],
+						"iconSize": "medium",
+						"showLabels": true,
+						"columns": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 8,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Open mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 9,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Standards",
+								"links": [
+									{
+										"label": "European Interoperability Framework",
+										"url": "https://interoperable-europe.ec.europa.eu/collection/nifo-national-interoperability-framework-observatory/european-interoperability-framework-detail",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Open Source Initiative",
+										"url": "https://opensource.org/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Workplace suites",
+								"links": [
+									{
+										"label": "openDesk",
+										"url": "https://www.opendesk.eu/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "La Suite numérique",
+										"url": "https://lasuite.numerique.gouv.fr/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Unit work instructions",
+										"url": "/xwiki/bin/view/DigitalPolicy/WorkInstructions",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Calendar",
+					"content": {
+						"title": "Calendar",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open calendar",
+							"href": "/index.php/apps/calendar/"
+						},
+						"agendaLayout": "list"
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 4,
+					"gridY": 12,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Files",
+					"content": {
+						"folderPath": "/Digital policy",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": true,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wiki",
+					"content": {
+						"space": "",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "My work packages",
+					"content": {
+						"scope": "mine",
+						"project": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "ai-assistant",
+					"showTitle": 1,
+					"customTitle": "Assistant",
+					"content": {
+						"showActions": false
+					},
+					"gridX": 8,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 6
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Notes",
+					"content": {
+						"text": "- Send the survey results to Lukas\n- Call the Lisbon working group at 13:00",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "link",
+					"gridX": 8,
+					"gridY": 24,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Quick start",
+					"content": {
+						"label": "New document in Docs",
+						"url": "/docs/",
+						"icon": "FileDocument",
+						"actionType": "internal",
+						"displayMode": "button",
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "intranet",
+			"conversationEnabled": false,
+			"board": "LpIntranet",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000003",
+			"name": "Intranet",
+			"description": "Group dashboard of Communications · you may add widgets",
+			"icon": "Bullhorn",
+			"type": "group_shared",
+			"group": "staff",
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"reactionsEnabled": 1,
+			"widgets": [
+				{
+					"widgetId": "header",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"customTitle": "Joint Office for Shared Workplaces",
+					"content": {
+						"title": "Good morning, colleagues",
+						"subtitle": "The atrium closes at 13:00 on Friday for the staff assembly",
+						"textAlign": "left",
+						"height": "small",
+						"cta": null
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Working together",
+						"description": "The apps everyone uses, one tile each"
+					}
+				},
+				{
+					"tile": "talk",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "calendar",
+					"gridX": 1,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "files",
+					"gridX": 2,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "contacts",
+					"gridX": 4,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 5,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 6,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 7,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "handbook",
+					"gridX": 8,
+					"gridY": 4,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New travel policy from 1 January",
+					"content": {
+						"text": "From 1 January you book every work trip through the travel desk in OpenProject. Trains come first for trips under six hours. Read the handbook page before you book your next trip.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "From the director",
+					"content": {
+						"text": "Our first year on one shared workplace is nearly done. Thank you for testing, reporting and helping each other.\n\n*Zofia Kowalczyk, director*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "News and media",
+						"description": "From Communications"
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "News",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "image",
+					"gridX": 6,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Image",
+					"content": {
+						"url": "/index.php/apps/theming/image/background",
+						"alt": "The atrium of the Joint Office",
+						"link": "",
+						"fit": "cover",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Colleagues",
+						"description": "Who is new, who has a birthday and who knows what"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "New colleagues",
+					"content": {
+						"layout": "list",
+						"selectionMode": "new",
+						"newSinceDays": 30,
+						"newUntilDays": 14,
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "createdAt",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 4,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Birthdays",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "birthday",
+						"columns": 2,
+						"showActions": false,
+						"showSearch": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 19,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Find a colleague",
+					"content": {
+						"layout": "list",
+						"filters": [],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Finding your way",
+						"description": "The fixed places of the intranet"
+					}
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Intranet menu",
+					"content": {
+						"items": [
+							{
+								"label": "Working here",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/"
+									},
+									{
+										"label": "Onboarding",
+										"url": "/xwiki/bin/view/Handbook/Onboarding"
+									},
+									{
+										"label": "Training",
+										"url": "/xwiki/bin/view/Handbook/Training"
+									}
+								]
+							},
+							{
+								"label": "Facilities",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Book a meeting room",
+										"url": "/xwiki/bin/view/Intranet/Rooms"
+									},
+									{
+										"label": "Bicycle parking",
+										"url": "/xwiki/bin/view/Intranet/Parking"
+									},
+									{
+										"label": "Canteen",
+										"url": "/xwiki/bin/view/Intranet/Canteen"
+									}
+								]
+							},
+							{
+								"label": "Organisation",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Units and teams",
+										"url": "/xwiki/bin/view/Intranet/Units"
+									},
+									{
+										"label": "Staff committee",
+										"url": "/xwiki/bin/view/Intranet/StaffCommittee"
+									},
+									{
+										"label": "Governing board",
+										"url": "/xwiki/bin/view/Intranet/Board"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Working at the office",
+					"content": {
+						"text": "**Hybrid desks**\n\n- Book a desk in the room booking page by the evening before.\n- The quiet floor is for focused work and calls with headphones.\n\n**Meetings**\n\n- Every meeting room has a screen for Talk and Element calls.\n- Put the notes in Docs, so colleagues who were away can read them.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 8,
+					"gridY": 25,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Bookmarks",
+					"content": {
+						"sections": [
+							{
+								"title": "Standards",
+								"links": [
+									{
+										"label": "European Interoperability Framework",
+										"url": "https://interoperable-europe.ec.europa.eu/collection/nifo-national-interoperability-framework-observatory/european-interoperability-framework-detail",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Open Source Initiative",
+										"url": "https://opensource.org/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Workplace suites",
+								"links": [
+									{
+										"label": "openDesk",
+										"url": "https://www.opendesk.eu/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "La Suite numérique",
+										"url": "https://lasuite.numerique.gouv.fr/en",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							},
+							{
+								"title": "Internal",
+								"links": [
+									{
+										"label": "Staff handbook",
+										"url": "/xwiki/bin/view/Handbook/",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									},
+									{
+										"label": "Unit work instructions",
+										"url": "/xwiki/bin/view/DigitalPolicy/WorkInstructions",
+										"icon": "M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+									}
+								]
+							}
+						],
+						"columns": 1,
+						"linkLayout": "inline",
+						"iconSize": "small",
+						"openInNewTab": true,
+						"showSectionTitles": true,
+						"showLinkDescriptions": false,
+						"showActions": false
+					}
+				}
+			]
+		},
+		{
+			"key": "team-digital-policy",
+			"conversationEnabled": false,
+			"board": "LpDepartment",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000004",
+			"name": "Digital policy unit",
+			"description": "Team dashboard of Lukas Novák · you may add widgets",
+			"icon": "AccountGroup",
+			"type": "user",
+			"owner": "lukas",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"shares": [
+				{
+					"type": "group",
+					"with": "digital-policy",
+					"permissionLevel": "add_only"
+				}
+			],
+			"widgets": [
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"showTitle": 0,
+					"content": {
+						"title": "Team apps",
+						"description": "Placed by Lukas for the unit, one tile each"
+					}
+				},
+				{
+					"tile": "projects",
+					"gridX": 0,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true,
+					"pinned": true
+				},
+				{
+					"tile": "wiki",
+					"gridX": 1,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "docs",
+					"gridX": 2,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "office",
+					"gridX": 3,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "files",
+					"gridX": 4,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "chat",
+					"gridX": 5,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"tile": "talk",
+					"gridX": 6,
+					"gridY": 1,
+					"gridWidth": 1,
+					"gridHeight": 2,
+					"iconOnly": true
+				},
+				{
+					"widgetId": "menu",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 4,
+					"gridHeight": 8,
+					"showTitle": 1,
+					"customTitle": "Team guide",
+					"content": {
+						"items": [
+							{
+								"label": "How we work",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Position paper process",
+										"url": "/xwiki/bin/view/DigitalPolicy/PositionPapers"
+									},
+									{
+										"label": "Review rota",
+										"url": "/xwiki/bin/view/DigitalPolicy/ReviewRota"
+									}
+								]
+							},
+							{
+								"label": "Templates",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Position paper",
+										"url": "/docs/"
+									},
+									{
+										"label": "Workshop report",
+										"url": "/docs/"
+									}
+								]
+							},
+							{
+								"label": "Help",
+								"url": "",
+								"icon": "",
+								"children": [
+									{
+										"label": "Ask the workplace administrators",
+										"url": "/element/"
+									},
+									{
+										"label": "Report an IT issue",
+										"url": "/openproject/projects/it-support/work_packages/new"
+									}
+								]
+							}
+						],
+						"style": "tree",
+						"orientation": "vertical",
+						"showIcons": false,
+						"expandedByDefault": true,
+						"activeItemHighlight": "none",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 4,
+					"gridY": 3,
+					"gridWidth": 8,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "From the team lead",
+					"content": {
+						"text": "The draft position paper on open standards goes to the board on 12 December. Please add your comments in Docs by Wednesday.\n\n*Lukas Novák, team lead*",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "work-packages",
+					"gridX": 4,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Work packages of the unit",
+					"content": {
+						"scope": "project",
+						"project": "open-standards",
+						"limit": 5,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "wiki-pages",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team wiki",
+					"content": {
+						"space": "DigitalPolicy",
+						"limit": 3,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Team calendar",
+					"content": {
+						"title": "Team calendar",
+						"viewMode": "agenda",
+						"daysAhead": 7,
+						"colorByCalendar": true,
+						"internalCalendars": [
+							"digital-policy"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"agendaLayout": "stacked"
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 8,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Colleagues",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"digital-policy"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"columns": 2,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "files",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team files",
+					"content": {
+						"folderPath": "/Digital policy",
+						"fileId": null,
+						"viewMode": "list",
+						"showThumbnails": true,
+						"mimeTypeFilter": [],
+						"allowUpload": true,
+						"allowDelete": false,
+						"sortBy": "modified",
+						"sortDescending": true,
+						"showActions": false,
+						"layout": "compact"
+					}
+				},
+				{
+					"widgetId": "link",
+					"gridX": 8,
+					"gridY": 18,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Quick start",
+					"content": {
+						"label": "New draft in Docs",
+						"url": "/docs/",
+						"icon": "FileDocument",
+						"actionType": "internal",
+						"displayMode": "button",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 21,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Next team day",
+					"content": {
+						"text": "Tuesday 9 December, 10:00 to 15:00, room 2.14 and on Talk.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 24,
+					"gridWidth": 12,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Decisions of the unit",
+					"content": {
+						"register": "decidiq",
+						"schema": "decision",
+						"filter": {
+							"approvalRouteStatus": {
+								"isnull": false
+							}
+						},
+						"sort": {
+							"field": "@self.updated",
+							"dir": "desc"
+						},
+						"limit": 4,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Decision",
+								"secondary": "{subjectLabel}"
+							},
+							{
+								"key": "approvalRouteStatus",
+								"label": "Route",
+								"widget": "badge",
+								"align": "end",
+								"colorMap": {
+									"In the route": "warning",
+									"Adopted": "success",
+									"Rejected": "error",
+									"Returned": "default"
+								},
+								"valueWhen": [
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "running"
+										},
+										"value": "In the route"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "approved"
+										},
+										"value": "Adopted"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "rejected"
+										},
+										"value": "Rejected"
+									},
+									{
+										"when": {
+											"field": "approvalRouteStatus",
+											"op": "eq",
+											"value": "returned"
+										},
+										"value": "Returned"
+									}
+								]
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Decidiq",
+							"href": "/index.php/apps/decidiq/",
+							"placement": "header"
+						}
+					}
+				}
+			],
+			"defaultFor": [
+				"lukas",
+				"matteo",
+				"aoife"
+			]
+		},
+		{
+			"key": "management",
+			"conversationEnabled": false,
+			"board": "LpManagement",
+			"uuid": "f7a4d2e0-5c1b-4e8a-b3d6-000000000005",
+			"name": "Management view",
+			"description": "Group dashboard of Management information · view only",
+			"icon": "ChartLine",
+			"type": "group_shared",
+			"group": "management-info",
+			"gridColumns": 12,
+			"permissionLevel": "view_only",
+			"widgets": [
+				{
+					"widgetId": "pie-chart",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Workplace accounts per unit",
+					"content": {
+						"chartKind": "donut",
+						"source": "manual",
+						"labels": [
+							"Digital policy",
+							"Legal affairs",
+							"Finance",
+							"Communications",
+							"Operations"
+						],
+						"series": [
+							48,
+							31,
+							27,
+							12,
+							42
+						],
+						"showTotal": true,
+						"legendValues": true,
+						"legendPosition": "bottom",
+						"colors": [
+							"var(--sc-primary, #3669a5)",
+							"var(--sc-accent, #cc0000)",
+							"var(--sc-work-field, #828a95)",
+							"var(--sc-primary-deep, #234a78)",
+							"var(--sc-work-muted, #5c6670)"
+						],
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "graph",
+					"gridX": 4,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Active users and support requests per month",
+					"content": {
+						"chartKind": "bar",
+						"source": "manual",
+						"categories": [
+							"Jun",
+							"Jul",
+							"Aug",
+							"Sep",
+							"Oct",
+							"Nov"
+						],
+						"series": [
+							{
+								"name": "Active users",
+								"type": "column",
+								"data": [
+									96,
+									104,
+									88,
+									131,
+									147,
+									152
+								]
+							},
+							{
+								"name": "Support requests",
+								"type": "line",
+								"data": [
+									64,
+									51,
+									38,
+									42,
+									29,
+									23
+								]
+							}
+						],
+						"legendPosition": "bottom",
+						"options": {
+							"yaxis": {
+								"min": 0,
+								"max": 160
+							}
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "chart",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Documents created this month per tool",
+					"content": {
+						"chartKind": "bar",
+						"props": {
+							"horizontal": true,
+							"series": [
+								{
+									"name": "Documents",
+									"data": [
+										212,
+										167,
+										94,
+										58,
+										41
+									]
+								}
+							],
+							"categories": [
+								"Docs",
+								"Office",
+								"XWiki",
+								"OpenProject",
+								"Task boards"
+							]
+						},
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 8,
+					"gridY": 6,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "For the board",
+					"content": {
+						"text": "Support requests halved since June. The next step is single sign-on for Element, planned for February.",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "status-report",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Security and access",
+					"content": {
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "connections",
+					"gridX": 6,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Connections of this dashboard",
+					"content": {
+						"showActions": false
+					},
+					"fallback": {
+						"widgetId": "text",
+						"gridX": 6,
+						"gridY": 11,
+						"gridWidth": 6,
+						"gridHeight": 5,
+						"showTitle": 1,
+						"customTitle": "Connections of this dashboard",
+						"content": {
+							"text": "The figures on this dashboard are entered by hand each month by the workplace administrators.",
+							"fontSize": "14px",
+							"textAlign": "left",
+							"contentMode": "markdown",
+							"showActions": false
+						}
+					}
+				}
+			]
+		}
+	],
+	"adminSettings": {
+		"announcement_editor_groups": [
+			"communications",
+			"workplace-admins"
+		]
+	},
+	"startDates": {
+		"_note": "New colleagues on the Today and Intranet boards: days from the day the seed loads. Matteo starts in 5 days, Aoife started 4 days ago.",
+		"field": {
+			"key": "start_date",
+			"label": "Start date"
+		},
+		"offsets": {
+			"matteo": 5,
+			"aoife": -4
+		}
+	}
+}

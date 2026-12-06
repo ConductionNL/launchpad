@@ -118,20 +118,20 @@ describe('the Integrations page declaration', () => {
 			)
 		}
 
-		// The REAL map CnAppRoot receives, not a fresh copy: CnIndexPage
-		// resolves a handler name against it and silently falls back to
-		// emit-only when the name is missing.
-		const { default: customComponents } =
-			await import('../../customComponents.js')
+		// The REAL registry CnAppRoot receives, not a fresh copy: CnIndexPage
+		// resolves a handler name against it (a `kind: 'handler'` entry) and
+		// silently falls back to emit-only when the name is missing.
+		const { default: registry } = await import('../../registry.js')
 		for (const action of page.config.headerActions) {
-			expect(typeof customComponents[action.handler], action.handler).toBe(
-				'function',
-			)
+			const entry = registry[action.handler]
+			expect(entry?.kind, action.handler).toBe('handler')
+			expect(typeof entry.handler, action.handler).toBe('function')
 		}
 
+		// No legacy `customComponents` map: CnAppRoot warns on every page load
+		// for one next to a v2 manifest (review item 30, console audit L1).
 		const app = read('src', 'App.vue')
-		expect(app).toContain(':customComponents="customComponents"')
-		expect(app).toContain("import customComponents from './customComponents.js'")
+		expect(app).not.toContain('customComponents')
 	})
 
 	it('names an icon src/icons.js registers', () => {

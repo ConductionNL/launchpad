@@ -26,7 +26,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { request as pwRequest } from '@playwright/test'
 import { BASE_URL as BASE } from './baseUrl.ts'
 
-const ADMIN = {
+export const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
 	pass: process.env.NC_ADMIN_PASS ?? 'admin',
 }
@@ -261,6 +261,37 @@ export async function seedDashboardWithWidget(
 		id: Number(dashboard.id),
 		uuid: String(dashboard.uuid),
 		placementId: Number(placement.id ?? placement.data?.id),
+	}
+}
+
+/**
+ * Publish a dashboard so the colleagues it is shared with see it: a draft
+ * stays visible only to its owner and admins (REQ-DASH-036). The working copy
+ * is saved as a version first, because readers get the published version.
+ *
+ * @param api a context acting as the owner (or an admin).
+ * @param dashboardId the dashboard.
+ * @return nothing; throws when the dashboard cannot be read or published.
+ */
+export async function publishForRecipients(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<void> {
+	const read = await api.get(`${API}/dashboard/${dashboardId}`)
+	if (read.status() !== 200) {
+		throw new Error(`could not read ${dashboardId}: ${read.status()} ${await read.text()}`)
+	}
+	const body = await read.json()
+	const uuid = String((body.dashboard ?? body).uuid)
+	// Publishing takes the newest saved version (publication-is-a-version):
+	// save the working copy first, so recipients read what was placed.
+	const saved = await api.post(`${API}/dashboards/${uuid}/versions`, { data: { note: 'e2e' } })
+	if (saved.status() >= 300) {
+		throw new Error(`could not save a version of ${uuid}: ${saved.status()} ${await saved.text()}`)
+	}
+	const res = await api.post(`${API}/dashboards/${uuid}/publish`)
+	if (res.status() !== 200) {
+		throw new Error(`could not publish ${uuid}: ${res.status()} ${await res.text()}`)
 	}
 }
 

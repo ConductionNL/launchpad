@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\DashboardApiServices;
+use OCA\LaunchPad\Controller\DashboardApiHistory;
+use OCA\LaunchPad\Controller\RequestActor;
 use OCA\LaunchPad\Controller\DashboardApiController;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\ActionAuthService;
@@ -32,6 +35,11 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use Psr\Log\NullLogger;
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\DashboardApiAccess;
+use OCA\LaunchPad\Controller\UserResponses;
 
 class DashboardApiControllerScheduleTest extends TestCase {
 	private $dashboardService;
@@ -45,15 +53,19 @@ class DashboardApiControllerScheduleTest extends TestCase {
 
 		return new DashboardApiController(
 			request: $this->createMock(IRequest::class),
-			dashboardService: $this->dashboardService,
-			permissionService: $this->createMock(PermissionService::class),
-			treeService: $this->createMock(DashboardTreeService::class),
-			versionService: $this->createMock(DashboardVersionService::class),
-			analyticsService: $this->createMock(AnalyticsService::class),
-			logger: $this->createMock(LoggerInterface::class),
-			userSession: $session,
-			actionAuth: $this->createMock(ActionAuthService::class),
-			userId: 'sanne',
+			services: new DashboardApiServices(
+				dashboardService: $this->dashboardService
+			),
+			access: new DashboardApiAccess(permissionService: $this->createMock(originalClassName: PermissionService::class), history: new DashboardApiHistory(
+				treeService: $this->createMock(DashboardTreeService::class),
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsService::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)),
+			context: new ActorResponses(actor: new RequestActor(
+				userSession: $session,
+				actionAuth: $this->createMock(ActionAuthService::class)
+			), responses: new UserResponses(userId: 'sanne', responseHelper: new ResponseHelper(logger: new NullLogger())))
 		);
 	}
 
@@ -67,6 +79,47 @@ class DashboardApiControllerScheduleTest extends TestCase {
 		$response = $this->controller()->schedule(uuid: 'open-day', publishAt: null, unpublishAt: '2026-10-02T17:00:00+02:00');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	/**
+	 * publication-is-a-version REQ-PUB-004: DELETE on the schedule cancels it.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function testCancellingTheSchedule(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('open-day');
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->dashboardService->expects($this->once())
+			->method('cancelSchedule')
+			->with(uuid: 'open-day', userId: 'sanne')
+			->willReturn($dashboard);
+
+		$response = $this->controller()->cancelSchedule(uuid: 'open-day');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('open-day', $response->getData()['dashboard']['uuid'] ?? $response->getData()['data']['dashboard']['uuid'] ?? null);
+	}
+
+	/**
+	 * publication-is-a-version REQ-PUB-005: a member who may not publish gets 403; a past take-down 400.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-who-may-publish-req-pub-005
+	 */
+	public function testPublishRefusals(): void {
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->dashboardService->method('publishDashboard')->willReturnCallback(
+			static function (string $uuid, string $userId, ?string $unpublishAt) {
+				if ($unpublishAt !== null) {
+					throw new \InvalidArgumentException(DashboardService::ERR_SCHEDULE_PAST_DATE);
+				}
+
+				throw new \Exception(DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
+			}
+		);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->publish(uuid: 'open-day')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->publish(uuid: 'open-day', unpublishAt: '2020-01-01 00:00:00')->getStatus());
 	}
 
 	public function testNeitherTimeIsRefused(): void {

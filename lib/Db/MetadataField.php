@@ -124,7 +124,7 @@ class MetadataField extends Entity implements JsonSerializable {
 	 *
 	 * @var string
 	 */
-	protected string $type = self::TYPE_TEXT;
+	protected string $type = '';
 
 	/**
 	 * JSON-encoded options array for select / multi-select types.
@@ -231,6 +231,7 @@ class MetadataField extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised field.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$options = null;
 		if ($this->isSelectType() === true) {

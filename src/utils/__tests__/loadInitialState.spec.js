@@ -46,7 +46,7 @@ describe('loadInitialState', () => {
 		const state = loadInitialState('workspace')
 
 		expect(state.widgets).toEqual([])
-		expect(state.layout).toEqual([])
+		expect(state).not.toHaveProperty('layout')
 		expect(state.primaryGroup).toBe('default')
 		expect(state.primaryGroupName).toBe('')
 		expect(state.isAdmin).toBe(false)
@@ -65,7 +65,6 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [{ id: 'w1', title: 'Calendar' }],
-			layout: [{ widgetId: 'w1', x: 0, y: 0 }],
 			primaryGroup: 'engineering',
 			primaryGroupName: 'Engineering',
 			isAdmin: true,
@@ -97,17 +96,26 @@ describe('loadInitialState', () => {
 		const message = warn.mock.calls[0][0]
 		expect(message).toMatch(/LaunchPad initial-state schema mismatch/)
 		expect(message).toMatch(/server v99/)
-		expect(message).toMatch(/client v2/)
+		expect(message).toMatch(/client v4/)
 	})
 
 	it('does not warn when the schema versions match', async () => {
-		pushedState = { _schemaVersion: 2 }
+		pushedState = { _schemaVersion: 4 }
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
 		const { loadInitialState } = await import('../loadInitialState.js')
 		loadInitialState('workspace')
 
 		expect(warn).not.toHaveBeenCalled()
+	})
+
+	it('reads the public start page token, empty when the server pushed none', async () => {
+		pushedState = { publicStartToken: 'Bib1Noord', _schemaVersion: 4 }
+		const { loadInitialState } = await import('../loadInitialState.js')
+		expect(loadInitialState('public-start')).toEqual({ publicStartToken: 'Bib1Noord' })
+
+		pushedState = {}
+		expect(loadInitialState('public-start')).toEqual({ publicStartToken: '' })
 	})
 
 	it('throws on an unknown page identifier', async () => {
@@ -119,7 +127,6 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [{ id: 'w1' }],
-			layout: [{ widgetId: 'w1' }],
 			primaryGroup: 'g',
 			primaryGroupName: 'G',
 			isAdmin: true,
@@ -137,7 +144,6 @@ describe('loadInitialState', () => {
 			name: 'Child',
 			inject: [
 				'widgets',
-				'layout',
 				'primaryGroup',
 				'primaryGroupName',
 				'isAdmin',
@@ -174,14 +180,13 @@ describe('loadInitialState', () => {
 		pushedState = {
 			_schemaVersion: 1,
 			widgets: [],
-			layout: [{ widgetId: 'w1', x: 0 }],
 			primaryGroup: 'g',
 			primaryGroupName: 'G',
 			isAdmin: false,
 			activeDashboardId: '',
 			dashboardSource: 'group',
 			groupDashboards: [],
-			userDashboards: [],
+			userDashboards: [{ id: 'ud-1', name: 'Mine', icon: '' }],
 			allowUserDashboards: false,
 		}
 
@@ -190,13 +195,13 @@ describe('loadInitialState', () => {
 
 		const Mutator = {
 			name: 'Mutator',
-			inject: ['layout'],
+			inject: ['userDashboards'],
 			data() {
-				return { localLayout: [...this.layout] }
+				return { localDashboards: [...this.userDashboards] }
 			},
 			methods: {
 				bump() {
-					this.localLayout.push({ widgetId: 'w2', x: 99 })
+					this.localDashboards.push({ id: 'ud-2', name: 'Copy', icon: '' })
 				},
 			},
 			template: '<div />',
@@ -204,7 +209,7 @@ describe('loadInitialState', () => {
 
 		const Sibling = {
 			name: 'Sibling',
-			inject: ['layout'],
+			inject: ['userDashboards'],
 			template: '<div />',
 		}
 
@@ -224,13 +229,13 @@ describe('loadInitialState', () => {
 		mutator.bump()
 		await nextTick()
 
-		expect(mutator.localLayout).toHaveLength(2)
-		expect(sibling.layout).toHaveLength(1)
-		expect(sibling.layout[0].widgetId).toBe('w1')
+		expect(mutator.localDashboards).toHaveLength(2)
+		expect(sibling.userDashboards).toHaveLength(1)
+		expect(sibling.userDashboards[0].id).toBe('ud-1')
 	})
 
 	it('fills defaults for every admin key the server omitted', async () => {
-		pushedState = { _schemaVersion: 2 }
+		pushedState = { _schemaVersion: 4 }
 
 		const { loadInitialState } = await import('../loadInitialState.js')
 		const state = loadInitialState('admin')
@@ -254,14 +259,14 @@ describe('loadInitialState', () => {
 		}
 	})
 
-	it('exports INITIAL_STATE_SCHEMA_VERSION matching the PHP constant (2)', async () => {
+	it('exports INITIAL_STATE_SCHEMA_VERSION matching the PHP constant (4)', async () => {
 		const mod = await import('../loadInitialState.js')
-		expect(mod.INITIAL_STATE_SCHEMA_VERSION).toBe(2)
+		expect(mod.INITIAL_STATE_SCHEMA_VERSION).toBe(4)
 	})
 
 	describe('quicksearchFallbackTarget (tile-quick-search REQ-QSEARCH-004)', () => {
 		it('defaults to "none" when the server omits the key (older deploy)', async () => {
-			pushedState = { _schemaVersion: 2 }
+			pushedState = { _schemaVersion: 4 }
 			const { loadInitialState } = await import('../loadInitialState.js')
 			const state = loadInitialState('workspace')
 			expect(state.quicksearchFallbackTarget).toBe('none')
@@ -269,12 +274,121 @@ describe('loadInitialState', () => {
 
 		it('returns the server-pushed value when present', async () => {
 			pushedState = {
-				_schemaVersion: 2,
+				_schemaVersion: 4,
 				quicksearchFallbackTarget: 'unified-search',
 			}
 			const { loadInitialState } = await import('../loadInitialState.js')
 			const state = loadInitialState('workspace')
 			expect(state.quicksearchFallbackTarget).toBe('unified-search')
 		})
+	})
+})
+
+/**
+ * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-4
+ */
+describe('takeDashboardFirstLoad', () => {
+	it('hands out the first load once, then null', async () => {
+		const firstLoad = { visible: { items: [], quota: null }, active: { dashboard: { uuid: 'a' } } }
+		pushedState = { dashboardFirstLoad: firstLoad }
+
+		const { takeDashboardFirstLoad } = await import('../loadInitialState.js')
+
+		expect(takeDashboardFirstLoad()).toEqual(firstLoad)
+		expect(takeDashboardFirstLoad()).toBeNull()
+	})
+
+	it('is null when the page did not carry it', async () => {
+		const { takeDashboardFirstLoad, loadInitialState } = await import('../loadInitialState.js')
+
+		expect(loadInitialState('workspace').dashboardFirstLoad).toBeNull()
+		expect(takeDashboardFirstLoad()).toBeNull()
+	})
+
+	it('is null for a value without the visible list', async () => {
+		pushedState = { dashboardFirstLoad: { active: null } }
+
+		const { takeDashboardFirstLoad } = await import('../loadInitialState.js')
+
+		expect(takeDashboardFirstLoad()).toBeNull()
+	})
+
+	it('gives a missing active dashboard as null', async () => {
+		pushedState = { dashboardFirstLoad: { visible: [] } }
+
+		const { takeDashboardFirstLoad } = await import('../loadInitialState.js')
+
+		expect(takeDashboardFirstLoad()).toEqual({ visible: [], active: null })
+	})
+})
+
+/**
+ * @spec openspec/changes/archive/2026-11-25-workspace-boot-reads-from-initial-state/tasks.md#task-4
+ */
+describe('takeBootRead', () => {
+	it('hands out each part once, then undefined', async () => {
+		pushedState = { workspaceBootReads: { tiles: [{ id: 1 }], defaultDashboard: { uuid: 'u' } } }
+
+		const { takeBootRead } = await import('../loadInitialState.js')
+
+		expect(takeBootRead('tiles')).toEqual([{ id: 1 }])
+		expect(takeBootRead('tiles')).toBeUndefined()
+		expect(takeBootRead('defaultDashboard')).toEqual({ uuid: 'u' })
+	})
+
+	it('is undefined for a part the page did not carry, and without the key', async () => {
+		pushedState = { workspaceBootReads: { tiles: [] } }
+		const { takeBootRead, loadInitialState } = await import('../loadInitialState.js')
+		expect(takeBootRead('pendingAcknowledgements')).toBeUndefined()
+
+		vi.resetModules()
+		pushedState = {}
+		const fresh = await import('../loadInitialState.js')
+		expect(fresh.loadInitialState('workspace').workspaceBootReads).toBeNull()
+		expect(fresh.takeBootRead('tiles')).toBeUndefined()
+		expect(loadInitialState).toBeTypeOf('function')
+	})
+})
+
+/**
+ * @spec openspec/changes/archive/2026-11-25-manifest-cached-per-user/tasks.md#task-4
+ */
+describe('takeRuntimeManifest', () => {
+	it('hands out the kept manifest once, then null', async () => {
+		pushedState = { runtimeManifest: { $schema: 'x', pages: [] } }
+
+		const { takeRuntimeManifest } = await import('../loadInitialState.js')
+
+		expect(takeRuntimeManifest()).toEqual({ $schema: 'x', pages: [] })
+		expect(takeRuntimeManifest()).toBeNull()
+	})
+
+	it('is null without the key, and for a value that is not a manifest', async () => {
+		pushedState = { runtimeManifest: { pages: [] } }
+		const { takeRuntimeManifest, loadInitialState } = await import('../loadInitialState.js')
+		expect(takeRuntimeManifest()).toBeNull()
+		expect(loadInitialState('workspace').runtimeManifest).toEqual({ pages: [] })
+	})
+})
+
+// more-menu-favourites task 10: More's Announcements entry reads this.
+describe('readCanManageAnnouncements', () => {
+	it('is true only when the page says the viewer may manage announcements', async () => {
+		const cases = [
+			[{ canManage: true }, true],
+			[{ canManage: false }, false],
+			[{ canManage: 'yes' }, false],
+			[null, false],
+		]
+		for (const [value, expected] of cases) {
+			pushedState = { announcementsAccess: value }
+			vi.resetModules()
+			const { readCanManageAnnouncements } = await import('../loadInitialState.js')
+			expect(readCanManageAnnouncements()).toBe(expected)
+		}
+		pushedState = {}
+		vi.resetModules()
+		const { readCanManageAnnouncements } = await import('../loadInitialState.js')
+		expect(readCanManageAnnouncements()).toBe(false)
 	})
 })

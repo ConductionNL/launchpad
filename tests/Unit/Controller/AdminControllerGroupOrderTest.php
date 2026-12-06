@@ -22,6 +22,7 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AdminSettingsController;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use OCA\LaunchPad\Service\CustomCssService;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -29,6 +30,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\LaunchPad\Service\RequestGuard;
+use OCA\LaunchPad\Service\SearchShortcutService;
+use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use Psr\Log\NullLogger;
+use OCA\LaunchPad\Controller\AdminSettingsContext;
+use OCA\LaunchPad\Controller\AdminSettingsSources;
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
 
 class AdminControllerGroupOrderTest extends TestCase {
 	private AdminSettingsController $controller;
@@ -49,9 +59,15 @@ class AdminControllerGroupOrderTest extends TestCase {
 
 		$this->controller = new AdminSettingsController(
 			request: $this->request,
-			settingsService: $this->settingsService,
-			groupManager: $this->groupManager,
-			userSession: $this->userSession,
+			guard: new RequestGuard(userSession: $this->userSession, groupManager: $this->groupManager, actionAuth: $this->createMock(ActionAuthService::class)),
+			sources: new AdminSettingsSources(
+				settingsService: $this->settingsService,
+				shortcuts: $this->createMock(originalClassName: SearchShortcutService::class)
+			),
+			context: new AdminSettingsContext(
+				css: $this->createMock(originalClassName: CustomCssService::class),
+				responseHelper: new ResponseHelper(logger: new NullLogger())
+			)
 		);
 	}
 
@@ -136,6 +152,45 @@ class AdminControllerGroupOrderTest extends TestCase {
 		$union = array_merge($body['active'], $body['inactive']);
 		sort($union);
 		$this->assertSame($allIds, $union);
+	}
+
+	public function testListGroupsNamesTheDashboardEachGroupGets(): void {
+		$this->loginAsAdmin();
+		$this->groupManager->method('search')->willReturn([$this->group('kcc', 'KCC')]);
+		$this->settingsService->method('getGroupOrder')->willReturn(['kcc']);
+
+		$row = static function (string $groupId, string $name, int $isDefault): Dashboard {
+			$dashboard = new Dashboard();
+			$dashboard->setGroupId($groupId);
+			$dashboard->setName($name);
+			$dashboard->setIsDefault($isDefault);
+			return $dashboard;
+		};
+		$mapper = $this->createMock(DashboardMapper::class);
+		$mapper->method('findByGroup')->with(null)->willReturn([
+			$row('kcc', 'Oldest', 0),
+			$row('kcc', 'KCC-wachtrij', 1),
+			$row('kcc', 'Newer', 0),
+			$row('default', 'Intranet', 0),
+		]);
+
+		$controller = new AdminSettingsController(
+			request: $this->request,
+			guard: new RequestGuard(userSession: $this->userSession, groupManager: $this->groupManager, actionAuth: $this->createMock(ActionAuthService::class)),
+			sources: new AdminSettingsSources(
+				settingsService: $this->settingsService,
+				shortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				dashboardMapper: $mapper
+			),
+			context: new AdminSettingsContext(
+				css: $this->createMock(originalClassName: CustomCssService::class),
+				responseHelper: new ResponseHelper(logger: new NullLogger())
+			)
+		);
+
+		$body = $controller->listGroups()->getData();
+
+		$this->assertSame(['kcc' => 'KCC-wachtrij', 'default' => 'Intranet'], $body['dashboards']);
 	}
 
 	public function testListGroupsPreservesActiveOrderAndSurfacesStaleIds(): void {

@@ -18,12 +18,15 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Support\WidgetTexts;
 
 /**
  * Service for applying grid and display updates to widget placements.
  *
  * @spec openspec/specs/widgets/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) VideoContent is a pure helper of static functions.
  */
 class PlacementUpdater {
 	/**
@@ -64,14 +67,19 @@ class PlacementUpdater {
 	 *
 	 * @param WidgetPlacement $placement The placement entity.
 	 * @param array $data The update data.
+	 * @param string $primary The dashboard's primary language, '' when unknown.
 	 *
 	 * @return void
 	 *
+	 * @throws InvalidArgumentException When the content holds a language map on a path that is not a widget text (HTTP 400).
+	 *
 	 * @spec openspec/specs/widgets/spec.md
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
 	 */
 	public function applyDisplayUpdates(
 		WidgetPlacement $placement,
 		array $data,
+		string $primary='',
 	): void {
 		if (isset($data['isVisible']) === true) {
 			$placement->setIsVisible($data['isVisible']);
@@ -82,9 +90,7 @@ class PlacementUpdater {
 		}
 
 		if (isset($data['customTitle']) === true) {
-			$placement->setCustomTitle(
-				$data['customTitle']
-			);
+			$placement->setColumnText(field: 'customTitle', value: $data['customTitle'], primary: $primary);
 		}
 
 		if (isset($data['customIcon']) === true) {
@@ -100,9 +106,15 @@ class PlacementUpdater {
 		}
 
 		if (isset($data['content']) === true && is_array($data['content']) === true) {
+			self::assertTextMapsOnTextPaths(widgetId: (string)$placement->getWidgetId(), content: $data['content']);
 			$placement->setContentArray(
-				$data['content']
+				VideoContent::forWidget(widgetId: (string)$placement->getWidgetId(), content: $data['content'])
 			);
+		}
+
+		// The calculated fields replace the stored list as a whole (widget-calculated-fields, task 21).
+		if (isset($data['calculatedFields']) === true && is_array($data['calculatedFields']) === true) {
+			$placement->setCalculatedFieldsArray(fields: $data['calculatedFields']);
 		}
 	}//end applyDisplayUpdates()
 
@@ -120,6 +132,7 @@ class PlacementUpdater {
 	 *
 	 * @param WidgetPlacement $placement The placement entity.
 	 * @param array $data The update data.
+	 * @param string $primary The dashboard's primary language, '' when unknown.
 	 *
 	 * @return void
 	 *
@@ -128,9 +141,10 @@ class PlacementUpdater {
 	public function applyAcknowledgementUpdates(
 		WidgetPlacement $placement,
 		array $data,
+		string $primary='',
 	): void {
 		$this->applyAcknowledgementRequirement(placement: $placement, data: $data);
-		$this->applyAcknowledgementCopy(placement: $placement, data: $data);
+		$this->applyAcknowledgementCopy(placement: $placement, data: $data, primary: $primary);
 		$this->applyAcknowledgementCadence(placement: $placement, data: $data);
 		$this->mintAnnouncementKey(placement: $placement);
 	}//end applyAcknowledgementUpdates()
@@ -166,21 +180,22 @@ class PlacementUpdater {
 	 *
 	 * @param WidgetPlacement $placement The placement entity.
 	 * @param array $data The update data.
+	 * @param string $primary The dashboard's primary language, '' when unknown.
 	 *
 	 * @return void
 	 */
 	private function applyAcknowledgementCopy(
 		WidgetPlacement $placement,
 		array $data,
+		string $primary,
 	): void {
 		if (array_key_exists('acknowledgementPrompt', $data) === true) {
 			$prompt = $data['acknowledgementPrompt'];
-			$promptValue = null;
-			if ($prompt !== null) {
-				$promptValue = (string)$prompt;
+			if (is_array($prompt) === false && $prompt !== null) {
+				$prompt = (string)$prompt;
 			}
 
-			$placement->setAcknowledgementPrompt($promptValue);
+			$placement->setColumnText(field: 'acknowledgementPrompt', value: $prompt, primary: $primary);
 		}
 
 		if (array_key_exists('acknowledgementDeadline', $data) === true) {
@@ -225,6 +240,24 @@ class PlacementUpdater {
 	}//end applyAcknowledgementCadence()
 
 	/**
+	 * Apply the rule match mode when present: `all` or `any`. The
+	 * controller refuses any other value before it gets here; anything
+	 * else that slips through is stored as `any`.
+	 *
+	 * @param WidgetPlacement $placement The placement entity.
+	 * @param array $data The update data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
+	 */
+	public function applyRuleMatch(WidgetPlacement $placement, array $data): void {
+		if (isset($data['ruleMatch']) === true) {
+			$placement->setRuleMatch(WidgetPlacement::normalRuleMatch(value: $data['ruleMatch']));
+		}
+	}//end applyRuleMatch()
+
+	/**
 	 * Mint the stable announcement identity the first time the requirement
 	 * is enabled (REQ-ACK-001 / design D2).
 	 *
@@ -240,23 +273,27 @@ class PlacementUpdater {
 			&& ($placement->getAnnouncementKey() === null
 			|| $placement->getAnnouncementKey() === '')
 		) {
-			$placement->setAnnouncementKey($this->generateUuid());
+			$placement->setAnnouncementKey(UuidV4::generate());
 		}
 	}//end mintAnnouncementKey()
 
 	/**
-	 * Generate a v4 UUID using random_bytes (no external dependency).
-	 * Mirrors `TemplateService::generateUuid()`.
+	 * Refuse a language map on a content path that is not a widget text of
+	 * the type, so a URL or an id never becomes a map.
 	 *
-	 * @return string A v4 UUID.
+	 * @param string               $widgetId The widget type.
+	 * @param array<string, mixed> $content  The content sent.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a map sits on another path (HTTP 400).
+	 *
+	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
 	 */
-	private function generateUuid(): string {
-		$data = random_bytes(length: 16);
-		$data[6] = chr((ord($data[6]) & 0x0F) | 0x40);
-		$data[8] = chr((ord($data[8]) & 0x3F) | 0x80);
-		return vsprintf(
-			format: '%s%s-%s-%s-%s-%s%s%s',
-			values: str_split(string: bin2hex(string: $data), length: 4)
-		);
-	}//end generateUuid()
+	public static function assertTextMapsOnTextPaths(string $widgetId, array $content): void {
+		$stray = WidgetTexts::strayMapPath(content: $content, paths: (new WidgetTexts())->paths(type: $widgetId));
+		if ($stray !== null) {
+			throw new InvalidArgumentException(message: 'content.' . $stray . ' is not a widget text and cannot hold a value per language');
+		}
+	}//end assertTextMapsOnTextPaths()
 }//end class

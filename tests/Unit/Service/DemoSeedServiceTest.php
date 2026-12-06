@@ -254,15 +254,16 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTodayMailRowsShowInitials(): void {
-		$this->service->load(seedId: 'zuiddrecht-boards');
-
-		$todayId = $this->dashboardsByName()['Today']->getId();
-		$found   = false;
-		foreach ($this->placements as $placement) {
-			$content = $placement->getContentArray();
-			if ($placement->getDashboardId() === $todayId && $placement->getWidgetId() === 'mail-unread') {
-				$this->assertSame(expected: 'initials', actual: $content['itemIcon'] ?? null);
-				$found = true;
+		// Read from the seed: the unit-test platform registers no Nextcloud dashboard widgets, so the card is not placed here.
+		$file  = DemoSeedFolder::directory() . '/zuiddrecht-boards.json';
+		$seed  = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$found = false;
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if ($dashboard['name'] === 'Today' && ($widget['content']['widgetId'] ?? null) === 'mail-unread') {
+					$this->assertSame(expected: 'initials', actual: $widget['content']['itemIcon'] ?? null);
+					$found = true;
+				}
 			}
 		}
 

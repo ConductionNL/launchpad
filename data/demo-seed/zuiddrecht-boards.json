@@ -965,16 +965,16 @@
 								"icon": "",
 								"children": [
 									{
-										"label": "Vacancies",
+										"label": "Internal vacancies",
 										"url": "https://werkenbij.zuiddrecht.nl/"
-									},
-									{
-										"label": "Onboarding",
-										"url": "https://intranet.zuiddrecht.nl/onboarding"
 									},
 									{
 										"label": "Programmes",
 										"url": "https://intranet.zuiddrecht.nl/opleidingen"
+									},
+									{
+										"label": "Works council",
+										"url": "https://intranet.zuiddrecht.nl/or"
 									}
 								]
 							},
@@ -984,15 +984,11 @@
 								"icon": "",
 								"children": [
 									{
-										"label": "Book a room",
+										"label": "Book a meeting room",
 										"url": "https://intranet.zuiddrecht.nl/ruimtes"
 									},
 									{
-										"label": "Parking",
-										"url": "https://intranet.zuiddrecht.nl/parkeren"
-									},
-									{
-										"label": "Canteen",
+										"label": "Canteen and lunch",
 										"url": "https://intranet.zuiddrecht.nl/kantine"
 									}
 								]
@@ -1007,14 +1003,11 @@
 										"url": "https://intranet.zuiddrecht.nl/afdelingen"
 									},
 									{
-										"label": "Works council",
-										"url": "https://intranet.zuiddrecht.nl/or"
-									},
-									{
 										"label": "Board",
 										"url": "https://www.zuiddrecht.nl/bestuur"
 									}
-								]
+								],
+								"expanded": false
 							}
 						],
 						"style": "tree",
@@ -1942,16 +1935,16 @@
 								"icon": "",
 								"children": [
 									{
-										"label": "Vacancies",
+										"label": "Internal vacancies",
 										"url": "https://werkenbij.zuiddrecht.nl/"
-									},
-									{
-										"label": "Onboarding",
-										"url": "https://intranet.zuiddrecht.nl/onboarding"
 									},
 									{
 										"label": "Programmes",
 										"url": "https://intranet.zuiddrecht.nl/opleidingen"
+									},
+									{
+										"label": "Works council",
+										"url": "https://intranet.zuiddrecht.nl/or"
 									}
 								]
 							},
@@ -1961,15 +1954,11 @@
 								"icon": "",
 								"children": [
 									{
-										"label": "Book a room",
+										"label": "Book a meeting room",
 										"url": "https://intranet.zuiddrecht.nl/ruimtes"
 									},
 									{
-										"label": "Parking",
-										"url": "https://intranet.zuiddrecht.nl/parkeren"
-									},
-									{
-										"label": "Canteen",
+										"label": "Canteen and lunch",
 										"url": "https://intranet.zuiddrecht.nl/kantine"
 									}
 								]
@@ -1984,14 +1973,11 @@
 										"url": "https://intranet.zuiddrecht.nl/afdelingen"
 									},
 									{
-										"label": "Works council",
-										"url": "https://intranet.zuiddrecht.nl/or"
-									},
-									{
 										"label": "Board",
 										"url": "https://www.zuiddrecht.nl/bestuur"
 									}
-								]
+								],
+								"expanded": false
 							}
 						],
 						"style": "tree",

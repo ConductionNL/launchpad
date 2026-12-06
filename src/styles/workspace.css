@@ -309,6 +309,19 @@
 	padding: 0 !important;
 }
 
+/* A card's own title icon (`content.titleIcon`) stands 8px before its title,
+   as the boards draw it (LpToday and LpIntranet "Birthdays": an 18px cake,
+   8px, the title). The dashboard chrome's 16px header gap and the icon's own
+   8px margin put the title 16px further right (live-launchpad-1, 5 Dec 2026:
+   titleInsetLeft 61 vs 45). A set that draws its own gap (kvk) keeps it. */
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header-left:has(> .cn-widget-wrapper__title-icon:first-child) {
+	gap: 8px;
+}
+
+.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__title-icon:first-child {
+	margin-inline: 0;
+}
+
 /* A text card with a title reads from the top left, under its title (LpIntranet
    "Van de gemeentesecretaris", "Werken op het stadskantoor", the Woo notice;
    LpWorkspace "Notities"). The text widget centres its text inline in both
@@ -1030,7 +1043,8 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-widget__tree {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 7px;
+	padding-top: 2px;
 }
 
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row,
@@ -1047,6 +1061,8 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
 	width: 16px;
 	height: 16px;
+	/* Nextcloud's button margin made the heading row 40px; the board's is 34. */
+	margin: 0;
 	color: var(--color-main-text);
 }
 
@@ -1070,7 +1086,7 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
 	/* The board look mutes the link colour on second-level rows; group rows draw their links in the primary colour, as LpToday. */
 	--nldesign-component-link-color: var(--color-primary-element);
-	padding: 5px 0 5px 22px !important;
+	padding: 6px 0 6px 22px !important;
 	border-radius: 0;
 	font-size: 14px;
 }

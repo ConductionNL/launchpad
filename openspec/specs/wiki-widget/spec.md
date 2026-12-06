@@ -59,3 +59,46 @@ edit mode it SHALL render and explain that OpenRegister is needed.
 - **GIVEN** an instance where OpenRegister is disabled for the person
 - **WHEN** they open the widget picker
 - **THEN** "Wiki" is not offered
+
+### Requirement: A placement can draw the wiki lists compact (REQ-WIKI-005)
+A `wiki-pages` placement MAY set `content.layout: 'compact'`. The widget MUST then draw the favourites as links with a
+star before each and no toggle button, and the recent pages and search results as one-line rows with the title first and
+the detail at the end. A placement MAY set `content.recentTitle`; the recent list's heading MUST then read that text.
+Without these options the widget MUST keep the status list with star buttons under "Recent".
+
+#### Scenario: Compact lists
+- GIVEN a placement with `layout: 'compact'` and `recentTitle: 'Recently viewed'`
+- WHEN the widget shows two favourites and one recent page with the detail "gisteren"
+- THEN the favourites are two starred links without buttons
+- AND the recent page is one row ending in "gisteren" under "Recently viewed"
+
+#### Scenario: Default unchanged
+- GIVEN a placement without a layout
+- WHEN the widget loads
+- THEN it shows the status list under "Recent"
+
+### Requirement: A placement can show pages while no wiki is connected (REQ-WIKI-004)
+A `wiki-pages` placement MAY set `content.pagesWhenNotConnected` (`{ favourites, recent }`, each a list of
+`{ title, url?, meta? }`). While OpenRegister answers that no wiki is connected, the widget MUST show the search field
+and these pages as its favourites and recent lists instead of the "not connected" line. When the option is unset or
+holds no page with a title, the widget MUST keep the "not connected" line. A connected wiki MUST always show its own
+pages.
+
+#### Scenario: Example pages stand in for a missing wiki
+- GIVEN no wiki is connected
+- AND the placement sets two favourites and one recent page
+- WHEN the widget loads
+- THEN it shows the search field, the two favourites and the recent page with its meta as detail
+- AND it does not show the "not connected" line
+
+#### Scenario: A connected wiki wins
+- GIVEN a connected wiki with favourites
+- AND the placement sets example pages
+- WHEN the widget loads
+- THEN it shows the wiki's own favourites
+
+#### Scenario: An empty set keeps the line
+- GIVEN no wiki is connected
+- AND the placement's example pages have no titles
+- WHEN the widget loads
+- THEN it shows "The wiki is not connected yet"

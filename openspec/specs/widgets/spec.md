@@ -1430,136 +1430,6 @@ a small chip when none is set.
 - GIVEN a placement whose widget reports no `count`
 - THEN the card head shows no number after the title
 
-## Non-Functional Requirements
-
-- **Performance**: GET /api/widgets MUST return within 1 second even with 50+ registered widgets. Widget item fetching SHOULD be parallelized across widget types.
-- **Compatibility**: The system MUST support both Nextcloud Dashboard Widget API v1 (`IAPIWidget`) and v2 (`IAPIWidgetV2`) without requiring widget developers to make changes.
-- **Data integrity**: Deleting a dashboard MUST cascade-delete all its widget placements. Deleting a widget placement MUST cascade-delete its conditional rules.
-- **Accessibility**: Widget placements MUST be navigable via keyboard in the grid. Each widget MUST have an accessible label derived from customTitle or the widget's default title.
-- **Localization**: Widget titles from Nextcloud are pre-localized. Custom titles and error messages MUST support English and Dutch.
-
-### Current Implementation Status
-
-**Fully implemented:**
-- REQ-WDG-001 (Discover Available Widgets): `WidgetService::getAvailableWidgets()` calls `IManager::getWidgets()`, formats via `WidgetFormatter::format()`, sorts by order.
-- REQ-WDG-002 (Fetch Widget Items): `WidgetService::getWidgetItems()` via `WidgetItemLoader::loadItems()`. Supports v1 and v2 APIs.
-- REQ-WDG-003 (Add Widget to Dashboard): `PlacementService::addWidget()` with defaults: gridWidth/gridHeight 4, isCompulsory 0, isVisible 1, showTitle 1.
-- REQ-WDG-004 (Update Widget Placement): `PlacementService::updatePlacement()` via `PlacementUpdater::applyGridUpdates()`, `applyDisplayUpdates()`, and `TileUpdater::applyTileUpdates()`.
-- REQ-WDG-005 (Remove Widget from Dashboard): `PlacementService::removePlacement()` with permission check via `canRemoveWidget()`.
-- REQ-WDG-006 (Widget Placement Visibility): `isVisible` flag + `ConditionalService::isWidgetVisible()`.
-- REQ-WDG-007 (Widget Sort Order): `sortOrder` field exists with default 0.
-- REQ-WDG-008 (Batch Update): Via `DashboardService::applyDashboardUpdates()` with `placements` array.
-- REQ-WDG-009 (Rendering Architecture): `DashboardGrid.vue` -> `WidgetWrapper.vue` -> `WidgetRenderer.vue` chain. `TileWidget.vue` for tile placements.
-- REQ-WDG-010 (Widget Picker): `WidgetPicker.vue` component exists.
-- REQ-WDG-011 (Widget Style Editor): `WidgetStyleEditor.vue` component exists.
-- REQ-WDG-015..017 (Right-click context menu, auto-close, position constraints): `WidgetContextMenu.vue` + `useGridManager.js` composable; wired in `Views.vue` via `DashboardGrid`'s `widget-right-click` event.
-- REQ-WDG-023 (Registry completeness CI guard): `src/constants/__tests__/widgetRegistry.completeness.spec.js` asserts EXPECTED_TYPES matches `widgetRegistry` keys exactly, every entry surfaces in `listWidgetTypes()` with non-null form + renderer, and every entry carries displayName + defaultContent + icon.
-
-**Not yet implemented:**
-- REQ-WDG-003 grid bounds validation: No server-side validation for gridX + gridWidth <= gridColumns.
-- REQ-WDG-003 widgetId validation: No check against registered Nextcloud widgets.
-- REQ-WDG-003 custom title/styleConfig on creation: Only position params in addWidget; custom fields require subsequent PUT.
-- REQ-WDG-005 cascade-delete conditional rules: Not explicitly handled by `removePlacement()`.
-- REQ-WDG-007 auto-assign sort order: New placements always get sortOrder 0.
-- REQ-WDG-008 transactional rollback: No explicit transaction on batch position updates.
-
-### Standards & References
-- Nextcloud Dashboard Widget API: `OCP\Dashboard\IManager::getWidgets()`, `OCP\Dashboard\IWidget`, `OCP\Dashboard\IAPIWidget` (v1), `OCP\Dashboard\IAPIWidgetV2` (v2)
-- Nextcloud Widget Item format: title, subtitle, link, iconUrl (from `IWidgetItem`)
-- WCAG 2.1 AA: Widget labels via customTitle or default widget title for screen readers
-- WAI-ARIA: Widget placements should have appropriate landmark roles for keyboard navigation
-
-### REQ-WDG-024: Widget formatter envelope contract
-
-The system MUST format every Nextcloud `IWidget` into a canonical envelope via `WidgetFormatter::format()`. The envelope MUST include the base fields (`id`, `title`, `order`, `iconClass`, `iconUrl`, `widgetUrl`, `itemIconsRound`, `itemApiVersions`, `reloadInterval`, `buttons`) and MUST conditionally enrich them based on which Nextcloud capability interfaces the widget implements:
-
-- `IIconWidget` → populate `iconUrl` via `getIconUrl()`
-- `IAPIWidget` → append `1` to `itemApiVersions`
-- `IAPIWidgetV2` → append `2` to `itemApiVersions`
-- `IButtonWidget` → populate `buttons[]` via `getWidgetButtons($userId)`, each button serialized as `{type, text, link}`
-- `IOptionWidget` → set `itemIconsRound` from `getWidgetOptions()->withRoundItemIcons()`
-- `IReloadableWidget` → set `reloadInterval` from `getReloadInterval()`
-
-Widgets that implement none of the optional capability interfaces MUST receive the base envelope unchanged (`itemApiVersions: []`, `buttons: []`, `reloadInterval: 0`, `iconUrl: null`, `itemIconsRound: false`).
-
-#### Scenario: Format a basic widget with no optional capabilities
-
-- GIVEN an `IWidget` that does not implement any of the optional capability interfaces
-- WHEN `WidgetFormatter::format($widget, $userId)` is called
-- THEN the result has `itemApiVersions: []`, `buttons: []`, `reloadInterval: 0`, `iconUrl: null`, `itemIconsRound: false`
-- AND the result still includes the base `id`, `title`, `order`, `iconClass`, `widgetUrl` from the widget
-@e2e exclude a PHP formatter contract over mock IWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testPlainWidgetGetsTheBaseShapeWithDefaults
-
-#### Scenario: Format a widget that implements both API versions
-
-- GIVEN an `IWidget` that implements both `IAPIWidget` and `IAPIWidgetV2`
-- WHEN `WidgetFormatter::format($widget, $userId)` is called
-- THEN the result has `itemApiVersions: [1, 2]` (in declaration order, V1 first)
-@e2e exclude a PHP formatter contract over mock IWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testApiVersionsListV1ThenV2
-
-#### Scenario: Format a button widget includes per-button serialization
-
-- GIVEN an `IButtonWidget` whose `getWidgetButtons($userId)` returns two buttons (Add: `link=/add`, Settings: `link=/settings`)
-- WHEN `WidgetFormatter::format($widget, $userId)` is called
-- THEN `result.buttons` is `[{type: 'Add', text: '...', link: '/add'}, {type: 'Settings', text: '...', link: '/settings'}]`
-@e2e exclude a PHP formatter contract over mock IButtonWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testButtonsAreAskedForTheUserAndFlattened
-
-### REQ-WDG-025: Widget item loader strategy
-
-The system MUST load widget items via `WidgetItemLoader::loadItems()`, which accepts a map of registered widgets, a user ID, a list of widget IDs to load, and a per-widget item limit (default 7). For each requested widget ID:
-
-- If the widget is NOT in the registered-widgets map, the loader MUST silently skip it (no entry in the result)
-- If the widget implements `IAPIWidgetV2`, the loader MUST use the V2 API (`getItemsV2(userId, since: null, limit)`)
-- Else if the widget implements `IAPIWidget`, the loader MUST fall back to the V1 API (`getItems(userId, since: null, limit)`)
-- Else the loader MUST return the empty-default envelope `{items: [], emptyContentMessage: '', halfEmptyContentMessage: ''}` for that widget ID
-
-The result MUST be keyed by widget ID and MUST contain one entry per non-skipped widget ID.
-
-#### Scenario: Loader skips unknown widget IDs silently
-
-- GIVEN a registered-widgets map containing only `widget-a`
-- WHEN `loadItems($widgets, $userId, ['widget-a', 'widget-unknown'], 7)` is called
-- THEN the result contains exactly one key `'widget-a'` (no entry for `'widget-unknown'`)
-@e2e exclude a PHP loader contract over mock widgets, no browser surface; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testUnknownIdsAreSkippedAndOnlyRequestedWidgetsLoad
-
-#### Scenario: V2-capable widget uses V2 API
-
-- GIVEN a widget that implements both `IAPIWidget` and `IAPIWidgetV2`
-- WHEN the loader processes that widget
-- THEN `getItemsV2()` is called (V1 API is NOT called)
-@e2e exclude which PHP interface method the loader calls is not observable over HTTP; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV2IsPreferredWhenTheWidgetImplementsBoth
-
-#### Scenario: Non-API widget gets empty-default envelope
-
-- GIVEN a widget that implements neither `IAPIWidget` nor `IAPIWidgetV2`
-- WHEN the loader processes that widget
-- THEN the entry for that widget ID is `{items: [], emptyContentMessage: '', halfEmptyContentMessage: ''}`
-@e2e exclude needs a registered widget implementing neither item API, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testWidgetWithoutItemApiGetsAnEmptyEntry
-
-### REQ-WDG-026: Widget item serialization and empty-content messaging
-
-The system MUST serialize widget items via `WidgetItem::jsonSerialize()` (both V1 and V2 APIs). The V2 API MUST additionally surface `emptyContentMessage` and `halfEmptyContentMessage` from the `WidgetItems` collection getter. The V1 API MUST set both messages to the empty string (the V1 contract does not provide them).
-
-#### Scenario: V2 serializes items and empty-content messages
-
-- GIVEN a V2 widget returning two items + empty message `'No items'` + half-empty message `'Almost empty'`
-- WHEN the loader processes that widget
-- THEN the entry has `items: [<2 serialized items>], emptyContentMessage: 'No items', halfEmptyContentMessage: 'Almost empty'`
-@e2e exclude needs a V2 widget with fixed items and messages, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV2WidgetReturnsSerializedItemsAndMessages
-
-#### Scenario: V1 serializes items and returns empty messages
-
-- GIVEN a V1 widget returning three items
-- WHEN the loader processes that widget
-- THEN the entry has `items: [<3 serialized items>], emptyContentMessage: '', halfEmptyContentMessage: ''`
-@e2e exclude needs a V1 widget with fixed items, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV1WidgetReturnsSerializedItemsWithEmptyMessages
-
-#### Notes (REQ-WDG-024..026)
-
-- `applyButtons` reaches into the widget impl per-user; button visibility is a widget-impl concern, not the formatter's. The REQ documents the call site, not the underlying permission model.
-- Loader's silent-skip of unknown widget IDs means callers cannot distinguish "widget returned no items" from "widget not registered". Future tightening (e.g. return a `null` sentinel for skipped IDs) is deferred — would be a breaking API change.
-- The V1/V2 empty-message asymmetry is inherent in the Nextcloud `IAPIWidget` contract; V1 callers will always see `emptyContentMessage: ''`. The frontend already special-cases the empty string.
-
 ### Requirement: The first-screen renderers load while the app starts (REQ-WDG-053)
 
 When the Workspace page carries its first dashboard load (`dashboardFirstLoad.active`), the renderers of the widgets
@@ -1753,3 +1623,148 @@ Nextcloud widget's items only on the items API that widget serves.
 - **GIVEN** a board with the Recommendations app's widget as a list, and the catalogue saying `itemApiVersions: [1]`
 - **WHEN** the board loads
 - **THEN** its items are asked once, on `/apps/dashboard/api/v1/widget-items`, and not on v2
+
+### Requirement: A widget can report its own card link (REQ-WDG-060)
+A widget MAY report `link` (`{ label, href }`) in its `header` payload. The card MUST show it as its foot link when
+the placement sets no `content.headerLink`; a placement's own link MUST win. A later payload without `link` MUST clear
+a reported one.
+
+#### Scenario: A reported link at the card foot
+- GIVEN a placement without `headerLink` whose widget reports a link
+- WHEN the card renders
+- THEN the link sits at the card foot under a rule
+
+#### Scenario: The placement link wins
+- GIVEN a placement with its own `headerLink`
+- WHEN its widget reports a different link
+- THEN the card keeps the placement's link
+
+## Non-Functional Requirements
+
+- **Performance**: GET /api/widgets MUST return within 1 second even with 50+ registered widgets. Widget item fetching SHOULD be parallelized across widget types.
+- **Compatibility**: The system MUST support both Nextcloud Dashboard Widget API v1 (`IAPIWidget`) and v2 (`IAPIWidgetV2`) without requiring widget developers to make changes.
+- **Data integrity**: Deleting a dashboard MUST cascade-delete all its widget placements. Deleting a widget placement MUST cascade-delete its conditional rules.
+- **Accessibility**: Widget placements MUST be navigable via keyboard in the grid. Each widget MUST have an accessible label derived from customTitle or the widget's default title.
+- **Localization**: Widget titles from Nextcloud are pre-localized. Custom titles and error messages MUST support English and Dutch.
+
+### Current Implementation Status
+
+**Fully implemented:**
+- REQ-WDG-001 (Discover Available Widgets): `WidgetService::getAvailableWidgets()` calls `IManager::getWidgets()`, formats via `WidgetFormatter::format()`, sorts by order.
+- REQ-WDG-002 (Fetch Widget Items): `WidgetService::getWidgetItems()` via `WidgetItemLoader::loadItems()`. Supports v1 and v2 APIs.
+- REQ-WDG-003 (Add Widget to Dashboard): `PlacementService::addWidget()` with defaults: gridWidth/gridHeight 4, isCompulsory 0, isVisible 1, showTitle 1.
+- REQ-WDG-004 (Update Widget Placement): `PlacementService::updatePlacement()` via `PlacementUpdater::applyGridUpdates()`, `applyDisplayUpdates()`, and `TileUpdater::applyTileUpdates()`.
+- REQ-WDG-005 (Remove Widget from Dashboard): `PlacementService::removePlacement()` with permission check via `canRemoveWidget()`.
+- REQ-WDG-006 (Widget Placement Visibility): `isVisible` flag + `ConditionalService::isWidgetVisible()`.
+- REQ-WDG-007 (Widget Sort Order): `sortOrder` field exists with default 0.
+- REQ-WDG-008 (Batch Update): Via `DashboardService::applyDashboardUpdates()` with `placements` array.
+- REQ-WDG-009 (Rendering Architecture): `DashboardGrid.vue` -> `WidgetWrapper.vue` -> `WidgetRenderer.vue` chain. `TileWidget.vue` for tile placements.
+- REQ-WDG-010 (Widget Picker): `WidgetPicker.vue` component exists.
+- REQ-WDG-011 (Widget Style Editor): `WidgetStyleEditor.vue` component exists.
+- REQ-WDG-015..017 (Right-click context menu, auto-close, position constraints): `WidgetContextMenu.vue` + `useGridManager.js` composable; wired in `Views.vue` via `DashboardGrid`'s `widget-right-click` event.
+- REQ-WDG-023 (Registry completeness CI guard): `src/constants/__tests__/widgetRegistry.completeness.spec.js` asserts EXPECTED_TYPES matches `widgetRegistry` keys exactly, every entry surfaces in `listWidgetTypes()` with non-null form + renderer, and every entry carries displayName + defaultContent + icon.
+
+**Not yet implemented:**
+- REQ-WDG-003 grid bounds validation: No server-side validation for gridX + gridWidth <= gridColumns.
+- REQ-WDG-003 widgetId validation: No check against registered Nextcloud widgets.
+- REQ-WDG-003 custom title/styleConfig on creation: Only position params in addWidget; custom fields require subsequent PUT.
+- REQ-WDG-005 cascade-delete conditional rules: Not explicitly handled by `removePlacement()`.
+- REQ-WDG-007 auto-assign sort order: New placements always get sortOrder 0.
+- REQ-WDG-008 transactional rollback: No explicit transaction on batch position updates.
+
+### Standards & References
+- Nextcloud Dashboard Widget API: `OCP\Dashboard\IManager::getWidgets()`, `OCP\Dashboard\IWidget`, `OCP\Dashboard\IAPIWidget` (v1), `OCP\Dashboard\IAPIWidgetV2` (v2)
+- Nextcloud Widget Item format: title, subtitle, link, iconUrl (from `IWidgetItem`)
+- WCAG 2.1 AA: Widget labels via customTitle or default widget title for screen readers
+- WAI-ARIA: Widget placements should have appropriate landmark roles for keyboard navigation
+
+### REQ-WDG-024: Widget formatter envelope contract
+
+The system MUST format every Nextcloud `IWidget` into a canonical envelope via `WidgetFormatter::format()`. The envelope MUST include the base fields (`id`, `title`, `order`, `iconClass`, `iconUrl`, `widgetUrl`, `itemIconsRound`, `itemApiVersions`, `reloadInterval`, `buttons`) and MUST conditionally enrich them based on which Nextcloud capability interfaces the widget implements:
+
+- `IIconWidget` → populate `iconUrl` via `getIconUrl()`
+- `IAPIWidget` → append `1` to `itemApiVersions`
+- `IAPIWidgetV2` → append `2` to `itemApiVersions`
+- `IButtonWidget` → populate `buttons[]` via `getWidgetButtons($userId)`, each button serialized as `{type, text, link}`
+- `IOptionWidget` → set `itemIconsRound` from `getWidgetOptions()->withRoundItemIcons()`
+- `IReloadableWidget` → set `reloadInterval` from `getReloadInterval()`
+
+Widgets that implement none of the optional capability interfaces MUST receive the base envelope unchanged (`itemApiVersions: []`, `buttons: []`, `reloadInterval: 0`, `iconUrl: null`, `itemIconsRound: false`).
+
+#### Scenario: Format a basic widget with no optional capabilities
+
+- GIVEN an `IWidget` that does not implement any of the optional capability interfaces
+- WHEN `WidgetFormatter::format($widget, $userId)` is called
+- THEN the result has `itemApiVersions: []`, `buttons: []`, `reloadInterval: 0`, `iconUrl: null`, `itemIconsRound: false`
+- AND the result still includes the base `id`, `title`, `order`, `iconClass`, `widgetUrl` from the widget
+@e2e exclude a PHP formatter contract over mock IWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testPlainWidgetGetsTheBaseShapeWithDefaults
+
+#### Scenario: Format a widget that implements both API versions
+
+- GIVEN an `IWidget` that implements both `IAPIWidget` and `IAPIWidgetV2`
+- WHEN `WidgetFormatter::format($widget, $userId)` is called
+- THEN the result has `itemApiVersions: [1, 2]` (in declaration order, V1 first)
+@e2e exclude a PHP formatter contract over mock IWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testApiVersionsListV1ThenV2
+
+#### Scenario: Format a button widget includes per-button serialization
+
+- GIVEN an `IButtonWidget` whose `getWidgetButtons($userId)` returns two buttons (Add: `link=/add`, Settings: `link=/settings`)
+- WHEN `WidgetFormatter::format($widget, $userId)` is called
+- THEN `result.buttons` is `[{type: 'Add', text: '...', link: '/add'}, {type: 'Settings', text: '...', link: '/settings'}]`
+@e2e exclude a PHP formatter contract over mock IButtonWidget implementations, no browser surface; pinned by tests/Unit/Service/WidgetFormatterTest.php::testButtonsAreAskedForTheUserAndFlattened
+
+### REQ-WDG-025: Widget item loader strategy
+
+The system MUST load widget items via `WidgetItemLoader::loadItems()`, which accepts a map of registered widgets, a user ID, a list of widget IDs to load, and a per-widget item limit (default 7). For each requested widget ID:
+
+- If the widget is NOT in the registered-widgets map, the loader MUST silently skip it (no entry in the result)
+- If the widget implements `IAPIWidgetV2`, the loader MUST use the V2 API (`getItemsV2(userId, since: null, limit)`)
+- Else if the widget implements `IAPIWidget`, the loader MUST fall back to the V1 API (`getItems(userId, since: null, limit)`)
+- Else the loader MUST return the empty-default envelope `{items: [], emptyContentMessage: '', halfEmptyContentMessage: ''}` for that widget ID
+
+The result MUST be keyed by widget ID and MUST contain one entry per non-skipped widget ID.
+
+#### Scenario: Loader skips unknown widget IDs silently
+
+- GIVEN a registered-widgets map containing only `widget-a`
+- WHEN `loadItems($widgets, $userId, ['widget-a', 'widget-unknown'], 7)` is called
+- THEN the result contains exactly one key `'widget-a'` (no entry for `'widget-unknown'`)
+@e2e exclude a PHP loader contract over mock widgets, no browser surface; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testUnknownIdsAreSkippedAndOnlyRequestedWidgetsLoad
+
+#### Scenario: V2-capable widget uses V2 API
+
+- GIVEN a widget that implements both `IAPIWidget` and `IAPIWidgetV2`
+- WHEN the loader processes that widget
+- THEN `getItemsV2()` is called (V1 API is NOT called)
+@e2e exclude which PHP interface method the loader calls is not observable over HTTP; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV2IsPreferredWhenTheWidgetImplementsBoth
+
+#### Scenario: Non-API widget gets empty-default envelope
+
+- GIVEN a widget that implements neither `IAPIWidget` nor `IAPIWidgetV2`
+- WHEN the loader processes that widget
+- THEN the entry for that widget ID is `{items: [], emptyContentMessage: '', halfEmptyContentMessage: ''}`
+@e2e exclude needs a registered widget implementing neither item API, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testWidgetWithoutItemApiGetsAnEmptyEntry
+
+### REQ-WDG-026: Widget item serialization and empty-content messaging
+
+The system MUST serialize widget items via `WidgetItem::jsonSerialize()` (both V1 and V2 APIs). The V2 API MUST additionally surface `emptyContentMessage` and `halfEmptyContentMessage` from the `WidgetItems` collection getter. The V1 API MUST set both messages to the empty string (the V1 contract does not provide them).
+
+#### Scenario: V2 serializes items and empty-content messages
+
+- GIVEN a V2 widget returning two items + empty message `'No items'` + half-empty message `'Almost empty'`
+- WHEN the loader processes that widget
+- THEN the entry has `items: [<2 serialized items>], emptyContentMessage: 'No items', halfEmptyContentMessage: 'Almost empty'`
+@e2e exclude needs a V2 widget with fixed items and messages, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV2WidgetReturnsSerializedItemsAndMessages
+
+#### Scenario: V1 serializes items and returns empty messages
+
+- GIVEN a V1 widget returning three items
+- WHEN the loader processes that widget
+- THEN the entry has `items: [<3 serialized items>], emptyContentMessage: '', halfEmptyContentMessage: ''`
+@e2e exclude needs a V1 widget with fixed items, which the CI instance cannot be given; pinned by tests/Unit/Service/WidgetItemLoaderTest.php::testV1WidgetReturnsSerializedItemsWithEmptyMessages
+
+#### Notes (REQ-WDG-024..026)
+
+- `applyButtons` reaches into the widget impl per-user; button visibility is a widget-impl concern, not the formatter's. The REQ documents the call site, not the underlying permission model.
+- Loader's silent-skip of unknown widget IDs means callers cannot distinguish "widget returned no items" from "widget not registered". Future tightening (e.g. return a `null` sentinel for skipped IDs) is deferred — would be a breaking API change.
+- The V1/V2 empty-message asymmetry is inherent in the Nextcloud `IAPIWidget` contract; V1 callers will always see `emptyContentMessage: ''`. The frontend already special-cases the empty string.

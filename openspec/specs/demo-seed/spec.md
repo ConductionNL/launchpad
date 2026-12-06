@@ -52,3 +52,28 @@ Documenten; the Je werkplek heading with eight app tiles; Nieuws van het bureau 
 - GIVEN `frankendesk-boards.nl.json`
 - WHEN its keys are compared with the texts of the seed
 - THEN every key MUST be a text of the seed
+
+### Requirement: New colleagues show picture placeholders
+
+The zuiddrecht seed SHALL configure every "New colleagues" people placement with `listAvatar: "picture"`.
+
+#### Scenario: Seeded Today and intranet
+- **GIVEN** the zuiddrecht-boards seed is loaded
+- **THEN** each `people` placement titled "New colleagues" carries `listAvatar` `picture`
+
+### Requirement: Today's wiki is compact
+The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recentTitle: 'Recently viewed'` and
+`headerNote: 'XWiki · Zuiddrecht knowledge base'`.
+
+#### Scenario: Seeded Today
+- GIVEN the zuiddrecht-boards seed is loaded
+- THEN the Today dashboard's `wiki-pages` placement carries `layout` `compact` and `recentTitle` `Recently viewed`
+
+### Requirement: The zuiddrecht Today Wiki shows the board's pages without a wiki
+The zuiddrecht seed's Today dashboard Wiki placement MUST set `pagesWhenNotConnected` with three favourites and three
+recently viewed pages (board LpToday), each translated in the nl strings.
+
+#### Scenario: The pages are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Today dashboard's wiki-pages placement is read
+- THEN its content has three favourites and three recent pages

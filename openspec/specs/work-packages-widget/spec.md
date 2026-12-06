@@ -51,3 +51,73 @@ mode a placed widget SHALL be left out for a viewer without the integration.
 - **GIVEN** an instance without `integration_openproject`
 - **WHEN** a person opens the widget picker
 - **THEN** "My work packages" is not offered
+
+### Requirement: A placement notes the number of open work packages (REQ-WP-006)
+A `work-packages` placement MAY set `content.noteOpenCount`. When it is `true` and the work packages were read, the
+widget MUST report "<n> open" (the number it lists) as the card's header note, preceded by the placement's
+`headerNote` and " · " when that is set. Otherwise it MUST NOT report a note.
+
+#### Scenario: The note follows the source name
+- GIVEN a placement with `headerNote` "OpenProject" and `noteOpenCount` true
+- WHEN four work packages are listed
+- THEN the card's header note reads "OpenProject · 4 open"
+
+#### Scenario: The count alone without a headerNote
+- GIVEN a placement with `noteOpenCount` true and no `headerNote`
+- WHEN one work package is listed
+- THEN the card's header note reads "1 open"
+
+#### Scenario: No option or no read, no note
+- GIVEN a placement without `noteOpenCount`, or a read that failed
+- WHEN the widget has loaded
+- THEN the widget reports no header note
+
+### Requirement: A placement chooses the row layout and due date wording (REQ-WP-007)
+A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) and `content.dueFormat` (`label` or
+`relative`). The widget MUST pass them to its status list. An absent or unknown value MUST keep `end` and `label`.
+
+#### Scenario: Two-line rows with relative due dates
+- GIVEN a placement with `badgePosition` "below" and `dueFormat` "relative"
+- WHEN the work packages are listed
+- THEN each status pill sits under its title and a due date of today reads "today"
+
+#### Scenario: Defaults stay
+- GIVEN a placement without these options, or with a value the list does not know
+- WHEN the work packages are listed
+- THEN each row keeps its pill at the end and its due date as "Due <date>"
+
+### Requirement: A placement colours a status by name (REQ-WP-005)
+A `work-packages` placement MAY set `content.statusVariants`, a map of status name to badge variant. The widget MUST
+draw a status in the variant the map names for it when that is one of the badge's variants (`default`, `primary`,
+`success`, `warning`, `error`, `info`, `purple`, `teal`), and in `info` otherwise.
+
+#### Scenario: A mapped status takes its variant
+- GIVEN a placement with `statusVariants` `{"New": "default"}`
+- WHEN a work package with status "New" is listed
+- THEN its status badge is drawn in the `default` variant
+
+#### Scenario: Any other status keeps info
+- GIVEN the same placement
+- WHEN a work package with status "In progress" is listed
+- THEN its status badge is drawn in the `info` variant
+
+#### Scenario: An unknown variant or no map changes nothing
+- GIVEN a placement whose `statusVariants` is absent, not a map, or names a variant the badge does not know
+- WHEN its work packages are listed
+- THEN every status badge is drawn in the `info` variant
+
+### Requirement: A placement links the card to the list in OpenProject (REQ-WP-008)
+The work packages API MUST answer `listUrl`, the OpenProject page of the list it read, when the integration's instance
+address is an http(s) address. A `work-packages` placement MAY set `content.listLink`, a label. When it does and the
+list was read with a `listUrl`, the widget MUST report that label and address as the card's link. Without `listLink`,
+without a `listUrl`, or after a failed read it MUST report no link.
+
+#### Scenario: The card ends in a link to OpenProject
+- GIVEN a placement with `listLink` "Everything in OpenProject" and an integration at https://op.example
+- WHEN the person's work packages are listed
+- THEN the card ends in the link "Everything in OpenProject" to https://op.example/work_packages
+
+#### Scenario: No link without the option
+- GIVEN a placement without `listLink`
+- WHEN the work packages are listed
+- THEN the card shows no link, as before

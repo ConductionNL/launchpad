@@ -455,6 +455,18 @@ const _DASH = {
 	},
 	'nc-widget': { renderer: CnNcWidgetWidget, form: null, defaultContent: {} },
 	map: { renderer: CnMapWidget, form: CnMapWidgetForm, defaultContent: {} },
+	// Library widgets the real registry offers on the app dashboard (lib/widget-types.json);
+	// the data-reading ones carry the library's own `sampleContent` for the picker miniature.
+	'banner': { renderer: stub('banner-renderer'), form: stub('banner-form'), defaultContent: {} },
+	'flow-runs': { renderer: stub('flow-runs-renderer'), form: stub('flow-runs-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'markdown': { renderer: stub('markdown-renderer'), form: stub('markdown-form'), defaultContent: {} },
+	'notepad': { renderer: stub('notepad-renderer'), form: stub('notepad-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'object-table': { renderer: stub('object-table-renderer'), form: stub('object-table-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'saved-view': { renderer: stub('saved-view-renderer'), form: stub('saved-view-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'shared-with-me': { renderer: stub('shared-with-me-renderer'), form: stub('shared-with-me-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'stacked-bar': { renderer: stub('stacked-bar-renderer'), form: stub('stacked-bar-form'), defaultContent: {} },
+	'tasks': { renderer: stub('tasks-renderer'), form: stub('tasks-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'week-strip': { renderer: stub('week-strip-renderer'), form: stub('week-strip-form'), defaultContent: {} },
 }
 export const dashboardWidgetRegistry = Object.fromEntries(
 	Object.entries(_DASH).map(([type, e]) => [
@@ -463,6 +475,7 @@ export const dashboardWidgetRegistry = Object.fromEntries(
 			renderer: e.renderer,
 			form: e.form,
 			defaultContent: e.defaultContent,
+			...(e.sampleContent ? { sampleContent: e.sampleContent } : {}),
 			displayName: type,
 			icon: 'ViewDashboard',
 		},

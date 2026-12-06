@@ -3140,8 +3140,7 @@
 					"customTitle": "Today first",
 					"content": {
 						"title": "Today first",
-						"layout": "columns",
-						"columns": 1,
+						"layout": "rows",
 						"limit": 3,
 						"showActions": false,
 						"itemCards": true,

@@ -9,6 +9,7 @@
 		:class="{
 			'attention-widget--columns': isColumns,
 			'attention-widget--list': isList,
+			'attention-widget--rows': isRows,
 			'attention-widget--plain-rows': isList && content?.plainRows === true,
 			'attention-widget--rows-centred': isList && content?.rowAlign === 'center',
 		}"
@@ -59,7 +60,7 @@
 		<template v-else>
 			<!-- The columns layout shows at most a handful of items side by side and
 			     draws no filter field (LpToday "Vandaag eerst"). -->
-			<WidgetRowFilter v-if="items.length > 0 && !isColumns && !isList" v-model="rowFilter" />
+			<WidgetRowFilter v-if="items.length > 0 && !isColumns && !isList && !isRows" v-model="rowFilter" />
 			<ul
 				v-if="visibleItems.length > 0"
 				class="attention-widget__list"
@@ -95,6 +96,9 @@
 						</svg>
 					</a>
 					<template v-else>
+						<!-- `layout: "rows"`: the severity is a mark the height of the
+						     row's text, not the item's whole edge. -->
+						<span v-if="isRows" class="attention-widget__mark" aria-hidden="true" />
 						<span class="attention-widget__text">
 							<strong class="attention-widget__title">
 								<span class="attention-widget__sr">{{
@@ -194,7 +198,7 @@ export default {
 		/** The placement the widget renders, whose id a calendar source reads its events through (REQ-ATT-CALENDAR-001). */
 		placement: { type: Object, default: null },
 
-		/** Persisted widget content: `{ limit, layout, columns, itemCards, sources, appSources, order }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources, `appSources: false` leaves the apps' own out, `order: "when"` sorts rows by their when date. */
+		/** Persisted widget content (`layout`: `columns`, `list` or `rows`): `{ limit, layout, columns, itemCards, sources, appSources, order }`; `itemCards` draws one card per record, `sources` adds the widget's own attention sources, `appSources: false` leaves the apps' own out, `order: "when"` sorts rows by their when date. */
 		content: OBJECT_PROP,
 	},
 
@@ -272,6 +276,19 @@ export default {
 		 */
 		isList() {
 			return this.content?.layout === 'list'
+		},
+
+		/**
+		 * Whether the items are ruled rows, each a severity mark, the title
+		 * over the reason, then the app chip and the action at the end of
+		 * the same line (`content.layout: "rows"`), as LpStart's "Today
+		 * first". No row filter is drawn.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/attention-rows-layout/specs/attention-feed/spec.md
+		 */
+		isRows() {
+			return this.content?.layout === 'rows'
 		},
 
 		/**
@@ -635,6 +652,48 @@ export default {
 
 .attention-widget--plain-rows .attention-widget__title {
 	font-weight: var(--launchpad-attention-title-weight, 500);
+}
+
+/* `layout: "rows"`: one ruled row per item, a 4px severity mark as tall as
+   the row's text, the title over the reason, the app chip and the action at
+   the end (LpStart). A rule between rows only: the card's header draws the
+   one above the first. --launchpad-attention-rule-color colours the rule. */
+.attention-widget--rows {
+	padding: 0;
+}
+
+.attention-widget--rows .attention-widget__item {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	padding: 14px 0;
+	border-inline-start: 0;
+	border-bottom: 0;
+}
+
+.attention-widget--rows .attention-widget__item + .attention-widget__item {
+	border-top: 1px solid var(--launchpad-attention-rule-color, var(--color-border));
+}
+
+.attention-widget__mark {
+	flex: none;
+	align-self: stretch;
+	width: 4px;
+	min-height: 40px;
+	background: var(--color-border-dark);
+}
+
+.attention-widget__item--error .attention-widget__mark {
+	background: var(--color-error);
+}
+
+.attention-widget__item--warning .attention-widget__mark {
+	background: var(--color-warning);
+}
+
+.attention-widget--rows .attention-widget__text {
+	flex: 1 1 320px;
+	min-width: 0;
 }
 
 @media (max-width: 960px) {

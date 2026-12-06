@@ -176,4 +176,31 @@ describe('WikiPagesWidget', () => {
 		const wrapper = await mountWidget({ pagesWhenNotConnected: { favourites: [], recent: [{ title: ' ' }] } })
 		expect(wrapper.find('[data-testid="wiki-pages-not-connected"]').exists()).toBe(true)
 	})
+
+	it('draws favourites as starred links and recent pages as rows with the detail at the end in the compact layout (REQ-WIKI-005)', async () => {
+		searchWikiPages.mockResolvedValue({ state: 'not-connected', pages: [] })
+		const wrapper = await mountWidget({
+			layout: 'compact',
+			recentTitle: 'Recently viewed',
+			pagesWhenNotConnected: {
+				favourites: [{ title: 'Werkinstructie kapvergunningen', url: 'https://wiki.example/kap' }, { title: 'Besluitsjablonen' }],
+				recent: [{ title: 'Legesverordening 2026', meta: 'gisteren' }],
+			},
+		})
+		expect(wrapper.find('.list').exists()).toBe(false)
+		expect(wrapper.find('button.star').exists()).toBe(false)
+		const links = wrapper.findAll('[data-testid="wiki-pages-links"] li')
+		expect(links.map((li) => li.text())).toEqual(['Werkinstructie kapvergunningen', 'Besluitsjablonen'])
+		expect(links[0].get('a').attributes('href')).toBe('https://wiki.example/kap')
+		const row = wrapper.get('[data-testid="wiki-pages-rows"] li')
+		expect(row.get('.wiki-pages-widget__row-title').text()).toBe('Legesverordening 2026')
+		expect(row.get('.wiki-pages-widget__row-meta').text()).toBe('gisteren')
+		expect(wrapper.get('[data-testid="wiki-pages-recent"] h3').text()).toBe('Recently viewed')
+	})
+
+	it('keeps the status list and the "Recent" heading without a layout (REQ-WIKI-005)', async () => {
+		const wrapper = await mountWidget({})
+		expect(wrapper.find('[data-testid="wiki-pages-links"]').exists()).toBe(false)
+		expect(wrapper.get('[data-testid="wiki-pages-recent"] h3').text()).toBe('Recent')
+	})
 })

@@ -33,7 +33,39 @@
 				<h3 class="wiki-pages-widget__heading">
 					{{ section.title }}
 				</h3>
+				<!-- content.layout "compact": favourites as starred links, the
+				     other lists as one-line rows with the detail at the end. -->
+				<template v-if="compact && !section.loading">
+					<p v-if="section.pages.length === 0" class="wiki-pages-widget__empty">
+						{{ section.emptyLabel }}
+					</p>
+					<ul v-else-if="section.key === 'favourites'" class="wiki-pages-widget__links" data-testid="wiki-pages-links">
+						<li v-for="page in section.pages" :key="page.reference" class="wiki-pages-widget__link-row">
+							<Star :size="14" class="wiki-pages-widget__star" aria-hidden="true" />
+							<a
+								v-if="page.url"
+								:href="page.url"
+								class="wiki-pages-widget__link"
+								target="_blank"
+								rel="noopener noreferrer">{{ page.title }}</a>
+							<span v-else class="wiki-pages-widget__link">{{ page.title }}</span>
+						</li>
+					</ul>
+					<ul v-else class="wiki-pages-widget__rows" data-testid="wiki-pages-rows">
+						<li v-for="page in section.pages" :key="page.reference" class="wiki-pages-widget__row">
+							<a
+								v-if="page.url"
+								:href="page.url"
+								class="wiki-pages-widget__row-title"
+								target="_blank"
+								rel="noopener noreferrer">{{ page.title }}</a>
+							<span v-else class="wiki-pages-widget__row-title">{{ page.title }}</span>
+							<span v-if="page.space" class="wiki-pages-widget__row-meta">{{ page.space }}</span>
+						</li>
+					</ul>
+				</template>
 				<CnStatusList
+					v-else
 					:items="items(section.pages)"
 					:loading="section.loading"
 					:emptyLabel="section.emptyLabel">
@@ -81,6 +113,10 @@ const SEARCH_DELAY_MS = 300
  * (`{ favourites, recent }`, each a list of `{ title, url?, meta? }`) are
  * the pages a placement shows while no wiki is connected, instead of the
  * "not connected" line (an example set; unset keeps that line).
+ * `layout: 'compact'` draws the favourites as starred links and the recent
+ * pages and search results as one-line rows with the detail at the end;
+ * unset keeps the status list with star buttons. `recentTitle` replaces
+ * the "Recent" heading (a placement string, translated with the seed).
  *
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md
  */
@@ -130,8 +166,25 @@ export default {
 			}
 			return [
 				{ key: 'favourites', title: t('launchpad', 'Favourites'), pages: this.shownFavourites, loading: false, emptyLabel: t('launchpad', 'Star a page to keep it here') },
-				{ key: 'recent', title: t('launchpad', 'Recent'), pages: this.recent, loading: this.state === 'loading', emptyLabel: t('launchpad', 'No pages yet') },
+				{ key: 'recent', title: this.recentTitle, pages: this.recent, loading: this.state === 'loading', emptyLabel: t('launchpad', 'No pages yet') },
 			]
+		},
+
+		/**
+		 * @return {boolean} Whether the placement asks for the compact layout (`content.layout: 'compact'`).
+		 * @spec openspec/changes/wiki-compact-layout/specs/wiki-widget/spec.md#requirement-a-placement-can-draw-the-wiki-lists-compact-req-wiki-005
+		 */
+		compact() {
+			return this.content?.layout === 'compact'
+		},
+
+		/**
+		 * @return {string} The recent pages' heading: the placement's `content.recentTitle`, else "Recent".
+		 * @spec openspec/changes/wiki-compact-layout/specs/wiki-widget/spec.md#requirement-a-placement-can-draw-the-wiki-lists-compact-req-wiki-005
+		 */
+		recentTitle() {
+			const title = this.content?.recentTitle
+			return typeof title === 'string' && title.trim() !== '' ? title.trim() : t('launchpad', 'Recent')
 		},
 
 		/**
@@ -362,6 +415,57 @@ export default {
 	letter-spacing: 0.04em;
 }
 
+.wiki-pages-widget__links,
+.wiki-pages-widget__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wiki-pages-widget__link-row {
+	display: flex;
+	align-items: center;
+	gap: var(--wiki-pages-link-gap, 6px);
+	min-height: var(--wiki-pages-link-height, 29px);
+	font-size: var(--font-size-small, 13px);
+}
+
+.wiki-pages-widget__star {
+	flex: none;
+	color: var(--color-primary-element);
+}
+
+.wiki-pages-widget__link {
+	overflow: hidden;
+	color: var(--color-primary-element);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wiki-pages-widget__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: var(--wiki-pages-row-height, 37px);
+	border-top: 1px solid var(--color-border);
+	font-size: var(--font-size-small, 13px);
+}
+
+.wiki-pages-widget__row-title {
+	overflow: hidden;
+	color: var(--color-main-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wiki-pages-widget__row-meta {
+	flex: none;
+	color: var(--color-text-maxcontrast);
+	font-size: 11px;
+}
+
+.wiki-pages-widget__empty,
 .wiki-pages-widget__state {
 	margin: 0;
 	color: var(--color-text-maxcontrast);

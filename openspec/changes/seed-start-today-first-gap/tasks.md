@@ -1,2 +1,0 @@
-- [x] Start dashboard custom CSS: head 12px, list 0, title line 1.2, content top 11px
-- [ ] Measure zuiddrecht style=baarn LpStart (Today first gapBelowTitle about 30)

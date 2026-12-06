@@ -1,0 +1,3 @@
+- [x] Start dashboard custom CSS: head 12px, list 0, title line 1.2, content top 11px
+- [x] Measure zuiddrecht style=baarn LpStart (Today first gapBelowTitle about 30)
+  - 6 Dec 2026 live-launchpad-2, same run as attention-rows-layout: compdiff LpStart `--ds baarn`: Today first gapBelowTitle 31.6 vs 30, title inset top 25/25, card 304.6 vs 307 tall, with three rows (the zuiddrecht example set's overdue dossiq cases for Pieter). Title line 21.6 vs the board's 27 is flagged; changing it back moves the rows 5px down, so it stays.

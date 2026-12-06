@@ -19,7 +19,7 @@ beforeEach(() => {
 describe('loadWorkPackages', () => {
 	it('asks launchpad with the scope, project and limit and makes the connect address absolute', async () => {
 		axios.get.mockResolvedValue({ data: { state: 'not-connected', workPackages: [], connectUrl: '/settings/user/openproject' } })
-		expect(await loadWorkPackages({ scope: 'mine', project: '', limit: 4 })).toEqual({ state: 'not-connected', workPackages: [], connectUrl: '/index.php/settings/user/openproject' })
+		expect(await loadWorkPackages({ scope: 'mine', project: '', limit: 4 })).toEqual({ state: 'not-connected', workPackages: [], connectUrl: '/index.php/settings/user/openproject', listUrl: '' })
 		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/launchpad/api/work-packages', { params: { scope: 'mine', project: '', limit: 4 } })
 	})
 
@@ -27,6 +27,6 @@ describe('loadWorkPackages', () => {
 		axios.get.mockRejectedValueOnce(new Error('500'))
 		expect((await loadWorkPackages({ scope: 'mine', project: '', limit: 4 })).state).toBe('error')
 		axios.get.mockResolvedValueOnce({ data: null })
-		expect(await loadWorkPackages({ scope: 'mine', project: '', limit: 4 })).toEqual({ state: 'error', workPackages: [], connectUrl: '' })
+		expect(await loadWorkPackages({ scope: 'mine', project: '', limit: 4 })).toEqual({ state: 'error', workPackages: [], connectUrl: '', listUrl: '' })
 	})
 })

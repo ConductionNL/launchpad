@@ -305,6 +305,8 @@ class DemoSeedServiceTest extends TestCase {
 				$pages = (array) ($content['pagesWhenNotConnected'] ?? []);
 				$this->assertCount(expectedCount: 3, haystack: (array) ($pages['favourites'] ?? []));
 				$this->assertCount(expectedCount: 3, haystack: (array) ($pages['recent'] ?? []));
+				$this->assertSame(expected: 'compact', actual: $content['layout'] ?? null);
+				$this->assertSame(expected: 'Recently viewed', actual: $content['recentTitle'] ?? null);
 				$found = true;
 			}
 		}

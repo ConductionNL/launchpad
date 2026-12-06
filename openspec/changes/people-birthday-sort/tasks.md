@@ -9,4 +9,6 @@
 - [x] Board look: a title icon stands 8px before its title (workspace.css)
 - [x] launchpad's lock carries the nextcloud-vue -dev release with #2939 and #2926 (after 2.312.0-dev.22)
   - Done: the lock is on 2.312.0-dev.30 (launchpad#3622); dev.30 (gitHead 4e47fec5) contains #2939 (98ce3034) and #2926 (31e2de3d). Checked 6 Dec 2026 (live-3).
-- [ ] Measure zuiddrecht style=baarn LpToday Birthdays
+- [x] Measure zuiddrecht style=baarn LpToday Birthdays
+  - MEASURED 6 Dec (live-3): NC 34 + PostgreSQL 16, php -S, OpenRegister main, launchpad development 0d38f17f with this PR, nextcloud-vue 2.312.0-dev.30 (the lock), thematiq development a9b9874 with thematiq#3015 (baarn people rows on the 1.5 line), `launchpad:demo:load --seed zuiddrecht-boards --lang en`, baarn applied as workspace-demo apply_style (set confirmed, logo, logoheader, name, `launchpad:demo:rename Zuiddrecht Baarn`, menu pinned [], weather Baarn), pieter, compdiff (design-system bbb00bc) LpToday --lang en --ds baarn --width 1920. Birthdays card 0 flags: Sanne de Vries / Today, Kees Mulder / Tomorrow, Fatima Ouali / Tuesday (seed +2 days), soonest first, cake title icon, rows 15/600 on the 22.5 line as the board (18 without thematiq#3015), gap below title 24 / 24.
+- [ ] thematiq#3061 (baarn people rows on the 1.5 line, carries #3015) merged into thematiq development; the Birthdays measurement above leans on it (MERGE PLEASE in COORDINATOR-QUEUE.md)

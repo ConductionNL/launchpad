@@ -1043,7 +1043,8 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-widget__tree {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 7px;
+	padding-top: 2px;
 }
 
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row,
@@ -1060,6 +1061,8 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-1 > .cn-menu-tree-node__row .cn-menu-tree-node__caret {
 	width: 16px;
 	height: 16px;
+	/* Nextcloud's button margin made the heading row 40px; the board's is 34. */
+	margin: 0;
 	color: var(--color-main-text);
 }
 
@@ -1083,7 +1086,7 @@
 .cn-look-board .launchpad-container .launchpad-widget--menu-group-rows .cn-widget-wrapper--nc-dashboard .cn-menu-widget--style-tree:not(:has(.cn-menu-tree-node__icon)) .cn-menu-tree-node--depth-2 > .cn-menu-tree-node__row {
 	/* The board look mutes the link colour on second-level rows; group rows draw their links in the primary colour, as LpToday. */
 	--nldesign-component-link-color: var(--color-primary-element);
-	padding: 5px 0 5px 22px !important;
+	padding: 6px 0 6px 22px !important;
 	border-radius: 0;
 	font-size: 14px;
 }

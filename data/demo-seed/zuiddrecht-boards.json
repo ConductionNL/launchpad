@@ -894,8 +894,8 @@
 							"--cn-people-list-sub-size": "13px",
 							"--cn-people-list-initials-size": "34px",
 							"--cn-people-list-initials-font-size": "12px",
-							"--cn-people-list-initials-bg": "var(--color-background-dark)",
-							"--cn-people-list-initials-fg": "var(--color-main-text)"
+							"--cn-people-list-initials-bg": "var(--cn-people-initials-neutral-bg, var(--color-background-dark))",
+							"--cn-people-list-initials-fg": "var(--cn-people-initials-neutral-fg, var(--color-main-text))"
 						}
 					}
 				},
@@ -2144,8 +2144,8 @@
 							"--cn-people-list-sub-size": "13px",
 							"--cn-people-list-initials-size": "34px",
 							"--cn-people-list-initials-font-size": "12px",
-							"--cn-people-list-initials-bg": "var(--color-background-dark)",
-							"--cn-people-list-initials-fg": "var(--color-main-text)"
+							"--cn-people-list-initials-bg": "var(--cn-people-initials-neutral-bg, var(--color-background-dark))",
+							"--cn-people-list-initials-fg": "var(--cn-people-initials-neutral-fg, var(--color-main-text))"
 						}
 					}
 				},

@@ -246,7 +246,7 @@ class DemoSeedAccounts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-seed-user-profile/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-demo-seed-user-profile/specs/demo-data-showcases/spec.md
 	 */
 	private function applyProfileFields(IUser $user, array $fields, string $language): void {
 		if ($this->accountManager === null || $fields === []) {

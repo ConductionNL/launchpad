@@ -85,3 +85,64 @@ The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement 
 #### Scenario: Seeded Today
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** the Today dashboard's `mail-unread` placement carries `itemIcon` `initials`
+
+### Requirement: The zuiddrecht Start dashboard's title sits at the board's height
+The zuiddrecht seed's Start dashboard title widget MUST move its text 16px up in its cell and MUST put 6px between
+the title and its line.
+
+#### Scenario: The title options are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's title widget content is read
+- THEN `blockOffset` is -16 and `textGap` is 6
+
+### Requirement: The zuiddrecht Start dashboard's cards keep the height of their content
+Every card of the zuiddrecht seed's Start dashboard below the title and the section headings MUST set
+`content.sizeToContent: true`.
+
+#### Scenario: The cards are seeded to keep their own height
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's attention, stat, calendar, recent-work and announcements placements are read
+- THEN each content has `sizeToContent` true
+
+### Requirement: The zuiddrecht Start dashboard draws Calendar today as a ruled time list
+The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement with the `list` agenda layout and its
+"Open calendar" link in the header, and its own CSS MUST give the list a 92px time column for that dashboard only.
+
+#### Scenario: The calendar placement is seeded as a list with a header link
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's calendar placement is read
+- THEN its `agendaLayout` is `list` and its `headerLink.placement` is `header`
+
+#### Scenario: The time column rule is scoped to the Start dashboard
+- GIVEN the same seed
+- WHEN the Start dashboard's custom CSS is read
+- THEN it holds the rule giving the calendar list rows (`.cn-calendar-widget__list-row`) a 92px time column, scoped to that dashboard's region
+
+### Requirement: The zuiddrecht Start dashboard's "My work" cards follow the board's card layout
+The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the start, the horizontal layout and a
+"<app> · <what>" label, and the dashboard's customCss MUST pad those cards 20px.
+
+#### Scenario: The cards are seeded with the board labels
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's stat placements are read
+- THEN their labels are "dossiq · Cases", "pipelinq · Customer contact", "decidiq · Decision-making" and "Tasks · From all apps"
+
+#### Scenario: The card padding is scoped to the dashboard
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's customCss is read
+- THEN it holds a 20px padding rule for wrapper content that contains a `.cn-kpi-card`, scoped to that dashboard
+
+### Requirement: The zuiddrecht Start dashboard shows one count card per app under "My work"
+The zuiddrecht seed's Start dashboard MUST place, under its "My work" heading, one `stat` card each for dossiq,
+pipelinq, decidiq and Tasks, in that order, in one row. The dossiq card MUST count the open dossiq cases from
+OpenRegister and MUST hide when that source is not available.
+
+#### Scenario: The four cards are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's placements are read
+- THEN it has four `stat` placements labelled dossiq, pipelinq, decidiq and Tasks
+
+#### Scenario: The dossiq card counts live
+- GIVEN the same dashboard
+- WHEN the dossiq card is read
+- THEN its source is register dossiq, schema case, metric count

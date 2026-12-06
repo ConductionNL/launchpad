@@ -60,7 +60,7 @@ class SubscribedCalendarSearch {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
-	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	public function search(IManager $calendars, array $timerange, array $principals=[]): array {
 		$user = $this->userSession->getUser();
@@ -111,7 +111,7 @@ class SubscribedCalendarSearch {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	private static function inScope(array $tag, array $principals): bool {
 		if ($principals === []) {

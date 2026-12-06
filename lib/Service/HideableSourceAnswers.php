@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * register that exists is left to the browser's question, because whether
  * that one answers 404 depends on the reader's rights and the schema.
  *
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 class HideableSourceAnswers {
 	/**
@@ -76,7 +76,7 @@ class HideableSourceAnswers {
 	 *
 	 * @return array<string, false> The answers by source key.
 	 *
-	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
+	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
 	 */
 	public function absent(array $placements): array {
 		$byRegister = [];
@@ -116,7 +116,7 @@ class HideableSourceAnswers {
 	 *
 	 * @return array{0: string, 1: string}|null The register and schema, or null.
 	 *
-	 * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-1
+	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
 	 */
 	public static function sourceOf(mixed $placement): ?array {
 		if (is_array($placement) === false || in_array($placement['widgetId'] ?? null, self::HIDEABLE_TYPES, true) === false) {

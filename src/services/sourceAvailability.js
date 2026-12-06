@@ -102,7 +102,7 @@ export function isSourceAvailable(register, schema, alone = false) {
  * @param {object|null} firstLoad The page's `dashboardFirstLoad` initial state.
  * @return {number} How many sources were asked.
  * @spec openspec/changes/archive/2026-12-04-hideable-sources-asked-at-boot/specs/admin-templates/spec.md
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 export function probeFirstLoadSources(firstLoad) {
 	const placements = firstLoad && firstLoad.active && firstLoad.active.placements
@@ -125,7 +125,7 @@ export function probeFirstLoadSources(firstLoad) {
  * @param {object|undefined} answers The page's `sourceAnswers`.
  * @param {string} key The source key.
  * @return {boolean} True when the page answered it.
- * @spec openspec/changes/absent-registers-answered-in-page/tasks.md#task-2
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
  */
 function takeCarriedAnswer(answers, key) {
 	if (!answers || answers[key] !== false) {

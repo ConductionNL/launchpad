@@ -707,6 +707,9 @@
 					"content": {
 						"space": "",
 						"limit": 3,
+						"layout": "compact",
+						"recentTitle": "Recently viewed",
+						"headerNote": "XWiki · Zuiddrecht knowledge base",
 						"showActions": false,
 						"pagesWhenNotConnected": {
 							"favourites": [

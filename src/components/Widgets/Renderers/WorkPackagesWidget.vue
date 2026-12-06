@@ -138,7 +138,7 @@ export default {
 		 * read: a failed or unconnected read reports nothing.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/work-packages-open-count-note/specs/work-packages-widget/spec.md#requirement-a-placement-notes-the-number-of-open-work-packages-req-wp-006
+		 * @spec openspec/specs/work-packages-widget/spec.md#requirement-a-placement-notes-the-number-of-open-work-packages-req-wp-006
 		 */
 		reportOpenCount() {
 			if (this.content?.noteOpenCount !== true || this.state !== 'ok') {
@@ -156,7 +156,7 @@ export default {
 		 *
 		 * @param {string} status The status name as OpenProject gives it.
 		 * @return {string} A badge variant.
-		 * @spec openspec/changes/work-packages-status-variants/specs/work-packages-widget/spec.md#requirement-a-placement-colours-a-status-by-name-req-wp-005
+		 * @spec openspec/specs/work-packages-widget/spec.md#requirement-a-placement-colours-a-status-by-name-req-wp-005
 		 */
 		statusVariant(status) {
 			const map = this.content?.statusVariants

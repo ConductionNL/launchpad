@@ -675,6 +675,8 @@
 						"statusVariants": {"New": "default"},
 						"headerNote": "OpenProject",
 						"noteOpenCount": true,
+						"badgePosition": "below",
+						"dueFormat": "relative",
 						"showActions": false
 					}
 				},

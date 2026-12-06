@@ -22,7 +22,7 @@ vi.mock('../../../../services/workPackages.js', () => ({ loadWorkPackages: (...a
 import WorkPackagesWidget from '../WorkPackagesWidget.vue'
 import WorkPackagesWidgetForm from '../WorkPackagesWidgetForm.vue'
 
-const CnStatusList = { name: 'CnStatusList', props: ['items', 'loading', 'error', 'emptyLabel'], template: '<div class="list" />' }
+const CnStatusList = { name: 'CnStatusList', props: ['items', 'loading', 'error', 'emptyLabel', 'badgePosition', 'dueFormat'], template: '<div class="list" />' }
 
 const WELSTAND = { id: 12, subject: 'Welstandsadvies verwerken', status: 'In uitvoering', project: 'Havenpark', assignee: 'Pieter Jansen', dueDate: '2026-10-05', url: 'https://op/work_packages/12' }
 
@@ -78,6 +78,20 @@ describe('WorkPackagesWidget', () => {
 		})
 		const wrapper = await mountWidget({ statusVariants: { New: 'default', 'On hold': 'warning', Closed: 'rainbow' } })
 		expect(wrapper.getComponent(CnStatusList).props('items').map((item) => item.status.variant)).toEqual(['default', 'info', 'warning', 'info'])
+	})
+
+	it('draws two-line rows with relative due dates when the placement asks for them (REQ-WP-007)', async () => {
+		const list = (await mountWidget({ badgePosition: 'below', dueFormat: 'relative' })).getComponent(CnStatusList)
+		expect(list.props('badgePosition')).toBe('below')
+		expect(list.props('dueFormat')).toBe('relative')
+	})
+
+	it('keeps the one-line row and the due label without those options, or with an unknown value', async () => {
+		for (const content of [{}, { badgePosition: 'above', dueFormat: 'soon' }]) {
+			const list = (await mountWidget(content)).getComponent(CnStatusList)
+			expect(list.props('badgePosition')).toBe('end')
+			expect(list.props('dueFormat')).toBe('label')
+		}
 	})
 
 	it('keeps every status info when statusVariants is absent or not a map', async () => {

@@ -15,6 +15,8 @@
 		<CnStatusList
 			v-else
 			:items="items"
+			:badgePosition="badgePosition"
+			:dueFormat="dueFormat"
 			:loading="state === 'loading'"
 			:error="state === 'error' ? t('launchpad', 'The work packages could not be loaded. Try again later.') : ''"
 			:emptyLabel="scope === 'project' ? t('launchpad', 'This project has no open work packages') : t('launchpad', 'You have no open work packages')" />
@@ -67,7 +69,7 @@ export default {
 		// eslint-disable-next-line vue/no-unused-properties
 		placement: OBJECT_PROP,
 
-		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount }`. */
+		/** Persisted widget content: `{ scope, project, limit, statusVariants, noteOpenCount, badgePosition, dueFormat }`. */
 		content: OBJECT_PROP,
 	},
 
@@ -84,6 +86,26 @@ export default {
 		 */
 		scope() {
 			return this.content?.scope === 'project' ? 'project' : 'mine'
+		},
+
+		/**
+		 * `below` puts the status pill under the title (two-line row), `end` keeps it at the row's end.
+		 *
+		 * @return {string} `end` or `below`.
+		 * @spec openspec/changes/work-packages-two-line-rows/specs/work-packages-widget/spec.md#requirement-a-placement-draws-two-line-rows-with-relative-due-dates-req-wp-007
+		 */
+		badgePosition() {
+			return this.content?.badgePosition === 'below' ? 'below' : 'end'
+		},
+
+		/**
+		 * `relative` writes the due date as today / tomorrow / a weekday, `label` as "Due {date}".
+		 *
+		 * @return {string} `label` or `relative`.
+		 * @spec openspec/changes/work-packages-two-line-rows/specs/work-packages-widget/spec.md#requirement-a-placement-draws-two-line-rows-with-relative-due-dates-req-wp-007
+		 */
+		dueFormat() {
+			return this.content?.dueFormat === 'relative' ? 'relative' : 'label'
 		},
 
 		/**

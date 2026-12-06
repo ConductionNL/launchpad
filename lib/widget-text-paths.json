@@ -158,6 +158,29 @@
 		"wiki-pages": [],
 		"work-packages": [
 			"listLink"
-		]
+		],
+		"banner": [
+			"text",
+			"kicker",
+			"title",
+			"reason"
+		],
+		"flow-runs": [],
+		"markdown": [
+			"markdown"
+		],
+		"notepad": [
+			"title"
+		],
+		"object-table": [],
+		"saved-view": [],
+		"shared-with-me": [
+			"emptyText"
+		],
+		"stacked-bar": [],
+		"tasks": [
+			"emptyText"
+		],
+		"week-strip": []
 	}
 }

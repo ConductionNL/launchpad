@@ -58,6 +58,16 @@
 		"video",
 		"weather",
 		"wiki-pages",
-		"work-packages"
+		"work-packages",
+		"banner",
+		"flow-runs",
+		"markdown",
+		"notepad",
+		"object-table",
+		"saved-view",
+		"shared-with-me",
+		"stacked-bar",
+		"tasks",
+		"week-strip"
 	]
 }

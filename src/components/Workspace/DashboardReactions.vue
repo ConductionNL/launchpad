@@ -21,10 +21,12 @@
 			:class="{ 'dashboard-reactions__chip--mine': isMine(emoji) }"
 			:aria-pressed="isMine(emoji) ? 'true' : 'false'"
 			:aria-label="
-				t('launchpad', '{emoji}: {count} reactions', {
-					emoji,
-					count: countOf(emoji),
-				})
+				countOf(emoji) === 1
+					? t('launchpad', '{emoji}: 1 reaction', { emoji })
+					: t('launchpad', '{emoji}: {count} reactions', {
+						emoji,
+						count: countOf(emoji),
+					})
 			"
 			:title="reactorNames[emoji] || ''"
 			:data-testid="`reaction-${emoji}`"

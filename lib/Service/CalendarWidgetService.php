@@ -296,7 +296,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
-	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-1
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	public function fetchInternalEvents(array $principals, string $from, string $to): array {
 		if ($this->calendarMgr === null) {

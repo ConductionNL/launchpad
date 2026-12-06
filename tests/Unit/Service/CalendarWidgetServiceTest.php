@@ -556,7 +556,7 @@ class CalendarWidgetServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-search-in-scope/tasks.md#task-2
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	public function testACalendarOutsideTheScopeIsNotSearched(): void {
 		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);

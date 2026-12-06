@@ -850,9 +850,12 @@
 	box-shadow: none;
 }
 
+/* Its corners follow the widget radius like every card beside it: a house
+   style that squares its cards (--cn-widget-radius: 0, as baarn and zuiddrecht;
+   board LpManagement) squares this one too. */
 .launchpad-container .active-filters--card {
 	border: 1px solid var(--sc-work-line, var(--color-border));
-	border-radius: 12px;
+	border-radius: var(--cn-widget-radius, 12px);
 	background: var(--color-main-background);
 }
 

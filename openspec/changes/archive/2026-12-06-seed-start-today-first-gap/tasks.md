@@ -1,0 +1,3 @@
+- [x] Start dashboard custom CSS: head 12px, list 0, title line 1.2, content top 11px (6 Dec live: now head 9px, title line 27px, content top 8px, as the board's 27px title line)
+- [x] Measure zuiddrecht style=baarn LpStart (Today first gapBelowTitle about 30)
+  - 6 Dec 2026 live-launchpad-2, same run as attention-rows-layout, with three rows (the zuiddrecht example set's overdue dossiq cases for Pieter). compdiff LpStart `--ds baarn` on the seed as it was: gapBelowTitle 31.6 vs 30, card 304.6 vs 307, one flag: title line 21.6 vs the board's 27. With the title on the board's 27px line, content top 8px and head padding-bottom 9px (live-launchpad-1's --inject-css proof): Today first 0 flags, lineHeight 27/27, titleInsetTop 25/25, gapBelowTitle 31 vs 30, card 304 vs 307.

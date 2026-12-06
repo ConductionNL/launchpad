@@ -285,7 +285,7 @@ export default {
 		 * first". No row filter is drawn.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/attention-rows-layout/specs/attention-feed/spec.md
+		 * @spec openspec/specs/attention-feed/spec.md
 		 */
 		isRows() {
 			return this.content?.layout === 'rows'

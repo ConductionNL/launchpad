@@ -844,7 +844,8 @@
 						"profileLinks": false,
 						"showFields": {
 							"role": true,
-							"organisation": true
+							"organisation": true,
+							"starts": false
 						},
 						"limit": 3,
 						"sizeToContent": true

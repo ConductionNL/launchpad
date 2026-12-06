@@ -707,7 +707,34 @@
 					"content": {
 						"space": "",
 						"limit": 3,
-						"showActions": false
+						"showActions": false,
+						"pagesWhenNotConnected": {
+							"favourites": [
+								{
+									"title": "Work instruction felling permits"
+								},
+								{
+									"title": "Environment Act deadlines"
+								},
+								{
+									"title": "Decision templates"
+								}
+							],
+							"recent": [
+								{
+									"title": "Aesthetics: assessment framework 2026",
+									"meta": "today"
+								},
+								{
+									"title": "Fees regulation 2026",
+									"meta": "yesterday"
+								},
+								{
+									"title": "Onboarding team Permits",
+									"meta": "last week"
+								}
+							]
+						}
 					}
 				},
 				{

@@ -148,4 +148,32 @@ describe('WikiPagesWidget', () => {
 		const wrapper = await mountWidget()
 		expect(wrapper.get('[data-testid="wiki-pages-not-connected"]').text()).toContain('needs OpenRegister')
 	})
+	it('shows the placement\'s pages while no wiki is connected (REQ-WIKI-004)', async () => {
+		searchWikiPages.mockResolvedValue({ state: 'not-connected', pages: [] })
+		const wrapper = await mountWidget({
+			space: 'Vergunningen',
+			pagesWhenNotConnected: {
+				favourites: [{ title: 'Werkinstructie kapvergunningen' }, { title: '' }, { title: 'Besluitsjablonen' }],
+				recent: [{ title: 'Legesverordening 2026', meta: 'gisteren', url: 'https://wiki.example/leges' }],
+			},
+		})
+		expect(wrapper.find('[data-testid="wiki-pages-not-connected"]').exists()).toBe(false)
+		expect(wrapper.find('input.search').exists()).toBe(true)
+		expect(titles(wrapper.get('[data-testid="wiki-pages-favourites"]'))).toEqual(['Werkinstructie kapvergunningen', 'Besluitsjablonen'])
+		const recent = wrapper.get('[data-testid="wiki-pages-recent"] .row')
+		expect(recent.text()).toContain('Legesverordening 2026')
+		expect(recent.attributes('data-meta')).toBe('gisteren')
+		expect(recent.attributes('data-href')).toBe('https://wiki.example/leges')
+	})
+
+	it('keeps the connected wiki\'s pages when the wiki is connected (REQ-WIKI-004)', async () => {
+		const wrapper = await mountWidget({ pagesWhenNotConnected: { favourites: [{ title: 'Voorbeeld' }] } })
+		expect(titles(wrapper.get('[data-testid="wiki-pages-favourites"]'))).toEqual(['Werkinstructie kapvergunningen'])
+	})
+
+	it('still says the wiki is not connected when the placement\'s pages are empty', async () => {
+		searchWikiPages.mockResolvedValue({ state: 'not-connected', pages: [] })
+		const wrapper = await mountWidget({ pagesWhenNotConnected: { favourites: [], recent: [{ title: ' ' }] } })
+		expect(wrapper.find('[data-testid="wiki-pages-not-connected"]').exists()).toBe(true)
+	})
 })

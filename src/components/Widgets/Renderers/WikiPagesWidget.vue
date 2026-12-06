@@ -15,7 +15,28 @@
 		</p>
 
 		<template v-else>
+			<!-- content.layout "compact": the board's search field, a magnifier
+			     before a placeholder and a visually hidden label. -->
+			<form
+				v-if="compact"
+				role="search"
+				class="wiki-pages-widget__search"
+				@submit.prevent>
+				<label :for="searchId" class="wiki-pages-widget__search-label">
+					{{ t('launchpad', 'Search the wiki') }}
+				</label>
+				<Magnify :size="16" class="wiki-pages-widget__search-icon" aria-hidden="true" />
+				<input
+					:id="searchId"
+					:value="query"
+					class="wiki-pages-widget__search-input"
+					type="search"
+					:placeholder="t('launchpad', 'Search the wiki')"
+					data-testid="wiki-pages-search"
+					@input="onQuery($event.target.value)">
+			</form>
 			<NcTextField
+				v-else
 				:modelValue="query"
 				:label="t('launchpad', 'Search the wiki')"
 				type="search"
@@ -91,6 +112,7 @@
 import { CnStatusList } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
+import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -117,13 +139,15 @@ const SEARCH_DELAY_MS = 300
  * pages and search results as one-line rows with the detail at the end;
  * unset keeps the status list with star buttons. `recentTitle` replaces
  * the "Recent" heading (a placement string, translated with the seed).
+ * The compact layout also draws the search field compact: a magnifier
+ * before the placeholder, the label visually hidden (REQ-WIKI-006).
  *
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md
  */
 export default {
 	name: 'WikiPagesWidget',
 
-	components: { CnStatusList, NcButton, NcTextField, Star, StarOutline },
+	components: { CnStatusList, Magnify, NcButton, NcTextField, Star, StarOutline },
 
 	props: {
 		/**
@@ -147,6 +171,7 @@ export default {
 			favourites: [],
 			query: '',
 			results: [],
+			searchId: `wiki-pages-search-${Math.random().toString(36).slice(2, 10)}`,
 			searching: false,
 			searchTimer: null,
 		}
@@ -398,6 +423,51 @@ export default {
 	height: 100%;
 	min-height: 0;
 	overflow-y: auto;
+}
+
+.wiki-pages-widget__search {
+	position: relative;
+	flex: none;
+	margin: 0;
+}
+
+.wiki-pages-widget__search-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.wiki-pages-widget__search-icon {
+	position: absolute;
+	top: 50%;
+	inset-inline-start: 10px;
+	display: flex;
+	color: var(--color-text-maxcontrast);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.wiki-pages-widget__search-input {
+	width: 100%;
+	height: var(--wiki-pages-search-height, 36px);
+	min-height: 0;
+	box-sizing: border-box;
+	margin: 0;
+	padding-block: 0;
+	padding-inline: 34px 10px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: var(--wiki-pages-search-font-size, 14px);
+	font-weight: 400;
+}
+
+.wiki-pages-widget__search-input::placeholder {
+	color: var(--color-text-maxcontrast);
 }
 
 .wiki-pages-widget__section {

@@ -381,22 +381,29 @@ export default {
 				status: t('launchpad', 'Set publication status?'),
 				reindex: t('launchpad', 'Reindex dashboards for search?'),
 			}
+			const one = this.selectedUuids.length === 1
 			const messages = {
-				delete: t(
-					'launchpad',
-					'About to delete {n} dashboards. This cannot be undone.',
-					{ n: this.selectedUuids.length },
-				),
+				delete: one
+					? t('launchpad', 'About to delete 1 dashboard. This cannot be undone.')
+					: t(
+						'launchpad',
+						'About to delete {n} dashboards. This cannot be undone.',
+						{ n: this.selectedUuids.length },
+					),
 
-				move: t('launchpad', 'About to re-parent {n} dashboards.', {
-					n: this.selectedUuids.length,
-				}),
+				move: one
+					? t('launchpad', 'About to re-parent 1 dashboard.')
+					: t('launchpad', 'About to re-parent {n} dashboards.', {
+						n: this.selectedUuids.length,
+					}),
 
-				status: t(
-					'launchpad',
-					'About to update the publication status of {n} dashboards.',
-					{ n: this.selectedUuids.length },
-				),
+				status: one
+					? t('launchpad', 'About to update the publication status of 1 dashboard.')
+					: t(
+						'launchpad',
+						'About to update the publication status of {n} dashboards.',
+						{ n: this.selectedUuids.length },
+					),
 
 				reindex: t(
 					'launchpad',

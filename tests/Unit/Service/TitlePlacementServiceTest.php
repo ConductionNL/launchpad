@@ -134,6 +134,22 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('emblem', $other->getContentArray());
 	}
 
+	public function testAGroundGreetingKeepsItsTitleLayout(): void {
+		$header = self::placement(id: 1, widgetId: 'header', gridY: 0);
+		$header->setContentArray(content: ['ground' => true, 'greeting' => true, 'emblem' => true, 'blockOffset' => -16, 'textGap' => 6, 'inlineInset' => 0]);
+		TitlePlacementService::convertGroundHeader(header: $header, now: '2026-12-06 04:30:00');
+		$content = $header->getContentArray();
+		$this->assertSame(-16, $content['blockOffset']);
+		$this->assertSame(6, $content['textGap']);
+		$this->assertSame(0, $content['inlineInset']);
+
+		$other = self::placement(id: 2, widgetId: 'header', gridY: 0);
+		$other->setContentArray(content: ['ground' => true, 'blockOffset' => 'x', 'textGap' => null]);
+		TitlePlacementService::convertGroundHeader(header: $other, now: '2026-12-06 04:30:00');
+		$this->assertArrayNotHasKey('blockOffset', $other->getContentArray());
+		$this->assertArrayNotHasKey('textGap', $other->getContentArray());
+	}
+
 	public function testADashboardWithItsTitleIsLeftAlone(): void {
 		$this->placements->method('findByDashboardId')->willReturn([self::placement(id: 1, widgetId: 'title', gridY: 0), self::placement(id: 2, widgetId: 'tile', gridY: 2)]);
 		$this->placements->expects($this->never())->method('update');

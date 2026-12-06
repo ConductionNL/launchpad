@@ -70,6 +70,13 @@ class TitlePlacementService {
 	public const SUBLINE_NONE = 'none';
 
 	/**
+	 * The title layout keys a ground header carries into the title widget.
+	 *
+	 * @var array<int, string>
+	 */
+	public const CARRIED_LAYOUT_KEYS = ['inlineInset', 'blockOffset', 'textGap'];
+
+	/**
 	 * Constructor
 	 *
 	 * @param WidgetPlacementMapper $placementMapper The placements.
@@ -213,6 +220,16 @@ class TitlePlacementService {
 		$emblem = $content['emblem'] ?? null;
 		if ($emblem === true || (is_string($emblem) === true && trim($emblem) !== '')) {
 			$title['emblem'] = $emblem;
+		}
+
+		// The title layout a seed or theme gave the header (inline inset,
+		// block offset, text gap): numbers the title widget reads the same
+		// way, carried over so the page keeps the row it was given.
+		foreach (self::CARRIED_LAYOUT_KEYS as $key) {
+			$value = $content[$key] ?? null;
+			if ((is_int($value) === true || is_float($value) === true) && is_finite((float) $value) === true) {
+				$title[$key] = $value;
+			}
 		}
 
 		$header->setContentArray(content: $title);

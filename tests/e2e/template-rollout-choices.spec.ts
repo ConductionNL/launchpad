@@ -170,18 +170,18 @@ test.describe('the rollout window (REQ-RESYNC-008, REQ-RESYNC-006)', () => {
 
 		const dialog = page.getByTestId('template-resync-dialog')
 		await expect(dialog.getByTestId('cn-dialog-title')).toHaveText(
-			'Push changes to 1 dashboards',
+			'Push changes to 1 dashboard',
 		)
 		await expect(dialog.getByTestId('template-resync-choice-merge')).toBeChecked()
 		await expect(dialog.getByTestId('template-resync-choice-add_only')).not.toBeChecked()
 		await expect(dialog.getByTestId('template-resync-choice-overwrite')).not.toBeChecked()
 		await expect(dialog.getByTestId('template-resync-changed-count')).toHaveText(
-			'1 people changed their dashboard.',
+			'1 person changed their dashboard.',
 		)
 
 		await dialog.getByTestId('template-resync-choice-add_only').check()
 		const push = dialog.getByTestId('template-resync-apply')
-		await expect(push).toHaveText('Push to 1 dashboards')
+		await expect(push).toHaveText('Push to 1 dashboard')
 		await expect(push).toBeEnabled()
 		const pushed = page.waitForResponse(
 			(r) =>

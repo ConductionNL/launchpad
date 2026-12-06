@@ -39,10 +39,14 @@
 				class="launchpad-resync__hint"
 				data-testid="template-resync-template">
 				{{
-					t('launchpad', 'Template "{name}" has {count} copies.', {
-						name: template ? template.name : '',
-						count: plan.totalCopies,
-					})
+					plan.totalCopies === 1
+						? t('launchpad', 'Template "{name}" has 1 copy.', {
+							name: template ? template.name : '',
+						})
+						: t('launchpad', 'Template "{name}" has {count} copies.', {
+							name: template ? template.name : '',
+							count: plan.totalCopies,
+						})
 				}}
 			</p>
 
@@ -121,9 +125,11 @@
 				class="launchpad-resync__changed"
 				data-testid="template-resync-changed-count">
 				{{
-					t('launchpad', '{count} people changed their dashboard.', {
-						count: plan.changedByOwnerCount,
-					})
+					plan.changedByOwnerCount === 1
+						? t('launchpad', '1 person changed their dashboard.')
+						: t('launchpad', '{count} people changed their dashboard.', {
+							count: plan.changedByOwnerCount,
+						})
 				}}
 			</p>
 
@@ -291,6 +297,9 @@ export default {
 			if (!this.plan) {
 				return t('launchpad', 'Push changes')
 			}
+			if (this.plan.totalCopies === 1) {
+				return t('launchpad', 'Push changes to 1 dashboard')
+			}
 			return t('launchpad', 'Push changes to {count} dashboards', {
 				count: this.plan.totalCopies,
 			})
@@ -305,6 +314,9 @@ export default {
 		pushLabel() {
 			if (!this.plan) {
 				return t('launchpad', 'Push changes')
+			}
+			if (this.plan.totalCopies === 1) {
+				return t('launchpad', 'Push to 1 dashboard')
 			}
 			return t('launchpad', 'Push to {count} dashboards', {
 				count: this.plan.totalCopies,

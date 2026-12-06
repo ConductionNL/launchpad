@@ -22,6 +22,13 @@
 
 declare(strict_types=1);
 
+// With OpenRegister beside LaunchPad under the Nextcloud bootstrap, its real classes apply.
+namespace {
+	if ((require __DIR__ . '/openregister-real-classes.php') === true) {
+		return;
+	}
+}
+
 namespace OCA\OpenRegister\AppHost\Service {
 	if (class_exists(__NAMESPACE__ . '\\StoreListing', false) === false) {
 		/**

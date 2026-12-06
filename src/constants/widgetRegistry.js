@@ -585,6 +585,8 @@ registerDashboardWidget('work-packages', {
 	displayName: 'My work packages',
 	icon: 'ClipboardCheckOutline',
 	requiresApp: 'integration_openproject',
+	// REQ-WP-008: the label of the card's link to the list in OpenProject.
+	translatable: ['listLink'],
 })
 
 // assigned-cases-widget REQ-CASES-001..004: the viewer's open cases, deadline

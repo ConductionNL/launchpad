@@ -358,6 +358,7 @@ export default {
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
 			headNote: '',
+			headLink: null,
 			headCount: null,
 			// Whether the content has settled: the renderer's `loaded`, or its
 			// first render when it does not emit one, or a failure to show.
@@ -758,7 +759,8 @@ export default {
 		},
 
 		headerLink() {
-			const link = this.placement?.content?.headerLink
+			// The placement's own link wins; else the one the widget reports (REQ-WDG-060).
+			const link = this.placement?.content?.headerLink || this.headLink
 			const label = readerText(link?.label)
 			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
 				return null
@@ -820,7 +822,11 @@ export default {
 		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),
 		 * drawn right after the title; a payload without one clears it.
 		 *
-		 * @param {{note?: string, count?: number}|null} header The widget's `header` payload.
+		 * A `link` (`{ label, href }`) it reports is the card's foot link when
+		 * the placement sets no `content.headerLink` (REQ-WDG-060); a payload
+		 * without one clears it.
+		 *
+		 * @param {{note?: string, count?: number, link?: {label: string|object, href: string}}|null} header The widget's `header` payload.
 		 * @return {void}
 		 * @spec openspec/changes/archive/2026-12-04-widget-header-note/specs/widgets/spec.md#requirement-req-wdg-056-a-widgets-header-note-shows-right-of-the-title
 		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-059-a-widgets-reported-total-shows-after-the-title
@@ -828,6 +834,7 @@ export default {
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''
 			this.headCount = Number.isFinite(header?.count) ? header.count : null
+			this.headLink = header?.link && typeof header.link === 'object' ? header.link : null
 		},
 
 		/**

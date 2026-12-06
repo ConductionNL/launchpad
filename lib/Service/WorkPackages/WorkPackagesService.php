@@ -96,7 +96,7 @@ class WorkPackagesService {
 	 * @param string $project The project identifier for scope `project`.
 	 * @param int    $limit   How many to list, 1 to {@see self::MAX_LIMIT}.
 	 *
-	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string}
+	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string, listUrl?: string}
 	 *   `state` is `ok`, `not-installed`, `not-connected` (the person has not
 	 *   connected their OpenProject account) or `error`.
 	 *
@@ -126,7 +126,7 @@ class WorkPackagesService {
 	 * @param string $project The project identifier for scope `project`.
 	 * @param int    $limit   How many to list.
 	 *
-	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string}
+	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string, listUrl?: string}
 	 */
 	private function readWorkPackages(string $userId, string $scope, string $project, int $limit): array {
 		$service = $this->apiService();
@@ -145,7 +145,7 @@ class WorkPackagesService {
 			return ['state' => 'error', 'workPackages' => []];
 		}
 
-		return $this->answer(result: $result);
+		return $this->answer(result: $result, endpoint: $this->endpoint(scope: $scope, project: $project));
 	}//end readWorkPackages()
 
 	/**
@@ -165,11 +165,14 @@ class WorkPackagesService {
 	 * The widget's answer for what the integration returned: the work
 	 * packages, the not-connected state for a refused token, or an error.
 	 *
-	 * @param mixed $result What `request()` returned.
+	 * @param mixed  $result   What `request()` returned.
+	 * @param string $endpoint The list that was read (`work_packages` or a project's), also its page in OpenProject.
 	 *
-	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string}
+	 * @return array{state: string, workPackages: array<int, array<string, mixed>>, connectUrl?: string, listUrl?: string}
+	 *
+	 * @spec openspec/changes/work-packages-list-link/specs/work-packages-widget/spec.md#requirement-a-placement-links-the-card-to-the-list-in-openproject-req-wp-008
 	 */
-	private function answer(mixed $result): array {
+	private function answer(mixed $result, string $endpoint='work_packages'): array {
 		if (is_array($result) === false) {
 			return ['state' => 'error', 'workPackages' => []];
 		}
@@ -192,7 +195,12 @@ class WorkPackagesService {
 			}
 		}
 
-		return ['state' => 'ok', 'workPackages' => $workPackages];
+		$answer = ['state' => 'ok', 'workPackages' => $workPackages];
+		if (preg_match('#^https?://#i', $base) === 1) {
+			$answer['listUrl'] = $base . '/' . $endpoint;
+		}
+
+		return $answer;
 	}//end answer()
 
 	/**

@@ -28,6 +28,8 @@
  *   @e2e widgets::horizontal-mode-card-rendering
  *   @e2e widgets::default-item-limit-is-7
  *   @e2e widgets::empty-list-state
+ *   @e2e legacy-widget-bridge::mail-card-without-the-mail-app
+ *   @e2e legacy-widget-bridge::reader-with-a-role-allow-list
  *
  * @spec openspec/specs/widgets/spec.md
  */
@@ -201,6 +203,56 @@ function fourItems(): Array<Record<string, unknown>> {
 		iconUrl: '/core/img/places/files.svg',
 		sinceId: String(n),
 	}))
+}
+
+/**
+ * Every request either Nextcloud widget-items API (v1 or v2) receives for
+ * `widgetId`, collected from the moment of the call.
+ *
+ * @param page the page, before it navigates.
+ * @param widgetId the Nextcloud widget id.
+ * @return the live list of request URLs.
+ */
+function watchBothItemsApis(page: Page, widgetId: string): string[] {
+	const asked: string[] = []
+	page.on('request', (req) => {
+		const url = new URL(req.url())
+		if (/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
+			&& decodeURIComponent(url.search).includes(widgetId)) {
+			asked.push(req.url())
+		}
+	})
+	return asked
+}
+
+/**
+ * Serve the workspace page with a role allow-list in its initial state
+ * (`allowedWidgets`, REQ-RFP-010), as a reader whose role allows only `ids`
+ * would get it. Only the page's state changes; the admin still seeds rows.
+ *
+ * @param page the page, before it navigates.
+ * @param ids the allowed widget ids.
+ * @return nothing.
+ */
+async function allowListInInitialState(page: Page, ids: string[]): Promise<void> {
+	const input = `<input type="hidden" id="initial-state-launchpad-allowedWidgets" value="${Buffer.from(JSON.stringify(ids)).toString('base64')}">`
+	await page.route(
+		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			const html = (await response.text())
+				.replace(/<input[^>]*id="initial-state-launchpad-allowedWidgets"[^>]*>/, '')
+				.replace(/<body([^>]*)>/, `<body$1>${input}`)
+			const headers = { ...response.headers() }
+			delete headers['content-encoding']
+			delete headers['content-length']
+			await route.fulfill({ status: response.status(), headers, body: html })
+		},
+	)
 }
 
 test.beforeAll(async () => {
@@ -543,5 +595,57 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		await expect(state).toHaveCSS('align-items', 'center')
 		await expect(cell.locator('a')).toHaveCount(0)
 		expect(served.length).toBe(1)
+	})
+
+	// @e2e legacy-widget-bridge::mail-card-without-the-mail-app
+	//
+	// The sandbox and CI instances do not have the Mail app, so `mail-unread`
+	// is outside the catalogue the page carries, and no role allow-list
+	// applies to the admin.
+	test('a card of a widget the server does not have asks neither items API and says it cannot be shown', async ({
+		page,
+	}) => {
+		const widgetId = 'mail-unread'
+		const asked = watchBothItemsApis(page, widgetId)
+		const placement = await ncWidget('absent', {
+			widgetId,
+			displayMode: 'vertical',
+		})
+		await openWorkspace(page, placement.id)
+
+		const cell = gridItem(page, placement.id).locator(CELL)
+		await expect(cell.locator('[data-testid="nc-widget-unsupported"]')).toBeVisible({
+			timeout: 10_000,
+		})
+		// Past the late-callback polling window, still nothing was asked.
+		await page.waitForTimeout(3_500)
+		expect(asked).toEqual([])
+	})
+
+	// @e2e legacy-widget-bridge::reader-with-a-role-allow-list
+	test('with a role allow-list a card of a widget outside the catalogue still asks the items API', async ({
+		page,
+	}) => {
+		const widgetId = `e2e-allow-list-${RUN}`
+		await allowListInInitialState(page, ['recommendations'])
+		const asked = watchBothItemsApis(page, widgetId)
+		const served = await serveItems(page, widgetId, fourItems())
+		const placement = await ncWidget('allow-list', {
+			widgetId,
+			displayMode: 'vertical',
+		})
+		await openWorkspace(page, placement.id)
+
+		const cell = gridItem(page, placement.id).locator(CELL)
+		await expect(cell.locator('.cn-nc-widget-widget__item')).toHaveCount(4, {
+			timeout: 10_000,
+		})
+		expect(served.length).toBe(1)
+		expect(asked.length).toBeGreaterThan(0)
+		const meta = await page.evaluate(
+			(id) => (window as unknown as Record<string, any>).OCA.Dashboard.getWidget(id),
+			widgetId,
+		)
+		expect(meta).toBeNull()
 	})
 })

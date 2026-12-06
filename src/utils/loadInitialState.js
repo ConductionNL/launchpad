@@ -360,7 +360,7 @@ export function initialWidgetCatalogue() {
  * role allow-list applies (the catalogue is then every widget).
  *
  * @return {string[]|null} The allowed ids, or null.
- * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+ * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
  */
 export function initialAllowedWidgets() {
 	const allowed = readKey('allowedWidgets', null)

@@ -119,7 +119,7 @@ class WidgetBridge {
 	 * @param {{complete?: boolean}} [options] Whether the list is complete.
 	 * @return {void}
 	 * @spec openspec/changes/archive/2026-12-04-nc-widget-items-on-the-declared-api/specs/widgets/spec.md
-	 * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
 	setWidgetMetadata(widgets, { complete = false } = {}) {
 		if (!Array.isArray(widgets)) {
@@ -146,7 +146,7 @@ class WidgetBridge {
 	 *
 	 * @param {string} id The widget id.
 	 * @return {{id: string, itemApiVersions: number[]}|null} The entry, or null.
-	 * @spec openspec/changes/absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-absent-widget-asks-no-items/specs/legacy-widget-bridge/spec.md
 	 */
 	absentWidget(id) {
 		return this.catalogueComplete === true && id ? { id, itemApiVersions: [] } : null

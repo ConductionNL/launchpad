@@ -1363,7 +1363,6 @@ OC.L10N.register(
     "Rename" : "Перайменаваць",
     "New dashboard name" : "Новая назва панэлі",
     "Delete this dashboard? This cannot be undone." : "Выдаліць гэтую панэль? Гэта нельга адмяніць.",
-    "Reports": "Справаздачы",
     "Pick a report to open it.": "Выберыце справаздачу, каб адкрыць яе.",
     "Open": "Адкрыта",
     "In progress": "У працы",

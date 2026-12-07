@@ -1363,7 +1363,6 @@ OC.L10N.register(
     "Rename" : "Ëmbenennen",
     "New dashboard name" : "Neien Dashboard-Numm",
     "Delete this dashboard? This cannot be undone." : "Dëse Dashboard läschen? Dëst kann net réckgängeg gemaach ginn.",
-    "Reports": "Berichter",
     "Pick a report to open it.": "Wielt e Bericht fir en opzemaachen.",
     "Open": "Op",
     "In progress": "A Gaang",

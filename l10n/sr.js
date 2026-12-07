@@ -1363,7 +1363,6 @@ OC.L10N.register(
     "Rename" : "Преименуј",
     "New dashboard name" : "Назив нове контролне табле",
     "Delete this dashboard? This cannot be undone." : "Обрисати ову контролну таблу? Ово се не може опозвати.",
-    "Reports": "Извештаји",
     "Pick a report to open it.": "Изаберите извештај да бисте га отворили.",
     "Open": "Отворено",
     "In progress": "У току",

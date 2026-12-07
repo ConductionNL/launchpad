@@ -287,6 +287,7 @@ OC.L10N.register(
     "What do you think of this dashboard?" : "Wat vindt u van dit dashboard?",
     "today {time}" : "vandaag {time}",
     "Last updated {when}" : "Laatst bijgewerkt {when}",
+    "Want to keep the tiles? Drag them out of the container first." : "Wil je de tegels houden? Sleep ze eerst uit de container.",
     "Last updated by {name}, {when}" : "Laatst bijgewerkt door {name}, {when}",
     "{list} and {last}" : "{list} en {last}",
     "{list} and {count} more" : "{list} en nog {count}",

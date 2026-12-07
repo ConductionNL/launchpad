@@ -392,7 +392,12 @@
 								class="tile-preview tile-preview--square"
 								data-testid="tile-editor-preview"
 								:style="{ background: previewBackground, color: textCss }">
-								<span v-if="form.pinned" class="tile-preview__pin" aria-hidden="true">•</span>
+								<Pin
+									v-if="form.pinned"
+									class="tile-preview__pin"
+									:size="14"
+									aria-hidden="true"
+									data-testid="tile-editor-preview-pin" />
 								<img
 									v-if="previewIcon === 'url'"
 									class="tile-preview__icon"
@@ -615,6 +620,7 @@ import {
 import { mdiLink } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
+import Pin from 'vue-material-design-icons/Pin.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
 import TileEditorBlock from '../components/TileEditorBlock.vue'
@@ -672,6 +678,7 @@ export default {
 		ChoiceCards,
 		TileAppChooser,
 		AlertOutline,
+		Pin,
 	},
 
 	props: {
@@ -1814,10 +1821,13 @@ export default {
 	font-weight: 700;
 }
 
+/* The pin as the tile draws it (TileWidget, LpEditTile): the pin icon at the top left. */
 .tile-preview__pin {
 	position: absolute;
-	top: 4px;
-	inset-inline-start: 8px;
+	top: 6px;
+	inset-inline-start: 6px;
+	display: flex;
+	opacity: 0.85;
 }
 
 .tile-editor__brand-note {

@@ -64,14 +64,14 @@ describe('HealthPingBadge — tooltip', () => {
 		expect(wrapper.vm.checkedAt).toBe(null)
 		expect(wrapper.vm.latencyMs).toBe(null)
 		expect(wrapper.vm.stale).toBe(true)
-		expect(wrapper.vm.tooltipText).toBe('Degraded — checked never (last known)')
+		expect(wrapper.vm.tooltipText).toBe('Degraded, checked never (last known)')
 	})
 
 	it('drops the last-known suffix when the answer is fresh', async () => {
 		fetchHealthPingBadge.mockResolvedValueOnce({ state: 'offline' })
 		const wrapper = mount(HealthPingBadge, { propsData: { placementId: 1, interval: 60 } })
 		await flushPromises()
-		expect(wrapper.vm.tooltipText).toBe('Offline — checked never')
+		expect(wrapper.vm.tooltipText).toBe('Offline, checked never')
 	})
 })
 

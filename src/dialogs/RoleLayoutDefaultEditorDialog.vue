@@ -22,21 +22,21 @@
 				<NcTextField
 					:modelValue="row.name"
 					:label="t('launchpad', 'Name')"
-					:placeholder="t('launchpad', 'Manager — analysedashboard')"
+					:placeholder="t('launchpad', 'Manager dashboard')"
 					@update:modelValue="
 						$emit('update:row', { ...row, name: $event })
 					" />
 				<NcTextField
 					:modelValue="row.groupId"
 					:label="t('launchpad', 'Group ID')"
-					:placeholder="t('launchpad', 'managers')"
+					placeholder="managers"
 					@update:modelValue="
 						$emit('update:row', { ...row, groupId: $event })
 					" />
 				<NcTextField
 					:modelValue="row.widgetId"
 					:label="t('launchpad', 'Widget ID')"
-					:placeholder="t('launchpad', 'analytics_dashboard')"
+					placeholder="analytics_dashboard"
 					@update:modelValue="
 						$emit('update:row', { ...row, widgetId: $event })
 					" />

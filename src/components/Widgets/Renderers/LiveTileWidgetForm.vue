@@ -74,7 +74,7 @@
 			<NcTextField
 				:modelValue="url"
 				:label="t('launchpad', 'URL')"
-				:placeholder="t('launchpad', 'https://…')"
+				placeholder="https://…"
 				@update:modelValue="onUrlChange"
 				@blur="checkUrlAllowed" />
 			<p v-if="urlAllowListError" class="live-tile-widget-form__warning">

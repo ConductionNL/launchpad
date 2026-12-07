@@ -233,6 +233,11 @@ collections; no demo data.
   the run is in the history and on the export) and deleted; another user gets 404
   for reading, changing, running or deleting it. The cleanup removes the delivered
   files over WebDAV.
+- `14 seeded: app catalogue and requests`: a catalogue entry (ftp address, bad app
+  id and non-admin refused) is shown to every user until it is limited to the admin
+  group; a user's request for a missing app is approved into a new entry the user
+  then sees, deciding it again is 409, a second request needs a reason to be
+  declined. Both entries are removed; the decided requests stay (no delete route).
 
 The first theme and the first token on a fresh instance are slow (OpenRegister's
 first write to the embed schemas, the first signing key): dated exceptions in

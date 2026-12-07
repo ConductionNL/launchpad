@@ -84,7 +84,7 @@ test('a widget change saved in edit mode makes a version, and restoring the one 
 	const widget = page.locator('.grid-stack-item').filter({ hasText: 'Oude tekst' })
 	await widget.getByTestId('cn-widget-edit-cog').locator('button').first().click()
 	await page.getByTestId('cn-widget-edit-cog-delete').filter({ visible: true }).click()
-	await page.getByTestId('remove-widget-confirm').click()
+	await page.getByTestId('cn-remove-widget-confirm').click()
 	await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
 	const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith(`/api/dashboard/${dashboard!.id}`))
 	await page.getByTestId('launchpad-edit-bar-save').click()

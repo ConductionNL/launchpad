@@ -218,7 +218,7 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 		// Since edit-mode-draft-and-save the removal lands in the edit-mode
 		// draft and the edit bar's Save stores it (REQ-EDIT-002).
 		await page.locator('[data-testid="ctx-remove"]').click()
-		await page.getByTestId('remove-widget-confirm').click()
+		await page.getByTestId('cn-remove-widget-confirm').click()
 		await expect(page.locator(MENU)).toHaveCount(0)
 
 		// Off the grid (GridStack's removeWidget takes its item node), the other one stays.

@@ -126,7 +126,7 @@ test('Save sends the draft in one request, stores it and leaves edit mode', asyn
 	const menus = page.getByTestId('cn-widget-edit-cog')
 	await menus.last().locator('button').first().click()
 	await page.getByTestId('cn-widget-edit-cog-delete').filter({ visible: true }).click()
-	await page.getByTestId('remove-widget-confirm').click()
+	await page.getByTestId('cn-remove-widget-confirm').click()
 	await expect(page.locator(PILL)).toHaveText('Draft · 2 changes')
 	expect(writes).toHaveLength(0)
 

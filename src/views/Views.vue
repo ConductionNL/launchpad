@@ -136,13 +136,18 @@
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
-		<RemoveWidgetDialog
+		<!-- The shared question of every widget builder (nextcloud-vue, hydra shared-page-editor-kit). -->
+		<CnRemoveWidgetDialog
 			v-if="removalPrompt !== null"
+			:open="true"
 			:kind="removalPrompt.kind"
-			:name="removalPrompt.name"
-			:dashboardName="activeDashboard?.name || ''"
-			:tiles="removalPrompt.tiles"
-			@choose="removalPrompt.resolve($event)" />
+			:widgetName="removalPrompt.name"
+			:pageName="activeDashboard?.name || ''"
+			:children="removalPrompt.tiles"
+			childKind="tile"
+			:restoreHint="t('launchpad', 'the Versions tab in Dashboard settings')"
+			@confirm="removalPrompt.resolve(true)"
+			@close="removalPrompt.resolve(false)" />
 
 
 
@@ -589,6 +594,7 @@
 <script>
 import {
 	CnDashboardGrid,
+	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
@@ -629,7 +635,6 @@ import { printDashboard } from '../utils/printDashboard.js'
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
 const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
 const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
-const RemoveWidgetDialog = defineAsyncComponent(() => import('../dialogs/RemoveWidgetDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
 
@@ -941,7 +946,7 @@ export default {
 		FilterBreadcrumb,
 		DeleteDashboardDialog,
 		EditDraftLeaveDialog,
-		RemoveWidgetDialog,
+		CnRemoveWidgetDialog,
 		CoEditorsBanner,
 		EditLockBanner,
 		HiddenWidgetsControl,

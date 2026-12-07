@@ -130,7 +130,9 @@ export default {
 }
 
 .choice-cards__card--chosen {
-	border-color: var(--color-primary-element);
+	/* 2 px as LpKioskPlaylist and LpEditAnnouncement draw it; 1 px less padding keeps the content still. */
+	padding: 11px 13px;
+	border: 2px solid var(--color-primary-element);
 	background: var(--color-primary-element-light);
 }
 

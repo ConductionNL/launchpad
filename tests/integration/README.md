@@ -161,3 +161,44 @@ assertions received Nextcloud's HTML error page.
 
 `POST /api/admin/feeds/refresh-now` DOES exist and is still covered, under
 `Admin - Export / Import / Feeds`.
+
+## launchpad-api-reach-read and launchpad-api-reach-write
+
+Every route of launchpad's own controllers in `appinfo/routes.php` (311 routes; the
+`/api/v1/` aliases answer from the same controllers and are not counted twice).
+`-read` holds the GET routes, `-write` the POST, PUT, PATCH and DELETE routes, one
+folder per controller. `00 setup` creates the non-admin user `newman-reach-user` and
+an app password per user; `99 teardown` revokes them. Each route gets:
+
+- an anonymous call that must be refused (401/403); the public routes (shares,
+  kiosk, embed SDK) assert their anonymous answer instead.
+- a non-admin call: 403 where the route is admin-only, otherwise its answer.
+- the admin call: status and body shape. Routes with an id are called with a
+  made-up id (`missing_number` where the route only accepts digits), so they
+  assert the error path; writes are sent with an empty body, so they assert the
+  refusal of missing fields.
+- brute-force protected and rate-limited routes get one anonymous call only.
+  `GET /s/{token}/data` gets none: a made-up token counts as a failed share
+  access, and together with the other public-share calls that pushes the
+  existing collection's real share read into a 429. The existing collection
+  covers that route with a real share.
+
+Admin calls left out on purpose, because with an empty body they reset settings
+of the shared instance or create records (their anonymous and non-admin calls
+still run): setup#saveConfig, store#updateConfig, dashboardApi#createGroup,
+dashboardApi#create, dashboardApi#setActiveDashboard,
+dashboardApi#setDefaultDashboard, dashboardLockApi#forceRelease, kiosk#create
+(non-admin too), activityReport#updatePolicy, admin#updateSettings,
+sharingPolicy#update, sharingPolicy#updateLeaverHandover, actionMatrix#setMatrix,
+admin#updateFooterSettings, publicStart#update, imageHost#update,
+allowedSites#update, discoverableServices#update,
+adminSettings#saveSearchShortcuts, adminCatalogue#setManagerGroup,
+profileFields#saveDefinitions, admin#completeWizard, admin#refreshFeedsNow,
+adminCleanup#purge, admin#export, summaryMail#update, analyticsOptOut#update,
+hiddenWidgetsApi#showAll.
+
+Found on a clean Nextcloud 34 + PostgreSQL 16 (7 Dec 2026): one 500, fixed with
+this suite (`DELETE /api/widgets/{placementId}` for an unknown placement passed a
+null dashboard id to the mapper). `launchpad.postman_collection.json` passes
+functionally but misses the 300 ms budget on many requests (it signs in with the
+login password on every request; app passwords would fix that).

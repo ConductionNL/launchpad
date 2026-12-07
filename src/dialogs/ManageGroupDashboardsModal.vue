@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		data-test="manage-group-dashboards-modal"
 		:name="
 			t('launchpad', 'Manage dashboards for {group}', {
@@ -86,17 +86,23 @@
 			@update:open="renameTarget = null"
 			@confirm="onRenameConfirm" />
 
-		<GroupDashboardDeleteDialog
-			:open="deleteTarget !== null"
-			@update:open="deleteTarget = null"
-			@confirm="onDeleteConfirm" />
-	</NcDialog>
+		<CnConfirmDialog
+			v-if="deleteTarget !== null"
+			:dialogTitle="t('launchpad', 'Delete dashboard')"
+			:message="
+				t('launchpad', 'Delete this dashboard? This cannot be undone.')
+			"
+			:confirmLabel="t('launchpad', 'Delete')"
+			variant="error"
+			@confirm="onDeleteConfirm"
+			@close="deleteTarget = null" />
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import { CnConfirmDialog, CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import ViewDashboardIcon from 'vue-material-design-icons/ViewDashboard.vue'
-import GroupDashboardDeleteDialog from './GroupDashboardDeleteDialog.vue'
 import GroupDashboardRenameDialog from './GroupDashboardRenameDialog.vue'
 import { useGroupDashboardsStore } from '../stores/groupDashboards.js'
 
@@ -112,10 +118,10 @@ export default {
 	name: 'ManageGroupDashboardsModal',
 
 	components: {
-		GroupDashboardDeleteDialog,
+		CnConfirmDialog,
 		GroupDashboardRenameDialog,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		ViewDashboardIcon,

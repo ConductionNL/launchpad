@@ -7,7 +7,7 @@
  * validation), REQ-LIVETILE-003 (JSONPath-lite value extraction, TTL
  * cache hit, stale fallback, allow-list fail-closed at fetch time),
  * REQ-LIVETILE-004 (formatting, threshold badge), and REQ-LIVETILE-005
- * (connector-absent capability probe, no static OpenConnector import).
+ * (connector-absent capability probe, no static Integriq import).
  *
  * @category  Test
  * @package   OCA\LaunchPad\Tests\Unit\Service
@@ -23,8 +23,11 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\LiveTileSettings;
+use OCA\LaunchPad\Service\ReadingSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\LiveTileFailures;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
@@ -48,12 +51,16 @@ final class InMemoryFakeCache implements ICache {
 	/** @var array<string,mixed> */
 	private array $store = [];
 
+	/** @var array<string,int> The TTL each key was last set with. */
+	public array $ttls = [];
+
 	public function get($key): mixed {
 		return $this->store[$key] ?? null;
 	}
 
 	public function set($key, $value, $ttl = 0): bool {
 		$this->store[$key] = $value;
+		$this->ttls[$key] = (int)$ttl;
 		return true;
 	}
 
@@ -107,13 +114,17 @@ class LiveTileServiceTest extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$this->service = new LiveTileService(
-			appManager: $this->appManager,
-			container: $this->container,
-			clientService: $this->clientService,
-			cacheFactory: $cacheFactory,
-			appConfig: $this->appConfig,
-			placementMapper: $this->placementMapper,
-			logger: $this->logger,
+			sources: new ReadingSources(
+				appManager: $this->appManager,
+				container: $this->container,
+				clientService: $this->clientService,
+				cacheFactory: $cacheFactory
+			),
+			settings: new LiveTileSettings(
+				appConfig: $this->appConfig,
+				logger: $this->logger
+			),
+			placementMapper: $this->placementMapper
 		);
 	}//end setUp()
 
@@ -126,6 +137,33 @@ class LiveTileServiceTest extends TestCase {
 		$placement->setContentArray($config);
 		return $placement;
 	}//end placementWithConfig()
+
+	/**
+	 * Present the connector leaf under exactly ONE installed id, the way a
+	 * real instance does.
+	 *
+	 * The rename means an instance answers to `integriq` OR `openconnector`,
+	 * never both, and `IAppManager::isInstalled()` on the other name returns
+	 * false rather than raising — which is precisely how a stale literal took
+	 * this integration dark without a log line. Mocking per-id keeps that
+	 * asymmetry in the test instead of flattening it to "true".
+	 *
+	 * @param string $installedId The id this fake instance registered.
+	 */
+	private function connectorInstalledAs(string $installedId): void {
+		$this->appManager->method('isInstalled')
+			->willReturnCallback(static fn (string $appId): bool => $appId === $installedId);
+		$this->appManager->method('isEnabledForUser')
+			->willReturnCallback(static fn (string $appId): bool => $appId === $installedId);
+	}//end connectorInstalledAs()
+
+	/**
+	 * No candidate id for the connector leaf is installed.
+	 */
+	private function connectorAbsent(): void {
+		$this->appManager->method('isInstalled')->willReturn(false);
+		$this->appManager->method('isEnabledForUser')->willReturn(false);
+	}//end connectorAbsent()
 
 	private function allowHost(string $host): void {
 		$this->appConfig->method('getValueString')->willReturn(json_encode([$host]));
@@ -266,6 +304,108 @@ class LiveTileServiceTest extends TestCase {
 		$this->assertSame(9, $second['value'], 'stale fallback MUST serve the last-known value');
 		$this->assertTrue($second['stale']);
 	}//end testStaleFallbackServesLastKnownValueOnUpstreamFailure()
+
+	/**
+	 * A failed fetch is remembered for the backoff: the next load answers at
+	 * once without fetching again; once the backoff is over it fetches again.
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 *
+	 * @return void
+	 */
+	public function testAFailedFetchIsRememberedForTheBackoff(): void {
+		$this->allowHost(host: 'example.com');
+		$config    = [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.count',
+			'refresh' => 300,
+		];
+		$placement = $this->placementWithConfig(id: 21, config: $config);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
+			$this->mockHttpResponse(status: 503, body: []),
+			$this->mockHttpResponse(status: 200, body: ['count' => 12])
+		);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$first  = $this->service->resolveForPlacement(placementId: 21);
+		$second = $this->service->resolveForPlacement(placementId: 21);
+		$this->assertNull(actual: $first['value']);
+		$this->assertTrue(condition: $first['stale']);
+		$this->assertSame(expected: $first, actual: $second, message: 'within the backoff the tile answers without a new fetch');
+
+		$failureKey = 'failed_value_21_' . hash('sha256', (string)json_encode($placement->getContentArray()));
+		$this->assertSame(expected: LiveTileFailures::BACKOFF_SECONDS, actual: $this->cache->ttls[$failureKey]);
+
+		// The backoff is over: the next load fetches again.
+		$this->cache->remove($failureKey);
+		$third = $this->service->resolveForPlacement(placementId: 21);
+		$this->assertSame(expected: 12, actual: $third['value']);
+		$this->assertFalse(condition: $third['stale']);
+	}//end testAFailedFetchIsRememberedForTheBackoff()
+
+	/**
+	 * Within the backoff the last-known value is served stale; the backoff is
+	 * never longer than the tile's own refresh interval.
+	 *
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 *
+	 * @return void
+	 */
+	public function testARememberedFailureServesTheLastKnownValue(): void {
+		$this->allowHost(host: 'example.com');
+		$placement = $this->placementWithConfig(id: 22, config: [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.count',
+			'refresh' => 30,
+		]);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
+			$this->mockHttpResponse(status: 200, body: ['count' => 9]),
+			$this->mockHttpResponse(status: 500, body: [])
+		);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$this->service->resolveForPlacement(placementId: 22);
+		$this->expireCacheEntryFor(placementId: 22, config: $placement->getContentArray());
+		$failed = $this->service->resolveForPlacement(placementId: 22);
+		$again  = $this->service->resolveForPlacement(placementId: 22);
+
+		$this->assertSame(expected: 9, actual: $failed['value']);
+		$this->assertTrue(condition: $failed['stale']);
+		$this->assertSame(expected: 9, actual: $again['value']);
+		$this->assertTrue(condition: $again['stale']);
+		$failureKey = 'failed_value_22_' . hash('sha256', (string)json_encode($placement->getContentArray()));
+		$this->assertSame(expected: 30, actual: $this->cache->ttls[$failureKey]);
+	}//end testARememberedFailureServesTheLastKnownValue()
+
+	public function testCachedReadingOutlivesTheRefreshIntervalForTheStaleFallback(): void {
+		$this->allowHost(host: 'example.com');
+		$placement = $this->placementWithConfig(id: 15, config: [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.count',
+			'refresh' => 30,
+		]);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 9]));
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$this->service->resolveForPlacement(placementId: 15);
+
+		// Freshness is the reading's own stamp; a cache entry that expired
+		// with the refresh interval would leave no last-known value to serve.
+		$this->assertCount(1, $this->cache->ttls);
+		$this->assertGreaterThan(30, array_values($this->cache->ttls)[0]);
+	}//end testCachedReadingOutlivesTheRefreshIntervalForTheStaleFallback()
 
 	public function testNoCacheAndNoUpstreamReturnsNullStaleShape(): void {
 		$this->allowHost(host: 'example.com');
@@ -426,7 +566,7 @@ class LiveTileServiceTest extends TestCase {
 	// -------------------------------------------------------------
 
 	public function testConnectorAbsentDegradesToNullStaleWithNoCache(): void {
-		$this->appManager->method('isEnabledForUser')->with('openconnector')->willReturn(false);
+		$this->connectorAbsent();
 		$placement = $this->placementWithConfig(id: 11, config: [
 			'sourceMode' => 'connector',
 			'sourceId' => 'src-1',
@@ -442,18 +582,54 @@ class LiveTileServiceTest extends TestCase {
 	}//end testConnectorAbsentDegradesToNullStaleWithNoCache()
 
 	public function testIsConnectorAvailableFalseWhenAppDisabled(): void {
-		$this->appManager->method('isEnabledForUser')->with('openconnector')->willReturn(false);
+		$this->connectorAbsent();
 		$this->assertFalse($this->service->isConnectorAvailable());
 	}//end testIsConnectorAvailableFalseWhenAppDisabled()
 
 	public function testIsConnectorAvailableTrueWhenAppEnabledAndServicePresent(): void {
-		$this->appManager->method('isEnabledForUser')->with('openconnector')->willReturn(true);
+		$this->connectorInstalledAs(installedId: 'integriq');
 		$this->container->method('has')->willReturn(true);
 		$this->assertTrue($this->service->isConnectorAvailable());
 	}//end testIsConnectorAvailableTrueWhenAppEnabledAndServicePresent()
 
+	/**
+	 * An instance still on the pre-rename release must resolve too.
+	 *
+	 * This is the half a plain literal cannot satisfy in either direction:
+	 * hardcoding `openconnector` breaks a migrated instance, hardcoding
+	 * `integriq` breaks this one, and both failures are silent.
+	 */
+	public function testIsConnectorAvailableTrueOnAnInstanceStillOnTheOldAppId(): void {
+		$this->connectorInstalledAs(installedId: 'openconnector');
+		$this->container->method('has')
+			->willReturnCallback(
+				static fn (string $id): bool => $id === 'OCA\OpenConnector\Service\Datasource\DashboardDatasourceService'
+			);
+
+		$this->assertTrue($this->service->isConnectorAvailable());
+	}//end testIsConnectorAvailableTrueOnAnInstanceStillOnTheOldAppId()
+
+	/**
+	 * The probe must ask for the class name the connector really ships.
+	 *
+	 * Pins the FQCN read out of integriq `development`: the container answers
+	 * only for that exact name, so a regression to the previous
+	 * `Service\DashboardDataSourceService` — an extra namespace segment short
+	 * and a capital `S` out — reddens here instead of degrading to an empty
+	 * tile in production.
+	 */
+	public function testProbeAsksForTheConnectorsRealServiceClass(): void {
+		$this->connectorInstalledAs(installedId: 'integriq');
+		$this->container->method('has')
+			->willReturnCallback(
+				static fn (string $id): bool => $id === 'OCA\Integriq\Service\Datasource\DashboardDatasourceService'
+			);
+
+		$this->assertTrue($this->service->isConnectorAvailable());
+	}//end testProbeAsksForTheConnectorsRealServiceClass()
+
 	public function testValidateSourceConfigFlagsConnectorUnavailable(): void {
-		$this->appManager->method('isEnabledForUser')->willReturn(false);
+		$this->connectorAbsent();
 
 		$errors = $this->service->validateSourceConfig(config: [
 			'sourceMode' => 'connector',
@@ -463,13 +639,22 @@ class LiveTileServiceTest extends TestCase {
 		$this->assertContains('connector_unavailable', $errors);
 	}//end testValidateSourceConfigFlagsConnectorUnavailable()
 
+	/**
+	 * The fake below mirrors the REAL surface of
+	 * `OCA\Integriq\Service\Datasource\DashboardDatasourceService::resolve()`
+	 * as read off integriq `development` — name, parameters and the
+	 * `{value, fetchedAt, stale}` return shape. The previous fake declared
+	 * `resolveDashboardValue()`, a method that has never existed in that
+	 * app's history, so this test passed against a contract nothing on the
+	 * other side implements.
+	 */
 	public function testResolvesViaConnectorWhenAvailable(): void {
-		$this->appManager->method('isEnabledForUser')->with('openconnector')->willReturn(true);
+		$this->connectorInstalledAs(installedId: 'integriq');
 		$this->container->method('has')->willReturn(true);
 
 		$connectorService = new class {
-			public function resolveDashboardValue(string $sourceId, string $valueExpr): array {
-				return ['value' => 77];
+			public function resolve(string $sourceId, string $valueExpr, array $params = [], ?int $ttl = null): array {
+				return ['value' => 77, 'fetchedAt' => '2026-09-09T12:00:00+00:00', 'stale' => false];
 			}
 		};
 		$this->container->method('get')->willReturn($connectorService);
@@ -527,4 +712,30 @@ class LiveTileServiceTest extends TestCase {
 
 		$this->assertSame('placement_not_found', $result['error']);
 	}//end testUnknownPlacementReturnsErrorShape()
+
+	/**
+	 * The direct-URL fetch is one GET with the service's timeouts, no
+	 * redirects and no throwing on an error status.
+	 *
+	 * @return void
+	 */
+	public function testFetchRequestOptions(): void {
+		$this->allowHost(host: 'example.com');
+		$placement = $this->placementWithConfig(id: 1, config: [
+			'sourceMode' => 'url',
+			'url' => 'https://example.com/api',
+			'valueExpr' => '$.data.count',
+			'refresh' => 300,
+		]);
+		$this->placementMapper->method('find')->willReturn($placement);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			'https://example.com/api',
+			['connect_timeout' => 10, 'timeout' => 15, 'http_errors' => false, 'allow_redirects' => false, 'nextcloud' => ['allow_local_address' => false]]
+		)->willReturn($this->mockHttpResponse(status: 200, body: ['data' => ['count' => 42]]));
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$this->service->resolveForPlacement(placementId: 1);
+	}//end testFetchRequestOptions()
 }//end class

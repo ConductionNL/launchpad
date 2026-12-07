@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Db\RoleLayoutDefault;
 use OCA\LaunchPad\Db\RoleLayoutDefaultMapper;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -126,6 +127,32 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertNull(actual: $result);
 	}//end testNoRestrictionConfiguredReturnsNull()
 
+	/**
+	 * One request reads a user's allow-list once; saving a permission row
+	 * reads it again.
+	 *
+	 * @spec openspec/specs/admin-roles/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheAllowListIsReadOncePerRequestUntilARowIsSaved(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->expects($this->exactly(count: 2))->method('findByGroupIds')
+			->willReturnOnConsecutiveCalls(
+				[$this->makePerm(groupId: 'employees', allowed: ['activity'])],
+				[$this->makePerm(groupId: 'employees', allowed: ['activity', 'files'])]
+			);
+		$this->permMapper->method('findByGroupId')->willReturn($this->makePerm(groupId: 'employees', allowed: ['activity']));
+		$this->permMapper->method('update')->willReturnArgument(0);
+		$this->permMapper->method('insert')->willReturnArgument(0);
+
+		$this->assertSame(expected: ['activity'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+		$this->assertSame(expected: ['activity'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+		$this->service->savePermission(data: ['groupId' => 'employees', 'name' => 'Medewerkers', 'allowedWidgets' => ['activity', 'files']]);
+		$this->assertSame(expected: ['activity', 'files'], actual: $this->service->getAllowedWidgetIds(userId: 'alice'));
+	}//end testTheAllowListIsReadOncePerRequestUntilARowIsSaved()
+
 	public function testSingleGroupReturnsAllowedSet(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
 		$this->adminSettings->method('getGroupOrder')
@@ -138,6 +165,50 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$result = $this->service->getAllowedWidgetIds(userId: 'alice');
 		$this->assertSame(expected: ['activity', 'recommendations'], actual: $result);
 	}//end testSingleGroupReturnsAllowedSet()
+
+	/**
+	 * A role that lists only other widgets still keeps the title widget
+	 * (REQ-TTL-003): no role hides it or refuses it.
+	 *
+	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
+	 *
+	 * @return void
+	 */
+	public function testEveryRoleKeepsTheTitle(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->method('findByGroupIds')->willReturn(value: [$this->makePerm(groupId: 'employees', allowed: ['activity'])]);
+
+		$shown = $this->service->hideUnpermittedPlacements(
+			placements: [['id' => 1, 'widgetId' => 'title', 'isVisible' => 1], ['id' => 2, 'widgetId' => 'news', 'isVisible' => 1]],
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: [1, 0], actual: array_column($shown, 'isVisible'));
+		$this->assertTrue($this->service->isWidgetAllowed(userId: 'alice', widgetId: 'title'));
+	}//end testEveryRoleKeepsTheTitle()
+
+	/**
+	 * A role that lists only other widgets still keeps the active filters,
+	 * which show only what the reader set (REQ-CWF-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cross-widget-filter/spec.md#requirement-req-cwf-007-filter-stack-ui-shows-every-active-clause-with-its-source
+	 */
+	public function testEveryRoleKeepsTheActiveFilters(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')->willReturn(value: ['employees']);
+		$this->permMapper->method('findByGroupIds')->willReturn(value: [$this->makePerm(groupId: 'employees', allowed: ['activity'])]);
+
+		$shown = $this->service->hideUnpermittedPlacements(
+			placements: [['id' => 1, 'widgetId' => 'active-filters', 'isVisible' => 1], ['id' => 2, 'widgetId' => 'news', 'isVisible' => 1]],
+			userId: 'alice'
+		);
+
+		$this->assertSame(expected: [1, 0], actual: array_column($shown, 'isVisible'));
+		$this->assertTrue(condition: $this->service->isWidgetAllowed(userId: 'alice', widgetId: 'active-filters'));
+	}//end testEveryRoleKeepsTheActiveFilters()
 
 	public function testMultiGroupUnionWidens(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers']);
@@ -193,6 +264,49 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 	}//end testIsWidgetAllowedTrueWhenUnconfigured()
 
 	/**
+	 * A placement of a widget the role does not permit comes back hidden,
+	 * not dropped; a permitted one and a tile (type `tile`) stay visible.
+	 */
+	public function testHideUnpermittedPlacementsHidesOnlyTheUnpermitted(): void {
+		$this->withUserGroups(userId: 'jan', groupIds: ['employees']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['employees']);
+		$this->permMapper->method('findByGroupIds')
+			->willReturn(value: [
+				$this->makePerm(groupId: 'employees', allowed: ['recommendations', 'tile']),
+			]);
+
+		$result = $this->service->hideUnpermittedPlacements(
+			placements: [
+				['id' => 1, 'widgetId' => 'files-favorites', 'isVisible' => 1],
+				['id' => 2, 'widgetId' => 'recommendations', 'isVisible' => 1],
+				['id' => 3, 'widgetId' => 'tile-6566f0a1b2c3d', 'isVisible' => 1],
+			],
+			userId: 'jan'
+		);
+
+		$this->assertSame(
+			expected: [[1, 0], [2, 1], [3, 1]],
+			actual: array_map(callback: static fn (array $p): array => [$p['id'], $p['isVisible']], array: $result)
+		);
+	}//end testHideUnpermittedPlacementsHidesOnlyTheUnpermitted()
+
+	/**
+	 * With nothing configured every placement keeps its visibility.
+	 */
+	public function testHideUnpermittedPlacementsLeavesAllWhenUnconfigured(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: []);
+		$this->permMapper->method('findByGroupId')
+			->will($this->throwException(exception: new DoesNotExistException(msg: 'no row')));
+
+		$placements = [['id' => 1, 'widgetId' => 'files-favorites', 'isVisible' => 1]];
+		$this->assertSame(
+			expected: $placements,
+			actual: $this->service->hideUnpermittedPlacements(placements: $placements, userId: 'alice')
+		);
+	}//end testHideUnpermittedPlacementsLeavesAllWhenUnconfigured()
+
+	/**
 	 * Admin break-glass: a Nextcloud admin is never restricted by the
 	 * role-feature-permission allow-list, even when a restrictive `default`
 	 * row exists (the bug — admins were falling back to the demo-seeded
@@ -229,8 +343,11 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$dashboard = new Dashboard();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setId(42);
+		$existing = new WidgetPlacement();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$existing->setWidgetId('activity');
 		$this->placementMapper->method('findByDashboardId')
-			->willReturn(value: ['existing-placement']);
+			->willReturn(value: [$existing]);
 
 		// No mapper / group manager calls expected because the guard fires first.
 		$this->defaultMapper->expects($this->never())
@@ -284,4 +401,62 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: 1, actual: $created);
 	}//end testSeedLayoutCreatesPlacementsWhenEmpty()
+
+	/**
+	 * A new dashboard holds only its title widget (REQ-TTL-002): the role
+	 * defaults are still seeded, under the title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 */
+	public function testSeedLayoutGoesUnderTheTitleWidget(): void {
+		$dashboard = new Dashboard();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(7);
+
+		$title = new WidgetPlacement();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setWidgetId(WidgetPlacement::TITLE_WIDGET_ID);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setGridY(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$title->setGridHeight(2);
+		$this->placementMapper->method('findByDashboardId')
+			->willReturn(value: [$title]);
+		$this->withUserGroups(userId: 'alice', groupIds: ['managers']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['managers']);
+
+		$rld = new RoleLayoutDefault();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGroupId('managers');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setWidgetId('activity');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridX(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridY(1);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridWidth(6);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setGridHeight(5);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setSortOrder(0);
+		$this->defaultMapper->method('findByGroupId')
+			->willReturn(value: [$rld]);
+
+		$inserted = [];
+		$this->placementMapper->method('insert')
+			->willReturnCallback(callback: static function (WidgetPlacement $placement) use (&$inserted): WidgetPlacement {
+				$inserted[] = $placement;
+				return $placement;
+			});
+
+		$created = $this->service->seedLayoutFromRoleDefaults(userId: 'alice', dashboard: $dashboard);
+
+		$this->assertSame(expected: 1, actual: $created);
+		$this->assertSame(expected: 'activity', actual: $inserted[0]->getWidgetId());
+		$this->assertSame(expected: 3, actual: (int) $inserted[0]->getGridY(), message: 'row 1 counted from under the two-row title');
+	}//end testSeedLayoutGoesUnderTheTitleWidget()
 }//end class

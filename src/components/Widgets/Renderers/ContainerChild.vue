@@ -4,9 +4,34 @@
 -->
 
 <template>
+	<!-- REQ-TILE-041 / REQ-WDG-050: in edit mode every child has the widget
+	     edit menu; a tile in a group also opens the tile form from it. -->
+	<div v-if="childRenderer && showsMenu" class="container-child container-child--menu">
+		<component
+			:is="childRenderer"
+			:content="childContent"
+			:placement="placement"
+			:editMode="editMode"
+			v-bind="extraProps" />
+		<div class="container-child__edit" :data-testid="showsTileEdit ? 'container-child-tile-menu' : 'container-child-menu'">
+			<WidgetEditMenu
+				:menuLabel="showsTileEdit ? tileMenuLabel : widgetMenuLabel"
+				:editLabel="showsTileEdit ? editTileLabel : ''"
+				:deleteLabel="showsTileEdit ? deleteTileLabel : ''"
+				:hideEdit="!showsTileEdit && !canConfigure"
+				:showWhoSees="false"
+				:embedHref="embedHref"
+				:embedDisabled="embedHref === ''"
+				:embedAsksFirst="embedAsksFirst"
+				@edit="edit"
+				@duplicate="duplicate"
+				@embed="openEmbed"
+				@remove="remove" />
+		</div>
+	</div>
 	<component
 		:is="childRenderer"
-		v-if="childRenderer"
+		v-else-if="childRenderer"
 		:content="childContent"
 		:placement="placement"
 		:editMode="editMode"
@@ -17,11 +42,19 @@
 </template>
 
 <script>
+import WidgetEditMenu from '../WidgetEditMenu.vue'
+import {
+	FLAG_PROP,
+	REQUIRED_OBJECT_PROP,
+} from '../../../constants/propDefinitions.js'
 import { getWidgetTypeEntry } from '../../../constants/widgetRegistry.js'
 import {
 	buildRendererExtraProps,
 	buildWidgetDataProvide,
 } from '../../../services/widgetDataAdapters.js'
+import { isGroupTileChild } from '../../../utils/groupTiles.js'
+import { readerContent } from '../../../utils/readerLanguage.js'
+import { childUseKey } from '../../../utils/tileSort.js'
 
 /**
  * ContainerChild — registry-driven dispatcher for a single child placement
@@ -39,11 +72,23 @@ import {
  * affordances of its own — so child widgets render exactly as they
  * would on the top-level grid. It does, however, provide() the same
  * nc-vue data-source adapters as WidgetRenderer (scoped to this child's
- * placement id) so nested data widgets (people/calendar/spend/news/files)
- * work identically inside a container.
+ * placement id) so nested data widgets (people/calendar/spend/files) work
+ * identically inside a container. News reads `placement.id` off its own
+ * prop instead of an injected source, so it isn't part of this seam.
  */
 export default {
 	name: 'ContainerChild',
+
+	components: {
+		WidgetEditMenu,
+	},
+
+	inject: {
+		// REQ-WDG-050: the widget on the dashboard that holds this child, and
+		// the dashboard's child actions (embed link, duplicate, remove).
+		launchpadChildOwner: { default: () => () => null },
+		launchpadChildActions: { default: null },
+	},
 
 	/**
 	 * Bridge the nc-vue data widgets' injected sources to launchpad's
@@ -56,26 +101,25 @@ export default {
 	 * @return {object} the injected data-source adapters.
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id)
+		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
 	},
 
 	props: {
-		placement: {
-			type: Object,
-			required: true,
-		},
+		placement: REQUIRED_OBJECT_PROP,
 
-		editMode: {
-			type: Boolean,
-			default: false,
-		},
+		editMode: FLAG_PROP,
+
+		/** Whether the dashboard can open the tile form for this child. */
+		canEditTile: FLAG_PROP,
 	},
+
+	emits: ['editTile', 'removeTile'],
 
 	computed: {
 		/**
-		 * Per-type extra props for nc-vue renderers that take a prop (news
-		 * `itemsEndpoint`, files `apiBase`). The container child placement
-		 * carries the type in `placement.type`.
+		 * Per-type extra props for nc-vue renderers that take a prop (files
+		 * `apiBase`). The container child placement carries the type in
+		 * `placement.type`.
 		 *
 		 * @return {object} extra props to v-bind onto the child renderer.
 		 */
@@ -97,15 +141,166 @@ export default {
 			return this.registryEntry?.renderer || null
 		},
 
-		/** @spec openspec/specs/container-widget/spec.md */
+		/**
+		 * The child's content with its widget texts in the reader's language,
+		 * as WidgetRenderer gives a top-level widget (REQ-WTL-003).
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/container-widget/spec.md
+		 * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-every-render-path-shows-the-readers-language-with-the-primary-as-fallback-req-wtl-003
+		 */
 		childContent() {
-			return this.placement?.content || {}
+			return readerContent(this.registryEntry, this.placement?.content || {})
+		},
+
+		/**
+		 * Whether this child shows the edit cog of a tile: in edit mode, for a
+		 * tile the tile form can edit, when the dashboard offers the form.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
+		 */
+		showsTileEdit() {
+			return this.editMode && this.canEditTile && isGroupTileChild(this.placement)
+		},
+
+		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
+		tileMenuLabel() {
+			return t('launchpad', 'Tile menu')
+		},
+
+		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
+		editTileLabel() {
+			return t('launchpad', 'Edit tile')
+		},
+
+		/** @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041 */
+		deleteTileLabel() {
+			return t('launchpad', 'Delete tile')
+		},
+
+		/**
+		 * REQ-WDG-050: whether this child shows the edit menu: in edit mode,
+		 * on a dashboard that offers the child actions, or as a group tile.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		showsMenu() {
+			return this.showsTileEdit || (this.editMode && this.launchpadChildActions !== null && this.owner !== null)
+		},
+
+		/**
+		 * The widget on the dashboard that holds this child, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		owner() {
+			return this.launchpadChildOwner() ?? null
+		},
+
+		/**
+		 * The child's embed link; '' when it cannot be named yet or the
+		 * person may not create embed tokens (the entry is then disabled or
+		 * left out by the menu).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		embedHref() {
+			return this.launchpadChildActions?.embedHref(this.owner, this.placement) ?? ''
+		},
+
+		/**
+		 * The draft has unsaved changes, so Create embed token asks first.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		embedAsksFirst() {
+			return this.launchpadChildActions?.asksFirst() === true
+		},
+
+		/**
+		 * Whether the widget form can configure this child (a registry
+		 * widget with a form), when it is not a group tile.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		canConfigure() {
+			return childUseKey(this.placement) !== '' && this.launchpadChildActions?.canConfigure?.(this.placement) === true
+		},
+
+		/** @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050 */
+		widgetMenuLabel() {
+			return t('launchpad', 'Widget menu')
 		},
 
 		/** @spec openspec/specs/container-widget/spec.md */
 		unknownLabel() {
 			const type = this.placement?.type || ''
 			return t('launchpad', 'Unknown widget type: {type}', { type })
+		},
+	},
+
+	methods: {
+		/**
+		 * Edit: a group tile opens the tile form; any other child the widget
+		 * form (REQ-WDG-050 Configure).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		edit() {
+			if (this.showsTileEdit) {
+				this.$emit('editTile')
+				return
+			}
+			this.launchpadChildActions?.configure(this.owner.id, childUseKey(this.placement))
+		},
+
+		/**
+		 * REQ-WDG-050: Duplicate places a copy after this child, in its list.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		duplicate() {
+			const key = childUseKey(this.placement)
+			if (key !== '' && this.owner) {
+				this.launchpadChildActions?.duplicate(this.owner.id, key)
+			}
+		},
+
+		/**
+		 * Remove: a group tile goes through the tile form's remove; any other
+		 * child is taken out of its list (REQ-WDG-050).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		remove() {
+			if (this.showsTileEdit) {
+				this.$emit('removeTile')
+				return
+			}
+			const key = childUseKey(this.placement)
+			if (key !== '' && this.owner) {
+				this.launchpadChildActions?.remove(this.owner.id, key)
+			}
+		},
+
+		/**
+		 * Create embed token with unsaved changes: the dashboard asks first.
+		 *
+		 * @param {string} href The embed token form.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		openEmbed(href) {
+			this.launchpadChildActions?.openEmbed(href)
 		},
 	},
 }
@@ -115,6 +310,20 @@ export default {
 .container-child {
 	width: 100%;
 	height: 100%;
+}
+
+.container-child--menu {
+	position: relative;
+}
+
+/* Above the inner grid's resize handle (GridStack and the dashboard's grid
+   styles draw it at z-index 100-101): on a small child it sits on the menu. */
+.container-child__edit {
+	position: absolute;
+	top: 2px;
+	inset-inline-end: 2px;
+	z-index: 110;
+	pointer-events: auto;
 }
 
 .container-child--unknown {

@@ -194,6 +194,7 @@ class RoleAssignment extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string,mixed> The serialized assignment.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

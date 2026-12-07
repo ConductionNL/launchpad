@@ -10,7 +10,7 @@
 
 import { shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import WidgetWrapper from '../WidgetWrapper.vue'
+import WidgetWrapper, { sameDestination } from '../WidgetWrapper.vue'
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
@@ -89,5 +89,300 @@ describe('WidgetWrapper — edit cog', () => {
 		expect(
 			mountWrapper(placement, true).find('.launchpad-widget__cog').exists(),
 		).toBe(true)
+	})
+
+	it('hands the edit mode to the renderer and opens the editor on its edit request', async () => {
+		const placement = { id: 4, widgetId: 'menu', styleConfig: {} }
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: { placement, widget: { title: 'Widget' }, editMode: true },
+			mocks: { t: (_app, key) => key },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { template: '<div><slot /></div>' },
+					// The real LazyMount: edit mode mounts the renderer at once.
+					LazyMount: false,
+					// The real boundary passes the renderer through (REQ-WDG-046).
+					WidgetErrorBoundary: false,
+				},
+			},
+		})
+		const renderer = wrapper.findComponent({ name: 'WidgetRenderer' })
+		expect(renderer.props('editMode')).toBe(true)
+		renderer.vm.$emit('editRequest')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.emitted('edit')).toEqual([[placement]])
+	})
+})
+
+describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
+	it('hands content.headerLink to the card, for its footer', () => {
+		const wrapper = mountWrapper({
+			id: 2,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'Open agenda',
+					href: '/index.php/apps/calendar/',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink).toEqual({
+			label: 'Open agenda',
+			href: '/index.php/apps/calendar/',
+			placement: 'footer',
+		})
+	})
+
+	it('hands the label in the reader\'s language when it holds one per language', () => {
+		const wrapper = mountWrapper({
+			id: 5,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: { nl: 'Open agenda', en: 'Open calendar' },
+					href: '/index.php/apps/calendar/',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink).toEqual({
+			label: 'Open calendar',
+			href: '/index.php/apps/calendar/',
+			placement: 'footer',
+		})
+	})
+
+	it('hands the link\'s lead text in the reader\'s language, and none when it is empty', () => {
+		const wrapper = mountWrapper({
+			id: 7,
+			widgetId: 'people',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'weekstart om 09:30 in kamer 3.08',
+					href: '/index.php/apps/calendar/',
+					placement: 'header',
+					lead: { nl: 'Ruud Hofstede is teamleider · ', en: 'Ruud Hofstede is team lead · ' },
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink.lead).toBe('Ruud Hofstede is team lead · ')
+		const none = mountWrapper({ id: 8, widgetId: 'people', showTitle: true, content: { headerLink: { label: 'x', href: '/x', lead: '' } } })
+		expect(none.vm.headerLink).toEqual({ label: 'x', href: '/x', placement: 'footer' })
+	})
+
+	it('puts the link where content.headerLink.placement says', () => {
+		for (const placement of ['header', 'title', 'footer']) {
+			const wrapper = mountWrapper({
+				id: 6,
+				widgetId: 'calendar',
+				showTitle: true,
+				content: {
+					headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement },
+				},
+			})
+			expect(wrapper.vm.headerLink.placement).toBe(placement)
+		}
+	})
+
+	it('keeps the link in the footer for an unknown placement', () => {
+		const wrapper = mountWrapper({
+			id: 7,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: { label: 'Open agenda', href: '/index.php/apps/calendar/', placement: 'sideways' },
+			},
+		})
+		expect(wrapper.vm.headerLink.placement).toBe('footer')
+	})
+
+	it('hands none without a label or a link', () => {
+		for (const headerLink of [
+			undefined,
+			{ label: 'Open agenda' },
+			{ href: '/x' },
+			{ label: '', href: '/x' },
+		]) {
+			const wrapper = mountWrapper({
+				id: 3,
+				widgetId: 'calendar',
+				showTitle: true,
+				content: { headerLink },
+			})
+			expect(wrapper.vm.headerLink).toBeNull()
+		}
+	})
+})
+
+describe('WidgetWrapper — the placement\'s title icon', () => {
+	it('hands content.titleIcon to the card, left of the title', () => {
+		const wrapper = mountWrapper({
+			id: 8,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: { titleIcon: 'Calendar' },
+		})
+		expect(wrapper.vm.titleIcon).toBe('Calendar')
+	})
+
+	it('hands none without a titleIcon or with an empty one', () => {
+		for (const content of [{}, { titleIcon: '' }, { titleIcon: '  ' }, { titleIcon: 7 }]) {
+			const wrapper = mountWrapper({ id: 9, widgetId: 'calendar', showTitle: true, content })
+			expect(wrapper.vm.titleIcon).toBeNull()
+		}
+	})
+})
+
+describe('WidgetWrapper — the card head as written', () => {
+	it('shows the head texts as written when content.headerTextAsWritten is true', () => {
+		const wrapper = mountWrapper({
+			id: 10,
+			widgetId: 'calendar',
+			showTitle: true,
+			customTitle: 'Mail',
+			content: { headerTextAsWritten: true },
+		})
+		expect(typeof wrapper.vm.headerTranslate).toBe('function')
+		expect(wrapper.vm.headerTranslate('Mail')).toBe('Mail')
+	})
+
+	it('leaves the head to the app catalogue otherwise', () => {
+		for (const content of [{}, { headerTextAsWritten: false }, { headerTextAsWritten: 'yes' }]) {
+			const wrapper = mountWrapper({ id: 11, widgetId: 'calendar', showTitle: true, content })
+			expect(wrapper.vm.headerTranslate).toBeNull()
+		}
+	})
+})
+
+describe('WidgetWrapper — footer buttons and the Nextcloud widget header', () => {
+	it('leaves out a footer button that leads where the header link does', () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: {
+				placement: {
+					id: 4,
+					widgetId: 'calendar',
+					showTitle: true,
+					content: {
+						headerLink: {
+							label: 'Open agenda',
+							href: '/index.php/apps/calendar/',
+						},
+					},
+				},
+				widget: {
+					title: 'Agenda',
+					buttons: [
+						{
+							text: 'Meer activiteiten',
+							link: 'http://localhost:8080/apps/calendar',
+						},
+						{ text: 'Nieuw', link: '/apps/calendar/new' },
+					],
+				},
+			},
+			mocks: { t: (_app, key) => key },
+		})
+		expect(wrapper.vm.widgetButtons.map((b) => b.text)).toEqual(['Nieuw'])
+	})
+
+	it('keeps every footer button without a header link', () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: {
+				placement: { id: 5, widgetId: 'calendar', showTitle: true },
+				widget: { title: 'Agenda', buttons: [{ text: 'A', link: '/a' }] },
+			},
+			mocks: { t: (_app, key) => key },
+		})
+		expect(wrapper.vm.widgetButtons).toHaveLength(1)
+	})
+
+	it('lets the card title a Nextcloud widget that draws no header of its own', () => {
+		const own = mountWrapper({
+			id: 6,
+			widgetId: 'nc-widget',
+			showTitle: true,
+			content: {},
+		})
+		expect(own.vm.showHeader).toBe(false)
+		const titled = mountWrapper({
+			id: 7,
+			widgetId: 'nc-widget',
+			showTitle: true,
+			customTitle: 'Verder waar u was',
+			content: { showHeader: false },
+		})
+		expect(titled.vm.showHeader).toBe(true)
+	})
+})
+
+describe('sameDestination', () => {
+	it('compares the path, ignoring the host, /index.php and a trailing slash', () => {
+		expect(
+			sameDestination(
+				'http://localhost:8080/apps/calendar',
+				'/index.php/apps/calendar/',
+			),
+		).toBe(true)
+		expect(sameDestination('/apps/calendar/new', '/apps/calendar')).toBe(false)
+		expect(sameDestination(undefined, '/apps/calendar')).toBe(false)
+	})
+})
+
+describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
+	it('mounts a widget on the first screen at once and leaves one further down to the observer', () => {
+		const top = mountWrapper({ id: 20, widgetId: 'data', gridY: 0, styleConfig: {} })
+		const below = mountWrapper({ id: 21, widgetId: 'data', gridY: 500, styleConfig: {} })
+		const unplaced = mountWrapper({ id: 22, widgetId: 'data', styleConfig: {} })
+		expect(top.vm.mountsAtOnce).toBe(true)
+		expect(below.vm.mountsAtOnce).toBe(false)
+		expect(unplaced.vm.mountsAtOnce).toBe(false)
+	})
+})
+
+describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
+	/**
+	 * @param {boolean} holdContent Whether the page is still asking about the source.
+	 * @return {object} The mounted wrapper.
+	 */
+	function mountHeld(holdContent) {
+		return shallowMount(WidgetWrapper, {
+			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, editMode: true, holdContent },
+			mocks: { t: (_app, key) => key },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { template: '<div><slot /></div>' },
+					LazyMount: false,
+					WidgetErrorBoundary: false,
+				},
+			},
+		})
+	}
+
+	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
+	it('creates the widget while its source is being asked for, so it reads beside the question', () => {
+		expect(mountHeld(true).findComponent({ name: 'WidgetRenderer' }).exists()).toBe(true)
+	})
+
+	// @spec openspec/changes/archive/2026-12-04-hideable-widgets-read-with-the-question/tasks.md#task-1
+	it('keeps the placeholder until the answer is in, even when the content has loaded', async () => {
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: { placement: { id: 7, widgetId: 'stat', styleConfig: {} }, widget: { title: 'Widget' }, holdContent: true },
+			mocks: { t: (_app, key) => key },
+			global: {
+				stubs: {
+					CnWidgetWrapper: { props: ['loading'], template: '<div :data-loading="String(loading)"><slot /></div>' },
+					LazyMount: false,
+					WidgetErrorBoundary: false,
+				},
+			},
+		})
+		const loading = () => wrapper.find('[data-loading]').attributes('data-loading')
+		wrapper.findComponent({ name: 'WidgetRenderer' }).vm.$emit('loaded')
+		await wrapper.vm.$nextTick()
+		expect(loading()).toBe('true')
+		await wrapper.setProps({ holdContent: false })
+		expect(loading()).toBe('false')
 	})
 })

@@ -42,11 +42,16 @@
 
 import { h } from 'vue'
 
+// The real loader: a registry entry built with it behaves as in the app.
+export { lazyComponent, loadLazyComponent, resolveLazyComponent } from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
+
 const stub = (name) => ({ name, render: () => h('div') })
 
 export const NcModal = stub('NcModal')
 export const NcButton = stub('NcButton')
 export const NcTextField = stub('NcTextField')
+export const NcPasswordField = stub('NcPasswordField')
+export const NcNoteCard = stub('NcNoteCard')
 export const NcSelect = stub('NcSelect')
 export const NcEmptyContent = stub('NcEmptyContent')
 export const NcAppNavigation = stub('NcAppNavigation')
@@ -61,6 +66,20 @@ export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
 export const CnDashboardGrid = stub('CnDashboardGrid')
 export const CnIconPicker = stub('CnIconPicker')
 export const CnIconBrowser = stub('CnIconBrowser')
+// The admin page's own tour (runtime-shell REQ-SHELL-011): the overlay and
+// the seen-version persistence. A spec that needs the real behaviour mocks
+// the module with the library's own composable (see adminWalkthrough.spec.js).
+export const CnWalkthrough = stub('CnWalkthrough')
+// Renders its action and fact slots, so a page's own buttons in the card mount.
+export const CnVersionInfoCard = {
+	name: 'CnVersionInfoCard',
+	props: ['appName', 'appVersion', 'configuredVersion', 'isUpToDate', 'look', 'description', 'showAppName', 'inlineUpToDate', 'compact'],
+	render() {
+		return h('div', [this.$slots.actions?.(), this.$slots['additional-items']?.()])
+	},
+}
+export const loadWalkthroughSeenVersion = async () => ''
+export const persistWalkthroughSeenVersion = async () => false
 // Bundled NL-government icon catalogues (self-contained data URIs in the real
 // library). A small grouped stand-in is enough for the pickers to build a
 // non-empty list; `NL_DESIGN_ICONS` is the flat combined list.
@@ -261,10 +280,23 @@ export const CnLinksWidgetForm = stub('CnLinksWidgetForm')
 export const CnMenuWidgetForm = stub('CnMenuWidgetForm')
 export const CnContainerWidgetForm = stub('CnContainerWidgetForm')
 export const CnDashTileWidget = stub('CnDashTileWidget')
+
+// The board look's stylesheet switch; nothing to switch in jsdom.
+export function enableBoardLookStyle() {
+	return false
+}
 export const CnDashTileWidgetForm = stub('CnDashTileWidgetForm')
 export const CnSpendAnalyticsWidgetForm = stub('CnSpendAnalyticsWidgetForm')
 // Analytics widgets (OpenBuild parity) — renderers + config forms.
 export const CnStatWidget = stub('CnStatWidget')
+export const CnAppTilesWidget = stub('CnAppTilesWidget')
+export const CnAppTilesWidgetForm = stub('CnAppTilesWidgetForm')
+export const CnAppTile = stub('CnAppTile')
+export const CnAppTileWidget = stub('CnAppTileWidget')
+export const CnAppTileWidgetForm = stub('CnAppTileWidgetForm')
+export const CnStatusList = stub('CnStatusList')
+export const appTileColourValue = (key, appId = '') => `var(--cn-app-tile-${key || appId})`
+export const CnGroupedMenu = stub('CnGroupedMenu')
 export const CnStatWidgetForm = stub('CnStatWidgetForm')
 export const CnDeltaWidget = stub('CnDeltaWidget')
 export const CnDeltaWidgetForm = stub('CnDeltaWidgetForm')
@@ -274,8 +306,17 @@ export const CnObjectListWidget = stub('CnObjectListWidget')
 export const CnObjectListWidgetForm = stub('CnObjectListWidgetForm')
 export const CnChartWidget = stub('CnChartWidget')
 export const CnChartWidgetForm = stub('CnChartWidgetForm')
+// Declares its props, so a host's hand-over can be asserted (StatsBlockHost
+// without a data source, review item 30).
+export const CnStatsBlock = {
+	name: 'CnStatsBlock',
+	props: ['title', 'count', 'breakdown', 'countLabel', 'variant', 'showZeroCount', 'horizontal'],
+	render: () => h('div'),
+}
 export const CnStatsBlockWidget = stub('CnStatsBlockWidget')
 export const CnStatsBlockWidgetForm = stub('CnStatsBlockWidgetForm')
+export const CnMapWidget = stub('CnMapWidget')
+export const CnMapWidgetForm = stub('CnMapWidgetForm')
 
 // Communal dashboard widget catalog stub — mirrors nc-vue's
 // `dashboardWidgetRegistry` so launchpad's widgetRegistry (which now CONSUMES
@@ -377,6 +418,16 @@ const _DASH = {
 		defaultContent: { folderPath: '/' },
 	},
 	stat: { renderer: CnStatWidget, form: CnStatWidgetForm, defaultContent: {} },
+	'app-tiles': {
+		renderer: CnAppTilesWidget,
+		form: CnAppTilesWidgetForm,
+		defaultContent: {},
+	},
+	'app-tile': {
+		renderer: CnAppTileWidget,
+		form: CnAppTileWidgetForm,
+		defaultContent: { appId: '', colour: '', showCount: true },
+	},
 	delta: { renderer: CnDeltaWidget, form: CnDeltaWidgetForm, defaultContent: {} },
 	gauge: { renderer: CnGaugeWidget, form: CnGaugeWidgetForm, defaultContent: {} },
 	'object-list': {
@@ -403,6 +454,19 @@ const _DASH = {
 		defaultContent: {},
 	},
 	'nc-widget': { renderer: CnNcWidgetWidget, form: null, defaultContent: {} },
+	map: { renderer: CnMapWidget, form: CnMapWidgetForm, defaultContent: {} },
+	// Library widgets the real registry offers on the app dashboard (lib/widget-types.json);
+	// the data-reading ones carry the library's own `sampleContent` for the picker miniature.
+	'banner': { renderer: stub('banner-renderer'), form: stub('banner-form'), defaultContent: {} },
+	'flow-runs': { renderer: stub('flow-runs-renderer'), form: stub('flow-runs-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'markdown': { renderer: stub('markdown-renderer'), form: stub('markdown-form'), defaultContent: {} },
+	'notepad': { renderer: stub('notepad-renderer'), form: stub('notepad-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'object-table': { renderer: stub('object-table-renderer'), form: stub('object-table-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'saved-view': { renderer: stub('saved-view-renderer'), form: stub('saved-view-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'shared-with-me': { renderer: stub('shared-with-me-renderer'), form: stub('shared-with-me-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'stacked-bar': { renderer: stub('stacked-bar-renderer'), form: stub('stacked-bar-form'), defaultContent: {} },
+	'tasks': { renderer: stub('tasks-renderer'), form: stub('tasks-form'), defaultContent: {}, sampleContent: { limit: 3, sampleRows: [] } },
+	'week-strip': { renderer: stub('week-strip-renderer'), form: stub('week-strip-form'), defaultContent: {} },
 }
 export const dashboardWidgetRegistry = Object.fromEntries(
 	Object.entries(_DASH).map(([type, e]) => [
@@ -411,6 +475,7 @@ export const dashboardWidgetRegistry = Object.fromEntries(
 			renderer: e.renderer,
 			form: e.form,
 			defaultContent: e.defaultContent,
+			...(e.sampleContent ? { sampleContent: e.sampleContent } : {}),
 			displayName: type,
 			icon: 'ViewDashboard',
 		},
@@ -424,6 +489,13 @@ export function listWidgetTypes() {
 		(t) => dashboardWidgetRegistry[t].form,
 	)
 }
+// The placeholder resolver is a plain module: the real one, so the card and
+// the shared placeholder fixture are tested against the library's own order.
+export {
+	normalizeWidgetPlaceholder,
+	resolveWidgetPlaceholder,
+} from '@conduction/nextcloud-vue/src/utils/resolveWidgetPlaceholder.js'
+export { default as CnWidgetPlaceholder } from '@conduction/nextcloud-vue/src/components/CnWidgetPlaceholder/CnWidgetPlaceholder.vue'
 export const getWidgetTypeEntry = (type) => dashboardWidgetRegistry[type] || null
 export function getDefaultContent(type) {
 	return {
@@ -437,6 +509,8 @@ export default {
 	NcModal,
 	NcButton,
 	NcTextField,
+	NcPasswordField,
+	NcNoteCard,
 	NcSelect,
 	NcEmptyContent,
 	NcAppNavigation,
@@ -491,6 +565,14 @@ export default {
 	CnSpendAnalyticsWidgetForm,
 	CnStatWidget,
 	CnStatWidgetForm,
+	CnAppTilesWidget,
+	CnAppTilesWidgetForm,
+	CnAppTile,
+	CnAppTileWidget,
+	CnAppTileWidgetForm,
+	CnStatusList,
+	appTileColourValue,
+	CnGroupedMenu,
 	CnDeltaWidget,
 	CnDeltaWidgetForm,
 	CnGaugeWidget,
@@ -499,6 +581,7 @@ export default {
 	CnObjectListWidgetForm,
 	CnChartWidget,
 	CnChartWidgetForm,
+	CnStatsBlock,
 	CnStatsBlockWidget,
 	CnStatsBlockWidgetForm,
 	dashboardWidgetRegistry,
@@ -506,4 +589,64 @@ export default {
 	listWidgetTypes,
 	getWidgetTypeEntry,
 	getDefaultContent,
+}
+
+// widget-texts-per-language: the real value-shape helpers (pure functions),
+// with the path lookup over this stub's registry, so a launchpad type's
+// `translatable` declaration is what the resolver reads.
+export {
+	asWidgetText,
+	baseLanguage,
+	CHROME_TITLE_PATH,
+	countWidgetTexts,
+	hasWidgetText,
+	isLanguageMap,
+	mapWidgetTexts,
+	readWidgetReaderLanguage,
+	resolveWidgetContent,
+	resolveWidgetText,
+	setWidgetText,
+	trimWidgetText,
+	WIDGET_READER_LANGUAGE,
+	WIDGET_TEXT_LANGUAGE,
+	widgetLanguageName,
+	widgetTextIn,
+	widgetTextLeaves,
+} from '@conduction/nextcloud-vue/src/utils/widgetText.js'
+
+export const CnTranslatableTextField = {
+	name: 'CnTranslatableTextField',
+	props: ['modelValue', 'label', 'placeholder', 'as', 'rows'],
+	emits: ['update:modelValue'],
+	render() {
+		return h('input', {
+			class: 'cn-translatable-text-field-stub',
+			value: typeof this.modelValue === 'string' ? this.modelValue : JSON.stringify(this.modelValue ?? ''),
+			'aria-label': this.label,
+			onInput: (event) => this.$emit('update:modelValue', event.target.value),
+		})
+	},
+}
+
+/**
+ * The translatable paths of a type in this stub's registry, as nextcloud-vue
+ * computes them: its declared paths plus `customTitle` for a type with chrome.
+ *
+ * @param {string} type The widget type.
+ * @return {string[]}
+ */
+export function getTranslatablePaths(type) {
+	const entry = dashboardWidgetRegistry[type]
+	const declared = Array.isArray(entry?.translatable) ? entry.translatable : []
+	return entry?.noChrome === true ? declared : [...declared, 'customTitle']
+}
+
+/**
+ * The content paths of a type, without the chrome title.
+ *
+ * @param {string} type The widget type.
+ * @return {string[]}
+ */
+export function getTranslatableContentPaths(type) {
+	return getTranslatablePaths(type).filter((path) => path !== 'customTitle')
 }

@@ -27,7 +27,14 @@
  *     everywhere it mattered. `NEXTCLOUD_URL` and `NC_BASE_URL` are the names
  *     this repo's own docs and docker-compose helpers have always used, so they
  *     stay honoured; only the fallback value is gone.
+ *
+ *  3. A target that names the shared instance has to say so. The resolved URL
+ *     goes through `assertInstancePermitted`, which refuses loopback port 80
+ *     or 8080 unless the run set an opt-in variable holding that same origin.
+ *     See tests/e2e/shared-instance.ts.
  */
+
+import { assertInstancePermitted } from '../shared-instance.ts'
 
 const RAW =
 	process.env.PLAYWRIGHT_BASE_URL?.trim()
@@ -53,7 +60,7 @@ if (!RAW) {
 /**
  * The base URL of the Nextcloud under test, without a trailing slash.
  */
-export const BASE_URL: string = RAW.replace(/\/+$/, '')
+export const BASE_URL: string = assertInstancePermitted(RAW.replace(/\/+$/, ''))
 
 /**
  * Build an absolute URL against the instance under test.
@@ -69,3 +76,16 @@ export const BASE_URL: string = RAW.replace(/\/+$/, '')
 export function absoluteUrl(pathname: string): string {
 	return `${BASE_URL}${pathname.startsWith('/') ? pathname : `/${pathname}`}`
 }
+
+/**
+ * The login form, always as a form.
+ *
+ * A signed-out GET of the bare `/index.php/login` is sent on to the public
+ * start page when an administrator switched one on (sharing-public-start-page
+ * REQ-PSP-002); `direct=1` is one of the parameters that keeps the form
+ * (PublicStartRedirectListener::FORM_PARAMETERS). public-start-page.spec.ts
+ * switches the start page on for the whole instance while it runs, and a run
+ * that stops before its afterAll leaves it on, so every login that wants to
+ * type a password goes here, or the next run's global setup finds no form.
+ */
+export const LOGIN_FORM = '/index.php/login?direct=1'

@@ -142,41 +142,23 @@ concurrency:
 # update-baseline / features-extract (contents write), and the Quality
 # Report PR comment (issues / pull-requests write).
 permissions:
-  contents: write
-  actions: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   quality:
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+      pull-requests: write
     if: (github.event_name != 'pull_request' || github.head_ref != 'development')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: launchpad
       php-version: "8.3"
-      # Pinned, because the shared workflow's DEFAULT is '["stable31", "stable32"]'
-      # and stable31 CANNOT WORK here. `additional-apps` below installs
-      # openregister, which declares min-version="32" (its
-      # lib/ContextChat/ContentProvider.php implements
-      # OCP\ContextChat\IContentProvider, absent from core before NC32). On NC31
-      # `occ app:enable openregister` fails with
-      #   App "Open Register" cannot be installed because it is not compatible
-      #   with this version of the server.
-      # and the run continues anyway, because that failure is only a ::warning::.
-      # Every /apps/openregister/... call then returns Nextcloud's HTML 404 page.
-      #
-      # Order matters as much as membership: newman, playwright and
-      # journeydoc-capture all check out `fromJSON(nextcloud-test-refs)[0]` as
-      # their single server, so with the inherited default those three jobs ran
-      # entirely on the version openregister cannot load.
-      #
-      # THE LIST IS THE WHOLE DECLARED RANGE. This comment previously said
-      # "launchpad's own appinfo/info.xml floor stays at 29 … the NC32 constraint
-      # here is a property of the CI fixture, not of launchpad's code" — that is
-      # no longer true of the file it describes. info.xml on this branch declares
-      # <nextcloud min-version="32" max-version="34"/>, so 32 is the app's own
-      # floor, not a fixture artefact, and 32, 33 and 34 each get a leg.
-      nextcloud-test-refs: '["stable34", "stable32", "stable33"]'
+      # nextcloud-test-refs is deliberately not set: the shared quality.yml
+      # derives the Nextcloud matrix from appinfo/info.xml (min-version 32 to
+      # max-version 35), so the tested range follows the declared range.
       enable-psalm: true
       enable-phpstan: true
       enable-phpmetrics: true
@@ -212,6 +194,10 @@ jobs:
       #     Its `testIgnore` names every excluded spec with the run that
       #     measured it (31367057618: 65 of 80 passed).
       enable-phpunit: true
+      # PHPUnit on every database Nextcloud supports that we can run in CI,
+      # so a query that only works on PostgreSQL shows up before a customer
+      # on MySQL or SQLite finds it.
+      database-test-matrix: '["pgsql", "mysql", "sqlite"]'
       enable-newman: true
       newman-environment-path: "tests/integration/local.env.json"
       # Creates the non-admin account the collection's authorization assertions
@@ -240,7 +226,14 @@ jobs:
       # dashboard source — exists only on `development`. Pinned to `main` the
       # grant lookup would fail soft to owned-only and the suite would quietly
       # test less than it appears to.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      #
+      # integriq is here because the Integrations page reads integriq's
+      # `app_connection` rows (adopt-connection-registry). Without it the page
+      # shows the missing-dependency screen and `tests/e2e/integrations-page.spec.ts`
+      # fails on every run. `app` is `integriq`, read from its appinfo/info.xml
+      # on `development` on 2026-09-15. Its frontend is not built here, so the
+      # spec only asserts that Add integration lands on integriq's URL.
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
       enable-playwright: true
       # Enforce E2E skip discipline. Re-added: #354 set this and #356 removed
       # it 16 minutes later while rewriting this file's triggers -- not a
@@ -370,3 +363,54 @@ jobs:
       # deliberate). Floating both halves keeps caller and callee in step,
       # which is the only configuration in which a pinned path cannot expire.
       enable-hydra-gates: true
+      # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+      # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+      # new duplicated fragment of 6+ lines fails. Units the change does not
+      # touch, or touches without making worse, are inherited and do not count.
+      hydra-gates-sig-blocking: true
+      # Maintainability floor: no rating in .maintainability-floor.json may drop
+      # more than 0.01 against the merge base (pull request) or below the
+      # committed floor (push). The floor is raised after improving merges.
+      enable-maintainability-floor: true
+      # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
+      # Run PHPUnit and Playwright only when the diff could change their
+      # verdict. Fails safe TOWARDS running: an unreadable diff, a force-push,
+      # a branch creation or a dispatch all run everything, and a filtered
+      # skip is a declared state in the Quality Report, not a missing one.
+      enable-path-filtering: true
+      # PR-time PHPUnit runs the primary PHP against the newest declared
+      # Nextcloud; the full matrix still runs on every push to a default
+      # branch and on the release PR into beta. Breadth moves from
+      # per-commit to per-merge, it is not dropped.
+      reduce-pr-matrix: true
+
+  # ── l10n parity, as a WARNING ─────────────────────────────────────────────
+  # tests/l10n/check-l10n-parity.js ran in no CI lane, so #559 left 35 of the
+  # 36 required locales without "Admin settings" and nothing noticed for six
+  # days: gate-102 only guards nl.json, and only for manifest strings.
+  #
+  # It lives HERE, in this repo's own workflow, and not in the shared
+  # ConductionNL/.github quality.yml, whose changes reach the whole fleet the
+  # minute they merge. And it ships as a warning first, the way every new check
+  # does: a failure raises an annotation and marks this step, but
+  # `continue-on-error` keeps the job and the run green. Make it blocking once
+  # it has held for a while, by deleting `continue-on-error`.
+  #
+  # Dependency-free Node, so it needs no `npm ci`.
+  l10n-parity:
+    name: l10n parity (warning only)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Every required locale carries every source key
+        continue-on-error: true
+        run: |
+          if ! npm run --silent check:l10n-parity; then
+            echo "::warning title=l10n parity::A required locale is missing a translation. Warning only, not blocking: see this step's log for the locale and the key."
+            exit 1
+          fi

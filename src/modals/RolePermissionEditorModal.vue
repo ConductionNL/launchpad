@@ -4,15 +4,17 @@
 -->
 
 <template>
-	<NcModal @close="$emit('close')">
+	<!--
+		In the dialog shell (CnDialog): the title is the dialog's accessible
+		name with the close button in line, the fields are the body and the
+		footer reads Cancel, then Save (REVIEW-LAUNCHPAD 37, dialog-shell 3.3).
+	-->
+	<CnDialog
+		:name="title"
+		size="normal"
+		@closing="$emit('close')"
+		@update:open="onOpenChange">
 		<div class="launchpad-admin__editor">
-			<h3>
-				{{
-					row.id
-						? t('launchpad', 'Edit role permission')
-						: t('launchpad', 'Add role permission')
-				}}
-			</h3>
 			<!-- @nextcloud/vue@9: `value` + `update:value` became
 			     `modelValue` + `update:modelValue`; the old pair is a
 			     silent no-op under Vue 3. Listener stays camelCase. -->
@@ -39,30 +41,30 @@
 				:modelValue="deniedWidgetsCsv"
 				:label="t('launchpad', 'Denied widget IDs (comma separated)')"
 				@update:modelValue="$emit('update:deniedWidgetsCsv', $event)" />
-			<div class="launchpad-admin__editor-actions">
-				<NcButton variant="tertiary" @click="$emit('close')">
-					{{ t('launchpad', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="saving || !row.name || !row.groupId"
-					@click="$emit('save')">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+				{{ t('launchpad', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="saving || !row.name || !row.groupId"
+				@click="$emit('save')">
+				{{ t('launchpad', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcModal, NcTextField } from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcTextField } from '@conduction/nextcloud-vue'
 
 export default {
 	name: 'RolePermissionEditorModal',
 
 	components: {
+		CnDialog,
 		NcButton,
-		NcModal,
 		NcTextField,
 	},
 
@@ -96,7 +98,35 @@ export default {
 		'update:deniedWidgetsCsv',
 	],
 
+	computed: {
+		/**
+		 * The dialog title, Add for a new row and Edit for a stored one.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		title() {
+			return this.row.id
+				? this.t('launchpad', 'Edit role permission')
+				: this.t('launchpad', 'Add role permission')
+		},
+	},
+
 	methods: {
+		/**
+		 * Close when the dialog shell reports it closed (Escape, backdrop or
+		 * its close button).
+		 *
+		 * @param {boolean} open Whether the shell wants to be open.
+		 * @return {void}
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
+		onOpenChange(open) {
+			if (!open) {
+				this.$emit('close')
+			}
+		},
+
 		/**
 		 * Emit the edited row with one field replaced. The row prop is
 		 * never mutated in place.
@@ -114,17 +144,8 @@ export default {
 
 <style scoped>
 .launchpad-admin__editor {
-	padding: calc(var(--default-grid-baseline) * 2);
 	display: flex;
 	flex-direction: column;
 	gap: var(--default-grid-baseline);
-	min-width: 480px;
-}
-
-.launchpad-admin__editor-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: var(--default-grid-baseline);
-	margin-top: var(--default-grid-baseline);
 }
 </style>

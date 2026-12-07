@@ -20,30 +20,52 @@ namespace OCA\LaunchPad\AppInfo;
 
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCA\LaunchPad\Controller\HealthController;
+use OCA\LaunchPad\Dashboard\LinksWidget;
+use OCA\LaunchPad\Dashboard\NewsWidget;
 use OCA\LaunchPad\Controller\MetricsController;
+use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\CspListener;
+use OCA\LaunchPad\Listener\DashboardDiscussionListener;
+use OCA\LaunchPad\Listener\DashboardSharesListener;
 use OCA\LaunchPad\Listener\GroupDeletedListener;
 use OCA\LaunchPad\Listener\LocksListener;
 use OCA\LaunchPad\Listener\MetadataValuesListener;
+use OCA\LaunchPad\Listener\ProfileFieldsListener;
 use OCA\LaunchPad\Listener\PublicSharesListener;
+use OCA\LaunchPad\Listener\ScreenLinksListener;
 use OCA\LaunchPad\Listener\ReactionsListener;
 use OCA\LaunchPad\Listener\TranslationsListener;
 use OCA\LaunchPad\Listener\TreeListener;
+use OCA\LaunchPad\Listener\LeaverHandoverListener;
+use OCA\LaunchPad\Listener\StoreInstallsListener;
 use OCA\LaunchPad\Listener\UserDeletedListener;
 use OCA\LaunchPad\Listener\VersionsListener;
 use OCA\LaunchPad\Listener\ViewAnalyticsListener;
 use OCA\LaunchPad\Listener\WidgetPlacementsListener;
+use OCA\LaunchPad\Listener\PublicStartRedirectListener;
+use OCA\LaunchPad\Middleware\ApiContractMiddleware;
+use OCA\LaunchPad\Middleware\EmbedTokenMiddleware;
+use OCA\LaunchPad\Middleware\RetryAfterMiddleware;
 use OCA\LaunchPad\Notification\Notifier;
 use OCA\LaunchPad\Search\LaunchPadSearchProvider;
+use OCA\LaunchPad\Service\Connection\ConnectionReporter;
+use OCA\LaunchPad\Service\ContractBindings;
+use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\PublicShareContext;
+use OCA\LaunchPad\Service\StoreService;
+use OCP\Accounts\UserUpdatedEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
+use OCP\User\Events\BeforeUserDeletedEvent;
 use OCP\User\Events\UserDeletedEvent;
+use OCP\User\Events\UserLoggedInEvent;
+use OCA\LaunchPad\Listener\McpToolProvidersListener;
 
 /**
  * Application bootstrap.
@@ -76,7 +98,20 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
+		// The API contract (version header, deprecation of unversioned paths,
+		// problem details). Registered first: Nextcloud runs afterController in
+		// reverse order, so it sees the final response of every other middleware.
+		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		// Embed tokens (embedded-analytics task 6): validated, and their scope
+		// enforced, before any controller runs on a request that carries one.
+		$context->registerMiddleware(class: EmbedTokenMiddleware::class);
+		// REQ-PSHR-009: a throttled request (Nextcloud answers it before any
+		// controller runs) still tells the client when to retry.
+		$context->registerMiddleware(class: RetryAfterMiddleware::class);
+
+		(new ContractBindings())->register(context: $context);
 		$this->registerUserLifecycle(context: $context);
 		$this->registerSharedServices(context: $context);
 		$this->registerCascadeListeners(context: $context);
@@ -92,7 +127,35 @@ class Application extends App implements IBootstrap {
 		// runtime app id `launchpad`; the engine reads the manifest under it and
 		// emits the launchpad_ Prometheus prefix, preserving the contract.
 		$this->registerObservability(context: $context);
+
+		// Store plane (ADR-080). Same laziness as above: the discovery client is
+		// resolved through self::optional(), so an instance without OpenRegister
+		// gets a store that reports `not_configured` rather than a fatal.
+		$this->registerStore(context: $context);
+
+		$this->registerMcpToolProvider(context: $context);
 	}//end register()
+
+	/**
+	 * Announce this app's MCP tool provider to OpenRegister.
+	 *
+	 * OpenRegister dispatches RegisterMcpToolProvidersEvent when it builds its
+	 * tool catalogue; the listener registers the provider on it. The event class
+	 * is only named, never autoloaded, so an instance without OpenRegister boots
+	 * as before and the listener never runs.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mcp-tool-surface/specs/mcp-tools/spec.md
+	 */
+	private function registerMcpToolProvider(IRegistrationContext $context): void {
+		$context->registerEventListener(
+			event: 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent',
+			listener: McpToolProvidersListener::class
+		);
+	}//end registerMcpToolProvider()
 
 	/**
 	 * Register the notifier and the user-deletion cascade listener.
@@ -115,6 +178,29 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(
 			event: UserDeletedEvent::class,
 			listener: UserDeletedListener::class
+		);
+
+		// REQ-SHARE-016: before the account goes, hand the leaver's dashboards
+		// to their manager or the person the administrator named.
+		$context->registerEventListener(
+			event: BeforeUserDeletedEvent::class,
+			listener: LeaverHandoverListener::class
+		);
+
+		// Custom profile fields (REQ-PEX-001, REQ-PEX-004): LDAP sync and the
+		// standard-field mirror on sign-in and profile edits; values go with
+		// the user.
+		$context->registerEventListener(
+			event: UserLoggedInEvent::class,
+			listener: ProfileFieldsListener::class
+		);
+		$context->registerEventListener(
+			event: UserUpdatedEvent::class,
+			listener: ProfileFieldsListener::class
+		);
+		$context->registerEventListener(
+			event: UserDeletedEvent::class,
+			listener: ProfileFieldsListener::class
 		);
 	}//end registerUserLifecycle()
 
@@ -186,6 +272,11 @@ class Application extends App implements IBootstrap {
 			event: DashboardDeletedEvent::class,
 			listener: LocksListener::class
 		);
+		// REQ-STORE-011: a deleted dashboard's marketplace install is forgotten.
+		$context->registerEventListener(
+			event: DashboardDeletedEvent::class,
+			listener: StoreInstallsListener::class
+		);
 		$context->registerEventListener(
 			event: DashboardDeletedEvent::class,
 			listener: VersionsListener::class
@@ -194,6 +285,11 @@ class Application extends App implements IBootstrap {
 			event: DashboardDeletedEvent::class,
 			listener: PublicSharesListener::class
 		);
+		$context->registerEventListener(
+			event: DashboardDeletedEvent::class,
+			listener: DashboardSharesListener::class
+		);
+		$context->registerEventListener(event: DashboardDeletedEvent::class, listener: ScreenLinksListener::class);
 		$context->registerEventListener(
 			event: DashboardDeletedEvent::class,
 			listener: MetadataValuesListener::class
@@ -210,6 +306,17 @@ class Application extends App implements IBootstrap {
 			event: DashboardDeletedEvent::class,
 			listener: TreeListener::class
 		);
+
+		// The discussion object of a shared dashboard follows its audience and
+		// goes with the dashboard (openregister-leaf-integrations).
+		$context->registerEventListener(
+			event: DashboardDeletedEvent::class,
+			listener: DashboardDiscussionListener::class
+		);
+		$context->registerEventListener(
+			event: DashboardAudienceChangedEvent::class,
+			listener: DashboardDiscussionListener::class
+		);
 	}//end registerCascadeListeners()
 
 	/**
@@ -225,6 +332,11 @@ class Application extends App implements IBootstrap {
 		// Nextcloud's unified search (Ctrl+K). REQ-SRCH-001.
 		$context->registerSearchProvider(class: LaunchPadSearchProvider::class);
 
+		// The user's news feeds and links on Nextcloud's own dashboard
+		// (REQ-NEWS-001, REQ-LNKS-001).
+		$context->registerDashboardWidget(widgetClass: NewsWidget::class);
+		$context->registerDashboardWidget(widgetClass: LinksWidget::class);
+
 		// `iframe` widget — contribute the admin allow-listed embed hosts
 		// to LaunchPad's own `frame-src` CSP directive so the instance CSP
 		// never blocks an otherwise-permitted embed (REQ-IFRAME-003).
@@ -232,7 +344,57 @@ class Application extends App implements IBootstrap {
 			event: AddContentSecurityPolicyEvent::class,
 			listener: CspListener::class
 		);
+
+		// Sharing-public-start-page REQ-PSP-002: a signed-out visitor on the
+		// plain login page goes to the public start page when it is on.
+		$context->registerEventListener(
+			event: BeforeLoginTemplateRenderedEvent::class,
+			listener: PublicStartRedirectListener::class
+		);
 	}//end registerIntegrations()
+
+	/**
+	 * Wire the store service (ADR-080).
+	 *
+	 * `GenericStoreService` is OpenRegister's, and OpenRegister is optional:
+	 * LaunchPad declares no `<app>` dependency on it, so it can be absent or
+	 * disabled. The class is named as a STRING and resolved through
+	 * {@see self::optional()}, so nothing touches an `OCA\OpenRegister\…`
+	 * symbol at registration time and a missing engine degrades the store to
+	 * `not_configured` instead of fatalling NC bootstrap.
+	 *
+	 * `StoreController` is NOT registered here. Declaring the class is already
+	 * what stops the engine aliasing its own `GenericStoreController` at that
+	 * name, and its remaining collaborators resolve by type.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/store-plane-dashboard-sharing/specs/dashboard-store/spec.md#requirement-req-store-002-an-absent-openregister-must-degrade-never-fatal
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-002-a-registry-settings-save-asks-integriq-to-look-again
+	 */
+	private function registerStore(IRegistrationContext $context): void {
+		$context->registerService(
+			StoreService::class,
+			// @psalm-suppress UnusedClosureParam,TooManyArguments
+			static function (\Psr\Container\ContainerInterface $c): StoreService {
+				return new StoreService(
+					discovery: self::optional(
+						container: $c,
+						id: 'OCA\\OpenRegister\\AppHost\\Service\\GenericStoreService'
+					),
+					importService: $c->get(ImportService::class),
+					appConfig: $c->get(\OCP\IAppConfig::class),
+					logger: $c->get(\Psr\Log\LoggerInterface::class),
+					// Adopt-connection-registry: without it a registry save would
+					// never ask integriq to look again and no search would report.
+					// The argument is optional, so leaving it out is a silent no-op.
+					connectionReporter: $c->get(ConnectionReporter::class)
+				);
+			}
+		);
+	}//end registerStore()
 
 	/**
 	 * Wire the AppHost observability controllers (ADR-040).
@@ -339,6 +501,7 @@ class Application extends App implements IBootstrap {
 	 *      entity loader, which needs nothing from the context, but the
 	 *      parameter cannot be dropped without breaking the interface.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		// C2: block all external XML entity resolution at the process level.
 		// LIBXML_NOENT in simplexml_load_string / DOMDocument::loadXML does

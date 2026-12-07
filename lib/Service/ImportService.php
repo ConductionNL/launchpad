@@ -25,10 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
-use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
@@ -81,19 +81,43 @@ class ImportService {
 	public const ERR_INVALID_DASHBOARD = 'invalidDashboard';
 
 	/**
+	 * Internal payload key holding the UUID an archive gave a dashboard.
+	 *
+	 * Set by {@see self::remapUuids()} when it mints a fresh UUID, and read
+	 * only when reporting an error, so the admin is told which file in their
+	 * archive went wrong rather than a UUID this import invented.
+	 *
+	 * @var string
+	 */
+	private const KEY_SOURCE_UUID = '__sourceUuid__';
+
+	/**
+	 * Builds placements from their exported form; see PlacementPayloadHydrator
+	 * for which fields travel and why this is one builder and not two. It
+	 * holds no state and has no dependencies, so it is constructed here rather
+	 * than injected.
+	 *
+	 * @var PlacementPayloadHydrator
+	 */
+	private readonly PlacementPayloadHydrator $placementHydrator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param IDBConnection $db Database connection.
 	 * @param LoggerInterface $logger PSR-3 logger.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly ?TitlePlacementService $titles = null,
 	) {
+		$this->placementHydrator = new PlacementPayloadHydrator();
 	}//end __construct()
 
 	/**
@@ -105,6 +129,7 @@ class ImportService {
 	 *
 	 * @return array{importedDashboardCount:int, skippedDashboardCount:int,
 	 *               errors:array<int, array<string,mixed>>,
+	 *               dashboards:array<int, array{sourceUuid:string, uuid:string, id:int}>,
 	 *               manifest:array<string,mixed>,
 	 *               status:string}
 	 *
@@ -118,6 +143,28 @@ class ImportService {
 		bool $preserveUuids,
 		string $currentUserId,
 	): array {
+		$zip = $this->openArchive(zipPath: $zipPath);
+
+		try {
+			return $this->importArchive(
+				zip: $zip,
+				run: new DashboardImportRun(currentUserId: $currentUserId, preserveUuids: $preserveUuids)
+			);
+		} finally {
+			$zip->close();
+		}
+	}//end import()
+
+	/**
+	 * Open an uploaded archive read-only.
+	 *
+	 * @param string $zipPath Path to the uploaded ZIP file.
+	 *
+	 * @return ZipArchive The open archive.
+	 *
+	 * @throws InvalidArgumentException When it is missing or not a ZIP.
+	 */
+	private function openArchive(string $zipPath): ZipArchive {
 		if (file_exists(filename: $zipPath) === false) {
 			throw new InvalidArgumentException(
 				message: 'Uploaded file is not a valid ZIP archive'
@@ -131,38 +178,56 @@ class ImportService {
 			);
 		}
 
-		try {
-			$manifest = $this->validateZipStructure(zip: $zip);
-			$dashboards = $this->readDashboards(zip: $zip);
-			$collisions = $this->detectUuidCollisions(dashboards: $dashboards);
+		return $zip;
+	}//end openArchive()
 
-			if ($preserveUuids === true && $collisions !== []) {
-				return [
-					'status' => self::ERR_UUID_COLLISION,
-					'manifest' => $manifest,
-					'importedDashboardCount' => 0,
-					'skippedDashboardCount' => 0,
-					'errors' => $collisions,
-				];
-			}
+	/**
+	 * Validate an open archive and import its dashboards, unless kept UUIDs
+	 * collide with existing ones.
+	 *
+	 * @param ZipArchive         $zip The open archive.
+	 * @param DashboardImportRun $run The batch.
+	 *
+	 * @return array<string, mixed> The import result.
+	 */
+	private function importArchive(ZipArchive $zip, DashboardImportRun $run): array {
+		$manifest = $this->validateZipStructure(zip: $zip);
+		$dashboards = $this->readDashboards(zip: $zip);
+		$collisions = $this->detectUuidCollisions(dashboards: $dashboards);
 
-			$remapped = $this->remapUuids(
-				dashboards: $dashboards,
-				preserveUuids: $preserveUuids
-			);
+		if ($run->preserveUuids === true && $collisions !== []) {
+			return $this->collisionResult(manifest: $manifest, collisions: $collisions);
+		}
 
-			return [
-				'status' => 'ok',
-				'manifest' => $manifest,
-			] + $this->importDashboardBatch(
-				dashboards: $remapped,
-				currentUserId: $currentUserId,
-				preserveUuids: $preserveUuids
-			);
-		} finally {
-			$zip->close();
-		}//end try
-	}//end import()
+		$remapped = $this->remapUuids(
+			dashboards: $dashboards,
+			preserveUuids: $run->preserveUuids
+		);
+
+		return [
+			'status' => 'ok',
+			'manifest' => $manifest,
+		] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
+	}//end importArchive()
+
+	/**
+	 * The result of an import refused because kept UUIDs collide.
+	 *
+	 * @param array<string, mixed>             $manifest   The validated manifest.
+	 * @param array<int, array<string, mixed>> $collisions The collision errors.
+	 *
+	 * @return array<string, mixed> The import result.
+	 */
+	private function collisionResult(array $manifest, array $collisions): array {
+		return [
+			'status' => self::ERR_UUID_COLLISION,
+			'manifest' => $manifest,
+			'importedDashboardCount' => 0,
+			'skippedDashboardCount' => 0,
+			'errors' => $collisions,
+			'dashboards' => [],
+		];
+	}//end collisionResult()
 
 	/**
 	 * Validate the manifest and return its decoded payload.
@@ -176,6 +241,23 @@ class ImportService {
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
 	public function validateZipStructure(ZipArchive $zip): array {
+		$decoded = $this->decodeManifest(zip: $zip);
+		$this->assertManifestFields(manifest: $decoded);
+		$this->assertSchemaVersion(version: $decoded['schemaVersion']);
+
+		return $decoded;
+	}//end validateZipStructure()
+
+	/**
+	 * Read and decode the archive's manifest.json.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<string, mixed> The decoded manifest.
+	 *
+	 * @throws InvalidArgumentException When it is missing or not a JSON object.
+	 */
+	private function decodeManifest(ZipArchive $zip): array {
 		$raw = $zip->getFromName(name: 'manifest.json');
 		if ($raw === false) {
 			throw new InvalidArgumentException(
@@ -190,10 +272,22 @@ class ImportService {
 			);
 		}
 
-		$required = ['schemaVersion', 'scope'];
+		return $decoded;
+	}//end decodeManifest()
+
+	/**
+	 * Refuse a manifest without schemaVersion or scope.
+	 *
+	 * @param array<string, mixed> $manifest The decoded manifest.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException Naming every missing field.
+	 */
+	private function assertManifestFields(array $manifest): void {
 		$missing = [];
-		foreach ($required as $field) {
-			if (array_key_exists(key: $field, array: $decoded) === false) {
+		foreach (['schemaVersion', 'scope'] as $field) {
+			if (array_key_exists(key: $field, array: $manifest) === false) {
 				$missing[] = $field;
 			}
 		}
@@ -203,16 +297,42 @@ class ImportService {
 				message: 'Manifest missing required field(s): ' . implode(separator: ', ', array: $missing)
 			);
 		}
+	}//end assertManifestFields()
 
-		$version = $decoded['schemaVersion'];
+	/**
+	 * Refuse a schema version other than {@see self::SCHEMA_VERSION}.
+	 *
+	 * @param mixed $version The manifest's schemaVersion.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException With upgrade advice for a newer version.
+	 */
+	private function assertSchemaVersion(mixed $version): void {
 		if (is_int($version) === false || $version !== self::SCHEMA_VERSION) {
-			$head = 'Unsupported manifest schema version: ' . (string)$version . '.';
-			$tail = ' Only version ' . (string)self::SCHEMA_VERSION . ' is supported.';
-			throw new InvalidArgumentException(message: ($head . $tail));
+			throw new InvalidArgumentException(message: $this->unsupportedVersionMessage(version: $version));
+		}
+	}//end assertSchemaVersion()
+
+	/**
+	 * The refusal message of an unsupported schema version. An archive from
+	 * a NEWER LaunchPad is the one case the admin can act on, and
+	 * REQ-EXIM-009 asks for them to be told how. A version below 1 is not an
+	 * older format, it is a broken manifest, so it gets no such advice.
+	 *
+	 * @param mixed $version The manifest's schemaVersion.
+	 *
+	 * @return string The message.
+	 */
+	private function unsupportedVersionMessage(mixed $version): string {
+		$head = 'Unsupported manifest schema version: ' . (string)$version . '.';
+		$tail = ' Only version ' . (string)self::SCHEMA_VERSION . ' is supported.';
+		if (is_int($version) === true && $version > self::SCHEMA_VERSION) {
+			$tail .= ' Upgrade LaunchPad to import archives of version ' . (string)$version . '.';
 		}
 
-		return $decoded;
-	}//end validateZipStructure()
+		return $head . $tail;
+	}//end unsupportedVersionMessage()
 
 	/**
 	 * Re-map UUIDs across dashboards when `preserveUuids=false`.
@@ -236,7 +356,7 @@ class ImportService {
 				continue;
 			}
 
-			$uuidMap[$original] = $this->generateUuidV4();
+			$uuidMap[$original] = UuidV4::generate();
 		}
 
 		$result = [];
@@ -244,6 +364,11 @@ class ImportService {
 			$original = (string)($dashboard['uuid'] ?? '');
 			if ($original !== '' && isset($uuidMap[$original]) === true) {
 				$dashboard['uuid'] = $uuidMap[$original];
+				// Keep the UUID the archive used. A dashboard that is then
+				// SKIPPED never exists under the new one, so reporting the new
+				// UUID names a row nobody can look up and a file the admin
+				// cannot find. The source UUID is the file's own name.
+				$dashboard[self::KEY_SOURCE_UUID] = $original;
 			}
 
 			$parent = $dashboard['parentUuid'] ?? null;
@@ -264,82 +389,121 @@ class ImportService {
 	 * record cannot poison the batch (REQ-EXIM-011).
 	 *
 	 * @param array<int, array<string, mixed>> $dashboards Decoded dashboards.
-	 * @param string $currentUserId Importing UID.
-	 * @param bool $preserveUuids Preserve flag.
+	 * @param DashboardImportRun               $run        The batch: importing UID, preserve flag, tally.
 	 *
 	 * @return array{importedDashboardCount:int, skippedDashboardCount:int,
-	 *               errors:array<int, array<string,mixed>>}
+	 *               errors:array<int, array<string,mixed>>,
+	 *               dashboards:array<int, array{sourceUuid:string, uuid:string, id:int}>}
 	 */
-	private function importDashboardBatch(
-		array $dashboards,
-		string $currentUserId,
-		bool $preserveUuids,
-	): array {
-		$imported = 0;
-		$skipped = 0;
-		$errors = [];
-
+	private function importDashboardBatch(array $dashboards, DashboardImportRun $run): array {
 		foreach ($dashboards as $payload) {
-			$uuid = (string)($payload['uuid'] ?? '');
-			$missing = $this->validateDashboardPayload(payload: $payload);
-			if ($missing !== null) {
-				$skipped++;
-				$errors[] = [
-					'type' => self::ERR_INVALID_DASHBOARD,
-					'uuid' => $uuid,
-					'message' => 'Missing required field: ' . $missing,
-				];
+			$this->importOneDashboard(run: $run, payload: $payload);
+		}
+
+		return $run->summary();
+	}//end importDashboardBatch()
+
+	/**
+	 * Import one dashboard of the batch, or record why it was skipped.
+	 *
+	 * @param DashboardImportRun   $run     The batch.
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return void
+	 */
+	private function importOneDashboard(DashboardImportRun $run, array $payload): void {
+		// The archive's UUID, not the one a remap may have minted: it is
+		// what the admin can find in their file.
+		$uuid = $this->reportableUuid(payload: $payload);
+		$missing = $this->validateDashboardPayload(payload: $payload);
+		if ($missing !== null) {
+			$run->recordSkipped(error: $this->invalidDashboardError(payload: $payload, missing: $missing));
+			return;
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$persisted = $this->persistDashboard(run: $run, payload: $payload);
+			$this->db->commit();
+			$run->recordImported(sourceUuid: $uuid, persisted: $persisted);
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			$run->recordSkipped(error: $this->failedDashboardError(payload: $payload, exception: $e));
+		}
+	}//end importOneDashboard()
+
+	/**
+	 * Insert one dashboard and its widget placements.
+	 *
+	 * @param DashboardImportRun   $run     The batch.
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return Dashboard The inserted dashboard.
+	 */
+	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
+		$dashboard = $this->buildEntity(
+			payload: $payload,
+			currentUserId: $run->currentUserId,
+			preserveUuids: $run->preserveUuids
+		);
+
+		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
+		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+
+		return $persisted;
+	}//end persistDashboard()
+
+	/**
+	 * Insert a placement for every widget entry that is an object; other
+	 * entries, and a widgets value that is not a list, are ignored.
+	 *
+	 * @param Dashboard $persisted The inserted dashboard.
+	 * @param mixed     $widgets   The dashboard's widgets value.
+	 *
+	 * @return void
+	 */
+	private function insertPlacements(Dashboard $persisted, mixed $widgets): void {
+		if (is_array($widgets) === false) {
+			return;
+		}
+
+		foreach ($widgets as $widgetPayload) {
+			if (is_array($widgetPayload) === false) {
 				continue;
 			}
 
-			$this->db->beginTransaction();
-			try {
-				$dashboard = $this->buildEntity(
-					payload: $payload,
-					currentUserId: $currentUserId,
-					preserveUuids: $preserveUuids
-				);
+			$placement = $this->placementHydrator->hydrate(
+				dashboardId: (int)$persisted->getId(),
+				payload: $widgetPayload,
+				asTemplate: $persisted->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
+			);
+			$this->placementMapper->insert(entity: $placement);
+		}
+	}//end insertPlacements()
 
-				$persisted = $this->dashboardMapper->insert(entity: $dashboard);
-
-				$widgets = $payload['widgets'] ?? [];
-				if (is_array($widgets) === true) {
-					foreach ($widgets as $widgetPayload) {
-						if (is_array($widgetPayload) === false) {
-							continue;
-						}
-
-						$placement = $this->buildPlacement(
-							dashboardId: (int)$persisted->getId(),
-							payload: $widgetPayload
-						);
-						$this->placementMapper->insert(entity: $placement);
-					}
-				}
-
-				$this->db->commit();
-				$imported++;
-			} catch (Throwable $e) {
-				$this->db->rollBack();
-				$skipped++;
-				$errors[] = [
-					'type' => self::ERR_INVALID_DASHBOARD,
-					'uuid' => $uuid,
-					'message' => 'Failed to import dashboard: ' . $e->getMessage(),
-				];
-				$this->logger->warning(
-					message: 'Skipped dashboard during import',
-					context: ['uuid' => $uuid, 'exception' => $e]
-				);
-			}//end try
-		}//end foreach
-
-		return [
-			'importedDashboardCount' => $imported,
-			'skippedDashboardCount' => $skipped,
-			'errors' => $errors,
+	/**
+	 * The error entry of a dashboard whose insert failed; logs the skip.
+	 *
+	 * @param array<string, mixed> $payload   The decoded dashboard.
+	 * @param Throwable            $exception Why it failed.
+	 *
+	 * @return array<string, mixed> The error entry.
+	 */
+	private function failedDashboardError(array $payload, Throwable $exception): array {
+		$uuid = $this->reportableUuid(payload: $payload);
+		$error = [
+			'type' => self::ERR_INVALID_DASHBOARD,
+			'uuid' => $uuid,
+			'message' => 'Failed to import dashboard: ' . $exception->getMessage(),
 		];
-	}//end importDashboardBatch()
+		$this->logger->warning(
+			message: 'Skipped dashboard during import',
+			context: ['uuid' => $uuid, 'exception' => $exception]
+		);
+
+		return $error;
+	}//end failedDashboardError()
 
 	/**
 	 * Read decoded dashboards from the archive.
@@ -456,6 +620,55 @@ class ImportService {
 	}//end validateDashboardPayload()
 
 	/**
+	 * The error entry for a dashboard the import has to skip.
+	 *
+	 * A dashboard file that is not valid JSON has no `uuid` to report, so it
+	 * used to come back as `uuid: ""` with the message "Missing required
+	 * field: corrupt JSON payload", which names neither the file nor what is
+	 * wrong with it. REQ-EXIM-004 asks for the corrupt dashboard to be
+	 * identified; the archive entry name is the only identity it has, and the
+	 * file name is the exported UUID.
+	 *
+	 * @param array<string, mixed> $payload The payload that failed validation.
+	 * @param string               $missing What validation reported missing.
+	 *
+	 * @return array<string, string> The entry for the `errors` array.
+	 */
+	private function invalidDashboardError(array $payload, string $missing): array {
+		if (isset($payload['__corrupt__']) === true) {
+			$entry = (string)($payload['__entry__'] ?? '');
+			return [
+				'type' => self::ERR_INVALID_DASHBOARD,
+				'uuid' => basename(path: $entry, suffix: '.json'),
+				'entry' => $entry,
+				'message' => $entry . ' is not valid JSON',
+			];
+		}
+
+		return [
+			'type' => self::ERR_INVALID_DASHBOARD,
+			'uuid' => $this->reportableUuid(payload: $payload),
+			'message' => 'Missing required field: ' . $missing,
+		];
+	}//end invalidDashboardError()
+
+	/**
+	 * The UUID to name in an error: the archive's, not the remapped one.
+	 *
+	 * @param array<string, mixed> $payload The dashboard payload.
+	 *
+	 * @return string The UUID the archive used, or the current one.
+	 */
+	private function reportableUuid(array $payload): string {
+		$source = (string)($payload[self::KEY_SOURCE_UUID] ?? '');
+		if ($source !== '') {
+			return $source;
+		}
+
+		return (string)($payload['uuid'] ?? '');
+	}//end reportableUuid()
+
+	/**
 	 * Hydrate a Dashboard entity from a payload.
 	 *
 	 * @param array<string, mixed> $payload The dashboard payload.
@@ -485,6 +698,19 @@ class ImportService {
 		$dashboard->setIsActive(0);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setIsDefault(0);
+
+		// `created_at` and `updated_at` are NOT NULL with no default
+		// (DashboardTableBuilder). Nothing here set them, so on every database
+		// that enforces NOT NULL the insert failed, the dashboard was reported
+		// as skipped, and no import had landed a dashboard at all: measured on
+		// PostgreSQL as SQLSTATE 23502 on created_at. The unit tests mock the
+		// mapper, so none of them could see it. An import creates a new row,
+		// so it gets the time of the import rather than the exported one.
+		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setCreatedAt($now);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setUpdatedAt($now);
 
 		return $dashboard;
 	}//end buildEntity()
@@ -563,6 +789,13 @@ class ImportService {
 			$userId = $currentUserId;
 		}
 
+		// An admin template belongs to nobody (admin-templates data model:
+		// `userId` is null). The fallback above would hand an imported
+		// template to whoever ran the import.
+		if ($type === Dashboard::TYPE_ADMIN_TEMPLATE) {
+			$userId = null;
+		}
+
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setUserId($userId);
 	}//end applyEntityOwnership()
@@ -577,6 +810,7 @@ class ImportService {
 	 * @param array<string, mixed> $payload The dashboard payload.
 	 *
 	 * @return void
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function applyEntityLayout(
 		Dashboard $dashboard,
@@ -597,7 +831,48 @@ class ImportService {
 		) {
 			$dashboard->setTargetGroupsArray(groups: $payload['targetGroups']);
 		}
+
+		$this->applyEntityHierarchies(dashboard: $dashboard, payload: $payload);
+
+		// What a template is filed under and how it is described in the
+		// gallery is part of the template, so it travels with it (REQ-EXIM-012).
+		foreach (['templateCategory', 'templateDescription'] as $field) {
+			if (isset($payload[$field]) === true) {
+				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+				$dashboard->{'set' . ucfirst($field)}((string)$payload[$field]);
+			}
+		}
 	}//end applyEntityLayout()
+
+	/**
+	 * Hydrate the hierarchy descriptors of the filter bus (REQ-CWF-011).
+	 *
+	 * Validated like an API update. A malformed list is left out with a
+	 * warning, so one bad field does not cost the whole dashboard.
+	 *
+	 * @param Dashboard            $dashboard The entity being hydrated.
+	 * @param array<string, mixed> $payload   The dashboard payload.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private function applyEntityHierarchies(Dashboard $dashboard, array $payload): void {
+		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
+			return;
+		}
+
+		try {
+			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+		} catch (InvalidArgumentException $e) {
+			$this->logger->warning(
+				message: 'LaunchPad import: hierarchies left out of dashboard {name}: {reason}',
+				context: ['name' => (string)$dashboard->getName(), 'reason' => $e->getMessage()]
+			);
+		}
+	}//end applyEntityHierarchies()
 
 	/**
 	 * Hydrate the tree-placement and publication fields.
@@ -641,68 +916,4 @@ class ImportService {
 			$dashboard->setPublicationStatus((string)$payload['publicationStatus']);
 		}
 	}//end applyEntityPlacement()
-
-	/**
-	 * Hydrate a WidgetPlacement entity from a payload.
-	 *
-	 * @param int $dashboardId The freshly-inserted dashboard ID.
-	 * @param array<string, mixed> $payload The widget payload.
-	 *
-	 * @return WidgetPlacement The placement entity (not yet persisted).
-	 */
-	private function buildPlacement(
-		int $dashboardId,
-		array $payload,
-	): WidgetPlacement {
-		$placement = new WidgetPlacement();
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setDashboardId($dashboardId);
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setWidgetId((string)($payload['widgetId'] ?? ''));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setGridX((int)($payload['gridX'] ?? 0));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setGridY((int)($payload['gridY'] ?? 0));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setGridWidth((int)($payload['gridWidth'] ?? 4));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setGridHeight((int)($payload['gridHeight'] ?? 4));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setIsVisible((int)($payload['isVisible'] ?? 1));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setShowTitle((int)($payload['showTitle'] ?? 1));
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setSortOrder((int)($payload['sortOrder'] ?? 0));
-
-		if (isset($payload['styleConfig']) === true && is_array($payload['styleConfig']) === true) {
-			$placement->setStyleConfigArray(config: $payload['styleConfig']);
-		}
-
-		if (isset($payload['customTitle']) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setCustomTitle((string)$payload['customTitle']);
-		}
-
-		return $placement;
-	}//end buildPlacement()
-
-	/**
-	 * Generate a v4 UUID for re-mapped imports.
-	 *
-	 * @return string The UUID.
-	 */
-	private function generateUuidV4(): string {
-		$bytes = random_bytes(length: 16);
-		$bytes[6] = chr(codepoint: ord(character: $bytes[6]) & 0x0f | 0x40);
-		$bytes[8] = chr(codepoint: ord(character: $bytes[8]) & 0x3f | 0x80);
-		$hex = bin2hex(string: $bytes);
-		return sprintf(
-			'%s-%s-%s-%s-%s',
-			substr(string: $hex, offset: 0, length: 8),
-			substr(string: $hex, offset: 8, length: 4),
-			substr(string: $hex, offset: 12, length: 4),
-			substr(string: $hex, offset: 16, length: 4),
-			substr(string: $hex, offset: 20, length: 12),
-		);
-	}//end generateUuidV4()
 }//end class

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\FileController;
+use OCA\LaunchPad\Exception\FileAlreadyExistsException;
 use OCA\LaunchPad\Exception\FileTypeNotAllowedException;
 use OCA\LaunchPad\Exception\InvalidFilenameException;
 use OCA\LaunchPad\Service\FileService;
@@ -31,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\LaunchPad\Exception\StorageFailureException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -71,7 +73,7 @@ class FileControllerTest extends TestCase {
 
 	public function testHappyPathReturnsSuccessEnvelope(): void {
 		$this->fileService->method('createFile')
-			->with('alice', 'hello.txt', '/', 'hi')
+			->with('alice', 'hello.txt', ['dir' => '/', 'content' => 'hi', 'onExisting' => FileService::ON_EXISTING_REPLACE])
 			->willReturn([
 				'status' => 'success',
 				'fileId' => 42,
@@ -88,6 +90,36 @@ class FileControllerTest extends TestCase {
 		$data = $response->getData();
 		$this->assertSame('success', $data['status']);
 		$this->assertSame(42, $data['fileId']);
+	}
+
+	/**
+	 * Issue #712: the controller passes overwrite=false through, and an
+	 * existing file answers 409 with the stable error code.
+	 */
+	public function testOverwriteFalseOnExistingFileMapsToHttp409(): void {
+		$this->request->method('getParam')->willReturnMap([['overwrite', null, false]]);
+		$this->fileService->expects($this->once())->method('createFile')
+			->with('alice', 'report.docx', ['dir' => '/', 'content' => '', 'onExisting' => FileService::ON_EXISTING_REFUSE])
+			->willThrowException(new FileAlreadyExistsException());
+
+		$response = $this->controller->createFile(
+			filename: 'report.docx',
+			dir: '/',
+			content: ''
+		);
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('file_exists', $response->getData()['error']);
+	}
+
+	public function testOverwriteDefaultsToTrue(): void {
+		$this->fileService->expects($this->once())->method('createFile')
+			->with('alice', 'report.docx', ['dir' => '/', 'content' => '', 'onExisting' => FileService::ON_EXISTING_REPLACE])
+			->willReturn(['status' => 'success', 'fileId' => 1, 'url' => 'u']);
+
+		$response = $this->controller->createFile(filename: 'report.docx');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 
 	public function testUnauthenticatedReturnsForbiddenEnvelope(): void {
@@ -154,5 +186,61 @@ class FileControllerTest extends TestCase {
 		$this->assertStringNotContainsString('raw internal', $data['message']);
 		$this->assertStringNotContainsString('server crash', $data['message']);
 		$this->assertSame('error', $data['status']);
+	}
+	/**
+	 * Only storage failures and unexpected throwables are logged, each with
+	 * its own message; the envelopes keep their exact status and text.
+	 */
+	public function testFailureLogsAndEnvelopes(): void {
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+		$failures = [
+			new StorageFailureException(message: 'disk full'),
+			new InvalidFilenameException(),
+			new RuntimeException('boom'),
+		];
+		$this->fileService->method('createFile')->willReturnCallback(
+			static function () use (&$failures): array {
+				throw array_shift($failures);
+			}
+		);
+
+		$answers = [];
+		for ($i = 0; $i < 3; $i++) {
+			$response = $this->controller->createFile(filename: 'a.txt');
+			$answers[] = [$response->getStatus(), $response->getData()];
+		}
+
+		$this->assertSame(
+			[
+				[500, ['status' => 'error', 'error' => 'storage_failure', 'message' => 'disk full']],
+				[400, ['status' => 'error', 'error' => 'invalid_filename', 'message' => 'Invalid filename']],
+				[500, ['status' => 'error', 'error' => 'storage_failure', 'message' => 'Failed to create file']],
+			],
+			$answers
+		);
+		$this->assertSame(
+			[
+				['File create storage failure', ['exception' => 'disk full']],
+				['Unexpected file create failure', ['exception' => 'boom']],
+			],
+			$logged
+		);
+
+		$session = $this->createMock(IUserSession::class);
+		$controller = new FileController(
+			request: $this->request,
+			fileService: $this->fileService,
+			userSession: $session,
+			logger: $this->logger,
+		);
+		$this->assertSame(
+			['status' => 'error', 'error' => 'forbidden', 'message' => 'Authentication required'],
+			$controller->createFile(filename: 'a.txt')->getData()
+		);
 	}
 }

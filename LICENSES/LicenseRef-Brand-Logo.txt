@@ -1,0 +1,15 @@
+Brand logos
+
+These files are logos and wordmarks of the companies named in their
+SPDX-FileCopyrightText. They are not covered by this app's licence. The
+rights stay with their owners; they are shipped unchanged to name those
+companies in the app (the organisation tiles and the "Powered by" footer),
+following each owner's published usage notes:
+
+- Conduction: https://identity.conduction.nl/downloads/
+- Sendent: https://sendent.com/press-kit/ (use the logo as provided, without
+  modification to shape, colour or proportion; dark logo on light
+  backgrounds, white logo on the official dark blue; clear space equal to
+  the height of the S icon on all sides; scale proportionally).
+
+Any other use needs the owner's permission.

@@ -11,6 +11,11 @@
  *   @e2e add-widget-modal::esc-closes-without-submit
  *   @e2e add-widget-modal::backdrop-click-closes-without-submit
  *   @e2e add-widget-modal::edit-mode-no-stale-state-on-reopen
+ *   @e2e add-widget-modal::set-up-widget-window-create-and-edit
+ *   @e2e add-widget-modal::cards-align-in-an-even-grid
+ *   @e2e add-widget-modal::one-scroll-search-and-footer-visible
+ *   @e2e add-widget-modal::hover-shows-full-description
+ *   @e2e add-widget-modal::other-app-cards-draw-their-own-widget
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -23,6 +28,8 @@ import {
 	removeSeededDashboard,
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
+import { MORE_MENU } from './support/dashboardSwitcher.ts'
+import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -34,19 +41,15 @@ let seeded: SeededDashboard | null = null
 
 // Install a restrictive `default` role-feature-permission; the admin
 // break-glass bypass lets the admin still add widgets (see fixtures helper).
+let restoreWidgetRestriction: (() => Promise<void>) | null = null
+
 test.beforeAll(async () => {
-	await ensureDefaultWidgetRestriction()
+	restoreWidgetRestriction = await ensureDefaultWidgetRestriction()
 
 	/*
-	 * SEED A DASHBOARD. `gotoLaunchPad()` below waits for
-	 * `.launchpad-sidebar-toggle`, which only renders once a dashboard is
-	 * ACTIVE. `tests/e2e/seed.sh` creates only the `e2e-grantee` user, never a
-	 * dashboard, so on a fresh instance LaunchPad renders its empty state and
-	 * that wait times out — all 4 tests here failed that way in CI run
-	 * 32308042394, each at ~48s.
-	 *
-	 * The spec was depending on a dashboard some earlier spec happened to leave
-	 * behind, which is why it passed on a warm rig and failed on a cold one.
+	 * SEED A DASHBOARD. The More menu's "Add widget" acts on the active
+	 * dashboard, and `tests/e2e/seed.sh` creates none, so on a fresh instance
+	 * the start page would show its empty state instead.
 	 */
 	api = await request.newContext({
 		baseURL: BASE_URL,
@@ -54,6 +57,10 @@ test.beforeAll(async () => {
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	seeded = await seedActiveDashboard(api, `E2E AddWidget ${Date.now()}`)
+})
+
+test.afterAll(async () => {
+	await restoreWidgetRestriction?.()
 })
 
 test.afterAll(async () => {
@@ -65,57 +72,32 @@ test.afterAll(async () => {
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Open the start page and wait for its More menu.
+ *
+ * @param page the page.
+ * @return nothing.
+ */
 async function gotoLaunchPad(page: any) {
-	await page.goto('/index.php/apps/launchpad')
-	try {
-		await page.waitForSelector('.launchpad-sidebar-toggle', { timeout: 20_000 })
-	} catch {
-		await page.goto('/index.php/apps/launchpad')
-		await page.waitForSelector('.launchpad-sidebar-toggle', { timeout: 20_000 })
-	}
-	const isSidebarOpen = await page
-		.locator('.dashboard-switcher-sidebar.open')
-		.count()
-	if (isSidebarOpen > 0) {
-		const closeBtn = page.locator('.dashboard-switcher-sidebar__close').first()
-		if (await closeBtn.isVisible().catch(() => false)) {
-			await closeBtn.click()
-		} else {
-			await page.locator('.launchpad-sidebar-toggle').first().click()
-		}
-		await page.waitForFunction(
-			() => !document.querySelector('.dashboard-switcher-sidebar.open'),
-			{ timeout: 5_000 },
-		)
-	}
+	await page.goto('/index.php/apps/launchpad/')
+	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
 }
 
-async function openSidebar(page: any) {
-	await page.locator('.launchpad-sidebar-toggle').first().click()
-	await page.waitForSelector('.dashboard-switcher-sidebar.open', {
-		timeout: 8_000,
-	})
-}
-
-async function openAddWidgetModal(page: any) {
-	const sidebarOpen = await page
-		.locator('.dashboard-switcher-sidebar.open')
-		.count()
-	if (sidebarOpen === 0) {
-		await openSidebar(page)
-	}
-	const personalRow = page
-		.locator('[data-source="user"].dashboard-switcher-sidebar__item')
-		.first()
-	await expect(personalRow).toBeVisible({ timeout: 5_000 })
-	await personalRow.locator('.dashboard-row-actions button').first().click()
-
-	const addWidgetItem = page.getByRole('menuitem', { name: /add custom widget/i })
-	await expect(addWidgetItem).toBeVisible({ timeout: 5_000 })
-	await addWidgetItem.click()
+/**
+ * Open the configure window ("Set up widget: <type>") the way a person does:
+ * More, "Add widget", then a Launchpad widget type in the picker.
+ *
+ * @param page the page, on the start page.
+ * @param type the registry key picked in the picker.
+ * @return nothing.
+ */
+async function openAddWidgetModal(page: any, type = 'label') {
+	await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+	await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+	await chooseAndAdd(page.locator(`[data-testid="widget-picker-type-${type}"]`))
 
 	await expect(
-		page.getByRole('dialog', { name: /add widget/i }).first(),
+		page.getByRole('dialog', { name: /set up widget/i }),
 	).toBeVisible({ timeout: 10_000 })
 }
 
@@ -134,7 +116,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		// Intercept any POST to the placement API — there must be none on cancel.
@@ -160,7 +142,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		const submissions: string[] = []
@@ -181,7 +163,7 @@ test.describe('add-widget-modal close discipline', () => {
 	}) => {
 		await openAddWidgetModal(page)
 
-		const dialog = page.getByRole('dialog', { name: /add widget/i }).first()
+		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible()
 
 		const submissions: string[] = []
@@ -191,35 +173,9 @@ test.describe('add-widget-modal close discipline', () => {
 			}
 		})
 
-		// Click outside the modal panel (the backdrop overlay).
-		// NcModal renders a `.modal-wrapper` or `.nc-modal__wrapper` overlay;
-		// clicking it at the top-left corner (which is outside the dialog box)
-		// triggers the backdrop-click close handler.
-		const backdrop = page
-			.locator(
-				'.modal-wrapper, .nc-modal__wrapper, [class*="modal-container"]',
-			)
-			.first()
-		if (await backdrop.isVisible().catch(() => false)) {
-			const box = await backdrop.boundingBox()
-			if (box) {
-				// Click the top-left corner of the backdrop, which is outside
-				// the centred modal dialog panel.
-				await page.mouse.click(box.x + 2, box.y + 2)
-				await expect(dialog).not.toBeVisible({ timeout: 5_000 })
-			}
-		} else {
-			// Fallback: if the backdrop element is not findable, assert the
-			// @click.self handler attribute is present in the component (static).
-			const hasSelfGuard = await page.evaluate(() => {
-				const modalEl = document.querySelector('[role="dialog"]')
-				if (!modalEl) return false
-				const parent = modalEl.parentElement
-				return parent !== null
-			})
-			expect(hasSelfGuard).toBe(true)
-		}
-
+		// The top-left corner of the viewport is backdrop: the dialog panel is centred.
+		await page.mouse.click(5, 5)
+		await expect(dialog).not.toBeVisible({ timeout: 5_000 })
 		expect(submissions).toHaveLength(0)
 	})
 })
@@ -249,27 +205,16 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		const text = `Modal Edit ${Date.now()}`
 
 		// Add a label widget via the real add flow.
-		await openAddWidgetModal(page)
-		const addDialog = page.getByRole('dialog', { name: /add widget/i }).first()
-		await addDialog.getByLabel(/widget type/i).selectOption({ label: 'Label' })
+		await openAddWidgetModal(page, 'label')
+		const addDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await addDialog
 			.getByLabel(/label text/i)
 			.first()
 			.fill(text)
-		const addBtn = addDialog.getByRole('button', { name: /^add$/i })
+		const addBtn = addDialog.getByRole('button', { name: /^save$/i })
 		await expect(addBtn).toBeEnabled({ timeout: 5_000 })
 		await addBtn.click()
 		await expect(addDialog).not.toBeVisible({ timeout: 8_000 })
-
-		// Close the sidebar so the placement is interactable.
-		const sidebar = page.locator('.dashboard-switcher-sidebar.open')
-		if ((await sidebar.count()) > 0) {
-			await page.locator('.launchpad-sidebar-toggle').first().click()
-			await page.waitForFunction(
-				() => !document.querySelector('.dashboard-switcher-sidebar.open'),
-				{ timeout: 5_000 },
-			)
-		}
 
 		const placement = page
 			.locator('.cn-label-widget')
@@ -277,35 +222,9 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 			.first()
 		await expect(placement).toBeVisible({ timeout: 8_000 })
 
-		// Enter edit mode via the sidebar cog → "Edit dashboard" (cog action,
-		// data-testid="cog-edit-dashboard") so the right-click popover is
-		// available, then close the sidebar.
-		if ((await page.locator('.launchpad-edit-mode').count()) === 0) {
-			await openSidebar(page)
-			const activeRow = page
-				.locator(
-					'[data-source="user"].dashboard-switcher-sidebar__item.active, [data-source="user"].dashboard-switcher-sidebar__item',
-				)
-				.first()
-			await activeRow.locator('.dashboard-row-actions button').first().click()
-			await page.locator('[data-testid="cog-edit-dashboard"]').click()
-			await page.waitForSelector('.launchpad-edit-mode', { timeout: 8_000 })
-			const closeBtn = page
-				.locator('.dashboard-switcher-sidebar__close')
-				.first()
-			if (await closeBtn.isVisible().catch(() => false)) {
-				await closeBtn.click()
-				await page
-					.waitForFunction(
-						() =>
-							!document.querySelector(
-								'.dashboard-switcher-sidebar.open',
-							),
-						{ timeout: 5_000 },
-					)
-					.catch(() => null)
-			}
-		}
+		// Adding a widget puts the dashboard in edit mode, where the
+		// right-click popover is available.
+		await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 8_000 })
 
 		// Right-click the rendered widget content to open the popover, then Edit.
 		const cell = page
@@ -324,9 +243,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		// The CONTENT editor opens (primary button reads "Save"), pre-filled
 		// with the saved label text — the no-stale-state contract. Previously
 		// this routed to the STYLE editor (no label-text field, no Save button).
-		const editDialog = page
-			.getByRole('dialog', { name: /(edit|add) widget/i })
-			.first()
+		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(
 			text,
@@ -335,5 +252,178 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		await expect(
 			editDialog.getByRole('button', { name: /^save$/i }),
 		).toBeVisible({ timeout: 5_000 })
+	})
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REQ-WDG-010: the configure window as board LpConfigureWidget draws it
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.describe('add-widget-modal set-up-widget window', () => {
+	// Add → edit round-trip on a slow dev instance.
+	test.describe.configure({ timeout: 90_000 })
+
+	test.beforeEach(async ({ page }) => {
+		await gotoLaunchPad(page)
+	})
+
+	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select, in create and edit mode', async ({
+		page,
+	}) => {
+		const text = `Set up ${Date.now()}`
+
+		// CREATE: the type is picked in the widget picker, not in the window.
+		await openAddWidgetModal(page, 'label')
+		const createDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(createDialog).toBeVisible()
+		// The picker ("Add widget") closed when the window opened.
+		await expect(page.getByRole('dialog', { name: /^add widget$/i })).toHaveCount(0)
+		await expect(createDialog.getByTestId('cn-dialog-title')).toHaveText(/^Set up widget: \S/)
+		const kicker = createDialog.getByTestId('cn-dialog-eyebrow')
+		await expect(kicker).toBeVisible()
+		await expect(kicker).toHaveText(seeded!.name)
+		await expect(createDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(createDialog.getByLabel(/widget type/i)).toHaveCount(0)
+		await expect(createDialog.getByTestId('cn-add-widget-modal-content')).toBeVisible()
+		await expect(createDialog.getByTestId('cn-add-widget-modal-appearance')).toBeVisible()
+		await expect(createDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		const save = createDialog.getByRole('button', { name: /^save$/i })
+		await expect(save).toBeVisible()
+		await expect(createDialog.getByRole('button', { name: /^add$/i })).toHaveCount(0)
+		const title = (await createDialog.getByTestId('cn-dialog-title').textContent())?.trim() ?? ''
+
+		await createDialog.getByLabel(/label text/i).first().fill(text)
+		await expect(save).toBeEnabled({ timeout: 5_000 })
+		await save.click()
+		await expect(createDialog).not.toBeVisible({ timeout: 8_000 })
+
+		// EDIT: right-click the placement → Edit opens the same window.
+		const cell = page
+			.locator('.grid-stack-item')
+			.filter({ hasText: text })
+			.first()
+		await expect(cell).toBeVisible({ timeout: 8_000 })
+		await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 8_000 })
+		await cell
+			.locator('.cn-widget-wrapper__content')
+			.first()
+			.click({ button: 'right' })
+		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
+		await page.locator('[data-testid="ctx-edit"]').click()
+
+		const editDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(editDialog).toBeVisible({ timeout: 8_000 })
+		// Same title as in create mode; no separate "Edit Widget" title.
+		await expect(editDialog.getByTestId('cn-dialog-title')).toHaveText(title)
+		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
+		await expect(editDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })
+		await expect(editDialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		await expect(editDialog.getByRole('button', { name: /^save$/i })).toBeVisible()
+	})
+
+	// @e2e add-widget-modal::announcements-window-follows-the-board
+	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
+	test('REQ-WDG-010: Announcements opens the board window (kicker, Content, Appearance, Preview) and Save adds it', async ({
+		page,
+	}) => {
+		const before = await page.locator('.grid-stack-item').count()
+		await openAddWidgetModal(page, 'announcements')
+		const dialog = page.getByRole('dialog', { name: /^Set up widget: Announcements$/ })
+		await expect(dialog).toBeVisible()
+		const header = dialog.getByTestId('cn-dialog-header')
+		await expect(header.getByTestId('cn-dialog-title')).toHaveText('Set up widget: Announcements')
+		await expect(header.getByTestId('cn-dialog-eyebrow')).toHaveText(seeded!.name)
+		await expect(header.getByTestId('cn-dialog-close')).toBeVisible()
+		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		const sections = dialog.locator('section.cn-add-widget-modal__section')
+		await expect(sections).toHaveCount(3)
+		await expect(sections.nth(0)).toHaveAttribute('data-testid', 'cn-add-widget-modal-content')
+		await expect(sections.nth(1)).toHaveAttribute('data-testid', 'cn-add-widget-modal-appearance')
+		await expect(sections.nth(2)).toHaveAttribute('data-testid', 'cn-add-widget-modal-preview')
+		// One title control set: no separate Custom title.
+		await expect(dialog.getByText('Custom title', { exact: true })).toHaveCount(0)
+		await expect(dialog.getByTestId('cn-add-widget-modal-show-title')).toHaveCount(1)
+		await expect(dialog.getByRole('button', { name: /^cancel$/i })).toBeVisible()
+		const save = dialog.getByRole('button', { name: /^save$/i })
+		await expect(save).toBeEnabled({ timeout: 5_000 })
+		await save.click()
+		await expect(dialog).not.toBeVisible({ timeout: 8_000 })
+		await expect(page.locator('.grid-stack-item')).toHaveCount(before + 1, { timeout: 8_000 })
+	})
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Board LpChooseWidget: cards align, one scroll, full description on hover
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.describe('add-widget picker layout', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await gotoLaunchPad(page)
+		await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
+		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
+		await expect(page.locator('.widget-picker__widget').first()).toBeVisible({ timeout: 10_000 })
+	})
+
+	// @e2e add-widget-modal::cards-align-in-an-even-grid
+	test('every card in a row shares its top, width and height, and nothing scrolls sideways', async ({ page }) => {
+		const layout = await page.evaluate(() => {
+			const rows: Record<string, string[]> = {}
+			document.querySelectorAll('.widget-picker__grid').forEach((grid, index) => {
+				for (const card of Array.from(grid.children)) {
+					const box = card.getBoundingClientRect()
+					const key = `${index}:${Math.round(box.top)}`
+					;(rows[key] ??= []).push(`${Math.round(box.width)}x${Math.round(box.height)}`)
+				}
+			})
+			const sideways = ['.modal-container', '.widget-picker', '.widget-picker__body', '.widget-picker__list', '.widget-picker__kinds']
+				.map((selector) => document.querySelector(selector))
+				.filter((node): node is Element => node !== null)
+				.filter((node) => node.scrollWidth > node.clientWidth + 1)
+				.map((node) => node.className)
+			return { uneven: Object.values(rows).filter((sizes) => new Set(sizes).size > 1), sideways }
+		})
+		expect(layout.uneven).toEqual([])
+		expect(layout.sideways).toEqual([])
+	})
+
+	// @e2e add-widget-modal::one-scroll-search-and-footer-visible
+	test('only the dialog body scrolls; the search and the footer stay in view', async ({ page }) => {
+		const scrollers = await page.evaluate(() => Array.from(document.querySelectorAll('.widget-picker, .widget-picker *'))
+			// A miniature renders the real widget inside an inert frame: its inner
+			// scroll boxes cannot be scrolled, so they are not a second scroll.
+			.filter((node) => node.closest('[inert]') === null)
+			.filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1)
+			.map((node) => node.className))
+		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])
+		await page.locator('.widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
+		await expect(page.locator('#widget-picker-search')).toBeInViewport()
+		await expect(page.locator('[data-testid="widget-picker-add"]')).toBeInViewport()
+	})
+
+	// @e2e add-widget-modal::hover-shows-full-description
+	test('hovering or focusing a card shows its full description', async ({ page }) => {
+		const card = page.locator('.widget-picker__widget').first()
+		const full = card.locator('[data-testid="widget-picker-widget-full"]')
+		await expect(full).toBeHidden()
+		await card.hover()
+		await expect(full).toBeVisible()
+		await page.mouse.move(0, 0)
+		await card.focus()
+		await page.keyboard.press('Shift+Tab')
+		await page.keyboard.press('Tab')
+		await expect(full).toBeVisible()
+	})
+
+	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
+	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
+		const miniatures = page.locator('[data-testid="widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
+		const first = miniatures.first()
+		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')
+		await expect(first.locator('.cn-widget-placeholder')).toHaveCount(1)
 	})
 })

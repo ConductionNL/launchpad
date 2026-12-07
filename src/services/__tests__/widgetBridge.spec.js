@@ -112,7 +112,74 @@ describe('WidgetBridge OCA.Dashboard exposure (CnNcWidgetWidget contract)', () =
 		expect(meta.callback).toBe(cb)
 	})
 
+	it('setWidgetMetadata passes on the items API versions a widget serves', () => {
+		widgetBridge.setWidgetMetadata([
+			{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] },
+			{ id: 'tasks', title: 'Tasks', itemApiVersions: [] },
+			{ id: 'notes', title: 'Notes' },
+		])
+		expect(window.OCA.Dashboard.getWidget('recommendations').itemApiVersions).toEqual([1])
+		expect(window.OCA.Dashboard.getWidget('tasks').itemApiVersions).toEqual([])
+		expect('itemApiVersions' in window.OCA.Dashboard.getWidget('notes')).toBe(false)
+	})
+
 	it('setWidgetMetadata tolerates non-array input', () => {
 		expect(() => widgetBridge.setWidgetMetadata(null)).not.toThrow()
+	})
+})
+
+describe('WidgetBridge mounting clears the container without HTML injection', () => {
+	it('removes the previous content before calling a dashboard widget callback', () => {
+		const container = document.createElement('div')
+		container.appendChild(document.createElement('span'))
+		const seen = []
+		widgetBridge.widgetCallbacks.set('notes', (el) => seen.push(el.childNodes.length))
+
+		widgetBridge.mountWidget('notes', container, {})
+
+		expect(seen).toEqual([0])
+	})
+
+	it('removes the previous content before calling a status widget callback', () => {
+		const container = document.createElement('div')
+		container.appendChild(document.createElement('span'))
+		const seen = []
+		widgetBridge.statusCallbacks.set('weather', (el) => seen.push(el.childNodes.length))
+
+		widgetBridge.mountStatusWidget('weather', container)
+
+		expect(seen).toEqual([0])
+		widgetBridge.statusCallbacks.delete('weather')
+	})
+})
+
+describe('WidgetBridge absent widgets (absent-widget-asks-no-items)', () => {
+	afterEach(() => {
+		widgetBridge.setWidgetMetadata([], { complete: false })
+		delete window.OCA.Dashboard.widgets['mail-unread']
+		delete window.OCA.Dashboard.widgets.notes
+	})
+
+	it('answers an id outside a complete catalogue as serving no items API', () => {
+		widgetBridge.setWidgetMetadata([{ id: 'recommendations', title: 'Recommended files', itemApiVersions: [1] }], { complete: true })
+		expect(window.OCA.Dashboard.getWidget('mail-unread')).toEqual({ id: 'mail-unread', itemApiVersions: [] })
+		expect(window.OCA.Dashboard.getWidget('recommendations')).toMatchObject({ id: 'recommendations', itemApiVersions: [1] })
+	})
+
+	it('answers null for an unknown id when a role allow-list narrows the catalogue', () => {
+		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], { complete: false })
+		expect(window.OCA.Dashboard.getWidget('mail-unread')).toBeNull()
+	})
+
+	it('answers null for an unknown id when the catalogue is empty', () => {
+		widgetBridge.setWidgetMetadata([], { complete: true })
+		expect(window.OCA.Dashboard.getWidget('mail-unread')).toBeNull()
+	})
+
+	it('keeps a widget registered by callback over the absent answer', () => {
+		widgetBridge.setWidgetMetadata([{ id: 'recommendations' }], { complete: true })
+		const callback = () => {}
+		window.OCA.Dashboard.register('notes', callback)
+		expect(window.OCA.Dashboard.getWidget('notes')).toMatchObject({ id: 'notes', callback })
 	})
 })

@@ -35,19 +35,14 @@ namespace OCA\LaunchPad\Service;
 
 use DateTime;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardMapper;
-use OCA\LaunchPad\Db\WidgetPlacement;
-use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
+use OCA\LaunchPad\Support\WidgetTypeList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Dashboard\IManager;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
-use OCP\IDBConnection;
-use OCP\IURLGenerator;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
@@ -64,6 +59,8 @@ use ZipArchive;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *      Bundled-asset extraction + ZIP parse + DB writes are kept in
  *      one service so callers see a single entry point.
+ * @SuppressWarnings(PHPMD.TooManyMethods)
+ *      Same reason: each step of an install is a small private method.
  */
 class DemoShowcasesService {
 	/**
@@ -79,18 +76,45 @@ class DemoShowcasesService {
 	/**
 	 * Bundled showcase IDs.
 	 *
-	 * The set is fixed at v1 (REQ-DEMO-001). The Dutch fictional
-	 * organisation names mirror the reference source dataset so
-	 * existing copy / screenshots remain reusable.
+	 * Two kinds, and the difference is what a reader is meant to take
+	 * away. The five Dutch fictional ORGANISATIONS mirror the reference
+	 * source dataset so existing copy and screenshots stay reusable;
+	 * they answer "what does an intranet built on this look like".
+	 *
+	 * `case-handler` is the first ROLE showcase and answers a different
+	 * question: what one person's working day looks like on one page.
+	 * It is in English because the widgets it places are the fleet's own
+	 * (a dossiq case list, the Tasks app, a calendar, unread mail) and
+	 * those carry English labels, so a Dutch shell around English
+	 * content would read as a half-translation.
 	 *
 	 * @var array<int, string>
 	 */
 	public const BUNDLED_IDS = [
+		'case-handler',
 		'de-bron',
 		'de-linden',
+		'drilldown',
 		'gemeente-duin',
 		'horizon-labs',
 		'van-der-berg',
+		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
+		'zuiddrecht-management',
+	];
+
+	/**
+	 * The showcases the setup wizard offers as its sample cards, in the
+	 * order board `launchpad/LpSetup` draws them (REQ-DEMO-012). The
+	 * list endpoint puts them first, flagged `wizardSample`; every other
+	 * showcase stays in the Demo data tab only.
+	 *
+	 * @var array<int, string>
+	 */
+	public const WIZARD_SAMPLE_IDS = [
+		'zuiddrecht-intranet',
+		'zuiddrecht-kcc',
+		'zuiddrecht-management',
 	];
 
 	/**
@@ -101,38 +125,51 @@ class DemoShowcasesService {
 	private ?string $dataDirOverride = null;
 
 	/**
+	 * LaunchPad widget types, keyed by type, loaded once per instance.
+	 *
+	 * @var array<string, true>|null
+	 */
+	private ?array $launchpadWidgetTypes = null;
+
+	/**
+	 * Builds placements from the archive; see PlacementPayloadHydrator for
+	 * which fields travel and why the importer uses the same one. It holds
+	 * no state and has no dependencies, so it is constructed here rather
+	 * than injected.
+	 *
+	 * @var PlacementPayloadHydrator
+	 */
+	private readonly PlacementPayloadHydrator $placementHydrator;
+
+	/**
+	 * The listing's order, texts in the reader's language and archive
+	 * counts (REQ-DEMO-002, REQ-DEMO-012). Stateless, built here like the
+	 * hydrator above.
+	 *
+	 * @var ShowcaseListing
+	 */
+	private readonly ShowcaseListing $listing;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
-	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
-	 * @param IDBConnection $db Database connection.
-	 * @param IAppConfig $appConfig App config service.
-	 * @param IManager $dashboardManager Nextcloud dashboard registry.
-	 * @param LoggerInterface $logger PSR-3 logger.
-	 * @param ILockingProvider $lockingProvider Advisory lock provider
-	 *                                          (M8 — concurrency guard
-	 *                                          on installShowcase).
-	 * @param IURLGenerator $urlGenerator URL generator used to
-	 *                                    build routed thumbnail
-	 *                                    URLs that resolve from
-	 *                                    any apps directory.
-	 * @param IEventDispatcher|null $eventDispatcher Event dispatcher for
-	 *                                               DashboardDeletedEvent
-	 *                                               (SB1 fix, REQ-CSC-001).
-	 *                                               Nullable for backwards-
-	 *                                               compat.
+	 * @param ShowcaseStores   $stores The dashboard and placement mappers, the database and the lock provider.
+	 * @param ShowcasePlatform $platform App config, dashboard manager, URL generator and event dispatcher.
+	 * @param LoggerInterface  $logger PSR-3 logger.
+	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param ShowcaseTranslations|null $translations Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
 	 */
 	public function __construct(
-		private readonly DashboardMapper $dashboardMapper,
-		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly IDBConnection $db,
-		private readonly IAppConfig $appConfig,
-		private readonly IManager $dashboardManager,
+		private readonly ShowcaseStores $stores,
+		private readonly ShowcasePlatform $platform,
 		private readonly LoggerInterface $logger,
-		private readonly ILockingProvider $lockingProvider,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly ?IEventDispatcher $eventDispatcher = null,
+		private readonly ?CatalogueService $catalogue = null,
+		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?ShowcaseTranslations $translations = null,
 	) {
+		$this->placementHydrator = new PlacementPayloadHydrator();
+		$this->listing = new ShowcaseListing();
 	}//end __construct()
 
 	/**
@@ -172,16 +209,20 @@ class DemoShowcasesService {
 	 * List every bundled showcase with installation status.
 	 *
 	 * Iterates the manifest set rather than scanning the directory so
-	 * the returned list is stable and predictable for the admin UI.
+	 * the returned list is stable and predictable for the admin UI. The
+	 * wizard samples come first, in their drawn order (REQ-DEMO-012).
+	 *
+	 * @param string|null $language The reader's language for the names and
+	 *                              descriptions, null for the manifest's own.
 	 *
 	 * @return array<int, array<string, mixed>> Showcase descriptors.
 	 *
-	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
 	 */
-	public function getAvailableShowcases(): array {
+	public function getAvailableShowcases(?string $language=null): array {
 		$result = [];
-		foreach (self::BUNDLED_IDS as $id) {
-			$descriptor = $this->describeShowcase(showcaseId: $id);
+		foreach ($this->listing->order(bundled: self::BUNDLED_IDS, samples: self::WIZARD_SAMPLE_IDS) as $id) {
+			$descriptor = $this->describeShowcase(showcaseId: $id, language: $language);
 			if ($descriptor === null) {
 				continue;
 			}
@@ -199,43 +240,110 @@ class DemoShowcasesService {
 	 * caller can skip the entry without surfacing partial data
 	 * (REQ-DEMO-001 invalid-ZIP scenario).
 	 *
-	 * @param string $showcaseId The showcase ID.
+	 * @param string      $showcaseId The showcase ID.
+	 * @param string|null $language   The reader's language, null for the manifest's own texts.
 	 *
 	 * @return array<string, mixed>|null The descriptor, or `null` when
 	 *                                   the ZIP is missing/malformed.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	public function describeShowcase(string $showcaseId): ?array {
+	public function describeShowcase(string $showcaseId, ?string $language=null): ?array {
+		$manifest = $this->readShowcaseManifest(showcaseId: $showcaseId);
+		if ($manifest === null) {
+			return null;
+		}
+
+		return $this->descriptorFor(showcaseId: $showcaseId, manifest: $manifest, language: $language);
+	}//end describeShowcase()
+
+	/**
+	 * The manifest of a showcase's archive, null when the archive is
+	 * absent or its manifest unreadable.
+	 *
+	 * @param string $showcaseId The showcase ID.
+	 *
+	 * @return array<string, mixed>|null The decoded manifest.
+	 */
+	private function readShowcaseManifest(string $showcaseId): ?array {
 		$zipPath = $this->getZipPath(showcaseId: $showcaseId);
 		if (file_exists(filename: $zipPath) === false) {
 			return null;
 		}
 
-		$manifest = $this->readManifest(zipPath: $zipPath);
-		if ($manifest === null) {
-			return null;
-		}
+		return $this->readManifest(zipPath: $zipPath);
+	}//end readShowcaseManifest()
 
+	/**
+	 * Build the gallery descriptor of a readable showcase.
+	 *
+	 * @param string               $showcaseId The showcase ID.
+	 * @param array<string, mixed> $manifest   The decoded manifest.
+	 * @param string|null          $language   The reader's language, null for the manifest's own texts.
+	 *
+	 * @return array<string, mixed> The descriptor.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-wizard-sample-cards/specs/demo-data-showcases/spec.md
+	 */
+	private function descriptorFor(string $showcaseId, array $manifest, ?string $language): array {
 		$installedUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
-		$installedDashboardId = null;
-		if ($installedUuid !== '') {
-			$installedDashboardId = $installedUuid;
-		}
+		$texts = $this->listing->texts(manifest: $manifest, fallbackName: $showcaseId, language: $language);
+		$counts = $this->listing->counts(zipPath: $this->getZipPath(showcaseId: $showcaseId));
 
 		return [
 			'id' => $showcaseId,
-			'name' => (string)($manifest['showcaseName'] ?? $showcaseId),
-			'description' => (string)($manifest['showcaseDescription'] ?? ''),
+			'name' => $texts['name'],
+			'description' => $texts['description'],
 			'language' => (string)($manifest['showcaseLanguage'] ?? 'nl'),
-			'thumbnailUrl' => $this->urlGenerator->imagePath(
+			'thumbnailUrl' => $this->thumbnailUrl(showcaseId: $showcaseId),
+			'dashboardCount' => $counts['dashboardCount'],
+			'widgetCount' => $counts['widgetCount'],
+			'wizardSample' => in_array(needle: $showcaseId, haystack: self::WIZARD_SAMPLE_IDS, strict: true),
+			'isInstalled' => $installedUuid !== '',
+			'installedDashboardUuid' => $this->installedDashboardUuid(installedUuid: $installedUuid),
+		];
+	}//end descriptorFor()
+
+	/**
+	 * The showcase's preview image URL, null (logged) when it is absent.
+	 *
+	 * @param string $showcaseId The showcase ID.
+	 *
+	 * @return string|null The URL, or null.
+	 */
+	private function thumbnailUrl(string $showcaseId): ?string {
+		// The imagePath() call THROWS when the image is absent, and this runs once per
+		// showcase inside the listing, so one showcase without a preview used
+		// to 500 the whole gallery. A missing thumbnail is a cosmetic gap in
+		// one card, not a reason to hide the other five.
+		try {
+			return $this->platform->urlGenerator->imagePath(
 				Application::APP_ID,
 				'showcases/' . $showcaseId . '.png'
-			),
-			'isInstalled' => $installedUuid !== '',
-			'installedDashboardUuid' => $installedDashboardId,
-		];
-	}//end describeShowcase()
+			);
+		} catch (\RuntimeException $e) {
+			$this->logger->warning(
+				message: 'Showcase ' . $showcaseId . ' has no preview image',
+				context: ['exception' => $e]
+			);
+			return null;
+		}
+	}//end thumbnailUrl()
+
+	/**
+	 * The installed dashboard UUID, null when the showcase is not installed.
+	 *
+	 * @param string $installedUuid The recorded UUID, or `''`.
+	 *
+	 * @return string|null The UUID, or null.
+	 */
+	private function installedDashboardUuid(string $installedUuid): ?string {
+		if ($installedUuid === '') {
+			return null;
+		}
+
+		return $installedUuid;
+	}//end installedDashboardUuid()
 
 	/**
 	 * Install a showcase as a `group_shared` dashboard.
@@ -265,6 +373,32 @@ class DemoShowcasesService {
 		string $lang = 'nl',
 		bool $force = false,
 	): array {
+		$this->assertInstallable(showcaseId: $showcaseId);
+
+		// M8: acquire an exclusive advisory lock keyed on the showcase ID
+		// before the existence check to serialise concurrent installs.
+		// Two simultaneous admin requests both pass the existence check
+		// before either inserts without this guard.
+		$lockKey = 'launchpad-showcase-install-' . $showcaseId;
+		$this->acquireInstallLock(lockKey: $lockKey, showcaseId: $showcaseId);
+
+		try {
+			return $this->installLocked(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: $force));
+		} finally {
+			$this->releaseInstallLock(lockKey: $lockKey);
+		}
+	}//end installShowcase()
+
+	/**
+	 * Refuse an unknown showcase or one whose archive is missing.
+	 *
+	 * @param string $showcaseId The showcase ID.
+	 *
+	 * @return void
+	 *
+	 * @throws ShowcaseNotFoundException When the showcase cannot be installed.
+	 */
+	private function assertInstallable(string $showcaseId): void {
 		$this->assertKnownShowcase(showcaseId: $showcaseId);
 
 		$zipPath = $this->getZipPath(showcaseId: $showcaseId);
@@ -273,14 +407,21 @@ class DemoShowcasesService {
 				message: 'Showcase ZIP missing for ' . $showcaseId
 			);
 		}
+	}//end assertInstallable()
 
-		// M8: acquire an exclusive advisory lock keyed on the showcase ID
-		// before the existence check to serialise concurrent installs.
-		// Two simultaneous admin requests both pass the existence check
-		// before either inserts without this guard.
-		$lockKey = 'launchpad-showcase-install-' . $showcaseId;
+	/**
+	 * Take the exclusive install lock of a showcase.
+	 *
+	 * @param string $lockKey    The lock path.
+	 * @param string $showcaseId The showcase ID (for the message).
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When another install holds the lock.
+	 */
+	private function acquireInstallLock(string $lockKey, string $showcaseId): void {
 		try {
-			$this->lockingProvider->acquireLock(
+			$this->stores->lockingProvider->acquireLock(
 				path: $lockKey,
 				type: ILockingProvider::LOCK_EXCLUSIVE
 			);
@@ -291,32 +432,47 @@ class DemoShowcasesService {
 				previous: $e
 			);
 		}
+	}//end acquireInstallLock()
 
-		try {
-			$existingUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
-			if ($existingUuid !== '' && $force === false) {
-				return [
-					'installedDashboardUuid' => $existingUuid,
-					'skippedWidgets' => [],
-					'alreadyInstalled' => true,
-				];
-			}
+	/**
+	 * Release the exclusive install lock of a showcase.
+	 *
+	 * @param string $lockKey The lock path.
+	 *
+	 * @return void
+	 */
+	private function releaseInstallLock(string $lockKey): void {
+		$this->stores->lockingProvider->releaseLock(
+			path: $lockKey,
+			type: ILockingProvider::LOCK_EXCLUSIVE
+		);
+	}//end releaseInstallLock()
 
-			if ($existingUuid !== '' && $force === true) {
-				$this->uninstallShowcase(showcaseId: $showcaseId);
-			}
+	/**
+	 * Install while the lock is held: reuse an existing install, or
+	 * replace it when forced, else install fresh.
+	 *
+	 * @param string                 $showcaseId The showcase ID.
+	 * @param ShowcaseInstallOptions $options    The language and force flag.
+	 *
+	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
+	 */
+	private function installLocked(string $showcaseId, ShowcaseInstallOptions $options): array {
+		$existingUuid = $this->getInstalledUuid(showcaseId: $showcaseId);
+		if ($existingUuid !== '' && $options->force === false) {
+			return [
+				'installedDashboardUuid' => $existingUuid,
+				'skippedWidgets' => [],
+				'alreadyInstalled' => true,
+			];
+		}
 
-			return $this->doInstallShowcase(
-				showcaseId: $showcaseId,
-				lang: $lang
-			);
-		} finally {
-			$this->lockingProvider->releaseLock(
-				path: $lockKey,
-				type: ILockingProvider::LOCK_EXCLUSIVE
-			);
-		}//end try
-	}//end installShowcase()
+		if ($existingUuid !== '') {
+			$this->uninstallShowcase(showcaseId: $showcaseId);
+		}
+
+		return $this->doInstallShowcase(showcaseId: $showcaseId, lang: $options->lang);
+	}//end installLocked()
 
 	/**
 	 * Internal install logic (called while lock is held).
@@ -340,20 +496,30 @@ class DemoShowcasesService {
 			sourceLanguage: $lang
 		);
 
-		$this->db->beginTransaction();
+		$this->stores->db->beginTransaction();
 		try {
-			$persisted = $this->dashboardMapper->insert(entity: $dashboard);
+			$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
 			foreach ($valid as $widgetPayload) {
-				$placement = $this->buildPlacement(
-					dashboardId: (int)$persisted->getId(),
+				// The shipped showcase may carry a mandatory read (an announcement card).
+				$placement = $this->placementHydrator->applyAcknowledgement(
+					placement: $this->placementHydrator->hydrate(
+						dashboardId: (int)$persisted->getId(),
+						payload: $widgetPayload
+					),
 					payload: $widgetPayload
 				);
-				$this->placementMapper->insert(entity: $placement);
+				$this->stores->placementMapper->insert(entity: $placement);
 			}
 
-			$this->db->commit();
+			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+			$this->translations?->write(
+				manifest: $this->readShowcaseManifest(showcaseId: $showcaseId) ?? [],
+				dashboard: $persisted,
+				lang: $lang
+			);
+			$this->stores->db->commit();
 		} catch (Throwable $e) {
-			$this->db->rollBack();
+			$this->stores->db->rollBack();
 			throw new RuntimeException(
 				message: 'Failed to persist showcase: ' . $e->getMessage(),
 				code: 0,
@@ -366,6 +532,7 @@ class DemoShowcasesService {
 			showcaseId: $showcaseId,
 			dashboardUuid: $installedUuid
 		);
+		$this->seedCatalogue();
 
 		$this->logger->info(
 			message: 'Installed demo showcase',
@@ -383,6 +550,30 @@ class DemoShowcasesService {
 			'alreadyInstalled' => false,
 		];
 	}//end doInstallShowcase()
+
+	/**
+	 * Give an empty app catalogue the demo entries a municipality would
+	 * recognise (launcher-app-catalogue, design "Seed data"). A failure is
+	 * logged and does not undo the showcase.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-9
+	 */
+	private function seedCatalogue(): void {
+		if ($this->catalogue === null) {
+			return;
+		}
+
+		try {
+			$this->catalogue->seedDemoEntries();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: 'Could not seed the demo app catalogue: ' . $e->getMessage(),
+				context: ['exception' => $e]
+			);
+		}
+	}//end seedCatalogue()
 
 	/**
 	 * Uninstall a previously-installed showcase.
@@ -404,21 +595,22 @@ class DemoShowcasesService {
 		}
 
 		try {
-			$dashboard = $this->dashboardMapper->findByUuid(uuid: $existingUuid);
+			$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $existingUuid);
 			$dashId = (int)$dashboard->getId();
-			$this->placementMapper->deleteByDashboardId(dashboardId: $dashId);
-			$this->dashboardMapper->delete(entity: $dashboard);
+			$this->stores->placementMapper->deleteByDashboardId(dashboardId: $dashId);
+			$this->stores->dashboardMapper->delete(entity: $dashboard);
 
 			// SB1 fix: dispatch DashboardDeletedEvent for cascade cleanup
 			// (REQ-CSC-001).
 			$deletedUuid = (string)$dashboard->getUuid();
-			if ($this->eventDispatcher !== null && $deletedUuid !== '') {
-				$this->eventDispatcher->dispatchTyped(
+			if ($this->platform->eventDispatcher !== null && $deletedUuid !== '') {
+				$this->platform->eventDispatcher->dispatchTyped(
 					new DashboardDeletedEvent(
 						dashboardUuid: $deletedUuid,
 						ownerUserId:   (string)($dashboard->getUserId() ?? ''),
 						type:          (string)($dashboard->getType() ?? Dashboard::TYPE_GROUP_SHARED),
-						deletedAt:     new DateTimeImmutable()
+						deletedAt:     new DateTimeImmutable(),
+						dashboardId:   $dashId
 					)
 				);
 			}
@@ -444,7 +636,7 @@ class DemoShowcasesService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	public function getInstalledUuid(string $showcaseId): string {
-		return $this->appConfig->getValueString(
+		return $this->platform->appConfig->getValueString(
 			Application::APP_ID,
 			self::CONFIG_PREFIX . $showcaseId,
 			''
@@ -452,13 +644,22 @@ class DemoShowcasesService {
 	}//end getInstalledUuid()
 
 	/**
-	 * Cross-reference a widget collection against the registered
-	 * Nextcloud dashboard widget registry, returning valid + skipped
-	 * partitions (REQ-DEMO-005).
+	 * Split a showcase's widgets into the ones to place and the ones to
+	 * skip (REQ-DEMO-005).
 	 *
-	 * Tile placements (rows where `tileType` is non-null) are always
-	 * considered valid — tiles are owned by LaunchPad itself and do not
-	 * require a third-party widget registration.
+	 * A widget is kept when LaunchPad can render it. That is true in three
+	 * cases: it is a tile (`tileType` set), it is one of LaunchPad's own
+	 * widget types (`lib/widget-types.json`), or it is a Nextcloud dashboard
+	 * widget registered on this instance. Before the second case existed
+	 * every LaunchPad widget was skipped, so a showcase built entirely from
+	 * LaunchPad types, installed as an empty
+	 * dashboard and still reported success.
+	 *
+	 * An `nc-widget` is kept whatever widget it proxies. The check is on the
+	 * widget's TYPE, as REQ-DEMO-005 words it; whether the proxied app is
+	 * installed decides what the tile shows, not whether it exists. Checking
+	 * the target here would make a showcase's shape depend on which apps an
+	 * instance happens to have.
 	 *
 	 * @param array<int, mixed> $widgets Widget payloads from the
 	 *                                   showcase JSON.
@@ -468,40 +669,90 @@ class DemoShowcasesService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	public function partitionWidgets(array $widgets): array {
-		$registered = [];
-		foreach ($this->dashboardManager->getWidgets() as $widget) {
-			$registered[$widget->getId()] = true;
-		}
+		$known = $this->renderableWidgetTypes();
 
 		$valid = [];
 		$skipped = [];
-		foreach ($widgets as $widget) {
-			if (is_array($widget) === false) {
-				continue;
-			}
-
-			$widgetId = (string)($widget['widgetId'] ?? '');
-			$tileType = (string)($widget['tileType'] ?? '');
-
-			// Tile placements bypass the widget registry — they render
-			// through the LaunchPad tile renderer (REQ-DEMO-005).
-			if ($tileType !== '') {
+		foreach (array_filter(array: $widgets, callback: 'is_array') as $widget) {
+			if ($this->isPlaceable(widget: $widget, known: $known) === true) {
 				$valid[] = $widget;
-				continue;
+			} elseif ((string)($widget['widgetId'] ?? '') !== '') {
+				$skipped[] = (string)$widget['widgetId'];
 			}
-
-			if (isset($registered[$widgetId]) === true) {
-				$valid[] = $widget;
-				continue;
-			}
-
-			if ($widgetId !== '') {
-				$skipped[] = $widgetId;
-			}
-		}//end foreach
+		}
 
 		return [$valid, $skipped];
 	}//end partitionWidgets()
+
+	/**
+	 * The widget types this instance can render: LaunchPad's own types and
+	 * the Nextcloud dashboard widgets registered here, keyed for `isset()`.
+	 *
+	 * @return array<string, true> The renderable widget types.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function renderableWidgetTypes(): array {
+		return $this->getLaunchpadWidgetTypes() + $this->registeredWidgetIds();
+	}//end renderableWidgetTypes()
+
+	/**
+	 * The ids of the Nextcloud dashboard widgets registered on this
+	 * instance, keyed for `isset()` lookups.
+	 *
+	 * @return array<string, true> The registered ids.
+	 */
+	private function registeredWidgetIds(): array {
+		$registered = [];
+		foreach ($this->platform->dashboardManager->getWidgets() as $widget) {
+			$registered[$widget->getId()] = true;
+		}
+
+		return $registered;
+	}//end registeredWidgetIds()
+
+	/**
+	 * Whether LaunchPad can render a showcase widget: a tile, or a widget
+	 * whose id is a known LaunchPad or registered Nextcloud type.
+	 *
+	 * @param array<string, mixed> $widget The widget payload.
+	 * @param array<string, true>  $known  The renderable widget ids.
+	 *
+	 * @return bool True when the widget is placed.
+	 */
+	private function isPlaceable(array $widget, array $known): bool {
+		// Tile placements bypass the widget registry — they render
+		// through the LaunchPad tile renderer (REQ-DEMO-005).
+		if ((string)($widget['tileType'] ?? '') !== '') {
+			return true;
+		}
+
+		return isset($known[(string)($widget['widgetId'] ?? '')]) === true;
+	}//end isPlaceable()
+
+	/**
+	 * Load LaunchPad's own widget types from `lib/widget-types.json`.
+	 *
+	 * Throws rather than returning an empty set when the file is missing or
+	 * unreadable. An empty set is exactly the defect this list fixes: every
+	 * LaunchPad widget in a showcase would be skipped and the install would
+	 * still report success, which is the failure nobody noticed the first
+	 * time. A packaging error must be loud.
+	 *
+	 * @return array<string, true> The types, keyed for `isset()` lookups.
+	 *
+	 * @throws RuntimeException When the list is missing or malformed.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	private function getLaunchpadWidgetTypes(): array {
+		if ($this->launchpadWidgetTypes !== null) {
+			return $this->launchpadWidgetTypes;
+		}
+
+		$this->launchpadWidgetTypes = array_fill_keys(keys: (new WidgetTypeList())->types(), value: true);
+		return $this->launchpadWidgetTypes;
+	}//end getLaunchpadWidgetTypes()
 
 	/**
 	 * Resolve the on-disk ZIP path for a showcase ID.
@@ -574,34 +825,78 @@ class DemoShowcasesService {
 		}
 
 		try {
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = (string)$zip->getNameIndex(index: $i);
-				if (str_starts_with(haystack: $name, needle: 'dashboards/') === false) {
-					continue;
-				}
-
-				if (str_ends_with(haystack: $name, needle: '.json') === false) {
-					continue;
-				}
-
-				$raw = $zip->getFromIndex(index: $i);
-				if ($raw === false) {
-					continue;
-				}
-
-				$decoded = json_decode(json: $raw, associative: true);
-				if (is_array($decoded) === true) {
-					return $decoded;
-				}
-			}
+			$payload = $this->firstDashboardEntry(zip: $zip);
 		} finally {
 			$zip->close();
-		}//end try
+		}
+
+		if ($payload !== null) {
+			return $payload;
+		}
 
 		throw new RuntimeException(
 			message: 'Showcase archive contained no dashboard JSON entry.'
 		);
 	}//end loadDashboardPayload()
+
+	/**
+	 * The first `dashboards/*.json` entry of an open archive that decodes
+	 * to a JSON object or list.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when none decodes.
+	 */
+	private function firstDashboardEntry(ZipArchive $zip): ?array {
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			if ($this->isDashboardEntryName(name: (string)$zip->getNameIndex(index: $i)) === false) {
+				continue;
+			}
+
+			$decoded = $this->decodeZipEntry(zip: $zip, index: $i);
+			if ($decoded !== null) {
+				return $decoded;
+			}
+		}
+
+		return null;
+	}//end firstDashboardEntry()
+
+	/**
+	 * Whether an archive entry name is a dashboard payload
+	 * (`dashboards/*.json`).
+	 *
+	 * @param string $name The entry name.
+	 *
+	 * @return bool True for a dashboard payload entry.
+	 */
+	private function isDashboardEntryName(string $name): bool {
+		return str_starts_with(haystack: $name, needle: 'dashboards/') === true
+			&& str_ends_with(haystack: $name, needle: '.json') === true;
+	}//end isDashboardEntryName()
+
+	/**
+	 * Decode one archive entry, null when it is unreadable or not a JSON
+	 * object or list.
+	 *
+	 * @param ZipArchive $zip   The open archive.
+	 * @param integer    $index The entry index.
+	 *
+	 * @return array<string, mixed>|null The decoded entry, or null.
+	 */
+	private function decodeZipEntry(ZipArchive $zip, int $index): ?array {
+		$raw = $zip->getFromIndex(index: $index);
+		if ($raw === false) {
+			return null;
+		}
+
+		$decoded = json_decode(json: $raw, associative: true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end decodeZipEntry()
 
 	/**
 	 * Hydrate a Dashboard entity for a freshly-installed showcase.
@@ -642,7 +937,7 @@ class DemoShowcasesService {
 		}
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboard->setUuid($this->generateUuidV4());
+		$dashboard->setUuid(UuidV4::generate());
 		$dashboard->setName($name);
 		$dashboard->setDescription($description);
 		$dashboard->setIcon($icon);
@@ -650,7 +945,19 @@ class DemoShowcasesService {
 		$dashboard->setUserId(null);
 		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
 		$dashboard->setGridColumns((int)($payload['gridColumns'] ?? 12));
-		$dashboard->setPermissionLevel(Dashboard::PERMISSION_VIEW_ONLY);
+		// REQ-DEMO-001: view_only, except a shared intranet colleagues add
+		// to, whose archive says add_only. No other level is taken from it.
+		$level = Dashboard::PERMISSION_VIEW_ONLY;
+		if (($payload['permissionLevel'] ?? null) === Dashboard::PERMISSION_ADD_ONLY) {
+			$level = Dashboard::PERMISSION_ADD_ONLY;
+		}
+
+		$dashboard->setPermissionLevel($level);
+		// An intranet showcase asks its readers what they think (LpIntranet's reaction bar).
+		if (($payload['reactionsEnabled'] ?? null) === 1) {
+			$dashboard->setReactionsEnabled(1);
+		}
+
 		$dashboard->setIsDefault(0);
 		$dashboard->setIsActive(0);
 		$dashboard->setSlug('showcase-' . $showcaseId);
@@ -659,6 +966,7 @@ class DemoShowcasesService {
 		$dashboard->setCreatedAt($now);
 		$dashboard->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->applyHierarchies(dashboard: $dashboard, payload: $payload, showcaseId: $showcaseId);
 
 		// Surface the showcase + locale in the description tail when the
 		// payload omits one — keeps every install discoverable in
@@ -676,87 +984,34 @@ class DemoShowcasesService {
 	}//end buildDashboardEntity()
 
 	/**
-	 * Hydrate a WidgetPlacement entity from a payload.
+	 * Carry the archive's drill-down hierarchies onto the dashboard, as the
+	 * importer does (REQ-CWF-011). An invalid list is logged and left out, so
+	 * the showcase still installs.
 	 *
-	 * Mirrors {@see ImportService::buildPlacement} so the showcase
-	 * format and the export-import format stay byte-compatible.
+	 * @param Dashboard            $dashboard  The dashboard being built.
+	 * @param array<string, mixed> $payload    The decoded payload.
+	 * @param string               $showcaseId The showcase ID (for the log).
 	 *
-	 * @param int $dashboardId The freshly-inserted
-	 *                         dashboard ID.
-	 * @param array<string, mixed> $payload The widget payload.
+	 * @return void
 	 *
-	 * @return WidgetPlacement The placement entity.
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *      Field-by-field guards mirror the export-import format and
-	 *      are clearer than a map-driven setter.
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 *      Consequence of the same field-by-field guards: each optional
-	 *      payload key contributes an independent present/absent branch, so
-	 *      the acyclic-path count multiplies across fields even though the
-	 *      method is a flat sequence with no nesting.
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
-	private function buildPlacement(
-		int $dashboardId,
-		array $payload,
-	): WidgetPlacement {
-		$placement = new WidgetPlacement();
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-
-		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setDashboardId($dashboardId);
-		$placement->setWidgetId((string)($payload['widgetId'] ?? ''));
-		$placement->setGridX((int)($payload['gridX'] ?? 0));
-		$placement->setGridY((int)($payload['gridY'] ?? 0));
-		$placement->setGridWidth((int)($payload['gridWidth'] ?? 4));
-		$placement->setGridHeight((int)($payload['gridHeight'] ?? 4));
-		$placement->setIsVisible((int)($payload['isVisible'] ?? 1));
-		$placement->setShowTitle((int)($payload['showTitle'] ?? 1));
-		$placement->setSortOrder((int)($payload['sortOrder'] ?? 0));
-		$placement->setCreatedAt($now);
-		$placement->setUpdatedAt($now);
-
-		if (isset($payload['styleConfig']) === true && is_array($payload['styleConfig']) === true) {
-			$placement->setStyleConfigArray(config: $payload['styleConfig']);
+	private function applyHierarchies(Dashboard $dashboard, array $payload, string $showcaseId): void {
+		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
+			return;
 		}
 
-		if (isset($payload['customTitle']) === true) {
-			$placement->setCustomTitle((string)$payload['customTitle']);
+		try {
+			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+		} catch (InvalidArgumentException $e) {
+			$this->logger->warning(
+				message: 'Showcase {id}: hierarchies left out: {reason}',
+				context: ['id' => $showcaseId, 'reason' => $e->getMessage()]
+			);
 		}
-
-		// Tile fields — see WidgetPlacement::jsonSerialize().
-		if (isset($payload['tileType']) === true) {
-			$placement->setTileType((string)$payload['tileType']);
-			$placement->setTileTitle((string)($payload['tileTitle'] ?? ''));
-			if (isset($payload['tileIcon']) === true) {
-				$placement->setTileIcon((string)$payload['tileIcon']);
-			}
-
-			if (isset($payload['tileIconType']) === true) {
-				$placement->setTileIconType((string)$payload['tileIconType']);
-			}
-
-			if (isset($payload['tileBackgroundColor']) === true) {
-				$placement->setTileBackgroundColor((string)$payload['tileBackgroundColor']);
-			}
-
-			if (isset($payload['tileTextColor']) === true) {
-				$placement->setTileTextColor((string)$payload['tileTextColor']);
-			}
-
-			if (isset($payload['tileLinkType']) === true) {
-				$placement->setTileLinkType((string)$payload['tileLinkType']);
-			}
-
-			if (isset($payload['tileLinkValue']) === true) {
-				$placement->setTileLinkValue((string)$payload['tileLinkValue']);
-			}
-		}//end if
-
-		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-
-		return $placement;
-	}//end buildPlacement()
+	}//end applyHierarchies()
 
 	/**
 	 * Persist the per-showcase install marker.
@@ -767,7 +1022,7 @@ class DemoShowcasesService {
 	 * @return void
 	 */
 	private function markInstalled(string $showcaseId, string $dashboardUuid): void {
-		$this->appConfig->setValueString(
+		$this->platform->appConfig->setValueString(
 			Application::APP_ID,
 			self::CONFIG_PREFIX . $showcaseId,
 			$dashboardUuid
@@ -782,7 +1037,7 @@ class DemoShowcasesService {
 	 * @return void
 	 */
 	private function clearInstalledMarker(string $showcaseId): void {
-		$this->appConfig->deleteKey(
+		$this->platform->appConfig->deleteKey(
 			Application::APP_ID,
 			self::CONFIG_PREFIX . $showcaseId
 		);
@@ -804,24 +1059,4 @@ class DemoShowcasesService {
 			);
 		}
 	}//end assertKnownShowcase()
-
-	/**
-	 * Generate a v4 UUID for the freshly-installed dashboard.
-	 *
-	 * @return string The UUID.
-	 */
-	private function generateUuidV4(): string {
-		$bytes = random_bytes(length: 16);
-		$bytes[6] = chr(codepoint: ord(character: $bytes[6]) & 0x0f | 0x40);
-		$bytes[8] = chr(codepoint: ord(character: $bytes[8]) & 0x3f | 0x80);
-		$hex = bin2hex(string: $bytes);
-		return sprintf(
-			'%s-%s-%s-%s-%s',
-			substr(string: $hex, offset: 0, length: 8),
-			substr(string: $hex, offset: 8, length: 4),
-			substr(string: $hex, offset: 12, length: 4),
-			substr(string: $hex, offset: 16, length: 4),
-			substr(string: $hex, offset: 20, length: 12),
-		);
-	}//end generateUuidV4()
 }//end class

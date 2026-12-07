@@ -30,9 +30,8 @@ Each dashboard record is stored in the `oc_launchpad_dashboards` table with the 
 - **isActive**: SMALLINT (0/1) flag indicating if this is the user's currently active dashboard
 - **createdAt**: Timestamp string (Y-m-d H:i:s)
 - **updatedAt**: Timestamp string (Y-m-d H:i:s)
-## Requirements
 
-@e2e exclude all 163 scenarios test REST/service/factory/tree API — dashboard CRUD and tree ops have no dedicated UI flow in v1.0.5 (UI flows tested via runtime-shell, dashboard-switcher, tiles, widgets specs)
+## Requirements
 
 ### Requirement: Create Personal Dashboard (REQ-DASH-001)
 
@@ -62,6 +61,7 @@ Users MUST be able to create new personal dashboards with a name, optional descr
 - THEN the system MUST return HTTP 400 with a validation error
 - AND `gridColumns` MUST only accept positive integers (minimum 1, maximum 24)
 - NOTE: Grid column validation is NOT currently implemented
+@e2e exclude never built: the create path validates no column count, DashboardApiController::create() reads only `gridColumns` and offeredGridColumns() turns any count outside 6, 8 and 12 into null, the administrator's default, with 201 (the snake_case `grid_columns` is not read at all); the only refusal of a column count is the update path's 6/8/12 rule of REQ-DASH-038, not the 1..24 range this scenario names
 
 #### Scenario: Create a dashboard without a name
 - GIVEN a logged-in Nextcloud user "alice"
@@ -71,11 +71,13 @@ Users MUST be able to create new personal dashboards with a name, optional descr
 
 #### Scenario: Dashboard creation creates default placements
 - GIVEN user "alice" has no dashboards and no templates apply
+- AND her groups carry a role layout (REQ-RFP-002) that seeds nothing
 - WHEN she accesses LaunchPad for the first time (triggers `tryCreateFromTemplate()`)
 - THEN the system MUST create a "My Dashboard" with two default placements:
   - "recommendations" widget at (0, 0) with size 6x5
   - "activity" widget at (6, 0) with size 6x5
 - AND both placements MUST have `showTitle: 1`, `isVisible: 1`, and appropriate sortOrder values
+@e2e exclude GIVEN unreachable on the CI instance: SeedDefaultDashboard seeds a `default`-group dashboard that every new user resolves to before tryCreateFromTemplate() runs, and removing it would empty the shared instance; the product also seeds the tile and Files bundle now, not recommendations/activity (the scenario text is stale). Pinned by tests/Unit/Service/DashboardServiceCreateDefaultsTest.php::testSeedDefaultsInsertsThreeTilesAndFilesWidget and tests/Unit/Service/DashboardServiceCreationGoldenTest.php::testProvisionedDashboardPlacements
 
 ### Requirement: List User Dashboards (REQ-DASH-002)
 
@@ -105,18 +107,20 @@ Users MUST be able to retrieve a list of all their dashboards, scoped to their u
 Users MUST be able to retrieve their currently active dashboard along with its placements and effective permission level in a single request.
 
 #### Scenario: Get the active dashboard
-- GIVEN user "alice" has dashboard "Work" marked as active
+- GIVEN user "alice" has dashboard "Work" and chose Set as default on it (her start dashboard, REQ-DASH-018 step 1)
 - WHEN she sends GET /api/dashboard
 - THEN the system MUST return HTTP 200 with an object containing:
-  - `dashboard`: the "Work" dashboard object (with `isActive: 1`)
+  - `dashboard`: the "Work" dashboard object, resolved by the REQ-DASH-018 chain in the same order as the page shell
   - `placements`: array of all widget placements on this dashboard
   - `permissionLevel`: the effective permission level string (resolved via `PermissionService::getEffectivePermissionLevel()`)
 
 #### Scenario: No active dashboard exists but user has dashboards
-- GIVEN user "bob" has 2 dashboards but none is marked as active
+- GIVEN user "bob" has 2 personal dashboards, none marked as active, and no start dashboard of his own
+- AND the `default` group's default is the start page Vandaag
 - WHEN he sends GET /api/dashboard
-- THEN the system MUST activate the first existing dashboard via `DashboardResolver::tryActivateExistingDashboard()`
-- AND return that dashboard as the active one
+- THEN the system MUST return the start page (REQ-DASH-018 step 3), not one of his own dashboards (step 6)
+- AND it MUST NOT activate any of his dashboards; the last-used dashboard never decides (REQ-DASH-019)
+- NOTE: until 28 Nov 2026 (#2522) this read returned the active dashboard first and otherwise activated the first existing one
 
 #### Scenario: First-time user triggers template distribution
 - GIVEN user "carol" has no dashboards
@@ -129,10 +133,21 @@ Users MUST be able to retrieve their currently active dashboard along with its p
 #### Scenario: First-time user with no template gets default dashboard
 - GIVEN user "dave" has no dashboards
 - AND no admin template matches dave's groups
+- AND dave's groups carry a role layout (REQ-RFP-002)
 - AND `allowUserDashboards` is true
 - WHEN he sends GET /api/dashboard
-- THEN the system MUST create a default "My Dashboard" with recommendations and activity widgets
+- THEN the system MUST create a default "My Dashboard" seeded from that role layout
 - AND the response MUST return the newly created dashboard
+@e2e exclude needs an instance without the seeded `default`-group dashboard (SeedDefaultDashboard), which getEffectiveDashboard() answers before it provisions a personal one; removing it would empty the shared instance. Pinned by tests/Unit/Service/DashboardServiceCreationGoldenTest.php::testProvisionedDashboardPlacements
+
+#### Scenario: First-time user without a template or role layout chooses on the first-visit page
+- GIVEN user "dave" has no dashboards and sees none
+- AND no admin template matches dave's groups and his groups carry no role layout
+- AND `allowUserDashboards` is true
+- WHEN he sends GET /api/dashboard, or opens LaunchPad
+- THEN the system MUST NOT create a dashboard for him; the answer has no dashboard
+- AND the shell shows the first-visit page with the starter widgets (REQ-SHELL-005), where he chooses to start with them or empty
+- NOTE: until 26 Nov 2026 the read provisioned a "My Dashboard" here, so the drawn first-visit choice (board LpFirstTime) never showed
 
 #### Scenario: First-time user with dashboards disabled and no template
 - GIVEN user "eve" has no dashboards
@@ -141,6 +156,7 @@ Users MUST be able to retrieve their currently active dashboard along with its p
 - WHEN she sends GET /api/dashboard
 - THEN the system MUST return null (no dashboard available)
 - AND the response MUST return HTTP 404 or an empty result
+@e2e exclude needs an instance without the seeded `default`-group dashboard (SeedDefaultDashboard), which is answered first; removing it would empty the shared instance. Pinned by tests/Unit/Service/DashboardServiceCreationGoldenTest.php::testNoTemplateAndNoPersonalDashboardsProvisionsNothing
 
 ### Requirement: Update Dashboard (REQ-DASH-004)
 
@@ -195,7 +211,7 @@ Users MUST be able to delete their own dashboards with proper cascade deletion o
 - WHEN she sends DELETE /api/dashboard/5
 - THEN the system MUST delete dashboard 5
 - AND the system does NOT automatically activate dashboard 6
-- NOTE: Auto-activation after delete is NOT currently implemented. The user will have no active dashboard until the next GET /api/dashboard triggers `tryActivateExistingDashboard()`.
+- NOTE: Auto-activation after delete is NOT currently implemented. The next GET /api/dashboard resolves the dashboard to open per REQ-DASH-018.
 
 #### Scenario: Delete another user's dashboard
 - GIVEN user "alice" has dashboard id 5
@@ -255,6 +271,7 @@ Dashboard names MUST be validated for length and content.
 - THEN the system MUST return HTTP 400 with a validation error
 - AND dashboard names MUST be between 1 and 255 characters
 - NOTE: Name length validation is NOT currently implemented
+@e2e exclude never built: nothing on the create path checks the name's length, resolveCreateParams() and resolveCreateBody() pass the name through as given and DashboardFactory::create() sets it unchecked; no unit test pins a limit
 
 #### Scenario: Duplicate dashboard names allowed
 - GIVEN user "alice" already has a dashboard named "Work"
@@ -292,26 +309,27 @@ The `type` field MUST distinguish between user-created dashboards and admin temp
 
 ### Requirement: Dashboard Resolution Chain (REQ-DASH-009)
 
-The system MUST resolve the effective dashboard through a defined chain when GET /api/dashboard is called.
+The system MUST resolve the effective dashboard of GET /api/dashboard through the chain of REQ-DASH-018, in the same order as the workspace page. REQ-DASH-018 supersedes the earlier active-first chain of this requirement.
 
 #### Scenario: Active dashboard found immediately
-- GIVEN user "alice" has an active dashboard
+- GIVEN user "alice" chose Set as default on a dashboard she can still see
+- AND a template exists that would apply to her
 - WHEN GET /api/dashboard is called
-- THEN `DashboardResolver::tryGetActiveDashboard()` MUST find and return it immediately
+- THEN that dashboard MUST be returned (REQ-DASH-018 step 1)
 - AND no template distribution or default creation logic MUST be triggered
 
 #### Scenario: No active dashboard but existing dashboards
-- GIVEN user "alice" has dashboards but none is active
+- GIVEN user "alice" has personal dashboards, none active, and no start dashboard
+- AND her primary group or the `default` group has a default group-shared dashboard
 - WHEN GET /api/dashboard is called
-- THEN `DashboardResolver::tryActivateExistingDashboard()` MUST activate the first found dashboard
-- AND return it as the active dashboard
+- THEN that group-shared dashboard MUST be returned (REQ-DASH-018 steps 2-3), not her last-used one
 
 #### Scenario: No dashboards at all with template available
 - GIVEN user "alice" has no dashboards
 - AND a matching admin template exists
 - WHEN GET /api/dashboard is called
-- THEN `DashboardService::tryCreateFromTemplate()` MUST be called
-- AND a template copy MUST be created and set as active
+- THEN the template rung (REQ-DASH-018 step 1b, admin-templates REQ-TMPL-019) MUST apply
+- AND a template copy MUST be created and returned
 
 ### Requirement: Dashboard Serialization (REQ-DASH-010)
 
@@ -345,7 +363,7 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 
 #### Scenario: Non-admin cannot create a group-shared dashboard
 
-- GIVEN a logged-in user "alice" who is not an administrator
+- GIVEN a logged-in user "alice" who is not an administrator and has no LaunchPad Admin or Editor role
 - WHEN she sends `POST /api/dashboards/group/marketing` with any body
 - THEN the system MUST return HTTP 403
 
@@ -374,12 +392,14 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 - GIVEN any caller attempts to insert a dashboard row with `type='group_shared'` and `groupId IS NULL`
 - THEN the system MUST throw `\InvalidArgumentException` (enforced by `DashboardFactory::create()`)
 - AND no row MUST be persisted
+@e2e exclude no HTTP route can create a group_shared dashboard without a groupId (the group is a required path segment of POST /api/dashboards/group/{groupId}), so this is an internal factory invariant; pinned by tests/Unit/Service/DashboardFactoryGroupSharedTest.php::testCreateGroupSharedRequiresGroupId and ::testCreateGroupSharedRejectsEmptyGroupId
 
 #### Scenario: Invariant — non-`group_shared` types must not have a `groupId`
 
 - GIVEN any caller attempts to insert a dashboard with `type='user'` and `groupId='marketing'`
 - THEN the system MUST throw `\InvalidArgumentException`
 - AND no row MUST be persisted
+@e2e exclude no HTTP route passes a groupId to a user-type create (POST /api/dashboard takes none), so this is an internal factory invariant; pinned by tests/Unit/Service/DashboardFactoryGroupSharedTest.php::testCreateUserTypeRejectsGroupId
 
 ### Requirement: REQ-DASH-012 Default-group sentinel
 
@@ -430,6 +450,7 @@ Each returned dashboard MUST carry an additional `source` field with values `'us
 - GIVEN a group-shared dashboard exists where the user is a member of the targeted group AND that same dashboard's UUID also appears in another result set (rare edge case from a future multi-group support or a misconfigured fixture)
 - WHEN she calls `GET /api/dashboards/visible`
 - THEN it MUST appear only once in the response
+@e2e exclude the GIVEN cannot be built through the API: a group-shared row reaches a user through her groups or the `default` sentinel only, and it cannot be shared to her because DashboardShareService::assertOwner() needs an owner; the mapper's UUID dedup is pinned by tests/Unit/Db/DashboardMapperGroupSharedTest.php::testFindVisibleToUserDeduplicatesByUuid
 
 #### Scenario: User with no personal dashboards still gets visible result
 
@@ -446,6 +467,7 @@ Each returned dashboard MUST carry an additional `source` field with values `'us
 - AND no default-group dashboards exist
 - WHEN she calls `GET /api/dashboards/visible`
 - THEN the response MUST contain exactly 1 dashboard with `source='user'`
+@e2e exclude needs an instance with no `default`-group dashboard at all, and SeedDefaultDashboard seeds one; removing it would empty the shared instance. Pinned by tests/Unit/Db/DashboardMapperGroupSharedTest.php::testFindVisibleToUserZeroGroupsPersonalAndDefault and ::testFindVisibleToUserNothingReturnsEmpty
 
 #### Scenario: Admin gets group-shared dashboards as `source='group'` even though they own them
 
@@ -460,10 +482,24 @@ Each returned dashboard MUST carry an additional `source` field with values `'us
 The system MUST expose CRUD endpoints scoped to a group:
 
 - `GET /api/dashboards/group/{groupId}` — list group-shared dashboards in that group (any logged-in user can list)
-- `POST /api/dashboards/group/{groupId}` — create a new one (admin only)
+- `POST /api/dashboards/group/{groupId}` — create a new one: a Nextcloud administrator or a LaunchPad Admin for any group, an Editor for a group they belong to (Ruben, 21 Nov 2026). An Editor cannot create one for the `default` group, which means everyone. Anyone else gets HTTP 403. The new dashboard has no owner (`userId` null).
 - `GET /api/dashboards/group/{groupId}/{uuid}` — get one (any logged-in user)
 - `PUT /api/dashboards/group/{groupId}/{uuid}` — update name/layout/icon (admin only)
 - `DELETE /api/dashboards/group/{groupId}/{uuid}` — remove (admin only)
+
+#### Scenario: An Editor creates a group dashboard for their own group
+
+- GIVEN bob has the LaunchPad role "editor" and is in group "engineering"
+- WHEN he sends `POST /api/dashboards/group/engineering` with `{"name": "Engineering"}`
+- THEN the system MUST return HTTP 201 with a `group_shared` dashboard for "engineering"
+- AND its `userId` MUST be null
+
+#### Scenario: An Editor cannot create a group dashboard for another group
+
+- GIVEN bob has the LaunchPad role "editor" and is not in group "sales"
+- WHEN he sends `POST /api/dashboards/group/sales`
+- THEN the system MUST return HTTP 403
+- AND no dashboard MUST be created
 
 #### Scenario: Update propagates immediately
 
@@ -485,6 +521,7 @@ The system MUST expose CRUD endpoints scoped to a group:
 - THEN the system MUST delete the dashboard
 - AND return HTTP 200
 - NOTE: the default group is curated, not user-bound — admins can intentionally clear it
+@e2e exclude needs the `default` group to hold exactly one dashboard, but it holds the instance's seeded one, which other specs rely on; deleting one of two would pass without the exemption and prove nothing. Pinned by tests/Unit/Service/DashboardServiceGroupSharedTest.php::testDeleteGroupSharedAllowsLastInDefaultGroup
 
 #### Scenario: Update on a group-shared dashboard rejects userId field changes
 
@@ -602,57 +639,74 @@ Updates to a group-shared dashboard via `PUT /api/dashboards/group/{groupId}/{uu
 
 ### Requirement: REQ-DASH-018 Active-dashboard resolution chain (multi-scope)
 
-When the workspace page renders for a user, the system MUST resolve which dashboard is "active" by walking the following precedence and stopping at the first match:
+When the workspace page renders for a user at `/apps/launchpad/` without naming a dashboard, the system MUST resolve
+which dashboard to open by walking the following precedence and stopping at the first match (board LpToday: launchpad
+opens on the start page unless the person chose another start dashboard):
 
-1. The dashboard whose UUID equals the user's `active_dashboard_uuid` preference, IF that dashboard is currently visible to the user (per REQ-DASH-013).
+1. The person's chosen start dashboard: the dashboard whose UUID equals their `default_dashboard_uuid` preference (set
+   with Set as default in the More menu), IF that dashboard is currently visible to the user (per REQ-DASH-013).
+1b. For a user who owns no personal dashboard and has no start dashboard: the admin template that applies to them
+   (admin-templates REQ-TMPL-019).
 2. The `group_shared` dashboard with `isDefault = 1` in the user's primary group (per REQ-DASH-015).
-3. The `group_shared` dashboard with `isDefault = 1` in the synthetic `'default'` group.
+3. The `group_shared` dashboard with `isDefault = 1` in the synthetic `'default'` group: the start page Vandaag
+   (default-widget-bundle REQ-DWB-008).
 4. The first `group_shared` dashboard (by `sortOrder` ascending, then `createdAt`) in the user's primary group.
 5. The first `group_shared` dashboard in the `'default'` group.
 6. The user's first personal `user`-type dashboard (by `sortOrder`, then `createdAt`).
-7. `null` — the workspace page MUST then render an empty-state with a "Create your first dashboard" affordance.
+7. `null`: the workspace page MUST then render an empty-state with a "Create your first dashboard" affordance.
 
-The resolver MUST attach a `source` field to the returned dashboard descriptor with one of `'user'`, `'group'`, `'default'`. REQ-DASH-018 supersedes REQ-DASH-009 for the workspace boot path; REQ-DASH-009 remains in force for personal-only callers (e.g. `GET /api/dashboard`).
+The last-used dashboard (`active_dashboard_uuid`, REQ-DASH-019) MUST NOT decide which dashboard opens. A URL that names a
+dashboard (`/apps/launchpad/<slug>`, `/apps/launchpad/dashboards/<id>`) MUST open that dashboard, as before.
+
+The resolver MUST attach a `source` field to the returned dashboard descriptor with one of `'user'`, `'group'`,
+`'default'`. REQ-DASH-018 supersedes REQ-DASH-009 for the workspace boot path; `GET /api/dashboard` MUST follow the same
+order.
+
+#### Scenario: The start page wins over the last-used dashboard
+
+- **GIVEN** Pieter has no start dashboard of his own, and the `default` group's default is Vandaag
+- **AND** he opened "Team Vergunningen" from the More menu yesterday
+- **WHEN** he opens `/apps/launchpad/`
+- **THEN** the dashboard shown MUST be Vandaag with `source = 'default'`
 
 #### Scenario: Honoured user preference
 
-- GIVEN user "alice" has `active_dashboard_uuid` set to `<X.uuid>`
-- AND `X` is a personal dashboard owned by alice
-- WHEN she opens the workspace page
-- THEN the resolved active dashboard MUST be `X` with `source = 'user'`
+- **GIVEN** Pieter chose Set as default on "Mijn werkplek"
+- **WHEN** he opens `/apps/launchpad/`
+- **THEN** the dashboard shown MUST be "Mijn werkplek" with `source = 'user'`
 
 #### Scenario: Stale preference is silently cleared
 
-- GIVEN user "alice" has `active_dashboard_uuid` set to `<Y.uuid>`
-- AND `Y` has been deleted (or is no longer visible to alice)
-- WHEN she opens the workspace page
-- THEN the resolver MUST clear her `active_dashboard_uuid` preference (set to empty string or unset)
-- AND MUST proceed down the precedence chain
-- AND the response MUST NOT raise an error to the user
+- **GIVEN** Pieter's start dashboard was a group dashboard that has been deleted
+- **WHEN** he opens `/apps/launchpad/`
+- **THEN** his `default_dashboard_uuid` MUST be cleared and the page MUST open Vandaag without an error
 
 #### Scenario: Group default wins over default-group default
 
-- GIVEN user "bob" belongs to group "engineering"
-- AND group "engineering" has a default dashboard `E`
-- AND the `'default'` group also has a default dashboard `D`
-- AND bob has no `active_dashboard_uuid` preference
-- WHEN he opens the workspace page
-- THEN the resolved dashboard MUST be `E` with `source = 'group'`
+- **GIVEN** Bob belongs to "engineering", which has a default dashboard `E`, and Bob has no start dashboard
+- **WHEN** he opens `/apps/launchpad/`
+- **THEN** the dashboard shown MUST be `E` with `source = 'group'`
 
 #### Scenario: Falls through to default group when primary group has no dashboards
 
-- GIVEN user "carol" belongs to group "support" which has zero group-shared dashboards
-- AND the `'default'` group has one default dashboard `D`
-- WHEN she opens the workspace page
-- THEN the resolved dashboard MUST be `D` with `source = 'default'`
+- **GIVEN** Carol belongs to "support", which has no group dashboards, and the `default` group's default is Vandaag
+- **AND** Carol has no start dashboard
+- **WHEN** she opens `/apps/launchpad/`
+- **THEN** the dashboard shown MUST be Vandaag with `source = 'default'`
+
+#### Scenario: A link still opens its dashboard
+
+- **GIVEN** Pieter has no start dashboard
+- **WHEN** he opens `/apps/launchpad/team-vergunningen`
+- **THEN** "Team Vergunningen" MUST open, and a later visit to `/apps/launchpad/` MUST open Vandaag
 
 #### Scenario: Empty state when no dashboards exist anywhere
 
-- GIVEN a brand-new LaunchPad install with no dashboards of any type
-- WHEN any user opens the workspace page
-- THEN the resolver MUST return `null`
-- AND the response MUST include `activeDashboardId: ''` in initial state
-- AND the page MUST render the empty-state UI
+- **GIVEN** a brand-new launchpad install with no dashboards of any type
+- **WHEN** any user opens the workspace page
+- **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
+  the empty state
+@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance. Pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull and tests/Unit/Controller/PageControllerHelpersTest.php::testNoActiveDashboardDescribesAnEmptyGroupWorkspace
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -727,6 +781,7 @@ The fork operation MUST execute inside a single database transaction. If any par
 - THEN the new dashboard row MUST also be removed (transaction rolled back)
 - AND `S`'s placements MUST remain visible to alice
 - AND alice's previously active dashboard (if any) MUST remain active
+@e2e exclude needs a database error injected while the cloned placements are inserted, which a live instance cannot be made to raise on demand; pinned by tests/Unit/Service/DashboardServiceForkTest.php::testForkRollsBackOnPlacementCloneFailure
 
 ### Requirement: REQ-DASH-022 Fork does not duplicate uploaded resources
 
@@ -906,6 +961,7 @@ The system MUST expose `GET /api/dashboards/tree` returning the full visible tre
 - GIVEN user "bob" has no dashboards
 - WHEN he sends GET /api/dashboards/tree
 - THEN the response MUST be an empty array (or `{children: []}` depending on schema)
+@e2e exclude a fresh account on the shared instance still sees the instance-wide default group dashboard that SeedDefaultDashboard provisions, so its tree is never empty without emptying the shared instance; the empty case is pinned by tests/Unit/Service/DashboardTreeServiceTest.php::testGetFilteredTreeWithEmptyUuidsReturnsEmpty
 
 ### Requirement: REQ-DASH-027 Path-based dashboard resolution
 
@@ -1055,62 +1111,31 @@ Deleting a dashboard with children MUST require an explicit `?cascade=true` quer
 - THEN the system MUST return HTTP 403 (ownership check fails)
 - AND alice's dashboards MUST NOT be deleted
 
-### Requirement: REQ-DASH-031 Publication-state schema
-
-The system MUST track dashboard publication state via three new database columns: `publication_status` (string enum), `publish_at` (nullable datetime), and `published_at` (nullable datetime). These columns enable the draft → published → scheduled workflow on top of the existing `oc_launchpad_dashboards` table without breaking pre-existing rows.
-
-#### Scenario: Schema addition and migration backfill
-
-- GIVEN a LaunchPad instance with existing dashboards before the publication-state migration
-- WHEN migration `Version001011Date20260502130000` is applied
-- THEN the schema MUST add three columns to `oc_launchpad_dashboards`:
-  - `publication_status VARCHAR(20) NOT NULL DEFAULT 'published'`
-  - `publish_at DATETIME NULL`
-  - `published_at DATETIME NULL`
-- AND all existing dashboard rows MUST acquire `publication_status = 'published'` automatically via the column default (no explicit UPDATE statement is needed — design D1)
-- AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
-- NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
-
-#### Scenario: Timestamp formats
-
-- GIVEN a dashboard with `publishAt` or `publishedAt` set
-- WHEN the dashboard is serialized to JSON via `Dashboard::jsonSerialize()`
-- THEN both timestamps MUST be returned as `Y-m-d H:i:s` strings (the canonical storage format used elsewhere on the entity)
-- AND null timestamps MUST be present in the JSON envelope with the value `null`
-
-#### Scenario: Scheduled state requires publishAt
-
-- GIVEN a dashboard with `publicationStatus = 'scheduled'`
-- THEN `publishAt` MUST be a non-null timestamp strictly greater than `now()` at the moment of the schedule call
-- AND attempting to schedule a dashboard with a past or null `publishAt` MUST raise the canonical `InvalidArgumentException` mapped to HTTP 400
-
 ### Requirement: REQ-DASH-032 Publish action
 
-The system MUST expose `POST /api/dashboards/{uuid}/publish` that transitions a dashboard to `published` and stamps `publishedAt = now()` the first time the transition occurs. The action MUST be idempotent and gated to the dashboard owner or a Nextcloud administrator.
+`POST /api/dashboards/{uuid}/publish` MUST make the dashboard's newest version its published version, stamping
+`published_at` and `published_by` on that version and clearing any schedule, and MUST be idempotent when the newest
+version is already published. It is gated to the owner or a Nextcloud administrator (REQ-PUB-005). The optional
+body `{unpublishAt}` sets when the dashboard comes down.
 
 #### Scenario: Publish a draft dashboard
 
-- GIVEN user "alice" has a draft dashboard with `uuid = "d123"`
-- WHEN alice sends `POST /api/dashboards/d123/publish`
-- THEN the system MUST set `publicationStatus = 'published'`
-- AND set `publishedAt = now()` (because it was previously null)
-- AND clear `publishAt` to `null`
-- AND return HTTP 200 with the updated dashboard payload
-
-#### Scenario: Publish is idempotent
-
-- GIVEN user "alice" has an already-published dashboard with `publishedAt = '2026-03-20 14:30:00'`
-- WHEN alice sends `POST /api/dashboards/{uuid}/publish` again
-- THEN the system MUST return HTTP 200 with the unchanged dashboard
-- AND `publishedAt` MUST remain `'2026-03-20 14:30:00'` (not refreshed to the current time)
+- **GIVEN** alice's dashboard with version 7 published and version 8 the draft
+- **WHEN** alice sends `POST /api/dashboards/{uuid}/publish`
+- **THEN** `publishedVersion.versionNumber` MUST be 8, `draftVersion` MUST be null and the response MUST be 200
 
 #### Scenario: Only owner or admin can publish
 
-- GIVEN user "alice" has a draft dashboard
-- WHEN user "bob" (non-owner, non-admin) sends `POST /api/dashboards/{alice's-uuid}/publish`
-- THEN the system MUST return HTTP 403 with the canonical error message `Forbidden: owner or admin only`
-- AND the dashboard MUST remain in draft state
-- AND a Nextcloud administrator "root" MUST be able to publish alice's dashboard via the same endpoint
+- **GIVEN** alice's dashboard has a draft
+- **WHEN** bob (non-owner, non-admin) sends `POST /api/dashboards/{uuid}/publish`
+- **THEN** the system MUST return HTTP 403 with `Forbidden: owner or admin only` and the published version MUST not
+  change, while an administrator MUST be able to publish it through the same endpoint
+
+#### Scenario: Publish is idempotent
+
+- **GIVEN** version 8 is the newest and published, with `published_at` 14:30
+- **WHEN** alice publishes again
+- **THEN** the response MUST be 200 and `published_at` MUST stay 14:30
 
 ### Requirement: REQ-DASH-033 Unpublish action
 
@@ -1141,97 +1166,49 @@ The system MUST expose `POST /api/dashboards/{uuid}/unpublish` that returns a da
 
 ### Requirement: REQ-DASH-034 Schedule action
 
-The system MUST expose `POST /api/dashboards/{uuid}/schedule` accepting `{publishAt: ISO-8601}` to schedule a dashboard for automatic publication at a future moment. The system MUST treat scheduled dashboards whose `publishAt <= now()` as published on every read (lazy materialisation), with no dependency on a background job for correctness.
+`POST /api/dashboards/{uuid}/schedule` MUST schedule the newest version per REQ-PUB-004, refusing a past or
+unparseable `publishAt` with 400 `publishAt must be a future timestamp`. A scheduled version whose `publish_at` has
+passed MUST count as published on every read (lazy materialisation), with no dependency on a background job for
+correctness; `DashboardService::materialiseScheduledDashboards()` MAY flip the rows eagerly.
 
 #### Scenario: Schedule a draft dashboard
 
-- GIVEN user "alice" has a draft dashboard with `uuid = "d123"`
-- AND the current time is `'2026-03-20 10:00:00'`
-- WHEN alice sends `POST /api/dashboards/d123/schedule` with body `{"publishAt": "2026-04-01T10:00:00Z"}`
-- THEN the system MUST set `publicationStatus = 'scheduled'`
-- AND set `publishAt = '2026-04-01 10:00:00'` (normalised to the storage format)
-- AND return HTTP 200 with the updated dashboard
-
-#### Scenario: Cannot schedule with past date
-
-- GIVEN the current time is `'2026-03-20 10:00:00'`
-- WHEN user "alice" sends `POST /api/dashboards/{uuid}/schedule` with body `{"publishAt": "2026-03-19T10:00:00Z"}`
-- THEN the system MUST return HTTP 400 with error message `publishAt must be a future timestamp`
-- AND the dashboard state MUST NOT change
-- AND the error message MUST be available in both Dutch and English (l10n entries `publishAt must be a future timestamp` registered in `l10n/{en,nl}.{js,json}`)
-
-#### Scenario: Cannot schedule with empty / unparseable publishAt
-
-- GIVEN any logged-in user
-- WHEN they send `POST /api/dashboards/{uuid}/schedule` with body `{}` or `{"publishAt": "not-a-date"}`
-- THEN the system MUST return HTTP 400 with the same `publishAt must be a future timestamp` message
-- AND the dashboard state MUST NOT change
+- **GIVEN** alice's dashboard with version 7 published and version 8 the draft, at 10:00
+- **WHEN** alice sends `POST /api/dashboards/{uuid}/schedule` with `{"publishAt": "2026-04-01T10:00:00Z"}`
+- **THEN** `scheduledVersion` MUST read version 8 with that `publishAt`, `publicationStatus` MUST read `scheduled`,
+  and the response MUST be 200
 
 #### Scenario: Scheduled dashboard becomes visible when publishAt passes (lazy materialisation)
 
-- GIVEN user "alice" scheduled a dashboard for `'2026-03-20 14:30:00'`
-- AND the current server time is `'2026-03-20 14:35:00'`
-- WHEN any user (including non-owners) calls `GET /api/dashboards/visible`
-- THEN the dashboard MUST appear in the response with `publicationStatus = 'published'` (materialised at read time)
-- AND the database row MAY still carry `publication_status = 'scheduled'` (lazy — no DB write required for correctness)
+- **GIVEN** alice scheduled version 8 for 14:30 and it is 14:35
+- **WHEN** bob calls `GET /api/dashboards/visible` and opens the dashboard
+- **THEN** he MUST get version 8, and the dashboard's `publicationStatus` MUST read `published`, whether or not cron
+  has run
 
 #### Scenario: Future-scheduled dashboard hidden from non-owners
 
-- GIVEN alice scheduled a dashboard for `'2026-04-01 10:00:00'`
-- AND the current server time is `'2026-03-20 10:00:00'`
-- WHEN bob calls `GET /api/dashboards/visible`
-- THEN bob MUST NOT see the scheduled dashboard
-- AND alice (owner) MUST still see it with `publicationStatus = 'scheduled'` and the future `publishAt` timestamp
+- **GIVEN** alice scheduled version 8 of a never-published dashboard for next week
+- **WHEN** bob calls `GET /api/dashboards/visible`
+- **THEN** bob MUST NOT see the dashboard, and alice MUST see it with `publicationStatus` `scheduled`
+
+#### Scenario: Cannot schedule with past date
+
+- **GIVEN** it is 10:00
+- **WHEN** alice schedules for 09:00
+- **THEN** the response MUST be 400 with `publishAt must be a future timestamp` and nothing changes
+
+#### Scenario: Cannot schedule with empty / unparseable publishAt
+
+- **GIVEN** any logged-in owner
+- **WHEN** they send `{}` or `{"publishAt": "not-a-date"}`
+- **THEN** the response MUST be 400 with the same message and nothing changes
 
 #### Scenario: Optional eager materialisation via DashboardService
 
-- GIVEN one or more rows have `publication_status = 'scheduled'` and `publish_at <= now()`
-- WHEN any caller invokes `DashboardService::materialiseScheduledDashboards()` (e.g. from a future cron job)
-- THEN every due row MUST be flipped to `publication_status = 'published'` in the database
-- AND `published_at` MUST be set to the current time when previously null
-- AND the method MUST return the number of dashboards materialised
-- NOTE: Lazy read-time materialisation remains the correctness contract (REQ-DASH-034 scenario "lazy materialisation"); this method is a cosmetic optimisation for cleaner audit data.
-
-### Requirement: REQ-DASH-035 Migration backfill to published state
-
-The publication-state migration MUST preserve the visibility of every dashboard that existed before the change. Pre-existing rows MUST default to `published` so users continue to see what they saw immediately before the upgrade.
-
-#### Scenario: Existing dashboards default to published after migration
-
-- GIVEN a LaunchPad instance with N existing dashboards before the migration
-- WHEN `Version001011Date20260502130000::changeSchema()` runs
-- THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
-- AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
-
-#### Scenario: New dashboards default to draft despite the column default
-
-- GIVEN the migration has run (column default is `'published'`)
-- WHEN any user creates a new dashboard via `POST /api/dashboard`
-- THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
-- AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
-
-### Requirement: REQ-DASH-036 Draft visibility restrictions
-
-A dashboard in `draft` state MUST be visible only to its owner and to Nextcloud administrators. Draft dashboards MUST NOT appear in any visible-dashboard listing for any other user.
-
-#### Scenario: Draft dashboard hidden from other users
-
-- GIVEN user "alice" has a draft dashboard `D`
-- WHEN user "bob" calls `GET /api/dashboards/visible`
-- THEN `D` MUST NOT be present in the response
-
-#### Scenario: Draft dashboard visible to owner
-
-- GIVEN user "alice" has a draft dashboard `D`
-- WHEN alice calls `GET /api/dashboards/visible`
-- THEN `D` MUST be present in the response with `publicationStatus = 'draft'`
-
-#### Scenario: Admin can see draft dashboards of other users
-
-- GIVEN user "alice" has a draft dashboard `D`
-- AND "root" is a Nextcloud administrator
-- WHEN root calls `GET /api/dashboards/visible`
-- THEN `D` MUST be present in the response (admin-override visibility)
+- **GIVEN** rows whose scheduled version's `publish_at <= now()`
+- **WHEN** `DashboardService::materialiseScheduledDashboards()` runs
+- **THEN** each MUST get that version as its published version, stamped, and the method MUST return the count
+@e2e exclude every read materialises lazily, so no HTTP response shows whether the stored row flipped; pinned by PHPUnit on the service
 
 ### Requirement: REQ-DASH-037 Frontend store mirrors publication state
 
@@ -1241,6 +1218,7 @@ The Pinia dashboard store MUST track `publicationStatus`, `publishAt`, and `publ
 
 - GIVEN the dashboard store module is imported
 - THEN it MUST export `STATUS_DRAFT`, `STATUS_PUBLISHED`, and `STATUS_SCHEDULED` constants matching the PHP entity values
+@e2e exclude a JavaScript module export with no browser surface; no Vitest asserts the three constants (none in src/**/__tests__), the matching PHP values are pinned by tests/Unit/Db/DashboardTest.php
 
 #### Scenario: Client-side lazy materialisation hint
 
@@ -1248,6 +1226,7 @@ The Pinia dashboard store MUST track `publicationStatus`, `publishAt`, and `publ
 - WHEN any caller invokes `dashboardStore.effectivePublicationStatus(dashboard)`
 - THEN the method MUST return `'published'` even if the stored `publicationStatus` is still `'scheduled'`
 - NOTE: This is a UX hint only — the backend remains the source of truth and applies the same materialisation server-side.
+@e2e exclude the server already materialises a due scheduled dashboard before the browser reads it, so the client-side hint cannot be told apart in a browser; pinned by src/stores/__tests__/dashboardActions.golden.spec.js (effectivePublicationStatus cases)
 
 #### Scenario: Publish / unpublish / schedule actions patch local state
 
@@ -1295,6 +1274,660 @@ endpoints).
 - THEN the tab MUST NOT be rendered (UI gate)
 - AND any direct call to the underlying admin endpoints MUST return HTTP 403 (server gate, already enforced by `multi-scope-dashboards`)
 
+### Requirement: Dashboards with a parent nest in the switcher (REQ-TREEUI-001)
+
+When at least one visible dashboard has a parent, the switcher MUST show it nested under that parent with an expand control. When none has a parent it MUST render as it does today.
+
+#### Scenario: Nested onboarding pages
+
+- **GIVEN** the group dashboard "HR" has the children "Onboarding" and "Vacation rules"
+- **WHEN** Sanne opens the dashboard switcher
+- **THEN** "HR" shows an expand control and, expanded, lists "Onboarding" and "Vacation rules" indented under it
+
+#### Scenario: No parents
+
+- **GIVEN** no dashboard has a parent
+- **WHEN** Pieter opens the switcher
+- **THEN** the list is the flat grouped list it was before
+
+### Requirement: A child page shows where it sits (REQ-TREEUI-002)
+
+A dashboard with a parent MUST show a breadcrumb of its ancestors above the grid, taken from the server, and MUST NOT show the name of an ancestor the viewer may not see.
+
+#### Scenario: Breadcrumb
+
+- **GIVEN** Sanne opens "Onboarding" under "HR"
+- **WHEN** the page renders
+- **THEN** a navigation landmark reads "HR / Onboarding" with "HR" as a link
+
+### Requirement: A parent is chosen in the form and validated (REQ-TREEUI-003)
+
+The create and rename dialogs MUST offer a "Parent dashboard" select and a slug field, and MUST show the service message when the parent would create a cycle or the slug is already used among siblings.
+
+Under the select the Details tab MUST show the hint drawn on board LpDashboardSettings: "This builds a tree of dashboards under Dashboards in the More menu" (nl "Zo ontstaat een boom van dashboards onder Dashboards in het menu Meer"). LaunchPad has no side bar (runtime-shell REQ-SHELL-009), so no copy may say the tree appears in one.
+
+#### Scenario: The hint names where the tree appears
+
+- **GIVEN** Sanne opens the settings of "Onboarding"
+- **WHEN** the Details tab shows the "Parent dashboard" select
+- **THEN** the hint under it says the tree appears under Dashboards in the More menu, and nothing on the tab mentions a side bar
+
+#### Scenario: Cycle refused
+
+- **GIVEN** "HR" is the parent of "Onboarding"
+- **WHEN** Sanne sets the parent of "HR" to "Onboarding"
+- **THEN** the dialog shows the cycle message and nothing is saved
+
+### Requirement: A person can hide a widget for themselves (REQ-PERSUI-001)
+
+In view mode every widget that is not compulsory MUST offer "Hide for me" in its menu. Hiding MUST save the personal layer and reload the dashboard, and MUST NOT change what any other person sees.
+
+#### Scenario: Hide one widget
+
+- **GIVEN** Pieter views the shared dashboard "Team" that shows a weather widget he never uses
+- **WHEN** he chooses "Hide for me" on the weather widget
+- **THEN** the widget is gone for Pieter, and Sanne still sees it on the same dashboard
+
+#### Scenario: Compulsory widget
+
+- **GIVEN** the administrator marked the "Safety notice" widget compulsory
+- **WHEN** Pieter opens its menu
+- **THEN** no "Hide for me" item is offered
+@e2e exclude no endpoint marks a placement on a shared dashboard compulsory: isCompulsory is carried only by admin-template import (lib/Service/PlacementPayloadHydrator.php:105) and role layout defaults; the menu is pinned by src/components/__tests__/WidgetWrapper.hide.spec.js and the server refusal by tests/Unit/Controller/PersonalLayerApiControllerAccessTest.php
+
+### Requirement: A person can bring hidden widgets back (REQ-PERSUI-002)
+
+A "Hidden (n)" control MUST list the widgets the person hid, each with "Show again", and MUST be absent when nothing is hidden. "Reset my view" MUST delete the whole layer after confirmation.
+
+#### Scenario: Show one again
+
+- **GIVEN** Pieter hid two widgets
+- **WHEN** he opens "Hidden (2)" and chooses "Show again" on one
+- **THEN** that widget returns and the control now reads "Hidden (1)"
+
+#### Scenario: Reset
+
+- **GIVEN** Pieter hid two widgets and moved a third
+- **WHEN** he confirms "Reset my view"
+- **THEN** all three return to the shared layout
+
+### Requirement: A manager can publish, unpublish and schedule a dashboard (REQ-SCHEDUI-001)
+
+The owner of a dashboard, or an administrator, MUST find publication in the dashboard settings on their own
+"Publication" tab (board `launchpad/LpPublication`), and nowhere else: the "Meer" menu and the dashboard row menu MUST
+NOT offer Publish, Take offline or Schedule, and the Sharing tab MUST NOT carry a schedule of its own. The tab MUST
+show the card Published (the version, by whom, live since, with View and Take offline, or "Nothing published" and who
+sees it), the card Draft (the version, by whom, what changed since the published version, with Publish now and
+Schedule, or that the published version is the newest), and Schedule publication with Goes live on, Comes down on and
+Save schedule. With a schedule set it MUST show Scheduled with the moment, Publish now, Change schedule and Cancel
+schedule. It MUST show the server's message in the tab when a time is in the past. An administrator MUST get
+"Settings" in the Meer menu on a dashboard they do not own, with Details, Publication and Versions.
+
+#### Scenario: Schedule go-live
+
+- **GIVEN** Sanne manages the dashboard "Open day" with a draft
+- **WHEN** she opens Settings, tab Publication, and schedules it to go live tomorrow at 09:00
+- **THEN** the tab reads Scheduled with that moment, and colleagues see the previous published version until then
+
+#### Scenario: Past time refused
+
+- **GIVEN** Sanne opens the Publication tab
+- **WHEN** she enters a go-live time in the past and saves the schedule
+- **THEN** the tab shows the refusal and nothing changes
+
+#### Scenario: Publish and unpublish from the settings
+
+- **GIVEN** Sanne's dashboard "Open day" has a draft and nothing published
+- **WHEN** she chooses Publish now, then Take offline
+- **THEN** the card Published first names the draft's version as live, then reads Nothing published, and the Meer
+  menu offers neither action
+
+### Requirement: A dashboard can come down at a set time (REQ-SCHEDUI-002)
+
+A dashboard MAY carry `unpublishAt`. Once that time has passed, the dashboard MUST be treated as unpublished when read, and `unpublishAt` MUST NOT be earlier than `publishAt`.
+
+#### Scenario: Take-down passes
+
+- **GIVEN** the dashboard "Open day" is published with a take-down time of yesterday
+- **WHEN** a colleague lists dashboards
+- **THEN** "Open day" is not among the published dashboards
+
+### Requirement: REQ-DASH-014 Group-shared dashboard CRUD is admin-only and declared as such
+
+The group-shared dashboard endpoints `updateGroup`, `deleteGroup` and `setGroupDefault` MUST be reachable only by Nextcloud global administrators, AND this restriction MUST be declared via the
+`#[AuthorizedAdminSetting]` PHP attribute rather than via an in-body
+`isAdmin()` check layered on a `#[NoAdminRequired]` attribute. The
+attribute-level declaration is enforced by Nextcloud's own middleware
+before the controller method body runs, and is the mechanically
+verifiable form per ADR-005's auth-attribute contract.
+
+`createGroup` is the exception (Ruben, 21 Nov 2026): an Editor may create a group dashboard for a group they belong to, so it carries `#[NoAdminRequired]` and checks `GroupDashboardCreation::allows()` before it reads the body.
+
+#### Scenario: Non-admin cannot create a group-shared dashboard
+
+- **GIVEN** an authenticated user "bob" who is not an administrator and has
+  no LaunchPad Admin or Editor role
+- **WHEN** bob sends `POST /api/dashboards/group/{groupId}`
+- **THEN** the controller MUST reject the request with HTTP 403 before it
+  reads the body or creates anything (REQ-DASH-014)
+- **AND** no dashboard MUST be created
+
+#### Scenario: Non-admin cannot update, delete, or set-default a group-shared dashboard
+
+- **GIVEN** an authenticated non-admin user "bob"
+- **WHEN** bob sends `PUT /api/dashboards/group/{groupId}/{uuid}`,
+  `DELETE /api/dashboards/group/{groupId}/{uuid}`, or
+  `POST /api/dashboards/group/{groupId}/default`
+- **THEN** each request MUST be rejected with HTTP 403 by the framework
+  attribute check
+- **AND** no mutation MUST occur
+
+#### Scenario: Admin can perform all four group-shared operations
+
+- **GIVEN** an authenticated Nextcloud global admin
+- **WHEN** the admin calls `createGroup`, `updateGroup`, `deleteGroup`, or
+  `setGroupDefault`
+- **THEN** each call MUST succeed exactly as it did before this change
+- **AND** the response payloads MUST be unchanged
+
+#### Scenario: Controller method carries the correct attribute
+
+- **GIVEN** `lib/Controller/DashboardApiController.php`
+- **WHEN** `createGroup()`, `updateGroup()`, `deleteGroup()`, and
+  `setGroupDefault()` are inspected
+- **THEN** each MUST carry `#[AuthorizedAdminSetting(Application::APP_ID)]`
+- **AND** none MUST carry `#[NoAdminRequired]`
+@e2e exclude a source-attribute check, not behaviour; pinned by tests/Unit/Controller/DashboardApiControllerGroupSharedTest.php::testGroupEndpointsCarryAuthorizedAdminSettingAttribute
+
+### Requirement: Each dashboard can have its own look (REQ-THM-001)
+
+A person with full permission on a dashboard MUST be able to set an accent colour, a background colour and a background image from LaunchPad's uploaded resources, in the block "Own look" ("Eigen uitstraling") of the dashboard settings' Details tab (board LpDashboardSettings); there is no separate Look tab. The look MUST apply to that dashboard's region only; the Nextcloud header, the organisation navigation and other dashboards MUST keep the instance theme. A dashboard without a look MUST follow the theme.
+
+#### Scenario: A green team dashboard
+
+- **GIVEN** Ella has full permission on "Team Groen"
+- **WHEN** she opens the dashboard settings, tab Details, and in Own look sets the accent to `#1f5c3a` and a background image, and saves
+- **THEN** "Team Groen" shows the green accent and the image
+- **AND** her dashboard "Mijn werkplek" and the Nextcloud header look as before
+
+### Requirement: A look must stay readable (REQ-THM-002)
+
+Text on a dashboard with its own background MUST use black or white, whichever contrasts more with the background. The server MUST refuse an accent whose contrast against the background is below 3:1 and return the measured ratio. The editor MUST show the same check while choosing.
+
+#### Scenario: Pale accent on white refused
+
+- **GIVEN** "Team Groen" has no background colour of its own and the instance background is white
+- **WHEN** Ella sets the accent to `#f5f5dc` and saves
+- **THEN** saving fails with "Buttons in this colour are hard to see (contrast 1.1 to 1, needs 3 to 1)"
+
+#### Scenario: Dark background gets light text
+
+- **GIVEN** Ella sets the background colour of "Team Groen" to `#12301f`
+- **WHEN** Pieter opens "Team Groen"
+- **THEN** text drawn on the dashboard background is white
+
+### Requirement: Administrators add custom CSS, cleaned and scoped (REQ-THM-003)
+
+Administrators MUST be able to add CSS for all of LaunchPad and for one dashboard. The server MUST store only a cleaned version: no `@import`, no addresses to other sites, no `expression(`, `behavior`, `-moz-binding` or `javascript:`, every selector scoped to LaunchPad (or to that dashboard), at most 20 KB. The admin MUST see what was dropped. Non-administrators MUST NOT be able to set custom CSS.
+
+#### Scenario: Import dropped
+
+- **GIVEN** Noor is an administrator
+- **WHEN** she saves global CSS `@import url(https://evil.example/x.css); .tile-widget__title { font-weight: 700; }`
+- **THEN** the stored CSS keeps only the scoped `.tile-widget__title` rule
+- **AND** the admin section says "Removed: @import"
+
+#### Scenario: Non-administrator refused
+
+- **GIVEN** Ella has full permission on "Team Groen" but is not an administrator
+- **WHEN** a client sends her update of "Team Groen" with a `customCss` value
+- **THEN** the response is 403 and no CSS is stored
+
+#### Scenario: CSS cannot reach outside LaunchPad
+
+- **GIVEN** Noor saves the CSS `body { display: none; }` for the dashboard "Team Groen"
+- **WHEN** Pieter opens Nextcloud Files
+- **THEN** Files looks as always, because the stored rule is scoped to the "Team Groen" dashboard region
+
+### Requirement: REQ-DASH-039 Versions are a tab of the dashboard settings
+
+The saved versions of a dashboard (dashboard-versioning REQ-VERSUI-001..003) MUST be the last tab of the dashboard settings window, after Details, Languages, Sharing, Publication and Exports (board `launchpad/LpVersions`). The tab is offered to the owner and to an administrator, the same people who may manage the publication, and it says so when the dashboard is stored in a way that keeps no versions. There is no separate version history window and no Versions item in More.
+
+#### Scenario: The Versions tab lists the saved versions
+- GIVEN the owner in edit mode
+- WHEN they open Dashboard settings and choose Versions
+- THEN the tab MUST list the dashboard's versions newest first, with "Save this version now" and a restore per version
+
+@e2e openspec/specs/dashboards/spec.md#req-dash-039
+
+### Requirement: The Details tab shows the instance theme, read-only (REQ-THM-004)
+
+The Details tab SHALL show, under "Display" ("Weergave"), the field "Theme" ("Thema") with the name of the theme the
+instance uses (Nextcloud's theming name, or the active thematiq theme when thematiq sets one), read-only, with the line
+that the theme is the same for every dashboard and that this dashboard's own colours are set under Own look. The tab
+SHALL NOT offer a choice of theme and SHALL NOT offer a layout preset ("Indeling van dit dashboard"); the dashboard's
+layout is its column choice in the edit bar (REQ-EDIT-001) and where its widgets stand.
+
+#### Scenario: The theme of Zuiddrecht
+
+- **GIVEN** the instance uses the theme "Huisstijl Zuiddrecht"
+- **WHEN** Pieter opens the Details tab of a dashboard he owns
+- **THEN** Thema reads "Huisstijl Zuiddrecht" and cannot be changed
+- **AND** the tab has no layout field
+
+#### Scenario: The own look stays a choice
+
+- **GIVEN** the same Details tab
+- **WHEN** Pieter sets an accent colour under Own look and saves
+- **THEN** the dashboard takes the accent, and Thema still reads "Huisstijl Zuiddrecht"
+
+### Requirement: A colour field shows its picker beside its input (REQ-THM-005)
+
+Every colour field in Launchpad, the accent and background colour of Own look (board LpDashboardSettings) among them,
+SHALL show its labelled input and its colour picker on one row, the picker showing the current colour beside the input;
+they SHALL NOT wrap at the width of the dialog they are in. Under 480 px they MAY stack. In Own look, as the board draws it,
+the block is an inset card, each colour field has its label above it and its swatch left of the hex field, and the accent,
+the background colour and the background image stand side by side.
+
+#### Scenario: The accent field
+
+- **GIVEN** the owner opens the dashboard settings, tab Details, at 1440 px
+- **WHEN** Own look renders
+- **THEN** the accent colour's input and its picker stand on one row, and so do the background colour's
+
+### Requirement: The background image is a labelled upload with a preview (REQ-THM-006)
+
+Own look SHALL offer the dashboard's background image as "Background image" (nl "Achtergrondafbeelding") with the hint
+"Shown behind this dashboard; leave empty to follow the theme", a styled upload button in the app's language instead of
+the browser's bare file input, and, once an image is set, a small preview with a Remove action. Removing it SHALL make
+the dashboard follow the theme again. Every image upload in Launchpad SHALL follow this pattern.
+
+#### Scenario: Set and remove a background image
+
+- **GIVEN** the owner in Own look
+- **WHEN** they upload an image with the upload button and save
+- **THEN** a preview of the image shows beside Remove, and the dashboard shows it as its background
+- **AND** after Remove and save, the dashboard follows the theme
+
+### Requirement: The header says what dashboard this is and what the reader may do (REQ-DPD-001)
+
+The title widget's subline in description mode (dashboard-title-widget REQ-TTL-005) SHALL show one line under the
+dashboard title: the dashboard's description when it has one, then the kind of dashboard with its icon
+("Persoonlijk dashboard", "Groepsdashboard van {group}", "Gedeeld door {person}"), what the reader may do on it
+("alleen bekijken", "u mag widgets toevoegen", or nothing extra with full rights), "opent als eerste" when it is the
+reader's default, and when it last changed ("bijgewerkt 10:45" today, the weekday within the last week, the date
+before that), separated by " · ". The line SHALL be rendered complete in the first paint (first-paint-shell
+REQ-FPS-001), so nothing shifts when the page takes over.
+
+#### Scenario: A view-only group dashboard
+
+- **GIVEN** Pieter has view-only rights on the group dashboard Managementinformatie of Bedrijfsvoering, without a
+  description, last changed today at 10:45, title widget in description mode
+- **WHEN** he opens it
+- **THEN** the subline reads "Groepsdashboard van Bedrijfsvoering · alleen bekijken · bijgewerkt 10:45"
+
+#### Scenario: Pieter's own default dashboard
+
+- **GIVEN** Mijn werkplek is Pieter's personal default dashboard with its title widget in description mode
+- **WHEN** he opens it
+- **THEN** the subline reads "Persoonlijk dashboard · opent als eerste" followed by when it last changed
+
+### Requirement: A dashboard can have a period that its figures follow (REQ-DPD-002)
+
+A widget whose data source is a register query MAY name the date field of its records in `content.source.periodField`.
+When at least one widget on a dashboard names one, the header SHALL show a period choice: This month, Quarter, Year
+(nl Deze maand, Kwartaal, Jaar), This month first. The chosen period SHALL be added to the query of every widget that
+names a period field, as that field between the period's start and now, and SHALL be kept in the address
+(`?period=month|quarter|year`) so a copied link opens with the same period. A widget without a period field SHALL
+ignore the period, and its card SHALL NOT claim to follow it. The period SHALL work alongside the cross-widget filter
+(cross-widget-filter) and SHALL be read-only: choosing it never changes the stored dashboard.
+
+#### Scenario: Pieter looks at the quarter
+
+- **GIVEN** Managementinformatie with "Zaken per status" whose source names `periodField: "startDate"`, and a Power BI embed
+- **WHEN** Pieter chooses Kwartaal
+- **THEN** "Zaken per status" counts only cases started this quarter
+- **AND** the address carries `period=quarter`
+- **AND** the Power BI embed is unchanged
+
+#### Scenario: A dashboard without dated sources
+
+- **GIVEN** a dashboard on which no widget names a period field
+- **WHEN** it renders
+- **THEN** the header shows no period choice
+
+### Requirement: A reader can download the dashboard (REQ-DPD-003)
+
+This dashboard in the More menu SHALL offer "Download" (nl "Downloaden"), between Duplicate as new dashboard and Set as
+default (board LpMore), to everyone who can open the dashboard, also with view-only rights. The page header SHALL NOT
+carry a Download button (Ruben's review of 27 Nov 2026, item 8). Download SHALL give the reader the dashboard as a PDF,
+rendered as the reader sees it now, with the period and the cross-widget filter applied and the reader's own visibility
+rules respected, rendered in the reader's own browser (print styles and the browser's print dialog; decision 24 Nov
+2026), not on the server. Nothing SHALL be stored or sent. A widget the renderer cannot draw (an embedded page) SHALL be
+named in the PDF with a line that it is not included. The kiosk view and the public view SHALL NOT offer it.
+
+#### Scenario: Pieter downloads the quarter
+
+- **GIVEN** Pieter has view-only rights on Managementinformatie, with Kwartaal chosen
+- **WHEN** he opens More and chooses Downloaden under Dit dashboard
+- **THEN** his browser saves a PDF of Managementinformatie with the quarter's figures
+- **AND** no scheduled export or run is created
+
+#### Scenario: The embedded report
+
+- **GIVEN** the dashboard holds the Power BI embed "Rapport Sociaal domein"
+- **WHEN** Pieter downloads it
+- **THEN** the PDF names "Rapport Sociaal domein" with a line that embedded pages are not included
+
+#### Scenario: No Download in the header
+
+- **GIVEN** a member on any dashboard
+- **WHEN** the page renders
+- **THEN** the header MUST NOT show a Download button, and This dashboard in More MUST list Download
+
+### Requirement: The edit bar holds a draft (REQ-EDIT-001)
+
+While a dashboard is in edit mode, a bar MUST run across the top of the dashboard (board `launchpad/LpEdit`), as a
+toolbar named "Edit dashboard". It MUST say which dashboard is being edited and MUST hold, in this order:
+
+- the draft pill: "Draft · n changes" (nl "Concept · n wijzigingen") with the number of changed things (each added,
+  removed, moved or resized, or reconfigured widget once, a changed column count once), or "No changes";
+- **Columns** 6, 8 and 12, a group of toggle buttons (`aria-pressed`) with the current count pressed; choosing one
+  changes the draft, and the server MUST refuse any other count with 400 at Save;
+- **Add widget**, which opens the widget picker;
+- **Dashboard settings** (`aria-haspopup="dialog"`), for the owner and whoever may manage the publication; the window
+  has its own Save and is not part of the draft;
+- **Cancel** and **Save** (nl Annuleren, Opslaan). Save MUST be disabled while there are no changes.
+
+While edit mode lasts, every change to the dashboard's widgets and columns MUST change only the draft: no widget or
+dashboard request MUST be sent until Save. The bar MUST NOT say that changes are saved straight away. While the bar is
+shown, the page's More menu docks at its end, so the floating menu never covers Save.
+
+#### Scenario: Edit mode shows the draft bar
+
+- **GIVEN** the owner of a dashboard
+- **WHEN** they choose More, then Edit
+- **THEN** the edit bar MUST show the dashboard's name, "No changes", Columns 6, 8 and 12, Add widget, Dashboard
+  settings, Cancel and a disabled Save
+- **AND** it MUST NOT show Done or a line that changes are saved straight away
+
+#### Scenario: A move is a draft change
+
+- **GIVEN** the owner in edit mode
+- **WHEN** they move a widget to another cell
+- **THEN** the pill MUST read "Draft · 1 change", Save MUST be enabled, and no request to store the widget MUST have
+  been sent
+
+#### Scenario: Columns change the draft
+
+- **GIVEN** the owner in edit mode on a dashboard with 12 columns
+- **WHEN** they choose 8
+- **THEN** the grid MUST show 8 columns and 8 MUST be pressed, and the dashboard MUST still store 12 until Save
+
+### Requirement: Save stores the whole draft at once (REQ-EDIT-002)
+
+Save MUST send the draft in one request (`PUT /api/dashboard/{id}` with `gridColumns` and the full `placements` list,
+or the group dashboard's equivalent) and leave edit mode when it succeeds. The server MUST check every change against
+the person's permission on the dashboard before writing anything, MUST store all changes in one transaction, and MUST
+store nothing when one change is refused (403) or fails. A refused or failed save MUST keep the person in edit mode with
+the draft intact and say why. When another person changed a widget of the draft after the draft began, the server MUST
+answer 409 naming those widgets, and the page MUST let the person keep their version or take the other one per widget;
+nothing MUST be replaced silently.
+
+#### Scenario: Save stores and leaves edit mode
+
+- **GIVEN** the owner moved one widget and added the clock widget in edit mode
+- **WHEN** they choose Save
+- **THEN** one save request MUST be sent, edit mode MUST end, and after a reload the widget MUST be in its new cell and
+  the clock MUST be on the dashboard
+
+#### Scenario: A refused change stores nothing
+
+- **GIVEN** a member with add-only permission removed a compulsory widget and added a text widget
+- **WHEN** they choose Save
+- **THEN** the server MUST answer 403, neither change MUST be stored, and the member MUST stay in edit mode with the
+  draft
+
+### Requirement: Leaving with unsaved changes asks first (REQ-EDIT-003)
+
+When the person leaves edit mode or the dashboard while the draft has changes, by any way other than Save or Cancel
+(choosing another dashboard, following a link, Escape on the edit bar), the page MUST ask "Save changes?" (nl
+"Wijzigingen opslaan?") with Don't save, Keep editing and Save (nl Niet opslaan, Verder bewerken, Opslaan), drawn under
+the edit bar (board LpEdit). Don't save MUST drop the draft and go on, Keep editing MUST stay, Save MUST store as in
+REQ-EDIT-002 and then go on. A reload or closing the tab with changes MUST trigger the browser's leave warning.
+
+#### Scenario: Switching dashboards with changes
+
+- **GIVEN** the owner moved a widget in edit mode
+- **WHEN** they open More and choose another dashboard
+- **THEN** "Save changes?" MUST open with Don't save, Keep editing and Save
+- **AND** Don't save MUST open the other dashboard with the move not stored
+
+### Requirement: Cancel discards the draft (REQ-EDIT-004)
+
+Cancel MUST leave edit mode without storing anything. With changes in the draft it MUST first ask "Discard changes?"
+with Discard and Keep editing; without changes it MUST leave at once. After Cancel the dashboard MUST show exactly what
+was stored before edit mode began.
+
+#### Scenario: Cancel brings the old layout back
+
+- **GIVEN** the owner removed a widget in edit mode
+- **WHEN** they choose Cancel and then Discard
+- **THEN** edit mode MUST end, the widget MUST be back in its cell, and no request to remove it MUST have been sent
+
+### Requirement: Exactly one version of a dashboard is published (REQ-PUB-001)
+
+A dashboard MUST point at at most one published version (`published_version_id`) and at most one scheduled version
+(`scheduled_version_id`), both rows of its own versions. The version that is live carries `published_at`,
+`published_by` and an optional `unpublish_at`; the scheduled version carries `publish_at`. Every Save of edit mode
+or of the dashboard settings writes a version (dashboard-versioning REQ-VERS-010); the newest version is the draft
+whenever it is not the published version. `publicationStatus` in the dashboard payload is derived: `published` while
+the published version is live, `scheduled` while a scheduled version waits, otherwise `draft`; the payload also
+carries `publishedVersion`, `draftVersion`, `scheduledVersion`, `unpublishAt`, `hasDraft` and `canPublish`.
+
+#### Scenario: A save makes a draft, not a publication
+
+- **GIVEN** Femke's group dashboard "Intranet Zuiddrecht" has version 14 published
+- **WHEN** Pieter moves a widget in edit mode and chooses Save
+- **THEN** version 15 MUST be written, `publishedVersion` MUST still be 14, `draftVersion` MUST be 15 and `hasDraft`
+  MUST be true
+
+#### Scenario: Publishing points at the draft
+
+- **GIVEN** the same dashboard with version 14 published and version 15 the draft
+- **WHEN** Femke sends `POST /api/dashboards/{uuid}/publish`
+- **THEN** `published_version_id` MUST be 15 with `published_at` now and `published_by` Femke, `draftVersion` MUST be
+  null, and version 14 MUST stay in the list as history
+
+#### Scenario: Only one scheduled version
+
+- **GIVEN** version 15 is scheduled for Monday 08:00
+- **WHEN** Pieter saves again (version 16) and Femke schedules for Tuesday 08:00
+- **THEN** `scheduled_version_id` MUST be 16 with Tuesday's `publish_at`, and version 15 MUST carry no `publish_at`
+
+@e2e exclude an invariant of the stored pointers, not visible on a page; pinned by PHPUnit on DashboardPublicationService
+
+### Requirement: A dashboard nobody else can see publishes on Save (REQ-PUB-002)
+
+When a dashboard has no readers besides the people who may change it (no share, no public link, no kiosk link, no
+embed token, no group audience, not a template, no child dashboard), a Save MUST publish the new version at once and
+no draft bar MUST be shown. The first share, public link, kiosk link, embed token or group audience MUST switch the
+dashboard to the draft flow, with the version of that moment published.
+
+#### Scenario: A private personal dashboard
+
+- **GIVEN** Sanne's personal dashboard "Mijn week", shared with nobody
+- **WHEN** she saves edit mode
+- **THEN** the new version MUST be the published version and the page MUST show no draft bar
+
+@e2e exclude pinned by PHPUnit on DashboardPublicationService::afterSave without readers
+
+#### Scenario: The first share starts the draft flow
+
+- **GIVEN** the same dashboard, version 3 published on save
+- **WHEN** Sanne shares it with Jan and then saves a change (version 4)
+- **THEN** Jan MUST see version 3, Sanne MUST see version 4 with the draft bar, and the bar MUST offer Publish now
+
+@e2e exclude pinned by PHPUnit on DashboardAudience::hasReaders and afterSave
+
+### Requirement: REQ-PUB-002a The embed subjects are read once, not per page render
+
+Whether an embed token names a dashboard (REQ-PUB-002) SHALL be answered from a list of the dashboards the embed
+tokens name, kept in the distributed cache for at most five minutes, instead of reading every embed token on each page
+render. Every create, update, revoke or delete of an embed token through LaunchPad SHALL drop the kept list, so the
+next render reads the tokens again. When the token store cannot be read nothing SHALL be kept.
+
+#### Scenario: A page render does not read the embed tokens again
+
+- **GIVEN** Sanne's personal board "Mijn week" without readers, and the embed subjects were read by an earlier render
+- **WHEN** she opens the page again within five minutes
+- **THEN** the render MUST answer REQ-PUB-002 without reading the embed tokens through OpenRegister
+
+@e2e exclude pinned by PHPUnit DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce
+
+#### Scenario: A new embed token counts at once
+
+- **GIVEN** the same board and a kept list that does not name it
+- **WHEN** an administrator creates an embed token for "Mijn week" and Sanne then saves a change
+- **THEN** the board MUST have readers and the change MUST go to the draft flow
+
+@e2e exclude pinned by PHPUnit EmbedObjectStoreTest::testATokenWriteDropsTheKeptSubjects
+
+### Requirement: Readers always get the published version (REQ-PUB-003)
+
+Every reader who may not change the dashboard, and every unattended reader (the start page, kiosk mode, a public
+share, an embed, a template copy taking its source), MUST receive the published version's snapshot: its placements,
+columns, look and language variants. A dashboard without a published version MUST be absent for them (not listed,
+404 or the share's "not available" state), whatever its draft holds. People who may change the dashboard MUST
+receive the working copy. One reader function, `PlacementReader::forViewer()`, MUST make this choice; no reader route
+MUST read the placement table directly.
+
+#### Scenario: Colleague keeps the published layout
+
+- **GIVEN** "Intranet Zuiddrecht" with version 14 published and a draft 15 that removed the widget Verjaardagen
+- **WHEN** Jan, who may only view, opens the dashboard
+- **THEN** he MUST see Verjaardagen, as in version 14
+
+#### Scenario: Kiosk, share and embed
+
+- **GIVEN** the same dashboard with a kiosk link, a public share and an embed token on its Nieuws widget
+- **WHEN** the kiosk screen, the public link and the embed load
+- **THEN** each MUST render version 14; after Femke publishes 15, each MUST render 15 on its next load
+
+#### Scenario: Nothing published, nothing to see
+
+- **GIVEN** Sanne's new group dashboard "Open dag 2027" that has never been published
+- **WHEN** a group member lists dashboards and opens its link
+- **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
+
+@e2e exclude pinned by PHPUnit per reader route in PlacementReaderTest
+
+### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
+
+`POST /api/dashboards/{uuid}/schedule` with `{publishAt, unpublishAt?}` MUST make the newest version the scheduled
+version with that `publish_at`; `publishAt` MUST be in the future and `unpublishAt`, when given, after it, else 400
+with the existing message. `DELETE` on the same route MUST cancel the schedule. When `publish_at` passes, the
+scheduled version MUST become the published version on the next read (lazy) or cron run, stamped as a publish. When
+the live version's `unpublish_at` passes, the dashboard MUST have no published version until someone publishes again.
+
+#### Scenario: Goes live on Monday
+
+- **GIVEN** Femke schedules draft 15 for Monday 08:00 and it is Sunday
+- **WHEN** Jan opens the dashboard on Sunday and again on Monday 08:05
+- **THEN** he MUST see version 14 on Sunday and 15 on Monday, and `publishedVersion` MUST then read 15
+
+#### Scenario: Comes down on
+
+- **GIVEN** "Open dag" is published with `unpublishAt` yesterday 17:00
+- **WHEN** a colleague lists dashboards today
+- **THEN** "Open dag" MUST not be among them, and its owner MUST see the Publication tab reading Nothing published
+
+@e2e exclude needs the clock to pass a take-down time; pinned by PHPUnit on DashboardPublicationService::materialise
+
+#### Scenario: Cancel the schedule
+
+- **GIVEN** draft 15 is scheduled
+- **WHEN** Femke chooses Cancel schedule
+- **THEN** `scheduledVersion` MUST be null, 15 MUST stay the draft and 14 MUST stay published
+
+### Requirement: Who may publish (REQ-PUB-005)
+
+Publish, Take offline, Schedule, Cancel schedule and Save and publish MUST be allowed to the dashboard's owner and to
+a Nextcloud administrator (and, for a group dashboard, to the Editor who created it), checked by
+`DashboardPublicationGuard::assertMayPublish()` before any write. A person who may change the dashboard but may not
+publish MUST get 403 on these actions and MUST see the draft bar without its buttons, naming who can publish.
+
+#### Scenario: A member saves but cannot publish
+
+- **GIVEN** Pieter may add widgets to "Intranet Zuiddrecht" and is not its owner
+- **WHEN** he saves a change and then sends `POST /api/dashboards/{uuid}/publish`
+- **THEN** the save MUST succeed as a draft, the publish MUST answer 403, and his bar MUST read "Only Femke de Wit
+  or an administrator can publish"
+
+#### Scenario: Save and publish refused as one
+
+- **GIVEN** the same Pieter in edit mode with changes
+- **WHEN** he sends `PUT /api/dashboard/{id}` with `draft: true, publish: true`
+- **THEN** the server MUST answer 403 and MUST write neither the version nor the publication
+
+@e2e exclude pinned by PHPUnit on the guarded save (403, nothing written)
+
+### Requirement: The upgrade keeps every dashboard as readers saw it (REQ-PUB-006)
+
+The migration MUST give every dashboard without a version one version from its working copy (note "Saved at
+upgrade"), and MUST map the old `publication_status` onto the pointers: `published` makes the newest version the
+published version (keeping `published_at` and `unpublish_at`), `scheduled` makes it the scheduled version with the
+old `publish_at`, `draft` leaves both pointers empty. The old columns MUST stay until a later migration drops them.
+No version, placement or translation MUST be deleted.
+
+#### Scenario: A published dashboard after the upgrade
+
+- **GIVEN** an instance where "Intranet Zuiddrecht" is `published` with three versions
+- **WHEN** the migration runs
+- **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
+
+@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
+
+#### Scenario: A dashboard that never had a version
+
+- **GIVEN** a `draft` dashboard with no version rows
+- **WHEN** the migration runs
+- **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
+
+@e2e exclude runs once in the upgrade; pinned by PHPUnit on MapPublicationOntoVersions
+
+### Requirement: The draft bar says what colleagues see (REQ-PUB-007)
+
+While a person who may change a dashboard views it and it has a draft, a bar MUST run under the header (board
+`launchpad/LpDraft`): "You are working in a draft. Colleagues still see the version of {when} until you publish."
+with View published version, Schedule and Publish now for whoever may publish, and without buttons but naming who
+can publish for whoever may not. A scheduled draft's bar MUST read "This draft goes live on {when}. Until then
+colleagues see the version of {when}." with Change schedule and Publish now. In edit mode the bar MUST sit under the
+edit bar and offer Save and publish, which saves the draft and publishes in one request. Working in the dashboard
+settings MUST show the same bar. No bar MUST be shown when the newest version is published, or when the dashboard
+has no readers (REQ-PUB-002).
+
+#### Scenario: Bar for a publisher
+
+- **GIVEN** Femke opens "Intranet Zuiddrecht" with draft 15 and published 14
+- **WHEN** the page renders
+- **THEN** the bar MUST name the version of 2 October and offer View published version, Schedule and Publish now, and
+  Publish now MUST make 15 the published version and remove the bar
+
+#### Scenario: Save and publish in edit mode
+
+- **GIVEN** Femke in edit mode with two unsaved changes
+- **WHEN** she chooses Save and publish under the edit bar
+- **THEN** one request MUST save the draft and publish it, edit mode MUST end and no bar MUST remain
+
+@e2e exclude pinned by Vitest ViewsVersionView (Save and publish asks the save to publish) and PHPUnit on the save
+
+#### Scenario: Viewing the published version
+
+- **GIVEN** the same page with the bar
+- **WHEN** Femke chooses View published version
+- **THEN** the page MUST show version 14 read-only with the version bar (dashboard-versioning REQ-VERSUI-006)
+
 ## Non-Functional Requirements
 
 - **Performance**: GET /api/dashboards MUST return within 500ms for users with up to 50 dashboards. GET /api/dashboard MUST return within 1 second including template distribution if needed.
@@ -1307,12 +1940,12 @@ endpoints).
 **Fully implemented:**
 - REQ-DASH-001 (Create Personal Dashboard): `DashboardService::createDashboard()` delegates to `DashboardFactory::create()`. Default placements created via `createDefaultPlacements()` during first-time access.
 - REQ-DASH-002 (List User Dashboards): `DashboardService::getUserDashboards()` calls `DashboardMapper::findByUserId()`. User-scoped, templates filtered out.
-- REQ-DASH-003 (Get Active Dashboard): `DashboardService::getEffectiveDashboard()` chains `tryGetActiveDashboard` -> `tryActivateExistingDashboard` -> `tryCreateFromTemplate`.
+- REQ-DASH-003 (Get Active Dashboard): `DashboardService::getEffectiveDashboard()` follows the REQ-DASH-018 chain (start dashboard, template, group and start-page rungs, then own dashboards, then shared or template).
 - REQ-DASH-004 (Update Dashboard): `DashboardService::updateDashboard()` with `applyDashboardUpdates()` handles name, description, gridColumns, placements.
 - REQ-DASH-005 (Delete Dashboard): `DashboardService::deleteDashboard()` deletes placements then dashboard.
 - REQ-DASH-006 (Activate Dashboard): `DashboardService::activateDashboard()` via `DashboardMapper::setActive()`.
 - REQ-DASH-008 (Dashboard Type Enforcement): Admin templates via `AdminController`, user dashboards via `DashboardFactory`.
-- REQ-DASH-009 (Dashboard Resolution Chain): Full chain implemented in `DashboardService::getEffectiveDashboard()`.
+- REQ-DASH-009 (Dashboard Resolution Chain): `DashboardService::getEffectiveDashboard()` walks the REQ-DASH-018 order, the same as `resolveActiveDashboard()` for the page shell.
 - REQ-DASH-018 (Active-dashboard resolution chain — multi-scope): `DashboardService::resolveActiveDashboard()` + 7-step chain, called from `PageController::index` and mirrored client-side in `useDashboardStore.resolveActive`.
 - REQ-DASH-019 (Persist active-dashboard preference): `POST /api/dashboards/active` → `DashboardApiController::setActiveDashboard()` → `DashboardService::setActivePreference()`. Preference stored under `oc_preferences` key `active_dashboard_uuid`.
 - REQ-DASH-020 (Fork as Personal): `DashboardService::forkAsPersonal()` wraps `WidgetPlacementMapper::cloneToDashboard()` in a single `IDBConnection::beginTransaction` — gated via `assertPersonalDashboardsAllowed()` (REQ-ASET-003) and resolved against the visible-to-user chain (REQ-DASH-013). Endpoint: `POST /api/dashboards/{uuid}/fork` on `DashboardApiController::fork`.
@@ -1331,7 +1964,7 @@ endpoints).
 - REQ-DASH-033 (Unpublish action): `POST /api/dashboards/{uuid}/unpublish` → `DashboardApiController::unpublish()` → `DashboardService::unpublish()`. Preserves `publishedAt` for audit; clears `publishAt`.
 - REQ-DASH-034 (Schedule action + lazy materialisation): `POST /api/dashboards/{uuid}/schedule` → `DashboardApiController::schedule()` → `DashboardService::schedule()`. `parseFuturePublishAt()` enforces strictly-future timestamps and raises `InvalidArgumentException` mapped to HTTP 400 (`publishAt must be a future timestamp`). `DashboardService::filterByPublicationState()` materialises scheduled rows whose `publishAt <= now()` as published at read time without a DB write. `DashboardService::materialiseScheduledDashboards()` (+ `DashboardMapper::findDueScheduled()`) provides the optional eager path.
 - REQ-DASH-035 (Migration backfill): `DashboardTableBuilder::addPublicationColumns()` declares `publication_status` with `DEFAULT 'published'` so pre-existing rows are backfilled implicitly via the column default; `DashboardFactory::create()` overrides the default to `'draft'` for every new dashboard.
-- REQ-DASH-036 (Draft visibility restrictions): `DashboardService::getVisibleToUser()` runs every mapper result through `filterByPublicationState()` which hides `draft` and future-`scheduled` rows from non-owner non-admin viewers; admins receive everything via `safeIsAdmin()`.
+- REQ-DASH-036 (Draft visibility restrictions): `DashboardService::getVisibleToUser()` runs every mapper result and every share-reached row through `filterByPublicationState()` which hides `draft` and future-`scheduled` rows from non-owner non-admin viewers; admins receive everything via `safeIsAdmin()`.
 - REQ-DASH-037 (Frontend store): `src/stores/dashboard.js` exports `STATUS_DRAFT`/`STATUS_PUBLISHED`/`STATUS_SCHEDULED` constants and `publishDashboard` / `unpublishDashboard` / `scheduleDashboard` / `effectivePublicationStatus` / `applyPublicationPatch` actions backed by `api.publishDashboard` / `api.unpublishDashboard` / `api.scheduleDashboard` HTTP helpers in `src/services/api.js`.
 - REQ-DASH-038..044 (Per-language dashboard content variants): the full requirement set lives in the sibling capability `dashboard-language-content` (`openspec/specs/dashboard-language-content/spec.md`). `DashboardService::createDashboard()` calls `DashboardTranslationService::seedPrimaryFor()` after insert; `DashboardService::deleteDashboard()` cascades via `DashboardTranslationService::deleteAllForDashboard()` for both single-row and subtree paths so translation rows never outlive their parent dashboard.
 
@@ -1355,12 +1988,14 @@ The system MUST centralise dashboard create + update permission checks in `Dashb
 - GIVEN a user with `canEditDashboardMetadata = true` but `canEditDashboard = false` on a dashboard
 - WHEN `checkUpdatePermissions(userId, dashboardId, placements: null)` is called
 - THEN it returns `null` (allowed) and the caller proceeds with the update
+@e2e exclude names a private controller check and its arguments (there is no DashboardRequestValidator class; the check is DashboardApiController::mayUpdate), and over HTTP a non-owner update is refused by DashboardService::updateDashboard anyway; pinned by tests/Unit/Controller/DashboardApiControllerActionsGoldenTest.php::testUpdateGuard and DashboardApiControllerUpdateAccessTest.php::testMetadataUpdateAsksTheMetadataPermission
 
 #### Scenario: Layout update blocked for users without full edit permission
 
 - GIVEN a user with `canEditDashboardMetadata = true` but `canEditDashboard = false`
 - WHEN `checkUpdatePermissions(userId, dashboardId, placements: [...])` is called with a non-null placements array
 - THEN it returns a `JSONResponse` with status 403 and body `{ "error": "Access denied" }`
+@e2e exclude names a private controller check and its arguments (DashboardApiController::mayUpdate); pinned by tests/Unit/Controller/DashboardApiControllerActionsGoldenTest.php::testUpdateGuard and DashboardApiControllerUpdateAccessTest.php::testPlacementUpdateAsksTheEditPermission
 
 #### Scenario: Multiple-dashboard creation blocked when admin setting is off
 
@@ -1393,56 +2028,72 @@ The system MUST accept dashboard creation parameters from EITHER a structured JS
 
 ### REQ-DASH-040: Dashboard response envelope shape and status codes
 
-The system MUST return every dashboard API response as a `JSONResponse` built through `ResponseHelper`. The envelope contract is:
+The system MUST return every dashboard API response as a `JSONResponse` built through an injected `ResponseHelper` instance (`$this->responseHelper`), which the DI container constructs with its own `LoggerInterface`. Controllers MUST NOT call `ResponseHelper` statically. The envelope contract is:
 
 - Success responses use `{...payload...}` with status 200 (default) or a caller-specified 2xx code
 - Unauthorized responses use `{ "error": "Not logged in" }` with status 401
 - Forbidden responses use `{ "error": <message> }` with status 403 (default message: `"Access denied"`)
 - Error responses use `{ "error": <generic-message> }` with status 400 (or caller-specified)
-- List responses MUST be serialized via `ResponseHelper::serializeList()` which calls `jsonSerialize()` on each element
+- List responses MUST be serialized via `$this->responseHelper->serializeList()` which calls `jsonSerialize()` on each element. `serializeList()` is an instance method like the others, so every controller uses one call shape.
 
 #### Scenario: Unauthorized helper returns canonical 401
 
 - GIVEN no authenticated user
-- WHEN a controller calls `ResponseHelper::unauthorized()`
+- WHEN a controller calls `$this->responseHelper->unauthorized()`
 - THEN the response body is `{ "error": "Not logged in" }` with HTTP status 401
+@e2e exclude a ResponseHelper call with chosen arguments; an anonymous request is refused by Nextcloud before any LaunchPad controller runs, so no request reaches this helper; pinned by tests/Unit/Controller/ResponseHelperTest.php::testUnauthorizedReturnsCanonical401
 
 #### Scenario: Forbidden helper accepts custom message
 
-- WHEN a controller calls `ResponseHelper::forbidden('Dashboard creation not allowed')`
+- WHEN a controller calls `$this->responseHelper->forbidden('Dashboard creation not allowed')`
 - THEN the response body is `{ "error": "Dashboard creation not allowed" }` with HTTP status 403
+@e2e exclude a ResponseHelper call with chosen arguments; pinned by tests/Unit/Controller/ResponseHelperTest.php::testForbiddenAcceptsCustomMessage
 
 #### Scenario: Success helper accepts custom status
 
-- WHEN a controller calls `ResponseHelper::success(['id' => 1], 201)`
+- WHEN a controller calls `$this->responseHelper->success(['id' => 1], 201)`
 - THEN the response body is `{ "id": 1 }` with HTTP status 201
+@e2e exclude a ResponseHelper call with chosen arguments; pinned by tests/Unit/Controller/ResponseHelperTest.php::testSuccessAcceptsCustomStatus
 
 #### Scenario: Serialize list of dashboards
 
 - GIVEN an array of three `Dashboard` entities (each implementing `JsonSerializable`)
-- WHEN a controller calls `ResponseHelper::serializeList($dashboards)`
+- WHEN a controller calls `$this->responseHelper->serializeList($dashboards)`
 - THEN it returns an array of three associative arrays, each the result of calling `jsonSerialize()` on the corresponding entity
+@e2e exclude a ResponseHelper call on in-memory entities; pinned by tests/Unit/Controller/ResponseHelperTest.php::testSerializeListCallsJsonSerializeOnEachEntity
 
 ### REQ-DASH-041: Exception-to-error response without message leak
 
-The system MUST translate caught exceptions into JSON error responses via `ResponseHelper::error()` without ever exposing the raw exception message to the client (ADR-005). Callers SHOULD pass a `LoggerInterface` so the real exception (message + stack) is recorded at ERROR level on the server; the client always receives a generic `$message` (default `"Operation failed"`) and the caller-specified HTTP status (default 400).
+The system MUST translate caught exceptions into JSON error responses via `$this->responseHelper->error()` without ever exposing the raw exception message to the client (ADR-005). The helper holds a non-optional `LoggerInterface` injected by the DI container, so every caught exception (message + stack) is recorded at ERROR level on the server; callers do not pass a logger. The client always receives a generic `$message` (default `"Operation failed"`) and the caller-specified HTTP status (default 400).
 
 #### Scenario: Caught exception is logged and a generic error is returned
 
 - GIVEN a controller catches `\RuntimeException('Database constraint X violated')`
-- AND the controller has an injected `LoggerInterface`
-- WHEN the controller calls `ResponseHelper::error($e, 500, $logger, 'Could not save dashboard')`
+- AND the controller has an injected `ResponseHelper`
+- WHEN the controller calls `$this->responseHelper->error($e, 500, 'Could not save dashboard')`
 - THEN the logger records the raw `'Database constraint X violated'` message at ERROR level with the exception in the context
 - AND the response body is `{ "error": "Could not save dashboard" }` with HTTP status 500
+@e2e exclude asserts what the server logger records for a thrown exception the test chooses; pinned by tests/Unit/Controller/ResponseHelperTest.php::testErrorLogsTheExceptionAndReturnsTheGenericMessage
 
-#### Scenario: Logger omitted — exception is silently swallowed
+#### Scenario: Default error is logged and stays generic
 
 - GIVEN a controller catches `\RuntimeException('secret')`
-- WHEN the controller calls `ResponseHelper::error($e, 400, null, 'Operation failed')`
+- WHEN the controller calls `$this->responseHelper->error($e)`
 - THEN the response body is `{ "error": "Operation failed" }` with HTTP status 400
-- AND no log entry is written (observed behaviour — see Notes)
+- AND the logger records `'secret'` at ERROR level, so no caught exception goes unlogged
+@e2e exclude asserts what the server logger records for a thrown exception the test chooses; pinned by tests/Unit/Controller/ResponseHelperTest.php::testDefaultErrorIsLoggedAndStaysGeneric
 
 #### Notes (REQ-DASH-038..041)
 
-- The "logger optional" path in `ResponseHelper::error()` is a latent risk: a caller that forgets to wire the logger gets silently dropped exceptions with no audit trail. Future-tightening TODO: make `LoggerInterface` non-nullable in a follow-up change once every call site is converted.
+- `ResponseHelper::error()` no longer has a "logger optional" path: the logger is a constructor dependency, so a caller cannot forget it (change `responsehelper-instance-api`).
 - `serializeList()` assumes every element implements `jsonSerialize()` — passing plain arrays results in a fatal `Error: Call to a member function jsonSerialize() on array`. This is a precondition, not a defensive check.
+
+### Requirement: Dashboards created in the same second keep their creation order
+
+Dashboard lists ordered by creation time MUST break a tie on the creation timestamp by the dashboard id, ascending, so dashboards created in the same second are listed in the order they were created, on every supported database.
+
+#### Scenario: Two child pages made in one go
+- GIVEN the group dashboard "HR" with the children "Onboarding" and then "Vacation rules", created in the same second
+- WHEN Sanne opens the dashboard switcher and expands "HR" on PostgreSQL
+- THEN "Onboarding" is listed before "Vacation rules", on every load
+@e2e tests/e2e/dashboards-tree-ui.spec.ts

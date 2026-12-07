@@ -74,6 +74,7 @@ class SaltRotationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$today = UniqueViewerDedup::utcDateFor();
 		$this->dedup->rotateSalt(viewBucketDate: $today);

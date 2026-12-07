@@ -9,7 +9,7 @@
 		     `modelValue` + `update:modelValue`. The old names fail silently
 		     under Vue 3. Listener stays camelCase — `useModel()` matches a
 		     literal `onUpdate:modelValue`, not the kebab spelling. -->
-		<NcTextField
+		<CnTranslatableTextField
 			:modelValue="placeholder"
 			:label="t('launchpad', 'Placeholder text')"
 			:placeholder="defaultPlaceholder"
@@ -49,13 +49,18 @@
 </template>
 
 <script>
-import { NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { CnTranslatableTextField, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
+import { asWidgetText } from '@conduction/nextcloud-vue/src/utils/widgetText.js'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	FALLBACK_TARGET_NONE,
 	FALLBACK_TARGET_UNIFIED_SEARCH,
 	isValidFallbackTemplate,
 } from '../../../composables/useTileSearch.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * The "inherit the admin setting" marker (REQ-QSEARCH-005).
@@ -112,6 +117,7 @@ export default {
 	name: 'SearchWidgetForm',
 
 	components: {
+		CnTranslatableTextField,
 		NcTextField,
 		NcSelect,
 	},
@@ -122,20 +128,14 @@ export default {
 		 *
 		 * @type {{content: object}|null}
 		 */
-		editingWidget: {
-			type: Object,
-			default: null,
-		},
+		editingWidget: NULLABLE_OBJECT_PROP,
 
 		/**
 		 * Initial content values — used when not editing.
 		 *
 		 * @type {object}
 		 */
-		value: {
-			type: Object,
-			default: () => ({ ...DEFAULT_CONTENT }),
-		},
+		value: objectProp(DEFAULT_CONTENT),
 	},
 
 	emits: ['update:content'],
@@ -146,7 +146,7 @@ export default {
 			initial.fallbackTarget ?? DEFAULT_CONTENT.fallbackTarget
 		const mode = modeOf(fallbackTarget)
 		return {
-			placeholder: initial.placeholder ?? DEFAULT_CONTENT.placeholder,
+			placeholder: asWidgetText(initial.placeholder, DEFAULT_CONTENT.placeholder),
 			fallbackMode: mode,
 			// Only populated for the web-search mode; kept in its own field so
 			// switching modes and back does not lose what the author typed.

@@ -99,6 +99,7 @@ class DashboardReaction extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized reaction.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

@@ -6,14 +6,17 @@
  * Resolves a `livetile` widget placement's configured data source to a
  * value, server-side (REQ-LIVETILE-003). Two source modes:
  *
- *  - `connector` — OpenConnector's `dashboard-http-datasource` capability
- *    is called through its documented runtime source-run API, ONLY when a
+ *  - `connector` — Integriq's `dashboard-http-datasource` capability is
+ *    called through its documented runtime resolve API, ONLY when a
  *    capability probe confirms the app is installed AND the expected
- *    service is resolvable. This file never statically imports an
- *    OpenConnector class (REQ-LIVETILE-005 "No direct class dependency") —
- *    the FQCN is referenced only as a string, exactly mirroring
+ *    service is resolvable. This file never statically imports an Integriq
+ *    class (REQ-LIVETILE-005 "No direct class dependency") — the FQCN is
+ *    referenced only as a string, exactly mirroring
  *    {@see WeatherService::WEATHER_STATUS_SERVICE_CLASS}'s reuse of the
- *    optional `weather_status` app.
+ *    optional `weather_status` app. Both the id and the namespace are
+ *    resolved through {@see FleetAppId} rather than hardcoded, because the
+ *    fleet rename moved both and an instance in the field may still be on
+ *    either name.
  *  - `url` — a server-side allow-listed HTTP GET, extracting a value via a
  *    JSONPath-lite expression (`$.a.b`, `$.a[0].b`). The allow-list
  *    (`livetile_allowed_hosts`, IAppConfig) is enforced FAIL-CLOSED: an
@@ -48,13 +51,11 @@ namespace OCA\LaunchPad\Service;
 use DateTime;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
+use OCA\LaunchPad\Service\Connection\ConnectionReporter;
+use OCA\LaunchPad\Support\FleetAppId;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
-use OCP\ICacheFactory;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -62,16 +63,18 @@ use Throwable;
  * readings.
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Combines dual-source
- *     resolution (OpenConnector leaf + allow-listed direct GET), JSONPath-
+ *     resolution (Integriq leaf + allow-listed direct GET), JSONPath-
  *     lite extraction, formatting, badge thresholding, caching, and
  *     stale-fallback in one cohesive unit — mirrors WeatherService's shape
  *     for the same class of capability.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Same cause as the complexity
- *     above: the dual-source resolution necessarily reaches OpenConnector, the
+ *     above: the dual-source resolution necessarily reaches Integriq, the
  *     HTTP client, the cache and the config. The collaborators are the feature.
  * @spec                                             openspec/specs/live-data-tile-widget/spec.md
  */
 class LiveTileService {
+	use ReadsJsonCache;
+	use ReadsPlacementContent;
 
 	/**
 	 * Default value-cache TTL in seconds when a placement has no (or an
@@ -81,6 +84,16 @@ class LiveTileService {
 	 * @var integer
 	 */
 	public const DEFAULT_REFRESH_SECONDS = 300;
+
+	/**
+	 * How long a reading stays in the cache, in seconds. Freshness is judged
+	 * by the reading's own `fetchedAtTs` against the refresh interval; the
+	 * entry outlives that interval so a failed refetch can still serve the
+	 * last-known value as stale (REQ-LIVETILE-003).
+	 *
+	 * @var integer
+	 */
+	public const LAST_KNOWN_TTL_SECONDS = 86400;
 
 	/**
 	 * Minimum permitted refresh interval in seconds — any configured value
@@ -113,31 +126,42 @@ class LiveTileService {
 	public const CONFIG_KEY_ALLOWED_HOSTS = 'livetile_allowed_hosts';
 
 	/**
-	 * App id of the optional OpenConnector leaf.
+	 * Canonical name of the optional connector leaf. Never used as a literal
+	 * app id: {@see FleetAppId} maps it onto whichever of `integriq` /
+	 * `openconnector` this instance actually registered, so the probe works
+	 * on a migrated instance and on one still running an older release.
 	 *
 	 * @var string
 	 */
-	private const OPENCONNECTOR_APP_ID = 'openconnector';
+	private const CONNECTOR_APP = 'integriq';
 
 	/**
-	 * FQCN of OpenConnector's dashboard data-source resolver, referenced
-	 * only as a string so this file never hard-requires the class to
-	 * exist (REQ-LIVETILE-005 "No direct class dependency") — resolved
-	 * through the container only when the capability probe passes.
+	 * Class name of the connector's dashboard data-source resolver, RELATIVE
+	 * to the app's PSR-4 root and referenced only as a string so this file
+	 * never hard-requires the class to exist (REQ-LIVETILE-005 "No direct
+	 * class dependency"). {@see FleetAppId::classCandidates()} prefixes it
+	 * with `OCA\Integriq` and then `OCA\OpenConnector`.
+	 *
+	 * Verified against integriq `development` (2026-09-09): the class lives
+	 * at `lib/Service/Datasource/DashboardDatasourceService.php` and shipped
+	 * under `OCA\OpenConnector\Service\Datasource` before the rename. The
+	 * previous value here named `Service\DashboardDataSourceService` — an
+	 * extra namespace segment short and a capital `S` out — which has never
+	 * existed under either name.
 	 *
 	 * @var string
 	 */
-	private const OPENCONNECTOR_DATASOURCE_SERVICE_CLASS = 'OCA\\OpenConnector\\Service\\DashboardDataSourceService';
+	private const CONNECTOR_DATASOURCE_SERVICE_CLASS = 'Service\\Datasource\\DashboardDatasourceService';
 
 	/**
-	 * Method OpenConnector's data-source resolver is expected to expose:
-	 * `resolveDashboardValue(string $sourceId, string $valueExpr): array{value: mixed}`.
+	 * Method the connector's data-source resolver exposes:
+	 * `resolve(string $sourceId, string $valueExpr, array $params = [], ?int $ttl = null): array{value: mixed, fetchedAt: string, stale: bool}`.
 	 * Guarded with `method_exists()` before every call — a shape mismatch
 	 * degrades to "source unavailable" rather than a fatal error.
 	 *
 	 * @var string
 	 */
-	private const OPENCONNECTOR_DATASOURCE_METHOD = 'resolveDashboardValue';
+	private const CONNECTOR_DATASOURCE_METHOD = 'resolve';
 
 	/**
 	 * Badge threshold states, in priority order for icon/label fallback.
@@ -154,27 +178,30 @@ class LiveTileService {
 	private ?ICache $cache = null;
 
 	/**
+	 * Maps a source node onto a list, table or key-value display.
+	 *
+	 * @var LiveTileListMapper
+	 */
+	private readonly LiveTileListMapper $lists;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager Detects whether `openconnector` is enabled.
-	 * @param ContainerInterface $container App container used to optionally resolve
-	 *                                      OpenConnector's data-source service
-	 *                                      (REQ-LIVETILE-005 capability probe).
-	 * @param IClientService $clientService HTTP client factory for the direct-URL fetch.
-	 * @param ICacheFactory $cacheFactory Backing factory for the distributed value cache.
-	 * @param IAppConfig $appConfig Admin config: allow-listed hosts.
-	 * @param WidgetPlacementMapper $placementMapper Resolves placements by id.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param ReadingSources          $sources The app manager, container, HTTP client service and cache factory.
+	 * @param LiveTileSettings        $settings The app config and logger.
+	 * @param WidgetPlacementMapper   $placementMapper Resolves placements by id.
+	 * @param ConnectionReporter|null $connectionReporter Tells integriq what a direct-URL fetch met, or
+	 *                                                    nothing when absent.
+	 *
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
 	public function __construct(
-		private readonly IAppManager $appManager,
-		private readonly ContainerInterface $container,
-		private readonly IClientService $clientService,
-		private readonly ICacheFactory $cacheFactory,
-		private readonly IAppConfig $appConfig,
+		private readonly ReadingSources $sources,
+		private readonly LiveTileSettings $settings,
 		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly LoggerInterface $logger,
+		private readonly ?ConnectionReporter $connectionReporter = null,
 	) {
+		$this->lists = new LiveTileListMapper();
 	}//end __construct()
 
 	/**
@@ -196,31 +223,130 @@ class LiveTileService {
 			return ['error' => 'placement_not_found'];
 		}
 
-		$config = $this->readPlacementConfig(placement: $placement);
-		$refresh = $this->clampRefresh(seconds: (int)($config['refresh'] ?? 0));
+		return $this->valueFor(placementId: $placementId, config: $this->readPlacementConfig(placement: $placement));
+	}//end resolveForPlacement()
+
+	/**
+	 * Serve the cached value while it is inside the tile's refresh
+	 * interval, otherwise fetch and cache a fresh one, falling back to
+	 * the stale value or the null/stale shape when the fetch fails.
+	 *
+	 * @param integer             $placementId The widget placement id.
+	 * @param array<string,mixed> $config      The placement's resolved config.
+	 *
+	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`, plus `reason` and `host` for a refused website.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
+	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
+	 */
+	private function valueFor(int $placementId, array $config): array {
+		$blocked = new LiveTileBlockedSite(
+			allowList: $this->allowList(),
+			reasons: new BlockedSiteReason(appConfig: $this->settings->appConfig)
+		);
+		$byList  = $blocked->byList(config: $config);
+		if ($byList !== null) {
+			$this->reportRefusedHost();
+			return $this->staleOrEmpty(cached: null, config: $config) + $byList;
+		}
 
 		$cacheKey = $this->buildCacheKey(placementId: $placementId, config: $config);
 		$cache = $this->getCache();
 		$cached = $this->readCache(cache: $cache, cacheKey: $cacheKey);
-
-		if ($cached !== null) {
-			$age = (time() - (int)($cached['fetchedAtTs'] ?? 0));
-			if ($age >= 0 && $age < $refresh) {
-				return $this->publicShape(reading: $cached, config: $config, stale: false);
-			}
+		if ($this->isFresh(cached: $cached, config: $config) === true) {
+			return $this->publicShape(reading: $cached, config: $config, stale: false);
 		}
 
-		$fresh = $this->fetchFresh(config: $config);
-
-		if ($fresh !== null) {
-			$fresh['fetchedAtTs'] = time();
-			if ($cache !== null) {
-				$cache->set(key: $cacheKey, value: json_encode($fresh), ttl: $refresh);
+		$failures = new LiveTileFailures(cache: $cache);
+		$byGuard  = $failures->recall(cacheKey: $cacheKey);
+		if ($byGuard === null) {
+			$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
+			if ($fresh !== null) {
+				$fresh['fetchedAtTs'] = time();
+				$cache?->set(key: $cacheKey, value: json_encode($fresh), ttl: max(self::LAST_KNOWN_TTL_SECONDS, $this->refreshOf(config: $config)));
+				return $this->publicShape(reading: $fresh, config: $config, stale: false);
 			}
 
-			return $this->publicShape(reading: $fresh, config: $config, stale: false);
+			$byGuard = $blocked->byGuard(config: $config) ?? [];
+			$failures->remember(cacheKey: $cacheKey, byGuard: $byGuard, refresh: $this->refreshOf(config: $config));
 		}
 
+		if ($byGuard !== []) {
+			return $this->staleOrEmpty(cached: null, config: $config) + $byGuard;
+		}
+
+		return $this->staleOrEmpty(cached: $cached, config: $config);
+	}//end valueFor()
+
+	/**
+	 * A reading in the shape that is cached: for a list, table or key-value
+	 * tile only the mapped fields, so the raw response is neither cached nor
+	 * sent to the browser (REQ-LTC-002). A single-value tile is unchanged.
+	 *
+	 * @param array<string,mixed>|null $reading The fresh reading, or null when the fetch failed.
+	 * @param array<string,mixed>      $config  The tile config.
+	 *
+	 * @return array<string,mixed>|null The reading to cache, or null when it does not fit the display.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-mapping-happens-on-the-server-and-drops-unmapped-data-req-ltc-002
+	 */
+	private function mapped(?array $reading, array $config): ?array {
+		if ($reading === null || $this->lists->displayOf(config: $config) === 'value') {
+			return $reading;
+		}
+
+		$mapped = $this->lists->map(
+			node: ($reading['rawValue'] ?? null),
+			config: $config,
+			extract: fn (mixed $item, string $expr): mixed => $this->extractValue(data: $item, expr: $expr)
+		);
+		if ($mapped === null) {
+			return null;
+		}
+
+		return ['rawValue' => null, 'mapped' => $mapped];
+	}//end mapped()
+
+	/**
+	 * The tile's effective refresh interval in seconds.
+	 *
+	 * @param array<string,mixed> $config The placement's resolved config.
+	 *
+	 * @return integer The clamped interval.
+	 */
+	private function refreshOf(array $config): int {
+		return $this->clampRefresh(seconds: (int)($config['refresh'] ?? 0));
+	}//end refreshOf()
+
+	/**
+	 * Whether a cached reading exists and is younger than the tile's
+	 * refresh interval; a future stamp counts as stale.
+	 *
+	 * @param array<string,mixed>|null $cached The cached reading, if any.
+	 * @param array<string,mixed>      $config The placement's resolved config.
+	 *
+	 * @return bool True when the cached reading may be served as fresh.
+	 */
+	private function isFresh(?array $cached, array $config): bool {
+		if ($cached === null) {
+			return false;
+		}
+
+		$age = (time() - (int)($cached['fetchedAtTs'] ?? 0));
+
+		return $age >= 0 && $age < $this->refreshOf(config: $config);
+	}//end isFresh()
+
+	/**
+	 * Answer when the fetch failed: the previous value flagged stale, or
+	 * the null/stale shape when there is none.
+	 *
+	 * @param array<string,mixed>|null $cached The cached reading, if any.
+	 * @param array<string,mixed>      $config The placement's resolved config.
+	 *
+	 * @return array<string,mixed> `{value, formatted, badge, fetchedAt, stale}`.
+	 */
+	private function staleOrEmpty(?array $cached, array $config): array {
 		if ($cached !== null) {
 			// Upstream failed (or the allow-list/capability probe refused
 			// the fetch) but a previous value exists — degrade gracefully
@@ -235,7 +361,7 @@ class LiveTileService {
 			'fetchedAt' => null,
 			'stale' => true,
 		];
-	}//end resolveForPlacement()
+	}//end staleOrEmpty()
 
 	/**
 	 * Validate a candidate live-tile source config at save time
@@ -249,58 +375,96 @@ class LiveTileService {
 	 * @spec openspec/specs/live-data-tile-widget/spec.md
 	 */
 	public function validateSourceConfig(array $config): array {
-		$errors = [];
 		$sourceMode = (string)($config['sourceMode'] ?? '');
 
 		if (in_array(needle: $sourceMode, haystack: ['connector', 'url'], strict: true) === false) {
-			$errors[] = 'invalid_source_mode';
-			return $errors;
+			return ['invalid_source_mode'];
 		}
 
-		if ($sourceMode === 'url') {
-			$url = trim(string: (string)($config['url'] ?? ''));
-			if ($url === '') {
-				$errors[] = 'url_required';
-			} elseif ($this->hasValidScheme(url: $url) === false) {
-				$errors[] = 'invalid_url';
-			} elseif ($this->isHostAllowed(url: $url) === false) {
-				// FAIL-CLOSED (REQ-LIVETILE-002 "rejected at save time").
-				$errors[] = 'host_not_allowed';
-			}
-		}
+		$errors = match ($sourceMode) {
+			'url' => $this->urlConfigErrors(url: trim(string: (string)($config['url'] ?? ''))),
+			default => $this->connectorConfigErrors(config: $config),
+		};
 
-		if ($sourceMode === 'connector') {
-			if (trim(string: (string)($config['sourceId'] ?? '')) === '') {
-				$errors[] = 'source_id_required';
-			}
-
-			if ($this->isConnectorAvailable() === false) {
-				$errors[] = 'connector_unavailable';
-			}
-		}
-
-		return $errors;
+		// REQ-LTC-001: the display, mapping and limit, checked for both modes.
+		return array_merge($errors, $this->lists->configErrors(config: $config));
 	}//end validateSourceConfig()
 
 	/**
-	 * Whether the OpenConnector `dashboard-http-datasource` capability is
+	 * The save-time error for a `url`-mode source: missing, not http(s),
+	 * or a host off the allow-list.
+	 *
+	 * @param string $url The trimmed configured URL.
+	 *
+	 * @return string[] At most one error code.
+	 */
+	private function urlConfigErrors(string $url): array {
+		if ($url === '') {
+			return ['url_required'];
+		}
+
+		if (HostAllowList::hasHttpScheme(url: $url) === false) {
+			return ['invalid_url'];
+		}
+
+		if ($this->isHostAllowed(url: $url) === false) {
+			// FAIL-CLOSED (REQ-LIVETILE-002 "rejected at save time").
+			return ['host_not_allowed'];
+		}
+
+		return [];
+	}//end urlConfigErrors()
+
+	/**
+	 * The save-time errors for a `connector`-mode source: a missing
+	 * source id and an unavailable connector capability.
+	 *
+	 * @param array<string,mixed> $config The candidate config.
+	 *
+	 * @return string[] The error codes.
+	 */
+	private function connectorConfigErrors(array $config): array {
+		$errors = [];
+		if (trim(string: (string)($config['sourceId'] ?? '')) === '') {
+			$errors[] = 'source_id_required';
+		}
+
+		if ($this->isConnectorAvailable() === false) {
+			$errors[] = 'connector_unavailable';
+		}
+
+		return $errors;
+	}//end connectorConfigErrors()
+
+	/**
+	 * Whether Integriq's `dashboard-http-datasource` capability is
 	 * currently resolvable — app enabled AND the expected service present
 	 * in the container. Never throws (REQ-LIVETILE-005).
 	 *
 	 * @return boolean
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId is a stateless resolver.
+	 *
 	 * @spec openspec/specs/live-data-tile-widget/spec.md
 	 */
 	public function isConnectorAvailable(): bool {
 		try {
-			if ($this->appManager->isEnabledForUser(appId: self::OPENCONNECTOR_APP_ID) === false) {
+			$enabled = FleetAppId::isEnabledForUser(
+				appManager: $this->sources->appManager,
+				canonical: self::CONNECTOR_APP
+			);
+			if ($enabled === false) {
 				return false;
 			}
 
-			return $this->container->has(id: self::OPENCONNECTOR_DATASOURCE_SERVICE_CLASS);
+			return FleetAppId::hasService(
+				container: $this->sources->container,
+				canonical: self::CONNECTOR_APP,
+				relative: self::CONNECTOR_DATASOURCE_SERVICE_CLASS
+			);
 		} catch (Throwable $exception) {
-			$this->logger->info(
-				message: 'LiveTileService: OpenConnector capability probe failed, treating as absent',
+			$this->settings->logger->info(
+				message: 'LiveTileService: connector capability probe failed, treating as absent',
 				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
 			);
 			return false;
@@ -331,7 +495,7 @@ class LiveTileService {
 	}//end fetchFresh()
 
 	/**
-	 * Resolve via OpenConnector's `dashboard-http-datasource` capability
+	 * Resolve via Integriq's `dashboard-http-datasource` capability
 	 * (REQ-LIVETILE-005). Returns `null` — never throws — when the
 	 * capability probe fails, the service's expected method is absent, or
 	 * the call itself fails; the caller then falls back to a stale cached
@@ -355,27 +519,65 @@ class LiveTileService {
 			return null;
 		}
 
-		try {
-			$service = $this->container->get(id: self::OPENCONNECTOR_DATASOURCE_SERVICE_CLASS);
-			if (method_exists(object_or_class: $service, method: self::OPENCONNECTOR_DATASOURCE_METHOD) === false) {
-				return null;
-			}
+		return $this->connectorReading(result: $this->callConnector(sourceId: $sourceId, valueExpr: $valueExpr));
+	}//end fetchFromConnector()
 
-			$result = $service->{self::OPENCONNECTOR_DATASOURCE_METHOD}($sourceId, $valueExpr);
-		} catch (Throwable $exception) {
-			$this->logger->info(
-				message: 'LiveTileService: OpenConnector source-run call failed',
-				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
-			);
-			return null;
-		}
-
+	/**
+	 * The reading of a connector answer that carries a `value` key.
+	 *
+	 * @param mixed $result The connector's answer.
+	 *
+	 * @return array<string,mixed>|null `{rawValue: mixed}` or `null`.
+	 */
+	private function connectorReading(mixed $result): ?array {
 		if (is_array(value: $result) === false || array_key_exists(key: 'value', array: $result) === false) {
 			return null;
 		}
 
 		return ['rawValue' => $result['value']];
-	}//end fetchFromConnector()
+	}//end connectorReading()
+
+	/**
+	 * Call the connector's resolve method; null when the service or its
+	 * method is absent, or the call fails (logged).
+	 *
+	 * @param string $sourceId  The connector source id.
+	 * @param string $valueExpr The value expression.
+	 *
+	 * @return mixed The connector's answer, or null.
+	 */
+	private function callConnector(string $sourceId, string $valueExpr): mixed {
+		try {
+			$service = $this->connectorService();
+			if ($service === null || method_exists(object_or_class: $service, method: self::CONNECTOR_DATASOURCE_METHOD) === false) {
+				return null;
+			}
+
+			return $service->{self::CONNECTOR_DATASOURCE_METHOD}($sourceId, $valueExpr);
+		} catch (Throwable $exception) {
+			$this->settings->logger->info(
+				message: 'LiveTileService: connector resolve call failed',
+				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
+			);
+			return null;
+		}
+	}//end callConnector()
+
+	/**
+	 * The connector's datasource service, under whichever id the
+	 * connector app is installed.
+	 *
+	 * @return object|null The service, or null when none resolves.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId is a stateless resolver.
+	 */
+	private function connectorService(): ?object {
+		return FleetAppId::getService(
+			container: $this->sources->container,
+			canonical: self::CONNECTOR_APP,
+			relative: self::CONNECTOR_DATASOURCE_SERVICE_CLASS
+		);
+	}//end connectorService()
 
 	/**
 	 * Resolve via a server-side, allow-listed HTTP GET (REQ-LIVETILE-003).
@@ -387,52 +589,113 @@ class LiveTileService {
 	 * @param array<string,mixed> $config The placement's resolved config (`url`, `valueExpr`).
 	 *
 	 * @return array<string,mixed>|null `{rawValue: mixed}` or `null`.
+	 *
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
 	private function fetchFromUrl(array $config): ?array {
 		$url = trim(string: (string)($config['url'] ?? ''));
-		if ($url === '') {
+		if ($this->isFetchableUrl(url: $url) === false) {
 			return null;
 		}
 
-		if ($this->hasValidScheme(url: $url) === false) {
+		$response = $this->sendTileRequest(url: $url);
+		if ($response === null) {
 			return null;
+		}
+
+		if ($this->acceptsStatus(status: (int)$response->getStatusCode(), url: $url) === false) {
+			return null;
+		}
+
+		return $this->valueFromBody(body: (string)$response->getBody(), config: $config);
+	}//end fetchFromUrl()
+
+	/**
+	 * Whether a configured URL may be fetched: non-empty, http(s), and on
+	 * the allow-list. A host off the allow-list is logged and reported.
+	 *
+	 * @param string $url The trimmed configured URL.
+	 *
+	 * @return bool True when the GET may be sent.
+	 */
+	private function isFetchableUrl(string $url): bool {
+		if ($url === '' || HostAllowList::hasHttpScheme(url: $url) === false) {
+			return false;
 		}
 
 		if ($this->isHostAllowed(url: $url) === false) {
-			$this->logger->warning(
-				message: 'LiveTileService: host not on livetile_allowed_hosts, refusing fetch (fail-closed)',
-				context: ['app' => Application::APP_ID]
-			);
-			return null;
+			$this->reportRefusedHost();
+			return false;
 		}
 
+		return true;
+	}//end isFetchableUrl()
+
+	/**
+	 * Log and report a fetch refused for a host off the allow-list.
+	 *
+	 * @return void
+	 */
+	private function reportRefusedHost(): void {
+		$this->settings->logger->warning(
+			message: 'LiveTileService: host not on livetile_allowed_hosts, refusing fetch (fail-closed)',
+			context: ['app' => Application::APP_ID]
+		);
+		$this->connectionReporter?->reportAllowListRefusal(key: ConnectionReporter::KEY_LIVE_TILES);
+	}//end reportRefusedHost()
+
+	/**
+	 * Send the tile's GET; a transport failure is logged, reported without
+	 * a status and answered with null.
+	 *
+	 * @param string $url The allow-listed URL.
+	 *
+	 * @return IResponse|null The response, or null when the call failed.
+	 */
+	private function sendTileRequest(string $url): ?IResponse {
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				uri: $url,
-				options: [
-					'connect_timeout' => self::CONNECT_TIMEOUT,
-					'timeout' => self::REQUEST_TIMEOUT,
-					'http_errors' => false,
-					// No auto-redirect — a 3xx to an unexpected host would
-					// bypass the allow-list check above.
-					'allow_redirects' => false,
-				]
-			);
+			$client = $this->sources->clientService->newClient();
+			return (new NoRedirectGet(
+				connectTimeout: self::CONNECT_TIMEOUT,
+				timeout: self::REQUEST_TIMEOUT,
+				guard: new EgressGuard(),
+				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+			))
+				->send(client: $client, url: $url);
 		} catch (Throwable $exception) {
-			$this->logger->info(
+			$this->settings->logger->info(
 				message: 'LiveTileService: direct-URL fetch failed',
 				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
 			);
+			$this->connectionReporter?->reportCall(key: ConnectionReporter::KEY_LIVE_TILES, url: $url, httpStatus: null);
 			return null;
 		}
+	}//end sendTileRequest()
 
-		$status = (int)$response->getStatusCode();
-		if ($status < 200 || $status >= 300) {
-			return null;
-		}
+	/**
+	 * Report the call with its status, then tell whether the status is 2xx.
+	 *
+	 * @param integer $status The HTTP status.
+	 * @param string  $url    The URL called.
+	 *
+	 * @return bool True for a 2xx status.
+	 */
+	private function acceptsStatus(int $status, string $url): bool {
+		$this->connectionReporter?->reportCall(key: ConnectionReporter::KEY_LIVE_TILES, url: $url, httpStatus: $status);
 
-		$decoded = json_decode(json: (string)$response->getBody(), associative: true);
+		return $status >= 200 && $status < 300;
+	}//end acceptsStatus()
+
+	/**
+	 * Decode a response body and extract the tile's value from it.
+	 *
+	 * @param string              $body   The response body.
+	 * @param array<string,mixed> $config The placement's resolved config (`valueExpr`).
+	 *
+	 * @return array<string,mixed>|null `{rawValue: mixed}` or `null`.
+	 */
+	private function valueFromBody(string $body, array $config): ?array {
+		$decoded = json_decode(json: $body, associative: true);
 		if (is_array(value: $decoded) === false) {
 			return null;
 		}
@@ -443,7 +706,7 @@ class LiveTileService {
 		}
 
 		return ['rawValue' => $value];
-	}//end fetchFromUrl()
+	}//end valueFromBody()
 
 	/**
 	 * Extract a value from a decoded JSON structure via a JSONPath-lite
@@ -473,19 +736,22 @@ class LiveTileService {
 			return null;
 		}
 
+		return $this->walkPath(data: $data, tokens: $tokens);
+	}//end extractValue()
+
+	/**
+	 * Follow path tokens down a decoded JSON tree; null as soon as a step
+	 * meets a non-array or a missing key.
+	 *
+	 * @param mixed                          $data   The decoded JSON value.
+	 * @param array<int, array<int, string>> $tokens The tokenised path.
+	 *
+	 * @return mixed The value at the end of the path, or null.
+	 */
+	private function walkPath(mixed $data, array $tokens): mixed {
 		$current = $data;
 		foreach ($tokens as $token) {
-			// Alternation: a `[123]` match leaves group 1 as the empty
-			// string and fills group 2; a `.prop` match matches group 1
-			// and omits group 2 entirely. Discriminate on group 2 — its
-			// presence is what actually distinguishes the two forms.
-			$indexToken = ($token[2] ?? '');
-
-			$key = $token[1];
-			if ($indexToken !== '') {
-				$key = (int)$indexToken;
-			}
-
+			$key = $this->tokenKey(token: $token);
 			if (is_array(value: $current) === false || array_key_exists(key: $key, array: $current) === false) {
 				return null;
 			}
@@ -494,7 +760,28 @@ class LiveTileService {
 		}
 
 		return $current;
-	}//end extractValue()
+	}//end walkPath()
+
+	/**
+	 * The array key one path token addresses: the integer of a `[123]`
+	 * token, or the property name of a `.prop` token.
+	 *
+	 * @param array<int, string> $token One PREG_SET_ORDER match set.
+	 *
+	 * @return int|string The key.
+	 */
+	private function tokenKey(array $token): int|string {
+		// Alternation: a `[123]` match leaves group 1 as the empty
+		// string and fills group 2; a `.prop` match matches group 1
+		// and omits group 2 entirely. Discriminate on group 2 — its
+		// presence is what actually distinguishes the two forms.
+		$indexToken = ($token[2] ?? '');
+		if ($indexToken !== '') {
+			return (int)$indexToken;
+		}
+
+		return $token[1];
+	}//end tokenKey()
 
 	/**
 	 * Split a JSONPath-lite path body into its `.prop` / `[index]` tokens.
@@ -589,33 +876,65 @@ class LiveTileService {
 			return null;
 		}
 
-		$number = (float)$value;
+		return $this->badgeFor(number: (float)$value, sorted: $this->sortedThresholds(thresholds: $thresholds));
+	}//end resolveBadge()
+
+	/**
+	 * The thresholds in ascending `max` order.
+	 *
+	 * @param array<int|string,mixed> $thresholds The configured thresholds.
+	 *
+	 * @return array<int,mixed> The sorted thresholds.
+	 */
+	private function sortedThresholds(array $thresholds): array {
 		$sorted = $thresholds;
 		usort(
 			array: $sorted,
 			callback: static fn (array $a, array $b): int => ((float)($a['max'] ?? 0)) <=> ((float)($b['max'] ?? 0))
 		);
 
+		return $sorted;
+	}//end sortedThresholds()
+
+	/**
+	 * The badge of the first sorted threshold whose `max` the number does
+	 * not exceed, else of the highest tier.
+	 *
+	 * @param float            $number The numeric value.
+	 * @param array<int,mixed> $sorted The thresholds in ascending `max` order.
+	 *
+	 * @return array<string,string>|null `{state, label}` or `null`.
+	 */
+	private function badgeFor(float $number, array $sorted): ?array {
 		foreach ($sorted as $threshold) {
 			if (is_array(value: $threshold) === false) {
 				continue;
 			}
 
-			$max = (float)($threshold['max'] ?? 0);
-			if ($number <= $max) {
+			if ($number <= (float)($threshold['max'] ?? 0)) {
 				return $this->badgeShape(threshold: $threshold);
 			}
 		}
 
-		// Value exceeds every threshold — use the highest-max (last)
-		// threshold, which is conventionally the "alert" tier.
+		return $this->highestTierBadge(sorted: $sorted);
+	}//end badgeFor()
+
+	/**
+	 * The badge of the highest-max (last) threshold, used when the value
+	 * exceeds every threshold; that tier is conventionally the "alert" one.
+	 *
+	 * @param array<int,mixed> $sorted The thresholds in ascending `max` order.
+	 *
+	 * @return array<string,string>|null `{state, label}` or `null`.
+	 */
+	private function highestTierBadge(array $sorted): ?array {
 		$last = end($sorted);
 		if (is_array(value: $last) === true) {
 			return $this->badgeShape(threshold: $last);
 		}
 
 		return null;
-	}//end resolveBadge()
+	}//end highestTierBadge()
 
 	/**
 	 * Shape one threshold entry into the public badge contract.
@@ -636,84 +955,47 @@ class LiveTileService {
 	}//end badgeShape()
 
 	/**
-	 * Validate a URL's scheme is `http` or `https`.
+	 * Why the mode and the list refuse a URL (REQ-ASET-023), or null when
+	 * they allow it.
 	 *
 	 * @param string $url The URL to check.
 	 *
-	 * @return boolean
+	 * @return string|null `blocked-none`, `blocked-list`, `blocked-private`, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
-	private function hasValidScheme(string $url): bool {
-		$scheme = strtolower(string: (string)parse_url(url: $url, component: PHP_URL_SCHEME));
-		return in_array(needle: $scheme, haystack: ['http', 'https'], strict: true);
-	}//end hasValidScheme()
+	public function refusalOf(string $url): ?string {
+		return $this->allowList()->refusal(url: $url);
+	}//end refusalOf()
 
 	/**
-	 * Check a URL's host against `livetile_allowed_hosts`. FAIL-CLOSED: an
+	 * The allow-list of this widget: its own key and the allowed websites with purpose fetch.
+	 *
+	 * @return HostAllowList
+	 */
+	private function allowList(): HostAllowList {
+		return new HostAllowList(
+			appConfig: $this->settings->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_FETCH
+		);
+	}//end allowList()
+
+	/**
+	 * Check a URL's host against `livetile_allowed_hosts` and the allowed websites with
+	 * purpose fetch (REQ-ASET-021). FAIL-CLOSED: an
 	 * empty, missing, or unparseable allow-list permits NO host — the
 	 * admin must explicitly opt hosts in.
 	 *
 	 * @param string $url The URL to check.
 	 *
 	 * @return boolean True only when the host is explicitly allow-listed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
 	 */
 	private function isHostAllowed(string $url): bool {
-		$host = parse_url(url: $url, component: PHP_URL_HOST);
-		if (is_string(value: $host) === false || $host === '') {
-			return false;
-		}
-
-		$raw = $this->appConfig->getValueString(
-			app: Application::APP_ID,
-			key: self::CONFIG_KEY_ALLOWED_HOSTS,
-			default: ''
-		);
-
-		$decoded = json_decode(json: $raw, associative: true);
-		if (is_array(value: $decoded) === false || $decoded === []) {
-			// FAIL-CLOSED — no configured list means no host is allowed.
-			return false;
-		}
-
-		$needle = strtolower(string: $host);
-		foreach ($decoded as $allowed) {
-			if (is_string(value: $allowed) === true && strtolower(string: $allowed) === $needle) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->allowList()->permits(url: $url);
 	}//end isHostAllowed()
-
-	/**
-	 * Read the placement's live-tile config, falling back to the legacy
-	 * `style_config.content` slot for pre-column rows (mirrors
-	 * {@see WeatherService::readPlacementConfig()}).
-	 *
-	 * @param object $placement The {@see \OCA\LaunchPad\Db\WidgetPlacement} entity.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function readPlacementConfig(object $placement): array {
-		if (method_exists(object_or_class: $placement, method: 'getContentArray') === true) {
-			$content = $placement->getContentArray();
-			if (is_array(value: $content) === true && $content !== []) {
-				return $content;
-			}
-		}
-
-		if (method_exists(object_or_class: $placement, method: 'getStyleConfigArray') === true) {
-			$legacy = $placement->getStyleConfigArray();
-			if (isset($legacy['content']) === true && is_array(value: $legacy['content']) === true) {
-				return $legacy['content'];
-			}
-
-			if (is_array(value: $legacy) === true) {
-				return $legacy;
-			}
-		}
-
-		return [];
-	}//end readPlacementConfig()
 
 	/**
 	 * Shape an internal reading array (which also carries the internal
@@ -744,8 +1026,29 @@ class LiveTileService {
 			'badge' => $badge,
 			'fetchedAt' => (new DateTime('@' . $fetchedAtTs))->format(format: DATE_ATOM),
 			'stale' => $stale,
-		];
+		] + $this->displayPart(reading: $reading, config: $config);
 	}//end publicShape()
+
+	/**
+	 * The display and its mapped rows or pairs, for a list, table or
+	 * key-value tile; nothing for a single-value tile. Only the mapped data,
+	 * never the raw node (REQ-LTC-001).
+	 *
+	 * @param array<string,mixed> $reading The internal reading.
+	 * @param array<string,mixed> $config  The placement's resolved config.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-mapping-happens-on-the-server-and-drops-unmapped-data-req-ltc-002
+	 */
+	private function displayPart(array $reading, array $config): array {
+		$display = $this->lists->displayOf(config: $config);
+		if ($display === 'value') {
+			return [];
+		}
+
+		return ['display' => $display] + (array)($reading['mapped'] ?? []);
+	}//end displayPart()
 
 	/**
 	 * Build the value cache key — placement id + a hash of the resolved
@@ -761,34 +1064,6 @@ class LiveTileService {
 	}//end buildCacheKey()
 
 	/**
-	 * Read + JSON-decode a cache entry. Returns `null` on a miss or a
-	 * corrupt entry.
-	 *
-	 * @param ICache|null $cache The cache instance, or `null` when the cache
-	 *                           subsystem is unavailable.
-	 * @param string $cacheKey The cache key.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function readCache(?ICache $cache, string $cacheKey): ?array {
-		if ($cache === null) {
-			return null;
-		}
-
-		$raw = $cache->get(key: $cacheKey);
-		if (is_string(value: $raw) === false) {
-			return null;
-		}
-
-		$decoded = json_decode(json: $raw, associative: true);
-		if (is_array(value: $decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
-	}//end readCache()
-
-	/**
 	 * Lazily resolve the distributed cache. Returns `null` when the cache
 	 * subsystem is unavailable (e.g. unit tests with a stub factory).
 	 *
@@ -800,9 +1075,9 @@ class LiveTileService {
 		}
 
 		try {
-			$this->cache = $this->cacheFactory->createDistributed(prefix: 'launchpad_livetile_');
+			$this->cache = $this->sources->cacheFactory->createDistributed(prefix: 'launchpad_livetile_');
 		} catch (Throwable $exception) {
-			$this->logger->info(
+			$this->settings->logger->info(
 				message: 'LiveTileService: cache subsystem unavailable, falling back to direct fetch',
 				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
 			);

@@ -50,6 +50,7 @@ use DateTimeZone;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\TileClickMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Kernel\Contracts\TileAnalyticsServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -61,47 +62,21 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *  declared `public static`; injecting their owning classes purely to reach
  *  them would add two collaborators that are never otherwise used here.
  */
-class TileAnalyticsService {
+class TileAnalyticsService implements TileAnalyticsServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TileClickMapper $tileClickMapper Aggregate-row mapper.
-	 * @param WidgetPlacementMapper $placementMapper Resolves the placement
-	 *                                               (tile) that was
-	 *                                               clicked to its owning
-	 *                                               dashboard.
-	 * @param DashboardMapper $dashboardMapper Resolves the owning
-	 *                                         dashboard's UUID.
-	 * @param UniqueViewerDedup $dedup Reused unique-actor
-	 *                                 dedup service
-	 *                                 (REQ-TANLT-002).
-	 * @param AnalyticsService $analyticsService Reused for
-	 *                                           `analytics_enabled`
-	 *                                           /
-	 *                                           `analytics_optout`
-	 *                                           /
-	 *                                           retention
-	 *                                           (REQ-TANLT-003,
-	 *                                           REQ-TANLT-005)
-	 *                                           — this
-	 *                                           service
-	 *                                           never
-	 *                                           reads
-	 *                                           `IAppConfig`/`IConfig`
-	 *                                           directly
-	 *                                           so there
-	 *                                           is exactly
-	 *                                           one place
-	 *                                           those
-	 *                                           gates
-	 *                                           live.
+	 * @param TileClickMapper       $tileClickMapper Aggregate-row mapper.
+	 * @param WidgetPlacementMapper $placementMapper Resolves the placement (tile) that was clicked to its
+	 *                                               owning dashboard.
+	 * @param DashboardMapper       $dashboardMapper Resolves the owning dashboard's UUID.
+	 * @param TileViewTools         $views The viewer dedup and analytics service.
 	 */
 	public function __construct(
 		private readonly TileClickMapper $tileClickMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly DashboardMapper $dashboardMapper,
-		private readonly UniqueViewerDedup $dedup,
-		private readonly AnalyticsService $analyticsService,
+		private readonly TileViewTools $views,
 	) {
 	}//end __construct()
 
@@ -118,12 +93,13 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function isTrackingActiveFor(string $userId): bool {
-		if ($this->analyticsService->isGloballyEnabled() === false) {
+		if ($this->views->analyticsService->isGloballyEnabled() === false) {
 			return false;
 		}
 
-		return ($this->analyticsService->isUserOptedOut(userId: $userId) === false);
+		return ($this->views->analyticsService->isUserOptedOut(userId: $userId) === false);
 	}//end isTrackingActiveFor()
 
 	/**
@@ -149,6 +125,7 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function recordClick(int $placementId, string $userId): bool {
 		// Existence guard surfaces a DoesNotExistException to the
 		// caller so the controller can return a clean 404, mirroring
@@ -156,11 +133,11 @@ class TileAnalyticsService {
 		$placement = $this->placementMapper->find(id: $placementId);
 		$placementUuid = (string)$placementId;
 
-		if ($this->analyticsService->isGloballyEnabled() === false) {
+		if ($this->views->analyticsService->isGloballyEnabled() === false) {
 			return false;
 		}
 
-		if ($this->analyticsService->isUserOptedOut(userId: $userId) === true) {
+		if ($this->views->analyticsService->isUserOptedOut(userId: $userId) === true) {
 			return false;
 		}
 
@@ -176,7 +153,7 @@ class TileAnalyticsService {
 		}
 
 		$today = UniqueViewerDedup::utcDateFor();
-		$isNewActor = $this->dedup->isNewUniqueViewer(
+		$isNewActor = $this->views->dedup->isNewUniqueViewer(
 			userId: $userId,
 			viewBucketDate: $today,
 			dashboardUuid: $placementUuid
@@ -187,11 +164,13 @@ class TileAnalyticsService {
 		}
 
 		$this->tileClickMapper->upsertClick(
-			placementUuid: $placementUuid,
-			dashboardUuid: $dashboardUuid,
-			clickBucket: $today,
-			clickCountDelta: 1,
-			uniqueCountDelta: $uniqueDelta
+			click: [
+				'placementUuid'    => $placementUuid,
+				'dashboardUuid'    => $dashboardUuid,
+				'clickBucket'      => $today,
+				'clickCountDelta'  => 1,
+				'uniqueCountDelta' => $uniqueDelta,
+			]
 		);
 
 		return true;
@@ -210,13 +189,16 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getTopTiles(string $period, int $limit): array {
 		[$startDate, $endDate] = AnalyticsService::periodToDateRange(period: $period);
 
-		return $this->tileClickMapper->findTopTilesInRange(
-			startDate: $startDate,
-			endDate: $endDate,
-			limit: $limit
+		return $this->withNames(
+			rows: $this->tileClickMapper->findTopTilesInRange(
+				startDate: $startDate,
+				endDate: $endDate,
+				limit: $limit
+			)
 		);
 	}//end getTopTiles()
 
@@ -233,18 +215,106 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function getDashboardBreakdown(
 		string $dashboardUuid,
 		string $period,
 	): array {
 		[$startDate, $endDate] = AnalyticsService::periodToDateRange(period: $period);
 
-		return $this->tileClickMapper->findByDashboardInRange(
-			dashboardUuid: $dashboardUuid,
-			startDate: $startDate,
-			endDate: $endDate
+		return $this->withNames(
+			rows: $this->tileClickMapper->findByDashboardInRange(
+				dashboardUuid: $dashboardUuid,
+				startDate: $startDate,
+				endDate: $endDate
+			)
 		);
 	}//end getDashboardBreakdown()
+
+	/**
+	 * Add `tileTitle` and `dashboardName` to aggregate rows, so the report
+	 * can label them without fetching every dashboard. A tile or dashboard
+	 * removed since the clicks were counted gets null and keeps its count.
+	 *
+	 * @param array<int, array<string, mixed>> $rows Aggregate rows.
+	 *
+	 * @return array<int, array<string, mixed>> The rows with names.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	private function withNames(array $rows): array {
+		$titles = [];
+		$names = [];
+		foreach ($rows as $index => $row) {
+			$placementId = (string)($row['placementUuid'] ?? '');
+			if (array_key_exists($placementId, $titles) === false) {
+				$titles[$placementId] = $this->tileTitle(placementId: $placementId);
+			}
+
+			$rows[$index]['tileTitle'] = $titles[$placementId];
+
+			$dashboardUuid = (string)($row['dashboardUuid'] ?? '');
+			if ($dashboardUuid === '') {
+				continue;
+			}
+
+			if (array_key_exists($dashboardUuid, $names) === false) {
+				$names[$dashboardUuid] = $this->dashboardName(uuid: $dashboardUuid);
+			}
+
+			$rows[$index]['dashboardName'] = $names[$dashboardUuid];
+		}//end foreach
+
+		return $rows;
+	}//end withNames()
+
+	/**
+	 * The title a person sees on a tile, or null when it is gone.
+	 *
+	 * @param string $placementId The placement id as stored on the row.
+	 *
+	 * @return string|null The title.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
+	 */
+	private function tileTitle(string $placementId): ?string {
+		if (ctype_digit($placementId) === false) {
+			return null;
+		}
+
+		try {
+			$placement = $this->placementMapper->find(id: (int)$placementId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
+		// REQ-TILE-PLACEMENT: a link tile made with the form keeps its title in content.
+		foreach ([$placement->getCustomTitle(), $placement->linkTileField(field: 'title')] as $title) {
+			if (is_string($title) === true && $title !== '') {
+				return $title;
+			}
+		}
+
+		return (string)$placement->getWidgetId();
+	}//end tileTitle()
+
+	/**
+	 * A dashboard's name, or null when it is gone.
+	 *
+	 * @param string $uuid The dashboard UUID.
+	 *
+	 * @return string|null The name.
+	 *
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	private function dashboardName(string $uuid): ?string {
+		try {
+			return (string)$this->dashboardMapper->findByUuid(uuid: $uuid)->getName();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end dashboardName()
 
 	/**
 	 * Generate a CSV export of every aggregate row in the supplied
@@ -257,6 +327,7 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function generateCsvExport(string $period): string {
 		[$startDate, $endDate] = AnalyticsService::periodToDateRange(period: $period);
 
@@ -300,6 +371,7 @@ class TileAnalyticsService {
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
+	#[\Override]
 	public function csvExportFilename(): string {
 		$today = (new DateTimeImmutable('now'))
 			->setTimezone(timezone: new DateTimeZone(timezone: 'UTC'))

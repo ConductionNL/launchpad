@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use DateTime;
+use DateTimeZone;
+use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Db\AnnouncementMapper;
+use OCA\LaunchPad\Service\CatalogueService;
+use OCA\LaunchPad\Service\DemoSeedContent;
+use OCA\LaunchPad\Service\DemoSeedLanguages;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Seeded announcements get the end time the announcement form requires (REQ-ANN-001),
+ * so a manager can open and save one without choosing a "Show until" first.
+ *
+ * @covers \OCA\LaunchPad\Service\DemoSeedContent
+ *
+ * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ */
+class DemoSeedAnnouncementEndTest extends TestCase {
+
+	/**
+	 * Seed the given entries into an empty mapper and return what was inserted.
+	 *
+	 * @param list<array<string, mixed>> $entries   The seed announcements.
+	 * @param DemoSeedLanguages|null     $languages The languages of the run, null for the entries as written.
+	 * @param array<string, string>      $display   The strings of the language single texts are written in.
+	 *
+	 * @return list<Announcement>
+	 */
+	private function seed(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): array {
+		$inserted = [];
+		$mapper   = $this->createMock(originalClassName: AnnouncementMapper::class);
+		$mapper->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'none'));
+		$mapper->method('insert')->willReturnCallback(
+			callback: static function (Announcement $announcement) use (&$inserted): Announcement {
+				$inserted[] = $announcement;
+				return $announcement;
+			}
+		);
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $mapper,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+		);
+		$content->seedAnnouncements(entries: $entries, languages: $languages, display: $display);
+
+		return $inserted;
+	}//end seed()
+
+	/**
+	 * Without `showForDays` the end time is SHOW_FOR_DAYS days ahead; with it, that many days.
+	 *
+	 * @return void
+	 */
+	public function testEverySeededAnnouncementHasAnEndTime(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000001', 'kind' => 'news', 'title' => 'A', 'body' => 'a', 'publishedDaysAgo' => 3],
+				['uuid' => '00000000-0000-4000-8000-000000000002', 'kind' => 'notice', 'title' => 'B', 'body' => 'b', 'showForDays' => 7],
+			]
+		);
+
+		self::assertCount(expectedCount: 2, haystack: $inserted);
+		$days = static fn (Announcement $a): int => (int)round(num: ($a->getExpiresAt()->getTimestamp() - (new DateTime())->getTimestamp()) / 86400);
+		self::assertSame(expected: DemoSeedContent::SHOW_FOR_DAYS, actual: $days($inserted[0]));
+		self::assertSame(expected: 7, actual: $days($inserted[1]));
+		foreach ($inserted as $announcement) {
+			self::assertGreaterThan(expected: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
+		}
+	}//end testEverySeededAnnouncementHasAnEndTime()
+
+	/**
+	 * `publishedAtTime` sets the wall time of a past day in `timezone`; today keeps now; a bad time is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAPastDayTakesItsPublishedTime(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000003', 'kind' => 'news', 'title' => 'C', 'body' => 'c', 'publishedDaysAgo' => 1, 'publishedAtTime' => '17:20', 'timezone' => 'Europe/Amsterdam'],
+				['uuid' => '00000000-0000-4000-8000-000000000004', 'kind' => 'news', 'title' => 'D', 'body' => 'd', 'publishedAtTime' => '23:59'],
+				['uuid' => '00000000-0000-4000-8000-000000000005', 'kind' => 'news', 'title' => 'E', 'body' => 'e', 'publishedDaysAgo' => 2, 'publishedAtTime' => '25:00'],
+			]
+		);
+
+		$zone      = new DateTimeZone(timezone: 'Europe/Amsterdam');
+		$yesterday = (new DateTime(datetime: 'yesterday 17:20', timezone: $zone))->getTimestamp();
+		self::assertSame(expected: $yesterday, actual: $inserted[0]->getPublishAt()->getTimestamp());
+		self::assertLessThanOrEqual(expected: 5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
+		$twoDays = (new DateTime())->modify(modifier: '-2 days')->getTimestamp();
+		self::assertLessThanOrEqual(expected: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
+	}//end testAPastDayTakesItsPublishedTime()
+
+	/**
+	 * A seed loaded in every language writes the category, a single text, in the display language, as the chip on
+	 * board LpToday reads "Aankondiging" for a Dutch first user; a category the strings do not name stays.
+	 *
+	 * @return void
+	 */
+	public function testTheCategoryTakesTheDisplayLanguage(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000006', 'kind' => 'news', 'title' => 'F', 'body' => 'f', 'category' => 'Announcement'],
+				['uuid' => '00000000-0000-4000-8000-000000000007', 'kind' => 'news', 'title' => 'G', 'body' => 'g', 'category' => 'zuiddrecht.nl'],
+			],
+			languages: new DemoSeedLanguages(source: 'en', translations: ['nl' => ['Announcement' => 'Aankondiging']]),
+			display: ['Announcement' => 'Aankondiging']
+		);
+
+		self::assertSame(expected: 'Aankondiging', actual: $inserted[0]->getCategory());
+		self::assertSame(expected: 'zuiddrecht.nl', actual: $inserted[1]->getCategory());
+	}//end testTheCategoryTakesTheDisplayLanguage()
+}//end class

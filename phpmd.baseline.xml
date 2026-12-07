@@ -1,11 +1,15 @@
 <?xml version="1.0"?>
 <phpmd-baseline>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/ActivityReportController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/AdminController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/AdminDemoShowcasesController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/AnalyticsOptOutController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/MetadataAdminController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/PublicStartController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/RuleApiController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/TenantThemeApiController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/CleanupResult.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/AdminTemplateService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/ActivityReport/ActivityReportRefusedException.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/BulkOperationService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Cleanup/CleanupCategoryInterface.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Cleanup/ExpiredLocksCategory.php"/>
@@ -15,32 +19,25 @@
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/ConditionalService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/DashboardLockService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/DashboardService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/DashboardVersionService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/DemoShowcasesService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/EgressGuard.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Embed/TenantThemeService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/MetadataService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/NoRedirectGet.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/OrphanedDataCleanupService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/PeopleWidgetService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Service/EgressGuard.php" method="resolve"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Command/SetupCommand.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AcknowledgementController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AdminController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AdminDemoShowcasesController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AdminOrgNavigationController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AdminSettingsController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AdminWidgetRulesController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/AnalyticsController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardApiController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardMetadataController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardReactionApiController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ActivityReportController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardTranslationApiController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/MetadataAdminController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PageController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PeopleWidgetController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/RoleFeaturePermissionApiController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/RuleApiController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/TileApiController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/StorageReportController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/WidgetApiController.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/DashboardMapper.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Listener/PublicStartRedirectListener.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Middleware/ApiContractMiddleware.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/MigrationTableBuilder.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version001000Date20240101000000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version001005Date20260430120000.php"/>
@@ -59,51 +56,119 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version001024Date20260503130000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version002001Date20260603000000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/LaunchPadSearchProvider.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ActivityReport/ActivityReportService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AnalyticsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CalendarWidgetService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CatalogueService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ConfluenceImportService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssSanitiser.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardFactory.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardTranslationService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoShowcasesService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/EmbedTokenService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/SigningKeyService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/TenantThemeService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/UsageTelemetryService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/HealthPingService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/IframeService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ImportService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileListMapper.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/OrphanedDataCleanupService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Settings/LaunchPadAdmin.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PublicStartPage.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/RetryHandler.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SearchShortcutService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StatusReport/StatusReportService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TemplateService.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TileUpdater.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/UrlSafetyValidator.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/CatalogueService.php" method="apply"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/EmbedTokenService.php" method="originRefusal"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/TenantThemeService.php" method="refusalFor"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/UsageTelemetryService.php" method="report"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/LiveTileListMapper.php" method="configErrors"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/RecurrenceResolver.php" method="validate"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Reporting/AreaAggregation.php" method="inPeriod"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/StatusReport/StatusReportService.php" method="health"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TileLaunchSettings.php" method="isLaunchAddress"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Command/DashboardDeleteCommand.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnalyticsController.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardLockApiController.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardMetadataController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardTranslationApiController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EmbedController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/TileLaunchController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/AdminSettingsService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/AnnouncementService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Embed/EmbedRenderService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Embed/EmbedTokenService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/HealthPingService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/NewsWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/PermissionService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/PlacementService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RoleFeaturePermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/DashboardApiController.php"/>
-  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Db/DashboardMapper.php"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/AdminController.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/WidgetApiController.php"/>
+  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/AdminSettingsService.php"/>
+  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/NewsWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/AdminSettingsService.php" method="getSettings"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/AdminController.php" method="updateSettings"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/DashboardApiController.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/PageController.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/WidgetApiController.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Entity/EmbedToken.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Entity/EmbedUsageEvent.php" method="build"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Listener/UserDeletedListener.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Service/AdminSettingsService.php" method="updateSettings"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Service/DashboardFactory.php" method="create"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/CatalogueService.php" method="apply"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/Embed/TenantThemeService.php" method="refusalFor"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/Embed/UsageTelemetryService.php" method="report"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/RecurrenceResolver.php" method="validate"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/DashboardApiController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/DashboardMapper.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FilesWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FooterService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ImportService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/LiveTileService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/MetadataService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/NewsWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PeopleWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PermissionService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ProfileFieldService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/WeatherService.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Controller/AnnouncementController.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Controller/EmbedTokenApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/DashboardShareMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/WidgetPlacementMapper.php"/>
+  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/CatalogueService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/DashboardTranslationService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/DashboardTranslationApiController.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/PageController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/AcknowledgementService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/AnnouncementService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/CatalogueService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/CustomCssSanitiser.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DashboardTreeService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DashboardVersionService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Embed/EmbedTokenService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FilesWidgetService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/KioskService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/LiveTileListMapper.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/RoleFeaturePermissionService.php"/>
-  <violation rule="PHPMD\Rule\Naming\BooleanGetMethodName" file="lib/Service/Cleanup/CleanupCategoryInterface.php" method="getSafeToPurgeAutomatically"/>
-  <violation rule="PHPMD\Rule\Naming\BooleanGetMethodName" file="lib/Service/Cleanup/ExpiredLocksCategory.php" method="getSafeToPurgeAutomatically"/>
-  <violation rule="PHPMD\Rule\Naming\BooleanGetMethodName" file="lib/Service/Cleanup/OrphanedConditionalRulesCategory.php" method="getSafeToPurgeAutomatically"/>
-  <violation rule="PHPMD\Rule\Naming\BooleanGetMethodName" file="lib/Service/Cleanup/OrphanedSharesCategory.php" method="getSafeToPurgeAutomatically"/>
-  <violation rule="PHPMD\Rule\Naming\BooleanGetMethodName" file="lib/Service/Cleanup/OrphanedWidgetPlacementsCategory.php" method="getSafeToPurgeAutomatically"/>
-  <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Controller/AcknowledgementController.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/StatusReport/StatusReportService.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/TileLinkValidator.php"/>
+  <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/WidgetPlacement.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/AcknowledgementService.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/AdminSettingsService.php"/>
-  <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/DashboardService.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Command/CleanupScanCommand.php"/>
+  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/DashboardPublicationService.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedContent.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/DemoSeedWidgets.php" method="tileFields"/>
 </phpmd-baseline>

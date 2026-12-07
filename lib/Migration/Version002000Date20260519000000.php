@@ -46,6 +46,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Migration;
 
 use Closure;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -98,6 +100,7 @@ class Version002000Date20260519000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Always null (no schema change).
 	 */
+	#[\Override]
 	public function changeSchema(
 		IOutput $output,
 		Closure $schemaClosure,
@@ -115,6 +118,7 @@ class Version002000Date20260519000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// Retrieve ObjectService via the DI container. If OpenRegister is not
 		// installed / enabled on this instance, skip silently.
@@ -180,7 +184,12 @@ class Version002000Date20260519000000 extends SimpleMigrationStep {
 						'isDefault' => ((int)($row['is_default'] ?? 0)) === 1,
 					];
 
-					$objectService->saveObject(self::REGISTER, self::SCHEMA, $data);
+					$objectService->saveObject(
+						object: $data,
+						options: new ObjectSaveOptions(
+							target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)
+						)
+					);
 					$migrated++;
 				} catch (\Throwable $innerEx) {
 					$failed++;

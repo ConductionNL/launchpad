@@ -1,0 +1,167 @@
+# demo-seed Specification
+
+## Purpose
+Board kvk/LpStart draws three "Snel naar" tiles with other glyphs than live: Werkvoorraad is three lines (live: a
+bulleted list), Afspraken balie a plain calendar (live: a calendar with a person), Tarieven 2026 a currency sign with a
+vertical stroke (live: the euro sign).
+
+## Requirements
+
+### Requirement: The kvk registratie quick tiles draw the board's glyphs
+The kvk-boards seed SHALL give the registratie page's "Snel naar" tiles Werkvoorraad, Afspraken balie and Tarieven 2026
+the Material Design `text`, `calendar-blank-outline` and `currency-usd` paths.
+
+#### Scenario: Board glyphs on the quick tiles
+- **GIVEN** the kvk-boards seed
+- **THEN** Werkvoorraad shows three lines, the last one short
+- **AND** Afspraken balie shows a plain calendar
+- **AND** Tarieven 2026 shows a currency sign with a vertical stroke
+
+### Requirement: The kvk registratie work queue marks use the KVK red and orange
+The kvk-boards seed SHALL set `--cn-row-mark-overdue` and `--cn-row-mark-soon` on the registratie page's
+"Mijn werkvoorraad" placement to the KVK negative and warning tokens, each with the theme colour as fallback.
+
+#### Scenario: Board colours on the work queue marks
+- **GIVEN** the kvk-boards seed and the kvk token set
+- **WHEN** a case in "Mijn werkvoorraad" is overdue
+- **THEN** its row mark is rgb(188, 63, 56)
+- **AND** a case due within a week has a mark of rgb(245, 102, 0)
+
+### Requirement: The kvk registratie top blocks keep the height of their content
+The kvk-boards seed SHALL set `content.sizeToContent: true` on the registratie page's Vandaag eerst, Mijn werkvoorraad
+and Agenda cards, and `content.clear: true` on its "Snel naar" heading.
+
+#### Scenario: Top aligned blocks of their own height
+- **GIVEN** the kvk-boards seed
+- **THEN** the three top cards of the registratie page keep their content's height
+- **AND** the "Snel naar" heading starts below the tallest of them
+
+### Requirement: The La Frankendesk start page follows board LpToday
+The `today` dashboard of seed `frankendesk-boards` MUST open with a full-width `title` band with figures,
+followed by the rows of board LpToday: Vandaag eerst, Agenda and Element; Mijn zaken, Klantvragen and
+Documenten; the Je werkplek heading with eight app tiles; Nieuws van het bureau and Team werkplekken.
+
+#### Scenario: The start page reads in the board's order
+@e2e exclude Seed file check
+- GIVEN `data/demo-seed/frankendesk-boards.json`
+- WHEN the `today` dashboard's widgets are read by row
+- THEN the first is a `title` band over all 48 columns and the cards follow in the board's order
+
+#### Scenario: Every Dutch text is used
+@e2e exclude Seed file check: DemoSeedIntegrityTest
+- GIVEN `frankendesk-boards.nl.json`
+- WHEN its keys are compared with the texts of the seed
+- THEN every key MUST be a text of the seed
+
+### Requirement: New colleagues show picture placeholders
+
+The zuiddrecht seed SHALL configure every "New colleagues" people placement with `listAvatar: "picture"`.
+
+#### Scenario: Seeded Today and intranet
+- **GIVEN** the zuiddrecht-boards seed is loaded
+- **THEN** each `people` placement titled "New colleagues" carries `listAvatar` `picture`
+
+### Requirement: Today's wiki is compact
+The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recentTitle: 'Recently viewed'` and
+`headerNote: 'XWiki · Zuiddrecht knowledge base'`.
+
+#### Scenario: Seeded Today
+- GIVEN the zuiddrecht-boards seed is loaded
+- THEN the Today dashboard's `wiki-pages` placement carries `layout` `compact` and `recentTitle` `Recently viewed`
+
+### Requirement: The zuiddrecht Today Wiki shows the board's pages without a wiki
+The zuiddrecht seed's Today dashboard Wiki placement MUST set `pagesWhenNotConnected` with three favourites and three
+recently viewed pages (board LpToday), each translated in the nl strings.
+
+#### Scenario: The pages are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Today dashboard's wiki-pages placement is read
+- THEN its content has three favourites and three recent pages
+
+### Requirement: Today's unread mail shows initials tiles
+
+The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement with `itemIcon: "initials"`.
+
+#### Scenario: Seeded Today
+- **GIVEN** the zuiddrecht-boards seed is loaded
+- **THEN** the Today dashboard's `mail-unread` placement carries `itemIcon` `initials`
+
+### Requirement: The zuiddrecht Start dashboard's title sits at the board's height
+The zuiddrecht seed's Start dashboard title widget MUST move its text 16px up in its cell and MUST put 6px between
+the title and its line.
+
+#### Scenario: The title options are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's title widget content is read
+- THEN `blockOffset` is -16 and `textGap` is 6
+
+### Requirement: The zuiddrecht Start dashboard's cards keep the height of their content
+Every card of the zuiddrecht seed's Start dashboard below the title and the section headings MUST set
+`content.sizeToContent: true`.
+
+#### Scenario: The cards are seeded to keep their own height
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's attention, stat, calendar, recent-work and announcements placements are read
+- THEN each content has `sizeToContent` true
+
+### Requirement: The zuiddrecht Start dashboard draws Calendar today as a ruled time list
+The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement with the `list` agenda layout and its
+"Open calendar" link in the header, and its own CSS MUST give the list a 92px time column for that dashboard only.
+
+#### Scenario: The calendar placement is seeded as a list with a header link
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's calendar placement is read
+- THEN its `agendaLayout` is `list` and its `headerLink.placement` is `header`
+
+#### Scenario: The time column rule is scoped to the Start dashboard
+- GIVEN the same seed
+- WHEN the Start dashboard's custom CSS is read
+- THEN it holds the rule giving the calendar list rows (`.cn-calendar-widget__list-row`) a 92px time column, scoped to that dashboard's region
+
+### Requirement: The zuiddrecht Start dashboard's "My work" cards follow the board's card layout
+The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the start, the horizontal layout and a
+"<app> · <what>" label, and the dashboard's customCss MUST pad those cards 20px.
+
+#### Scenario: The cards are seeded with the board labels
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's stat placements are read
+- THEN their labels are "dossiq · Cases", "pipelinq · Customer contact", "decidiq · Decision-making" and "Tasks · From all apps"
+
+#### Scenario: The card padding is scoped to the dashboard
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's customCss is read
+- THEN it holds a 20px padding rule for wrapper content that contains a `.cn-kpi-card`, scoped to that dashboard
+
+### Requirement: The zuiddrecht Start dashboard shows one count card per app under "My work"
+The zuiddrecht seed's Start dashboard MUST place, under its "My work" heading, one `stat` card each for dossiq,
+pipelinq, decidiq and Tasks, in that order, in one row. The dossiq card MUST count the open dossiq cases from
+OpenRegister and MUST hide when that source is not available.
+
+#### Scenario: The four cards are seeded
+- GIVEN the zuiddrecht-boards seed is loaded
+- WHEN the Start dashboard's placements are read
+- THEN it has four `stat` placements labelled dossiq, pipelinq, decidiq and Tasks
+
+#### Scenario: The dossiq card counts live
+- GIVEN the same dashboard
+- WHEN the dossiq card is read
+- THEN its source is register dossiq, schema case, metric count
+
+### Requirement: The Start page's My work tiles stand as board LpStart
+The zuiddrecht demo seed's Start dashboard MUST draw the "My work" heading without a rule and its four count tiles with
+16px between them, the row keeping the outer edges of the cards above and below it.
+
+#### Scenario: Pieter opens Start
+- GIVEN the zuiddrecht demo seed
+- WHEN Pieter opens the Start dashboard at a 1440px or wider viewport
+- THEN the "My work" heading has no rule under it
+- AND the four count tiles are 292px wide with 16px between them
+
+### Requirement: The Start page's Today first rows follow the title as board LpStart
+The zuiddrecht demo seed's Start dashboard MUST draw the "Today first" title on a 27px line, 9px above the rule of the
+first row, with no extra list padding.
+
+#### Scenario: Pieter opens Start
+- GIVEN the zuiddrecht demo seed
+- WHEN Pieter opens the Start dashboard
+- THEN the first attention row's text starts about 30px below the "Today first" title

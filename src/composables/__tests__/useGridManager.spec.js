@@ -9,7 +9,7 @@
  *     four expected entries, monotonically descending column counts, and
  *     `getColumnOpts()` wires the `moveScale` layout + `breakpointForWindow`
  *     flag.
- *   - REQ-GRID-012 (Cell geometry constants): `CELL_HEIGHT === 60`,
+ *   - REQ-GRID-012 (Cell geometry constants): `CELL_HEIGHT === 68`,
  *     `GRID_MARGIN === 8`, and the height-math scenario.
  *   - syncCellHeightCssVar() writes the `--launchpad-cell-height` custom
  *     property on `:root` from the JS constant.
@@ -40,6 +40,7 @@ import {
 	DEFAULT_COLUMNS,
 	DEFAULT_H,
 	DEFAULT_W,
+	defaultSizeFor,
 	getColumnOpts,
 	GRID_MARGIN,
 	MIN_CELLS,
@@ -70,8 +71,8 @@ function makeEvent(clientX, clientY) {
 
 describe('useGridManager — grid configuration', () => {
 	describe('REQ-GRID-012 cell geometry constants', () => {
-		it('CELL_HEIGHT is 60 px', () => {
-			expect(CELL_HEIGHT).toBe(60)
+		it('CELL_HEIGHT is 68 px', () => {
+			expect(CELL_HEIGHT).toBe(68)
 		})
 
 		it('GRID_MARGIN is 8 px', () => {
@@ -82,10 +83,9 @@ describe('useGridManager — grid configuration', () => {
 			expect(DEFAULT_COLUMNS).toBe(12)
 		})
 
-		it('height math: 4 rows + 3 inter-row margins = 264 px', () => {
+		it('a card of 4 rows is the board\'s 4 rows of 52 px and 3 gaps of 16 px', () => {
 			const rows = 4
-			const innerMargins = rows - 1
-			expect(rows * CELL_HEIGHT + innerMargins * GRID_MARGIN).toBe(264)
+			expect(rows * CELL_HEIGHT - 2 * GRID_MARGIN).toBe(rows * 52 + (rows - 1) * 16)
 		})
 	})
 
@@ -556,5 +556,26 @@ describe('nudgePlacement (keyboard-accessible repositioning)', () => {
 			gridWidth: 4,
 			gridHeight: 4,
 		})
+	})
+})
+
+describe('quicklinks sizing — REQ-QLNK-011', () => {
+	it('a new quicklinks widget is 4 columns by 2 rows', () => {
+		expect(defaultSizeFor('quicklinks', 12)).toEqual({ w: 4, h: 2 })
+	})
+})
+
+describe('divider sizing — REQ-DIV-006', () => {
+	it('a new divider spans every column and is one row tall; other widgets keep the default', () => {
+		expect(defaultSizeFor('divider', 12)).toEqual({ w: 12, h: 1 })
+		expect(defaultSizeFor('divider', 6)).toEqual({ w: 6, h: 1 })
+		expect(defaultSizeFor('calendar', 12)).toEqual({ w: DEFAULT_W, h: DEFAULT_H })
+	})
+
+	it('a divider shrinks to one row; any other widget stops at two', () => {
+		const rect = { id: 1, gridX: 0, gridY: 0, gridWidth: 8, gridHeight: 2 }
+		expect(nudgePlacement({ ...rect, widgetId: 'divider' }, 'shrink-height', []).gridHeight).toBe(1)
+		expect(nudgePlacement({ ...rect, widgetId: 'divider', gridHeight: 1 }, 'shrink-height', []).gridHeight).toBe(1)
+		expect(nudgePlacement({ ...rect, widgetId: 'text' }, 'shrink-height', []).gridHeight).toBe(2)
 	})
 })

@@ -124,6 +124,7 @@ class DashboardMapperGroupSharedTest extends TestCase {
 		$mockQb->method('where')->willReturnSelf();
 		$mockQb->method('andWhere')->willReturnSelf();
 		$mockQb->method('orderBy')->willReturnSelf();
+		$mockQb->method('addOrderBy')->willReturnSelf();
 		$mockQb->method('createNamedParameter')->willReturnArgument(0);
 		$mockQb->method('expr')->willReturn($mockExpr);
 		$mockQb->method('executeQuery')->willReturn($mockResult);

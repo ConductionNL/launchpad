@@ -1,0 +1,1489 @@
+{
+	"_comment": [
+		"Start pages of Zuiddrecht College, the school of learniq's example set vo, as launchpad data. Board canon: design-system screens-src/vaartveld/LpStart.dc.html (the teacher's working day); the mentor, pupil and administration pages follow its widget family.",
+		"Uses the accounts and groups that learniq creates (\"accounts\": \"existing\"): run occ learniq:example-set:load vo first, then occ launchpad:demo:load --seed zuiddrecht-college-boards. The seed checks they exist and never creates or changes them.",
+		"Teachers share one group page (instructors), the chosen start of every teacher account the set makes; Pieter Jansen (Dutch teacher, mentor of 3HV-B, the teacher of the set's story), Fenna de Jong (pupil, 3HV-A) and Hatice Kamilleveld (pupil administration) each start on a page of their own.",
+		"The figures and lists read learniq's register; \"@me\" is the signed-in user, whom the set's records name by Nextcloud user id. Fenna's page names her learner record by its fixed uuid.",
+		"Dutch is the primary language; zuiddrecht-college-boards.en.json holds the English strings. Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "zuiddrecht-college-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "instructors",
+			"name": "Docenten"
+		}
+	],
+	"users": [
+		{
+			"id": "vo-docent-03",
+			"displayName": "Fatma Yildiz",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-07",
+			"displayName": "Sander Bos",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-10",
+			"displayName": "Joost Willems",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-11",
+			"displayName": "Naima Vos",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-12",
+			"displayName": "Wouter Mulder",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-13",
+			"displayName": "Thomas de Boer",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-14",
+			"displayName": "Ellen Hendriks",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-15",
+			"displayName": "Anouk Smit",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-19",
+			"displayName": "Bart Dijkstra",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-21",
+			"displayName": "Youssef El Idrissi",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-docent-01",
+			"displayName": "Pieter Jansen",
+			"groups": [
+				"instructors"
+			]
+		},
+		{
+			"id": "vo-leerling-121",
+			"displayName": "Fenna de Jong",
+			"groups": []
+		},
+		{
+			"id": "vo-administratie-01",
+			"displayName": "Hatice Kamilleveld",
+			"groups": []
+		},
+		{
+			"id": "vo-teamleider-02",
+			"displayName": "Jeroen Smit",
+			"groups": []
+		},
+		{
+			"id": "vo-decaan-01",
+			"displayName": "Marloes Peters",
+			"groups": []
+		}
+	],
+	"announcements": [
+		{
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0e01",
+			"kind": "news",
+			"title": "Toetsweek 1: het surveillancerooster staat klaar",
+			"body": "Het rooster staat in learniq onder Toetsen. Ruilen kan tot vrijdag, via de teamleider.",
+			"category": "Toetsweek",
+			"level": "info",
+			"dismissible": 0,
+			"author": "vo-teamleider-02",
+			"targetGroups": [
+				"instructors"
+			],
+			"publishedDaysAgo": 0
+		},
+		{
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0e02",
+			"kind": "news",
+			"title": "Mentorgesprekken: lokalen en tijden",
+			"body": "Elke mentor voert de gesprekken in het eigen lokaal. De mentor nodigt de ouders uit; het overzicht staat in learniq.",
+			"category": "Mentoraat",
+			"level": "info",
+			"dismissible": 0,
+			"author": "vo-administratie-01",
+			"targetGroups": [
+				"instructors"
+			],
+			"publishedDaysAgo": 3
+		},
+		{
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0e03",
+			"kind": "news",
+			"title": "Studiedag: het programma",
+			"body": "Op de studiedag zijn er geen lessen. Docenten werken 's ochtends aan formatief toetsen en 's middags per sectie.",
+			"category": "Schoolleiding",
+			"level": "info",
+			"dismissible": 0,
+			"author": "vo-teamleider-02",
+			"targetGroups": [],
+			"publishedDaysAgo": 4
+		},
+		{
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0e04",
+			"kind": "news",
+			"title": "Informatieavond profielkeuze: wie helpt mee?",
+			"body": "Voor de avond voor leerjaar 3 zoek ik per profiel een docent die vragen van ouders beantwoordt.",
+			"category": "Decanaat",
+			"level": "info",
+			"dismissible": 0,
+			"author": "vo-decaan-01",
+			"targetGroups": [
+				"instructors"
+			],
+			"publishedDaysAgo": 5
+		}
+	],
+	"dashboards": [
+		{
+			"key": "docent",
+			"board": "vaartveld/LpStart",
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0d01",
+			"name": "Mijn werkdag",
+			"description": "Startpagina van de docenten van Zuiddrecht College",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "instructors",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"vo-docent-03",
+				"vo-docent-07",
+				"vo-docent-10",
+				"vo-docent-11",
+				"vo-docent-12",
+				"vo-docent-13",
+				"vo-docent-14",
+				"vo-docent-15",
+				"vo-docent-19",
+				"vo-docent-21"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"subline": "none",
+						"showControls": false,
+						"dateLineContext": "Zuiddrecht College",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"figureLinesOneLine": true,
+						"figures": [
+							{
+								"caption": "stukken nakijken",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "submission",
+									"metric": "count",
+									"filter": {
+										"markerIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"link": "/index.php/apps/learniq/assignments",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							},
+							{
+								"caption": "verlofaanvragen in uw lessen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "leave-request",
+									"metric": "count",
+									"filter": {
+										"teacherIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"link": "/index.php/apps/learniq/attendance/leave",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 7,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"limit": 3,
+						"fitRows": true,
+						"showActions": false,
+						"headerNote": "wat vandaag aandacht vraagt",
+						"sources": [
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "submissions-to-mark",
+								"title": "Nakijken",
+								"reason": "{value} ingeleverde stukken wachten op nakijken",
+								"severity": "warning",
+								"source": {
+									"register": "learniq",
+									"schema": "submission",
+									"filter": {
+										"markerIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Nakijken",
+									"path": "/assignments"
+								}
+							},
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "leave-in-my-lessons",
+								"title": "Verlof in uw lessen",
+								"reason": "{value} verlofaanvragen van leerlingen uit uw lessen",
+								"severity": "info",
+								"source": {
+									"register": "learniq",
+									"schema": "leave-request",
+									"filter": {
+										"teacherIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Bekijken",
+									"path": "/attendance/leave"
+								}
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 7,
+					"gridY": 3,
+					"gridWidth": 5,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "De rest van vandaag",
+					"content": {
+						"title": "De rest van vandaag",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal",
+							"Lesrooster"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Weekrooster",
+							"href": "/index.php/apps/learniq/my-timetable",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Mijn werk",
+					"content": {
+						"sections": [
+							{
+								"title": "Mijn werk",
+								"links": [
+									{
+										"label": "Lessen",
+										"url": "/index.php/apps/learniq/sessions/today",
+										"icon": "Calendar",
+										"description": "uw lessen van vandaag"
+									},
+									{
+										"label": "Nakijken",
+										"url": "/index.php/apps/learniq/assignments",
+										"icon": "FileDocumentOutline",
+										"description": "ingeleverd werk"
+									},
+									{
+										"label": "Aanwezigheid",
+										"url": "/index.php/apps/learniq/attendance/roll-call",
+										"icon": "CheckCircleOutline",
+										"description": "presentie invullen"
+									},
+									{
+										"label": "Berichten",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email",
+										"description": "leerlingen, ouders en collega's"
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Verder waar u was",
+					"content": {
+						"title": "Verder waar u was",
+						"widgetId": "recommendations",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "History",
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 5,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Van de school",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"display": "compact",
+						"showActions": false,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"surface": "ground"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 9,
+					"gridY": 11,
+					"gridWidth": 3,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "Email",
+						"headerTextAsWritten": true,
+						"headerLink": {
+							"label": "Postvak",
+							"href": "/index.php/apps/mail/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Alle apps",
+					"content": {
+						"sections": [
+							{
+								"title": "Alle apps",
+								"links": [
+									{
+										"label": "learniq",
+										"url": "/index.php/apps/learniq/",
+										"icon": "BookOpenVariant",
+										"description": "lessen, leerlingen en cijfers"
+									},
+									{
+										"label": "Bestanden",
+										"url": "/index.php/apps/files/",
+										"icon": "FolderOutline"
+									},
+									{
+										"label": "Agenda",
+										"url": "/index.php/apps/calendar/",
+										"icon": "Calendar"
+									},
+									{
+										"label": "Mail",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email"
+									},
+									{
+										"label": "Talk",
+										"url": "/index.php/apps/spreed/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "Contacten",
+										"url": "/index.php/apps/contacts/",
+										"icon": "AccountGroup"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "mentor",
+			"board": "vaartveld/LpStart",
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0d02",
+			"name": "Mijn werkdag",
+			"description": "Startpagina van Pieter Jansen, docent Nederlands en mentor van 3HV-B",
+			"icon": "Home",
+			"type": "user",
+			"owner": "vo-docent-01",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"defaultFor": [
+				"vo-docent-01"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"subline": "none",
+						"showControls": false,
+						"dateLineContext": "Zuiddrecht College · mentor 3HV-B",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"figureLinesOneLine": true,
+						"figures": [
+							{
+								"caption": "stukken nakijken",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "submission",
+									"metric": "count",
+									"filter": {
+										"markerIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"link": "/index.php/apps/learniq/assignments",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							},
+							{
+								"caption": "mentorgesprekken gepland",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "conference-slot",
+									"metric": "count",
+									"filter": {
+										"teacherId": "@me",
+										"lifecycle": "booked",
+										"startsAt[gte]": "@today"
+									}
+								},
+								"link": "/index.php/apps/learniq/conferences/schedule-board",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "signalen in de mentorklas",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "attendance-flag",
+									"metric": "count",
+									"filter": {
+										"mentorId": "@me",
+										"lifecycle": "reported"
+									}
+								},
+								"link": "/index.php/apps/learniq/attendance/flags",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-error-text)"
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 7,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"limit": 3,
+						"fitRows": true,
+						"showActions": false,
+						"headerNote": "wat vandaag aandacht vraagt",
+						"sources": [
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "mentor-class-signals",
+								"title": "Mentorklas",
+								"reason": "{value} leerlingen in uw mentorklas over de verzuimgrens",
+								"severity": "error",
+								"source": {
+									"register": "learniq",
+									"schema": "attendance-flag",
+									"filter": {
+										"mentorId": "@me",
+										"lifecycle": "reported"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Openen",
+									"path": "/attendance/flags"
+								}
+							},
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "submissions-to-mark",
+								"title": "Nakijken",
+								"reason": "{value} ingeleverde stukken wachten op nakijken",
+								"severity": "warning",
+								"source": {
+									"register": "learniq",
+									"schema": "submission",
+									"filter": {
+										"markerIds": "@me",
+										"lifecycle": "submitted"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Nakijken",
+									"path": "/assignments"
+								}
+							},
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "mentor-talks",
+								"title": "Mentorgesprekken",
+								"reason": "{value} ouders kozen een tijd voor een mentorgesprek",
+								"severity": "info",
+								"source": {
+									"register": "learniq",
+									"schema": "conference-slot",
+									"filter": {
+										"teacherId": "@me",
+										"lifecycle": "booked",
+										"startsAt[gte]": "@today"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Rooster bekijken",
+									"path": "/conferences/schedule-board"
+								}
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 7,
+					"gridY": 3,
+					"gridWidth": 5,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "De rest van vandaag",
+					"content": {
+						"title": "De rest van vandaag",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal",
+							"Lesrooster"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Weekrooster",
+							"href": "/index.php/apps/learniq/my-timetable",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Mijn werk",
+					"content": {
+						"sections": [
+							{
+								"title": "Mijn werk",
+								"links": [
+									{
+										"label": "Lessen",
+										"url": "/index.php/apps/learniq/sessions/today",
+										"icon": "Calendar",
+										"description": "uw lessen van vandaag"
+									},
+									{
+										"label": "Nakijken",
+										"url": "/index.php/apps/learniq/assignments",
+										"icon": "FileDocumentOutline",
+										"description": "ingeleverd werk"
+									},
+									{
+										"label": "Aanwezigheid",
+										"url": "/index.php/apps/learniq/attendance/roll-call",
+										"icon": "CheckCircleOutline",
+										"description": "presentie invullen"
+									},
+									{
+										"label": "Mentorklas 3HV-B",
+										"url": "/index.php/apps/learniq/pupils",
+										"icon": "AccountGroup",
+										"description": "leerlingen en signalen"
+									},
+									{
+										"label": "Mentorgesprekken",
+										"url": "/index.php/apps/learniq/conferences/schedule-board",
+										"icon": "ClipboardList",
+										"description": "wie koos welke tijd"
+									},
+									{
+										"label": "Berichten",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email",
+										"description": "leerlingen, ouders en collega's"
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Verder waar u was",
+					"content": {
+						"title": "Verder waar u was",
+						"widgetId": "recommendations",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "History",
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 5,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Van de school",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"display": "compact",
+						"showActions": false,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"surface": "ground"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 9,
+					"gridY": 11,
+					"gridWidth": 3,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "Email",
+						"headerTextAsWritten": true,
+						"headerLink": {
+							"label": "Postvak",
+							"href": "/index.php/apps/mail/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Alle apps",
+					"content": {
+						"sections": [
+							{
+								"title": "Alle apps",
+								"links": [
+									{
+										"label": "learniq",
+										"url": "/index.php/apps/learniq/",
+										"icon": "BookOpenVariant",
+										"description": "lessen, leerlingen en cijfers"
+									},
+									{
+										"label": "Bestanden",
+										"url": "/index.php/apps/files/",
+										"icon": "FolderOutline"
+									},
+									{
+										"label": "Agenda",
+										"url": "/index.php/apps/calendar/",
+										"icon": "Calendar"
+									},
+									{
+										"label": "Mail",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email"
+									},
+									{
+										"label": "Talk",
+										"url": "/index.php/apps/spreed/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "Contacten",
+										"url": "/index.php/apps/contacts/",
+										"icon": "AccountGroup"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"key": "leerling",
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0d03",
+			"name": "Mijn dag",
+			"description": "Startpagina van Fenna de Jong, leerling in 3HV-A",
+			"icon": "Home",
+			"type": "user",
+			"owner": "vo-leerling-121",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"defaultFor": [
+				"vo-leerling-121"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"subline": "none",
+						"showControls": false,
+						"dateLineContext": "Zuiddrecht College · 3HV-A",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"figureLinesOneLine": true,
+						"figures": [
+							{
+								"caption": "inleveren en toetsen deze week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "assignment",
+									"metric": "count",
+									"filter": {
+										"learnerRefs": "ee02000a-0000-4000-8000-000000000534",
+										"dueAt[gte]": "@today",
+										"dueAt[lt]": "@today+8d"
+									}
+								},
+								"link": "/index.php/apps/learniq/dashboards/my-learning",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 7,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Inleveren en toetsen",
+					"content": {
+						"register": "learniq",
+						"schema": "assignment",
+						"filter": {
+							"learnerRefs": "ee02000a-0000-4000-8000-000000000534",
+							"dueAt[gte]": "@today"
+						},
+						"sort": {
+							"field": "dueAt",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Opdracht",
+								"secondary": "inleveren {dueAt|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"pager": false,
+						"showActions": false,
+						"headerLink": {
+							"label": "Mijn leren",
+							"href": "/index.php/apps/learniq/dashboards/my-learning",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 7,
+					"gridY": 3,
+					"gridWidth": 5,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag",
+					"content": {
+						"title": "Vandaag",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal",
+							"Lesrooster"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Weekrooster",
+							"href": "/index.php/apps/learniq/my-timetable",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Mijn school",
+					"content": {
+						"sections": [
+							{
+								"title": "Mijn school",
+								"links": [
+									{
+										"label": "Mijn rooster",
+										"url": "/index.php/apps/learniq/my-timetable",
+										"icon": "Calendar",
+										"description": "lessen en lokalen"
+									},
+									{
+										"label": "Mijn leren",
+										"url": "/index.php/apps/learniq/dashboards/my-learning",
+										"icon": "BookOpenVariant",
+										"description": "opdrachten en cijfers"
+									},
+									{
+										"label": "Keuzevakken",
+										"url": "/index.php/apps/learniq/my-electives",
+										"icon": "ClipboardList",
+										"description": "inschrijven en plaatsen"
+									},
+									{
+										"label": "Mijn evaluaties",
+										"url": "/index.php/apps/learniq/my-evaluations",
+										"icon": "FileDocumentOutline",
+										"description": "cijfers en feedback van je docenten"
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Verder waar u was",
+					"content": {
+						"title": "Verder waar u was",
+						"widgetId": "recommendations",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "History",
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 6,
+					"gridY": 11,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Van de school",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"display": "compact",
+						"showActions": false,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"surface": "ground"
+					}
+				}
+			]
+		},
+		{
+			"key": "administratie",
+			"uuid": "5c0f1e2d-7a3b-4c6d-9e8f-0a1b2c3d0d04",
+			"name": "Administratie",
+			"description": "Startpagina van de leerlingadministratie",
+			"icon": "ViewDashboard",
+			"type": "user",
+			"owner": "vo-administratie-01",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"defaultFor": [
+				"vo-administratie-01"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"subline": "none",
+						"showControls": false,
+						"dateLineContext": "Zuiddrecht College · leerlingadministratie",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"figureLinesOneLine": true,
+						"figures": [
+							{
+								"caption": "leerlingen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "learner-profile",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "active"
+									}
+								},
+								"link": "/index.php/apps/learniq/learner-profiles",
+								"hideWhenUnavailable": true
+							},
+							{
+								"caption": "lopende inschrijvingen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "enrolment",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "active"
+									}
+								},
+								"link": "/index.php/apps/learniq/enrolments",
+								"hideWhenUnavailable": true
+							},
+							{
+								"caption": "op de wachtlijst",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "admission",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "waitlisted"
+									}
+								},
+								"link": "/index.php/apps/learniq/admissions/applications",
+								"hideWhenUnavailable": true
+							},
+							{
+								"caption": "verlofaanvragen te beslissen",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "learniq",
+									"schema": "leave-request",
+									"metric": "count",
+									"filter": {
+										"lifecycle": "submitted"
+									}
+								},
+								"link": "/index.php/apps/learniq/attendance/leave",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-warning-text)"
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"limit": 3,
+						"fitRows": true,
+						"showActions": false,
+						"headerNote": "wat vandaag aandacht vraagt",
+						"sources": [
+							{
+								"appId": "learniq",
+								"appName": "learniq",
+								"id": "leave-to-decide",
+								"title": "Verlof",
+								"reason": "{value} verlofaanvragen wachten op een besluit",
+								"severity": "warning",
+								"source": {
+									"register": "learniq",
+									"schema": "leave-request",
+									"filter": {
+										"lifecycle": "submitted"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Beslissen",
+									"path": "/attendance/leave"
+								}
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 6,
+					"gridY": 3,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Verlofaanvragen",
+					"content": {
+						"register": "learniq",
+						"schema": "leave-request",
+						"filter": {
+							"lifecycle": "submitted"
+						},
+						"sort": {
+							"field": "decideBy",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "reason",
+								"label": "Reden",
+								"secondary": "beslissen voor {decideBy|longdate}"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"pager": false,
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle aanvragen",
+							"href": "/index.php/apps/learniq/attendance/leave",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Administratie",
+					"content": {
+						"sections": [
+							{
+								"title": "Administratie",
+								"links": [
+									{
+										"label": "Leerlingen",
+										"url": "/index.php/apps/learniq/learner-profiles",
+										"icon": "AccountGroup",
+										"description": "dossiers en gegevens"
+									},
+									{
+										"label": "Inschrijvingen",
+										"url": "/index.php/apps/learniq/enrolments",
+										"icon": "BookOpenVariant",
+										"description": "per klas en vak"
+									},
+									{
+										"label": "Aanmeldingen",
+										"url": "/index.php/apps/learniq/admissions/applications",
+										"icon": "AccountPlusOutline",
+										"description": "intake en wachtlijst"
+									},
+									{
+										"label": "Verlof",
+										"url": "/index.php/apps/learniq/attendance/leave",
+										"icon": "ClipboardList",
+										"description": "aanvragen beslissen"
+									},
+									{
+										"label": "Ziek- en afmeldingen",
+										"url": "/index.php/apps/learniq/attendance/excuses",
+										"icon": "CheckCircleOutline",
+										"description": "van ouders en leerlingen"
+									},
+									{
+										"label": "Schoolkalender",
+										"url": "/index.php/apps/learniq/school-calendar",
+										"icon": "Calendar"
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal",
+							"Lesrooster"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Weekrooster",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 4,
+					"gridY": 11,
+					"gridWidth": 5,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Van de school",
+					"content": {
+						"category": "",
+						"limit": 4,
+						"display": "compact",
+						"showActions": false,
+						"yesterdayWithTime": true,
+						"cardMetaAuthor": true,
+						"headerLink": {
+							"label": "Alle berichten",
+							"href": "/index.php/apps/launchpad/",
+							"placement": "header"
+						}
+					},
+					"styleConfig": {
+						"surface": "ground"
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 9,
+					"gridY": 11,
+					"gridWidth": 3,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Mail",
+					"content": {
+						"title": "Mail",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"showActions": false,
+						"showHeader": false,
+						"titleIcon": "Email",
+						"headerTextAsWritten": true,
+						"headerLink": {
+							"label": "Postvak",
+							"href": "/index.php/apps/mail/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 1,
+					"customTitle": "Alle apps",
+					"content": {
+						"sections": [
+							{
+								"title": "Alle apps",
+								"links": [
+									{
+										"label": "learniq",
+										"url": "/index.php/apps/learniq/",
+										"icon": "BookOpenVariant",
+										"description": "lessen, leerlingen en cijfers"
+									},
+									{
+										"label": "Bestanden",
+										"url": "/index.php/apps/files/",
+										"icon": "FolderOutline"
+									},
+									{
+										"label": "Agenda",
+										"url": "/index.php/apps/calendar/",
+										"icon": "Calendar"
+									},
+									{
+										"label": "Mail",
+										"url": "/index.php/apps/mail/",
+										"icon": "Email"
+									},
+									{
+										"label": "Talk",
+										"url": "/index.php/apps/spreed/",
+										"icon": "ForumOutline"
+									},
+									{
+										"label": "Contacten",
+										"url": "/index.php/apps/contacts/",
+										"icon": "AccountGroup"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

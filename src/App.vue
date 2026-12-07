@@ -14,15 +14,102 @@
 
 <template>
 	<CnAppRoot
+		ref="appRoot"
 		:manifest="liveManifest"
 		:registry="registry"
 		:pageTypes="pageTypes"
-		appId="launchpad" />
+		:permissions="permissions"
+		:supportDialog="supportNoteForThisAccount"
+		:userSettingsSections="userSettingsSections"
+		:translate="translateForApp"
+		:requiresApps="[]"
+		:hideMenu="hideMenu"
+		:pageGround="true"
+		appId="launchpad">
+		<!--
+		  runtime-shell REQ-SHELL-012: `pageGround` puts the board grid on the
+		  page ground instead of the white content panel.
+		  runtime-shell REQ-SHELL-009 / REQ-SHELL-020: only the dashboard
+		  canvas (and a kiosk view) hides the navigation; it carries its
+		  destinations in the workspace's own More menu. Every other page
+		  renders the standard app navigation from the manifest menu, with
+		  the normal content padding and no floating More.
+		-->
+		<!--
+			The user settings dialog. Every per-person setting lives here;
+			LaunchPad adds nothing to Nextcloud's personal settings (Ruben,
+			11 Oct 2026). The app's own sections go in #user-settings-sections,
+			in board LpPersonal's order (personal-settings REQ-PSET-001):
+			Samenvatting per e-mail, Gebruikscijfers, Verborgen widgets, Mijn profiel; the library keeps
+			drawing credentials, notifications, the walkthrough replay and
+			integrations after them, in the order of the userSettingsSections prop.
+		-->
+		<template #user-settings-sections>
+			<DigestSettings />
+			<AnalyticsOptOutSettings />
+			<HiddenWidgetsSettings />
+			<ProfileFieldsSettings />
+		</template>
+	</CnAppRoot>
 </template>
 
 <script>
 import { CnAppRoot } from '@conduction/nextcloud-vue'
-import { ICON_CATALOGUE } from './services/iconCatalogue.js'
+import { translate as ncTranslate } from '@nextcloud/l10n'
+import { computed } from 'vue'
+import AnalyticsOptOutSettings from './views/settings/AnalyticsOptOutSettings.vue'
+import DigestSettings from './views/settings/DigestSettings.vue'
+import HiddenWidgetsSettings from './views/settings/HiddenWidgetsSettings.vue'
+import ProfileFieldsSettings from './views/settings/ProfileFieldsSettings.vue'
+import { REQUIRED_OBJECT_PROP } from './constants/propDefinitions.js'
+import { LAZY_ICON_CATALOGUE } from './services/iconCatalogue.js'
+import { buildPeopleSource } from './services/widgetDataAdapters.js'
+import { isKioskMode } from './utils/kioskMode.js'
+import { readCanManageAnnouncements } from './utils/loadInitialState.js'
+import { permits } from './utils/permissions.js'
+import { readerLanguage } from './utils/readerLanguage.js'
+import { linkRuntimeMenu } from './utils/runtimeDashboardMenu.js'
+
+/**
+ * The routes that are the dashboard canvas, whose workspace carries its own
+ * More menu and which render no navigation panel (REQ-SHELL-009).
+ *
+ * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ */
+export const DASHBOARD_ROUTES = ['Workspace', 'dashboard-detail']
+
+/**
+ * The sections `CnAppNav` renders. An entry in any other section (for
+ * example `integrations`, which lives in the per-user settings dialog) is
+ * not a panel destination and is not offered as one.
+ */
+const PANEL_SECTIONS = ['main', 'footer', 'settings']
+
+/**
+ * The manifest menu entries the navigation panel would render for an
+ * account: the same permission test as `CnAppNav.passesPermission`
+ * (an entry without `permission` is for everyone), the panel's sections,
+ * sorted by `order`. `visibleIf.appInstalled` is honoured against
+ * `OC.appswebroots`, as the panel does; the app's manifest declares no
+ * other predicate.
+ *
+ * @param {object} manifest The bundled manifest (with fragments merged).
+ * @param {string[]} permissions The permission strings this account holds.
+ * @return {object[]} The entries, in panel order.
+ * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+ */
+export function panelEntriesFor(manifest, permissions) {
+	const roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null
+	return (manifest?.menu ?? [])
+		.filter((item) => item && PANEL_SECTIONS.includes(item.section ?? 'main'))
+		.filter((item) => !item.permission || permits(item.permission, permissions))
+		.filter((item) => {
+			const app = item.visibleIf?.appInstalled
+			return !app || !roots || Object.hasOwn(roots, app)
+		})
+		.slice()
+		.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+}
 
 /**
  * Root component — mounts `CnAppRoot`, which renders the shared chrome
@@ -49,6 +136,10 @@ export default {
 	name: 'App',
 	components: {
 		CnAppRoot,
+		AnalyticsOptOutSettings,
+		DigestSettings,
+		HiddenWidgetsSettings,
+		ProfileFieldsSettings,
 	},
 
 	inject: {
@@ -75,7 +166,10 @@ export default {
 		},
 	},
 
-	/** @spec openspec/specs/runtime-shell/spec.md */
+	/**
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
+	 */
 	provide() {
 		// Re-provide the reactive manifest refs so deeply nested
 		// descendants don't need to prop-drill through WorkspaceApp/Views.
@@ -84,7 +178,16 @@ export default {
 		return {
 			runtimeManifest: this.runtimeManifest,
 			manifestLoading: this.manifestLoading,
-			cnIconCatalogue: ICON_CATALOGUE,
+			cnIconCatalogue: LAZY_ICON_CATALOGUE,
+			// runtime-shell REQ-SHELL-009: what the canvas More menus read. A
+			// computed ref, because provide() runs once and the route changes.
+			launchpadChrome: computed(() => this.chromeState),
+			// people-new-colleagues REQ-PPL-014: the people widget form asks
+			// whether a start date field exists; placements re-provide their own.
+			cnPeopleSource: buildPeopleSource(),
+			// widget-texts-per-language REQ-WTL-003: nextcloud-vue renderers resolve
+			// widget texts to the reader's language with the dashboard's primary as fallback.
+			cnWidgetReaderLanguage: readerLanguage,
 		}
 	},
 
@@ -93,30 +196,129 @@ export default {
 		 * Bundled (stub) manifest from the bootstrap. `liveManifest` prefers
 		 * the runtime one once it arrives.
 		 */
-		manifest: {
-			type: Object,
-			required: true,
-		},
+		manifest: REQUIRED_OBJECT_PROP,
 
 		/**
 		 * V2 kind-tagged registry (ADR-036). `CnPageRenderer` resolves every
 		 * `type: "custom"` page's `component` string against it.
 		 */
-		registry: {
-			type: Object,
-			required: true,
-		},
+		registry: REQUIRED_OBJECT_PROP,
 
 		/**
 		 * Declarative page-type components, from the library's defaults.
 		 */
-		pageTypes: {
-			type: Object,
-			required: true,
+		pageTypes: REQUIRED_OBJECT_PROP,
+
+		/**
+		 * The permission strings this account holds, built by
+		 * `utils/permissions.js` from the server's `isAdmin` answer and
+		 * forwarded to `CnAppNav`'s filter.
+		 *
+		 * 🔴 THIS PROP USED TO BE ABSENT, and its absence was the bug.
+		 * `manifest.menu` declares `permission: "admin"` on `admin-templates`
+		 * and `admin-settings`, and `CnAppNav.passesPermission` reads a missing
+		 * or empty list as "the app did not say" and renders the entry anyway:
+		 *
+		 *     if (!this.permissions || this.permissions.length === 0) return true
+		 *
+		 * So both admin entries rendered for every authenticated account and
+		 * the declaration did nothing. `currentPermissions()` never answers an
+		 * empty array, which is what keeps that escape from firing.
+		 *
+		 * `required: false` with a DENYING default rather than `required: true`:
+		 * a mount that forgets this prop should hide the gated entries, not
+		 * throw a dev-only warning in production and show them.
+		 */
+		permissions: {
+			type: Array,
+			default: () => ['user'],
 		},
 	},
 
 	computed: {
+		/**
+		 * The sections of the user settings dialog, in board LpPersonal's
+		 * order: the app's own (My profile), then the credentials, and the
+		 * library's notifications, walkthrough replay and integrations.
+		 *
+		 * @return {string[]} Section keys for CnAppRoot.
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		userSettingsSections() {
+			return ['app', 'credentials', 'notifications', 'walkthrough', 'integrations']
+		},
+
+		/**
+		 * Whether `CnAppRoot` hides the navigation panel: on the dashboard
+		 * canvas (`Workspace`, `dashboard-detail`), whose workspace carries
+		 * the destinations in its own More menu as core's Dashboard has no
+		 * navigation either, and in a kiosk view (`?kiosk=1`,
+		 * REQ-KIOSK-001), which has no chrome. Every other page of the app
+		 * renders the standard app navigation (REQ-SHELL-020).
+		 *
+		 * @return {boolean} True to hide the navigation on this route.
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
+		 */
+		hideMenu() {
+			if (isKioskMode()) {
+				return true
+			}
+			return DASHBOARD_ROUTES.includes(this.$route?.name)
+		},
+
+		/**
+		 * The entries the panel would have rendered for this account, from
+		 * the app's own manifest: `CnAppNav`'s permission filter, its three
+		 * sections, its order. The runtime manifest's one-entry-per-dashboard
+		 * list is left to the dashboard switcher, which stands beside the
+		 * menu that renders these.
+		 *
+		 * @return {object[]} The visible menu entries, sorted by `order`.
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 */
+		chromeMenuEntries() {
+			return panelEntriesFor(this.manifest, this.permissions)
+		},
+
+		/**
+		 * The decision the canvas More menus (`DashboardMoreMenu`,
+		 * `StartPageMenu`) render from (REQ-SHELL-009). Where the panel is
+		 * hidden, the menus carry its entries.
+		 *
+		 * @return {{ railSuppressed: boolean, entries: object[], isAdmin: boolean, canManageAnnouncements: boolean, includePersonalSettings: boolean }}
+		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-10
+		 */
+		chromeState() {
+			return {
+				railSuppressed: this.hideMenu,
+				entries: this.chromeMenuEntries,
+				isAdmin: permits('admin', this.permissions),
+				canManageAnnouncements: readCanManageAnnouncements(),
+				includePersonalSettings:
+					this.manifest?.nav?.includePersonalSettings !== false,
+			}
+		},
+
+		/**
+		 * Whether the shared first-open support note ("Support LaunchPad":
+		 * donate, get support, suggest a feature, review) is mounted for this
+		 * account: administrators only (REQ-SHELL-008).
+		 *
+		 * It used to open for everyone, over the start page an administrator
+		 * had just rolled out to a group (#782). The note asks for things only
+		 * an administrator can act on, so it is theirs. `CnAppRoot` takes
+		 * `false` to opt out; any other value keeps its default, which is the
+		 * library's per-user "once ever" behaviour for the administrator.
+		 *
+		 * @return {boolean} false for a non-admin account.
+		 * @spec openspec/specs/runtime-shell/spec.md#req-shell-008
+		 */
+		supportNoteForThisAccount() {
+			return permits('admin', this.permissions)
+		},
+
 		/**
 		 * The manifest CnAppRoot should render.
 		 *
@@ -179,7 +381,70 @@ export default {
 					...(runtime.pages ?? []),
 				]),
 
-				menu: byId([...(this.manifest.menu ?? []), ...(runtime.menu ?? [])]),
+				// The router knows only the bundled pages: a runtime dashboard
+				// entry links to `/dashboards/:id`, not to its own page id.
+				menu: byId([
+					...(this.manifest.menu ?? []),
+					...linkRuntimeMenu(runtime.menu, runtime.pages, this.manifest.pages),
+				]),
+			}
+		},
+	},
+
+	/**
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	mounted() {
+		window.addEventListener('hashchange', this.openUserSettingsFromHash)
+		this.openUserSettingsFromHash()
+	},
+
+	/**
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	beforeUnmount() {
+		window.removeEventListener('hashchange', this.openUserSettingsFromHash)
+	},
+
+	methods: {
+		/**
+		 * Translate a string the manifest carries (menu labels, page titles
+		 * and descriptions, setup and walkthrough copy) in LaunchPad's own
+		 * catalogue. `CnAppRoot` never imports an app's `t()`; without this
+		 * its default is the identity, and every manifest string stayed
+		 * English for a Dutch reader although `l10n/nl.js` has them all.
+		 *
+		 * @param {string} key The text as the manifest writes it.
+		 * @param {object} [vars] Placeholder values.
+		 * @return {string} The translation, or the key when there is none.
+		 * @spec exclude wiring only: hands the library the app's translator. Which strings exist and what they say is specified where the manifest declares them.
+		 */
+		translateForApp(key, vars) {
+			return ncTranslate('launchpad', key, vars)
+		},
+
+		/**
+		 * The mounted CnAppRoot, or null before it mounts.
+		 *
+		 * @return {object|null} The CnAppRoot instance.
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		appRoot() {
+			return this.$refs.appRoot || null
+		},
+
+		/**
+		 * Open the user settings dialog when the location hash is
+		 * `#user-settings`, the deep link that replaces the old forms in
+		 * Nextcloud's personal settings.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/people-widget/spec.md
+		 */
+		openUserSettingsFromHash() {
+			const root = this.appRoot()
+			if (root && window.location.hash === '#user-settings') {
+				root.userSettingsOpen = true
 			}
 		},
 	},

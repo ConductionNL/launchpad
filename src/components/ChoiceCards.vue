@@ -27,8 +27,13 @@
 					:checked="modelValue === option.value"
 					:disabled="option.disabled"
 					@change="$emit('update:modelValue', option.value)">
-				<span class="choice-cards__title">{{ option.label }}</span>
-				<span v-if="option.hint" class="choice-cards__hint">{{ option.hint }}</span>
+				<!-- The radio the boards draw at the left (LpKioskPlaylist,
+				     LpEditAnnouncement, LpEditTile); the real input stays hidden. -->
+				<span class="choice-cards__radio" aria-hidden="true" />
+				<span class="choice-cards__text">
+					<span class="choice-cards__title">{{ option.label }}</span>
+					<span v-if="option.hint" class="choice-cards__hint">{{ option.hint }}</span>
+				</span>
 			</label>
 		</div>
 	</div>
@@ -115,16 +120,42 @@ export default {
 .choice-cards__card {
 	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 10px 12px;
-	border: 2px solid var(--color-border);
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
 	cursor: pointer;
 }
 
 .choice-cards__card--chosen {
 	border-color: var(--color-primary-element);
+	background: var(--color-primary-element-light);
+}
+
+.choice-cards__radio {
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	border: 2px solid var(--color-text-maxcontrast);
+	border-radius: 50%;
+	background: var(--color-main-background);
+}
+
+.choice-cards__card--chosen .choice-cards__radio {
+	border-color: var(--color-primary-element);
+	box-shadow: inset 0 0 0 3px var(--color-main-background);
+	background: var(--color-primary-element);
+}
+
+.choice-cards__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
 }
 
 .choice-cards__card--disabled {
@@ -144,11 +175,14 @@ export default {
 }
 
 .choice-cards__title {
+	font-size: 15px;
 	font-weight: 600;
 }
 
 .choice-cards__hint {
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
 }
 </style>

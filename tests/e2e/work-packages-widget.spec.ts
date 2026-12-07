@@ -176,7 +176,8 @@ test('a project list asks for the project and names each assignee', async ({ bro
 		})
 		await page.goto('/index.php/apps/launchpad')
 		const widget = page.locator('[data-testid="work-packages-widget"]')
-		await expect(widget).toContainText('Havenpark · Pieter Jansen')
+		await expect(widget).toContainText('Pieter Jansen')
+		await expect(widget).not.toContainText('Havenpark · Pieter Jansen')
 		expect(asked).toContain('scope=project')
 		expect(asked).toContain('project=havenpark')
 	} finally {

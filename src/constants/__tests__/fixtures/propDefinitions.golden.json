@@ -599,8 +599,8 @@
 		"validator": false,
 		"default": {
 			"category": "",
-			"display": "full",
-			"limit": 10
+			"limit": 10,
+			"display": "full"
 		},
 		"fresh": true
 	},
@@ -2679,6 +2679,97 @@
 		"required": false,
 		"validator": false,
 		"default": false
+	},
+	"../../modals/AddWidgetPicker.vue | open": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../modals/AddWidgetPicker.vue | widgets": {
+		"type": "Array",
+		"required": true,
+		"validator": false
+	},
+	"../../modals/AddWidgetPicker.vue | placedWidgetIds": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | discoveredApps": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | placedAppIds": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | customTypes": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | catalogueApps": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | foundServices": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | officeTiles": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | placements": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": [],
+		"fresh": true
+	},
+	"../../modals/AddWidgetPicker.vue | dashboardName": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../modals/AddWidgetPicker.vue | allowedWidgets": {
+		"type": "Array",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../modals/AddWidgetPicker.vue | requestAppFn": {
+		"type": "Function",
+		"required": false,
+		"validator": false,
+		"default": null
+	},
+	"../../modals/AddWidgetPicker.vue | columns": {
+		"type": "Number",
+		"required": false,
+		"validator": false,
+		"default": 12
 	},
 	"../../modals/AnnouncementModal.vue | announcement": {
 		"type": "Object",

@@ -691,32 +691,37 @@ export default {
 
 .kiosk-playlist-form__heading {
 	margin: 0;
-	font-size: 1em;
-	font-weight: 600;
+	font-size: 16px;
+	font-weight: 700;
 }
 
+/* One bordered list with divided rows, as board LpKioskPlaylist draws the order. */
 .kiosk-playlist-form__entries {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background: var(--color-main-background);
 }
 
 .kiosk-playlist-form__entry {
 	display: flex;
-	gap: 8px;
+	gap: 10px;
 	align-items: center;
-	padding: 6px 8px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
+	padding: 8px 10px 8px 12px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.kiosk-playlist-form__entry:last-child {
+	border-bottom: 0;
 }
 
 .kiosk-playlist-form__entry:focus-visible {
 	outline: 2px solid var(--color-primary-element);
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 
 .kiosk-playlist-form__entry--dragging {
@@ -724,7 +729,7 @@ export default {
 }
 
 .kiosk-playlist-form__entry--drop {
-	border-color: var(--color-primary-element);
+	box-shadow: inset 0 2px 0 0 var(--color-primary-element);
 }
 
 .kiosk-playlist-form__handle {
@@ -735,10 +740,17 @@ export default {
 }
 
 .kiosk-playlist-form__position {
-	align-self: center;
-	min-width: 1.5em;
-	font-weight: 600;
-	text-align: end;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 11px;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 13px;
+	font-weight: 700;
 }
 
 .kiosk-playlist-form__dashboard {

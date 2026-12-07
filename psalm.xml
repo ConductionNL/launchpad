@@ -16,6 +16,14 @@
     </projectFiles>
     <stubs>
         <file name="vendor/nextcloud/ocp/OCP/Capabilities/ICapability.php" preloadClasses="true" />
+        <!--
+            Integriq's connection-registry events (adopt-connection-registry).
+            ConnectionReporter names them by string behind class_exists
+            (ADR-041). Declaration-only stubs, so psalm sees the constructor the
+            reporter builds instead of reading the guarded branch as dead.
+        -->
+        <file name="tests/Stubs/Integriq/Event/ConnectionStatusReportedEvent.php" />
+        <file name="tests/Stubs/Integriq/Event/ConnectionRefreshRequestedEvent.php" />
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
@@ -77,6 +85,12 @@
                 <referencedClass name="OCA\OpenRegister\Mcp\IMcpToolProvider"/>
                 <referencedClass name="OCA\OpenRegister\AppHost\Controller\GenericHealthController"/>
                 <referencedClass name="OCA\OpenRegister\AppHost\Controller\GenericMetricsController"/>
+                <referencedClass name="OCA\OpenRegister\AppHost\Service\StoreListing"/>
+                <referencedClass name="OCA\OpenRegister\AppHost\Service\StoreSharing"/>
+                <referencedClass name="OCA\OpenRegister\Contract\RegisterSchemaSlugs"/>
+                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion"/>
+                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget"/>
+                <referencedClass name="OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions"/>
                 <!-- Additional OCP infrastructure types used across the fleet -->
                 <referencedClass name="OCP\AppFramework\Bootstrap\IBootContext"/>
                 <referencedClass name="OCP\AppFramework\Bootstrap\IRegistrationContext"/>
@@ -130,12 +144,16 @@
         <InvalidTemplateParam errorLevel="suppress"/>
         <UnusedClosureParam errorLevel="suppress"/>
         <UnusedFunctionCall errorLevel="suppress"/>
-        <TooManyArguments>
+        <!--
+            Calculated fields evaluate formulas with JavaScript number
+            semantics: int and float operands mix on purpose, and an int
+            result stays an int (widget-calculated-fields).
+        -->
+        <InvalidOperand>
             <errorLevel type="suppress">
-                <referencedFunction name="OCA\LaunchPad\Controller\HealthController::__construct"/>
-                <referencedFunction name="OCA\LaunchPad\Controller\MetricsController::__construct"/>
+                <directory name="lib/Service/CalculatedFields"/>
             </errorLevel>
-        </TooManyArguments>
+        </InvalidOperand>
     </issueHandlers>
     <extraFiles>
         <directory name="vendor/nextcloud/ocp" />

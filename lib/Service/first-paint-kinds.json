@@ -1,0 +1,62 @@
+{
+	"_comment": "first-paint-skeleton D5 as widget-declared-placeholders D4 leaves it: the fallback for a widget that declares no placeholder. 'kinds' holds only launchpad's own widget types, which nextcloud-vue's registry (widget-placeholders.json) does not declare; a declared type never has an entry here. Anything else draws the default. announcements, attention, wiki-pages (rows) and weather (counter) checked against boards LpLoading and LpLoadingPartial on 28 Nov 2026. SPDX-FileCopyrightText: 2026 Conduction B.V. SPDX-License-Identifier: EUPL-1.2",
+	"default": "rows",
+	"kinds": {
+		"activity-report": "rows",
+		"assigned-cases": "rows",
+		"colleague-activity": "rows",
+		"communities": "rows",
+		"connections": "rows",
+		"news": "rows",
+		"recent-work": "rows",
+		"work-packages": "rows",
+		"announcements": "rows",
+		"attention": "rows",
+		"wiki-pages": "rows",
+		"ai-assistant": "lines",
+		"graph": "block",
+		"iframe": "block",
+		"pie-chart": "block",
+		"search": "block",
+		"status-report": "block",
+		"clock": "block",
+		"livetile": "counter",
+		"weather": "counter",
+		"section-heading": "heading",
+		"title": "heading"
+	},
+	"ownHeading": {
+		"_comment": "Types whose renderer draws its own heading from a content field with the card title off (REQ-FPS-002, board LpLoading): the shell prints that field as the frame title. attention: AttentionWidget heading(); stat: CnStatWidget resolvedLabel().",
+		"attention": "title",
+		"stat": "label"
+	},
+	"byContent": {
+		"_comment": "skeletons-follow-the-loaded-layout (Ruben's KVK-movie review, 3 Dec 2026, item 1): the shape a placement's content asks for, before its type's declaration, so a list waits in the rows it loads into. Per type, rules in order: `field` equals `equals`, is one of `in`, or is set (no `equals`/`in`); a rule without `field` always matches. Read by FirstPaintShell::kindOf and src/utils/widgetPlaceholder.js.",
+		"attention": [
+			{
+				"field": "layout",
+				"equals": "list",
+				"shape": "dated"
+			}
+		],
+		"object-list": [
+			{
+				"field": "rowMark",
+				"shape": "marked"
+			}
+		],
+		"calendar": [
+			{
+				"field": "viewMode",
+				"in": [
+					"month",
+					"week"
+				],
+				"shape": "block"
+			},
+			{
+				"shape": "timed"
+			}
+		]
+	}
+}

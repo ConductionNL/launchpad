@@ -55,6 +55,18 @@
 			"key": "regularPassword",
 			"value": "Newman-Regular-Pw-123",
 			"description": "Must stay in sync with PASSWORD in tests/integration/seed.sh. >= 10 chars because Nextcloud's default password policy silently rejects shorter ones."
+		},
+		{
+			"key": "annManagerUser",
+			"value": "newman-ann-manager"
+		},
+		{
+			"key": "annManagerPassword",
+			"value": "Newman-Ann-Mgr-Pw-123"
+		},
+		{
+			"key": "annUuid",
+			"value": ""
 		}
 	],
 	"item": [
@@ -231,7 +243,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"// Pins the silent-fallback contract: an unknown slug-chain MUST",
-									"// still render the workspace shell (200 HTML) \u2014 bookmarks of",
+									"// still render the workspace shell (200 HTML) — bookmarks of",
 									"// renamed/deleted dashboards land somewhere instead of breaking.",
 									"pm.test('200 OK (silent fallback for unknown slug)', () => pm.response.to.have.status(200));",
 									"pm.test('returns HTML (page shell)', () => {",
@@ -268,7 +280,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"// REGRESSION: the deep-link catch-all `/{deepLink}` MUST NOT",
-									"// swallow `/api/...` requests \u2014 the negative-lookahead in",
+									"// swallow `/api/...` requests — the negative-lookahead in",
 									"// `appinfo/routes.php` is the only thing keeping API endpoints",
 									"// reachable. A 200 here proves the route-ordering + regex still hold.",
 									"pm.test('200 OK (API still reachable past the catch-all)', () => pm.response.to.have.status(200));",
@@ -376,19 +388,25 @@
 									"        pm.environment.set('fixtureDashboardSlug', String(json.dashboard.slug));",
 									"    }",
 									"});",
-									"pm.test('default widget bundle is seeded (3 tiles + files)', () => {",
+									"pm.test('default widget bundle is seeded (title, 3 tiles, files)', () => {",
 									"    const json = pm.response.json();",
 									"    pm.expect(json).to.have.property('placements').that.is.an('array');",
-									"    pm.expect(json.placements).to.have.lengthOf(4);",
+									"    pm.expect(json.placements).to.have.lengthOf(5);",
 									"",
-									"    const [conduction, sendent, nextcloud, files] = json.placements;",
+									"    // The title widget is the dashboard's own, on the first row (REQ-TTL-001).",
+									"    const [title, conduction, sendent, nextcloud, files] = json.placements;",
+									"",
+									"    pm.expect(title.widgetId).to.eql('title');",
+									"    pm.expect(title.gridX).to.eql(0);",
+									"    pm.expect(title.gridY).to.eql(0);",
+									"    pm.expect(title.gridWidth).to.eql(12);",
 									"",
 									"    pm.expect(conduction.widgetId).to.eql('tile');",
 									"    pm.expect(conduction.tileType).to.eql('preset');",
 									"    pm.expect(conduction.tileTitle).to.eql('Conduction');",
 									"    pm.expect(conduction.tileLinkValue).to.eql('https://conduction.nl');",
 									"    pm.expect(conduction.gridX).to.eql(0);",
-									"    pm.expect(conduction.gridY).to.eql(0);",
+									"    pm.expect(conduction.gridY).to.eql(title.gridY + title.gridHeight);",
 									"    pm.expect(conduction.gridWidth).to.eql(4);",
 									"",
 									"    pm.expect(sendent.widgetId).to.eql('tile');",
@@ -400,13 +418,13 @@
 									"    pm.expect(nextcloud.widgetId).to.eql('tile');",
 									"    pm.expect(nextcloud.tileType).to.eql('preset');",
 									"    pm.expect(nextcloud.tileTitle).to.eql('Nextcloud');",
-									"    pm.expect(nextcloud.tileIcon).to.eql('icon-nextcloud');",
-									"    pm.expect(nextcloud.tileIconType).to.eql('class');",
+									"    pm.expect(nextcloud.tileIcon).to.match(/nextcloud-white\\.svg$/);",
+									"    pm.expect(nextcloud.tileIconType).to.eql('url');",
 									"    pm.expect(nextcloud.gridX).to.eql(8);",
 									"",
 									"    pm.expect(files.widgetId).to.eql('files');",
 									"    pm.expect(files.gridX).to.eql(0);",
-									"    pm.expect(files.gridY).to.eql(3);",
+									"    pm.expect(files.gridY).to.eql(conduction.gridY + conduction.gridHeight);",
 									"    pm.expect(files.gridWidth).to.eql(12);",
 									"    pm.expect(files.gridHeight).to.eql(5);",
 									"});"
@@ -416,7 +434,7 @@
 					]
 				},
 				{
-					"name": "POST /api/dashboard (empty body \u2014 API auto-defaults)",
+					"name": "POST /api/dashboard (empty body — API auto-defaults)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -453,7 +471,7 @@
 									"// at the controller boundary. So this can come back as 201 (fresh",
 									"// install) OR 400 'Slug must be unique among siblings' (when an",
 									"// earlier admin-named dashboard already occupies the auto-slug).",
-									"// Either is a healthy response \u2014 what we're really checking is",
+									"// Either is a healthy response — what we're really checking is",
 									"// that the dispatcher does NOT 500 on the missing-name path.",
 									"pm.test('2xx or 4xx (no 500)', () => pm.expect([200, 201, 400, 403, 422]).to.include(pm.response.code));",
 									"pm.test('JSON envelope', () => {",
@@ -465,8 +483,8 @@
 									"if (pm.response.code === 200 || pm.response.code === 201) {",
 									"    pm.test('default widget bundle is seeded on empty-body create', () => {",
 									"        const json = pm.response.json();",
-									"        pm.expect(json).to.have.property('placements').that.is.an('array').with.lengthOf(4);",
-									"        pm.expect(json.placements.map((p) => p.widgetId)).to.eql(['tile', 'tile', 'tile', 'files']);",
+									"        pm.expect(json).to.have.property('placements').that.is.an('array').with.lengthOf(5);",
+									"        pm.expect(json.placements.map((p) => p.widgetId)).to.eql(['title', 'tile', 'tile', 'tile', 'files']);",
 									"    });",
 									"}"
 								]
@@ -548,7 +566,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"// Unknown UUIDs MUST come back as 200 with an empty path \u2014",
+									"// Unknown UUIDs MUST come back as 200 with an empty path —",
 									"// the empty string is a documented `no addressable URL` signal",
 									"// the frontend distinguishes from genuine errors. The endpoint",
 									"// never 404s on unknown uuids.",
@@ -753,7 +771,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"expiresAt\": \"{{publicShareExpiresAt}}\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{fixtureDashboardUuid}}/public-share",
@@ -772,6 +790,17 @@
 						}
 					},
 					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// REQ-SHARE-015: every new public link has an expiry date; the server refuses one without (400).",
+									"const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().replace(/\\.\\d{3}Z$/, 'Z');",
+									"pm.collectionVariables.set('publicShareExpiresAt', expires);"
+								]
+							}
+						},
 						{
 							"listen": "test",
 							"script": {
@@ -1899,7 +1928,6 @@
 				}
 			]
 		},
-		
 		{
 			"name": "Dashboards - Group scope",
 			"item": [
@@ -2684,7 +2712,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"emoji\":\"\ud83d\udc4d\"}"
+							"raw": "{\"emoji\":\"👍\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{fixtureDashboardUuid}}/reactions",
@@ -3620,6 +3648,90 @@
 					]
 				},
 				{
+					"name": "PUT /api/widgets/{placementId} (calculated field typed on save)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"calculatedFields\":[{\"name\":\"double\",\"label\":\"Double\",\"expression\":\"2 * 21\",\"evaluationMode\":\"client\",\"compiledExpression\":{\"type\":\"binary\",\"op\":\"*\",\"left\":{\"type\":\"literal\",\"valueType\":\"number\",\"value\":2},\"right\":{\"type\":\"literal\",\"valueType\":\"number\",\"value\":21}}}]}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/widgets/{{fixturePlacementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"widgets",
+								"{{fixturePlacementId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"pm.test('returnType set by the server', () => pm.expect(pm.response.json().calculatedFields[0].returnType).to.eql('number'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/widgets/{placementId} (calculated field with unknown function is 400)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"calculatedFields\":[{\"name\":\"bad\",\"expression\":\"eval(1)\",\"compiledExpression\":{\"type\":\"call\",\"name\":\"eval\",\"args\":[{\"type\":\"literal\",\"valueType\":\"number\",\"value\":1}]}}]}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/widgets/{{fixturePlacementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"widgets",
+								"{{fixturePlacementId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+									"pm.test('unknownFunction envelope naming the field', () => { const b = pm.response.json(); pm.expect(b.error).to.eql('unknownFunction'); pm.expect(b.field).to.eql('bad'); });"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "DELETE /api/widgets/{placementId} (removePlacement)",
 					"request": {
 						"method": "DELETE",
@@ -4196,7 +4308,6 @@
 				}
 			]
 		},
-		
 		{
 			"name": "Templates",
 			"item": [
@@ -4813,48 +4924,6 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));"
-								]
-							}
-						}
-					]
-				},
-				{
-					"name": "POST /api/admin/setup-wizard/storage",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"storage\":\"openregister\"}"
-						},
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/admin/setup-wizard/storage",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"launchpad",
-								"api",
-								"admin",
-								"setup-wizard",
-								"storage"
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('2xx or 4xx', () => pm.expect([200, 204, 400, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -5481,7 +5550,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
 								]
 							}
 						}
@@ -5523,7 +5593,61 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx or 4xx', () => pm.expect([200, 204, 400, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/admin/org-navigation/position (restore)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"position\":\"{{orgNavPositionBefore}}\"}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/admin/org-navigation/position",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"admin",
+								"org-navigation",
+								"position"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Nothing read (403 or no answer): put back the unset default.",
+									"if (!pm.collectionVariables.get('orgNavPositionBefore')) { pm.collectionVariables.set('orgNavPositionBefore', 'hidden'); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// The organisation menu is now the Menu widget: its position setting went with it and the route is gone.",
+									"pm.test('the route is gone (404)', () => pm.expect(pm.response.code).to.eql(404));"
 								]
 							}
 						}
@@ -5554,7 +5678,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: the tree endpoints answer 410 Gone for one release (AdminOrgNavigationController).",
+									"pm.test('410 Gone, or the caller may not (403)', () => pm.expect([410, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -5595,7 +5720,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('2xx or 4xx', () => pm.expect([200, 204, 400, 403]).to.include(pm.response.code));"
+									"// The organisation menu is now the Menu widget: the tree endpoints answer 410 Gone for one release (AdminOrgNavigationController).",
+									"pm.test('410 Gone, or the caller may not (403)', () => pm.expect([410, 403]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -5847,7 +5973,23 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));"
+									"pm.test('200 or 403', () => pm.expect([200, 403]).to.include(pm.response.code));",
+									"if (pm.response.code === 200) {",
+									"\tpm.test('REQ-DEMO-002: each showcase carries its counts and the wizard-sample flag', () => {",
+									"\t\tconst rows = pm.response.json();",
+									"\t\tpm.expect(rows).to.be.an('array');",
+									"\t\trows.forEach((row) => {",
+									"\t\t\tpm.expect(row).to.include.all.keys('id', 'name', 'description', 'thumbnailUrl', 'language', 'dashboardCount', 'widgetCount', 'wizardSample', 'isInstalled');",
+									"\t\t\tpm.expect(row.dashboardCount).to.be.a('number');",
+									"\t\t\tpm.expect(row.widgetCount).to.be.a('number');",
+									"\t\t\tpm.expect(row.wizardSample).to.be.a('boolean');",
+									"\t\t});",
+									"\t});",
+									"\tpm.test('REQ-DEMO-012: the three wizard samples come first', () => {",
+									"\t\tconst ids = pm.response.json().slice(0, 3).map((row) => row.id);",
+									"\t\tpm.expect(ids).to.eql(['zuiddrecht-intranet', 'zuiddrecht-kcc', 'zuiddrecht-management']);",
+									"\t});",
+									"}"
 								]
 							}
 						}
@@ -6257,7 +6399,7 @@
 			"name": "Auth - Unauthenticated rejection",
 			"item": [
 				{
-					"name": "GET /api/dashboards (no auth \u2014 accept 200 only when prior cookie still bound)",
+					"name": "GET /api/dashboards (no auth — accept 200 only when prior cookie still bound)",
 					"request": {
 						"auth": {
 							"type": "noauth"
@@ -6289,11 +6431,1619 @@
 									"// hook from `pm.cookies.jar()` is fire-and-forget async, which",
 									"// means it cannot be relied on to land before the request goes",
 									"// out. Until the suite is split into separate Newman invocations",
-									"// for auth/no-auth, accept the 200 fall-through as well \u2014 the test",
+									"// for auth/no-auth, accept the 200 fall-through as well — the test",
 									"// still flags real auth regressions because a bad-auth path that",
 									"// 500s or 403s is something we want surfaced. (Real no-auth",
 									"// rejection coverage is enforced separately by PHPUnit.)",
 									"pm.test('no 5xx, no 403', () => pm.expect([200, 302, 401]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Announcements - Managed in settings",
+			"description": "announcements-managed-in-settings: the management endpoints answer 403 to a reader and 200 to a delegated manager (Nextcloud admin delegation of LaunchPadAnnouncementsAdmin).",
+			"item": [
+				{
+					"name": "Setup: group newman-ann-managers",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v1.php/cloud/groups?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v1.php",
+								"cloud",
+								"groups"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "groupid",
+									"value": "newman-ann-managers",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('group exists', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Setup: user {{annManagerUser}}",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v1.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "userid",
+									"value": "{{annManagerUser}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user exists', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Setup: {{annManagerUser}} in newman-ann-managers",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users/{{annManagerUser}}/groups?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v1.php",
+								"cloud",
+								"users",
+								"{{annManagerUser}}",
+								"groups"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "groupid",
+									"value": "newman-ann-managers",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('member', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Setup: delegate the announcements setting",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/settings/settings/authorizedgroups/saveSettings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"settings",
+								"settings",
+								"authorizedgroups",
+								"saveSettings"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"newGroups\": [{\"gid\": \"newman-ann-managers\", \"displayName\": \"newman-ann-managers\"}], \"class\": \"OCA\\\\LaunchPad\\\\Settings\\\\LaunchPadAnnouncementsAdmin\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('delegated', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/manage (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/manage",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"manage"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader may not manage', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/announcements (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"news\", \"title\": \"Newman reader\", \"expiresAt\": \"2099-01-01T00:00:00Z\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader may not write', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/receipt-counts (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/receipt-counts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"receipt-counts"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader reads no counts', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/acknowledgements/widgets (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/acknowledgements/widgets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"acknowledgements",
+								"widgets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader reads no widgets list', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/delegation (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/delegation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"delegation"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader reads no delegation', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/manage (delegated manager -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/manage",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"manage"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a delegated manager manages', () => pm.expect([200]).to.include(pm.response.code));",
+									"pm.test('lists announcements', () => pm.expect(pm.response.json().announcements).to.be.an('array'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/announcements (delegated manager -> 201)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"kind\": \"news\", \"title\": \"Newman delegated\", \"expiresAt\": \"2099-01-01T00:00:00Z\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a delegated manager writes', () => pm.expect([201]).to.include(pm.response.code));",
+									"if (pm.response.code === 201) { pm.collectionVariables.set('annUuid', pm.response.json().uuid); }"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/announcements/{uuid}/publish (delegated manager -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}/publish",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}",
+								"publish"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('published', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/announcements/{uuid}/confirm (reader, x -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}/confirm",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}",
+								"confirm"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"via\": \"x\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the x confirms', () => pm.expect([200]).to.include(pm.response.code));",
+									"pm.test('via x', () => pm.expect(pm.response.json().confirmedVia).to.eql('x'));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/{uuid}/receipts (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}/receipts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}",
+								"receipts"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader reads no receipts', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/announcements/{uuid}/receipts (delegated manager -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}/receipts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}",
+								"receipts"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a delegated manager reads the receipts', () => pm.expect([200]).to.include(pm.response.code));",
+									"pm.test('counts the x', () => pm.expect(pm.response.json().confirmedViaX).to.be.at.least(1));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/announcements/{uuid}/remind (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}/remind",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}",
+								"remind"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader may not remind', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/acknowledgements/widgets (delegated manager -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/acknowledgements/widgets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"acknowledgements",
+								"widgets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a delegated manager reads the widgets list', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/announcements/{uuid} (reader -> 403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a reader may not delete', () => pm.expect([403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE /api/announcements/{uuid} (delegated manager -> 200)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{annManagerUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{annManagerPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/launchpad/api/announcements/{{annUuid}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"launchpad",
+								"api",
+								"announcements",
+								"{{annUuid}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a delegated manager deletes', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Teardown: remove the delegation",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/settings/settings/authorizedgroups/saveSettings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"settings",
+								"settings",
+								"authorizedgroups",
+								"saveSettings"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"newGroups\": [], \"class\": \"OCA\\\\LaunchPad\\\\Settings\\\\LaunchPadAnnouncementsAdmin\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('undelegated', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Teardown: delete {{annManagerUser}}",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users/{{annManagerUser}}?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v1.php",
+								"cloud",
+								"users",
+								"{{annManagerUser}}"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user gone', () => pm.expect([200]).to.include(pm.response.code));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Teardown: delete newman-ann-managers",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v1.php/cloud/groups/newman-ann-managers?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v1.php",
+								"cloud",
+								"groups",
+								"newman-ann-managers"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// One cookie jar serves the whole run: without this clear the request rides the",
+									"// session of the previous user (often the admin) instead of its own basic auth.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.variables.replaceIn('{{baseUrl}}'), () => {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('group gone', () => pm.expect([200]).to.include(pm.response.code));"
 								]
 							}
 						}
@@ -6450,7 +8200,7 @@
 					]
 				},
 				{
-					"name": "POST /api/role-feature-permissions non-admin \u2192 403",
+					"name": "POST /api/role-feature-permissions non-admin → 403",
 					"request": {
 						"auth": {
 							"type": "basic",

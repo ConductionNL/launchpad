@@ -42,6 +42,19 @@
 				@update:modelValue="updateField('showDate', $event)">
 				{{ t('launchpad', 'Show date') }}
 			</NcCheckboxRadioSwitch>
+
+			<NcCheckboxRadioSwitch
+				:modelValue="showSeconds"
+				type="switch"
+				@update:modelValue="updateField('showSeconds', $event)">
+				{{ t('launchpad', 'Show seconds') }}
+			</NcCheckboxRadioSwitch>
+
+			<NcTextField
+				:modelValue="caption"
+				:label="t('launchpad', 'Caption above the time')"
+				:helperText="t('launchpad', 'Shown with the timezone, for a card without a title.')"
+				@update:modelValue="updateField('caption', $event)" />
 		</template>
 
 		<NcSelect
@@ -57,7 +70,11 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 const DEFAULT_CONTENT = Object.freeze({
 	style: 'digital',
@@ -121,6 +138,7 @@ export default {
 	components: {
 		NcSelect,
 		NcCheckboxRadioSwitch,
+		NcTextField,
 	},
 
 	props: {
@@ -129,20 +147,14 @@ export default {
 		 *
 		 * @type {{content: object}|null}
 		 */
-		editingWidget: {
-			type: Object,
-			default: null,
-		},
+		editingWidget: NULLABLE_OBJECT_PROP,
 
 		/**
 		 * Initial content values — used when not editing.
 		 *
 		 * @type {object}
 		 */
-		value: {
-			type: Object,
-			default: () => ({ ...DEFAULT_CONTENT }),
-		},
+		value: objectProp(DEFAULT_CONTENT),
 	},
 
 	emits: ['update:content'],
@@ -154,6 +166,8 @@ export default {
 			hourFormat: initial.hourFormat ?? DEFAULT_CONTENT.hourFormat,
 			timezone: initial.timezone ?? DEFAULT_CONTENT.timezone,
 			showDate: initial.showDate ?? DEFAULT_CONTENT.showDate,
+			showSeconds: initial.showSeconds !== false,
+			caption: typeof initial.caption === 'string' ? initial.caption : '',
 		}
 	},
 
@@ -219,12 +233,21 @@ export default {
 					timezone: this.timezone,
 				}
 			}
-			return {
+			const content = {
 				style: this.style,
 				hourFormat: this.hourFormat,
 				timezone: this.timezone,
 				showDate: this.showDate,
 			}
+			// REQ-CLOCK-004: kept only when they differ from the default, so
+			// a plain digital clock persists its REQ-CLOCK-002 shape.
+			if (!this.showSeconds) {
+				content.showSeconds = false
+			}
+			if (this.caption.trim() !== '') {
+				content.caption = this.caption.trim()
+			}
+			return content
 		},
 	},
 
@@ -237,7 +260,7 @@ export default {
 		 * digital-only keys (REQ-CLOCK-002).
 		 *
 		 * @spec openspec/specs/clock-weather-widgets/spec.md#req-clock-002
-		 * @param {string} field one of: style, hourFormat, timezone, showDate.
+		 * @param {string} field one of: style, hourFormat, timezone, showDate, showSeconds, caption.
 		 * @param {string|boolean} value the new value.
 		 * @return {void}
 		 */

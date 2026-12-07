@@ -1,0 +1,5 @@
+- [x] `Views.gridLayout`: `content.sizeToContent` becomes the grid item's `sizeToContent`, outside edit mode only
+- [x] `WidgetWrapper.headerTranslate`: identity translate for `content.headerTextAsWritten`
+- [x] vitest for both; PHPUnit DemoSeedServiceTest for the kvk `kcc` page
+- [x] kvk seed `kcc`: sizeToContent on every card, Mail as written, outline icons
+- [x] checked live by the coordinator's compdiff of kvk/Dashboard (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

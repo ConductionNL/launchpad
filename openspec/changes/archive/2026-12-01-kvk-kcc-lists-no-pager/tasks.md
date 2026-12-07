@@ -1,0 +1,3 @@
+- [x] kvk-boards.json kcc: pager false on Mijn werk and Vragen van het KCC
+- [x] DemoSeedServiceTest asserts it
+- [x] lock bump to the nextcloud-vue release with #2632 (launchpad#2938, 2.283.0)

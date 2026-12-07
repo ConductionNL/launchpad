@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\TileViewTools;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\TileClick;
@@ -63,8 +64,10 @@ class TileAnalyticsServiceTest extends TestCase {
 			tileClickMapper: $this->tileClickMapper,
 			placementMapper: $this->placementMapper,
 			dashboardMapper: $this->dashboardMapper,
-			dedup: $this->dedup,
-			analyticsService: $this->analyticsService,
+			views: new TileViewTools(
+				dedup: $this->dedup,
+				analyticsService: $this->analyticsService
+			)
 		);
 	}
 
@@ -147,11 +150,14 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->once())
 			->method('upsertClick')
 			->with(
-				$this->equalTo('1'),
-				$this->equalTo('dsh-1'),
-				$this->isType(type: 'string'),
-				1,
-				0
+				$this->callback(
+					static fn (array $click): bool => $click['placementUuid'] === '1'
+						&& $click['dashboardUuid'] === 'dsh-1'
+						&& is_string($click['clickBucket']) === true
+						&& $click['clickCountDelta'] === 1
+						&& $click['uniqueCountDelta'] === 0
+						&& count($click) === 5
+				)
 			);
 
 		$result = $this->service->recordClick(placementId: 1, userId: 'alice');
@@ -174,11 +180,14 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->once())
 			->method('upsertClick')
 			->with(
-				$this->equalTo('1'),
-				$this->equalTo('dsh-1'),
-				$this->isType(type: 'string'),
-				1,
-				1
+				$this->callback(
+					static fn (array $click): bool => $click['placementUuid'] === '1'
+						&& $click['dashboardUuid'] === 'dsh-1'
+						&& is_string($click['clickBucket']) === true
+						&& $click['clickCountDelta'] === 1
+						&& $click['uniqueCountDelta'] === 1
+						&& count($click) === 5
+				)
 			);
 
 		$result = $this->service->recordClick(placementId: 1, userId: 'bob');
@@ -229,11 +238,14 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->once())
 			->method('upsertClick')
 			->with(
-				$this->equalTo('1'),
-				$this->equalTo(''),
-				$this->isType(type: 'string'),
-				1,
-				1
+				$this->callback(
+					static fn (array $click): bool => $click['placementUuid'] === '1'
+						&& $click['dashboardUuid'] === ''
+						&& is_string($click['clickBucket']) === true
+						&& $click['clickCountDelta'] === 1
+						&& $click['uniqueCountDelta'] === 1
+						&& count($click) === 5
+				)
 			);
 
 		$result = $this->service->recordClick(placementId: 1, userId: 'alice');
@@ -369,5 +381,80 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->never())->method('findTopTilesInRange');
 
 		$this->service->recordClick(placementId: 1, userId: 'alice');
+	}
+
+	/**
+	 * The report names each tile and its dashboard, and keeps the count of
+	 * a tile that was since removed (launcher-tile-click-report REQ-TILEUI-001).
+	 */
+	public function testTopTilesCarryTileTitleAndDashboardName(): void {
+		$this->tileClickMapper->method('findTopTilesInRange')->willReturn(
+			[
+				['placementUuid' => '7', 'dashboardUuid' => 'team', 'clickCount' => 12, 'uniqueActorCount' => 2],
+				['placementUuid' => '8', 'dashboardUuid' => 'gone', 'clickCount' => 3, 'uniqueActorCount' => 1],
+			]
+		);
+		$tile = new WidgetPlacement();
+		$tile->setTileTitle('Zaaksysteem');
+		$this->placementMapper->method('find')->willReturnCallback(
+			static function (int $id) use ($tile) {
+				if ($id === 7) {
+					return $tile;
+				}
+				throw new DoesNotExistException('removed');
+			}
+		);
+		$dashboard = new Dashboard();
+		$dashboard->setName('Team');
+		$this->dashboardMapper->method('findByUuid')->willReturnCallback(
+			static function (string $uuid) use ($dashboard) {
+				if ($uuid === 'team') {
+					return $dashboard;
+				}
+				throw new DoesNotExistException('removed');
+			}
+		);
+
+		$rows = $this->service->getTopTiles(period: '30d', limit: 10);
+
+		$this->assertSame('Zaaksysteem', $rows[0]['tileTitle']);
+		$this->assertSame('Team', $rows[0]['dashboardName']);
+		$this->assertSame(12, $rows[0]['clickCount']);
+		$this->assertNull($rows[1]['tileTitle']);
+		$this->assertNull($rows[1]['dashboardName']);
+		$this->assertSame(3, $rows[1]['clickCount']);
+	}
+
+	public function testBreakdownRowsCarryTileTitle(): void {
+		$this->tileClickMapper->method('findByDashboardInRange')->willReturn(
+			[['placementUuid' => '7', 'clickCount' => 5, 'uniqueActorCount' => 2]]
+		);
+		$tile = new WidgetPlacement();
+		$tile->setCustomTitle('Mail');
+		$this->placementMapper->method('find')->willReturn($tile);
+
+		$rows = $this->service->getDashboardBreakdown(dashboardUuid: 'team', period: '30d');
+
+		$this->assertSame('Mail', $rows[0]['tileTitle']);
+	}
+	/**
+	 * A link tile that keeps its fields in content reports its content title.
+	 *
+	 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
+	 *
+	 * @return void
+	 */
+	public function testAContentLinkTileReportsItsContentTitle(): void {
+		$this->tileClickMapper->method('findByDashboardInRange')->willReturn(
+			[['placementUuid' => '7', 'clickCount' => 5, 'uniqueActorCount' => 2]]
+		);
+		$tile = new WidgetPlacement();
+		$tile->setWidgetId('tile');
+		$tile->setContentArray(['mode' => 'link', 'title' => 'Wiki', 'linkValue' => 'https://w.test']);
+		$this->placementMapper->method('find')->willReturn($tile);
+
+		$rows = $this->service->getDashboardBreakdown(dashboardUuid: 'team', period: '30d');
+
+		$this->assertSame(expected: 'Wiki', actual: $rows[0]['tileTitle']);
 	}
 }

@@ -38,8 +38,10 @@ namespace OCA\LaunchPad\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface;
+use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\Calendar\IManager;
-use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -59,8 +61,9 @@ use Throwable;
  *                                                   guard naturally pushes
  *                                                   total complexity past
  *                                                   the project default.
+ * @SuppressWarnings(PHPMD.TooManyMethods) One small method per calendar source and recurrence step.
  */
-class CalendarWidgetService {
+class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**
 	 * Default cache TTL for raw ICS bodies (in seconds).
 	 *
@@ -97,6 +100,21 @@ class CalendarWidgetService {
 	public const MAX_RESPONSE_SIZE_BYTES = 1048576;
 
 	/**
+	 * The flat key that carries each VEVENT property in older search result shapes.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FLAT_EVENT_KEYS = [
+		'SUMMARY' => 'title',
+		'DTSTART' => 'start',
+		'DTEND' => 'end',
+		'LOCATION' => 'location',
+		'DESCRIPTION' => 'description',
+		'UID' => 'uid',
+		'URL' => 'url',
+	];
+
+	/**
 	 * Cache namespace used by ICacheFactory::createDistributed().
 	 *
 	 * @var string
@@ -113,22 +131,22 @@ class CalendarWidgetService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig The app config reader.
-	 * @param ICacheFactory $cacheFactory Distributed cache factory.
-	 * @param IClientService $clientService HTTP client factory.
+	 * @param IAppConfig      $appConfig The app config reader.
+	 * @param FeedFetchTools  $fetch The HTTP client service, cache factory, URL validator and connection reporter.
 	 * @param LoggerInterface $logger Logger.
-	 * @param UrlSafetyValidator $urlValidator Shared SSRF / allow-list guard.
-	 * @param IManager|null $calendarMgr NC Calendar manager (optional).
+	 * @param IManager|null   $calendarMgr NC Calendar manager (optional).
+	 * @param SubscribedCalendarSearch|null $subscriptions Searches the user's subscribed calendars too (optional).
+	 *
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		ICacheFactory $cacheFactory,
-		private readonly IClientService $clientService,
+		private readonly FeedFetchTools $fetch,
 		private readonly LoggerInterface $logger,
-		private readonly UrlSafetyValidator $urlValidator,
 		private readonly ?IManager $calendarMgr = null,
+		private readonly ?SubscribedCalendarSearch $subscriptions = null,
 	) {
-		$this->cache = $cacheFactory->createDistributed(prefix: self::CACHE_NAMESPACE);
+		$this->cache = $this->fetch->cacheFactory->createDistributed(prefix: self::CACHE_NAMESPACE);
 	}//end __construct()
 
 	/**
@@ -144,37 +162,69 @@ class CalendarWidgetService {
 	 * @param string $from ISO 8601 start (inclusive).
 	 * @param string $to ISO 8601 end (inclusive).
 	 *
-	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
+	#[\Override]
 	public function getEvents(array $config, string $from, string $to): array {
 		$internalCalendars = (array)($config['internalCalendars'] ?? []);
 		$externalIcsUrls = (array)($config['externalIcsUrls'] ?? []);
 
-		$events = [];
-		$failures = [];
+		$result = [
+			'events' => [],
+			'failures' => [],
+		];
 
 		if ($internalCalendars !== []) {
-			$internalResult = $this->fetchInternalEvents(
-				principals: $internalCalendars,
-				from: $from,
-				to: $to
+			$result = $this->appendResult(
+				result: $result,
+				source: $this->fetchInternalEvents(principals: $internalCalendars, from: $from, to: $to)
 			);
-			$events = array_merge($events, $internalResult['events']);
-			$failures = array_merge($failures, $internalResult['failures']);
 		}
 
+		$blocked = [];
 		if ($externalIcsUrls !== []) {
-			$externalResult = $this->fetchExternalIcsEvents(
-				urls: $externalIcsUrls,
-				from: $from,
-				to: $to
-			);
-			$events = array_merge($events, $externalResult['events']);
-			$failures = array_merge($failures, $externalResult['failures']);
+			$external = $this->fetchExternalIcsEvents(urls: $externalIcsUrls, from: $from, to: $to);
+			$blocked  = ($external['blocked'] ?? []);
+			$result   = $this->appendResult(result: $result, source: $external);
 		}
 
+		$events = [
+			'events' => $this->sortedByStart(events: $result['events']),
+			'failures' => $result['failures'],
+		];
+		if ($blocked !== []) {
+			$events['blocked'] = $blocked;
+		}
+
+		return $events;
+	}//end getEvents()
+
+	/**
+	 * One source's events and failures appended to those gathered so far.
+	 *
+	 * @param array{events: array<int, array<string, mixed>>, failures: array<int, string>} $result The result so far.
+	 * @param array{events: array<int, array<string, mixed>>, failures: array<int, string>} $source One source's result.
+	 *
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 */
+	private function appendResult(array $result, array $source): array {
+		return [
+			'events' => array_merge($result['events'], $source['events']),
+			'failures' => array_merge($result['failures'], $source['failures']),
+		];
+	}//end appendResult()
+
+	/**
+	 * Events ordered by their ISO start.
+	 *
+	 * @param array<int, array<string, mixed>> $events The events.
+	 *
+	 * @return array<int, array<string, mixed>> The same events, sorted.
+	 */
+	private function sortedByStart(array $events): array {
 		usort(
 			array: $events,
 			callback: static function (array $eventA, array $eventB): int {
@@ -182,11 +232,8 @@ class CalendarWidgetService {
 			}
 		);
 
-		return [
-			'events' => $events,
-			'failures' => $failures,
-		];
-	}//end getEvents()
+		return $events;
+	}//end sortedByStart()
 
 	/**
 	 * List the current user's internal calendars for the config-form picker
@@ -200,6 +247,7 @@ class CalendarWidgetService {
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
+	#[\Override]
 	public function listCalendars(string $userId): array {
 		if ($this->calendarMgr === null) {
 			return [];
@@ -248,75 +296,205 @@ class CalendarWidgetService {
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	public function fetchInternalEvents(array $principals, string $from, string $to): array {
-		$events = [];
-		$failures = [];
-
 		if ($this->calendarMgr === null) {
 			return [
-				'events' => $events,
-				'failures' => $failures,
+				'events' => [],
+				'failures' => [],
 			];
 		}
 
-		try {
-			$startObj = new DateTimeImmutable(datetime: $from);
-			$endObj = new DateTimeImmutable(datetime: $to);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: 'Calendar widget received malformed from/to: ' . $exception->getMessage()
-			);
+		$timerange = $this->parseTimerange(from: $from, to: $to);
+		if ($timerange === null) {
 			return [
-				'events' => $events,
+				'events' => [],
 				'failures' => ['internal: invalid date range'],
 			];
 		}
 
 		try {
-			$matches = $this->calendarMgr->search(
-				pattern: '',
-				searchProperties: [],
-				options: [
-					'timerange' => [
-						'start' => $startObj,
-						'end' => $endObj,
-					],
-				],
-				limit: null,
-				offset: null
-			);
+			$matches = [
+				...$this->searchTimerange(calendars: $this->calendarMgr, timerange: $timerange),
+				...($this->subscriptions?->search(calendars: $this->calendarMgr, timerange: $timerange, principals: $principals) ?? []),
+			];
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				message: 'Calendar widget internal search failed: ' . $exception->getMessage()
 			);
 			return [
-				'events' => $events,
+				'events' => [],
 				'failures' => ['internal: ' . $exception->getMessage()],
 			];
-		}//end try
+		}
 
+		return [
+			'events' => $this->eventsInScope(matches: $matches, principals: $principals),
+			'failures' => [],
+		];
+	}//end fetchInternalEvents()
+
+	/**
+	 * The search time range; NULL (logged) when either bound is malformed.
+	 *
+	 * @param string $from ISO-8601 lower bound.
+	 * @param string $to   ISO-8601 upper bound.
+	 *
+	 * @return array{start: DateTimeImmutable, end: DateTimeImmutable}|null
+	 */
+	private function parseTimerange(string $from, string $to): array|null {
+		try {
+			return [
+				'start' => new DateTimeImmutable(datetime: $from),
+				'end' => new DateTimeImmutable(datetime: $to),
+			];
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				message: 'Calendar widget received malformed from/to: ' . $exception->getMessage()
+			);
+			return null;
+		}
+	}//end parseTimerange()
+
+	/**
+	 * Every calendar object of the user in the time range.
+	 *
+	 * @param IManager                                                  $calendars The calendar manager.
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable} $timerange The time range.
+	 *
+	 * @return array<int, mixed> The raw search matches.
+	 */
+	private function searchTimerange(IManager $calendars, array $timerange): array {
+		return $calendars->search(
+			pattern: '',
+			searchProperties: [],
+			options: [
+				'timerange' => $timerange,
+			],
+			limit: null,
+			offset: null
+		);
+	}//end searchTimerange()
+
+	/**
+	 * The normalised events of the matches whose calendar the caller asked for.
+	 *
+	 * @param array<int, mixed> $matches    The raw search matches.
+	 * @param string[]          $principals Calendar keys or names to keep; empty keeps all.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function eventsInScope(array $matches, array $principals): array {
+		$calendars = $this->calendarDisplay();
+		$events    = [];
 		foreach ($matches as $match) {
 			$matchArr = (array)$match;
-
-			$calId = (string)($matchArr['calendar-key'] ?? $matchArr['calendarUri'] ?? '');
-			$calName = (string)($matchArr['calendar-name'] ?? $matchArr['calendarName'] ?? '');
-
-			if ($principals !== [] && in_array(needle: $calId, haystack: $principals, strict: true) === false
-				&& in_array(needle: $calName, haystack: $principals, strict: true) === false
-			) {
+			$matchArr = array_merge(
+				($calendars[(string)($matchArr['calendar-key'] ?? '')] ?? []),
+				$matchArr
+			);
+			if ($this->isCalendarInScope(match: $matchArr, principals: $principals) === false) {
 				// Caller restricted to a subset; skip out-of-scope calendars.
 				continue;
 			}
 
-			$events[] = $this->normalizeInternalEvent(raw: $matchArr);
+			foreach ($this->instancesOf(match: $matchArr) as $instance) {
+				$events[] = $this->normalizeInternalEvent(raw: $instance);
+			}
 		}
 
-		return [
-			'events' => $events,
-			'failures' => $failures,
+		return $events;
+	}//end eventsInScope()
+
+	/**
+	 * One search match per event instance.
+	 *
+	 * With a time range, NC's CalDAV search expands a recurring event into
+	 * one entry of `objects` per instance in the range; each becomes its own
+	 * match so every instance is an event.
+	 *
+	 * @param array<string, mixed> $match One raw search match.
+	 *
+	 * @return array<int, array<string, mixed>> The match once per instance.
+	 */
+	private function instancesOf(array $match): array {
+		$objects = ($match['objects'] ?? []);
+		if (is_array(value: $objects) === false || count($objects) < 2) {
+			return [$match];
+		}
+
+		$instances = [];
+		foreach ($objects as $object) {
+			$instances[] = array_merge($match, ['objects' => [$object]]);
+		}
+
+		return $instances;
+	}//end instancesOf()
+
+	/**
+	 * The URI, display name and colour of the user's calendars, by calendar
+	 * key, in the keys a search match carries them under.
+	 *
+	 * NC's search result names a calendar only by `calendar-key`.
+	 *
+	 * @return array<string, array{calendar-uri: string, calendar-name: string, calendar-color: string|null}>
+	 */
+	private function calendarDisplay(): array {
+		$display = [];
+		try {
+			$calendars = ($this->calendarMgr?->getCalendars() ?? []);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				message: 'Calendar widget: reading calendar names failed: ' . $exception->getMessage()
+			);
+			return [];
+		}
+
+		foreach ($calendars as $calendar) {
+			$color = null;
+			if (method_exists(object_or_class: $calendar, method: 'getDisplayColor') === true) {
+				$color = $this->filledOrNull(value: $calendar->getDisplayColor());
+			}
+
+			$display[(string)$calendar->getKey()] = [
+				'calendar-uri' => (string)$calendar->getUri(),
+				'calendar-name' => (string)$calendar->getDisplayName(),
+				'calendar-color' => $color,
+			];
+		}
+
+		return $display;
+	}//end calendarDisplay()
+
+	/**
+	 * Whether the match's calendar (by key, URI such as `personal`, or name)
+	 * is among the principals; all are when none are given.
+	 *
+	 * @param array<string, mixed> $match      One search match, with its calendar's URI and name when known.
+	 * @param string[]             $principals Calendar keys, URIs or names to keep.
+	 *
+	 * @return bool
+	 */
+	private function isCalendarInScope(array $match, array $principals): bool {
+		if ($principals === []) {
+			return true;
+		}
+
+		$identifiers = [
+			(string)($match['calendar-key'] ?? ''),
+			(string)($match['calendar-uri'] ?? $match['calendarUri'] ?? ''),
+			(string)($match['calendar-name'] ?? $match['calendarName'] ?? ''),
 		];
-	}//end fetchInternalEvents()
+
+		foreach ($identifiers as $identifier) {
+			if ($identifier !== '' && in_array(needle: $identifier, haystack: $principals, strict: true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isCalendarInScope()
 
 	/**
 	 * Fetch events from a list of external ICS URLs.
@@ -330,26 +508,27 @@ class CalendarWidgetService {
 	 * @param string $from ISO start.
 	 * @param string $to ISO end.
 	 *
-	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked?: array<int, array{host: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	public function fetchExternalIcsEvents(array $urls, string $from, string $to): array {
 		$events = [];
 		$failures = [];
+		$blocked = [];
 
 		foreach ($urls as $url) {
 			$url = (string)$url;
 
-			if ($this->validateUrl(url: $url) === false) {
-				$failures[] = 'external: rejected URL ' . $url;
-				$this->logger->info(message: 'Calendar widget rejected external URL: ' . $url);
-				continue;
-			}
+			$refusal = $this->externalUrlRefusal(url: $url);
+			if ($refusal !== null) {
+				$failures[] = $refusal;
+				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
+				if ($entry !== null) {
+					$blocked[] = $entry;
+				}
 
-			if ($this->checkAllowList(url: $url) === false) {
-				$failures[] = 'external: not in allow-list ' . $url;
-				$this->logger->info(message: 'Calendar widget URL not in allow-list: ' . $url);
 				continue;
 			}
 
@@ -378,11 +557,38 @@ class CalendarWidgetService {
 			}
 		}//end foreach
 
-		return [
+		$result = [
 			'events' => $events,
 			'failures' => $failures,
 		];
+		if ($blocked !== []) {
+			$result['blocked'] = $blocked;
+		}
+
+		return $result;
 	}//end fetchExternalIcsEvents()
+
+	/**
+	 * The failure entry (logged) for an external URL that is unsafe or not
+	 * in the allow-list; NULL when it may be fetched.
+	 *
+	 * @param string $url The external ICS URL.
+	 *
+	 * @return string|null
+	 */
+	private function externalUrlRefusal(string $url): string|null {
+		if ($this->validateUrl(url: $url) === false) {
+			$this->logger->info(message: 'Calendar widget rejected external URL: ' . $url);
+			return 'external: rejected URL ' . $url;
+		}
+
+		if ($this->checkAllowList(url: $url) === false) {
+			$this->logger->info(message: 'Calendar widget URL not in allow-list: ' . $url);
+			return 'external: not in allow-list ' . $url;
+		}
+
+		return null;
+	}//end externalUrlRefusal()
 
 	/**
 	 * Validate an external ICS URL.
@@ -397,7 +603,7 @@ class CalendarWidgetService {
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
 	public function validateUrl(string $url): bool {
-		return $this->urlValidator->isSafe(url: $url);
+		return $this->fetch->urlValidator->isSafe(url: $url);
 	}//end validateUrl()
 
 	/**
@@ -409,20 +615,49 @@ class CalendarWidgetService {
 	 *
 	 * @param string $url The URL to check.
 	 *
+	 * A host the allowed websites list for fetch (REQ-ASET-021) also passes
+	 * when the calendar's own list is set and does not hold it. An empty own
+	 * list stays open as before, so no feed that worked stops working.
+	 *
 	 * @return bool True when the host passes the allow-list.
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-the-allowed-websites-have-a-mode-req-aset-022
 	 */
 	public function checkAllowList(string $url): bool {
-		return $this->urlValidator->checkAllowList(
+		$mode = (new AllowedSitesService(appConfig: $this->appConfig))->mode();
+		if ($mode === AllowedSitesService::MODE_NONE) {
+			return false;
+		}
+
+		if ($mode === AllowedSitesService::MODE_ALL) {
+			// Listed hosts pass; any other https feed only on a public
+			// address, never through the open own-list rule (REQ-ASET-023).
+			return (new HostAllowList(
+				appConfig: $this->appConfig,
+				configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+				purpose: AllowedSitesService::PURPOSE_FETCH
+			))->permits(url: $url);
+		}
+
+		$ownListPasses = $this->fetch->urlValidator->checkAllowList(
 			url: $url,
 			appId: Application::APP_ID,
 			configKey: self::CONFIG_KEY_ALLOWED_HOSTS
 		);
+
+		return $ownListPasses === true
+			|| (new AllowedSitesService(appConfig: $this->appConfig))->permits(url: $url, purpose: AllowedSitesService::PURPOSE_FETCH);
 	}//end checkAllowList()
 
 	/**
 	 * Fetch the raw ICS body for a URL, using ICache when fresh.
+	 *
+	 * A live fetch (not a cache hit) is reported to integriq's connection
+	 * registry, at most once an hour while it stays the same
+	 * (adopt-connection-registry). The report never changes the body or the
+	 * exception.
 	 *
 	 * @param string $url The URL to fetch.
 	 *
@@ -431,6 +666,7 @@ class CalendarWidgetService {
 	 * @throws \RuntimeException When the response is too large or non-2xx.
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
 	public function fetchIcsBody(string $url): string {
 		$cacheKey = 'ics_' . md5(string: $url);
@@ -452,17 +688,7 @@ class CalendarWidgetService {
 			);
 		}
 
-		$client = $this->clientService->newClient();
-		$response = $client->get(
-			uri: $url,
-			options: [
-				'timeout' => self::FETCH_TIMEOUT_SECONDS,
-				'connect_timeout' => self::FETCH_TIMEOUT_SECONDS,
-				// H2: disable redirect-following so an attacker cannot
-				// chain a public URL to an internal redirect target.
-				'allow_redirects' => false,
-			]
-		);
+		$response = $this->requestIcs(url: $url);
 
 		$body = (string)$response->getBody();
 		if (strlen(string: $body) > self::MAX_RESPONSE_SIZE_BYTES) {
@@ -471,6 +697,57 @@ class CalendarWidgetService {
 			);
 		}
 
+		$this->cache->set(key: $cacheKey, value: $body, ttl: $this->icsCacheTtl());
+
+		return $body;
+	}//end fetchIcsBody()
+
+	/**
+	 * GET the ICS URL without following redirects, reporting the call either way.
+	 *
+	 * @param string $url The validated ICS URL.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws Throwable The client's failure, after it is reported.
+	 */
+	private function requestIcs(string $url): IResponse {
+		try {
+			$client = $this->fetch->clientService->newClient();
+			$response = $client->get(
+				uri: $url,
+				options: [
+					'timeout' => self::FETCH_TIMEOUT_SECONDS,
+					'connect_timeout' => self::FETCH_TIMEOUT_SECONDS,
+					// H2: disable redirect-following so an attacker cannot
+					// chain a public URL to an internal redirect target.
+					'allow_redirects' => false,
+				]
+			);
+		} catch (Throwable $exception) {
+			$this->fetch->connectionReporter?->reportCall(
+				key: ConnectionReporter::KEY_ICS_CALENDARS,
+				url: $url,
+				httpStatus: $this->fetch->connectionReporter->httpStatusOf(exception: $exception)
+			);
+			throw $exception;
+		}
+
+		$this->fetch->connectionReporter?->reportCall(
+			key: ConnectionReporter::KEY_ICS_CALENDARS,
+			url: $url,
+			httpStatus: (int)$response->getStatusCode()
+		);
+
+		return $response;
+	}//end requestIcs()
+
+	/**
+	 * The configured ICS cache lifetime, or the default when unset or not positive.
+	 *
+	 * @return int Seconds.
+	 */
+	private function icsCacheTtl(): int {
 		$ttl = $this->appConfig->getValueInt(
 			app: 'launchpad',
 			key: self::CONFIG_KEY_CACHE_TTL,
@@ -480,10 +757,8 @@ class CalendarWidgetService {
 			$ttl = self::DEFAULT_CACHE_TTL_SECONDS;
 		}
 
-		$this->cache->set(key: $cacheKey, value: $body, ttl: $ttl);
-
-		return $body;
-	}//end fetchIcsBody()
+		return $ttl;
+	}//end icsCacheTtl()
 
 	/**
 	 * Parse a raw ICS body and expand recurring events into instances.
@@ -545,6 +820,7 @@ class CalendarWidgetService {
 		$summary = (string)($vevent->SUMMARY ?? '');
 		$loc = (string)($vevent->LOCATION ?? '');
 		$desc = (string)($vevent->DESCRIPTION ?? '');
+		$url = (string)($vevent->URL ?? '');
 
 		$startIso = $this->veventDateToIso(prop: $vevent->DTSTART ?? null);
 		$endIso = $this->veventDateToIso(prop: $vevent->DTEND ?? null);
@@ -573,6 +849,7 @@ class CalendarWidgetService {
 			'allDay' => $allDay,
 			'location' => $location,
 			'description' => $description,
+			'url' => $this->httpUrlOrNull(value: $url),
 			'calendarId' => '',
 			'calendarName' => '',
 			'color' => null,
@@ -672,31 +949,13 @@ class CalendarWidgetService {
 		// properties live under objects[0], each as a [value, parameters]
 		// pair (see extractSearchValue). Fall back to flat keys for other
 		// shapes (older NC / test fixtures).
-		$obj = ($raw['objects'][0] ?? $raw);
-
-		$titleFromRaw = $this->extractSearchValue(prop: $raw['SUMMARY'] ?? null);
-		$titleFromObj = $this->extractSearchValue(prop: $obj['SUMMARY'] ?? null);
-		$titleVal = ($titleFromRaw ?? $titleFromObj ?? ($raw['title'] ?? null));
-
-		$startFromRaw = $this->extractSearchValue(prop: $raw['DTSTART'] ?? null);
-		$startFromObj = $this->extractSearchValue(prop: $obj['DTSTART'] ?? null);
-		$startVal = ($startFromRaw ?? $startFromObj ?? ($raw['start'] ?? null));
-
-		$endFromRaw = $this->extractSearchValue(prop: $raw['DTEND'] ?? null);
-		$endFromObj = $this->extractSearchValue(prop: $obj['DTEND'] ?? null);
-		$endVal = ($endFromRaw ?? $endFromObj ?? ($raw['end'] ?? null));
-
-		$locFromRaw = $this->extractSearchValue(prop: $raw['LOCATION'] ?? null);
-		$locFromObj = $this->extractSearchValue(prop: $obj['LOCATION'] ?? null);
-		$locVal = ($locFromRaw ?? $locFromObj ?? ($raw['location'] ?? null));
-
-		$descFromRaw = $this->extractSearchValue(prop: $raw['DESCRIPTION'] ?? null);
-		$descFromObj = $this->extractSearchValue(prop: $obj['DESCRIPTION'] ?? null);
-		$descVal = ($descFromRaw ?? $descFromObj ?? ($raw['description'] ?? null));
-
-		$uidFromRaw = $this->extractSearchValue(prop: $raw['UID'] ?? null);
-		$uidFromObj = $this->extractSearchValue(prop: $obj['UID'] ?? null);
-		$uidVal = ($uidFromRaw ?? $uidFromObj ?? ($raw['uid'] ?? null));
+		$titleVal = $this->searchProperty(raw: $raw, name: 'SUMMARY');
+		$startVal = $this->searchProperty(raw: $raw, name: 'DTSTART');
+		$endVal = $this->searchProperty(raw: $raw, name: 'DTEND');
+		$locVal = $this->searchProperty(raw: $raw, name: 'LOCATION');
+		$descVal = $this->searchProperty(raw: $raw, name: 'DESCRIPTION');
+		$uidVal = $this->searchProperty(raw: $raw, name: 'UID');
+		$urlVal = $this->searchProperty(raw: $raw, name: 'URL');
 
 		$title = (string)($titleVal ?? '');
 		$resolvedTitle = 'Untitled';
@@ -704,30 +963,99 @@ class CalendarWidgetService {
 			$resolvedTitle = $title;
 		}
 
-		$resolvedLocation = null;
-		if ($locVal !== null && $locVal !== '') {
-			$resolvedLocation = (string)$locVal;
-		}
-
-		$resolvedDescription = null;
-		if ($descVal !== null && $descVal !== '') {
-			$resolvedDescription = (string)$descVal;
-		}
 
 		return [
 			'uid' => (string)($uidVal ?? ''),
 			'title' => $resolvedTitle,
 			'start' => $this->scalarDateToIso(value: $startVal),
 			'end' => $this->scalarDateToIso(value: $endVal),
-			'allDay' => (bool)($raw['allDay'] ?? false),
-			'location' => $resolvedLocation,
-			'description' => $resolvedDescription,
+			'allDay' => ((bool)($raw['allDay'] ?? false) || $this->startsOnADate(raw: $raw)),
+			'location' => $this->filledOrNull(value: $locVal),
+			'description' => $this->filledOrNull(value: $descVal),
+			'url' => $this->httpUrlOrNull(value: $urlVal),
 			'calendarId' => (string)($raw['calendar-key'] ?? $raw['calendarUri'] ?? ''),
 			'calendarName' => (string)($raw['calendar-name'] ?? $raw['calendarName'] ?? ''),
 			'color' => $raw['calendar-color'] ?? null,
 			'source' => 'internal',
 		];
 	}//end normalizeInternalEvent()
+
+	/**
+	 * One VEVENT property of an internal search result.
+	 *
+	 * NC Calendar search results vary across versions; the VEVENT
+	 * properties live under objects[0], each as a [value, parameters]
+	 * pair (see extractSearchValue). The result's own property wins, then
+	 * the object's, then the flat key of other shapes (older NC / test
+	 * fixtures).
+	 *
+	 * @param array<string, mixed> $raw  The raw search result.
+	 * @param string               $name The VEVENT property name (a key of {@see self::FLAT_EVENT_KEYS}).
+	 *
+	 * @return mixed The value, or NULL.
+	 */
+	private function searchProperty(array $raw, string $name): mixed {
+		$obj = ($raw['objects'][0] ?? $raw);
+		$fromRaw = $this->extractSearchValue(prop: $raw[$name] ?? null);
+		$fromObj = $this->extractSearchValue(prop: $obj[$name] ?? null);
+
+		return ($fromRaw ?? $fromObj ?? ($raw[self::FLAT_EVENT_KEYS[$name]] ?? null));
+	}//end searchProperty()
+
+	/**
+	 * Whether the result's DTSTART is a date without a time (`VALUE=DATE`),
+	 * which makes the event all-day.
+	 *
+	 * @param array<string, mixed> $raw The raw search result.
+	 *
+	 * @return bool
+	 */
+	private function startsOnADate(array $raw): bool {
+		$start = ($raw['objects'][0]['DTSTART'] ?? null);
+		if (is_array(value: $start) === false || is_array(value: ($start[1] ?? null)) === false) {
+			return false;
+		}
+
+		return strtoupper(string: (string)($start[1]['VALUE'] ?? '')) === 'DATE';
+	}//end startsOnADate()
+
+	/**
+	 * The value as a string, or NULL when it is NULL or empty.
+	 *
+	 * @param mixed $value A search property value.
+	 *
+	 * @return string|null
+	 */
+	private function filledOrNull(mixed $value): string|null {
+		if ($value === null || $value === '') {
+			return null;
+		}
+
+		return (string)$value;
+	}//end filledOrNull()
+
+	/**
+	 * The value when it is an http or https address, else NULL: the address
+	 * an event's Join button opens (REQ-CAL-021).
+	 *
+	 * @param mixed $value The event's URL property value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md
+	 */
+	private function httpUrlOrNull(mixed $value): string|null {
+		if (is_scalar(value: $value) === false) {
+			return null;
+		}
+
+		$url = trim(string: (string)$value);
+		if (preg_match(pattern: '#^https?://\S+$#i', subject: $url) !== 1) {
+			return null;
+		}
+
+		return $url;
+	}//end httpUrlOrNull()
 
 	/**
 	 * Coerce a search-result date value to an ISO 8601 string.

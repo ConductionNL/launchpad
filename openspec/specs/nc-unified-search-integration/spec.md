@@ -10,9 +10,6 @@ Nextcloud's unified search (Ctrl+K / Cmd+K) provides a global discovery mechanis
 
 ## Requirements
 
-
-@e2e exclude pure backend — all scenarios are PHP/service/API/data-layer; no UI surface
-
 ### Requirement: REQ-SRCH-001 Search Provider Registration
 
 The LaunchPad app MUST register a search provider implementing Nextcloud's `OCP\Search\IProvider` interface so that pressing Ctrl+K / Cmd+K in Nextcloud automatically includes LaunchPad dashboards in the unified search results.
@@ -26,12 +23,14 @@ The LaunchPad app MUST register a search provider implementing Nextcloud's `OCP\
 - AND the provider's `getOrder()` MUST return `50` to position it mid-range (admin-search providers typically have lower order values)
 
 #### Scenario: Provider implements the IProvider contract
+@e2e exclude a PHP type contract with no HTTP outcome of its own: `implements IProvider` and its method types are enforced by PHP when the class loads, and the four methods are exercised by tests/Unit/Search/LaunchPadSearchProviderTest.php::testGetIdReturnsLaunchPad, ::testGetNameIsTranslated, ::testGetOrderIsMidRange and ::testEmptyTermReturnsEmptyResult
 - GIVEN the LaunchPad app is installed
 - WHEN Nextcloud's search dispatcher calls the provider interface
 - THEN the provider class MUST implement all required methods: `getId()`, `getName()`, `getOrder()`, `search(IUser, ISearchQuery): SearchResult`
 - AND the methods MUST have correct type hints matching `OCP\Search\IProvider`
 
 #### Scenario: Provider initialization via app bootstrap
+@e2e exclude internal PHP wiring: the registration is the registerSearchProvider() call in lib/AppInfo/Application.php and the other clause is a source-tree file location; no PHPUnit test pins the registration call, and its observable effect (the provider listed by /ocs/v2.php/search/providers) is cited under provider-is-registered-and-discoverable
 - GIVEN LaunchPad app info.xml declares `<types><search/></types>`
 - WHEN the LaunchPad app boots
 - THEN the container MUST register an instance of `LaunchPadSearchProvider` with the Nextcloud search registry
@@ -141,6 +140,7 @@ When the `dashboard-metadata-fields` capability is enabled, the search provider 
 - AND the resourceUrl MUST deep-link to the dashboard
 
 #### Scenario: Metadata search falls back gracefully
+@e2e exclude needs the dashboard-metadata-fields capability absent, which a running instance cannot be put into (MetadataService is always installed); the degradation path (metadata lookup throws, dashboard match still returned, no error) is pinned by tests/Unit/Search/LaunchPadSearchProviderEdgeCaseTest.php::testFailingLookupsKeepTheDashboardMatch
 - GIVEN the `dashboard-metadata-fields` capability is NOT available in the LaunchPad app
 - WHEN user "bob" performs a search
 - THEN the search provider MUST still return dashboard-name, description, and widget-content results
@@ -187,6 +187,7 @@ The search provider MUST never return search results for dashboards that the use
 - NOTE: Permission checking delegates to the existing `permissions` capability's group-membership logic
 
 #### Scenario: Permission service unavailable (fail safe)
+@e2e exclude needs DashboardService::getVisibleToUser() to throw, which cannot be induced on a running instance; pinned by tests/Unit/Search/LaunchPadSearchProviderTest.php::testGetVisibleToUserFailureReturnsEmpty
 - GIVEN the `permissions` capability or visibility service throws unexpectedly
 - WHEN a search is performed
 - THEN the search provider MUST catch the failure and return an empty `SearchResult`
@@ -313,12 +314,14 @@ When a search query matches no dashboards, widgets, or metadata fields, the prov
 The search provider MUST complete typical queries inside Nextcloud's unified-search response budget by capping the per-bucket result count and reusing the canonical visibility boundary as the upstream filter.
 
 #### Scenario: Bounded scan over the visible set
+@e2e exclude internal query count with no HTTP read (needs 1,000 dashboards and SQL instrumentation); the per-bucket cap stopping placement and metadata lookups is pinned by tests/Unit/Search/LaunchPadSearchProviderTest.php::testEachBucketIsCappedAndRankedDashboardsWidgetsMetadata, and the response-size cap is cited under the REQ-SRCH-007 scenarios
 - GIVEN a LaunchPad instance where user "alice" can view 1,000 dashboards
 - WHEN she performs a search query
 - THEN the provider's `search()` method MUST complete a single in-memory pass over the visible set without making per-dashboard SQL queries beyond the placement and metadata fetches needed for matching
 - AND the per-bucket cap (10 dashboards, 10 widgets, 10 metadata) bounds the response size
 
 #### Scenario: Permission checks do not degrade performance
+@e2e exclude internal call count with no HTTP read; no test exists that asserts getVisibleToUser() is called exactly once per search (the unit tests stub it with method(), not expects(once()))
 - GIVEN user "bob" performs a search
 - WHEN the provider invokes `DashboardService::getVisibleToUser()`
 - THEN the visibility resolution MUST happen exactly once per search (single set returned)
@@ -374,7 +377,63 @@ The LaunchPad search provider MUST be positioned at order `50` so that it appear
 - WHEN the search is invoked
 - THEN `getOrder()` MAY return a lower numeric value (e.g., `5`) to surface LaunchPad results first
 
----
+### Requirement: REQ-SRCH-014 LaunchPad leaves the top bar's search field to Nextcloud
+
+LaunchPad MUST NOT hide, replace, wrap, move or restyle the top bar's search field (core's `.unified-search-menu` and
+its `.unified-search-input__button`) on any of its pages. It MUST NOT add an element to `#header`, a class to the
+header or a stylesheet rule that matches the header's search parts. The search field on a LaunchPad page MUST have the
+same box, icon, label and behaviour as on any other app's page; only the words in the field MAY differ, as thematiq's
+per-app placeholder sets them.
+
+#### Scenario: The same field on LaunchPad and on Deck
+
+- **GIVEN** Pieter is signed in with thematiq's workplace header, at 1440 x 900
+- **WHEN** he opens /apps/launchpad/start and then /apps/deck/upcoming
+- **THEN** on both pages the top bar shows core's search button, visible, with the same box (width, height, radius, border, fill), the same magnifier icon and the same label type
+- **AND** no element with the class `lp-header-search-field` and no `.lp-header-search-host` class exists on either page
+
+#### Scenario: Typing opens Nextcloud's search dialog on LaunchPad
+
+- **GIVEN** Pieter is on /apps/launchpad/start
+- **WHEN** he activates the top bar's search field and types "team"
+- **THEN** Nextcloud's own search dialog opens with "team" as its query, as it does on /apps/deck/upcoming
+- **AND** no LaunchPad list opens under the field
+
+#### Scenario: A dashboard page carries no header code
+
+- **GIVEN** the LaunchPad frontend bundle
+- **WHEN** its entry point runs on a LaunchPad page
+- **THEN** it does not call a header-search mount and no LaunchPad stylesheet rule matches `.unified-search-input__button` or `.unified-search-menu`
+
+@e2e exclude a source-level guarantee, not a journey; the visible half is the first scenario, the code half is pinned by src/__tests__/noHeaderSearchOverride.spec.js (no import of a header-search mount in src/main.js, no selector on core's search parts in src/**/*.vue and src/styles/*.css)
+
+### Requirement: REQ-SRCH-015 Dashboards and widgets are found from every page through Nextcloud's search
+
+A person MUST find the dashboards and widget content they may see (REQ-SRCH-002 to REQ-SRCH-005) through the top bar's
+field and Nextcloud's search dialog on every page, LaunchPad's own and any other app's. Each dashboard result MUST carry
+the provider's detail line (who shared it and how many widgets it has, or the group it belongs to; REQ-SRCH-006), and
+choosing a result MUST open the dashboard, or the dashboard with the widget's placement, as REQ-SRCH-011 describes.
+
+#### Scenario: A dashboard found from Deck
+
+- **GIVEN** Pieter can see the dashboards "Permits team" (shared by Marieke Jansen, 14 widgets) and "Zuiddrecht intranet" (group dashboard of Communications)
+- **WHEN** he is on /apps/deck/upcoming and types "team" in the top bar's search field
+- **THEN** Nextcloud's search dialog shows a Dashboards group with "Permits team" and the line "Shared by Marieke Jansen · 14 widgets"
+- **AND** choosing it opens the dashboard "Permits team" in LaunchPad
+
+#### Scenario: The same results on LaunchPad
+
+- **GIVEN** the same dashboards
+- **WHEN** Pieter types "team" in the top bar's field on /apps/launchpad/start
+- **THEN** the dialog shows the same Dashboards group with the same results and detail lines as on /apps/deck/upcoming
+
+#### Scenario: A dashboard someone may not see stays out
+
+- **GIVEN** a dashboard "Board minutes" Pieter has no access to
+- **WHEN** he searches "minutes" from any page
+- **THEN** "Board minutes" is not in the Dashboards group
+
+@e2e exclude the permission boundary is REQ-SRCH-005's and unchanged; covered by tests/e2e/nc-unified-search-integration.spec.ts and tests/Unit/Search/LaunchPadSearchProviderTest.php (permission denial), which this change does not touch
 
 ## Dependencies
 
@@ -406,4 +465,5 @@ The LaunchPad search provider MUST be positioned at order `50` so that it appear
 - REQ-SRCH-010 (Performance): One `getVisibleToUser()` call yields the candidate set; placement and metadata fetches are O(matching dashboards) and bounded by the per-bucket cap.
 - REQ-SRCH-011 (UI integration): Result `resourceUrl` is built via `IURLGenerator::linkToRouteAbsolute('launchpad.page.index')` plus a `#dashboard/<uuid>` fragment, and (for widget matches) a `;widget=<placementId>` hint inside the same fragment so the SPA can deep-link without a separate redirect route.
 - REQ-SRCH-012 (Order): `getOrder()` returns `50` by default; when the current route starts with `launchpad.`, it returns `5` to boost in-app discoverability.
+- REQ-SRCH-014 (The top bar's field is Nextcloud's): LaunchPad mounts nothing in `#header` and ships no rule on core's search parts; `src/__tests__/noHeaderSearchOverride.spec.js` pins it and `tests/e2e/header-search-is-core.spec.ts` compares the field on LaunchPad and Deck. REQ-SRCH-015 (Found from every page): the provider above, with `lib/Search/DashboardSubline.php` for the detail line. Archived change: `openspec/changes/archive/2026-11-29-header-search-is-core` (REQ-SRCH-013 removed).
 - Tests: `tests/Unit/Search/LaunchPadSearchProviderTest.php` covers id/name/order, empty term, name/description matches, case-insensitive matching, widget-content matches with deep-link, HTML stripping, non-text widget skipping, metadata value matches, key-vs-value distinction, permission denial, visibility-boundary failure, the 10-result cap, and malformed `styleConfig` resilience.

@@ -8,14 +8,31 @@ import { generateUrl } from '@nextcloud/router'
 
 const baseUrl = generateUrl('/apps/launchpad')
 
+// The admin settings read in flight, shared by every caller that asks while
+// it runs (the General tab mounts several sections that each read it).
+let adminSettingsRead = null
+
 export const api = {
 	// Dashboard endpoints
 	getDashboards() {
 		return axios.get(`${baseUrl}/api/dashboards`)
 	},
 
-	// REQ-DASH-013 — deduplicated union of personal + group + default dashboards.
-	getVisibleDashboards() {
+	/**
+	 * REQ-DASH-013: deduplicated union of personal, group and default dashboards.
+	 *
+	 * @param {object|null} metadata Optional `{key: value}` detail filter (REQ-MDUI-003).
+	 * @return {Promise<object>} The axios response.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getVisibleDashboards(metadata = null) {
+		// dashboard-language-and-details-tabs: `metadata[<key>]=<value>`
+		// filters the list server-side (REQ-MDUI-003).
+		if (metadata && Object.keys(metadata).length > 0) {
+			return axios.get(`${baseUrl}/api/dashboards/visible`, {
+				params: { metadata },
+			})
+		}
 		return axios.get(`${baseUrl}/api/dashboards/visible`)
 	},
 
@@ -132,10 +149,17 @@ export const api = {
 	 * Delete a dashboard and its placements.
 	 *
 	 * @param {number|string} id Numeric id of the dashboard to delete.
+	 * @param cascade
 	 * @return {Promise} Axios response for the delete call.
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	deleteDashboard(id) {
+	deleteDashboard(id, cascade = false) {
+		if (cascade) {
+			// REQ-DASH-030: also delete the dashboards under it.
+			return axios.delete(`${baseUrl}/api/dashboard/${id}`, {
+				params: { cascade: true },
+			})
+		}
 		return axios.delete(`${baseUrl}/api/dashboard/${id}`)
 	},
 
@@ -210,6 +234,150 @@ export const api = {
 	},
 
 	/**
+	 * Acquire the editing lock on a dashboard (REQ-LOCK-001). A 409 carries
+	 * `{error, code: 'lock_conflict', lock: {displayName, acquiredAt, ...}}`.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to the held lock.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	acquireLock(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Refresh the editing lock (REQ-LOCK-002). 404 means the lock is gone.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to the refreshed lock.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	heartbeatLock(uuid) {
+		return axios.put(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Release the editing lock (REQ-LOCK-003).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	releaseLock(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Release the editing lock while the page is closing. A DELETE cannot
+	 * use `sendBeacon`, so the request goes through axios' fetch adapter
+	 * with `keepalive`, which keeps the request token interceptor.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response (204), usually never read.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	releaseLockOnPageHide(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+			{ adapter: 'fetch', fetchOptions: { keepalive: true } },
+		)
+	},
+
+	/**
+	 * Announce or renew editing a dashboard; resolves to
+	 * `{editors: [{displayName, since}]}`, the colleagues editing it.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/changes/archive/2026-11-19-building-edit-a-dashboard-together/tasks.md#task-1.1
+	 */
+	joinPresence(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/presence`,
+		)
+	},
+
+	/**
+	 * Stop editing a dashboard. With `onPageHide` the request survives the
+	 * page closing (fetch adapter with `keepalive`).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {boolean} [onPageHide] Whether the page is closing.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/changes/archive/2026-11-19-building-edit-a-dashboard-together/tasks.md#task-1.1
+	 */
+	leavePresence(uuid, onPageHide = false) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/presence`,
+			onPageHide ? { adapter: 'fetch', fetchOptions: { keepalive: true } } : undefined,
+		)
+	},
+
+	/**
+	 * Force-release another person's lock; administrators only (REQ-LOCK-005).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to `{status: 'ok'}`.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	forceReleaseLock(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock/force-release`,
+		)
+	},
+
+	/**
+	 * List a dashboard's saved versions (REQ-VERS-004). Resolves to
+	 * `{versions, modeSupported}`; `modeSupported` is false when the
+	 * dashboard's storage cannot keep versions (REQ-VERS-009).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	listVersions(uuid) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions`,
+		)
+	},
+
+	/**
+	 * Save the dashboard as it is now, with an optional note (REQ-VERS-002).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {string|null} note Optional note shown in the history.
+	 * @return {Promise} Axios response resolving to `{version}` (201).
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	createVersion(uuid, note) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions`,
+			{ note },
+		)
+	},
+
+	/**
+	 * Restore a saved version. The server saves the current state as a
+	 * `pre-restore` version first (REQ-VERS-006).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {number} versionNumber Version to restore.
+	 * @return {Promise} Axios response resolving to `{version, snapshot}`.
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	restoreVersion(uuid, versionNumber) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions/${encodeURIComponent(versionNumber)}/restore`,
+		)
+	},
+
+	/**
 	 * Publish a dashboard (REQ-DASH-032). Owner-or-admin only on the
 	 * backend; a 403 envelope surfaces here when the caller lacks permission.
 	 *
@@ -241,15 +409,49 @@ export const api = {
 	 * Schedule a dashboard for automatic publication (REQ-DASH-034).
 	 *
 	 * @param {string} uuid UUID of the dashboard to schedule.
-	 * @param {string} publishAt Future ISO-8601 timestamp; the backend
-	 *   rejects past dates with a localised 400 error message.
+	 * @param {string|null} publishAt Future ISO-8601 timestamp, or null
+	 *   with only a take-down time; the backend rejects past dates.
+	 * @param {string|null} [unpublishAt] Future take-down time, or null.
 	 * @return {Promise} Axios response for the schedule call.
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	scheduleDashboard(uuid, publishAt) {
+	scheduleDashboard(uuid, publishAt, unpublishAt = null) {
+		// sharing-dashboard-schedule-screen: a take-down time, alone or with
+		// the go-live time (REQ-SCHEDUI-002).
+		const body = { publishAt }
+		if (unpublishAt) {
+			body.unpublishAt = unpublishAt
+		}
 		return axios.post(
 			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/schedule`,
-			{ publishAt },
+			body,
+		)
+	},
+
+	/**
+	 * Read one saved version with its snapshot (REQ-VERSUI-006).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {number} versionNumber The version.
+	 * @return {Promise} Axios response resolving to `{version, snapshot}`; the snapshot is a JSON string.
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 */
+	fetchVersion(uuid, versionNumber) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions/${encodeURIComponent(versionNumber)}`,
+		)
+	},
+
+	/**
+	 * Cancel the scheduled publication of a dashboard's draft.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to `{dashboard}`.
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+	 */
+	cancelSchedule(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/schedule`,
 		)
 	},
 
@@ -350,6 +552,50 @@ export const api = {
 		return axios.get(`${baseUrl}/api/admin/analytics/summary`, {
 			params: { period },
 		})
+	},
+
+	/**
+	 * The instance footer settings (REQ-FTR-001, REQ-FTR-010).
+	 *
+	 * @return {Promise} Axios response resolving to the footer settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	getFooterSettings() {
+		return axios.get(`${baseUrl}/api/admin/footer-settings`)
+	},
+
+	/**
+	 * Patch the instance footer settings; the server validates the
+	 * structured config and sanitises HTML (REQ-FTR-001..003).
+	 *
+	 * @param {object} patch Any subset of the footer settings.
+	 * @return {Promise} Axios response resolving to the stored settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	updateFooterSettings(patch) {
+		return axios.put(`${baseUrl}/api/admin/footer-settings`, patch)
+	},
+
+	/**
+	 * The view-data retention window and its bounds (REQ-ANLT-009).
+	 *
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	getAnalyticsRetention() {
+		return axios.get(`${baseUrl}/api/admin/analytics/retention`)
+	},
+
+	/**
+	 * Store the view-data retention window; the server clamps it to its
+	 * bounds and answers what is now in force (REQ-ANLT-009).
+	 *
+	 * @param {number} days The retention window in days.
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	updateAnalyticsRetention(days) {
+		return axios.put(`${baseUrl}/api/admin/analytics/retention`, { days })
 	},
 
 	/**
@@ -520,6 +766,102 @@ export const api = {
 	},
 
 	/**
+	 * Import chosen browser bookmarks onto a dashboard as containers and tiles.
+	 *
+	 * @param {number|string} dashboardId Numeric id of the target dashboard.
+	 * @param {{folders: Array<object>, bookmarks: Array<object>}} data The chosen folders and loose bookmarks.
+	 * @return {Promise} Axios response with `{placements, skipped}`; 409 when the import does not fit the quota.
+	 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md
+	 */
+	importBookmarks(dashboardId, data) {
+		return axios.post(`${baseUrl}/api/dashboard/${dashboardId}/tiles/import`, data)
+	},
+
+	/**
+	 * The apps this server runs for the current user, to place as tiles.
+	 *
+	 * @return {Promise} Axios response resolving to `{ apps: [{ appId, name, href, icon }] }`.
+	 * @spec openspec/changes/archive/2026-11-19-launcher-discover-server-services/specs/tiles/spec.md#requirement-the-add-flow-lists-the-apps-this-server-runs-for-the-user-req-disc-001
+	 */
+	discoverApps() {
+		return axios.get(`${baseUrl}/api/tiles/discover`)
+	},
+	/**
+	 * The services an administrator allowed for discovery that answered (REQ-TILE-044).
+	 *
+	 * @return {Promise} `{services: [{name, url, port, state, foundAt}]}`.
+	 * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md#requirement-tiles-for-services-found-on-the-server-req-tile-044
+	 */
+	foundServices() {
+		return axios.get(`${baseUrl}/api/tiles/found-services`)
+	},
+
+
+	/**
+	 * The app catalogue entries the current user's groups may see.
+	 *
+	 * @return {Promise} Axios response resolving to `{ apps: [{ uuid, name, description, icon, iconType, linkType, linkValue }] }`.
+	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-add-catalogue-apps-as-tiles-from-the-add-flow-req-acat-002
+	 */
+	catalogueApps() {
+		return axios.get(`${baseUrl}/api/catalogue`)
+	},
+
+	/**
+	 * Ask IT for an app the catalogue lacks.
+	 *
+	 * @param {{appName: string, purpose: string}} request The app and what it is needed for.
+	 * @return {Promise} Axios response resolving to `{ request }`; a 429 carries `code: 'request_limit'`.
+	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 */
+	requestCatalogueApp(request) {
+		return axios.post(`${baseUrl}/api/catalogue/requests`, request)
+	},
+
+	/**
+	 * Whether the server has a text-to-text assistant for the widget picker.
+	 *
+	 * @return {Promise} Axios response resolving to `{ available }`.
+	 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
+	 */
+	widgetAssistant() {
+		return axios.get(`${baseUrl}/api/widget-picker/assistant`)
+	},
+
+	/**
+	 * Ask the assistant which offered widget fits a described need.
+	 *
+	 * @param {{need: string, cards: Array<{key: string, name: string, description: string}>}} request The need and the cards on offer.
+	 * @return {Promise} Axios response resolving to `{ proposal: {key, name, reason}|null }`.
+	 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
+	 */
+	proposeWidget(request) {
+		return axios.post(`${baseUrl}/api/widget-picker/proposal`, request)
+	},
+
+	/**
+	 * The office tile pack for the current user: a "New ..." tile per file
+	 * creator the server's office apps register, and the enabled office apps.
+	 *
+	 * @return {Promise} Axios response resolving to `{ tiles: [{ title, linkType, linkValue, icon, iconType }] }`.
+	 * @spec openspec/changes/integrations-office-tiles/specs/office-tiles/spec.md#requirement-the-add-flow-offers-an-office-tile-pack-built-from-what-the-server-has-req-oft-001
+	 */
+	officeTilePack() {
+		return axios.get(`${baseUrl}/api/office-tiles`)
+	},
+
+	/**
+	 * Create a file from an office app's blank template under a free name.
+	 *
+	 * @param {{creatorId: string, name: string, folder: string}} request The creator, the name without extension and the folder.
+	 * @return {Promise} Axios response resolving to `{ fileId, path, url }`.
+	 * @spec openspec/changes/integrations-office-tiles/specs/office-tiles/spec.md#requirement-a-new-tile-creates-a-real-document-and-never-overwrites-req-oft-002
+	 */
+	createOfficeFile(request) {
+		return axios.post(`${baseUrl}/api/office-tiles/create`, request)
+	},
+
+	/**
 	 * Update an existing widget placement.
 	 *
 	 * @param {number|string} placementId Id of the placement to update.
@@ -623,9 +965,51 @@ export const api = {
 		return axios.get(`${baseUrl}/api/health`)
 	},
 
+	getAdminHealth() {
+		return axios.get(`${baseUrl}/api/admin/health`)
+	},
+
 	// Admin endpoints
 	getAdminTemplates() {
 		return axios.get(`${baseUrl}/api/admin/templates`)
+	},
+
+	/**
+	 * List the templates LaunchPad ships with, and whether each is installed.
+	 *
+	 * @return {Promise} Axios response resolving to the shipped templates.
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
+	 */
+	getShippedTemplates() {
+		return axios.get(`${baseUrl}/api/admin/templates/shipped`)
+	},
+
+	/**
+	 * Add a shipped template as an admin template.
+	 *
+	 * @param {string} id Shipped template id, for example `mijn-werkdag`.
+	 * @return {Promise} Axios response resolving to the installed template.
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
+	 */
+	installShippedTemplate(id) {
+		return axios.post(`${baseUrl}/api/admin/templates/shipped/${id}/install`)
+	},
+
+	/**
+	 * Update an installed shipped template to the version LaunchPad ships
+	 * now, in place. With `dryRun` the server only reports what would change.
+	 *
+	 * @param {string} id Shipped template id, for example `mijn-werkdag`.
+	 * @param {object} [options] Call options.
+	 * @param {boolean} [options.dryRun] Report the changes, write nothing.
+	 * @return {Promise} Axios response resolving to the widgets added,
+	 *   removed and changed.
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-020
+	 */
+	updateShippedTemplate(id, { dryRun = false } = {}) {
+		return axios.post(`${baseUrl}/api/admin/templates/shipped/${id}/update`, {
+			dryRun,
+		})
 	},
 
 	/**
@@ -671,18 +1055,132 @@ export const api = {
 	 *   layout; `merge` keeps user-added widgets.
 	 * @param {boolean} options.dryRun When true the backend reports what
 	 *   WOULD change without writing anything.
+	 * @param {boolean} [options.publishCopies] When true every changed copy
+	 *   publishes its new version; otherwise each copy gets a draft.
 	 * @return {Promise} Axios response resolving to the affected-copy plan.
 	 * @spec openspec/specs/admin-templates/spec.md
 	 */
-	resyncAdminTemplate(id, { strategy, dryRun }) {
+	resyncAdminTemplate(id, { strategy, dryRun, publishCopies = false }) {
 		return axios.post(`${baseUrl}/api/admin/templates/${id}/resync`, {
 			strategy,
 			dryRun,
+			publishCopies,
 		})
 	},
 
+	/**
+	 * Read the admin settings. Callers that ask while a read is in flight
+	 * share that read, so a tab whose sections each need the settings sends
+	 * one request; a call after it settled reads afresh.
+	 *
+	 * @return {Promise} Axios response resolving to the admin settings.
+	 * @spec openspec/changes/archive/2026-11-28-admin-page-in-nextcloud-settings/tasks.md
+	 */
 	getAdminSettings() {
-		return axios.get(`${baseUrl}/api/admin/settings`)
+		if (adminSettingsRead === null) {
+			adminSettingsRead = axios.get(`${baseUrl}/api/admin/settings`)
+				.finally(() => {
+					adminSettingsRead = null
+				})
+		}
+		return adminSettingsRead
+	},
+
+	/**
+	 * Read the public start page: whether it is on, the chosen link, whether
+	 * it can be shown and why not, and the links that may be chosen.
+	 * Admin-only on the server (sharing-public-start-page REQ-PSP-001).
+	 *
+	 * @return {Promise} Axios response resolving to
+	 *   `{ enabled, token, active, reason, candidates }`.
+	 */
+	getPublicStart() {
+		return axios.get(`${baseUrl}/api/admin/public-start`)
+	},
+
+	/**
+	 * Choose the public start page's link and switch it on or off. Admin-only
+	 * on the server; a link with a password or a past expiry answers 400
+	 * (sharing-public-start-page REQ-PSP-001).
+	 *
+	 * @param {{enabled: boolean, token: string}} data The choice.
+	 * @return {Promise} The axios response, the new status.
+	 */
+	updatePublicStart(data) {
+		return axios.put(`${baseUrl}/api/admin/public-start`, data)
+	},
+
+	/**
+	 * Read the allowed websites, each `{host, embed, fetch}`. Admin-only on
+	 * the server (REQ-ASET-021).
+	 *
+	 * @return {Promise} Axios response resolving to `{ sites }`.
+	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 */
+	getAllowedSites() {
+		return axios.get(`${baseUrl}/api/admin/allowed-sites`)
+	},
+
+	/**
+	 * Replace the allowed websites. Admin-only on the server; an entry that is
+	 * not a host, or has no purpose, answers 400 with `{ message }` (REQ-ASET-021).
+	 *
+	 * @param {Array<{host: string, embed: boolean, fetch: boolean}>} sites The sites.
+	 * @param {string} [mode] `all`, `none` or `list`; left out keeps the stored mode.
+	 * @return {Promise} Axios response resolving to the stored `{ mode, sites }`.
+	 * @spec openspec/changes/archive/2026-11-24-allowed-websites-list/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-req-aset-021
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
+	 */
+	updateAllowedSites(sites, mode) {
+		return axios.put(`${baseUrl}/api/admin/allowed-sites`, mode ? { sites, mode } : { sites })
+	},
+	/**
+	 * The services an administrator allowed for discovery (REQ-TILE-044).
+	 *
+	 * @return {Promise} `{services: [{name, url}]}`.
+	 * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md#requirement-tiles-for-services-found-on-the-server-req-tile-044
+	 */
+	getDiscoverableServices() {
+		return axios.get(`${baseUrl}/api/admin/discoverable-services`)
+	},
+
+	/**
+	 * Replace the services an administrator allowed for discovery.
+	 *
+	 * @param {Array<{name: string, url: string}>} services The services.
+	 * @return {Promise} `{services}` as stored, or 400 `{message}`.
+	 * @spec openspec/changes/archive/2026-11-27-add-tiles-dialog/specs/tiles/spec.md#requirement-tiles-for-services-found-on-the-server-req-tile-044
+	 */
+	updateDiscoverableServices(services) {
+		return axios.put(`${baseUrl}/api/admin/discoverable-services`, { services })
+	},
+
+
+	/**
+	 * Read the dashboard registry connection. Admin-only on the server.
+	 *
+	 * The response never carries the token, only `tokenConfigured`.
+	 *
+	 * @return {Promise} Axios response resolving to
+	 *   `{ registryUrl, registryRegister, tokenConfigured, available }`.
+	 * @spec openspec/changes/store-plane-dashboard-sharing/specs/dashboard-store/spec.md#requirement-req-store-009-an-administrator-must-be-able-to-connect-a-registry-without-a-shell
+	 */
+	getStoreConfig() {
+		return axios.get(`${baseUrl}/api/store/config`)
+	},
+
+	/**
+	 * Write the dashboard registry connection. Admin-only on the server.
+	 *
+	 * Omit a key to leave it unchanged. Send `registryToken: ''` to clear the
+	 * token; any other string replaces it.
+	 *
+	 * @param {object} data Any of `registryUrl`, `registryRegister`, `registryToken`.
+	 * @return {Promise} Axios response resolving to the redacted connection.
+	 * @spec openspec/changes/store-plane-dashboard-sharing/specs/dashboard-store/spec.md#requirement-req-store-009-an-administrator-must-be-able-to-connect-a-registry-without-a-shell
+	 */
+	updateStoreConfig(data) {
+		return axios.put(`${baseUrl}/api/store/config`, data)
 	},
 
 	/**
@@ -694,6 +1192,51 @@ export const api = {
 	 */
 	updateAdminSettings(data) {
 		return axios.put(`${baseUrl}/api/admin/settings`, data)
+	},
+
+	/**
+	 * Set who may share (`everyone`, `groups`, `none`) and whether public
+	 * links may be created. Admin-only on the server; a partial patch.
+	 *
+	 * @param {{sharingAllowed?: string, publicLinksAllowed?: boolean}} data The policy fields to change.
+	 * @return {Promise} The axios response.
+	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
+	 */
+	updateSharingPolicy(data) {
+		return axios.put(`${baseUrl}/api/admin/sharing-policy`, data)
+	},
+
+	/**
+	 * Set where a leaver's dashboards go: their manager or not, and the person
+	 * otherwise ('' for nobody). Admin-only on the server.
+	 *
+	 * @param {{manager: boolean, fallbackUid: string}} data The handover.
+	 * @return {Promise} The axios response.
+	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-choose-where-a-leavers-dashboards-go-req-share-016
+	 */
+	updateLeaverHandover(data) {
+		return axios.put(`${baseUrl}/api/admin/leaver-handover`, data)
+	},
+
+	/**
+	 * Read the administrator CSS for all of LaunchPad. Admin-only on the server.
+	 *
+	 * @return {Promise} Axios response resolving to `{ customCss }`.
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 */
+	getCustomCss() {
+		return axios.get(`${baseUrl}/api/admin/custom-css`)
+	},
+
+	/**
+	 * Save the administrator CSS for all of LaunchPad; the server cleans and scopes it.
+	 *
+	 * @param {string} customCss The CSS; '' clears it.
+	 * @return {Promise} Axios response resolving to `{ customCss, removed }`.
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 */
+	updateCustomCss(customCss) {
+		return axios.put(`${baseUrl}/api/admin/custom-css`, { customCss })
 	},
 
 	// Admin group-priority order (REQ-ASET-012/013/014).
@@ -744,17 +1287,6 @@ export const api = {
 	/** @spec openspec/specs/dashboards/spec.md */
 	completeSetupWizard() {
 		return axios.post(`${baseUrl}/api/admin/setup-wizard/complete`)
-	},
-
-	/**
-	 * Persist the setup wizard's content-storage choice (REQ-WIZ-003).
-	 *
-	 * @param {string} storage Backend to store widget content in —
-	 *   `database` or `groupfolder`.
-	 * @return {Promise} Axios response resolving to the updated wizard state.
-	 */
-	setSetupWizardStorage(storage) {
-		return axios.post(`${baseUrl}/api/admin/setup-wizard/storage`, { storage })
 	},
 
 	/**
@@ -842,6 +1374,140 @@ export const api = {
 		})
 	},
 
+	/**
+	 * Language versions of a dashboard, for its owner (REQ-DASH-038).
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @return {Promise} Axios response resolving to `{translations: [...]}`.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	listTranslations(uuid) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/translations`,
+		)
+	},
+
+	/**
+	 * Add a language version, blank or copied from another language.
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {object} body `{languageCode, name?, description?, copyFrom?}`.
+	 * @return {Promise} Axios response (201) with the new variant.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	createTranslation(uuid, body) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/translations`,
+			body,
+		)
+	},
+
+	/**
+	 * Change a language version's name or description.
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {string} lang Language code.
+	 * @param {object} body `{name?, description?}`.
+	 * @return {Promise} Axios response with the variant.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	updateTranslation(uuid, lang, body) {
+		return axios.put(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/translations/${encodeURIComponent(lang)}`,
+			body,
+		)
+	},
+
+	/**
+	 * Delete a language version that is not the primary or the only one.
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {string} lang Language code.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	deleteTranslation(uuid, lang) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/translations/${encodeURIComponent(lang)}`,
+		)
+	},
+
+	/**
+	 * Make a language version the primary one.
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {string} lang Language code.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	setPrimaryTranslation(uuid, lang) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/translations/${encodeURIComponent(lang)}/set-primary`,
+		)
+	},
+
+	/**
+	 * The dashboard in the reader's language (REQ-DASH-039).
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @return {Promise} Axios response `{dashboard, translation, currentLanguage, isFallback, availableLanguages}`.
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	getResolvedDashboard(uuid) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/resolved`,
+		)
+	},
+
+	/**
+	 * Detail field definitions, readable by any logged-in user.
+	 *
+	 * @return {Promise} Axios response `{fields: [...]}`.
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	getMetadataFieldDefinitions() {
+		return axios.get(`${baseUrl}/api/metadata-fields`)
+	},
+
+	/**
+	 * Create a detail field (administrators).
+	 *
+	 * @param {object} field `{key, label, type, options?, required?, sortOrder?}`.
+	 * @return {Promise} Axios response (201) with the field.
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	createMetadataField(field) {
+		return axios.post(`${baseUrl}/api/admin/metadata-fields`, field)
+	},
+
+	/**
+	 * Change a detail field (administrators).
+	 *
+	 * @param {number} id Field id.
+	 * @param {object} field Changed attributes.
+	 * @return {Promise} Axios response with the field.
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	updateMetadataField(id, field) {
+		return axios.put(
+			`${baseUrl}/api/admin/metadata-fields/${encodeURIComponent(id)}`,
+			field,
+		)
+	},
+
+	/**
+	 * Delete a detail field (administrators).
+	 *
+	 * @param {number} id Field id.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	deleteMetadataField(id) {
+		return axios.delete(
+			`${baseUrl}/api/admin/metadata-fields/${encodeURIComponent(id)}`,
+		)
+	},
+
 	// Dashboard metadata-fields admin CRUD (REQ-MDFL-001..003).
 	getMetadataFields() {
 		return axios.get(`${baseUrl}/api/admin/metadata-fields`)
@@ -876,48 +1542,20 @@ export const api = {
 		)
 	},
 
-	// Org-wide navigation editor (REQ-ONAV-001..012). The GET endpoint
-	// is accessible to any logged-in user (the backend filters the tree
-	// by group visibility); the PUT endpoint is admin-only on the
-	// server. The position endpoints follow the same pattern. The lang
-	// query parameter selects which per-language JSON file is read or
-	// written; defaults to 'nl' on the backend.
-	getOrgNavigation(lang = 'nl') {
-		return axios.get(`${baseUrl}/api/admin/org-navigation`, { params: { lang } })
-	},
-
 	/**
-	 * Replace the org-wide navigation tree for one language
-	 * (REQ-ONAV-001..012). Admin-only server-side.
+	 * Where the former organisation menu went: the former read answers 410
+	 * Gone with the dashboard its Menu widget is on (menu-widget task 6).
 	 *
-	 * @param {Array<object>} tree Nested navigation entries to store.
-	 * @param {string} [lang] Which per-language JSON file to write.
-	 * @return {Promise} Axios response resolving to the stored tree.
-	 * @spec openspec/specs/dashboards/spec.md
+	 * @return {Promise<{dashboardUuid: string, dashboardName: string, dashboardSlug: string}>} The dashboard, '' when none.
+	 * @spec openspec/changes/archive/2026-11-30-menu-widget/tasks.md#task-6
 	 */
-	updateOrgNavigation(tree, lang = 'nl') {
-		return axios.put(
-			`${baseUrl}/api/admin/org-navigation`,
-			{ tree },
-			{ params: { lang } },
-		)
-	},
-
-	getOrgNavigationPosition() {
-		return axios.get(`${baseUrl}/api/admin/org-navigation/position`)
-	},
-
-	/**
-	 * Set where the org navigation rail is rendered (REQ-ONAV-001..012).
-	 *
-	 * @param {string} position Placement keyword for the rail.
-	 * @return {Promise} Axios response resolving to the stored position.
-	 * @spec openspec/specs/dashboards/spec.md
-	 */
-	updateOrgNavigationPosition(position) {
-		return axios.put(`${baseUrl}/api/admin/org-navigation/position`, {
-			position,
-		})
+	async getOrgMenuDashboard() {
+		const { data } = await axios.get(`${baseUrl}/api/admin/org-navigation`, { validateStatus: (status) => status === 410 })
+		return {
+			dashboardUuid: String(data?.dashboardUuid ?? ''),
+			dashboardName: String(data?.dashboardName ?? ''),
+			dashboardSlug: String(data?.dashboardSlug ?? ''),
+		}
 	},
 
 	// Dashboard bulk operations (REQ-BULK-001..011). All four endpoints
@@ -1051,6 +1689,17 @@ export const api = {
 		)
 	},
 
+	/**
+	 * Give a Nextcloud group the LaunchPad admin role (REQ-WIZ-006). Admin-only.
+	 *
+	 * @param {string} groupId The group id.
+	 * @return {Promise} Axios response resolving to the created assignment.
+	 * @spec openspec/specs/setup-wizard/spec.md#req-wiz-006
+	 */
+	assignAdminRoleToGroup(groupId) {
+		return axios.post(`${baseUrl}/api/admin/roles`, { groupId, role: 'admin' })
+	},
+
 	// Tile endpoints
 	getTiles() {
 		return axios.get(`${baseUrl}/api/tiles`)
@@ -1128,6 +1777,20 @@ export const api = {
 	 * @return {Promise} Axios response for the delete call.
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
+	/**
+	 * Who reacted with one emoji, first page (REQ-RXN-004).
+	 *
+	 * @param {string} uuid Dashboard UUID.
+	 * @param {string} emoji The emoji.
+	 * @return {Promise} Axios response with `{reactors, total, ...}`.
+	 * @spec openspec/specs/dashboard-reactions/spec.md
+	 */
+	getDashboardReactors(uuid, emoji) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/reactions/${encodeURIComponent(emoji)}/users`,
+		)
+	},
+
 	removeDashboardReaction(uuid, emoji) {
 		return axios.delete(
 			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/reactions/${encodeURIComponent(emoji)}`,

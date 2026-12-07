@@ -1,0 +1,186 @@
+{
+	"_comment": [
+		"The content paths of each LaunchPad widget type that hold a text a reader sees (widget-texts-per-language REQ-WTL-008).",
+		"Each holds a plain string (the primary language) or a language map. The column texts customTitle, tileTitle and",
+		"acknowledgementPrompt are translatable on every type and are not listed. src/constants/__tests__/widgetTextPaths.spec.js",
+		"asserts the frontend registry declares the same paths."
+	],
+	"paths": {
+		"active-filters": [],
+		"activity-report": [],
+		"ai-assistant": [],
+		"announcements": [
+			"headerLink.label"
+		],
+		"app-tile": [],
+		"app-tiles": [],
+		"assigned-cases": [],
+		"attention": [
+			"title"
+		],
+		"calendar": [
+			"title",
+			"headerLink.label"
+		],
+		"chart": [
+			"props.categories[]",
+			"props.labels[]",
+			"props.series[].name",
+			"footnote",
+			"barListTotal",
+			"headerLink.label",
+			"endpointSource.refusedLabel",
+			"endpointSource.series[].name"
+		],
+		"clock": [],
+		"colleague-activity": [],
+		"communities": [],
+		"connections": [],
+		"container": [
+			"title"
+		],
+		"tabs": [
+			"title",
+			"tabs[].title"
+		],
+		"delta": [
+			"label"
+		],
+		"divider": [
+			"headingText"
+		],
+		"files": [],
+		"gauge": [
+			"label"
+		],
+		"graph": [
+			"categories[]",
+			"series[].name"
+		],
+		"header": [
+			"title",
+			"subtitle",
+			"cta.label",
+			"figures[].label",
+			"figures[].caption"
+		],
+		"iframe": [
+			"title"
+		],
+		"image": [
+			"alt"
+		],
+		"label": [
+			"text"
+		],
+		"link": [
+			"label",
+			"links[].label"
+		],
+		"links": [
+			"sections[].title",
+			"sections[].links[].label",
+			"sections[].links[].description",
+			"sections[].links[].badge",
+			"headerLink.label"
+		],
+		"livetile": [
+			"label",
+			"format.suffix",
+			"mapping[].label"
+		],
+		"map": [],
+		"menu": [
+			"title",
+			"items[].label",
+			"items[].children[].label",
+			"items[].children[].children[].label"
+		],
+		"nc-widget": [
+			"title",
+			"headerLink.label"
+		],
+		"news": [],
+		"object-list": [
+			"title",
+			"headerLink.label",
+			"addLabel",
+			"emptyText",
+			"columns[].label"
+		],
+		"people": [],
+		"pie-chart": [
+			"labels[]"
+		],
+		"quicklinks": [
+			"links[].label"
+		],
+		"recent-work": [],
+		"search": [
+			"placeholder"
+		],
+		"section-heading": [
+			"title",
+			"description"
+		],
+		"spend-analytics": [],
+		"stat": [
+			"label",
+			"caption"
+		],
+		"stats-block": [],
+		"status-report": [],
+		"table": [
+			"title",
+			"headerLink.label",
+			"addLabel",
+			"emptyText",
+			"columns[].label"
+		],
+		"text": [
+			"text"
+		],
+		"tile": [
+			"title"
+		],
+		"title": [
+			"summary.text",
+			"summary.counts[].one",
+			"summary.counts[].other",
+			"figures[].label",
+			"figures[].caption",
+			"figures[].note",
+			"dateLineContext",
+			"kindText"
+		],
+		"video": [],
+		"weather": [],
+		"wiki-pages": [],
+		"work-packages": [
+			"listLink"
+		],
+		"banner": [
+			"text",
+			"kicker",
+			"title",
+			"reason"
+		],
+		"flow-runs": [],
+		"markdown": [
+			"markdown"
+		],
+		"notepad": [
+			"title"
+		],
+		"object-table": [],
+		"saved-view": [],
+		"shared-with-me": [
+			"emptyText"
+		],
+		"stacked-bar": [],
+		"tasks": [
+			"emptyText"
+		],
+		"week-strip": []
+	}
+}

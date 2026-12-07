@@ -23,7 +23,22 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { GraphQLSourceError, queryGraphql } from './graphqlClient.js'
 
-/** Sibling app ids this widget reads from (REQ-SAW-004). */
+/**
+ * Sibling app ids this widget reads from (REQ-SAW-004).
+ *
+ * NOT REPOINTED, DELIBERATELY (2026-09-09). `procest` is a retired app id and
+ * its successor is `dossiq`, but renaming it here would look like a fix and be
+ * none: both ids feed `queryGraphql()`, which builds `/apps/<app>/graphql`, and
+ * that route is published by NO fleet app under either name. Read off dossiq
+ * `development`: `appinfo/routes.php` has no `graphql` entry at all. OpenRegister
+ * serves GraphQL at `/apps/openregister/api/graphql`, so the endpoint this module
+ * needs is OR's, not the sibling's, and `resolveGraphqlUrl()` is what has to
+ * change. `financeq` is not a fleet app at all.
+ *
+ * Fix the endpoint first; the id then follows in the same change, resolved
+ * through `OC.appswebroots` rather than hardcoded, so an instance on either
+ * release keeps working.
+ */
 export const SPEND_SOURCES = Object.freeze({
 	FINANCE: 'financeq',
 	PROCEST: 'procest',
@@ -99,48 +114,89 @@ export async function fetchFinanceSummary({
 	}
 
 	const rows = Array.isArray(data?.transactions) ? data.transactions : []
-	if (rows.length === 0) {
-		return {
-			available: true,
-			empty: true,
-			total: 0,
-			currency: 'EUR',
-			byCategory: [],
-			trend: [],
-		}
-	}
+	return rows.length === 0 ? emptyFinanceSummary() : summariseTransactions(rows)
+}
 
+/**
+ * The finance summary for a period without transactions.
+ *
+ * @return {object} `{available, empty, total, currency, byCategory, trend}`
+ */
+function emptyFinanceSummary() {
+	return {
+		available: true,
+		empty: true,
+		total: 0,
+		currency: 'EUR',
+		byCategory: [],
+		trend: [],
+	}
+}
+
+/**
+ * A transaction's amount, with a missing or non-numeric amount read as 0.
+ *
+ * @param {object} row A transaction.
+ * @return {number} The amount.
+ */
+function amountOf(row) {
+	return Number(row.totalAmount) || 0
+}
+
+/**
+ * A transaction's category, `uncategorised` when it has none.
+ *
+ * @param {object} row A transaction.
+ * @return {string} The category.
+ */
+function categoryOf(row) {
+	return typeof row.category === 'string' && row.category
+		? row.category
+		: 'uncategorised'
+}
+
+/**
+ * A transaction's booking month (`YYYY-MM`), `unknown` when it has no date.
+ *
+ * @param {object} row A transaction.
+ * @return {string} The month.
+ */
+function monthOf(row) {
+	return typeof row.bookedAt === 'string' ? row.bookedAt.slice(0, 7) : 'unknown'
+}
+
+/**
+ * Sum the transaction amounts per key, in the order the keys first appear.
+ *
+ * @param {Array<object>} rows The transactions.
+ * @param {(row: object) => string} keyOf Reads the key of a transaction.
+ * @return {Array<[string, number]>} The key and amount pairs.
+ */
+function sumAmountsBy(rows, keyOf) {
+	const totals = new Map()
+	for (const row of rows) {
+		const key = keyOf(row)
+		totals.set(key, (totals.get(key) || 0) + amountOf(row))
+	}
+	return [...totals.entries()]
+}
+
+/**
+ * The finance summary of a non-empty list of transactions: the total, the
+ * first currency named, the amount per category (largest first) and per
+ * booking month (oldest first).
+ *
+ * @param {Array<object>} rows The transactions.
+ * @return {object} `{available, empty, total, currency, byCategory, trend}`
+ */
+function summariseTransactions(rows) {
 	const currency =
 		rows.find((row) => typeof row.currency === 'string')?.currency || 'EUR'
-	const total = rows.reduce((sum, row) => sum + (Number(row.totalAmount) || 0), 0)
-
-	// Aggregate by category (top categories view).
-	const byCategoryMap = new Map()
-	for (const row of rows) {
-		const key =
-			typeof row.category === 'string' && row.category
-				? row.category
-				: 'uncategorised'
-		byCategoryMap.set(
-			key,
-			(byCategoryMap.get(key) || 0) + (Number(row.totalAmount) || 0),
-		)
-	}
-	const byCategory = [...byCategoryMap.entries()]
+	const total = rows.reduce((sum, row) => sum + amountOf(row), 0)
+	const byCategory = sumAmountsBy(rows, categoryOf)
 		.map(([category, amount]) => ({ category, amount }))
 		.sort((a, b) => b.amount - a.amount)
-
-	// Aggregate by booking month (trend view).
-	const trendMap = new Map()
-	for (const row of rows) {
-		const month =
-			typeof row.bookedAt === 'string' ? row.bookedAt.slice(0, 7) : 'unknown'
-		trendMap.set(
-			month,
-			(trendMap.get(month) || 0) + (Number(row.totalAmount) || 0),
-		)
-	}
-	const trend = [...trendMap.entries()]
+	const trend = sumAmountsBy(rows, monthOf)
 		.map(([month, amount]) => ({ month, amount }))
 		.sort((a, b) => a.month.localeCompare(b.month))
 
@@ -215,6 +271,29 @@ export const LLM_SOURCE_ALIAS = 'local-llm'
  * @spec openspec/specs/launchpad-spend-analytics-widget/spec.md
  */
 export async function fetchSpendNarrative({ summary, timeoutMs = 5000 }) {
+	// NOT REPOINTED, DELIBERATELY (2026-09-09). `openconnector` is retired and
+	// its successor is `integriq`, but `/api/sources/{source}/call` is not a
+	// route integriq publishes, and `git log -S` over openconnector's full
+	// history finds it was never added under the old name either. Integriq's
+	// SourcesController exposes only `test`, `logs` and the two circuit-breaker
+	// actions, and the app has no LLM/inference endpoint at all: no `local-llm`,
+	// no Ollama reference anywhere in the repo.
+	//
+	// Renaming the segment would turn one 404 into another while the diff read
+	// as a fix, and would hide the real gap: REQ-SAW-006 depends on a connector
+	// surface that does not exist. The nearest published thing is
+	// `POST /api/datasource/{sourceId}/resolve`, a read-only dashboard value
+	// resolver that dispatches a GET, which is not an inference call. This needs
+	// an integriq-side endpoint before the name here means anything.
+	//
+	// @stale-fleet-app-id exclude the route exists under NEITHER name. Re-verified
+	// 2026-09-10 against integriq `development`: SourcesController publishes only
+	// test, logs, tripCircuitBreaker and resetCircuitBreaker, and
+	// `git log -S "sources/{source}/call"` and `git log -S "sources#call"` over its
+	// full 3,960-commit history, which spans the whole openconnector era, both
+	// return nothing. The app has no inference endpoint at all. REQ-SAW-006 waits
+	// on an integriq surface that has never been built, so repointing the segment
+	// would turn one 404 into another while hiding that gap.
 	const url = generateUrl('/apps/openconnector/api/sources/{source}/call', {
 		source: LLM_SOURCE_ALIAS,
 	})

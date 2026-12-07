@@ -53,6 +53,7 @@ class DemoShowcasesListCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo-showcases:list')
 			->setDescription(description: 'List every bundled LaunchPad demo showcase.')
@@ -74,10 +75,8 @@ class DemoShowcasesListCommand extends Command {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	protected function execute(
-		InputInterface $input,
-		OutputInterface $output,
-	): int {
+	#[\Override]
+	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$showcases = $this->showcases->getAvailableShowcases();
 
 		if ((bool)$input->getOption(name: 'json') === true) {
@@ -94,23 +93,32 @@ class DemoShowcasesListCommand extends Command {
 		$table->setHeaders(headers: ['ID', 'Name', 'Language', 'Status', 'Dashboard UUID']);
 
 		foreach ($showcases as $showcase) {
-			$status = 'Not installed';
-			if ($showcase['isInstalled'] === true) {
-				$status = 'Installed';
-			}
-
-			$table->addRow(
-				row: [
-					$showcase['id'],
-					$showcase['name'],
-					$showcase['language'],
-					$status,
-					(string)($showcase['installedDashboardUuid'] ?? '-'),
-				]
-			);
+			$table->addRow(row: self::tableRow(showcase: $showcase));
 		}
 
 		$table->render();
 		return self::SUCCESS;
 	}//end execute()
+
+	/**
+	 * One table row: id, name, language, install status and dashboard UUID.
+	 *
+	 * @param array<string, mixed> $showcase The showcase.
+	 *
+	 * @return list<string> The cells.
+	 */
+	private static function tableRow(array $showcase): array {
+		$status = 'Not installed';
+		if ($showcase['isInstalled'] === true) {
+			$status = 'Installed';
+		}
+
+		return [
+			$showcase['id'],
+			$showcase['name'],
+			$showcase['language'],
+			$status,
+			(string)($showcase['installedDashboardUuid'] ?? '-'),
+		];
+	}//end tableRow()
 }//end class

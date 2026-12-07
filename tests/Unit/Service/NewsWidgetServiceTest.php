@@ -22,6 +22,10 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Service\FeedFetchTools;
+use OCA\LaunchPad\Service\MetadataService;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\NewsWidgetService;
@@ -63,11 +67,13 @@ class NewsWidgetServiceTest extends TestCase {
 
 		$this->service = new NewsWidgetService(
 			placementMapper: $this->placementMapper,
-			clientService: $this->clientService,
+			fetch: new FeedFetchTools(
+				clientService: $this->clientService,
+				cacheFactory: $this->cacheFactory,
+				urlValidator: $urlValidator
+			),
 			appConfig: $this->appConfig,
-			cacheFactory: $this->cacheFactory,
-			logger: $this->logger,
-			urlValidator: $urlValidator
+			logger: $this->logger
 		);
 	}//end setUp()
 
@@ -182,6 +188,38 @@ class NewsWidgetServiceTest extends TestCase {
 		$this->assertSame('Example News', $items[0]['sourceTitle']);
 		$this->assertStringContainsString('<p>Body</p>', $items[0]['summary']);
 	}//end testParseRssFeedExtractsItemFields()
+
+	/**
+	 * REQ-ATL-006: feed items stay in the feed's own language. A Dutch feed
+	 * is served as written, with no language map anywhere in an item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-feed-items-stay-in-their-own-language-req-atl-006
+	 */
+	public function testFeedItemsAreNeverLanguageMaps(): void {
+		$rss = '<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <title>Gemeente Zuiddrecht</title>
+  <language>nl</language>
+  <item>
+    <title>Deelautoproef in Oosthaven</title>
+    <link>https://zuiddrecht.example/a</link>
+    <guid>nl-1</guid>
+    <description>De gemeente start een proef.</description>
+  </item>
+</channel></rss>';
+
+		$items = $this->service->parseRssFeed(feedContent: $rss, sourceUrl: 'https://zuiddrecht.example/rss', sourceTitle: 'fallback');
+
+		$this->assertSame('Deelautoproef in Oosthaven', $items[0]['title']);
+		array_walk_recursive($items, function (mixed $value): void {
+			$this->assertFalse(\OCA\LaunchPad\Support\WidgetTexts::isMap(value: $value));
+		});
+		foreach ($items[0] as $value) {
+			$this->assertFalse(\OCA\LaunchPad\Support\WidgetTexts::isMap(value: $value));
+		}
+	}//end testFeedItemsAreNeverLanguageMaps()
 
 	public function testParseRssFeedAcceptsAtom(): void {
 		$atom = '<?xml version="1.0"?>
@@ -316,10 +354,55 @@ class NewsWidgetServiceTest extends TestCase {
 		$this->assertFalse($this->service->checkAllowList(url: 'https://news.example.org/feed'));
 	}//end testCheckAllowListSubdomainNotImplied()
 
+	/**
+	 * Stub the app config per key, for the allowed websites mode tests.
+	 *
+	 * @param array<string, string> $values The stored values by key.
+	 *
+	 * @return void
+	 */
+	private function stubConfig(array $values): void {
+		$this->appConfig
+			->method('getValueString')
+			->willReturnCallback(static fn (string $app, string $key, string $default=''): string => $values[$key] ?? $default);
+	}//end stubConfig()
+
+	public function testCheckAllowListAllowAllIgnoresTheFeedList(): void {
+		// REQ-ASET-021: under Allow all every feed passes the list check, a stale feed list included.
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'all',
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['www.zuiddrecht.nl']),
+		]);
+
+		$this->assertTrue($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+	}//end testCheckAllowListAllowAllIgnoresTheFeedList()
+
+	public function testCheckAllowListAllowNoneRefusesListedHosts(): void {
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'none',
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['news.example.org']),
+		]);
+
+		$this->assertFalse($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+	}//end testCheckAllowListAllowNoneRefusesListedHosts()
+
+	public function testCheckAllowListOnlyThisListTakesFetchSites(): void {
+		$this->stubConfig(values: [
+			'allowed_sites_mode'             => 'list',
+			'allowed_sites'                  => json_encode(value: [
+				['host' => 'news.example.org', 'embed' => false, 'fetch' => true],
+				['host' => 'embed.example.org', 'embed' => true, 'fetch' => false],
+			]),
+			'news_widget_allowed_feed_hosts' => json_encode(value: ['other.example.org']),
+		]);
+
+		$this->assertTrue($this->service->checkAllowList(url: 'https://news.example.org/feed'));
+		$this->assertTrue($this->service->checkAllowList(url: 'https://other.example.org/feed'));
+		$this->assertFalse($this->service->checkAllowList(url: 'https://embed.example.org/feed'));
+	}//end testCheckAllowListOnlyThisListTakesFetchSites()
+
 	public function testCheckMetadataFilterRejectsWhenSpecNotImplemented(): void {
-		// dashboard-metadata-fields capability not on this branch — the
-		// filter must conservatively return false (treat missing field
-		// as null which never matches a configured equality).
+		// Built without the metadata store: a configured filter never matches.
 		$this->assertFalse(
 			$this->service->checkMetadataFilter(
 				dashboardId: 1,
@@ -327,6 +410,68 @@ class NewsWidgetServiceTest extends TestCase {
 			)
 		);
 	}//end testCheckMetadataFilterRejectsWhenSpecNotImplemented()
+
+	/**
+	 * A service whose dashboard 7 (uuid `dash-7`) carries these metadata values.
+	 *
+	 * @param array<string, string> $values The dashboard's metadata.
+	 *
+	 * @return NewsWidgetService
+	 */
+	private function serviceWithMetadata(array $values): NewsWidgetService {
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('dash-7');
+		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards->method('find')->with(7)->willReturn($dashboard);
+		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata->method('getMetadataForDashboard')->with('dash-7')->willReturn($values);
+
+		return new NewsWidgetService(
+			placementMapper: $this->placementMapper,
+			fetch: new FeedFetchTools(
+				clientService: $this->clientService,
+				cacheFactory: $this->cacheFactory,
+				urlValidator: new UrlSafetyValidator(appConfig: $this->appConfig)
+			),
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			metadata: $metadata,
+			dashboards: $dashboards
+		);
+	}//end serviceWithMetadata()
+
+	public function testCheckMetadataFilterPassesWhenTheDashboardValueMatches(): void {
+		$service = $this->serviceWithMetadata(values: ['department' => 'marketing']);
+
+		$this->assertTrue(
+			$service->checkMetadataFilter(
+				dashboardId: 7,
+				metadataFilter: ['fieldKey' => 'department', 'value' => 'marketing']
+			)
+		);
+	}//end testCheckMetadataFilterPassesWhenTheDashboardValueMatches()
+
+	public function testCheckMetadataFilterFailsOnAnotherValue(): void {
+		$service = $this->serviceWithMetadata(values: ['department' => 'engineering']);
+
+		$this->assertFalse(
+			$service->checkMetadataFilter(
+				dashboardId: 7,
+				metadataFilter: ['fieldKey' => 'department', 'value' => 'marketing']
+			)
+		);
+	}//end testCheckMetadataFilterFailsOnAnotherValue()
+
+	public function testCheckMetadataFilterFailsWhenTheDashboardHasNoValueForTheField(): void {
+		$service = $this->serviceWithMetadata(values: ['region' => 'marketing']);
+
+		$this->assertFalse(
+			$service->checkMetadataFilter(
+				dashboardId: 7,
+				metadataFilter: ['fieldKey' => 'department', 'value' => 'marketing']
+			)
+		);
+	}//end testCheckMetadataFilterFailsWhenTheDashboardHasNoValueForTheField()
 
 	public function testFetchAndMergeFeedsWithEmptyListReturnsEmptyResponse(): void {
 		$response = $this->service->fetchAndMergeFeeds(feedUrls: [], limit: 10);

@@ -28,26 +28,24 @@ use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\AdminSetting;
-use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardLockMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
+use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Exception\PersonalDashboardsDisabledException;
+use OCA\LaunchPad\Support\SeedTileBrands;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\L10N\IFactory;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -71,6 +69,42 @@ use Throwable;
  * @spec                                             openspec/specs/dashboards/spec.md
  */
 class DashboardService {
+	/**
+	 * The optional createDashboard() fields and their defaults.
+	 */
+	private const CREATE_DEFAULTS = [
+		'description'  => null,
+		'icon'         => null,
+		'parentUuid'   => null,
+		'slug'         => null,
+		'sortOrder'    => 0,
+		'seedDefaults' => false,
+		'seedSet'      => self::SEED_SET_DEFAULT,
+		'menuAppIds'   => [],
+		'gridColumns'  => null,
+	];
+
+	/**
+	 * Seed set: the default widget bundle.
+	 *
+	 * @var string
+	 */
+	public const SEED_SET_DEFAULT = 'default';
+
+	/**
+	 * Seed set: the starter widgets of a first dashboard ({@see StarterWidgetSeeds}).
+	 *
+	 * @var string
+	 */
+	public const SEED_SET_STARTERS = 'starters';
+
+	/**
+	 * Seed set: the organisation's start page, board LpToday ({@see StartPageWidgetSeeds}).
+	 *
+	 * @var string
+	 */
+	public const SEED_SET_START = 'start';
+
 	/**
 	 * HTTP-like error message for non-admin attempting an admin-only mutation.
 	 *
@@ -122,6 +156,18 @@ class DashboardService {
 	public const DEFAULT_DASHBOARD_UUID_PREF_KEY = 'default_dashboard_uuid';
 
 	/**
+	 * User preference holding a JSON list of organisation-wide dashboards
+	 * (the `default` group) this user does not see. Only `default`-group
+	 * rows can be set aside this way: what a user owns, reaches through
+	 * their own group or was shared stays visible. The demo seed writes it
+	 * for its first-run user so a first visit shows the empty state without
+	 * touching the organisation's dashboard (Ruben, 25 Nov 2026).
+	 *
+	 * @var string
+	 */
+	public const HIDDEN_DASHBOARDS_PREF_KEY = 'hidden_dashboard_uuids';
+
+	/**
 	 * HTTP-like error message for non-owner / non-admin attempting a
 	 * publication state mutation. REQ-DASH-032..034.
 	 *
@@ -138,175 +184,105 @@ class DashboardService {
 	public const ERR_SCHEDULE_PAST_DATE = 'publishAt must be a future timestamp';
 
 	/**
+	 * Validation error when the take-down time is not after the go-live
+	 * time (sharing-dashboard-schedule-screen REQ-SCHEDUI-002).
+	 *
+	 * @var string
+	 */
+	public const ERR_UNPUBLISH_BEFORE_PUBLISH = 'unpublishAt must be after publishAt';
+
+	/**
+	 * The default widget set of a brand-new dashboard.
+	 *
+	 * A tile with `iconType` `url` names a bundled image under
+	 * `launchpad/img/`; {@see self::defaultWidgetSeeds()} resolves it.
+	 * A brand tile is its white logo on the brand colour
+	 * ({@see SeedTileBrands}, REQ-DWB-007).
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const DEFAULT_WIDGET_SEEDS = [
+		[
+			'widgetId' => 'tile',
+			'gridX' => 0,
+			'gridY' => 0,
+			'gridWidth' => 4,
+			'gridHeight' => 3,
+			'sortOrder' => 0,
+			'tile' => [
+				'title' => 'Conduction',
+				'icon' => SeedTileBrands::BRANDS['Conduction']['icon'],
+				'iconType' => 'url',
+				'backgroundColor' => SeedTileBrands::BRANDS['Conduction']['backgroundColor'],
+				'textColor' => SeedTileBrands::TEXT_COLOR,
+				'linkType' => 'url',
+				'linkValue' => 'https://conduction.nl',
+			],
+		],
+		[
+			'widgetId' => 'tile',
+			'gridX' => 4,
+			'gridY' => 0,
+			'gridWidth' => 4,
+			'gridHeight' => 3,
+			'sortOrder' => 1,
+			'tile' => [
+				'title' => 'Sendent',
+				'icon' => SeedTileBrands::BRANDS['Sendent']['icon'],
+				'iconType' => 'url',
+				'backgroundColor' => SeedTileBrands::BRANDS['Sendent']['backgroundColor'],
+				'textColor' => SeedTileBrands::TEXT_COLOR,
+				'linkType' => 'url',
+				'linkValue' => 'https://sendent.com',
+			],
+		],
+		[
+			'widgetId' => 'tile',
+			'gridX' => 8,
+			'gridY' => 0,
+			'gridWidth' => 4,
+			'gridHeight' => 3,
+			'sortOrder' => 2,
+			'tile' => [
+				'title' => 'Nextcloud',
+				'icon' => SeedTileBrands::BRANDS['Nextcloud']['icon'],
+				'iconType' => 'url',
+				'backgroundColor' => SeedTileBrands::BRANDS['Nextcloud']['backgroundColor'],
+				'textColor' => SeedTileBrands::TEXT_COLOR,
+				'linkType' => 'url',
+				'linkValue' => 'https://nextcloud.com',
+			],
+		],
+		[
+			'widgetId' => 'files',
+			'gridX' => 0,
+			'gridY' => 3,
+			'gridWidth' => 12,
+			'gridHeight' => 5,
+			'sortOrder' => 3,
+			'tile' => null,
+		],
+	];
+
+	/**
 	 * Constructor
 	 *
-	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
-	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
-	 * @param AdminSettingMapper $settingMapper Admin setting mapper.
-	 * @param TemplateService $templateService Template service.
-	 * @param DashboardFactory $dashboardFactory Dashboard factory.
-	 * @param DashboardResolver $dashResolver Dashboard resolver.
-	 * @param DashboardTreeService $treeService Tree-aware
-	 *                                          validation
-	 *                                          / cascade
-	 *                                          walker
-	 *                                          (REQ-DASH-023..030).
-	 * @param IGroupManager $groupManager Group manager (used for
-	 *                                    `isAdmin` only —
-	 *                                    group membership
-	 *                                    lookups go through the
-	 *                                    routing resolver per
-	 *                                    REQ-TMPL-013).
-	 * @param AdminTemplateService $adminTemplateService Routing resolver
-	 *                                                   — single
-	 *                                                   source of truth
-	 *                                                   for
-	 *                                                   `IGroupManager::getUserGroupIds`
-	 *                                                   (REQ-TMPL-013).
-	 * @param IDBConnection $db DB connection (for the
-	 *                          transactional default
-	 *                          flip —
-	 *                          REQ-DASH-015).
-	 * @param IConfig $config Nextcloud per-user
-	 *                        preference
-	 *                        storage.
-	 * @param IFactory $l10nFactory L10N factory used to
-	 *                              build the "My copy
-	 *                              of {name}" default
-	 *                              fork name
-	 *                              (REQ-DASH-020).
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param DashboardTranslationService|null $translationService Optional
-	 *                                                             translation
-	 *                                                             service
-	 *                                                             for the
-	 *                                                             per-language
-	 *                                                             content
-	 *                                                             variants
-	 *                                                             (REQ-DASH-038..044).
-	 *                                                             Nullable
-	 *                                                             so
-	 *                                                             legacy
-	 *                                                             test
-	 *                                                             doubles
-	 *                                                             constructed
-	 *                                                             without
-	 *                                                             it keep
-	 *                                                             working.
-	 * @param DashboardLockMapper|null $lockMapper Optional lock
-	 *                                             mapper. When
-	 *                                             provided the
-	 *                                             delete path
-	 *                                             cascades the
-	 *                                             row removal
-	 *                                             to the
-	 *                                             editing-lock
-	 *                                             table per
-	 *                                             REQ-LOCK-008.
-	 *                                             Nullable to
-	 *                                             keep the
-	 *                                             constructor
-	 *                                             backwards-
-	 *                                             compatible
-	 *                                             with existing
-	 *                                             unit tests.
-	 * @param FooterService|null $footerService Optional
-	 *                                          per-dashboard
-	 *                                          footer
-	 *                                          sanitiser
-	 *                                          +
-	 *                                          resolver
-	 *                                          (REQ-FTR-006).
-	 *                                          Nullable
-	 *                                          for
-	 *                                          backwards-
-	 *                                          compat
-	 *                                          with
-	 *                                          existing
-	 *                                          test
-	 *                                          doubles.
-	 * @param RoleFeaturePermissionService|null $roleFeaturePerm Role-default
-	 *                                                           layout
-	 *                                                           seeding
-	 *                                                           (REQ-RFP-002).
-	 *                                                           Nullable to
-	 *                                                           keep legacy
-	 *                                                           PHPUnit
-	 *                                                           doubles
-	 *                                                           working —
-	 *                                                           the
-	 *                                                           seedLayoutFromRoleDefaults
-	 *                                                           call site
-	 *                                                           below guards
-	 *                                                           on null and
-	 *                                                           degrades to
-	 *                                                           the original
-	 *                                                           no- op
-	 *                                                           behaviour.
-	 * @param IEventDispatcher|null $eventDispatcher Event
-	 *                                               dispatcher
-	 *                                               for
-	 *                                               DashboardDeletedEvent.
-	 *                                               Nullable
-	 *                                               for
-	 *                                               backwards-
-	 *                                               compat
-	 *                                               with
-	 *                                               existing
-	 *                                               test
-	 *                                               doubles.
-	 * @param PublicShareContext|null $publicShareContext Optional public-share
-	 *                                                    bearer context; when
-	 *                                                    present a share
-	 *                                                    bearer cannot mutate
-	 *                                                    dashboards
-	 *                                                    (dashboard-public-share).
-	 * @param QuotaService|null $quotaService Optional quota-enforcement
-	 *                                        service gating per-user
-	 *                                        dashboard creation
-	 *                                        (dashboard-quota-limits).
-	 * @param IURLGenerator|null $urlGenerator URL generator used to
-	 *                                         build widget / app
-	 *                                         image paths and to
-	 *                                         resolve app image
-	 *                                         paths for default
-	 *                                         tile logos, so they
-	 *                                         render regardless of
-	 *                                         the app's install
-	 *                                         location.
-	 * @param ILockingProvider|null $lockingProvider Optional cluster lock
-	 *                                               provider used to
-	 *                                               serialise the fork
-	 *                                               naming + insert
-	 *                                               sequence per user so
-	 *                                               concurrent forks
-	 *                                               cannot produce
-	 *                                               duplicate slugs
-	 *                                               (REQ-DASH-020).
+	 * @param DashboardStores    $stores The dashboard, placement, admin-setting and lock mappers.
+	 * @param DashboardBuilders  $builders The template services, the dashboard factory and the resolver.
+	 * @param DashboardStructure $structure The tree, personal-layer, translation and footer services.
+	 * @param DashboardPlatform  $platform The group manager, database connection, config and l10n factory.
+	 * @param DashboardOutlets   $outlets The logger, event dispatcher, URL generator and activity emitter.
+	 * @param DashboardLimits    $limits The optional role-feature, public-share, quota and locking collaborators.
+	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 */
 	public function __construct(
-		private readonly DashboardMapper $dashboardMapper,
-		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly AdminSettingMapper $settingMapper,
-		private readonly TemplateService $templateService,
-		private readonly DashboardFactory $dashboardFactory,
-		private readonly DashboardResolver $dashResolver,
-		private readonly DashboardTreeService $treeService,
-		private readonly IGroupManager $groupManager,
-		private readonly AdminTemplateService $adminTemplateService,
-		private readonly IDBConnection $db,
-		private readonly IConfig $config,
-		private readonly IFactory $l10nFactory,
-		private readonly LoggerInterface $logger,
-		private readonly ?DashboardTranslationService $translationService = null,
-		private readonly ?DashboardLockMapper $lockMapper = null,
-		private readonly ?FooterService $footerService = null,
-		private readonly ?RoleFeaturePermissionService $roleFeaturePerm = null,
-		private readonly ?IEventDispatcher $eventDispatcher = null,
-		private readonly ?PublicShareContext $publicShareContext = null,
-		private readonly ?QuotaService $quotaService = null,
-		private readonly ?IURLGenerator $urlGenerator = null,
-		private readonly ?ILockingProvider $lockingProvider = null,
+		private readonly DashboardStores $stores,
+		private readonly DashboardBuilders $builders,
+		private readonly DashboardStructure $structure,
+		private readonly DashboardPlatform $platform,
+		private readonly DashboardOutlets $outlets,
+		private readonly DashboardLimits $limits = new DashboardLimits(),
+		private readonly ?TitlePlacementService $titles = null,
 	) {
 	}//end __construct()
 
@@ -322,8 +298,8 @@ class DashboardService {
 	 * @return string The web path to the image.
 	 */
 	private function appImagePath(string $image): string {
-		if ($this->urlGenerator !== null) {
-			return $this->urlGenerator->imagePath('launchpad', $image);
+		if ($this->outlets->urlGenerator !== null) {
+			return $this->outlets->urlGenerator->imagePath('launchpad', $image);
 		}
 
 		return '/apps/launchpad/img/' . $image;
@@ -342,7 +318,7 @@ class DashboardService {
 	 * @spec   openspec/specs/dashboards/spec.md
 	 */
 	public function getUserDashboards(string $userId): array {
-		return $this->dashboardMapper->findByUserId(userId: $userId);
+		return $this->stores->dashboardMapper->findByUserId(userId: $userId);
 	}//end getUserDashboards()
 
 	/**
@@ -374,23 +350,16 @@ class DashboardService {
 		// entity — calling `getId()` on the wrapper triggers the
 		// "member function on array" fatal that broke the switch flow
 		// when this method first shipped.
-		$visible = $this->getVisibleToUser(userId: $userId);
-		$dashboard = null;
-		$source = '';
-		foreach ($visible as $entry) {
-			$candidate = $entry['dashboard'];
-			if ($candidate->getId() === $dashboardId) {
-				$dashboard = $candidate;
-				$source = (string)$entry['source'];
-				break;
-			}
-		}
-
-		if ($dashboard === null) {
+		$entry = $this->findVisibleEntryById(
+			visible: $this->getVisibleToUser(userId: $userId),
+			dashboardId: $dashboardId
+		);
+		if ($entry === null) {
 			return null;
 		}
 
-		$placements = $this->placementMapper->findByDashboardId(
+		$dashboard = $entry['dashboard'];
+		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
 
@@ -400,160 +369,433 @@ class DashboardService {
 		// rights to a view-only recipient. Server-side enforcement already
 		// goes through PermissionService::resolveAccessLevel(); this keeps
 		// the envelope the frontend renders from agreeing with it.
-		if ($source === Dashboard::SOURCE_SHARED) {
-			$levels = $this->dashResolver->findSharedLevels(
-				userId: $userId,
-				userGroupIds: $this->adminTemplateService->getUserGroupIdsFor(
-					userId: $userId
-				)
-			);
-			if (isset($levels[$dashboard->getId()]) === true) {
-				return [
-					'dashboard' => $dashboard,
-					'placements' => $placements,
-					'permissionLevel' => $levels[$dashboard->getId()],
-				];
+		$sharedLevel = null;
+		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
+			$sharedLevel = $this->sharedPermissionLevel(dashboard: $dashboard, userId: $userId);
+		}
+
+		$layered = $this->withPersonalLayer(
+			placements: $placements,
+			dashboard: $dashboard,
+			userId: $userId
+		);
+
+		if ($sharedLevel !== null) {
+			return [
+				'dashboard' => $dashboard,
+				'placements' => $layered,
+				'permissionLevel' => $sharedLevel,
+				'source' => Dashboard::SOURCE_SHARED,
+			];
+		}
+
+		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
+		return $this->builders->dashResolver->buildResult(
+			dashboard: $dashboard,
+			placements: $layered
+		) + ['source' => (string)$entry['source']];
+	}//end getDashboardForUser()
+
+	/**
+	 * The first visible entry for the dashboard ID.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible     The user's visible set.
+	 * @param int                                                     $dashboardId The dashboard ID.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}|null
+	 */
+	private function findVisibleEntryById(array $visible, int $dashboardId): ?array {
+		foreach ($visible as $entry) {
+			if ($entry['dashboard']->getId() === $dashboardId) {
+				return $entry;
 			}
 		}
 
-		return $this->dashResolver->buildResult(
-			dashboard: $dashboard,
-			placements: $placements
+		return null;
+	}//end findVisibleEntryById()
+
+	/**
+	 * The permission level a share grants the user on the dashboard, or NULL when none does.
+	 *
+	 * @param Dashboard $dashboard The shared dashboard.
+	 * @param string    $userId    The recipient.
+	 *
+	 * @return string|null
+	 */
+	private function sharedPermissionLevel(Dashboard $dashboard, string $userId): ?string {
+		$levels = $this->builders->dashResolver->findSharedLevels(
+			userId: $userId,
+			userGroupIds: $this->builders->adminTemplateService->getUserGroupIdsFor(
+				userId: $userId
+			)
 		);
-	}//end getDashboardForUser()
+
+		if (isset($levels[$dashboard->getId()]) === true) {
+			return $levels[$dashboard->getId()];
+		}
+
+		return null;
+	}//end sharedPermissionLevel()
+
+	/**
+	 * The placements a reader sees after their own layer: hidden widgets out,
+	 * their order and sizes in (REQ-PERSUI-001). For the published version a
+	 * reader gets in place of the working copy, which the layer still names.
+	 *
+	 * @param array     $placements The placements, as entities.
+	 * @param Dashboard $dashboard  The dashboard.
+	 * @param string    $userId     The reader.
+	 *
+	 * @return array The placements the reader sees.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function withReaderLayer(array $placements, Dashboard $dashboard, string $userId): array {
+		return $this->withPersonalLayer(placements: $placements, dashboard: $dashboard, userId: $userId);
+	}//end withReaderLayer()
+
+	/**
+	 * Lay the caller's own arrangement over a dashboard somebody else owns.
+	 *
+	 * Their own dashboard is left alone: the arrangement there IS the
+	 * dashboard, and a layer on top of it would be a second place the same
+	 * thing is stored. A caller with no layer gets the placements back
+	 * unchanged, so this costs one miss until somebody uses the feature.
+	 *
+	 * The layer service is required rather than nullable. It used to be
+	 * nullable, and a null read exactly like a caller with no layer, so a
+	 * wiring failure would have stored layers and applied none of them
+	 * without a single test noticing.
+	 *
+	 * @param array $placements What the owner composed.
+	 * @param Dashboard $dashboard The dashboard being read.
+	 * @param string $userId The caller.
+	 *
+	 * @return array The placements the caller sees.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
+	 */
+	private function withPersonalLayer(
+		array $placements,
+		Dashboard $dashboard,
+		string $userId,
+	): array {
+		if ((string)$dashboard->getUserId() === $userId) {
+			return $placements;
+		}
+
+		return $this->structure->personalLayers->applyTo(
+			placements: $placements,
+			userId: $userId,
+			dashboardId: (int)$dashboard->getId()
+		);
+	}//end withPersonalLayer()
 
 	/**
 	 * Get the effective dashboard for a user.
 	 * Returns user's active dashboard or applicable admin template.
 	 *
-	 * @param string $userId The user ID.
+	 * This is `GET /api/dashboard`, the call the grid loads from, so it is
+	 * the read the personal layer has to reach. The resolution chain below
+	 * has eight exits, several of them inside DashboardResolver, so the
+	 * layer goes on here, once, over whatever the chain settled on, rather
+	 * than at eight places where the ninth would be forgotten.
+	 *
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards as getVisibleToUser() answers
+	 *                            them, when the caller read them already; empty reads them here.
+	 *
+	 * @return array|null The effective dashboard data or null.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
+	 */
+	public function getEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolveEffectiveDashboard(userId: $userId, visible: $visible);
+		if ($result === null || isset($result['placements']) === false) {
+			return $result;
+		}
+
+		$result['placements'] = $this->withPersonalLayer(
+			placements: $result['placements'],
+			dashboard: $result['dashboard'],
+			userId: $userId
+		);
+
+		return $result;
+	}//end getEffectiveDashboard()
+
+	/**
+	 * The resolution chain behind {@see self::getEffectiveDashboard()}.
+	 *
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The effective dashboard data or null.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public function getEffectiveDashboard(string $userId): ?array {
-		// Steps 0-1 — resolve the explicit default-dashboard pin (wave3.7),
-		// then the auto-overwriting last-used preference (REQ-DASH-019),
-		// both against the user's full visible set. This honours a
-		// group/default (showcase) dashboard whose `user_id` is NULL —
-		// not just personal `is_active` rows — so the API-driven view
-		// matches the server-rendered landing URL, which
-		// resolveActiveDashboard() resolves the same way. A stale pref
-		// (UUID no longer visible) falls through to the legacy chain.
-		$defaultUuid = $this->getDefaultPreference(userId: $userId);
-		$activeUuid = (string)$this->config->getUserValue(
-			userId: $userId,
-			appName: Application::APP_ID,
-			key: self::ACTIVE_DASHBOARD_UUID_PREF_KEY,
-			default: ''
-		);
-		if ($defaultUuid !== '' || $activeUuid !== '') {
+	private function resolveEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		$result = $this->resolvePreferredEffectiveDashboard(userId: $userId, visible: $visible);
+		if ($result !== null) {
+			return $result;
+		}
+
+		// Same order as the page shell (resolveActiveDashboard): the
+		// template and group rungs come before the user's own dashboards, so
+		// the dashboard looked at last never decides (REQ-DASH-018).
+		$result = $this->resolveRoleLayoutOrDefaultGroupDashboard(userId: $userId, visible: $visible);
+		if ($result !== null) {
+			return $result;
+		}
+
+		$result = $this->resolveOwnedEffectiveDashboard(userId: $userId);
+		if ($result !== null) {
+			return $result;
+		}
+
+		return $this->resolveSharedOrTemplateDashboard(userId: $userId);
+	}//end resolveEffectiveDashboard()
+
+	/**
+	 * Step 1 of {@see self::resolveEffectiveDashboard()}: the person's
+	 * chosen start dashboard (Set as default, `default_dashboard_uuid`).
+	 * The last-used dashboard (`active_dashboard_uuid`) no longer decides
+	 * where launchpad opens (REQ-DASH-018).
+	 *
+	 * Both resolve against the user's full visible set. This honours a
+	 * group/default (showcase) dashboard whose `user_id` is NULL — not
+	 * just personal `is_active` rows — so the API-driven view matches the
+	 * server-rendered landing URL, which resolveActiveDashboard() resolves
+	 * the same way. A stale pref (UUID no longer visible) falls through to
+	 * the legacy chain.
+	 *
+	 * @param string     $userId  The user ID.
+	 * @param array      $visible The user's visible dashboards, or empty to read them.
+	 *
+	 * @return array|null The built result, or null when no visible start dashboard is chosen.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	private function resolvePreferredEffectiveDashboard(string $userId, array $visible=[]): array|null {
+		$startUuid = $this->getDefaultPreference(userId: $userId);
+		if ($startUuid === '') {
+			return null;
+		}
+
+		if ($visible === []) {
 			$visible = $this->getVisibleToUser(userId: $userId);
-			// Default pin wins over last-used — same precedence as
-			// resolveActiveDashboard() steps 0 then 1.
-			foreach ([$defaultUuid, $activeUuid] as $prefUuid) {
-				if ($prefUuid === '') {
-					continue;
-				}
+		}
 
-				foreach ($visible as $entry) {
-					$candidate = $entry['dashboard'];
-					if ((string)$candidate->getUuid() === $prefUuid) {
-						$placements = $this->placementMapper->findByDashboardId(
-							dashboardId: $candidate->getId()
-						);
-						return $this->dashResolver->buildResult(
-							dashboard: $candidate,
-							placements: $placements
-						);
-					}
-				}
+		$entry = $this->findVisibleByUuid(visible: $visible, uuid: $startUuid);
+		if ($entry === null) {
+			return null;
+		}
+
+		return $this->preferredResult(entry: $entry, userId: $userId);
+	}//end resolvePreferredEffectiveDashboard()
+
+	/**
+	 * The visible entry with this UUID; null for an empty UUID or no match.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The user's visible set.
+	 * @param string                                                  $uuid    The preferred UUID.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}|null The first match.
+	 */
+	private function findVisibleByUuid(array $visible, string $uuid): ?array {
+		if ($uuid === '') {
+			return null;
+		}
+
+		foreach ($visible as $entry) {
+			if ((string)$entry['dashboard']->getUuid() === $uuid) {
+				return $entry;
 			}
-		}//end if
+		}
 
-		$result = $this->dashResolver->tryGetActiveDashboard(
+		return null;
+	}//end findVisibleByUuid()
+
+	/**
+	 * The result for a preferred dashboard. One reached through a share
+	 * reports the SHARE's level (REQ-SHARE-004), not the owner's row level,
+	 * which would tell a view-only recipient they may edit.
+	 *
+	 * @param array{dashboard: Dashboard, source: string} $entry  The visible entry.
+	 * @param string                                      $userId The user ID.
+	 *
+	 * @return array The built result.
+	 */
+	private function preferredResult(array $entry, string $userId): array {
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
+			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
+		}
+
+		return $result;
+	}//end preferredResult()
+
+	/**
+	 * The resolver result for a dashboard with its placements loaded.
+	 *
+	 * @param Dashboard $dashboard The resolved dashboard.
+	 *
+	 * @return array The built result.
+	 */
+	private function buildResultWithPlacements(Dashboard $dashboard): array {
+		$placements = $this->stores->placementMapper->findByDashboardId(
+			dashboardId: $dashboard->getId()
+		);
+		return $this->builders->dashResolver->buildResult(
+			dashboard: $dashboard,
+			placements: $placements
+		);
+	}//end buildResultWithPlacements()
+
+	/**
+	 * Step 6 of REQ-DASH-018: the user's first personal dashboard, in the
+	 * visible set's order, as resolveActiveDashboard() picks it. The
+	 * `is_active` row (the dashboard looked at last) is not read: it made
+	 * `GET /api/dashboard` open another dashboard than the page shell drew.
+	 * An owned dashboard outside the visible set falls back to the first
+	 * one, activated.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array|null The result, or null when the user owns none.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 */
+	private function resolveOwnedEffectiveDashboard(string $userId): ?array {
+		$personal = $this->findFirstBySource(
+			visible: $this->getVisibleToUser(userId: $userId),
+			source: Dashboard::SOURCE_USER
+		);
+		if ($personal !== null) {
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+		}
+
+		return $this->builders->dashResolver->tryActivateExistingDashboard(
 			userId: $userId
 		);
-		if ($result !== null) {
-			return $result;
-		}
+	}//end resolveOwnedEffectiveDashboard()
 
-		$result = $this->dashResolver->tryActivateExistingDashboard(
-			userId: $userId
-		);
-		if ($result !== null) {
-			return $result;
-		}
-
-		$result = $this->resolveDefaultGroupDashboard(userId: $userId);
-		if ($result !== null) {
-			return $result;
-		}
-
-		// REQ-SHARE-002: a dashboard someone deliberately shared with this
-		// user beats auto-provisioning a brand-new one from a template.
-		// Placed AFTER both owned-dashboard steps (same precedence as
-		// resolveActiveDashboard step 6b) and BEFORE the template step
-		// because tryCreateFromTemplate WRITES — it would otherwise mint an
-		// empty personal dashboard and permanently bury the share.
-		$result = $this->dashResolver->tryGetSharedDashboard(
-			userId: $userId,
-			userGroupIds: $this->adminTemplateService->getUserGroupIdsFor(
-				userId: $userId
-			)
-		);
-		if ($result !== null) {
-			return $result;
+	/**
+	 * A dashboard shared with the user, else a new one from a template.
+	 *
+	 * REQ-SHARE-002: a dashboard someone deliberately shared with this
+	 * user beats auto-provisioning a brand-new one from a template.
+	 * Placed AFTER both owned-dashboard steps (same precedence as
+	 * resolveActiveDashboard step 6b) and BEFORE the template step
+	 * because tryCreateFromTemplate WRITES — it would otherwise mint an
+	 * empty personal dashboard and permanently bury the share.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array|null The result.
+	 */
+	private function resolveSharedOrTemplateDashboard(string $userId): ?array {
+		// Taken from the visible set so a share obeys the same publication
+		// filter here as in `/api/dashboards/visible` (REQ-DASH-036).
+		foreach ($this->getVisibleToUser(userId: $userId) as $entry) {
+			if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
+				return $this->preferredResult(entry: $entry, userId: $userId);
+			}
 		}
 
 		return $this->tryCreateFromTemplate(userId: $userId);
-	}//end getEffectiveDashboard()
+	}//end resolveSharedOrTemplateDashboard()
 
 	/**
-	 * Resolve an instance-wide dashboard on the reserved `default` group.
+	 * The user's role layout when their groups carry one, else the instance default.
 	 *
-	 * This rung exists because the two resolution chains disagreed, and the
-	 * disagreement was silent. The page shell resolves through
-	 * resolveActiveDashboard(), whose steps 2-5 land on a `group_shared` row —
-	 * including the `default` sentinel that means "everyone" (REQ-DASH-012).
-	 * getEffectiveDashboard() had no equivalent rung at all: with no preference
-	 * set it went straight from the owned dashboards to shares and templates.
-	 * So an instance whose only dashboard is the shipped `default`-group one
-	 * rendered fine in the shell while `GET /api/dashboard` answered
-	 * `{"error": "No dashboard available"}` for the same user, and the grid drew
-	 * its empty state on top of a dashboard the sidebar was already listing.
+	 * Kept out of getEffectiveDashboard() so that method takes this as one
+	 * step: inline, the extra branches put it over phpmd's NPath threshold.
 	 *
-	 * Only the DEFAULT_GROUP_ID sentinel is resolved here — rungs 3 and 5 of
-	 * resolveGroupSharedDashboard(). A per-group default needs the caller's
-	 * primary group, which this signature does not carry, and guessing one would
-	 * make the two chains disagree in a new way.
+	 * @param string $userId  The user to resolve for.
+	 * @param array  $visible The user's visible dashboards, or empty to read them.
 	 *
-	 * Extracted from getEffectiveDashboard() rather than written inline: with
-	 * this block in place that method measured 104 lines against phpmd's
-	 * ExcessiveMethodLength threshold of 100.
+	 * @return array|null The built dashboard result, or null when neither exists.
 	 *
-	 * @param string $userId The user to resolve for.
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
+	 */
+	private function resolveRoleLayoutOrDefaultGroupDashboard(string $userId, array $visible=[]): ?array {
+		// REQ-TMPL-019: a member who owns nothing yet gets the template meant
+		// for them, ahead of the dashboard everyone shares; the rung steps
+		// aside for whoever owns a personal dashboard. The page shell takes
+		// the same rung at the same place (resolveTemplateOrGroupShared).
+		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
+		if ($fromTemplate !== null) {
+			return $this->describeTemplateRung(rung: $fromTemplate);
+		}
+
+		// 🔴 ROLE DEFAULTS MUST BEAT THE INSTANCE-WIDE DEFAULT DASHBOARD.
+		// REQ-RFP-002 says a new user is seeded from their group's
+		// RoleLayoutDefault rows. Since #361 seeds one `default`
+		// group-shared dashboard on install, the default group step matched
+		// for EVERY new user, so `tryCreateFromTemplate()` at the end of
+		// getEffectiveDashboard() never ran and no role layout was ever
+		// seeded. Measured on a fresh instance: a user in a group with layout
+		// defaults resolved to the shared `default` dashboard and owned
+		// nothing.
+		//
+		// Narrow on purpose: only an instance that configured role layout
+		// defaults for one of this user's groups takes the new path, and
+		// `tryCreateFromTemplate()` still answers null when personal
+		// dashboards are switched off, which falls through to the old
+		// behaviour.
+		// Only for a user who owns nothing yet: this rung now runs before the
+		// owned-dashboard step and tryCreateFromTemplate() WRITES a dashboard.
+		if ($this->limits->roleFeaturePerm?->hasRoleLayoutDefaultsFor(userId: $userId) === true
+			&& $this->stores->dashboardMapper->findByUserId(userId: $userId) === []
+		) {
+			$result = $this->tryCreateFromTemplate(userId: $userId);
+			if ($result !== null) {
+				return $result;
+			}
+		}
+
+		return $this->resolveGroupSharedEffectiveDashboard(userId: $userId, visible: $visible);
+	}//end resolveRoleLayoutOrDefaultGroupDashboard()
+
+	/**
+	 * Steps 2-5 of REQ-DASH-018 for `GET /api/dashboard`: the group-shared
+	 * dashboards of the user's primary group and of the reserved `default`
+	 * group (everyone, REQ-DASH-012), in the rung order the page shell uses.
+	 *
+	 * The two chains used to disagree here: this one only knew the `default`
+	 * group and ran after the user's own (last-used) dashboard, so the shell
+	 * drew the start page while the grid opened another dashboard. The
+	 * primary group comes from resolvePrimaryGroup(), as on the page
+	 * (admin-templates: no parallel lookup).
+	 *
+	 * @param string $userId  The user to resolve for.
+	 * @param array  $visible The user's visible dashboards, or empty to read them.
 	 *
 	 * @return array|null The built dashboard result, or null when none exists.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
-	private function resolveDefaultGroupDashboard(string $userId): ?array {
+	private function resolveGroupSharedEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		if ($visible === []) {
+			$visible = $this->getVisibleToUser(userId: $userId);
+		}
+
 		$groupShared = $this->resolveGroupSharedDashboard(
-			visible: $this->getVisibleToUser(userId: $userId),
-			groupId: Dashboard::DEFAULT_GROUP_ID
+			visible: $visible,
+			groupId: $this->normalisedGroupId(
+				primaryGroupId: $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId)
+			)
 		);
 		if ($groupShared === null) {
 			return null;
 		}
 
-		return $this->dashResolver->buildResult(
-			dashboard: $groupShared['dashboard'],
-			placements: $this->placementMapper->findByDashboardId(
-				dashboardId: $groupShared['dashboard']->getId()
-			)
-		);
-
-	}//end resolveDefaultGroupDashboard()
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
 	 * Create a new dashboard for a user.
@@ -566,129 +808,253 @@ class DashboardService {
 	 *
 	 * @param string $userId The user ID.
 	 * @param string $name The dashboard name.
-	 * @param string|null $description The dashboard description.
-	 * @param string|null $icon Opaque icon identifier (registry
-	 *                          key or URL); see the
-	 *                          `dashboard-icons` capability.
-	 * @param string|null $parentUuid Optional parent dashboard UUID
-	 *                                (REQ-DASH-023). NULL ⇒ root.
-	 * @param string|null $slug Optional caller-supplied slug
-	 *                          (REQ-DASH-024). NULL ⇒
-	 *                          derive from the name.
-	 * @param int $sortOrder Optional sibling sort order
-	 *                       (REQ-DASH-029). Defaults to
-	 *                       0.
-	 * @param bool $seedDefaults Whether to seed the default
-	 *                           widget bundle (Conduction +
-	 *                           Sendent + Nextcloud tiles +
-	 *                           a Files widget) on the new
-	 *                           dashboard. The controller
-	 *                           path (`POST
-	 *                           /api/dashboard`) opts in;
-	 *                           the bootstrap path keeps it
-	 *                           off to avoid double-seeding
-	 *                           when role defaults already
-	 *                           apply.
+	 * @param array $options Optional fields: `description` (null);
+	 *                       `icon`, an opaque icon identifier (registry key
+	 *                       or URL, see the `dashboard-icons` capability;
+	 *                       null or '' ⇒ default glyph); `parentUuid` (null
+	 *                       ⇒ root, REQ-DASH-023); `slug` (null ⇒ derived
+	 *                       from the name, REQ-DASH-024); `sortOrder` (0,
+	 *                       REQ-DASH-029); `seedDefaults` (false), whether
+	 *                       to seed the default widget bundle (Conduction +
+	 *                       Sendent + Nextcloud tiles + a Files widget).
+	 *                       The controller path (`POST /api/dashboard`)
+	 *                       opts in; the bootstrap path keeps it off to
+	 *                       avoid double-seeding when role defaults apply.
 	 *
 	 * @return Dashboard The created dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public function createDashboard(
-		string $userId,
-		string $name,
-		?string $description = null,
-		?string $icon = null,
-		?string $parentUuid = null,
-		?string $slug = null,
-		int $sortOrder = 0,
-		bool $seedDefaults = false,
-	): Dashboard {
-		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
-		$this->publicShareContext?->requireMutable();
-		// Dashboard-quota-limits REQ-QUOTA-002: enforce the per-user
-		// dashboard quota at the single creation choke point so every
-		// user-initiated surface (REST create, CLI, template
-		// instantiation) is bound. Admin provisioning paths wrap their
-		// calls in QuotaService::runProvisioning() to bypass this
-		// (REQ-QUOTA-004). Runs before any DB write.
-		$this->quotaService?->assertCanCreateDashboard(userId: $userId);
-		// REQ-DASH-023, REQ-DASH-028: parent existence + cycle +
-		// depth checks BEFORE the entity is built so the request is
-		// rejected without a partial row in memory.
-		$this->treeService->validateParent(
-			movingUuid: null,
-			newParentUuid: $parentUuid
-		);
+	public function createDashboard(string $userId, string $name, array $options=[]): Dashboard {
+		$options += self::CREATE_DEFAULTS;
+		$this->assertMayCreate(userId: $userId, parentUuid: $options['parentUuid']);
+		$options['gridColumns'] ??= $this->defaultGridColumns();
 
-		$dashboard = $this->dashboardFactory->create(
+		$dashboard = $this->builders->dashboardFactory->create(
 			userId: $userId,
 			name: $name,
-			description: $description,
-			parentUuid: $parentUuid,
-			slug: $slug,
-			sortOrder: $sortOrder
+			options: self::factoryOptions(options: $options)
 		);
+		$this->applyNewIcon(dashboard: $dashboard, icon: $options['icon']);
+		$this->assertNewSlugUnique(dashboard: $dashboard, options: $options);
 
-		// Icon is an opaque string (registry key or URL) — see the
-		// `dashboard-icons` capability. NULL/empty means "use the
-		// frontend default glyph".
-		if ($icon !== null && $icon !== '') {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$dashboard->setIcon($icon);
-		}
+		$this->stores->dashboardMapper->deactivateAllForUser(userId: $userId);
 
-		// REQ-DASH-024: slug uniqueness within parent scope. The
-		// factory may have emitted NULL when the name yields no legal
-		// characters and the caller did not supply an explicit slug —
-		// skip the unique check in that case (NULL slugs are simply
-		// unaddressable by path).
-		$resolvedSlug = $dashboard->getSlug();
-		if ($resolvedSlug !== null && $resolvedSlug !== '') {
-			$this->treeService->validateSlugUnique(
-				parentUuid: $parentUuid,
-				slug: $resolvedSlug
-			);
-		}
-
-		$this->dashboardMapper->deactivateAllForUser(userId: $userId);
-
-		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
-
-		// REQ-DASH-038, REQ-DASH-044: every newly created dashboard gets
-		// a primary translation row in the owner's Nextcloud locale (or
-		// the default fallback when no preference is set). The seed is
-		// best-effort — failure here does not abort dashboard creation,
-		// because the legacy materialiser keeps reads working until the
-		// seed retries via a subsequent translation API call.
-		if ($this->translationService !== null) {
-			try {
-				$this->translationService->seedPrimaryFor(
-					dashboard: $persisted
-				);
-			} catch (Throwable $t) {
-				$this->logger->warning(
-					message: 'launchpad: failed to seed primary translation: {message}',
-					context: ['message' => $t->getMessage()]
-				);
-			}
-		}
-
-		// User-initiated dashboards (the "+" affordance in the sidebar)
-		// arrive here with $seedDefaults=true and are bootstrapped with
-		// the standard tile + files bundle. The bootstrap path
-		// (tryCreateFromTemplate) keeps $seedDefaults=false because it
-		// runs its own role-default-driven seed afterwards and would
-		// otherwise double-seed.
-		if ($seedDefaults === true) {
-			$this->seedDefaultWidgets(dashboardId: $persisted->getId());
-		}
+		$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
+		$this->completeNewDashboard(persisted: $persisted, options: $options);
 
 		return $persisted;
 	}//end createDashboard()
 
 	/**
+	 * The checks every dashboard creation passes first, before any DB
+	 * write or entity is built.
+	 *
+	 * Task-7 of dashboard-public-share — public-share bearer cannot mutate.
+	 * Dashboard-quota-limits REQ-QUOTA-002: enforce the per-user
+	 * dashboard quota at the single creation choke point so every
+	 * user-initiated surface (REST create, CLI, template
+	 * instantiation) is bound. Admin provisioning paths wrap their
+	 * calls in QuotaService::runProvisioning() to bypass this
+	 * (REQ-QUOTA-004). REQ-DASH-023, REQ-DASH-028: parent existence +
+	 * cycle + depth checks BEFORE the entity is built so the request is
+	 * rejected without a partial row in memory.
+	 *
+	 * @param string      $userId     The user ID.
+	 * @param string|null $parentUuid The requested parent, or null for a root.
+	 *
+	 * @return void
+	 */
+	private function assertMayCreate(string $userId, ?string $parentUuid): void {
+		$this->limits->publicShareContext?->requireMutable();
+		$this->limits->quotaService?->assertCanCreateDashboard(userId: $userId);
+		$this->structure->treeService->validateParent(
+			movingUuid: null,
+			newParentUuid: $parentUuid
+		);
+	}//end assertMayCreate()
+
+	/**
+	 * The options the dashboard factory takes from the create options.
+	 *
+	 * @param array<string, mixed> $options The create options with defaults.
+	 *
+	 * @return array<string, mixed> The factory options.
+	 */
+	private static function factoryOptions(array $options): array {
+		return [
+			'description' => $options['description'],
+			'parentUuid'  => $options['parentUuid'],
+			'slug'        => $options['slug'],
+			'sortOrder'   => $options['sortOrder'],
+			'gridColumns' => $options['gridColumns'],
+		];
+	}//end factoryOptions()
+
+	/**
+	 * The grid columns a new dashboard gets when the create names none: the
+	 * administrator's default (REQ-ASET-006), 12 when it is unset or not one
+	 * of the offered counts.
+	 *
+	 * @return int The column count.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function defaultGridColumns(): int {
+		$value = $this->stores->settingMapper->getValue(key: AdminSetting::KEY_DEFAULT_GRID_COLUMNS, default: 12);
+		if (is_numeric($value) === true && in_array((int)$value, [6, 8, 12], true) === true) {
+			return (int)$value;
+		}
+
+		return 12;
+	}//end defaultGridColumns()
+
+	/**
+	 * Set a new dashboard's icon when one was given.
+	 *
+	 * Icon is an opaque string (registry key or URL) — see the
+	 * `dashboard-icons` capability. NULL/empty means "use the
+	 * frontend default glyph".
+	 *
+	 * @param Dashboard   $dashboard The new dashboard.
+	 * @param string|null $icon      The requested icon.
+	 *
+	 * @return void
+	 */
+	private function applyNewIcon(Dashboard $dashboard, ?string $icon): void {
+		if ($icon !== null && $icon !== '') {
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$dashboard->setIcon($icon);
+		}
+	}//end applyNewIcon()
+
+	/**
+	 * REQ-DASH-024: slug uniqueness within parent scope. The
+	 * factory may have emitted NULL when the name yields no legal
+	 * characters and the caller did not supply an explicit slug —
+	 * skip the unique check in that case (NULL slugs are simply
+	 * unaddressable by path).
+	 *
+	 * Root slugs share one namespace across users, so a slug derived from
+	 * the name of a new root dashboard is first moved off one that any
+	 * root dashboard holds.
+	 *
+	 * @param Dashboard            $dashboard The new dashboard.
+	 * @param array<string, mixed> $options   The create options: parentUuid, slug.
+	 *
+	 * @return void
+	 */
+	private function assertNewSlugUnique(Dashboard $dashboard, array $options): void {
+		$resolvedSlug = $dashboard->getSlug();
+		if ($resolvedSlug === null || $resolvedSlug === '') {
+			return;
+		}
+
+		if ($options['slug'] === null && $options['parentUuid'] === null) {
+			$resolvedSlug = $this->freeRootSlug(slug: $resolvedSlug);
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$dashboard->setSlug($resolvedSlug);
+		}
+
+		$this->structure->treeService->validateSlugUnique(
+			parentUuid: $options['parentUuid'],
+			slug: $resolvedSlug
+		);
+	}//end assertNewSlugUnique()
+
+	/**
+	 * The first of `slug`, `slug-2`, `slug-3`… that no root dashboard
+	 * holds, the owner's own included: names need not be unique, so a
+	 * second "Work" gets `work-2` (REQ-DASH-007).
+	 *
+	 * @param string $slug The slug derived from the name.
+	 *
+	 * @return string The slug to store.
+	 */
+	private function freeRootSlug(string $slug): string {
+		$base = substr(string: $slug, offset: 0, length: 120);
+		for ($number = 1; $number <= 100; $number++) {
+			$candidate = $slug;
+			if ($number > 1) {
+				$candidate = $base . '-' . $number;
+			}
+
+			$holder = $this->stores->dashboardMapper->findChildBySlug(parentUuid: null, slug: $candidate);
+			if ($holder === null) {
+				return $candidate;
+			}
+		}
+
+		return $base . '-' . bin2hex(random_bytes(4));
+	}//end freeRootSlug()
+
+	/**
+	 * Seed a stored dashboard's primary translation and, when asked, its
+	 * default widgets.
+	 *
+	 * User-initiated dashboards (the "+" affordance in the sidebar)
+	 * arrive here with $seedDefaults=true and are bootstrapped with
+	 * the standard tile + files bundle. The bootstrap path
+	 * (tryCreateFromTemplate) keeps $seedDefaults=false because it
+	 * runs its own role-default-driven seed afterwards and would
+	 * otherwise double-seed.
+	 *
+	 * @param Dashboard            $persisted The stored dashboard.
+	 * @param array<string, mixed> $options   The create options with defaults.
+	 *
+	 * @return void
+	 */
+	private function completeNewDashboard(Dashboard $persisted, array $options): void {
+		$this->seedPrimaryTranslation(dashboard: $persisted);
+
+		if ($options['seedDefaults'] === true) {
+			$this->seedDefaultWidgets(
+				dashboardId: $persisted->getId(),
+				seedSet: (string)$options['seedSet'],
+				menuAppIds: array_values(array_filter((array)$options['menuAppIds'], 'is_string'))
+			);
+		}
+
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+	}//end completeNewDashboard()
+
+	/**
+	 * REQ-DASH-038, REQ-DASH-044: every newly created dashboard gets
+	 * a primary translation row in the owner's Nextcloud locale (or
+	 * the default fallback when no preference is set). The seed is
+	 * best-effort — failure here does not abort dashboard creation,
+	 * because the legacy materialiser keeps reads working until the
+	 * seed retries via a subsequent translation API call.
+	 *
+	 * @param Dashboard $dashboard The stored dashboard.
+	 *
+	 * @return void
+	 */
+	private function seedPrimaryTranslation(Dashboard $dashboard): void {
+		if ($this->structure->translationService === null) {
+			return;
+		}
+
+		try {
+			$this->structure->translationService->seedPrimaryFor(
+				dashboard: $dashboard
+			);
+		} catch (Throwable $t) {
+			$this->outlets->logger->warning(
+				message: 'launchpad: failed to seed primary translation: {message}',
+				context: ['message' => $t->getMessage()]
+			);
+		}
+	}//end seedPrimaryTranslation()
+
+	/**
 	 * Update a dashboard.
+	 *
+	 * The caller authorises the update first: the layout and look through
+	 * PermissionService::canEditDashboard(), the name and other metadata
+	 * through PermissionService::canEditDashboardMetadata(). That lets a
+	 * LaunchPad admin or a group's editor save a dashboard they do not own
+	 * (REQ-ROLE-001, REQ-ROLE-002).
 	 *
 	 * @param int $dashboardId The dashboard ID.
 	 * @param string $userId The user ID.
@@ -704,11 +1070,12 @@ class DashboardService {
 		array $data,
 	): Dashboard {
 		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
-		$this->publicShareContext?->requireMutable();
-		$dashboard = $this->dashboardMapper->find(id: $dashboardId);
+		$this->limits->publicShareContext?->requireMutable();
+		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
 
-		if ($dashboard->getUserId() !== $userId) {
-			throw new Exception(message: 'Access denied');
+		// REQ-THM-003: only administrators set custom CSS.
+		if (array_key_exists('customCss', $data) === true && $this->isAdmin(userId: $userId) === false) {
+			throw new ForbiddenException(message: 'Access denied');
 		}
 
 		$this->applyDashboardUpdates(
@@ -716,7 +1083,11 @@ class DashboardService {
 			data: $data
 		);
 
-		return $this->dashboardMapper->update(entity: $dashboard);
+		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
+		// Shared dashboards announce a save, at most once a day (#713).
+		$this->outlets->activity?->updated(dashboard: $saved, actor: $userId);
+
+		return $saved;
 	}//end updateDashboard()
 
 	/**
@@ -743,11 +1114,11 @@ class DashboardService {
 		bool $cascade = false,
 	): void {
 		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
-		$this->publicShareContext?->requireMutable();
-		$dashboard = $this->dashboardMapper->find(id: $dashboardId);
+		$this->limits->publicShareContext?->requireMutable();
+		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
 
 		if ($dashboard->getUserId() !== $userId) {
-			throw new Exception(message: 'Access denied');
+			throw new ForbiddenException(message: 'Access denied');
 		}
 
 		$uuid = (string)$dashboard->getUuid();
@@ -788,7 +1159,7 @@ class DashboardService {
 			return;
 		}
 
-		$childCount = $this->dashboardMapper->countChildrenByParent(
+		$childCount = $this->stores->dashboardMapper->countChildrenByParent(
 			parentUuid: $uuid
 		);
 		if ($childCount > 0) {
@@ -823,27 +1194,9 @@ class DashboardService {
 		string $uuid,
 		string $fallbackOwnerId,
 	): void {
-		// REQ-DASH-044: cascade-delete translation variants for the
-		// dashboard about to disappear so they don't outlive the parent.
-		if ($uuid !== '' && $this->translationService !== null) {
-			$this->translationService->deleteAllForDashboard(
-				dashboardUuid: $uuid
-			);
-		}
+		$this->deleteChildRows(dashboardId: $dashboardId, uuid: $uuid);
 
-		$this->placementMapper->deleteByDashboardId(
-			dashboardId: $dashboardId
-		);
-
-		// Cascade-clear the editing lock so a deleted dashboard never
-		// leaves an orphaned lock row behind (REQ-LOCK-008).
-		if ($this->lockMapper !== null && $uuid !== '') {
-			$this->lockMapper->deleteByDashboardUuid(
-				dashboardUuid: $uuid
-			);
-		}
-
-		$this->dashboardMapper->delete(entity: $dashboard);
+		$this->stores->dashboardMapper->delete(entity: $dashboard);
 
 		$this->dispatchDashboardDeleted(
 			dashboard: $dashboard,
@@ -851,6 +1204,38 @@ class DashboardService {
 			fallbackOwnerId: $fallbackOwnerId
 		);
 	}//end deleteLeafWithChildRows()
+
+	/**
+	 * Delete the child rows this service owns for one dashboard: its
+	 * translation variants (REQ-DASH-044), placements and editing lock
+	 * (REQ-LOCK-008).
+	 *
+	 * @param int    $dashboardId The dashboard's numeric ID.
+	 * @param string $uuid        Its UUID (may be empty).
+	 *
+	 * @return void
+	 */
+	private function deleteChildRows(int $dashboardId, string $uuid): void {
+		// REQ-DASH-044: cascade-delete translation variants for the
+		// dashboard about to disappear so they don't outlive the parent.
+		if ($uuid !== '' && $this->structure->translationService !== null) {
+			$this->structure->translationService->deleteAllForDashboard(
+				dashboardUuid: $uuid
+			);
+		}
+
+		$this->stores->placementMapper->deleteByDashboardId(
+			dashboardId: $dashboardId
+		);
+
+		// Cascade-clear the editing lock so a deleted dashboard never
+		// leaves an orphaned lock row behind (REQ-LOCK-008).
+		if ($this->stores->lockMapper !== null && $uuid !== '') {
+			$this->stores->lockMapper->deleteByDashboardUuid(
+				dashboardUuid: $uuid
+			);
+		}
+	}//end deleteChildRows()
 
 	/**
 	 * Delete a dashboard's whole subtree, clearing the child rows the
@@ -872,31 +1257,31 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	private function deleteSubtreeWithChildRows(Dashboard $dashboard, string $uuid): void {
-		if ($this->translationService !== null) {
-			$descendants = $this->dashboardMapper->findDescendants(
+		if ($this->structure->translationService !== null) {
+			$descendants = $this->stores->dashboardMapper->findDescendants(
 				ancestorUuid: $uuid
 			);
 			foreach ($descendants as $descendant) {
 				$descendantUuid = (string)$descendant->getUuid();
 				if ($descendantUuid !== '') {
-					$this->translationService->deleteAllForDashboard(
+					$this->structure->translationService->deleteAllForDashboard(
 						dashboardUuid: $descendantUuid
 					);
 				}
 			}
 
-			$this->translationService->deleteAllForDashboard(
+			$this->structure->translationService->deleteAllForDashboard(
 				dashboardUuid: $uuid
 			);
 		}
 
-		if ($this->lockMapper !== null) {
-			$this->lockMapper->deleteByDashboardUuid(
+		if ($this->stores->lockMapper !== null) {
+			$this->stores->lockMapper->deleteByDashboardUuid(
 				dashboardUuid: $uuid
 			);
 		}
 
-		$this->treeService->deleteSubtree(dashboard: $dashboard);
+		$this->structure->treeService->deleteSubtree(dashboard: $dashboard);
 	}//end deleteSubtreeWithChildRows()
 
 	/**
@@ -922,7 +1307,7 @@ class DashboardService {
 		string $uuid,
 		string $fallbackOwnerId,
 	): void {
-		if ($this->eventDispatcher === null || $uuid === '') {
+		if ($this->outlets->eventDispatcher === null || $uuid === '') {
 			return;
 		}
 
@@ -932,12 +1317,13 @@ class DashboardService {
 			$resolvedOwnerId = $ownerId;
 		}
 
-		$this->eventDispatcher->dispatchTyped(
+		$this->outlets->eventDispatcher->dispatchTyped(
 			new DashboardDeletedEvent(
 				dashboardUuid: $uuid,
 				ownerUserId:   $resolvedOwnerId,
 				type:          (string)($dashboard->getType() ?? Dashboard::TYPE_USER),
-				deletedAt:     new DateTimeImmutable()
+				deletedAt:     new DateTimeImmutable(),
+				dashboardId:   $dashboard->getId()
 			)
 		);
 	}//end dispatchDashboardDeleted()
@@ -948,21 +1334,33 @@ class DashboardService {
 	 * @param int $dashboardId The dashboard ID.
 	 * @param string $userId The user ID.
 	 *
+	 * A recipient of a share gets the dashboard back unchanged: the active
+	 * flag lives on the owner's row, so nothing is written (REQ-SHARE-005).
+	 *
 	 * @return Dashboard The activated dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/specs/dashboard-sharing/spec.md#requirement-owner-only-metadata-and-lifecycle-operations-req-share-005
 	 */
 	public function activateDashboard(
 		int $dashboardId,
 		string $userId,
 	): Dashboard {
-		$dashboard = $this->dashboardMapper->find(id: $dashboardId);
+		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
 
 		if ($dashboard->getUserId() !== $userId) {
-			throw new Exception(message: 'Access denied');
+			$entry = $this->findVisibleEntryById(
+				visible: $this->getVisibleToUser(userId: $userId),
+				dashboardId: $dashboardId
+			);
+			if ($entry !== null && (string)$entry['source'] === Dashboard::SOURCE_SHARED) {
+				return $dashboard;
+			}
+
+			throw new ForbiddenException(message: 'Access denied');
 		}
 
-		$this->dashboardMapper->setActive(
+		$this->stores->dashboardMapper->setActive(
 			$dashboardId,
 			userId: $userId
 		);
@@ -987,8 +1385,30 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function findByUuid(string $uuid): Dashboard {
-		return $this->dashboardMapper->findByUuid(uuid: $uuid);
+		return $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 	}//end findByUuid()
+
+	/**
+	 * Whether a dashboard with this id exists, whoever owns it.
+	 *
+	 * Lets a read tell a dashboard the caller may not see (403) from one
+	 * that does not exist (404), without handing the entity out.
+	 *
+	 * @param int $dashboardId The dashboard ID.
+	 *
+	 * @return bool True when the row exists.
+	 *
+	 * @spec openspec/specs/dashboard-sharing/spec.md
+	 */
+	public function dashboardExists(int $dashboardId): bool {
+		try {
+			$this->stores->dashboardMapper->find(id: $dashboardId);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+
+		return true;
+	}//end dashboardExists()
 
 	/**
 	 * List the group-shared dashboards in a single group.
@@ -1002,7 +1422,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function listGroupDashboards(string $groupId): array {
-		return $this->dashboardMapper->findByGroup(groupId: $groupId);
+		return $this->stores->dashboardMapper->findByGroup(groupId: $groupId);
 	}//end listGroupDashboards()
 
 	/**
@@ -1028,7 +1448,7 @@ class DashboardService {
 		string $groupId,
 		string $uuid,
 	): Dashboard {
-		$dashboard = $this->dashboardMapper->findByUuid(uuid: $uuid);
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 
 		if ($dashboard->getType() !== Dashboard::TYPE_GROUP_SHARED) {
 			throw new DoesNotExistException(
@@ -1048,41 +1468,39 @@ class DashboardService {
 	/**
 	 * Create a new group-shared dashboard.
 	 *
-	 * Admin-only — caller MUST have validated the actor with
-	 * {@see DashboardService::isAdmin()}. The route attribute alone is
-	 * not enough (per Hydra semantic-auth gate).
+	 * For a Nextcloud administrator, a LaunchPad Admin, or an Editor in that
+	 * group ({@see GroupDashboardCreation::allows()},
+	 * REQ-DASH-014). Checked here as well as by the caller.
 	 *
 	 * @param string $actorUserId The acting user ID (for the admin
 	 *                            check).
 	 * @param string $groupId The group ID.
-	 * @param string $name The dashboard name.
-	 * @param string|null $description The dashboard description.
-	 * @param int $gridColumns The grid column count.
+	 * @param array $fields The dashboard `name`, and optional `description`
+	 *                      (null) and `gridColumns` (12).
 	 *
 	 * @return Dashboard The created group-shared dashboard.
 	 *
-	 * @throws Exception When the actor is not an administrator.
+	 * @throws Exception When the actor may not create a dashboard for the group.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public function createGroupShared(
-		string $actorUserId,
-		string $groupId,
-		string $name,
-		?string $description = null,
-		int $gridColumns = 12,
-	): Dashboard {
-		if ($this->isAdmin(userId: $actorUserId) === false) {
+	public function createGroupShared(string $actorUserId, string $groupId, array $fields): Dashboard {
+		$fields += ['description' => null, 'gridColumns' => 12];
+		if ($this->isAdmin(userId: $actorUserId) === false
+			&& $this->platform->groupCreation?->allows(userId: $actorUserId, groupId: $groupId) !== true
+		) {
 			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
 		}
 
-		$dashboard = $this->dashboardFactory->create(
+		$dashboard = $this->builders->dashboardFactory->create(
 			userId: null,
-			name: $name,
-			description: $description,
-			type: Dashboard::TYPE_GROUP_SHARED,
-			groupId: $groupId,
-			gridColumns: $gridColumns
+			name: $fields['name'],
+			options: [
+				'description' => $fields['description'],
+				'type'        => Dashboard::TYPE_GROUP_SHARED,
+				'groupId'     => $groupId,
+				'gridColumns' => $fields['gridColumns'],
+			]
 		);
 		$dashboard->setPermissionLevel(Dashboard::PERMISSION_VIEW_ONLY);
 		// REQ-DASH-016: new group-shared rows always start non-default.
@@ -1090,7 +1508,11 @@ class DashboardService {
 		// POST /api/dashboards/group/{groupId}/default endpoint.
 		$dashboard->setIsDefault(0);
 
-		return $this->dashboardMapper->insert(entity: $dashboard);
+		$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+		$this->announceAudience(dashboard: $persisted);
+
+		return $persisted;
 	}//end createGroupShared()
 
 	/**
@@ -1140,7 +1562,11 @@ class DashboardService {
 			data: $patch
 		);
 
-		return $this->dashboardMapper->update(entity: $dashboard);
+		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
+		// The group hears about a save, at most once a day (#713).
+		$this->outlets->activity?->updated(dashboard: $saved, actor: $actorUserId);
+
+		return $saved;
 	}//end updateGroupShared()
 
 	/**
@@ -1168,43 +1594,93 @@ class DashboardService {
 		string $groupId,
 		string $uuid,
 	): void {
-		if ($this->isAdmin(userId: $actorUserId) === false) {
-			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
-		}
+		$this->assertAdmin(userId: $actorUserId);
 
 		$dashboard = $this->findGroupDashboard(
 			groupId: $groupId,
 			uuid: $uuid
 		);
 
-		if ($groupId !== Dashboard::DEFAULT_GROUP_ID) {
-			$count = $this->dashboardMapper->countByGroup(
-				groupId: $groupId
-			);
-			if ($count <= 1) {
-				throw new Exception(message: self::ERR_LAST_IN_GROUP);
-			}
+		$this->assertNotLastInGroup(groupId: $groupId);
+		$this->deleteWithPlacements(dashboard: $dashboard);
+		$this->dispatchGroupSharedDeleted(dashboard: $dashboard, actorUserId: $actorUserId);
+	}//end deleteGroupShared()
+
+	/**
+	 * Refuse an admin-only mutation for a non-admin actor.
+	 *
+	 * @param string $userId The acting user ID.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the actor is not an admin.
+	 */
+	private function assertAdmin(string $userId): void {
+		if ($this->isAdmin(userId: $userId) === false) {
+			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
+		}
+	}//end assertAdmin()
+
+	/**
+	 * Refuse removing the only group-shared dashboard of a group; the
+	 * `default` group is exempt (REQ-DASH-014).
+	 *
+	 * @param string $groupId The group ID.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the group has one dashboard or fewer.
+	 */
+	private function assertNotLastInGroup(string $groupId): void {
+		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
+			return;
 		}
 
-		$this->placementMapper->deleteByDashboardId(
+		$count = $this->stores->dashboardMapper->countByGroup(
+			groupId: $groupId
+		);
+		if ($count <= 1) {
+			throw new Exception(message: self::ERR_LAST_IN_GROUP);
+		}
+	}//end assertNotLastInGroup()
+
+	/**
+	 * Delete a dashboard's placements, then the dashboard itself.
+	 *
+	 * @param Dashboard $dashboard The dashboard to delete.
+	 *
+	 * @return void
+	 */
+	private function deleteWithPlacements(Dashboard $dashboard): void {
+		$this->stores->placementMapper->deleteByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		$this->dashboardMapper->delete(entity: $dashboard);
+		$this->stores->dashboardMapper->delete(entity: $dashboard);
+	}//end deleteWithPlacements()
 
-		// SB1 fix: dispatch DashboardDeletedEvent for cascade cleanup
-		// (REQ-CSC-001). Actor is the admin who performed the delete.
+	/**
+	 * SB1 fix: dispatch DashboardDeletedEvent for cascade cleanup
+	 * (REQ-CSC-001). Actor is the admin who performed the delete.
+	 *
+	 * @param Dashboard $dashboard   The deleted group-shared dashboard.
+	 * @param string    $actorUserId The admin who deleted it.
+	 *
+	 * @return void
+	 */
+	private function dispatchGroupSharedDeleted(Dashboard $dashboard, string $actorUserId): void {
 		$deletedUuid = (string)$dashboard->getUuid();
-		if ($this->eventDispatcher !== null && $deletedUuid !== '') {
-			$this->eventDispatcher->dispatchTyped(
+		if ($this->outlets->eventDispatcher !== null && $deletedUuid !== '') {
+			$this->outlets->eventDispatcher->dispatchTyped(
 				new DashboardDeletedEvent(
 					dashboardUuid: $deletedUuid,
 					ownerUserId:   $actorUserId,
 					type:          (string)($dashboard->getType() ?? Dashboard::TYPE_GROUP_SHARED),
-					deletedAt:     new DateTimeImmutable()
+					deletedAt:     new DateTimeImmutable(),
+					dashboardId:   $dashboard->getId()
 				)
 			);
 		}
-	}//end deleteGroupShared()
+	}//end dispatchGroupSharedDeleted()
 
 	/**
 	 * Promote a single group-shared dashboard to the group's default.
@@ -1243,9 +1719,26 @@ class DashboardService {
 			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
 		}
 
-		$this->db->beginTransaction();
+		$this->swapGroupDefault(groupId: $groupId, uuid: $uuid);
+	}//end setGroupDefault()
+
+	/**
+	 * Make one dashboard the group's default and clear every other default
+	 * of that group, in one transaction (REQ-DASH-015).
+	 *
+	 * @param string $groupId The group ID.
+	 * @param string $uuid    The dashboard that becomes the default.
+	 *
+	 * @return void
+	 *
+	 * @throws DoesNotExistException When the dashboard does not belong to
+	 *                               the group (rolled back).
+	 * @throws Throwable Any other DB error, after rollback.
+	 */
+	private function swapGroupDefault(string $groupId, string $uuid): void {
+		$this->platform->db->beginTransaction();
 		try {
-			$affected = $this->dashboardMapper->setGroupDefaultUuid(
+			$affected = $this->stores->dashboardMapper->setGroupDefaultUuid(
 				groupId: $groupId,
 				uuid: $uuid
 			);
@@ -1255,26 +1748,26 @@ class DashboardService {
 				// back so the existing default in the group is
 				// preserved. REQ-DASH-015 scenario "Default cannot be
 				// set across groups".
-				$this->db->rollBack();
+				$this->platform->db->rollBack();
 				throw new DoesNotExistException(
 					msg: self::ERR_DEFAULT_TARGET_NOT_IN_GROUP
 				);
 			}
 
-			$this->dashboardMapper->clearGroupDefaults(
+			$this->stores->dashboardMapper->clearGroupDefaults(
 				groupId: $groupId,
 				exceptUuid: $uuid
 			);
 
-			$this->db->commit();
+			$this->platform->db->commit();
 		} catch (DoesNotExistException $e) {
 			// Already rolled back above — re-throw for the controller.
 			throw $e;
 		} catch (Throwable $t) {
-			$this->db->rollBack();
+			$this->platform->db->rollBack();
 			throw $t;
 		}//end try
-	}//end setGroupDefault()
+	}//end swapGroupDefault()
 
 	/**
 	 * Get all dashboards visible to a user, source-tagged.
@@ -1284,6 +1777,7 @@ class DashboardService {
 	 * single source of truth for `IGroupManager::getUserGroupIds`) and
 	 * wires the result into the mapper's union query. Returns the
 	 * deduplicated list with `source` set per row. REQ-DASH-013.
+	 * Due scheduled dashboards are stored as published first.
 	 *
 	 * @param string $userId The user ID.
 	 *
@@ -1293,11 +1787,13 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function getVisibleToUser(string $userId): array {
-		$userGroupIds = $this->adminTemplateService->getUserGroupIdsFor(
+		$this->materialiseScheduledDashboards();
+
+		$userGroupIds = $this->builders->adminTemplateService->getUserGroupIdsFor(
 			userId: $userId
 		);
 
-		$entries = $this->dashboardMapper->findVisibleToUser(
+		$entries = $this->stores->dashboardMapper->findVisibleToUser(
 			userId: $userId,
 			userGroupIds: $userGroupIds
 		);
@@ -1315,32 +1811,23 @@ class DashboardService {
 		);
 
 		// REQ-SHARE-002: dashboards reached through an explicit share row
-		// are part of "visible to me" too. The mapper's union only covers
-		// ownership, group_shared membership and the `default` sentinel, so
-		// without this a share is invisible: the recipient never sees the
-		// dashboard in the switcher and the resolver can never land on it.
-		//
-		// Appended AFTER the publication filter, deliberately. Every
-		// dashboard DashboardFactory creates starts as `draft`
-		// (REQ-DASH-031), and the filter hides drafts from non-owners — so
-		// running shares through it would delete every share again, for the
-		// ordinary case, and leave the feature exactly as dead as before.
-		// A share row is the owner's explicit, named grant to this specific
-		// user; it is the same class of entitlement that already exempts
-		// the owner and admins from the hide, and it is what
-		// PermissionService::resolveAccessLevel() already honours. Users
-		// WITHOUT a share still cannot see a draft.
-		//
-		// Deduped by UUID against the filtered set so an owned or
-		// group-reached row always keeps its stronger source tag.
+		// are part of "visible to me" too; the mapper's union only covers
+		// ownership, group_shared membership and the `default` sentinel.
+		// They pass the same publication filter (REQ-DASH-036): a recipient
+		// sees a shared dashboard once it is published. Deduped by UUID so an
+		// owned or group-reached row keeps its stronger source tag.
 		$seenUuids = [];
 		foreach ($filtered as $entry) {
 			$seenUuids[(string)$entry['dashboard']->getUuid()] = true;
 		}
 
-		$sharedEntries = $this->dashResolver->findSharedDashboards(
-			userId: $userId,
-			userGroupIds: $userGroupIds
+		$sharedEntries = $this->filterByPublicationState(
+			entries: $this->builders->dashResolver->findSharedDashboards(
+				userId: $userId,
+				userGroupIds: $userGroupIds
+			),
+			actorUserId: $userId,
+			actorIsAdmin: $isAdmin
 		);
 		foreach ($sharedEntries as $sharedEntry) {
 			$uuid = (string)$sharedEntry['dashboard']->getUuid();
@@ -1348,49 +1835,76 @@ class DashboardService {
 				continue;
 			}
 
-			// A due scheduled row still materialises in-memory so the
-			// recipient sees the same `published` state everyone else does.
-			$this->materialiseDueSchedule(dashboard: $sharedEntry['dashboard']);
-
 			$seenUuids[$uuid] = true;
 			$filtered[] = $sharedEntry;
 		}
 
-		return $filtered;
+		return $this->withoutSetAside(userId: $userId, entries: $filtered);
 	}//end getVisibleToUser()
 
 	/**
-	 * Surface a due `scheduled` dashboard as `published`, in memory only.
+	 * Drop the organisation-wide dashboards a user has set aside
+	 * ({@see self::HIDDEN_DASHBOARDS_PREF_KEY}). Only `default`-source
+	 * entries are dropped; a malformed preference hides nothing.
 	 *
-	 * Extracted from {@see self::filterByPublicationState()} so the
-	 * share-reached path (which deliberately bypasses the visibility hide,
-	 * see `getVisibleToUser`) still reports the same publication state as
-	 * every other viewer. No DB write — REQ-DASH-034.
+	 * @param string                                                  $userId  The user.
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $entries The visible set.
 	 *
-	 * @param Dashboard $dashboard The dashboard to materialise.
+	 * @return array<int, array{dashboard: Dashboard, source: string}> The visible set without the set-aside rows.
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
-	private function materialiseDueSchedule(Dashboard $dashboard): void {
-		if ($dashboard->getPublicationStatus() !== Dashboard::STATUS_SCHEDULED) {
-			return;
+	private function withoutSetAside(string $userId, array $entries): array {
+		$stored = json_decode(
+			(string)$this->platform->config->getUserValue(
+				userId: $userId,
+				appName: Application::APP_ID,
+				key: self::HIDDEN_DASHBOARDS_PREF_KEY,
+				default: ''
+			),
+			true
+		);
+		if (is_array($stored) === false || $stored === []) {
+			return $entries;
 		}
 
+		$hidden = array_fill_keys(keys: array_filter(array: $stored, callback: 'is_string'), value: true);
+		$kept   = [];
+		foreach ($entries as $entry) {
+			if ($entry['source'] === Dashboard::SOURCE_DEFAULT
+				&& isset($hidden[(string)$entry['dashboard']->getUuid()]) === true
+			) {
+				continue;
+			}
+
+			$kept[] = $entry;
+		}
+
+		return $kept;
+	}//end withoutSetAside()
+
+	/**
+	 * Whether a dashboard's `publishAt` has passed. A missing or
+	 * malformed timestamp is never due (the row stays scheduled).
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param DateTime  $now       The moment to compare against.
+	 *
+	 * @return bool True when the scheduled publication is due.
+	 */
+	private function isDue(Dashboard $dashboard, DateTime $now): bool {
 		$publishAt = $dashboard->getPublishAt();
 		if ($publishAt === null || $publishAt === '') {
-			return;
+			return false;
 		}
 
 		try {
-			if (new DateTime($publishAt) <= new DateTime()) {
-				$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
-			}
+			return new DateTime($publishAt) <= $now;
 		} catch (Exception) {
 			// Malformed timestamp — leave the row as scheduled.
+			return false;
 		}
-	}//end materialiseDueSchedule()
+	}//end isDue()
 
 	/**
 	 * Defensive admin check for the visibility filter.
@@ -1407,7 +1921,7 @@ class DashboardService {
 	 */
 	private function safeIsAdmin(string $userId): bool {
 		try {
-			return (bool)$this->groupManager->isAdmin(userId: $userId);
+			return (bool)$this->platform->groupManager->isAdmin(userId: $userId);
 		} catch (Throwable) {
 			return false;
 		}
@@ -1439,61 +1953,99 @@ class DashboardService {
 	): array {
 		$now = new DateTime();
 		$filtered = [];
-
 		foreach ($entries as $entry) {
-			$dashboard = $entry['dashboard'];
-			$status = $dashboard->getPublicationStatus();
-			// Pre-migration / legacy rows that never set the column
-			// semantically remain visible (REQ-DASH-035): treat an
-			// empty string as `'published'` so backwards compatibility
-			// holds even if an entity is hydrated without the column.
-			if ($status === '') {
-				$status = Dashboard::STATUS_PUBLISHED;
-			}
-
-			// REQ-DASH-034: lazy materialisation of due scheduled rows.
-			if ($status === Dashboard::STATUS_SCHEDULED) {
-				$publishAt = $dashboard->getPublishAt();
-				if ($publishAt !== null && $publishAt !== '') {
-					try {
-						$when = new DateTime($publishAt);
-						if ($when <= $now) {
-							$dashboard->setPublicationStatus(
-								Dashboard::STATUS_PUBLISHED
-							);
-							$status = Dashboard::STATUS_PUBLISHED;
-						}
-					} catch (Exception) {
-						// Malformed timestamp — leave as scheduled and
-						// fall through to the visibility check below.
-					}
-				}
-			}
-
-			if ($status === Dashboard::STATUS_PUBLISHED) {
-				$filtered[] = $entry;
-				continue;
-			}
-
-			// Status is now draft or (still) scheduled — hide from
+			$published = $this->effectivePublicationStatus(dashboard: $entry['dashboard'], now: $now) === Dashboard::STATUS_PUBLISHED;
+			// A draft or (still) scheduled dashboard is hidden from
 			// non-owner non-admin viewers.
-			$ownerId = $dashboard->getUserId();
-			$isOwner = ($ownerId !== null && $ownerId === $actorUserId);
-			if ($isOwner === true || $actorIsAdmin === true) {
+			if ($published === true || $this->isOwnedBy(dashboard: $entry['dashboard'], userId: $actorUserId) === true || $actorIsAdmin === true) {
 				$filtered[] = $entry;
 			}
-		}//end foreach
+		}
 
 		return $filtered;
 	}//end filterByPublicationState()
+
+	/**
+	 * Whether a dashboard has an owner and it is the given user.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The viewing user.
+	 *
+	 * @return bool True for the owner.
+	 */
+	private function isOwnedBy(Dashboard $dashboard, string $userId): bool {
+		$ownerId = $dashboard->getUserId();
+
+		return $ownerId !== null && $ownerId === $userId;
+	}//end isOwnedBy()
+
+	/**
+	 * The publication state a dashboard has at read time, applied to the
+	 * entity in memory only: an empty legacy status reads as published
+	 * (REQ-DASH-035), a scheduled row past `publishAt` as published
+	 * (REQ-DASH-034), and a published row past `unpublishAt` as a draft
+	 * (REQ-SCHEDUI-002).
+	 *
+	 * @param Dashboard $dashboard The dashboard being read.
+	 * @param DateTime $now The moment of the read.
+	 *
+	 * @return string The effective status.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function effectivePublicationStatus(Dashboard $dashboard, DateTime $now): string {
+		$status = $this->materialisedStatus(dashboard: $dashboard, now: $now);
+
+		// REQ-SCHEDUI-002 (sharing-dashboard-schedule-screen): a published
+		// dashboard whose take-down time has passed reads as a draft, so
+		// only its owner and administrators keep seeing it.
+		if ($status === Dashboard::STATUS_PUBLISHED && $this->isTakenDown(dashboard: $dashboard, now: $now) === true) {
+			$dashboard->setPublicationStatus(Dashboard::STATUS_DRAFT);
+			return Dashboard::STATUS_DRAFT;
+		}
+
+		return $status;
+	}//end effectivePublicationStatus()
+
+	/**
+	 * The stored publication status, with legacy empty rows read as
+	 * published and due scheduled rows published in place.
+	 *
+	 * @param Dashboard $dashboard The dashboard (mutated when due).
+	 * @param DateTime  $now       The moment to compare against.
+	 *
+	 * @return string The status before the take-down check.
+	 */
+	private function materialisedStatus(Dashboard $dashboard, DateTime $now): string {
+		$status = $dashboard->getPublicationStatus();
+		// Pre-migration / legacy rows that never set the column
+		// semantically remain visible (REQ-DASH-035): treat an
+		// empty string as `'published'` so backwards compatibility
+		// holds even if an entity is hydrated without the column.
+		if ($status === '') {
+			return Dashboard::STATUS_PUBLISHED;
+		}
+
+		// REQ-DASH-034: lazy materialisation of due scheduled rows.
+		if ($status === Dashboard::STATUS_SCHEDULED && $this->isDue(dashboard: $dashboard, now: $now) === true) {
+			$dashboard->setPublicationStatus(
+				Dashboard::STATUS_PUBLISHED
+			);
+			return Dashboard::STATUS_PUBLISHED;
+		}
+
+		return $status;
+	}//end materialisedStatus()
 
 	/**
 	 * Resolve the active dashboard for a user using the 7-step precedence
 	 * chain defined in REQ-DASH-018.
 	 *
 	 * Steps:
-	 *  1. Saved `active_dashboard_uuid` preference — if the UUID resolves to
-	 *     a dashboard currently visible to the user (REQ-DASH-013).
+	 *  1. The chosen start dashboard (`default_dashboard_uuid`, Set as
+	 *     default) — if the UUID resolves to a dashboard currently visible
+	 *     to the user (REQ-DASH-013). The last-used dashboard
+	 *     (`active_dashboard_uuid`) does not decide where launchpad opens.
 	 *  2. `group_shared` with `isDefault = 1` in the user's primary group.
 	 *  3. `group_shared` with `isDefault = 1` in the `'default'` group.
 	 *  4. First `group_shared` (by sortOrder ASC, then createdAt) in the
@@ -1509,32 +2061,79 @@ class DashboardService {
 	 * when the saved UUID is not visible the pref is deleted and a WARNING
 	 * is logged before falling through to step 2.
 	 *
-	 * @param string $userId The user ID.
+	 * @param string      $userId         The user ID.
 	 * @param string|null $primaryGroupId The user's primary group ID, or null /
 	 *                                    {@see Dashboard::DEFAULT_GROUP_ID}.
+	 * @param array|null  $visible        The user's visible dashboards as
+	 *                                    getVisibleToUser() answers them, when
+	 *                                    the caller has read them; null reads them.
 	 *
 	 * @return array{dashboard: Dashboard, source: string}|null
 	 *                                                          `{dashboard, source}` where source is `'user'`, `'group'`, or
 	 *                                                          `'default'`; or `null` when no dashboard exists at all.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
 	public function resolveActiveDashboard(
 		string $userId,
 		?string $primaryGroupId,
+		?array $visible=null,
 	): ?array {
 		// Normalise the sentinel so steps 2-5 can rely on it.
-		$groupId = $primaryGroupId;
-		if ($primaryGroupId === null || $primaryGroupId === '') {
-			$groupId = Dashboard::DEFAULT_GROUP_ID;
+		$groupId = $this->normalisedGroupId(primaryGroupId: $primaryGroupId);
+
+		// All visible dashboards, read once for the pref lookup and the steps below.
+		$visible ??= $this->getVisibleToUser(userId: $userId);
+
+		// Step 1: the chosen start dashboard.
+		$preferred = $this->resolvePreferredActiveDashboard(
+			userId: $userId,
+			byUuid: $this->indexVisibleByUuid(visible: $visible)
+		);
+		if ($preferred !== null) {
+			return $preferred;
 		}
 
-		// Pre-fetch all visible dashboards once — used for the pref lookup
-		// and to avoid redundant DB round-trips.
-		$visible = $this->getVisibleToUser(userId: $userId);
+		// Steps 2-3: group-shared with isDefault = 1.
+		// Steps 4-5: first group-shared (sortOrder ASC, createdAt ASC).
+		// Step 1b (REQ-TMPL-019) sits in front of them: the admin template
+		// meant for a user who owns no dashboard yet.
+		$groupShared = $this->resolveTemplateOrGroupShared(
+			userId: $userId,
+			visible: $visible,
+			groupId: $groupId
+		);
+		if ($groupShared !== null) {
+			return $groupShared;
+		}
 
-		// Build a UUID-keyed index for O(1) pref lookup.
-		// @var array<string, array{dashboard: Dashboard, source: string}> $byUuid.
+		return $this->findFirstPersonalOrShared(visible: $visible);
+	}//end resolveActiveDashboard()
+
+	/**
+	 * The primary group, or {@see Dashboard::DEFAULT_GROUP_ID} for none.
+	 *
+	 * @param string|null $primaryGroupId The user's primary group ID.
+	 *
+	 * @return string The group ID steps 2-5 resolve against.
+	 */
+	private function normalisedGroupId(string|null $primaryGroupId): string {
+		if ($primaryGroupId === null || $primaryGroupId === '') {
+			return Dashboard::DEFAULT_GROUP_ID;
+		}
+
+		return $primaryGroupId;
+	}//end normalisedGroupId()
+
+	/**
+	 * A UUID-keyed index of the visible set for O(1) pref lookup.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The user's visible set.
+	 *
+	 * @return array<string, array{dashboard: Dashboard, source: string}> The index; empty UUIDs left out.
+	 */
+	private function indexVisibleByUuid(array $visible): array {
 		$byUuid = [];
 		foreach ($visible as $entry) {
 			$uuid = (string)$entry['dashboard']->getUuid();
@@ -1543,41 +2142,50 @@ class DashboardService {
 			}
 		}
 
-		// Step 0 (wave3.7): explicit default — if the user has pinned
-		// a default dashboard via the per-row "Set as default" action,
-		// it always wins over the auto-overwriting `active_dashboard_uuid`
-		// pref so visiting `/apps/launchpad/` consistently opens the same
-		// dashboard regardless of where the user navigated last.
-		$pinned = $this->resolvePreferredDashboard(
+		return $byUuid;
+	}//end indexVisibleByUuid()
+
+	/**
+	 * Step 1 of {@see self::resolveActiveDashboard()}: the chosen start
+	 * dashboard.
+	 *
+	 * Only the explicit "Set as default" choice counts, so visiting
+	 * `/apps/launchpad/` opens the start page (Vandaag) or the chosen start
+	 * dashboard regardless of where the user navigated last. The
+	 * auto-overwriting `active_dashboard_uuid` pref is still written on a
+	 * switch (REQ-DASH-019) but is not read here (REQ-DASH-018).
+	 *
+	 * @param string                                                     $userId The user ID.
+	 * @param array<string, array{dashboard: Dashboard, source: string}> $byUuid UUID-keyed visible index.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}|null The hit, or null to fall through.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 */
+	private function resolvePreferredActiveDashboard(string $userId, array $byUuid): ?array {
+		return $this->resolvePreferredDashboard(
 			userId: $userId,
 			byUuid: $byUuid,
 			prefKey: self::DEFAULT_DASHBOARD_UUID_PREF_KEY
 		);
-		if ($pinned !== null) {
-			return $pinned;
-		}
+	}//end resolvePreferredActiveDashboard()
 
-		// Step 1: saved preference.
-		$saved = $this->resolvePreferredDashboard(
-			userId: $userId,
-			byUuid: $byUuid,
-			prefKey: self::ACTIVE_DASHBOARD_UUID_PREF_KEY
-		);
-		if ($saved !== null) {
-			return $saved;
-		}
-
-		// Steps 2-3: group-shared with isDefault = 1.
-		// Steps 4-5: first group-shared (sortOrder ASC, createdAt ASC).
-		$groupShared = $this->resolveGroupSharedDashboard(
-			visible: $visible,
-			groupId: $groupId
-		);
-		if ($groupShared !== null) {
-			return $groupShared;
-		}
-
-		// Step 6: first personal dashboard.
+	/**
+	 * Steps 6-7 of {@see self::resolveActiveDashboard()}.
+	 *
+	 * Step 6: first personal dashboard. Step 6b (REQ-SHARE-002): first
+	 * dashboard shared WITH the user. Deliberately the LAST resort — after
+	 * the saved preference, every group-shared candidate and every personal
+	 * dashboard — so a share can never hijack a selection the user or their
+	 * admin already made. It only ever fires for a user who would otherwise
+	 * land on the empty state, which is exactly the case that made sharing
+	 * inert. Step 7: nothing found ⇒ NULL.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The user's visible set.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}|null The hit, or null.
+	 */
+	private function findFirstPersonalOrShared(array $visible): ?array {
 		$personal = $this->findFirstBySource(
 			visible: $visible,
 			source: Dashboard::SOURCE_USER
@@ -1586,18 +2194,11 @@ class DashboardService {
 			return $personal;
 		}
 
-		// Step 6b (REQ-SHARE-002): first dashboard shared WITH the user.
-		// Deliberately the LAST resort — after the saved preference, every
-		// group-shared candidate and every personal dashboard — so a share
-		// can never hijack a selection the user or their admin already made.
-		// It only ever fires for a user who would otherwise land on the
-		// empty state, which is exactly the case that made sharing inert.
-		// Step 7: nothing found ⇒ NULL.
 		return $this->findFirstBySource(
 			visible: $visible,
 			source: Dashboard::SOURCE_SHARED
 		);
-	}//end resolveActiveDashboard()
+	}//end findFirstPersonalOrShared()
 
 	/**
 	 * Resolve a user-preference dashboard pointer, self-healing a stale
@@ -1622,7 +2223,7 @@ class DashboardService {
 		array $byUuid,
 		string $prefKey,
 	): ?array {
-		$uuid = $this->config->getUserValue(
+		$uuid = $this->platform->config->getUserValue(
 			userId: $userId,
 			appName: Application::APP_ID,
 			key: $prefKey,
@@ -1638,18 +2239,178 @@ class DashboardService {
 		}
 
 		// Stale pref: UUID is no longer visible — clear and fall through.
-		$this->config->deleteUserValue(
+		$this->platform->config->deleteUserValue(
 			userId: $userId,
 			appName: Application::APP_ID,
 			key: $prefKey
 		);
-		$this->logger->warning(
+		$this->outlets->logger->warning(
 			message: 'launchpad: stale ' . $prefKey . ' "{uuid}" cleared for user "{user}"',
 			context: ['uuid' => $uuid, 'user' => $userId]
 		);
 
 		return null;
 	}//end resolvePreferredDashboard()
+
+	/**
+	 * Step 1b, then steps 2-5, of the page shell's chain.
+	 *
+	 * Without step 1b the page never looked at templates at all: a group
+	 * dashboard for everyone (one is seeded on install) always won, and with
+	 * none the page said "No dashboards available" while `GET /api/dashboard`
+	 * held the template.
+	 *
+	 * @param string $userId The user.
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible set.
+	 * @param string $groupId The normalised primary group.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}|NULL The hit, or NULL to fall through.
+	 *
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
+	 */
+	private function resolveTemplateOrGroupShared(string $userId, array $visible, string $groupId): ?array {
+		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
+		if ($fromTemplate === null) {
+			return $this->resolveGroupSharedDashboard(visible: $visible, groupId: $groupId);
+		}
+
+		$source = Dashboard::SOURCE_USER;
+		if ($fromTemplate['viewOnly'] === true) {
+			$source = Dashboard::SOURCE_GROUP;
+		}
+
+		return ['dashboard' => $fromTemplate['dashboard'], 'source' => $source];
+	}//end resolveTemplateOrGroupShared()
+
+	/**
+	 * The template rung of both resolution chains (REQ-TMPL-019).
+	 *
+	 * Answers for a user who owns no personal dashboard and has no saved
+	 * choice the caller could honour. Such a user gets the admin template
+	 * that applies to them: one that targets a group of theirs, else the
+	 * default template.
+	 *
+	 * A template that targets the user's group outranks every group
+	 * dashboard. The default template outranks the dashboards of the
+	 * `default` group (everyone), and steps aside for a default dashboard of
+	 * the user's own primary group, which is the more specific of the two.
+	 *
+	 * With personal dashboards allowed the user receives a copy, once, and it
+	 * becomes their start dashboard, so every later visit resolves it through
+	 * the start-dashboard step and this rung stays silent (it only fires for a
+	 * user who owns nothing). With personal dashboards off no copy may be
+	 * made (REQ-ASET-003), and the template itself is shown, view only.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array{dashboard: Dashboard, viewOnly: bool}|null The dashboard to show, or null to fall through.
+	 *
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
+	 */
+	private function resolveTemplateRung(string $userId): ?array {
+		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
+		if ($template === null || $this->templateStepsAside(userId: $userId, template: $template) === true) {
+			return null;
+		}
+
+		if ($this->getAllowUserDashboards() === false) {
+			return ['dashboard' => $template, 'viewOnly' => true];
+		}
+
+		return ['dashboard' => $this->copyTemplateFor(userId: $userId, template: $template), 'viewOnly' => false];
+	}//end resolveTemplateRung()
+
+	/**
+	 * Whether the applicable template is not this user's start: they own
+	 * a dashboard already, chose a start dashboard, or the template targets
+	 * no group and their primary group has a default of its own.
+	 *
+	 * "Already using launchpad" means: owns a personal dashboard or chose a
+	 * start dashboard. Which dashboard they looked at last does not count.
+	 *
+	 * @param string    $userId   The user.
+	 * @param Dashboard $template The applicable template.
+	 *
+	 * @return bool True when the template is not shown.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
+	 */
+	private function templateStepsAside(string $userId, Dashboard $template): bool {
+		return $this->stores->dashboardMapper->findByUserId(userId: $userId) !== []
+			|| $this->getDefaultPreference(userId: $userId) !== ''
+			|| ($template->getTargetGroupsArray() === []
+			&& $this->hasPrimaryGroupDefault(userId: $userId) === true);
+	}//end templateStepsAside()
+
+	/**
+	 * Copy the template for the user and make the copy their start
+	 * dashboard (`default_dashboard_uuid`), so later visits find it through
+	 * step 1 of REQ-DASH-018.
+	 *
+	 * @param string    $userId   The user.
+	 * @param Dashboard $template The applicable template.
+	 *
+	 * @return Dashboard The copy.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
+	 */
+	private function copyTemplateFor(string $userId, Dashboard $template): Dashboard {
+		$copy = $this->builders->templateService->createDashboardFromTemplate(
+			userId: $userId,
+			template: $template
+		);
+		$this->setDefaultPreference(userId: $userId, uuid: (string)$copy->getUuid());
+
+		return $copy;
+	}//end copyTemplateFor()
+
+	/**
+	 * Whether the user's primary group has a default group dashboard.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return bool True when one exists.
+	 */
+	private function hasPrimaryGroupDefault(string $userId): bool {
+		$groupId = $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId);
+		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
+			return false;
+		}
+
+		return $this->findFirstGroupSharedWhere(
+			visible: $this->getVisibleToUser(userId: $userId),
+			groupId: $groupId,
+			source: Dashboard::SOURCE_GROUP,
+			requireDefault: true
+		) !== null;
+	}//end hasPrimaryGroupDefault()
+
+	/**
+	 * Shape the template rung's answer for `GET /api/dashboard`.
+	 *
+	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung The rung's answer.
+	 *
+	 * @return array The dashboard result.
+	 */
+	private function describeTemplateRung(array $rung): array {
+		$placements = $this->stores->placementMapper->findByDashboardId(
+			dashboardId: $rung['dashboard']->getId()
+		);
+
+		if ($rung['viewOnly'] === true) {
+			return [
+				'dashboard' => $rung['dashboard'],
+				'placements' => $placements,
+				'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+			];
+		}
+
+		return $this->builders->dashResolver->buildResult(
+			dashboard: $rung['dashboard'],
+			placements: $placements
+		);
+	}//end describeTemplateRung()
 
 	/**
 	 * Resolve steps 2-5 of the active-dashboard ladder: the group-shared
@@ -1667,26 +2428,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	private function resolveGroupSharedDashboard(array $visible, string $groupId): ?array {
-		$hasPrimaryGroup = ($groupId !== Dashboard::DEFAULT_GROUP_ID);
-
-		$rungs = [];
-		if ($hasPrimaryGroup === true) {
-			// Step 2: primary group default.
-			$rungs[] = [$groupId, Dashboard::SOURCE_GROUP, true];
-		}
-
-		// Step 3: default-group default.
-		$rungs[] = [Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, true];
-
-		if ($hasPrimaryGroup === true) {
-			// Step 4: primary group first.
-			$rungs[] = [$groupId, Dashboard::SOURCE_GROUP, false];
-		}
-
-		// Step 5: default-group first.
-		$rungs[] = [Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, false];
-
-		foreach ($rungs as $rung) {
+		foreach (self::groupSharedRungs(groupId: $groupId) as $rung) {
 			$result = $this->findFirstGroupSharedWhere(
 				visible: $visible,
 				groupId: $rung[0],
@@ -1700,6 +2442,32 @@ class DashboardService {
 
 		return null;
 	}//end resolveGroupSharedDashboard()
+
+	/**
+	 * The group-shared fallback rungs in order, each `[groupId, source,
+	 * requireDefault]`. Steps 2 and 4 (the primary group's default, then
+	 * its first dashboard) only exist for a viewer whose primary group is
+	 * not the default group; steps 3 and 5 are the default group's.
+	 *
+	 * @param string $groupId The viewer's primary group.
+	 *
+	 * @return list<array{0:string,1:string,2:bool}> The rungs.
+	 */
+	private static function groupSharedRungs(string $groupId): array {
+		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
+			return [
+				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, true],
+				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, false],
+			];
+		}
+
+		return [
+			[$groupId, Dashboard::SOURCE_GROUP, true],
+			[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, true],
+			[$groupId, Dashboard::SOURCE_GROUP, false],
+			[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, false],
+		];
+	}//end groupSharedRungs()
 
 	/**
 	 * Return the first visible entry carrying the given source, in
@@ -1738,7 +2506,7 @@ class DashboardService {
 	 */
 	public function setActivePreference(string $userId, string $uuid): void {
 		if ($uuid === '') {
-			$this->config->deleteUserValue(
+			$this->platform->config->deleteUserValue(
 				userId: $userId,
 				appName: Application::APP_ID,
 				key: self::ACTIVE_DASHBOARD_UUID_PREF_KEY
@@ -1746,7 +2514,7 @@ class DashboardService {
 			return;
 		}
 
-		$this->config->setUserValue(
+		$this->platform->config->setUserValue(
 			userId: $userId,
 			appName: Application::APP_ID,
 			key: self::ACTIVE_DASHBOARD_UUID_PREF_KEY,
@@ -1777,7 +2545,7 @@ class DashboardService {
 	 */
 	public function setDefaultPreference(string $userId, string $uuid): void {
 		if ($uuid === '') {
-			$this->config->deleteUserValue(
+			$this->platform->config->deleteUserValue(
 				userId: $userId,
 				appName: Application::APP_ID,
 				key: self::DEFAULT_DASHBOARD_UUID_PREF_KEY
@@ -1785,7 +2553,7 @@ class DashboardService {
 			return;
 		}
 
-		$this->config->setUserValue(
+		$this->platform->config->setUserValue(
 			userId: $userId,
 			appName: Application::APP_ID,
 			key: self::DEFAULT_DASHBOARD_UUID_PREF_KEY,
@@ -1808,7 +2576,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function getDefaultPreference(string $userId): string {
-		return (string)$this->config->getUserValue(
+		return (string)$this->platform->config->getUserValue(
 			userId: $userId,
 			appName: Application::APP_ID,
 			key: self::DEFAULT_DASHBOARD_UUID_PREF_KEY,
@@ -1826,8 +2594,9 @@ class DashboardService {
 	 * sentinel message {@see self::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN}
 	 * so the controller can map to HTTP 403.
 	 *
-	 * @param string $uuid The dashboard UUID to publish.
-	 * @param string $userId The acting user ID.
+	 * @param string      $uuid        The dashboard UUID to publish.
+	 * @param string      $userId      The acting user ID.
+	 * @param string|null $unpublishAt When the published version comes down, or null.
 	 *
 	 * @return Dashboard The updated dashboard entity.
 	 *
@@ -1836,15 +2605,44 @@ class DashboardService {
 	 *                   nor a Nextcloud administrator.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
-	public function publishDashboard(string $uuid, string $userId): Dashboard {
-		$dashboard = $this->dashboardMapper->findByUuid(uuid: $uuid);
+	public function publishDashboard(string $uuid, string $userId, ?string $unpublishAt=null): Dashboard {
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 		$this->assertOwnerOrAdmin(
 			dashboard: $dashboard,
 			actorUserId: $userId
 		);
 
+		// Publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
+		$publication = $this->outlets->publication;
+		if ($publication !== null) {
+			if ($unpublishAt !== null) {
+				$unpublishAt = $this->parseFuturePublishAt(publishAt: $unpublishAt);
+			}
+
+			$wasLive = $dashboard->getPublishedVersionId();
+			$saved   = $publication->publish(dashboard: $dashboard, userId: $userId, unpublishAt: $unpublishAt);
+			if ($saved->getPublishedVersionId() !== $wasLive) {
+				$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
+			}
+
+			return $saved;
+		}
+
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+
+		// REQ-SCHEDUI-002: publishing now overrides a take-down time that
+		// already passed. The stored status can still read `published`
+		// (the take-down is computed at read time), so this runs before the
+		// idempotent return; otherwise the dashboard stays down.
+		if ($this->isTakenDown(dashboard: $dashboard, now: new DateTime()) === true) {
+			$dashboard->setUnpublishAt(null);
+			if ($dashboard->getPublicationStatus() === Dashboard::STATUS_PUBLISHED) {
+				$dashboard->setUpdatedAt($now);
+				return $this->stores->dashboardMapper->update(entity: $dashboard);
+			}
+		}
 
 		// Idempotent: already published — no-op other than touching
 		// updatedAt is intentionally skipped so audit timestamps stay
@@ -1867,7 +2665,12 @@ class DashboardService {
 		$dashboard->setPublishAt(null);
 		$dashboard->setUpdatedAt($now);
 
-		return $this->dashboardMapper->update(entity: $dashboard);
+		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
+		// Only the transition into published is announced; the idempotent
+		// early return above sends nothing (#713).
+		$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
+
+		return $saved;
 	}//end publishDashboard()
 
 	/**
@@ -1887,13 +2690,18 @@ class DashboardService {
 	 *                   admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function unpublish(string $uuid, string $userId): Dashboard {
-		$dashboard = $this->dashboardMapper->findByUuid(uuid: $uuid);
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 		$this->assertOwnerOrAdmin(
 			dashboard: $dashboard,
 			actorUserId: $userId
 		);
+
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->unpublish(dashboard: $dashboard);
+		}
 
 		if ($dashboard->getPublicationStatus() === Dashboard::STATUS_DRAFT) {
 			return $dashboard;
@@ -1904,11 +2712,13 @@ class DashboardService {
 		// cleared because the scheduled hint no longer applies once we
 		// are explicitly back in draft state.
 		$dashboard->setPublishAt(null);
+		// REQ-SCHEDUI-002: a take-down time means nothing for a draft.
+		$dashboard->setUnpublishAt(null);
 		$dashboard->setUpdatedAt(
 			(new DateTime())->format(format: 'Y-m-d H:i:s')
 		);
 
-		return $this->dashboardMapper->update(entity: $dashboard);
+		return $this->stores->dashboardMapper->update(entity: $dashboard);
 	}//end unpublish()
 
 	/**
@@ -1922,9 +2732,10 @@ class DashboardService {
 	 * HTTP 400 with an i18n-translatable copy. Owner-or-admin gated.
 	 *
 	 * @param string $uuid The dashboard UUID to schedule.
-	 * @param string $publishAt The ISO-8601 timestamp at which the
+	 * @param string|null $publishAt The ISO-8601 timestamp at which the
 	 *                          dashboard should automatically publish.
 	 * @param string $userId The acting user ID.
+	 * @param string|null $unpublishAt Optional take-down time (REQ-SCHEDUI-002); null or empty leaves none.
 	 *
 	 * @return Dashboard The updated dashboard entity.
 	 *
@@ -1935,28 +2746,143 @@ class DashboardService {
 	 *                   nor admin.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function schedule(
 		string $uuid,
-		string $publishAt,
+		?string $publishAt,
 		string $userId,
+		?string $unpublishAt = null,
 	): Dashboard {
-		$dashboard = $this->dashboardMapper->findByUuid(uuid: $uuid);
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 		$this->assertOwnerOrAdmin(
 			dashboard: $dashboard,
 			actorUserId: $userId
 		);
 
-		$parsed = $this->parseFuturePublishAt(publishAt: $publishAt);
+		$window = $this->parsePublicationWindow(publishAt: $publishAt, unpublishAt: $unpublishAt);
 
-		$dashboard->setPublicationStatus(Dashboard::STATUS_SCHEDULED);
-		$dashboard->setPublishAt($parsed);
+		// Publication-is-a-version REQ-PUB-004: the schedule is on the newest version.
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->schedule(
+				dashboard: $dashboard,
+				userId: $userId,
+				publishAt: $window->publishAt,
+				unpublishAt: $window->unpublishAt
+			);
+		}
+
+		if ($window->publishAt !== null) {
+			$dashboard->setPublicationStatus(Dashboard::STATUS_SCHEDULED);
+			$dashboard->setPublishAt($window->publishAt);
+		}
+
+		$dashboard->setUnpublishAt($window->unpublishAt);
 		$dashboard->setUpdatedAt(
 			(new DateTime())->format(format: 'Y-m-d H:i:s')
 		);
 
-		return $this->dashboardMapper->update(entity: $dashboard);
+		return $this->stores->dashboardMapper->update(entity: $dashboard);
 	}//end schedule()
+
+	/**
+	 * Cancel the scheduled publication of the draft; the draft and the
+	 * published version stay as they are. Owner-or-admin gated.
+	 *
+	 * @param string $uuid   The dashboard UUID.
+	 * @param string $userId The acting user ID.
+	 *
+	 * @return Dashboard The updated dashboard entity.
+	 *
+	 * @throws DoesNotExistException When the UUID does not exist.
+	 * @throws Exception When the actor is neither owner nor admin.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-publishing-can-be-scheduled-on-the-draft-req-pub-004
+	 */
+	public function cancelSchedule(string $uuid, string $userId): Dashboard {
+		$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
+		$this->assertOwnerOrAdmin(
+			dashboard: $dashboard,
+			actorUserId: $userId
+		);
+
+		if ($this->outlets->publication !== null) {
+			return $this->outlets->publication->cancelSchedule(dashboard: $dashboard);
+		}
+
+		if ($dashboard->getPublicationStatus() === Dashboard::STATUS_SCHEDULED) {
+			$dashboard->setPublicationStatus(Dashboard::STATUS_DRAFT);
+		}
+
+		$dashboard->setPublishAt(null);
+		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+
+		return $this->stores->dashboardMapper->update(entity: $dashboard);
+	}//end cancelSchedule()
+
+	/**
+	 * Validate and parse the go-live and take-down times of a schedule request.
+	 *
+	 * @param string|null $publishAt   The requested go-live time.
+	 * @param string|null $unpublishAt The requested take-down time.
+	 *
+	 * @return PublicationWindow The parsed times; null where none was given.
+	 *
+	 * @throws InvalidArgumentException When neither is given, either is unparseable
+	 *                                  or past, or the take-down is not after the go-live.
+	 */
+	private function parsePublicationWindow(string|null $publishAt, string|null $unpublishAt): PublicationWindow {
+		$hasPublishAt = $this->isFilledTime(value: $publishAt);
+		$hasUnpublishAt = $this->isFilledTime(value: $unpublishAt);
+		if ($hasPublishAt === false && $hasUnpublishAt === false) {
+			throw new InvalidArgumentException(message: self::ERR_SCHEDULE_PAST_DATE);
+		}
+
+		$parsedPublish = null;
+		if ($hasPublishAt === true) {
+			$parsedPublish = $this->parseFuturePublishAt(publishAt: (string)$publishAt);
+		}
+
+		$parsedUnpublish = null;
+		if ($hasUnpublishAt === true) {
+			$parsedUnpublish = $this->parseTakeDownAfter(unpublishAt: (string)$unpublishAt, publishAt: $parsedPublish);
+		}
+
+		return new PublicationWindow(publishAt: $parsedPublish, unpublishAt: $parsedUnpublish);
+	}//end parsePublicationWindow()
+
+	/**
+	 * Whether a requested time is given (not null, not blank).
+	 *
+	 * @param string|null $value The requested time.
+	 *
+	 * @return bool
+	 */
+	private function isFilledTime(string|null $value): bool {
+		return $value !== null && trim($value) !== '';
+	}//end isFilledTime()
+
+	/**
+	 * Parse a take-down time that is in the future and after the go-live time.
+	 *
+	 * REQ-SCHEDUI-002 (sharing-dashboard-schedule-screen): the take-down
+	 * time is also in the future, and after the go-live time.
+	 *
+	 * @param string      $unpublishAt The requested take-down time.
+	 * @param string|null $publishAt   The parsed go-live time, or null.
+	 *
+	 * @return string The parsed take-down time.
+	 *
+	 * @throws InvalidArgumentException When it is unparseable, past, or not after the go-live.
+	 */
+	private function parseTakeDownAfter(string $unpublishAt, string|null $publishAt): string {
+		$parsedUnpublish = $this->parseFuturePublishAt(publishAt: $unpublishAt);
+		if ($publishAt !== null && $parsedUnpublish <= $publishAt) {
+			throw new InvalidArgumentException(message: self::ERR_UNPUBLISH_BEFORE_PUBLISH);
+		}
+
+		return $parsedUnpublish;
+	}//end parseTakeDownAfter()
 
 	/**
 	 * Eagerly materialise scheduled dashboards whose `publishAt` is
@@ -1964,19 +2890,28 @@ class DashboardService {
 	 *
 	 * Iterates every row with `publication_status = 'scheduled'` and
 	 * `publish_at <= now()`, flips it to `'published'`, and stamps
-	 * `publishedAt = now()`. Lazy materialisation in the visibility
-	 * filter still runs at read time (correctness guarantee); this
-	 * method exists only to keep the database row consistent with the
-	 * effective state for cleaner audit queries.
+	 * `publishedAt = now()`. It runs at the start of every visibility
+	 * read, so the first read after the go-live flips the row and
+	 * announces the dashboard to its audience once (REQ-DIGE-002). Lazy
+	 * materialisation in the visibility filter still covers the read
+	 * itself (correctness guarantee).
 	 *
-	 * @return int The number of dashboards materialised.
+	 * @return int The number of dashboards this call flipped.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
 	 */
 	public function materialiseScheduledDashboards(): int {
-		$dueRows = $this->dashboardMapper->findDueScheduled();
+		$claimed = 0;
+		// Publication-is-a-version REQ-PUB-004: scheduled versions go live first.
+		foreach ($this->outlets->publication?->materialiseDue() ?? [] as $live) {
+			$this->outlets->activity?->surfaced(dashboard: $live);
+			$claimed++;
+		}
+
+		$dueRows = $this->stores->dashboardMapper->findDueScheduled();
 		if (count($dueRows) === 0) {
-			return 0;
+			return $claimed;
 		}
 
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
@@ -1988,10 +2923,17 @@ class DashboardService {
 
 			$dashboard->setPublishAt(null);
 			$dashboard->setUpdatedAt($now);
-			$this->dashboardMapper->update(entity: $dashboard);
+			if ($this->stores->dashboardMapper->setPublishedIfScheduled(dashboard: $dashboard) === false) {
+				continue;
+			}
+
+			// Announced once, by the request that flipped the row, and not
+			// to the owner who scheduled it (REQ-DIGE-002).
+			$this->outlets->activity?->surfaced(dashboard: $dashboard);
+			$claimed++;
 		}
 
-		return count($dueRows);
+		return $claimed;
 	}//end materialiseScheduledDashboards()
 
 	/**
@@ -2072,7 +3014,7 @@ class DashboardService {
 		// personal-scope dashboard, so it is bound by the per-user
 		// dashboard quota exactly like a plain create. Runs before any DB
 		// write and before the transaction opens.
-		$this->quotaService?->assertCanCreateDashboard(userId: $userId);
+		$this->limits->quotaService?->assertCanCreateDashboard(userId: $userId);
 
 		// REQ-DASH-020: source must be visible to the user — reuse the
 		// visible-to-user resolver so personal / group / default-group
@@ -2121,7 +3063,7 @@ class DashboardService {
 			);
 		} finally {
 			if ($lockAcquired === true) {
-				$this->lockingProvider?->releaseLock(
+				$this->limits->lockingProvider?->releaseLock(
 					path: $lockKey,
 					type: ILockingProvider::LOCK_EXCLUSIVE
 				);
@@ -2147,45 +3089,51 @@ class DashboardService {
 	 * @throws Throwable Whatever the transaction body threw, after rollback.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function persistFork(
 		string $userId,
 		Dashboard $source,
 		string $resolvedName,
 	): Dashboard {
-		$this->db->beginTransaction();
+		$this->platform->db->beginTransaction();
 		try {
 			// REQ-DASH-020: force `isDefault = 0` and `groupId = null`
 			// on the fork — the factory is the single source of truth
 			// for the (type, groupId) invariant (REQ-DASH-011).
-			$fork = $this->dashboardFactory->create(
+			$fork = $this->builders->dashboardFactory->create(
 				userId: $userId,
 				name: $resolvedName,
-				description: $source->getDescription(),
-				type: Dashboard::TYPE_USER,
-				groupId: null,
-				gridColumns: $source->getGridColumns(),
-				permissionLevel: Dashboard::PERMISSION_FULL
+				options: [
+					'description'     => $source->getDescription(),
+					'type'            => Dashboard::TYPE_USER,
+					'groupId'         => null,
+					'gridColumns'     => $source->getGridColumns(),
+					'permissionLevel' => Dashboard::PERMISSION_FULL,
+				]
 			);
 			// Defensive — the factory already sets this for TYPE_USER but
 			// we make the contract visible at the call site.
 			$fork->setIsDefault(0);
+			// REQ-CWF-011: the copy's filter bus joins widgets as the source's does.
+			$fork->setHierarchiesArray($source->getHierarchiesArray());
 
 			// REQ-DASH-020: deactivate every other personal dashboard
 			// for this user before persisting the fork — mirrors
 			// {@see self::createDashboard()} so the single-active
 			// invariant holds across the transaction.
-			$this->dashboardMapper->deactivateAllForUser(userId: $userId);
+			$this->stores->dashboardMapper->deactivateAllForUser(userId: $userId);
 			$fork->setIsActive(1);
 
-			$persisted = $this->dashboardMapper->insert(entity: $fork);
+			$persisted = $this->stores->dashboardMapper->insert(entity: $fork);
 
 			// REQ-DASH-020: byte-for-byte placement clone. Any DB error
 			// bubbles out of the mapper and the catch below rolls back.
-			$this->placementMapper->cloneToDashboard(
+			$this->stores->placementMapper->cloneToDashboard(
 				sourceDashboardId: (int)$source->getId(),
 				targetDashboardId: (int)$persisted->getId()
 			);
+			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
 
 			// REQ-DASH-018 / REQ-DASH-019: also pin the active-dashboard
 			// user-pref so the resolver returns the fork on the next
@@ -2199,11 +3147,11 @@ class DashboardService {
 				);
 			}
 
-			$this->db->commit();
+			$this->platform->db->commit();
 
 			return $persisted;
 		} catch (Throwable $t) {
-			$this->db->rollBack();
+			$this->platform->db->rollBack();
 			throw $t;
 		}//end try
 	}//end persistFork()
@@ -2227,14 +3175,14 @@ class DashboardService {
 	 * @return bool True when the lock was acquired (caller MUST release it).
 	 */
 	private function acquireForkLock(string $lockKey): bool {
-		if ($this->lockingProvider === null) {
+		if ($this->limits->lockingProvider === null) {
 			return false;
 		}
 
 		$maxAttempts = 10;
 		for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
 			try {
-				$this->lockingProvider->acquireLock(
+				$this->limits->lockingProvider->acquireLock(
 					path: $lockKey,
 					type: ILockingProvider::LOCK_EXCLUSIVE
 				);
@@ -2245,7 +3193,7 @@ class DashboardService {
 			}
 		}
 
-		$this->logger->warning(
+		$this->outlets->logger->warning(
 			message: 'forkAsPersonal could not acquire the fork-naming lock; proceeding unlocked',
 			context: [
 				'app' => Application::APP_ID,
@@ -2261,7 +3209,8 @@ class DashboardService {
 	 * chain.
 	 *
 	 * Personal, group-shared (matching), and default-group sentinel
-	 * dashboards are all eligible source candidates. A source UUID the
+	 * dashboards are all eligible source candidates, and so is every admin
+	 * template the gallery offers the user (REQ-TMPL-018). A source UUID the
 	 * caller cannot see MUST be reported as a 404 to avoid leaking
 	 * existence (REQ-DASH-020 scenario "Cannot fork a dashboard you
 	 * cannot read").
@@ -2283,6 +3232,15 @@ class DashboardService {
 			if ((string)$candidate->getUuid() === $sourceUuid) {
 				return $candidate;
 			}
+		}
+
+		// REQ-TMPL-018: a template the gallery offers the user is a source too.
+		$template = $this->builders->adminTemplateService->findOfferedTemplate(
+			userId: $userId,
+			uuid: $sourceUuid
+		);
+		if ($template !== null) {
+			return $template;
 		}
 
 		throw new DoesNotExistException(msg: 'Dashboard not found');
@@ -2317,9 +3275,9 @@ class DashboardService {
 			return $trimmed;
 		}
 
-		$l10n = $this->l10nFactory->get(
+		$l10n = $this->platform->l10nFactory->get(
 			app: Application::APP_ID,
-			lang: $this->config->getUserValue(
+			lang: $this->platform->config->getUserValue(
 				userId: $userId,
 				appName: 'core',
 				key: 'lang',
@@ -2352,7 +3310,7 @@ class DashboardService {
 		string $baseName,
 	): string {
 		$taken = [];
-		foreach ($this->dashboardMapper->findByUserId(userId: $userId) as $dash) {
+		foreach ($this->stores->dashboardMapper->findByUserId(userId: $userId) as $dash) {
 			// Forks land at the root, so only root siblings can collide.
 			if ($dash->getParentUuid() !== null) {
 				continue;
@@ -2386,7 +3344,7 @@ class DashboardService {
 	 * @spec   openspec/specs/dashboards/spec.md
 	 */
 	public function isAdmin(string $userId): bool {
-		return $this->groupManager->isAdmin(userId: $userId);
+		return $this->platform->groupManager->isAdmin(userId: $userId);
 	}//end isAdmin()
 
 	/**
@@ -2403,11 +3361,11 @@ class DashboardService {
 	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
 	 */
 	public function userCanAccessGroup(string $userId, string $groupId): bool {
-		if ($this->groupManager->isAdmin(userId: $userId) === true) {
+		if ($this->platform->groupManager->isAdmin(userId: $userId) === true) {
 			return true;
 		}
 
-		$userGroupIds = $this->adminTemplateService->getUserGroupIdsFor(
+		$userGroupIds = $this->builders->adminTemplateService->getUserGroupIdsFor(
 			userId: $userId
 		);
 
@@ -2439,7 +3397,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function getAllowUserDashboards(): bool {
-		return (bool)$this->settingMapper->getValue(
+		return (bool)$this->stores->settingMapper->getValue(
 			key: AdminSetting::KEY_ALLOW_USER_DASHBOARDS,
 			default: false
 		);
@@ -2492,93 +3450,213 @@ class DashboardService {
 		string $source,
 		bool $requireDefault,
 	): ?array {
-		foreach ($visible as $entry) {
-			if ($entry['source'] !== $source) {
-				continue;
-			}
-
-			$dashboard = $entry['dashboard'];
-			if ($dashboard->getType() !== Dashboard::TYPE_GROUP_SHARED) {
-				continue;
-			}
-
-			if ($dashboard->getGroupId() !== $groupId) {
-				continue;
-			}
-
-			if ($requireDefault === true
-				&& (int)$dashboard->getIsDefault() !== 1
+		foreach (self::entriesFromSource(visible: $visible, source: $source) as $entry) {
+			if (self::isGroupSharedIn(dashboard: $entry['dashboard'], groupId: $groupId) === true
+				&& self::meetsDefaultRequirement(dashboard: $entry['dashboard'], requireDefault: $requireDefault) === true
 			) {
-				continue;
+				return $entry;
 			}
-
-			return $entry;
-		}//end foreach
+		}
 
 		return null;
 	}//end findFirstGroupSharedWhere()
 
 	/**
-	 * Try to create a dashboard from a template or empty.
+	 * The visible entries resolved through the given source, in order.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
+	 * @param string                                                  $source  The source.
+	 *
+	 * @return array<int, array{dashboard: Dashboard, source: string}> The matching entries.
+	 */
+	private static function entriesFromSource(array $visible, string $source): array {
+		return array_filter(
+			array: $visible,
+			callback: static fn (array $entry): bool => $entry['source'] === $source
+		);
+	}//end entriesFromSource()
+
+	/**
+	 * Whether a dashboard is a group-shared dashboard of the given group.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $groupId   The group ID.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isGroupSharedIn(Dashboard $dashboard, string $groupId): bool {
+		return $dashboard->getType() === Dashboard::TYPE_GROUP_SHARED
+			&& $dashboard->getGroupId() === $groupId;
+	}//end isGroupSharedIn()
+
+	/**
+	 * Whether a dashboard satisfies the rung's default requirement.
+	 *
+	 * @param Dashboard $dashboard      The dashboard.
+	 * @param bool      $requireDefault Whether only a default dashboard qualifies.
+	 *
+	 * @return bool True when it qualifies.
+	 */
+	private static function meetsDefaultRequirement(Dashboard $dashboard, bool $requireDefault): bool {
+		return $requireDefault === false || (int)$dashboard->getIsDefault() === 1;
+	}//end meetsDefaultRequirement()
+
+	/**
+	 * A root slug for this user's auto-provisioned dashboard that no sibling holds.
+	 *
+	 * Root slugs share one namespace across every owner, so 'my-dashboard'
+	 * belongs to whoever provisioned first. The owner's id is appended for
+	 * everyone else, and a random segment settles the rest.
+	 *
+	 * @param string $userId The owner.
+	 *
+	 * @return string A slug free at root, or the plain one when nothing holds it.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 */
+	private function uniqueRootSlugFor(string $userId): string {
+		$base = SlugGenerator::slugify(name: 'My Dashboard');
+		$candidates = [$base, ($base . '-' . SlugGenerator::slugify(name: $userId))];
+		$candidates[] = ($base . '-' . bin2hex(random_bytes(4)));
+
+		foreach ($candidates as $candidate) {
+			if ($candidate === '' || $candidate === $base . '-') {
+				continue;
+			}
+
+			try {
+				$this->structure->treeService->validateSlugUnique(parentUuid: null, slug: $candidate);
+				return $candidate;
+			} catch (InvalidArgumentException) {
+				continue;
+			}
+		}
+
+		return ($base . '-' . bin2hex(random_bytes(6)));
+	}//end uniqueRootSlugFor()
+
+	/**
+	 * Try to create a dashboard from a template, or from the user's role layout.
+	 *
+	 * A user with no template and no role layout gets nothing here: a read
+	 * (`GET /api/dashboard`, the page's first load) does not mint a "My
+	 * Dashboard" behind their back. The shell then shows the first-visit
+	 * page, where they choose to start with the starter widgets or empty
+	 * (REQ-SHELL-005, board LpFirstTime). Before, with personal dashboards
+	 * allowed, the read always provisioned one, so that choice never showed
+	 * (demo seed: `nieuw` opened on "My Dashboard", 26 Nov 2026).
 	 *
 	 * @param string $userId The user ID.
 	 *
 	 * @return array|null The dashboard result or null.
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md#requirement-empty-state-req-shell-005
+	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	private function tryCreateFromTemplate(string $userId): ?array {
 		$allowUserDashboards = $this->getAllowUserDashboards();
-
-		$template = $this->templateService->getApplicableTemplate(
-			userId: $userId
-		);
+		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
 
 		if ($template !== null) {
-			return $this->dashResolver->handleTemplateResult(
+			return $this->builders->dashResolver->handleTemplateResult(
 				template: $template,
 				allowUserDashboards: $allowUserDashboards,
 				userId: $userId
 			);
 		}
 
-		if ($allowUserDashboards === true) {
-			$dashboard = $this->createDashboard(
-				userId: $userId,
-				name: 'My Dashboard'
-			);
-
-			// REQ-RFP-002: when no admin template applies, prefer seeding
-			// from the user's RoleLayoutDefault rows. Only fall back to the
-			// hardcoded recommendations + activity pair when no role-defaults
-			// exist for any of the user's groups (or the user is in no group).
-			// The dependency is nullable to keep legacy PHPUnit doubles (built
-			// before role-based-content shipped) working — when null we treat
-			// it as "no defaults seeded" so the legacy hardcoded fallback runs.
-			$seeded = false;
-			if ($this->roleFeaturePerm !== null) {
-				$seeded = $this->roleFeaturePerm->seedLayoutFromRoleDefaults(
-					userId: $userId,
-					dashboard: $dashboard
-				);
-			}
-
-			$placements = $this->createDefaultPlacements(
-				dashboardId: $dashboard->getId()
-			);
-			if ($seeded > 0) {
-				$placements = $this->placementMapper->findByDashboardId(
-					dashboardId: $dashboard->getId()
-				);
-			}
-
-			return [
-				'dashboard' => $dashboard,
-				'placements' => $placements,
-				'permissionLevel' => Dashboard::PERMISSION_FULL,
-			];
-		}//end if
+		if ($allowUserDashboards === true
+			&& $this->limits->roleFeaturePerm?->hasRoleLayoutDefaultsFor(userId: $userId) === true
+		) {
+			return $this->provisionPersonalDashboard(userId: $userId);
+		}
 
 		return null;
 	}//end tryCreateFromTemplate()
+
+	/**
+	 * Provision a user's first personal dashboard, laid out from their
+	 * role defaults or, without any, the default bundle.
+	 *
+	 * 🔴 THE SLUG IS PER USER, BECAUSE THE ROOT SLUG NAMESPACE IS NOT.
+	 * `validateSlugUnique()` looks for any root dashboard with this
+	 * slug, whoever owns it, and every auto-provisioned dashboard is
+	 * named 'My Dashboard'. So the SECOND user ever to reach this
+	 * branch got `Slug must be unique among siblings` and the request
+	 * answered HTTP 500 with no dashboard at all. Measured on a fresh
+	 * instance: the first user provisioned, the next one 500'd.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array{dashboard: Dashboard, placements: array, permissionLevel: string}
+	 */
+	private function provisionPersonalDashboard(string $userId): array {
+		$dashboard = $this->createDashboard(
+			userId: $userId,
+			name: 'My Dashboard',
+			options: ['slug' => $this->uniqueRootSlugFor(userId: $userId)]
+		);
+
+		$seeded = $this->seedFromRoleDefaults(userId: $userId, dashboard: $dashboard);
+
+		return [
+			'dashboard' => $dashboard,
+			'placements' => $this->provisionedPlacements(dashboard: $dashboard, seeded: $seeded),
+			'permissionLevel' => Dashboard::PERMISSION_FULL,
+		];
+	}//end provisionPersonalDashboard()
+
+	/**
+	 * REQ-RFP-002: when no admin template applies, prefer seeding
+	 * from the user's RoleLayoutDefault rows. The dependency is nullable
+	 * to keep legacy PHPUnit doubles (built before role-based-content
+	 * shipped) working — when null we treat it as "no defaults seeded" so
+	 * the legacy hardcoded fallback runs.
+	 *
+	 * @param string    $userId    The user ID.
+	 * @param Dashboard $dashboard The provisioned dashboard.
+	 *
+	 * @return int The number of placements seeded from role defaults.
+	 */
+	private function seedFromRoleDefaults(string $userId, Dashboard $dashboard): int {
+		if ($this->limits->roleFeaturePerm === null) {
+			return 0;
+		}
+
+		return $this->limits->roleFeaturePerm->seedLayoutFromRoleDefaults(
+			userId: $userId,
+			dashboard: $dashboard
+		);
+	}//end seedFromRoleDefaults()
+
+	/**
+	 * The provisioned dashboard's placements: the role-seeded ones, or —
+	 * only when nothing was seeded — the hardcoded default bundle.
+	 *
+	 * The hardcoded pair is a FALLBACK: it used to be created on every
+	 * path, so a role-seeded layout came out carrying the role defaults
+	 * AND tile/tile/tile/files.
+	 *
+	 * @param Dashboard $dashboard The provisioned dashboard.
+	 * @param int       $seeded    The number of role-seeded placements.
+	 *
+	 * @return array The placements.
+	 */
+	private function provisionedPlacements(Dashboard $dashboard, int $seeded): array {
+		if ($seeded > 0) {
+			return $this->stores->placementMapper->findByDashboardId(
+				dashboardId: $dashboard->getId()
+			);
+		}
+
+		if ($seeded === 0) {
+			return $this->createDefaultPlacements(
+				dashboardId: $dashboard->getId()
+			);
+		}
+
+		return [];
+	}//end provisionedPlacements()
 
 	/**
 	 * Create default widget placements for a new dashboard.
@@ -2610,7 +3688,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function findPlacements(int $dashboardId): array {
-		return $this->placementMapper->findByDashboardId(
+		return $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboardId
 		);
 	}//end findPlacements()
@@ -2660,32 +3738,130 @@ class DashboardService {
 	 * @spec openspec/specs/default-widget-bundle/spec.md
 	 */
 	public function ensureDefaultDashboard(): ?Dashboard {
-		$existing = $this->dashboardMapper->findByGroup(
+		$existing = $this->stores->dashboardMapper->findByGroup(
 			groupId: Dashboard::DEFAULT_GROUP_ID
 		);
 		if (count(value: $existing) > 0) {
-			return null;
+			return $this->replaceUntouchedPreviousStartPage(existing: $existing);
 		}
 
-		$dashboard = $this->dashboardFactory->create(
+		return $this->createStartPage();
+	}//end ensureDefaultDashboard()
+
+	/**
+	 * Create the organisation's start page: board LpToday, the `default`
+	 * group's default dashboard, published, seeded with
+	 * {@see StartPageWidgetSeeds} and named in the instance language.
+	 *
+	 * @return Dashboard The persisted start page.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	private function createStartPage(): Dashboard {
+		$l10n = $this->platform->l10nFactory->get(app: Application::APP_ID);
+
+		$dashboard = $this->builders->dashboardFactory->create(
 			userId: null,
-			name: 'Dashboard',
-			description: 'The dashboard everyone starts on. Edit it to change what your whole organisation sees.',
-			type: Dashboard::TYPE_GROUP_SHARED,
-			groupId: Dashboard::DEFAULT_GROUP_ID,
-			permissionLevel: Dashboard::PERMISSION_VIEW_ONLY
+			name: $l10n->t('Today'),
+			options: [
+				'description'     => $l10n->t('The dashboard everyone starts on. Edit it to change what your whole organisation sees.'),
+				'type'            => Dashboard::TYPE_GROUP_SHARED,
+				'groupId'         => Dashboard::DEFAULT_GROUP_ID,
+				'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+				'slug'            => StartPageWidgetSeeds::SLUG,
+			]
 		);
+		$dashboard->setIcon('Home');
 		// Rung 3 of resolveGroupSharedDashboard() requires isDefault; without
 		// it the row is only reachable through the weaker rung-5 fallback.
 		$dashboard->setIsDefault(1);
 		// Drafts are hidden from every non-owner, and this row has no owner.
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 
-		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
-		$this->seedDefaultWidgets(dashboardId: $persisted->getId());
+		$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
+		$this->seedDefaultWidgets(dashboardId: $persisted->getId(), seedSet: self::SEED_SET_START);
+		// The welcome banner greets on the start page, so its title describes it.
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+		$this->announceAudience(dashboard: $persisted);
 
 		return $persisted;
-	}//end ensureDefaultDashboard()
+	}//end createStartPage()
+
+	/**
+	 * Give an install that still starts on the previous seed the start page.
+	 *
+	 * Older versions seeded the `default` group's default dashboard as
+	 * "Dashboard" with three brand tiles and a Files widget. When that
+	 * dashboard is still exactly as seeded, the start page is created next
+	 * to it and becomes the default; the old dashboard is kept, no longer
+	 * the default, so nothing anyone made is removed. A changed dashboard,
+	 * or one more start page, is left alone.
+	 *
+	 * @param array<int, Dashboard> $existing The `default` group's dashboards.
+	 *
+	 * @return Dashboard|null The new start page, or null when nothing changed.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	private function replaceUntouchedPreviousStartPage(array $existing): ?Dashboard {
+		$previous = null;
+		foreach ($existing as $dashboard) {
+			if ($dashboard->getSlug() === StartPageWidgetSeeds::SLUG) {
+				return null;
+			}
+
+			if ((int)$dashboard->getIsDefault() === 1 && $this->isUntouchedPreviousSeed(dashboard: $dashboard) === true) {
+				$previous = $dashboard;
+			}
+		}
+
+		if ($previous === null) {
+			return null;
+		}
+
+		$previous->setIsDefault(0);
+		$this->stores->dashboardMapper->update(entity: $previous);
+
+		return $this->createStartPage();
+	}//end replaceUntouchedPreviousStartPage()
+
+	/**
+	 * Whether a dashboard is the previous start seed, unchanged: named
+	 * "Dashboard", with exactly the Conduction, Sendent and Nextcloud tiles
+	 * and the Files widget, in that order.
+	 *
+	 * @param Dashboard $dashboard The candidate.
+	 *
+	 * @return bool True when it is the untouched previous seed.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	private function isUntouchedPreviousSeed(Dashboard $dashboard): bool {
+		if ($dashboard->getName() !== 'Dashboard') {
+			return false;
+		}
+
+		$shape = array_map(
+			static fn (WidgetPlacement $placement): string => $placement->getWidgetId().':'.(string)$placement->getTileTitle(),
+			$this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId())
+		);
+
+		return $shape === ['tile:Conduction', 'tile:Sendent', 'tile:Nextcloud', 'files:'];
+	}//end isUntouchedPreviousSeed()
+
+	/**
+	 * Announce a new group dashboard's audience, so its discussion object is
+	 * written (openregister-leaf-integrations).
+	 *
+	 * @param Dashboard $dashboard The persisted group dashboard.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-4
+	 */
+	private function announceAudience(Dashboard $dashboard): void {
+		$this->outlets->eventDispatcher?->dispatchTyped(new DashboardAudienceChangedEvent(dashboardId: (int)$dashboard->getId()));
+	}//end announceAudience()
 
 	/**
 	 * Seed the default widget bundle on a freshly-created dashboard.
@@ -2712,16 +3888,35 @@ class DashboardService {
 	 * app's real web root (so the URLs work regardless of which apps
 	 * directory the app is served from).
 	 *
-	 * @param int $dashboardId The dashboard ID to seed.
+	 * With `$seedSet` {@see self::SEED_SET_STARTERS} the dashboard gets the
+	 * first-run starter widgets ({@see StarterWidgetSeeds}) instead.
 	 *
-	 * @return WidgetPlacement[] The persisted placements (4 entries).
+	 * @param int                $dashboardId The dashboard ID to seed.
+	 * @param string             $seedSet     Which set: {@see self::SEED_SET_DEFAULT} or {@see self::SEED_SET_STARTERS}.
+	 * @param array<int, string> $menuAppIds  The app ids in the user's app menu, for the starter app tiles.
+	 *
+	 * @return WidgetPlacement[] The persisted placements.
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md#req-shell-005
 	 */
-	private function seedDefaultWidgets(int $dashboardId): array {
+	private function seedDefaultWidgets(int $dashboardId, string $seedSet=self::SEED_SET_DEFAULT, array $menuAppIds=[]): array {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
+		$seeds = $this->defaultWidgetSeeds();
+		if ($seedSet === self::SEED_SET_STARTERS) {
+			$seeds = StarterWidgetSeeds::seeds(menuAppIds: $menuAppIds, isEnabled: $this->appEnabledCheck());
+		}
+
+		if ($seedSet === self::SEED_SET_START) {
+			$seeds = StartPageWidgetSeeds::seeds(
+				l10n: $this->platform->l10nFactory->get(app: Application::APP_ID),
+				brandTiles: $seeds
+			);
+		}
+
 		$placements = [];
-		foreach ($this->defaultWidgetSeeds() as $config) {
-			$placements[] = $this->placementMapper->insert(
+		foreach ($seeds as $config) {
+			$placements[] = $this->stores->placementMapper->insert(
 				entity: $this->buildSeedPlacement(
 					dashboardId: $dashboardId,
 					config: $config,
@@ -2732,6 +3927,21 @@ class DashboardService {
 
 		return $placements;
 	}//end seedDefaultWidgets()
+
+	/**
+	 * Whether an app is enabled for anyone, so a seeded app tile opens an
+	 * app that exists; null when the app manager is not wired (unit tests).
+	 *
+	 * @return (callable(string): bool)|null The check.
+	 */
+	private function appEnabledCheck(): ?callable {
+		$appManager = $this->platform->appManager;
+		if ($appManager === null) {
+			return null;
+		}
+
+		return static fn (string $appId): bool => $appManager->isEnabledForAnyone(appId: $appId);
+	}//end appEnabledCheck()
 
 	/**
 	 * The declarative seed table for a brand-new dashboard's default
@@ -2746,68 +3956,15 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	private function defaultWidgetSeeds(): array {
-		return [
-			[
-				'widgetId' => 'tile',
-				'gridX' => 0,
-				'gridY' => 0,
-				'gridWidth' => 4,
-				'gridHeight' => 3,
-				'sortOrder' => 0,
-				'tile' => [
-					'title' => 'Conduction',
-					'icon' => $this->appImagePath(image: 'conduction-logo.png'),
-					'iconType' => 'url',
-					'backgroundColor' => '#ffffff',
-					'textColor' => '#000000',
-					'linkType' => 'url',
-					'linkValue' => 'https://conduction.nl',
-				],
-			],
-			[
-				'widgetId' => 'tile',
-				'gridX' => 4,
-				'gridY' => 0,
-				'gridWidth' => 4,
-				'gridHeight' => 3,
-				'sortOrder' => 1,
-				'tile' => [
-					'title' => 'Sendent',
-					'icon' => $this->appImagePath(image: 'sendent-logo.png'),
-					'iconType' => 'url',
-					'backgroundColor' => '#ffffff',
-					'textColor' => '#000000',
-					'linkType' => 'url',
-					'linkValue' => 'https://sendent.com',
-				],
-			],
-			[
-				'widgetId' => 'tile',
-				'gridX' => 8,
-				'gridY' => 0,
-				'gridWidth' => 4,
-				'gridHeight' => 3,
-				'sortOrder' => 2,
-				'tile' => [
-					'title' => 'Nextcloud',
-					'icon' => 'icon-nextcloud',
-					'iconType' => 'class',
-					'backgroundColor' => '#0082c9',
-					'textColor' => '#ffffff',
-					'linkType' => 'url',
-					'linkValue' => 'https://nextcloud.com',
-				],
-			],
-			[
-				'widgetId' => 'files',
-				'gridX' => 0,
-				'gridY' => 3,
-				'gridWidth' => 12,
-				'gridHeight' => 5,
-				'sortOrder' => 3,
-				'tile' => null,
-			],
-		];
+		$seeds = self::DEFAULT_WIDGET_SEEDS;
+		foreach ($seeds as $index => $seed) {
+			// A `url` icon names a bundled image; resolve it to the app's real web root.
+			if (($seed['tile']['iconType'] ?? null) === 'url') {
+				$seeds[$index]['tile']['icon'] = $this->appImagePath(image: $seed['tile']['icon']);
+			}
+		}
+
+		return $seeds;
 	}//end defaultWidgetSeeds()
 
 	/**
@@ -2831,15 +3988,37 @@ class DashboardService {
 		$placement->setGridWidth($config['gridWidth']);
 		$placement->setGridHeight($config['gridHeight']);
 		$placement->setSortOrder($config['sortOrder']);
-		$placement->setShowTitle(1);
+		$placement->setShowTitle($config['showTitle'] ?? 1);
 		$placement->setIsVisible(1);
 		$placement->setCreatedAt($now);
+		if (isset($config['customTitle']) === true) {
+			$placement->setCustomTitle($config['customTitle']);
+		}
+
 		$placement->setUpdatedAt($now);
+
+		if (isset($config['content']) === true) {
+			$placement->setContentArray(content: $config['content']);
+		}
 
 		if ($config['tile'] === null) {
 			return $placement;
 		}
 
+		$this->applySeedTile(placement: $placement, tile: $config['tile']);
+
+		return $placement;
+	}//end buildSeedPlacement()
+
+	/**
+	 * Copy a seed config's tile fields onto a placement.
+	 *
+	 * @param WidgetPlacement      $placement The placement being seeded.
+	 * @param array<string, mixed> $tile      The seed config's `tile` entry.
+	 *
+	 * @return void
+	 */
+	private function applySeedTile(WidgetPlacement $placement, array $tile): void {
 		// `tileType` MUST be non-null for `WidgetPlacement::jsonSerialize()`
 		// to emit the flat tile* fields the renderer reads. The
 		// sentinel `'preset'` distinguishes seed-tiles from the
@@ -2848,16 +4027,14 @@ class DashboardService {
 		// placements still flow through the registry-backed
 		// TileWidget renderer (REQ-WDG-022).
 		$placement->setTileType('preset');
-		$placement->setTileTitle($config['tile']['title']);
-		$placement->setTileIcon($config['tile']['icon']);
-		$placement->setTileIconType($config['tile']['iconType']);
-		$placement->setTileBackgroundColor($config['tile']['backgroundColor']);
-		$placement->setTileTextColor($config['tile']['textColor']);
-		$placement->setTileLinkType($config['tile']['linkType']);
-		$placement->setTileLinkValue($config['tile']['linkValue']);
-
-		return $placement;
-	}//end buildSeedPlacement()
+		$placement->setTileTitle($tile['title']);
+		$placement->setTileIcon($tile['icon']);
+		$placement->setTileIconType($tile['iconType']);
+		$placement->setTileBackgroundColor($tile['backgroundColor']);
+		$placement->setTileTextColor($tile['textColor']);
+		$placement->setTileLinkType($tile['linkType']);
+		$placement->setTileLinkValue($tile['linkValue']);
+	}//end applySeedTile()
 
 	/**
 	 * Apply updates to a dashboard entity.
@@ -2871,6 +4048,258 @@ class DashboardService {
 		Dashboard $dashboard,
 		array $data,
 	): void {
+		$this->applyFieldUpdates(dashboard: $dashboard, data: $data);
+		$this->applyTreeUpdates(dashboard: $dashboard, data: $data);
+		$this->applyFooterUpdates(dashboard: $dashboard, data: $data);
+		$this->applyLookUpdates(dashboard: $dashboard, data: $data);
+		$this->applyLinkTargetUpdate(dashboard: $dashboard, data: $data);
+		$this->applyHierarchiesUpdate(dashboard: $dashboard, data: $data);
+		$this->applyConversationUpdate(dashboard: $dashboard, data: $data);
+
+		$dashboard->setUpdatedAt(
+			(new DateTime())->format(format: 'Y-m-d H:i:s')
+		);
+
+		$this->applyPlacementUpdates(data: $data);
+	}//end applyDashboardUpdates()
+
+	/**
+	 * Apply a patched look: accent, background colour and background image (REQ-THM-001/002).
+	 *
+	 * An empty string clears a field, so the dashboard follows the theme
+	 * again. Colours are stored as lower-case `#rrggbb`, the image as a
+	 * LaunchPad resource file name. Whenever the accent or the background
+	 * changes, the accent that results must reach 3:1 against the background
+	 * that results (the instance's when the dashboard has none).
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a colour or image is malformed, or the accent is too pale.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 */
+	private function applyLookUpdates(Dashboard $dashboard, array $data): void {
+		$colours    = $this->patchedColours(
+			data: $data,
+			current: ['themeAccent' => $dashboard->getThemeAccent(), 'themeBackgroundColor' => $dashboard->getThemeBackgroundColor()]
+		);
+		$accent     = $colours['themeAccent'];
+		$background = $colours['themeBackgroundColor'];
+		$this->applyBackgroundResourceUpdate(dashboard: $dashboard, data: $data);
+
+		$colourChanged = array_key_exists('themeAccent', $data) === true || array_key_exists('themeBackgroundColor', $data) === true;
+		if ($colourChanged === true && $accent !== null) {
+			DashboardLook::assertAccentReadable(accent: $accent, background: $background);
+		}
+
+		$dashboard->setThemeAccent($accent);
+		$dashboard->setThemeBackgroundColor($background);
+		$this->applyCustomCssUpdate(dashboard: $dashboard, data: $data);
+	}//end applyLookUpdates()
+
+	/**
+	 * The colours a patch leaves in the look: per field the current one when
+	 * the patch does not name it, null when it sends an empty value, else the
+	 * value as lower-case `#rrggbb` (REQ-THM-001). Fields are read in the order
+	 * of `$current`, so the accent is judged before the background.
+	 *
+	 * @param array<string, mixed>       $data    The update payload.
+	 * @param array<string, string|null> $current The dashboard's colours now, by field.
+	 *
+	 * @return array<string, string|null> The colours to store, by field.
+	 *
+	 * @throws InvalidArgumentException When a colour is malformed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 */
+	private function patchedColours(array $data, array $current): array {
+		$labels = ['themeAccent' => 'The accent', 'themeBackgroundColor' => 'The background colour'];
+		foreach (array_keys($current) as $key) {
+			if (array_key_exists($key, $data) === false) {
+				continue;
+			}
+
+			$current[$key] = null;
+			if (trim((string)$data[$key]) !== '') {
+				$current[$key] = DashboardLook::normaliseHex(colour: (string)$data[$key], field: $labels[$key]);
+			}
+		}
+
+		return $current;
+	}//end patchedColours()
+
+	/**
+	 * Apply a patched background image: a LaunchPad resource file name, or
+	 * none for an empty value (REQ-THM-001).
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the name is no LaunchPad resource.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 */
+	private function applyBackgroundResourceUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists('themeBackgroundResource', $data) === false) {
+			return;
+		}
+
+		$resource = trim((string)$data['themeBackgroundResource']);
+		if ($resource !== '' && DashboardLook::isResourceName(name: $resource) === false) {
+			throw new InvalidArgumentException('The background image must be an image uploaded to LaunchPad.');
+		}
+
+		$stored = null;
+		if ($resource !== '') {
+			$stored = $resource;
+		}
+
+		$dashboard->setThemeBackgroundResource($stored);
+	}//end applyBackgroundResourceUpdate()
+
+	/**
+	 * Apply patched administrator CSS, cleaned and scoped to this dashboard (REQ-THM-003).
+	 *
+	 * The caller has checked that the user is an administrator. An empty
+	 * value clears the CSS.
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the CSS is larger than 20 KB.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 */
+	private function applyCustomCssUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists('customCss', $data) === false) {
+			return;
+		}
+
+		$result = (new CustomCssSanitiser())->sanitise(
+			css: (string)$data['customCss'],
+			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+		);
+
+		$stored = null;
+		if ($result['css'] !== '') {
+			$stored = $result['css'];
+		}
+
+		$dashboard->setCustomCss($stored);
+	}//end applyCustomCssUpdate()
+
+	/**
+	 * Apply the patched default link target, when the payload names one.
+	 *
+	 * An empty value clears it, so tiles follow the link-type rule again.
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the value is not a link target.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
+	 */
+	private function applyLinkTargetUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists(key: 'defaultLinkTarget', array: $data) === false) {
+			return;
+		}
+
+		$dashboard->setDefaultLinkTarget(
+			TileLinkTarget::validated(value: $data['defaultLinkTarget'], field: 'defaultLinkTarget')
+		);
+	}//end applyLinkTargetUpdate()
+
+	/**
+	 * Apply the patched hierarchy descriptors, when the payload names them.
+	 *
+	 * The empty list clears them, so widgets that consume a hierarchy
+	 * dimension leave the filter bus (REQ-CWF-011).
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a descriptor is malformed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private function applyHierarchiesUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists(key: 'hierarchies', array: $data) === false) {
+			return;
+		}
+
+		$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $data['hierarchies']));
+	}//end applyHierarchiesUpdate()
+
+	/**
+	 * Apply the patched conversation switch, when the payload names it:
+	 * true shows the Talk conversation beside a shared dashboard, false
+	 * hides it, null returns to the default (shown).
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the value is not a boolean or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/dashboard-talk-leaf/spec.md#requirement-the-conversation-is-switched-on-from-the-sharing-tab-req-leaf-006
+	 */
+	private function applyConversationUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists(key: 'conversationEnabled', array: $data) === false) {
+			return;
+		}
+
+		$value = $data['conversationEnabled'];
+		if ($value === null) {
+			$dashboard->setConversationEnabled(null);
+			return;
+		}
+
+		if (is_bool($value) === false && in_array(needle: $value, haystack: [0, 1], strict: true) === false) {
+			throw new InvalidArgumentException(message: 'conversationEnabled must be true, false or null');
+		}
+
+		$dashboard->setConversationEnabled((int) $value);
+	}//end applyConversationUpdate()
+
+	/**
+	 * Apply a patched placement position list, when the payload has one.
+	 *
+	 * @param array<string, mixed> $data The update payload.
+	 *
+	 * @return void
+	 */
+	private function applyPlacementUpdates(array $data): void {
+		if (isset($data['placements']) === true
+			&& is_array($data['placements']) === true
+		) {
+			$this->stores->placementMapper->updatePositions(
+				updates: $data['placements']
+			);
+		}
+	}//end applyPlacementUpdates()
+
+	/**
+	 * Apply the patched name, description, icon and grid columns.
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 */
+	private function applyFieldUpdates(Dashboard $dashboard, array $data): void {
 		if (isset($data['name']) === true) {
 			$dashboard->setName($data['name']);
 		}
@@ -2879,39 +4308,39 @@ class DashboardService {
 			$dashboard->setDescription($data['description']);
 		}
 
-		// Icon may be NULL/empty (use default), a registry key, or a URL.
-		// The discriminator + lookup live frontend-side in the
-		// `dashboard-icons` capability — we just store the opaque string.
-		if (array_key_exists(key: 'icon', array: $data) === true) {
-			$iconValue = $data['icon'];
-			$iconToStore = null;
-			if (is_string($iconValue) === true) {
-				$iconToStore = $iconValue;
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$dashboard->setIcon($iconToStore);
-		}
+		$this->applyIconUpdate(dashboard: $dashboard, data: $data);
 
 		if (isset($data['gridColumns']) === true) {
 			$dashboard->setGridColumns($data['gridColumns']);
 		}
+	}//end applyFieldUpdates()
 
-		$this->applyTreeUpdates(dashboard: $dashboard, data: $data);
-		$this->applyFooterUpdates(dashboard: $dashboard, data: $data);
-
-		$dashboard->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-
-		if (isset($data['placements']) === true
-			&& is_array($data['placements']) === true
-		) {
-			$this->placementMapper->updatePositions(
-				updates: $data['placements']
-			);
+	/**
+	 * Apply a patched icon: a string is stored as given, anything else
+	 * clears it.
+	 *
+	 * Icon may be NULL/empty (use default), a registry key, or a URL.
+	 * The discriminator + lookup live frontend-side in the
+	 * `dashboard-icons` capability — we just store the opaque string.
+	 *
+	 * @param Dashboard            $dashboard The dashboard being updated.
+	 * @param array<string, mixed> $data      The update payload.
+	 *
+	 * @return void
+	 */
+	private function applyIconUpdate(Dashboard $dashboard, array $data): void {
+		if (array_key_exists(key: 'icon', array: $data) === false) {
+			return;
 		}
-	}//end applyDashboardUpdates()
+
+		$iconToStore = null;
+		if (is_string($data['icon']) === true) {
+			$iconToStore = $data['icon'];
+		}
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setIcon($iconToStore);
+	}//end applyIconUpdate()
 
 	/**
 	 * Apply per-dashboard footer override updates (REQ-FTR-006).
@@ -2950,7 +4379,7 @@ class DashboardService {
 		);
 
 		if ($newMode === Dashboard::FOOTER_MODE_CUSTOM) {
-			$sanitised = $this->footerService->sanitiseHtml(
+			$sanitised = $this->structure->footerService->sanitiseHtml(
 				html: $this->resolveCustomFooterHtml(
 					dashboard: $dashboard,
 					data: $data,
@@ -2996,20 +4425,34 @@ class DashboardService {
 			$newMode = $data['dashboardFooterMode'];
 		}
 
-		if ($newMode === null || $newMode === '') {
-			$newMode = Dashboard::FOOTER_MODE_INHERIT;
+		return self::validFooterMode(mode: $newMode);
+	}//end resolveFooterMode()
+
+	/**
+	 * A footer mode with null / empty read as `inherit`, refused unless it
+	 * is one of the known modes.
+	 *
+	 * @param mixed $mode The candidate mode.
+	 *
+	 * @return string The mode.
+	 *
+	 * @throws InvalidArgumentException When the mode is unknown.
+	 */
+	private static function validFooterMode(mixed $mode): string {
+		if ($mode === null || $mode === '') {
+			$mode = Dashboard::FOOTER_MODE_INHERIT;
 		}
 
-		if (is_string($newMode) === false
-			|| in_array(needle: $newMode, haystack: Dashboard::FOOTER_MODES, strict: true) === false
+		if (is_string($mode) === false
+			|| in_array(needle: $mode, haystack: Dashboard::FOOTER_MODES, strict: true) === false
 		) {
 			throw new InvalidArgumentException(
 				message: 'dashboardFooterMode must be one of: ' . implode(separator: ', ', array: Dashboard::FOOTER_MODES)
 			);
 		}
 
-		return $newMode;
-	}//end resolveFooterMode()
+		return $mode;
+	}//end validFooterMode()
 
 	/**
 	 * Resolve the raw custom-footer HTML an update is asking to store.
@@ -3061,7 +4504,7 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function resolveFooterForDashboard(Dashboard $dashboard): ?array {
-		return $this->footerService->resolveFooterForDashboard(dashboard: $dashboard);
+		return $this->structure->footerService->resolveFooterForDashboard(dashboard: $dashboard);
 	}//end resolveFooterForDashboard()
 
 	/**
@@ -3088,57 +4531,100 @@ class DashboardService {
 		Dashboard $dashboard,
 		array $data,
 	): void {
-		$movingUuid = $dashboard->getUuid();
-
-		// Track the parent the slug uniqueness check should fire against.
-		$effectiveParent = $dashboard->getParentUuid();
-
 		if (array_key_exists(key: 'parentUuid', array: $data) === true) {
-			$newParent = $data['parentUuid'];
-			if ($newParent !== null && is_string($newParent) === false) {
-				$newParent = (string)$newParent;
-			}
-
-			// REQ-DASH-028: cycle + depth before applying.
-			$this->treeService->validateParent(
-				movingUuid: $movingUuid,
-				newParentUuid: $newParent
-			);
-
-			$dashboard->setParentUuid($newParent);
-			$effectiveParent = $newParent;
+			$this->applyParentUpdate(dashboard: $dashboard, newParent: $data['parentUuid']);
 		}
 
+		// The slug uniqueness check fires against the parent as it stands
+		// after any re-parenting above.
 		if (array_key_exists(key: 'slug', array: $data) === true) {
-			$newSlug = $data['slug'];
-			if ($newSlug !== null && is_string($newSlug) === false) {
-				$newSlug = (string)$newSlug;
-			}
-
-			if ($newSlug !== null && $newSlug !== '') {
-				if (SlugGenerator::isValid(slug: $newSlug) === false) {
-					throw new InvalidArgumentException(
-						message: 'Slug must match [a-z0-9_-]+ and be at most 128 characters'
-					);
-				}
-
-				// REQ-DASH-024: per-parent uniqueness — exclude the row
-				// being updated so no-op writes succeed.
-				$this->treeService->validateSlugUnique(
-					parentUuid: $effectiveParent,
-					slug: $newSlug,
-					excludeUuid: $movingUuid
-				);
-			}
-
-			$dashboard->setSlug($newSlug);
-		}//end if
+			$this->applySlugUpdate(dashboard: $dashboard, newSlug: $data['slug']);
+		}
 
 		if (array_key_exists(key: 'sortOrder', array: $data) === true) {
 			$sortOrder = $data['sortOrder'];
 			$dashboard->setSortOrder((int)$sortOrder);
 		}
 	}//end applyTreeUpdates()
+
+	/**
+	 * Re-parent the dashboard after the REQ-DASH-028 cycle + depth check.
+	 *
+	 * @param Dashboard $dashboard The dashboard being updated.
+	 * @param mixed     $newParent The requested parent UUID (NULL for root).
+	 *
+	 * @return void
+	 */
+	private function applyParentUpdate(Dashboard $dashboard, mixed $newParent): void {
+		$newParent = $this->stringOrNull(value: $newParent);
+
+		$this->structure->treeService->validateParent(
+			movingUuid: $dashboard->getUuid(),
+			newParentUuid: $newParent
+		);
+
+		$dashboard->setParentUuid($newParent);
+	}//end applyParentUpdate()
+
+	/**
+	 * Set the slug; a non-empty one must be well-formed and unique under the dashboard's parent.
+	 *
+	 * @param Dashboard $dashboard The dashboard being updated.
+	 * @param mixed     $newSlug   The requested slug.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the slug is malformed or taken.
+	 */
+	private function applySlugUpdate(Dashboard $dashboard, mixed $newSlug): void {
+		$newSlug = $this->stringOrNull(value: $newSlug);
+		if ($newSlug !== null && $newSlug !== '') {
+			$this->assertSlugAllowed(dashboard: $dashboard, slug: $newSlug);
+		}
+
+		$dashboard->setSlug($newSlug);
+	}//end applySlugUpdate()
+
+	/**
+	 * Refuse a malformed slug, then one a sibling already owns.
+	 *
+	 * @param Dashboard $dashboard The dashboard being updated.
+	 * @param string    $slug      The non-empty requested slug.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the slug is malformed or taken.
+	 */
+	private function assertSlugAllowed(Dashboard $dashboard, string $slug): void {
+		if (SlugGenerator::isValid(slug: $slug) === false) {
+			throw new InvalidArgumentException(
+				message: 'Slug must match [a-z0-9_-]+ and be at most 128 characters'
+			);
+		}
+
+		// REQ-DASH-024: per-parent uniqueness — exclude the row
+		// being updated so no-op writes succeed.
+		$this->structure->treeService->validateSlugUnique(
+			parentUuid: $dashboard->getParentUuid(),
+			slug: $slug,
+			excludeUuid: $dashboard->getUuid()
+		);
+	}//end assertSlugAllowed()
+
+	/**
+	 * The value as a string, NULL kept as NULL.
+	 *
+	 * @param mixed $value A payload value.
+	 *
+	 * @return string|null The cast value.
+	 */
+	private function stringOrNull(mixed $value): string|null {
+		if ($value !== null && is_string($value) === false) {
+			return (string)$value;
+		}
+
+		return $value;
+	}//end stringOrNull()
 
 	/**
 	 * Assert the actor is allowed to mutate the dashboard's publication
@@ -3173,6 +4659,29 @@ class DashboardService {
 			message: self::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN
 		);
 	}//end assertOwnerOrAdmin()
+
+	/**
+	 * Whether a dashboard's take-down time has passed.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param DateTime $now The moment of the read.
+	 *
+	 * @return bool True when `unpublishAt` is set and not in the future.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function isTakenDown(Dashboard $dashboard, DateTime $now): bool {
+		$unpublishAt = $dashboard->getUnpublishAt();
+		if ($unpublishAt === null || $unpublishAt === '') {
+			return false;
+		}
+
+		try {
+			return new DateTime($unpublishAt) <= $now;
+		} catch (Exception) {
+			return false;
+		}
+	}//end isTakenDown()
 
 	/**
 	 * Parse and validate a `publishAt` argument for the schedule action.

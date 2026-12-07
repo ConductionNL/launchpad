@@ -21,12 +21,16 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\AdminCallerAndRoles;
+use OCA\LaunchPad\Controller\AdminSettingsTools;
+use OCA\LaunchPad\Controller\AdminTemplateTools;
 use OCA\LaunchPad\Controller\AdminController;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\FooterService;
 use OCA\LaunchPad\Service\ImportService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -35,6 +39,9 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use Psr\Log\NullLogger;
+use OCA\LaunchPad\Controller\AdminContext;
 
 class AdminControllerExportImportTest extends TestCase {
 	/** @var IRequest&MockObject */
@@ -75,18 +82,24 @@ class AdminControllerExportImportTest extends TestCase {
 
 		$this->controller = new AdminController(
 			request: $this->request,
-			templateService: $this->templateService,
-			settingsService: $this->settingsService,
-			groupManager: $this->groupManager,
-			userSession: $this->userSession,
-			exportService: $this->exportService,
-			importService: $this->importService,
-			roleService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleService::class),
-			feedRefresh: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FeedRefreshService::class),
-			footerService: $this->footerService,
-			setupWizardService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SetupWizardService::class),
-			actionAuth: $this->createMock(originalClassName: \OCA\LaunchPad\Service\ActionAuthService::class),
-			resyncService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\TemplateResyncService::class),
+			templates: new AdminTemplateTools(
+				templateService: $this->templateService,
+				exportService: $this->exportService,
+				importService: $this->importService,
+				resyncService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\TemplateResyncService::class)
+			),
+			settings: new AdminSettingsTools(
+				settingsService: $this->settingsService,
+				groupManager: $this->groupManager,
+				footerService: $this->footerService,
+				setupWizardService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SetupWizardService::class)
+			),
+			context: new AdminContext(caller: new AdminCallerAndRoles(
+				roleService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleService::class),
+				feedRefresh: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FeedRefreshService::class),
+				userSession: $this->userSession,
+				actionAuth: $this->createMock(originalClassName: \OCA\LaunchPad\Service\ActionAuthService::class)
+			), responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);
 	}
 
@@ -103,6 +116,69 @@ class AdminControllerExportImportTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with('alice')->willReturn(true);
 	}
+
+	/**
+	 * REQ-EXIM-002 "Export non-existent dashboard": a UUID nothing answers to
+	 * is a 404, not a 500 and not an empty archive.
+	 *
+	 * @return void
+	 */
+	public function testExportDashboardNotFoundReturns404(): void {
+		$this->loginAsAdmin();
+		$this->exportService->method('exportDashboard')->willThrowException(
+			exception: new DoesNotExistException(msg: 'no such dashboard')
+		);
+
+		$response = $this->controller->export(
+			scope: 'dashboard',
+			dashboardUuid: '00000000-0000-0000-0000-000000000000'
+		);
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testExportDashboardNotFoundReturns404()
+
+	/**
+	 * REQ-EXIM-005 "preserveUuids parameter default is false": omitting the
+	 * parameter imports with fresh UUIDs.
+	 *
+	 * The admin page always sends the switch's state, so only a direct caller
+	 * can leave it out; this is where that default lives.
+	 *
+	 * @return void
+	 */
+	public function testImportDefaultsToFreshUuids(): void {
+		$this->loginAsAdmin();
+
+		$seen = null;
+		$this->importService->method('import')->willReturnCallback(
+			static function (string $zipPath, bool $preserveUuids, string $userId) use (&$seen): array {
+				$seen = $preserveUuids;
+				return [
+					'status' => 'ok',
+					'importedDashboardCount' => 0,
+					'skippedDashboardCount' => 0,
+					'errors' => [],
+					'manifest' => [],
+				];
+			}
+		);
+
+		$tmp = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-default-');
+		$_FILES['file'] = ['tmp_name' => $tmp, 'name' => 'archive.zip', 'error' => 0, 'size' => 1];
+
+		try {
+			$this->controller->import();
+		} finally {
+			unset($_FILES['file']);
+			@unlink(filename: $tmp);
+		}
+
+		$this->assertFalse(
+			condition: $seen,
+			message: 'omitting preserveUuids must import with fresh UUIDs'
+		);
+	}//end testImportDefaultsToFreshUuids()
 
 	public function testExportNonAdminForbidden(): void {
 		$this->loginAsNonAdmin();
@@ -138,6 +214,10 @@ class AdminControllerExportImportTest extends TestCase {
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(
+			expected: 'dashboardUuid parameter is required when scope=dashboard',
+			actual: $response->getData()['error'] ?? null
+		);
 	}
 
 	public function testExportDashboardRejectsInvalidUuidFormat(): void {
@@ -150,6 +230,11 @@ class AdminControllerExportImportTest extends TestCase {
 
 		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		// REQ-EXIM-002 pins the message, not just the status.
+		$this->assertSame(
+			expected: 'Invalid dashboard UUID format',
+			actual: $response->getData()['error'] ?? null
+		);
 	}
 
 	public function testImportMissingFileReturns400(): void {

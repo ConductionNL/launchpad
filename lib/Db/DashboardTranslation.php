@@ -135,6 +135,7 @@ class DashboardTranslation extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized translation.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
@@ -142,7 +143,6 @@ class DashboardTranslation extends Entity implements JsonSerializable {
 			'languageCode' => $this->languageCode,
 			'name' => $this->name,
 			'description' => $this->description,
-			'widgetTreeJson' => $this->widgetTreeJson,
 			'isPrimary' => $this->isPrimary,
 			'createdAt' => $this->createdAt,
 			'updatedAt' => $this->updatedAt,

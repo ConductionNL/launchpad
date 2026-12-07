@@ -3,12 +3,37 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 SPDX-License-Identifier: EUPL-1.2
 
 Anonymous read-only view of a shared dashboard. Delegates password-unlock
-UI to PublicSharePasswordDialog. Requires no Nextcloud login.
+UI to PublicSharePasswordDialog. Requires no Nextcloud login. As the public
+start page (`startPage`) it carries a bar with the organisation's name and a
+"Sign in" button to the login form with `direct=1`
+(sharing-public-start-page REQ-PSP-003).
 
 @spec openspec/changes/dashboard-public-share/specs/dashboard-public-share/spec.md
 -->
 <template>
-	<div class="public-share-view">
+	<div class="public-share-view" :class="{ 'public-share-view--kiosk': kiosk }">
+		<!-- The way in for staff on the public start page (REQ-PSP-003) -->
+		<nav
+			v-if="startPage"
+			class="public-share-view__start-bar"
+			:aria-label="t('launchpad', 'Sign in')">
+			<img
+				v-if="emblem"
+				class="public-share-view__emblem"
+				:src="emblem"
+				:alt="organisationName" />
+			<span class="public-share-view__brand">
+				<span class="public-share-view__organisation">{{ organisationName }}</span>
+				<strong v-if="dashboard" class="public-share-view__brand-name">
+					{{ dashboard.name || dashboard.title }}
+				</strong>
+			</span>
+			<a class="button primary public-share-view__sign-in" :href="signInHref">
+				<LoginIcon :size="18" />
+				{{ t('launchpad', 'Sign in for employees') }}
+			</a>
+		</nav>
+
 		<!-- Password unlock dialog (extracted per ADR-004) -->
 		<PublicSharePasswordDialog
 			v-if="showPasswordModal"
@@ -32,100 +57,24 @@ UI to PublicSharePasswordDialog. Requires no Nextcloud login.
 
 		<!-- Dashboard render (read-only) -->
 		<div v-else-if="dashboard" class="public-share-view__content">
+			<!-- REQ-TTL-007: with the title widget in the grid the name and the
+			     description are the widget's; the badge stays. -->
 			<header class="public-share-view__header">
-				<h1>{{ dashboard.name || dashboard.title }}</h1>
-				<span class="public-share-view__badge">{{
-					t('launchpad', 'Read-only view')
-				}}</span>
+				<h1 v-if="!titleInGrid">
+					{{ dashboard.name || dashboard.title }}
+				</h1>
+				<p class="public-share-view__meta">
+					<span class="public-share-view__badge">
+						<EyeOutlineIcon :size="16" />
+						{{ t('launchpad', 'Read-only view') }}
+					</span>
+					<span v-if="dashboard.description && !titleInGrid" class="public-share-view__description">
+						{{ dashboard.description }}
+					</span>
+				</p>
 			</header>
-			<p v-if="dashboard.description" class="public-share-view__description">
-				{{ dashboard.description }}
-			</p>
 
-			<div v-if="items.length > 0" class="public-share-view__grid">
-				<div
-					v-for="item in items"
-					:key="item.id"
-					class="public-share-view__cell"
-					:style="{ gridColumn: 'span ' + Math.min(item.gridWidth, 12) }">
-					<!-- Tile — icon + label linking to its target. -->
-					<a
-						v-if="item.kind === 'tile'"
-						class="public-share-view__tile"
-						:href="item.tileLink || '#'"
-						:style="{
-							backgroundColor: item.tileBackgroundColor || undefined,
-							color: item.tileTextColor || undefined,
-						}">
-						<img
-							v-if="
-								item.tileIcon
-								&& /^(data:|https?:|\/)/.test(item.tileIcon)
-							"
-							class="public-share-view__tile-icon"
-							:src="item.tileIcon"
-							alt="" />
-						<span class="public-share-view__tile-title">{{
-							item.title
-						}}</span>
-					</a>
-
-					<!-- Static custom widgets that render safely for anonymous visitors. -->
-					<div v-else class="public-share-view__widget">
-						<h2
-							v-if="
-								item.showTitle
-								&& item.title
-								&& item.kind !== 'divider'
-							"
-							class="public-share-view__widget-title">
-							{{ item.title }}
-						</h2>
-						<hr
-							v-if="item.kind === 'divider'"
-							class="public-share-view__divider" />
-						<h3
-							v-else-if="
-								item.kind === 'header' || item.kind === 'label'
-							"
-							class="public-share-view__widget-heading">
-							{{ item.text || item.title }}
-						</h3>
-						<p
-							v-else-if="item.kind === 'text'"
-							class="public-share-view__widget-text">
-							{{ item.text }}
-						</p>
-						<img
-							v-else-if="item.kind === 'image' && item.url"
-							class="public-share-view__widget-image"
-							:src="item.url"
-							:alt="item.title" />
-						<a
-							v-else-if="item.kind === 'link' && item.url"
-							class="public-share-view__widget-link"
-							:href="item.url">
-							{{ item.title || item.url }}
-						</a>
-						<p v-else class="public-share-view__widget-restricted">
-							{{
-								t(
-									'launchpad',
-									'This widget is only visible to signed-in users.',
-								)
-							}}
-						</p>
-					</div>
-				</div>
-			</div>
-			<p v-else class="public-share-view__empty">
-				{{
-					t(
-						'launchpad',
-						'This dashboard has no publicly viewable content.',
-					)
-				}}
-			</p>
+			<PublicDashboardGrid :placements="placements" :dashboard="dashboard" :readWidget="readWidget" />
 		</div>
 	</div>
 </template>
@@ -138,8 +87,16 @@ import { computed, defineComponent, onMounted, ref } from 'vue'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import AlertCircleIcon from 'vue-material-design-icons/AlertCircle.vue'
+import EyeOutlineIcon from 'vue-material-design-icons/EyeOutline.vue'
+import LoginIcon from 'vue-material-design-icons/Login.vue'
+import PublicDashboardGrid from '../components/PublicDashboardGrid.vue'
 import PublicSharePasswordDialog from '../dialogs/PublicSharePasswordDialog.vue'
+import { shareWidgetReader } from '../services/publicWidgetClient.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
+import { houseEmblem } from '../utils/houseEmblem.js'
+import { isKioskMode } from '../utils/kioskMode.js'
+import { signInUrl } from '../utils/publicStart.js'
+import { hasTitlePlacement } from '../utils/titleWidget.js'
 
 const baseUrl = generateUrl('/apps/launchpad')
 
@@ -148,8 +105,11 @@ export default defineComponent({
 
 	components: {
 		AlertCircleIcon,
+		EyeOutlineIcon,
+		LoginIcon,
 		NcEmptyContent,
 		NcLoadingIcon,
+		PublicDashboardGrid,
 		PublicSharePasswordDialog,
 	},
 
@@ -158,6 +118,12 @@ export default defineComponent({
 		token: {
 			type: String,
 			required: true,
+		},
+
+		/** Rendered as the public start page: shows the sign-in bar (REQ-PSP-003). */
+		startPage: {
+			type: Boolean,
+			default: false,
 		},
 	},
 
@@ -178,10 +144,16 @@ export default defineComponent({
 		const dashboard = ref(null)
 		const share = ref(null)
 		const placements = ref([])
+		// REQ-TTL-007: the title widget names the dashboard in the grid.
+		const titleInGrid = computed(() => hasTitlePlacement(placements.value))
 		const error = ref(null)
 		const showPasswordModal = ref(false)
 		const unlocking = ref(false)
 		const unlockError = ref(null)
+		// The password the link opened with: the live widgets' reads pass
+		// it too, behind the same gate (REQ-PSHR-011).
+		const sharePassword = ref(null)
+		const readWidget = computed(() => shareWidgetReader(props.token, sharePassword.value))
 
 		const errorTitle = ref(t('launchpad', 'Not available'))
 		const errorDescription = ref(
@@ -205,6 +177,7 @@ export default defineComponent({
 				placements.value = Array.isArray(data.placements)
 					? data.placements
 					: []
+				sharePassword.value = password
 				showPasswordModal.value = false
 			} catch (err) {
 				if (
@@ -274,57 +247,28 @@ export default defineComponent({
 		 * need an authenticated API call) collapses to a "sign-in required"
 		 * placeholder so the layout stays honest.
 		 */
-		const items = computed(() => {
-			const list = [...placements.value].filter(
-				(p) => p.isVisible !== 0 && p.isVisible !== false,
-			)
-			list.sort((a, b) => a.gridY - b.gridY || a.gridX - b.gridX)
-			return list.map((p) => {
-				const content =
-					p.content && typeof p.content === 'object' ? p.content : {}
-				const widgetId = p.widgetId || ''
-				const isTile = widgetId.startsWith('tile-') || !!p.tileType
-				let kind = 'restricted'
-				if (isTile) {
-					kind = 'tile'
-				} else if (
-					['label', 'header', 'text', 'image', 'link', 'divider'].includes(
-						widgetId,
-					)
-				) {
-					kind = widgetId
-				}
-				return {
-					id: p.id,
-					kind,
-					gridWidth: p.gridWidth || 4,
-					gridHeight: p.gridHeight || 4,
-					title:
-						p.customTitle
-						|| p.tileTitle
-						|| content.label
-						|| content.title
-						|| '',
-					showTitle: p.showTitle !== 0 && p.showTitle !== false,
-					tileIcon: p.tileIcon || '',
-					tileBackgroundColor: p.tileBackgroundColor || '',
-					tileTextColor: p.tileTextColor || '',
-					tileLink: p.tileLinkValue || '',
-					text: content.text || content.body || '',
-					url: content.url || '',
-				}
-			})
-		})
-
 		onMounted(async () => {
 			await loadShare()
 		})
 
+		// The start page's sign-in bar: the instance's name from Nextcloud's
+		// theming, and the login form with direct=1 (REQ-PSP-003).
+		const organisationName = window.OC?.theme?.name || ''
+		const emblem = houseEmblem()
+		const signInHref = signInUrl(generateUrl)
+
 		return {
+			// REQ-KIOSK-001: `?kiosk=1` fills the screen, chrome-less.
+			kiosk: isKioskMode(),
+			organisationName,
+			emblem,
+			signInHref,
 			loading,
 			dashboard,
 			share,
-			items,
+			placements,
+			titleInGrid,
+			readWidget,
 			error,
 			errorTitle,
 			errorDescription,
@@ -341,7 +285,74 @@ export default defineComponent({
 <style scoped>
 .public-share-view {
 	min-height: 100vh;
-	padding: 1.5rem;
+	background: var(--color-background-hover, var(--color-main-background));
+	color: var(--color-main-text);
+}
+
+.public-share-view--kiosk {
+	position: fixed;
+	inset: 0;
+	min-height: 0;
+	overflow: hidden;
+	padding: 0.75rem;
+	background-color: var(--color-main-background);
+}
+
+.public-share-view--kiosk :deep(.public-share-view__grid) {
+	max-width: none;
+}
+
+/* REQ-KIOSK-001: on a kiosk screen the content fills the viewport like the
+   authenticated kiosk view; the centred 1200px column of the share page
+   does not apply. */
+.public-share-view--kiosk .public-share-view__content {
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* The bar of board LpPublic: 72px, the emblem, the organisation over the
+   page's name, and the way in for staff at the end. */
+.public-share-view__start-bar {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	height: 72px;
+	padding: 0 32px;
+	background: var(--color-main-background);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.public-share-view__emblem {
+	width: auto;
+	height: 44px;
+}
+
+.public-share-view__brand {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	line-height: 1.15;
+}
+
+.public-share-view__organisation {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+.public-share-view__brand-name {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.public-share-view__sign-in {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 16px;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 .public-share-view__loading {
@@ -350,108 +361,52 @@ export default defineComponent({
 	padding-top: 4rem;
 }
 
+.public-share-view__content {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 32px 32px 40px;
+}
+
 .public-share-view__header {
 	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.public-share-view__header h1 {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.public-share-view__meta {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.75rem;
-	margin-bottom: 0.5rem;
+	gap: 8px 12px;
+	margin: 0;
+	font-size: 15px;
+	color: var(--color-text-maxcontrast);
 }
 
 .public-share-view__badge {
-	background: var(--color-primary-light);
-	color: var(--color-primary-text);
-	border-radius: 1rem;
-	padding: 0.2em 0.7em;
-	font-size: 0.8em;
-}
-
-.public-share-view__description {
-	color: var(--color-text-lighter);
-	margin-bottom: 1.5rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 13px;
+	font-weight: 600;
 }
 
 .public-share-view__widgets-note {
 	color: var(--color-text-lighter);
-	font-style: italic;
-}
-
-.public-share-view__grid {
-	display: grid;
-	grid-template-columns: repeat(12, 1fr);
-	gap: 12px;
-	max-width: 1200px;
-}
-
-.public-share-view__cell {
-	min-width: 0;
-}
-
-.public-share-view__tile {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	height: 100%;
-	min-height: 96px;
-	padding: 16px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-primary-element);
-	color: var(--color-primary-element-text);
-	text-decoration: none;
-	text-align: center;
-	font-weight: 600;
-}
-
-.public-share-view__tile-icon {
-	width: 40px;
-	height: 40px;
-}
-
-.public-share-view__widget {
-	height: 100%;
-	padding: 16px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-}
-
-.public-share-view__widget-title {
-	margin: 0 0 8px;
-	font-size: 1.05em;
-	font-weight: 700;
-}
-
-.public-share-view__widget-heading {
-	margin: 0;
-	font-weight: 700;
-}
-
-.public-share-view__widget-text {
-	margin: 0;
-	white-space: pre-wrap;
-}
-
-.public-share-view__widget-image {
-	max-width: 100%;
-	height: auto;
-	border-radius: var(--border-radius);
-}
-
-.public-share-view__widget-restricted {
-	margin: 0;
-	color: var(--color-text-maxcontrast);
-	font-style: italic;
-}
-
-.public-share-view__divider {
-	border: none;
-	border-top: 1px solid var(--color-border);
-	margin: 8px 0;
-}
-
-.public-share-view__empty {
-	color: var(--color-text-maxcontrast);
 	font-style: italic;
 }
 </style>

@@ -1,0 +1,6 @@
+- [x] ChartHost passes barListFilter, barListTotal and footnote
+- [x] ChartHost passes the bus values on what the chart publishes as `selected`, so the chosen row (and its inferred ancestor) is bold with a darker bar (live: Utrecht and Zeist after picking Zeist)
+- [x] drilldown showcase: the four bar lists as filter lists, Gemeenten limit 10
+- [x] vitest ChartPresets.spec.js
+- [x] raise @conduction/nextcloud-vue to the release with nextcloud-vue#2580 (2.273.0, also carries #2594)
+- [x] compdiff LpDemoDrilldown at 1920 and 1440 (round r7 on nv main with #2580 + #2594, the code in 2.273.0: 1920 1/9, 1440 2/9; what is left is a compdiff artefact and three board fixes queued for design)

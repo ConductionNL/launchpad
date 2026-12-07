@@ -1,0 +1,18 @@
+## ADDED Requirements
+
+### Requirement: A placement can set the title widget's summary line height
+
+The title widget SHALL draw its summary sentence at `var(--lp-title-summary-line-height, 1.4)`, so a placement can
+tighten it through `styleConfig.cssVars` and every other page keeps line-height 1.4.
+
+#### Scenario: A page without the variable
+
+- **GIVEN** a title widget placement that does not set `--lp-title-summary-line-height`
+- **WHEN** the page renders the summary sentence
+- **THEN** its line-height is 1.4
+
+#### Scenario: The team lead views Mijn team in the kvk set
+
+- **GIVEN** the kvk-boards seed is loaded
+- **WHEN** ruud.hofstede opens "Mijn team"
+- **THEN** the summary sentence has line-height 1.2 and the greeting sits 5px higher than before, at y 135 as on board kvk/LpTeamLead

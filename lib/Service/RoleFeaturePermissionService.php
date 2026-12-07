@@ -111,6 +111,15 @@ class RoleFeaturePermissionService {
 	}//end __construct()
 
 	/**
+	 * The allow-lists resolved in this request, by user; a saved or deleted
+	 * permission row clears them. One Workspace render asks for the same
+	 * user's list from more than one place.
+	 *
+	 * @var array<string, array{0: array|null}>
+	 */
+	private array $allowedByUser = [];
+
+	/**
 	 * List all RoleFeaturePermission rows for the admin UI.
 	 *
 	 * @return RoleFeaturePermission[] All rows.
@@ -147,7 +156,9 @@ class RoleFeaturePermissionService {
 			throw new InvalidArgumentException(message: 'groupId is required');
 		}
 
+		$this->allowedByUser = [];
 		$entity = $this->resolvePermissionEntity(groupId: $groupId);
+		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
 		$this->applyPermissionCopy(entity: $entity, data: $data);
 		$this->applyPermissionWidgetLists(entity: $entity, data: $data);
@@ -289,6 +300,7 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function deletePermission(int $id): void {
+		$this->allowedByUser = [];
 		$entity = $this->permissionMapper->find(id: $id);
 		$this->permissionMapper->delete(entity: $entity);
 	}//end deletePermission()
@@ -315,6 +327,7 @@ class RoleFeaturePermissionService {
 			groupId: $groupId,
 			widgetId: $widgetId
 		);
+		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
 		$this->applyLayoutDefaultCopy(entity: $entity, data: $data);
 		$this->applyLayoutDefaultGeometry(entity: $entity, data: $data);
@@ -505,6 +518,22 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function getAllowedWidgetIds(string $userId): ?array {
+		$this->allowedByUser[$userId] ??= [$this->resolveAllowedWidgetIds(userId: $userId)];
+
+		return $this->allowedByUser[$userId][0];
+	}//end getAllowedWidgetIds()
+
+	/**
+	 * The allow-list behind {@see self::getAllowedWidgetIds()}, read from
+	 * the permission rows.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return array|null Sorted list of allowed widget IDs, or null.
+	 *
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	private function resolveAllowedWidgetIds(string $userId): ?array {
 		// Admin break-glass: Nextcloud admins are never restricted by the
 		// role-feature-permission allow-list (mirrors the admin short-circuit
 		// in ActionAuthService::requireAction and PermissionService::
@@ -530,7 +559,7 @@ class RoleFeaturePermissionService {
 		);
 		sort(array: $effective);
 		return $effective;
-	}//end getAllowedWidgetIds()
+	}//end resolveAllowedWidgetIds()
 
 	/**
 	 * Walk the configured `group_order` and fold the matching user's
@@ -619,15 +648,104 @@ class RoleFeaturePermissionService {
 			return true;
 		}
 
-		return in_array(needle: $widgetId, haystack: $allowed, strict: true);
+		// REQ-TTL-003: every dashboard has its title, whatever the role; the
+		// active filters show only what the reader set.
+		return in_array(needle: $widgetId, haystack: [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS], strict: true);
 	}//end isWidgetAllowed()
+
+	/**
+	 * Mark the placements whose widget the user's role does not permit as
+	 * hidden (`isVisible` 0), keeping them, so a placement made under an
+	 * earlier role comes back when the role does (REQ-RFP-003, REQ-RFP-004).
+	 *
+	 * A tile placement (`tile-<uniqid>`) counts as the `tile` widget type.
+	 *
+	 * @param array<int, array<string, mixed>> $placements The serialised placements.
+	 * @param string                           $userId     The user the dashboard renders for.
+	 *
+	 * @return array<int, array<string, mixed>> The placements, the unpermitted ones hidden.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md
+	 */
+	public function hideUnpermittedPlacements(array $placements, string $userId): array {
+		$allowed = $this->getAllowedWidgetIds(userId: $userId);
+		if ($allowed === null) {
+			return $placements;
+		}
+
+		// REQ-TTL-003: no role hides the title widget, nor the active filters.
+		$allowed = [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS];
+		foreach ($placements as $index => $placement) {
+			$widgetId = (string)($placement['widgetId'] ?? '');
+			if (str_starts_with(haystack: $widgetId, needle: 'tile-') === true) {
+				$widgetId = 'tile';
+			}
+
+			if ($widgetId !== '' && in_array(needle: $widgetId, haystack: $allowed, strict: true) === false) {
+				$placements[$index]['isVisible'] = 0;
+			}
+		}
+
+		return $placements;
+	}//end hideUnpermittedPlacements()
+
+	/**
+	 * Whether this user has RoleLayoutDefault rows to be seeded from.
+	 *
+	 * Resolved exactly as {@see self::seedLayoutFromRoleDefaults()} resolves
+	 * them, so the two cannot disagree: the first group of `group_order` the
+	 * user belongs to that has defaults wins, and a group outside
+	 * `group_order` seeds nothing.
+	 *
+	 * Read by DashboardService before it falls back to the instance-wide
+	 * default dashboard, so a user who has a role layout gets it.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return bool True when at least one RoleLayoutDefault applies.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 */
+	public function hasRoleLayoutDefaultsFor(string $userId): bool {
+		return ($this->resolveLayoutDefaultsFor(userId: $userId) !== []);
+	}//end hasRoleLayoutDefaultsFor()
+
+	/**
+	 * The RoleLayoutDefault rows that apply to this user, in seeding order.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array<int, \OCA\LaunchPad\Db\RoleLayoutDefault> The rows, or an empty array.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 */
+	private function resolveLayoutDefaultsFor(string $userId): array {
+		$userGroups = $this->groupIdsForUser(userId: $userId);
+		if ($userGroups === []) {
+			return [];
+		}
+
+		foreach ($this->adminSettings->getGroupOrder() as $gid) {
+			if (in_array(needle: $gid, haystack: $userGroups, strict: true) === false) {
+				continue;
+			}
+
+			$defaults = $this->defaultMapper->findByGroupId(groupId: $gid);
+			if (count(value: $defaults) > 0) {
+				return $defaults;
+			}
+		}
+
+		return [];
+	}//end resolveLayoutDefaultsFor()
 
 	/**
 	 * Seed the default layout for a freshly created dashboard from the
 	 * RoleLayoutDefault rows attached to the user's primary group.
 	 *
 	 * No-op when the dashboard already has placements (REQ-RFP-002 scenario 3
-	 * — never overwrite personal customisations).
+	 * — never overwrite personal customisations). The title widget every new
+	 * dashboard gets (REQ-TTL-002) does not count: the defaults go under it.
 	 *
 	 * Resolves the user's primary group by walking `group_order` and taking
 	 * the first match that has at least one RoleLayoutDefault row.
@@ -638,34 +756,23 @@ class RoleFeaturePermissionService {
 	 * @return int The number of placements created (0 when no-op).
 	 *
 	 * @spec openspec/specs/admin-roles/spec.md
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function seedLayoutFromRoleDefaults(string $userId, Dashboard $dashboard): int {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		if (count(value: $existing) > 0) {
-			return 0;
-		}
-
-		$userGroups = $this->groupIdsForUser(userId: $userId);
-		if ($userGroups === []) {
-			return 0;
-		}
-
-		$groupOrder = $this->adminSettings->getGroupOrder();
-		$defaults = [];
-		foreach ($groupOrder as $gid) {
-			if (in_array(needle: $gid, haystack: $userGroups, strict: true) === false) {
-				continue;
+		$firstRow = 0;
+		foreach ($existing as $placement) {
+			if ($placement->isTitleWidget() === false) {
+				return 0;
 			}
 
-			$defaults = $this->defaultMapper->findByGroupId(groupId: $gid);
-			if (count(value: $defaults) > 0) {
-				break;
-			}
+			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
 		}
 
-		if (count(value: $defaults) === 0) {
+		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
+		if ($defaults === []) {
 			return 0;
 		}
 
@@ -680,13 +787,18 @@ class RoleFeaturePermissionService {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridX($default->getGridX());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY());
+			$placement->setGridY($default->getGridY() + $firstRow);
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridWidth($default->getGridWidth());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setGridHeight($default->getGridHeight());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setSortOrder($default->getSortOrder());
+			// REQ-RFP-002: isCompulsory is part of the layout the admin
+			// defined, and it was dropped here, so a compulsory role widget
+			// seeded as removable. The scenario names it explicitly.
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$placement->setIsCompulsory($default->getIsCompulsory());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setShowTitle(1);
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -745,4 +857,28 @@ class RoleFeaturePermissionService {
 
 		return $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
 	}//end groupIdsForUser()
+	/**
+	 * Refuse a new row that carries no `name`.
+	 *
+	 * `name` is NOT NULL with no default in both tables, and the spec lists it
+	 * as required. The copy helpers set it only when the payload carries it, so
+	 * a new row without it used to reach the database with the column missing
+	 * and fail there with SQLSTATE 23502, which the API reported as a bare
+	 * "Operation failed". An existing row keeps its stored name, and an empty
+	 * string is still accepted, as the admin editors send one.
+	 *
+	 * @param bool                 $isNew Whether the save will INSERT.
+	 * @param array<string, mixed> $data  The request payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a new row carries no name.
+	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md
+	 */
+	private function requireNameForNewRow(bool $isNew, array $data): void {
+		if ($isNew === true && array_key_exists(key: 'name', array: $data) === false) {
+			throw new InvalidArgumentException(message: 'name is required');
+		}
+	}//end requireNameForNewRow()
 }//end class

@@ -4,31 +4,18 @@
 -->
 
 <template>
-	<div class="launchpad-confluence-import">
-		<h3>{{ t('launchpad', 'Import from Confluence') }}</h3>
-
-		<p class="launchpad-confluence-import__hint">
-			{{
-				t(
-					'launchpad',
-					'Upload a Confluence HTML export ZIP archive. Each Confluence page becomes a LaunchPad dashboard with a single full-width text widget; the page hierarchy is mirrored using the dashboard tree.',
-				)
-			}}
-		</p>
+	<CnSettingsSection
+		:name="t('launchpad', 'Import from Confluence')"
+		class="launchpad-confluence-import">
 
 		<div
 			class="launchpad-confluence-import__row launchpad-confluence-import__row--column">
-			<label
-				for="launchpad-cfli-file"
-				class="launchpad-confluence-import__label">
-				{{ t('launchpad', 'Confluence export archive (.zip)') }}
-			</label>
-			<input
-				id="launchpad-cfli-file"
-				type="file"
+			<FileDropZone
+				:text="t('launchpad', 'Drop the HTML export of a Confluence space (.zip) here. Each page becomes a dashboard with a text widget.')"
 				accept=".zip,application/zip"
-				data-test="confluence-import-file"
-				@change="onFileSelected" />
+				inputId="launchpad-cfli-file"
+				inputTest="confluence-import-file"
+				@select="onFileSelected" />
 
 			<label
 				for="launchpad-cfli-parent"
@@ -149,13 +136,14 @@
 				{{ errorMessage }}
 			</span>
 		</div>
-	</div>
+	</CnSettingsSection>
 </template>
 
 <script>
-import { NcButton } from '@conduction/nextcloud-vue'
+import { CnSettingsSection, NcButton } from '@conduction/nextcloud-vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
+import FileDropZone from './FileDropZone.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -163,6 +151,8 @@ export default {
 	name: 'ConfluenceImport',
 
 	components: {
+		FileDropZone,
+		CnSettingsSection,
 		NcButton,
 		Upload,
 		Eye,
@@ -183,12 +173,11 @@ export default {
 		/**
 		 * Capture the chosen Confluence export from the file input.
 		 *
-		 * @param {Event} event The input's change event.
+		 * @param {File|null} file The dropped or chosen file.
 		 * @spec openspec/specs/confluence-html-import/spec.md
 		 */
-		onFileSelected(event) {
-			const files = event?.target?.files
-			this.selectedFile = files && files.length > 0 ? files[0] : null
+		onFileSelected(file) {
+			this.selectedFile = file ?? null
 			this.dryRunResult = null
 			this.importResult = null
 			this.errorMessage = ''

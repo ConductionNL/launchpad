@@ -1,0 +1,4 @@
+- [x] kvk-boards.json kcc: rowTitle plain, one column with the board's meta line on both lists
+- [x] kvk-boards.en.json: English for the new strings
+- [x] DemoSeedServiceTest asserts plain rows with one column and a meta line
+- [x] compdiff kvk-Dashboard structure of Mijn werk / Vragen van het KCC after the next measurement (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, NC 34.0.6 + PostgreSQL 16, launchpad development ec729b27, thematiq development ec29225, dossiq development 45e9158d, OpenRegister main 9d1dc0ba; kvk-LpTeamLead 3 high / 0 medium, kvk-LpStart 6 / 0, kvk-Dashboard 5 / 0, every remaining flag sandbox chrome or data: no Mail app, so the search field is 56px wider; bell count; Werkinstructies position pairing shifted by a shorter first row)

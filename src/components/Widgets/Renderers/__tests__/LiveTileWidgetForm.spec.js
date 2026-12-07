@@ -203,7 +203,7 @@ describe('LiveTileWidgetForm — REQ-LIVETILE-002 URL validation', () => {
 		await flushPromises()
 		await wrapper.vm.checkUrlAllowed()
 		expect(wrapper.vm.validate()).toContain(
-			'This host is not on the allow-list.',
+			'blocked.example.com is not on the list of allowed websites for fetching. An administrator changes this under Security.',
 		)
 	})
 
@@ -286,7 +286,7 @@ describe('LiveTileWidgetForm — REQ-LIVETILE-005 connector-mode gating', () => 
 		// Component self-heals to url mode; force back to connector to
 		// exercise the defensive validate() branch directly.
 		wrapper.vm.sourceMode = 'connector'
-		expect(wrapper.vm.validate()).toContain('OpenConnector is not available.')
+		expect(wrapper.vm.validate()).toContain('Integriq is not available.')
 	})
 
 	it('requires a source id in connector mode', async () => {

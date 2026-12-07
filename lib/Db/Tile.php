@@ -135,6 +135,7 @@ class Tile extends Entity implements JsonSerializable {
 	 *
 	 * @return array The serialized tile.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

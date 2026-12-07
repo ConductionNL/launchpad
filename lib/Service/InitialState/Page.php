@@ -34,4 +34,8 @@ namespace OCA\LaunchPad\Service\InitialState;
 enum Page: string {
 	case WORKSPACE = 'workspace';
 	case ADMIN = 'admin';
+	// Sharing-public-start-page D3: the public start page at /apps/launchpad/start.
+	case PUBLIC_START = 'public-start';
+	// A page that only reads a dashboard: a share link, a kiosk screen, an embed (REQ-IMG-006).
+	case READER = 'reader';
 }//end enum

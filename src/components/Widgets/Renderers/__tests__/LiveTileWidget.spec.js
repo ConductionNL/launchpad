@@ -185,6 +185,8 @@ describe('LiveTileWidget — REQ-LIVETILE-005 connector-absent leaf consumption'
 		expect(wrapper.find('.live-tile-widget__state--unavailable').exists()).toBe(
 			false,
 		)
+		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(true)
+		expect(wrapper.text()).not.toContain('Showing last known value')
 	})
 })
 
@@ -247,5 +249,61 @@ describe('LiveTileWidget — REQ-LIVETILE-004 click-through', () => {
 		})
 		await flushPromises()
 		expect(wrapper.element.tagName).toBe('DIV')
+	})
+})
+
+describe('LiveTileWidget — REQ-PSHR-011 a public screen passes its own reading source', () => {
+	it('reads through readingSource instead of the signed-in endpoint', async () => {
+		const readingSource = vi.fn().mockResolvedValue({ value: 7, formatted: '7', badge: null, stale: false })
+		const wrapper = mount(LiveTileWidget, {
+			propsData: { content: {}, placement: { id: 3 }, readingSource },
+		})
+		await flushPromises()
+		expect(readingSource).toHaveBeenCalledWith(3)
+		expect(fetchLiveTileValue).not.toHaveBeenCalled()
+		expect(wrapper.vm.reading.value).toBe(7)
+	})
+
+	it('shows the failed state when the token-scoped read is refused', async () => {
+		const readingSource = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(LiveTileWidget, {
+			propsData: { content: {}, placement: { id: 3 }, readingSource },
+		})
+		await flushPromises()
+		expect(wrapper.vm.reading).toBeNull()
+		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(true)
+	})
+})
+
+describe('LiveTileWidget — REQ-ASET-023 a refused website says why', () => {
+	it('shows the blocked-private sentence and the Security line instead of an error', async () => {
+		fetchLiveTileValue.mockResolvedValue({
+			value: null,
+			formatted: null,
+			badge: null,
+			fetchedAt: null,
+			stale: true,
+			reason: 'blocked-private',
+			host: '169.254.169.254',
+		})
+		const wrapper = mount(LiveTileWidget, { propsData: { content: { sourceMode: 'url' }, placement: { id: 3 } } })
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="blocked-site-notice"]').text())
+			.toContain('169.254.169.254 is a private or local address, which Launchpad never fetches')
+		expect(wrapper.text()).toContain('An administrator changes this under Security')
+		expect(wrapper.find('.live-tile-widget__state--error').exists()).toBe(false)
+	})
+})
+
+describe('LiveTileWidget while loading (skeletons-follow-the-loaded-layout)', () => {
+	it('waits as a counter, not a spinner, and keeps the words for assistive technology', async () => {
+		fetchLiveTileValue.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(LiveTileWidget, { propsData: { content: {}, placement: { id: 7 } } })
+		await wrapper.vm.$nextTick()
+		const loading = wrapper.find('[data-testid="live-tile-widget-loading"]')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(loading.find('.hidden-visually').exists()).toBe(true)
+		expect(wrapper.html()).not.toMatch(/loading-icon/i)
 	})
 })

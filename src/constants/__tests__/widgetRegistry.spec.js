@@ -11,6 +11,7 @@
  * responsibility and are tested there, not re-frozen here.
  */
 
+import { loadLazyComponent } from '@conduction/nextcloud-vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 beforeEach(() => {
@@ -139,5 +140,92 @@ describe('widgetRegistry — LaunchPad overlay', () => {
 		const entry = getWidgetTypeEntry('text')
 		expect(typeof entry.displayName).toBe('string')
 		expect(seen, 'displayName should pass through the t() helper').not.toBeNull()
+	})
+})
+
+/**
+ * `news` moved out of nc-vue into LaunchPad: the communal renderer could only
+ * read an `itemsEndpoint` that no other app supplies, while the feeds it names
+ * are fetched and cached here. These pin that the registry resolves LaunchPad's
+ * own components, not the communal ones.
+ */
+describe('widgetRegistry — news is LaunchPad-owned', () => {
+	it('resolves the news renderer and form to LaunchPad components', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		const entry = getWidgetTypeEntry('news')
+		expect(entry).toBeTruthy()
+		expect((await loadLazyComponent(entry.renderer))?.name).toBe('NewsWidget')
+		expect((await loadLazyComponent(entry.form))?.name).toBe('NewsWidgetForm')
+	})
+
+	it('keeps the content shape a pre-move placement was authored with', async () => {
+		const { getDefaultContent } = await import('../widgetRegistry.js')
+		expect(getDefaultContent('news')).toEqual({
+			feedUrls: [],
+			layout: 'list',
+			itemLimit: 10,
+			showThumbnails: true,
+			showSummary: true,
+			summaryMaxChars: 200,
+			dateFormat: 'relative',
+			metadataFilter: null,
+		})
+	})
+
+	it('still offers news in the type picker', async () => {
+		const { listWidgetTypes } = await import('../widgetRegistry.js')
+		expect(listWidgetTypes()).toContain('news')
+	})
+})
+
+describe('offeredForViewer (wiki-widget REQ-WIKI-004)', () => {
+	it('offers a type without an app always, and a type with one only when it is enabled for the viewer', async () => {
+		const { offeredForViewer, getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		expect(offeredForViewer({ displayName: 'Clock' }, {})).toBe(true)
+		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), {})).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), { openregister: false })).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('wiki-pages'), { openregister: true })).toBe(true)
+	})
+})
+
+describe('section-heading (REQ-WDG-031)', () => {
+	it('is offered to everyone as "Section heading" with the format-header-1 icon', async () => {
+		const { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } = await import('../widgetRegistry.js')
+		expect(listWidgetTypes()).toContain('section-heading')
+		const entry = getWidgetTypeEntry('section-heading')
+		expect(entry.icon).toBe('FormatHeader1')
+		expect((await loadLazyComponent(entry.renderer)).name).toBe('SectionHeadingWidget')
+		expect((await loadLazyComponent(entry.form)).name).toBe('SectionHeadingWidgetForm')
+		expect(offeredForViewer(entry, {})).toBe(true)
+	})
+
+	it('may take one grid row', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		expect(getWidgetTypeEntry('section-heading').minHeight).toBe(1)
+	})
+})
+
+describe('phone readiness (REQ-MRA-007)', () => {
+	it('marks the assistant as not ready for a phone and leaves other types shown', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		const { isPhoneReady } = await import('../../utils/phoneHiddenWidgets.js')
+		expect(isPhoneReady(getWidgetTypeEntry('ai-assistant'))).toBe(false)
+		expect(isPhoneReady(getWidgetTypeEntry('clock'))).toBe(true)
+	})
+})
+
+// app-link-tile-widget REQ-APPTILE-001, -006.
+describe('the App or link tile', () => {
+	it('offers the tile as "App or link tile" and no longer the app tile', async () => {
+		const { getWidgetTypeEntry, listWidgetTypes, getDefaultContent } = await import('../widgetRegistry.js')
+		expect(listWidgetTypes()).toContain('tile')
+		expect(listWidgetTypes()).not.toContain('app-tile')
+		expect(getWidgetTypeEntry('tile').displayName).toBe('App or link tile')
+		expect(getDefaultContent('tile')).toMatchObject({ mode: 'link', textColour: 'white' })
+	})
+
+	it('still renders a retired app tile through the tile host', async () => {
+		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		expect(getWidgetTypeEntry('app-tile').renderer).toBe(getWidgetTypeEntry('tile').renderer)
 	})
 })

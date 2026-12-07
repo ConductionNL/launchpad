@@ -1,0 +1,5 @@
+- [x] DemoSeedDashboards: optional `themeBackgroundColor`
+- [x] kvk-boards.json kcc: ground #efefef, header gaps 11px / 14px
+- [x] DemoSeedServiceTest asserts the KCC ground and that Vandaag follows the theme
+- [x] kvk-boards.json kcc: Agenda header gap 11px once its rows are marked (kvk-kcc-agenda-marked); DemoSeedServiceTest::testTheKvkKccAgendaOpensItsBodyAsTheWorkLists
+- [x] compdiff kvk/Dashboard: no page background or gapBelowTitle flags (done-launchpad 2026-12-04: compdiff on a sandbox kvk stack, launchpad cloud/done-launchpad-kvk-remeasure on development ec729b27, thematiq development ec29225, dossiq development 45e9158d: kvk-Dashboard 4 high / 0 medium, Agenda gapBelowTitle 30.8 vs 30.8, page background unflagged; the 4 left are sandbox chrome: no Mail app, so the search field is wider, the Agenda and Mail links are missing and the bell count differs)

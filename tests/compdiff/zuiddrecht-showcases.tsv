@@ -1,0 +1,16 @@
+LpDemoCaseHandler	/apps/launchpad/showcase-case-handler	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoCaseHandler1440	/apps/launchpad/showcase-case-handler	--lang	en	--ds	zuiddrecht
+LpDemoDeBron	/apps/launchpad/showcase-de-bron	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoDeBron1440	/apps/launchpad/showcase-de-bron	--lang	en	--ds	zuiddrecht
+LpDemoDeLinden	/apps/launchpad/showcase-de-linden	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoDeLinden1440	/apps/launchpad/showcase-de-linden	--lang	en	--ds	zuiddrecht
+LpDemoDrilldown	/apps/launchpad/showcase-drilldown	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoDrilldown1440	/apps/launchpad/showcase-drilldown	--lang	en	--ds	zuiddrecht
+LpDemoGemeenteDuin	/apps/launchpad/showcase-gemeente-duin	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoGemeenteDuin1440	/apps/launchpad/showcase-gemeente-duin	--lang	en	--ds	zuiddrecht
+LpDemoHorizonLabs	/apps/launchpad/showcase-horizon-labs	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoHorizonLabs1440	/apps/launchpad/showcase-horizon-labs	--lang	en	--ds	zuiddrecht
+LpDemoVanDerBerg	/apps/launchpad/showcase-van-der-berg	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoVanDerBerg1440	/apps/launchpad/showcase-van-der-berg	--lang	en	--ds	zuiddrecht
+LpDemoKcc	/apps/launchpad/showcase-zuiddrecht-kcc	--lang	en	--ds	zuiddrecht	--width	1920
+LpDemoKcc1440	/apps/launchpad/showcase-zuiddrecht-kcc	--lang	en	--ds	zuiddrecht

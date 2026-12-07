@@ -2864,6 +2864,8 @@
         "Burst size": "Piekgrootte",
         "Create token": "Token maken",
         "A dashboard": "Een dashboard",
+        "Discard puts the dashboard back the way it was before you started. This cannot be undone.": "Weggooien zet het dashboard terug zoals het was voordat je begon. Dit kan niet ongedaan worden gemaakt.",
+        "You are leaving edit mode. Don't save puts the dashboard back the way it was before you started.": "Je verlaat de bewerkmodus. Niet opslaan zet het dashboard terug zoals het was voordat je begon.",
         "One widget": "Eén widget",
         "Read only": "Alleen lezen",
         "Read with interactions": "Lezen met interacties",

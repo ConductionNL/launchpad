@@ -73,7 +73,9 @@
 		<CnConfirmDialog
 			v-if="removing !== null"
 			:dialogTitle="t('launchpad', 'Remove this tab?')"
-			:message="t('launchpad', 'The tab {name} holds {count} widgets. They are removed with it.', { name: removingName, count: removingCount })"
+			:message="removingCount === 1
+				? t('launchpad', 'The tab {name} holds 1 widget. It is removed with it.', { name: removingName })
+				: t('launchpad', 'The tab {name} holds {count} widgets. They are removed with it.', { name: removingName, count: removingCount })"
 			:confirmLabel="t('launchpad', 'Remove')"
 			variant="error"
 			@confirm="confirmRemove"

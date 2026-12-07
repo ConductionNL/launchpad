@@ -198,9 +198,11 @@
 			data-test="bulk-ops-result">
 			<p v-if="resultSummary.dryRun">
 				{{
-					t('launchpad', 'PREVIEW: would change {count} dashboards.', {
-						count: resultSummary.changed,
-					})
+					resultSummary.changed === 1
+						? t('launchpad', 'PREVIEW: would change 1 dashboard.')
+						: t('launchpad', 'PREVIEW: would change {count} dashboards.', {
+							count: resultSummary.changed,
+						})
 				}}
 			</p>
 			<p v-else>

@@ -895,6 +895,13 @@ describe('Read confirmation (REQ-ANN-007)', () => {
 		expect(confirmBeforeLabel('not a date')).toBe('')
 	})
 
+	it('marks the editor preview card so it takes the LpEditAnnouncement layout, and only there', () => {
+		const preview = mountWith(AnnouncementCard, { announcement: NEWS[0], preview: true })
+		expect(preview.find('[data-test="announcement-card"]').classes()).toContain('announcement-card--preview')
+		const widget = mountWith(AnnouncementCard, { announcement: NEWS[0] })
+		expect(widget.find('[data-test="announcement-card"]').classes()).not.toContain('announcement-card--preview')
+	})
+
 	// @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-an-announcement-asks-for-a-read-confirmation-req-ann-007
 	it('in the widget the check marks the item read and keeps it, the x confirms and hides it', async () => {
 		announcementsApi.list.mockResolvedValue({ announcements: [ASKING, NEWS[0]], reactions: {}, followedCategories: [], canAuthor: true })

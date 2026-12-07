@@ -185,6 +185,7 @@ import {
 	updatePayload,
 } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
+import { readerText } from '../../../utils/readerLanguage.js'
 
 /**
  * EmbedTokenForm — the create and edit form of an embed token
@@ -291,7 +292,7 @@ export default {
 		placementOptions() {
 			const options = []
 			for (const placement of this.placements) {
-				const label = placement.customTitle || placement.tileTitle || `${placement.widgetId} #${placement.id}`
+				const label = readerText(placement.customTitle) || readerText(placement.tileTitle) || `${placement.widgetId} #${placement.id}`
 				options.push({ id: placement.id, label })
 				// REQ-WDG-050: a widget inside a well or tabs widget is a subject too.
 				for (const { child, trail } of allChildren(placement.content)) {

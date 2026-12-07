@@ -1760,8 +1760,8 @@ export default {
 
 .tile-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-	gap: 24px;
+	grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+	gap: 22px;
 	align-items: start;
 }
 
@@ -1781,7 +1781,7 @@ export default {
 .tile-editor__appearance {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 14px;
 	padding: 16px 18px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -1790,7 +1790,9 @@ export default {
 
 .tile-editor__appearance-title {
 	margin: 0;
-	font-size: 16px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .tile-editor__appearance-preview {

@@ -305,12 +305,15 @@ export default {
 	font-size: 0.9em;
 }
 
+/* Board LpAdminDemoData: a 13px semibold pill in the soft secondary text. */
 .launchpad-demo-showcases__pill {
 	display: inline-block;
-	padding: 2px 10px;
+	padding: 3px 10px;
 	border-radius: var(--border-radius-pill);
 	background: var(--color-background-dark);
-	font-size: 0.9em;
+	color: var(--cn-board-text-soft, var(--color-main-text));
+	font-size: 13px;
+	font-weight: 600;
 	white-space: nowrap;
 }
 

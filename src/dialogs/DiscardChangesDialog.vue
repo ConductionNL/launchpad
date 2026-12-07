@@ -7,6 +7,7 @@
 	<CnDialog
 		:name="t('launchpad', 'Discard changes?')"
 		size="small"
+		width="confirm"
 		data-testid="discard-changes-dialog"
 		@closing="$emit('keep')">
 		<p>{{ t('launchpad', 'Your changes are not saved yet.') }}</p>

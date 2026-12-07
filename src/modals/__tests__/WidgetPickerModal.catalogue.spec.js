@@ -13,6 +13,13 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
+
+// The real kit window (hydra shared-page-editor-kit 2.1): launchpad's picker is
+// its configuration, so these specs run against the kit's cards and slots.
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	CnWidgetPickerModal: (await import('@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue')).default,
+}))
 import { tileFromCatalogueApp } from '../../utils/discoveredTile.js'
 
 const stubs = {

@@ -344,7 +344,7 @@
 								<NcTextField
 									v-model="form.healthUrl"
 									:label="t('launchpad', 'Health check URL')"
-									:placeholder="t('launchpad', 'https://…')"
+									placeholder="https://…"
 									type="text"
 									@update:modelValue="healthUrlError = ''"
 									@blur="checkHealthUrlAllowed" />

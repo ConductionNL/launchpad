@@ -21,7 +21,7 @@
 		<NcTextField
 			:modelValue="url"
 			:label="t('launchpad', 'URL')"
-			:placeholder="t('launchpad', 'https://…')"
+			placeholder="https://…"
 			@update:modelValue="onUrlChange"
 			@blur="checkUrlAllowed" />
 		<p v-if="urlAllowListError" class="iframe-widget-form__warning">

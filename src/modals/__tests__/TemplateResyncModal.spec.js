@@ -173,7 +173,7 @@ describe('TemplateResyncModal (rollout window)', () => {
 		})
 		expect(wrapper.emitted('resynced')).toBeTruthy()
 		expect(wrapper.find('[data-testid="template-resync-success"]').text()).toBe(
-			'Re-sync applied — 150 copies updated.',
+			'Re-sync applied. Copies updated: 150.',
 		)
 	})
 

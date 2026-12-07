@@ -847,7 +847,7 @@ test('the badge is a keyboard-reachable button whose name and tooltip give check
 			await expect(shown).toBeVisible({ timeout: 30_000 })
 
 			// Announced: the accessible name carries state, check time and latency.
-			await expect(shown).toHaveAccessibleName(/^Online — checked .+ \(\d+ ms\)$/)
+			await expect(shown).toHaveAccessibleName(/^Online, checked .+ \(\d+ ms\)$/)
 			// On hover: the native tooltip carries the same text.
 			const name = await shown.getAttribute('aria-label')
 			await expect(shown).toHaveAttribute('title', name ?? '')

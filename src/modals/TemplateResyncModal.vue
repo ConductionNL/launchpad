@@ -154,14 +154,14 @@
 					{{
 						t(
 							'launchpad',
-							'Re-sync queued — {count} copies will be updated in the background.',
+							'Re-sync queued. Copies to update in the background: {count}.',
 							{ count: applied.affectedCount },
 						)
 					}}
 				</span>
 				<span v-else>
 					{{
-						t('launchpad', 'Re-sync applied — {count} copies updated.', {
+						t('launchpad', 'Re-sync applied. Copies updated: {count}.', {
 							count: applied.affectedCount,
 						})
 					}}

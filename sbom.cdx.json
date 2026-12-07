@@ -1224,10 +1224,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@emnapi/core"
         }
@@ -1263,10 +1259,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@emnapi/runtime"
         }
@@ -1301,10 +1293,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@emnapi/wasi-threads"
@@ -2699,10 +2687,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/wasm-runtime"
         }
@@ -3469,8 +3453,8 @@
       "type": "library",
       "name": "vue",
       "group": "@nextcloud",
-      "version": "9.14.1",
-      "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1",
+      "version": "9.15.0",
+      "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0",
       "licenses": [
         {
           "license": {
@@ -3478,15 +3462,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40nextcloud/vue@9.14.1",
+      "purl": "pkg:npm/%40nextcloud/vue@9.15.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@nextcloud/vue/-/vue-9.14.1.tgz",
+          "url": "https://registry.npmjs.org/@nextcloud/vue/-/vue-9.15.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a8b098371d1f172d9923ed9eea798db7335f1ec53fbadc0233ebbaee4a8b522fd4935d51ac5c445dbd83c4e270a1d6c5d8afc402bb66ba4de5f4526a609eaffe"
+              "content": "e033f50692fb1d9809f09d66adc8ede366828b263e235681aacfea77adcc6eab19bb86176e1aac0474f37c85cef7bfd774f83c56740701f34389a3a6699b0fb3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3504,7 +3488,7 @@
           "name": "initial-state",
           "group": "@nextcloud",
           "version": "3.0.0",
-          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1|@nextcloud/initial-state@3.0.0",
+          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0|@nextcloud/initial-state@3.0.0",
           "licenses": [
             {
               "license": {
@@ -3537,7 +3521,7 @@
           "type": "library",
           "name": "p-queue",
           "version": "10.0.0",
-          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1|p-queue@10.0.0",
+          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0|p-queue@10.0.0",
           "licenses": [
             {
               "license": {
@@ -3569,8 +3553,8 @@
         {
           "type": "library",
           "name": "vue-router",
-          "version": "5.5.1",
-          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1|vue-router@5.5.1",
+          "version": "5.6.1",
+          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0|vue-router@5.6.1",
           "licenses": [
             {
               "license": {
@@ -3578,15 +3562,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/vue-router@5.5.1",
+          "purl": "pkg:npm/vue-router@5.6.1",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/vue-router/-/vue-router-5.5.1.tgz",
+              "url": "https://registry.npmjs.org/vue-router/-/vue-router-5.6.1.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "95410d77f40884a7761d60029d7203deeb34196067b8e8b707091353371edbee277ccfdbdec795e6c68d51133dfb0b78f3fa94c6f8a8b69726ef21710b4538a8"
+                  "content": "0a073147f5c1baa6832b0bb4427484ce8b233eaee16cb5d5868bf9483f021e69e1e8d6232511ee58539f26166f07a5c273b346625eacb6d1d1c5a8be554277d2"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3603,7 +3587,7 @@
           "type": "library",
           "name": "chokidar",
           "version": "6.0.0",
-          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1|chokidar@6.0.0",
+          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0|chokidar@6.0.0",
           "licenses": [
             {
               "license": {
@@ -3636,7 +3620,7 @@
           "type": "library",
           "name": "magic-string",
           "version": "1.4.5",
-          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.14.1|magic-string@1.4.5",
+          "bom-ref": "launchpad@1.0.0|@nextcloud/vue@9.15.0|magic-string@1.4.5",
           "licenses": [
             {
               "license": {
@@ -3883,10 +3867,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-android-arm64"
         }
@@ -3921,10 +3901,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-darwin-arm64"
@@ -3961,10 +3937,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-darwin-x64"
         }
@@ -3999,10 +3971,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-freebsd-x64"
@@ -4039,10 +4007,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm-glibc"
         }
@@ -4077,10 +4041,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm-musl"
@@ -4117,10 +4077,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm64-glibc"
         }
@@ -4155,10 +4111,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-arm64-musl"
@@ -4195,10 +4147,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-x64-glibc"
         }
@@ -4233,10 +4181,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-linux-x64-musl"
@@ -4273,10 +4217,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-win32-arm64"
         }
@@ -4311,10 +4251,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher-win32-x64"
@@ -4351,10 +4287,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@parcel/watcher"
         }
@@ -4389,10 +4321,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-android-arm-eabi"
@@ -4429,10 +4357,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-android-arm64"
         }
@@ -4467,10 +4391,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-darwin-arm64"
@@ -4507,10 +4427,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-darwin-x64"
         }
@@ -4545,10 +4461,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-freebsd-x64"
@@ -4585,10 +4497,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-arm-gnueabihf"
         }
@@ -4623,10 +4531,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-arm64-gnu"
@@ -4663,10 +4567,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-arm64-musl"
         }
@@ -4701,10 +4601,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-ppc64-gnu"
@@ -4741,10 +4637,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-s390x-gnu"
         }
@@ -4779,10 +4671,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-x64-gnu"
@@ -4819,10 +4707,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-linux-x64-musl"
         }
@@ -4857,10 +4741,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-openharmony-arm64"
@@ -4897,10 +4777,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-wasm32-wasi"
         }
@@ -4936,10 +4812,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-win32-arm64-msvc"
         }
@@ -4974,10 +4846,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/binding-win32-x64-msvc"
@@ -5361,10 +5229,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@tybys/wasm-util"
@@ -8552,8 +8416,8 @@
           "type": "library",
           "name": "parser",
           "group": "@babel",
-          "version": "7.29.14",
-          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/parser@7.29.14",
+          "version": "7.29.17",
+          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/parser@7.29.17",
           "licenses": [
             {
               "license": {
@@ -8561,15 +8425,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40babel/parser@7.29.14",
+          "purl": "pkg:npm/%40babel/parser@7.29.17",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.14.tgz",
+              "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.17.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "54bdb6d2f5eec8edb3deb34843063b7ed8fd530a6a3adfb7dec1feb015a439e91bb1247683b1043273b1db8665087d31380dc333fdf74a27d51466e7243f2bff"
+                  "content": "23ed28955a96326f5b8a640973fe41de39f59e2bcd0d7b6732d0d5b34ed7747cd92dc59ad8dfe69424cf980b1083de5070aa174ae143d98cf87f076da3293b0d"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8586,8 +8450,8 @@
           "type": "library",
           "name": "types",
           "group": "@babel",
-          "version": "7.29.14",
-          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/types@7.29.14",
+          "version": "7.29.17",
+          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/types@7.29.17",
           "licenses": [
             {
               "license": {
@@ -8595,15 +8459,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40babel/types@7.29.14",
+          "purl": "pkg:npm/%40babel/types@7.29.17",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.14.tgz",
+              "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.17.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "52323f74a9b02704fda4eb33262b6ad86e8439b64f9ec6547dd0abf76cf64e51771192bd27711d7ce294ac2cc797ac05b616f3c21ce5d52a1cfd4230c518aaeb"
+                  "content": "933a3795951b234800440e10be198e4c7fdac2cd92ad9f3cd040904488cf3d2add7c13346d90a48f553b50dd9f07418d7976b2a8288b5576b6fb58c0867dfbed"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8620,8 +8484,8 @@
           "type": "library",
           "name": "helper-string-parser",
           "group": "@babel",
-          "version": "7.29.14",
-          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/helper-string-parser@7.29.14",
+          "version": "7.29.17",
+          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/helper-string-parser@7.29.17",
           "licenses": [
             {
               "license": {
@@ -8629,15 +8493,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40babel/helper-string-parser@7.29.14",
+          "purl": "pkg:npm/%40babel/helper-string-parser@7.29.17",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.14.tgz",
+              "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.17.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "097bca305bccf348a123b568c7d8dbfa44239f28c449034f33ebc1ed4d19cfa4d6b9903e67f14bd103cc1f7d34877dea26d231f9111e0615ea58e3d6e3c4dc01"
+                  "content": "898e65bea1617e0317a78a38cd669db3836f4195e2cc1c730a80033ce80531c3309355de7c074125b73d8b5cbde1a7e5639ee5a248ce8d14dadc038e5bd47b05"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8654,8 +8518,8 @@
           "type": "library",
           "name": "helper-validator-identifier",
           "group": "@babel",
-          "version": "7.29.7",
-          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/helper-validator-identifier@7.29.7",
+          "version": "7.29.17",
+          "bom-ref": "launchpad@1.0.0|ast-kit@2.2.0|@babel/helper-validator-identifier@7.29.17",
           "licenses": [
             {
               "license": {
@@ -8663,15 +8527,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.7",
+          "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.17",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.7.tgz",
+              "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16"
+                  "content": "006fa894b07eb5e2a1910d9660979a66a27034b8ed593cf5c1a4083ffb446084f3573a5d1cb3fb217c7673f6c7d894ec34282f5a592a742bfdd7171bf25ba5f1"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10752,8 +10616,8 @@
     {
       "type": "library",
       "name": "debounce",
-      "version": "3.0.0",
-      "bom-ref": "launchpad@1.0.0|debounce@3.0.0",
+      "version": "4.0.0",
+      "bom-ref": "launchpad@1.0.0|debounce@4.0.0",
       "licenses": [
         {
           "license": {
@@ -10761,15 +10625,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/debounce@3.0.0",
+      "purl": "pkg:npm/debounce@4.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/debounce/-/debounce-3.0.0.tgz",
+          "url": "https://registry.npmjs.org/debounce/-/debounce-4.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "eb86f245b174fc08abc1bb87a81dff669306f7f9dc9036ba640d3277a5276903706db7a608ec2fcf6b0be6c8d72c78591c00f28b02e6d0ce6a32196d514c7e4c"
+              "content": "a3a9cc34546da8b47a991972b746f6d5c8183d228010c645a51388452f59447ea1852256bc612ba9e4822675b28b055060c4b0edffc364b8a51796110f0173ef"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13177,8 +13041,8 @@
     {
       "type": "library",
       "name": "focus-trap",
-      "version": "8.2.5",
-      "bom-ref": "launchpad@1.0.0|focus-trap@8.2.5",
+      "version": "8.2.6",
+      "bom-ref": "launchpad@1.0.0|focus-trap@8.2.6",
       "licenses": [
         {
           "license": {
@@ -13186,15 +13050,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/focus-trap@8.2.5",
+      "purl": "pkg:npm/focus-trap@8.2.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/focus-trap/-/focus-trap-8.2.5.tgz",
+          "url": "https://registry.npmjs.org/focus-trap/-/focus-trap-8.2.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "56ba9fc915da1d9d049215e57f26a5b339a19d237dca37585f09702d246826b0c9d3f7acc18e49e40be3fc771dfcface1c2327b0c870c7bfbbfacd649aff40b2"
+              "content": "e15eee4dfffb031df29df6decba2b7a3c34e7c8cfe828f5ab4a36d154f8a08fe4d5a1caf9f633f424e0763ef643a2f0d5ae8e98254467b4cba1b7aff2f933f3f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13334,10 +13198,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
@@ -15827,10 +15687,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-android-arm64"
         }
@@ -15864,10 +15720,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-darwin-arm64"
@@ -15903,10 +15755,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-darwin-x64"
         }
@@ -15940,10 +15788,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-freebsd-x64"
@@ -15979,10 +15823,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-linux-arm-gnueabihf"
         }
@@ -16016,10 +15856,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-linux-arm64-gnu"
@@ -16055,10 +15891,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-linux-arm64-musl"
         }
@@ -16092,10 +15924,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-linux-x64-gnu"
@@ -16131,10 +15959,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-linux-x64-musl"
         }
@@ -16169,10 +15993,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-win32-arm64-msvc"
         }
@@ -16206,10 +16026,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lightningcss-win32-x64-msvc"
@@ -18344,8 +18160,8 @@
     {
       "type": "library",
       "name": "muggle-string",
-      "version": "0.4.1",
-      "bom-ref": "launchpad@1.0.0|muggle-string@0.4.1",
+      "version": "1.0.6",
+      "bom-ref": "launchpad@1.0.0|muggle-string@1.0.6",
       "licenses": [
         {
           "license": {
@@ -18353,15 +18169,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/muggle-string@0.4.1",
+      "purl": "pkg:npm/muggle-string@1.0.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/muggle-string/-/muggle-string-0.4.1.tgz",
+          "url": "https://registry.npmjs.org/muggle-string/-/muggle-string-1.0.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "54d4eb01a93f2a13b68bc76aaa7aa700739addc601c171197bd87e0f987fd59a854931051dd33ae6547b46822aab7b410586afb0e5d5f383681d76740243f2a9"
+              "content": "901ffe60b0995c93f78a9a50d5cdcd1b7efaa20fd0cfea5fa23c981ca15061ffb66f8dc7270183cbdb446371d07de01caf0aa2b9883f39ed4809078d4af8834f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18538,10 +18354,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/node-addon-api"

@@ -227,6 +227,12 @@ collections; no demo data.
 - `12 seeded: per-user settings`: a preference, the analytics opt-out and the
   summary-mail frequency stay with the user who set them; an unusable key, a value
   over 8192 bytes and an unknown frequency are refused and leave the stored value.
+- `13 seeded: scheduled export`: a weekly CSV export to Files is scheduled for
+  Monday 08:00 Europe/Amsterdam, rescheduled to daily 06:30, previewed (not
+  stored), run (the file lands in the owner's Files with the previewed checksum,
+  the run is in the history and on the export) and deleted; another user gets 404
+  for reading, changing, running or deleting it. The cleanup removes the delivered
+  files over WebDAV.
 
 The first theme and the first token on a fresh instance are slow (OpenRegister's
 first write to the embed schemas, the first signing key): dated exceptions in

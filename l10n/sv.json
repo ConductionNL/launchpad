@@ -2757,6 +2757,8 @@
         "{state}, checked {checkedAt}{staleSuffix}": "{state}, kontrollerad {checkedAt}{staleSuffix}",
         "Re-sync queued. Copies to update in the background: {count}.": "Omsynkronisering i kö. Kopior som uppdateras i bakgrunden: {count}.",
         "Re-sync applied. Copies updated: {count}.": "Omsynkronisering tillämpad. Uppdaterade kopior: {count}.",
+        "Custom image": "Egen bild",
+        "Link: {link}": "Länk: {link}",
         "Versions": "Versioner",
         "Add widget": "Lägg till widget",
         "Done": "Klar",

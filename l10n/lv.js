@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, pārbaudīts {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Atkārtota sinhronizācija ievietota rindā. Fonā atjaunināmās kopijas: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Atkārtota sinhronizācija veikta. Atjauninātās kopijas: {count}.",
+    "Custom image" : "Savs attēls",
+    "Link: {link}" : "Saite: {link}",
     "Versions" : "Versijas",
     "Done" : "Gatavs",
     "Copy link to this dashboard" : "Kopēt saiti uz šo vadības paneli",

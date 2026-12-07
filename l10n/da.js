@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, kontrolleret {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Gensynkronisering sat i kø. Kopier, der opdateres i baggrunden: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Gensynkronisering anvendt. Opdaterede kopier: {count}.",
+    "Custom image" : "Eget billede",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Versioner",
     "Done" : "Færdig",
     "Copy link to this dashboard" : "Kopiér link til dette dashboard",

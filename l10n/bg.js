@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, проверено {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Повторното синхронизиране е на опашка. Копия за обновяване във фонов режим: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Повторното синхронизиране е приложено. Обновени копия: {count}.",
+    "Custom image" : "Собствено изображение",
+    "Link: {link}" : "Връзка: {link}",
     "Versions" : "Версии",
     "Done" : "Готово",
     "Copy link to this dashboard" : "Копиране на връзката към това табло",

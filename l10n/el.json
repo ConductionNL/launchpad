@@ -2757,6 +2757,8 @@
         "{state}, checked {checkedAt}{staleSuffix}": "{state}, ελέγχθηκε {checkedAt}{staleSuffix}",
         "Re-sync queued. Copies to update in the background: {count}.": "Ο επανασυγχρονισμός μπήκε σε ουρά. Αντίγραφα προς ενημέρωση στο παρασκήνιο: {count}.",
         "Re-sync applied. Copies updated: {count}.": "Ο επανασυγχρονισμός εφαρμόστηκε. Ενημερωμένα αντίγραφα: {count}.",
+        "Custom image": "Δική σας εικόνα",
+        "Link: {link}": "Σύνδεσμος: {link}",
         "Versions": "Εκδόσεις",
         "Add widget": "Προσθήκη γραφικού στοιχείου",
         "Done": "Τέλος",

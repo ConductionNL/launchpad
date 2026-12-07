@@ -121,19 +121,67 @@
 					{{ saveError }}
 				</p>
 
-				<!-- Icon browser — searchable grid over the full MDI set plus a
-			     Custom tab that accepts an upload (capability
-			     `custom-icon-upload-pattern`). The same v-model holds whichever
-			     it emits: an SVG path string or a /apps/launchpad/resource/...
-			     URL (REQ-ICON-003 + REQ-ICON-008..009). -->
-				<div class="dashboard-config__field">
-					<CnIconBrowser
-						inline
-						:label="t('launchpad', 'Icon')"
-						:value="form.icon"
-						:icons="iconCatalogue"
-						:uploadFn="iconUploadFn"
-						@input="form.icon = $event" />
+				<!-- Icon (board LpDashboardSettings): a compact row of common
+				     icons, then "Custom image" opening the full browser in a
+				     popover (search over the MDI set plus the Custom tab with
+				     upload, capability `custom-icon-upload-pattern`). The same
+				     v-model holds an SVG path string or a
+				     /apps/launchpad/resource/... URL (REQ-ICON-003 + REQ-ICON-008..009). -->
+				<div class="dashboard-config__field" data-testid="dashboard-icon-field">
+					<span :id="iconLabelId" class="dashboard-config__label">
+						{{ t('launchpad', 'Icon') }}
+					</span>
+					<div
+						class="dashboard-config__icon-row"
+						role="radiogroup"
+						:aria-labelledby="iconLabelId">
+						<button
+							v-for="preset in iconPresets"
+							:key="preset.name"
+							type="button"
+							role="radio"
+							class="dashboard-config__icon-choice"
+							:class="{ 'dashboard-config__icon-choice--active': form.icon === preset.path }"
+							:aria-checked="form.icon === preset.path ? 'true' : 'false'"
+							:aria-label="preset.label"
+							:title="preset.label"
+							data-testid="dashboard-icon-preset"
+							@click="form.icon = preset.path">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								aria-hidden="true">
+								<path :d="preset.path" fill="currentColor" />
+							</svg>
+						</button>
+						<!-- The current icon when it is none of the presets: picked
+						     in the browser or uploaded (REQ-ICON-008 preview). -->
+						<span
+							v-if="iconIsCustom"
+							class="dashboard-config__icon-choice dashboard-config__icon-choice--active"
+							data-testid="dashboard-icon-current">
+							<CnDashboardIcon :name="form.icon" :size="20" :alt="t('launchpad', 'Custom image')" />
+						</span>
+						<CnIconBrowser
+							:value="form.icon"
+							:icons="iconCatalogue"
+							:uploadFn="iconUploadFn"
+							@input="form.icon = $event">
+							<template #trigger="{ attrs, toggle }">
+								<NcButton
+									v-bind="attrs"
+									variant="tertiary"
+									data-testid="dashboard-icon-custom"
+									@click="toggle">
+									<template #icon>
+										<Upload :size="16" />
+									</template>
+									{{ t('launchpad', 'Custom image') }}
+								</NcButton>
+							</template>
+						</CnIconBrowser>
+					</div>
 				</div>
 				<template v-if="!isCreate">
 					<div class="dashboard-config__field">
@@ -143,7 +191,28 @@
 							aria-describedby="dashboard-config-slug-hint"
 							data-testid="dashboard-slug-input"
 							@update:modelValue="form.slug = $event" />
-						<span id="dashboard-config-slug-hint" class="dashboard-config__hint" data-testid="dashboard-slug-hint">
+						<span
+							v-if="dashboardLink"
+							id="dashboard-config-slug-hint"
+							class="dashboard-config__hint dashboard-config__link-line"
+							data-testid="dashboard-slug-hint">
+							<span data-testid="dashboard-link">{{ t('launchpad', 'Link: {link}', { link: dashboardLinkLabel }) }}</span>
+							<NcButton
+								variant="tertiary"
+								data-testid="dashboard-copy-link"
+								@click="copyDashboardLink">
+								<template #icon>
+									<Check v-if="linkCopied" :size="16" />
+									<ContentCopy v-else :size="16" />
+								</template>
+								{{ linkCopied ? t('launchpad', 'Copied') : t('launchpad', 'Copy link') }}
+							</NcButton>
+						</span>
+						<span
+							v-else
+							id="dashboard-config-slug-hint"
+							class="dashboard-config__hint"
+							data-testid="dashboard-slug-hint">
 							{{ t('launchpad', 'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.') }}
 						</span>
 					</div>
@@ -700,7 +769,16 @@
 </template>
 
 <script>
-import { CnDialog, CnIconBrowser, DEFAULT_ICON } from '@conduction/nextcloud-vue'
+import { CnDashboardIcon, CnDialog, CnIconBrowser, DEFAULT_ICON } from '@conduction/nextcloud-vue'
+import {
+	mdiAccountMultiple,
+	mdiCalendarToday,
+	mdiChartBar,
+	mdiFileOutline,
+	mdiNewspaper,
+	mdiViewDashboard,
+	mdiWeb,
+} from '@mdi/js'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -725,6 +803,7 @@ import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import DetailsTab from '../components/Workspace/config/DetailsTab.vue'
 import LanguagesTab from '../components/Workspace/config/LanguagesTab.vue'
 import SharingConversation from '../components/Workspace/config/SharingConversation.vue'
@@ -733,6 +812,7 @@ import { api } from '../services/api.js'
 import { DASHBOARD_ICON_CATALOGUE } from '../services/iconCatalogue.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
+import { appBase } from '../utils/bootPath.js'
 import { isCollaborative } from '../utils/dashboardDiscussion.js'
 import { accentCheck, normaliseHex } from '../utils/dashboardLook.js'
 import { hierarchyPresets } from '../utils/hierarchyPresets.js'
@@ -791,7 +871,9 @@ export default {
 		ContentCopy,
 		Check,
 		Lock,
+		CnDashboardIcon,
 		CnIconBrowser,
+		Upload,
 	},
 
 	inject: {
@@ -914,6 +996,9 @@ export default {
 			newSharePassword: '',
 			newShareExpiry: '',
 			copiedToken: '',
+			/** The saved dashboard's slug-chain path, for the Link line under Web address name. */
+			dashboardPath: '',
+			linkCopied: false,
 		}
 	},
 
@@ -977,6 +1062,58 @@ export default {
 
 		isCreate() {
 			return this.mode === 'create'
+		},
+
+		/**
+		 * The compact icon row board LpDashboardSettings draws: seven common
+		 * icons as SVG path strings, the value CnIconBrowser also emits.
+		 *
+		 * @return {Array<{name: string, label: string, path: string}>} The presets.
+		 */
+		iconPresets() {
+			return [
+				{ name: 'calendar-today', label: t('launchpad', 'Calendar'), path: mdiCalendarToday },
+				{ name: 'chart-bar', label: t('launchpad', 'Data and charts'), path: mdiChartBar },
+				{ name: 'view-dashboard', label: t('launchpad', 'Dashboard'), path: mdiViewDashboard },
+				{ name: 'account-multiple', label: t('launchpad', 'People'), path: mdiAccountMultiple },
+				{ name: 'newspaper', label: t('launchpad', 'News'), path: mdiNewspaper },
+				{ name: 'web', label: t('launchpad', 'Website'), path: mdiWeb },
+				{ name: 'file-outline', label: t('launchpad', 'Document'), path: mdiFileOutline },
+			]
+		},
+
+		/** @return {boolean} Whether the icon is not one of the presets (picked or uploaded in the browser). */
+		iconIsCustom() {
+			return !!this.form.icon && !this.iconPresets.some((p) => p.path === this.form.icon)
+		},
+
+		/** @return {string} Id of the Icon label, named by the radio group. */
+		iconLabelId() {
+			return 'dashboard-config-icon-label'
+		},
+
+		/**
+		 * The dashboard's own address: its saved slug-chain path with the last
+		 * segment replaced by the web address name being typed. Empty while the
+		 * path is unknown (create mode or the path call failed).
+		 *
+		 * @return {string} Absolute URL, or ''.
+		 */
+		dashboardLink() {
+			if (this.isCreate || !this.dashboardPath) {
+				return ''
+			}
+			const segments = this.dashboardPath.split('/').filter(Boolean)
+			const slug = (this.form.slug || '').trim()
+			if (slug !== '' && segments.length > 0) {
+				segments[segments.length - 1] = slug
+			}
+			return window.location.origin + appBase() + '/' + segments.join('/')
+		},
+
+		/** @return {string} The link without its scheme, as the board prints it. */
+		dashboardLinkLabel() {
+			return this.dashboardLink.replace(/^https?:\/\//, '')
 		},
 
 		/**
@@ -1255,6 +1392,8 @@ export default {
 					this.newSharePassword = ''
 					this.newShareExpiry = ''
 					this.copiedToken = ''
+					this.dashboardPath = ''
+					this.linkCopied = false
 					return
 				}
 				// Land on the requested tab (dashboard-sharing spec: the
@@ -1309,6 +1448,7 @@ export default {
 						!!this.dashboard.uuid
 						&& this.dashboard.uuid === this.defaultUuid
 					this._initialIsDefault = this.form.isDefault
+					this.loadDashboardPath()
 					if (this.canManageShares) {
 						this.loadShares()
 						this.loadShareeSuggestions()
@@ -1526,6 +1666,42 @@ export default {
 		 * @param {object} share The share row.
 		 * @spec openspec/changes/dashboard-public-share/specs/dashboard-public-share/spec.md
 		 */
+		/**
+		 * Fetch the dashboard's slug-chain path for the Link line. A failure
+		 * leaves the line out and the slug hint in its place.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async loadDashboardPath() {
+			const uuid = this.dashboard?.uuid
+			if (!uuid) {
+				return
+			}
+			try {
+				const res = await api.getDashboardPath(uuid)
+				this.dashboardPath = res?.data?.path ?? ''
+			} catch {
+				// The Link line is optional: without a path the slug hint shows.
+				this.dashboardPath = ''
+			}
+		},
+
+		/**
+		 * Copy the Link line's address to the clipboard.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async copyDashboardLink() {
+			try {
+				await navigator.clipboard.writeText(this.dashboardLink)
+				this.linkCopied = true
+			} catch (error) {
+				logger.error('Clipboard write failed:', error)
+			}
+		},
+
 		async copyPublicShareUrl(share) {
 			try {
 				await navigator.clipboard.writeText(this.publicShareUrl(share.token))
@@ -2057,6 +2233,55 @@ export default {
 	margin: 0;
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
+}
+
+/* Board LpDashboardSettings: seven 40px icon squares and Custom image, gap 8. */
+.dashboard-config__icon-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.dashboard-config__icon-choice {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	min-width: 40px;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	cursor: pointer;
+}
+
+.dashboard-config__icon-choice:hover {
+	background: var(--color-background-darker);
+}
+
+.dashboard-config__icon-choice--active,
+.dashboard-config__icon-choice--active:hover {
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.dashboard-config__icon-choice:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The Link line under Web address name, with its Copy link button. */
+.dashboard-config__link-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	overflow-wrap: anywhere;
 }
 
 /* The switch's label over its hint, as board LpDashboardSettings stacks them. */

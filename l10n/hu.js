@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, ellenőrizve {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Újraszinkronizálás sorba állítva. A háttérben frissülő másolatok: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Újraszinkronizálás kész. Frissített másolatok: {count}.",
+    "Custom image" : "Saját kép",
+    "Link: {link}" : "Hivatkozás: {link}",
     "Versions" : "Verziók",
     "Done" : "Kész",
     "Copy link to this dashboard" : "Hivatkozás másolása erre az irányítópultra",

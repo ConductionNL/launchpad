@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, zkontrolováno {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Opětovná synchronizace ve frontě. Kopie k aktualizaci na pozadí: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Opětovná synchronizace provedena. Aktualizované kopie: {count}.",
+    "Custom image" : "Vlastní obrázek",
+    "Link: {link}" : "Odkaz: {link}",
     "Versions" : "Verze",
     "Done" : "Hotovo",
     "Copy link to this dashboard" : "Zkopírovat odkaz na tuto nástěnku",

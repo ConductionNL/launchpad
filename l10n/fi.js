@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, tarkistettu {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Uudelleensynkronointi jonossa. Taustalla päivitettävät kopiot: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Uudelleensynkronointi tehty. Päivitetyt kopiot: {count}.",
+    "Custom image" : "Oma kuva",
+    "Link: {link}" : "Linkki: {link}",
     "Versions" : "Versiot",
     "Done" : "Valmis",
     "Copy link to this dashboard" : "Kopioi linkki tähän koontinäyttöön",

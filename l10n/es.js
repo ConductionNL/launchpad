@@ -2746,6 +2746,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, comprobado {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Resincronización en cola. Copias que se actualizarán en segundo plano: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Resincronización aplicada. Copias actualizadas: {count}.",
+    "Custom image" : "Imagen propia",
+    "Link: {link}" : "Enlace: {link}",
     "Versions" : "Versiones",
     "Done" : "Hecho",
     "Copy link to this dashboard" : "Copiar el enlace a este panel",

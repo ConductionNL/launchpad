@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, patikrinta {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Pakartotinis sinchronizavimas eilėje. Fone atnaujinamos kopijos: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Pakartotinis sinchronizavimas atliktas. Atnaujintos kopijos: {count}.",
+    "Custom image" : "Savas paveikslėlis",
+    "Link: {link}" : "Nuoroda: {link}",
     "Versions" : "Versijos",
     "Done" : "Atlikta",
     "Copy link to this dashboard" : "Kopijuoti nuorodą į šį skydelį",

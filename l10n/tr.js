@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, denetlendi {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Yeniden eşitleme kuyruğa alındı. Arka planda güncellenecek kopyalar: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Yeniden eşitleme uygulandı. Güncellenen kopyalar: {count}.",
+    "Custom image" : "Özel görsel",
+    "Link: {link}" : "Bağlantı: {link}",
     "Versions" : "Sürümler",
     "Done" : "Bitti",
     "Copy link to this dashboard" : "Bu panonun bağlantısını kopyala",

@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, gepréift {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Nei Synchronisatioun an der Schlaang. Kopien, déi am Hannergrond aktualiséiert ginn: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Nei Synchronisatioun applizéiert. Aktualiséiert Kopien: {count}.",
+    "Custom image" : "Eegent Bild",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Versiounen",
     "Done" : "Fäerdeg",
     "Copy link to this dashboard" : "Link op dësen Dashboard kopéieren",

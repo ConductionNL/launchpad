@@ -524,7 +524,7 @@
 						v-if="sharesDirty"
 						class="dashboard-config__hint dashboard-config__hint--dirty">
 						{{
-							t('launchpad', 'Unsaved changes — click Save to apply.')
+							t('launchpad', 'Unsaved changes. Click Save to apply.')
 						}}
 					</p>
 				</div>

@@ -150,3 +150,42 @@ describe('assistantOnlyCards (REQ-WDG-045)', () => {
 		expect(drawn.some((entry) => entry.key.startsWith('catalogue:'))).toBe(false)
 	})
 })
+
+// adopt-shared-widget-gallery task 1: the fields nextcloud-vue's CnWidgetPicker reads.
+describe('the shared picker card shape (REQ-WDG-071)', () => {
+	const cards = pickerCards({ ...INPUT, allowedWidgets: ['pie-chart', 'graph', 'notes', 'oldie'] }, t)
+	const byKey = (key) => cards.find((card) => card.key === key)
+
+	it('gives a Launchpad type the source custom and its default size', () => {
+		const pie = byKey('type:pie-chart')
+		expect(pie.source).toBe('custom')
+		expect(pie.size.w).toBeGreaterThan(0)
+		expect(pie.size.h).toBeGreaterThan(0)
+		expect(pie.unavailable).toBeNull()
+	})
+
+	it('gives a Nextcloud widget the source widget', () => {
+		expect(byKey('widget:notes').source).toBe('widget')
+		expect(byKey('widget:notes').size).toEqual(expect.objectContaining({ w: expect.any(Number), h: expect.any(Number) }))
+	})
+
+	it('gives a catalogue app the source catalogue', () => {
+		const [app] = assistantOnlyCards({ catalogueApps: INPUT.catalogueApps }, t)
+		expect(app.source).toBe('catalogue')
+	})
+
+	it('says why the role may not add a card', () => {
+		expect(byKey('type:clock').unavailable).toEqual({ reason: 'Not allowed for your role' })
+		expect(byKey('type:clock').disabled).toBe(true)
+	})
+
+	it('turns the older widget label into the badge, after Already added', () => {
+		expect(byKey('widget:oldie').badge).toBe('Older widget type')
+		expect(byKey('widget:notes').badge).toBe('Already added')
+	})
+
+	it('sizes a card by the grid it lands on', () => {
+		const narrow = pickerCards({ ...INPUT, columns: 4 }, t).find((card) => card.key === 'type:pie-chart')
+		expect(narrow.size.w).toBeLessThanOrEqual(4)
+	})
+})

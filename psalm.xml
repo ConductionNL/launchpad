@@ -83,6 +83,7 @@
                 <referencedClass name="OCA\OpenRegister\Service\FileService"/>
                 <referencedClass name="OCA\OpenRegister\Service\CalendarEventService"/>
                 <referencedClass name="OCA\OpenRegister\Mcp\IMcpToolProvider"/>
+                <referencedClass name="OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent"/>
                 <referencedClass name="OCA\OpenRegister\AppHost\Controller\GenericHealthController"/>
                 <referencedClass name="OCA\OpenRegister\AppHost\Controller\GenericMetricsController"/>
                 <referencedClass name="OCA\OpenRegister\AppHost\Service\StoreListing"/>

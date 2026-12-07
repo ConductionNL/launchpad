@@ -36,7 +36,7 @@ const stubs = {
  */
 async function place(wrapper, card) {
 	await card.trigger('click')
-	await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+	await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 }
 
 
@@ -61,18 +61,18 @@ describe('WidgetPickerModal sections', () => {
 	it('shows the Launchpad widgets and the other apps\' widgets, in that order, without App tiles', () => {
 		const wrapper = mountPicker()
 		const ids = wrapper
-			.findAll('section[data-testid^="widget-picker-section-"]')
+			.findAll('section[data-testid^="cn-widget-picker-section-"]')
 			.map((section) => section.attributes('data-testid'))
 
 		// app-link-tile-widget REQ-WDG-042 removed: the apps are in the tile form.
 		expect(ids).toEqual([
-			'widget-picker-section-launchpad',
-			'widget-picker-section-apps',
+			'cn-widget-picker-section-launchpad',
+			'cn-widget-picker-section-apps',
 		])
 		expect(wrapper.findAll('section h3').map((h) => h.text())).toEqual(['Widgets from Launchpad', 'From other Nextcloud apps'])
 		// Office documents are App or link tiles: no Office card of its own.
 		expect(wrapper.find('[data-testid="widget-picker-office-pack"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="widget-picker-section-apps"]').text()).toContain('Notes')
+		expect(wrapper.find('[data-testid="cn-widget-picker-section-apps"]').text()).toContain('Notes')
 		expect(wrapper.find('.nc-empty').exists()).toBe(false)
 	})
 
@@ -85,7 +85,7 @@ describe('WidgetPickerModal sections', () => {
 	it('lists each Launchpad type and asks for its form when one is picked', async () => {
 		const wrapper = mountPicker()
 
-		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .widget-picker__widget-title').map((row) => row.text())).toEqual(['Text', 'Image'])
+		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .cn-widget-picker__card-name').map((row) => row.text())).toEqual(['Text', 'Image'])
 		await place(wrapper, wrapper.find('[data-testid="widget-picker-type-image"]'))
 
 		expect(wrapper.emitted('addCustom')).toEqual([['image']])
@@ -96,10 +96,10 @@ describe('WidgetPickerModal sections', () => {
 		const wrapper = mountPicker({ discoveredApps: [], catalogueApps: [] })
 
 		await wrapper.find('.nc-text').setValue('IMA')
-		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .widget-picker__widget-title').map((row) => row.text())).toEqual(['Image'])
+		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .cn-widget-picker__card-name').map((row) => row.text())).toEqual(['Image'])
 
 		await wrapper.find('.nc-text').setValue('nothing like it')
-		expect(wrapper.find('[data-testid="widget-picker-section-launchpad"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-widget-picker-section-launchpad"]').exists()).toBe(false)
 	})
 
 	it('renders nothing while closed', () => {

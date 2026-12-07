@@ -50,9 +50,9 @@ function mountPicker(props = {}) {
 	})
 }
 
-const kind = (wrapper, id) => wrapper.find(`[data-testid="widget-picker-kind-${id}"]`)
-const titles = (wrapper) => wrapper.findAll('.widget-picker__widget .widget-picker__widget-title').map((node) => node.text())
-const add = (wrapper) => wrapper.find('[data-testid="widget-picker-add"]')
+const kind = (wrapper, id) => wrapper.find(`[data-testid="cn-widget-picker-kind-${id}"]`)
+const titles = (wrapper) => wrapper.findAll('.cn-widget-picker__card .cn-widget-picker__card-name').map((node) => node.text())
+const add = (wrapper) => wrapper.find('[data-testid="cn-widget-picker-add"]')
 
 describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 	it('puts the dashboard over "Add widget", then the search, the kinds and the sections', () => {
@@ -62,31 +62,29 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 		expect(shell.props('kicker')).toBe('My workspace')
 		expect(shell.props('name')).toBe('Add widget')
 		expect(shell.props('width')).toBe('browse')
-		expect(shell.attributes('data-testid')).toBe('widget-picker-dialog')
+		expect(shell.attributes('data-testid')).toBe('cn-widget-picker')
 		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('My workspace')
 		const html = wrapper.html()
-		const order = ['cn-dialog-title', 'widget-picker__search', 'widget-picker__kinds', 'widget-picker__list', 'widget-picker-cancel', 'widget-picker-add'].map((name) => html.indexOf(name))
+		const order = ['cn-dialog-title', 'cn-widget-picker__search', 'cn-widget-picker__kinds', 'cn-widget-picker__list', 'cn-widget-picker-cancel', 'cn-widget-picker-add'].map((name) => html.indexOf(name))
 		expect(order.every((at) => at >= 0)).toBe(true)
 		expect([...order].sort((a, b) => a - b)).toEqual(order)
-		expect(wrapper.find('.footer [data-testid="widget-picker-add"]').exists()).toBe(true)
-		expect(wrapper.find('.widget-picker__grid').exists()).toBe(true)
+		expect(wrapper.find('.footer [data-testid="cn-widget-picker-add"]').exists()).toBe(true)
+		expect(wrapper.find('.cn-widget-picker__cards').exists()).toBe(true)
 		expect(mountPicker({ dashboardName: '' }).findComponent({ name: 'CnDialog' }).props('kicker')).toBe('')
 	})
 
-	it('closes when the shell reports itself closed, not when it stays open', () => {
+	it('closes when the shell reports itself closed', () => {
 		const wrapper = mountPicker()
 		const shell = wrapper.findComponent({ name: 'CnDialog' })
-		shell.vm.$emit('update:open', true)
 		expect(wrapper.emitted('close')).toBeUndefined()
-		shell.vm.$emit('update:open', false)
 		shell.vm.$emit('closing')
-		expect(wrapper.emitted('close')).toHaveLength(2)
+		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
 	it('lists the kinds with their counts in a navigation, All chosen', () => {
 		const wrapper = mountPicker()
-		expect(wrapper.find('nav.widget-picker__kinds').attributes('aria-label')).toBe('Kinds of widget')
-		expect(wrapper.findAll('.widget-picker__kind').map((node) => `${node.find('.widget-picker__kind-label').text()} ${node.find('.widget-picker__kind-count').text()}`)).toEqual([
+		expect(wrapper.find('nav.cn-widget-picker__kinds').attributes('aria-label')).toBe('Kinds of widget')
+		expect(wrapper.findAll('.cn-widget-picker__kind').map((node) => `${node.find('.cn-widget-picker__kind-label').text()} ${node.find('.cn-widget-picker__kind-count').text()}`)).toEqual([
 			'All 5', 'Content 2', 'Tiles and links 0', 'Layout 0', 'People 0', 'Data and charts 2', 'From other apps 1',
 		])
 		expect(kind(wrapper, 'all').attributes('aria-pressed')).toBe('true')
@@ -103,7 +101,7 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 		await wrapper.find('.nc-text').setValue('graph')
 		expect(titles(wrapper)).toEqual(['Graph'])
 		await wrapper.find('.nc-text').setValue('clock')
-		expect(wrapper.find('.nc-empty').text()).toBe('No widgets found')
+		expect(wrapper.find('[data-testid="cn-widget-picker-empty"]').text()).toBe('No widget matches your search.')
 	})
 
 	it('chooses a card on a click, places it only with Add widget, and Cancel closes', async () => {
@@ -112,8 +110,8 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 
 		const clock = wrapper.find('[data-testid="widget-picker-type-clock"]')
 		await clock.trigger('click')
-		expect(clock.attributes('aria-pressed')).toBe('true')
-		expect(clock.classes()).toContain('widget-picker__widget--chosen')
+		expect(clock.attributes('aria-selected')).toBe('true')
+		expect(clock.classes()).toContain('cn-widget-picker__card--chosen')
 		expect(wrapper.emitted('addCustom')).toBeUndefined()
 		expect(add(wrapper).attributes('disabled')).toBeUndefined()
 
@@ -121,7 +119,7 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 		expect(wrapper.emitted('addCustom')).toEqual([['clock']])
 		expect(add(wrapper).attributes('disabled')).toBeDefined()
 
-		await wrapper.find('[data-testid="widget-picker-cancel"]').trigger('click')
+		await wrapper.find('[data-testid="cn-widget-picker-cancel"]').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
@@ -141,13 +139,13 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 	it('shows what the role may not add as a grey card that cannot be chosen', async () => {
 		const wrapper = mountPicker({ allowedWidgets: ['clock', 'pie-chart', 'graph', 'notes', 'tile'] })
 		const card = wrapper.find('[data-testid="widget-picker-type-iframe"]')
-		expect(card.classes()).toContain('widget-picker__widget--disabled')
+		expect(card.classes()).toContain('cn-widget-picker__card--disabled')
 		expect(card.attributes('aria-disabled')).toBe('true')
 		expect(card.text()).toContain('Not allowed for your role')
-		expect(wrapper.find('[data-testid="widget-picker-type-clock"]').attributes('aria-disabled')).toBe('false')
+		expect(wrapper.find('[data-testid="widget-picker-type-clock"]').attributes('aria-disabled')).toBeUndefined()
 
 		await card.trigger('click')
-		expect(card.attributes('aria-pressed')).toBe('false')
+		expect(card.attributes('aria-selected')).toBe('false')
 		expect(add(wrapper).attributes('disabled')).toBeDefined()
 		await card.trigger('dblclick')
 		expect(wrapper.emitted('addCustom')).toBeUndefined()
@@ -162,7 +160,7 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 	// add-widget-dialog-with-miniatures REQ-WDG-048: a miniature on every card.
 	it('shows a miniature above the icon, name and line of every card', () => {
 		const wrapper = mountPicker()
-		const cards = wrapper.findAll('.widget-picker__widget')
+		const cards = wrapper.findAll('.cn-widget-picker__card')
 		expect(cards.length).toBeGreaterThan(0)
 		for (const card of cards) {
 			const miniature = card.find('.widget-miniature')
@@ -174,14 +172,12 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 		expect(wrapper.find('[data-testid="widget-picker-widget-notes"] [data-testid="widget-miniature-nc"]').exists()).toBe(true)
 	})
 
-	// REVIEW-LAUNCHPAD 33: the card clamps its name and line; the full text waits over the card for hover and focus.
-	it('keeps every card\'s full name and line for hover and focus, hidden from assistive technology', () => {
+	// REVIEW-LAUNCHPAD 33: the kit's card shows the full name and line, unclamped, so no hover overlay is needed.
+	it('shows every card\'s full name and line', () => {
 		const wrapper = mountPicker()
 		const card = wrapper.find('[data-testid="widget-picker-widget-notes"]')
-		const full = card.find('[data-testid="widget-picker-widget-full"]')
-		expect(full.attributes('aria-hidden')).toBe('true')
-		expect(full.find('.widget-picker__widget-full-title').text()).toBe('Notes')
-		expect(full.find('.widget-picker__widget-full-line').text()).toBe(card.find('.widget-picker__widget-line').text())
+		expect(card.find('.cn-widget-picker__card-name').text()).toBe('Notes')
+		expect(card.find('.cn-widget-picker__card-description').text()).toBe('A widget from another Nextcloud app.')
 	})
 
 	// REVIEW-LAUNCHPAD 32: another app's card draws that widget's own icon and title.
@@ -193,7 +189,7 @@ describe('WidgetPickerModal as LpChooseWidget draws it', () => {
 	// app-link-tile-widget REQ-WDG-042 removed: no App tiles section, no Own tile.
 	it('has no App tiles section and no Own tile', () => {
 		const wrapper = mountPicker()
-		expect(wrapper.find('[data-testid="widget-picker-section-tiles"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-widget-picker-section-tiles"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="widget-picker-custom-tile"]').exists()).toBe(false)
 	})
 

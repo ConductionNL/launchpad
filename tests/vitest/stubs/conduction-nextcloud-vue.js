@@ -63,6 +63,10 @@ export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
+// The kit's one add-widget window (hydra shared-page-editor-kit): the real
+// component, so launchpad's picker specs run against its cards, kinds and
+// slots. Its CnDialog, NcButton and NcTextField are the specs' own stubs.
+export { default as CnWidgetPickerModal } from '@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue'
 export const CnDashboardGrid = stub('CnDashboardGrid')
 export const CnIconPicker = stub('CnIconPicker')
 export const CnIconBrowser = stub('CnIconBrowser')

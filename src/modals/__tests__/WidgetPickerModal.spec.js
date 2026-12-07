@@ -48,7 +48,7 @@ function mountPicker(props = {}) {
  * @return {string[]} the titles in display order.
  */
 function titles(wrapper) {
-	return rowsOf(wrapper).map((row) => row.find('.widget-picker__widget-title').text())
+	return rowsOf(wrapper).map((row) => row.find('.cn-widget-picker__card-name').text())
 }
 
 /**
@@ -58,7 +58,7 @@ function titles(wrapper) {
  * @return {Array<object>} the cards.
  */
 function rowsOf(wrapper) {
-	return wrapper.findAll('[data-testid="widget-picker-section-apps"] .widget-picker__widget')
+	return wrapper.findAll('[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card')
 }
 
 /**
@@ -70,7 +70,7 @@ function rowsOf(wrapper) {
  */
 async function place(wrapper, card) {
 	await card.trigger('click')
-	await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+	await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 }
 
 describe('WidgetPickerModal widget list', () => {
@@ -86,10 +86,10 @@ describe('WidgetPickerModal widget list', () => {
 		const rows = rowsOf(mountPicker())
 		const mail = rows[3]
 
-		expect(mail.find('.widget-picker__widget-badge').text()).toBe('Already added')
+		expect(mail.find('.cn-widget-picker__card-badge').text()).toBe('Already added')
 		expect(mail.find('img').attributes('src')).toBe('/mail.svg')
 		expect(rows[1].find('span.icon-deck').exists()).toBe(true)
-		expect(rows[0].find('.widget-picker__widget-badge').exists()).toBe(false)
+		expect(rows[0].find('.cn-widget-picker__card-badge').exists()).toBe(false)
 	})
 
 	it('filters by title, case-insensitively', async () => {
@@ -100,12 +100,12 @@ describe('WidgetPickerModal widget list', () => {
 
 	it('shows the empty state when nothing matches', async () => {
 		const wrapper = mountPicker()
-		expect(wrapper.find('.nc-empty').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-widget-picker-empty"]').exists()).toBe(false)
 
 		await wrapper.find('.nc-text').setValue('zzz')
 
 		expect(titles(wrapper)).toEqual([])
-		expect(wrapper.find('.nc-empty').text()).toBe('No widgets found')
+		expect(wrapper.find('[data-testid="cn-widget-picker-empty"]').text()).toBe('No widget matches your search.')
 	})
 
 	it('emits add with the widget id once chosen and placed, placed or not, and closes', async () => {
@@ -128,7 +128,6 @@ describe('WidgetPickerModal widget list', () => {
 
 		await wrapper.setProps({ open: true })
 		expect(titles(wrapper)).toHaveLength(4)
-		expect(wrapper.vm.chosenKind).toBe('all')
 	})
 
 	it('keeps the search while the modal stays open', async () => {

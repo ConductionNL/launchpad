@@ -89,8 +89,8 @@ describe("Can't find your app?", () => {
 		await flushPromises()
 
 		expect(requestAppFn).toHaveBeenCalledWith({ appName: 'Kaartviewer', purpose: 'Ik moet percelen bekijken bij vergunningen' })
-		expect(wrapper.find('[role="status"]').text()).toBe('Your request was sent to IT')
-		expect(wrapper.find('[role="status"]').classes()).not.toContain('widget-picker__request-message--error')
+		expect(wrapper.find('.widget-picker__request-message').text()).toBe('Your request was sent to IT')
+		expect(wrapper.find('.widget-picker__request-message').classes()).not.toContain('widget-picker__request-message--error')
 	})
 
 	it('names the open-request limit when the server refuses', async () => {
@@ -101,8 +101,8 @@ describe("Can't find your app?", () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(wrapper.find('[role="status"]').text()).toBe('You have 10 open requests. Wait for an answer first.')
-		expect(wrapper.find('[role="status"]').classes()).toContain('widget-picker__request-message--error')
+		expect(wrapper.find('.widget-picker__request-message').text()).toBe('You have 10 open requests. Wait for an answer first.')
+		expect(wrapper.find('.widget-picker__request-message').classes()).toContain('widget-picker__request-message--error')
 	})
 
 	it('says when a request could not be sent, and sends nothing without a name', async () => {
@@ -115,7 +115,7 @@ describe("Can't find your app?", () => {
 		await wrapper.findAll('form .nc-text')[0].setValue('Kaartviewer')
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
-		expect(wrapper.find('[role="status"]').text()).toBe('Your request could not be sent. Try again later.')
+		expect(wrapper.find('.widget-picker__request-message').text()).toBe('Your request could not be sent. Try again later.')
 	})
 
 	it('closes and forgets the form when the picker closes', async () => {

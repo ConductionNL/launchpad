@@ -337,7 +337,7 @@ async function ownDashboard(p: Principal, name: string): Promise<number> {
 }
 
 const PICKER_WIDGETS =
-	'[data-testid="widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title'
+	'[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card .cn-widget-picker__card-name'
 
 /**
  * Open the card library (More → Add widget) on the start page and return

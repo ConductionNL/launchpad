@@ -89,7 +89,7 @@ export async function openTileAppChooser(page: Page): Promise<Locator> {
 	}
 	await page.getByTestId('launchpad-edit-bar-add-widget').click()
 	await page.getByTestId('widget-picker-type-tile').click()
-	await page.getByTestId('widget-picker-add').click()
+	await page.getByTestId('cn-widget-picker-add').click()
 	await expect(page.getByTestId('tile-mode')).toBeVisible({ timeout: 10_000 })
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')

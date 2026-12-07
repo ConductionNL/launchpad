@@ -35,7 +35,7 @@ function mountPicker(props = {}) {
 	})
 }
 
-const SECTION = '[data-testid="widget-picker-section-tiles"]'
+const SECTION = '[data-testid="cn-widget-picker-section-tiles"]'
 
 // app-link-tile-widget REQ-WDG-042 removed: the picker has no App tiles
 // section; the apps are chosen in the App or link tile form.

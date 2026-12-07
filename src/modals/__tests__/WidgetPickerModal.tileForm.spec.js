@@ -49,7 +49,7 @@ function mountPicker(props = {}) {
 
 async function placeTile(wrapper) {
 	await wrapper.find('[data-testid="widget-picker-type-tile"]').trigger('click')
-	await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+	await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 	await flushPromises()
 }
 
@@ -61,7 +61,7 @@ describe('the App or link tile form inside Add widget', () => {
 		const form = wrapper.findComponent({ name: 'TileEditor' })
 		expect(form.exists()).toBe(true)
 		expect(form.props()).toMatchObject({ embedded: true, tile: null, dashboardName: 'My workspace', foundServices: SERVICES, officeTiles: OFFICE, placements: PLACEMENTS })
-		expect(wrapper.find('.widget-picker__widget').exists()).toBe(false)
+		expect(wrapper.find('.cn-widget-picker__card').exists()).toBe(false)
 		expect(wrapper.emitted('tileForm')).toHaveLength(1)
 		expect(wrapper.emitted('addCustom')).toBeUndefined()
 	})
@@ -86,7 +86,7 @@ describe('the App or link tile form inside Add widget', () => {
 		await placeTile(wrapper)
 		wrapper.findComponent({ name: 'TileEditor' }).vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.find('.widget-picker__widget').exists()).toBe(true)
+		expect(wrapper.find('.cn-widget-picker__card').exists()).toBe(true)
 
 		await placeTile(wrapper)
 		await wrapper.setProps({ open: false })
@@ -98,7 +98,7 @@ describe('the App or link tile form inside Add widget', () => {
 	it('places any other card as before', async () => {
 		const wrapper = mountPicker()
 		await wrapper.find('[data-testid="widget-picker-type-clock"]').trigger('click')
-		await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+		await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 		expect(wrapper.emitted('addCustom')[0]).toEqual(['clock'])
 		expect(wrapper.emitted('tileForm')).toBeUndefined()
 	})

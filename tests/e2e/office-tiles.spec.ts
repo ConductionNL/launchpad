@@ -190,7 +190,7 @@ test('a New document tile is placed through the App or link tile form and a docu
 		await page.getByTestId('launchpad-edit-bar-add-widget').click()
 		await expect(page.getByTestId('widget-picker-office-pack')).toHaveCount(0)
 		await page.getByTestId('widget-picker-type-tile').click()
-		await page.getByTestId('widget-picker-add').click()
+		await page.getByTestId('cn-widget-picker-add').click()
 		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 		const chooser = page.getByTestId('tile-app-chooser')
 		await expect(chooser).toBeVisible()

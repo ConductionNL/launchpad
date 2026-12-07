@@ -75,7 +75,7 @@ test('Add widget is 1120 px wide and every card shows a miniature that sends no 
 	const viewport = page.viewportSize()
 	expect(Math.round(box?.width ?? 0)).toBe(Math.min(1120, (viewport?.width ?? 1120) - 32))
 
-	const cards = page.locator('.widget-picker__widget')
+	const cards = page.locator('.cn-widget-picker__card')
 	await expect(cards.first()).toBeVisible()
 	const count = await cards.count()
 	for (let index = 0; index < Math.min(count, 9); index++) {
@@ -100,11 +100,11 @@ test('Tiles and links lists the tile widgets and Layout holds Container', async 
 	await enterEditMode(page)
 	await page.getByTestId('launchpad-edit-bar-add-widget').click()
 
-	await page.getByTestId('widget-picker-kind-tiles').click()
+	await page.getByTestId('cn-widget-picker-kind-tiles').click()
 	await expect(page.getByTestId('widget-picker-type-tile')).toBeVisible()
 	await expect(page.getByTestId('widget-picker-type-container')).toHaveCount(0)
 
-	await page.getByTestId('widget-picker-kind-layout').click()
+	await page.getByTestId('cn-widget-picker-kind-layout').click()
 	await expect(page.getByTestId('widget-picker-type-container')).toBeVisible()
 })
 

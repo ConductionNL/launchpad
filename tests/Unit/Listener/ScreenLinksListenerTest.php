@@ -30,6 +30,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\LaunchPad\Listener\ScreenLinksListener
+ * @uses \OCA\LaunchPad\Event\DashboardDeletedEvent
+ * @uses \OCA\LaunchPad\Listener\DashboardCleanupListener
  */
 class ScreenLinksListenerTest extends TestCase {
 

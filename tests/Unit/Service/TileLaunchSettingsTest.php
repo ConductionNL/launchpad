@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TileLaunchSettings::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminSettingsService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
 class TileLaunchSettingsTest extends TestCase {
 
 	/**

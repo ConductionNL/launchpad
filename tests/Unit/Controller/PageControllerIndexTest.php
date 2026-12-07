@@ -74,6 +74,26 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
  * @uses   \OCA\LaunchPad\Support\FleetAppId
+ * @uses \OCA\LaunchPad\Controller\DashboardApiServices
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Controller\DashboardPayloads
+ * @uses \OCA\LaunchPad\Controller\FirstPaintPage
+ * @uses \OCA\LaunchPad\Controller\MoreMenuFirstLoad
+ * @uses \OCA\LaunchPad\Controller\PageDashboards
+ * @uses \OCA\LaunchPad\Controller\RequestActor
+ * @uses \OCA\LaunchPad\Controller\ShellBootReads
+ * @uses \OCA\LaunchPad\Controller\VisibleDashboards
+ * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses \OCA\LaunchPad\Service\FirstPaintFill
+ * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
+ * @uses \OCA\LaunchPad\Service\FirstPaintLayout
+ * @uses \OCA\LaunchPad\Service\FirstPaintLook
+ * @uses \OCA\LaunchPad\Service\FirstPaintNotices
+ * @uses \OCA\LaunchPad\Service\FirstPaintProse
+ * @uses \OCA\LaunchPad\Service\FirstPaintShell
+ * @uses \OCA\LaunchPad\Service\StartPageReaderTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Controller\WorkspaceApiReads
  */
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */

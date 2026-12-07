@@ -51,6 +51,10 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Support\FleetAppId
+ * @uses \OCA\LaunchPad\Controller\PageDashboards
+ * @uses \OCA\LaunchPad\Controller\ShellBootReads
+ * @uses \OCA\LaunchPad\Controller\VisibleDashboards
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;

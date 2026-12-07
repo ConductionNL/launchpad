@@ -67,6 +67,7 @@ use OCA\LaunchPad\Mcp\McpExternalTools;
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  * @uses   \OCA\LaunchPad\Exception\ResourceException
  * @uses   \OCA\LaunchPad\Service\ShareGrant
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class McpReachToolsTest extends TestCase {
 

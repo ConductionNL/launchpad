@@ -43,6 +43,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
  * @uses   \OCA\LaunchPad\Exception\PersonalDashboardsDisabledException
  * @uses   \OCA\LaunchPad\Exception\ResourceException
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class McpDashboardWriteToolsTest extends TestCase {
 

@@ -259,7 +259,7 @@
 									<span v-if="card.disabled" class="widget-picker__widget-badge widget-picker__widget-badge--refused">
 										{{ t('launchpad', 'Not allowed for your role') }}
 									</span>
-									<span v-else-if="card.legacy" class="widget-picker__widget-badge">
+									<span v-else-if="card.legacy && !card.badge" class="widget-picker__widget-badge">
 										{{ t('launchpad', 'Older widget type') }}
 									</span>
 									<span v-if="card.badge" class="widget-picker__widget-badge">
@@ -661,6 +661,7 @@ export default {
 				allowedWidgets: this.allowedWidgets,
 				placedWidgetIds: this.placedWidgetIds,
 				placedAppIds: this.placedAppIds,
+				columns: this.columns,
 			}, t)
 		},
 
@@ -675,6 +676,7 @@ export default {
 			return [...this.cards, ...assistantOnlyCards({
 				catalogueApps: this.catalogueApps,
 				allowedWidgets: this.allowedWidgets,
+				columns: this.columns,
 			}, t)]
 		},
 

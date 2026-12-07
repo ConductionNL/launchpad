@@ -966,9 +966,7 @@ export default {
 
 /* Board LpEditAnnouncement: the chosen kind on a primary border and fill. */
 .announcement-editor__kind--chosen {
-	/* 2 px as the board draws it; 1 px less padding keeps the content still. */
-	padding: 11px 13px;
-	border: 2px solid var(--color-primary-element);
+	border-color: var(--color-primary-element);
 	background: var(--color-primary-element-light);
 }
 

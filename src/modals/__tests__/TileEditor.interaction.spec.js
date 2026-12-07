@@ -57,6 +57,10 @@ function mountEditor(tile = null) {
 }
 
 function field(wrapper, label) {
+	// The name is a text per language (REQ-WTL-008): the shared field's stub.
+	if (label === 'Name') {
+		return wrapper.find('input.cn-translatable-text-field-stub[aria-label="Name"]')
+	}
 	return wrapper.find(`input.text-field[data-label="${label}"]`)
 }
 

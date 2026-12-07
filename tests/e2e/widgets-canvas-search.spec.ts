@@ -145,7 +145,7 @@ async function openPicker(page: Page): Promise<Locator> {
  */
 function widgetTitles(picker: Locator): Locator {
 	return picker.locator(
-		'[data-testid="widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title',
+		'[data-testid="cn-widget-picker-section-apps"] button.widget-picker__widget .widget-picker__widget-title',
 	)
 }
 
@@ -160,7 +160,7 @@ function widgetTitles(picker: Locator): Locator {
  */
 async function openAppChooser(page: Page): Promise<{ search: Locator; chooser: Locator }> {
 	await page.locator('[data-testid="widget-picker-type-tile"]').click()
-	await page.locator('[data-testid="widget-picker-add"]').click()
+	await page.locator('[data-testid="cn-widget-picker-add"]').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })
@@ -259,7 +259,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 
 		// A click chooses the card; "Add widget" places it (widget-picker-board-sync).
 		await chooseAndAdd(
-			picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget', {
+			picker.locator('[data-testid="cn-widget-picker-section-apps"] button.widget-picker__widget', {
 				hasText: String(extra.title),
 			}),
 		)
@@ -352,7 +352,7 @@ test.describe('workspace canvas and the widget picker (REQ-WDG-027, REQ-WDG-028)
 		).toBeVisible()
 		await expect(picker.locator('button.widget-picker__widget')).toHaveCount(0)
 		await expect(
-			picker.locator('[data-testid="widget-picker-section-tiles"]'),
+			picker.locator('[data-testid="cn-widget-picker-section-tiles"]'),
 		).toHaveCount(0)
 		await expect(
 			picker.locator('[data-testid="widget-picker-office-pack"]'),

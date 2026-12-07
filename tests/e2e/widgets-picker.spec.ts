@@ -389,7 +389,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await moreMenu(page, 'add-widget')
 		const picker = page.locator('.widget-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
-		return picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget')
+		return picker.locator('[data-testid="cn-widget-picker-section-apps"] button.widget-picker__widget')
 	}
 
 	// @e2e widgets::one-entry-point-adds-every-kind-of-widget
@@ -405,7 +405,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await page.keyboard.press('Escape')
 
 		await openPicker(page)
-		const section = page.locator('[data-testid="widget-picker-section-launchpad"]')
+		const section = page.locator('[data-testid="cn-widget-picker-section-launchpad"]')
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toBeVisible()
 		await page.locator('.widget-picker input').first().fill('image')
 		const image = section.locator('[data-testid="widget-picker-type-image"]')

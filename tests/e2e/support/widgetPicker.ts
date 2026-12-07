@@ -17,7 +17,7 @@ import type { Locator } from '@playwright/test'
 import { expect } from '@playwright/test'
 
 /** The picker's primary button that places the chosen card. */
-export const WIDGET_PICKER_ADD = '[data-testid="widget-picker-add"]'
+export const WIDGET_PICKER_ADD = '[data-testid="cn-widget-picker-add"]'
 
 /**
  * Choose a card in the open widget picker and place it with "Add widget".

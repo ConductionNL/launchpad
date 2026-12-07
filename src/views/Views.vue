@@ -404,13 +404,13 @@
 			@drop="onDropOutlineDrop"
 			@cancel="onDropOutlineCancel" />
 
-		<!-- Widget picker modal -->
-		<WidgetPickerModal
+		<!-- adopt-shared-widget-gallery REQ-WDG-071: Add widget is the shared
+		     CnWidgetPicker behind launchpad's adapter. -->
+		<AddWidgetPicker
 			v-if="mountedModals.widgetPicker"
 			ref="widgetPicker"
 			:open="isWidgetModalOpen"
 			:columns="activeDashboard?.gridColumns || 12"
-			:tray="pickerTray"
 			:widgets="availableWidgets"
 			:placedWidgetIds="placedWidgetIds"
 			:discoveredApps="discoveredApps"
@@ -639,7 +639,7 @@ const DashboardConfigModal = defineAsyncComponent(() => import('../modals/Dashbo
 const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue'))
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
-const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
+const AddWidgetPicker = defineAsyncComponent(() => import('../modals/AddWidgetPicker.vue'))
 const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
@@ -915,7 +915,7 @@ export default {
 		CnDashboardGrid,
 		WidgetWrapper,
 		TileWidget,
-		WidgetPickerModal,
+		AddWidgetPicker,
 		DropOutline,
 		CnWidgetStyleEditorModal,
 		BookmarkImportModal,
@@ -4192,8 +4192,13 @@ export default {
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
 		 */
 		onDropOutlineCancel() {
+			const wasDragging = this.widgetDrag !== null
 			this.widgetDrag = null
 			this.pickerTray = false
+			// The shared picker brings its window back from the tray.
+			if (wasDragging) {
+				this.$refs.widgetPicker?.endDrag?.()
+			}
 		},
 
 		/**

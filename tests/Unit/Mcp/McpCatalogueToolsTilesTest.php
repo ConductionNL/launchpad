@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Mcp\McpCatalogueSources
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class McpCatalogueToolsTilesTest extends TestCase {
 

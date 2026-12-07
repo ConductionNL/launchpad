@@ -32,6 +32,7 @@ use RuntimeException;
  * @covers \OCA\LaunchPad\Service\CalendarWidgetService
  *
  * @uses \OCA\LaunchPad\Service\FeedFetchTools
+ * @uses \OCA\LaunchPad\Service\AllowedSitesService
  */
 class CalendarWidgetServiceSourcesTest extends TestCase {
 

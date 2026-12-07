@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * test depends on outside DNS.
  *
  * @covers \OCA\LaunchPad\Service\UrlSafetyValidator
+ * @uses \OCA\LaunchPad\Service\EgressGuard
  */
 class UrlSafetyValidatorTest extends TestCase {
 

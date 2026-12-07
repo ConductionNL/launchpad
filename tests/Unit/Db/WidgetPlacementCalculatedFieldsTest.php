@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacement
  * @covers \OCA\LaunchPad\Service\PlacementUpdater
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetPlacementCalculatedFieldsTest extends TestCase {
 

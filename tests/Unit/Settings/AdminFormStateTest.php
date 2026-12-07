@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Settings\AdminPageSources
  * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
  * @uses   \OCA\LaunchPad\Service\InitialState\Page
+ * @uses \OCA\LaunchPad\Service\AdminPageStateBuilder
  */
 class AdminFormStateTest extends TestCase {
 

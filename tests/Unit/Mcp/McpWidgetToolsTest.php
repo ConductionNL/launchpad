@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Exception\StalePlacementException
  * @uses   \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class McpWidgetToolsTest extends TestCase {
 

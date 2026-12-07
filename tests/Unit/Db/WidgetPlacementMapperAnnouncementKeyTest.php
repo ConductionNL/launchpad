@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
  * @uses   \OCA\LaunchPad\Service\UuidV4
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetPlacementMapperAnnouncementKeyTest extends TestCase {
 

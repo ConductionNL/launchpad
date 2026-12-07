@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\ReaderTexts
  * @covers \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\Dashboard
  */
 class ReaderTextsTest extends TestCase {
 

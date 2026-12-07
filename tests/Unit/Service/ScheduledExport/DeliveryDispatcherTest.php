@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
+ * @uses \OCA\LaunchPad\Service\SiteRefusal
  */
 class DeliveryDispatcherTest extends TestCase {
 

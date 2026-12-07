@@ -43,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
  * @covers \OCA\LaunchPad\Service\ResyncDiffer
  * @uses   \OCA\LaunchPad\Service\PlacementLayout
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Service\TileLinkValidator
  */
 class TitlePlacementServiceTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $placements;

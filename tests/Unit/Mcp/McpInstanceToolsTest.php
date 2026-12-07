@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
 class McpInstanceToolsTest extends TestCase {
 

@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<article class="announcement-card" data-test="announcement-card">
+	<article class="announcement-card" :class="{ 'announcement-card--preview': preview }" data-test="announcement-card">
 		<header class="announcement-card__header">
 			<span v-if="announcement.category" class="announcement-card__category">{{ announcement.category }}</span>
 			<time v-if="announcement.publishAt" class="announcement-card__date" :datetime="announcement.publishAt">
@@ -215,5 +215,35 @@ export default {
 
 .announcement-card__spacer {
 	flex: 1;
+}
+
+/* The editor preview as LpEditAnnouncement draws it: 14/16 inset, 8 px rhythm, 16/700 title. */
+.announcement-card--preview {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 16px;
+}
+
+.announcement-card--preview .announcement-card__header {
+	justify-content: flex-start;
+	font-size: 13px;
+}
+
+.announcement-card--preview .announcement-card__title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.announcement-card--preview .announcement-card__body {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.announcement-card--preview .announcement-card__footer {
+	margin-top: 0;
 }
 </style>

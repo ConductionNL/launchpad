@@ -62,7 +62,13 @@ describe('WorkPackagesWidget', () => {
 	it('names the assignee on a project list', async () => {
 		const wrapper = await mountWidget({ scope: 'project', project: 'havenpark', limit: 6 })
 		expect(loadWorkPackages).toHaveBeenCalledWith({ scope: 'project', project: 'havenpark', limit: 6 })
-		expect(wrapper.getComponent(CnStatusList).props('items')[0].meta).toBe('Havenpark · Pieter Jansen')
+		expect(wrapper.getComponent(CnStatusList).props('items')[0].meta).toBe('Pieter Jansen')
+	})
+
+	it('names the project on a project list row nobody is assigned to', async () => {
+		loadWorkPackages.mockResolvedValue({ state: 'ok', workPackages: [{ ...WELSTAND, assignee: '' }], connectUrl: '' })
+		const wrapper = await mountWidget({ scope: 'project', project: 'havenpark' })
+		expect(wrapper.getComponent(CnStatusList).props('items')[0].meta).toBe('Havenpark')
 	})
 
 	it('colours a status by name from content.statusVariants, info otherwise', async () => {

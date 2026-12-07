@@ -33,13 +33,14 @@ OpenProject fails otherwise it SHALL say the work packages could not be loaded.
 
 ### Requirement: A team page lists one project's work packages (REQ-WP-003)
 
-With `scope: 'project'` and a project identifier, the widget SHALL list every open work package of that project, with
-the assignee next to the project. The form SHALL require the project for that scope and allow 1 to 25 work packages.
+With `scope: 'project'` and a project identifier, the widget SHALL list every open work package of that project, each
+with its assignee as the row's detail (the project only when nobody is assigned), as board LpDepartment draws it. The
+form SHALL require the project for that scope and allow 1 to 25 work packages.
 
 #### Scenario: Work packages of the team
 
 - **GIVEN** a widget with scope project and project "havenpark" on the department page
-- **THEN** the open work packages of Havenpark show for every assignee, each with its assignee
+- **THEN** the open work packages of Havenpark show for every assignee, each with its assignee and without the project name
 
 ### Requirement: The picker offers the widget only with the integration (REQ-WP-004)
 

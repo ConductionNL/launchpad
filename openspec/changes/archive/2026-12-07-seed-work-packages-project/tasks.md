@@ -1,0 +1,7 @@
+# Tasks
+- [x] Seed: project work package placements read `zuiddrecht`
+- [x] Seed: Team work packages header note, badge below, relative due, list link
+- [x] DemoSeedBoardWidgetsTest expects `zuiddrecht`
+- [x] Measure LpDepartment on zuiddrecht-baarn
+  - Measured 7 Dec 2026 by localhost-1 on the laptop demo host: NC 34.0.6 + PG 16, launchpad development + this PR, OR main db863cba, dossiq 84faed27, thematiq development, workspace-demo zuiddrecht seed 1559dd6 with its OpenProject snapshot (openproject/openproject:17.9.8-slim on PostgreSQL 17, seed.rb + link.php + tokens: 8 work packages, storage and OAuth linked, one token per person), then the baarn style (licence confirmed by admin in Thematiq admin on the local stack only, coordinator DECISION 2026-12-07T08:18:11Z); compdiff LpDepartment --lang en --ds baarn --login teamlead, design-system main c057b15: 9/9 cards paired. Team work packages reads the project: header note OpenProject · Havenpark, four rows with the badge below the subject, due dates, the Project in OpenProject link; this PR drops the project name from each row (board: the assignee only), so the card has 2 flags left (3px more gap under the title; compdiff reads the row rules as one divider).
+  - Not reached 6 Dec 2026 (pipelinq overflow): the Team work packages card reads the demo's OpenProject (workspace-demo demos/zuiddrecht/snapshot/openproject), which a lane sandbox does not run; compdiff LpDepartment `--lang en --ds baarn --login teamlead` on NC 34 + PG 16 paired 8 of 9 cards, 4 flagged, none of them this card's seed options.

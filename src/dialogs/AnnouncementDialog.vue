@@ -916,7 +916,8 @@ export default {
 
 .announcement-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	/* Board LpEditAnnouncement: the form takes the room, the preview column is 320 px. */
+	grid-template-columns: minmax(0, 1fr) 320px;
 	gap: 24px;
 	align-items: start;
 }
@@ -929,14 +930,13 @@ export default {
 }
 
 .announcement-editor__preview {
-	padding: 12px;
-	border-radius: var(--border-radius-large);
-	background: var(--color-background-dark);
+	min-width: 0;
 }
 
 .announcement-editor__preview-title {
 	margin: 0;
-	font-size: 1em;
+	font-size: 16px;
+	font-weight: 700;
 }
 
 .announcement-editor__kinds {

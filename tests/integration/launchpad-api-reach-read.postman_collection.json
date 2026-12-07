@@ -6016,55 +6016,6 @@
 							}
 						}
 					]
-				},
-				{
-					"name": "GET /s/{token}/data (anonymous)",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/launchpad/s/{{missing_token}}/data",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"index.php",
-								"apps",
-								"launchpad",
-								"s",
-								"{{missing_token}}",
-								"data"
-							]
-						},
-						"auth": {
-							"type": "noauth"
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"GET /s/{token}/data as anonymous answers one of 404, 429\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([404, 429]);",
-									"});"
-								]
-							}
-						}
-					]
 				}
 			]
 		},

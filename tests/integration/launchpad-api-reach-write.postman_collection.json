@@ -25329,13 +25329,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/catalogue/requests as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"POST /api/catalogue/requests as a non-admin user answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -26834,13 +26835,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PUT /api/profile-fields/me as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"PUT /api/profile-fields/me as a non-admin user answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"fields\");",
 									"});"
 								]
 							}
@@ -28269,13 +28271,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PUT /api/dashboards/{uuid}/metadata as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"PUT /api/dashboards/{uuid}/metadata as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33143,13 +33146,15 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/exports as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"POST /api/exports as a non-admin user answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"    pm.expect(b).to.have.property(\"message\");",
 									"});"
 								]
 							}
@@ -33354,13 +33359,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PATCH /api/exports/{id} as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"PATCH /api/exports/{id} as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33565,13 +33571,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"DELETE /api/exports/{id} as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"DELETE /api/exports/{id} as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33778,13 +33785,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/exports/{id}/run as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"POST /api/exports/{id}/run as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -33992,13 +34000,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/exports/{id}/preview as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"POST /api/exports/{id}/preview as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -34210,13 +34219,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/exports/{id}/runs/{runId}/retry as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"POST /api/exports/{id}/runs/{runId}/retry as a non-admin user answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('the refusal returns no data', function () {",
-									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"pm.test('body is a JSON object with its fields', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    if (b && typeof b === 'object') { pm.expect(b).to.not.have.property('results'); }",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}

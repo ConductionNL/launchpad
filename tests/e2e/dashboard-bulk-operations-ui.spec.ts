@@ -298,8 +298,11 @@ test('every action opens a modal with a dry-run toggle and calls its own endpoin
 		const would = Object.entries(result).find(
 			([key]) => key.startsWith('would') && key !== 'wouldSkipCount',
 		)?.[1]
+		// One dashboard reads in the singular (#3661), more in the plural.
 		await expect(summary).toContainText(
-			`PREVIEW: would change ${would} dashboards.`,
+			would === 1
+				? 'PREVIEW: would change 1 dashboard.'
+				: `PREVIEW: would change ${would} dashboards.`,
 		)
 		for (const err of result.errors) {
 			await expect(summary).toContainText(`${err.uuid}: ${err.reason}`)

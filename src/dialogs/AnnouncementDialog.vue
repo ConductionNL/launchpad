@@ -70,8 +70,11 @@
 								type="radio"
 								name="announcement-kind"
 								:value="option.value">
-							<span class="announcement-editor__kind-label">{{ option.label }}</span>
-							<span class="announcement-editor__kind-hint">{{ option.hint }}</span>
+							<span class="announcement-editor__kind-radio" aria-hidden="true" />
+							<span class="announcement-editor__kind-text">
+								<span class="announcement-editor__kind-label">{{ option.label }}</span>
+								<span class="announcement-editor__kind-hint">{{ option.hint }}</span>
+							</span>
 						</label>
 					</fieldset>
 
@@ -952,16 +955,19 @@ export default {
 .announcement-editor__kind {
 	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 12px;
-	border: 2px solid var(--color-border);
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
 	cursor: pointer;
 }
 
+/* Board LpEditAnnouncement: the chosen kind on a primary border and fill. */
 .announcement-editor__kind--chosen {
 	border-color: var(--color-primary-element);
+	background: var(--color-primary-element-light);
 }
 
 .announcement-editor__kind:focus-within {
@@ -975,11 +981,40 @@ export default {
 	pointer-events: none;
 }
 
+.announcement-editor__kind-radio {
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	border: 2px solid var(--color-text-maxcontrast);
+	border-radius: 50%;
+	background: var(--color-main-background);
+}
+
+.announcement-editor__kind--chosen .announcement-editor__kind-radio {
+	border-color: var(--color-primary-element);
+	box-shadow: inset 0 0 0 3px var(--color-main-background);
+	background: var(--color-primary-element);
+}
+
+.announcement-editor__kind-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
 .announcement-editor__kind-label {
-	font-weight: bold;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .announcement-editor__kind-hint {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
 }
 

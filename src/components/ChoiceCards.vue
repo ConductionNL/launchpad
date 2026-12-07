@@ -181,6 +181,7 @@ export default {
 
 .choice-cards__hint {
 	font-size: 13px;
+	font-weight: 400;
 	line-height: 1.4;
 	color: var(--color-text-maxcontrast);
 }

@@ -157,7 +157,7 @@ export default {
 			if (this.latencyMs !== null && this.latencyMs !== undefined) {
 				return t(
 					'launchpad',
-					'{state} — checked {checkedAt} ({latency} ms){staleSuffix}',
+					'{state}, checked {checkedAt} ({latency} ms){staleSuffix}',
 					{
 						state: this.stateLabel,
 						checkedAt: checkedLabel,
@@ -167,7 +167,7 @@ export default {
 				)
 			}
 
-			return t('launchpad', '{state} — checked {checkedAt}{staleSuffix}', {
+			return t('launchpad', '{state}, checked {checkedAt}{staleSuffix}', {
 				state: this.stateLabel,
 				checkedAt: checkedLabel,
 				staleSuffix,

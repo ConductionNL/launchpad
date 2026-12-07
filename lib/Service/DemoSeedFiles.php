@@ -101,11 +101,9 @@ class DemoSeedFiles {
 		$createdFiles = 0;
 		foreach ((array)($definition['names'] ?? []) as $name) {
 			$content = self::shippedContent(directory: (string)($definition['directory'] ?? ''), name: (string)$name);
-			if ($folder->nodeExists(path: (string)$name) === true) {
-				$node = $folder->get(path: (string)$name);
-				$this->fillEmpty(node: $node, content: $content);
-			} else {
-				$node = $folder->newFile(path: (string)$name, content: $content);
+			$exists = $folder->nodeExists(path: (string)$name);
+			$node   = $this->fileIn(folder: $folder, name: (string)$name, content: $content);
+			if ($exists === false) {
 				$createdFiles++;
 			}
 
@@ -120,6 +118,26 @@ class DemoSeedFiles {
 
 		return ['createdFiles' => $createdFiles, 'shared' => $shared];
 	}//end ensure()
+
+	/**
+	 * The named file in a folder: an existing one gets the shipped content
+	 * only when it is empty, a missing one is created with it.
+	 *
+	 * @param Folder $folder  The folder.
+	 * @param string $name    The file name.
+	 * @param string $content The shipped content.
+	 *
+	 * @return mixed The file.
+	 */
+	private function fileIn(Folder $folder, string $name, string $content): mixed {
+		if ($folder->nodeExists(path: $name) === false) {
+			return $folder->newFile(path: $name, content: $content);
+		}
+
+		$node = $folder->get(path: $name);
+		$this->fillEmpty(node: $node, content: $content);
+		return $node;
+	}//end fileIn()
 
 	/**
 	 * The document the seed ships for a file, '' when it ships none.

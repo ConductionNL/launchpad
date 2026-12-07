@@ -219,7 +219,7 @@ test.describe('REQ-HDR-001 widget registration', () => {
 
 		const card = picker.locator('[data-testid="widget-picker-type-header"]')
 		await expect(card).toHaveCount(1)
-		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Header Banner')
+		await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Header Banner')
 
 		// The window opens on the picked type, names it, and has no type select.
 		await chooseAndAdd(card)

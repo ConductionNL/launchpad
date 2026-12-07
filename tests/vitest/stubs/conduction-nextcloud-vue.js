@@ -63,6 +63,9 @@ export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
+// The kit's add-widget window (hydra shared-page-editor-kit). The picker specs
+// swap in the real component with vi.mock (see WidgetPickerModal*.spec.js).
+export const CnWidgetPickerModal = stub('CnWidgetPickerModal')
 export const CnDashboardGrid = stub('CnDashboardGrid')
 export const CnIconPicker = stub('CnIconPicker')
 export const CnIconBrowser = stub('CnIconBrowser')

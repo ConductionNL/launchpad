@@ -68,7 +68,7 @@ async function openTileForm(page: Page): Promise<void> {
 	const card = page.getByTestId('widget-picker-type-tile')
 	await expect(card).toContainText('App or link tile')
 	await card.click()
-	await page.getByTestId('widget-picker-add').click()
+	await page.getByTestId('cn-widget-picker-add').click()
 	await expect(page.getByTestId('tile-mode')).toBeVisible()
 }
 

@@ -13,8 +13,17 @@
  */
 
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
+
+// The real kit window (hydra shared-page-editor-kit 2.1): launchpad's picker is
+// its configuration, so these specs run against the kit's cards and slots.
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	// The tile form (TileEditor) imports the shell; each spec stubs CnDialog by name.
+	CnDialog: { name: 'CnDialog', render: () => null },
+	CnWidgetPickerModal: (await import('@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue')).default,
+}))
 
 const stubs = {
 	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
@@ -36,7 +45,7 @@ const stubs = {
  */
 async function place(wrapper, card) {
 	await card.trigger('click')
-	await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+	await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 }
 
 
@@ -61,18 +70,18 @@ describe('WidgetPickerModal sections', () => {
 	it('shows the Launchpad widgets and the other apps\' widgets, in that order, without App tiles', () => {
 		const wrapper = mountPicker()
 		const ids = wrapper
-			.findAll('section[data-testid^="widget-picker-section-"]')
+			.findAll('section[data-testid^="cn-widget-picker-section-"]')
 			.map((section) => section.attributes('data-testid'))
 
 		// app-link-tile-widget REQ-WDG-042 removed: the apps are in the tile form.
 		expect(ids).toEqual([
-			'widget-picker-section-launchpad',
-			'widget-picker-section-apps',
+			'cn-widget-picker-section-launchpad',
+			'cn-widget-picker-section-apps',
 		])
 		expect(wrapper.findAll('section h3').map((h) => h.text())).toEqual(['Widgets from Launchpad', 'From other Nextcloud apps'])
 		// Office documents are App or link tiles: no Office card of its own.
 		expect(wrapper.find('[data-testid="widget-picker-office-pack"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="widget-picker-section-apps"]').text()).toContain('Notes')
+		expect(wrapper.find('[data-testid="cn-widget-picker-section-apps"]').text()).toContain('Notes')
 		expect(wrapper.find('.nc-empty').exists()).toBe(false)
 	})
 
@@ -85,7 +94,7 @@ describe('WidgetPickerModal sections', () => {
 	it('lists each Launchpad type and asks for its form when one is picked', async () => {
 		const wrapper = mountPicker()
 
-		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .widget-picker__widget-title').map((row) => row.text())).toEqual(['Text', 'Image'])
+		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .cn-widget-picker__card-name').map((row) => row.text())).toEqual(['Text', 'Image'])
 		await place(wrapper, wrapper.find('[data-testid="widget-picker-type-image"]'))
 
 		expect(wrapper.emitted('addCustom')).toEqual([['image']])
@@ -96,10 +105,10 @@ describe('WidgetPickerModal sections', () => {
 		const wrapper = mountPicker({ discoveredApps: [], catalogueApps: [] })
 
 		await wrapper.find('.nc-text').setValue('IMA')
-		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .widget-picker__widget-title').map((row) => row.text())).toEqual(['Image'])
+		expect(wrapper.findAll('[data-testid^="widget-picker-type-"] .cn-widget-picker__card-name').map((row) => row.text())).toEqual(['Image'])
 
 		await wrapper.find('.nc-text').setValue('nothing like it')
-		expect(wrapper.find('[data-testid="widget-picker-section-launchpad"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cn-widget-picker-section-launchpad"]').exists()).toBe(false)
 	})
 
 	it('renders nothing while closed', () => {

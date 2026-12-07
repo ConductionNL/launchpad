@@ -10,8 +10,17 @@
  */
 
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
+
+// The real kit window (hydra shared-page-editor-kit 2.1): launchpad's picker is
+// its configuration, so these specs run against the kit's cards and slots.
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	// The tile form (TileEditor) imports the shell; each spec stubs CnDialog by name.
+	CnDialog: { name: 'CnDialog', render: () => null },
+	CnWidgetPickerModal: (await import('@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue')).default,
+}))
 import { appTileFromDiscoveredApp, discoveredAppIdsOnDashboard } from '../../utils/discoveredTile.js'
 
 const stubs = {
@@ -35,7 +44,7 @@ function mountPicker(props = {}) {
 	})
 }
 
-const SECTION = '[data-testid="widget-picker-section-tiles"]'
+const SECTION = '[data-testid="cn-widget-picker-section-tiles"]'
 
 // app-link-tile-widget REQ-WDG-042 removed: the picker has no App tiles
 // section; the apps are chosen in the App or link tile form.

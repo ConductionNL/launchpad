@@ -10,8 +10,17 @@
  * @spec openspec/changes/archive/2026-11-27-add-widget-dialog-with-miniatures/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
  */
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import WidgetPickerModal from '../WidgetPickerModal.vue'
+
+// The real kit window (hydra shared-page-editor-kit 2.1): launchpad's picker is
+// its configuration, so these specs run against the kit's cards and slots.
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	// The tile form (TileEditor) imports the shell; each spec stubs CnDialog by name.
+	CnDialog: { name: 'CnDialog', render: () => null },
+	CnWidgetPickerModal: (await import('@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue')).default,
+}))
 
 const stubs = {
 	CnDialog: { name: 'CnDialog', props: ['name', 'kicker', 'size', 'width'], emits: ['closing', 'update:open'], template: '<div class="nc-modal" :data-name="name"><p v-if="kicker" data-testid="cn-dialog-eyebrow">{{ kicker }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
@@ -49,7 +58,7 @@ function mountPicker(props = {}) {
 
 async function placeTile(wrapper) {
 	await wrapper.find('[data-testid="widget-picker-type-tile"]').trigger('click')
-	await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+	await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 	await flushPromises()
 }
 
@@ -61,7 +70,7 @@ describe('the App or link tile form inside Add widget', () => {
 		const form = wrapper.findComponent({ name: 'TileEditor' })
 		expect(form.exists()).toBe(true)
 		expect(form.props()).toMatchObject({ embedded: true, tile: null, dashboardName: 'My workspace', foundServices: SERVICES, officeTiles: OFFICE, placements: PLACEMENTS })
-		expect(wrapper.find('.widget-picker__widget').exists()).toBe(false)
+		expect(wrapper.find('.cn-widget-picker__card').exists()).toBe(false)
 		expect(wrapper.emitted('tileForm')).toHaveLength(1)
 		expect(wrapper.emitted('addCustom')).toBeUndefined()
 	})
@@ -86,7 +95,7 @@ describe('the App or link tile form inside Add widget', () => {
 		await placeTile(wrapper)
 		wrapper.findComponent({ name: 'TileEditor' }).vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.find('.widget-picker__widget').exists()).toBe(true)
+		expect(wrapper.find('.cn-widget-picker__card').exists()).toBe(true)
 
 		await placeTile(wrapper)
 		await wrapper.setProps({ open: false })
@@ -98,7 +107,7 @@ describe('the App or link tile form inside Add widget', () => {
 	it('places any other card as before', async () => {
 		const wrapper = mountPicker()
 		await wrapper.find('[data-testid="widget-picker-type-clock"]').trigger('click')
-		await wrapper.find('[data-testid="widget-picker-add"]').trigger('click')
+		await wrapper.find('[data-testid="cn-widget-picker-add"]').trigger('click')
 		expect(wrapper.emitted('addCustom')[0]).toEqual(['clock'])
 		expect(wrapper.emitted('tileForm')).toBeUndefined()
 	})

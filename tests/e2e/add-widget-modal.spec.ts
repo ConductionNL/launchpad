@@ -365,21 +365,21 @@ test.describe('add-widget picker layout', () => {
 		await gotoLaunchPad(page)
 		await page.locator(`${MORE_MENU} [data-testid="launchpad-more-menu-trigger"]`).click()
 		await page.locator('[data-testid="launchpad-more-menu-item-add-widget"]').click()
-		await expect(page.locator('.widget-picker__widget').first()).toBeVisible({ timeout: 10_000 })
+		await expect(page.locator('.cn-widget-picker__card').first()).toBeVisible({ timeout: 10_000 })
 	})
 
 	// @e2e add-widget-modal::cards-align-in-an-even-grid
 	test('every card in a row shares its top, width and height, and nothing scrolls sideways', async ({ page }) => {
 		const layout = await page.evaluate(() => {
 			const rows: Record<string, string[]> = {}
-			document.querySelectorAll('.widget-picker__grid').forEach((grid, index) => {
+			document.querySelectorAll('.cn-widget-picker__cards').forEach((grid, index) => {
 				for (const card of Array.from(grid.children)) {
 					const box = card.getBoundingClientRect()
 					const key = `${index}:${Math.round(box.top)}`
 					;(rows[key] ??= []).push(`${Math.round(box.width)}x${Math.round(box.height)}`)
 				}
 			})
-			const sideways = ['.modal-container', '.widget-picker', '.widget-picker__body', '.widget-picker__list', '.widget-picker__kinds']
+			const sideways = ['.modal-container', '.widget-picker', '.cn-widget-picker__body', '.cn-widget-picker__list', '.cn-widget-picker__kinds']
 				.map((selector) => document.querySelector(selector))
 				.filter((node): node is Element => node !== null)
 				.filter((node) => node.scrollWidth > node.clientWidth + 1)
@@ -398,29 +398,26 @@ test.describe('add-widget picker layout', () => {
 			.filter((node) => node.closest('[inert]') === null)
 			.filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 1)
 			.map((node) => node.className))
-		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])
-		await page.locator('.widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
-		await expect(page.locator('#widget-picker-search')).toBeInViewport()
-		await expect(page.locator('[data-testid="widget-picker-add"]')).toBeInViewport()
+		expect(scrollers).toEqual([expect.stringContaining('cn-widget-picker__body')])
+		await page.locator('.cn-widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
+		await expect(page.locator('.cn-widget-picker__search input')).toBeInViewport()
+		await expect(page.locator('[data-testid="cn-widget-picker-add"]')).toBeInViewport()
 	})
 
 	// @e2e add-widget-modal::hover-shows-full-description
-	test('hovering or focusing a card shows its full description', async ({ page }) => {
-		const card = page.locator('.widget-picker__widget').first()
-		const full = card.locator('[data-testid="widget-picker-widget-full"]')
-		await expect(full).toBeHidden()
-		await card.hover()
-		await expect(full).toBeVisible()
-		await page.mouse.move(0, 0)
-		await card.focus()
-		await page.keyboard.press('Shift+Tab')
-		await page.keyboard.press('Tab')
-		await expect(full).toBeVisible()
+	// The kit's card (CnWidgetPickerModal) never clamps its name or line, so
+	// the full description is in view without a hover overlay.
+	test('a card shows its full name and description', async ({ page }) => {
+		const card = page.locator('.cn-widget-picker__card').first()
+		for (const part of ['.cn-widget-picker__card-name', '.cn-widget-picker__card-description']) {
+			const clipped = await card.locator(part).evaluate((node) => node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1)
+			expect(clipped).toBe(false)
+		}
 	})
 
 	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
 	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
-		const miniatures = page.locator('[data-testid="widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
 		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
 		const first = miniatures.first()
 		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')

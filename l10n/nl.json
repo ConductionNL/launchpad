@@ -2277,6 +2277,7 @@
         "This format cannot be shown here.": "Dit formaat kan hier niet worden getoond.",
         "Download {filename}": "{filename} downloaden",
         "No recipient (all data)": "Geen ontvanger (alle gegevens)",
+        "The setup could not be finished. Try again.": "Het instellen kon niet worden afgerond. Probeer het opnieuw.",
         "The preview could not be made.": "Het voorbeeld kon niet worden gemaakt.",
         "Saved. Leave it as it is to keep it, or type a new one.": "Opgeslagen. Laat het staan om het te bewaren, of typ een nieuwe.",
         "Runs of {name}": "Uitvoeringen van {name}",

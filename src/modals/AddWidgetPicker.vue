@@ -21,9 +21,9 @@
 		:titleOf="titleOf"
 		data-testid="widget-picker-dialog"
 		@add="onAdd"
-		@drag-start="onDragStart"
-		@drag-end="onDragEnd"
-		@card-form="onCardForm"
+		@dragStart="onDragStart"
+		@dragEnd="onDragEnd"
+		@cardForm="onCardForm"
 		@search="searchQuery = $event"
 		@close="$emit('close')">
 		<!-- REQ-WDG-045: the assistant line, only when the server has a

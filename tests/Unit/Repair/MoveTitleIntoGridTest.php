@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\LaunchPad\Service\TitlePlacementService
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-existing-dashboards-get-the-title-widget-on-upgrade-req-ttl-008
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
  */
 class MoveTitleIntoGridTest extends TestCase {
 

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for WidgetTexts.
  *
  * @covers \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTypeList
  */
 class WidgetTextsTest extends TestCase {
 

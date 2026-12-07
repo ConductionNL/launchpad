@@ -26,6 +26,7 @@ require_once __DIR__ . '/../../../Stubs/OpenRegisterStubs.php';
 require_once __DIR__ . '/Support/InMemoryDistributedCache.php';
 
 #[CoversClass(EmbedObjectStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\Embed\EmbedSubjectCache::class)]
 class EmbedObjectStoreTest extends TestCase {
 
 	use InMemoryDistributedCache;

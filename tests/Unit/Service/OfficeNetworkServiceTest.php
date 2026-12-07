@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\LaunchPad\Service\TileLaunchSettings
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-the-tile-opens-the-address-that-fits-the-network-req-tia-003
+ * @uses \OCA\LaunchPad\Service\AdminSettingsValidator
  */
 class OfficeNetworkServiceTest extends TestCase {
 

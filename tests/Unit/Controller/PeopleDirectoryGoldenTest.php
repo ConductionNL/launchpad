@@ -60,6 +60,8 @@ use OCA\LaunchPad\Controller\UserResponses;
  * @uses   \OCA\LaunchPad\Controller\ActorResponses
  * @uses   \OCA\LaunchPad\Controller\RequestActor
  * @uses   \OCA\LaunchPad\Controller\UserResponses
+ * @uses \OCA\LaunchPad\Service\Birthdate
+ * @uses \OCA\LaunchPad\Service\UserEnumerationScope
  */
 class PeopleDirectoryGoldenTest extends TestCase {
 	use OpenEnumeration;

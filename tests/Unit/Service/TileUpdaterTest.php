@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class TileUpdaterTest extends TestCase {
 	public function testApplyTileConfigFillsDefaultsForAnEmptyPayload(): void {

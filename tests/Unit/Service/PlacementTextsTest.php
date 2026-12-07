@@ -26,6 +26,9 @@ use PHPUnit\Framework\TestCase;
  * Tests for PlacementTexts.
  *
  * @covers \OCA\LaunchPad\Service\PlacementTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PlacementTextsTest extends TestCase {
 

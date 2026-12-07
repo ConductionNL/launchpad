@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\LaunchPad\Service\PreferenceKey
  * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
  * @covers \OCA\LaunchPad\Service\SetupStatusDocument
+ * @uses \OCA\LaunchPad\Controller\MoreMenuFirstLoad
  */
 class ShellBootReadsTest extends TestCase {
 	/** @var IGroupManager&MockObject */

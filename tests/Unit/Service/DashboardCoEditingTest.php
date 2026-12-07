@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\TileUpdater
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DashboardCoEditingTest extends TestCase {
 

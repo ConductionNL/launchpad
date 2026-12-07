@@ -49,7 +49,11 @@ function mountEditor(tile = null) {
 }
 
 function labels(wrapper) {
-	return wrapper.findAll('.text-field').map((f) => f.attributes('data-label'))
+	// The name is the shared per-language field (REQ-WTL-008), labelled by aria-label in its stub.
+	return [
+		...wrapper.findAll('.cn-translatable-text-field-stub').map((f) => f.attributes('aria-label')),
+		...wrapper.findAll('.text-field').map((f) => f.attributes('data-label')),
+	]
 }
 
 async function pick(wrapper, selectLabel, value) {

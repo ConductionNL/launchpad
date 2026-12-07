@@ -128,6 +128,7 @@ import { api } from '../../../services/api.js'
 import { embedApi, embedLoadError } from '../../../services/embedApi.js'
 import { embedCode, tokensForDashboard, tokenStatus } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
+import { readerText } from '../../../utils/readerLanguage.js'
 
 /**
  * SharingEmbedTokens — the "Embed on your website" part of a dashboard's
@@ -367,7 +368,7 @@ export default {
 				return t('launchpad', 'The whole dashboard')
 			}
 			const placement = this.placements.find((item) => String(item.id) === String(token.subject.id))
-			const name = placement?.customTitle || placement?.tileTitle || placement?.widgetId || token.subject.id
+			const name = readerText(placement?.customTitle) || readerText(placement?.tileTitle) || placement?.widgetId || token.subject.id
 			return t('launchpad', 'Widget {name}', { name })
 		},
 

@@ -49,16 +49,18 @@
 							@update:chosen="chosenApps = $event"
 							@importBookmarks="$emit('importBookmarks', $event)" />
 						<p v-else-if="isAppMode" class="tile-editor__hint" data-testid="tile-editor-app">
-							{{ t('launchpad', 'Opens the app {app}.', { app: tile.title || tile.appId || '' }) }}
+							{{ t('launchpad', 'Opens the app {app}.', { app: readerText(tile.title) || tile.appId || '' }) }}
 						</p>
 
 						<div v-if="!isAppMode" class="form-row">
 							<div class="form-row__item">
-								<NcTextField
-									v-model="form.title"
+								<!-- REQ-WTL-008: the name is a text per language. -->
+								<CnTranslatableTextField
+									:modelValue="form.title"
 									:label="t('launchpad', 'Name')"
 									:placeholder="t('launchpad', 'Enter tile name')"
-									required />
+									data-testid="tile-editor-name"
+									@update:modelValue="form.title = $event" />
 							</div>
 							<div class="form-row__item">
 								<!-- REQ-TILE-041: a tile on the dashboard moves into one of
@@ -603,6 +605,7 @@
 import {
 	CnDialog,
 	CnIconBrowser,
+	CnTranslatableTextField,
 	isCustomIconUrl,
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -623,6 +626,7 @@ import { uploadFile } from '../services/resourceService.js'
 import { catalogueChoice } from '../utils/addTiles.js'
 import { blockedReason } from '../utils/allowedSites.js'
 import { isOnOfficeNetwork, loadInitialState } from '../utils/loadInitialState.js'
+import { readerText } from '../utils/readerLanguage.js'
 import { lastCheckLine } from '../utils/tileAvailability.js'
 import { isColourToken, TILE_COLOUR_TOKENS, tileBackground } from '../utils/tileColour.js'
 import { DEFAULT_RDP_PORT, launchFields, LINK_PROGRAM, LINK_REMOTE, LINK_SSO } from '../utils/tileLaunch.js'
@@ -658,6 +662,7 @@ export default {
 
 	components: {
 		CnDialog,
+		CnTranslatableTextField,
 		TileEditorBlock,
 		NcButton,
 		NcTextField,
@@ -935,9 +940,9 @@ export default {
 			if (this.isAppMode) {
 				const first = this.chosenApps[0]
 				const app = first ? this.discoveredApps.find((entry) => entry.appId === first.tile?.appId) : null
-				return app?.name || first?.tile?.title || this.tile?.title || t('launchpad', 'App')
+				return app?.name || readerText(first?.tile?.title) || readerText(this.tile?.title) || t('launchpad', 'App')
 			}
-			return this.form.title || t('launchpad', 'Title')
+			return readerText(this.form.title) || t('launchpad', 'Title')
 		},
 
 		/**
@@ -1348,6 +1353,8 @@ export default {
 	},
 
 	methods: {
+		readerText,
+
 		/**
 		 * Choose the group a dashboard tile moves into, and show that
 		 * group's sort order; no group puts the order field back.

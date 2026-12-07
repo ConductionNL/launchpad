@@ -107,7 +107,7 @@ describe('TileEditor as the App or link tile form', () => {
 
 	it('saves a link tile with its title, address and text colour', async () => {
 		const wrapper = mountEditor()
-		await wrapper.find('.text-field[data-label="Name"] input').setValue('Intranet')
+		await wrapper.find('input.cn-translatable-text-field-stub[aria-label="Name"]').setValue('Intranet')
 		await wrapper.find('.text-field[data-label="Web address"] input').setValue('https://intranet.zuiddrecht.nl')
 		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
 		await saveButton(wrapper).trigger('click')

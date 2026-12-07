@@ -7,7 +7,7 @@
 
 ### Requirement: Add widget is the shared widget picker (REQ-WDG-071)
 
-Launchpad's Add widget window SHALL be nextcloud-vue's `CnWidgetPicker`, its drop outline `CnWidgetDropOutline` and its miniatures `CnWidgetMiniature`. Launchpad SHALL NOT keep its own copy of these components. Launchpad's stores SHALL supply the catalogue as cards, with launchpad's kinds (All, Content, Tiles and links, Layout, People, Data and charts, From other apps, Office) and its sections ("Widgets from Launchpad", "From other Nextcloud apps"). The window SHALL keep `defaultSpot: 'first-free'`. Placing SHALL stay launchpad's: a card the picker hands back with `add` SHALL be placed in the edit draft (REQ-EDIT-001) as before, and nothing SHALL be stored until Save.
+Launchpad's Add widget window SHALL be nextcloud-vue's `CnWidgetPicker`, its drop outline `CnWidgetDropOutline` and its miniatures `CnWidgetMiniature`. Launchpad SHALL NOT keep its own copy of these components. Launchpad's stores SHALL supply the catalogue as cards, with launchpad's kinds (All, Content, Tiles and links, Layout, People, Data and charts, From other apps, Office) and its sections ("Widgets from Launchpad", "From other Nextcloud apps"). A click SHALL select a card, and Add widget or a double click SHALL place it at the first free spot, as the shared picker does for every host (nextcloud-vue REQ-SWG-004). Placing SHALL stay launchpad's: a card the picker hands back with `add` SHALL be placed in the edit draft (REQ-EDIT-001) as before, and nothing SHALL be stored until Save.
 
 #### Scenario: The window is the shared component
 - **GIVEN** Pieter edits My workspace

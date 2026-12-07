@@ -15,7 +15,7 @@ The adapter is the only launchpad code between the picker and the grid manager. 
 
 ## D2. The cards stay launchpad's
 
-`widgetPickerCards.js` already builds cards with a key, a title, a line, a kind, a section, an icon and a miniature. It gains the two fields the shared card needs: `size` (from `cardSize`) and `unavailable` (from the role check, reason "Not allowed for your role"). The "Older widget type" label becomes the card's `badge`. Launchpad keeps `defaultSpot: 'first-free'`.
+`widgetPickerCards.js` already builds cards with a key, a title, a line, a kind, a section, an icon and a miniature. It gains the two fields the shared card needs: `size` (from `cardSize`) and `unavailable` (from the role check, reason "Not allowed for your role"). The "Older widget type" label becomes the card's `badge`. Placing stays launchpad's own behaviour, which the shared picker now requires of every host (REQ-SWG-004): a click selects, Add widget or a double click places at the first free spot, a drag places at the drop.
 
 ## D3. Tests move with the code
 
@@ -26,6 +26,6 @@ The picker tests that exercise only browsing, choosing, dragging and Add at… m
 - **Event mapping gaps.** A launchpad event with no shared counterpart would silently do nothing. Mitigation: the adapter test fires every shared event and asserts the launchpad action it causes, and the e2e journeys in tasks run unchanged.
 - **Timing of the tray.** Launchpad collapses to the tray on the tick after `dragstart`, so the browser keeps the drag. The shared picker must keep that timing; `drag-widget-onto-grid.spec.ts` is the check.
 
-## Open questions
+## Decisions (Ruben, 7 Dec 2026)
 
-None for this change. The questions for Ruben are in portaliq's `pages-on-shared-widget-gallery/design.md`.
+No question was open for this change. Ruben chose launchpad's click behaviour for both apps (Q5), so launchpad's behaviour is unchanged and portaliq follows it. The full list is in portaliq's `pages-on-shared-widget-gallery/design.md`.

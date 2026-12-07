@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Tillatt: ingen widget.",
     "Links in the footer" : "Lenker i bunnteksten",
     "Search the internet" : "Søk på internett",
-    "Thousands separator" : "Tusenskilletegn"
+    "Thousands separator" : "Tusenskilletegn",
+    "Sandbox permissions" : "Sandkasse-tillatelser",
+    "written by a person" : "skrevet av en person",
+    "File is not a video" : "Filen er ikke en video",
+    "Days shown at first" : "Dager vist ved åpning",
+    "Password (optional)" : "Passord (valgfritt)",
+    "Action matrix saved." : "Handlingsmatrisen er lagret.",
+    "As the owner sees it" : "Slik eieren ser det",
+    "Remove profile field" : "Fjern profilfelt",
+    "No weather data yet." : "Ingen værdata ennå.",
+    "Days to the deadline" : "Dager til fristen",
+    "Video file not found" : "Videofilen ble ikke funnet",
+    "When nothing matches" : "Når ingenting samsvarer",
+    "Location is required" : "Sted er påkrevd",
+    "Download an RDP file" : "Last ned en RDP-fil",
+    "Expected HTTP status" : "Forventet HTTP-status",
+    "Choose another image" : "Velg et annet bilde",
+    "No public links yet." : "Ingen offentlige lenker ennå.",
+    "Select all dashboards" : "Velg alle dashbord",
+    "Roles and permissions" : "Roller og tillatelser"
 },
 "nplurals=2; plural=(n != 1);"
 );

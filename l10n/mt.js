@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Permess: l-ebda widget.",
     "Links in the footer" : "Links fil-footer",
     "Search the internet" : "Fittex fuq l-internet",
-    "Thousands separator" : "Separatur tal-eluf"
+    "Thousands separator" : "Separatur tal-eluf",
+    "Sandbox permissions" : "Permessi tas-sandbox",
+    "written by a person" : "miktub minn persuna",
+    "File is not a video" : "Il-fajl mhuwiex video",
+    "Days shown at first" : "Jiem murija fil-bidu",
+    "Password (optional)" : "Password (fakultattiva)",
+    "Action matrix saved." : "Il-matriċi tal-azzjonijiet ġiet salvata.",
+    "As the owner sees it" : "Kif jarah is-sid",
+    "Remove profile field" : "Neħħi l-qasam tal-profil",
+    "No weather data yet." : "Għad m'hemmx data dwar it-temp.",
+    "Days to the deadline" : "Jiem sal-iskadenza",
+    "Video file not found" : "Il-fajl tal-video ma nstabx",
+    "When nothing matches" : "Meta xejn ma jaqbel",
+    "Location is required" : "Il-post huwa meħtieġ",
+    "Download an RDP file" : "Niżżel fajl RDP",
+    "Expected HTTP status" : "Status HTTP mistenni",
+    "Choose another image" : "Agħżel immaġni oħra",
+    "No public links yet." : "Għad m'hemmx links pubbliċi.",
+    "Select all dashboards" : "Agħżel id-dashboards kollha",
+    "Roles and permissions" : "Rwoli u permessi"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

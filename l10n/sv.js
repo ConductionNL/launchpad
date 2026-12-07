@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Tillåtet: ingen widget.",
     "Links in the footer" : "Länkar i sidfoten",
     "Search the internet" : "Sök på internet",
-    "Thousands separator" : "Tusentalsavgränsare"
+    "Thousands separator" : "Tusentalsavgränsare",
+    "Sandbox permissions" : "Sandlådebehörigheter",
+    "written by a person" : "skrivet av en person",
+    "File is not a video" : "Filen är inte en video",
+    "Days shown at first" : "Dagar som visas först",
+    "Password (optional)" : "Lösenord (valfritt)",
+    "Action matrix saved." : "Åtgärdsmatrisen sparad.",
+    "As the owner sees it" : "Som ägaren ser det",
+    "Remove profile field" : "Ta bort profilfält",
+    "No weather data yet." : "Inga väderdata än.",
+    "Days to the deadline" : "Dagar till deadline",
+    "Video file not found" : "Videofilen hittades inte",
+    "When nothing matches" : "När inget matchar",
+    "Location is required" : "Plats krävs",
+    "Download an RDP file" : "Ladda ner en RDP-fil",
+    "Expected HTTP status" : "Förväntad HTTP-status",
+    "Choose another image" : "Välj en annan bild",
+    "No public links yet." : "Inga offentliga länkar än.",
+    "Select all dashboards" : "Markera alla instrumentpaneler",
+    "Roles and permissions" : "Roller och behörigheter"
 },
 "nplurals=2; plural=(n != 1);"
 );

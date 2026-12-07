@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Дозволено: жодного віджета.",
     "Links in the footer" : "Посилання в нижньому колонтитулі",
     "Search the internet" : "Шукати в інтернеті",
-    "Thousands separator" : "Роздільник тисяч"
+    "Thousands separator" : "Роздільник тисяч",
+    "Sandbox permissions" : "Дозволи пісочниці",
+    "written by a person" : "написано людиною",
+    "File is not a video" : "Файл не є відео",
+    "Days shown at first" : "Днів під час відкриття",
+    "Password (optional)" : "Пароль (необов'язково)",
+    "Action matrix saved." : "Матрицю дій збережено.",
+    "As the owner sees it" : "Як бачить власник",
+    "Remove profile field" : "Вилучити поле профілю",
+    "No weather data yet." : "Даних про погоду поки немає.",
+    "Days to the deadline" : "Днів до терміну",
+    "Video file not found" : "Відеофайл не знайдено",
+    "When nothing matches" : "Коли нічого не знайдено",
+    "Location is required" : "Розташування обов'язкове",
+    "Download an RDP file" : "Завантажити файл RDP",
+    "Expected HTTP status" : "Очікуваний статус HTTP",
+    "Choose another image" : "Вибрати інше зображення",
+    "No public links yet." : "Публічних посилань поки немає.",
+    "Select all dashboards" : "Вибрати всі дашборди",
+    "Roles and permissions" : "Ролі та дозволи"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

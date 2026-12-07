@@ -2962,7 +2962,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Дозволено: ниеден виџет.",
     "Links in the footer" : "Врски во подножјето",
     "Search the internet" : "Пребарај на интернет",
-    "Thousands separator" : "Раздвојувач на илјадници"
+    "Thousands separator" : "Раздвојувач на илјадници",
+    "Sandbox permissions" : "Дозволи на песокот",
+    "written by a person" : "напишано од човек",
+    "File is not a video" : "Датотеката не е видео",
+    "Days shown at first" : "Денови прикажани на почеток",
+    "Password (optional)" : "Лозинка (незадолжително)",
+    "Action matrix saved." : "Матрицата на дејства е зачувана.",
+    "As the owner sees it" : "Како го гледа сопственикот",
+    "Remove profile field" : "Отстрани поле на профилот",
+    "No weather data yet." : "Сè уште нема податоци за времето.",
+    "Days to the deadline" : "Денови до рокот",
+    "Video file not found" : "Видео датотеката не е пронајдена",
+    "When nothing matches" : "Кога ништо не се совпаѓа",
+    "Location is required" : "Локацијата е задолжителна",
+    "Download an RDP file" : "Преземи RDP датотека",
+    "Expected HTTP status" : "Очекуван HTTP статус",
+    "Choose another image" : "Избери друга слика",
+    "No public links yet." : "Сè уште нема јавни врски.",
+    "Select all dashboards" : "Избери ги сите контролни табли",
+    "Roles and permissions" : "Улоги и дозволи"
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

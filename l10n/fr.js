@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Autorisé : aucun widget.",
     "Links in the footer" : "Liens dans le pied de page",
     "Search the internet" : "Rechercher sur Internet",
-    "Thousands separator" : "Séparateur de milliers"
+    "Thousands separator" : "Séparateur de milliers",
+    "Sandbox permissions" : "Autorisations du bac à sable",
+    "written by a person" : "rédigé par une personne",
+    "File is not a video" : "Le fichier n'est pas une vidéo",
+    "Days shown at first" : "Jours affichés à l'ouverture",
+    "Password (optional)" : "Mot de passe (facultatif)",
+    "Action matrix saved." : "Matrice des actions enregistrée.",
+    "As the owner sees it" : "Tel que le propriétaire le voit",
+    "Remove profile field" : "Supprimer le champ de profil",
+    "No weather data yet." : "Pas encore de données météo.",
+    "Days to the deadline" : "Jours avant l'échéance",
+    "Video file not found" : "Fichier vidéo introuvable",
+    "When nothing matches" : "Quand rien ne correspond",
+    "Location is required" : "Le lieu est obligatoire",
+    "Download an RDP file" : "Télécharger un fichier RDP",
+    "Expected HTTP status" : "Statut HTTP attendu",
+    "Choose another image" : "Choisir une autre image",
+    "No public links yet." : "Pas encore de liens publics.",
+    "Select all dashboards" : "Sélectionner tous les tableaux de bord",
+    "Roles and permissions" : "Rôles et autorisations"
 },
 "nplurals=2; plural=(n > 1);"
 );

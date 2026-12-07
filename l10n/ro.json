@@ -2972,6 +2972,25 @@
         "Allowed: no widget.": "Permis: niciun widget.",
         "Links in the footer": "Linkuri în subsol",
         "Search the internet": "Caută pe internet",
-        "Thousands separator": "Separator de mii"
+        "Thousands separator": "Separator de mii",
+        "Sandbox permissions": "Permisiuni sandbox",
+        "written by a person": "scris de o persoană",
+        "File is not a video": "Fișierul nu este un videoclip",
+        "Days shown at first": "Zile afișate la deschidere",
+        "Password (optional)": "Parolă (opțional)",
+        "Action matrix saved.": "Matricea de acțiuni a fost salvată.",
+        "As the owner sees it": "Așa cum îl vede proprietarul",
+        "Remove profile field": "Elimină câmpul de profil",
+        "No weather data yet.": "Încă nu există date meteo.",
+        "Days to the deadline": "Zile până la termen",
+        "Video file not found": "Fișierul video nu a fost găsit",
+        "When nothing matches": "Când nimic nu se potrivește",
+        "Location is required": "Locația este obligatorie",
+        "Download an RDP file": "Descarcă un fișier RDP",
+        "Expected HTTP status": "Stare HTTP așteptată",
+        "Choose another image": "Alege altă imagine",
+        "No public links yet.": "Încă nu există linkuri publice.",
+        "Select all dashboards": "Selectează toate tablourile de bord",
+        "Roles and permissions": "Roluri și permisiuni"
     }
 }

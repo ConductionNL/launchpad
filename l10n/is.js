@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Leyft: enginn viðmótshluti.",
     "Links in the footer" : "Tenglar í síðufæti",
     "Search the internet" : "Leita á netinu",
-    "Thousands separator" : "Þúsundaskil"
+    "Thousands separator" : "Þúsundaskil",
+    "Sandbox permissions" : "Heimildir sandkassa",
+    "written by a person" : "skrifað af manneskju",
+    "File is not a video" : "Skráin er ekki myndskeið",
+    "Days shown at first" : "Dagar sýndir í fyrstu",
+    "Password (optional)" : "Lykilorð (valfrjálst)",
+    "Action matrix saved." : "Aðgerðafylki vistað.",
+    "As the owner sees it" : "Eins og eigandinn sér það",
+    "Remove profile field" : "Fjarlægja prófílreit",
+    "No weather data yet." : "Engin veðurgögn enn.",
+    "Days to the deadline" : "Dagar að fresti",
+    "Video file not found" : "Myndskeiðsskrá fannst ekki",
+    "When nothing matches" : "Þegar ekkert passar",
+    "Location is required" : "Staðsetning er áskilin",
+    "Download an RDP file" : "Sækja RDP-skrá",
+    "Expected HTTP status" : "Væntanleg HTTP-staða",
+    "Choose another image" : "Velja aðra mynd",
+    "No public links yet." : "Engir opinberir tenglar enn.",
+    "Select all dashboards" : "Velja öll mælaborð",
+    "Roles and permissions" : "Hlutverk og heimildir"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

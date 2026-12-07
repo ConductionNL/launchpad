@@ -2939,6 +2939,25 @@
         "Allowed: no widget.": "Allowed: no widget.",
         "Links in the footer": "Links in the footer",
         "Search the internet": "Search the internet",
-        "Thousands separator": "Thousands separator"
+        "Thousands separator": "Thousands separator",
+        "Sandbox permissions": "Sandbox permissions",
+        "written by a person": "written by a person",
+        "File is not a video": "File is not a video",
+        "Days shown at first": "Days shown at first",
+        "Password (optional)": "Password (optional)",
+        "Action matrix saved.": "Action matrix saved.",
+        "As the owner sees it": "As the owner sees it",
+        "Remove profile field": "Remove profile field",
+        "No weather data yet.": "No weather data yet.",
+        "Days to the deadline": "Days to the deadline",
+        "Video file not found": "Video file not found",
+        "When nothing matches": "When nothing matches",
+        "Location is required": "Location is required",
+        "Download an RDP file": "Download an RDP file",
+        "Expected HTTP status": "Expected HTTP status",
+        "Choose another image": "Choose another image",
+        "No public links yet.": "No public links yet.",
+        "Select all dashboards": "Select all dashboards",
+        "Roles and permissions": "Roles and permissions"
     }
 }

@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Povoleno: žádný widget.",
     "Links in the footer" : "Odkazy v zápatí",
     "Search the internet" : "Hledat na internetu",
-    "Thousands separator" : "Oddělovač tisíců"
+    "Thousands separator" : "Oddělovač tisíců",
+    "Sandbox permissions" : "Oprávnění sandboxu",
+    "written by a person" : "napsáno člověkem",
+    "File is not a video" : "Soubor není video",
+    "Days shown at first" : "Dní zobrazených po otevření",
+    "Password (optional)" : "Heslo (nepovinné)",
+    "Action matrix saved." : "Matice akcí byla uložena.",
+    "As the owner sees it" : "Jak to vidí vlastník",
+    "Remove profile field" : "Odebrat pole profilu",
+    "No weather data yet." : "Zatím žádná data o počasí.",
+    "Days to the deadline" : "Dní do termínu",
+    "Video file not found" : "Videosoubor nebyl nalezen",
+    "When nothing matches" : "Když nic neodpovídá",
+    "Location is required" : "Místo je povinné",
+    "Download an RDP file" : "Stáhnout soubor RDP",
+    "Expected HTTP status" : "Očekávaný stav HTTP",
+    "Choose another image" : "Vybrat jiný obrázek",
+    "No public links yet." : "Zatím žádné veřejné odkazy.",
+    "Select all dashboards" : "Vybrat všechny nástěnky",
+    "Roles and permissions" : "Role a oprávnění"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

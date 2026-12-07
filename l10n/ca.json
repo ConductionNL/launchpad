@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Permès: cap giny.",
         "Links in the footer": "Enllaços al peu de pàgina",
         "Search the internet": "Cerca a internet",
-        "Thousands separator": "Separador de milers"
+        "Thousands separator": "Separador de milers",
+        "Sandbox permissions": "Permisos de l'entorn aïllat",
+        "written by a person": "escrit per una persona",
+        "File is not a video": "El fitxer no és un vídeo",
+        "Days shown at first": "Dies que es mostren en obrir",
+        "Password (optional)": "Contrasenya (opcional)",
+        "Action matrix saved.": "S'ha desat la matriu d'accions.",
+        "As the owner sees it": "Tal com ho veu el propietari",
+        "Remove profile field": "Elimina el camp de perfil",
+        "No weather data yet.": "Encara no hi ha dades meteorològiques.",
+        "Days to the deadline": "Dies fins a la data límit",
+        "Video file not found": "No s'ha trobat el fitxer de vídeo",
+        "When nothing matches": "Quan no hi ha cap coincidència",
+        "Location is required": "La ubicació és obligatòria",
+        "Download an RDP file": "Baixa un fitxer RDP",
+        "Expected HTTP status": "Estat HTTP esperat",
+        "Choose another image": "Tria una altra imatge",
+        "No public links yet.": "Encara no hi ha enllaços públics.",
+        "Select all dashboards": "Selecciona tots els taulers",
+        "Roles and permissions": "Rols i permisos"
     }
 }

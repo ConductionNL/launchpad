@@ -2975,6 +2975,25 @@
         "Allowed: no widget.": "Dovoljeno: noben gradnik.",
         "Links in the footer": "Povezave v nogi",
         "Search the internet": "Išči po internetu",
-        "Thousands separator": "Ločilo tisočic"
+        "Thousands separator": "Ločilo tisočic",
+        "Sandbox permissions": "Dovoljenja peskovnika",
+        "written by a person": "napisala oseba",
+        "File is not a video": "Datoteka ni video",
+        "Days shown at first": "Dnevi ob odprtju",
+        "Password (optional)": "Geslo (neobvezno)",
+        "Action matrix saved.": "Matrika dejanj je shranjena.",
+        "As the owner sees it": "Kot ga vidi lastnik",
+        "Remove profile field": "Odstrani polje profila",
+        "No weather data yet.": "Vremenskih podatkov še ni.",
+        "Days to the deadline": "Dni do roka",
+        "Video file not found": "Videodatoteke ni mogoče najti",
+        "When nothing matches": "Ko se nič ne ujema",
+        "Location is required": "Lokacija je obvezna",
+        "Download an RDP file": "Prenesi datoteko RDP",
+        "Expected HTTP status": "Pričakovano stanje HTTP",
+        "Choose another image": "Izberi drugo sliko",
+        "No public links yet.": "Javnih povezav še ni.",
+        "Select all dashboards": "Izberi vse nadzorne plošče",
+        "Roles and permissions": "Vloge in dovoljenja"
     }
 }

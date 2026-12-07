@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Επιτρέπεται: κανένα γραφικό στοιχείο.",
         "Links in the footer": "Σύνδεσμοι στο υποσέλιδο",
         "Search the internet": "Αναζήτηση στο διαδίκτυο",
-        "Thousands separator": "Διαχωριστικό χιλιάδων"
+        "Thousands separator": "Διαχωριστικό χιλιάδων",
+        "Sandbox permissions": "Δικαιώματα sandbox",
+        "written by a person": "γραμμένο από άνθρωπο",
+        "File is not a video": "Το αρχείο δεν είναι βίντεο",
+        "Days shown at first": "Ημέρες κατά το άνοιγμα",
+        "Password (optional)": "Κωδικός (προαιρετικό)",
+        "Action matrix saved.": "Ο πίνακας ενεργειών αποθηκεύτηκε.",
+        "As the owner sees it": "Όπως το βλέπει ο κάτοχος",
+        "Remove profile field": "Αφαίρεση πεδίου προφίλ",
+        "No weather data yet.": "Δεν υπάρχουν ακόμη δεδομένα καιρού.",
+        "Days to the deadline": "Ημέρες έως την προθεσμία",
+        "Video file not found": "Το αρχείο βίντεο δεν βρέθηκε",
+        "When nothing matches": "Όταν δεν υπάρχει αντιστοιχία",
+        "Location is required": "Η τοποθεσία είναι υποχρεωτική",
+        "Download an RDP file": "Λήψη αρχείου RDP",
+        "Expected HTTP status": "Αναμενόμενη κατάσταση HTTP",
+        "Choose another image": "Επιλογή άλλης εικόνας",
+        "No public links yet.": "Δεν υπάρχουν ακόμη δημόσιοι σύνδεσμοι.",
+        "Select all dashboards": "Επιλογή όλων των πινάκων",
+        "Roles and permissions": "Ρόλοι και δικαιώματα"
     }
 }

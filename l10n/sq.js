@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Lejohet: asnjë widget.",
     "Links in the footer" : "Lidhje në fund të faqes",
     "Search the internet" : "Kërko në internet",
-    "Thousands separator" : "Ndarësi i mijëshes"
+    "Thousands separator" : "Ndarësi i mijëshes",
+    "Sandbox permissions" : "Lejet e sandbox-it",
+    "written by a person" : "shkruar nga një person",
+    "File is not a video" : "Skedari nuk është video",
+    "Days shown at first" : "Ditë të shfaqura në fillim",
+    "Password (optional)" : "Fjalëkalimi (opsional)",
+    "Action matrix saved." : "Matrica e veprimeve u ruajt.",
+    "As the owner sees it" : "Siç e sheh pronari",
+    "Remove profile field" : "Hiq fushën e profilit",
+    "No weather data yet." : "Ende nuk ka të dhëna për motin.",
+    "Days to the deadline" : "Ditë deri në afat",
+    "Video file not found" : "Skedari video nuk u gjet",
+    "When nothing matches" : "Kur asgjë nuk përputhet",
+    "Location is required" : "Vendndodhja është e detyrueshme",
+    "Download an RDP file" : "Shkarko një skedar RDP",
+    "Expected HTTP status" : "Statusi HTTP i pritur",
+    "Choose another image" : "Zgjidh një imazh tjetër",
+    "No public links yet." : "Ende nuk ka lidhje publike.",
+    "Select all dashboards" : "Përzgjidh të gjitha pultet",
+    "Roles and permissions" : "Rolet dhe lejet"
 },
 "nplurals=2; plural=(n != 1);"
 );

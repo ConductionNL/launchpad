@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Engedélyezett: egy modul sem.",
         "Links in the footer": "Hivatkozások a láblécben",
         "Search the internet": "Keresés az interneten",
-        "Thousands separator": "Ezres elválasztó"
+        "Thousands separator": "Ezres elválasztó",
+        "Sandbox permissions": "Homokozó-engedélyek",
+        "written by a person": "ember által írt",
+        "File is not a video": "A fájl nem videó",
+        "Days shown at first": "Megnyitáskor mutatott napok",
+        "Password (optional)": "Jelszó (nem kötelező)",
+        "Action matrix saved.": "Műveleti mátrix mentve.",
+        "As the owner sees it": "Ahogy a tulajdonos látja",
+        "Remove profile field": "Profilmező eltávolítása",
+        "No weather data yet.": "Még nincsenek időjárási adatok.",
+        "Days to the deadline": "Napok a határidőig",
+        "Video file not found": "A videofájl nem található",
+        "When nothing matches": "Ha nincs találat",
+        "Location is required": "A hely megadása kötelező",
+        "Download an RDP file": "RDP-fájl letöltése",
+        "Expected HTTP status": "Várt HTTP-állapot",
+        "Choose another image": "Másik kép választása",
+        "No public links yet.": "Még nincsenek nyilvános hivatkozások.",
+        "Select all dashboards": "Összes irányítópult kijelölése",
+        "Roles and permissions": "Szerepkörök és engedélyek"
     }
 }

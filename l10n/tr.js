@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "İzin verilen: hiçbir widget.",
     "Links in the footer" : "Alt bilgideki bağlantılar",
     "Search the internet" : "İnternette ara",
-    "Thousands separator" : "Binlik ayırıcı"
+    "Thousands separator" : "Binlik ayırıcı",
+    "Sandbox permissions" : "Korumalı alan izinleri",
+    "written by a person" : "bir kişi tarafından yazıldı",
+    "File is not a video" : "Dosya bir video değil",
+    "Days shown at first" : "İlk gösterilen gün sayısı",
+    "Password (optional)" : "Parola (isteğe bağlı)",
+    "Action matrix saved." : "Eylem matrisi kaydedildi.",
+    "As the owner sees it" : "Sahibinin gördüğü gibi",
+    "Remove profile field" : "Profil alanını kaldır",
+    "No weather data yet." : "Henüz hava durumu verisi yok.",
+    "Days to the deadline" : "Son tarihe kalan gün",
+    "Video file not found" : "Video dosyası bulunamadı",
+    "When nothing matches" : "Hiçbir şey eşleşmediğinde",
+    "Location is required" : "Konum gereklidir",
+    "Download an RDP file" : "RDP dosyası indir",
+    "Expected HTTP status" : "Beklenen HTTP durumu",
+    "Choose another image" : "Başka bir görsel seç",
+    "No public links yet." : "Henüz herkese açık bağlantı yok.",
+    "Select all dashboards" : "Tüm panoları seç",
+    "Roles and permissions" : "Roller ve izinler"
 },
 "nplurals=2; plural=(n != 1);"
 );

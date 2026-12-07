@@ -2962,7 +2962,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Erlaabt: kee Widget.",
     "Links in the footer" : "Linken an der Fousszeil",
     "Search the internet" : "Um Internet sichen",
-    "Thousands separator" : "Dausendertrennzeechen"
+    "Thousands separator" : "Dausendertrennzeechen",
+    "Sandbox permissions" : "Sandbox-Rechter",
+    "written by a person" : "vun enger Persoun geschriwwen",
+    "File is not a video" : "De Fichier ass kee Video",
+    "Days shown at first" : "Deeg beim Opmaachen",
+    "Password (optional)" : "Passwuert (optional)",
+    "Action matrix saved." : "Aktiounsmatrix gespäichert.",
+    "As the owner sees it" : "Wéi de Besëtzer et gesäit",
+    "Remove profile field" : "Profilfeld ewechhuelen",
+    "No weather data yet." : "Nach keng Wiederdonnéeën.",
+    "Days to the deadline" : "Deeg bis zum Delai",
+    "Video file not found" : "Videofichier net fonnt",
+    "When nothing matches" : "Wann näischt passt",
+    "Location is required" : "De Plaz ass obligatoresch",
+    "Download an RDP file" : "Eng RDP-Datei eroflueden",
+    "Expected HTTP status" : "Erwaarten HTTP-Status",
+    "Choose another image" : "En anert Bild wielen",
+    "No public links yet." : "Nach keng ëffentlech Linken.",
+    "Select all dashboards" : "All Dashboards auswielen",
+    "Roles and permissions" : "Rollen a Rechter"
 },
 "nplurals=2; plural=(n != 1);"
 );

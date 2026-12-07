@@ -2972,6 +2972,25 @@
         "Allowed: no widget.": "Дазволена: ніводнага віджэта.",
         "Links in the footer": "Спасылкі ў ніжнім калантытуле",
         "Search the internet": "Шукаць у інтэрнэце",
-        "Thousands separator": "Раздзяляльнік тысяч"
+        "Thousands separator": "Раздзяляльнік тысяч",
+        "Sandbox permissions": "Дазволы пясочніцы",
+        "written by a person": "напісана чалавекам",
+        "File is not a video": "Файл не з'яўляецца відэа",
+        "Days shown at first": "Дзён пры адкрыцці",
+        "Password (optional)": "Пароль (неабавязкова)",
+        "Action matrix saved.": "Матрыца дзеянняў захавана.",
+        "As the owner sees it": "Як бачыць уладальнік",
+        "Remove profile field": "Выдаліць поле профілю",
+        "No weather data yet.": "Даных пра надвор'е пакуль няма.",
+        "Days to the deadline": "Дзён да тэрміну",
+        "Video file not found": "Відэафайл не знойдзены",
+        "When nothing matches": "Калі нічога не знойдзена",
+        "Location is required": "Месцазнаходжанне абавязковае",
+        "Download an RDP file": "Спампаваць файл RDP",
+        "Expected HTTP status": "Чаканы статус HTTP",
+        "Choose another image": "Выбраць іншую выяву",
+        "No public links yet.": "Публічных спасылак пакуль няма.",
+        "Select all dashboards": "Выбраць усе панэлі",
+        "Roles and permissions": "Ролі і дазволы"
     }
 }

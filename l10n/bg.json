@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Разрешено: нито един уиджет.",
         "Links in the footer": "Връзки в долния колонтитул",
         "Search the internet": "Търсене в интернет",
-        "Thousands separator": "Разделител за хиляди"
+        "Thousands separator": "Разделител за хиляди",
+        "Sandbox permissions": "Разрешения на пясъчника",
+        "written by a person": "написано от човек",
+        "File is not a video": "Файлът не е видео",
+        "Days shown at first": "Дни при отваряне",
+        "Password (optional)": "Парола (по избор)",
+        "Action matrix saved.": "Матрицата на действията е запазена.",
+        "As the owner sees it": "Както го вижда собственикът",
+        "Remove profile field": "Премахване на поле от профила",
+        "No weather data yet.": "Все още няма данни за времето.",
+        "Days to the deadline": "Дни до крайния срок",
+        "Video file not found": "Видеофайлът не е намерен",
+        "When nothing matches": "Когато нищо не съвпада",
+        "Location is required": "Местоположението е задължително",
+        "Download an RDP file": "Изтегляне на RDP файл",
+        "Expected HTTP status": "Очакван HTTP статус",
+        "Choose another image": "Избор на друго изображение",
+        "No public links yet.": "Все още няма публични връзки.",
+        "Select all dashboards": "Избиране на всички табла",
+        "Roles and permissions": "Роли и разрешения"
     }
 }

@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Tilladt: ingen widget.",
         "Links in the footer": "Links i sidefoden",
         "Search the internet": "Søg på internettet",
-        "Thousands separator": "Tusindtalsseparator"
+        "Thousands separator": "Tusindtalsseparator",
+        "Sandbox permissions": "Sandbox-tilladelser",
+        "written by a person": "skrevet af en person",
+        "File is not a video": "Filen er ikke en video",
+        "Days shown at first": "Dage vist ved åbning",
+        "Password (optional)": "Adgangskode (valgfri)",
+        "Action matrix saved.": "Handlingsmatrixen er gemt.",
+        "As the owner sees it": "Som ejeren ser det",
+        "Remove profile field": "Fjern profilfelt",
+        "No weather data yet.": "Ingen vejrdata endnu.",
+        "Days to the deadline": "Dage til fristen",
+        "Video file not found": "Videofilen blev ikke fundet",
+        "When nothing matches": "Når intet matcher",
+        "Location is required": "Placering er påkrævet",
+        "Download an RDP file": "Download en RDP-fil",
+        "Expected HTTP status": "Forventet HTTP-status",
+        "Choose another image": "Vælg et andet billede",
+        "No public links yet.": "Ingen offentlige links endnu.",
+        "Select all dashboards": "Vælg alle dashboards",
+        "Roles and permissions": "Roller og tilladelser"
     }
 }

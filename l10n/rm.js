@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Permess: nagin widget.",
     "Links in the footer" : "Links en il pe da pagina",
     "Search the internet" : "Tschertgar en l'internet",
-    "Thousands separator" : "Separatur da millis"
+    "Thousands separator" : "Separatur da millis",
+    "Sandbox permissions" : "Permissiuns dal sandbox",
+    "written by a person" : "scrit d'ina persuna",
+    "File is not a video" : "La datoteca n'è betg in video",
+    "Days shown at first" : "Dis mussads a l'entschatta",
+    "Password (optional)" : "Pled-clav (facultativ)",
+    "Action matrix saved." : "Matrix d'acziuns memorisada.",
+    "As the owner sees it" : "Sco ch'il possessur al vesa",
+    "Remove profile field" : "Allontanar il champ da profil",
+    "No weather data yet." : "Anc naginas datas da l'aura.",
+    "Days to the deadline" : "Dis fin al termin",
+    "Video file not found" : "Datoteca da video betg chattada",
+    "When nothing matches" : "Sch'insatge na correspunda",
+    "Location is required" : "Il lieu è obligatoric",
+    "Download an RDP file" : "Telechargiar ina datoteca RDP",
+    "Expected HTTP status" : "Status HTTP spetgà",
+    "Choose another image" : "Tscherner in auter maletg",
+    "No public links yet." : "Anc nagins links publics.",
+    "Select all dashboards" : "Tscherner tut ils tabladis",
+    "Roles and permissions" : "Rollas e permissiuns"
 },
 "nplurals=2; plural=(n != 1);"
 );

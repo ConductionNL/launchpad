@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Lubatud: mitte ükski vidin.",
         "Links in the footer": "Lingid jaluses",
         "Search the internet": "Otsi internetist",
-        "Thousands separator": "Tuhandete eraldaja"
+        "Thousands separator": "Tuhandete eraldaja",
+        "Sandbox permissions": "Liivakasti õigused",
+        "written by a person": "inimese kirjutatud",
+        "File is not a video": "Fail ei ole video",
+        "Days shown at first": "Avamisel näidatud päevad",
+        "Password (optional)": "Parool (valikuline)",
+        "Action matrix saved.": "Toimingute maatriks salvestati.",
+        "As the owner sees it": "Nagu omanik seda näeb",
+        "Remove profile field": "Eemalda profiiliväli",
+        "No weather data yet.": "Ilmaandmeid veel pole.",
+        "Days to the deadline": "Päevi tähtajani",
+        "Video file not found": "Videofaili ei leitud",
+        "When nothing matches": "Kui midagi ei leita",
+        "Location is required": "Asukoht on kohustuslik",
+        "Download an RDP file": "Laadi alla RDP-fail",
+        "Expected HTTP status": "Oodatud HTTP olek",
+        "Choose another image": "Vali teine pilt",
+        "No public links yet.": "Avalikke linke veel pole.",
+        "Select all dashboards": "Vali kõik töölauad",
+        "Roles and permissions": "Rollid ja õigused"
     }
 }

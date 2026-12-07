@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Ceadaithe: giuirléid ar bith.",
     "Links in the footer" : "Naisc sa bhuntásc",
     "Search the internet" : "Cuardaigh an t-idirlíon",
-    "Thousands separator" : "Deighilteoir na mílte"
+    "Thousands separator" : "Deighilteoir na mílte",
+    "Sandbox permissions" : "Ceadanna bosca gainimh",
+    "written by a person" : "scríofa ag duine",
+    "File is not a video" : "Ní físeán é an comhad",
+    "Days shown at first" : "Laethanta a thaispeántar ar dtús",
+    "Password (optional)" : "Pasfhocal (roghnach)",
+    "Action matrix saved." : "Sábháladh maitrís na ngníomhartha.",
+    "As the owner sees it" : "Mar a fheiceann an t-úinéir é",
+    "Remove profile field" : "Bain an réimse próifíle",
+    "No weather data yet." : "Níl aon sonraí aimsire fós.",
+    "Days to the deadline" : "Laethanta go dtí an spriocdháta",
+    "Video file not found" : "Níor aimsíodh an comhad físe",
+    "When nothing matches" : "Nuair nach meaitseálann aon rud",
+    "Location is required" : "Tá an suíomh riachtanach",
+    "Download an RDP file" : "Íoslódáil comhad RDP",
+    "Expected HTTP status" : "Stádas HTTP a bhfuiltear ag súil leis",
+    "Choose another image" : "Roghnaigh íomhá eile",
+    "No public links yet." : "Níl aon naisc phoiblí fós.",
+    "Select all dashboards" : "Roghnaigh gach deais",
+    "Roles and permissions" : "Róil agus ceadanna"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

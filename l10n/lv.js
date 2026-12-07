@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Atļauts: neviens logrīks.",
     "Links in the footer" : "Saites kājenē",
     "Search the internet" : "Meklēt internetā",
-    "Thousands separator" : "Tūkstošu atdalītājs"
+    "Thousands separator" : "Tūkstošu atdalītājs",
+    "Sandbox permissions" : "Smilškastes atļaujas",
+    "written by a person" : "rakstījis cilvēks",
+    "File is not a video" : "Fails nav video",
+    "Days shown at first" : "Sākumā rādītās dienas",
+    "Password (optional)" : "Parole (nav obligāta)",
+    "Action matrix saved." : "Darbību matrica saglabāta.",
+    "As the owner sees it" : "Kā to redz īpašnieks",
+    "Remove profile field" : "Noņemt profila lauku",
+    "No weather data yet." : "Laikapstākļu datu vēl nav.",
+    "Days to the deadline" : "Dienas līdz termiņam",
+    "Video file not found" : "Video fails nav atrasts",
+    "When nothing matches" : "Ja nekas neatbilst",
+    "Location is required" : "Atrašanās vieta ir obligāta",
+    "Download an RDP file" : "Lejupielādēt RDP failu",
+    "Expected HTTP status" : "Gaidītais HTTP statuss",
+    "Choose another image" : "Izvēlēties citu attēlu",
+    "No public links yet." : "Publisku saišu vēl nav.",
+    "Select all dashboards" : "Atlasīt visus vadības paneļus",
+    "Roles and permissions" : "Lomas un atļaujas"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);"
 );

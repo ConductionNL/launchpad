@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Sallittu: ei yhtään sovelmaa.",
     "Links in the footer" : "Linkit alatunnisteessa",
     "Search the internet" : "Hae internetistä",
-    "Thousands separator" : "Tuhaterotin"
+    "Thousands separator" : "Tuhaterotin",
+    "Sandbox permissions" : "Hiekkalaatikon oikeudet",
+    "written by a person" : "ihmisen kirjoittama",
+    "File is not a video" : "Tiedosto ei ole video",
+    "Days shown at first" : "Avattaessa näytettävät päivät",
+    "Password (optional)" : "Salasana (valinnainen)",
+    "Action matrix saved." : "Toimintomatriisi tallennettu.",
+    "As the owner sees it" : "Kuten omistaja sen näkee",
+    "Remove profile field" : "Poista profiilikenttä",
+    "No weather data yet." : "Ei vielä säätietoja.",
+    "Days to the deadline" : "Päiviä määräaikaan",
+    "Video file not found" : "Videotiedostoa ei löytynyt",
+    "When nothing matches" : "Kun mikään ei täsmää",
+    "Location is required" : "Sijainti on pakollinen",
+    "Download an RDP file" : "Lataa RDP-tiedosto",
+    "Expected HTTP status" : "Odotettu HTTP-tila",
+    "Choose another image" : "Valitse toinen kuva",
+    "No public links yet." : "Ei vielä julkisia linkkejä.",
+    "Select all dashboards" : "Valitse kaikki koontinäytöt",
+    "Roles and permissions" : "Roolit ja oikeudet"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -2971,7 +2971,26 @@ OC.L10N.register(
     "Allowed: no widget." : "Leidžiama: nė vieno valdiklio.",
     "Links in the footer" : "Nuorodos poraštėje",
     "Search the internet" : "Ieškoti internete",
-    "Thousands separator" : "Tūkstančių skyriklis"
+    "Thousands separator" : "Tūkstančių skyriklis",
+    "Sandbox permissions" : "Smėlio dėžės leidimai",
+    "written by a person" : "parašė žmogus",
+    "File is not a video" : "Failas nėra vaizdo įrašas",
+    "Days shown at first" : "Rodomos dienos atidarius",
+    "Password (optional)" : "Slaptažodis (neprivaloma)",
+    "Action matrix saved." : "Veiksmų matrica išsaugota.",
+    "As the owner sees it" : "Kaip mato savininkas",
+    "Remove profile field" : "Pašalinti profilio lauką",
+    "No weather data yet." : "Orų duomenų dar nėra.",
+    "Days to the deadline" : "Dienos iki termino",
+    "Video file not found" : "Vaizdo įrašo failas nerastas",
+    "When nothing matches" : "Kai niekas neatitinka",
+    "Location is required" : "Vieta privaloma",
+    "Download an RDP file" : "Atsisiųsti RDP failą",
+    "Expected HTTP status" : "Laukiama HTTP būsena",
+    "Choose another image" : "Pasirinkti kitą paveikslėlį",
+    "No public links yet." : "Viešų nuorodų dar nėra.",
+    "Select all dashboards" : "Pasirinkti visus skydelius",
+    "Roles and permissions" : "Vaidmenys ir leidimai"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -2969,6 +2969,25 @@
         "Allowed: no widget.": "Permitido: ningún widget.",
         "Links in the footer": "Enlaces en el pie de página",
         "Search the internet": "Buscar en internet",
-        "Thousands separator": "Separador de miles"
+        "Thousands separator": "Separador de miles",
+        "Sandbox permissions": "Permisos del entorno aislado",
+        "written by a person": "escrito por una persona",
+        "File is not a video": "El archivo no es un vídeo",
+        "Days shown at first": "Días mostrados al abrir",
+        "Password (optional)": "Contraseña (opcional)",
+        "Action matrix saved.": "Matriz de acciones guardada.",
+        "As the owner sees it": "Tal como lo ve el propietario",
+        "Remove profile field": "Quitar campo de perfil",
+        "No weather data yet.": "Aún no hay datos meteorológicos.",
+        "Days to the deadline": "Días hasta la fecha límite",
+        "Video file not found": "No se ha encontrado el archivo de vídeo",
+        "When nothing matches": "Cuando nada coincide",
+        "Location is required": "La ubicación es obligatoria",
+        "Download an RDP file": "Descargar un archivo RDP",
+        "Expected HTTP status": "Estado HTTP esperado",
+        "Choose another image": "Elegir otra imagen",
+        "No public links yet.": "Aún no hay enlaces públicos.",
+        "Select all dashboards": "Seleccionar todos los paneles",
+        "Roles and permissions": "Roles y permisos"
     }
 }

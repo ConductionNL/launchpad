@@ -320,6 +320,12 @@ describe('AdminSettings page header', () => {
 		expect(source).toContain(':showVersionCard="false"')
 	})
 
+	it('does not read feature toggles launchpad never declares', () => {
+		// The shell's default read of /apps/launchpad/api/settings has no route
+		// in launchpad and answered 404 on every admin page load.
+		expect(source).toContain(':showFeatures="false"')
+	})
+
 	it('names the open tab in the title', () => {
 		expect(AdminSettings.computed.pageTitle.call(context('general'))).toBe(
 			'Launchpad administration: general',

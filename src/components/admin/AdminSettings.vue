@@ -26,6 +26,7 @@
 			:breadcrumbs="breadcrumbs"
 			:breadcrumbNote="breadcrumbNote"
 			:showVersionCard="false"
+			:showFeatures="false"
 			compact
 			:sectionColumns="1"
 			:showReimport="false"

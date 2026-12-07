@@ -65,13 +65,35 @@
 				role="tabpanel"
 				data-test="config-panel-general"
 				class="dashboard-config__panel">
-				<div class="dashboard-config__field">
-					<NcTextField
-						:modelValue="form.name"
-						:label="t('launchpad', 'Title')"
-						:placeholder="t('launchpad', 'My dashboard')"
-						data-testid="dashboard-name-input"
-						@update:modelValue="form.name = $event" />
+				<!-- Board LpDashboardSettings: Title and Parent dashboard side by side,
+				     Opens in and Drill-down levels side by side under Display, the
+				     detail fields last; one column under 512px. -->
+				<div class="dashboard-config__pair">
+					<div class="dashboard-config__field">
+						<NcTextField
+							:modelValue="form.name"
+							:label="t('launchpad', 'Title')"
+							:placeholder="t('launchpad', 'My dashboard')"
+							data-testid="dashboard-name-input"
+							@update:modelValue="form.name = $event" />
+					</div>
+					<!-- dashboard-tree-navigation REQ-TREEUI-003: where this
+					     dashboard sits and its web address name. Edit only. -->
+					<template v-if="!isCreate">
+						<div class="dashboard-config__field">
+							<NcSelect
+								v-model="form.parent"
+								:inputLabel="t('launchpad', 'Parent dashboard')"
+								:options="parentChoices"
+								label="name"
+								trackBy="uuid"
+								:clearable="false"
+								data-testid="dashboard-parent-select" />
+							<span class="dashboard-config__hint" data-testid="dashboard-parent-hint">
+								{{ t('launchpad', 'This builds a tree of dashboards under Dashboards in the More menu') }}
+							</span>
+						</div>
+					</template>
 				</div>
 
 				<div class="dashboard-config__field">
@@ -91,27 +113,29 @@
 						" />
 				</div>
 
+				<p
+					v-if="saveError"
+					class="dashboard-config__error"
+					role="alert"
+					data-testid="dashboard-config-error">
+					{{ saveError }}
+				</p>
+
 				<!-- Icon browser — searchable grid over the full MDI set plus a
 			     Custom tab that accepts an upload (capability
 			     `custom-icon-upload-pattern`). The same v-model holds whichever
 			     it emits: an SVG path string or a /apps/launchpad/resource/...
 			     URL (REQ-ICON-003 + REQ-ICON-008..009). -->
-				<!-- dashboard-tree-navigation REQ-TREEUI-003: where this
-				     dashboard sits and its web address name. Edit only. -->
+				<div class="dashboard-config__field">
+					<CnIconBrowser
+						inline
+						:label="t('launchpad', 'Icon')"
+						:value="form.icon"
+						:icons="iconCatalogue"
+						:uploadFn="iconUploadFn"
+						@input="form.icon = $event" />
+				</div>
 				<template v-if="!isCreate">
-					<div class="dashboard-config__field">
-						<NcSelect
-							v-model="form.parent"
-							:inputLabel="t('launchpad', 'Parent dashboard')"
-							:options="parentChoices"
-							label="name"
-							trackBy="uuid"
-							:clearable="false"
-							data-testid="dashboard-parent-select" />
-						<span class="dashboard-config__hint" data-testid="dashboard-parent-hint">
-							{{ t('launchpad', 'This builds a tree of dashboards under Dashboards in the More menu') }}
-						</span>
-					</div>
 					<div class="dashboard-config__field">
 						<NcTextField
 							:modelValue="form.slug"
@@ -123,6 +147,51 @@
 							{{ t('launchpad', 'Lowercase letters, digits and dashes. Used in the address of a dashboard under another one.') }}
 						</span>
 					</div>
+				</template>
+				<!-- The default switch and the detail fields live under Details,
+				     as board LpDashboardSettings draws them (three tabs:
+				     Details, Talen, Delen). -->
+				<div
+					v-if="!isCreate"
+					class="dashboard-config__field dashboard-config__field--toggle">
+					<NcCheckboxRadioSwitch
+						:modelValue="form.isDefault"
+						type="switch"
+						@update:modelValue="form.isDefault = $event">
+						<span class="dashboard-config__switch-text">
+							<strong>{{ t('launchpad', 'Default dashboard') }}</strong>
+							<span class="dashboard-config__hint">
+								{{
+									t(
+										'launchpad',
+										'Open this dashboard automatically when visiting LaunchPad.',
+									)
+								}}
+							</span>
+						</span>
+					</NcCheckboxRadioSwitch>
+				</div>
+				<!-- Display (REQ-THM-004): the instance theme, read-only; a
+				     dashboard picks no theme and no layout preset. -->
+				<section
+					v-if="!isCreate && canManageShares"
+					class="dashboard-config__display"
+					data-test="config-display">
+					<h3 class="dashboard-config__section-heading">
+						{{ t('launchpad', 'Display') }}
+					</h3>
+					<div class="dashboard-config__field">
+						<NcTextField
+							:modelValue="themeName"
+							:label="t('launchpad', 'Theme')"
+							readonly
+							data-testid="display-theme" />
+						<p class="dashboard-config__hint" data-testid="display-theme-hint">
+							{{ t('launchpad', 'The theme is the same for every dashboard. Set this dashboard\'s own colours under Own look.') }}
+						</p>
+					</div>
+				</section>
+				<div v-if="!isCreate" class="dashboard-config__pair">
 					<!-- launcher-tile-open-behaviour D2: how a tile without its
 					     own choice opens on this dashboard. -->
 					<div class="dashboard-config__field">
@@ -150,70 +219,7 @@
 							{{ t('launchpad', 'A click on an area in one widget filters the other widgets, and a click on a smaller area also selects the area it belongs to.') }}
 						</span>
 					</div>
-				</template>
-				<p
-					v-if="saveError"
-					class="dashboard-config__error"
-					role="alert"
-					data-testid="dashboard-config-error">
-					{{ saveError }}
-				</p>
-
-				<div class="dashboard-config__field">
-					<CnIconBrowser
-						inline
-						:label="t('launchpad', 'Icon')"
-						:value="form.icon"
-						:icons="iconCatalogue"
-						:uploadFn="iconUploadFn"
-						@input="form.icon = $event" />
 				</div>
-				<!-- The default switch and the detail fields live under Details,
-				     as board LpDashboardSettings draws them (three tabs:
-				     Details, Talen, Delen). -->
-				<div
-					v-if="!isCreate"
-					class="dashboard-config__field dashboard-config__field--toggle">
-					<NcCheckboxRadioSwitch
-						:modelValue="form.isDefault"
-						type="switch"
-						@update:modelValue="form.isDefault = $event">
-						<span class="dashboard-config__switch-text">
-							<strong>{{ t('launchpad', 'Default dashboard') }}</strong>
-							<span class="dashboard-config__hint">
-								{{
-									t(
-										'launchpad',
-										'Open this dashboard automatically when visiting LaunchPad.',
-									)
-								}}
-							</span>
-						</span>
-					</NcCheckboxRadioSwitch>
-				</div>
-				<DetailsTab
-					v-if="!isCreate && canManageShares && dashboard?.uuid"
-					:dashboardUuid="dashboard.uuid" />
-				<!-- Display (REQ-THM-004): the instance theme, read-only; a
-				     dashboard picks no theme and no layout preset. -->
-				<section
-					v-if="!isCreate && canManageShares"
-					class="dashboard-config__display"
-					data-test="config-display">
-					<h3 class="dashboard-config__section-heading">
-						{{ t('launchpad', 'Display') }}
-					</h3>
-					<div class="dashboard-config__field">
-						<NcTextField
-							:modelValue="themeName"
-							:label="t('launchpad', 'Theme')"
-							readonly
-							data-testid="display-theme" />
-						<p class="dashboard-config__hint" data-testid="display-theme-hint">
-							{{ t('launchpad', 'The theme is the same for every dashboard. Set this dashboard\'s own colours under Own look.') }}
-						</p>
-					</div>
-				</section>
 				<!-- Own look (REQ-THM-001/002, board LpDashboardSettings):
 				     accent, background colour and background image of THIS
 				     dashboard, a block on Details with the same contrast check
@@ -331,6 +337,9 @@
 						{{ t('launchpad', 'Contrast of the accent colour on the background: {ratio} to 1. At least 3 to 1.', { ratio: lookAccentCheck.ratio.toFixed(1) }) }}
 					</p>
 				</section>
+				<DetailsTab
+					v-if="!isCreate && canManageShares && dashboard?.uuid"
+					:dashboardUuid="dashboard.uuid" />
 			</div>
 			<!-- /general panel -->
 
@@ -1910,6 +1919,26 @@ export default {
 .dashboard-config__panel {
 	display: flex;
 	flex-direction: column;
+	gap: 16px;
+}
+
+/* Two fields side by side, as board LpDashboardSettings pairs them; a field
+   alone (Title in create mode) takes the full width. */
+.dashboard-config__pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.dashboard-config__pair > :only-child {
+	grid-column: 1 / -1;
+}
+
+@media only screen and (max-width: 512px) {
+	.dashboard-config__pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .dashboard-config__field {

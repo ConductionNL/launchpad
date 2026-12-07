@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: The demo's project work package cards read a project the demo's OpenProject has
 Every `scope: "project"` work package placement of the zuiddrecht demo seed MUST name the OpenProject project

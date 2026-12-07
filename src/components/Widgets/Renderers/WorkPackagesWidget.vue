@@ -109,8 +109,9 @@ export default {
 		},
 
 		/**
-		 * The work packages as list items: subject as a link, project (and the
-		 * assignee on a project list) as detail, the due date and the status.
+		 * The work packages as list items: subject as a link, the project (on a
+		 * project list the assignee, as board LpDepartment draws it: the card
+		 * already names its project) as detail, the due date and the status.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/work-packages-widget/specs/work-packages-widget/spec.md#requirement-the-widget-lists-open-work-packages-due-date-first-req-wp-001
@@ -122,7 +123,7 @@ export default {
 				href: workPackage.url,
 				external: true,
 				meta: this.scope === 'project' && workPackage.assignee
-					? `${workPackage.project} · ${workPackage.assignee}`
+					? workPackage.assignee
 					: workPackage.project,
 				due: workPackage.dueDate,
 				status: workPackage.status ? { label: workPackage.status, variant: this.statusVariant(workPackage.status) } : null,

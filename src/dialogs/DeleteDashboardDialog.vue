@@ -9,6 +9,7 @@
 		:kicker="t('launchpad', 'Dashboard settings')"
 		variant="danger"
 		:open="open"
+		width="confirm"
 		@update:open="$emit('update:open', $event)">
 		<template #default>
 			<p data-testid="delete-dashboard-message">

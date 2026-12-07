@@ -9,6 +9,7 @@
 		:kicker="dashboardName"
 		variant="danger"
 		:open="true"
+		width="confirm"
 		data-testid="remove-widget-dialog"
 		@update:open="onOpen">
 		<p data-testid="remove-widget-message">

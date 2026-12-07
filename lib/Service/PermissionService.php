@@ -818,6 +818,11 @@ class PermissionService {
 	 * @return Dashboard|null The dashboard.
 	 */
 	private function findDashboard(?int $dashboardId): ?Dashboard {
+		if ($dashboardId === null) {
+			// No dashboard id (an unknown placement): there is nothing to find.
+			return null;
+		}
+
 		try {
 			return $this->dashboardMapper->find(id: $dashboardId);
 		} catch (DoesNotExistException) {

@@ -49,7 +49,7 @@ LpAdminRoles	/settings/admin/launchpad#roles-permissions	--lang	en	--ds	zuiddrec
 LpAdminSharing	/settings/admin/launchpad#sharing	--lang	en	--ds	zuiddrecht	--login	admin
 LpAdminSecurity	/settings/admin/launchpad#security	--lang	en	--ds	zuiddrecht	--login	admin
 LpAdminKiosk	/settings/admin/launchpad#kiosk	--lang	en	--ds	zuiddrecht	--login	admin
-LpKioskPlaylist	/settings/admin/launchpad#kiosk	--lang	en	--ds	zuiddrecht	--login	admin
+LpKioskPlaylist	/settings/admin/launchpad#kiosk	--lang	en	--ds	zuiddrecht	--login	admin	--steps	[{"wait":2000},{"click":"[data-testid=\"kiosk-edit\"] >> nth=0"},{"wait":2500}]
 LpAdminAnalytics	/settings/admin/launchpad#versions-analytics	--lang	en	--ds	zuiddrecht	--login	admin
 LpAdminMaintenance	/settings/admin/launchpad#controls	--lang	en	--ds	zuiddrecht	--login	admin
 LpAdminDemoData	/settings/admin/launchpad#demo-data	--lang	en	--ds	zuiddrecht	--login	admin

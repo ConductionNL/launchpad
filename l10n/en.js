@@ -25,7 +25,21 @@ OC.L10N.register(
     "_%n widget_::_%n widgets_" : ["%n widget", "%n widgets"],
     "_{count} change since the published version_::_{count} changes since the published version_" : ["{count} change since the published version", "{count} changes since the published version"],
     "_the feed answers_::_all %n answer_" : ["the feed answers", "all %n answer"],
-    "_%n of {total} does not answer_::_%n of {total} do not answer_" : ["%n of {total} does not answer", "%n of {total} do not answer"]
+    "_%n of {total} does not answer_::_%n of {total} do not answer_" : ["%n of {total} does not answer", "%n of {total} do not answer"],
+    "_{count} action by colleagues in the last {days} days_::_{count} actions by colleagues in the last {days} days_" : ["{count} action by colleagues in the last {days} days", "{count} actions by colleagues in the last {days} days"],
+    "_{date}: {count} action_::_{date}: {count} actions_" : ["{date}: {count} action", "{date}: {count} actions"],
+    "_%n item to acknowledge_::_%n items to acknowledge_" : ["%n item to acknowledge", "%n items to acknowledge"],
+    "_%n matching tile_::_%n matching tiles_" : ["%n matching tile", "%n matching tiles"],
+    "_%n open_::_%n open_" : ["%n open", "%n open"],
+    "_%n thing from all your apps that needs attention today_::_%n things from all your apps that need attention today_" : ["%n thing from all your apps that needs attention today", "%n things from all your apps that need attention today"],
+    "_Activity of {person} from {from} to {to}: {count} action_::_Activity of {person} from {from} to {to}: {count} actions_" : ["Activity of {person} from {from} to {to}: {count} action", "Activity of {person} from {from} to {to}: {count} actions"],
+    "_Audience %n person_::_Audience %n people_" : ["Audience %n person", "Audience %n people"],
+    "_Custom layout · %n widget_::_Custom layout · %n widgets_" : ["Custom layout · %n widget", "Custom layout · %n widgets"],
+    "_Delete with {count} dashboard_::_Delete with {count} dashboards_" : ["Delete with {count} dashboard", "Delete with {count} dashboards"],
+    "_Remove with {count} tile_::_Remove with {count} tiles_" : ["Remove with {count} tile", "Remove with {count} tiles"],
+    "_Send a reminder to %n person_::_Send a reminder to %n people_" : ["Send a reminder to %n person", "Send a reminder to %n people"],
+    "_The container {name} holds {count} tile. It disappears with it._::_The container {name} holds {count} tiles. They disappear with it._" : ["The container {name} holds {count} tile. It disappears with it.", "The container {name} holds {count} tiles. They disappear with it."],
+    "_Your activity from {from} to {to}: {count} action_::_Your activity from {from} to {to}: {count} actions_" : ["Your activity from {from} to {to}: {count} action", "Your activity from {from} to {to}: {count} actions"]
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, kontrollitud {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Uuesti sünkroonimine järjekorras. Taustal uuendatavad koopiad: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Uuesti sünkroonimine tehtud. Uuendatud koopiad: {count}.",
+    "Custom image" : "Oma pilt",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Versioonid",
     "Done" : "Valmis",
     "Copy link to this dashboard" : "Kopeeri link sellele töölauale",

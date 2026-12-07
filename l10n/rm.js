@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, controllà {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Nova sincronisaziun en la cua. Copias che vegnan actualisadas en il fund: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Nova sincronisaziun applitgada. Copias actualisadas: {count}.",
+    "Custom image" : "Atgna maletg",
+    "Link: {link}" : "Colliaziun: {link}",
     "Versions" : "Versiuns",
     "Done" : "Terminà",
     "Copy link to this dashboard" : "Copiar la colliaziun a quest tabladi",

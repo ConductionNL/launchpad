@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, iċċekkjat {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Is-sinkronizzazzjoni mill-ġdid fil-kju. Kopji li se jiġu aġġornati fl-isfond: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Is-sinkronizzazzjoni mill-ġdid applikata. Kopji aġġornati: {count}.",
+    "Custom image" : "Immaġni personalizzata",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Verżjonijiet",
     "Done" : "Lest",
     "Copy link to this dashboard" : "Ikkopja l-link għal dan id-dashboard",

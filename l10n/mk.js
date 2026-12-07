@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, проверено {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Повторната синхронизација е во редица. Копии за ажурирање во позадина: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Повторната синхронизација е применета. Ажурирани копии: {count}.",
+    "Custom image" : "Сопствена слика",
+    "Link: {link}" : "Врска: {link}",
     "Versions" : "Верзии",
     "Done" : "Готово",
     "Copy link to this dashboard" : "Копирај врска до оваа контролна табла",

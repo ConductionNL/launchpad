@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, seiceáilte {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Ath-shioncrónú sa scuaine. Cóipeanna le nuashonrú sa chúlra: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Ath-shioncrónú curtha i bhfeidhm. Cóipeanna nuashonraithe: {count}.",
+    "Custom image" : "Íomhá shaincheaptha",
+    "Link: {link}" : "Nasc: {link}",
     "Versions" : "Leaganacha",
     "Done" : "Déanta",
     "Copy link to this dashboard" : "Cóipeáil nasc chuig an deais seo",

@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, athugað {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Endursamstilling í biðröð. Afrit sem uppfærast í bakgrunni: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Endursamstilling framkvæmd. Uppfærð afrit: {count}.",
+    "Custom image" : "Eigin mynd",
+    "Link: {link}" : "Tengill: {link}",
     "Versions" : "Útgáfur",
     "Done" : "Lokið",
     "Copy link to this dashboard" : "Afrita tengil á þetta mælaborð",

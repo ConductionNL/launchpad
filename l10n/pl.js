@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, sprawdzono {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Ponowna synchronizacja w kolejce. Kopie do zaktualizowania w tle: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Ponowna synchronizacja zastosowana. Zaktualizowane kopie: {count}.",
+    "Custom image" : "Własny obraz",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Wersje",
     "Done" : "Gotowe",
     "Copy link to this dashboard" : "Kopiuj link do tego pulpitu",

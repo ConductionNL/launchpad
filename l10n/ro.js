@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, verificat {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Resincronizare pusă în coadă. Copii de actualizat în fundal: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Resincronizare aplicată. Copii actualizate: {count}.",
+    "Custom image" : "Imagine proprie",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Versiuni",
     "Done" : "Gata",
     "Copy link to this dashboard" : "Copiază legătura către acest tablou de bord",

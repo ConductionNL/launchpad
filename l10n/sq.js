@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, kontrolluar {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Rinjëkohësimi në radhë. Kopje për t'u përditësuar në sfond: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Rinjëkohësimi u zbatua. Kopje të përditësuara: {count}.",
+    "Custom image" : "Imazh i vetë",
+    "Link: {link}" : "Lidhja: {link}",
     "Versions" : "Versionet",
     "Done" : "U krye",
     "Copy link to this dashboard" : "Kopjo lidhjen e këtij pulti",

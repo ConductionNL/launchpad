@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, ελέγχθηκε {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Ο επανασυγχρονισμός μπήκε σε ουρά. Αντίγραφα προς ενημέρωση στο παρασκήνιο: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Ο επανασυγχρονισμός εφαρμόστηκε. Ενημερωμένα αντίγραφα: {count}.",
+    "Custom image" : "Δική σας εικόνα",
+    "Link: {link}" : "Σύνδεσμος: {link}",
     "Versions" : "Εκδόσεις",
     "Done" : "Τέλος",
     "Copy link to this dashboard" : "Αντιγραφή συνδέσμου προς αυτόν τον πίνακα",

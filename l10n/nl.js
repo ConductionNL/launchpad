@@ -2283,6 +2283,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, gecontroleerd {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Opnieuw synchroniseren staat klaar. Kopieën die op de achtergrond worden bijgewerkt: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Opnieuw gesynchroniseerd. Kopieën bijgewerkt: {count}.",
+    "Custom image" : "Eigen afbeelding",
+    "Link: {link}" : "Link: {link}",
     "Versions" : "Versies",
     "All dashboards" : "Alle dashboards",
     "This dashboard" : "Dit dashboard",

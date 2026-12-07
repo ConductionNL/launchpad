@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, перевірено {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Повторну синхронізацію поставлено в чергу. Копій буде оновлено у фоні: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Повторну синхронізацію виконано. Оновлено копій: {count}.",
+    "Custom image" : "Власне зображення",
+    "Link: {link}" : "Посилання: {link}",
     "Versions" : "Версії",
     "Done" : "Готово",
     "Copy link to this dashboard" : "Копіювати посилання на цей дашборд",

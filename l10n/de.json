@@ -2773,6 +2773,8 @@
         "{state}, checked {checkedAt}{staleSuffix}": "{state}, geprüft {checkedAt}{staleSuffix}",
         "Re-sync queued. Copies to update in the background: {count}.": "Neusynchronisierung eingereiht. Kopien, die im Hintergrund aktualisiert werden: {count}.",
         "Re-sync applied. Copies updated: {count}.": "Neusynchronisierung angewendet. Aktualisierte Kopien: {count}.",
+        "Custom image": "Eigenes Bild",
+        "Link: {link}": "Link: {link}",
         "Versions": "Versionen",
         "Add widget": "Widget hinzufügen",
         "Done": "Fertig",

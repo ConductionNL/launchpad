@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, comprovat {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Resincronització a la cua. Còpies que s'actualitzaran en segon pla: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Resincronització aplicada. Còpies actualitzades: {count}.",
+    "Custom image" : "Imatge pròpia",
+    "Link: {link}" : "Enllaç: {link}",
     "Versions" : "Versions",
     "Done" : "Fet",
     "Copy link to this dashboard" : "Copia l'enllaç a aquest tauler",

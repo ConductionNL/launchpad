@@ -2095,6 +2095,8 @@
         "{state}, checked {checkedAt}{staleSuffix}": "{state}, checked {checkedAt}{staleSuffix}",
         "Re-sync queued. Copies to update in the background: {count}.": "Re-sync queued. Copies to update in the background: {count}.",
         "Re-sync applied. Copies updated: {count}.": "Re-sync applied. Copies updated: {count}.",
+        "Custom image": "Custom image",
+        "Link: {link}": "Link: {link}",
         "Versions": "Versions",
         "Add widget": "Add widget",
         "Done": "Done",

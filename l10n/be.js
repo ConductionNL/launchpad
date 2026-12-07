@@ -2748,6 +2748,8 @@ OC.L10N.register(
     "{state}, checked {checkedAt}{staleSuffix}" : "{state}, праверана {checkedAt}{staleSuffix}",
     "Re-sync queued. Copies to update in the background: {count}." : "Паўторная сінхранізацыя пастаўлена ў чаргу. Копій будзе абноўлена ў фоне: {count}.",
     "Re-sync applied. Copies updated: {count}." : "Паўторная сінхранізацыя выканана. Абноўлена копій: {count}.",
+    "Custom image" : "Уласны відарыс",
+    "Link: {link}" : "Спасылка: {link}",
     "Versions" : "Версіі",
     "Done" : "Гатова",
     "Copy link to this dashboard" : "Скапіяваць спасылку на гэту панэль",

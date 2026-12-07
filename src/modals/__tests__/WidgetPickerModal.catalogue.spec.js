@@ -18,6 +18,8 @@ import WidgetPickerModal from '../WidgetPickerModal.vue'
 // its configuration, so these specs run against the kit's cards and slots.
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
+	// The tile form (TileEditor) imports the shell; each spec stubs CnDialog by name.
+	CnDialog: { name: 'CnDialog', render: () => null },
 	CnWidgetPickerModal: (await import('@conduction/nextcloud-vue/src/dialogs/CnWidgetPickerModal.vue')).default,
 }))
 import { tileFromCatalogueApp } from '../../utils/discoveredTile.js'

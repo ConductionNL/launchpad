@@ -202,3 +202,43 @@ this suite (`DELETE /api/widgets/{placementId}` for an unknown placement passed 
 null dashboard id to the mapper). `launchpad.postman_collection.json` passes
 functionally but misses the 300 ms budget on many requests (it signs in with the
 login password on every request; app passwords would fix that).
+
+## launchpad-api-flows
+
+Seeded success paths: each folder creates its own records, reads them back after
+every write, asserts the refusals on those real records and deletes what it made,
+so it reruns on the same instance. Same `00 setup` / `99 teardown` as the reach
+collections; no demo data.
+
+- `10 seeded: embed token and tenant theme`: a tenant theme (bad CSS value, custom
+  CSS outside `:root` and an http logo are refused) and an embed token for a new
+  dashboard. The JWT renders the embed data and page (`frame-ancestors` names the
+  host origin) with the theme colour; no token is 401 `missing_token`, another
+  dashboard 403 `scope_mismatch`, framing from another site 403 `origin_mismatch`.
+  A theme change shows in the embed; deleting a theme in use is 409
+  `theme_in_use` until `?force=true`, after which the embed falls back to no theme
+  CSS. Revoke makes the JWT 401 `token_revoked`, unrevoke restores it, re-issue
+  gives a new JWT and kills the old one. Embed tokens have no delete route, so the
+  cleanup deletes them as OpenRegister objects (`/api/objects/launchpad/embed_token/{id}`).
+- `11 seeded: kiosk playlist`: a playlist opens on its public token without
+  signing in, one entry opens on its own, an edit shows on the screen, revoke
+  kills the token (404); another user cannot see, edit or revoke it, nor build a
+  playlist of the admin's dashboard.
+- `12 seeded: per-user settings`: a preference, the analytics opt-out and the
+  summary-mail frequency stay with the user who set them; an unusable key, a value
+  over 8192 bytes and an unknown frequency are refused and leave the stored value.
+- `13 seeded: scheduled export`: a weekly CSV export to Files is scheduled for
+  Monday 08:00 Europe/Amsterdam, rescheduled to daily 06:30, previewed (not
+  stored), run (the file lands in the owner's Files with the previewed checksum,
+  the run is in the history and on the export) and deleted; another user gets 404
+  for reading, changing, running or deleting it. The cleanup removes the delivered
+  files over WebDAV.
+- `14 seeded: app catalogue and requests`: a catalogue entry (ftp address, bad app
+  id and non-admin refused) is shown to every user until it is limited to the admin
+  group; a user's request for a missing app is approved into a new entry the user
+  then sees, deciding it again is 409, a second request needs a reason to be
+  declined. Both entries are removed; the decided requests stay (no delete route).
+
+The first theme and the first token on a fresh instance are slow (OpenRegister's
+first write to the embed schemas, the first signing key): dated exceptions in
+`tests/performance/budget.json`.

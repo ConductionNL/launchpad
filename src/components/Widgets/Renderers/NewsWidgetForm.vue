@@ -172,7 +172,7 @@ function displayFields(initial) {
  */
 function feedUrlError(url) {
 	if (typeof url !== 'string' || url.trim() === '') {
-		return t('launchpad', 'Empty feed URL — remove it or fill it in')
+		return t('launchpad', 'Empty feed URL: remove it or fill it in')
 	}
 	if (!/^https?:\/\//i.test(url.trim())) {
 		return t(

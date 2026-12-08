@@ -268,6 +268,28 @@ class CalendarWidgetServiceTest extends TestCase {
 		$this->assertSame('FRESH-ICS', $this->service->fetchIcsBody($url));
 	}
 
+	/**
+	 * A cache lifetime that is not positive falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testFetchIcsBodyCachesForTheDefaultWhenTheTtlIsNotPositive(): void {
+		$url = 'https://example.test/zero-ttl.ics';
+		$this->cache->method('get')->willReturn(null);
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn('ICS');
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+		$this->appConfig->method('getValueInt')->willReturn(0);
+
+		$this->cache->expects($this->once())
+			->method('set')
+			->with('ics_' . md5($url), 'ICS', CalendarWidgetService::DEFAULT_CACHE_TTL_SECONDS);
+
+		$this->assertSame(expected: 'ICS', actual: $this->service->fetchIcsBody($url));
+	}//end testFetchIcsBodyCachesForTheDefaultWhenTheTtlIsNotPositive()
+
 	public function testFetchIcsBodyRejectsOversizedResponse(): void {
 		$url = 'https://example.test/big.ics';
 

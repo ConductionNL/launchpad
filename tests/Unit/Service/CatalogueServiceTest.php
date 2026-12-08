@@ -87,6 +87,20 @@ class CatalogueServiceTest extends TestCase {
 	private array $openCounts = [];
 
 	/**
+	 * Whether notify() throws.
+	 *
+	 * @var bool
+	 */
+	private bool $notifyFails = false;
+
+	/**
+	 * The service's logger.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * Build the service over in-memory mappers.
 	 *
 	 * @param array<string, array<int, string>> $userGroups Group ids per user.
@@ -95,6 +109,7 @@ class CatalogueServiceTest extends TestCase {
 	 */
 	private function service(array $userGroups = []): CatalogueService {
 		$this->records = new \WeakMap();
+		$this->logger  = $this->createMock(LoggerInterface::class);
 		$appMapper = $this->createMock(CatalogueAppMapper::class);
 		$appMapper->method('findAllOrdered')->willReturnCallback(fn (): array => array_values($this->apps));
 		$appMapper->method('insert')->willReturnCallback(
@@ -105,6 +120,23 @@ class CatalogueServiceTest extends TestCase {
 			}
 		);
 		$appMapper->method('update')->willReturnArgument(0);
+		$appMapper->method('findByUuid')->willReturnCallback(
+			function (string $uuid): CatalogueApp {
+				foreach ($this->apps as $app) {
+					if ($app->getUuid() === $uuid) {
+						return $app;
+					}
+				}
+
+				throw new \OCP\AppFramework\Db\DoesNotExistException('No entry '.$uuid);
+			}
+		);
+		$appMapper->method('delete')->willReturnCallback(
+			function (CatalogueApp $app): CatalogueApp {
+				unset($this->apps[$app->getId()]);
+				return $app;
+			}
+		);
 
 		$requestMapper = $this->createMock(AppRequestMapper::class);
 		$requestMapper->method('countOpenBy')->willReturnCallback(fn (string $userId): int => $this->openCounts[$userId] ?? 0);
@@ -115,6 +147,9 @@ class CatalogueServiceTest extends TestCase {
 			}
 		);
 		$requestMapper->method('update')->willReturnArgument(0);
+		$requestMapper->method('findOpen')->willReturnCallback(
+			fn (): array => array_values(array_filter($this->requests, static fn (AppRequest $r): bool => $r->getStatus() === 'open'))
+		);
 		$requestMapper->method('findByUuid')->willReturnCallback(fn (string $uuid): AppRequest => $this->requests[$uuid]);
 
 		$groups = $this->createMock(AdminTemplateService::class);
@@ -151,6 +186,10 @@ class CatalogueServiceTest extends TestCase {
 		$notifications->method('createNotification')->willReturnCallback(fn (): INotification => $this->recordingNotification());
 		$notifications->method('notify')->willReturnCallback(
 			function (INotification $notification): void {
+				if ($this->notifyFails === true) {
+					throw new \RuntimeException('push server down');
+				}
+
 				$this->sent[] = $this->records[$notification]->getArrayCopy();
 			}
 		);
@@ -163,7 +202,7 @@ class CatalogueServiceTest extends TestCase {
 			userManager: $userManager,
 			settingMapper: $settingMapper,
 			notificationManager: $notifications,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->logger
 		);
 	}//end service()
 
@@ -456,4 +495,64 @@ class CatalogueServiceTest extends TestCase {
 		$this->assertSame(0, $service->seedDemoEntries());
 		$this->assertCount(4, $this->apps);
 	}//end testTheDemoEntriesSeedAnEmptyCatalogueOnce()
+	/**
+	 * An update changes the fields of the entry found by uuid and stamps
+	 * the time; target groups that are not a list become none.
+	 *
+	 * @return void
+	 */
+	public function testUpdateChangesTheEntryFoundByUuid(): void {
+		$service = $this->service();
+		$app     = $this->addEntry(service: $service, name: 'Agenda', groups: ['Burgerzaken']);
+		$app->setUpdatedAt('2000-01-01 00:00:00');
+
+		$updated = $service->update(
+			uuid: $app->getUuid(),
+			input: ['name' => 'Kalender', 'linkType' => 'app', 'linkValue' => 'calendar', 'targetGroups' => 'Burgerzaken']
+		);
+
+		$this->assertSame($app, $updated);
+		$json = $updated->jsonSerialize();
+		$this->assertSame('Kalender', $json['name']);
+		$this->assertSame('calendar', $json['linkValue']);
+		$this->assertSame([], $json['targetGroups']);
+		$this->assertNotSame('2000-01-01 00:00:00', $updated->getUpdatedAt());
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}/', (string)$updated->getUpdatedAt());
+	}//end testUpdateChangesTheEntryFoundByUuid()
+
+	/**
+	 * A delete removes the entry found by uuid and leaves the others.
+	 *
+	 * @return void
+	 */
+	public function testDeleteRemovesTheEntryFoundByUuid(): void {
+		$service = $this->service();
+		$gone    = $this->addEntry(service: $service, name: 'Agenda');
+		$this->addEntry(service: $service, name: 'Mail');
+
+		$service->delete(uuid: $gone->getUuid());
+
+		$this->assertSame(['Mail'], array_map(static fn (CatalogueApp $a): string => $a->getName(), $service->listAll()));
+	}//end testDeleteRemovesTheEntryFoundByUuid()
+
+	/**
+	 * Without a manager group only the administrators hear of a request;
+	 * a notification that fails is logged and the request still stands,
+	 * and it is among the open requests.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutManagerGroupAndAFailingNotification(): void {
+		$service           = $this->service();
+		$this->notifyFails = true;
+		$this->logger->expects($this->exactly(2))->method('warning')->with(
+			'LaunchPad could not send the app catalogue notification: push server down',
+			$this->callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException)
+		);
+
+		$request = $service->request(userId: 'pieter', appName: 'Kaartviewer', purpose: 'Ik moet percelen bekijken bij vergunningen');
+
+		$this->assertSame([], $this->sent);
+		$this->assertSame([$request], $service->openRequests());
+	}//end testARequestWithoutManagerGroupAndAFailingNotification()
 }//end class

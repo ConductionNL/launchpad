@@ -22,6 +22,9 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use DateTime;
+use InvalidArgumentException;
+use OCA\LaunchPad\Db\Announcement;
+use OCA\LaunchPad\Db\AnnouncementFollow;
 use OCA\LaunchPad\Db\AnnouncementMapper;
 use PHPUnit\Framework\TestCase;
 
@@ -97,4 +100,77 @@ class AnnouncementMapperTest extends TestCase {
 		$this->assertContains(needle: 'qb1.createNamedParameter("n-5", 2, null)', haystack: $recorder->calls);
 		$this->assertContains(needle: 'qb1.where("eq(\"uuid\", \":p1\", null)")', haystack: $recorder->calls);
 	}//end testFindByUuid()
+
+	/**
+	 * The managers' list reads every announcement, most recently edited first, capped at 500.
+	 *
+	 * @return void
+	 */
+	public function testFindAllForManagersIsUnfilteredAndCapped(): void {
+		$recorder       = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 1, 'uuid' => 'n-1', 'status' => 'draft'], ['id' => 2, 'uuid' => 'n-2', 'status' => 'published']];
+
+		$all = (new AnnouncementMapper(db: $recorder->connection()))->findAllForManagers();
+
+		$this->assertSame(expected: ['n-1', 'n-2'], actual: array_map(static fn (Announcement $a): ?string => $a->getUuid(), $all));
+		$this->assertContains(needle: 'qb1.select("*")', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.from("launchpad_announcements", null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.orderBy("updated_at", "DESC")', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.setMaxResults(500)', haystack: $recorder->calls);
+		$this->assertSame(expected: [], actual: preg_grep(pattern: '/where/i', array: $recorder->calls));
+	}//end testFindAllForManagersIsUnfilteredAndCapped()
+
+	/**
+	 * Deleting an announcement first deletes its receipts by uuid.
+	 *
+	 * @return void
+	 */
+	public function testDeleteRemovesTheReceiptsFirst(): void {
+		$recorder     = new QueryRecorder(test: $this);
+		$announcement = new Announcement();
+		$announcement->setId(4);
+		$announcement->setUuid('n-4');
+
+		$deleted = (new AnnouncementMapper(db: $recorder->connection()))->delete(entity: $announcement);
+
+		$this->assertSame(expected: $announcement, actual: $deleted);
+		$this->assertContains(needle: 'qb1.delete("launchpad_ann_receipts", null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.createNamedParameter("n-4", 2, null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.where("eq(\\"announcement_uuid\\", \\":p1\\", null)")', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.executeStatement(null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb2.delete("launchpad_announcements", null)', haystack: $recorder->calls);
+	}//end testDeleteRemovesTheReceiptsFirst()
+
+	/**
+	 * Without a uuid there are no receipts to delete; only the row goes.
+	 *
+	 * @return void
+	 */
+	public function testDeleteWithoutUuidSkipsTheReceipts(): void {
+		$recorder     = new QueryRecorder(test: $this);
+		$announcement = new Announcement();
+		$announcement->setId(4);
+
+		(new AnnouncementMapper(db: $recorder->connection()))->delete(entity: $announcement);
+
+		$this->assertSame(expected: [], actual: preg_grep(pattern: '/launchpad_ann_receipts/', array: $recorder->calls));
+		$this->assertContains(needle: 'qb1.delete("launchpad_announcements", null)', haystack: $recorder->calls);
+	}//end testDeleteWithoutUuidSkipsTheReceipts()
+
+	/**
+	 * Any other entity is refused before a query is built.
+	 *
+	 * @return void
+	 */
+	public function testDeleteRefusesAnotherEntity(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only an announcement is deleted here');
+
+		try {
+			(new AnnouncementMapper(db: $recorder->connection()))->delete(entity: new AnnouncementFollow());
+		} finally {
+			$this->assertSame(expected: [], actual: $recorder->calls);
+		}
+	}//end testDeleteRefusesAnotherEntity()
 }//end class

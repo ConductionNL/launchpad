@@ -59,7 +59,7 @@ use OCA\LaunchPad\Mcp\McpExternalTools;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\KioskPlaylist
- * @uses   \OCA\LaunchPad\Mcp\McpExternalSources
+ * @covers \OCA\LaunchPad\Mcp\McpExternalSources
  * @uses   \OCA\LaunchPad\Service\KioskPlaylistDraft
  * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
  * @uses   \OCA\LaunchPad\Db\PublicShare

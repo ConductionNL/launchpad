@@ -132,6 +132,19 @@ class ColleagueActivityServiceTest extends TestCase {
 		$this->assertSame([], $result['counts']);
 	}
 
+	public function testAnEventNamingNoDashboardIsAbsent(): void {
+		$this->reader->method('rows')->willReturn([
+			self::row(1, 'bob', 'dashboard_updated', 'launchpad_dashboard', ''),
+			self::row(2, 'carol', 'file_changed'),
+		]);
+		$this->dashboards->expects($this->never())->method('findByUuid');
+
+		$result = $this->service()->recent('anna');
+
+		$this->assertSame([2], array_column($result['entries'], 'id'));
+		$this->assertSame(['file_changed' => 1], $result['counts']);
+	}
+
 	public function testOneDashboardIsCheckedOnceHoweverManyEventsNameIt(): void {
 		$this->reader->method('rows')->willReturn([
 			self::row(1, 'bob', 'dashboard_updated', 'launchpad_dashboard', 'uuid-a'),

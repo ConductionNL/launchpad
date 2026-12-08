@@ -343,7 +343,11 @@ test('a metadata filter set in the form is stored, and a dashboard that does not
 	expect(res.status, JSON.stringify(res.body)).toBe(200)
 	expect(res.body.items).toEqual([])
 	expect(res.body.feedsFailed).toBe(0)
-	await expect(newsWidget(page, placement).locator('.news-widget__state--empty')).toBeVisible({ timeout: 20_000 })
+	// #3821: the shared empty state, saying the feeds have no articles.
+	await expect(newsWidget(page, placement).locator('[data-testid="news-widget-empty"]')).toContainText(
+		'No news articles right now.',
+		{ timeout: 20_000 },
+	)
 	await expect(newsWidget(page, placement).locator('.news-widget__badge')).toHaveCount(0)
 })
 

@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "За да направите Launchpad приложение по подразбиране за потребителите, отидете на Настройки > Администриране > Тематизиране и изберете Launchpad като приложение по подразбиране.",
     "View only" : "Само за преглед",
     "Widget not available" : "Уиджетът не е наличен",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Администратор е изключил моста за остарели джаджи, от който тази джаджа се нуждае.",
     "Widget style" : "Стил на уиджета",
     "Widget title" : "Заглавие на уиджета",
     "https://example.com or /apps/files" : "https://example.com или /apps/files",

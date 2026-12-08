@@ -420,6 +420,7 @@
         "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app.": "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app.",
         "View only": "View only",
         "Widget not available": "Widget not available",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "An administrator has switched off the legacy widget bridge that this widget needs.",
         "Widget style": "Widget style",
         "Widget title": "Widget title",
         "https://example.com or /apps/files": "https://example.com or /apps/files",

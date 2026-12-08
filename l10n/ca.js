@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Per fer de Launchpad l'aplicació predeterminada per als usuaris, aneu a Configuració > Administració > Aparença i seleccioneu Launchpad com a aplicació predeterminada.",
     "View only" : "Només visualització",
     "Widget not available" : "El giny no està disponible",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Un administrador ha desactivat el pont de ginys antics que necessita aquest giny.",
     "Widget style" : "Estil del giny",
     "Widget title" : "Títol del giny",
     "https://example.com or /apps/files" : "https://example.com o /apps/files",

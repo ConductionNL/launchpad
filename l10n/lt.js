@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Norėdami padaryti Launchpad numatytąja naudotojų programa, eikite į Nustatymai > Administravimas > Išvaizda ir pasirinkite Launchpad kaip numatytąją programą.",
     "View only" : "Tik peržiūra",
     "Widget not available" : "Valdiklis neprieinamas",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Administratorius išjungė senųjų valdiklių tiltą, kurio reikia šiam valdikliui.",
     "Widget style" : "Valdiklio stilius",
     "Widget title" : "Valdiklio pavadinimas",
     "https://example.com or /apps/files" : "https://example.com arba /apps/files",

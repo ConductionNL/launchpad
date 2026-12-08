@@ -395,6 +395,7 @@
         "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app.": "Lai padarītu Launchpad par noklusējuma lietotni lietotājiem, atveriet Iestatījumi > Administrēšana > Noformējums un atlasiet Launchpad kā noklusējuma lietotni.",
         "View only": "Tikai skatīt",
         "Widget not available": "Sīkrīks nav pieejams",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Administrators ir izslēdzis veco logrīku tiltu, kas nepieciešams šim logrīkam.",
         "Widget style": "Sīkrīka stils",
         "Widget title": "Sīkrīka nosaukums",
         "https://example.com or /apps/files": "https://example.com vai /apps/files",

@@ -26,6 +26,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import { openOwnDashboard, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -115,20 +116,41 @@ test.describe('allow-personal-dashboards-flag — sidebar button visibility', ()
 	})
 
 	// @e2e allow-personal-dashboards-flag::sidebar-add-button-hidden-when-flag-off
+	// REQ-ASET-003 "Frontend hides create affordance when disabled" is about a
+	// plain user (alice); "Admins can always create dashboards" keeps the entry
+	// for a Nextcloud admin (#3481, #3812). So the hidden case is checked as a
+	// throwaway non-admin with a personal dashboard of their own, and the admin
+	// session of this spec must still see the entry.
 	test('Add-Dashboard button is hidden in sidebar when allowUserDashboards is false', async ({
+		browser,
 		page,
 	}) => {
-		await setAllowUserDashboards(api, false)
+		const own = await setUpOwnDashboard('e2e-allowflag', `E2E AllowFlag own ${Date.now()}`)
+		try {
+			await setAllowUserDashboards(api, false)
 
-		// Full page reload so the server re-pushes the updated initial state.
-		await waitForShell(page)
+			// A fresh login, so the server pushes the flag in the initial state.
+			const { context, page: userPage } = await openOwnDashboard(browser, own, 0)
+			try {
+				await openSidebar(userPage)
+				// New dashboard at the foot of More's full list (REQ-SHELL-015).
+				// The button MUST be absent from the DOM (v-if removes it entirely).
+				await expect(
+					userPage.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+				).toHaveCount(0)
+			} finally {
+				await context.close()
+			}
 
-		await openSidebar(page)
-		// New dashboard at the foot of More's full list (REQ-SHELL-015).
-		const addBtn = page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')
-
-		// The button MUST be absent from the DOM (v-if removes it entirely).
-		await expect(addBtn).toHaveCount(0)
+			// The switch never restricts an administrator.
+			await waitForShell(page)
+			await openSidebar(page)
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
+			).toBeVisible({ timeout: 8_000 })
+		} finally {
+			await tearDownOwnDashboard(own)
+		}
 	})
 
 	// @e2e allow-personal-dashboards-flag::sidebar-add-button-visible-when-flag-on

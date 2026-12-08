@@ -1,0 +1,38 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Add widget offers a widget only where the app it reads from is enabled
+ * (#3485, #3733).
+ *
+ * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ */
+
+import { describe, expect, it } from 'vitest'
+import { getWidgetTypeEntry, offeredForViewer } from '../widgetRegistry.js'
+
+describe('offeredForViewer (#3485, #3733)', () => {
+	it('offers the Activity widgets only with Activity, Communities only with Talk', () => {
+		for (const type of ['colleague-activity', 'recent-work', 'activity-report']) {
+			expect(offeredForViewer(getWidgetTypeEntry(type), {}), type).toBe(false)
+			expect(offeredForViewer(getWidgetTypeEntry(type), { activity: true }), type).toBe(true)
+		}
+		expect(offeredForViewer(getWidgetTypeEntry('communities'), { activity: true })).toBe(false)
+		expect(offeredForViewer(getWidgetTypeEntry('communities'), { spreed: true })).toBe(true)
+	})
+
+	it('offers a GraphQL widget when one of its apps is enabled, also under a renamed id', () => {
+		// As nextcloud-vue registers spend-analytics (the test stub leaves `requires` out).
+		const spend = { requires: { graphql: ['financeq', 'procest'] } }
+		expect(offeredForViewer(spend, {})).toBe(false)
+		expect(offeredForViewer(spend, { financeq: true })).toBe(true)
+		expect(offeredForViewer(spend, { dossiq: 'procest' })).toBe(true)
+		expect(offeredForViewer(spend, { dossiq: false, financeq: false })).toBe(false)
+	})
+
+	it('still offers a widget that needs no app', () => {
+		expect(offeredForViewer(getWidgetTypeEntry('clock'), {})).toBe(true)
+		expect(offeredForViewer(null, {})).toBe(true)
+		expect(offeredForViewer({ requires: { graphql: [] } }, undefined)).toBe(true)
+	})
+})

@@ -17,7 +17,7 @@
             "order": 20,
             "settingsUrl": "/settings/admin/launchpad#controls/section-weather-provider",
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a weather widget with a location fetches a reading. Set the weather provider on the Controls tab of the LaunchPad settings."
+            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a weather widget with a location fetches a reading. Set the weather provider (weather_provider_url) on the Controls tab of the LaunchPad settings."
         },
         {
             "key": "news-feeds",

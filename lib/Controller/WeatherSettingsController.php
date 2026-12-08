@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Service\WeatherProviderSettings;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
-use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Controller;
+use InvalidArgumentException;
 use OCP\IRequest;
+use OCP\AppFramework\Http;
 
 /**
  * Admin endpoints for the weather provider. The API key is never returned.

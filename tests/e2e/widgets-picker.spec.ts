@@ -6,9 +6,9 @@
  * (openspec/specs/widgets/spec.md, REQ-WDG-010..013), written for the
  * e2e-coverage-programme:
  *
- *  - "Add widget" in the More menu opens WidgetPickerModal, the one add
+ *  - "Add widget" in the More menu opens the shared CnWidgetPicker (AddWidgetPicker), the one add
  *    flow: Nextcloud dashboard widgets, apps and the Launchpad widget types
- *    (src/modals/WidgetPickerModal.vue);
+ *    (src/modals/AddWidgetPicker.vue);
  *  - a Launchpad type picked there opens CnAddWidgetModal, the
  *    registry-driven "Set up widget: <type>" window, with no type select
  *    (src/views/Views.vue, board LpConfigureWidget);

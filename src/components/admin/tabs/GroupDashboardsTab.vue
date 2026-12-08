@@ -223,7 +223,7 @@ export default {
 }
 
 .group-dashboards-tab__row-name {
-	font-weight: 500;
+	font-weight: 600;
 }
 
 .group-dashboards-tab__row-actions {

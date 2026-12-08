@@ -663,7 +663,7 @@ import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
 import { useDashboardPresence } from '../composables/useDashboardPresence.js'
 import { useGridManager } from '../composables/useGridManager.js'
-import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } from '../constants/widgetRegistry.js'
+import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer, shownForViewer } from '../constants/widgetRegistry.js'
 import { api } from '../services/api.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import {
@@ -881,7 +881,7 @@ function viewerPlacementsOf(vm) {
 		(p) =>
 			(!hidesWhenUnavailable(p)
 			|| unavailable[sourceKey(p.content)] !== true)
-			&& offeredForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
 }
 

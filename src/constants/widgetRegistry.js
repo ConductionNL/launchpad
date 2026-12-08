@@ -168,6 +168,7 @@ const WorkPackagesWidgetForm = lazyComponent(() => import('../components/Widgets
  * @property {string} icon Material Design icon name used in the type picker
  * @property {{graphql?: string[]}} [requires] Soft runtime-source declaration for cross-app widgets (REQ-SAW-001). NEVER a `manifest.dependencies` entry.
  * @property {string} [requiresApp] The app the widget reads through; the picker offers the type only when the initial state's `integrationApps` says it is enabled for the viewer.
+ * @property {boolean} [explainsWithoutApp] A placed widget of this type stays on the page without its `requiresApp` and says what it needs (widgets "Without the Activity app", REQ-COMM-004); the picker still does not offer it.
  */
 
 /**
@@ -374,6 +375,8 @@ registerDashboardWidget('recent-work', {
 	displayName: 'Recent work',
 	icon: 'History',
 	requiresApp: 'activity',
+	// A placed one says "Recent work needs the Activity app." (widgets spec).
+	explainsWithoutApp: true,
 })
 
 // `activity-report`: a person's activity per type and per day, with the purpose
@@ -428,6 +431,8 @@ registerDashboardWidget('communities', {
 	icon: 'AccountGroupOutline',
 	// #3485: Talk conversations; not offered without Talk.
 	requiresApp: 'spreed',
+	// REQ-COMM-004: a placed one says Communities need Nextcloud Talk.
+	explainsWithoutApp: true,
 	// #3488: the form has its own Title, so Set up widget shows no second one.
 	ownsTitle: true,
 })
@@ -843,6 +848,24 @@ export function getDefaultContent(type) {
  */
 export function offeredForViewer(entry, integrationApps) {
 	return requiredAppOn(entry?.requiresApp, integrationApps) && anyAppOn(entry?.requires?.graphql, integrationApps)
+}
+
+/**
+ * Whether the page shows a placed widget of this type to the viewer: when
+ * the picker would offer it, and also when the type explains itself without
+ * its app (`explainsWithoutApp`). Recent work says "Recent work needs the
+ * Activity app." and Communities that they need Talk (REQ-COMM-004), so a
+ * placed one stays on the page instead of disappearing (#3485 keeps the
+ * explanation; #3847 only meant the picker).
+ *
+ * @param {WidgetRegistryEntry|null} entry The type's entry.
+ * @param {Record<string, boolean|string>} integrationApps Which apps are enabled for the viewer.
+ * @return {boolean} Whether to show the placement.
+ * @spec openspec/specs/widgets/spec.md
+ * @spec openspec/specs/communities-widget/spec.md
+ */
+export function shownForViewer(entry, integrationApps) {
+	return entry?.explainsWithoutApp === true || offeredForViewer(entry, integrationApps)
 }
 
 /**

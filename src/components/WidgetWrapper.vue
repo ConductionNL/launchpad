@@ -185,13 +185,17 @@
 				:removeLocked="!canRemove || isCompulsoryType"
 				:editLabel="isCompulsoryType ? t('launchpad', 'Configure') : ''"
 				:showWhoSees="!isCompulsoryType"
+				:showMove="true"
+				:showReadConfirmation="!isCompulsoryType"
 				:hideDuplicate="isCompulsoryType"
 				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"
 				:embedHref="isCompulsoryType ? '' : embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit', placement)"
+				@move="$emit('move', placement)"
 				@whoSees="$emit('whoSees', placement)"
+				@readConfirmation="$emit('readConfirmation', placement)"
 				@duplicate="$emit('duplicate', placement.id)"
 				@embed="$emit('embed', $event)"
 				@remove="$emit('remove', placement.id)" />
@@ -354,7 +358,7 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'whoSees', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
+	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
 
 	data() {
 		return {

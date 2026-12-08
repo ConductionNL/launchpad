@@ -62,6 +62,13 @@ class ManifestController extends Controller {
 	private const SCHEMA = 'dashboard';
 
 	/**
+	 * Columns of the manifest's body slot (v2 `widgetEntry`: gridX + gridWidth <= 12).
+	 *
+	 * @var integer
+	 */
+	private const BODY_COLUMNS = 12;
+
+	/**
 	 * V2 manifest schema URL.
 	 *
 	 * @var string
@@ -470,7 +477,7 @@ class ManifestController extends Controller {
 				'route' => '/' . $slug,
 				'type' => 'dashboard',
 				'title' => $title,
-				'widgets' => $data['widgets'] ?? [],
+				'widgets' => $this->widgetEntries(widgets: $data['widgets'] ?? []),
 			];
 
 			$menu[] = [
@@ -505,6 +512,70 @@ class ManifestController extends Controller {
 		];
 
 	}//end buildManifest()
+
+	/**
+	 * The v2 `widgetEntry` list of a page (#319). A stored dashboard's
+	 * `widgets` can hold placement rows (`widgetId`, `gridX`, ...), not the
+	 * v2 shape, and one entry outside the shape made the frontend reject the
+	 * whole runtime manifest and keep the bundled stub. Each entry becomes
+	 * `{widgetKey, slot, gridX, gridY, gridWidth, gridHeight}` (plus a
+	 * `props` object it carries); an entry without a key or a usable grid
+	 * position is left out.
+	 *
+	 * @param mixed $widgets The dashboard's stored widgets.
+	 *
+	 * @return array<int, array<string, mixed>> The widget entries.
+	 */
+	private function widgetEntries(mixed $widgets): array {
+		if (is_array(value: $widgets) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach ($widgets as $widget) {
+			$entry = (is_array(value: $widget) === true) ? $this->widgetEntry(widget: $widget) : null;
+			if ($entry !== null) {
+				$entries[] = $entry;
+			}
+		}
+
+		return $entries;
+	}//end widgetEntries()
+
+	/**
+	 * One stored widget as a v2 `widgetEntry` in the body slot, or NULL.
+	 *
+	 * @param array<string, mixed> $widget The stored widget (v2 entry or placement row).
+	 *
+	 * @return array<string, mixed>|null The entry, or NULL when it has no key or grid.
+	 */
+	private function widgetEntry(array $widget): ?array {
+		$key = $widget['widgetKey'] ?? ($widget['widgetId'] ?? null);
+		if (is_string(value: $key) === false || $key === '') {
+			return null;
+		}
+
+		$grid = [];
+		foreach (['gridX' => 0, 'gridY' => 0, 'gridWidth' => 1, 'gridHeight' => 1] as $field => $minimum) {
+			$value = $widget[$field] ?? null;
+			if (is_numeric(value: $value) === false || (int) $value < $minimum) {
+				return null;
+			}
+
+			$grid[$field] = (int) $value;
+		}
+
+		// The body slot has 12 columns: gridX + gridWidth <= 12.
+		$grid['gridWidth'] = min($grid['gridWidth'], self::BODY_COLUMNS);
+		$grid['gridX']     = min($grid['gridX'], self::BODY_COLUMNS - $grid['gridWidth']);
+
+		$entry = array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid);
+		if (is_array(value: $widget['props'] ?? null) === true && $widget['props'] !== [] && array_is_list(array: $widget['props']) === false) {
+			$entry['props'] = $widget['props'];
+		}
+
+		return $entry;
+	}//end widgetEntry()
 
 	/**
 	 * The caller guard: the 401/403 refusal for a caller who may not perform the action, or NULL.

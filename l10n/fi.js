@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Lisää pienoisohjelma tähän",
+    "Nothing in this container yet." : "Tämä säiliö on vielä tyhjä.",
+    "Add to: {name}" : "Lisää kohteeseen: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

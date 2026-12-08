@@ -21,7 +21,8 @@
 			@status="(status) => $emit('status', status)"
 			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
-			@editRequest="$emit('editRequest')" />
+			@editRequest="$emit('editRequest')"
+			@addChild="(target) => $emit('addChild', target || {})" />
 
 		<CalculatedValues v-if="registryEntry" :placement="placement" />
 
@@ -192,7 +193,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild'],
 
 	data() {
 		return {
@@ -306,8 +307,10 @@ export default {
 			}
 			// REQ-TILE-041: a group shows its tiles' menu, and its stored
 			// layout, only in edit mode, so it is told when that is.
-			if (this.placement?.widgetId === 'container') {
-				return { ...props, editMode: this.editMode }
+			// REQ-CONT-010, REQ-TABS-006: a container and a tabs widget offer
+			// Add widget here only in edit mode.
+			if (this.placement?.widgetId === 'container' || this.placement?.widgetId === 'tabs') {
+				return { ...props, editMode: this.editMode, addable: this.editMode }
 			}
 			return props
 		},

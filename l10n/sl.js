@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Dodaj gradnik sem",
+    "Nothing in this container yet." : "Ta vsebnik je še prazen.",
+    "Add to: {name}" : "Dodaj v: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

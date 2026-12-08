@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Προσθήκη γραφικού στοιχείου εδώ",
+    "Nothing in this container yet." : "Αυτό το κοντέινερ είναι ακόμα άδειο.",
+    "Add to: {name}" : "Προσθήκη σε: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

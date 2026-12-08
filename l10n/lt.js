@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Pridėti valdiklį čia",
+    "Nothing in this container yet." : "Šis konteineris dar tuščias.",
+    "Add to: {name}" : "Pridėti į: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

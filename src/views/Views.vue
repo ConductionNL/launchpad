@@ -355,7 +355,8 @@
 							@edit="handleContextMenuEdit(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
 							@acknowledged="onWidgetAcknowledged"
-							@hideForMe="onHideForMe" />
+							@hideForMe="onHideForMe"
+							@addChild="onAddChild" />
 					</div>
 				</template>
 			</CnDashboardGrid>
@@ -422,17 +423,17 @@
 			ref="widgetPicker"
 			:open="isWidgetModalOpen"
 			:columns="activeDashboard?.gridColumns || 12"
-			:widgets="availableWidgets"
+			:widgets="addTarget ? [] : availableWidgets"
 			:placedWidgetIds="placedWidgetIds"
-			:discoveredApps="discoveredApps"
+			:discoveredApps="addTarget ? [] : discoveredApps"
 			:placedAppIds="placedDiscoveredAppIds"
-			:catalogueApps="catalogueApps"
-			:customTypes="customWidgetTypes"
-			:dashboardName="(activeDashboard && activeDashboard.name) || ''"
+			:catalogueApps="addTarget ? [] : catalogueApps"
+			:customTypes="addTarget ? childWidgetTypes : customWidgetTypes"
+			:dashboardName="addTarget ? addTargetLabel : ((activeDashboard && activeDashboard.name) || '')"
 			:allowedWidgets="pickerAllowedWidgets"
 			:requestAppFn="requestCatalogueApp"
-			:foundServices="foundServices"
-			:officeTiles="officeTiles"
+			:foundServices="addTarget ? [] : foundServices"
+			:officeTiles="addTarget ? [] : officeTiles"
 			:placements="widgetPlacements"
 			@close="onWidgetPickerClose"
 			@spot="pendingSpot = $event"
@@ -634,7 +635,7 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
+import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
@@ -701,7 +702,7 @@ import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
-import { childTitle } from '../utils/tileSort.js'
+import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -1221,6 +1222,9 @@ export default {
 			// spec). The top-bar share action sets this to 'sharing'.
 			configModalInitialTab: 'general',
 			isStyleEditorOpen: false,
+			// REQ-CONT-010 / REQ-TABS-006: the container (and tab) Add widget
+			// here is filling: { ownerId, tabKey, title }; null for the page.
+			addTarget: null,
 			editingPlacement: null,
 			// Deep clone of editingPlacement handed to CnWidgetSettingsModal,
 			// which mutates its `widget` prop in place on Save. Editing the clone
@@ -1976,6 +1980,28 @@ export default {
 		 * @return {Array<{type: string, title: string}>}
 		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
+		/**
+		 * REQ-CONT-010: the types Add widget here offers: the Launchpad widget
+		 * types a container renders (a child is drawn by its registry type);
+		 * the App or link tile has its own form and stays on the page.
+		 *
+		 * @return {Array<{type: string, title: string}>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		childWidgetTypes() {
+			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
+		},
+
+		/**
+		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		addTargetLabel() {
+			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
+		},
+
 		customWidgetTypes() {
 			return listWidgetTypes()
 				.filter((type) => offeredForViewer(getWidgetTypeEntry(type), this.integrationApps))
@@ -3723,6 +3749,7 @@ export default {
 		 */
 		onWidgetPickerClose() {
 			this.pendingSpot = null
+			this.addTarget = null
 			this.closeWidgetModal()
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3809,7 +3836,52 @@ export default {
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
 				this.isWidgetModalOpen = true
+			} else {
+				this.addTarget = null
 			}
+		},
+
+		/**
+		 * REQ-CONT-010 / REQ-TABS-006: Add widget here in a container or in a
+		 * tabs widget's open tab: the Add widget picker opens for that holder,
+		 * "Add to: <title>", with the widget types a container can hold.
+		 *
+		 * @param {object} placement The container or tabs placement on the dashboard.
+		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		async onAddChild(placement, target = {}) {
+			if (!placement || placement.id === undefined || placement.id === null) {
+				return
+			}
+			const tabKey = target && target.tabKey !== undefined ? target.tabKey : null
+			const tab = tabKey === null ? null : (placement.content?.tabs || []).find((entry) => entry && String(entry.id) === String(tabKey))
+			const title = tab ? textOf(tab.title) : (textOf(placement.customTitle) || textOf(placement.content?.title))
+			this.addTarget = { ownerId: placement.id, tabKey, title: String(title || '').trim() }
+			await this.openWidgetModal()
+		},
+
+		/**
+		 * REQ-CONT-010: the set-up form saved a new widget for Add widget here:
+		 * it joins the holder's placements at the inner grid's first free spot,
+		 * in the draft; nothing else on the page moves.
+		 *
+		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		async addChildWidget(payload) {
+			const target = this.addTarget
+			const store = useDashboardStore()
+			const owner = store.widgetPlacements.find((p) => String(p.id) === String(target.ownerId))
+			const chrome = this.chromePatch(payload.chrome || {}, null)
+			const child = { type: payload.type, content: payload.content ?? {}, ...chrome }
+			const content = owner ? addChildIn(owner.content ?? {}, { child, tabKey: target.tabKey }) : null
+			if (content !== null) {
+				await store.updateWidgetPlacement(owner.id, { content })
+			}
+			this.addTarget = null
 		},
 
 		/**
@@ -3832,7 +3904,9 @@ export default {
 			}
 			try {
 				const chrome = payload.chrome || {}
-				if (this.customWidgetEditing?.id) {
+				if (this.addTarget && !this.customWidgetEditing) {
+					await this.addChildWidget(payload)
+				} else if (this.customWidgetEditing?.id) {
 					await this.updateWidgetPlacement(this.customWidgetEditing.id, {
 						content: payload.content,
 						...this.chromePatch(

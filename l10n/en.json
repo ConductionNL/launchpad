@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Add widget here": "Add widget here",
+        "Nothing in this container yet.": "Nothing in this container yet.",
+        "Add to: {name}": "Add to: {name}",
         "Weather provider": "Weather provider",
         "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.",
         "Provider URL": "Provider URL",

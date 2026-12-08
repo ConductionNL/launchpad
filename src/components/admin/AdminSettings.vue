@@ -435,8 +435,11 @@
 			:appId="adminTourWalkthroughKey"
 			:manifest="adminTour"
 			:seenVersion="adminTourSeen"
+			:autoStart="!adminTourPaused"
 			:translate="translateTour"
 			look="board"
+			@stepChange="onAdminTourStep"
+			@pause="onAdminTourPause"
 			@complete="onAdminTourComplete" />
 	</div>
 </template>
@@ -462,7 +465,8 @@ import SearchShortcutsTab from './tabs/SearchShortcutsTab.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
-import { ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourSeen, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
+import { withTabCount } from '../../utils/adminTabCounts.js'
+import { ADMIN_TOUR_STOP_TABS, ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourPaused, loadAdminTourSeen, persistAdminTourPaused, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
 import { logger } from '../../utils/logger.js'
 
 // Only General shows on arrival: every other tab (lazyTabs mounts a tab's
@@ -526,6 +530,17 @@ export default {
 	// REQ-INIT-004: read the initial-state snapshot the administration page
 	// pushes via `AdminPageController::show()`. Treated as a hint for the
 	// initial render only — `loadData()` overwrites with the API truth.
+	/**
+	 * #3463: the lists of Announcements, Templates, Roles and permissions and
+	 * Kiosk hand their tab its new number after a create or delete.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+	 */
+	provide() {
+		return { launchpadTabCount: (id, count) => this.setTabCount(id, count) }
+	},
+
 	inject: {
 		injectedAllGroups: { from: 'allGroups', default: () => [] },
 		injectedConfiguredGroups: { from: 'configuredGroups', default: () => [] },
@@ -623,6 +638,9 @@ export default {
 			settingGroupDefault: null,
 			// Setup wizard banner state (REQ-WIZ-001).
 			wizardState: null,
+			// #3455: whether the wizard state has answered (or failed), so the
+			// tour never mounts before the wizard had its chance to open.
+			wizardStateLoaded: false,
 			showWizard: false,
 			activeTab: adminTab(this.tab),
 			// runtime-shell REQ-SHELL-011: the admin tour, its seen version
@@ -631,6 +649,12 @@ export default {
 			adminTourWalkthroughKey: ADMIN_TOUR_WALKTHROUGH_KEY,
 			adminTourSeen: null,
 			adminTourMounted: false,
+			// #3457: closed (X, backdrop, Escape) at this tour version; it
+			// then does not open by itself until started again.
+			adminTourPaused: false,
+			// #3463: the tab numbers as the lists report them after a change;
+			// null until one does, then the server's numbers are copied in.
+			liveTabCounts: null,
 		}
 	},
 
@@ -664,8 +688,11 @@ export default {
 		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
 		 */
 		adminTourReady() {
-			// The tour waits while the setup wizard is open (REQ-ADM-032, D6).
-			return this.adminTour !== null && this.adminTourSeen !== null && this.activeTab === 'general' && !this.showWizard
+			// The tour waits while the setup wizard is open (REQ-ADM-032, D6),
+			// and until the wizard state has answered, whichever read is
+			// last (#3455).
+			return this.adminTour !== null && this.adminTourSeen !== null && this.wizardStateLoaded
+				&& this.activeTab === 'general' && !this.showWizard
 		},
 
 		/**
@@ -748,7 +775,7 @@ export default {
 			return ADMIN_TABS
 				.filter((id) => held.includes(id))
 				.map((id) => {
-					const count = this.tabCounts?.[id]
+					const count = (this.liveTabCounts ?? this.tabCounts)?.[id]
 					return Number.isInteger(count) ? { id, label: labels[id], count } : { id, label: labels[id] }
 				})
 		},
@@ -933,8 +960,54 @@ export default {
 		 */
 		async loadAdminTour() {
 			if (this.adminTour) {
-				this.adminTourSeen = await loadAdminTourSeen('launchpad')
+				const [seen, paused] = await Promise.all([loadAdminTourSeen('launchpad'), loadAdminTourPaused('launchpad')])
+				this.adminTourPaused = paused !== '' && paused === String(this.adminTour.version || '')
+				this.adminTourSeen = seen
 			}
+		},
+
+		/**
+		 * Open the tab a stop of the admin tour talks about, so the stop's
+		 * spotlight lands on that tab (#3456, REQ-SHELL-011).
+		 *
+		 * @param {{stepId: string}} change The step the tour moved to.
+		 * @return {void}
+		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+		 */
+		onAdminTourStep(change) {
+			const tab = ADMIN_TOUR_STOP_TABS[change?.stepId]
+			if (tab && tab !== this.activeTab && this.beheerTabs.some((candidate) => candidate.id === tab)) {
+				this.onTabChange(tab)
+				this.showTab(tab)
+			}
+		},
+
+		/**
+		 * Set one tab's number from its list, for a tab the server counted
+		 * (a tab without a number keeps none) (#3463).
+		 *
+		 * @param {string} id The tab id.
+		 * @param {number} count Its new number.
+		 * @return {void}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		setTabCount(id, count) {
+			const next = withTabCount(this.liveTabCounts ?? this.tabCounts, id, count)
+			if (next !== null) {
+				this.liveTabCounts = next
+			}
+		},
+
+		/**
+		 * Remember that the administrator closed the tour, so it stays closed
+		 * on the next visit until Admin tour starts it again (#3457).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+		 */
+		onAdminTourPause() {
+			this.adminTourPaused = true
+			persistAdminTourPaused('launchpad', String(this.adminTour?.version || ''))
 		},
 
 		/**
@@ -947,6 +1020,10 @@ export default {
 		startAdminTour() {
 			this.adminTourMounted = false
 			this.adminTourSeen = ''
+			if (this.adminTourPaused) {
+				this.adminTourPaused = false
+				persistAdminTourPaused('launchpad', '')
+			}
 			if (this.activeTab !== 'general') {
 				this.onTabChange('general')
 				this.showTab('general')
@@ -966,6 +1043,10 @@ export default {
 		onAdminTourComplete() {
 			this.adminTourSeen = String(this.adminTour.version || '')
 			persistAdminTourSeen('launchpad', this.adminTourSeen)
+			if (this.adminTourPaused) {
+				this.adminTourPaused = false
+				persistAdminTourPaused('launchpad', '')
+			}
 		},
 
 		/**
@@ -1194,6 +1275,8 @@ export default {
 			} catch (e) {
 				logger.warn('Failed to load setup wizard state:', e)
 				this.wizardState = null
+			} finally {
+				this.wizardStateLoaded = true
 			}
 		},
 

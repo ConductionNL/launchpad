@@ -92,6 +92,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Service\FirstPaintProse
  * @uses \OCA\LaunchPad\Service\FirstPaintShell
  * @uses \OCA\LaunchPad\Service\StartPageReaderTexts
+ * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  * @uses \OCA\LaunchPad\Controller\WorkspaceApiReads
  */

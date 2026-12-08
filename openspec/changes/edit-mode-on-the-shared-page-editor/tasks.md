@@ -47,3 +47,10 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       after launchpad#3926; 2 picker-card clicks ('another type...', Announcements) time out in the picker (lane PG's
       area). Open: #3392 in @dev, the picker reds, a PostgreSQL run.
 - [ ] 3.3 Board comparison against LpEdit (edit mode with a draft, a widget menu open).
+      Pass (widget-kit-3, 8 Dec 22:55Z, sandbox NC34 at 1440x900, board rendered from design-system main): the widget
+      menu drew Delete in line with the rest; the board sets Remove apart below a line in the error colour: fixed in
+      `WidgetEditMenu.vue` (separator + error colour, vitest). Matches: draft pill, columns 6/8/12, Add widget, Dashboard
+      settings, Cancel, Save, drag handles and menus on every widget, grid on the page ground. Kept on purpose: undo/redo
+      (task 2.4) and the extra menu items (Move, Who sees, Read confirmation: launchpad features the board predates).
+      Open: the bar still wraps its More button to a second row at 1440 px until nextcloud-vue#3392 (merged) is in
+      `@dev` and launchpad bumps; then tick.

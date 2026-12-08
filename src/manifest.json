@@ -228,7 +228,7 @@
           {
             "id": "ReportLibrary",
             "label": "Ready-made reports",
-            "description": "Reports that ship with LaunchPad: run one without composing a dashboard, or save its result as a dashboard of your own.",
+            "description": "Reports that ship with Launchpad: run one without composing a dashboard, or save its result as a dashboard of your own.",
             "icon": "ChartBoxOutline",
             "route": "ReportLibrary"
           }

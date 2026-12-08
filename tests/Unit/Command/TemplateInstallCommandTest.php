@@ -206,7 +206,10 @@ class TemplateInstallCommandTest extends TestCase {
 		$tester = new CommandTester($this->command());
 
 		self::assertSame(0, $tester->execute(['id' => 'mijn-werkdag', '--update' => true]));
-		self::assertStringContainsString('is at version 3, the version Launchpad ships. Nothing changed.', $tester->getDisplay());
+		self::assertStringContainsString(
+			needle: 'is at version 3, the version Launchpad ships. Nothing changed.',
+			haystack: $tester->getDisplay()
+		);
 		self::assertStringNotContainsString('added', $tester->getDisplay());
 	}
 

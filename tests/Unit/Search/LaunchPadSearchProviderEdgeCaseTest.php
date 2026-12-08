@@ -191,7 +191,7 @@ class LaunchPadSearchProviderEdgeCaseTest extends TestCase {
 
 		$rows = $this->search(dashboards: [$this->dashboard(id: null, uuid: null, name: 'Draft board')], term: 'draft');
 
-		$this->assertSame([['Draft board', 'Launchpad dashboard', self::BASE]], $rows);
+		$this->assertSame(expected: [['Draft board', 'Launchpad dashboard', self::BASE]], actual: $rows);
 	}//end testAnUnsavedDashboardIsMatchedByNameOnly()
 
 	/**

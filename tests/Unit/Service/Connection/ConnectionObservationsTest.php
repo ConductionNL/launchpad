@@ -162,7 +162,11 @@ class ConnectionObservationsTest extends TestCase {
 	 */
 	public function testWeatherMessagesNameTheKey(): void {
 		$this->assertSame(
-			expected: ['unconfigured', 'A weather widget with a location found no provider URL. Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).'],
+			expected: [
+				'unconfigured',
+				'A weather widget with a location found no provider URL. '
+				.'Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
+			],
 			actual: $this->observations->weatherNotConfigured(configKey: 'weather_provider_url')
 		);
 		$this->assertSame(expected: 'error', actual: $this->observations->weatherInvalidUrl(configKey: 'weather_provider_url')[0]);

@@ -81,7 +81,7 @@ class SeedDefaultDashboardTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetNameDescribesTheStep(): void {
-		$this->assertSame('Seed the default Launchpad dashboard', $this->step->getName());
+		$this->assertSame(expected: 'Seed the default Launchpad dashboard', actual: $this->step->getName());
 
 	}//end testGetNameDescribesTheStep()
 

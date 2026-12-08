@@ -43,7 +43,7 @@ class SetDefaultAppTest extends TestCase {
 	public function testName(): void {
 		$step = new SetDefaultApp($this->createMock(DefaultAppSetting::class), $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('Make Launchpad the default app', $step->getName());
+		$this->assertSame(expected: 'Make Launchpad the default app', actual: $step->getName());
 	}//end testName()
 
 	/**

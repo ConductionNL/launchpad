@@ -61,7 +61,7 @@ class ActivitySettingsTest extends TestCase {
 		$this->assertInstanceOf(ActivitySettings::class, $setting);
 		$this->assertSame($type, $setting->getIdentifier());
 		$this->assertSame('launchpad', $setting->getGroupIdentifier());
-		$this->assertSame('Launchpad', $setting->getGroupName());
+		$this->assertSame(expected: 'Launchpad', actual: $setting->getGroupName());
 		$this->assertNotSame('', $setting->getName());
 		$this->assertFalse(condition: $setting->canChangeStream());
 		$this->assertTrue($setting->isDefaultEnabledStream());

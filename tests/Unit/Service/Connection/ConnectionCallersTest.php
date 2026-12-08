@@ -510,7 +510,8 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'weather',
 					'unconfigured',
-					'A weather widget with a location found no provider URL. Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
+					'A weather widget with a location found no provider URL. '
+					.'Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
 				],
 			],
 			actual: $this->sentRows()

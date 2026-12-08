@@ -331,4 +331,25 @@ class AllowedSitesServiceTest extends TestCase {
 
 		$this->assertSame(expected: $images->imageSites(), actual: $provided['imageSites']);
 	}//end testImageSitesReachThePage()
+
+	/**
+	 * Embed hosts that are not a list of host names are refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testEmbedHostsThatAreNotAListOfNamesAreRefused(): void {
+		$values = [];
+		$images = new ImageHostService(appConfig: $this->configWith(values: $values));
+
+		foreach (['www.zuiddrecht.nl', ['www.zuiddrecht.nl', 42]] as $hosts) {
+			try {
+				$images->setEmbedHosts(hosts: $hosts);
+				$this->fail(message: 'accepted ' . json_encode(value: $hosts));
+			} catch (\OCA\LaunchPad\Exception\InvalidAllowedSiteException $e) {
+				$this->assertSame(expected: 'The hosts must be a list of host names.', actual: $e->getMessage());
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $values);
+	}//end testEmbedHostsThatAreNotAListOfNamesAreRefused()
 }//end class

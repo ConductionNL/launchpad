@@ -343,9 +343,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	public function testEveryNamedConfigKeyIsOneTheCodeReads(): void {
 		$byKey = $this->connectionsByKey();
 		$named = [
-			'weather'     => ['weather_provider_url', '/lib/Service/WeatherService.php'],
-			'live-tiles'  => ['livetile_allowed_hosts', '/lib/Service/LiveTileService.php'],
-			'health-ping' => ['healthping_allowed_hosts', '/lib/Service/HealthPingService.php'],
+			'weather' => ['weather_provider_url', '/lib/Service/WeatherService.php'],
 		];
 
 		foreach ($named as $key => [$configKey, $file]) {
@@ -357,6 +355,21 @@ class ConnectionsDeclarationTest extends TestCase {
 			);
 		}
 	}//end testEveryNamedConfigKeyIsOneTheCodeReads()
+
+	/**
+	 * Live tiles and health pings send the admin to Allowed websites on the
+	 * Security tab, not to an occ key (launchpad#3845, issue batch 22).
+	 *
+	 * @return void
+	 */
+	public function testTheTileHostsAreSetUnderAllowedWebsites(): void {
+		$byKey = $this->connectionsByKey();
+		foreach (['live-tiles', 'health-ping'] as $key) {
+			$message = (string) $byKey[$key]['unconfiguredMessage'];
+			$this->assertStringContainsString(needle: 'under Security, Allowed websites', haystack: $message, message: $key);
+			$this->assertStringNotContainsString(needle: 'occ', haystack: $message, message: $key);
+		}
+	}//end testTheTileHostsAreSetUnderAllowedWebsites()
 
 	/**
 	 * The contents of every .vue, .js and .php file under the given directories.

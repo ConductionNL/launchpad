@@ -97,7 +97,9 @@
 								v-else
 								class="conditional-visibility-editor__value"
 								data-test="rule-card-value">{{ valueOf(row) }}</span>
-							<span class="conditional-visibility-editor__card-actions">
+							<!-- #3859: a rule not yet added has no Edit and Delete of
+							     its own; its editor's Discard takes it away. -->
+							<span v-if="!isUnsaved(row)" class="conditional-visibility-editor__card-actions">
 								<NcButton
 									variant="tertiary"
 									:aria-describedby="'rule-kind-' + rowKey(row)"
@@ -129,7 +131,13 @@
 				</ul>
 			</section>
 
-			<NcButton variant="secondary" data-test="add-rule" @click="addRule">
+			<!-- #3859: one "Add rule" at a time; while a new rule is being
+			     made, its own "Add rule" is the only one. -->
+			<NcButton
+				v-if="!hasUnsavedRule"
+				variant="secondary"
+				data-test="add-rule"
+				@click="addRule">
 				<template #icon>
 					<Plus :size="18" />
 				</template>
@@ -502,6 +510,16 @@ export default {
 		isEmpty() {
 			return this.rules.length === 0
 		},
+
+		/**
+		 * #3859: a rule is being made, so the list's "Add rule" steps aside.
+		 *
+		 * @spec openspec/specs/conditional-visibility-editor/spec.md
+		 * @return {boolean} true while a new rule has not been added yet.
+		 */
+		hasUnsavedRule() {
+			return this.rules.some((r) => this.isUnsaved(r))
+		},
 	},
 
 	watch: {
@@ -824,9 +842,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-rules-dialog-as-lpzichtbaarheid-draws-it-req-cvui-006
 		 */
 		isEditing(row) {
-			// REQ-EDIT-001: a rule saved into the draft reads as saved.
-			const unsaved = (row.id === null || row.id === undefined) && !row._inDraft
-			return unsaved || !!this.editingKeys[this.rowKey(row)]
+			return this.isUnsaved(row) || !!this.editingKeys[this.rowKey(row)]
+		},
+
+		/**
+		 * Whether a rule has not been added yet (not stored, not in the
+		 * draft). REQ-EDIT-001: a rule saved into the draft reads as saved.
+		 *
+		 * @param {object} row The rule row.
+		 * @return {boolean} true while the rule is still being made.
+		 * @spec openspec/specs/conditional-visibility-editor/spec.md
+		 */
+		isUnsaved(row) {
+			return (row.id === null || row.id === undefined) && !row._inDraft
 		},
 
 		/**
@@ -948,8 +976,12 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* #3861: below the dialog title, the same size as "View as". */
 .conditional-visibility-editor__section h3 {
 	margin: 0 0 8px;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
 }
 
 .conditional-visibility-editor__rows {

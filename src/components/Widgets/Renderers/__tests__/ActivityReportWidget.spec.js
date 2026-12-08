@@ -102,7 +102,7 @@ describe('ActivityReportWidget', () => {
 
 		const text = wrapper.find('[data-testid="activity-report-refused"]').text()
 		expect(text).toContain('Activity reporting on named people is off.')
-		expect(text).toContain('An administrator can turn it on in the LaunchPad admin settings')
+		expect(text).toContain('An administrator can turn it on in the Launchpad admin settings')
 		expect(wrapper.find('[data-testid="activity-report-counts"]').exists()).toBe(false)
 	})
 

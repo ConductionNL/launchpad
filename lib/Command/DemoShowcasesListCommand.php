@@ -56,7 +56,7 @@ class DemoShowcasesListCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo-showcases:list')
-			->setDescription(description: 'List every bundled LaunchPad demo showcase.')
+			->setDescription(description: 'List every bundled Launchpad demo showcase.')
 			->addOption(
 				name: 'json',
 				shortcut: null,

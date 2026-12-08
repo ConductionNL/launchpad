@@ -237,7 +237,7 @@ export function render(container, config, host = globalThis.window) {
 	const document = container.ownerDocument
 	const iframe = document.createElement('iframe')
 	iframe.src = embedUrl(config)
-	iframe.title = config.title || 'LaunchPad'
+	iframe.title = config.title || 'Launchpad'
 	iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
 	iframe.style.border = '0'
 	iframe.style.width = '100%'

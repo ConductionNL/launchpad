@@ -30,13 +30,13 @@ const KEYS = [
 	'At 07:30, only when something changed',
 	'On Monday at 07:30',
 	'You have no email address, so no summary can be sent to you. Add one in your Nextcloud account.',
-	'Your daily LaunchPad summary',
-	'Your weekly LaunchPad summary',
+	'Your daily Launchpad summary',
+	'Your weekly Launchpad summary',
 	'Nothing new was published and nothing changed on your dashboards.',
 	'New announcements',
 	'What changed on your dashboards',
-	'Open LaunchPad',
-	'You get this mail because you asked for it in your LaunchPad settings.',
+	'Open Launchpad',
+	'You get this mail because you asked for it in your Launchpad settings.',
 ]
 
 const L10N = path.resolve(__dirname, '../../l10n')

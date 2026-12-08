@@ -84,7 +84,7 @@ class ConnectionObservationsTest extends TestCase {
 		);
 		$this->assertNull(actual: $this->observations->registrySearch(outcome: 'unknown', engineAvailable: true, registryUrl: $url));
 		$this->assertSame(
-			expected: ['unavailable', 'OpenRegister is not enabled, so LaunchPad cannot reach a dashboard registry.'],
+			expected: ['unavailable', 'OpenRegister is not enabled, so Launchpad cannot reach a dashboard registry.'],
 			actual: $this->observations->registrySearch(outcome: 'not_configured', engineAvailable: false, registryUrl: $url)
 		);
 	}//end testRegistryOutcomes()
@@ -162,7 +162,11 @@ class ConnectionObservationsTest extends TestCase {
 	 */
 	public function testWeatherMessagesNameTheKey(): void {
 		$this->assertSame(
-			expected: ['unconfigured', 'A weather widget with a location found no provider URL. Set it under Weather provider on the Controls tab of the LaunchPad settings (weather_provider_url).'],
+			expected: [
+				'unconfigured',
+				'A weather widget with a location found no provider URL. '
+				.'Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
+			],
 			actual: $this->observations->weatherNotConfigured(configKey: 'weather_provider_url')
 		);
 		$this->assertSame(expected: 'error', actual: $this->observations->weatherInvalidUrl(configKey: 'weather_provider_url')[0]);

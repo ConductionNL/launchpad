@@ -837,7 +837,7 @@ test.describe.serial('unified search: result entries (REQ-SRCH-006)', () => {
 		expect(withText[0].resourceUrl).toContain(described.uuid)
 
 		const fallback = about(answer.entries, bare).filter(isDashboard)
-		expect(fallback.map((e) => [e.title, e.subline])).toEqual([[bare.name, 'LaunchPad dashboard']])
+		expect(fallback.map((e) => [e.title, e.subline])).toEqual([[bare.name, 'Launchpad dashboard']])
 	})
 
 	// @e2e nc-unified-search-integration::widget-content-search-result-entry
@@ -1036,7 +1036,7 @@ test.describe.serial('unified search: localisation (REQ-SRCH-008)', () => {
 		const answer = await search(frank, `Fallback board ${RUN}`)
 		expect(answer.status).toBe(200)
 		expect(answer.name).toBe('Dashboards')
-		expect(about(answer.entries, dash).map((e) => e.subline)).toEqual(['LaunchPad dashboard'])
+		expect(about(answer.entries, dash).map((e) => e.subline)).toEqual(['Launchpad dashboard'])
 	})
 })
 

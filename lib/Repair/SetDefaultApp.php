@@ -61,7 +61,7 @@ class SetDefaultApp implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Make LaunchPad the default app';
+		return 'Make Launchpad the default app';
 	}//end getName()
 
 	/**
@@ -84,10 +84,10 @@ class SetDefaultApp implements IRepairStep {
 		}
 
 		$messages = [
-			DefaultAppSetting::SET       => 'LaunchPad is now the default app.',
+			DefaultAppSetting::SET       => 'Launchpad is now the default app.',
 			DefaultAppSetting::KEPT      => 'A default app is already set — keeping it.',
-			DefaultAppSetting::DISABLED  => 'Making LaunchPad the default app is switched off — skipping.',
-			DefaultAppSetting::UNCHANGED => 'LaunchPad already is the default app — skipping.',
+			DefaultAppSetting::DISABLED  => 'Making Launchpad the default app is switched off — skipping.',
+			DefaultAppSetting::UNCHANGED => 'Launchpad already is the default app — skipping.',
 		];
 		$output->info(message: $messages[$outcome] ?? $outcome);
 	}//end run()

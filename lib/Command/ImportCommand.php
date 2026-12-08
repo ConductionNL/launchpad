@@ -55,7 +55,7 @@ class ImportCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:import')
-			->setDescription(description: 'Import LaunchPad dashboards from a versioned ZIP archive.')
+			->setDescription(description: 'Import Launchpad dashboards from a versioned ZIP archive.')
 			->addOption(
 				name: 'file',
 				shortcut: 'f',

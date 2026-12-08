@@ -67,7 +67,7 @@ class BroadenShippedGroupWidgetRules implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Let the members of the shipped group widget rules keep LaunchPad widgets';
+		return 'Let the members of the shipped group widget rules keep Launchpad widgets';
 	}//end getName()
 
 	/**

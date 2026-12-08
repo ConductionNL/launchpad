@@ -62,7 +62,7 @@ class ExportCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:export')
-			->setDescription(description: 'Export LaunchPad dashboards to a versioned ZIP archive.')
+			->setDescription(description: 'Export Launchpad dashboards to a versioned ZIP archive.')
 			->addOption(
 				name: 'scope',
 				shortcut: null,

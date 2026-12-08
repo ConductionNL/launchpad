@@ -76,3 +76,13 @@ describe('WeatherWidgetForm — validation', () => {
 		expect(wrapper.vm.validate()).toEqual([])
 	})
 })
+
+// @spec openspec/specs/clock-weather-widgets/spec.md
+describe('WeatherWidgetForm — its intro promises only what the form sets (#3775)', () => {
+	it('names units, not a language override the form does not have', () => {
+		const wrapper = mount(WeatherWidgetForm, { propsData: { value: { location: 'Utrecht' } } })
+		expect(wrapper.text()).toContain('Units follow your Nextcloud locale')
+		expect(wrapper.text()).not.toMatch(/language/i)
+	})
+})
+

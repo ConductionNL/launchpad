@@ -89,10 +89,9 @@
 				<NcButton :disabled="shortcuts.length >= maxShortcuts" @click="add">
 					{{ t('launchpad', 'Add shortcut') }}
 				</NcButton>
-				<NcButton type="submit" variant="primary" :disabled="saving">
-					{{ t('launchpad', 'Save') }}
-				</NcButton>
 			</div>
+			<!-- The card's Save sits at its right foot, as on every admin card (#3470). -->
+			<AdminCardSave testid="admin-search-shortcuts-save" :disabled="saving" @save="save" />
 		</form>
 	</div>
 </template>
@@ -101,6 +100,7 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
+import AdminCardSave from '../AdminCardSave.vue'
 
 const MAX_SHORTCUTS = 30
 const URL = '/apps/launchpad/api/admin/search-shortcuts'
@@ -114,7 +114,7 @@ const URL = '/apps/launchpad/api/admin/search-shortcuts'
 export default {
 	name: 'SearchShortcutsTab',
 
-	components: { NcButton },
+	components: { AdminCardSave, NcButton },
 
 	data() {
 		return {

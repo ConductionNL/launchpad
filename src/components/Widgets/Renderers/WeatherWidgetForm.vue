@@ -9,7 +9,7 @@
 			{{
 				t(
 					'launchpad',
-					'Show current conditions for a location. Units and language follow your Nextcloud locale unless overridden below.',
+					'Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.',
 				)
 			}}
 		</p>

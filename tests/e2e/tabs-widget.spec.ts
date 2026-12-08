@@ -66,7 +66,7 @@ test('Tabs is added through Add widget, Layout, with a second tab from its form'
 	try {
 		await page.goto(`${APP}/${dashboard!.slug}`)
 		await enterEditMode(page)
-		await page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
+		await page.locator('[data-testid="cn-page-edit-bar-add-widget"]').click()
 		await page.getByRole('button', { name: /^Layout/ }).first().click()
 		// The Tabs card itself: since REQ-WDG-040 every card also repeats its
 		// line in an aria-hidden hover overlay, so the line's text is on the

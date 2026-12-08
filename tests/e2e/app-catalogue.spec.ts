@@ -250,7 +250,7 @@ test.describe('app catalogue (REQ-ACAT-002, REQ-ACAT-003, REQ-ACAT-004)', () => 
 				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 				&& res.request().postDataJSON()?.draft === true,
 			)
-			await page.getByTestId('launchpad-edit-bar-save').click()
+			await page.getByTestId('cn-page-edit-bar-save').click()
 			const response = await saved
 			expect(response.status(), await response.text()).toBeLessThan(300)
 			const sent = JSON.stringify(response.request().postDataJSON())

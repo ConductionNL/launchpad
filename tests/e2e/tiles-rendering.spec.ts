@@ -500,7 +500,7 @@ test('a tile added through "Add widget" → "Custom widget" stores its data in c
 				&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 				&& res.request().postDataJSON()?.draft === true,
 		)
-		await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+		await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBeLessThan(300)
 		const sent = (response.request().postDataJSON() as { placements: Array<{ id?: number, widgetId: string, content: Record<string, unknown> }> })

@@ -63,7 +63,7 @@ test('a section heading heads a group', async ({ page }) => {
 
 	// WHEN they add a Section heading "Samenwerken" with the line
 	// "De tegels van het team".
-	await page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-add-widget"]').click()
 	await chooseAndAdd(
 		page.locator('[data-testid="widget-picker-type-section-heading"]'),
 	)

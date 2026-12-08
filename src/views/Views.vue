@@ -174,12 +174,15 @@
 				:busy="restoringViewed"
 				@back="backToCurrentVersion"
 				@restore="restorePrompt = true" />
-			<!-- Board LpEdit: the edit bar, with the edit actions. -->
-			<DashboardEditBar
+			<!-- Board LpEdit: the edit bar, with the edit actions; the kit's
+			     shared CnPageEditBar (hydra shared-page-editor-kit). -->
+			<CnPageEditBar
 				v-if="isEditMode && activeDashboard"
-				:dashboardName="activeDashboard.name || ''"
+				:pageName="activeDashboard.name || ''"
+				:toolbarLabel="t('launchpad', 'Edit dashboard')"
 				:columns="activeDashboard.gridColumns || 12"
-				:canConfigure="canConfigureActiveDashboard"
+				:showSettings="canConfigureActiveDashboard"
+				:settingsLabel="t('launchpad', 'Dashboard settings')"
 				:changeCount="draftChangeCount"
 				:saving="savingDraft"
 				@setColumns="setGridColumns"
@@ -601,6 +604,7 @@
 <script>
 import {
 	CnDashboardGrid,
+	CnPageEditBar,
 	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
@@ -621,7 +625,6 @@ import ActiveFiltersPanel from '../components/Workspace/ActiveFiltersPanel.vue'
 import CoEditorsBanner from '../components/Workspace/CoEditorsBanner.vue'
 import DashboardBreadcrumb from '../components/Workspace/DashboardBreadcrumb.vue'
 import DashboardDiscussion from '../components/Workspace/DashboardDiscussion.vue'
-import DashboardEditBar from '../components/Workspace/DashboardEditBar.vue'
 import DashboardLanguageHeading from '../components/Workspace/DashboardLanguageHeading.vue'
 import DashboardMoreMenu from '../components/Workspace/DashboardMoreMenu.vue'
 import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
@@ -937,7 +940,7 @@ export default {
 		WidgetContextMenu,
 		WidgetMovePanel,
 		VisibilityRulesModal,
-		DashboardEditBar,
+		CnPageEditBar,
 		DraftBar,
 		RestoreVersionDialog,
 		VersionViewBar,

@@ -100,8 +100,8 @@ const stubs = {
 	CnConfirmDialog: passthrough('CnConfirmDialog', {
 		template: '<div class="stub-confirm" />',
 	}),
-	DashboardEditBar: passthrough('DashboardEditBar', {
-		props: { dashboardName: String, columns: Number, canConfigure: Boolean, changeCount: Number, saving: Boolean },
+	CnPageEditBar: passthrough('CnPageEditBar', {
+		props: { pageName: String, toolbarLabel: String, columns: Number, showSettings: Boolean, settingsLabel: String, changeCount: Number, saving: Boolean },
 	}),
 	AcknowledgementReportModal: passthrough('AcknowledgementReportModal', {
 		props: { open: Boolean, announcementKey: String },
@@ -306,7 +306,7 @@ describe('Views — the Meer menu wiring', () => {
 		expect(axios.post).toHaveBeenCalledWith(`${BASE}/api/dashboards/u-7/presence`)
 		expect(wrapper.find('.launchpad-container').classes()).toContain('launchpad-edit-mode')
 
-		wrapper.findComponent({ name: 'DashboardEditBar' }).vm.$emit('openSettings')
+		wrapper.findComponent({ name: 'CnPageEditBar' }).vm.$emit('openSettings')
 		await flushPromises()
 		const config = wrapper.findComponent({ name: 'DashboardConfigModal' })
 		expect(config.props('open')).toBe(true)
@@ -434,13 +434,14 @@ describe('Views — the Meer menu wiring', () => {
 	// @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 	it('edit mode shows the edit bar: its settings, columns into the draft, and Save', async () => {
 		const { wrapper } = await mountViews()
-		const bar = () => wrapper.findComponent({ name: 'DashboardEditBar' })
+		const bar = () => wrapper.findComponent({ name: 'CnPageEditBar' })
 		expect(bar().exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('toggleEdit')
 		await flushPromises()
 		expect(bar().exists()).toBe(true)
-		expect(bar().props('canConfigure')).toBe(true)
+		expect(bar().props('showSettings')).toBe(true)
+		expect(bar().props('settingsLabel')).toBe('Dashboard settings')
 		expect(bar().props('columns')).toBe(12)
 		expect(bar().props('changeCount')).toBe(0)
 

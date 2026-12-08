@@ -55,7 +55,7 @@ test.afterAll(async () => {
 test('Add widget is 1120 px wide and every card shows a miniature that sends no request', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await expect(page.getByTestId('launchpad-edit-bar-add-tiles')).toHaveCount(0)
+	await expect(page.getByTestId('cn-page-edit-bar-add-tiles')).toHaveCount(0)
 	// Let the dashboard's own widgets finish their reads first.
 	await expect(page.getByTestId('launchpad-dashboard-region')).toBeVisible()
 	await page.waitForTimeout(1500)
@@ -67,7 +67,7 @@ test('Add widget is 1120 px wide and every card shows a miniature that sends no 
 			miniatureRequests.push(req.url())
 		}
 	})
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
 	const dialog = page.locator('.widget-picker-modal .modal-container')
 	await expect(dialog).toBeVisible()
@@ -98,7 +98,7 @@ test('Add widget is 1120 px wide and every card shows a miniature that sends no 
 test('Tiles and links lists the tile widgets and Layout holds Container', async ({ page }) => {
 	await gotoLaunchPad(page)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
 	await page.getByTestId('cn-widget-picker-kind-tiles').click()
 	await expect(page.getByTestId('widget-picker-type-tile')).toBeVisible()
@@ -122,7 +122,7 @@ test('the KPI, calendar, activity report, communities, week strip, stacked bar, 
 			miniatureRequests.push(req.url())
 		}
 	})
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 
 	const samples: Record<string, string> = {
 		stat: '42',

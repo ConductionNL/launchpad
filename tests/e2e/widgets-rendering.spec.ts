@@ -361,7 +361,7 @@ test.describe('REQ-WDG-008 the grid saves a rearrangement in one batch', () => {
 					`/apps/launchpad/api/dashboard/${dashboard!.id}`,
 				),
 		)
-		await page.locator('[data-testid="launchpad-edit-bar-save"]').click()
+		await page.locator('[data-testid="cn-page-edit-bar-save"]').click()
 		const body = (await save).postDataJSON() as {
 			draft: boolean
 			placements: Array<Record<string, number>>

@@ -36,4 +36,10 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       eslint clean on the changed files, `npm run build` green; merged as 7012919c.
 - [ ] 3.2 e2e live on NC 34 + PostgreSQL 16: edit-mode-draft, dashboard-edit-bar, remove-widget-asks-first,
       widgets-picker, add-widget-modal, the container flows; selectors moved where the kit's ids differ.
+      Run (widget-kit-3, 8 Dec 22:00Z, sandbox NC34 + sqlite, OR main, php -S; not PostgreSQL): edit-mode-draft 5/5
+      after launchpad#3927 (a column change counted every converted widget, 'Draft · 4 changes'); remove-widget-asks-first,
+      container-widget, container-tile-sorting, tabs-widget 19/19; dashboard-edit-bar 4/5, the 1440 px one-row check
+      green with nextcloud-vue#3392 (waits @dev + bump); widgets-picker / add-widget-modal REQ-WDG-010 edit flows green
+      after launchpad#3926; 2 picker-card clicks ('another type...', Announcements) time out in the picker (lane PG's
+      area). Open: #3392 in @dev, the picker reds, a PostgreSQL run.
 - [ ] 3.3 Board comparison against LpEdit (edit mode with a draft, a widget menu open).

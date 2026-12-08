@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Přidat widget sem",
+    "Nothing in this container yet." : "Tento kontejner je zatím prázdný.",
+    "Add to: {name}" : "Přidat do: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

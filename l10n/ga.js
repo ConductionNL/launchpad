@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Cuir giuirléid leis anseo",
+    "Nothing in this container yet." : "Níl aon rud sa choimeádán seo fós.",
+    "Add to: {name}" : "Cuir le: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

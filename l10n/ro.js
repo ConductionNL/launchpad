@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Adăugați un widget aici",
+    "Nothing in this container yet." : "Acest container este încă gol.",
+    "Add to: {name}" : "Adăugați în: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

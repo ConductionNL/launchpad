@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Żid widget hawn",
+    "Nothing in this container yet." : "Dan il-kontenitur għadu vojt.",
+    "Add to: {name}" : "Żid ma': {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

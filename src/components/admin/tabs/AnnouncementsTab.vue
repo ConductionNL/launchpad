@@ -344,7 +344,7 @@ export default {
 
 		/**
 		 * @return {string} The question the delete confirm asks.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		deleteQuestion() {
 			const title = this.deleteTarget ? this.titleOf(this.deleteTarget) : ''
@@ -543,7 +543,7 @@ export default {
 		 *
 		 * @param {object|null} item The announcement.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		openForm(item) {
 			this.receiptsOf = null
@@ -553,7 +553,7 @@ export default {
 
 		/**
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		closeForm() {
 			this.editing = null
@@ -576,7 +576,7 @@ export default {
 		 *
 		 * @param {object} [saved] The announcement as stored.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		async onSaved(saved) {
 			this.closeForm()
@@ -645,7 +645,7 @@ export default {
 		 *
 		 * @param {object} item The announcement.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		async endNow(item) {
 			try {
@@ -664,7 +664,7 @@ export default {
 		 *
 		 * @param {object} item The announcement.
 		 * @return {Promise<boolean>} Whether the person chose Delete.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		askDelete(item) {
 			if (this.deleteAnswer) {
@@ -681,7 +681,7 @@ export default {
 		 *
 		 * @param {boolean} confirmed Whether the person chose Delete.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		answerDelete(confirmed) {
 			const resolve = this.deleteAnswer
@@ -697,7 +697,7 @@ export default {
 		 *
 		 * @param {object} item The announcement.
 		 * @return {Promise<boolean>} Whether it was deleted.
-		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		async remove(item) {
 			if (!(await this.askDelete(item))) {
@@ -738,7 +738,7 @@ export default {
 		 *
 		 * @param {object} item The announcement.
 		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
+		 * @spec openspec/changes/archive/2026-11-29-admin-sections-one-pattern/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 		 */
 		seenOf(item) {
 			const count = item.seenCount ?? 0

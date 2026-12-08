@@ -128,3 +128,20 @@ export function foldEditPage(placements, page) {
 	})
 	return result
 }
+
+/**
+ * Fold the editor's page into the whole draft. Placements switched off
+ * (`isVisible` false) never reach the canvas, so they stay as they are and
+ * are not read as removed.
+ *
+ * @param {Array<object>} placements Every draft placement.
+ * @param {{widgets: Array<object>}} page The page the editor emitted.
+ * @return {{placements: Array<object>, moved: Array<string>, configured: Array<string>, removed: Array<string>, added: Array<string>}}
+ *   As `foldEditPage`, the switched-off placements kept after the rest.
+ */
+export function foldIntoDraft(placements, page) {
+	const all = Array.isArray(placements) ? placements : []
+	const off = (placement) => placement?.isVisible === 0 || placement?.isVisible === false
+	const folded = foldEditPage(all.filter((placement) => !off(placement)), page)
+	return { ...folded, placements: [...folded.placements, ...all.filter(off)] }
+}

@@ -7,7 +7,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { draftChanges } from '../../utils/editDraft.js'
 import { asStored, findDashboards } from '../cnPageMigration.js'
-import { foldEditPage, toEditPage } from '../editCanvas.js'
+import { foldEditPage, foldIntoDraft, toEditPage } from '../editCanvas.js'
 
 const tile = { id: 1, widgetId: 'tile', gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2, content: { title: 'Mail', url: '/apps/mail/' }, isCompulsory: 1 }
 const text = { id: 2, widgetId: 'text', gridX: 2, gridY: 0, gridWidth: 4, gridHeight: 2, content: { text: 'Hi' }, customTitle: 'Intro', visibility: { groups: ['staff'] } }
@@ -90,5 +90,32 @@ describe('editCanvas', () => {
 			}
 		}
 		expect(checked).toBeGreaterThan(30)
+	})
+
+	describe('foldIntoDraft', () => {
+		const off = { id: 3, widgetId: 'clock', gridX: 0, gridY: 4, gridWidth: 2, gridHeight: 2, content: {}, isVisible: 0 }
+
+		it('keeps a switched-off placement, which never reaches the canvas', () => {
+			const page = moved(toEditPage([tile, text]), 1, { gridY: 2 })
+			const result = foldIntoDraft([tile, off, text], page)
+			expect(result.placements).toEqual([{ ...tile, gridY: 2 }, text, off])
+			expect(result.removed).toEqual([])
+			expect(result.moved).toEqual(['1'])
+		})
+
+		it('reads the page the host sends back as the page it got: no change, no undo step', () => {
+			const withMin = (p) => ({ ...p, minHeight: 1 })
+			const first = toEditPage([tile, text].map(withMin))
+			const page = moved(first, 2, { gridX: 6 })
+			const next = foldIntoDraft([tile, text], page).placements
+			expect(JSON.stringify(toEditPage(next.map(withMin)).widgets)).toBe(JSON.stringify(page.widgets))
+		})
+
+		it('an undo that brings back a removed placement adds it with all its keys', () => {
+			const page = toEditPage([tile, text])
+			const result = foldIntoDraft([tile], page)
+			expect(result.added).toEqual(['2'])
+			expect(result.placements[1]).toEqual(text)
+		})
 	})
 })

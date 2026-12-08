@@ -117,6 +117,13 @@ const stubs = {
 		template:
 			'<div class="stub-grid"><template v-for="item in layout" :key="item.id"><slot name="widget" :item="item" /></template></div>',
 	},
+	// Edit mode (REQ-EDIT-010): the kit's page editor hands its cnPage widgets.
+	CnPageEditor: {
+		name: 'CnPageEditor',
+		props: { page: { type: Object, default: () => ({ widgets: [] }) } },
+		template:
+			'<div class="stub-page-editor"><template v-for="item in page.widgets" :key="item.id"><slot name="widget" :item="item" /></template></div>',
+	},
 	TileWidget: passthrough('TileWidget', {
 		props: { placementId: [Number, String] },
 		template: '<div class="stub-tile" />',
@@ -532,7 +539,11 @@ describe('Views — grid items', () => {
 			pingInterval: 30,
 		})
 
-		await tileStub.vm.$emit('remove')
+		// The edit opened edit mode: the tile is drawn again, inside the page editor (REQ-EDIT-010).
+		expect(wrapper.vm.isEditMode).toBe(true)
+		const tileInEditor = wrapper.findComponent({ name: 'CnPageEditor' }).findComponent({ name: 'TileWidget' })
+		expect(tileInEditor.props('placementId')).toBe(11)
+		await tileInEditor.vm.$emit('remove')
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).not.toHaveBeenCalled()
 		expect(wrapper.vm.removalPrompt).toMatchObject({ kind: 'tile', name: 'Mail' })

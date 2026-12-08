@@ -185,6 +185,11 @@
 				:settingsLabel="t('launchpad', 'Dashboard settings')"
 				:changeCount="draftChangeCount"
 				:saving="savingDraft"
+				undoable
+				:canUndo="editHistory.canUndo"
+				:canRedo="editHistory.canRedo"
+				@undo="editUndo"
+				@redo="editRedo"
 				@setColumns="setGridColumns"
 				@addWidget="openWidgetModal"
 				@openSettings="openConfigModal"
@@ -271,103 +276,100 @@
 				v-if="isEditMode"
 				:editors="presence.state.editors" />
 			<!-- The grid is built with its column count and does not follow a
-			     later change of it, so a new count builds a new grid. -->
-			<CnDashboardGrid
+			     later change of it, so a new count builds a new grid. In edit
+			     mode it is the kit's page editor (REQ-EDIT-010): embedded, with
+			     launchpad's own bar and widget menu; the read view stays the
+			     plain grid. -->
+			<component
+				:is="isEditMode ? 'CnPageEditor' : 'CnDashboardGrid'"
 				v-if="activeDashboard"
-				:key="`grid-columns-${activeDashboard.gridColumns || 12}`"
+				:key="`grid-${isEditMode ? 'edit' : 'read'}-columns-${activeDashboard.gridColumns || 12}`"
 				ref="dashboardGrid"
-				:layout="gridLayout"
-				:editable="isEditMode"
-				:fillHeight="fillsHeight"
-				:float="!packsCardsUp"
-				:columns="activeDashboard.gridColumns || 12"
-				:cellHeight="68"
-				:margin="8"
-				:columnOpts="dashboardColumnOpts"
-				cellHeightCssVar="--launchpad-cell-height"
-				:itemKey="placementItemKey"
-				:itemLabel="placementItemLabel"
-				@layoutChange="onGridLayoutChange"
+				v-bind="gridBindings"
+				v-on="gridListeners"
 				@vue:mounted="onGridMounted">
-				<template #widget="{ item }">
-					<!-- tile-quick-search. Dimming is REACTIVE: the `search`
-					     widget writes the current match set into the tileSearch
-					     store and this binding renders the consequence, so no
-					     component reaches in to toggle classes and nothing reads
-					     the placement id back out of the DOM (ADR-004).
-					     `data-placement-id` remains as the addressing mechanism
-					     for the two things that must stay imperative — scrolling
-					     a chosen tile into view and clicking its link — and as
-					     the e2e suite's selector. -->
-					<div
-						class="launchpad-grid-item"
-						:class="{
-							'launchpad-grid-item--dimmed': isTileDimmed(item),
-							'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
-						}"
-						:data-placement-id="item.id"
-						@contextmenu="onWidgetRightClick($event, item)">
-						<!-- REQ-VIS-013: the visibility rules hide this widget for its
-						     viewers; the owner and editors still see it, dimmed. -->
-						<span
-							v-if="item.hiddenForViewers === true"
-							class="launchpad-grid-item__hidden-badge"
-							data-testid="hidden-for-viewers-badge">
-							{{ t('launchpad', 'Hidden for viewers') }}
-						</span>
-						<!-- Tile placements render the launcher tile directly. -->
-						<TileWidget
-							v-if="isTilePlacement(item)"
-							:tile="getTileData(item)"
-							:editMode="isEditMode"
-							:placementId="item.id"
-							:content="item.content || null"
-							:healthPingEnabled="
-								item.content
-								&& item.content.healthPingEnabled === true
-							"
-							:pingInterval="item.content && item.content.pingInterval"
-							:linkTarget="(item.content && item.content.linkTarget) || null"
-							:defaultLinkTarget="(activeDashboard && activeDashboard.defaultLinkTarget) || null"
-							:removeLocked="!isRemovablePlacement(item)"
-							:embedHref="placementEmbedHref(item)"
-							:embedAsksFirst="isDraftDirty"
-							@edit="openTileEditorForEdit(item)"
-							@move="handleContextMenuMove(item)"
-							@whoSees="handleContextMenuVisibilityRules(item)"
-							@readConfirmation="readConfirmationPlacement = item"
-							@duplicate="duplicateWidget(item.id)"
-							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)" />
-						<!-- All other placements render through the widget wrapper. -->
-						<WidgetWrapper
-							v-else
-							:placement="item"
-							:widget="getWidget(item.widgetId)"
-							:availableWidgets="availableWidgets"
-							:editMode="isEditMode"
-							:outstandingAcknowledgement="
-								isPlacementOutstanding(item)
-							"
-							:canHideForMe="canHideForMe"
-							:embedHref="placementEmbedHref(item)"
-							:embedAsksFirst="isDraftDirty"
-							:removeLocked="!isRemovablePlacement(item)"
-							:holdContent="awaitsSourceAnswer(item)"
-							@duplicate="duplicateWidget"
-							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)"
-							@style="handleContextMenuEdit(item)"
-							@edit="handleContextMenuEdit(item)"
-							@move="handleContextMenuMove(item)"
-							@whoSees="handleContextMenuVisibilityRules(item)"
-							@readConfirmation="readConfirmationPlacement = item"
-							@acknowledged="onWidgetAcknowledged"
-							@hideForMe="onHideForMe"
-							@addChild="onAddChild" />
-					</div>
+				<template #widget="{ item: cell }">
+					<!-- The editor hands its cnPage widget; the cell renders the placement. -->
+					<template v-for="item in [placementOf(cell)]" :key="placementItemKey(item)">
+						<!-- tile-quick-search. Dimming is REACTIVE: the `search`
+						     widget writes the current match set into the tileSearch
+						     store and this binding renders the consequence, so no
+						     component reaches in to toggle classes and nothing reads
+						     the placement id back out of the DOM (ADR-004).
+						     `data-placement-id` remains as the addressing mechanism
+						     for the two things that must stay imperative — scrolling
+						     a chosen tile into view and clicking its link — and as
+						     the e2e suite's selector. -->
+						<div
+							class="launchpad-grid-item"
+							:class="{
+								'launchpad-grid-item--dimmed': isTileDimmed(item),
+								'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
+							}"
+							:data-placement-id="item.id"
+							@contextmenu="onWidgetRightClick($event, item)">
+							<!-- REQ-VIS-013: the visibility rules hide this widget for its
+							     viewers; the owner and editors still see it, dimmed. -->
+							<span
+								v-if="item.hiddenForViewers === true"
+								class="launchpad-grid-item__hidden-badge"
+								data-testid="hidden-for-viewers-badge">
+								{{ t('launchpad', 'Hidden for viewers') }}
+							</span>
+							<!-- Tile placements render the launcher tile directly. -->
+							<TileWidget
+								v-if="isTilePlacement(item)"
+								:tile="getTileData(item)"
+								:editMode="isEditMode"
+								:placementId="item.id"
+								:content="item.content || null"
+								:healthPingEnabled="
+									item.content
+									&& item.content.healthPingEnabled === true
+								"
+								:pingInterval="item.content && item.content.pingInterval"
+								:linkTarget="(item.content && item.content.linkTarget) || null"
+								:defaultLinkTarget="(activeDashboard && activeDashboard.defaultLinkTarget) || null"
+								:removeLocked="!isRemovablePlacement(item)"
+								:embedHref="placementEmbedHref(item)"
+								:embedAsksFirst="isDraftDirty"
+								@edit="openTileEditorForEdit(item)"
+								@move="handleContextMenuMove(item)"
+								@whoSees="handleContextMenuVisibilityRules(item)"
+								@readConfirmation="readConfirmationPlacement = item"
+								@duplicate="duplicateWidget(item.id)"
+								@embed="openEmbedAfterDraft"
+								@remove="removeWidget(item.id)" />
+							<!-- All other placements render through the widget wrapper. -->
+							<WidgetWrapper
+								v-else
+								:placement="item"
+								:widget="getWidget(item.widgetId)"
+								:availableWidgets="availableWidgets"
+								:editMode="isEditMode"
+								:outstandingAcknowledgement="
+									isPlacementOutstanding(item)
+								"
+								:canHideForMe="canHideForMe"
+								:embedHref="placementEmbedHref(item)"
+								:embedAsksFirst="isDraftDirty"
+								:removeLocked="!isRemovablePlacement(item)"
+								:holdContent="awaitsSourceAnswer(item)"
+								@duplicate="duplicateWidget"
+								@embed="openEmbedAfterDraft"
+								@remove="removeWidget(item.id)"
+								@style="handleContextMenuEdit(item)"
+								@edit="handleContextMenuEdit(item)"
+								@move="handleContextMenuMove(item)"
+								@whoSees="handleContextMenuVisibilityRules(item)"
+								@readConfirmation="readConfirmationPlacement = item"
+								@acknowledged="onWidgetAcknowledged"
+								@hideForMe="onHideForMe"
+								@addChild="onAddChild" />
+						</div>
+					</template>
 				</template>
-			</CnDashboardGrid>
+			</component>
 
 			<!-- Loading shim. The empty-state below previously rendered
 			     during the initial fetch because `activeDashboard` is
@@ -625,6 +627,7 @@
 import {
 	CnDashboardGrid,
 	CnPageEditBar,
+	CnPageEditor,
 	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
@@ -687,6 +690,7 @@ import { useDashboardPresence } from '../composables/useDashboardPresence.js'
 import { useGridManager } from '../composables/useGridManager.js'
 import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer, shownForViewer } from '../constants/widgetRegistry.js'
 import { api } from '../services/api.js'
+import { canvasKey, foldIntoDraft, toEditPage } from '../services/editCanvas.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import {
 	hidesWhenUnavailable,
@@ -948,6 +952,7 @@ export default {
 		NcLoadingIcon,
 		ViewDashboard,
 		CnDashboardGrid,
+		CnPageEditor,
 		WidgetWrapper,
 		TileWidget,
 		AddWidgetPicker,
@@ -1203,6 +1208,8 @@ export default {
 			 * hidden behind the shell) lands in place instead of sliding in.
 			 */
 			gridSettled: false,
+			/** What the page editor's undo and redo can do (REQ-EDIT-010). */
+			editHistory: { canUndo: false, canRedo: false, changes: 0 },
 			/** The viewport width, for the phone rule (REQ-MRA-007). */
 			viewportWidth: typeof window === 'undefined' ? 0 : window.innerWidth,
 			/** The dialogs and modals opened at least once, which stay mounted from then on. */
@@ -1626,6 +1633,71 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
 		 * @spec openspec/changes/archive/2026-12-04-dashboard-row-clears/specs/grid-layout/spec.md
 		 */
+		/**
+		 * The grid's props: the read view's `CnDashboardGrid`, or in edit mode
+		 * the kit's `CnPageEditor` embedded over the draft (REQ-EDIT-010) with
+		 * the same look passed through `gridProps`. Launchpad keeps its bar,
+		 * its widget menu and its add, duplicate and remove flows; those land
+		 * in the draft and come back as an undoable page (`hostHistory`).
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		gridBindings() {
+			const columns = this.activeDashboard?.gridColumns || 12
+			const look = {
+				fillHeight: this.fillsHeight,
+				float: !this.packsCardsUp,
+				margin: 8,
+				columnOpts: this.dashboardColumnOpts,
+				cellHeightCssVar: '--launchpad-cell-height',
+				itemKey: this.placementItemKey,
+				itemLabel: this.placementItemLabel,
+			}
+			if (!this.isEditMode) {
+				return { ...look, layout: this.gridLayout, editable: false, columns, cellHeight: 68 }
+			}
+			return {
+				page: this.editPage,
+				editing: true,
+				embedded: true,
+				hostAdds: true,
+				hostHistory: true,
+				bar: false,
+				widgetMenu: false,
+				includeRegistry: false,
+				columnChoices: [],
+				pageName: this.activeDashboard?.name || '',
+				cellHeight: 68,
+				gridProps: look,
+				canRemove: (cell) => this.isRemovablePlacement(this.placementOf(cell)),
+			}
+		},
+
+		/**
+		 * The grid's listeners, by the component it is.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		gridListeners() {
+			if (!this.isEditMode) {
+				return { layoutChange: this.onGridLayoutChange }
+			}
+			return { change: this.onEditPageChange, history: this.onEditHistory }
+		},
+
+		/**
+		 * The draft as the page editor's `cnPage` v1 page: the grid's layout
+		 * in edit mode (shown placements with their type's minimum size).
+		 *
+		 * @return {{version: number, columns: number, widgets: Array<object>}}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editPage() {
+			return toEditPage(this.gridLayout, this.activeDashboard?.gridColumns || 12)
+		},
+
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -2607,6 +2679,71 @@ export default {
 		 * @param {object} placement the placement (CnDashboardGrid layout item).
 		 * @return {string} the render key — stable for the placement's lifetime.
 		 */
+		/**
+		 * The placement a grid cell draws: in edit mode the editor hands its
+		 * `cnPage` widget, which is looked up by its canvas key; in the read
+		 * view the cell is the placement.
+		 *
+		 * @param {object} cell The grid cell's item.
+		 * @return {object} The placement.
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		placementOf(cell) {
+			if (!this.isEditMode || !cell) {
+				return cell
+			}
+			const key = String(cell.id)
+			const shown = this.gridLayout
+			const index = shown.findIndex((placement, at) => canvasKey(placement, at) === key)
+			return index >= 0 ? shown[index] : cell
+		},
+
+		/**
+		 * A change the page editor made (a move, a resize, an undo or a redo)
+		 * lands in the draft only: geometry for a move, the rest of each
+		 * placement as it was (REQ-EDIT-010, REQ-EDIT-001).
+		 *
+		 * @param {{widgets: Array<object>}} page The page the editor emitted.
+		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		onEditPageChange(page) {
+			if (!this.isEditMode) {
+				return undefined
+			}
+			const { placements, moved, configured, removed, added } = foldIntoDraft(this.widgetPlacements, page)
+			if (moved.length + configured.length + removed.length + added.length === 0) {
+				return undefined
+			}
+			return this.updatePlacements(placements)
+		},
+
+		/**
+		 * @param {{canUndo: boolean, canRedo: boolean, changes: number}} history What the editor's undo and redo can do.
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		onEditHistory(history) {
+			this.editHistory = { ...history }
+		},
+
+		/**
+		 * Undo on the edit bar: the page editor takes its last change back.
+		 *
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editUndo() {
+			this.$refs.dashboardGrid?.undo?.()
+		},
+
+		/**
+		 * Redo on the edit bar.
+		 *
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editRedo() {
+			this.$refs.dashboardGrid?.redo?.()
+		},
+
 		placementItemKey(placement) {
 			return String(placement.id)
 		},

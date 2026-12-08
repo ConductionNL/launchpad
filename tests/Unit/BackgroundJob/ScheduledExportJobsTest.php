@@ -93,4 +93,27 @@ class ScheduledExportJobsTest extends TestCase {
 		(new ReflectionMethod(ScheduledExportJanitor::class, 'run'))->invoke($job, null);
 		$this->assertSame(3600, $job->getInterval());
 	}//end testJanitorSweeps()
+
+	/**
+	 * A failing retry pass is logged and does not escape the job.
+	 *
+	 * @return void
+	 */
+	public function testRunnerLogsAFailingRetryPass(): void {
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-16T09:00:00+01:00'));
+		$exports = $this->createMock(ScheduledExportService::class);
+		$exports->method('due')->willReturn([]);
+		$fire = $this->createMock(ExportFire::class);
+		$fire->expects($this->never())->method('fire');
+		$failure = new RuntimeException('store down');
+		$fire->expects($this->once())->method('retryDue')->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with('launchpad scheduled export retries failed: store down', ['app' => 'launchpad', 'exception' => $failure]);
+
+		$job = new ScheduledExportRunner($time, $exports, $fire, $logger);
+		(new ReflectionMethod(ScheduledExportRunner::class, 'run'))->invoke($job, null);
+	}//end testRunnerLogsAFailingRetryPass()
 }//end class

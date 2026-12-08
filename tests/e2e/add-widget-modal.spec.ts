@@ -420,10 +420,10 @@ test.describe('add-widget picker layout', () => {
 
 	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
 	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
-		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="cn-widget-miniature-nc"]')
 		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
 		const first = miniatures.first()
-		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')
+		await expect(first.locator('.cn-widget-miniature__nc-title')).not.toHaveText('')
 		await expect(first.locator('.cn-widget-placeholder')).toHaveCount(1)
 	})
 })

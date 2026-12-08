@@ -163,3 +163,23 @@ describe('Views: the draft bar', () => {
 		expect(saveDraft).toHaveBeenLastCalledWith({ publish: false })
 	})
 })
+
+describe('Views: switching dashboard ends the view of a version (#3479)', () => {
+	it('goes back to the current version when another dashboard opens, and not when the same one does', () => {
+		const handler = Views.watch['activeDashboard.uuid'].handler
+		const host = {
+			viewedVersion: { dashboardUuid: 'u-1', version: {} },
+			backToCurrentVersion: vi.fn(),
+			openFilterSession: vi.fn(),
+			recordViewEventDebounced: vi.fn(),
+			recordViewEventAfterLoad: vi.fn(),
+			historyBooted: false,
+		}
+
+		handler.call(host, 'u-1')
+		expect(host.backToCurrentVersion).not.toHaveBeenCalled()
+
+		handler.call(host, 'u-2')
+		expect(host.backToCurrentVersion).toHaveBeenCalledTimes(1)
+	})
+})

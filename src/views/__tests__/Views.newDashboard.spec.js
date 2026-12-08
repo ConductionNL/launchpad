@@ -28,8 +28,12 @@ describe('Views New dashboard', () => {
 		expect(canCreate({ allowUserDashboards: true, dashboardQuotaReached: false })).toBe(true)
 	})
 
-	it('is not offered with personal dashboards off, also not to an administrator', () => {
-		expect(canCreate({ allowUserDashboards: false, isAdmin: true, dashboardQuotaReached: false })).toBe(false)
+	it('is not offered with personal dashboards off', () => {
+		expect(canCreate({ allowUserDashboards: false, isAdmin: false, dashboardQuotaReached: false })).toBe(false)
+	})
+
+	it('is offered to an administrator with personal dashboards off, as the server allows (REQ-ASET-003, #3481)', () => {
+		expect(canCreate({ allowUserDashboards: false, isAdmin: true, dashboardQuotaReached: false })).toBe(true)
 	})
 
 	it('is not offered once the quota is reached', () => {

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Every widget type draws its miniature from its sample content with the
+ * Every widget type draws its miniature (the shared CnWidgetMiniature, REQ-WDG-073) from its sample content with the
  * `preview` flag and sends no request (add-widget-dialog-with-miniatures
  * REQ-WDG-048). A type without sample content fails here, so none is
  * forgotten. nextcloud-vue is a stub under vitest, so its renderers are
@@ -108,9 +108,11 @@ describe('every widget type as a miniature', () => {
 
 	it.each(TYPES.filter((type) => !DRAWN_ELSEWHERE.includes(type)))('draws %s from its sample with preview and sends no request', async (type) => {
 		const { getWidgetTypeEntry } = await import('../../constants/widgetRegistry.js')
-		const { default: WidgetMiniature } = await import('../WidgetMiniature.vue')
-		const wrapper = mount(WidgetMiniature, { props: { type, entry: getWidgetTypeEntry(type) }, attachTo: document.body })
-		const state = () => wrapper.find('.widget-miniature').attributes('data-state')
+		const { miniatureProps } = await import('../../utils/widgetMiniatureProps.js')
+		const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
+		const card = { icon: 'Widgets', launchpadMiniature: { type } }
+		const wrapper = mount(CnWidgetMiniature, { props: miniatureProps(card, getWidgetTypeEntry), attachTo: document.body })
+		const state = () => wrapper.find('.cn-widget-miniature').attributes('data-state')
 		// Some renderer chunks (the assistant) take seconds to import here.
 		await vi.waitFor(() => expect(state()).not.toBe('loading'), { timeout: 12000, interval: 50 })
 		await flushPromises()

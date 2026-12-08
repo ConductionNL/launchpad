@@ -1217,7 +1217,9 @@
 				}
 			],
 			"activeDashboard": {
-				"id": 1
+				"id": 1,
+				"isOwner": true,
+				"sharedBy": null
 			},
 			"widgetPlacements": [],
 			"quota": {
@@ -1255,7 +1257,9 @@
 			],
 			"activeDashboard": {
 				"id": 2,
-				"source": "group"
+				"source": "group",
+				"isOwner": true,
+				"sharedBy": null
 			},
 			"widgetPlacements": [],
 			"quota": {
@@ -1292,7 +1296,9 @@
 				}
 			],
 			"activeDashboard": {
-				"id": 3
+				"id": 3,
+				"isOwner": true,
+				"sharedBy": null
 			},
 			"widgetPlacements": [
 				{
@@ -1339,7 +1345,9 @@
 			],
 			"activeDashboard": {
 				"id": 4,
-				"source": null
+				"source": null,
+				"isOwner": true,
+				"sharedBy": null
 			},
 			"widgetPlacements": [],
 			"quota": {

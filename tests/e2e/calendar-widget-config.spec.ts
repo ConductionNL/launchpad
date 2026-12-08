@@ -226,7 +226,7 @@ test.describe('REQ-CAL-001 widget registration', () => {
 		await expect(card).toHaveCount(1)
 		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Calendar')
 		// The picker shows the type with an icon (its miniature).
-		await expect(card.locator('svg, img, .material-design-icon, [data-testid^="widget-miniature-"]'))
+		await expect(card.locator('svg, img, .material-design-icon, [data-testid^="cn-widget-miniature-"]'))
 			.not.toHaveCount(0)
 
 		// Selectable for placement: the window opens on the type, names it,

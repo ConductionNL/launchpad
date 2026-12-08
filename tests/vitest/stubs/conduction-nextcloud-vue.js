@@ -500,6 +500,8 @@ export {
 } from '@conduction/nextcloud-vue/src/utils/resolveWidgetPlaceholder.js'
 export { default as CnWidgetPlaceholder } from '@conduction/nextcloud-vue/src/components/CnWidgetPlaceholder/CnWidgetPlaceholder.vue'
 export { default as CnWidgetEmptyState } from '@conduction/nextcloud-vue/src/components/CnWidgetEmptyState/CnWidgetEmptyState.vue'
+// The real miniature, so launchpad's samples are drawn through the frame the picker shows.
+export { default as CnWidgetMiniature } from '@conduction/nextcloud-vue/src/components/CnWidgetMiniature/CnWidgetMiniature.vue'
 export const getWidgetTypeEntry = (type) => dashboardWidgetRegistry[type] || null
 export function getDefaultContent(type) {
 	return {

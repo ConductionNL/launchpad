@@ -152,6 +152,62 @@ class StartPageWidgetSeedsTest extends TestCase {
 	}//end testWithoutBrandTilesTheRestStays()
 
 	/**
+	 * Without the Mail app no Unread mail is seeded; the calendar and recent
+	 * work share the row, and the heading no longer names mail (#3439).
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheMailAppNoUnreadMailIsSeeded(): void {
+		$seeds = StartPageWidgetSeeds::seeds(
+			l10n: $this->l10n(),
+			brandTiles: [],
+			isEnabled: static fn (string $appId): bool => $appId !== 'mail'
+		);
+
+		$this->assertNotContains(needle: 'nc-widget', haystack: array_column($seeds, 'widgetId'));
+		$byType = array_column($seeds, null, 'widgetId');
+		$this->assertSame(expected: [0, 7, 6, 7], actual: $this->grid(seed: $byType['calendar']));
+		$this->assertSame(expected: [6, 7, 6, 7], actual: $this->grid(seed: $byType['recent-work']));
+		$headings = array_values(array_filter($seeds, static fn (array $seed): bool => $seed['widgetId'] === 'section-heading'));
+		$this->assertSame(expected: 'Calendar and where you left off', actual: $headings[0]['content']['description']);
+		$this->assertSame(expected: range(0, count($seeds) - 1), actual: array_column($seeds, 'sortOrder'));
+	}//end testWithoutTheMailAppNoUnreadMailIsSeeded()
+
+	/**
+	 * With the Mail app enabled, Unread mail is seeded as on the board.
+	 *
+	 * @return void
+	 */
+	public function testWithTheMailAppUnreadMailIsSeeded(): void {
+		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [], isEnabled: static fn (string $appId): bool => true);
+
+		$this->assertContains(needle: 'nc-widget', haystack: array_column($seeds, 'widgetId'));
+	}//end testWithTheMailAppUnreadMailIsSeeded()
+
+	/**
+	 * The calendar card shows its header only, not the widget's own title (#3441).
+	 *
+	 * @return void
+	 */
+	public function testTheCalendarShowsOneTitle(): void {
+		$calendar = array_column($this->seeds(), null, 'widgetId')['calendar'];
+
+		$this->assertSame(expected: 1, actual: $calendar['showTitle']);
+		$this->assertFalse(condition: $calendar['content']['showTitle']);
+	}//end testTheCalendarShowsOneTitle()
+
+	/**
+	 * A seed's x, y, width and height.
+	 *
+	 * @param array<string, mixed> $seed The seed.
+	 *
+	 * @return array<int, int>
+	 */
+	private function grid(array $seed): array {
+		return [$seed['gridX'], $seed['gridY'], $seed['gridWidth'], $seed['gridHeight']];
+	}//end grid()
+
+	/**
 	 * The seeds with the three brand tiles of the default bundle.
 	 *
 	 * @return array<int, array<string, mixed>>

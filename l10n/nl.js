@@ -261,6 +261,7 @@ OC.L10N.register(
     "First thing today" : "Vandaag eerst",
     "At work today" : "Vandaag aan het werk",
     "Mail, calendar and where you left off" : "Mail, agenda en waar je gebleven was",
+    "Calendar and where you left off" : "Agenda en waar je gebleven was",
     "Unread mail" : "Ongelezen mail",
     "Calendar today" : "Agenda vandaag",
     "Pick up where you left off" : "Verder waar je was",

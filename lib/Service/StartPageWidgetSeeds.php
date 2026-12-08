@@ -79,15 +79,16 @@ final class StartPageWidgetSeeds {
 	 *
 	 * @param IL10N                            $l10n       Translates the titles into the instance language.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's tile seeds (their `tile` set).
+	 * @param (callable(string): bool)|null    $isEnabled  Whether an app is enabled for anyone; null seeds every widget.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public static function seeds(IL10N $l10n, array $brandTiles): array {
+	public static function seeds(IL10N $l10n, array $brandTiles, ?callable $isEnabled=null): array {
 		$seeds = array_merge(
 			self::today(l10n: $l10n, brandTiles: $brandTiles),
-			self::workingDay(l10n: $l10n),
+			self::workingDay(l10n: $l10n, mailEnabled: $isEnabled === null || $isEnabled('mail') === true),
 			self::newsAndColleagues(l10n: $l10n)
 		);
 		foreach (array_keys($seeds) as $order) {
@@ -180,33 +181,46 @@ final class StartPageWidgetSeeds {
 	/**
 	 * The working day: unread mail, today's calendar and recent work.
 	 *
-	 * @param IL10N $l10n Translates the titles.
+	 * Unread mail needs the Mail app; without it the calendar and recent work
+	 * share the row (#3439).
+	 *
+	 * @param IL10N $l10n        Translates the titles.
+	 * @param bool  $mailEnabled Whether the Mail app is enabled for anyone.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function workingDay(IL10N $l10n): array {
-		return [
-			self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $l10n->t('Mail, calendar and where you left off')),
-			self::widget(type: 'nc-widget', grid: [0, 7, 4, 7], title: $l10n->t('Unread mail'), content: [
+	private static function workingDay(IL10N $l10n, bool $mailEnabled=true): array {
+		$width   = $mailEnabled === true ? 4 : 6;
+		$column  = $mailEnabled === true ? 4 : 0;
+		$heading = $mailEnabled === true ? $l10n->t('Mail, calendar and where you left off') : $l10n->t('Calendar and where you left off');
+
+		$seeds = [self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $heading)];
+		if ($mailEnabled === true) {
+			$seeds[] = self::widget(type: 'nc-widget', grid: [0, 7, 4, 7], title: $l10n->t('Unread mail'), content: [
 				'widgetId' => 'mail-unread',
 				'displayMode' => 'vertical',
 				'showActions' => false,
 				'showHeader' => false,
-			]),
-			self::widget(type: 'calendar', grid: [4, 7, 4, 7], title: $l10n->t('Calendar today'), content: [
-				'viewMode' => 'agenda',
-				'daysAhead' => 0,
-				'internalCalendars' => ['personal'],
-				'externalIcsUrls' => [],
-				'showActions' => false,
-				'agendaLayout' => 'list',
-			]),
-			self::widget(type: 'recent-work', grid: [8, 7, 4, 7], title: $l10n->t('Pick up where you left off'), content: [
-				'limit' => 6,
-				'showActions' => false,
-				'apps' => ['files', 'deck', 'dav'],
-			]),
-		];
+			]);
+		}
+
+		// The card header names the calendar; the widget's own title would repeat it (#3441).
+		$seeds[] = self::widget(type: 'calendar', grid: [$column, 7, $width, 7], title: $l10n->t('Calendar today'), content: [
+			'viewMode' => 'agenda',
+			'daysAhead' => 0,
+			'internalCalendars' => ['personal'],
+			'externalIcsUrls' => [],
+			'showActions' => false,
+			'showTitle' => false,
+			'agendaLayout' => 'list',
+		]);
+		$seeds[] = self::widget(type: 'recent-work', grid: [$column + $width, 7, $width, 7], title: $l10n->t('Pick up where you left off'), content: [
+			'limit' => 6,
+			'showActions' => false,
+			'apps' => ['files', 'deck', 'dav'],
+		]);
+
+		return $seeds;
 	}//end workingDay()
 
 	/**

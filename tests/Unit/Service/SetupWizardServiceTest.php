@@ -210,6 +210,24 @@ class SetupWizardServiceTest extends TestCase {
 	}
 
 	/**
+	 * Reset writes the finished flag back to false and answers the state (#3476).
+	 *
+	 * @return void
+	 */
+	public function testResetWizardClearsTheFinishedFlag(): void {
+		$this->settingMapper
+			->expects($this->once())
+			->method('setSetting')
+			->with(AdminSetting::KEY_SETUP_WIZARD_COMPLETE, false);
+		$this->settingMapper->method('getValue')->willReturn(false);
+		$this->settingMapper->method('getAllAsArray')->willReturn([]);
+
+		$state = $this->service->resetWizard();
+
+		$this->assertFalse($state['complete']);
+	}
+
+	/**
 	 * An installed demo showcase marks Step 3 done, and a LaunchPad admin
 	 * role assignment marks Step 4 done.
 	 *

@@ -239,4 +239,27 @@ describe('GroupPriorityOrder', () => {
 		expect(wrapper.vm.isStale('stale')).toBe(true)
 		expect(wrapper.vm.displayName('stale')).toBe('stale')
 	})
+
+	it('#3458: no empty-list text while the groups load', async () => {
+		api.getAdminGroups.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(GroupPriorityOrder, { stubs: { NcButton: ncButtonStub } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.group-priority__empty').exists()).toBe(false)
+	})
+
+	it('#3458: a long inactive list can be filtered by name', async () => {
+		const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'sales']
+		const wrapper = mountWith({
+			active: [],
+			inactive: ids,
+			allKnown: ids.map((id) => ({ id, displayName: id === 'sales' ? 'Sales team' : `Group ${id}` })),
+		})
+		await flush()
+		expect(wrapper.vm.shownInactive).toHaveLength(9)
+		wrapper.vm.filter = 'team'
+		expect(wrapper.vm.shownInactive).toEqual(['sales'])
+		wrapper.vm.filter = 'nothing'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.text()).toContain('No group matches this filter.')
+	})
 })

@@ -970,6 +970,84 @@ class AcknowledgementServiceTest extends TestCase {
 	}
 
 	/**
+	 * The intranet: group dashboard 7 of group medewerkers (pieter, anna)
+	 * holds ak-g, as the demo seed's Woo announcement on LpIntranet.
+	 *
+	 * @return Dashboard The group dashboard.
+	 */
+	private function intranetAnnouncement(): Dashboard {
+		$intranet = new Dashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$intranet->setId(7);
+		$intranet->setUuid('d-7');
+		$intranet->setType(Dashboard::TYPE_GROUP_SHARED);
+		$intranet->setGroupId('medewerkers');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->dashboardMapper->method('find')->willReturnCallback(static function (int $id) use ($intranet): Dashboard {
+			if ($id !== 7) {
+				throw new DoesNotExistException(msg: 'none');
+			}
+
+			return $intranet;
+		});
+		$placement = $this->makePlacement(key: 'ak-g', dashboardId: 7);
+		$this->placementMapper->method('findByAnnouncementKey')->willReturnMap([['ak-g', [$placement]]]);
+		$this->acknowledgeablePlacements(byDashboard: [7 => [$placement]]);
+		$staff = $this->createMock(originalClassName: IGroup::class);
+		$staff->method('getUsers')->willReturn([$this->makeUser(uid: 'pieter'), $this->makeUser(uid: 'anna')]);
+		$this->groupManager->method('get')->willReturnMap([['medewerkers', $staff]]);
+		$this->shareMapper->method('findByDashboardId')->willReturn([]);
+		$this->shareMapper->method('findForRecipient')->willReturn([]);
+		$this->ackMapper->method('findByUserForAnnouncement')->willReturn([]);
+
+		return $intranet;
+	}
+
+	/**
+	 * REQ-ACK-003: the members of the group a group dashboard belongs to
+	 * are the audience of an announcement on it; nobody else is.
+	 *
+	 * @return void
+	 */
+	public function testMembersOfAGroupDashboardAreInTheAudience(): void {
+		$this->intranetAnnouncement();
+
+		$this->assertTrue(condition: $this->service->isAllowedToAcknowledge(announcementKey: 'ak-g', userId: 'pieter'));
+		$this->assertTrue(condition: $this->service->isAllowedToAcknowledge(announcementKey: 'ak-g', userId: 'anna'));
+		$this->assertFalse(condition: $this->service->isAllowedToAcknowledge(announcementKey: 'ak-g', userId: 'mallory'));
+	}
+
+	/**
+	 * REQ-ACK-002: an announcement on a group dashboard of the user's group
+	 * is pending for a member who has not confirmed it.
+	 *
+	 * @return void
+	 */
+	public function testPendingListsAnAnnouncementOnAGroupDashboardOfTheUser(): void {
+		$intranet = $this->intranetAnnouncement();
+		$this->dashboardMapper->method('findByUserId')->willReturn([]);
+		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturnMap([['pieter', ['medewerkers']], ['mallory', []]]);
+		$this->dashboardMapper->method('findVisibleToUser')->willReturn([['dashboard' => $intranet, 'source' => 'group']]);
+
+		$pending = $this->service->getPending(userId: 'pieter');
+
+		$this->assertSame(expected: 1, actual: $pending['count']);
+		$this->assertSame(expected: 'd-7', actual: $pending['items'][0]['dashboardUuid']);
+		$this->assertSame(expected: 0, actual: $this->service->getPending(userId: 'mallory')['count']);
+	}
+
+	/**
+	 * The dashboard for every user (the default sentinel) adds no audience.
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardForEveryUserAddsNoAudience(): void {
+		$this->intranetAnnouncement()->setGroupId(Dashboard::DEFAULT_GROUP_ID);
+
+		$this->assertFalse(condition: $this->service->isAllowedToAcknowledge(announcementKey: 'ak-g', userId: 'pieter'));
+	}
+
+	/**
 	 * The mapper's read of the acknowledgeable placements of a set of
 	 * dashboards, over the given placements per dashboard: those that require
 	 * an acknowledgement and name their announcement, for the asked ids only.

@@ -1241,7 +1241,7 @@ class DemoSeedServiceTest extends TestCase {
 		);
 		$this->assertContains(needle: ['customTitle' => ['en' => 'Calendar today', 'nl' => 'Agenda vandaag']], haystack: $columns);
 		$prompts = array_filter(array_column(array: $columns, column_key: 'acknowledgementPrompt'));
-		$this->assertContains(needle: ['en' => 'I have read the new way of working', 'nl' => 'Ik heb de nieuwe werkwijze gelezen'], haystack: $prompts);
+		$this->assertContains(needle: ['en' => 'I have read this', 'nl' => 'Ik heb dit gelezen'], haystack: $prompts);
 
 		$names = array_map(callback: fn (CatalogueApp $app): string => (string)$app->getName(), array: array_values(array: $this->catalogue));
 		$this->assertContains(needle: 'Case system', haystack: $names);

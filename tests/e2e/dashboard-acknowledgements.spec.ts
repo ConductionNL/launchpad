@@ -30,7 +30,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e dashboard-acknowledgements::a-recipient-cannot-change-the-requirement-on-their-copy
- *   @e2e dashboard-acknowledgements::unacknowledged-item-blocks-with-a-sign-off-prompt
+ *   @e2e dashboard-acknowledgements::unacknowledged-item-asks-for-a-sign-off
  *   @e2e dashboard-acknowledgements::already-acknowledged-item-renders-normally
  *   @e2e dashboard-acknowledgements::deadline-is-presented-but-does-not-auto-acknowledge
  *   @e2e dashboard-acknowledgements::first-acknowledgement-writes-exactly-one-receipt
@@ -195,8 +195,8 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-// @e2e dashboard-acknowledgements::unacknowledged-item-blocks-with-a-sign-off-prompt
-test('an unacknowledged notice blocks the widget with its sign-off sentence and nothing to dismiss it', async ({
+// @e2e dashboard-acknowledgements::unacknowledged-item-asks-for-a-sign-off
+test('an unacknowledged notice asks for its sign-off sentence under the widget and nothing dismisses it', async ({
 	browser,
 }) => {
 	const { context, page } = await loginAs(
@@ -217,8 +217,12 @@ test('an unacknowledged notice blocks the widget with its sign-off sentence and 
 			prompt.locator('[data-testid="acknowledgement-signoff"]'),
 		).toHaveCount(1)
 
-		// AND: … and no other control at all — no dismiss, close or snooze.
-		await expect(prompt.locator('button')).toHaveCount(1)
+		// AND: … the cross beside it, a second sign-off (it counts as read),
+		// and no other control at all — no dismiss, close or snooze.
+		await expect(prompt.locator('button')).toHaveCount(2)
+		await expect(
+			prompt.locator('[data-testid="acknowledgement-mark-read"]'),
+		).toHaveCount(1)
 		await expect(
 			prompt.locator(
 				'[data-testid*="dismiss"], [data-testid*="close"], [data-testid*="snooze"]',

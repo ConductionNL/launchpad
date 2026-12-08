@@ -39,6 +39,42 @@ function workplace() {
 	]
 }
 
+/**
+ * The start page seed (StartPageWidgetSeeds.php) on a 12-column grid: "At
+ * work today" over three cards, "News and colleagues" over two.
+ *
+ * @return {Array<object>}
+ */
+function startPage() {
+	return [
+		{ id: 'work-heading', x: 0, y: 6, w: 12, h: 1 },
+		{ id: 'mail', x: 0, y: 7, w: 4, h: 7 },
+		{ id: 'calendar', x: 4, y: 7, w: 4, h: 7 },
+		{ id: 'recent', x: 8, y: 7, w: 4, h: 7 },
+		{ id: 'news-heading', x: 0, y: 14, w: 12, h: 1 },
+		{ id: 'news', x: 0, y: 15, w: 6, h: 5 },
+		{ id: 'people', x: 6, y: 15, w: 6, h: 5 },
+	]
+}
+
+/**
+ * Fail when two placed nodes share a cell.
+ *
+ * @param {Array<object>} placed The placed nodes.
+ * @return {void}
+ */
+function expectNoOverlap(placed) {
+	for (const a of placed) {
+		for (const b of placed) {
+			if (a === b) {
+				continue
+			}
+			const apart = a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y
+			expect(apart, `${a.id} overlaps ${b.id}`).toBe(true)
+		}
+	}
+}
+
 describe('narrowGridLayout', () => {
 	it('keeps four columns on a phone', () => {
 		expect(DASHBOARD_BREAKPOINTS.map((point) => point.c)).toEqual([12, 8, 4])
@@ -91,9 +127,61 @@ describe('narrowGridLayout', () => {
 		expect(at.search).toEqual([0, 11, 4])
 	})
 
-	it('moves and scales on a wider grid', () => {
+	it('scales a widget to the same share of a narrower grid', () => {
 		const placed = []
 		dashboardColumnLayout(8, 12, placed, [{ id: 'a', x: 6, y: 2, w: 6, h: 2 }])
 		expect(placed).toEqual([{ id: 'a', x: 4, y: 2, w: 4, h: 2 }])
+	})
+
+	it('moves and scales on a wider grid', () => {
+		const placed = []
+		dashboardColumnLayout(12, 8, placed, [{ id: 'a', x: 4, y: 2, w: 4, h: 2 }])
+		expect(placed).toEqual([{ id: 'a', x: 6, y: 2, w: 6, h: 2 }])
+	})
+
+	it('keeps every start page widget under its own heading on 8 columns (#3436)', () => {
+		const placed = []
+		dashboardColumnLayout(8, 12, placed, startPage())
+		const at = Object.fromEntries(placed.map((node) => [node.id, [node.x, node.y, node.w]]))
+		expect(at['work-heading']).toEqual([0, 6, 8])
+		expect(at.mail).toEqual([0, 7, 3])
+		expect(at.calendar).toEqual([3, 7, 2])
+		expect(at.recent).toEqual([5, 7, 3])
+		expect(at['news-heading']).toEqual([0, 14, 8])
+		expect(at.news).toEqual([0, 15, 4])
+		expect(at.people).toEqual([4, 15, 4])
+		expectNoOverlap(placed)
+	})
+
+	it('wraps a row that no longer fits inside its section, before the next heading (#3436)', () => {
+		const placed = []
+		const nodes = startPage().map((node) => ['mail', 'calendar', 'recent'].includes(node.id) ? { ...node, minW: 3 } : node)
+		dashboardColumnLayout(8, 12, placed, nodes)
+		const byId = Object.fromEntries(placed.map((node) => [node.id, node]))
+		const work = ['mail', 'calendar', 'recent'].map((id) => byId[id])
+		for (const node of work) {
+			expect(node.y).toBeGreaterThan(byId['work-heading'].y)
+			expect(node.y + node.h).toBeLessThanOrEqual(byId['news-heading'].y)
+		}
+		expect(byId.recent.y).toBeGreaterThan(byId.mail.y)
+		expect(byId.news.y).toBeGreaterThan(byId['news-heading'].y)
+		expect(byId.people.y).toBeGreaterThan(byId['news-heading'].y)
+		expectNoOverlap(placed)
+	})
+
+	it('keeps each tile group under its own heading on 8 columns', () => {
+		const placed = []
+		dashboardColumnLayout(8, 12, placed, workplace())
+		const byId = Object.fromEntries(placed.map((node) => [node.id, node]))
+		const inside = (tile, heading) => tile.x >= byId[heading].x
+			&& tile.x < byId[heading].x + byId[heading].w
+			&& tile.y > byId[heading].y
+		for (const id of ['case', 'mail', 'topdesk', 'council', 'land', 'claims']) {
+			expect(inside(byId[id], 'my-apps')).toBe(true)
+		}
+		for (const id of ['talk', 'calendar', 'people']) {
+			expect(inside(byId[id], 'collaborate')).toBe(true)
+		}
+		expectNoOverlap(placed)
 	})
 })

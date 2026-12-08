@@ -140,8 +140,119 @@ export function flowNarrow(nodes, column, fromColumns) {
 }
 
 /**
- * GridStack column-change layout: reading-order flow on a narrow grid, the
- * library's move-and-scale everywhere else.
+ * The heading a tile belongs to: the nearest full heading above it whose
+ * columns it falls in (the same rule as {@link readingOrder}).
+ *
+ * @param {object} node The tile.
+ * @param {Array<object>} headings The headings, with their wide-layout geometry.
+ * @return {object|undefined}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+function ownerHeading(node, headings) {
+	const y = node.y ?? 0
+	const x = node.x ?? 0
+	return headings
+		.filter((h) => (h.y ?? 0) < y && x >= (h.x ?? 0) && x < (h.x ?? 0) + (h.w ?? 1))
+		.sort((a, b) => (b.y ?? 0) - (a.y ?? 0))[0]
+}
+
+/**
+ * Place nodes on a medium grid (fewer columns, more than the narrow count)
+ * without moving any widget out of its section (#3436).
+ *
+ * Each widget keeps its share of the width by scaling its left and right
+ * edges, so neighbours stay side by side without overlapping. Nothing moves
+ * above where it stood or above a widget that stood over it, and nothing
+ * lands on a widget placed before it in reading order: a widget that would
+ * collide takes the highest free spot,
+ * nearest its own column, so it wraps inside its section and the next
+ * section heading comes after it. App tiles flow one cell each inside the
+ * columns of their own heading, keeping their rows.
+ *
+ * @param {Array<object>} nodes The nodes, in reading order.
+ * @param {number} column The new column count.
+ * @param {number} fromColumns The column count the nodes come from.
+ * @return {void}
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+ */
+export function flowScaled(nodes, column, fromColumns) {
+	const ratio = column / fromColumns
+	const from = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: node.h ?? 1 }))
+	const headings = nodes
+		.map((node, i) => ({ node, ...from[i] }))
+		.filter((entry) => isHeading(entry) && !isCell(entry, fromColumns))
+	const skyline = new Array(column).fill(0)
+	const bottom = (x, w) => Math.max(...skyline.slice(x, x + w))
+	const occupy = (node) => {
+		for (let c = node.x; c < node.x + node.w; c++) {
+			skyline[c] = Math.max(skyline[c], node.y + node.h)
+		}
+	}
+	const flows = new Map()
+	const placed = []
+	const floorOf = (was) => {
+		let floor = was.y
+		for (const { node, was: other } of placed) {
+			const above = other.y + other.h <= was.y
+			const overlaps = other.x < was.x + was.w && was.x < other.x + other.w
+			if (above && overlaps) {
+				floor = Math.max(floor, node.y + node.h)
+			}
+		}
+		return floor
+	}
+
+	nodes.forEach((node, i) => {
+		const was = from[i]
+		const owner = isCell(was, fromColumns) ? ownerHeading(was, headings) : undefined
+		if (owner) {
+			const span = { x: owner.node.x, w: owner.node.w, top: owner.node.y + owner.node.h }
+			let flow = flows.get(owner.node)
+			if (!flow) {
+				flow = { x: span.x, y: span.top, rowHeight: 0, row: was.y }
+				flows.set(owner.node, flow)
+			}
+			if (flow.x > span.x && (was.y !== flow.row || flow.x + 1 > span.x + span.w)) {
+				flow.y += flow.rowHeight
+				flow.x = span.x
+				flow.rowHeight = 0
+			}
+			flow.row = was.y
+			node.x = Math.min(flow.x, column - 1)
+			node.w = 1
+			node.y = Math.max(flow.y, skyline[node.x])
+			flow.x += 1
+			flow.rowHeight = Math.max(flow.rowHeight, node.y + node.h - flow.y)
+			occupy(node)
+			placed.push({ node, was })
+			return
+		}
+
+		const left = Math.min(Math.round(was.x * ratio), column - 1)
+		const right = Math.min(Math.round((was.x + was.w) * ratio), column)
+		const w = Math.min(Math.max(right - left, node.minW ?? 1, 1), column)
+		const want = Math.min(left, column - w)
+		const floor = floorOf(was)
+		let best = null
+		for (let x = 0; x + w <= column; x++) {
+			const y = Math.max(floor, bottom(x, w))
+			const distance = Math.abs(x - want)
+			if (!best || y < best.y || (y === best.y && distance < best.distance)) {
+				best = { x, y, distance }
+			}
+		}
+		node.x = best.x
+		node.y = best.y
+		node.w = w
+		occupy(node)
+		placed.push({ node, was })
+	})
+}
+
+/**
+ * GridStack column-change layout: reading-order flow on a narrow grid, a
+ * section-keeping scale when the grid narrows to a medium width (#3436), and
+ * the library's move-and-scale when it widens.
  *
  * @param {number} column The new column count.
  * @param {number} oldColumn The previous column count.
@@ -154,6 +265,13 @@ export function dashboardColumnLayout(column, oldColumn, newNodes, nodes) {
 	if (column <= NARROW_COLUMNS && oldColumn > column) {
 		const ordered = readingOrder(nodes, oldColumn)
 		flowNarrow(ordered, column, oldColumn)
+		newNodes.push(...ordered)
+		nodes.length = 0
+		return
+	}
+	if (oldColumn > column) {
+		const ordered = readingOrder(nodes, oldColumn)
+		flowScaled(ordered, column, oldColumn)
 		newNodes.push(...ordered)
 		nodes.length = 0
 		return

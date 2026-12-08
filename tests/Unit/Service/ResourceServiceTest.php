@@ -318,4 +318,10 @@ class ResourceServiceTest extends TestCase {
 		$this->expectException(MimeMismatchException::class);
 		$this->service->uploadRaw(bytes: $this->tinyPng(), declaredType: 'webp');
 	}
+
+	public function testInvalidBase64PayloadIsRejected(): void {
+		$this->expectException(InvalidDataUrlException::class);
+		$this->expectExceptionMessage('Body must contain valid base64 data');
+		$this->service->upload(base64DataUrl: 'data:image/png;base64,!!not*base64!!');
+	}
 }

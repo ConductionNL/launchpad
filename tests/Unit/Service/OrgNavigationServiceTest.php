@@ -437,4 +437,17 @@ class OrgNavigationServiceTest extends TestCase {
 
 	}//end testSanitiseUrlRejectsVbscript()
 
+	/**
+	 * A language without a stored tree is left alone: nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testArchiveTreeLeavesALanguageWithoutAFileAlone(): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->expects($this->once())->method('getFile')->with('en.json')->willThrowException(new NotFoundException());
+		$folder->expects($this->never())->method('newFile');
+		$this->appData->method('getFolder')->willReturn($folder);
+
+		$this->service->archiveTree(language: 'EN');
+	}//end testArchiveTreeLeavesALanguageWithoutAFileAlone()
 }//end class

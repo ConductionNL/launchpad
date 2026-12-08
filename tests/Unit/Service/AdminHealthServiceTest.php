@@ -80,4 +80,37 @@ class AdminHealthServiceTest extends TestCase {
 		$this->assertSame(['total' => 0, 'failing' => 0], $figures['feeds']);
 		$this->assertSame(0, $figures['storageBytes']);
 	}
+
+	/**
+	 * Feeds that cannot be read count as none; storage that fails part-way counts what was read.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableFeedsAndStorageAreReportedAsFarAsRead(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturn(1764410000);
+		$mapper = $this->createMock(FeedCacheMapper::class);
+		$mapper->method('findAll')->willThrowException(new RuntimeException('table missing'));
+		$file = $this->createMock(ISimpleFile::class);
+		$file->method('getSize')->willReturn(300);
+		$readable = $this->createMock(ISimpleFolder::class);
+		$readable->method('getDirectoryListing')->willReturn([$file]);
+		$broken = $this->createMock(ISimpleFolder::class);
+		$broken->method('getDirectoryListing')->willThrowException(new RuntimeException('storage gone'));
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getDirectoryListing')->willReturn([$readable, $broken, $readable]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('executeQuery')->willReturn($this->createMock(IResult::class));
+
+		$figures = (new AdminHealthService(
+			db: $db,
+			appConfig: $appConfig,
+			feeds: $mapper,
+			appData: $appData,
+			time: $this->createMock(ITimeFactory::class)
+		))->figures();
+
+		$this->assertSame(['total' => 0, 'failing' => 0], $figures['feeds']);
+		$this->assertSame(300, $figures['storageBytes']);
+	}
 }

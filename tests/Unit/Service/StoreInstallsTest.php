@@ -203,4 +203,17 @@ class StoreInstallsTest extends TestCase {
 		$this->assertSame(expected: '', actual: $links->openUrl(uuid: ''));
 	}//end testAnInstalledCardOpensItsDashboard()
 
+	/**
+	 * A dashboard whose path cannot be computed has no address to open.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePathOpensNothing(): void {
+		$tree = $this->createMock(originalClassName: DashboardTreeService::class);
+		$tree->method('computePath')->willThrowException(new \RuntimeException('gone'));
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->expects($this->never())->method('linkToRoute');
+
+		$this->assertSame(expected: '', actual: (new StoreOpenLinks(urls: $urls, tree: $tree))->openUrl(uuid: 'uuid-9'));
+	}//end testAnUnreadablePathOpensNothing()
 }//end class

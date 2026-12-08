@@ -108,6 +108,8 @@ class DashboardServiceForkTest extends TestCase {
 		/** @var DashboardResolver&MockObject $dashResolver */
 		$dashResolver = $this->createMock(DashboardResolver::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		// Only the user called 'admin' is a Nextcloud administrator.
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => $userId === 'admin');
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->config = $this->createMock(IConfig::class);
@@ -188,6 +190,26 @@ class DashboardServiceForkTest extends TestCase {
 			name: null
 		);
 	}//end testForkThrowsWhenPersonalDashboardsDisabled()
+
+	/**
+	 * REQ-ASET-003: the switch never restricts a Nextcloud administrator,
+	 * so an admin's fork passes the gate with the flag off, as a plain
+	 * create does (#3481). It then fails only on the unknown source.
+	 *
+	 * @return void
+	 */
+	public function testForkByAnAdministratorIsNotRefusedWhenPersonalDashboardsDisabled(): void {
+		$this->settingMapper->method('getValue')->willReturn(false);
+		$this->stubVisibleToUser(userId: 'admin', visible: []);
+
+		$this->expectException(DoesNotExistException::class);
+
+		$this->service->forkAsPersonal(
+			userId: 'admin',
+			sourceUuid: 'unknown-uuid',
+			name: null
+		);
+	}//end testForkByAnAdministratorIsNotRefusedWhenPersonalDashboardsDisabled()
 
 	/**
 	 * REQ-DASH-020: source UUID not visible to the user MUST surface

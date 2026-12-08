@@ -1012,6 +1012,42 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
+		 * After a dashboard's settings were saved: refresh the list and, when
+		 * the saved dashboard is the open one, only its own fields. Unlike
+		 * loadDashboards() this never replaces the open dashboard or its
+		 * placements with the server's "active" one, which put another
+		 * dashboard's widgets under the open draft (#3478).
+		 *
+		 * @param {string|number} dashboardId Id of the dashboard that was saved.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
+		async refreshSavedDashboard(dashboardId) {
+			try {
+				const listResponse = await fetchVisibleDashboards()
+				const quota = quotaOf(listResponse.data)
+				if (quota !== null) {
+					this.quota = quota
+				}
+				this.dashboards = dashboardRowsOf(listResponse.data)
+			} catch (error) {
+				logger.error('Failed to refresh the dashboard list:', error)
+			}
+
+			if (String(this.activeDashboard?.id) !== String(dashboardId)) {
+				return
+			}
+			try {
+				const response = await api.getDashboardById(dashboardId)
+				if (String(this.activeDashboard?.id) === String(dashboardId) && response.data?.dashboard) {
+					this.activeDashboard = { ...this.activeDashboard, ...response.data.dashboard }
+				}
+			} catch (error) {
+				logger.error('Failed to refresh the saved dashboard:', error)
+			}
+		},
+
+		/**
 		 * Open the dashboard an address names (`/dashboards/:id`, by id or
 		 * uuid). Before the first load has finished the request is kept and
 		 * applied when it does, so the stored active dashboard does not
@@ -1331,7 +1367,14 @@ export const useDashboardStore = defineStore('dashboard', {
 					// Tag as user-scope so the source-aware getters work.
 					source: response.data.dashboard.source ?? SOURCE_USER,
 				})
-				this.activeDashboard = response.data.dashboard
+				// The creator owns it with full rights; without this the
+				// previous (shared, view-only) dashboard's permission level
+				// and its draft stayed on the new one (#3482).
+				this.activeDashboard = { ...response.data.dashboard, isOwner: true, sharedBy: null }
+				this.permissionLevel = 'full'
+				if (this.draft !== null && this.draft.dashboardId !== response.data.dashboard.id) {
+					this.draft = null
+				}
 				// Backend seeds a default widget bundle on every new
 				// user-created dashboard and returns the placements in
 				// the same envelope shape as `getActive()`. Older

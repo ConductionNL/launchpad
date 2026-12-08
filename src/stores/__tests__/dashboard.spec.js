@@ -184,6 +184,23 @@ describe('useDashboardStore — createDashboard widgets choice (REQ-SHELL-005)',
 	})
 })
 
+describe('useDashboardStore — createDashboard opens the new dashboard (#3482)', () => {
+	it('opens it owned with full rights, dropping the read-only level and the draft of the shared one before', async () => {
+		const { useDashboardStore } = await import('../dashboard.js')
+		const store = useDashboardStore()
+		store.activeDashboard = { id: 4, uuid: 'shared', isOwner: false, sharedBy: 'hr' }
+		store.permissionLevel = 'view'
+		store.draft = { dashboardId: 4, placements: [] }
+		mockApi.createDashboard.mockResolvedValue({ data: { dashboard: { id: 9, uuid: 'mine' }, placements: [] } })
+
+		await store.createDashboard('My workspace')
+
+		expect(store.activeDashboard).toEqual({ id: 9, uuid: 'mine', isOwner: true, sharedBy: null })
+		expect(store.permissionLevel).toBe('full')
+		expect(store.draft).toBeNull()
+	})
+})
+
 describe('useDashboardStore — createDashboard gating (REQ-ASET-003 extended)', () => {
 	beforeEach(async () => {
 		const { showError } = await import('@nextcloud/dialogs')

@@ -27,9 +27,12 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ExportService;
+use OCP\AppFramework\Http\StreamResponse;
+use OCP\IGroup;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ZipArchive;
 
@@ -278,6 +281,134 @@ class ExportServiceTest extends TestCase {
 		$zip->close();
 		@unlink(filename: $tempPath);
 	}
+
+	/**
+	 * REQ-EXIM-003: group dashboards are collected per group, each uuid
+	 * once, and personal roots already collected are not repeated.
+	 *
+	 * @return void
+	 */
+	public function testExportSiteCollectsGroupDashboardsOnce(): void {
+		$template = $this->makeDashboard(id: 1, uuid: 'tpl-1');
+		$groupA = $this->createMock(originalClassName: IGroup::class);
+		$groupA->method('getGID')->willReturn('staff');
+		$groupB = $this->createMock(originalClassName: IGroup::class);
+		$groupB->method('getGID')->willReturn('hr');
+
+		$this->dashboardMapper->method('findAdminTemplates')->willReturn([$template]);
+		$this->groupManager->expects($this->once())->method('search')->with('')->willReturn([$groupA, $groupB]);
+		$this->dashboardMapper->expects($this->exactly(2))
+			->method('findByGroup')
+			->willReturnMap([
+				['staff', [$this->makeDashboard(id: 2, uuid: 'grp-1'), $this->makeDashboard(id: 9, uuid: '')]],
+				['hr', [$this->makeDashboard(id: 2, uuid: 'grp-1'), $template]],
+			]);
+		$this->dashboardMapper->method('findByParent')->willReturn([
+			$this->makeDashboard(id: 2, uuid: 'grp-1'),
+			$this->makeDashboard(id: 3, uuid: ''),
+			$this->makeDashboard(id: 4, uuid: 'usr-1'),
+		]);
+		$this->dashboardMapper->expects($this->once())
+			->method('findDescendants')
+			->with(ancestorUuid: 'usr-1')
+			->willReturn([$this->makeDashboard(id: 4, uuid: 'usr-1'), $this->makeDashboard(id: 5, uuid: 'usr-2')]);
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+
+		[$manifest, $files] = $this->readArchive(response: $this->service->exportSite(currentUserId: 'admin'));
+
+		$this->assertSame(expected: 4, actual: $manifest['dashboardCount']);
+		$this->assertSame(
+			expected: ['dashboards/grp-1.json', 'dashboards/tpl-1.json', 'dashboards/usr-1.json', 'dashboards/usr-2.json'],
+			actual: $files
+		);
+	}//end testExportSiteCollectsGroupDashboardsOnce()
+
+	/**
+	 * A dashboard without a uuid cannot be addressed in the archive and is left out.
+	 *
+	 * @return void
+	 */
+	public function testADashboardWithoutAUuidIsLeftOutOfTheArchive(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(id: 8, uuid: ''));
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+
+		[$manifest, $files] = $this->readArchive(response: $this->service->exportDashboard(dashboardUuid: 'x', currentUserId: 'admin'));
+
+		$this->assertSame(expected: 1, actual: $manifest['dashboardCount']);
+		$this->assertSame(expected: [], actual: $files);
+	}//end testADashboardWithoutAUuidIsLeftOutOfTheArchive()
+
+	/**
+	 * A payload that cannot be encoded is written as an empty object and logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodablePayloadIsWrittenAsAnEmptyObject(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with($this->stringStartsWith('Failed to encode export payload: '));
+		$service = new ExportService(
+			dashboardMapper: $this->dashboardMapper,
+			placementMapper: $this->placementMapper,
+			groupManager: $this->groupManager,
+			logger: $logger,
+		);
+		$dashboard = $this->makeDashboard(id: 6, uuid: 'bad-utf8');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setName("Broken \xB1 name");
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+
+		$path = $this->archivePath(response: $service->exportDashboard(dashboardUuid: 'bad-utf8', currentUserId: 'admin'));
+		$zip = new ZipArchive();
+		$zip->open(filename: $path);
+
+		$this->assertSame(expected: '{}', actual: $zip->getFromName(name: 'dashboards/bad-utf8.json'));
+		$zip->close();
+		@unlink(filename: $path);
+	}//end testAnUnencodablePayloadIsWrittenAsAnEmptyObject()
+
+	/**
+	 * The on-disk path behind an export response.
+	 *
+	 * @param StreamResponse $response The export response.
+	 *
+	 * @return string The archive path.
+	 */
+	private function archivePath(StreamResponse $response): string {
+		$prop = (new \ReflectionObject(object: $response))->getProperty(name: 'filePath');
+		$prop->setAccessible(accessible: true);
+
+		return (string)$prop->getValue(object: $response);
+	}//end archivePath()
+
+	/**
+	 * The manifest and sorted dashboard file names of an export, removing the archive afterwards.
+	 *
+	 * @param StreamResponse $response The export response.
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<string>} The manifest and the dashboard files.
+	 */
+	private function readArchive(StreamResponse $response): array {
+		$path = $this->archivePath(response: $response);
+		$zip = new ZipArchive();
+		$this->assertTrue(condition: $zip->open(filename: $path) === true);
+		$manifest = json_decode(json: (string)$zip->getFromName(name: 'manifest.json'), associative: true);
+		$files = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = (string)$zip->getNameIndex(index: $i);
+			if (str_starts_with(haystack: $name, needle: 'dashboards/') === true) {
+				$files[] = $name;
+			}
+		}
+
+		$zip->close();
+		@unlink(filename: $path);
+		sort($files);
+
+		return [$manifest, $files];
+	}//end readArchive()
 
 	/**
 	 * Build a Dashboard entity for the test harness.

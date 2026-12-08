@@ -21,7 +21,7 @@ function lastEmitted(wrapper) {
 }
 
 function icsField(wrapper) {
-	return wrapper.findAllComponents(NcTextField).find((field) => field.props('label') === 'External calendar (ICS address)')
+	return wrapper.findAllComponents(NcTextField).find((field) => field.props('label') === 'Address')
 }
 
 const CALENDARS = [

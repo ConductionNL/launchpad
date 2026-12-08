@@ -126,7 +126,7 @@ test('add an external calendar with 7 days', async ({ page }) => {
 	await openAddWidgetModal(page, 'calendar')
 	const dialog = page.getByRole('dialog', { name: /set up widget/i })
 
-	await dialog.getByLabel('External calendar (ICS address)').fill('https://calendar.example.org/holidays.ics')
+	await dialog.getByLabel('Address', { exact: true }).fill('https://calendar.example.org/holidays.ics')
 	await dialog.getByRole('button', { name: /^add$/i }).first().click()
 	await expect(dialog.getByText('https://calendar.example.org/holidays.ics')).toBeVisible()
 	await dialog.getByTestId('calendar-period-week').check()

@@ -177,7 +177,7 @@ async function pickPeriod(dialog: Locator, period: 'week' | 'month'): Promise<vo
  * @return nothing.
  */
 async function addIcs(dialog: Locator, address: string): Promise<void> {
-	await dialog.getByLabel('External calendar (ICS address)').fill(address)
+	await dialog.getByLabel('Address', { exact: true }).fill(address)
 	await dialog.locator(FORM).getByRole('button', { name: 'Add', exact: true }).click()
 }
 

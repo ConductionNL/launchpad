@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Če želite, da je Launchpad privzeta aplikacija za uporabnike, pojdite na Nastavitve > Skrbništvo > Tematika in izberite Launchpad kot privzeto aplikacijo.",
     "View only" : "Samo ogled",
     "Widget not available" : "Gradnik ni na voljo",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Skrbnik je izklopil most za starejše gradnike, ki ga ta gradnik potrebuje.",
     "Widget style" : "Slog gradnika",
     "Widget title" : "Naslov gradnika",
     "https://example.com or /apps/files" : "https://example.com ali /apps/files",

@@ -296,6 +296,7 @@ class InitialStateBuilderTest extends TestCase {
 			->setAllowUserDashboards(true)
 			->setAllowedWidgets(null)
 			->setOnOfficeNetwork(true)
+			->setLegacyWidgetBridge(false)
 			->setCustomCss(".launchpad-workspace p {\n  margin: 0;\n}")
 			->apply();
 
@@ -311,6 +312,8 @@ class InitialStateBuilderTest extends TestCase {
 		$this->assertTrue($sink['allowUserDashboards']);
 		// launcher-tile-internal-address REQ-TIA-003, an optional key: pushed when set.
 		$this->assertTrue($sink['onOfficeNetwork']);
+		// #3781, an optional key: the legacy widget bridge switch.
+		$this->assertFalse($sink['legacyWidgetBridge']);
 		// REQ-THM-003, an optional key: the stored administrator CSS.
 		$this->assertSame(".launchpad-workspace p {\n  margin: 0;\n}", $sink['customCss']);
 	}
@@ -370,6 +373,41 @@ class InitialStateBuilderTest extends TestCase {
 		$this->assertArrayNotHasKey('talkEnabled', $bare);
 		$this->assertArrayNotHasKey('pinnedCommunities', $bare);
 	}
+
+	/**
+	 * The optional shell keys reach the page with the values given; a null
+	 * runtime manifest is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheOptionalShellKeysArePushedAsGiven(): void {
+		$sink = [];
+		$this->workspaceBuilder($sink)
+			->setRuntimeManifest(['version' => 2])
+			->setDeepLinkPath('/team/news')
+			->setQuicksearchFallbackTarget('unified-search')
+			->setCustomCss('.x{}')
+			->setTelemetry(filters: true, views: false)
+			->setSharingPolicy(mayShare: true, publicLinksAllowed: false, screenLinksAllowed: true)
+			->setIntegrationApps(['deck', 'talk'])
+			->apply();
+
+		$this->assertSame(['version' => 2], $sink['runtimeManifest']);
+		$this->assertSame('/team/news', $sink['deepLinkPath']);
+		$this->assertSame('unified-search', $sink['quicksearchFallbackTarget']);
+		$this->assertSame('.x{}', $sink['customCss']);
+		$this->assertTrue($sink['filterTelemetryEnabled']);
+		$this->assertFalse($sink['analyticsEnabled']);
+		$this->assertSame(
+			['mayShare' => true, 'publicLinksAllowed' => false, 'screenLinksAllowed' => true],
+			$sink['sharingPolicy']
+		);
+		$this->assertSame(['deck', 'talk'], $sink['integrationApps']);
+
+		$bare = [];
+		$this->workspaceBuilder($bare)->setRuntimeManifest(null)->apply();
+		$this->assertArrayNotHasKey('runtimeManifest', $bare);
+	}//end testTheOptionalShellKeysArePushedAsGiven()
 
 	/**
 	 * A workspace builder with every required key set, writing into the sink.

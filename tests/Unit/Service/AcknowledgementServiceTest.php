@@ -1071,4 +1071,113 @@ class AcknowledgementServiceTest extends TestCase {
 			}
 		);
 	}//end acknowledgeablePlacements()
+
+	/**
+	 * A database failure other than the unique index is not swallowed.
+	 *
+	 * @return void
+	 */
+	public function testAcknowledgeRethrowsAnyOtherDatabaseFailure(): void {
+		$this->ackMapper->method('findOneFor')->willReturn(null);
+		$failure = $this->createMock(originalClassName: DbException::class);
+		$failure->method('getReason')->willReturn(DbException::REASON_DRIVER);
+		$this->ackMapper->method('record')->willThrowException($failure);
+		$this->activityPublisher->expects($this->never())->method('publish');
+
+		$this->expectException(exception: DbException::class);
+		$this->service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
+	}
+
+	/**
+	 * A lost race whose winning row cannot be read back re-raises the
+	 * original failure.
+	 *
+	 * @return void
+	 */
+	public function testAcknowledgeRaceWithoutAWinnerRethrows(): void {
+		$this->ackMapper->method('findOneFor')->willReturn(null);
+		$failure = $this->createMock(originalClassName: DbException::class);
+		$failure->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+		$this->ackMapper->method('record')->willThrowException($failure);
+		$this->activityPublisher->expects($this->never())->method('publish');
+
+		try {
+			$this->service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
+			$this->fail(message: 'Expected the database failure');
+		} catch (DbException $caught) {
+			$this->assertSame(expected: $failure, actual: $caught);
+		}
+	}
+
+	/**
+	 * A mandatory-read placement without an announcement key is never
+	 * outstanding.
+	 *
+	 * @return void
+	 */
+	public function testIsOutstandingFalseWithoutAnAnnouncementKey(): void {
+		$placement = $this->makePlacement(key: '', dashboardId: 2);
+		$this->ackMapper->expects($this->never())->method('findByUserForAnnouncement');
+
+		$this->assertFalse(condition: $this->service->isOutstanding(placement: $placement, userId: 'alice'));
+	}
+
+	/**
+	 * The acknowledged activity names the dashboard that holds the
+	 * announcement.
+	 *
+	 * @return void
+	 */
+	public function testActivityNamesTheAnnouncementsDashboard(): void {
+		$dashboard = new Dashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setId(2);
+		$dashboard->setUuid('d-2');
+		$dashboard->setName('Team news');
+		$dashboard->setType(Dashboard::TYPE_USER);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->ackMapper->method('findOneFor')->willReturn(null);
+		$this->ackMapper->method('record')->willReturn($this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1));
+		$this->placementMapper->method('findByAnnouncementKey')->willReturn([$this->makePlacement(key: 'ak-1', dashboardId: 2)]);
+		$this->dashboardMapper->method('find')->willReturn($dashboard);
+		$this->activityPublisher->expects($this->once())->method('publish')->with(
+			$this->callback(
+				callback: static fn (ActivityRow $row): bool => $row->dashboard->uuid === 'd-2' && $row->dashboard->name === 'Team news'
+			),
+			'alice'
+		);
+
+		$this->service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
+	}
+
+	/**
+	 * A widget without a title or prompt is listed by its type, and a
+	 * deadline in the past is overdue.
+	 *
+	 * @return void
+	 */
+	public function testAnUntitledWidgetIsListedByItsTypeAndAPastDeadlineIsOverdue(): void {
+		$template = new Dashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$template->setId(1);
+		$template->setName('Intranet');
+		$template->setType(Dashboard::TYPE_ADMIN_TEMPLATE);
+		$template->setTargetGroups(json_encode(['team']));
+		$blueprint = $this->makePlacement(key: 'ak-1', dashboardId: 1);
+		$blueprint->setAcknowledgementDeadline('2000-01-01');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->placementMapper->method('findAcknowledged')->willReturn([$blueprint]);
+		$this->placementMapper->method('findByAnnouncementKey')->willReturn([$blueprint]);
+		$this->dashboardMapper->method('find')->willReturn($template);
+		$group = $this->createMock(originalClassName: IGroup::class);
+		$group->method('getUsers')->willReturn([$this->makeUser(uid: 'alice')]);
+		$this->groupManager->method('get')->willReturn($group);
+		$this->ackMapper->method('findByAnnouncement')->willReturn([]);
+
+		$rows = $this->service->listAcknowledged();
+
+		$this->assertSame(expected: 'launchpad_header', actual: $rows[0]['title']);
+		$this->assertSame(expected: '2000-01-01', actual: $rows[0]['deadline']);
+		$this->assertTrue(condition: $rows[0]['overdue']);
+	}
 }

@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Pentru a face Launchpad aplicația implicită pentru utilizatori, accesați Setări > Administrare > Tematică și selectați Launchpad ca aplicație implicită.",
     "View only" : "Doar vizualizare",
     "Widget not available" : "Widgetul nu este disponibil",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Un administrator a dezactivat puntea pentru widgeturile mai vechi de care are nevoie acest widget.",
     "Widget style" : "Stilul widgetului",
     "Widget title" : "Titlul widgetului",
     "https://example.com or /apps/files" : "https://example.com sau /apps/files",

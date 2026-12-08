@@ -296,6 +296,10 @@ class ConnectionCallersTest extends TestCase {
 	 */
 	public function testManyPingsSendOneReportPerWindow(): void {
 		$this->configStore['healthping_allowed_hosts'] = '["svc.example.nl"]';
+		// The timed call includes EgressGuard's real DNS lookup, which can take
+		// about 2 s on a slow resolver and so cross the 2000 ms default; this
+		// test is about the report window, not latency, so keep 'degraded' out.
+		$this->configStore['healthping_latency_threshold_ms'] = '600000';
 		$appConfig = $this->backedAppConfig();
 		$calls     = 0;
 		$service   = $this->healthPing(

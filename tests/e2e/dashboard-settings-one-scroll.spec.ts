@@ -115,13 +115,18 @@ test('the Details tab labels every field and stacks the switch hint under its la
 	}, { x: box!.x + 8, y: box!.y + box!.height / 2 })
 	expect(onTop).toBe('Drill-down levels')
 
-	// One hint style: the web address hint matches the parent hint.
+	// One hint style: the web address hint matches the parent hint. Since
+	// #3753 (board LpDashboardSettings) Parent dashboard sits beside Title, so
+	// the two hints are in different columns; each starts where its own field
+	// starts.
 	const slugHint = panel.getByTestId('dashboard-slug-hint')
 	const parentHint = panel.getByTestId('dashboard-parent-hint')
 	const fontOf = (el: Locator) => el.evaluate((node) => getComputedStyle(node).fontSize)
 	const leftOf = async (el: Locator) => (await el.boundingBox())!.x
+	const fieldOf = (el: Locator) => el.locator('xpath=ancestor::div[contains(@class, "dashboard-config__field")][1]')
 	expect(await fontOf(slugHint)).toBe(await fontOf(parentHint))
-	expect(await leftOf(slugHint)).toBeCloseTo(await leftOf(parentHint), 0)
+	expect(await leftOf(slugHint)).toBeCloseTo(await leftOf(fieldOf(slugHint)), 0)
+	expect(await leftOf(parentHint)).toBeCloseTo(await leftOf(fieldOf(parentHint)), 0)
 
 	// The switch's hint sits under its label.
 	const switchText = panel.locator('.dashboard-config__switch-text')

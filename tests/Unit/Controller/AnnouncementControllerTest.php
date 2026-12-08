@@ -264,6 +264,38 @@ class AnnouncementControllerTest extends TestCase {
 	}//end testReach()
 
 	/**
+	 * The manage list is every announcement the author may manage, as stored (REQ-ANN-008).
+	 *
+	 * @return void
+	 */
+	public function testManageListsEveryAnnouncement(): void {
+		$draft = $this->announcement(title: 'Concept');
+		$draft->setStatus('draft');
+		$this->service->expects($this->once())->method('allFor')->with('pieter')->willReturn([$this->announcement(), $draft]);
+
+		$response = $this->controller()->manage();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['announcements' => [$this->announcement()->jsonSerialize(), $draft->jsonSerialize()]],
+			actual: $response->getData()
+		);
+		$this->assertSame(expected: ['announcement.manage'], actual: $this->checked);
+	}//end testManageListsEveryAnnouncement()
+
+	/**
+	 * Groups that are no list count as none.
+	 *
+	 * @return void
+	 */
+	public function testReachWithGroupsThatAreNoListCountsNone(): void {
+		$this->service->method('isAuthor')->willReturn(true);
+		$this->service->expects($this->once())->method('reach')->with([])->willReturn(0);
+
+		$this->assertSame(expected: ['reach' => 0], actual: $this->controller(['groups' => 'Burgerzaken'])->reach()->getData());
+	}//end testReachWithGroupsThatAreNoListCountsNone()
+
+	/**
 	 * Follow and unfollow answer the categories followed.
 	 *
 	 * @return void

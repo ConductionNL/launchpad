@@ -91,6 +91,32 @@ class TabularWriterTest extends TestCase {
 	}//end testXlsxWithoutSheetPerWidgetHasOneDataSheet()
 
 	/**
+	 * False is written as `false`, a list or object as its JSON.
+	 *
+	 * @return void
+	 */
+	public function testCsvWritesFalseAndStructuredCells(): void {
+		$table = ['title' => 'Mix', 'headers' => ['a', 'b', 'c'], 'rows' => [[false, ['x', 1], null]]];
+
+		$this->assertSame("a,b,c\nfalse,\"[\"\"x\"\",1]\",\n", (new TabularWriter())->csv(tables: [$table]));
+	}//end testCsvWritesFalseAndStructuredCells()
+
+	/**
+	 * A title made only of characters a sheet name cannot hold becomes `Sheet`.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableTitleBecomesSheet(): void {
+		$tables = [
+			['title' => '[*:?]', 'headers' => ['k'], 'rows' => [[1]]],
+			['title' => ' / ', 'headers' => ['k'], 'rows' => [[2]]],
+		];
+		$sheets = $this->sheets(bytes: (new TabularWriter())->xlsx(tables: $tables, cover: ['name' => 'x', 'runAt' => 't', 'sheetPerWidget' => true]));
+
+		$this->assertSame(['Cover', 'Sheet', 'Sheet 2'], array_keys($sheets));
+	}//end testAnUnusableTitleBecomesSheet()
+
+	/**
 	 * The sheets of a workbook by name.
 	 *
 	 * @param string $bytes The workbook.

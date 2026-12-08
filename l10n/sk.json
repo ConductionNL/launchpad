@@ -395,6 +395,7 @@
         "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app.": "Ak chcete nastaviť Launchpad ako predvolenú aplikáciu pre používateľov, prejdite na Nastavenia > Administrácia > Vzhľad a vyberte Launchpad ako predvolenú aplikáciu.",
         "View only": "Iba zobrazenie",
         "Widget not available": "Widget nie je dostupný",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Správca vypol most pre staršie miniaplikácie, ktorý táto miniaplikácia potrebuje.",
         "Widget style": "Štýl widgetu",
         "Widget title": "Názov widgetu",
         "https://example.com or /apps/files": "https://example.com alebo /apps/files",

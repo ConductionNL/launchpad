@@ -52,7 +52,13 @@ import {
 } from './support/newsWidget.ts'
 
 const STAMP = `${Date.now()}`
-const EMPTY_MESSAGE = 'No news yet — try adding feeds in the widget settings'
+// #3821 (#3758, #3761): News draws the shared CnWidgetEmptyState and says why
+// it is empty: no feeds set, no articles, or every feed failed.
+const EMPTY = '[data-testid="news-widget-empty"]'
+const NO_FEEDS = 'No news yet.'
+const NO_FEEDS_HINT = 'Try adding feeds in the widget settings.'
+const NO_ARTICLES = 'No news articles right now.'
+const ALL_FAILED = 'Unable to load news. Please try again later.'
 
 let api: APIRequestContext
 let dashboard: SeededDashboard | null = null
@@ -128,7 +134,8 @@ test('a placement with no feeds answers 200 with no items and renders the empty 
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator('.news-widget__state--empty')).toHaveText(EMPTY_MESSAGE, { timeout: 20_000 })
+	await expect(widget.locator(EMPTY)).toContainText(NO_FEEDS, { timeout: 20_000 })
+	await expect(widget.locator(EMPTY)).toContainText(NO_FEEDS_HINT)
 	await expect(widget.locator('.news-widget__item')).toHaveCount(0)
 })
 
@@ -137,15 +144,16 @@ test('the no-feeds empty state carries the message and an icon', async ({ page }
 	const placement = await place({ feedUrls: [] })
 
 	await gotoDashboard(page)
-	const empty = newsWidget(page, placement).locator('.news-widget__state--empty')
-	await expect(empty).toContainText(EMPTY_MESSAGE, { timeout: 20_000 })
+	const empty = newsWidget(page, placement).locator(EMPTY)
+	await expect(empty).toContainText(NO_FEEDS, { timeout: 20_000 })
+	await expect(empty).toContainText(NO_FEEDS_HINT)
 	// The scenario requires an icon (RSS or newspaper) beside the message. The
 	// call-to-action is an implementation choice and is not asserted.
 	await expect(empty.locator('svg, img, [class*="icon"]').first()).toBeVisible()
 })
 
 // @e2e news-widget::empty-state-when-no-items-found
-test('feeds configured but every item filtered out shows the same empty state and no failure badge', async ({ page }) => {
+test('feeds configured but every item filtered out shows the no-articles empty state and no failure badge', async ({ page }) => {
 	// "all are filtered": a metadata filter that does not match yields no items
 	// and, because it short-circuits before any fetch, no failed feeds either.
 	const key = await metadataField()
@@ -161,7 +169,8 @@ test('feeds configured but every item filtered out shows the same empty state an
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator('.news-widget__state--empty')).toHaveText(EMPTY_MESSAGE, { timeout: 20_000 })
+	await expect(widget.locator(EMPTY)).toContainText(NO_ARTICLES, { timeout: 20_000 })
+	await expect(widget.locator(EMPTY)).not.toContainText(NO_FEEDS_HINT)
 	await expect(widget.locator('.news-widget__badge')).toHaveCount(0)
 })
 
@@ -178,8 +187,8 @@ test('when every feed fails the endpoint answers 200 with no items and the widge
 
 	await gotoDashboard(page)
 	const widget = newsWidget(page, placement)
-	await expect(widget.locator('.news-widget__state--empty')).toHaveText(EMPTY_MESSAGE, { timeout: 30_000 })
-	await expect(widget.locator('.news-widget__badge')).toHaveText(/All 3 feeds failed/i)
+	await expect(widget.locator(EMPTY)).toContainText(ALL_FAILED, { timeout: 30_000 })
+	await expect(widget.locator(EMPTY)).toContainText(/All 3 feeds failed/i)
 })
 
 // @e2e news-widget::widget-with-no-metadata-filter-bypass-check
@@ -288,5 +297,5 @@ test('while items load the widget shows a loading state and the page stays usabl
 
 	release()
 	await expect(widget.locator('.news-widget__state--loading')).toHaveCount(0, { timeout: 20_000 })
-	await expect(widget.locator('.news-widget__state--empty')).toBeVisible()
+	await expect(widget.locator(EMPTY)).toBeVisible()
 })

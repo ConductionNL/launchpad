@@ -15,8 +15,9 @@
             "title": "Weather provider",
             "description": "Weather widgets with a location read the provider URL an admin sets. Widgets without a location read Nextcloud's weather status app.",
             "order": 20,
+            "settingsUrl": "/settings/admin/launchpad#controls/section-weather-provider",
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a weather widget with a location fetches a reading. Set weather_provider_url with occ."
+            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a weather widget with a location fetches a reading. Set the weather provider on the Controls tab of the LaunchPad settings."
         },
         {
             "key": "news-feeds",

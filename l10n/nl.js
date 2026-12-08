@@ -1,6 +1,18 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Weather provider" : "Weerdienst",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Weerwidgets met een eigen locatie lezen deze weerdienst. Widgets zonder locatie gebruiken de weerstatus van Nextcloud.",
+    "Provider URL" : "Adres van de weerdienst",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Een http- of https-adres. {location}, {apiKey}, {units} en {lang} worden per meting ingevuld.",
+    "API key" : "API-sleutel",
+    "A key is set. Enter a new one to replace it." : "Er is een sleutel ingesteld. Vul een nieuwe in om die te vervangen.",
+    "No key is set. Add one if the provider asks for it." : "Er is geen sleutel ingesteld. Voeg er een toe als de weerdienst daarom vraagt.",
+    "Remove key" : "Sleutel verwijderen",
+    "Weather provider saved." : "Weerdienst opgeslagen.",
+    "Key removed." : "Sleutel verwijderd.",
+    "The provider URL must start with https:// or http://." : "Het adres van de weerdienst moet met https:// of http:// beginnen.",
+    "The weather provider could not be saved." : "De weerdienst kon niet worden opgeslagen.",
     "Fixed" : "Vast",
     "Configure" : "Instellen",
     "Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled." : "Vaste widget: elk dashboard heeft precies één titel. Hij kan niet weg en niet dubbel.",

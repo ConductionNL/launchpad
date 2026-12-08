@@ -1184,6 +1184,29 @@ export const api = {
 	},
 
 	/**
+	 * Read the weather provider: its URL template and whether a key is set.
+	 * Admin-only on the server; the key itself is never returned (#3790).
+	 *
+	 * @return {Promise<object>}
+	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+	 */
+	getWeatherProvider() {
+		return axios.get(`${baseUrl}/api/admin/weather-provider`)
+	},
+
+	/**
+	 * Write the weather provider. An omitted key leaves that value alone;
+	 * an empty string clears it.
+	 *
+	 * @param {{providerUrl?: string, apiKey?: string}} data The values to change.
+	 * @return {Promise<object>}
+	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+	 */
+	updateWeatherProvider(data) {
+		return axios.put(`${baseUrl}/api/admin/weather-provider`, data)
+	},
+
+	/**
 	 * Persist changed instance-wide admin settings.
 	 *
 	 * @param {object} data Changed settings keys and their new values.

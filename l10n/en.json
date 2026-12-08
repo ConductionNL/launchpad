@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Weather provider": "Weather provider",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.",
+        "Provider URL": "Provider URL",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.",
+        "API key": "API key",
+        "A key is set. Enter a new one to replace it.": "A key is set. Enter a new one to replace it.",
+        "No key is set. Add one if the provider asks for it.": "No key is set. Add one if the provider asks for it.",
+        "Remove key": "Remove key",
+        "Weather provider saved.": "Weather provider saved.",
+        "Key removed.": "Key removed.",
+        "The provider URL must start with https:// or http://.": "The provider URL must start with https:// or http://.",
+        "The weather provider could not be saved.": "The weather provider could not be saved.",
         "{date}, {time}": "{date}, {time}",
         "{label}: {value}": "{label}: {value}",
         "{value} {unit}": "{value} {unit}",

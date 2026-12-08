@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Για να κάνετε το Launchpad την προεπιλεγμένη εφαρμογή για τους χρήστες, μεταβείτε στις Ρυθμίσεις > Διαχείριση > Θέμα και επιλέξτε το Launchpad ως την προεπιλεγμένη εφαρμογή.",
     "View only" : "Μόνο προβολή",
     "Widget not available" : "Το γραφικό στοιχείο δεν είναι διαθέσιμο",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Ένας διαχειριστής έχει απενεργοποιήσει τη γέφυρα παλαιών μικροεφαρμογών που χρειάζεται αυτή η μικροεφαρμογή.",
     "Widget style" : "Στυλ γραφικού στοιχείου",
     "Widget title" : "Τίτλος γραφικού στοιχείου",
     "https://example.com or /apps/files" : "https://example.com ή /apps/files",

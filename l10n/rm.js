@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Per far da Launchpad l'applicaziun da standard per ils utilisaders, giai a Parameters > Administraziun > Theming e tschernai Launchpad sco applicaziun da standard.",
     "View only" : "Mo vesair",
     "Widget not available" : "Widget betg disponibel",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "In administratur ha deactivà la punt per widgets pli vegls che quest widget dovra.",
     "Widget style" : "Stil dal widget",
     "Widget title" : "Titel dal widget",
     "https://example.com or /apps/files" : "https://example.com u /apps/files",

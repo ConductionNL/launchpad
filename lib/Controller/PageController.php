@@ -186,6 +186,7 @@ class PageController extends Controller {
 			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $userId))
 			->setTileLaunchOptions(schemes: (array)($settings['tileAllowedSchemes'] ?? []), templates: (array)($settings['ssoLaunchTemplates'] ?? []))
 			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
+			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
 			->setImageSites($this->settings->imageHosts?->imageSites())
 			->setTalkEnabled($this->isAppEnabledForViewer(appId: 'spreed'))
 			->setIntegrationApps($inputs['apps'])

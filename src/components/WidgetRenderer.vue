@@ -63,6 +63,20 @@
 			</NcDashboardWidget>
 		</template>
 
+		<!-- #3781: an older-type widget while the legacy widget bridge is off:
+		     its script is not on the page, so it says so at once instead of
+		     waiting and then staying blank. -->
+		<NcEmptyContent
+			v-else-if="legacyUnavailable"
+			class="widget-renderer__unavailable"
+			:name="t('launchpad', 'Widget not available')"
+			:description="t('launchpad', 'An administrator has switched off the legacy widget bridge that this widget needs.')"
+			data-testid="widget-renderer-legacy-unavailable">
+			<template #icon>
+				<AlertCircleOutline :size="48" />
+			</template>
+		</NcEmptyContent>
+
 		<!-- Legacy Widget - Mount via callback -->
 		<div
 			v-else-if="(widget || isTileWidget) && !loading"
@@ -109,6 +123,7 @@ import { useCalculatedFieldsStore } from '../stores/calculatedFields.js'
 import { useTileStore } from '../stores/tiles.js'
 import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
+import { isLegacyWidgetBridgeOn } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
 import { withLegacyNotepad } from '../utils/notepadPreferences.js'
 import { placementContent } from '../utils/placementContent.js'
@@ -224,6 +239,8 @@ export default {
 			refreshInterval: null,
 			// Local reactive data for widget items.
 			localWidgetItemsData: { items: [], loading: false },
+			// #3781: an older-type widget that cannot load with the bridge off.
+			legacyUnavailable: false,
 		}
 	},
 
@@ -649,6 +666,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
 		 */
 		async initLegacyWidget() {
+			// #3781: with the bridge off the widget's script is not on the
+			// page; say so at once and count the card as settled.
+			if (!isLegacyWidgetBridgeOn() && !widgetBridge.hasWidgetCallback(this.widget.id)) {
+				this.legacyUnavailable = true
+				this.$nextTick(this.settle)
+				return
+			}
 			try {
 				logger.debug(
 					'[WidgetRenderer] Legacy widget detected:',

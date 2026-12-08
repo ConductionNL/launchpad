@@ -111,7 +111,7 @@ test('the picker offers a Files widget by its title, and it can be placed', asyn
 	const picker = await openWidgetPicker(page)
 	const card = picker.getByTestId('widget-picker-type-files')
 	await expect(card).toHaveCount(1)
-	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Files')
+	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Files')
 
 	// Picking it opens the window on the type, titled with it, without a type select (REQ-WDG-010).
 	await chooseAndAdd(card)
@@ -128,11 +128,11 @@ test('the picker offers a Files widget by its title, and it can be placed', asyn
 // @e2e files-widget::widget-registration-survives-app-reload
 test('the Files widget is still offered after a reload and in a context with a cold cache', async ({ browser, page }) => {
 	let picker = await openWidgetPicker(page)
-	await expect(picker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
+	await expect(picker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
 
 	await page.reload()
 	picker = await openWidgetPicker(page)
-	await expect(picker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
+	await expect(picker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
 
 	// A new browser context has an empty HTTP cache: the bundle and the
 	// registry are loaded from scratch.
@@ -140,7 +140,7 @@ test('the Files widget is still offered after a reload and in a context with a c
 	try {
 		const coldPage = await cold.newPage()
 		const coldPicker = await openWidgetPicker(coldPage)
-		await expect(coldPicker.getByTestId('widget-picker-type-files').locator('.widget-picker__widget-title')).toHaveText('Files')
+		await expect(coldPicker.getByTestId('widget-picker-type-files').locator('.cn-widget-picker__card-name')).toHaveText('Files')
 		const coldDialog = await openAddWidgetDialog(coldPage, 'files')
 		await expect(coldDialog.getByRole('button', { name: /^browse/i })).toBeVisible()
 	} finally {
@@ -340,7 +340,7 @@ test('a stored configuration comes back as a clean object, whitespace and non-AS
 test('the Files entry in the picker shows an icon', async ({ page }) => {
 	const picker = await openWidgetPicker(page)
 	const card = picker.getByTestId('widget-picker-type-files')
-	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Files')
+	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Files')
 	// The registry entry declares `Folder`; the picker card has to draw it.
 	await expect(
 		card.locator('svg, img, [class*="icon"]').first(),

@@ -99,7 +99,7 @@ describe('StatusReportWidget', () => {
 		expect(keepStatusReport).toHaveBeenCalledWith(SUBJECT, 'at-risk', 'Behind, recovering.')
 		expect(wrapper.find('[data-testid="status-report-kept"]').text()).toContain('Behind, recovering.')
 		expect(wrapper.find('[data-testid="status-report-provenance-summary"]').text()).toBe('Summary: written by a person')
-		expect(wrapper.find('[data-testid="status-report-provenance-health"]').text()).toBe('Health rating: computed by LaunchPad')
+		expect(wrapper.find('[data-testid="status-report-provenance-health"]').text()).toBe('Health rating: computed by Launchpad')
 	})
 
 	it('sends the rating the person picked', async () => {

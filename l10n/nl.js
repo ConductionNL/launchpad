@@ -2329,7 +2329,6 @@ OC.L10N.register(
     "the Versions tab in Dashboard settings" : "het tabblad Versies in Dashboardinstellingen",
     "All dashboards" : "Alle dashboards",
     "This dashboard" : "Dit dashboard",
-    "Launchpad" : "Launchpad",
     "default" : "standaard",
     "shared" : "gedeeld",
     "group" : "groep",

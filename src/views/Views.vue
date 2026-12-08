@@ -466,7 +466,7 @@
 			:fileUploadFn="imageFileUpload"
 			:calendarsFetcher="fetchCalendars"
 			:setReturnFocus="dialogReturnFocus"
-			@close="closeCustomWidgetModal"
+			@close="onCustomWidgetCancel"
 			@submit="saveCustomWidget" />
 
 		<!-- Dashboard configuration modal (also used for creating a new dashboard) -->
@@ -1208,6 +1208,9 @@ export default {
 			 */
 			answeredSources: {},
 			isWidgetModalOpen: false,
+			// The open set-up form came from the Add widget picker: Cancel goes
+			// back to it (#3500).
+			customWidgetFromPicker: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -3739,6 +3742,7 @@ export default {
 				await this.openAddTilesModal()
 				return
 			}
+			this.customWidgetFromPicker = true
 			await this.openCustomWidgetModal(null, type)
 		},
 
@@ -3772,6 +3776,7 @@ export default {
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		openCustomWidgetEdit(placement) {
+			this.customWidgetFromPicker = false
 			this.customWidgetEditing = placement
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
@@ -3787,7 +3792,24 @@ export default {
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
 			this.customWidgetEditing = null
+			this.customWidgetFromPicker = false
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
+		},
+
+		/**
+		 * The set-up form was cancelled (Cancel, its close button or Escape):
+		 * close it, and when it was opened from the Add widget picker, go back
+		 * to the picker instead of to the page (#3500). Nothing is added.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
+		 */
+		onCustomWidgetCancel() {
+			const backToPicker = this.customWidgetFromPicker && !this.customWidgetEditing
+			this.closeCustomWidgetModal()
+			if (backToPicker) {
+				this.isWidgetModalOpen = true
+			}
 		},
 
 		/**

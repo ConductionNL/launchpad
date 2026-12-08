@@ -63,11 +63,19 @@ export function cssColourToHex(value) {
  * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
  */
 export function themeColourHex(property, fallback, element = null) {
-	const root = element || (typeof document !== 'undefined' ? document.documentElement : null)
-	if (!root || typeof getComputedStyle !== 'function') {
-		return fallback
-	}
-	return cssColourToHex(getComputedStyle(root).getPropertyValue(property)) ?? fallback
+	return cssColourToHex(themeProperty(property, element ?? globalThis.document?.documentElement)) ?? fallback
+}
+
+/**
+ * The computed value of a custom property on an element, '' without one.
+ *
+ * @param {string} property The custom property.
+ * @param {Element|undefined} root Where to read it.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
+ */
+function themeProperty(property, root) {
+	return root ? globalThis.getComputedStyle(root).getPropertyValue(property) : ''
 }
 
 /**

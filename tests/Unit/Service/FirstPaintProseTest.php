@@ -58,4 +58,15 @@ class FirstPaintProseTest extends TestCase {
 		$this->assertSame(expected: '', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md + ['text' => ['not a string']]));
 		$this->assertSame(expected: '', actual: (new FirstPaintProse())->html(widgetId: 'text', content: ['text' => 'Geen modus']));
 	}//end testItDrawsOnlyWhatTheWidgetDrawsTheSameWay()
+	/**
+	 * A list whose item keeps a stray star is left to the placeholder.
+	 *
+	 * @return void
+	 */
+	public function testAListItemWithAStrayStarIsLeftToThePlaceholder(): void {
+		$md = ['contentMode' => 'markdown'];
+
+		$this->assertSame(expected: '', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md + ['text' => "- Soep\n- 3 * 4"]));
+		$this->assertSame(expected: '<ul><li><em>Soep</em></li></ul>', actual: (new FirstPaintProse())->html(widgetId: 'text', content: $md + ['text' => '- *Soep*']));
+	}//end testAListItemWithAStrayStarIsLeftToThePlaceholder()
 }//end class

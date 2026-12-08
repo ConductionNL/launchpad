@@ -168,6 +168,58 @@ class FirstPaintPageTest extends TestCase {
 	}//end testWidgetsOfAMissingAppAreLeftOut()
 
 	/**
+	 * A placed Recent work or Communities stays in the shell without its app,
+	 * as the mounted page keeps it to say what it needs (shownForViewer);
+	 * Colleague activity does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widgets/spec.md
+	 * @spec openspec/specs/communities-widget/spec.md
+	 */
+	public function testAPlacedWidgetThatExplainsItselfStays(): void {
+		$page = [
+			'layout' => [
+				self::placement(id: 1, widgetId: 'recent-work'),
+				self::placement(id: 2, widgetId: 'communities'),
+				self::placement(id: 3, widgetId: 'colleague-activity'),
+			],
+			'apps'   => ['activity' => false, 'spreed' => false],
+		] + self::page();
+		$model = FirstPaintPage::model(page: $page, reader: []);
+		$this->assertSame(expected: ['1', '2'], actual: array_column($model['frames'], 'id'));
+		$this->assertTrue(condition: FirstPaintPage::offered(widgetId: 'recent-work', apps: []));
+		$this->assertFalse(condition: FirstPaintPage::offered(widgetId: 'activity-report', apps: []));
+	}//end testAPlacedWidgetThatExplainsItselfStays()
+
+	/**
+	 * The PHP list of types that explain themselves is the browser's: every
+	 * `explainsWithoutApp: true` in the widget registry, and nothing else.
+	 *
+	 * @return void
+	 */
+	public function testExplainsWithoutAppMatchesTheWidgetRegistry(): void {
+		$source = (string) file_get_contents(filename: __DIR__.'/../../../src/constants/widgetRegistry.js');
+		preg_match_all(
+			pattern: "/registerDashboardWidget\\('([^']+)'.*?(?=registerDashboardWidget\\(|\\z)/s",
+			subject: $source,
+			matches: $blocks,
+			flags: PREG_SET_ORDER
+		);
+		$found = [];
+		foreach ($blocks as $block) {
+			if (preg_match(pattern: '/explainsWithoutApp:\\s*true/', subject: $block[0]) === 1) {
+				$found[] = $block[1];
+			}
+		}
+
+		sort(array: $found);
+		$expected = FirstPaintPage::EXPLAINS_WITHOUT_APP;
+		sort(array: $expected);
+		$this->assertSame(expected: $expected, actual: $found);
+	}//end testExplainsWithoutAppMatchesTheWidgetRegistry()
+
+	/**
 	 * The parameters carry the shell and the page's own address for Reload;
 	 * the reader's zone comes with the page values.
 	 *

@@ -49,6 +49,13 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\LaunchPad\Service\DashboardService
  * @covers \OCA\LaunchPad\Service\StartPageWidgetSeeds
+ * @uses   \OCA\LaunchPad\Db\Dashboard
+ * @uses   \OCA\LaunchPad\Service\DashboardBuilders
+ * @uses   \OCA\LaunchPad\Service\DashboardLimits
+ * @uses   \OCA\LaunchPad\Service\DashboardOutlets
+ * @uses   \OCA\LaunchPad\Service\DashboardPlatform
+ * @uses   \OCA\LaunchPad\Service\DashboardStores
+ * @uses   \OCA\LaunchPad\Service\DashboardStructure
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 class DashboardServiceStartPageEditorTest extends TestCase {

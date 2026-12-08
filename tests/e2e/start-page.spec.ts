@@ -21,6 +21,8 @@
  * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, request, test } from '@playwright/test'
 import {
 	deprovisionUser,
@@ -39,6 +41,21 @@ const BOARD = [
 	'header', 'weather', 'attention', 'section-heading', 'nc-widget', 'calendar', 'recent-work',
 	'section-heading', 'announcements', 'people',
 ]
+
+/**
+ * The board's widgets as this instance seeds them: Unread mail (the
+ * `nc-widget`) only when the Mail app is enabled, otherwise the calendar and
+ * recent work share its row (#3842, #3439).
+ *
+ * @param api An admin request context.
+ * @return the expected widget ids in sort order.
+ */
+async function boardHere(api: APIRequestContext): Promise<string[]> {
+	const apps = await api.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json')
+	expect(apps.ok(), `enabled apps: ${apps.status()}`).toBe(true)
+	const mail = ((await apps.json()).ocs.data.apps as string[]).includes('mail')
+	return mail ? BOARD : BOARD.filter((id) => id !== 'nc-widget')
+}
 
 /** A start page placement as `GET /api/dashboard/{id}` returns it. */
 type StartPlacement = { id: number, widgetId: string, sortOrder: number, gridX: number, gridY: number, gridWidth: number, gridHeight: number, tileTitle?: string | null, content?: any }
@@ -74,7 +91,17 @@ test.describe('start page (REQ-DWB-008)', () => {
 		const { start, placements: sorted } = await readStartPage()
 		expect(start.isDefault).toBe(1)
 		expect(start.icon).toBe('Home')
-		expect(sorted.filter((p) => p.widgetId !== 'tile' && p.widgetId !== 'title').map((p) => p.widgetId)).toEqual(BOARD)
+		const admin = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: { username: ADMIN.user, password: ADMIN.pass },
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
+		try {
+			expect(sorted.filter((p) => p.widgetId !== 'tile' && p.widgetId !== 'title').map((p) => p.widgetId))
+				.toEqual(await boardHere(admin))
+		} finally {
+			await admin.dispose()
+		}
 		expect(sorted.filter((p) => p.widgetId === 'tile' && p.tileTitle).map((p) => p.tileTitle))
 			.toEqual(['Conduction', 'Sendent', 'Nextcloud'])
 

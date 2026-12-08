@@ -395,6 +395,7 @@
         "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app.": "Да бисте Launchpad поставили као подразумевану апликацију за кориснике, идите на Подешавања > Администрација > Изглед и изаберите Launchpad као подразумевану апликацију.",
         "View only": "Само преглед",
         "Widget not available": "Виџет није доступан",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Администратор је искључио мост за старије виџете који је потребан овом виџету.",
         "Widget style": "Стил виџета",
         "Widget title": "Наслов виџета",
         "https://example.com or /apps/files": "https://example.com or /apps/files",

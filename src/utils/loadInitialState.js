@@ -84,6 +84,9 @@ const PAGE_KEYS = {
 		// this request come from an office network. Optional key: a server
 		// without the setter leaves every tile on its main address.
 		onOfficeNetwork: false,
+		// #3781: whether the legacy widget bridge is on. Optional key: `true`
+		// keeps an older server's pages trying older-type widgets as before.
+		legacyWidgetBridge: true,
 		// admin-security-tab REQ-ASET-023: what image widgets may load from,
 		// `{mode, hosts}`. Optional key; null keeps the image's own fallback.
 		imageSites: null,
@@ -325,6 +328,17 @@ export function takeRuntimeManifest() {
  */
 export function isOnOfficeNetwork() {
 	return readKey('onOfficeNetwork', false) === true
+}
+
+/**
+ * Whether the legacy widget bridge is on (#3781): only then does the page
+ * carry the scripts of older-type widgets from other apps.
+ *
+ * @return {boolean} False only when the server said it is off.
+ * @spec openspec/specs/widgets/spec.md
+ */
+export function isLegacyWidgetBridgeOn() {
+	return readKey('legacyWidgetBridge', true) !== false
 }
 
 /**

@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Launchpad uygulamasını kullanıcılar için varsayılan uygulama yapmak üzere Ayarlar > Yönetim > Temalandırma bölümüne gidin ve Launchpad uygulamasını varsayılan uygulama olarak seçin.",
     "View only" : "Yalnızca görüntüle",
     "Widget not available" : "Araç kullanılamıyor",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Bir yönetici, bu bileşenin ihtiyaç duyduğu eski bileşen köprüsünü kapattı.",
     "Widget style" : "Araç biçemi",
     "Widget title" : "Araç başlığı",
     "https://example.com or /apps/files" : "https://example.com veya /apps/files",

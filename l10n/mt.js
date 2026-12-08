@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Għadd eqdem jitħassar kull lejl. Bejn {min} u {max} jum.",
     "Select {name}" : "Agħżel {name}",
     "Import failed: {reason}" : "L-importazzjoni falliet: {reason}",
-    "Remove {name}" : "Neħħi {name}"
+    "Remove {name}" : "Neħħi {name}",
+    "Making a new dashboard" : "Qed jinħoloq dashboard ġdid"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

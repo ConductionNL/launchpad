@@ -3245,6 +3245,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Older counts are deleted every night. Between {min} and {max} days.",
         "Select {name}": "Select {name}",
         "Import failed: {reason}": "Import failed: {reason}",
-        "Remove {name}": "Remove {name}"
+        "Remove {name}": "Remove {name}",
+        "Making a new dashboard": "Making a new dashboard"
     }
 }

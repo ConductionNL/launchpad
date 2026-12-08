@@ -3459,6 +3459,7 @@
         "none in use": "geen in gebruik",
         "Asked by": "Gevraagd door",
         "_the feed answers_::_all %n answer_": ["de feed antwoordt", "alle %n antwoorden"],
-        "_%n of {total} does not answer_::_%n of {total} do not answer_": ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"]
+        "_%n of {total} does not answer_::_%n of {total} do not answer_": ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"],
+        "Making a new dashboard": "Nieuw dashboard wordt gemaakt"
     }
 }

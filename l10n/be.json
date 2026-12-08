@@ -3278,6 +3278,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Старэйшыя падлікі выдаляюцца кожную ноч. Ад {min} да {max} дзён.",
         "Select {name}": "Выбраць {name}",
         "Import failed: {reason}": "Памылка імпарту: {reason}",
-        "Remove {name}": "Выдаліць {name}"
+        "Remove {name}": "Выдаліць {name}",
+        "Making a new dashboard": "Ствараецца новая панэль"
     }
 }

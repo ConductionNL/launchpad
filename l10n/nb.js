@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Eldre tellinger slettes hver natt. Mellom {min} og {max} dager.",
     "Select {name}" : "Velg {name}",
     "Import failed: {reason}" : "Import mislyktes: {reason}",
-    "Remove {name}" : "Fjern {name}"
+    "Remove {name}" : "Fjern {name}",
+    "Making a new dashboard" : "Lager et nytt dashbord"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Numërimet më të vjetra fshihen çdo natë. Ndërmjet {min} dhe {max} ditësh.",
     "Select {name}" : "Përzgjidh {name}",
     "Import failed: {reason}" : "Importimi dështoi: {reason}",
-    "Remove {name}" : "Hiq {name}"
+    "Remove {name}" : "Hiq {name}",
+    "Making a new dashboard" : "Po krijohet një pult i ri"
 },
 "nplurals=2; plural=(n != 1);"
 );

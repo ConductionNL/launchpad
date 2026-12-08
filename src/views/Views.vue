@@ -606,7 +606,7 @@ import {
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@conduction/nextcloud-vue'
-import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
+import { showError, showInfo, showLoading, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { mapActions, mapState } from 'pinia'
 import { computed, defineAsyncComponent, nextTick, provide, reactive, ref, shallowRef } from 'vue'
@@ -1167,6 +1167,8 @@ export default {
 			/** REQ-EDIT-002: a Save of the draft is under way. */
 			savingDraft: false,
 			publishingDraft: false,
+			/** #3482: New dashboard is being made; a second click waits for it. */
+			creatingDashboard: false,
 			// REQ-VERSUI-006: the version shown read-only, `{version, placements, newest}`.
 			viewedVersion: null,
 			restorePrompt: false,
@@ -5495,10 +5497,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		async createWorkspaceDashboard() {
+			if (this.creatingDashboard) {
+				return
+			}
+			this.creatingDashboard = true
+			// #3482: the menu closes on the click, so a toast says the dashboard is being made.
+			const busy = showLoading(t('launchpad', 'Making a new dashboard'))
 			try {
 				await this.createDashboard(t('launchpad', 'My workspace'))
 			} catch {
 				// The store reported it.
+			} finally {
+				busy?.hideToast?.()
+				this.creatingDashboard = false
 			}
 		},
 

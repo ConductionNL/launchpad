@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Οι παλαιότερες μετρήσεις διαγράφονται κάθε νύχτα. Μεταξύ {min} και {max} ημερών.",
     "Select {name}" : "Επιλογή {name}",
     "Import failed: {reason}" : "Η εισαγωγή απέτυχε: {reason}",
-    "Remove {name}" : "Αφαίρεση {name}"
+    "Remove {name}" : "Αφαίρεση {name}",
+    "Making a new dashboard" : "Δημιουργείται νέος πίνακας"
 },
 "nplurals=2; plural=(n != 1);"
 );

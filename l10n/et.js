@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Vanemad loendused kustutatakse igal ööl. Vahemikus {min} kuni {max} päeva.",
     "Select {name}" : "Vali {name}",
     "Import failed: {reason}" : "Importimine ebaõnnestus: {reason}",
-    "Remove {name}" : "Eemalda {name}"
+    "Remove {name}" : "Eemalda {name}",
+    "Making a new dashboard" : "Uue töölaua loomine"
 },
 "nplurals=2; plural=(n != 1);"
 );

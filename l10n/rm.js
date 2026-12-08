@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Dumbraziuns pli veglias vegnan stizzadas mintga notg. Tranter {min} e {max} dis.",
     "Select {name}" : "Tscherner {name}",
     "Import failed: {reason}" : "L'import n'è betg reussì: {reason}",
-    "Remove {name}" : "Allontanar {name}"
+    "Remove {name}" : "Allontanar {name}",
+    "Making a new dashboard" : "In nov tabladi vegn creà"
 },
 "nplurals=2; plural=(n != 1);"
 );

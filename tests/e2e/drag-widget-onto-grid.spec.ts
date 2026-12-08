@@ -111,8 +111,10 @@ test('dragging a card onto the grid shows the tray and the outline, and drops it
 
 	await expect(page.getByTestId('cn-widget-picker-tray')).toBeVisible()
 	await expect(page.getByTestId('cn-widget-picker-tray')).toHaveAttribute('aria-label', /Add widget, collapsed while dragging|Widget toevoegen, ingeklapt tijdens het slepen/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toContainText(/is on the dashboard|ligt op het dashboard/)
-	await expect(page.getByTestId('widget-picker-tray-slot')).toHaveCount(1)
+	// The dragged card's place in the tray's row is a dashed outline (REQ-WDG-051).
+	const slot = page.getByTestId('cn-widget-picker-tray').locator('.cn-widget-picker-tray__card--dragged')
+	await expect(slot).toHaveCount(1)
+	await expect(slot).toHaveCSS('border-top-style', 'dashed')
 	const outline = page.getByTestId('cn-widget-drop-outline')
 	await expect(outline).toBeVisible()
 	await expect(page.getByTestId('cn-widget-drop-outline-line')).toContainText(/^(Column 7, row 3|Kolom 7, rij 3) · /)
@@ -142,8 +144,8 @@ test('Enter on a card opens Add at… with the first free spot in its label, and
 	const card = await openPicker(page)
 	await card.focus()
 	await page.keyboard.press('Enter')
-	const menu = page.getByTestId('cn-widget-picker-add-at')
-	await expect(menu).toHaveAttribute('role', 'menu')
+	const menu = page.getByTestId('cn-widget-picker-add-at').getByRole('menu')
+	await expect(menu).toBeVisible()
 	const first = menu.getByRole('menuitem').first()
 	await expect(first).toBeFocused()
 	const label = (await first.textContent()) ?? ''

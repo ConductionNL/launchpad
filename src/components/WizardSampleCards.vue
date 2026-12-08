@@ -10,6 +10,14 @@
 		<p class="wizard-samples__intro">
 			{{ t('launchpad', 'Choose samples to see how Launchpad works. You can delete them later in the Demo data tab.') }}
 		</p>
+		<p
+			v-if="loading"
+			class="wizard-samples__loading"
+			role="status"
+			data-test="wizard-samples-loading">
+			<NcLoadingIcon :size="20" />
+			{{ t('launchpad', 'Loading samples…') }}
+		</p>
 		<p v-if="loadError" class="wizard-samples__error" role="alert" data-test="wizard-samples-load-error">
 			{{ loadError }}
 		</p>
@@ -40,6 +48,7 @@
 					variant="secondary"
 					:disabled="busy[sample.id] === true"
 					:aria-busy="busy[sample.id] === true ? 'true' : 'false'"
+					:aria-label="t('launchpad', 'Load {name}', { name: sample.name })"
 					data-test="wizard-sample-load"
 					@click="load(sample)">
 					<template #icon>
@@ -60,7 +69,7 @@
 </template>
 
 <script>
-import { NcButton } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon } from '@conduction/nextcloud-vue'
 import { n, t } from '@nextcloud/l10n'
 import Download from 'vue-material-design-icons/Download.vue'
 import { api } from '../services/api.js'
@@ -80,11 +89,16 @@ export default {
 	components: {
 		Download,
 		NcButton,
+		NcLoadingIcon,
 	},
+
+	emits: ['installed'],
 
 	data() {
 		return {
 			showcases: [],
+			// True while the sample list is read, so the step is not blank (#3459).
+			loading: false,
 			loadError: '',
 			busy: {},
 			errors: {},
@@ -116,12 +130,15 @@ export default {
 		 */
 		async fetch() {
 			this.loadError = ''
+			this.loading = true
 			try {
 				const { data } = await api.listDemoShowcases()
 				this.showcases = Array.isArray(data) ? data : []
 			} catch (error) {
 				logger.error('Failed to load the samples', error)
 				this.loadError = t('launchpad', 'The samples could not be loaded.')
+			} finally {
+				this.loading = false
 			}
 		},
 
@@ -157,6 +174,7 @@ export default {
 				this.showcases = this.showcases.map((showcase) => (showcase.id === sample.id
 					? { ...showcase, isInstalled: true, installedDashboardUuid: data?.installedDashboardUuid ?? null }
 					: showcase))
+				this.$emit('installed', sample.id)
 			} catch (error) {
 				logger.error('Sample install failed', error)
 				this.errors = {
@@ -173,6 +191,14 @@ export default {
 
 <style scoped>
 /* Board LpSetup, step 3. */
+.wizard-samples__loading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+}
+
 .wizard-samples {
 	display: flex;
 	flex-direction: column;

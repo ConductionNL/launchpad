@@ -116,6 +116,27 @@ class SetupWizardService implements SetupWizardServiceInterface {
 	}//end markWizardComplete()
 
 	/**
+	 * Clear the finished flag, so the setup banner and the wizard come back
+	 * (#3476). The admin UI never does this: finishing stays final there.
+	 * `occ launchpad:setup:reset` calls it for testing and hand-over. The
+	 * group order, samples and roles the wizard set stay as they are.
+	 *
+	 * @return array{complete: bool, currentRecommendedStep: int, stepStatuses: array<int,string>}
+	 *                                                                                             The updated wizard state payload.
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md
+	 */
+	#[\Override]
+	public function resetWizard(): array {
+		$this->settingMapper->setSetting(
+			key: AdminSetting::KEY_SETUP_WIZARD_COMPLETE,
+			value: false
+		);
+
+		return $this->getWizardState();
+	}//end resetWizard()
+
+	/**
 	 * Whether the wizard has been completed at least once.
 	 *
 	 * @return boolean True when the flag is JSON `true`.

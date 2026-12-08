@@ -1713,6 +1713,27 @@ export const api = {
 	},
 
 	/**
+	 * Every role assignment (#3460, #3461). Admin-only.
+	 *
+	 * @return {Promise} Axios response resolving to `[{id, userId, groupId, role}]`.
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	listAdminRoles() {
+		return axios.get(`${baseUrl}/api/admin/roles`)
+	},
+
+	/**
+	 * Remove one role assignment (#3461). Admin-only.
+	 *
+	 * @param {number} id The assignment id.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/specs/admin-roles/spec.md
+	 */
+	deleteAdminRole(id) {
+		return axios.delete(`${baseUrl}/api/admin/roles/${encodeURIComponent(id)}`)
+	},
+
+	/**
 	 * Give a Nextcloud group the LaunchPad admin role (REQ-WIZ-006). Admin-only.
 	 *
 	 * @param {string} groupId The group id.

@@ -30,6 +30,12 @@ describe('widget text paths (REQ-WTL-008)', () => {
 		expect(drift).toEqual([])
 	})
 
+	it('the title widget has no chrome, so no Appearance block and no chrome title (REQ-TTL-005)', async () => {
+		await import('../widgetRegistry.js')
+		expect(getTranslatablePaths('title')).not.toContain('customTitle')
+		expect(getTranslatablePaths('search')).toContain('customTitle')
+	})
+
 	it('the chart declares the texts its LaunchPad host reads, on both sides', async () => {
 		const { CHART_HOST_TEXT_PATHS } = await import('../widgetRegistry.js')
 		expect(CHART_HOST_TEXT_PATHS).toEqual(['footnote', 'barListTotal', 'headerLink.label', 'endpointSource.refusedLabel', 'endpointSource.series[].name'])

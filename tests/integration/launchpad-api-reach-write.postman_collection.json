@@ -2469,16 +2469,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/dashboards/{uuid}/fork as admin answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"// REQ-ASET-003 (#3481): the personal-dashboards switch never restricts an",
+									"// administrator, so admin reaches the source lookup: a made-up id is 404.",
+									"pm.test(\"POST /api/dashboards/{uuid}/fork as admin of a missing dashboard answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test('body is the not_found error envelope', function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"error\");",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"    pm.expect(b).to.have.property(\"status\");",
+									"    pm.expect(b).to.have.property(\"status\", \"error\");",
+									"    pm.expect(b).to.have.property(\"error\", \"not_found\");",
 									"});"
 								]
 							}

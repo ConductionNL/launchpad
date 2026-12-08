@@ -43,10 +43,20 @@
 				:showMoreUrl="widget.widgetUrl"
 				:loading="loading || itemsLoading"
 				:roundIcons="widget.itemIconsRound">
+				<!-- #3840: the widget's icon URL, else its icon class, else no
+				     icon box at all above the empty text. -->
 				<template #empty-content>
-					<NcEmptyContent :description="emptyContentMessage || t('launchpad', 'No data yet.')">
-						<template #icon>
-							<span :class="widget.iconClass" />
+					<NcEmptyContent
+						class="widget-renderer__empty"
+						:description="emptyContentMessage || t('launchpad', 'No data yet.')">
+						<template v-if="widget.iconUrl || widget.iconClass" #icon>
+							<img
+								v-if="widget.iconUrl"
+								:src="widget.iconUrl"
+								alt=""
+								class="widget-renderer__empty-icon"
+								data-testid="widget-renderer-empty-icon">
+							<span v-else :class="widget.iconClass" data-testid="widget-renderer-empty-icon" />
 						</template>
 					</NcEmptyContent>
 				</template>
@@ -785,5 +795,20 @@ export default {
 
 .widget-renderer__legacy {
 	height: 100%;
+}
+
+/* #3840: NcDashboardWidget pads its empty state by 5vh for Nextcloud's
+   full-height panels; in a card of fixed height that pushed the text out of
+   the card on a tall window. A fixed gap keeps it in place at any height. */
+.widget-renderer :deep(.dashboard-widget .empty-content),
+.widget-renderer :deep(.widget-renderer__empty) {
+	padding-top: 8px;
+	margin-top: 0;
+}
+
+.widget-renderer__empty-icon {
+	width: 48px;
+	height: 48px;
+	object-fit: contain;
 }
 </style>

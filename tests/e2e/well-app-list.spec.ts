@@ -140,7 +140,9 @@ test('the start page shows "My apps" as single app tiles, no well, and Add widge
 	const { context, page } = await loginAs(browser, fresh.username, fresh.password)
 	try {
 		await page.goto(APP)
-		await expect(page.getByRole('group', { name: 'Widget: App or link tile' }).first()).toBeVisible({ timeout: 30_000 })
+		// A grid item is named by its title since #3870 ("Widget: Conduction"),
+		// so the app tile is found by its widget type.
+		await expect(page.locator('.grid-stack-item[data-cn-widget-id="tile"]').first()).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByTestId('container-flow')).toHaveCount(0)
 
 		const stored = await (await fresh.api.get(`${API}/dashboards/visible`)).json()
@@ -164,7 +166,7 @@ test('the start page shows "My apps" as single app tiles, no well, and Add widge
 		// full line in a hover overlay (aria-hidden, shown on hover/focus), so
 		// a page-wide getByText finds the text twice.
 		await expect(
-			own.page.locator('.widget-picker__widget-line', { hasText: 'Widgets grouped under tabs.' }),
+			own.page.locator('.cn-widget-picker__card-description', { hasText: 'Widgets grouped under tabs.' }),
 		).toBeVisible()
 		await expect(own.page.getByText('Tiles for several apps at once.')).toHaveCount(0)
 	} finally {

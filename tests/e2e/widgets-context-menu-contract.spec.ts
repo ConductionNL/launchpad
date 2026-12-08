@@ -153,10 +153,10 @@ test.describe('widget context menu (REQ-WDG-015..017)', () => {
 		expect(Math.round(box!.x)).toBe(at.x)
 		expect(Math.round(box!.y)).toBe(at.y)
 		await expect(
-			menu.getByRole('menuitem', { name: 'Edit', exact: true }),
+			menu.getByRole('menuitem', { name: 'Edit widget', exact: true }),
 		).toBeVisible()
 		await expect(
-			menu.getByRole('menuitem', { name: 'Remove', exact: true }),
+			menu.getByRole('menuitem', { name: 'Delete widget', exact: true }),
 		).toBeVisible()
 		await expect(
 			menu.getByRole('menuitem', { name: 'Cancel', exact: true }),

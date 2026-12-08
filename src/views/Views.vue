@@ -333,6 +333,9 @@
 							:embedHref="placementEmbedHref(item)"
 							:embedAsksFirst="isDraftDirty"
 							@edit="openTileEditorForEdit(item)"
+							@move="handleContextMenuMove(item)"
+							@whoSees="handleContextMenuVisibilityRules(item)"
+							@readConfirmation="readConfirmationPlacement = item"
 							@duplicate="duplicateWidget(item.id)"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)" />
@@ -356,7 +359,9 @@
 							@remove="removeWidget(item.id)"
 							@style="handleContextMenuEdit(item)"
 							@edit="handleContextMenuEdit(item)"
+							@move="handleContextMenuMove(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
+							@readConfirmation="readConfirmationPlacement = item"
 							@acknowledged="onWidgetAcknowledged"
 							@hideForMe="onHideForMe"
 							@addChild="onAddChild" />
@@ -549,11 +554,20 @@
 			:top="contextMenuTop"
 			:left="contextMenuLeft"
 			:removeLocked="!contextMenuCanRemove"
+			:editLabel="contextMenuLabels.edit"
+			:deleteLabel="contextMenuLabels.remove"
+			:hideWhoSees="contextMenuOnTitle"
+			:hideReadConfirmation="contextMenuOnTitle"
+			:hideDuplicate="contextMenuOnTitle"
+			:showEmbed="!contextMenuOnTitle && placementEmbedHref(grid.state.selectedWidget) !== ''"
+			:embedDisabled="contextMenuOnDraft"
 			@edit="grid.triggerEdit()"
 			@move="grid.triggerMove()"
 			@remove="grid.triggerRemove()"
 			@visibilityRules="grid.triggerVisibilityRules()"
 			@readConfirmation="openReadConfirmation()"
+			@duplicate="duplicateWidget(grid.state.selectedWidget?.id)"
+			@embed="openEmbedAfterDraft(placementEmbedHref(grid.state.selectedWidget))"
 			@close="grid.closeContextMenu()" />
 
 		<!-- engagement-acknowledgement-toggle REQ-ACK-007: ask readers to
@@ -1963,6 +1977,48 @@ export default {
 		 */
 		contextMenuCanRemove() {
 			return this.isRemovablePlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * Whether the context menu is open on the title widget, which offers
+		 * only Configure, Move and (never) Remove, as its ⋮ menu does
+		 * (REQ-TTL-003, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnTitle() {
+			return isTitlePlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * Whether the context menu is open on a widget the draft added, which
+		 * has no embed token yet (Create embed token disabled, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnDraft() {
+			return isDraftPlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * The edit and delete labels of the context menu, the ones the
+		 * widget's ⋮ menu uses: a tile's own, the title's Configure, else
+		 * the shared names ('' keeps them) (#3858).
+		 *
+		 * @return {{edit: string, remove: string}}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuLabels() {
+			const selected = this.grid.state.selectedWidget
+			if (selected && this.isTilePlacement(selected)) {
+				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Delete tile') }
+			}
+			if (this.contextMenuOnTitle) {
+				return { edit: t('launchpad', 'Configure'), remove: '' }
+			}
+			return { edit: '', remove: '' }
 		},
 
 		/**

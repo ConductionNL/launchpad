@@ -31,7 +31,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 function mountMenu(props = {}) {
 	return mount(WidgetEditMenu, {
 		props: { menuLabel: 'Widget menu', ...props },
-		global: { stubs: { DotsVertical: true, Pencil: true, Delete: true, AccountEye: true } },
+		global: { stubs: { DotsVertical: true, Pencil: true, Delete: true, AccountEye: true, CursorMove: true, CheckDecagramOutline: true } },
 	})
 }
 
@@ -39,6 +39,16 @@ describe('WidgetEditMenu', () => {
 	it('offers Edit widget, Who sees this widget?, Duplicate and Delete widget, in that order', () => {
 		const items = mountMenu().findAll('[role="menuitem"]').map((item) => item.text())
 		expect(items).toEqual(['Edit widget', 'Who sees this widget?', 'Duplicate', 'Delete widget'])
+	})
+
+	it('#3858: with Move and Read confirmation on, offers the right-click menu\'s actions in its order', async () => {
+		const wrapper = mountMenu({ showMove: true, showReadConfirmation: true })
+		const items = wrapper.findAll('[role="menuitem"]').map((item) => item.text())
+		expect(items).toEqual(['Edit widget', 'Move', 'Who sees this widget?', 'Read confirmation…', 'Duplicate', 'Delete widget'])
+		await wrapper.find('[data-testid="widget-move"]').trigger('click')
+		await wrapper.find('[data-testid="widget-read-confirmation"]').trigger('click')
+		expect(wrapper.emitted('move')).toHaveLength(1)
+		expect(wrapper.emitted('readConfirmation')).toHaveLength(1)
 	})
 
 	it('choosing Who sees this widget? asks for the dialog', async () => {

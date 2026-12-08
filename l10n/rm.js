@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Atgna maletg",
     "Link: {link}" : "Colliaziun: {link}",
     "Versions" : "Versiuns",
+    "the Versions tab in Dashboard settings" : "il tab Versiuns en ils parameters dal tabladi",
     "Done" : "Terminà",
     "Copy link to this dashboard" : "Copiar la colliaziun a quest tabladi",
     "Duplicate as new dashboard" : "Duplitgar sco nov tabladi",

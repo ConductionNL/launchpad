@@ -397,7 +397,7 @@ test('a widget removed from the widget menu leaves the grid and the rest stays p
 		// REQ-EDIT-001: the removal is in the draft; nothing is deleted yet.
 		const writes = recordWrites(page)
 		await page.locator('[data-testid="ctx-remove"]').click()
-		await page.getByTestId('remove-widget-confirm').click()
+		await page.getByTestId('cn-remove-widget-confirm').click()
 		await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
 		expect(writes).toHaveLength(0)
 

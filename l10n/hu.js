@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Saját kép",
     "Link: {link}" : "Hivatkozás: {link}",
     "Versions" : "Verziók",
+    "the Versions tab in Dashboard settings" : "az irányítópult beállításainak Verziók lapját",
     "Done" : "Kész",
     "Copy link to this dashboard" : "Hivatkozás másolása erre az irányítópultra",
     "Duplicate as new dashboard" : "Kettőzés új irányítópultként",

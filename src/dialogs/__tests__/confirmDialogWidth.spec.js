@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest'
 import DeleteDashboardDialog from '../DeleteDashboardDialog.vue'
 import DiscardChangesDialog from '../DiscardChangesDialog.vue'
 import EditDraftLeaveDialog from '../EditDraftLeaveDialog.vue'
-import RemoveWidgetDialog from '../RemoveWidgetDialog.vue'
 import RestoreVersionDialog from '../RestoreVersionDialog.vue'
 
 const stubs = {
@@ -29,7 +28,6 @@ const stubs = {
 describe('confirm dialogs use the confirm width role', () => {
 	it.each([
 		['DiscardChangesDialog', DiscardChangesDialog, {}],
-		['RemoveWidgetDialog', RemoveWidgetDialog, { kind: 'widget', name: 'Weather', dashboardName: 'My workplace' }],
 		['EditDraftLeaveDialog', EditDraftLeaveDialog, { open: true, mode: 'cancel', count: 1 }],
 		['DeleteDashboardDialog', DeleteDashboardDialog, { open: true, name: 'Team' }],
 		['RestoreVersionDialog', RestoreVersionDialog, { open: true }],

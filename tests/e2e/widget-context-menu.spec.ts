@@ -239,7 +239,7 @@ test.describe('widget-context-menu (REQ-WDG-015..017)', () => {
 
 		// Click Remove — the popover closes and the widget disappears from the DOM.
 		await page.locator('[data-testid="ctx-remove"]').click()
-		await page.getByTestId('remove-widget-confirm').click()
+		await page.getByTestId('cn-remove-widget-confirm').click()
 		await expect(menu).not.toBeVisible()
 		// The removed widget's grid item must be gone from the DOM.
 		await expect(page.locator(`[gs-id="${gsId}"]`)).toHaveCount(0, {

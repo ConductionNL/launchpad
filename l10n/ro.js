@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Imagine proprie",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Versiuni",
+    "the Versions tab in Dashboard settings" : "fila Versiuni din setările tabloului de bord",
     "Done" : "Gata",
     "Copy link to this dashboard" : "Copiază legătura către acest tablou de bord",
     "Duplicate as new dashboard" : "Duplică ca tablou de bord nou",

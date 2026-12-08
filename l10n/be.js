@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Уласны відарыс",
     "Link: {link}" : "Спасылка: {link}",
     "Versions" : "Версіі",
+    "the Versions tab in Dashboard settings" : "укладку «Версіі» ў наладах панэлі",
     "Done" : "Гатова",
     "Copy link to this dashboard" : "Скапіяваць спасылку на гэту панэль",
     "Duplicate as new dashboard" : "Дубляваць як новую панэль",

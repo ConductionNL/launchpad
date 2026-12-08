@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Imazh i vetë",
     "Link: {link}" : "Lidhja: {link}",
     "Versions" : "Versionet",
+    "the Versions tab in Dashboard settings" : "skedën Versionet te cilësimet e pultit",
     "Done" : "U krye",
     "Copy link to this dashboard" : "Kopjo lidhjen e këtij pulti",
     "Duplicate as new dashboard" : "Dyfisho si pult të ri",

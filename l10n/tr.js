@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Özel görsel",
     "Link: {link}" : "Bağlantı: {link}",
     "Versions" : "Sürümler",
+    "the Versions tab in Dashboard settings" : "pano ayarlarındaki Sürümler sekmesini",
     "Done" : "Bitti",
     "Copy link to this dashboard" : "Bu panonun bağlantısını kopyala",
     "Duplicate as new dashboard" : "Yeni pano olarak çoğalt",

@@ -2518,31 +2518,6 @@
 		"validator": false,
 		"default": null
 	},
-	"../../dialogs/RemoveWidgetDialog.vue | kind": {
-		"type": "String",
-		"required": false,
-		"validator": true,
-		"default": "widget"
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | name": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | dashboardName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../dialogs/RemoveWidgetDialog.vue | tiles": {
-		"type": "Array",
-		"required": false,
-		"validator": false,
-		"default": [],
-		"fresh": true
-	},
 	"../../dialogs/RestoreVersionDialog.vue | open": {
 		"type": "Boolean",
 		"required": true,

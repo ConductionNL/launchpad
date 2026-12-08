@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Íomhá shaincheaptha",
     "Link: {link}" : "Nasc: {link}",
     "Versions" : "Leaganacha",
+    "the Versions tab in Dashboard settings" : "an cluaisín Leaganacha i socruithe deaise",
     "Done" : "Déanta",
     "Copy link to this dashboard" : "Cóipeáil nasc chuig an deais seo",
     "Duplicate as new dashboard" : "Dúblaigh mar dheais nua",

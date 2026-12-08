@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Savas paveikslėlis",
     "Link: {link}" : "Nuoroda: {link}",
     "Versions" : "Versijos",
+    "the Versions tab in Dashboard settings" : "skydelio nustatymų skirtuką Versijos",
     "Done" : "Atlikta",
     "Copy link to this dashboard" : "Kopijuoti nuorodą į šį skydelį",
     "Duplicate as new dashboard" : "Dubliuoti kaip naują skydelį",

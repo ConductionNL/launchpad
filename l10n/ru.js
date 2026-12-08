@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Своё изображение",
     "Link: {link}" : "Ссылка: {link}",
     "Versions" : "Версии",
+    "the Versions tab in Dashboard settings" : "вкладку «Версии» в настройках дашборда",
     "Done" : "Готово",
     "Copy link to this dashboard" : "Копировать ссылку на этот дашборд",
     "Duplicate as new dashboard" : "Дублировать как новый дашборд",

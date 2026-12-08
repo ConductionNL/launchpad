@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Oma pilt",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Versioonid",
+    "the Versions tab in Dashboard settings" : "töölaua seadete vahekaarti Versioonid",
     "Done" : "Valmis",
     "Copy link to this dashboard" : "Kopeeri link sellele töölauale",
     "Duplicate as new dashboard" : "Tee koopia uue töölauana",

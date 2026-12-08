@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Eigin mynd",
     "Link: {link}" : "Tengill: {link}",
     "Versions" : "Útgáfur",
+    "the Versions tab in Dashboard settings" : "flipann Útgáfur í stillingum mælaborðs",
     "Done" : "Lokið",
     "Copy link to this dashboard" : "Afrita tengil á þetta mælaborð",
     "Duplicate as new dashboard" : "Tvítaka sem nýtt mælaborð",

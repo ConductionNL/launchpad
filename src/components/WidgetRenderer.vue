@@ -172,6 +172,8 @@ export default {
 	 * app-agnostic.
 	 *
 	 * @return {object} the injected data-source adapters.
+	 * @spec openspec/specs/people-widget/spec.md
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	provide() {
 		return {

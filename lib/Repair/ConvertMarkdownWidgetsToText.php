@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Repair;
 
-use DateTime;
+use DateTimeImmutable;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\Migration\IOutput;
@@ -43,12 +43,12 @@ class ConvertMarkdownWidgetsToText implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param WidgetPlacementMapper $placements The widget placements.
 	 * @param LoggerInterface       $logger     For a step that could not finish.
+	 * @param WidgetPlacementMapper $placements The widget placements.
 	 */
 	public function __construct(
-		private readonly WidgetPlacementMapper $placements,
 		private readonly LoggerInterface $logger,
+		private readonly WidgetPlacementMapper $placements,
 	) {
 	}//end __construct()
 
@@ -106,7 +106,7 @@ class ConvertMarkdownWidgetsToText implements IRepairStep {
 
 		$markdown->setWidgetId('text');
 		$markdown->setContentArray(content: $content);
-		$markdown->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		$markdown->setUpdatedAt((new DateTimeImmutable())->format(format: 'Y-m-d H:i:s'));
 		$this->placements->update(entity: $markdown);
 	}//end convert()
 }//end class

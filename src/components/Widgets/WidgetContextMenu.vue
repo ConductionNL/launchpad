@@ -172,6 +172,7 @@ export default {
 		},
 	},
 
+	/** @spec openspec/specs/widgets/spec.md */
 	mounted() {
 		this.fitToViewport()
 		// #323: the menu takes the focus on its first item, and gives it

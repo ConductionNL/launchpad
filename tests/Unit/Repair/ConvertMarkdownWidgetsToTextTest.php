@@ -95,8 +95,8 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new ConvertMarkdownWidgetsToText(
-			placements: $placements,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			placements: $placements
 		);
 
 		$step->run($output);
@@ -119,8 +119,8 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 		});
 
 		return new ConvertMarkdownWidgetsToText(
-			placements: $placements,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			placements: $placements
 		);
 	}//end step()
 

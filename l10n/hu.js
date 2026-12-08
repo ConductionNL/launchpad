@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Hivatkozás ide",
     "News" : "Hírek",
     "Loading news…" : "Hírek betöltése…",
-    "No news yet — try adding feeds in the widget settings" : "Még nincsenek hírek — próbáljon hírfolyamokat hozzáadni a modul beállításaiban",
+    "Try adding feeds in the widget settings." : "Próbáljon meg hírcsatornákat hozzáadni a modul beállításaiban.",
     "Unable to load news. Please try again later." : "A hírek nem tölthetők be. Kérjük, próbálja újra később.",
     "1 feed failed" : "1 hírfolyam sikertelen",
     "{count} feeds failed" : "{count} hírfolyam sikertelen",

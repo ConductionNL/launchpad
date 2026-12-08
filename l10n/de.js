@@ -1027,7 +1027,7 @@ OC.L10N.register(
     "Link to" : "Verknüpfen mit",
     "News" : "Nachrichten",
     "Loading news…" : "Nachrichten werden geladen …",
-    "No news yet — try adding feeds in the widget settings" : "Noch keine Nachrichten — fügen Sie in den Widget-Einstellungen Feeds hinzu",
+    "Try adding feeds in the widget settings." : "Fügen Sie Feeds in den Widget-Einstellungen hinzu.",
     "Unable to load news. Please try again later." : "Nachrichten können nicht geladen werden. Bitte versuchen Sie es später erneut.",
     "1 feed failed" : "1 Feed fehlgeschlagen",
     "{count} feeds failed" : "{count} Feeds fehlgeschlagen",

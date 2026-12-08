@@ -12,9 +12,11 @@
 		<p v-else-if="unavailable" class="recent-work__state" data-testid="recent-work-unavailable">
 			{{ t('launchpad', 'Recent work needs the Activity app.') }}
 		</p>
-		<p v-else-if="rows.length === 0" class="recent-work__state" data-testid="recent-work-empty">
-			{{ t('launchpad', 'Nothing you worked on recently.') }}
-		</p>
+		<CnWidgetEmptyState
+			v-else-if="rows.length === 0"
+			class="recent-work__empty"
+			:name="t('launchpad', 'Nothing you worked on recently.')"
+			data-testid="recent-work-empty" />
 		<ul v-else class="recent-work__list" data-testid="recent-work-list">
 			<li v-for="row in rows" :key="row.key">
 				<a :href="row.link" class="recent-work__row" data-testid="recent-work-row">
@@ -30,7 +32,7 @@
 </template>
 
 <script>
-import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { CnWidgetEmptyState, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import { OBJECT_PROP } from '../../../constants/propDefinitions.js'
@@ -172,7 +174,7 @@ export function recentWorkRows(activities, limit, now, locale, apps = []) {
 export default {
 	name: 'RecentWorkWidget',
 
-	components: { CnWidgetPlaceholder, ChevronRight },
+	components: { CnWidgetEmptyState, CnWidgetPlaceholder, ChevronRight },
 
 	props: {
 		/**

@@ -890,7 +890,7 @@
         "Link to": "Saite uz",
         "News": "Ziņas",
         "Loading news…": "Ielādē ziņas…",
-        "No news yet — try adding feeds in the widget settings": "Vēl nav ziņu — mēģiniet pievienot plūsmas sīkrīka iestatījumos",
+        "Try adding feeds in the widget settings.": "Mēģiniet pievienot plūsmas sīkrīka iestatījumos.",
         "Unable to load news. Please try again later.": "Nevar ielādēt ziņas. Lūdzu, mēģiniet vēlāk vēlreiz.",
         "1 feed failed": "1 plūsma neizdevās",
         "{count} feeds failed": "{count} plūsmas neizdevās",

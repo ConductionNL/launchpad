@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Bağlantı hedefi",
     "News" : "Haberler",
     "Loading news…" : "Haberler yükleniyor…",
-    "No news yet — try adding feeds in the widget settings" : "Henüz haber yok — araç ayarlarından besleme eklemeyi deneyin",
+    "Try adding feeds in the widget settings." : "Widget ayarlarında akış eklemeyi deneyin.",
     "Unable to load news. Please try again later." : "Haberler yüklenemiyor. Lütfen daha sonra yeniden deneyin.",
     "1 feed failed" : "1 besleme başarısız oldu",
     "{count} feeds failed" : "{count} besleme başarısız oldu",

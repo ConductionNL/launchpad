@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Nuoroda į",
     "News" : "Naujienos",
     "Loading news…" : "Įkeliamos naujienos…",
-    "No news yet — try adding feeds in the widget settings" : "Kol kas nėra naujienų — pabandykite pridėti srautų valdiklio nustatymuose",
+    "Try adding feeds in the widget settings." : "Pabandykite pridėti sklaidos kanalų valdiklio nustatymuose.",
     "Unable to load news. Please try again later." : "Nepavyko įkelti naujienų. Prašome bandyti vėliau.",
     "1 feed failed" : "Nepavyko 1 srautas",
     "{count} feeds failed" : "Nepavyko {count} srautų",

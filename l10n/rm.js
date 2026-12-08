@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Colliar cun",
     "News" : "Novitads",
     "Loading news…" : "Chargiar las novitads…",
-    "No news yet — try adding feeds in the widget settings" : "Anc naginas novitads — empruvai d'agiuntar feeds en ils parameters dal widget",
+    "Try adding feeds in the widget settings." : "Empruvai dad agiuntar feeds en ils parameters dal widget.",
     "Unable to load news. Please try again later." : "Impussibel da chargiar las novitads. Empruvai p.pl. pli tard anc ina giada.",
     "1 feed failed" : "1 feed n'è betg reussì",
     "{count} feeds failed" : "{count} feeds n'èn betg reussids",

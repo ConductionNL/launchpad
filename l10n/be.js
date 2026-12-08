@@ -929,7 +929,7 @@ OC.L10N.register(
     "Link to" : "Спасылка на",
     "News" : "Навіны",
     "Loading news…" : "Загрузка навін…",
-    "No news yet — try adding feeds in the widget settings" : "Пакуль няма навін — паспрабуйце дадаць стужкі ў наладах віджэта",
+    "Try adding feeds in the widget settings." : "Паспрабуйце дадаць стужкі ў наладах віджэта.",
     "Unable to load news. Please try again later." : "Не ўдалося загрузіць навіны. Калі ласка, паспрабуйце пазней.",
     "1 feed failed" : "1 стужка не загрузілася",
     "{count} feeds failed" : "{count} стужак не загрузілася",

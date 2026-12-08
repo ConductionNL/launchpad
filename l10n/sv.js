@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Länka till",
     "News" : "Nyheter",
     "Loading news…" : "Laddar nyheter…",
-    "No news yet — try adding feeds in the widget settings" : "Inga nyheter ännu — försök lägga till flöden i widgetinställningarna",
+    "Try adding feeds in the widget settings." : "Prova att lägga till flöden i widgetinställningarna.",
     "Unable to load news. Please try again later." : "Det gick inte att ladda nyheter. Försök igen senare.",
     "1 feed failed" : "1 flöde misslyckades",
     "{count} feeds failed" : "{count} flöden misslyckades",

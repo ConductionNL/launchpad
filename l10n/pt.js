@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Ligar a",
     "News" : "Notícias",
     "Loading news…" : "A carregar notícias…",
-    "No news yet — try adding feeds in the widget settings" : "Ainda não há notícias — tente adicionar feeds nas definições do widget",
+    "Try adding feeds in the widget settings." : "Experimente adicionar feeds nas definições do widget.",
     "Unable to load news. Please try again later." : "Não foi possível carregar as notícias. Tente novamente mais tarde.",
     "1 feed failed" : "1 feed falhou",
     "{count} feeds failed" : "{count} feeds falharam",

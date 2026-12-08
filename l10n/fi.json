@@ -888,7 +888,7 @@
         "Link to": "Linkki kohteeseen",
         "News": "Uutiset",
         "Loading news…": "Ladataan uutisia…",
-        "No news yet — try adding feeds in the widget settings": "Ei vielä uutisia — kokeile lisätä syötteitä sovelman asetuksissa",
+        "Try adding feeds in the widget settings.": "Kokeile lisätä syötteitä sovelman asetuksissa.",
         "Unable to load news. Please try again later.": "Uutisia ei voitu ladata. Yritä myöhemmin uudelleen.",
         "1 feed failed": "1 syöte epäonnistui",
         "{count} feeds failed": "{count} syötettä epäonnistui",

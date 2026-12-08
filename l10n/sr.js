@@ -929,7 +929,7 @@ OC.L10N.register(
     "Link to" : "Веза ка",
     "News" : "Вести",
     "Loading news…" : "Учитавање вести…",
-    "No news yet — try adding feeds in the widget settings" : "Још нема вести — покушајте да додате доводе у подешавањима виџета",
+    "Try adding feeds in the widget settings." : "Покушајте да додате доводе у подешавањима виџета.",
     "Unable to load news. Please try again later." : "Није могуће учитати вести. Покушајте поново касније.",
     "1 feed failed" : "1 довод није успео",
     "{count} feeds failed" : "{count} довода није успело",

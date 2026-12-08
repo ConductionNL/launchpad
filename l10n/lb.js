@@ -929,7 +929,7 @@ OC.L10N.register(
     "Link to" : "Link op",
     "News" : "Noriichten",
     "Loading news…" : "Noriichte gi gelueden…",
-    "No news yet — try adding feeds in the widget settings" : "Nach keng Noriichten — probéiert, Feeds an de Widget-Astellungen derbäizefügen",
+    "Try adding feeds in the widget settings." : "Probéiert, Feeds an de Widget-Astellungen derbäizefügen.",
     "Unable to load news. Please try again later." : "D'Noriichte konnten net gelueden ginn. Wann ech glift probéiert et méi spéit nach eemol.",
     "1 feed failed" : "1 Feed ass feelgeschloen",
     "{count} feeds failed" : "{count} Feeds sinn feelgeschloen",

@@ -888,7 +888,7 @@
         "Link to": "Връзка към",
         "News": "Новини",
         "Loading news…": "Зареждане на новините…",
-        "No news yet — try adding feeds in the widget settings": "Все още няма новини — опитайте да добавите емисии в настройките на уиджета",
+        "Try adding feeds in the widget settings.": "Опитайте да добавите емисии в настройките на уиджета.",
         "Unable to load news. Please try again later.": "Не може да се заредят новините. Моля, опитайте отново по-късно.",
         "1 feed failed": "1 емисия е неуспешна",
         "{count} feeds failed": "{count} емисии са неуспешни",

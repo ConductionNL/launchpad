@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Lidh me",
     "News" : "Lajme",
     "Loading news…" : "Po ngarkohen lajmet…",
-    "No news yet — try adding feeds in the widget settings" : "Ende asnjë lajm — provoni të shtoni furnizime në cilësimet e veglës",
+    "Try adding feeds in the widget settings." : "Provoni të shtoni burime te cilësimet e widget-it.",
     "Unable to load news. Please try again later." : "Lajmet nuk u ngarkuan dot. Ju lutemi provoni sërish më vonë.",
     "1 feed failed" : "1 furnizim dështoi",
     "{count} feeds failed" : "{count} furnizime dështuan",

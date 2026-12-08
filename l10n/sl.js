@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Poveži z",
     "News" : "Novice",
     "Loading news…" : "Nalaganje novic …",
-    "No news yet — try adding feeds in the widget settings" : "Še ni novic — poskusite dodati vire v nastavitvah gradnika",
+    "Try adding feeds in the widget settings." : "Poskusite dodati vire v nastavitvah gradnika.",
     "Unable to load news. Please try again later." : "Novic ni mogoče naložiti. Poskusite znova pozneje.",
     "1 feed failed" : "1 vir ni uspel",
     "{count} feeds failed" : "{count} virov ni uspelo",

@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Посилання на",
     "News" : "Новини",
     "Loading news…" : "Завантаження новин…",
-    "No news yet — try adding feeds in the widget settings" : "Ще немає новин — спробуйте додати стрічки в налаштуваннях віджета",
+    "Try adding feeds in the widget settings." : "Спробуйте додати стрічки в налаштуваннях віджета.",
     "Unable to load news. Please try again later." : "Не вдалося завантажити новини. Спробуйте пізніше.",
     "1 feed failed" : "Не вдалося завантажити 1 стрічку",
     "{count} feeds failed" : "Не вдалося завантажити стрічок: {count}",

@@ -1042,7 +1042,7 @@ OC.L10N.register(
     "Link to" : "Koppeling naar",
     "News" : "Nieuws",
     "Loading news…" : "Nieuws laden…",
-    "No news yet — try adding feeds in the widget settings" : "Nog geen nieuws — voeg feeds toe via de widget-instellingen",
+    "Try adding feeds in the widget settings." : "Voeg feeds toe via de widget-instellingen.",
     "Unable to load news. Please try again later." : "Kan nieuws niet laden. Probeer het later opnieuw.",
     "1 feed failed" : "1 feed mislukt",
     "{count} feeds failed" : "{count} feeds mislukt",

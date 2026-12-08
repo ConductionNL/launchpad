@@ -888,7 +888,7 @@
         "Link to": "Σύνδεσμος προς",
         "News": "Νέα",
         "Loading news…": "Φόρτωση νέων…",
-        "No news yet — try adding feeds in the widget settings": "Δεν υπάρχουν ακόμη νέα — δοκιμάστε να προσθέσετε ροές στις ρυθμίσεις του γραφικού στοιχείου",
+        "Try adding feeds in the widget settings.": "Δοκιμάστε να προσθέσετε ροές στις ρυθμίσεις του γραφικού στοιχείου.",
         "Unable to load news. Please try again later.": "Δεν είναι δυνατή η φόρτωση των νέων. Παρακαλούμε δοκιμάστε ξανά αργότερα.",
         "1 feed failed": "1 ροή απέτυχε",
         "{count} feeds failed": "{count} ροές απέτυχαν",

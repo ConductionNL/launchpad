@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
-import { accentCheck, contrast, lookStyle, normaliseHex, textColorFor } from '../dashboardLook.js'
+import { accentCheck, contrast, cssColourToHex, lookStyle, normaliseHex, textColorFor, themeColourHex } from '../dashboardLook.js'
 
 describe('dashboardLook', () => {
 	it('normalises hex colours and refuses anything else', () => {
@@ -58,5 +58,27 @@ describe('dashboardLook', () => {
 	it('never turns a stored value into CSS it was not meant to be', () => {
 		const style = lookStyle({ themeAccent: 'red;}body{display:none', themeBackgroundResource: '../x.png") ; foo: url("y' })
 		expect(style).toEqual({})
+	})
+})
+
+describe('the theme colour behind an empty look field (#3491)', () => {
+	it('reads a computed colour as #rrggbb, hex or rgb()', () => {
+		expect(cssColourToHex(' #00679E ')).toBe('#00679e')
+		expect(cssColourToHex('#fff')).toBe('#ffffff')
+		expect(cssColourToHex('rgb(23, 23, 23)')).toBe('#171717')
+		expect(cssColourToHex('rgba(0, 103, 158, 0.5)')).toBe('#00679e')
+		expect(cssColourToHex('')).toBeNull()
+		expect(cssColourToHex('var(--x)')).toBeNull()
+	})
+
+	it('takes the page value of the custom property, else the fallback', () => {
+		const root = document.createElement('div')
+		root.style.setProperty('--color-primary-element', '#0082c9')
+		root.style.setProperty('--color-main-background', 'rgb(23, 23, 23)')
+		document.body.appendChild(root)
+		expect(themeColourHex('--color-primary-element', '#000000', root)).toBe('#0082c9')
+		expect(themeColourHex('--color-main-background', '#ffffff', root)).toBe('#171717')
+		expect(themeColourHex('--not-set', '#00679e', root)).toBe('#00679e')
+		root.remove()
 	})
 })

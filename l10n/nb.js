@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Legg til modul her",
+    "Nothing in this container yet." : "Denne beholderen er fortsatt tom.",
+    "Add to: {name}" : "Legg til i: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

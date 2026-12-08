@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Buraya bileşen ekle",
+    "Nothing in this container yet." : "Bu kapsayıcı henüz boş.",
+    "Add to: {name}" : "Şuraya ekle: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

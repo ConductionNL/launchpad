@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Add widget here": "Adicionar widget aqui",
+        "Nothing in this container yet.": "Este contentor ainda está vazio.",
+        "Add to: {name}": "Adicionar a: {name}",
         "{date}, {time}": "{date}, {time}",
         "{label}: {value}": "{label}: {value}",
         "{value} {unit}": "{value} {unit}",

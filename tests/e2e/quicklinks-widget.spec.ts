@@ -468,13 +468,13 @@ test.describe('quicklinks widget: column layout (REQ-QLNK-006)', () => {
 
 test.describe('quicklinks widget: empty state (REQ-QLNK-011)', () => {
 	// @e2e quicklinks-widget::empty-widget-shows-empty-state
-	test('links [] shows the empty-state message and a gear affordance', async ({ page }) => {
+	test('links [] shows the shared empty state, without a gear', async ({ page }) => {
 		const widget = await render(page, { links: [] })
 
 		await expect(widget.locator('.cn-quicklinks-widget__list'), 'no link list for an empty widget').toHaveCount(0)
-		await expect(widget.getByText('No quicklinks yet — click the gear icon to add some.', { exact: true })).toBeVisible()
-		const gear = widget.locator('.cn-quicklinks-widget__empty').getByRole('button')
-		await expect(gear, 'a gear button is the affordance').toBeVisible()
-		await expect(gear.locator('.material-design-icon')).toHaveClass(/(^|\s)cog(-outline)?-icon(\s|$)/)
+		const empty = widget.locator('.cn-quicklinks-widget__empty')
+		await expect(empty, 'the shared empty state').toHaveAttribute('data-testid', 'cn-widget-empty-state')
+		await expect(empty.getByText('No quicklinks yet', { exact: true })).toBeVisible()
+		await expect(empty).not.toContainText('gear')
 	})
 })

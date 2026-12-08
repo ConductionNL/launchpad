@@ -447,23 +447,23 @@ Icon size MUST be 16-24 px (smaller than REQ-LBN-002's 48 px, to fit in a menu l
 
 ### Requirement: REQ-MENU-011 Empty state
 
-When the `items` array is empty or not provided, the renderer MUST display a placeholder message: **"No menu items yet — click the gear icon to add some."**
+When the `items` array is empty or not provided, the renderer MUST display the shared widget empty state (`CnWidgetEmptyState`, compact) saying **"No menu items yet"**. It names no gear icon and uses no emoji.
 
-The gear icon in the message MUST be clickable and open the edit form if the user is an admin/dashboard editor. For non-editors, the message MUST be non-interactive.
+For an admin/dashboard editor in edit mode it offers one action, "Add menu items", that opens the edit form. For non-editors and in view mode it offers no action.
 
 #### Scenario: Empty menu shows placeholder
 
 - GIVEN content `{items: []}`
 - AND the user is viewing the dashboard (not editing)
 - WHEN the widget renders
-- THEN the message "No menu items yet — click the gear icon to add some." MUST appear
-- AND the gear icon MUST be visible
+- THEN the empty state "No menu items yet" MUST appear
+- AND no action MUST be shown
 
-#### Scenario: Edit mode enables gear icon click
+#### Scenario: Edit mode offers Add menu items
 
 - GIVEN the same empty menu
 - AND the user is in edit mode
-- WHEN the user clicks the gear icon
+- WHEN the user clicks "Add menu items"
 - THEN the edit form MUST open
 - AND they can add items
 

@@ -67,7 +67,7 @@ import {
 } from './support/linksWidget.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
-const EMPTY_STATE = 'No links yet — click the gear icon to add some.'
+const EMPTY_STATE = 'No links yet'
 const TINY_PNG = path.join(__dirname, 'fixtures', 'tiny.png')
 
 const LABEL = 'widget'
@@ -658,8 +658,8 @@ test('a widget whose only section is empty hides it and shows the empty-state me
 	await expect(widget.locator('.cn-links-widget__empty')).toHaveText(EMPTY_STATE)
 })
 
-// @e2e links-widget::gear-icon-navigates-to-edit
-test('from the empty state, the widget gear opens the widget edit modal', async ({
+// @e2e links-widget::add-links-opens-the-widget-settings-in-edit-mode
+test('from the empty state, the widget menu opens the widget edit modal', async ({
 	page,
 }) => {
 	const id = await seedLinksPlacement(api, dashboard!.id, { sections: [] })

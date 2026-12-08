@@ -125,4 +125,23 @@ class McpArgumentValidatorTest extends TestCase {
 			actual: $validator->failure(exception: new \RuntimeException('SQLSTATE secret'))
 		);
 	}//end testRefuseAndFailureEnvelopes()
+
+	/**
+	 * attempt() answers the operation's result, or the envelope of what it threw.
+	 *
+	 * @return void
+	 */
+	public function testAttemptAnswersTheResultOrTheFailureEnvelope(): void {
+		$validator = new McpArgumentValidator();
+
+		$this->assertSame(expected: ['ok' => true], actual: $validator->attempt(operation: static fn (): array => ['ok' => true]));
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'not_found', 'message' => 'The target does not exist.'],
+			actual: $validator->attempt(
+				operation: static function (): array {
+					throw new DoesNotExistException('gone');
+				}
+			)
+		);
+	}//end testAttemptAnswersTheResultOrTheFailureEnvelope()
 }//end class

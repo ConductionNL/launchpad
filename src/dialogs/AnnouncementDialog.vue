@@ -648,7 +648,7 @@ export default {
 		/**
 		 * @return {boolean} Whether the stored announcement is on dashboards now
 		 *   (published, started, not ended), so End now applies.
-		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 		 */
 		isActive() {
 			const item = this.announcement

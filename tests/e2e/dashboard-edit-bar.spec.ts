@@ -32,7 +32,7 @@ const ADMIN = {
 	pass: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-const BAR = '[data-testid="launchpad-edit-bar"]'
+const BAR = '[data-testid="cn-page-edit-bar"]'
 
 let api: APIRequestContext
 let seeded: SeededDashboard | null = null
@@ -110,7 +110,7 @@ test('edit mode shows the edit bar with its controls and the draft pill', async 
 		bar.getByRole('button', { name: 'Dashboard settings' }),
 	).toHaveAttribute('aria-haspopup', 'dialog')
 	// REQ-EDIT-001: the draft pill, Cancel and a disabled Save; no Done.
-	await expect(bar.getByTestId('launchpad-edit-bar-draft')).toHaveText('No changes')
+	await expect(bar.getByTestId('cn-page-edit-bar-draft')).toHaveText('No changes')
 	await expect(bar.getByRole('button', { name: 'Cancel' })).toBeVisible()
 	await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled()
 	await expect(bar.getByRole('button', { name: 'Done' })).toHaveCount(0)
@@ -148,8 +148,8 @@ test('columns change the grid and are kept', async ({ page }) => {
 	)
 	expect(given.status(), await given.text()).toBe(200)
 	const bar = await openInEditMode(page)
-	const eight = bar.locator('[data-testid="launchpad-edit-bar-columns-8"]')
-	const twelve = bar.locator('[data-testid="launchpad-edit-bar-columns-12"]')
+	const eight = bar.locator('[data-testid="cn-page-edit-bar-columns-8"]')
+	const twelve = bar.locator('[data-testid="cn-page-edit-bar-columns-12"]')
 
 	// GIVEN: a dashboard with 12 columns.
 	expect(await storedColumns()).toBe(12)
@@ -171,9 +171,9 @@ test('columns change the grid and are kept', async ({ page }) => {
 	await expect.poll(() => gridColumns(page)).toBe(8)
 
 	const barAgain = await openInEditMode(page)
-	await barAgain.locator('[data-testid="launchpad-edit-bar-columns-12"]').click()
+	await barAgain.locator('[data-testid="cn-page-edit-bar-columns-12"]').click()
 	await expect(
-		barAgain.locator('[data-testid="launchpad-edit-bar-columns-12"]'),
+		barAgain.locator('[data-testid="cn-page-edit-bar-columns-12"]'),
 	).toHaveAttribute('aria-pressed', 'true')
 	expect(await saveEditDraft(page)).toBe(200)
 	await expect.poll(storedColumns).toBe(12)

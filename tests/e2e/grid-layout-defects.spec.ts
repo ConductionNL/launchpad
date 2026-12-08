@@ -175,8 +175,8 @@ test('a failed Save is reported, and edit mode keeps the draft to save again', a
 		)
 		await dragBy(page, a, 4, 0)
 		expect(attempts).toBe(0)
-		await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
-		await page.getByTestId('launchpad-edit-bar-save').click()
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await page.getByTestId('cn-page-edit-bar-save').click()
 		// @nextcloud/dialogs 8 renders an error toast as role="alert", with
 		// hashed CSS-module classes and no `.toastify` any more.
 		await expect(page.getByRole('alert').first()).toBeVisible({
@@ -184,8 +184,8 @@ test('a failed Save is reported, and edit mode keeps the draft to save again', a
 		})
 		expect(attempts).toBe(1)
 		await expect(page.locator('.launchpad-edit-mode')).toBeVisible()
-		await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
-		await expect(page.getByTestId('launchpad-edit-bar-save')).toBeEnabled()
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-save')).toBeEnabled()
 	} finally {
 		await context.close()
 	}

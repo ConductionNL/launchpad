@@ -219,20 +219,26 @@ export function buildWidgetDataProvide(getPlacementId, getContent = () => ({})) 
 
 /**
  * Per-widget-type extra props for the nc-vue renderers that take a prop rather
- * than an injection: Files' `apiBase`.
+ * than an injection: Files' `apiBase`, and the Notepad's own `widgetId`.
  *
  * `news` was here too; it now lives in LaunchPad and calls its own endpoint.
  *
  * @param {string} widgetId the placement widget type.
+ * @param {object|null} [placement] the placement, for a Notepad's own id (#3755).
  * @return {object} extra props to v-bind onto the renderer (empty for most types).
- * @spec exclude wiring-only prop mapping — the only case is Files' `apiBase`, which
- * carries no widget-specific requirement of its own; news now fetches via its own
+ * @spec exclude wiring-only prop mapping — Files' `apiBase` and the Notepad's
+ * placement id (#3755, tested in notepadPreferences.spec.js) carry no
+ * widget-specific requirement of their own; news now fetches via its own
  * prop rather than an extra prop, so REQ-NEWS-003 coverage lives on
  * NewsWidget.loadItems() instead.
  */
-export function buildRendererExtraProps(widgetId) {
+export function buildRendererExtraProps(widgetId, placement = null) {
 	if (widgetId === 'files') {
 		return { apiBase: '/apps/launchpad' }
+	}
+	// #3755: each Notepad keys its note by its own placement.
+	if (widgetId === 'notepad' && placement?.id) {
+		return { widgetId: placement.id }
 	}
 	return {}
 }

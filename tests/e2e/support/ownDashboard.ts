@@ -364,7 +364,7 @@ export function nextLayoutSave(page: Page, dashboardId: number): PromiseLike<Res
 		if (await sidebarClose.isVisible().catch(() => false)) {
 			await sidebarClose.click()
 		}
-		const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+		const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 		if (await save.isVisible() && await save.isEnabled()) {
 			await save.click()
 		}

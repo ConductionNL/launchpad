@@ -704,7 +704,7 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 				await expect(page.locator('.launchpad-edit-mode')).toBeVisible({ timeout: 10_000 })
 				await expect(page.locator(TOUR)).toHaveCount(0)
 				// Leave edit mode without saving anything.
-				await page.getByTestId('launchpad-edit-bar-cancel').click()
+				await page.getByTestId('cn-page-edit-bar-cancel').click()
 				await expect(page.locator('.launchpad-edit-mode')).toHaveCount(0)
 			} else {
 				// Edit is not here (a dashboard this person may not change): its

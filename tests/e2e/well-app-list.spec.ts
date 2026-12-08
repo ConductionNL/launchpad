@@ -159,7 +159,7 @@ test('the start page shows "My apps" as single app tiles, no well, and Add widge
 	try {
 		await own.page.goto(`${APP}/${dashboard!.slug}`)
 		await enterEditMode(own.page)
-		await own.page.locator('[data-testid="launchpad-edit-bar-add-widget"]').click()
+		await own.page.locator('[data-testid="cn-page-edit-bar-add-widget"]').click()
 		// The card's own line: since REQ-WDG-040 every card also carries its
 		// full line in a hover overlay (aria-hidden, shown on hover/focus), so
 		// a page-wide getByText finds the text twice.

@@ -165,12 +165,12 @@ test('Deck is discovered, placed in one click and then marked as on this dashboa
 
 		// dashboards REQ-EDIT-001/002: the tile joins the draft, and the edit
 		// bar's Save stores the whole draft in one PUT with the Deck app tile.
-		await expect(page.getByTestId('launchpad-edit-bar-draft')).toContainText(/1 change/)
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toContainText(/1 change/)
 		const saved = page.waitForResponse((res) =>
 			res.request().method() === 'PUT'
 			&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname),
 		)
-		await page.getByTestId('launchpad-edit-bar-save').click()
+		await page.getByTestId('cn-page-edit-bar-save').click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBeLessThan(300)
 		const placements: Array<{ widgetId?: string; content?: { mode?: string; appId?: string } }> =

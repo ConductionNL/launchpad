@@ -22,9 +22,9 @@ import { dashboardRow, enterEditMode, openDashboardSwitcher } from './support/da
 import { adminContext } from './support/principals.ts'
 
 const STAMP = Date.now().toString(36)
-const BAR = '[data-testid="launchpad-edit-bar"]'
-const PILL = '[data-testid="launchpad-edit-bar-draft"]'
-const SAVE = '[data-testid="launchpad-edit-bar-save"]'
+const BAR = '[data-testid="cn-page-edit-bar"]'
+const PILL = '[data-testid="cn-page-edit-bar-draft"]'
+const SAVE = '[data-testid="cn-page-edit-bar-save"]'
 const DASHBOARDS = '/index.php/apps/launchpad/api/dashboard'
 
 let admin: APIRequestContext
@@ -93,8 +93,8 @@ test('edit mode shows the draft bar: No changes, Cancel and a disabled Save, no 
 	await openInEditMode(page)
 	await expect(page.locator(PILL)).toHaveText('No changes')
 	await expect(page.locator(SAVE)).toBeDisabled()
-	await expect(page.locator('[data-testid="launchpad-edit-bar-cancel"]')).toBeVisible()
-	await expect(page.locator('[data-testid="launchpad-edit-bar-done"]')).toHaveCount(0)
+	await expect(page.locator('[data-testid="cn-page-edit-bar-cancel"]')).toBeVisible()
+	await expect(page.locator('[data-testid="cn-page-edit-bar-done"]')).toHaveCount(0)
 	await expect(page.locator(BAR)).not.toContainText('saved immediately')
 })
 
@@ -102,12 +102,12 @@ test('edit mode shows the draft bar: No changes, Cancel and a disabled Save, no 
 // @e2e dashboards::cancel-brings-the-old-layout-back
 test('a change only counts in the draft, and Cancel then Discard sends nothing', async ({ page }) => {
 	const writes = await openInEditMode(page)
-	await page.locator('[data-testid="launchpad-edit-bar-columns-8"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-columns-8"]').click()
 	await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
-	await expect(page.locator('[data-testid="launchpad-edit-bar-columns-8"]')).toHaveAttribute('aria-pressed', 'true')
+	await expect(page.locator('[data-testid="cn-page-edit-bar-columns-8"]')).toHaveAttribute('aria-pressed', 'true')
 	await expect(page.locator(SAVE)).toBeEnabled()
 
-	await page.locator('[data-testid="launchpad-edit-bar-cancel"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-cancel"]').click()
 	const dialog = page.getByTestId('edit-draft-leave-dialog')
 	await expect(dialog).toContainText('Discard changes?')
 	await page.getByTestId('edit-draft-discard').click()
@@ -122,7 +122,7 @@ test('Save sends the draft in one request, stores it and leaves edit mode', asyn
 	const before = await stored()
 	const writes = await openInEditMode(page)
 
-	await page.locator('[data-testid="launchpad-edit-bar-columns-8"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-columns-8"]').click()
 	const menus = page.getByTestId('cn-widget-edit-cog')
 	await menus.last().locator('button').first().click()
 	await page.getByTestId('cn-widget-edit-cog-delete').filter({ visible: true }).click()
@@ -149,7 +149,7 @@ test('Save sends the draft in one request, stores it and leaves edit mode', asyn
 test('choosing another dashboard with changes asks Save changes?, and Don\'t save opens it unsaved', async ({ page }) => {
 	const before = await stored()
 	const writes = await openInEditMode(page)
-	await page.locator('[data-testid="launchpad-edit-bar-columns-6"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-columns-6"]').click()
 	await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
 
 	// More, then every dashboard (REQ-SHELL-015), then the other one.
@@ -171,7 +171,7 @@ test('choosing another dashboard with changes asks Save changes?, and Don\'t sav
 // @e2e dashboards::reload-warns-with-changes
 test('a reload with unsaved changes gets the browser\'s leave warning', async ({ page }) => {
 	await openInEditMode(page)
-	await page.locator('[data-testid="launchpad-edit-bar-columns-6"]').click()
+	await page.locator('[data-testid="cn-page-edit-bar-columns-6"]').click()
 	await expect(page.locator(PILL)).toHaveText('Draft · 1 change')
 
 	const warned = new Promise<string>((resolve) => {

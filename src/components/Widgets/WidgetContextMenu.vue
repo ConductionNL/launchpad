@@ -9,7 +9,8 @@
 		role="menu"
 		data-testid="widget-context-menu"
 		:style="positionStyle"
-		@click.stop>
+		@click.stop
+		@keydown="onKeydown">
 		<button
 			type="button"
 			class="widget-context-menu__item"
@@ -171,8 +172,13 @@ export default {
 		},
 	},
 
+	/** @spec openspec/specs/widgets/spec.md */
 	mounted() {
 		this.fitToViewport()
+		// #323: the menu takes the focus on its first item, and gives it
+		// back to where it was when Escape closes it.
+		this.returnFocus = typeof document === 'undefined' ? null : document.activeElement
+		this.focusAt(0)
 	},
 
 	methods: {
@@ -238,6 +244,81 @@ export default {
 		/** @spec openspec/specs/widgets/spec.md */
 		onCancel() {
 			this.$emit('close')
+		},
+
+		/**
+		 * Keyboard use of the menu (#323): Arrow Down/Up move through the
+		 * items and wrap, Home/End go to the first/last, Escape closes and
+		 * returns the focus, Tab closes and lets the focus move on.
+		 *
+		 * @param {KeyboardEvent} event The key pressed in the menu.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		onKeydown(event) {
+			const handlers = {
+				ArrowDown: () => this.moveFocus(1),
+				ArrowUp: () => this.moveFocus(-1),
+				Home: () => this.focusAt(0),
+				End: () => this.focusAt(-1),
+				Escape: () => this.closeAndReturnFocus(),
+				Tab: () => this.$emit('close'),
+			}
+			const handle = handlers[event.key]
+			if (!handle) {
+				return
+			}
+			if (event.key !== 'Tab') {
+				event.preventDefault()
+			}
+			handle()
+		},
+
+		/**
+		 * @return {HTMLElement[]} The menu's items, in order.
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		menuItems() {
+			return [...(this.$el?.querySelectorAll?.('[role="menuitem"]') ?? [])]
+		},
+
+		/**
+		 * Focus the item `step` places from the focused one, wrapping around.
+		 *
+		 * @param {number} step 1 for the next item, -1 for the previous.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		moveFocus(step) {
+			const items = this.menuItems()
+			const current = items.indexOf(document.activeElement)
+			if (current < 0) {
+				this.focusAt(step > 0 ? 0 : -1)
+				return
+			}
+			items[(current + step + items.length) % items.length].focus()
+		},
+
+		/**
+		 * Focus the item at an index; a negative index counts from the end.
+		 *
+		 * @param {number} index The index.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		focusAt(index) {
+			this.menuItems().at(index)?.focus()
+		},
+
+		/**
+		 * Close the menu and give the focus back to where it was.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
+		closeAndReturnFocus() {
+			this.$emit('close')
+			this.returnFocus?.focus?.()
 		},
 	},
 }

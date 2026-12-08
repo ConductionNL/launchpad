@@ -1270,6 +1270,17 @@ export const api = {
 	},
 
 	/**
+	 * The groups a visibility rule may name: every group for an
+	 * administrator, the caller's own groups for anyone else (#97).
+	 *
+	 * @return {Promise<object>} `{ data: { groups: [{id, displayName}] } }`.
+	 * @spec openspec/specs/conditional-visibility-editor/spec.md#requirement-req-cvui-002-per-rule-row-editor-for-all-four-rule-types
+	 */
+	getVisibilityGroups() {
+		return axios.get(`${baseUrl}/api/visibility/groups`)
+	},
+
+	/**
 	 * Persist the admin group-priority order (REQ-ASET-012/013/014).
 	 *
 	 * @param {string[]} groups Nextcloud group ids in priority order; the

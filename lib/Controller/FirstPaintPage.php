@@ -70,10 +70,14 @@ class FirstPaintPage {
 	 * the shell does too. FirstPaintPageTest keeps the two lists equal.
 	 */
 	public const REQUIRES_APP = [
-		'wiki-pages'     => 'openregister',
-		'work-packages'  => 'integration_openproject',
-		'assigned-cases' => 'dossiq',
-		'connections'    => 'integriq',
+		'wiki-pages'         => 'openregister',
+		'work-packages'      => 'integration_openproject',
+		'assigned-cases'     => 'dossiq',
+		'connections'        => 'integriq',
+		'colleague-activity' => 'activity',
+		'recent-work'        => 'activity',
+		'activity-report'    => 'activity',
+		'communities'        => 'spreed',
 	];
 
 	/**

@@ -312,7 +312,7 @@ export function textArea(form: Locator): Locator {
  * @return the Save request's JSON body and its HTTP status.
  */
 async function saveDraft(page: Page): Promise<{ sent: Record<string, any>; status: number }> {
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const [response] = await Promise.all([
 		page.waitForResponse(

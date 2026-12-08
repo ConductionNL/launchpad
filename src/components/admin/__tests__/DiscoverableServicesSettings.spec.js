@@ -91,4 +91,12 @@ describe('DiscoverableServicesSettings', () => {
 
 		expect(wrapper.find('[data-testid="admin-discoverable-services-error"]').text()).toContain('is not a web address')
 	})
+
+	it('saves from the card Save at its right foot (#3470)', async () => {
+		const wrapper = await mountSettings()
+		const save = wrapper.findComponent({ name: 'AdminCardSave' })
+		expect(save.exists()).toBe(true)
+		expect(save.find('[data-testid="admin-discoverable-services-save"]').exists()).toBe(true)
+	})
 })
+

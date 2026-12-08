@@ -141,4 +141,17 @@ describe('AllowedSitesSettings', () => {
 		const wrapper = await mountSettings()
 		expect(wrapper.find('[data-testid="admin-allowed-sites-empty"]').exists()).toBe(true)
 	})
+
+	it('shows no mode chosen before the stored one is read (#3472)', async () => {
+		let answer
+		api.getAllowedSites.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		const wrapper = mount(AllowedSitesSettings, { global: { stubs } })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.mode).toBeNull()
+		expect(wrapper.find('[data-testid="admin-allowed-sites-mode-list"] input').element.checked).toBe(false)
+		expect(wrapper.find('[data-testid="admin-allowed-sites-list"]').exists()).toBe(false)
+		answer({ data: { ...board.data, mode: 'all' } })
+		await flushPromises()
+		expect(wrapper.vm.mode).toBe('all')
+	})
 })

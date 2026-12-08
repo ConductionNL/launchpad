@@ -124,6 +124,17 @@ describe('dashboardItems', () => {
 		expect(dashboardItems({ ...base, onNewDashboard }).some((i) => i.id === 'new-dashboard')).toBe(false)
 	})
 
+	it('offers no More when nothing is hidden and unfolding offers nothing else (#3442)', () => {
+		const only = { userDashboards: [{ id: 1, uuid: 'only', name: 'Today' }], activeId: 1 }
+		expect(dashboardItems(only).some((i) => i.id === 'all-dashboards')).toBe(false)
+		// Unfolding still offers New dashboard, so the toggle stays.
+		expect(dashboardItems({ ...only, onNewDashboard: vi.fn() }).at(-1).id).toBe('all-dashboards')
+		// Unfolded, Less is always there to fold again.
+		expect(dashboardItems({ ...only, expanded: true }).at(-1).label).toBe('Less')
+		const two = { userDashboards: [...only.userDashboards, { id: 2, uuid: 'two', name: 'Two' }], activeId: 1 }
+		expect(dashboardItems(two).at(-1).meta).toBe('1 more dashboard')
+	})
+
 	it('draws More folded with a chevron down and Less with a chevron up (boards LpMore, LpMoreAll)', () => {
 		expect(dashboardItems(base).at(-1).icon.name).toMatch(/ChevronDown/)
 		expect(dashboardItems({ ...base, expanded: true }).at(-1).icon.name).toMatch(/ChevronUp/)

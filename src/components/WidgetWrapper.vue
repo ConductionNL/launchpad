@@ -943,8 +943,10 @@ export default {
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's
-   title moves right to make room for it (LpEdit). On a tile both the
-   grip and the menu are small white squares. */
+   title moves right to make room for it (LpEdit). One look on cards, tiles
+   and widgets with their own title: the icon on a small translucent plate
+   with a blur behind it, so it shows on any tile colour (#3496). TileWidget's
+   own grip uses the same plate. */
 .launchpad-widget__grip {
 	position: absolute;
 	top: 18px;
@@ -956,7 +958,9 @@ export default {
 	width: 20px;
 	height: 20px;
 	border-radius: 4px;
-	color: var(--color-text-maxcontrast);
+	background: color-mix(in srgb, var(--color-main-background) 70%, transparent);
+	backdrop-filter: blur(4px);
+	color: var(--color-main-text);
 	pointer-events: none;
 }
 
@@ -967,8 +971,11 @@ export default {
 .launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget) .launchpad-widget__grip {
 	top: 6px;
 	inset-inline-start: 6px;
-	background: var(--color-main-background);
-	color: var(--color-main-text);
+}
+
+/* A Menu that draws its own title: the title moves right of the grip (#3496). */
+.launchpad-widget--editing :deep(.cn-menu-widget__title) {
+	padding-inline-start: 32px;
 }
 
 /* REQ-PERM-004: the compulsory lock sits left of the menu in edit mode. */

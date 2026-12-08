@@ -145,6 +145,7 @@ describe('TileEditor actions', () => {
 	it('emits close from Cancel and save with the normalised form from Save', async () => {
 		const wrapper = mountEditor()
 		await field(wrapper, 'Name').setValue('Mail')
+		await field(wrapper, 'Web address').setValue('https://mail.example.com')
 
 		await button(wrapper, 'Cancel').trigger('click')
 		await button(wrapper, 'Save').trigger('click')

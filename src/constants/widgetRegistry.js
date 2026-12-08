@@ -556,6 +556,10 @@ registerDashboardWidget('title', {
 	minWidth: 3,
 	minHeight: 1,
 	compulsory: true,
+	// REQ-TTL-005: the subline is the window's only setting. The title is the
+	// dashboard's name, so the window has no Appearance block (title, colour,
+	// icon, show title) and no translatable chrome title.
+	noChrome: true,
 })
 
 // wiki-widget REQ-WIKI-001..004: the wiki through OpenRegister's XWiki

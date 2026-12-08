@@ -25,10 +25,12 @@
 			data-testid="launchpad-count-my-visits"
 			@update:modelValue="onToggle">
 			{{ t('launchpad', 'Count my visits') }}
+			<template #description>
+				<span class="analytics-opt-out__hint" data-testid="launchpad-count-my-visits-state">
+					{{ counted ? t('launchpad', 'On: your dashboard visits and tile clicks are counted.') : t('launchpad', 'Off: you are not counted.') }}
+				</span>
+			</template>
 		</NcCheckboxRadioSwitch>
-		<p class="analytics-opt-out__hint" data-testid="launchpad-count-my-visits-state">
-			{{ counted ? t('launchpad', 'On: your dashboard visits and tile clicks are counted.') : t('launchpad', 'Off: you are not counted.') }}
-		</p>
 		<NcNoteCard v-if="saveError" type="error">
 			{{ t('launchpad', 'Your choice could not be saved.') }}
 		</NcNoteCard>
@@ -129,10 +131,9 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-/* The switch's state, small under its label (LpPersonal). */
+/* The switch's state, small under its label (LpPersonal): the switch's own
+   description slot, so it lines up with the label and describes the switch. */
 .analytics-opt-out__hint {
-	margin: -8px 0 0 !important;
-	padding-inline-start: 44px;
 	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }

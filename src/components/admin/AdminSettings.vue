@@ -526,6 +526,17 @@ export default {
 	// REQ-INIT-004: read the initial-state snapshot the administration page
 	// pushes via `AdminPageController::show()`. Treated as a hint for the
 	// initial render only — `loadData()` overwrites with the API truth.
+	/**
+	 * #3463: the lists of Announcements, Templates, Roles and permissions and
+	 * Kiosk hand their tab its new number after a create or delete.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+	 */
+	provide() {
+		return { launchpadTabCount: (id, count) => this.setTabCount(id, count) }
+	},
+
 	inject: {
 		injectedAllGroups: { from: 'allGroups', default: () => [] },
 		injectedConfiguredGroups: { from: 'configuredGroups', default: () => [] },
@@ -637,6 +648,9 @@ export default {
 			// #3457: closed (X, backdrop, Escape) at this tour version; it
 			// then does not open by itself until started again.
 			adminTourPaused: false,
+			// #3463: the tab numbers as the lists report them after a change;
+			// null until one does, then the server's numbers are copied in.
+			liveTabCounts: null,
 		}
 	},
 
@@ -757,7 +771,7 @@ export default {
 			return ADMIN_TABS
 				.filter((id) => held.includes(id))
 				.map((id) => {
-					const count = this.tabCounts?.[id]
+					const count = (this.liveTabCounts ?? this.tabCounts)?.[id]
 					return Number.isInteger(count) ? { id, label: labels[id], count } : { id, label: labels[id] }
 				})
 		},
@@ -962,6 +976,23 @@ export default {
 				this.onTabChange(tab)
 				this.showTab(tab)
 			}
+		},
+
+		/**
+		 * Set one tab's number from its list, for a tab the server counted
+		 * (a tab without a number keeps none) (#3463).
+		 *
+		 * @param {string} id The tab id.
+		 * @param {number} count Its new number.
+		 * @return {void}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		setTabCount(id, count) {
+			const counts = this.liveTabCounts ?? (Array.isArray(this.tabCounts) ? {} : (this.tabCounts ?? {}))
+			if (!(id in counts) || !Number.isInteger(count) || count < 0 || counts[id] === count) {
+				return
+			}
+			this.liveTabCounts = { ...counts, [id]: count }
 		},
 
 		/**

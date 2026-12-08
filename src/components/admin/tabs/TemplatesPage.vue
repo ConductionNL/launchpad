@@ -237,6 +237,7 @@ export default {
 
 	inject: {
 		knownGroups: { from: 'allGroups', default: () => [] },
+		launchpadTabCount: { default: null },
 	},
 
 	data() {
@@ -251,7 +252,34 @@ export default {
 			editingTemplate: null,
 			resyncingTemplate: null,
 			deletingTemplate: null,
+			templatesLoaded: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * This list's number for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.templatesLoaded ? this.templates.length : null
+		},
+	},
+
+	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('templates', count)
+			}
+		},
 	},
 
 	/** @spec openspec/specs/admin-templates/spec.md */
@@ -268,6 +296,7 @@ export default {
 			try {
 				const { data } = await api.getAdminTemplates()
 				this.templates = data || []
+				this.templatesLoaded = true
 			} catch (error) {
 				logger.error('Failed to load templates:', error)
 			}

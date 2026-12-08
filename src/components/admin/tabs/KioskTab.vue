@@ -258,6 +258,10 @@ export default {
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
+	inject: {
+		launchpadTabCount: { default: null },
+	},
+
 	data() {
 		return {
 			dashboards: [],
@@ -267,10 +271,35 @@ export default {
 			error: '',
 			screenLinksAllowed: true,
 			savingSwitch: false,
+			playlistsLoaded: false,
 		}
 	},
 
+	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('kiosk', count)
+			}
+		},
+	},
+
 	computed: {
+		/**
+		 * This list's number for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.playlistsLoaded ? this.playlists.length : null
+		},
+
 		/**
 		 * The playlists made on the Kiosk tab (REQ-KIOSK-008).
 		 *
@@ -297,6 +326,7 @@ export default {
 		this.loadSwitch()
 		try {
 			await this.store.fetchPlaylists()
+			this.playlistsLoaded = true
 			const { data } = await api.getVisibleDashboards()
 			this.dashboards = Array.isArray(data) ? data : (data?.items ?? [])
 		} catch {

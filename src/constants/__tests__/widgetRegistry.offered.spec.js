@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { getWidgetTypeEntry, offeredForViewer } from '../widgetRegistry.js'
+import { getWidgetTypeEntry, offeredForViewer, shownForViewer } from '../widgetRegistry.js'
 
 describe('offeredForViewer (#3485, #3733)', () => {
 	it('offers the Activity widgets only with Activity, Communities only with Talk', () => {
@@ -34,6 +34,28 @@ describe('offeredForViewer (#3485, #3733)', () => {
 		expect(offeredForViewer(getWidgetTypeEntry('clock'), {})).toBe(true)
 		expect(offeredForViewer(null, {})).toBe(true)
 		expect(offeredForViewer({ requires: { graphql: [] } }, undefined)).toBe(true)
+	})
+})
+
+describe('shownForViewer: a placed widget that explains itself stays', () => {
+	it('keeps a placed Recent work and Communities without their app, and still does not offer them', () => {
+		// widgets "Without the Activity app"; communities-widget REQ-COMM-004.
+		for (const type of ['recent-work', 'communities']) {
+			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(true)
+			expect(offeredForViewer(getWidgetTypeEntry(type), {}), type).toBe(false)
+		}
+	})
+
+	it('leaves out a placed widget of a missing app that does not explain itself', () => {
+		for (const type of ['colleague-activity', 'activity-report', 'wiki-pages']) {
+			expect(shownForViewer(getWidgetTypeEntry(type), {}), type).toBe(false)
+		}
+		expect(shownForViewer(getWidgetTypeEntry('wiki-pages'), { openregister: true })).toBe(true)
+	})
+
+	it('shows every widget that needs no app', () => {
+		expect(shownForViewer(getWidgetTypeEntry('clock'), {})).toBe(true)
+		expect(shownForViewer(null, {})).toBe(true)
 	})
 })
 

@@ -136,13 +136,18 @@
 			@choose="draftPrompt.resolve($event)" />
 
 		<!-- Remove widget? / Remove tile? / Remove container? (board LpRemoveWidget). -->
-		<RemoveWidgetDialog
+		<!-- The shared question of every widget builder (nextcloud-vue, hydra shared-page-editor-kit). -->
+		<CnRemoveWidgetDialog
 			v-if="removalPrompt !== null"
+			:open="true"
 			:kind="removalPrompt.kind"
-			:name="removalPrompt.name"
-			:dashboardName="activeDashboard?.name || ''"
-			:tiles="removalPrompt.tiles"
-			@choose="removalPrompt.resolve($event)" />
+			:widgetName="removalPrompt.name"
+			:pageName="activeDashboard?.name || ''"
+			:children="removalPrompt.tiles"
+			childKind="tile"
+			:restoreHint="t('launchpad', 'the Versions tab in Dashboard settings')"
+			@confirm="removalPrompt.resolve(true)"
+			@close="removalPrompt.resolve(false)" />
 
 
 
@@ -169,12 +174,15 @@
 				:busy="restoringViewed"
 				@back="backToCurrentVersion"
 				@restore="restorePrompt = true" />
-			<!-- Board LpEdit: the edit bar, with the edit actions. -->
-			<DashboardEditBar
+			<!-- Board LpEdit: the edit bar, with the edit actions; the kit's
+			     shared CnPageEditBar (hydra shared-page-editor-kit). -->
+			<CnPageEditBar
 				v-if="isEditMode && activeDashboard"
-				:dashboardName="activeDashboard.name || ''"
+				:pageName="activeDashboard.name || ''"
+				:toolbarLabel="t('launchpad', 'Edit dashboard')"
 				:columns="activeDashboard.gridColumns || 12"
-				:canConfigure="canConfigureActiveDashboard"
+				:showSettings="canConfigureActiveDashboard"
+				:settingsLabel="t('launchpad', 'Dashboard settings')"
 				:changeCount="draftChangeCount"
 				:saving="savingDraft"
 				@setColumns="setGridColumns"
@@ -325,6 +333,9 @@
 							:embedHref="placementEmbedHref(item)"
 							:embedAsksFirst="isDraftDirty"
 							@edit="openTileEditorForEdit(item)"
+							@move="handleContextMenuMove(item)"
+							@whoSees="handleContextMenuVisibilityRules(item)"
+							@readConfirmation="readConfirmationPlacement = item"
 							@duplicate="duplicateWidget(item.id)"
 							@embed="openEmbedAfterDraft"
 							@remove="removeWidget(item.id)" />
@@ -348,9 +359,12 @@
 							@remove="removeWidget(item.id)"
 							@style="handleContextMenuEdit(item)"
 							@edit="handleContextMenuEdit(item)"
+							@move="handleContextMenuMove(item)"
 							@whoSees="handleContextMenuVisibilityRules(item)"
+							@readConfirmation="readConfirmationPlacement = item"
 							@acknowledged="onWidgetAcknowledged"
-							@hideForMe="onHideForMe" />
+							@hideForMe="onHideForMe"
+							@addChild="onAddChild" />
 					</div>
 				</template>
 			</CnDashboardGrid>
@@ -391,8 +405,12 @@
 		</div>
 
 		<!-- REQ-WDG-051/052, board LpDragWidget: the drop outline while a
-		     card from Add widget is dragged or placed by keyboard. -->
-		<DropOutline
+		     card from Add widget is dragged or placed by keyboard; the shared
+		     CnWidgetDropOutline (adopt-shared-widget-gallery REQ-WDG-073).
+		     The grid element it reads is the inner .grid-stack, which names no
+		     row height or margin, so they are given here: 68px rows and an
+		     8px item margin on every side (16 = both sides). -->
+		<CnWidgetDropOutline
 			:active="widgetDrag !== null"
 			:title="widgetDrag?.title || ''"
 			:size="widgetDrag?.size || { w: 4, h: 3 }"
@@ -401,27 +419,29 @@
 			:gridElement="dashboardGridElement"
 			:keyboard="widgetDrag?.keyboard === true"
 			:start="widgetDrag?.start || null"
+			:rowHeight="68"
+			:inset="16"
 			@drop="onDropOutlineDrop"
 			@cancel="onDropOutlineCancel" />
 
-		<!-- Widget picker modal -->
-		<WidgetPickerModal
+		<!-- adopt-shared-widget-gallery REQ-WDG-071: Add widget is the shared
+		     CnWidgetPicker behind launchpad's adapter. -->
+		<AddWidgetPicker
 			v-if="mountedModals.widgetPicker"
 			ref="widgetPicker"
 			:open="isWidgetModalOpen"
 			:columns="activeDashboard?.gridColumns || 12"
-			:tray="pickerTray"
-			:widgets="availableWidgets"
+			:widgets="addTarget ? [] : availableWidgets"
 			:placedWidgetIds="placedWidgetIds"
-			:discoveredApps="discoveredApps"
+			:discoveredApps="addTarget ? [] : discoveredApps"
 			:placedAppIds="placedDiscoveredAppIds"
-			:catalogueApps="catalogueApps"
-			:customTypes="customWidgetTypes"
-			:dashboardName="(activeDashboard && activeDashboard.name) || ''"
+			:catalogueApps="addTarget ? [] : catalogueApps"
+			:customTypes="addTarget ? childWidgetTypes : customWidgetTypes"
+			:dashboardName="addTarget ? addTargetLabel : ((activeDashboard && activeDashboard.name) || '')"
 			:allowedWidgets="pickerAllowedWidgets"
 			:requestAppFn="requestCatalogueApp"
-			:foundServices="foundServices"
-			:officeTiles="officeTiles"
+			:foundServices="addTarget ? [] : foundServices"
+			:officeTiles="addTarget ? [] : officeTiles"
 			:placements="widgetPlacements"
 			@close="onWidgetPickerClose"
 			@spot="pendingSpot = $event"
@@ -449,13 +469,12 @@
 			:typeSelect="false"
 			:kicker="customWidgetKicker"
 			:languages="activeDashboard?.languages || null"
-			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"
 			:fileUploadFn="imageFileUpload"
 			:calendarsFetcher="fetchCalendars"
 			:setReturnFocus="dialogReturnFocus"
-			@close="closeCustomWidgetModal"
+			@close="onCustomWidgetCancel"
 			@submit="saveCustomWidget" />
 
 		<!-- Dashboard configuration modal (also used for creating a new dashboard) -->
@@ -480,14 +499,21 @@
 			@versionRestored="onVersionRestored"
 			@viewVersion="viewVersion" />
 
-		<!-- Style editor modal. `extra-icon-options` is gone: CnIconBrowser now
-		     ships the NL Design sets itself (RVO lazily), so passing the pack here
-		     only forced all ~2.3 MB of it into the eager bundle. -->
-		<CnWidgetStyleEditorModal
+		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
+		     (board LpConfigureWidget) edits every placed widget: a registry
+		     widget's Content form above its Appearance, a widget held by a
+		     container likewise, a Nextcloud widget on the appearance alone. -->
+		<CnWidgetSettingsModal
 			v-if="editingPlacement"
-			:show="isStyleEditorOpen"
+			:open="isStyleEditorOpen"
 			:widget="styleEditorWidget"
-			:deletable="!editingPlacement.isCompulsory"
+			:pageName="(activeDashboard && activeDashboard.name) || ''"
+			:deletable="!editingPlacement.isCompulsory && !editingPlacement.childOf"
+			:languages="activeDashboard?.languages || null"
+			:notices="customWidgetNotices"
+			:uploadFn="iconUploadFn"
+			:fileUploadFn="imageFileUpload"
+			:calendarsFetcher="fetchCalendars"
 			@close="closeStyleEditor"
 			@save="onStyleSaved"
 			@delete="deleteWidget" />
@@ -533,11 +559,20 @@
 			:top="contextMenuTop"
 			:left="contextMenuLeft"
 			:removeLocked="!contextMenuCanRemove"
+			:editLabel="contextMenuLabels.edit"
+			:deleteLabel="contextMenuLabels.remove"
+			:hideWhoSees="contextMenuOnTitle"
+			:hideReadConfirmation="contextMenuOnTitle"
+			:hideDuplicate="contextMenuOnTitle"
+			:showEmbed="!contextMenuOnTitle && placementEmbedHref(grid.state.selectedWidget) !== ''"
+			:embedDisabled="contextMenuOnDraft"
 			@edit="grid.triggerEdit()"
 			@move="grid.triggerMove()"
 			@remove="grid.triggerRemove()"
 			@visibilityRules="grid.triggerVisibilityRules()"
 			@readConfirmation="openReadConfirmation()"
+			@duplicate="duplicateWidget(grid.state.selectedWidget?.id)"
+			@embed="openEmbedAfterDraft(placementEmbedHref(grid.state.selectedWidget))"
 			@close="grid.closeContextMenu()" />
 
 		<!-- engagement-acknowledgement-toggle REQ-ACK-007: ask readers to
@@ -589,11 +624,13 @@
 <script>
 import {
 	CnDashboardGrid,
+	CnPageEditBar,
+	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@conduction/nextcloud-vue'
-import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
+import { showError, showInfo, showLoading, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { mapActions, mapState } from 'pinia'
 import { computed, defineAsyncComponent, nextTick, provide, reactive, ref, shallowRef } from 'vue'
@@ -608,7 +645,6 @@ import ActiveFiltersPanel from '../components/Workspace/ActiveFiltersPanel.vue'
 import CoEditorsBanner from '../components/Workspace/CoEditorsBanner.vue'
 import DashboardBreadcrumb from '../components/Workspace/DashboardBreadcrumb.vue'
 import DashboardDiscussion from '../components/Workspace/DashboardDiscussion.vue'
-import DashboardEditBar from '../components/Workspace/DashboardEditBar.vue'
 import DashboardLanguageHeading from '../components/Workspace/DashboardLanguageHeading.vue'
 import DashboardMoreMenu from '../components/Workspace/DashboardMoreMenu.vue'
 import DashboardPageHeader from '../components/Workspace/DashboardPageHeader.vue'
@@ -621,7 +657,7 @@ import HiddenWidgetsControl from '../components/Workspace/HiddenWidgetsControl.v
 import InstallBanner from '../components/Workspace/InstallBanner.vue'
 import PhoneHiddenNotice from '../components/Workspace/PhoneHiddenNotice.vue'
 import VersionViewBar from '../components/Workspace/VersionViewBar.vue'
-import { childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
+import { addChildIn, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../utils/containerChildren.js'
 import { embedAdminHref, isOwnedDashboard } from '../utils/dashboardRows.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
 import { printDashboard } from '../utils/printDashboard.js'
@@ -629,7 +665,6 @@ import { printDashboard } from '../utils/printDashboard.js'
 const DeleteDashboardDialog = defineAsyncComponent(() => import('../dialogs/DeleteDashboardDialog.vue'))
 const RestoreVersionDialog = defineAsyncComponent(() => import('../dialogs/RestoreVersionDialog.vue'))
 const EditDraftLeaveDialog = defineAsyncComponent(() => import('../dialogs/EditDraftLeaveDialog.vue'))
-const RemoveWidgetDialog = defineAsyncComponent(() => import('../dialogs/RemoveWidgetDialog.vue'))
 const ReadConfirmationDialog = defineAsyncComponent(() => import('../dialogs/ReadConfirmationDialog.vue'))
 const BookmarkImportModal = defineAsyncComponent(() => import('../modals/BookmarkImportModal.vue'))
 
@@ -639,18 +674,18 @@ const DashboardConfigModal = defineAsyncComponent(() => import('../modals/Dashbo
 const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue'))
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
-const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
-const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
+const AddWidgetPicker = defineAsyncComponent(() => import('../modals/AddWidgetPicker.vue'))
+const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js'))
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
-const CnWidgetStyleEditorModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetStyleEditorModal.vue.js'))
+const CnWidgetSettingsModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
 import { useDashboardPresence } from '../composables/useDashboardPresence.js'
 import { useGridManager } from '../composables/useGridManager.js'
-import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } from '../constants/widgetRegistry.js'
+import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer, shownForViewer } from '../constants/widgetRegistry.js'
 import { api } from '../services/api.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import {
@@ -689,7 +724,7 @@ import { dialogReturnFocus, restoreLostFocus } from '../utils/returnFocus.js'
 import { parseServerStamp } from '../utils/serverStamp.js'
 import { isLaunchType, launchContent, launchFields } from '../utils/tileLaunch.js'
 import { appTileAsTileContent, RETIRED_APP_TILE, tileMode } from '../utils/tileMode.js'
-import { childTitle } from '../utils/tileSort.js'
+import { childTitle, textOf } from '../utils/tileSort.js'
 import { isTitlePlacement, menuButtonKind, translatedDashboard, withTitlePlacement } from '../utils/titleWidget.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -868,7 +903,7 @@ function viewerPlacementsOf(vm) {
 		(p) =>
 			(!hidesWhenUnavailable(p)
 			|| unavailable[sourceKey(p.content)] !== true)
-			&& offeredForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
 }
 
@@ -915,9 +950,9 @@ export default {
 		CnDashboardGrid,
 		WidgetWrapper,
 		TileWidget,
-		WidgetPickerModal,
-		DropOutline,
-		CnWidgetStyleEditorModal,
+		AddWidgetPicker,
+		CnWidgetDropOutline,
+		CnWidgetSettingsModal,
 		BookmarkImportModal,
 		TileEditor,
 		DashboardConfigModal,
@@ -925,7 +960,7 @@ export default {
 		WidgetContextMenu,
 		WidgetMovePanel,
 		VisibilityRulesModal,
-		DashboardEditBar,
+		CnPageEditBar,
 		DraftBar,
 		RestoreVersionDialog,
 		VersionViewBar,
@@ -941,7 +976,7 @@ export default {
 		FilterBreadcrumb,
 		DeleteDashboardDialog,
 		EditDraftLeaveDialog,
-		RemoveWidgetDialog,
+		CnRemoveWidgetDialog,
 		CoEditorsBanner,
 		EditLockBanner,
 		HiddenWidgetsControl,
@@ -1046,7 +1081,7 @@ export default {
 		// `selectedWidget` from the popover may live in either of two
 		// edit paths. The host-side callbacks resolve which one to use
 		// (custom-type widgets → AddWidgetModal; nextcloud-widget tiles →
-		// CnWidgetStyleEditorModal) and the placement-delete path is the same
+		// CnWidgetSettingsModal) and the placement-delete path is the same
 		// `removeWidgetFromDashboard` action used by the existing remove
 		// flow. The host wires these via methods after instantiation so
 		// `this` is bound to the component when the callbacks fire.
@@ -1155,6 +1190,8 @@ export default {
 			/** REQ-EDIT-002: a Save of the draft is under way. */
 			savingDraft: false,
 			publishingDraft: false,
+			/** #3482: New dashboard is being made; a second click waits for it. */
+			creatingDashboard: false,
 			// REQ-VERSUI-006: the version shown read-only, `{version, placements, newest}`.
 			viewedVersion: null,
 			restorePrompt: false,
@@ -1194,6 +1231,9 @@ export default {
 			 */
 			answeredSources: {},
 			isWidgetModalOpen: false,
+			// The open set-up form came from the Add widget picker: Cancel goes
+			// back to it (#3500).
+			customWidgetFromPicker: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -1204,8 +1244,11 @@ export default {
 			// spec). The top-bar share action sets this to 'sharing'.
 			configModalInitialTab: 'general',
 			isStyleEditorOpen: false,
+			// REQ-CONT-010 / REQ-TABS-006: the container (and tab) Add widget
+			// here is filling: { ownerId, tabKey, title }; null for the page.
+			addTarget: null,
 			editingPlacement: null,
-			// Deep clone of editingPlacement handed to CnWidgetStyleEditorModal,
+			// Deep clone of editingPlacement handed to CnWidgetSettingsModal,
 			// which mutates its `widget` prop in place on Save. Editing the clone
 			// keeps the live store placement untouched until the patch persists.
 			styleEditorWidget: null,
@@ -1217,15 +1260,14 @@ export default {
 			// REQ-TILE-041: `{containerId, index}` of the tile in a group the
 			// tile form edits; null for a tile on the dashboard itself.
 			editingGroupTile: null,
-			// Custom widget add/edit modal state. `customWidgetEditing`
-			// non-null = edit mode; `customWidgetPreselectedType` non-null =
+			// Custom widget add modal state (editing a placed widget opens
+			// the settings window); `customWidgetPreselectedType` non-null =
 			// type-specific deep-link from the toolbar.
 			isCustomWidgetModalOpen: false,
 			customWidgetPreselectedType: null,
 			// The type picked in the widget picker: the form opens on it and
 			// keeps its type select.
 			customWidgetInitialType: null,
-			customWidgetEditing: null,
 			// The element focused when a widget dialog opened (REQ-WDG-013).
 			widgetDialogOpener: null,
 			// Per-widget conditional-visibility editor state. Non-null
@@ -1372,7 +1414,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-9
 		 */
 		customWidgetNotices() {
-			const content = this.customWidgetEditing?.content ?? null
+			const content = this.editingPlacement?.content ?? null
 			const bus = this.filterSession ? this.filterSession.bus : null
 			return busNotices(content, bus ? bus.hierarchies : [])
 		},
@@ -1817,14 +1859,15 @@ export default {
 
 		/**
 		 * Whether More's expanded Dashboards list offers New dashboard:
-		 * personal dashboards allowed and the quota not reached (REQ-SHELL-015,
+		 * personal dashboards allowed (an administrator always is, as the
+		 * server's create gate says) and the quota not reached (REQ-SHELL-015,
 		 * REQ-ASET-003, REQ-QUOTA-006).
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		canCreatePersonalDashboard() {
-			return this.allowUserDashboards === true && !this.dashboardQuotaReached
+			return (this.allowUserDashboards === true || this.isAdmin === true) && !this.dashboardQuotaReached
 		},
 
 		/**
@@ -1941,6 +1984,48 @@ export default {
 		},
 
 		/**
+		 * Whether the context menu is open on the title widget, which offers
+		 * only Configure, Move and (never) Remove, as its ⋮ menu does
+		 * (REQ-TTL-003, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnTitle() {
+			return isTitlePlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * Whether the context menu is open on a widget the draft added, which
+		 * has no embed token yet (Create embed token disabled, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnDraft() {
+			return isDraftPlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * The edit and delete labels of the context menu, the ones the
+		 * widget's ⋮ menu uses: a tile's own, the title's Configure, else
+		 * the shared names ('' keeps them) (#3858).
+		 *
+		 * @return {{edit: string, remove: string}}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuLabels() {
+			const selected = this.grid.state.selectedWidget
+			if (selected && this.isTilePlacement(selected)) {
+				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Delete tile') }
+			}
+			if (this.contextMenuOnTitle) {
+				return { edit: t('launchpad', 'Configure'), remove: '' }
+			}
+			return { edit: '', remove: '' }
+		},
+
+		/**
 		 * The widget ids the viewer's role may add, for the picker's grey
 		 * cards (REQ-RFP-010); `null` when the role sets no limit.
 		 *
@@ -1958,6 +2043,28 @@ export default {
 		 * @return {Array<{type: string, title: string}>}
 		 * @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
 		 */
+		/**
+		 * REQ-CONT-010: the types Add widget here offers: the Launchpad widget
+		 * types a container renders (a child is drawn by its registry type);
+		 * the App or link tile has its own form and stays on the page.
+		 *
+		 * @return {Array<{type: string, title: string}>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		childWidgetTypes() {
+			return this.customWidgetTypes.filter((entry) => entry.type !== 'tile')
+		},
+
+		/**
+		 * REQ-CONT-010: "Add to: <container or tab>", the picker's kicker.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		addTargetLabel() {
+			return t('launchpad', 'Add to: {name}', { name: this.addTarget?.title || t('launchpad', 'Container') })
+		},
+
 		customWidgetTypes() {
 			return listWidgetTypes()
 				.filter((type) => offeredForViewer(getWidgetTypeEntry(type), this.integrationApps))
@@ -2065,18 +2172,6 @@ export default {
 	},
 
 	watch: {
-		/**
-		 * Another dashboard ends the view of a version (REQ-VERSUI-006).
-		 *
-		 * @param {string|undefined} uuid The active dashboard's uuid.
-		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
-		 */
-		'activeDashboard.uuid': function(uuid) {
-			if (this.viewedVersion !== null && this.viewedVersion.dashboardUuid !== uuid) {
-				this.backToCurrentVersion()
-			}
-		},
-
 		/**
 		 * Fetch the renderers of the widgets on the first screen as soon as
 		 * the placements are known, so they are there when the grid mounts them.
@@ -2243,6 +2338,11 @@ export default {
 			 * @spec openspec/specs/dashboards/spec.md
 			 */
 			handler(uuid) {
+				// REQ-VERSUI-006: another dashboard ends the view of a version.
+				// It lives here because a second watcher on the same key was silently dropped (#3479).
+				if (this.viewedVersion && this.viewedVersion.dashboardUuid !== uuid) {
+					this.backToCurrentVersion()
+				}
 				if (!uuid) {
 					return
 				}
@@ -2500,14 +2600,8 @@ export default {
 		 * placement objects are replaced wholesale by the store, so the
 		 * bound props update and the child re-renders normally.
 		 *
-		 * NOTE: the "Placement key regeneration" scenario at
-		 * openspec/specs/grid-layout/spec.md:405 — filed, oddly, under
-		 * REQ-GRID-010 (Grid Styling) — still requires the superseded
-		 * `updatedAt` + `styleConfig` key via a `getPlacementKey()` that no
-		 * longer exists. That spelling is precisely what broke keyboard
-		 * move/resize, so the scenario is stale and this method deliberately
-		 * does not satisfy it. REQ-GRID-008 below is the requirement this
-		 * implementation serves. Tracked for spec correction in launchpad#101.
+		 * Spec: "The placement key stays stable for the placement's lifetime"
+		 * under REQ-GRID-KBD-002 in openspec/specs/grid-layout/spec.md.
 		 *
 		 * @spec openspec/specs/grid-layout/spec.md#req-grid-008
 		 * @param {object} placement the placement (CnDashboardGrid layout item).
@@ -2669,6 +2763,7 @@ export default {
 			'createDashboard',
 			'forkDashboard',
 			'loadDashboards',
+			'refreshSavedDashboard',
 			'updatePlacements',
 			'setGridColumns',
 			'addWidgetToDashboard',
@@ -3711,6 +3806,7 @@ export default {
 		 */
 		onWidgetPickerClose() {
 			this.pendingSpot = null
+			this.addTarget = null
 			this.closeWidgetModal()
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3730,6 +3826,7 @@ export default {
 				await this.openAddTilesModal()
 				return
 			}
+			this.customWidgetFromPicker = true
 			await this.openCustomWidgetModal(null, type)
 		},
 
@@ -3749,25 +3846,22 @@ export default {
 			}
 			this.customWidgetPreselectedType = type
 			this.customWidgetInitialType = initialType
-			this.customWidgetEditing = null
 			this.widgetDialogOpener = document.activeElement
 			this.isCustomWidgetModalOpen = true
 		},
 
 		/**
-		 * Open the modal in edit mode for an existing custom-type
-		 * placement. The placement's type is immutable in edit mode
-		 * (REQ-WDG-010), so the type select is hidden.
+		 * Open the kit's settings window for an existing registry widget
+		 * (shared-page-editor-kit 2.3): its type's form under Content, the
+		 * chrome under Appearance. The type stays as placed (REQ-WDG-010).
 		 *
 		 * @param {object} placement existing placement record with type+content
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		openCustomWidgetEdit(placement) {
-			this.customWidgetEditing = placement
-			this.customWidgetPreselectedType = null
-			this.customWidgetInitialType = null
+			this.customWidgetFromPicker = false
 			this.widgetDialogOpener = document.activeElement
-			this.isCustomWidgetModalOpen = true
+			this.openStyleEditor(placement)
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
@@ -3777,38 +3871,85 @@ export default {
 			this.isCustomWidgetModalOpen = false
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
-			this.customWidgetEditing = null
+			this.customWidgetFromPicker = false
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
 
 		/**
-		 * Persist the `{type, content}` payload emitted by AddWidgetModal.
-		 * In create mode we route through `addWidgetToDashboard` (which
-		 * the per-widget proposals will extend to accept custom-type
-		 * payloads); in edit mode we route through `updateWidgetPlacement`.
+		 * The set-up form was cancelled (Cancel, its close button or Escape):
+		 * close it, and when it was opened from the Add widget picker, go back
+		 * to the picker instead of to the page (#3500). Nothing is added.
 		 *
-		 * The per-widget capability proposals own the actual API contract
-		 * — this view simply forwards the payload, mirroring how the tile
-		 * editor and style editor work today.
+		 * @return {void}
+		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
+		 */
+		onCustomWidgetCancel() {
+			const backToPicker = this.customWidgetFromPicker
+			this.closeCustomWidgetModal()
+			if (backToPicker) {
+				this.isWidgetModalOpen = true
+			} else {
+				this.addTarget = null
+			}
+		},
+
+		/**
+		 * REQ-CONT-010 / REQ-TABS-006: Add widget here in a container or in a
+		 * tabs widget's open tab: the Add widget picker opens for that holder,
+		 * "Add to: <title>", with the widget types a container can hold.
 		 *
-		 * @param {{type: string, content: object}} payload the widget add/edit payload from AddWidgetModal
+		 * @param {object} placement The container or tabs placement on the dashboard.
+		 * @param {{tabKey?: string}} [target] The open tab, for a tabs widget.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		async onAddChild(placement, target = {}) {
+			if (!placement || placement.id === undefined || placement.id === null) {
+				return
+			}
+			const tabKey = target && target.tabKey !== undefined ? target.tabKey : null
+			const tab = tabKey === null ? null : (placement.content?.tabs || []).find((entry) => entry && String(entry.id) === String(tabKey))
+			const title = tab ? textOf(tab.title) : (textOf(placement.customTitle) || textOf(placement.content?.title))
+			this.addTarget = { ownerId: placement.id, tabKey, title: String(title || '').trim() }
+			await this.openWidgetModal()
+		},
+
+		/**
+		 * REQ-CONT-010: the set-up form saved a new widget for Add widget here:
+		 * it joins the holder's placements at the inner grid's first free spot,
+		 * in the draft; nothing else on the page moves.
+		 *
+		 * @param {{type: string, content: object, chrome?: object}} payload The form's payload.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/add-widgets-into-a-container/specs/container-widget/spec.md#requirement-req-cont-010-add-widget-here
+		 */
+		async addChildWidget(payload) {
+			const target = this.addTarget
+			const store = useDashboardStore()
+			const owner = store.widgetPlacements.find((p) => String(p.id) === String(target.ownerId))
+			const chrome = this.chromePatch(payload.chrome || {}, null)
+			const child = { type: payload.type, content: payload.content ?? {}, ...chrome }
+			const content = owner ? addChildIn(owner.content ?? {}, { child, tabKey: target.tabKey }) : null
+			if (content !== null) {
+				await store.updateWidgetPlacement(owner.id, { content })
+			}
+			this.addTarget = null
+		},
+
+		/**
+		 * Persist the `{type, content}` payload of a new widget emitted by
+		 * the add modal: into the holder for Add widget here, otherwise onto
+		 * the dashboard through `addWidgetToDashboard`. Editing a placed
+		 * widget goes through the settings window (`onStyleSaved`).
+		 *
+		 * @param {{type: string, content: object}} payload the new widget's payload from the add modal
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async saveCustomWidget(payload) {
-			if (this.customWidgetEditing?.childOf) {
-				await this.saveChildWidget(this.customWidgetEditing.childOf, payload)
-				return
-			}
 			try {
 				const chrome = payload.chrome || {}
-				if (this.customWidgetEditing?.id) {
-					await this.updateWidgetPlacement(this.customWidgetEditing.id, {
-						content: payload.content,
-						...this.chromePatch(
-							chrome,
-							this.customWidgetEditing.styleConfig,
-						),
-					})
+				if (this.addTarget) {
+					await this.addChildWidget(payload)
 				} else {
 					// Create the placement, then apply the chrome (title /
 					// background / icon) from the same modal as a follow-up
@@ -4192,8 +4333,13 @@ export default {
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
 		 */
 		onDropOutlineCancel() {
+			const wasDragging = this.widgetDrag !== null
 			this.widgetDrag = null
 			this.pickerTray = false
+			// The shared picker brings its window back from the tray.
+			if (wasDragging) {
+				this.$refs.widgetPicker?.endDrag?.()
+			}
 		},
 
 		/**
@@ -4304,20 +4450,6 @@ export default {
 			this.openCustomWidgetEdit({ ...child, id: undefined, widgetId: type, type, childOf: { ownerId: owner.id, key } })
 		},
 
-		/**
-		 * REQ-WDG-050: the widget form saved a child: its content and look go
-		 * back into the holding widget's content, in the draft.
-		 *
-		 * @param {{ownerId: (number|string), key: string}} childOf The child.
-		 * @param {{content: object, chrome?: object}} payload What the form saved.
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
-		 */
-		async saveChildWidget(childOf, payload) {
-			const patch = { content: payload.content, ...this.chromePatch(payload.chrome || {}, this.customWidgetEditing?.styleConfig) }
-			await this.changeChild(childOf.ownerId, childOf.key, (content, key) => patchChildIn(content, { key, patch }))
-			this.closeCustomWidgetModal()
-		},
 
 		/**
 		 * REQ-WDG-050 / REQ-EDIT-003: Create embed token leaves the dashboard
@@ -4407,28 +4539,49 @@ export default {
 			this.isStyleEditorOpen = false
 			this.editingPlacement = null
 			this.styleEditorWidget = null
+			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
 
 		/**
-		 * Bridge CnWidgetStyleEditorModal's mutate-in-place `@save(widget)` to
-		 * launchpad's immutable store path: derive the chrome+style patch from
-		 * the (mutated) clone and persist it against the placement id.
+		 * Bridge CnWidgetSettingsModal's mutate-in-place `@save(widget)` to
+		 * launchpad's immutable store path: derive the patch from the
+		 * (mutated) clone and persist it, in the draft. A registry widget
+		 * (it carries `type`) also writes its content; a widget held by a
+		 * container or tabs widget (REQ-WDG-050, `childOf`) goes back into
+		 * the holder's content.
 		 *
 		 * @param {object} widget The clone the modal mutated on Save.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/dashboards/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async onStyleSaved(widget) {
-			const id = this.editingPlacement?.id
-			if (!id) {
+			const placement = this.editingPlacement
+			if (!placement || !widget) {
 				return
 			}
-			await this.updateWidgetPlacement(id, {
+			const patch = {
 				showTitle: widget.showTitle,
 				customTitle: widget.customTitle,
 				customIcon: widget.customIcon,
 				styleConfig: widget.styleConfig,
-			})
+			}
+			if (placement.type) {
+				patch.content = widget.content
+			}
+			Object.keys(patch).forEach((key) => patch[key] === undefined && delete patch[key])
+			try {
+				if (placement.childOf) {
+					await this.changeChild(placement.childOf.ownerId, placement.childOf.key, (content, key) => patchChildIn(content, { key, patch }))
+				} else if (placement.id) {
+					await this.updateWidgetPlacement(placement.id, patch)
+				} else {
+					return
+				}
+			} catch (error) {
+				logger.error('[Views] Failed to save widget settings:', error)
+				return
+			}
 			this.closeStyleEditor()
 		},
 
@@ -4826,7 +4979,8 @@ export default {
 					await this.createDashboard({ name, description, icon })
 				} else {
 					await api.updateDashboard(id, dashboardUpdateData(config))
-					await this.loadDashboards()
+					// #3478: refresh only the saved dashboard, never swap the open one for the server's active one.
+					await this.refreshSavedDashboard(id)
 					// REQ-CWF-011: the open dashboard's bus is rebuilt on what it now stores.
 					if (hierarchies !== undefined && this.activeDashboard?.id === id) {
 						this.openFilterSession(false)
@@ -5460,10 +5614,19 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		async createWorkspaceDashboard() {
+			if (this.creatingDashboard) {
+				return
+			}
+			this.creatingDashboard = true
+			// #3482: the menu closes on the click, so a toast says the dashboard is being made.
+			const busy = showLoading(t('launchpad', 'Making a new dashboard'))
 			try {
 				await this.createDashboard(t('launchpad', 'My workspace'))
 			} catch {
 				// The store reported it.
+			} finally {
+				busy?.hideToast?.()
+				this.creatingDashboard = false
 			}
 		},
 

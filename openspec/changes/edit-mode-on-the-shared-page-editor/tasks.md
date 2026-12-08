@@ -26,8 +26,12 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
 - [x] 2.4 Undo and redo on the edit bar (kit), counted as draft changes; vitest.
       Done: launchpad's `CnPageEditBar` `undoable` with the editor's `history`; Ctrl+Z / Ctrl+Shift+Z in the editor.
       `Views.editCanvas.kit.spec.js` runs the real kit editor against the draft fold (move, undo, a host remove undone).
-- [ ] 2.5 (open: `onGridLayoutChange` is now bound in the read view only, its edit branch unreachable; remove it with
-      the specs that call it once the live e2e of 3.2 is green) Remove what the kit now does: edit-mode drag bookkeeping in `onGridLayoutChange`, duplicate widget-menu code.
+- [x] 2.5 Remove what the kit now does: edit-mode drag bookkeeping in `onGridLayoutChange`, duplicate widget-menu code.
+      Done (widget-kit-3, 8 Dec): `onGridLayoutChange` deleted; the read view binds no grid listener (its grid cannot
+      be dragged, so nothing it reports is saved: view-mode-layout-not-saved holds by construction), edit mode writes
+      through `change` / `history` only. No duplicate menu code: the kit's `widgetMenu` is off and launchpad's own menu
+      is the only one. vitest src/views 56 files / 438 green, eslint, build green. Edit flows were green live in the
+      3.2 run (edit-mode-draft 5/5, containers/tabs/remove 19/19).
 
 ## 3. Verify
 

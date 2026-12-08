@@ -3276,6 +3276,8 @@
         "Select {name}": "Sélectionner {name}",
         "Import failed: {reason}": "Échec de l'import : {reason}",
         "Remove {name}": "Retirer {name}",
-        "Making a new dashboard": "Création d'un nouveau tableau de bord"
+        "Making a new dashboard": "Création d'un nouveau tableau de bord",
+        "Your templates": "Vos modèles",
+        "None yet. Add a ready-made template above or create one.": "Aucun pour l'instant. Ajoutez un modèle prêt à l'emploi ci-dessus ou créez-en un."
     }
 }

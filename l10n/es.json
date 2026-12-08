@@ -3276,6 +3276,8 @@
         "Select {name}": "Seleccionar {name}",
         "Import failed: {reason}": "Error al importar: {reason}",
         "Remove {name}": "Quitar {name}",
-        "Making a new dashboard": "Creando un panel nuevo"
+        "Making a new dashboard": "Creando un panel nuevo",
+        "Your templates": "Sus plantillas",
+        "None yet. Add a ready-made template above or create one.": "Ninguna todavía. Añada arriba una plantilla lista para usar o cree una."
     }
 }

@@ -3268,6 +3268,8 @@ OC.L10N.register(
     "Select {name}" : "Выбраць {name}",
     "Import failed: {reason}" : "Памылка імпарту: {reason}",
     "Remove {name}" : "Выдаліць {name}",
-    "Making a new dashboard" : "Ствараецца новая панэль"
+    "Making a new dashboard" : "Ствараецца новая панэль",
+    "Your templates" : "Вашы шаблоны",
+    "None yet. Add a ready-made template above or create one." : "Пакуль няма. Дадайце гатовы шаблон вышэй або стварыце свой."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

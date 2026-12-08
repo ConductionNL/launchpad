@@ -3473,7 +3473,9 @@ OC.L10N.register(
     "_the feed answers_::_all %n answer_" : ["de feed antwoordt", "alle %n antwoorden"],
     "_%n of {total} does not answer_::_%n of {total} do not answer_" : ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"],
     "_Shared by %1$s · %n widget_::_Shared by %1$s · %n widgets_" : ["Gedeeld door %1$s · %n widget", "Gedeeld door %1$s · %n widgets"],
-    "Making a new dashboard" : "Nieuw dashboard wordt gemaakt"
+    "Making a new dashboard" : "Nieuw dashboard wordt gemaakt",
+    "Your templates" : "Jouw sjablonen",
+    "None yet. Add a ready-made template above or create one." : "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een."
 },
 "nplurals=2; plural=(n != 1);"
 );

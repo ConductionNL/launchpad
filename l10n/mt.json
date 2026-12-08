@@ -3282,6 +3282,8 @@
         "Select {name}": "Agħżel {name}",
         "Import failed: {reason}": "L-importazzjoni falliet: {reason}",
         "Remove {name}": "Neħħi {name}",
-        "Making a new dashboard": "Qed jinħoloq dashboard ġdid"
+        "Making a new dashboard": "Qed jinħoloq dashboard ġdid",
+        "Your templates": "Il-mudelli tiegħek",
+        "None yet. Add a ready-made template above or create one.": "L-ebda wieħed s'issa. Żid mudell lest hawn fuq jew oħloq wieħed."
     }
 }

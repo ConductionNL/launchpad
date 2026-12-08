@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Vali {name}",
     "Import failed: {reason}" : "Importimine ebaõnnestus: {reason}",
     "Remove {name}" : "Eemalda {name}",
-    "Making a new dashboard" : "Uue töölaua loomine"
+    "Making a new dashboard" : "Uue töölaua loomine",
+    "Your templates" : "Teie mallid",
+    "None yet. Add a ready-made template above or create one." : "Veel pole. Lisage ülal valmis mall või looge uus."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Atlasīt {name}",
     "Import failed: {reason}" : "Importēšana neizdevās: {reason}",
     "Remove {name}" : "Noņemt {name}",
-    "Making a new dashboard" : "Tiek veidots jauns vadības panelis"
+    "Making a new dashboard" : "Tiek veidots jauns vadības panelis",
+    "Your templates" : "Jūsu veidnes",
+    "None yet. Add a ready-made template above or create one." : "Vēl nav. Pievienojiet gatavu veidni augstāk vai izveidojiet savu."
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

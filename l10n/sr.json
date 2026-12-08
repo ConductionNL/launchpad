@@ -3279,6 +3279,8 @@
         "Select {name}": "Изабери {name}",
         "Import failed: {reason}": "Увоз није успео: {reason}",
         "Remove {name}": "Уклони {name}",
-        "Making a new dashboard": "Прави се нова контролна табла"
+        "Making a new dashboard": "Прави се нова контролна табла",
+        "Your templates": "Ваши шаблони",
+        "None yet. Add a ready-made template above or create one.": "Још нема ниједног. Додајте готов шаблон изнад или направите нови."
     }
 }

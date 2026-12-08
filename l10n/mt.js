@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Agħżel {name}",
     "Import failed: {reason}" : "L-importazzjoni falliet: {reason}",
     "Remove {name}" : "Neħħi {name}",
-    "Making a new dashboard" : "Qed jinħoloq dashboard ġdid"
+    "Making a new dashboard" : "Qed jinħoloq dashboard ġdid",
+    "Your templates" : "Il-mudelli tiegħek",
+    "None yet. Add a ready-made template above or create one." : "L-ebda wieħed s'issa. Żid mudell lest hawn fuq jew oħloq wieħed."
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

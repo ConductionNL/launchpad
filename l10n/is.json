@@ -3276,6 +3276,8 @@
         "Select {name}": "Velja {name}",
         "Import failed: {reason}": "Innflutningur mistókst: {reason}",
         "Remove {name}": "Fjarlægja {name}",
-        "Making a new dashboard": "Bý til nýtt mælaborð"
+        "Making a new dashboard": "Bý til nýtt mælaborð",
+        "Your templates": "Sniðmátin þín",
+        "None yet. Add a ready-made template above or create one.": "Engin enn. Bættu við tilbúnu sniðmáti hér að ofan eða búðu til eitt."
     }
 }

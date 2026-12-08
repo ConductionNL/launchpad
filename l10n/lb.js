@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "{name} auswielen",
     "Import failed: {reason}" : "Import feelgeschloen: {reason}",
     "Remove {name}" : "{name} ewechhuelen",
-    "Making a new dashboard" : "En neit Dashboard gëtt gemaach"
+    "Making a new dashboard" : "En neit Dashboard gëtt gemaach",
+    "Your templates" : "Är Virlagen",
+    "None yet. Add a ready-made template above or create one." : "Nach keng. Setzt uewen eng fäerdeg Virlag derbäi oder maacht eng."
 },
 "nplurals=2; plural=(n != 1);"
 );

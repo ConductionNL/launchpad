@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Zaznacz {name}",
     "Import failed: {reason}" : "Import nie powiódł się: {reason}",
     "Remove {name}" : "Usuń {name}",
-    "Making a new dashboard" : "Tworzenie nowego pulpitu"
+    "Making a new dashboard" : "Tworzenie nowego pulpitu",
+    "Your templates" : "Twoje szablony",
+    "None yet. Add a ready-made template above or create one." : "Jeszcze brak. Dodaj powyżej gotowy szablon lub utwórz własny."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Roghnaigh {name}",
     "Import failed: {reason}" : "Theip ar an iompórtáil: {reason}",
     "Remove {name}" : "Bain {name}",
-    "Making a new dashboard" : "Deais nua á dhéanamh"
+    "Making a new dashboard" : "Deais nua á dhéanamh",
+    "Your templates" : "Do theimpléid",
+    "None yet. Add a ready-made template above or create one." : "Níl aon cheann fós. Cuir teimpléad réamhdhéanta leis thuas nó cruthaigh ceann."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

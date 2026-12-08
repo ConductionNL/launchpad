@@ -3276,6 +3276,8 @@
         "Select {name}": "Selecionar {name}",
         "Import failed: {reason}": "A importação falhou: {reason}",
         "Remove {name}": "Remover {name}",
-        "Making a new dashboard": "A criar um novo painel"
+        "Making a new dashboard": "A criar um novo painel",
+        "Your templates": "Os seus modelos",
+        "None yet. Add a ready-made template above or create one.": "Ainda nenhum. Adicione acima um modelo pronto a usar ou crie um."
     }
 }

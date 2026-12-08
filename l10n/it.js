@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Seleziona {name}",
     "Import failed: {reason}" : "Importazione non riuscita: {reason}",
     "Remove {name}" : "Rimuovi {name}",
-    "Making a new dashboard" : "Creazione di una nuova dashboard"
+    "Making a new dashboard" : "Creazione di una nuova dashboard",
+    "Your templates" : "I tuoi modelli",
+    "None yet. Add a ready-made template above or create one." : "Ancora nessuno. Aggiungi sopra un modello pronto all'uso o creane uno."
 },
 "nplurals=2; plural=(n != 1);"
 );

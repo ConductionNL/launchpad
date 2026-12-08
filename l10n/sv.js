@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Välj {name}",
     "Import failed: {reason}" : "Importen misslyckades: {reason}",
     "Remove {name}" : "Ta bort {name}",
-    "Making a new dashboard" : "Skapar en ny instrumentpanel"
+    "Making a new dashboard" : "Skapar en ny instrumentpanel",
+    "Your templates" : "Dina mallar",
+    "None yet. Add a ready-made template above or create one." : "Inga ännu. Lägg till en färdig mall ovan eller skapa en."
 },
 "nplurals=2; plural=(n != 1);"
 );

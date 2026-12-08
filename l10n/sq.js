@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Përzgjidh {name}",
     "Import failed: {reason}" : "Importimi dështoi: {reason}",
     "Remove {name}" : "Hiq {name}",
-    "Making a new dashboard" : "Po krijohet një pult i ri"
+    "Making a new dashboard" : "Po krijohet një pult i ri",
+    "Your templates" : "Shabllonet tuaja",
+    "None yet. Add a ready-made template above or create one." : "Ende asnjë. Shtoni më sipër një shabllon të gatshëm ose krijoni një."
 },
 "nplurals=2; plural=(n != 1);"
 );

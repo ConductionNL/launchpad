@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Pasirinkti {name}",
     "Import failed: {reason}" : "Importuoti nepavyko: {reason}",
     "Remove {name}" : "Šalinti {name}",
-    "Making a new dashboard" : "Kuriamas naujas skydelis"
+    "Making a new dashboard" : "Kuriamas naujas skydelis",
+    "Your templates" : "Jūsų šablonai",
+    "None yet. Add a ready-made template above or create one." : "Kol kas nėra. Pridėkite paruoštą šabloną aukščiau arba sukurkite savo."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

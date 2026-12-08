@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Επιλογή {name}",
     "Import failed: {reason}" : "Η εισαγωγή απέτυχε: {reason}",
     "Remove {name}" : "Αφαίρεση {name}",
-    "Making a new dashboard" : "Δημιουργείται νέος πίνακας"
+    "Making a new dashboard" : "Δημιουργείται νέος πίνακας",
+    "Your templates" : "Τα πρότυπά σας",
+    "None yet. Add a ready-made template above or create one." : "Κανένα ακόμη. Προσθέστε ένα έτοιμο πρότυπο παραπάνω ή δημιουργήστε ένα."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3279,6 +3279,8 @@
         "Select {name}": "Zaznacz {name}",
         "Import failed: {reason}": "Import nie powiódł się: {reason}",
         "Remove {name}": "Usuń {name}",
-        "Making a new dashboard": "Tworzenie nowego pulpitu"
+        "Making a new dashboard": "Tworzenie nowego pulpitu",
+        "Your templates": "Twoje szablony",
+        "None yet. Add a ready-made template above or create one.": "Jeszcze brak. Dodaj powyżej gotowy szablon lub utwórz własny."
     }
 }

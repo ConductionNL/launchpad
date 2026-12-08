@@ -3279,6 +3279,8 @@
         "Select {name}": "Odaberi {name}",
         "Import failed: {reason}": "Uvoz nije uspio: {reason}",
         "Remove {name}": "Ukloni {name}",
-        "Making a new dashboard": "Izrađuje se nova nadzorna ploča"
+        "Making a new dashboard": "Izrađuje se nova nadzorna ploča",
+        "Your templates": "Vaši predlošci",
+        "None yet. Add a ready-made template above or create one.": "Još nema nijednog. Dodajte gotov predložak iznad ili izradite novi."
     }
 }

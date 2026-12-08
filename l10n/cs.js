@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Vybrat {name}",
     "Import failed: {reason}" : "Import se nezdařil: {reason}",
     "Remove {name}" : "Odebrat {name}",
-    "Making a new dashboard" : "Vytváří se nová nástěnka"
+    "Making a new dashboard" : "Vytváří se nová nástěnka",
+    "Your templates" : "Vaše šablony",
+    "None yet. Add a ready-made template above or create one." : "Zatím žádné. Přidejte výše hotovou šablonu nebo vytvořte vlastní."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

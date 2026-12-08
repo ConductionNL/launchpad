@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Tscherner {name}",
     "Import failed: {reason}" : "L'import n'è betg reussì: {reason}",
     "Remove {name}" : "Allontanar {name}",
-    "Making a new dashboard" : "In nov tabladi vegn creà"
+    "Making a new dashboard" : "In nov tabladi vegn creà",
+    "Your templates" : "Tes models",
+    "None yet. Add a ready-made template above or create one." : "Anc nagins. Agiunta survart in model pront u creescha in."
 },
 "nplurals=2; plural=(n != 1);"
 );

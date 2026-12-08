@@ -3279,6 +3279,8 @@
         "Select {name}": "Выбраць {name}",
         "Import failed: {reason}": "Памылка імпарту: {reason}",
         "Remove {name}": "Выдаліць {name}",
-        "Making a new dashboard": "Ствараецца новая панэль"
+        "Making a new dashboard": "Ствараецца новая панэль",
+        "Your templates": "Вашы шаблоны",
+        "None yet. Add a ready-made template above or create one.": "Пакуль няма. Дадайце гатовы шаблон вышэй або стварыце свой."
     }
 }

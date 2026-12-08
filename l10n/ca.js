@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Selecciona {name}",
     "Import failed: {reason}" : "Ha fallat la importació: {reason}",
     "Remove {name}" : "Elimina {name}",
-    "Making a new dashboard" : "S'està creant un tauler nou"
+    "Making a new dashboard" : "S'està creant un tauler nou",
+    "Your templates" : "Les vostres plantilles",
+    "None yet. Add a ready-made template above or create one." : "Encara cap. Afegiu a dalt una plantilla preparada o creeu-ne una."
 },
 "nplurals=2; plural=(n != 1);"
 );

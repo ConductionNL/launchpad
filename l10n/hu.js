@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "{name} kiválasztása",
     "Import failed: {reason}" : "Sikertelen importálás: {reason}",
     "Remove {name}" : "{name} eltávolítása",
-    "Making a new dashboard" : "Új irányítópult készítése"
+    "Making a new dashboard" : "Új irányítópult készítése",
+    "Your templates" : "Saját sablonok",
+    "None yet. Add a ready-made template above or create one." : "Még nincs. Adjon hozzá fent egy kész sablont, vagy hozzon létre egyet."
 },
 "nplurals=2; plural=(n != 1);"
 );

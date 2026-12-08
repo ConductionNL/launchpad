@@ -3279,6 +3279,8 @@
         "Select {name}": "Вибрати {name}",
         "Import failed: {reason}": "Помилка імпорту: {reason}",
         "Remove {name}": "Вилучити {name}",
-        "Making a new dashboard": "Створюється новий дашборд"
+        "Making a new dashboard": "Створюється новий дашборд",
+        "Your templates": "Ваші шаблони",
+        "None yet. Add a ready-made template above or create one.": "Поки немає. Додайте готовий шаблон вище або створіть власний."
     }
 }

@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Velg {name}",
     "Import failed: {reason}" : "Import mislyktes: {reason}",
     "Remove {name}" : "Fjern {name}",
-    "Making a new dashboard" : "Lager et nytt dashbord"
+    "Making a new dashboard" : "Lager et nytt dashbord",
+    "Your templates" : "Dine maler",
+    "None yet. Add a ready-made template above or create one." : "Ingen ennå. Legg til en ferdig mal ovenfor, eller opprett en."
 },
 "nplurals=2; plural=(n != 1);"
 );

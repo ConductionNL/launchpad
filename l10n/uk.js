@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Вибрати {name}",
     "Import failed: {reason}" : "Помилка імпорту: {reason}",
     "Remove {name}" : "Вилучити {name}",
-    "Making a new dashboard" : "Створюється новий дашборд"
+    "Making a new dashboard" : "Створюється новий дашборд",
+    "Your templates" : "Ваші шаблони",
+    "None yet. Add a ready-made template above or create one." : "Поки немає. Додайте готовий шаблон вище або створіть власний."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3279,6 +3279,8 @@
         "Select {name}": "Выбрать {name}",
         "Import failed: {reason}": "Ошибка импорта: {reason}",
         "Remove {name}": "Удалить {name}",
-        "Making a new dashboard": "Создаётся новый дашборд"
+        "Making a new dashboard": "Создаётся новый дашборд",
+        "Your templates": "Ваши шаблоны",
+        "None yet. Add a ready-made template above or create one.": "Пока нет. Добавьте готовый шаблон выше или создайте свой."
     }
 }

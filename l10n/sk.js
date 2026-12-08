@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Vybrať {name}",
     "Import failed: {reason}" : "Import zlyhal: {reason}",
     "Remove {name}" : "Odstrániť {name}",
-    "Making a new dashboard" : "Vytvára sa nová nástenka"
+    "Making a new dashboard" : "Vytvára sa nová nástenka",
+    "Your templates" : "Vaše šablóny",
+    "None yet. Add a ready-made template above or create one." : "Zatiaľ žiadne. Pridajte vyššie hotovú šablónu alebo vytvorte vlastnú."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

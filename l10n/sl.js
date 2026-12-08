@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Izberi {name}",
     "Import failed: {reason}" : "Uvoz ni uspel: {reason}",
     "Remove {name}" : "Odstrani {name}",
-    "Making a new dashboard" : "Ustvarjanje nove nadzorne plošče"
+    "Making a new dashboard" : "Ustvarjanje nove nadzorne plošče",
+    "Your templates" : "Vaše predloge",
+    "None yet. Add a ready-made template above or create one." : "Še nobene. Zgoraj dodajte pripravljeno predlogo ali ustvarite svojo."
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

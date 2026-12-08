@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "{name} seç",
     "Import failed: {reason}" : "İçe aktarma başarısız: {reason}",
     "Remove {name}" : "{name} kaldır",
-    "Making a new dashboard" : "Yeni pano oluşturuluyor"
+    "Making a new dashboard" : "Yeni pano oluşturuluyor",
+    "Your templates" : "Şablonlarınız",
+    "None yet. Add a ready-made template above or create one." : "Henüz yok. Yukarıdan hazır bir şablon ekleyin veya bir tane oluşturun."
 },
 "nplurals=2; plural=(n != 1);"
 );

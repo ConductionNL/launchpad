@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Избери {name}",
     "Import failed: {reason}" : "Увозот не успеа: {reason}",
     "Remove {name}" : "Отстрани {name}",
-    "Making a new dashboard" : "Се создава нова контролна табла"
+    "Making a new dashboard" : "Се создава нова контролна табла",
+    "Your templates" : "Вашите шаблони",
+    "None yet. Add a ready-made template above or create one." : "Сè уште нема. Додајте готов шаблон погоре или креирајте нов."
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

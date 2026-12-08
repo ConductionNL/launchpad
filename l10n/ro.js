@@ -3268,7 +3268,9 @@ OC.L10N.register(
     "Select {name}" : "Selectează {name}",
     "Import failed: {reason}" : "Importul a eșuat: {reason}",
     "Remove {name}" : "Elimină {name}",
-    "Making a new dashboard" : "Se creează un tablou de bord nou"
+    "Making a new dashboard" : "Se creează un tablou de bord nou",
+    "Your templates" : "Șabloanele dvs.",
+    "None yet. Add a ready-made template above or create one." : "Niciunul deocamdată. Adăugați mai sus un șablon gata făcut sau creați unul."
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

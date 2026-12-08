@@ -32,6 +32,7 @@ namespace OCA\LaunchPad\Service\Reporting;
 use JsonSerializable;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\LaunchPad\Service\ResolvesOpenRegisterObjectService;
 use Throwable;
 
 /**
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
  */
 class ObjectRows {
+	use ResolvesOpenRegisterObjectService;
+
 
 	/**
 	 * OpenRegister's object service, held as a string so nothing loads it on an instance without OpenRegister.
@@ -143,30 +146,6 @@ class ObjectRows {
 		return ($this->service() !== null);
 	}//end isInstalled()
 
-	/**
-	 * The object service, or null without OpenRegister.
-	 *
-	 * @return object|null
-	 */
-	private function service(): ?object {
-		foreach ([self::OBJECT_SERVICE, self::OBJECT_SERVICE_CONTRACT] as $name) {
-			try {
-				if ($this->container->has($name) === false) {
-					continue;
-				}
-
-				$service = $this->container->get($name);
-			} catch (Throwable) {
-				continue;
-			}
-
-			if (is_object($service) === true) {
-				return $service;
-			}
-		}
-
-		return null;
-	}//end service()
 
 	/**
 	 * One search result as an array.

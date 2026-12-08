@@ -28,6 +28,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use JsonSerializable;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\LaunchPad\Service\ResolvesOpenRegisterObjectService;
 use Throwable;
 
 /**
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md#requirement-req-dwms-004-a-dated-status-report-with-a-health-rating
  */
 class StatusReportStore {
+	use ResolvesOpenRegisterObjectService;
+
 
 	/**
 	 * The register.
@@ -122,29 +125,4 @@ class StatusReportStore {
 
 		return $stored;
 	}//end save()
-
-	/**
-	 * The object service, or null without OpenRegister.
-	 *
-	 * @return object|null
-	 */
-	private function service(): ?object {
-		foreach ([self::OBJECT_SERVICE, self::OBJECT_SERVICE_CONTRACT] as $name) {
-			try {
-				if ($this->container->has($name) === false) {
-					continue;
-				}
-
-				$service = $this->container->get($name);
-			} catch (Throwable) {
-				continue;
-			}
-
-			if (is_object($service) === true) {
-				return $service;
-			}
-		}
-
-		return null;
-	}//end service()
 }//end class

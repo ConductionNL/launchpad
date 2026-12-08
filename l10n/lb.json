@@ -3276,6 +3276,19 @@
         "Select {name}": "{name} auswielen",
         "Import failed: {reason}": "Import feelgeschloen: {reason}",
         "Remove {name}": "{name} ewechhuelen",
-        "Making a new dashboard": "En neit Dashboard gëtt gemaach"
+        "Making a new dashboard": "En neit Dashboard gëtt gemaach",
+        "Weather provider": "Wiederdéngscht",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Wieder-Widgeten mat engem eegene Standuert liesen dësen Déngscht. Widgeten ouni Standuert benotzen de Wiederstatus vun Nextcloud.",
+        "Provider URL": "Adress vum Wiederdéngscht",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Eng http- oder https-Adress. {location}, {apiKey}, {units} an {lang} ginn bei all Ofruff ausgefëllt.",
+        "API key": "API-Schlëssel",
+        "A key is set. Enter a new one to replace it.": "E Schlëssel ass gesat. Gitt en neien an, fir en z'ersetzen.",
+        "No key is set. Add one if the provider asks for it.": "Kee Schlëssel gesat. Setzt een derbäi, wann den Déngscht en freet.",
+        "Remove key": "Schlëssel ewechhuelen",
+        "Weather provider saved.": "Wiederdéngscht gespäichert.",
+        "Key removed.": "Schlëssel ewechgeholl.",
+        "The provider URL must start with https:// or http://.": "D'Adress vum Wiederdéngscht muss mat https:// oder http:// ufänken.",
+        "The weather provider could not be saved.": "De Wiederdéngscht konnt net gespäichert ginn.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Aktuellt Wieder fir e Standuert weisen. D'Eenheete follegen Ären Nextcloud-Astellungen, ausser Dir wielt se hei ënnen."
     }
 }

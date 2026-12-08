@@ -3279,6 +3279,19 @@
         "Select {name}": "Выбраць {name}",
         "Import failed: {reason}": "Памылка імпарту: {reason}",
         "Remove {name}": "Выдаліць {name}",
-        "Making a new dashboard": "Ствараецца новая панэль"
+        "Making a new dashboard": "Ствараецца новая панэль",
+        "Weather provider": "Сэрвіс надвор'я",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Віджэты надвор'я з уласным месцазнаходжаннем чытаюць гэты сэрвіс. Віджэты без месцазнаходжання выкарыстоўваюць статус надвор'я Nextcloud.",
+        "Provider URL": "Адрас сэрвісу надвор'я",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Адрас http або https. {location}, {apiKey}, {units} і {lang} падстаўляюцца пры кожным запыце.",
+        "API key": "Ключ API",
+        "A key is set. Enter a new one to replace it.": "Ключ зададзены. Увядзіце новы, каб замяніць яго.",
+        "No key is set. Add one if the provider asks for it.": "Ключ не зададзены. Дадайце яго, калі сэрвіс гэтага патрабуе.",
+        "Remove key": "Выдаліць ключ",
+        "Weather provider saved.": "Сэрвіс надвор'я захаваны.",
+        "Key removed.": "Ключ выдалены.",
+        "The provider URL must start with https:// or http://.": "Адрас сэрвісу надвор'я павінен пачынацца з https:// або http://.",
+        "The weather provider could not be saved.": "Не ўдалося захаваць сэрвіс надвор'я.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Паказваць бягучае надвор'е для месцазнаходжання. Адзінкі адпавядаюць наладам Nextcloud, калі вы не выберыце іх ніжэй."
     }
 }

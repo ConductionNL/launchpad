@@ -3279,6 +3279,19 @@
         "Select {name}": "Вибрати {name}",
         "Import failed: {reason}": "Помилка імпорту: {reason}",
         "Remove {name}": "Вилучити {name}",
-        "Making a new dashboard": "Створюється новий дашборд"
+        "Making a new dashboard": "Створюється новий дашборд",
+        "Weather provider": "Погодний сервіс",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Віджети погоди з власним розташуванням використовують цей сервіс. Віджети без розташування використовують статус погоди Nextcloud.",
+        "Provider URL": "Адреса погодного сервісу",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Адреса http або https. {location}, {apiKey}, {units} і {lang} підставляються під час кожного запиту.",
+        "API key": "Ключ API",
+        "A key is set. Enter a new one to replace it.": "Ключ задано. Введіть новий, щоб замінити його.",
+        "No key is set. Add one if the provider asks for it.": "Ключ не задано. Додайте його, якщо сервіс цього вимагає.",
+        "Remove key": "Видалити ключ",
+        "Weather provider saved.": "Погодний сервіс збережено.",
+        "Key removed.": "Ключ видалено.",
+        "The provider URL must start with https:// or http://.": "Адреса погодного сервісу має починатися з https:// або http://.",
+        "The weather provider could not be saved.": "Не вдалося зберегти погодний сервіс.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Показувати поточну погоду для розташування. Одиниці відповідають налаштуванням Nextcloud, якщо ви не виберете їх нижче."
     }
 }

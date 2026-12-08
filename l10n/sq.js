@@ -3268,7 +3268,20 @@ OC.L10N.register(
     "Select {name}" : "Përzgjidh {name}",
     "Import failed: {reason}" : "Importimi dështoi: {reason}",
     "Remove {name}" : "Hiq {name}",
-    "Making a new dashboard" : "Po krijohet një pult i ri"
+    "Making a new dashboard" : "Po krijohet një pult i ri",
+    "Weather provider" : "Shërbimi i motit",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Widget-et e motit me vendndodhjen e tyre lexojnë këtë shërbim. Widget-et pa vendndodhje përdorin statusin e motit të Nextcloud.",
+    "Provider URL" : "Adresa e shërbimit të motit",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Një adresë http ose https. {location}, {apiKey}, {units} dhe {lang} plotësohen në çdo lexim.",
+    "API key" : "Çelës API",
+    "A key is set. Enter a new one to replace it." : "Është caktuar një çelës. Futni një të ri për ta zëvendësuar.",
+    "No key is set. Add one if the provider asks for it." : "Nuk është caktuar asnjë çelës. Shtoni një nëse shërbimi e kërkon.",
+    "Remove key" : "Hiq çelësin",
+    "Weather provider saved." : "Shërbimi i motit u ruajt.",
+    "Key removed." : "Çelësi u hoq.",
+    "The provider URL must start with https:// or http://." : "Adresa e shërbimit të motit duhet të fillojë me https:// ose http://.",
+    "The weather provider could not be saved." : "Shërbimi i motit nuk mund të ruhej.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Shfaq motin aktual për një vendndodhje. Njësitë ndjekin cilësimet tuaja të Nextcloud, përveç nëse i zgjidhni më poshtë."
 },
 "nplurals=2; plural=(n != 1);"
 );

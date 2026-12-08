@@ -3268,7 +3268,20 @@ OC.L10N.register(
     "Select {name}" : "Izberi {name}",
     "Import failed: {reason}" : "Uvoz ni uspel: {reason}",
     "Remove {name}" : "Odstrani {name}",
-    "Making a new dashboard" : "Ustvarjanje nove nadzorne plošče"
+    "Making a new dashboard" : "Ustvarjanje nove nadzorne plošče",
+    "Weather provider" : "Vremenska storitev",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Vremenski gradniki z lastno lokacijo berejo to storitev. Gradniki brez lokacije uporabljajo vremensko stanje Nextclouda.",
+    "Provider URL" : "Naslov vremenske storitve",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Naslov http ali https. {location}, {apiKey}, {units} in {lang} se izpolnijo ob vsakem branju.",
+    "API key" : "Ključ API",
+    "A key is set. Enter a new one to replace it." : "Ključ je nastavljen. Vnesite novega, da ga zamenjate.",
+    "No key is set. Add one if the provider asks for it." : "Ključ ni nastavljen. Dodajte ga, če ga storitev zahteva.",
+    "Remove key" : "Odstrani ključ",
+    "Weather provider saved." : "Vremenska storitev je shranjena.",
+    "Key removed." : "Ključ je odstranjen.",
+    "The provider URL must start with https:// or http://." : "Naslov vremenske storitve se mora začeti s https:// ali http://.",
+    "The weather provider could not be saved." : "Vremenske storitve ni bilo mogoče shraniti.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Prikaži trenutno vreme za lokacijo. Enote sledijo nastavitvam Nextclouda, razen če jih izberete spodaj."
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

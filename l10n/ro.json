@@ -3279,6 +3279,19 @@
         "Select {name}": "Selectează {name}",
         "Import failed: {reason}": "Importul a eșuat: {reason}",
         "Remove {name}": "Elimină {name}",
-        "Making a new dashboard": "Se creează un tablou de bord nou"
+        "Making a new dashboard": "Se creează un tablou de bord nou",
+        "Weather provider": "Serviciu meteo",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Widgeturile meteo cu locație proprie citesc acest serviciu. Widgeturile fără locație folosesc starea meteo din Nextcloud.",
+        "Provider URL": "Adresa serviciului meteo",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "O adresă http sau https. {location}, {apiKey}, {units} și {lang} se completează la fiecare citire.",
+        "API key": "Cheie API",
+        "A key is set. Enter a new one to replace it.": "Este setată o cheie. Introduceți una nouă pentru a o înlocui.",
+        "No key is set. Add one if the provider asks for it.": "Nu este setată nicio cheie. Adăugați una dacă serviciul o cere.",
+        "Remove key": "Elimină cheia",
+        "Weather provider saved.": "Serviciul meteo a fost salvat.",
+        "Key removed.": "Cheia a fost eliminată.",
+        "The provider URL must start with https:// or http://.": "Adresa serviciului meteo trebuie să înceapă cu https:// sau http://.",
+        "The weather provider could not be saved.": "Serviciul meteo nu a putut fi salvat.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Afișează vremea actuală pentru o locație. Unitățile urmează setările Nextcloud, dacă nu le alegeți mai jos."
     }
 }

@@ -3276,6 +3276,19 @@
         "Select {name}": "Избери {name}",
         "Import failed: {reason}": "Увозот не успеа: {reason}",
         "Remove {name}": "Отстрани {name}",
-        "Making a new dashboard": "Се создава нова контролна табла"
+        "Making a new dashboard": "Се создава нова контролна табла",
+        "Weather provider": "Метеоролошка услуга",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Виџетите за време со сопствена локација ја читаат оваа услуга. Виџетите без локација го користат статусот за време од Nextcloud.",
+        "Provider URL": "Адреса на метеоролошката услуга",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Адреса http или https. {location}, {apiKey}, {units} и {lang} се пополнуваат при секое читање.",
+        "API key": "API клуч",
+        "A key is set. Enter a new one to replace it.": "Поставен е клуч. Внесете нов за да го замените.",
+        "No key is set. Add one if the provider asks for it.": "Не е поставен клуч. Додајте го ако услугата го бара.",
+        "Remove key": "Отстрани клуч",
+        "Weather provider saved.": "Метеоролошката услуга е зачувана.",
+        "Key removed.": "Клучот е отстранет.",
+        "The provider URL must start with https:// or http://.": "Адресата на метеоролошката услуга мора да започнува со https:// или http://.",
+        "The weather provider could not be saved.": "Метеоролошката услуга не можеше да се зачува.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Прикажи го моменталното време за локација. Единиците ги следат вашите поставки на Nextcloud, освен ако не ги изберете подолу."
     }
 }

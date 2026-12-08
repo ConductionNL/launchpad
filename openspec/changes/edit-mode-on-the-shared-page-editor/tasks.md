@@ -31,7 +31,9 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
 
 ## 3. Verify
 
-- [ ] 3.1 Full vitest, eslint, `npm run build`.
+- [x] 3.1 Full vitest, eslint, `npm run build`.
+      Done (widget-kit-3, 8 Dec): on #3917 with nextcloud-vue 2.312.0-dev.82, vitest 570 files / 5318 tests green,
+      eslint clean on the changed files, `npm run build` green; merged as 7012919c.
 - [ ] 3.2 e2e live on NC 34 + PostgreSQL 16: edit-mode-draft, dashboard-edit-bar, remove-widget-asks-first,
       widgets-picker, add-widget-modal, the container flows; selectors moved where the kit's ids differ.
 - [ ] 3.3 Board comparison against LpEdit (edit mode with a draft, a widget menu open).

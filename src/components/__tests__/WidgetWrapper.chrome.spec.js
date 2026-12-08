@@ -140,9 +140,14 @@ describe('WidgetWrapper — acknowledgement gate', () => {
 		expect(mountWrapper({ ...placement, requiresAcknowledgement: 0 }, { outstandingAcknowledgement: true }).vm.showAcknowledgementGate).toBe(false)
 	})
 
-	it('re-emits the prompt\'s acknowledgement with the placement', async () => {
+	it('re-emits the prompt\'s acknowledgement with the placement, from the card\'s foot row', async () => {
 		const placement = { id: 3, widgetId: 'data', requiresAcknowledgement: 1 }
-		const wrapper = mountWrapper(placement, { outstandingAcknowledgement: true })
+		const wrapper = shallowMount(WidgetWrapper, {
+			propsData: { placement, widget: { title: 'Widget' }, outstandingAcknowledgement: true },
+			mocks: { t: (_app, key) => key },
+			global: { stubs: { CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /><footer><slot name="footer" /></footer></div>' } } },
+		})
+		expect(wrapper.find('footer').findComponent({ name: 'AcknowledgementPrompt' }).exists()).toBe(true)
 		const prompt = wrapper.findComponent({ name: 'AcknowledgementPrompt' })
 		expect(prompt.exists()).toBe(true)
 		prompt.vm.$emit('acknowledged')

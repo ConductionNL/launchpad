@@ -79,7 +79,7 @@ class ConnectionObservations {
 	 */
 	public function registrySearch(string $outcome, bool $engineAvailable, string $registryUrl): ?array {
 		if ($engineAvailable === false) {
-			return ['unavailable', 'OpenRegister is not enabled, so LaunchPad cannot reach a dashboard registry.'];
+			return ['unavailable', 'OpenRegister is not enabled, so Launchpad cannot reach a dashboard registry.'];
 		}
 
 		$registry = $this->withHost(name: 'dashboard registry', url: $registryUrl);
@@ -88,7 +88,7 @@ class ConnectionObservations {
 			'ok' => ['configured', ucfirst($registry) . ' answered the last search.'],
 			'not_configured' => [
 				'unconfigured',
-				'No registry address is set. Set the registry URL on the Sharing tab of the LaunchPad settings.',
+				'No registry address is set. Set the registry URL on the Sharing tab of the Launchpad settings.',
 			],
 			'store_unreachable' => ['error', 'The last search could not reach ' . $registry . '.'],
 			'store_invalid_response' => ['error', ucfirst($registry) . ' answered, but not with a list of templates.'],
@@ -147,7 +147,7 @@ class ConnectionObservations {
 		return [
 			'unconfigured',
 			'A weather widget with a location found no provider URL.'
-			. ' Set it under Weather provider on the Controls tab of the LaunchPad settings (' . $configKey . ').',
+			. ' Set it under Weather provider on the Controls tab of the Launchpad settings (' . $configKey . ').',
 		];
 	}//end weatherNotConfigured()
 
@@ -164,7 +164,7 @@ class ConnectionObservations {
 		return [
 			'error',
 			'The weather provider URL does not start with http or https.'
-			. ' Set it under Weather provider on the Controls tab of the LaunchPad settings (' . $configKey . ').',
+			. ' Set it under Weather provider on the Controls tab of the Launchpad settings (' . $configKey . ').',
 		];
 	}//end weatherInvalidUrl()
 
@@ -180,7 +180,7 @@ class ConnectionObservations {
 	public function weatherUnreadable(string $url): array {
 		return [
 			'error',
-			ucfirst($this->withHost(name: 'weather provider', url: $url)) . ' answered, but not with a temperature LaunchPad can read.',
+			ucfirst($this->withHost(name: 'weather provider', url: $url)) . ' answered, but not with a temperature Launchpad can read.',
 		];
 	}//end weatherUnreadable()
 
@@ -206,7 +206,7 @@ class ConnectionObservations {
 
 		return [
 			'unconfigured',
-			$configKey . ' holds no JSON list of hosts, so LaunchPad refused the last call. Set it with occ.',
+			$configKey . ' holds no JSON list of hosts, so Launchpad refused the last call. Set it with occ.',
 		];
 	}//end allowListRefused()
 

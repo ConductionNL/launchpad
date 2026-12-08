@@ -1063,7 +1063,7 @@ export default {
 							label: t('launchpad', 'Signing secret'),
 							help: t(
 								'launchpad',
-								'Signs every request so the receiver can check it came from LaunchPad.',
+								'Signs every request so the receiver can check it came from Launchpad.',
 							),
 						},
 						source,

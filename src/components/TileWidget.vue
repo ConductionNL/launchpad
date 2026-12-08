@@ -33,12 +33,16 @@
 				:menuLabel="t('launchpad', 'Tile menu')"
 				:editLabel="t('launchpad', 'Edit tile')"
 				:deleteLabel="t('launchpad', 'Delete tile')"
-				:showWhoSees="false"
+				:showMove="true"
+				:showReadConfirmation="true"
 				:removeLocked="removeLocked"
 				:embedHref="embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit')"
+				@move="$emit('move')"
+				@whoSees="$emit('whoSees')"
+				@readConfirmation="$emit('readConfirmation')"
 				@duplicate="$emit('duplicate')"
 				@embed="$emit('embed', $event)"
 				@remove="$emit('remove')" />
@@ -271,7 +275,7 @@ export default {
 		},
 	},
 
-	emits: ['edit', 'duplicate', 'embed', 'remove'],
+	emits: ['edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'remove'],
 
 	data() {
 		return {

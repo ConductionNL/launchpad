@@ -5,42 +5,34 @@
 
 <template>
 	<div class="chart-source-form">
-		<fieldset class="chart-source-form__source">
-			<legend>{{ t('launchpad', 'Data source') }}</legend>
-			<NcCheckboxRadioSwitch
-				:modelValue="source"
-				value="register"
-				:name="`${domId}-source`"
-				type="radio"
-				data-testid="chart-source-register"
-				@update:modelValue="setSource('register')">
-				{{ t('launchpad', 'A register query') }}
-			</NcCheckboxRadioSwitch>
-			<NcCheckboxRadioSwitch
-				:modelValue="source"
-				value="manual"
-				:name="`${domId}-source`"
-				type="radio"
-				data-testid="chart-source-manual"
-				@update:modelValue="setSource('manual')">
-				{{ t('launchpad', 'Values you enter') }}
-			</NcCheckboxRadioSwitch>
-		</fieldset>
+		<template v-if="source === 'register'">
+			<!-- The source choice sits in the kit form's one Data source section (#3738);
+				the period is explained once, by the period field (#3735). -->
+			<CnChartWidgetForm
+				ref="registerForm"
+				:value="registerValue"
+				periodHint=""
+				@update:content="onRegisterContent">
+				<template #source>
+					<ChartSourceChoice :modelValue="source" :name="`${domId}-source`" @update:modelValue="setSource" />
+				</template>
+			</CnChartWidgetForm>
 
-		<CnChartWidgetForm
-			v-if="source === 'register'"
-			ref="registerForm"
-			:value="registerValue"
-			@update:content="onRegisterContent" />
+			<PeriodFieldSelect
+				:register="registerSource.register"
+				:schema="registerSource.schema"
+				:modelValue="periodField"
+				@update:modelValue="setPeriodField" />
+		</template>
 
-		<PeriodFieldSelect
-			v-if="source === 'register'"
-			:register="registerSource.register"
-			:schema="registerSource.schema"
-			:modelValue="periodField"
-			@update:modelValue="setPeriodField" />
+		<template v-else>
+			<h4 class="chart-source-form__section">
+				{{ t('launchpad', 'Data source') }}
+			</h4>
+			<ChartSourceChoice :modelValue="source" :name="`${domId}-source`" @update:modelValue="setSource" />
+		</template>
 
-		<template v-else-if="kind === 'pie'">
+		<template v-if="source === 'manual' && kind === 'pie'">
 			<div
 				v-for="(row, index) in slices"
 				:key="`slice-${index}`"
@@ -71,7 +63,7 @@
 			</NcButton>
 		</template>
 
-		<template v-else>
+		<template v-else-if="source === 'manual'">
 			<NcTextField
 				:modelValue="categoriesText"
 				:label="t('launchpad', 'Labels on the horizontal axis, separated by commas')"
@@ -121,8 +113,9 @@
 <script>
 import { CnChartWidgetForm } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
+import ChartSourceChoice from './ChartSourceChoice.vue'
 import PeriodFieldSelect from './PeriodFieldSelect.vue'
 import { NULLABLE_OBJECT_PROP, OBJECT_PROP } from '../../../constants/propDefinitions.js'
 
@@ -195,7 +188,7 @@ function linesOf(content) {
 export default {
 	name: 'ChartSourceForm',
 
-	components: { CnChartWidgetForm, Delete, NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField, PeriodFieldSelect },
+	components: { ChartSourceChoice, CnChartWidgetForm, Delete, NcButton, NcSelect, NcTextField, PeriodFieldSelect },
 
 	props: {
 		/**
@@ -457,10 +450,14 @@ export default {
 	gap: 12px;
 }
 
-.chart-source-form__source {
-	margin: 0;
-	padding: 0;
-	border: 0;
+.chart-source-form__section {
+	/* The kit form's section heading (CnChartWidgetForm), for the one Data
+	   source section of entered values. */
+	margin: 8px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.8em;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
 }
 
 .chart-source-form__row {

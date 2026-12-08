@@ -32,6 +32,8 @@ vi.mock('../../services/api.js', () => ({
 		installDemoShowcase: vi.fn(),
 		getAdminGroups: vi.fn(),
 		assignAdminRoleToGroup: vi.fn(),
+		listAdminRoles: vi.fn(),
+		updateAdminGroupOrder: vi.fn(),
 	},
 }))
 
@@ -81,6 +83,7 @@ beforeEach(() => {
 		data: { active: ['engineering'], inactive: ['sales', 'marketing'] },
 	})
 	api.assignAdminRoleToGroup.mockReset().mockResolvedValue({ data: {} })
+	api.listAdminRoles.mockReset().mockResolvedValue({ data: [] })
 })
 
 function mountWizard() {
@@ -318,5 +321,40 @@ describe('SetupWizardModal', () => {
 		await flush()
 		expect(currentStep(wrapper)).toBe(4)
 		expect(wrapper.text()).toContain('The admin role could not be given to this group. Try again.')
+	})
+
+	it('#3460: Step 4 shows the group that already has the admin role', async () => {
+		api.listAdminRoles.mockResolvedValue({ data: [{ id: 3, groupId: 'sales', userId: null, role: 'admin' }] })
+		const wrapper = mountWizard()
+		await flush()
+		await goTo(wrapper, 4)
+		expect(wrapper.vm.roleGroup).toBe('sales')
+	})
+
+	it('#3460: a failed role read still offers the groups', async () => {
+		api.listAdminRoles.mockRejectedValue(new Error('x'))
+		const wrapper = mountWizard()
+		await flush()
+		await goTo(wrapper, 4)
+		expect(wrapper.vm.roleGroups).toEqual(['engineering', 'sales', 'marketing'])
+		expect(wrapper.vm.roleGroup).toBe(null)
+	})
+
+	it('#3460: the last step sums up what the setup did', async () => {
+		const wrapper = mountWizard()
+		await flush()
+		wrapper.vm.onSampleInstalled('engineering')
+		wrapper.vm.onSampleInstalled('engineering')
+		await goTo(wrapper, 4)
+		wrapper.vm.roleGroup = 'sales'
+		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
+		await flush()
+		expect(currentStep(wrapper)).toBe(5)
+		const summary = wrapper.find('[data-test="setup-wizard-summary"]').text()
+		expect(summary).toContain('Group order: not changed.')
+		expect(summary).toContain('Samples loaded:')
+		expect(wrapper.vm.samplesLoaded).toEqual(['engineering'])
+		expect(wrapper.vm.roleAssigned).toBe('sales')
+		expect(summary).not.toContain('no group given')
 	})
 })

@@ -306,6 +306,19 @@ describe('ChartHost publishing a pick (REQ-CWF-001, REQ-CWF-005)', () => {
 		])
 	})
 
+	it('a chart of fixed categories publishes the picked category (LpManagement case type)', () => {
+		const bus = useFilterBus({ hierarchies: [{ id: 'case-type', levels: [{ dimension: 'caseType', label: 'Case type', parentDimension: null }] }] })
+		const content = { chartKind: 'bar', publishes: [{ dimension: 'caseType' }], props: { horizontal: true, series: [{ name: 'Cases', data: [96, 54] }], categories: ['Environmental permit', 'Woo request'] } }
+		const chart = mountOnBus(content, bus, 9).findComponent(ChartStub)
+		expect(chart.props('selectable')).toBe(true)
+
+		chart.vm.$emit('select', { field: '', value: 'Environmental permit', label: 'Environmental permit', index: 0 })
+
+		expect(bus.clauses.value).toEqual([
+			{ dimension: 'caseType', operator: 'eq', value: 'Environmental permit', source: 'widgetClick', sourceWidgetId: '9', pinned: false },
+		])
+	})
+
 	it('a pick on another field publishes nothing', () => {
 		const bus = useFilterBus({ hierarchies: [HIERARCHY] })
 		mountOnBus(CONTENT, bus).findComponent(ChartStub).vm.$emit('select', { field: 'status', value: 'open' })

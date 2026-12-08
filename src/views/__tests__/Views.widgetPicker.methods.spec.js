@@ -69,7 +69,6 @@ describe('Views and the widget picker', () => {
 		const host = {
 			pendingSpot: { x: 6, y: 2, w: 4, h: 3, makeRoom: false },
 			takeSpot: Views.methods.takeSpot,
-			customWidgetEditing: null,
 			activeDashboard: { gridColumns: 12 },
 			addWidgetToDashboard: vi.fn(async () => ({ id: 11, styleConfig: {} })),
 			updateWidgetPlacement: vi.fn(),

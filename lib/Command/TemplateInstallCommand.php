@@ -76,7 +76,7 @@ class TemplateInstallCommand extends Command {
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:template:install')
 			->setDescription(description: 'Add a shipped template as an admin template.')
-			->setHelp(help: 'Add a template that ships with LaunchPad as an admin template.')
+			->setHelp(help: 'Add a template that ships with Launchpad as an admin template.')
 			->addArgument(
 				name: 'id',
 				mode: InputArgument::REQUIRED,
@@ -257,7 +257,7 @@ class TemplateInstallCommand extends Command {
 		if (($this->settings->getSettings()['allowUserDashboards'] ?? false) !== true) {
 			$output->writeln(
 				messages: '<comment>Personal dashboards are off. Members will see this template read-only and its'
-					. ' compulsory widgets have no effect. Turn on "allow personal dashboards" in the LaunchPad'
+					. ' compulsory widgets have no effect. Turn on "allow personal dashboards" in the Launchpad'
 					. ' admin settings to give each member their own copy.</comment>'
 			);
 		}
@@ -330,7 +330,7 @@ class TemplateInstallCommand extends Command {
 	private static function updatedLine(string $id, array $result): string {
 		if ($result['upToDate'] === true) {
 			return 'Template ' . $id . ' is at version ' . (string)$result['installedVersion']
-				. ', the version LaunchPad ships. Nothing changed.';
+				. ', the version Launchpad ships. Nothing changed.';
 		}
 
 		$verb = 'Updated';

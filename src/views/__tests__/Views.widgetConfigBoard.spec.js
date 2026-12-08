@@ -40,6 +40,14 @@ describe('Views widget configure window (board LpConfigureWidget)', () => {
 		expect(source).not.toContain('@style="openStyleEditor(item)"')
 	})
 
+	it('edits a placed widget in the kit settings window with its form helpers (hydra 2.3)', () => {
+		const settingsTag = source.slice(source.indexOf('<CnWidgetSettingsModal'), source.indexOf('@delete="deleteWidget" />'))
+		for (const prop of [':languages=', ':notices="customWidgetNotices"', ':uploadFn="iconUploadFn"', ':fileUploadFn="imageFileUpload"', ':calendarsFetcher="fetchCalendars"']) {
+			expect(settingsTag).toContain(prop)
+		}
+		expect(modalTag).not.toContain(':editingWidget=')
+	})
+
 	it('gives Announcements a Preview section', () => {
 		expect(getWidgetTypeEntry('announcements').preview).toBe(true)
 	})

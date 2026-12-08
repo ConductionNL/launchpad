@@ -389,6 +389,14 @@
 	line-height: 1.3;
 }
 
+/* Its read confirmation is the card's foot row (REQ-ACK-002, LpIntranet): on
+   the content's 24px/20px inset under a soft rule, 12px above the buttons. */
+.cn-look-board .launchpad-container .launchpad-widget--announcement .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__footer {
+	margin: 0 20px 0 24px;
+	padding: 12px 0 16px;
+	border-top-color: var(--color-border-dark, var(--color-border));
+}
+
 /* A placement framed as an announcement by its content (`frame:
    'announcement'`, REQ-ACK-012; LpToday's top right) is the card itself: the
    announcement inside draws no box of its own, starts 16px from the top, its

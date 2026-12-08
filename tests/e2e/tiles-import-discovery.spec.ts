@@ -438,7 +438,7 @@ test.describe('discovery', () => {
 			for (const entry of menu) {
 				await expect(discovered(picker, entry.name)).toBeVisible()
 			}
-			await expect(discovered(picker, 'LaunchPad')).toHaveCount(0)
+			await expect(discovered(picker, 'Launchpad')).toHaveCount(0)
 			const chosen = discovered(picker, app.name)
 			const icon = apps.find((a) => a.appId === app.id)?.icon ?? ''
 			expect(icon).not.toBe('')

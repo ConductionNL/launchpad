@@ -59,7 +59,7 @@ class DemoShowcasesInstallCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:demo-showcases:install')
-			->setDescription(description: 'Install a bundled LaunchPad demo showcase dashboard.')
+			->setDescription(description: 'Install a bundled Launchpad demo showcase dashboard.')
 			->addArgument(
 				name: 'id',
 				mode: InputArgument::REQUIRED,

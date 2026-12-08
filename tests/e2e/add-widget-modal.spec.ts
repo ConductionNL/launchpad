@@ -243,7 +243,7 @@ test.describe('add-widget-modal edit-mode stale-state', () => {
 		// The CONTENT editor opens (primary button reads "Save"), pre-filled
 		// with the saved label text — the no-stale-state contract. Previously
 		// this routed to the STYLE editor (no label-text field, no Save button).
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(
 			text,

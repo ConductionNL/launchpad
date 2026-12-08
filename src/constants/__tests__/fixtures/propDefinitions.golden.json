@@ -700,6 +700,17 @@
 		"default": {},
 		"fresh": true
 	},
+	"../../components/Widgets/Renderers/ChartSourceChoice.vue | modelValue": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": "register"
+	},
+	"../../components/Widgets/Renderers/ChartSourceChoice.vue | name": {
+		"type": "String",
+		"required": true,
+		"validator": false
+	},
 	"../../components/Widgets/Renderers/ChartSourceForm.vue | editingWidget": {
 		"type": "Object",
 		"required": false,

@@ -368,7 +368,7 @@ class ImportServiceTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'Unsupported manifest schema version: 2. Only version 1 is supported. '
-				. 'Upgrade LaunchPad to import archives of version 2.',
+				. 'Upgrade Launchpad to import archives of version 2.',
 			actual: $messageFor(2)
 		);
 		$this->assertSame(

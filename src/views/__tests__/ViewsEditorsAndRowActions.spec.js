@@ -490,8 +490,17 @@ describe('Views row-cog actions', () => {
 		await host.onPickCustomWidget('image')
 		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: true })
 
+		host.customWidgetCancelPressed = true
 		host.onCustomWidgetCancel()
-		expect(host).toMatchObject({ isWidgetModalOpen: true, isCustomWidgetModalOpen: false, customWidgetFromPicker: false })
+		expect(host).toMatchObject({ isWidgetModalOpen: true, isCustomWidgetModalOpen: false, customWidgetFromPicker: false, customWidgetCancelPressed: false })
+	})
+
+	it('closes everything when the set-up form from the picker is closed with its close button or Escape (#3500)', async () => {
+		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true), isWidgetModalOpen: true })
+
+		await host.onPickCustomWidget('image')
+		host.onCustomWidgetCancel()
+		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: false })
 	})
 
 	it('goes back to the page when a widget being edited is cancelled', () => {

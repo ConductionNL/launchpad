@@ -21,6 +21,7 @@
 		:permissions="permissions"
 		:supportDialog="supportNoteForThisAccount"
 		:userSettingsSections="userSettingsSections"
+		:userSettingsTitle="userSettingsTitle"
 		:translate="translateForApp"
 		:requiresApps="[]"
 		:hideMenu="hideMenu"
@@ -299,6 +300,15 @@ export default {
 				includePersonalSettings:
 					this.manifest?.nav?.includePersonalSettings !== false,
 			}
+		},
+
+		/**
+		 * The user settings dialog carries the name of the menu item that opens it (board LpPersonal).
+		 *
+		 * @return {string} The translated title.
+		 */
+		userSettingsTitle() {
+			return ncTranslate('launchpad', 'Personal settings')
 		},
 
 		/**

@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<div class="templates-page" data-test="templates-page">
+	<div class="templates-page" data-test="templates-page" data-testid="admin-templates-section">
 		<div class="launchpad-admin__section-header">
 			<h3>{{ t('launchpad', 'Templates') }}</h3>
 			<NcButton
@@ -122,7 +122,24 @@
 			{{ errorMessage }}
 		</p>
 
-		<div v-if="templates.length === 0" class="launchpad-admin__empty">
+		<!-- #3468: under the ready-made list, the own list has its own heading
+		     and a quiet empty line, so the page never offers templates and then
+		     says there are none. -->
+		<h4
+			v-if="shippedTemplates.length > 0"
+			class="launchpad-admin__own-title"
+			data-testid="admin-own-templates-title">
+			{{ t('launchpad', 'Your templates') }}
+		</h4>
+
+		<p
+			v-if="templates.length === 0 && shippedTemplates.length > 0"
+			class="launchpad-admin__hint"
+			data-testid="admin-own-templates-none">
+			{{ t('launchpad', 'None yet. Add a ready-made template above or create one.') }}
+		</p>
+
+		<div v-else-if="templates.length === 0" class="launchpad-admin__empty">
 			<NcEmptyContent :description="t('launchpad', 'No templates yet')">
 				<template #icon>
 					<ViewDashboard :size="48" />
@@ -237,6 +254,7 @@ export default {
 
 	inject: {
 		knownGroups: { from: 'allGroups', default: () => [] },
+		launchpadTabCount: { default: null },
 	},
 
 	data() {
@@ -251,7 +269,34 @@ export default {
 			editingTemplate: null,
 			resyncingTemplate: null,
 			deletingTemplate: null,
+			templatesLoaded: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * This list's number for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.templatesLoaded ? this.templates.length : null
+		},
+	},
+
+	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('templates', count)
+			}
+		},
 	},
 
 	/** @spec openspec/specs/admin-templates/spec.md */
@@ -268,6 +313,7 @@ export default {
 			try {
 				const { data } = await api.getAdminTemplates()
 				this.templates = data || []
+				this.templatesLoaded = true
 			} catch (error) {
 				logger.error('Failed to load templates:', error)
 			}
@@ -558,6 +604,10 @@ export default {
 }
 
 .launchpad-admin__shipped h4 {
+	margin: 0 0 4px;
+}
+
+.launchpad-admin__own-title {
 	margin: 0 0 4px;
 }
 

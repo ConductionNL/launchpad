@@ -17,7 +17,7 @@ const SAMPLE = 5
 /** An ISO date, with or without a time. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/
 
-/** @type {Map<string, Promise<string[]>>} */
+/** @type {Map<string, Promise<Array<object>>>} */
 const cache = new Map()
 
 /**
@@ -60,6 +60,48 @@ function isDate(value) {
 }
 
 /**
+ * Every field the sampled records hold, `@`-prefixed metadata left out.
+ *
+ * @param {Array<object>} records The sampled records.
+ * @return {string[]} The field names, sorted.
+ */
+export function fieldsOf(records) {
+	const fields = new Set((Array.isArray(records) ? records : [])
+		.filter((record) => record && typeof record === 'object')
+		.flatMap((record) => Object.keys(record))
+		.filter((field) => !field.startsWith('@')))
+	return [...fields].sort()
+}
+
+/**
+ * A sample of a register and schema's records; empty when either is unset or
+ * the records cannot be read. Cached per page; a failed read is not cached.
+ *
+ * @param {string} register The register.
+ * @param {string} schema The schema.
+ * @return {Promise<Array<object>>} The sampled records.
+ */
+function sampleRecords(register, schema) {
+	if (!register || !schema) {
+		return Promise.resolve([])
+	}
+	const key = `${register}/${schema}`
+	if (!cache.has(key)) {
+		const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register, schema })
+		cache.set(key, axios.get(url, { params: { _limit: SAMPLE } })
+			.then((response) => {
+				const results = response?.data?.results
+				return Array.isArray(results) ? results : []
+			})
+			.catch(() => {
+				cache.delete(key)
+				return []
+			}))
+	}
+	return cache.get(key)
+}
+
+/**
  * The date fields of a register and schema, from a sample of its records;
  * empty when either is unset or the records cannot be read. Cached per page.
  *
@@ -69,18 +111,17 @@ function isDate(value) {
  * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
  */
 export function fetchDateFields(register, schema) {
-	if (!register || !schema) {
-		return Promise.resolve([])
-	}
-	const key = `${register}/${schema}`
-	if (!cache.has(key)) {
-		const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register, schema })
-		cache.set(key, axios.get(url, { params: { _limit: SAMPLE } })
-			.then((response) => dateFieldsOf(response?.data?.results))
-			.catch(() => {
-				cache.delete(key)
-				return []
-			}))
-	}
-	return cache.get(key)
+	return sampleRecords(register, schema).then(dateFieldsOf)
+}
+
+/**
+ * Every field of a register and schema, from the same sample as
+ * {@link fetchDateFields}, for a form that names a property of its records.
+ *
+ * @param {string} register The register.
+ * @param {string} schema The schema.
+ * @return {Promise<string[]>} The field names.
+ */
+export function fetchFieldNames(register, schema) {
+	return sampleRecords(register, schema).then(fieldsOf)
 }

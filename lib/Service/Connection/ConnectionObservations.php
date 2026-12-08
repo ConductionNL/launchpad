@@ -146,7 +146,8 @@ class ConnectionObservations {
 	public function weatherNotConfigured(string $configKey): array {
 		return [
 			'unconfigured',
-			'A weather widget with a location found no provider URL. Set ' . $configKey . ' with occ.',
+			'A weather widget with a location found no provider URL.'
+			. ' Set it under Weather provider on the Controls tab of the LaunchPad settings (' . $configKey . ').',
 		];
 	}//end weatherNotConfigured()
 
@@ -162,7 +163,8 @@ class ConnectionObservations {
 	public function weatherInvalidUrl(string $configKey): array {
 		return [
 			'error',
-			'The weather provider URL does not start with http or https. Set ' . $configKey . ' with occ.',
+			'The weather provider URL does not start with http or https.'
+			. ' Set it under Weather provider on the Controls tab of the LaunchPad settings (' . $configKey . ').',
 		];
 	}//end weatherInvalidUrl()
 

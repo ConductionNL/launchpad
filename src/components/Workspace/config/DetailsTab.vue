@@ -320,6 +320,13 @@ export default {
 	margin-bottom: 12px;
 }
 
+/* #3492: the empty line reads as a hint like the others on Details, with room around it. */
+.details-tab__empty {
+	margin: 4px 0 12px;
+	font-size: 12px;
+	color: var(--color-text-maxcontrast);
+}
+
 .details-tab__native {
 	display: flex;
 	flex-direction: column;

@@ -34,17 +34,13 @@
 			{{ t('launchpad', 'Unable to load news. Please try again later.') }}
 		</div>
 
-		<div
+		<CnWidgetEmptyState
 			v-else-if="items.length === 0 && blocked.length === 0"
-			class="news-widget__state news-widget__state--empty">
-			<RssIcon class="news-widget__state-icon" :size="32" />
-			{{
-				t(
-					'launchpad',
-					'No news yet — try adding feeds in the widget settings',
-				)
-			}}
-		</div>
+			class="news-widget__empty"
+			:icon="rssIcon"
+			:name="emptyState.name"
+			:description="emptyState.description"
+			data-testid="news-widget-empty" />
 
 		<template v-else>
 			<WidgetRowFilter v-model="rowFilter" />
@@ -154,10 +150,11 @@
 </template>
 
 <script>
-import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
+import { CnWidgetEmptyState, CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import DOMPurify from 'dompurify'
+import { markRaw } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
@@ -276,12 +273,12 @@ export default {
 	name: 'NewsWidget',
 
 	components: {
+		CnWidgetEmptyState,
 		CnWidgetPlaceholder,
 		BlockedSiteNotice,
 		ChevronLeft,
 		ChevronRight,
 		NcButton,
-		RssIcon,
 		WidgetRowFilter,
 	},
 
@@ -301,6 +298,8 @@ export default {
 
 	data() {
 		return {
+			// The empty state's icon, a component passed as a prop (#3761).
+			rssIcon: markRaw(RssIcon),
 			items: [],
 			failedCount: 0,
 			failedUrls: [],
@@ -389,6 +388,23 @@ export default {
 		/** @spec openspec/specs/news-widget/spec.md */
 		placementId() {
 			return this.placement && this.placement.id ? this.placement.id : null
+		},
+
+		/**
+		 * What the empty widget says, by why it is empty (#3758): no feeds
+		 * set, every feed failed, or the feeds have no items.
+		 *
+		 * @return {{name: string, description: string}}
+		 * @spec openspec/specs/news-widget/spec.md
+		 */
+		emptyState() {
+			if (this.feedUrls.length === 0) {
+				return { name: t('launchpad', 'No news yet.'), description: t('launchpad', 'Try adding feeds in the widget settings.') }
+			}
+			if (this.failedCount >= this.feedUrls.length) {
+				return { name: t('launchpad', 'Unable to load news. Please try again later.'), description: this.failedBadgeLabel }
+			}
+			return { name: t('launchpad', 'No news articles right now.'), description: '' }
 		},
 
 		/** @spec openspec/specs/news-widget/spec.md */
@@ -625,6 +641,10 @@ export default {
 	color: var(--color-main-text, #000);
 	border-radius: 12px;
 	z-index: 2;
+}
+
+.news-widget__empty {
+	flex: 1;
 }
 
 .news-widget__state {

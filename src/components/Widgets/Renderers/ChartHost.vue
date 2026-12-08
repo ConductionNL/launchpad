@@ -9,6 +9,7 @@
 		:data-source="dataSource"
 		:widgetId="widgetId"
 		:selectable="publishing"
+		:emptyLabel="emptyLabel"
 		v-bind="passthroughProps"
 		@select="onSelect"
 		@data="onData"
@@ -171,6 +172,15 @@ export default {
 	emits: ['data', 'loaded'],
 
 	computed: {
+		/**
+		 * What a chart without data says instead of an empty axis (#3737).
+		 *
+		 * @return {string}
+		 */
+		emptyLabel() {
+			return t('launchpad', 'No data yet.')
+		},
+
 		/**
 		 * apexcharts chart type, from `chartKind` (content or nested props);
 		 * `line` for entered bars and lines together.

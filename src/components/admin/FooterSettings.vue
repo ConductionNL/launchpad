@@ -4,42 +4,66 @@
 -->
 
 <template>
+	<!-- #3469: the card title comes from the CnSettingsSection around it;
+	     labels sit above their fields as on the other General cards. -->
 	<section class="footer-settings" data-testid="admin-footer-settings">
-		<h3>{{ t('launchpad', 'Footer') }}</h3>
 		<p class="footer-settings__hint">
 			{{ t('launchpad', 'Shown under every dashboard.') }}
 		</p>
 		<div class="footer-settings__row">
-			<NcTextField
-				:modelValue="form.contact"
-				:label="t('launchpad', 'Contact')"
-				:disabled="loading || saving"
-				data-testid="admin-footer-contact"
-				@update:modelValue="form.contact = $event" />
-			<NcTextField
-				:modelValue="form.email"
-				:label="t('launchpad', 'E-mail')"
-				:disabled="loading || saving"
-				data-testid="admin-footer-email"
-				@update:modelValue="form.email = $event" />
+			<div class="footer-settings__field">
+				<label class="footer-settings__label" for="launchpad-admin-footer-contact">
+					{{ t('launchpad', 'Contact') }}
+				</label>
+				<NcTextField
+					id="launchpad-admin-footer-contact"
+					:modelValue="form.contact"
+					:label="t('launchpad', 'Contact')"
+					:labelOutside="true"
+					:disabled="loading || saving"
+					data-testid="admin-footer-contact"
+					@update:modelValue="form.contact = $event" />
+			</div>
+			<div class="footer-settings__field">
+				<label class="footer-settings__label" for="launchpad-admin-footer-email">
+					{{ t('launchpad', 'E-mail') }}
+				</label>
+				<NcTextField
+					id="launchpad-admin-footer-email"
+					:modelValue="form.email"
+					:label="t('launchpad', 'E-mail')"
+					:labelOutside="true"
+					:disabled="loading || saving"
+					data-testid="admin-footer-email"
+					@update:modelValue="form.email = $event" />
+			</div>
 		</div>
-		<label class="footer-settings__label" for="launchpad-admin-footer-links">
-			{{ t('launchpad', 'Links in the footer') }}
-		</label>
-		<textarea
-			id="launchpad-admin-footer-links"
-			v-model="form.links"
-			class="footer-settings__links"
-			data-testid="admin-footer-links"
-			rows="3"
-			:placeholder="t('launchpad', 'One link per line: Label | https://…')"
-			:disabled="loading || saving" />
-		<NcTextField
-			:modelValue="form.disclaimer"
-			:label="t('launchpad', 'Disclaimer (optional)')"
-			:disabled="loading || saving"
-			data-testid="admin-footer-disclaimer"
-			@update:modelValue="form.disclaimer = $event" />
+		<div class="footer-settings__field">
+			<label class="footer-settings__label" for="launchpad-admin-footer-links">
+				{{ t('launchpad', 'Links in the footer') }}
+			</label>
+			<textarea
+				id="launchpad-admin-footer-links"
+				v-model="form.links"
+				class="footer-settings__links"
+				data-testid="admin-footer-links"
+				rows="3"
+				:placeholder="t('launchpad', 'One link per line: Label | https://…')"
+				:disabled="loading || saving" />
+		</div>
+		<div class="footer-settings__field">
+			<label class="footer-settings__label" for="launchpad-admin-footer-disclaimer">
+				{{ t('launchpad', 'Disclaimer (optional)') }}
+			</label>
+			<NcTextField
+				id="launchpad-admin-footer-disclaimer"
+				:modelValue="form.disclaimer"
+				:label="t('launchpad', 'Disclaimer (optional)')"
+				:labelOutside="true"
+				:disabled="loading || saving"
+				data-testid="admin-footer-disclaimer"
+				@update:modelValue="form.disclaimer = $event" />
+		</div>
 		<p v-if="preview !== ''" class="footer-settings__preview" data-testid="admin-footer-preview">
 			{{ t('launchpad', 'Preview: {footer}.', { footer: preview }) }}
 		</p>
@@ -158,8 +182,15 @@ export default {
 	min-width: 0;
 }
 
+.footer-settings__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
 .footer-settings__label {
-	font-weight: 600;
+	display: block;
+	font-weight: bold;
 }
 
 .footer-settings__links {

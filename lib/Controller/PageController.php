@@ -418,6 +418,11 @@ class PageController extends Controller {
 			'integration_openproject' => $this->isAppEnabledForViewer(appId: 'integration_openproject'),
 			'dossiq'                  => $this->enabledFleetAppId(canonical: 'dossiq'),
 			'integriq'                => $this->isAppEnabledForViewer(appId: 'integriq'),
+			// #3485, #3733: Activity, Talk and FinanceQ behind the activity,
+			// communities and spend analytics widgets.
+			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
+			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
+			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
 		];
 	}//end integrationApps()
 

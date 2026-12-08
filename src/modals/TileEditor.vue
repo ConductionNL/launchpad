@@ -590,14 +590,19 @@
 				</NcButton>
 				<span v-else />
 				<div class="tile-editor__actions-right">
-					<NcButton data-cn-dialog-cancel @click="$emit('close')">
+					<!-- #3497: the house button pair, tertiary Cancel and primary
+					     Save with a check, in the dialog and embedded alike. -->
+					<NcButton variant="tertiary" data-cn-dialog-cancel data-testid="tile-editor-cancel" @click="$emit('close')">
 						{{ t('launchpad', 'Cancel') }}
 					</NcButton>
 					<NcButton
 						variant="primary"
 						data-testid="tile-editor-save"
-						:disabled="isAppMode && !tile && chosenApps.length === 0"
+						:disabled="saveDisabled"
 						@click="saveTile">
+						<template #icon>
+							<Check :size="20" />
+						</template>
 						{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
 					</NcButton>
 				</div>
@@ -620,6 +625,7 @@ import {
 import { mdiLink } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
+import Check from 'vue-material-design-icons/Check.vue'
 import Pin from 'vue-material-design-icons/Pin.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
@@ -678,6 +684,7 @@ export default {
 		ChoiceCards,
 		TileAppChooser,
 		AlertOutline,
+		Check,
 		Pin,
 	},
 
@@ -735,7 +742,9 @@ export default {
 				iconType: 'svg',
 				backgroundColor: '#0082c9',
 				textColor: '#ffffff',
-				colourToken: '',
+				// #3487: a new tile starts on the theme's primary colour, which
+				// passes the form's own contrast check; #0082c9 stays the own-colour start.
+				colourToken: '--sc-primary',
 				mode: 'link',
 				textColour: DEFAULT_TEXT_COLOUR,
 				iconOnly: false,
@@ -779,6 +788,23 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Save waits for something to save: a ticked app for new app tiles,
+		 * and a name and web address for a web link (#3486).
+		 *
+		 * @return {boolean} Whether Save is disabled.
+		 * @spec openspec/changes/archive/2026-11-27-app-link-tile-widget/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
+		 */
+		saveDisabled() {
+			if (this.isAppMode) {
+				return !this.tile && this.chosenApps.length === 0
+			}
+			if (this.form.linkType !== 'url') {
+				return false
+			}
+			return readerText(this.form.title).trim() === '' || String(this.form.linkValue ?? '').trim() === ''
+		},
+
 		/**
 		 * The eight theme colours, each with its name for screen readers.
 		 *
@@ -1510,7 +1536,9 @@ export default {
 				iconType: 'svg',
 				backgroundColor: '#0082c9',
 				textColor: '#ffffff',
-				colourToken: '',
+				// #3487: a new tile starts on the theme's primary colour, which
+				// passes the form's own contrast check; #0082c9 stays the own-colour start.
+				colourToken: '--sc-primary',
 				mode: 'link',
 				textColour: DEFAULT_TEXT_COLOUR,
 				iconOnly: false,

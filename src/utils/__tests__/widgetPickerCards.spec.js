@@ -8,6 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { listWidgetTypes } from '../../constants/widgetRegistry.js'
 import { assistantOnlyCards, countByKind, filterCards, isLegacyWidget, kindLabel, kindOfType, KINDS, pickerCards, roleAllows, sectionHint, sectionLabel, typeLine } from '../widgetPickerCards.js'
 
 const t = (_app, text) => text
@@ -58,6 +59,12 @@ describe('widget picker kinds', () => {
 		expect(typeLine('pie-chart', t)).toBe('Shares of a whole as a pie.')
 		expect(typeLine('iframe', t)).toBe('A page from another site.')
 		expect(typeLine('brand-new', t)).toBe('A Launchpad widget.')
+	})
+
+	it('gives every type the picker offers its own line, never the placeholder (#3483)', () => {
+		const placeholder = listWidgetTypes().filter((type) => typeLine(type, t) === 'A Launchpad widget.')
+		expect(placeholder).toEqual([])
+		expect(typeLine('week-strip', t)).toBe('This week day by day, with what falls on each day.')
 	})
 })
 

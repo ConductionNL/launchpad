@@ -164,7 +164,9 @@ export default {
 	data() {
 		return {
 			rows: [],
-			mode: 'list',
+			// No mode until the stored one is read, so the page never shows
+			// "Only this list" for an instance that allows all (#3472).
+			mode: null,
 			newHost: '',
 			newPurpose: null,
 			error: '',
@@ -231,6 +233,7 @@ export default {
 				this.mode = modeFrom(data)
 			} catch (error) {
 				logger.error('Failed to load the allowed websites:', error)
+				this.mode = 'list'
 			} finally {
 				this.loaded = true
 			}

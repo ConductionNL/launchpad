@@ -43,3 +43,27 @@ export const showError = lazyToast('showError')
 export const showSuccess = lazyToast('showSuccess')
 export const showInfo = lazyToast('showInfo')
 export const showWarning = lazyToast('showWarning')
+
+/**
+ * The package's loading toast. The package loads on first use, so the toast
+ * is returned as a handle at once; hiding it before the package has loaded
+ * keeps it from showing at all.
+ *
+ * @param {...unknown} args The package's showLoading arguments.
+ * @return {{hideToast: () => void}} The handle.
+ */
+export function showLoading(...args) {
+	let toast = null
+	let hidden = false
+	load().then((module) => {
+		if (!hidden) {
+			toast = module.showLoading(...args)
+		}
+	}).catch(() => {})
+	return {
+		hideToast() {
+			hidden = true
+			toast?.hideToast?.()
+		},
+	}
+}

@@ -8,16 +8,12 @@
 		<p class="assigned-cases-widget-form__hint">
 			{{ t('launchpad', 'Shows the open cases assigned to the person viewing, from the register below. Each person sees what OpenRegister lets them see.') }}
 		</p>
-		<NcTextField
-			:modelValue="register"
-			:label="t('launchpad', 'Register')"
-			data-testid="assigned-cases-form-register"
-			@update:modelValue="update({ register: String($event) })" />
-		<NcTextField
-			:modelValue="schema"
-			:label="t('launchpad', 'Schema')"
-			data-testid="assigned-cases-form-schema"
-			@update:modelValue="update({ schema: String($event) })" />
+		<CnRegisterSchemaSelect
+			:register="register"
+			:schema="schema"
+			data-testid="assigned-cases-form-source"
+			@update:register="update({ register: String($event ?? '') })"
+			@update:schema="update({ schema: String($event ?? '') })" />
 		<NcTextField
 			:modelValue="String(limit)"
 			type="number"
@@ -30,6 +26,7 @@
 </template>
 
 <script>
+import { CnRegisterSchemaSelect } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { NcTextField } from '@nextcloud/vue'
 import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
@@ -44,7 +41,7 @@ import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinit
 export default {
 	name: 'AssignedCasesWidgetForm',
 
-	components: { NcTextField },
+	components: { CnRegisterSchemaSelect, NcTextField },
 
 	props: {
 		/**

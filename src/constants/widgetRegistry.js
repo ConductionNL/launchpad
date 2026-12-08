@@ -228,10 +228,12 @@ const FORM_OVERRIDES = {
  * `app-tiles`, the multi-tile, is a well listing each viewer's apps now; its
  * renderer stays one release for a template or import met before conversion
  * (layout-widgets-replace-multi-tile D4).
+ * `markdown` is Text in Markdown mode now; a repair step converts each one
+ * (#3777).
  *
  * @type {string[]}
  */
-export const RETIRED_TYPES = ['app-tile', 'app-tiles']
+export const RETIRED_TYPES = ['app-tile', 'app-tiles', 'markdown']
 
 /**
  * Types every dashboard has exactly one of, created with the dashboard and
@@ -357,6 +359,8 @@ registerDashboardWidget('colleague-activity', {
 	},
 	displayName: 'Colleague activity',
 	icon: 'AccountMultipleOutline',
+	// #3485: read from the Activity app; not offered without it.
+	requiresApp: 'activity',
 })
 
 // `recent-work`: "Verder waar u was" on LpToday, the reader's own recent
@@ -369,6 +373,7 @@ registerDashboardWidget('recent-work', {
 	},
 	displayName: 'Recent work',
 	icon: 'History',
+	requiresApp: 'activity',
 })
 
 // `activity-report`: a person's activity per type and per day, with the purpose
@@ -382,6 +387,8 @@ registerDashboardWidget('activity-report', {
 	},
 	displayName: 'Activity report',
 	icon: 'CalendarMonthOutline',
+	// #3733: read from the Activity app; not offered without it.
+	requiresApp: 'activity',
 })
 
 // `status-report`: a dated status report on one body of work, prefilled by the
@@ -419,6 +426,10 @@ registerDashboardWidget('communities', {
 	},
 	displayName: 'Communities',
 	icon: 'AccountGroupOutline',
+	// #3485: Talk conversations; not offered without Talk.
+	requiresApp: 'spreed',
+	// #3488: the form has its own Title, so Set up widget shows no second one.
+	ownsTitle: true,
 })
 
 registerDashboardWidget('weather', {
@@ -556,6 +567,10 @@ registerDashboardWidget('title', {
 	minWidth: 3,
 	minHeight: 1,
 	compulsory: true,
+	// REQ-TTL-005: the subline is the window's only setting. The title is the
+	// dashboard's name, so the window has no Appearance block (title, colour,
+	// icon, show title) and no translatable chrome title.
+	noChrome: true,
 })
 
 // wiki-widget REQ-WIKI-001..004: the wiki through OpenRegister's XWiki
@@ -699,10 +714,13 @@ registerDashboardWidget('news', {
 // configure these types too — the modal is now the single add/edit surface for
 // both LaunchPad and OpenBuild. Grid rendering still uses LaunchPad's
 // RENDERER_OVERRIDES via `widgetRegistry`/`getWidgetTypeEntry` below.
+// #3488: Container's form carries its own Title (REQ-CONT-007), so Set up
+// widget shows no second one under Appearance.
+const REGISTRATION_OVERLAYS = { container: { ownsTitle: true } }
 for (const [type, form] of Object.entries(FORM_OVERRIDES)) {
 	const base = cnGetWidgetTypeEntry(type)
 	if (base) {
-		registerDashboardWidget(type, { ...base, form })
+		registerDashboardWidget(type, { ...base, form, ...REGISTRATION_OVERLAYS[type] })
 	}
 }
 
@@ -814,7 +832,9 @@ export function getDefaultContent(type) {
 
 /**
  * Whether the picker offers a widget type to this viewer: always, unless the
- * type reads through an app (`requiresApp`) that is not enabled for them.
+ * type reads through an app (`requiresApp`) that is not enabled for them, or
+ * through GraphQL of a set of apps (`requires.graphql`) none of which is
+ * (#3733).
  *
  * @param {WidgetRegistryEntry|null} entry The type's entry.
  * @param {Record<string, boolean|string>} integrationApps Which apps are enabled for the viewer; a renamed fleet app answers with its installed id.
@@ -822,7 +842,39 @@ export function getDefaultContent(type) {
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
  */
 export function offeredForViewer(entry, integrationApps) {
-	const app = entry?.requiresApp
-	const enabled = integrationApps?.[app]
-	return !app || enabled === true || (typeof enabled === 'string' && enabled !== '')
+	return requiredAppOn(entry?.requiresApp, integrationApps) && anyAppOn(entry?.requires?.graphql, integrationApps)
+}
+
+/**
+ * @param {string|undefined} app The app a type reads through, if any.
+ * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
+ * @return {boolean} Whether there is none, or it is enabled.
+ * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ */
+function requiredAppOn(app, apps) {
+	return !app || appOn(apps, app)
+}
+
+/**
+ * @param {Array<string>|undefined} ids The apps of which one must be enabled.
+ * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
+ * @return {boolean} Whether the list is empty or one of them is enabled.
+ * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ */
+function anyAppOn(ids, apps) {
+	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, id))
+}
+
+/**
+ * Whether an app is enabled for the viewer: its own key says so, or a fleet
+ * app is installed under that id (`dossiq: 'procest'`).
+ *
+ * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
+ * @param {string} id The app id.
+ * @return {boolean}
+ * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
+ */
+function appOn(apps, id) {
+	const value = apps?.[id]
+	return value === true || (typeof value === 'string' && value !== '') || Object.values(apps ?? {}).includes(id)
 }

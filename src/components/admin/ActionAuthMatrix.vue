@@ -96,6 +96,23 @@
 				</table>
 			</div>
 
+			<!-- #3473: a column only for a group with a rule; any other group
+			     gets one here, so the grid stays usable with many groups. -->
+			<div v-if="addableGroups.length > 0" class="launchpad-admin__matrix-add">
+				<NcSelect
+					:modelValue="null"
+					:options="addableGroups"
+					label="label"
+					trackBy="id"
+					:inputLabel="t('launchpad', 'Add group')"
+					:placeholder="t('launchpad', 'Choose a group to give it a column')"
+					data-testid="admin-action-matrix-add-group"
+					@update:modelValue="addGroup" />
+				<p class="launchpad-admin__hint">
+					{{ t('launchpad', 'Only groups with a right have a column. Add a group to give it rights.') }}
+				</p>
+			</div>
+
 			<NcButton
 				variant="tertiary"
 				data-testid="admin-action-matrix-fold"
@@ -126,7 +143,7 @@
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { api } from '../../services/api.js'
 import { ACTION_LABELS, applyLabel, labelState, presentIds } from '../../utils/actionLabels.js'
@@ -137,6 +154,17 @@ import { logger } from '../../utils/logger.js'
  * `ActionAuthService::GROUP_ALL_USERS` — keep the two in sync.
  */
 const ALL_USERS = '@all'
+
+/**
+ * The groups that hold a right in the grid (#3473).
+ *
+ * @param {{[action: string]: string[]}} matrix The allowed groups per action.
+ * @return {string[]}
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+ */
+export function groupsWithRights(matrix) {
+	return [...new Set(Object.values(matrix ?? {}).flat())]
+}
 
 /**
  * Admin editor for the ADR-023 action-authorization matrix.
@@ -156,6 +184,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
+		NcSelect,
 	},
 
 	inject: {
@@ -173,6 +202,9 @@ export default {
 			matrix: {},
 			// The full id-per-row grid sits behind "Show every action".
 			showEvery: false,
+			// #3473: the groups with a column: those with a right when the
+			// grid was read, and those added since.
+			shownGroups: [],
 		}
 	},
 
@@ -217,9 +249,36 @@ export default {
 		 * @return {Array<string>} the column keys, in display order.
 		 * @spec openspec/architecture/adr-023-action-authorization.md
 		 */
+		/**
+		 * The columns: administrators, all logged-in users, then each group
+		 * with a right or added since, in the server's order (#3473).
+		 *
+		 * @return {string[]}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
 		displayGroups() {
-			const rest = this.groups.filter((g) => g !== 'admin' && g !== ALL_USERS)
+			const rest = this.otherGroups.filter((g) => this.shownGroups.includes(g))
 			return ['admin', ALL_USERS, ...rest]
+		},
+
+		/**
+		 * @return {string[]} The groups besides administrators and all users.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		otherGroups() {
+			return this.groups.filter((g) => g !== 'admin' && g !== ALL_USERS)
+		},
+
+		/**
+		 * The groups Add group offers: those without a column yet (#3473).
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		addableGroups() {
+			return this.otherGroups
+				.filter((g) => !this.shownGroups.includes(g))
+				.map((id) => ({ id, label: this.groupLabel(id) }))
 		},
 	},
 
@@ -248,6 +307,7 @@ export default {
 					next[action] = [...allowed]
 				}
 				this.matrix = next
+				this.shownGroups = groupsWithRights(next)
 			} catch (e) {
 				logger.error('Failed to load action matrix', e)
 				this.error = this.t('launchpad', 'Failed to load the action matrix.')
@@ -328,6 +388,19 @@ export default {
 		 * @return {string} The heading text.
 		 * @spec openspec/architecture/adr-023-action-authorization.md
 		 */
+		/**
+		 * Give a group a column in the grid (#3473).
+		 *
+		 * @param {{id: string}|null} option The chosen group.
+		 * @return {void}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		addGroup(option) {
+			if (option?.id && !this.shownGroups.includes(option.id)) {
+				this.shownGroups = [...this.shownGroups, option.id]
+			}
+		},
+
 		groupLabel(group) {
 			if (group === ALL_USERS) {
 				return this.t('launchpad', 'All logged-in users')
@@ -411,6 +484,11 @@ export default {
 	padding: 8px 12px;
 	border-radius: var(--border-radius);
 	margin-bottom: 16px;
+}
+
+.launchpad-admin__matrix-add {
+	max-width: 360px;
+	margin-block: 12px;
 }
 
 .launchpad-admin__matrix-wrapper {

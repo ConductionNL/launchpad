@@ -379,3 +379,67 @@ describe('Views moves a tile into a tab (REQ-TABS-002)', () => {
 		expect(showError).toHaveBeenCalled()
 	})
 })
+
+// REQ-CONT-010 / REQ-TABS-006: Add widget here in a container or a tab.
+describe('Add widget here', () => {
+	it('opens the picker for the container, named after it', async () => {
+		const openWidgetModal = vi.fn()
+		const host = makeHost({ addTarget: null, openWidgetModal })
+		await host.onAddChild({ id: 7, widgetId: 'container', content: { title: 'Werk' } })
+		expect(host.addTarget).toEqual({ ownerId: 7, tabKey: null, title: 'Werk' })
+		expect(openWidgetModal).toHaveBeenCalledTimes(1)
+	})
+
+	it('names the open tab for a tabs widget', async () => {
+		const host = makeHost({ addTarget: null, openWidgetModal: vi.fn() })
+		await host.onAddChild({ id: 8, widgetId: 'tabs', content: { tabs: [{ id: 'a', title: 'Werk' }, { id: 'b', title: 'Samenwerken' }] } }, { tabKey: 'b' })
+		expect(host.addTarget).toEqual({ ownerId: 8, tabKey: 'b', title: 'Samenwerken' })
+	})
+
+	it('a saved set-up form puts the widget into the holder in the draft, not on the page', async () => {
+		const store = useDashboardStore()
+		store.widgetPlacements = [{ id: 7, widgetId: 'container', content: { title: 'Werk' } }]
+		const updateWidgetPlacement = vi.spyOn(store, 'updateWidgetPlacement').mockResolvedValue(true)
+		const addWidgetToDashboard = vi.fn()
+		const host = makeHost({
+			addTarget: { ownerId: 7, tabKey: null, title: 'Werk' },
+			customWidgetEditing: null,
+			addWidgetToDashboard,
+			closeCustomWidgetModal: vi.fn(),
+		})
+		await host.saveCustomWidget({ type: 'label', content: { text: 'Hi' }, chrome: { customTitle: 'Welkom' } })
+		expect(addWidgetToDashboard).not.toHaveBeenCalled()
+		expect(updateWidgetPlacement).toHaveBeenCalledTimes(1)
+		const [id, patch] = updateWidgetPlacement.mock.calls[0]
+		expect(id).toBe(7)
+		expect(patch.content.title).toBe('Werk')
+		expect(patch.content.placements).toHaveLength(1)
+		expect(patch.content.placements[0]).toMatchObject({ type: 'label', content: { text: 'Hi' }, customTitle: 'Welkom', gridX: 0, gridY: 0 })
+		expect(host.addTarget).toBe(null)
+	})
+
+	it('closing the picker or cancelling the form forgets the holder', () => {
+		const host = makeHost({ addTarget: { ownerId: 7 }, pendingSpot: null, closeWidgetModal: vi.fn(), widgetDialogOpener: null })
+		host.onWidgetPickerClose()
+		expect(host.addTarget).toBe(null)
+		const other = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: false, customWidgetEditing: null, closeCustomWidgetModal: vi.fn() })
+		other.onCustomWidgetCancel()
+		expect(other.addTarget).toBe(null)
+	})
+
+	it('Cancel in the form back to the picker keeps the holder', () => {
+		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, customWidgetEditing: null, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
+		host.onCustomWidgetCancel()
+		expect(host.isWidgetModalOpen).toBe(true)
+		expect(host.addTarget).toEqual({ ownerId: 7 })
+	})
+})
+
+describe('the picker for Add widget here', () => {
+	it('says where the widget goes, and offers what a container can hold', () => {
+		expect(Views.computed.addTargetLabel.call({ addTarget: { title: 'Werk' } })).toBe('Add to: Werk')
+		expect(Views.computed.addTargetLabel.call({ addTarget: { title: '' } })).toBe('Add to: Container')
+		const types = [{ type: 'label' }, { type: 'tile' }, { type: 'container' }]
+		expect(Views.computed.childWidgetTypes.call({ customWidgetTypes: types }).map((entry) => entry.type)).toEqual(['label', 'container'])
+	})
+})

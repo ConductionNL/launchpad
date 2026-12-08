@@ -77,7 +77,7 @@ describe('ChartHost', () => {
 	it('defaults to an area chart without data source, named after the placement id', () => {
 		const chart = mountChart({}, { id: 12 })
 		expect(chart.props()).toEqual({ type: 'area', dataSource: null, widgetId: '12', selectable: false })
-		expect(chart.vm.$attrs).toEqual({})
+		expect(chart.vm.$attrs).toEqual({ emptyLabel: 'No data yet.' })
 	})
 
 	it('reads kind and source from content first, then from content.props', () => {
@@ -100,7 +100,7 @@ describe('ChartHost', () => {
 			unknown: 'dropped',
 			props: { height: 100, colors: ['#111'], other: 'dropped' },
 		})
-		expect(chart.vm.$attrs).toEqual({ height: 300, stacked: true, colors: ['#111'] })
+		expect(chart.vm.$attrs).toEqual({ emptyLabel: 'No data yet.', height: 300, stacked: true, colors: ['#111'] })
 	})
 })
 

@@ -140,7 +140,7 @@
 					</div>
 				</template>
 				<p v-else class="publication-tab__meta" data-testid="publication-no-draft">
-					{{ t('launchpad', 'The published version is the newest. What you save next becomes a draft.') }}
+					{{ noDraftText }}
 				</p>
 			</section>
 		</div>
@@ -153,8 +153,8 @@
 			<h3 class="publication-tab__heading">
 				{{ t('launchpad', 'Schedule publication') }}
 			</h3>
-			<p class="publication-tab__meta publication-tab__meta--small">
-				{{ t('launchpad', 'The draft goes live by itself at the moment you choose. Until then colleagues see the published version.') }}
+			<p class="publication-tab__meta publication-tab__meta--small" data-testid="publication-schedule-hint">
+				{{ scheduleHint }}
 			</p>
 			<div class="publication-tab__fields">
 				<label class="publication-tab__field">
@@ -303,6 +303,36 @@ export default {
 			return until
 				? t('launchpad', 'Live until {when}', { when: versionMoment(until) })
 				: t('launchpad', 'Live')
+		},
+
+		/**
+		 * What the card Draft says without a draft: that the published version
+		 * is the newest only when one is published; otherwise what saving does
+		 * (#3490).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		noDraftText() {
+			return this.state.published
+				? t('launchpad', 'The published version is the newest. What you save next becomes a draft.')
+				: t('launchpad', 'Nothing to publish yet. What you save next becomes a draft you can publish.')
+		},
+
+		/**
+		 * The hint of Schedule publication, naming only a draft and a
+		 * published version that are there (#3490).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+		 */
+		scheduleHint() {
+			if (!this.state.hasDraft) {
+				return t('launchpad', 'Choose when this dashboard goes live or offline by itself.')
+			}
+			return this.state.published
+				? t('launchpad', 'The draft goes live by itself at the moment you choose. Until then colleagues see the published version.')
+				: t('launchpad', 'The draft goes live by itself at the moment you choose. Until then only you and administrators see it.')
 		},
 
 		/**

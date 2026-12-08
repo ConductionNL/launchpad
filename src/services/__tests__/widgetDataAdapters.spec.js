@@ -48,6 +48,13 @@ describe('fetchCalendarEvents', () => {
 		expect(result).toEqual({ events, failures })
 	})
 
+	// #3749: a widget the edit draft added is not stored, so it reads no events.
+	it('does not ask for the events of a draft or missing placement', async () => {
+		expect(await fetchCalendarEvents('draft-2', { from: 'a', to: 'b' })).toEqual({ events: [], failures: [] })
+		expect(await fetchCalendarEvents(null)).toEqual({ events: [], failures: [] })
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
 	it('sends an undefined window when called without arguments', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 		await fetchCalendarEvents('p1')

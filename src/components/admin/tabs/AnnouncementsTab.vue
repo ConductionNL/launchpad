@@ -310,6 +310,10 @@ export default {
 		NcButton,
 	},
 
+	inject: {
+		launchpadTabCount: { default: null },
+	},
+
 	data() {
 		return {
 			items: [],
@@ -328,6 +332,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The live announcements, as the server counts the tab for its tab pill, once loaded; null before (#3463).
+		 *
+		 * @return {number|null}
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport() {
+			return this.loading ? null : this.items.filter((item) => announcementStatus(item, this.now()) === 'active').length
+		},
+
 		/**
 		 * @return {string} The question the delete confirm asks.
 		 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
@@ -378,6 +392,20 @@ export default {
 			}
 			const lead = parts.length > 0 ? `${parts.join(' · ')}. ` : ''
 			return lead + this.t('launchpad', 'Seen counts once the announcement was on someone\'s screen; confirmed counts at the check or the x on the announcement or in the notice at the top.')
+		},
+	},
+
+	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('announcements', count)
+			}
 		},
 	},
 
@@ -564,7 +592,7 @@ export default {
 		 * End now, from the announcement's form (board LpAnnouncements).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 		 */
 		async endFromForm() {
 			const item = this.editing
@@ -578,7 +606,7 @@ export default {
 		 * Delete, from the announcement's form, after asking.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
+		 * @spec openspec/specs/announcements/spec.md#requirement-the-announcement-form-as-lpannouncements-draws-it-req-ann-006
 		 */
 		async removeFromForm() {
 			const item = this.editing

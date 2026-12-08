@@ -21,7 +21,8 @@
 			@status="(status) => $emit('status', status)"
 			@header="(header) => $emit('header', header)"
 			@edit="$emit('editRequest')"
-			@editRequest="$emit('editRequest')" />
+			@editRequest="$emit('editRequest')"
+			@addChild="(target) => $emit('addChild', target || {})" />
 
 		<CalculatedValues v-if="registryEntry" :placement="placement" />
 
@@ -42,12 +43,20 @@
 				:showMoreUrl="widget.widgetUrl"
 				:loading="loading || itemsLoading"
 				:roundIcons="widget.itemIconsRound">
+				<!-- #3840: the widget's icon URL, else its icon class, else no
+				     icon box at all above the empty text. -->
 				<template #empty-content>
 					<NcEmptyContent
-						v-if="emptyContentMessage"
-						:description="emptyContentMessage">
-						<template #icon>
-							<span :class="widget.iconClass" />
+						class="widget-renderer__empty"
+						:description="emptyContentMessage || t('launchpad', 'No data yet.')">
+						<template v-if="widget.iconUrl || widget.iconClass" #icon>
+							<img
+								v-if="widget.iconUrl"
+								:src="widget.iconUrl"
+								alt=""
+								class="widget-renderer__empty-icon"
+								data-testid="widget-renderer-empty-icon">
+							<span v-else :class="widget.iconClass" data-testid="widget-renderer-empty-icon" />
 						</template>
 					</NcEmptyContent>
 				</template>
@@ -101,6 +110,7 @@ import { useTileStore } from '../stores/tiles.js'
 import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
+import { withLegacyNotepad } from '../utils/notepadPreferences.js'
 import { placementContent } from '../utils/placementContent.js'
 import { readerContent, readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
@@ -172,14 +182,25 @@ export default {
 	 * app-agnostic.
 	 *
 	 * @return {object} the injected data-source adapters.
+	 * @spec openspec/specs/people-widget/spec.md
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
+		return {
+			...buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content),
+			// #3755: the Notepad keys its note by this widget's dashboard, and
+			// an empty Notepad takes over the note all Notepads shared before
+			// (the injections are resolved before provide() runs).
+			cnDashboardPageId: () => this.placement?.dashboardId || null,
+			cnUserPreferences: withLegacyNotepad(this.parentUserPreferences),
+		}
 	},
 
 	inject: {
 		/** The period the dashboard's dated widgets follow (REQ-DPD-002), a ref, or null. */
 		dashboardPeriod: { from: 'dashboardPeriod', default: null },
+		/** The reader's preference group CnAppRoot provides (#3755). */
+		parentUserPreferences: { from: 'cnUserPreferences', default: null },
 	},
 
 	props: {
@@ -192,7 +213,7 @@ export default {
 
 	// `status`: a renderer's card-head state (the iframe widget's source line
 	// and outage tag, REQ-IFRAME-005), passed up to WidgetWrapper.
-	emits: ['editRequest', 'status', 'header', 'loaded'],
+	emits: ['editRequest', 'status', 'header', 'loaded', 'addChild'],
 
 	data() {
 		return {
@@ -300,14 +321,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		rendererProps() {
-			const props = buildRendererExtraProps(this.placement?.widgetId)
+			const props = buildRendererExtraProps(this.placement?.widgetId, this.placement)
 			if (EDIT_FLAG_WIDGETS.includes(this.placement?.widgetId)) {
 				return { ...props, isAdmin: this.editMode, canEdit: this.editMode }
 			}
 			// REQ-TILE-041: a group shows its tiles' menu, and its stored
 			// layout, only in edit mode, so it is told when that is.
-			if (this.placement?.widgetId === 'container') {
-				return { ...props, editMode: this.editMode }
+			// REQ-CONT-010, REQ-TABS-006: a container and a tabs widget offer
+			// Add widget here only in edit mode.
+			if (this.placement?.widgetId === 'container' || this.placement?.widgetId === 'tabs') {
+				return { ...props, editMode: this.editMode, addable: this.editMode }
 			}
 			return props
 		},
@@ -401,7 +424,12 @@ export default {
 			return items.map(toDashboardItem)
 		},
 
-		/** @spec openspec/specs/widgets/spec.md */
+		/**
+		 * The widget's own empty text; the card says 'No data yet.' when it sends none (#3788).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		emptyContentMessage() {
 			return this.widgetItemsData.emptyContentMessage || ''
 		},
@@ -779,5 +807,20 @@ export default {
 
 .widget-renderer__legacy {
 	height: 100%;
+}
+
+/* #3840: NcDashboardWidget pads its empty state by 5vh for Nextcloud's
+   full-height panels; in a card of fixed height that pushed the text out of
+   the card on a tall window. A fixed gap keeps it in place at any height. */
+.widget-renderer :deep(.dashboard-widget .empty-content),
+.widget-renderer :deep(.widget-renderer__empty) {
+	padding-top: 8px;
+	margin-top: 0;
+}
+
+.widget-renderer__empty-icon {
+	width: 48px;
+	height: 48px;
+	object-fit: contain;
 }
 </style>

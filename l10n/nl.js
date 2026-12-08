@@ -2142,7 +2142,7 @@ OC.L10N.register(
     "Location" : "Locatie",
     "Location is required" : "De locatie is verplicht",
     "Metric (°C, km/h)" : "Metrisch (°C, km/u)",
-    "Show current conditions for a location. Units and language follow your Nextcloud locale unless overridden below." : "Toon het weer van nu voor een locatie. Eenheden en taal volgen je Nextcloud-instelling, tenzij je hieronder iets anders kiest.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Toon het weer van nu voor een locatie. De eenheden volgen je Nextcloud-instelling, tenzij je ze hieronder kiest.",
     "Units" : "Eenheden",
     "e.g. Amsterdam, NL" : "bijv. Amsterdam, NL",
     "Contains" : "Bevat",

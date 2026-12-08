@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Db\Announcement
  * @uses   \OCA\LaunchPad\Service\AnnouncementInput
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class AnnouncementServiceTest extends TestCase {
 

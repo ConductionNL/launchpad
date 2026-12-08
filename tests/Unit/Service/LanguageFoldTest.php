@@ -30,6 +30,11 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\LanguageFold
  * @covers \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\DashboardTranslation
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\FoldTexts
  */
 class LanguageFoldTest extends TestCase {
 

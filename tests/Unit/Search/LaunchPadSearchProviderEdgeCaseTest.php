@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Search\SearchLinks
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Search\DashboardSubline
  */
 class LaunchPadSearchProviderEdgeCaseTest extends TestCase {
 

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
+ * @uses \OCA\LaunchPad\Db\Dashboard
  */
 class FavouriteDashboardServiceTest extends TestCase {
 

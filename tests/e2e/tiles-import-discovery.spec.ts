@@ -358,7 +358,7 @@ async function openAddFlow(page: Page): Promise<Locator> {
 	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
 	await picker.getByTestId('widget-picker-type-tile').click()
-	await picker.getByTestId('widget-picker-add').click()
+	await picker.getByTestId('cn-widget-picker-add').click()
 	await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 	const chooser = page.getByTestId('tile-app-chooser')
 	await expect(chooser).toBeVisible({ timeout: 10_000 })

@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for FirstPaintLayout.
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintLayout
+ * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
  */
 class FirstPaintLayoutTest extends TestCase {
 

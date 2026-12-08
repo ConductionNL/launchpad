@@ -52,6 +52,7 @@ use OCA\LaunchPad\Controller\UserResponses;
  * @uses   \OCA\LaunchPad\Controller\ActorResponses
  * @uses   \OCA\LaunchPad\Controller\UserResponses
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class BookmarkImportControllerTest extends TestCase {
 	/** @var IRequest&MockObject */

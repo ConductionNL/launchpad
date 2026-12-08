@@ -65,6 +65,17 @@ use OCA\LaunchPad\Controller\UserResponses;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiAccess
  * @uses   \OCA\LaunchPad\Controller\UserResponses
  * @uses   \OCA\LaunchPad\Exception\ForbiddenException
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Controller\DashboardPayloads
+ * @uses \OCA\LaunchPad\Db\DashboardVersion
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\DashboardDraft
+ * @uses \OCA\LaunchPad\Service\DashboardPublicationGuard
+ * @uses \OCA\LaunchPad\Service\DashboardPublicationService
+ * @uses \OCA\LaunchPad\Service\PublicationPayload
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Exception\DraftConflictException
+ * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
  */
 class DashboardApiControllerUpdateAccessTest extends TestCase {
 

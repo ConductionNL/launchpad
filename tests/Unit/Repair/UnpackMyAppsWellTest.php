@@ -32,6 +32,8 @@ use RuntimeException;
  * @covers \OCA\LaunchPad\Repair\UnpackMyAppsWell
  * @covers \OCA\LaunchPad\Service\MyAppsTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
 class UnpackMyAppsWellTest extends TestCase {
 

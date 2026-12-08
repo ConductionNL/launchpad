@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * The View as guard.
  *
  * @covers \OCA\LaunchPad\Service\ViewAsGuard
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
 class ViewAsGuardTest extends TestCase {
 

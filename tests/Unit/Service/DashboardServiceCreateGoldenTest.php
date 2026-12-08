@@ -90,6 +90,9 @@ use OCA\LaunchPad\Controller\UserResponses;
  * @uses   \OCA\LaunchPad\Controller\ActorResponses
  * @uses   \OCA\LaunchPad\Controller\DashboardApiAccess
  * @uses   \OCA\LaunchPad\Controller\UserResponses
+ * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  */
 class DashboardServiceCreateGoldenTest extends TestCase {
 

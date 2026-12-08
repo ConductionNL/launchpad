@@ -401,7 +401,7 @@ test.describe('add-widget picker layout', () => {
 		expect(scrollers).toEqual([expect.stringContaining('widget-picker__body')])
 		await page.locator('.widget-picker__body').evaluate((node) => { node.scrollTop = node.scrollHeight })
 		await expect(page.locator('#widget-picker-search')).toBeInViewport()
-		await expect(page.locator('[data-testid="widget-picker-add"]')).toBeInViewport()
+		await expect(page.locator('[data-testid="cn-widget-picker-add"]')).toBeInViewport()
 	})
 
 	// @e2e add-widget-modal::hover-shows-full-description
@@ -420,7 +420,7 @@ test.describe('add-widget picker layout', () => {
 
 	// @e2e add-widget-modal::other-app-cards-draw-their-own-widget
 	test('other apps\' cards draw their own title in their declared placeholder shape', async ({ page }) => {
-		const miniatures = page.locator('[data-testid="widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
+		const miniatures = page.locator('[data-testid="cn-widget-picker-section-apps"] [data-testid="widget-miniature-nc"]')
 		test.skip(await miniatures.count() === 0, 'this instance offers no widgets from other apps')
 		const first = miniatures.first()
 		await expect(first.locator('.widget-miniature__nc-title')).not.toHaveText('')

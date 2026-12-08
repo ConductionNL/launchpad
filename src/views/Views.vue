@@ -396,8 +396,12 @@
 		</div>
 
 		<!-- REQ-WDG-051/052, board LpDragWidget: the drop outline while a
-		     card from Add widget is dragged or placed by keyboard. -->
-		<DropOutline
+		     card from Add widget is dragged or placed by keyboard; the shared
+		     CnWidgetDropOutline (adopt-shared-widget-gallery REQ-WDG-073).
+		     The grid element it reads is the inner .grid-stack, which names no
+		     row height or margin, so they are given here: 68px rows and an
+		     8px item margin on every side (16 = both sides). -->
+		<CnWidgetDropOutline
 			:active="widgetDrag !== null"
 			:title="widgetDrag?.title || ''"
 			:size="widgetDrag?.size || { w: 4, h: 3 }"
@@ -406,16 +410,18 @@
 			:gridElement="dashboardGridElement"
 			:keyboard="widgetDrag?.keyboard === true"
 			:start="widgetDrag?.start || null"
+			:rowHeight="68"
+			:inset="16"
 			@drop="onDropOutlineDrop"
 			@cancel="onDropOutlineCancel" />
 
-		<!-- Widget picker modal -->
-		<WidgetPickerModal
+		<!-- adopt-shared-widget-gallery REQ-WDG-071: Add widget is the shared
+		     CnWidgetPicker behind launchpad's adapter. -->
+		<AddWidgetPicker
 			v-if="mountedModals.widgetPicker"
 			ref="widgetPicker"
 			:open="isWidgetModalOpen"
 			:columns="activeDashboard?.gridColumns || 12"
-			:tray="pickerTray"
 			:widgets="availableWidgets"
 			:placedWidgetIds="placedWidgetIds"
 			:discoveredApps="discoveredApps"
@@ -644,8 +650,8 @@ const DashboardConfigModal = defineAsyncComponent(() => import('../modals/Dashbo
 const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue'))
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
-const WidgetPickerModal = defineAsyncComponent(() => import('../modals/WidgetPickerModal.vue'))
-const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
+const AddWidgetPicker = defineAsyncComponent(() => import('../modals/AddWidgetPicker.vue'))
+const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js'))
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
@@ -920,8 +926,8 @@ export default {
 		CnDashboardGrid,
 		WidgetWrapper,
 		TileWidget,
-		WidgetPickerModal,
-		DropOutline,
+		AddWidgetPicker,
+		CnWidgetDropOutline,
 		CnWidgetStyleEditorModal,
 		BookmarkImportModal,
 		TileEditor,
@@ -4197,8 +4203,13 @@ export default {
 		 * @spec openspec/changes/drag-widget-onto-grid/specs/widgets/spec.md#requirement-a-widget-can-be-dragged-from-add-widget-onto-the-grid-req-wdg-051
 		 */
 		onDropOutlineCancel() {
+			const wasDragging = this.widgetDrag !== null
 			this.widgetDrag = null
 			this.pickerTray = false
+			// The shared picker brings its window back from the tray.
+			if (wasDragging) {
+				this.$refs.widgetPicker?.endDrag?.()
+			}
 		},
 
 		/**

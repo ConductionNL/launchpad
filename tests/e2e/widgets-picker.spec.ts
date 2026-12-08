@@ -6,9 +6,9 @@
  * (openspec/specs/widgets/spec.md, REQ-WDG-010..013), written for the
  * e2e-coverage-programme:
  *
- *  - "Add widget" in the More menu opens WidgetPickerModal, the one add
+ *  - "Add widget" in the More menu opens the shared CnWidgetPicker (AddWidgetPicker), the one add
  *    flow: Nextcloud dashboard widgets, apps and the Launchpad widget types
- *    (src/modals/WidgetPickerModal.vue);
+ *    (src/modals/AddWidgetPicker.vue);
  *  - a Launchpad type picked there opens CnAddWidgetModal, the
  *    registry-driven "Set up widget: <type>" window, with no type select
  *    (src/views/Views.vue, board LpConfigureWidget);
@@ -389,7 +389,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await moreMenu(page, 'add-widget')
 		const picker = page.locator('.widget-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
-		return picker.locator('[data-testid="widget-picker-section-apps"] button.widget-picker__widget')
+		return picker.locator('[data-testid="cn-widget-picker-section-apps"] button.widget-picker__widget')
 	}
 
 	// @e2e widgets::one-entry-point-adds-every-kind-of-widget
@@ -405,7 +405,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await page.keyboard.press('Escape')
 
 		await openPicker(page)
-		const section = page.locator('[data-testid="widget-picker-section-launchpad"]')
+		const section = page.locator('[data-testid="cn-widget-picker-section-launchpad"]')
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toBeVisible()
 		await page.locator('.widget-picker input').first().fill('image')
 		const image = section.locator('[data-testid="widget-picker-type-image"]')

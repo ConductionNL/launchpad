@@ -80,7 +80,7 @@ export function resolveWidgetTitle(placement, availableWidgets) {
 
 /**
  * The title a placement carries itself: a launcher tile's own title (or the
- * generic word "Tile"), else the author's per-placement override.
+ * generic word "Tile"), a seeded starting tile's name, else the author's per-placement override.
  *
  * An empty string is a real stored value for the override (the add-widget
  * modal writes `''` when the author leaves the field alone), so truthiness is
@@ -94,6 +94,11 @@ export function resolveWidgetTitle(placement, availableWidgets) {
 function ownTitle(placement) {
 	if (placement.tileType === 'custom') {
 		return readerText(placement.tileTitle) || t('launchpad', 'Tile')
+	}
+	// A seeded starting tile (tileType 'preset': Conduction, Sendent,
+	// Nextcloud) keeps its name in tileTitle too, so it is found by it (#3772).
+	if (placement.tileType === 'preset' && readerText(placement.tileTitle)) {
+		return readerText(placement.tileTitle)
 	}
 	// REQ-TILE-PLACEMENT: a link tile made with the form keeps its title in content.
 	if (isContentLinkTile(placement)) {

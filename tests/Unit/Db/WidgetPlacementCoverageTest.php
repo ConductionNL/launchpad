@@ -91,4 +91,73 @@ class WidgetPlacementCoverageTest extends TestCase {
 		$this->assertSame(2, $placement->getGridX());
 		$this->assertSame(7, $placement->jsonSerialize()['acknowledgementContentVersion']);
 	}//end testFromRowHydratesAliasedColumn()
+	/**
+	 * A content tile resolves a language map in a link field to one text.
+	 *
+	 * @return void
+	 */
+	public function testLinkTileFieldResolvesALanguageMap(): void {
+		$placement = new WidgetPlacement();
+		$placement->setWidgetId('tile');
+		$placement->setContentArray(['title' => ['nl' => 'Post', 'en' => 'Mail'], 'linkType' => 'app', 'order' => ['x']]);
+
+		$this->assertSame('Post', $placement->linkTileField(field: 'title'));
+		$this->assertSame('app', $placement->linkTileField(field: 'linkType'));
+		$this->assertNull($placement->linkTileField(field: 'order'));
+	}//end testLinkTileFieldResolvesALanguageMap()
+
+	/**
+	 * A legacy tile reads every link field from its flat tile columns.
+	 *
+	 * @return void
+	 */
+	public function testLinkTileFieldReadsTheColumnsOfALegacyTile(): void {
+		$placement = new WidgetPlacement();
+		$placement->setWidgetId('tile');
+		$placement->setTileType('custom');
+		$placement->setTileTitle('Intranet');
+		$placement->setTileIcon('icon-link');
+		$placement->setTileIconType('class');
+		$placement->setTileBackgroundColor('#000000');
+		$placement->setTileTextColor('#ffffff');
+		$placement->setTileLinkType('url');
+		$placement->setTileLinkValue('https://intra.example.nl');
+
+		$this->assertSame(
+			['Intranet', 'icon-link', 'class', '#000000', '#ffffff', 'url', 'https://intra.example.nl', null],
+			array_map(
+				static fn (string $field): ?string => $placement->linkTileField(field: $field),
+				['title', 'icon', 'iconType', 'backgroundColor', 'textColor', 'linkType', 'linkValue', 'other']
+			)
+		);
+	}//end testLinkTileFieldReadsTheColumnsOfALegacyTile()
+
+	/**
+	 * A column text given as a language map is split into the column and
+	 * the stored translations.
+	 *
+	 * @return void
+	 */
+	public function testSetDecodedFieldSplitsAColumnTextMap(): void {
+		$placement = new WidgetPlacement();
+
+		$this->assertTrue($placement->setDecodedField(field: 'customTitle', value: ['nl' => 'Nieuws', 'en' => 'News']));
+		$this->assertSame('Nieuws', $placement->getCustomTitle());
+		$this->assertSame(['customTitle' => ['nl' => 'Nieuws', 'en' => 'News']], $placement->getTextTranslationsArray());
+	}//end testSetDecodedFieldSplitsAColumnTextMap()
+
+	/**
+	 * `all` stays `all`; anything else is `any`.
+	 *
+	 * @return void
+	 */
+	public function testNormalRuleMatch(): void {
+		$this->assertSame('all', WidgetPlacement::normalRuleMatch(value: 'all'));
+		$this->assertSame('any', WidgetPlacement::normalRuleMatch(value: 'ALL'));
+		$this->assertSame('any', WidgetPlacement::normalRuleMatch(value: null));
+
+		$placement = new WidgetPlacement();
+		$placement->setRuleMatch('all');
+		$this->assertSame('all', $placement->getRuleMatch());
+	}//end testNormalRuleMatch()
 }//end class

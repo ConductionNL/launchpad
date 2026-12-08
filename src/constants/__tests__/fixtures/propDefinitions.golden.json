@@ -1513,6 +1513,48 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideDuplicate": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideWhoSees": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | hideReadConfirmation": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | editLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | deleteLabel": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | showEmbed": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetContextMenu.vue | embedDisabled": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Widgets/WidgetEditMenu.vue | menuLabel": {
 		"type": "String",
 		"required": false,
@@ -1554,6 +1596,18 @@
 		"required": false,
 		"validator": false,
 		"default": ""
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | showMove": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/WidgetEditMenu.vue | showReadConfirmation": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
 	},
 	"../../components/Widgets/WidgetEditMenu.vue | showWhoSees": {
 		"type": "Boolean",

@@ -132,6 +132,23 @@ async function openCustomModal(page: Page, type = 'text'): Promise<Locator> {
 }
 
 /**
+ * Pick a Launchpad type in the Add widget window that Cancel in Set up widget
+ * went back to (#3500), and wait for its Set up widget window.
+ *
+ * @param page the page, with Add widget open.
+ * @param type the Launchpad widget type.
+ * @return the Set up widget dialog.
+ */
+async function pickAgain(page: Page, type: string): Promise<Locator> {
+	const card = page.locator(`[data-testid="widget-picker-type-${type}"]`)
+	await expect(card).toBeVisible({ timeout: 5_000 })
+	await chooseAndAdd(card)
+	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
+	await expect(dialog).toBeVisible({ timeout: 10_000 })
+	return dialog
+}
+
+/**
  * Collect every placement write the page sends from now on.
  *
  * @param page the page.
@@ -300,10 +317,10 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// The window offers no type switch.
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
 
-		// Cancel, then pick Image in the widget picker.
+		// Cancel goes back to Add widget (#3500); pick Image there.
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 5_000 })
-		const image = await openCustomModal(page, 'image')
+		const image = await pickAgain(page, 'image')
 		await expect(image).toHaveAccessibleName('Set up widget: Image')
 		await expect(
 			image.getByRole('group', { name: 'Where does the image come from?' }),
@@ -324,7 +341,7 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		// Back to text, picked again: defaults, not the lost input.
 		await image.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(image).toHaveCount(0, { timeout: 5_000 })
-		const again = await openCustomModal(page, 'text')
+		const again = await pickAgain(page, 'text')
 		await expect(
 			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')
@@ -387,9 +404,9 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	 */
 	async function openPicker(page: Page): Promise<Locator> {
 		await moreMenu(page, 'add-widget')
-		const picker = page.locator('.widget-picker')
+		const picker = page.getByTestId('cn-widget-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
-		return picker.locator('[data-testid="cn-widget-picker-section-apps"] button.widget-picker__widget')
+		return picker.locator('[data-testid="cn-widget-picker-section-apps"] .cn-widget-picker__card')
 	}
 
 	// @e2e widgets::one-entry-point-adds-every-kind-of-widget
@@ -407,7 +424,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await openPicker(page)
 		const section = page.locator('[data-testid="cn-widget-picker-section-launchpad"]')
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toBeVisible()
-		await page.locator('.widget-picker input').first().fill('image')
+		await page.locator('.cn-widget-picker__search input').first().fill('image')
 		const image = section.locator('[data-testid="widget-picker-type-image"]')
 		await expect(image).toBeVisible()
 		await expect(section.locator('[data-testid="widget-picker-type-text"]')).toHaveCount(0)
@@ -415,7 +432,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		// the picker's Add widget places it.
 		await chooseAndAdd(image)
 
-		await expect(page.locator('.widget-picker')).toHaveCount(0)
+		await expect(page.getByTestId('cn-widget-picker')).toHaveCount(0)
 		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
@@ -433,7 +450,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		for (const widget of catalog) {
 			const row = rows
 				.filter({
-					has: page.locator('.widget-picker__widget-title', {
+					has: page.locator('.cn-widget-picker__card-name', {
 						hasText: widget.title,
 					}),
 				})
@@ -441,11 +458,11 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 			await expect(row).toBeVisible()
 			if (widget.iconUrl) {
 				await expect(
-					row.locator('img.widget-picker__widget-icon'),
+					row.locator('img.cn-widget-picker__card-image'),
 				).toHaveAttribute('src', widget.iconUrl)
 			} else {
 				await expect(
-					row.locator('span.widget-picker__widget-icon'),
+					row.locator('.cn-widget-picker__card-icon'),
 				).toHaveCount(1)
 			}
 		}
@@ -469,7 +486,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		await expect(rows).toHaveCount(catalog.length)
 		const placed = rows
 			.filter({
-				has: page.locator('.widget-picker__widget-title', {
+				has: page.locator('.cn-widget-picker__card-name', {
 					hasText: widget.title,
 				}),
 			})
@@ -504,7 +521,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 		const rows = await openPicker(page)
 		const row = rows
 			.filter({
-				has: page.locator('.widget-picker__widget-title', {
+				has: page.locator('.cn-widget-picker__card-name', {
 					hasText: pick.title,
 				}),
 			})

@@ -19,7 +19,6 @@
 		:placements="placements"
 		:columns="columns"
 		:titleOf="titleOf"
-		data-testid="widget-picker-dialog"
 		@add="onAdd"
 		@dragStart="onDragStart"
 		@dragEnd="onDragEnd"

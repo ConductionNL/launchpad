@@ -254,8 +254,10 @@ export default {
 		 * canvas (`Workspace`, `dashboard-detail`), whose workspace carries
 		 * the destinations in its own More menu as core's Dashboard has no
 		 * navigation either, and in a kiosk view (`?kiosk=1`,
-		 * REQ-KIOSK-001), which has no chrome. Every other page of the app
-		 * renders the standard app navigation (REQ-SHELL-020).
+		 * REQ-KIOSK-001), which has no chrome. Also hidden until the first
+		 * route has resolved (vue-router's start location matches nothing),
+		 * so a dashboard never mounts it for a moment (#3435). Every other
+		 * page of the app renders the standard app navigation (REQ-SHELL-020).
 		 *
 		 * @return {boolean} True to hide the navigation on this route.
 		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
@@ -265,7 +267,11 @@ export default {
 			if (isKioskMode()) {
 				return true
 			}
-			return DASHBOARD_ROUTES.includes(this.$route?.name)
+			const route = this.$route
+			if (route && !route.name && Array.isArray(route.matched) && route.matched.length === 0) {
+				return true
+			}
+			return DASHBOARD_ROUTES.includes(route?.name)
 		},
 
 		/**

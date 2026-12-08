@@ -35,10 +35,10 @@ vi.mock('../utils/kioskMode.js', async (importOriginal) => ({
 import App, { DASHBOARD_ROUTES } from '../App.vue'
 import bundledStub from '../manifest.json'
 
-function mountApp(routeName) {
+function mountApp(routeName, route = { name: routeName }) {
 	return mount(App, {
 		props: { manifest: bundledStub, registry: {}, pageTypes: {}, permissions: ['user'] },
-		global: { plugins: [createPinia()], mocks: { $route: { name: routeName } } },
+		global: { plugins: [createPinia()], mocks: { $route: route } },
 	})
 }
 
@@ -69,6 +69,19 @@ describe('App.hideMenu (REQ-SHELL-009, REQ-SHELL-020)', () => {
 		expect(wrapper.find('[data-testid="launchpad-page-menu"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="header-actions"]').text()).toBe('')
 		expect(wrapper.findComponent({ name: 'StartPageMenu' }).exists()).toBe(false)
+	})
+
+	it('does not mount the navigation before the first route has resolved (#3435)', () => {
+		// vue-router's start location: no name, nothing matched.
+		const wrapper = mountApp(undefined, { name: undefined, path: '/', matched: [] })
+		expect(wrapper.vm.hideMenu).toBe(true)
+		expect(wrapper.find('[data-testid="cn-nav"]').exists()).toBe(false)
+	})
+
+	it('renders the navigation on a resolved route that has no name', () => {
+		const wrapper = mountApp(undefined, { name: undefined, path: '/somewhere', matched: [{ path: '/:pathMatch(.*)*' }] })
+		expect(wrapper.vm.hideMenu).toBe(false)
+		expect(wrapper.find('[data-testid="cn-nav"]').exists()).toBe(true)
 	})
 
 	it.each([...DASHBOARD_ROUTES, 'Store'])('hides the navigation in a kiosk view on %s', (routeName) => {

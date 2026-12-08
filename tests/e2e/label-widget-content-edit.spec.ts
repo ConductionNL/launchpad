@@ -226,7 +226,7 @@ test.describe('label widget — content edit round-trip', () => {
 		})
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const editDialog = page.getByRole('dialog', { name: /set up widget/i })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
 		// The primary action reads "Save" (the same in create mode, REQ-WDG-010).
 		await expect(

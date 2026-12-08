@@ -241,7 +241,7 @@ export async function openEditTextForm(
 	await item.dispatchEvent('contextmenu')
 	await expect(page.getByTestId('widget-context-menu')).toBeVisible({ timeout: 5_000 })
 	await page.getByTestId('ctx-edit').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	const form = dialog.locator('.cn-text-widget-form')
 	await expect(form).toBeVisible({ timeout: 5_000 })

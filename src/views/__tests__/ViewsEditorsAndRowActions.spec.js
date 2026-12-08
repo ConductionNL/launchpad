@@ -61,7 +61,6 @@ function makeHost(state = {}) {
 		editingTile: null,
 		isCustomWidgetModalOpen: false,
 		customWidgetPreselectedType: 'x',
-		customWidgetEditing: 'x',
 		discoveredApps: ['stale'],
 		deleteTarget: null,
 		deleteChildCount: 3,
@@ -143,6 +142,30 @@ describe('Views style editor', () => {
 			styleConfig: { backgroundColor: '#fff' },
 		})
 		expect(host).toMatchObject({ isStyleEditorOpen: false, editingPlacement: null, styleEditorWidget: null })
+	})
+
+	it('writes a registry widget\'s content with its chrome', async () => {
+		const updateWidgetPlacement = vi.fn().mockResolvedValue(undefined)
+		const host = makeHost({ updateWidgetPlacement, editingPlacement: { id: 5, type: 'text', content: { text: 'Old' } }, isStyleEditorOpen: true })
+
+		await host.onStyleSaved({ type: 'text', content: { text: 'New' }, customTitle: 'Intro', styleConfig: {} })
+
+		expect(updateWidgetPlacement).toHaveBeenCalledWith(5, { content: { text: 'New' }, customTitle: 'Intro', styleConfig: {} })
+		expect(host.isStyleEditorOpen).toBe(false)
+	})
+
+	it('writes a held widget back into its holder (REQ-WDG-050)', async () => {
+		const updateWidgetPlacement = vi.fn()
+		const changeChild = vi.fn().mockResolvedValue(undefined)
+		const host = makeHost({ updateWidgetPlacement, changeChild, editingPlacement: { type: 'text', childOf: { ownerId: 7, key: 'c1' } }, isStyleEditorOpen: true })
+
+		await host.onStyleSaved({ type: 'text', content: { text: 'Inner' }, showTitle: true })
+
+		expect(updateWidgetPlacement).not.toHaveBeenCalled()
+		expect(changeChild).toHaveBeenCalledWith(7, 'c1', expect.any(Function))
+		const fold = changeChild.mock.calls[0][2]
+		expect(fold({ placements: [{ id: 'c1', type: 'text', content: { text: 'Old' } }] }, 'c1')).toEqual({ placements: [{ id: 'c1', type: 'text', content: { text: 'Inner' }, showTitle: true }] })
+		expect(host.isStyleEditorOpen).toBe(false)
 	})
 
 	it('saves nothing and stays open without a placement being edited', async () => {
@@ -313,7 +336,7 @@ describe('Views custom widget modal', () => {
 	it('opens in create mode with the preselected type once edit mode is entered', async () => {
 		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 		await host.openCustomWidgetModal('label')
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetPreselectedType: 'label', customWidgetEditing: null })
+		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetPreselectedType: 'label' })
 
 		const picker = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 		await picker.openCustomWidgetModal()
@@ -327,15 +350,14 @@ describe('Views custom widget modal', () => {
 		expect(host.customWidgetPreselectedType).toBe('x')
 	})
 
-	it('opens in edit mode on an existing placement, and closes clean', () => {
-		const placement = { id: 2, type: 'label' }
-		const host = makeHost()
+	it('edits an existing placement in the kit settings window, not the add modal', () => {
+		const placement = { id: 2, type: 'label', content: { text: 'Hi' } }
+		const host = makeHost({ isCustomWidgetModalOpen: false })
 
 		host.openCustomWidgetEdit(placement)
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: true, customWidgetEditing: placement, customWidgetPreselectedType: null })
-
-		host.closeCustomWidgetModal()
-		expect(host).toMatchObject({ isCustomWidgetModalOpen: false, customWidgetEditing: null, customWidgetPreselectedType: null })
+		expect(host).toMatchObject({ isCustomWidgetModalOpen: false, isStyleEditorOpen: true, editingPlacement: placement })
+		expect(host.styleEditorWidget).toEqual(placement)
+		expect(host.styleEditorWidget).not.toBe(placement)
 	})
 })
 
@@ -476,8 +498,8 @@ describe('Views row-cog actions', () => {
 		const host = makeHost({ isWidgetModalOpen: false })
 
 		host.openCustomWidgetEdit({ id: 3, type: 'text', content: {} })
-		host.onCustomWidgetCancel()
-		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: false })
+		host.closeStyleEditor()
+		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: false, isStyleEditorOpen: false })
 	})
 
 	it('opens the form on an initial type without preselecting it, and forgets it on close', async () => {

@@ -469,7 +469,6 @@
 			:typeSelect="false"
 			:kicker="customWidgetKicker"
 			:languages="activeDashboard?.languages || null"
-			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"
 			:fileUploadFn="imageFileUpload"
@@ -501,14 +500,20 @@
 			@viewVersion="viewVersion" />
 
 		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
-		     (board LpConfigureWidget). A Nextcloud widget has no registry form,
-		     so it opens on the appearance alone. -->
+		     (board LpConfigureWidget) edits every placed widget: a registry
+		     widget's Content form above its Appearance, a widget held by a
+		     container likewise, a Nextcloud widget on the appearance alone. -->
 		<CnWidgetSettingsModal
 			v-if="editingPlacement"
 			:open="isStyleEditorOpen"
 			:widget="styleEditorWidget"
 			:pageName="(activeDashboard && activeDashboard.name) || ''"
-			:deletable="!editingPlacement.isCompulsory"
+			:deletable="!editingPlacement.isCompulsory && !editingPlacement.childOf"
+			:languages="activeDashboard?.languages || null"
+			:notices="customWidgetNotices"
+			:uploadFn="iconUploadFn"
+			:fileUploadFn="imageFileUpload"
+			:calendarsFetcher="fetchCalendars"
 			@close="closeStyleEditor"
 			@save="onStyleSaved"
 			@delete="deleteWidget" />
@@ -1255,15 +1260,14 @@ export default {
 			// REQ-TILE-041: `{containerId, index}` of the tile in a group the
 			// tile form edits; null for a tile on the dashboard itself.
 			editingGroupTile: null,
-			// Custom widget add/edit modal state. `customWidgetEditing`
-			// non-null = edit mode; `customWidgetPreselectedType` non-null =
+			// Custom widget add modal state (editing a placed widget opens
+			// the settings window); `customWidgetPreselectedType` non-null =
 			// type-specific deep-link from the toolbar.
 			isCustomWidgetModalOpen: false,
 			customWidgetPreselectedType: null,
 			// The type picked in the widget picker: the form opens on it and
 			// keeps its type select.
 			customWidgetInitialType: null,
-			customWidgetEditing: null,
 			// The element focused when a widget dialog opened (REQ-WDG-013).
 			widgetDialogOpener: null,
 			// Per-widget conditional-visibility editor state. Non-null
@@ -1410,7 +1414,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-9
 		 */
 		customWidgetNotices() {
-			const content = this.customWidgetEditing?.content ?? null
+			const content = this.editingPlacement?.content ?? null
 			const bus = this.filterSession ? this.filterSession.bus : null
 			return busNotices(content, bus ? bus.hierarchies : [])
 		},
@@ -3842,26 +3846,22 @@ export default {
 			}
 			this.customWidgetPreselectedType = type
 			this.customWidgetInitialType = initialType
-			this.customWidgetEditing = null
 			this.widgetDialogOpener = document.activeElement
 			this.isCustomWidgetModalOpen = true
 		},
 
 		/**
-		 * Open the modal in edit mode for an existing custom-type
-		 * placement. The placement's type is immutable in edit mode
-		 * (REQ-WDG-010), so the type select is hidden.
+		 * Open the kit's settings window for an existing registry widget
+		 * (shared-page-editor-kit 2.3): its type's form under Content, the
+		 * chrome under Appearance. The type stays as placed (REQ-WDG-010).
 		 *
 		 * @param {object} placement existing placement record with type+content
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		openCustomWidgetEdit(placement) {
 			this.customWidgetFromPicker = false
-			this.customWidgetEditing = placement
-			this.customWidgetPreselectedType = null
-			this.customWidgetInitialType = null
 			this.widgetDialogOpener = document.activeElement
-			this.isCustomWidgetModalOpen = true
+			this.openStyleEditor(placement)
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
@@ -3871,7 +3871,6 @@ export default {
 			this.isCustomWidgetModalOpen = false
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
-			this.customWidgetEditing = null
 			this.customWidgetFromPicker = false
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3885,7 +3884,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onCustomWidgetCancel() {
-			const backToPicker = this.customWidgetFromPicker && !this.customWidgetEditing
+			const backToPicker = this.customWidgetFromPicker
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
 				this.isWidgetModalOpen = true
@@ -3938,35 +3937,19 @@ export default {
 		},
 
 		/**
-		 * Persist the `{type, content}` payload emitted by AddWidgetModal.
-		 * In create mode we route through `addWidgetToDashboard` (which
-		 * the per-widget proposals will extend to accept custom-type
-		 * payloads); in edit mode we route through `updateWidgetPlacement`.
+		 * Persist the `{type, content}` payload of a new widget emitted by
+		 * the add modal: into the holder for Add widget here, otherwise onto
+		 * the dashboard through `addWidgetToDashboard`. Editing a placed
+		 * widget goes through the settings window (`onStyleSaved`).
 		 *
-		 * The per-widget capability proposals own the actual API contract
-		 * — this view simply forwards the payload, mirroring how the tile
-		 * editor and style editor work today.
-		 *
-		 * @param {{type: string, content: object}} payload the widget add/edit payload from AddWidgetModal
+		 * @param {{type: string, content: object}} payload the new widget's payload from the add modal
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async saveCustomWidget(payload) {
-			if (this.customWidgetEditing?.childOf) {
-				await this.saveChildWidget(this.customWidgetEditing.childOf, payload)
-				return
-			}
 			try {
 				const chrome = payload.chrome || {}
-				if (this.addTarget && !this.customWidgetEditing) {
+				if (this.addTarget) {
 					await this.addChildWidget(payload)
-				} else if (this.customWidgetEditing?.id) {
-					await this.updateWidgetPlacement(this.customWidgetEditing.id, {
-						content: payload.content,
-						...this.chromePatch(
-							chrome,
-							this.customWidgetEditing.styleConfig,
-						),
-					})
 				} else {
 					// Create the placement, then apply the chrome (title /
 					// background / icon) from the same modal as a follow-up
@@ -4467,20 +4450,6 @@ export default {
 			this.openCustomWidgetEdit({ ...child, id: undefined, widgetId: type, type, childOf: { ownerId: owner.id, key } })
 		},
 
-		/**
-		 * REQ-WDG-050: the widget form saved a child: its content and look go
-		 * back into the holding widget's content, in the draft.
-		 *
-		 * @param {{ownerId: (number|string), key: string}} childOf The child.
-		 * @param {{content: object, chrome?: object}} payload What the form saved.
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
-		 */
-		async saveChildWidget(childOf, payload) {
-			const patch = { content: payload.content, ...this.chromePatch(payload.chrome || {}, this.customWidgetEditing?.styleConfig) }
-			await this.changeChild(childOf.ownerId, childOf.key, (content, key) => patchChildIn(content, { key, patch }))
-			this.closeCustomWidgetModal()
-		},
 
 		/**
 		 * REQ-WDG-050 / REQ-EDIT-003: Create embed token leaves the dashboard
@@ -4570,28 +4539,49 @@ export default {
 			this.isStyleEditorOpen = false
 			this.editingPlacement = null
 			this.styleEditorWidget = null
+			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
 
 		/**
 		 * Bridge CnWidgetSettingsModal's mutate-in-place `@save(widget)` to
-		 * launchpad's immutable store path: derive the chrome+style patch from
-		 * the (mutated) clone and persist it against the placement id.
+		 * launchpad's immutable store path: derive the patch from the
+		 * (mutated) clone and persist it, in the draft. A registry widget
+		 * (it carries `type`) also writes its content; a widget held by a
+		 * container or tabs widget (REQ-WDG-050, `childOf`) goes back into
+		 * the holder's content.
 		 *
 		 * @param {object} widget The clone the modal mutated on Save.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/dashboards/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async onStyleSaved(widget) {
-			const id = this.editingPlacement?.id
-			if (!id) {
+			const placement = this.editingPlacement
+			if (!placement || !widget) {
 				return
 			}
-			await this.updateWidgetPlacement(id, {
+			const patch = {
 				showTitle: widget.showTitle,
 				customTitle: widget.customTitle,
 				customIcon: widget.customIcon,
 				styleConfig: widget.styleConfig,
-			})
+			}
+			if (placement.type) {
+				patch.content = widget.content
+			}
+			Object.keys(patch).forEach((key) => patch[key] === undefined && delete patch[key])
+			try {
+				if (placement.childOf) {
+					await this.changeChild(placement.childOf.ownerId, placement.childOf.key, (content, key) => patchChildIn(content, { key, patch }))
+				} else if (placement.id) {
+					await this.updateWidgetPlacement(placement.id, patch)
+				} else {
+					return
+				}
+			} catch (error) {
+				logger.error('[Views] Failed to save widget settings:', error)
+				return
+			}
 			this.closeStyleEditor()
 		},
 

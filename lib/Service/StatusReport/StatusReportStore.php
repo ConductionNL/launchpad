@@ -54,7 +54,7 @@ class StatusReportStore {
 	/**
 	 * OpenRegister's published object service.
 	 */
-	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface';
+	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
 	 * The save options it takes.

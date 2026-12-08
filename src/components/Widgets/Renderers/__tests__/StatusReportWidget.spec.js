@@ -146,6 +146,15 @@ describe('StatusReportWidget', () => {
 		expect(wrapper.find('[data-testid="status-report-draft"]').exists()).toBe(false)
 	})
 
+	it('points at the settings when the objects cannot be read (409)', async () => {
+		draftStatusReport.mockResolvedValue({ refused: true, status: 409 })
+		const wrapper = mount(StatusReportWidget, { props: { content: CONTENT } })
+		await wrapper.find('[data-testid="status-report-prepare"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="status-report-refused"]').text()).toContain('check the register, the schema and the deadline')
+	})
+
 	it('starts over after a report was kept', async () => {
 		const wrapper = await prepared()
 		keepStatusReport.mockResolvedValue({ refused: false, report: draft() })

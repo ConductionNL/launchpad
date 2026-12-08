@@ -44,7 +44,7 @@ class ObjectRows {
 	/**
 	 * OpenRegister's published object service, held as a string so nothing loads it on an instance without OpenRegister.
 	 */
-	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Contract\\ObjectServiceInterface';
+	public const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
 	 * The most rows one report reads.

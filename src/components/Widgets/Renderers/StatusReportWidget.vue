@@ -225,7 +225,8 @@ export default {
 			if (status === 503) {
 				return t('launchpad', 'Status reports need OpenRegister, which is not available.')
 			}
-			if (status === 400) {
+			// 409: the register/schema's objects could not be read (#3731).
+			if (status === 400 || status === 409) {
 				return t('launchpad', 'The report could not be made: check the register, the schema and the deadline in this widget\'s settings.')
 			}
 			if (status === 403 || status === 404) {

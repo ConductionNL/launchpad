@@ -814,7 +814,7 @@ import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
 import { appBase } from '../utils/bootPath.js'
 import { isCollaborative } from '../utils/dashboardDiscussion.js'
-import { accentCheck, normaliseHex } from '../utils/dashboardLook.js'
+import { accentCheck, normaliseHex, themeColourHex } from '../utils/dashboardLook.js'
 import { hierarchyPresets } from '../utils/hierarchyPresets.js'
 import { instanceThemeName } from '../utils/instanceTheme.js'
 import { readSharingPolicy } from '../utils/loadInitialState.js'
@@ -1299,8 +1299,10 @@ export default {
 		 */
 		lookColourFields() {
 			return [
-				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: '#000000' },
-				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: '#ffffff' },
+				// #3491: an empty field's swatch shows the colour the dashboard
+				// uses then, the theme's, never black.
+				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: themeColourHex('--color-primary-element', '#00679e') },
+				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: themeColourHex('--color-main-background', '#ffffff') },
 			]
 		},
 

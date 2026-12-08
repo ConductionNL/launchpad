@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Щоб зробити LaunchPad усталеним застосунком для користувачів, перейдіть до Налаштування > Адміністрування > Оформлення та виберіть LaunchPad як усталений застосунок.",
     "View only" : "Лише перегляд",
     "Widget not available" : "Віджет недоступний",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Адміністратор вимкнув міст для старих віджетів, потрібний цьому віджету.",
     "Widget style" : "Стиль віджета",
     "Widget title" : "Заголовок віджета",
     "https://example.com or /apps/files" : "https://example.com або /apps/files",

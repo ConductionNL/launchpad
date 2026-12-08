@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Tehdäksesi LaunchPadista käyttäjien oletussovelluksen, siirry kohtaan Asetukset > Hallinta > Teemoitus ja valitse LaunchPad oletussovellukseksi.",
     "View only" : "Vain katselu",
     "Widget not available" : "Pienoisohjelma ei ole saatavilla",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Ylläpitäjä on poistanut käytöstä vanhojen pienoisohjelmien sillan, jota tämä pienoisohjelma tarvitsee.",
     "Widget style" : "Pienoisohjelman tyyli",
     "Widget title" : "Pienoisohjelman otsikko",
     "https://example.com or /apps/files" : "https://example.com tai /apps/files",

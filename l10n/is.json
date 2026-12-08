@@ -373,6 +373,7 @@
         "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app.": "Til að gera LaunchPad að sjálfgefnu forriti fyrir notendur skaltu fara í Stillingar > Stjórnun > Þemað og velja LaunchPad sem sjálfgefið forrit.",
         "View only": "Aðeins skoðun",
         "Widget not available": "Viðmótshluti ekki tiltækur",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Kerfisstjóri hefur slökkt á brúnni fyrir eldri viðmótshluti sem þessi viðmótshluti þarf.",
         "Widget style": "Stíll viðmótshluta",
         "Widget title": "Titill viðmótshluta",
         "https://example.com or /apps/files": "https://example.com eða /apps/files",

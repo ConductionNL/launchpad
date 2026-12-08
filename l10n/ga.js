@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Chun LaunchPad a dhéanamh mar an aip réamhshocraithe d'úsáideoirí, téigh go Socruithe > Riarachán > Téamú agus roghnaigh LaunchPad mar an aip réamhshocraithe.",
     "View only" : "Amharc amháin",
     "Widget not available" : "Níl an ghiuirléid ar fáil",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Tá an droichead do ghiuirléidí níos sine, a theastaíonn ón ngiuirléid seo, múchta ag riarthóir.",
     "Widget style" : "Stíl giuirléide",
     "Widget title" : "Teideal giuirléide",
     "https://example.com or /apps/files" : "https://example.com nó /apps/files",

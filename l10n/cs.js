@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Chcete-li nastavit LaunchPad jako výchozí aplikaci pro uživatele, přejděte do Nastavení > Správa > Vzhled a vyberte LaunchPad jako výchozí aplikaci.",
     "View only" : "Pouze zobrazení",
     "Widget not available" : "Widget není k dispozici",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Správce vypnul most pro starší widgety, který tento widget potřebuje.",
     "Widget style" : "Styl widgetu",
     "Widget title" : "Název widgetu",
     "https://example.com or /apps/files" : "https://example.com nebo /apps/files",

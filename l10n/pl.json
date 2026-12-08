@@ -375,6 +375,7 @@
         "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app.": "Aby ustawić LaunchPad jako domyślną aplikację dla użytkowników, przejdź do Ustawienia > Administracja > Wygląd i wybierz LaunchPad jako aplikację domyślną.",
         "View only": "Tylko do wyświetlania",
         "Widget not available": "Widżet niedostępny",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Administrator wyłączył mostek dla starszych widżetów, którego ten widżet potrzebuje.",
         "Widget style": "Styl widżetu",
         "Widget title": "Tytuł widżetu",
         "https://example.com or /apps/files": "https://example.com lub /apps/files",

@@ -373,6 +373,7 @@
         "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app.": "Ahhoz, hogy a LaunchPad legyen a felhasználók alapértelmezett alkalmazása, lépjen a Beállítások > Adminisztráció > Megjelenés menüpontra, és válassza a LaunchPad alkalmazást alapértelmezettként.",
         "View only": "Csak megtekintés",
         "Widget not available": "A modul nem érhető el",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "Egy rendszergazda kikapcsolta a régebbi widgetek hídját, amelyre ennek a widgetnek szüksége van.",
         "Widget style": "Modul stílusa",
         "Widget title": "Modul címe",
         "https://example.com or /apps/files": "https://example.com vagy /apps/files",

@@ -373,6 +373,7 @@
         "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app.": "För att göra LaunchPad till standardapp för användare, gå till Inställningar > Administration > Tema och välj LaunchPad som standardapp.",
         "View only": "Endast visa",
         "Widget not available": "Widget inte tillgänglig",
+        "An administrator has switched off the legacy widget bridge that this widget needs.": "En administratör har stängt av bryggan för äldre widgetar som den här widgeten behöver.",
         "Widget style": "Widgetstil",
         "Widget title": "Widgettitel",
         "https://example.com or /apps/files": "https://example.com or /apps/files",

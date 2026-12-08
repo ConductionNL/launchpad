@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Lai padarītu LaunchPad par noklusējuma lietotni lietotājiem, atveriet Iestatījumi > Administrēšana > Noformējums un atlasiet LaunchPad kā noklusējuma lietotni.",
     "View only" : "Tikai skatīt",
     "Widget not available" : "Sīkrīks nav pieejams",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Administrators ir izslēdzis veco logrīku tiltu, kas nepieciešams šim logrīkam.",
     "Widget style" : "Sīkrīka stils",
     "Widget title" : "Sīkrīka nosaukums",
     "https://example.com or /apps/files" : "https://example.com vai /apps/files",

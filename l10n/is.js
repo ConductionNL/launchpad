@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Til að gera LaunchPad að sjálfgefnu forriti fyrir notendur, farið í Stillingar > Stjórnun > Þemu og veljið LaunchPad sem sjálfgefið forrit.",
     "View only" : "Aðeins skoðun",
     "Widget not available" : "Græja ekki tiltæk",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Kerfisstjóri hefur slökkt á brúnni fyrir eldri viðmótshluti sem þessi viðmótshluti þarf.",
     "Widget style" : "Stíll græju",
     "Widget title" : "Titill græju",
     "https://example.com or /apps/files" : "https://example.com eða /apps/files",

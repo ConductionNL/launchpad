@@ -413,6 +413,7 @@ OC.L10N.register(
     "To make LaunchPad the default app for users, go to Settings > Administration > Theming and select LaunchPad as the default app." : "Për ta bërë LaunchPad aplikacionin e parazgjedhur për përdoruesit, shkoni te Cilësimet > Administrimi > Tematizimi dhe zgjidhni LaunchPad si aplikacionin e parazgjedhur.",
     "View only" : "Vetëm shikim",
     "Widget not available" : "Vegla nuk është e disponueshme",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Një administrator ka çaktivizuar urën për widget-et më të vjetra që i duhet këtij widget-i.",
     "Widget style" : "Stili i veglës",
     "Widget title" : "Titulli i veglës",
     "https://example.com or /apps/files" : "https://example.com ose /apps/files",

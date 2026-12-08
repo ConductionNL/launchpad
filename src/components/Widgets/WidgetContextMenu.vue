@@ -356,6 +356,6 @@ export default {
 }
 
 .widget-context-menu__item--danger {
-	color: var(--color-error, #d32f2f);
+	color: var(--color-error-text);
 }
 </style>

@@ -205,12 +205,12 @@ export default {
 }
 
 .launchpad-ack-prompt__deadline--overdue {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-weight: 600;
 }
 
 .launchpad-ack-prompt__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-bottom: 8px;
 }
 

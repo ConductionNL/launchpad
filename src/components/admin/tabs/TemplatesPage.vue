@@ -616,7 +616,7 @@ export default {
 }
 
 .launchpad-admin__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-bottom: 16px;
 }
 </style>

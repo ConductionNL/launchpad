@@ -567,7 +567,7 @@ export default {
 }
 
 .launchpad-resync__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	padding: 8px 0;
 }
 

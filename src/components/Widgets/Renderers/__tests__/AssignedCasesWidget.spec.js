@@ -121,3 +121,41 @@ describe('AssignedCasesWidgetForm', () => {
 		expect(wrapper.emitted('update:content').at(-1)[0]).toEqual({ register: '', schema: 'case', limit: 0 })
 	})
 })
+
+describe('AssignedCasesWidget follows its edited content (#3787)', () => {
+	it('reads the cases again when the register or schema changes', async () => {
+		const wrapper = await mountWidget({ register: 'dossiq', schema: 'case' })
+		loadAssignedCases.mockResolvedValueOnce({ state: 'error', cases: [], counts: [], total: 0 })
+
+		await wrapper.setProps({ content: { register: 'dossiqx', schema: 'case' } })
+		await flushPromises()
+
+		expect(loadAssignedCases).toHaveBeenLastCalledWith({ register: 'dossiqx', schema: 'case', userId: 'pieter' })
+		expect(wrapper.getComponent(CnStatusList).props('error')).toBe('The cases could not be loaded. Try again later.')
+	})
+
+	it('shows a changed number of cases at once, without reading again', async () => {
+		const wrapper = await mountWidget({ limit: 4 })
+		await wrapper.setProps({ content: { limit: 2 } })
+
+		expect(wrapper.getComponent(CnStatusList).props('items')).toHaveLength(2)
+		expect(loadAssignedCases).toHaveBeenCalledTimes(1)
+	})
+
+	it('drops an answer for a source that is no longer chosen', async () => {
+		let answerOld
+		loadAssignedCases.mockReset()
+			.mockImplementationOnce(() => new Promise((resolve) => { answerOld = resolve }))
+			.mockResolvedValueOnce({ state: 'ok', cases: CASES.slice(0, 1), counts: [], total: 1 })
+		const wrapper = mount(AssignedCasesWidget, {
+			props: { content: { register: 'old' }, placement: {} },
+			global: { stubs: { CnStatusList }, provide: { integrationApps: { dossiq: 'dossiq' } } },
+		})
+		await wrapper.setProps({ content: { register: 'new' } })
+		await flushPromises()
+		answerOld({ state: 'ok', cases: CASES, counts: [], total: 6 })
+		await flushPromises()
+
+		expect(wrapper.getComponent(CnStatusList).props('items')).toHaveLength(1)
+	})
+})

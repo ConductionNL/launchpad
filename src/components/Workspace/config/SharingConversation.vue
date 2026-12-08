@@ -122,8 +122,10 @@ export default {
 	font-weight: bold;
 }
 
+/* #3494: the hint size of every other hint on Sharing (.dashboard-config__hint). */
 .sharing-conversation__hint {
 	margin: 0;
+	font-size: 12px;
 	color: var(--color-text-maxcontrast);
 }
 

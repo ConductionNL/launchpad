@@ -86,6 +86,13 @@ describe('the reader\'s rights in the meta line', () => {
 		expect(rightsText(undefined)).toBe('')
 	})
 
+	// #3445: everyone reads the start page; its description says what it is.
+	it('says nothing on the organisation\'s start page', () => {
+		expect(rightsText('view_only', { slug: 'start', groupId: 'default' })).toBe('')
+		expect(rightsText('view_only', { slug: 'start', groupId: 'sales' })).toBe('view only')
+		expect(rightsText('view_only', { slug: 'news', groupId: 'default' })).toBe('view only')
+	})
+
 	it('reads "Groepsdashboard van Bedrijfsvoering · view only · Last changed today 10:45" for a view-only reader', () => {
 		const changed = new Date()
 		changed.setHours(10, 45, 0, 0)

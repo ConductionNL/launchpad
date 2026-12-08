@@ -43,6 +43,17 @@ describe('connectionsUsedBy', () => {
 			.toEqual(['health-ping'])
 	})
 
+	// #3748: a calendar that reads only Nextcloud calendars uses no ICS feed.
+	it('counts a calendar for the ICS feeds only when it has one', () => {
+		expect(connectionsUsedBy([{ widgetId: 'calendar', content: { internalCalendars: ['personal'], externalIcsUrls: [] } }])).toEqual([])
+		expect(connectionsUsedBy([{ widgetId: 'calendar', content: { externalIcsUrls: [' '] } }])).toEqual([])
+		expect(connectionsUsedBy([{ widgetId: 'calendar', content: {} }])).toEqual([])
+		expect(connectionsUsedBy([
+			{ widgetId: 'calendar', content: { externalIcsUrls: [] } },
+			{ widgetId: 'calendar', content: { externalIcsUrls: ['https://example.org/feed.ics'] } },
+		]).map((c) => c.key)).toEqual(['ics-calendars'])
+	})
+
 	it('gives nothing for no placements or a missing list', () => {
 		expect(connectionsUsedBy([])).toEqual([])
 		expect(connectionsUsedBy(null)).toEqual([])

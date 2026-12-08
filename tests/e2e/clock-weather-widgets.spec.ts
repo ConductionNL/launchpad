@@ -353,7 +353,8 @@ test.describe('clock widget', () => {
 	// with OCP\Dashboard\IManager — there is no widget provider class in lib/
 	// and no registerWidget call; LaunchPad's own picker offers the types as
 	// `clock` and `weather` (src/constants/widgetRegistry.js:245, :271). The
-	// scenario `widget-appears-in-discovery` is excluded in spec.md for that
+	// scenarios `clock-widget-appears-in-discovery` and
+	// `weather-widget-appears-in-discovery` are excluded in spec.md for that
 	// reason; tag this test again once the provider exists.
 	test.fixme('the clock and the weather widget are listed with their id, title and icon', async ({
 		page,

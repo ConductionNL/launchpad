@@ -412,12 +412,6 @@ The grid MUST apply consistent visual styling to all grid items.
 - THEN `.grid-stack-placeholder > .placeholder-content` MUST have: a primary element light background and a 2px dashed border in primary color with large border radius
 @e2e exclude pixel-level CSS of GridStack's drag placeholder — visual styling only; no unit test pins it
 
-#### Scenario: Placement key regeneration
-- GIVEN a widget placement is updated (e.g., style change)
-- WHEN the grid re-renders
-- THEN the placement key MUST include the `updatedAt` timestamp and `styleConfig` hash to force re-rendering via `getPlacementKey()`
-@e2e exclude Vue render key, not observable in the browser; the shipped key is the bare id (src/views/Views.vue placementItemKey, pinned by src/views/__tests__/ViewsPlacementActions.spec.js "keys a placement by its id as text") so this scenario's updatedAt/styleConfig key is stale
-
 ### Requirement: Grid Synchronization (REQ-GRID-011)
 
 The grid MUST stay synchronized with the placements prop when items are added or removed externally.
@@ -566,6 +560,14 @@ push behaviour.
   `placeNewWidget()` already applies for drag-and-drop moves — no widget
   MUST silently overlap another after confirmation
 
+#### Scenario: The placement key stays stable for the placement's lifetime
+
+- **GIVEN** a widget placement is updated (a keyboard move, a resize or a style change)
+- **WHEN** the grid re-renders
+- **THEN** the placement's render key MUST stay its id, so the grid item's DOM node is kept and keyboard focus stays on the item
+- **AND** the key MUST NOT include `updatedAt` or a `styleConfig` hash, because a key that changes on every save recreates the node and throws focus back to the document (WCAG 2.1 SC 2.1.1)
+@e2e exclude Vue render key, not observable in the browser; pinned by src/views/__tests__/ViewsPlacementActions.spec.js "keys a placement by its id as text" (src/views/Views.vue placementItemKey); the focus that survives a move is cited under nudging-position-with-arrow-keys
+
 ### Requirement: Cards that keep their content's height pack upward
 In view mode, a dashboard with a placement that sets `content.sizeToContent: true` MUST pack its cards upward, so the
 cards under a card that is shorter than its authored rows move up to it. A dashboard without such a placement, and any
@@ -620,7 +622,7 @@ save error for it. In edit mode a reported layout MUST be handled as before.
 **Not yet implemented:**
 - REQ-GRID-005 save failure/retry: No retry logic in frontend.
 - REQ-GRID-005 debouncing: No debounce on handleGridChange.
-- REQ-GRID-008 (Grid Accessibility): No keyboard navigation, keyboard movement, or ARIA attributes.
+- REQ-GRID-008 (Grid Accessibility): view-mode Tab stops, Ctrl+Arrow movement and announced grid positions. Edit-mode focus, a role and name per item and keyboard move and resize shipped as REQ-GRID-KBD-001 and REQ-GRID-KBD-002 (change keyboard-accessible-widget-repositioning, archived 2026-10-07).
 - REQ-GRID-001 empty state: No empty state placeholder.
 
 **Recently implemented:**

@@ -10,6 +10,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SharingEmbedTokens from '../SharingEmbedTokens.vue'
 
@@ -114,5 +116,14 @@ describe('SharingEmbedTokens', () => {
 		const wrapper = mountIt()
 		await flushPromises()
 		expect(wrapper.find('[data-test="sharing-embed-error"]').text()).toBe('Embed tokens could not be loaded.')
+	})
+})
+
+describe('SharingEmbedTokens hints (#3494)', () => {
+	it('draws its hints at the 12 px muted size of the other Sharing hints', () => {
+		const style = readFileSync(join(__dirname, '../SharingEmbedTokens.vue'), 'utf8').split('<style')[1]
+		const rule = style.match(/\.sharing-embed__hint \{([^}]*)\}/)[1]
+		expect(rule).toContain('font-size: 12px')
+		expect(rule).toContain('color: var(--color-text-maxcontrast)')
 	})
 })

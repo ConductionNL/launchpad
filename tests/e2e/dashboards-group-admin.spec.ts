@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Group-shared dashboards from the administrator's side: the Beheer ▸ Group
- * dashboards tab (REQ-DASH-015 Admin group-management UI) and the rule that
+ * dashboards tab (REQ-DASH-046 Admin group-management UI) and the rule that
  * group-shared CRUD is for administrators only (REQ-DASH-014 Group-shared
  * dashboard CRUD is admin-only and declared as such), in
  * openspec/specs/dashboards/spec.md.
@@ -108,7 +108,7 @@ async function openTab(page: Page): Promise<void> {
 	})
 }
 
-test.describe('dashboards — group dashboards for administrators (REQ-DASH-015, REQ-DASH-014)', () => {
+test.describe('dashboards — group dashboards for administrators (REQ-DASH-046, REQ-DASH-014)', () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(120_000)
 
@@ -129,7 +129,7 @@ test.describe('dashboards — group dashboards for administrators (REQ-DASH-015,
 		await admin?.dispose()
 	})
 
-	// ── REQ-DASH-015 Admin group-management UI ──────────────────────────
+	// ── REQ-DASH-046 Admin group-management UI ──────────────────────────
 
 	// @e2e dashboards::admin-opens-the-group-dashboards-tab
 	test('the tab lists the default row first, then one row per group, each with its count and View / Create / Manage', async ({

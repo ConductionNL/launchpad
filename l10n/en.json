@@ -931,7 +931,7 @@
         "Link to": "Link to",
         "News": "News",
         "Loading news…": "Loading news…",
-        "No news yet — try adding feeds in the widget settings": "No news yet — try adding feeds in the widget settings",
+        "Try adding feeds in the widget settings.": "Try adding feeds in the widget settings.",
         "Unable to load news. Please try again later.": "Unable to load news. Please try again later.",
         "1 feed failed": "1 feed failed",
         "{count} feeds failed": "{count} feeds failed",
@@ -2959,6 +2959,9 @@
         "This dashboard has never been published. Only you and administrators see it.": "This dashboard has never been published. Only you and administrators see it.",
         "Not published yet": "Not published yet",
         "The published version is the newest. What you save next becomes a draft.": "The published version is the newest. What you save next becomes a draft.",
+        "Choose when this dashboard goes live or offline by itself.": "Choose when this dashboard goes live or offline by itself.",
+        "Nothing to publish yet. What you save next becomes a draft you can publish.": "Nothing to publish yet. What you save next becomes a draft you can publish.",
+        "The draft goes live by itself at the moment you choose. Until then only you and administrators see it.": "The draft goes live by itself at the moment you choose. Until then only you and administrators see it.",
         "Schedule publication": "Schedule publication",
         "The draft goes live by itself at the moment you choose. Until then colleagues see the published version.": "The draft goes live by itself at the moment you choose. Until then colleagues see the published version.",
         "Goes offline on": "Goes offline on",
@@ -3270,6 +3273,8 @@
         "Select {name}": "Select {name}",
         "Import failed: {reason}": "Import failed: {reason}",
         "Remove {name}": "Remove {name}",
-        "Making a new dashboard": "Making a new dashboard"
+        "Making a new dashboard": "Making a new dashboard",
+        "Your templates": "Your templates",
+        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one."
     }
 }

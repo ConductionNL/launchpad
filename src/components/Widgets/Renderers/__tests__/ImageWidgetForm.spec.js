@@ -160,3 +160,15 @@ describe('ImageWidgetForm fit and web-address preview (REQ-IMG-005)', () => {
 		expect(wrapper.find('[data-testid="image-url-preview"]').attributes('src')).toBe('https://example.com/x.png')
 	})
 })
+
+describe('ImageWidgetForm upload button (#3760)', () => {
+	it('draws Upload as a Nextcloud button that opens the hidden file input', async () => {
+		const wrapper = mount(ImageWidgetForm, { attachTo: document.body })
+		const input = wrapper.find('[data-testid="image-file-input"]').element
+		const click = vi.spyOn(input, 'click')
+		await wrapper.find('[data-testid="image-upload-button"]').trigger('click')
+		expect(click).toHaveBeenCalledTimes(1)
+		expect(wrapper.find('.image-widget-form__upload-button').exists()).toBe(false)
+		wrapper.unmount()
+	})
+})

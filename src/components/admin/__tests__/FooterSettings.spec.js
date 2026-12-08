@@ -93,4 +93,17 @@ describe('FooterSettings', () => {
 		expect(showError).toHaveBeenCalled()
 		expect(wrapper.vm.saving).toBe(false)
 	})
+
+	it('puts every label above its field and leaves the title to the card (#3469)', async () => {
+		const wrapper = await mountCard()
+		expect(wrapper.find('h3').exists()).toBe(false)
+		const labels = wrapper.findAll('label.footer-settings__label').map((l) => [l.attributes('for'), l.text()])
+		expect(labels).toEqual([
+			['launchpad-admin-footer-contact', 'Contact'],
+			['launchpad-admin-footer-email', 'E-mail'],
+			['launchpad-admin-footer-links', 'Links in the footer'],
+			['launchpad-admin-footer-disclaimer', 'Disclaimer (optional)'],
+		])
+		expect(wrapper.findComponent({ name: 'NcTextField' }).attributes('id')).toBe('launchpad-admin-footer-contact')
+	})
 })

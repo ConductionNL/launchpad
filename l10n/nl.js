@@ -257,10 +257,12 @@ OC.L10N.register(
     "Upload image" : "Afbeelding uploaden",
     "Choose another image" : "Andere afbeelding kiezen",
     "The dashboard everyone starts on. Edit it to change what your whole organisation sees." : "Het dashboard waarmee iedereen begint. Pas het aan om te veranderen wat de hele organisatie ziet.",
+    "The dashboard everyone starts on." : "Het dashboard waarmee iedereen begint.",
     "Today" : "Vandaag",
     "First thing today" : "Vandaag eerst",
     "At work today" : "Vandaag aan het werk",
     "Mail, calendar and where you left off" : "Mail, agenda en waar je gebleven was",
+    "Calendar and where you left off" : "Agenda en waar je gebleven was",
     "Unread mail" : "Ongelezen mail",
     "Calendar today" : "Agenda vandaag",
     "Pick up where you left off" : "Verder waar je was",
@@ -1042,7 +1044,7 @@ OC.L10N.register(
     "Link to" : "Koppeling naar",
     "News" : "Nieuws",
     "Loading news…" : "Nieuws laden…",
-    "No news yet — try adding feeds in the widget settings" : "Nog geen nieuws — voeg feeds toe via de widget-instellingen",
+    "Try adding feeds in the widget settings." : "Voeg feeds toe via de widget-instellingen.",
     "Unable to load news. Please try again later." : "Kan nieuws niet laden. Probeer het later opnieuw.",
     "1 feed failed" : "1 feed mislukt",
     "{count} feeds failed" : "{count} feeds mislukt",
@@ -3416,6 +3418,9 @@ OC.L10N.register(
     "This dashboard has never been published. Only you and administrators see it." : "Dit dashboard is nog nooit gepubliceerd. Alleen jij en beheerders zien het.",
     "Not published yet" : "Nog niet gepubliceerd",
     "The published version is the newest. What you save next becomes a draft." : "De gepubliceerde versie is de nieuwste. Wat je hierna opslaat, wordt een concept.",
+    "Choose when this dashboard goes live or offline by itself." : "Kies wanneer dit dashboard vanzelf live of offline gaat.",
+    "Nothing to publish yet. What you save next becomes a draft you can publish." : "Nog niets om te publiceren. Wat je hierna opslaat, wordt een concept dat je kunt publiceren.",
+    "The draft goes live by itself at the moment you choose. Until then only you and administrators see it." : "Het concept gaat vanzelf live op het moment dat je kiest. Tot dan zien alleen jij en beheerders het.",
     "Schedule publication" : "Publicatie inplannen",
     "The draft goes live by itself at the moment you choose. Until then colleagues see the published version." : "Het concept gaat vanzelf live op het moment dat je kiest. Tot dan zien collega's de gepubliceerde versie.",
     "Goes offline on" : "Gaat offline op",
@@ -3485,7 +3490,9 @@ OC.L10N.register(
     "_the feed answers_::_all %n answer_" : ["de feed antwoordt", "alle %n antwoorden"],
     "_%n of {total} does not answer_::_%n of {total} do not answer_" : ["%n van {total} geeft geen antwoord", "%n van {total} geven geen antwoord"],
     "_Shared by %1$s · %n widget_::_Shared by %1$s · %n widgets_" : ["Gedeeld door %1$s · %n widget", "Gedeeld door %1$s · %n widgets"],
-    "Making a new dashboard" : "Nieuw dashboard wordt gemaakt"
+    "Making a new dashboard" : "Nieuw dashboard wordt gemaakt",
+    "Your templates" : "Jouw sjablonen",
+    "None yet. Add a ready-made template above or create one." : "Nog geen. Voeg hierboven een kant-en-klaar sjabloon toe of maak er een."
 },
 "nplurals=2; plural=(n != 1);"
 );

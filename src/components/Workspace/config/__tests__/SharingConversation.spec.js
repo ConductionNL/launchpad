@@ -9,6 +9,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SharingConversation from '../SharingConversation.vue'
 
@@ -65,5 +67,14 @@ describe('SharingConversation', () => {
 		expect(wrapper.findComponent(SwitchStub).props('modelValue')).toBe(true)
 		expect(wrapper.find('[role="alert"]').text()).toBe('The conversation setting could not be saved.')
 		expect(wrapper.emitted('update:conversationEnabled')).toBeUndefined()
+	})
+})
+
+describe('SharingConversation hints (#3494)', () => {
+	it('draws its hints at the 12 px muted size of the other Sharing hints', () => {
+		const style = readFileSync(join(__dirname, '../SharingConversation.vue'), 'utf8').split('<style')[1]
+		const rule = style.match(/\.sharing-conversation__hint \{([^}]*)\}/)[1]
+		expect(rule).toContain('font-size: 12px')
+		expect(rule).toContain('color: var(--color-text-maxcontrast)')
 	})
 })

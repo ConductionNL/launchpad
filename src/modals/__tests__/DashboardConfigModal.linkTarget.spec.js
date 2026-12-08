@@ -45,6 +45,7 @@ vi.mock('@nextcloud/vue', async () => {
 		NcModal: named('NcModal', 'div'),
 		NcButton: named('NcButton', 'button'),
 		NcTextField: named('NcTextField', 'div'),
+		NcTextArea: named('NcTextArea', 'div'),
 		NcSelect: named('NcSelect', 'div'),
 		NcCheckboxRadioSwitch: named('NcCheckboxRadioSwitch', 'label'),
 	}

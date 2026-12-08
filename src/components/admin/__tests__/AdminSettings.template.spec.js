@@ -174,6 +174,8 @@ describe('AdminSettings tab slots', () => {
 		const section = wrapper.find('[data-slot="tab-general"] [data-admin-section="org-navigation"]')
 		expect(section.find('[data-tab="OrgMenuMovedNotice"]').exists()).toBe(true)
 		expect(section.find('[data-tab="FooterSettings"]').exists()).toBe(true)
+		// #3469: Footer is a settings card like the other General sections.
+		expect(section.find('[data-section="Footer"] [data-tab="FooterSettings"]').exists()).toBe(true)
 		expect(wrapper.find('[data-slot="tab-org-navigation"]').exists()).toBe(false)
 	})
 

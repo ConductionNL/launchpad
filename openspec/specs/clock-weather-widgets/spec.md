@@ -9,7 +9,7 @@ TBD - created by archiving change clock-weather-widgets. Update Purpose after ar
 
 The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard Widget API (v2) that is rendered entirely client-side, with no backend endpoint and no data fetch on discovery.
 
-#### Scenario: Widget appears in discovery
+#### Scenario: Clock widget appears in discovery
 @e2e exclude never built: no `launchpad_clock` or `launchpad_weather` widget is registered with Nextcloud's dashboard (no widget provider class in lib/, no registerWidget call; `git log --all -Slaunchpad_clock -- src lib appinfo templates` returns nothing). LaunchPad's own Add Widget modal offers the types as `clock` and `weather` (src/constants/widgetRegistry.js), which is not the id this scenario names; the written-out test is kept as test.fixme in tests/e2e/clock-weather-widgets.spec.ts
 - GIVEN the LaunchPad app is installed and enabled
 - WHEN the user opens the "Add Widget" modal on a dashboard
@@ -17,7 +17,7 @@ The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard
 - AND the widget MUST have a title and an icon
 - AND the widget MUST NOT fetch any data on discovery — it is fully client-side
 
-#### Scenario: Registration via IManager
+#### Scenario: Clock widget registration via IManager
 @e2e exclude a PHP boot-time call with no browser surface, and never built: lib/ holds no ClockWidgetProvider and no registerWidget call, `git log --all -SClockWidgetProvider -- src lib appinfo templates` returns nothing, and no unit test pins it
 - GIVEN `OCP\Dashboard\IManager` is available
 - WHEN the LaunchPad app boots
@@ -92,14 +92,14 @@ from the default (no caption, seconds shown), so a plain digital clock keeps the
 
 The system MUST register a `launchpad_weather` widget (v2) whose reading is fetched server-side, so any provider API key stays on the server and the browser calls only a LaunchPad endpoint.
 
-#### Scenario: Widget appears in discovery
+#### Scenario: Weather widget appears in discovery
 @e2e exclude never built: no `launchpad_clock` or `launchpad_weather` widget is registered with Nextcloud's dashboard (no widget provider class in lib/, no registerWidget call; `git log --all -Slaunchpad_clock -- src lib appinfo templates` returns nothing). LaunchPad's own Add Widget modal offers the types as `clock` and `weather` (src/constants/widgetRegistry.js), which is not the id this scenario names; the written-out test is kept as test.fixme in tests/e2e/clock-weather-widgets.spec.ts
 - GIVEN the LaunchPad app is installed and enabled
 - WHEN the user opens the "Add Widget" modal on a dashboard
 - THEN the weather widget MUST appear in the widget list with id `launchpad_weather`
 - AND the widget MUST have a title and an icon
 
-#### Scenario: Registration via IManager
+#### Scenario: Weather widget registration via IManager
 @e2e exclude a PHP boot-time call with no browser surface, and never built: lib/ holds no WeatherWidgetProvider and no registerWidget call, `git log --all -SWeatherWidgetProvider -- src lib appinfo templates` returns nothing, and no unit test pins it
 - GIVEN `OCP\Dashboard\IManager` is available
 - WHEN the LaunchPad app boots

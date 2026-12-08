@@ -3007,8 +3007,11 @@ class DashboardService {
 		// REQ-ASET-003 (extended): gate FIRST so we never persist when
 		// personal dashboards are disabled — and so the caller surfaces
 		// the stable `personal_dashboards_disabled` envelope no matter
-		// what happens with the body.
-		$this->assertPersonalDashboardsAllowed();
+		// what happens with the body. The switch never restricts a Nextcloud
+		// administrator, exactly as denyCreate() does for a plain create (#3481).
+		if ($this->isAdmin(userId: $userId) === false) {
+			$this->assertPersonalDashboardsAllowed();
+		}
 
 		// Dashboard-quota-limits REQ-QUOTA-002: a fork creates a new
 		// personal-scope dashboard, so it is bound by the per-user

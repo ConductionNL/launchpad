@@ -147,16 +147,18 @@ describe('Views dashboard config save', () => {
 		expect(host.configSaveError).toBe('')
 	})
 
-	it('updates with the parent and web address name, reloads and closes', async () => {
+	it('updates with the parent and web address name, refreshes only that dashboard and closes (#3478)', async () => {
 		api.updateDashboard.mockResolvedValue({ data: {} })
 		const host = makeHost({ configSaveError: '' })
 		host.loadDashboards = vi.fn().mockResolvedValue()
+		host.refreshSavedDashboard = vi.fn().mockResolvedValue()
 		host.closeConfigModal = vi.fn()
 
 		await host.saveDashboardConfig({ id: 5, name: 'HR', description: '', icon: 'x', parentUuid: '', slug: 'hr' })
 
 		expect(api.updateDashboard).toHaveBeenCalledWith(5, { name: 'HR', description: '', icon: 'x', parentUuid: '', slug: 'hr' })
-		expect(host.loadDashboards).toHaveBeenCalledTimes(1)
+		expect(host.refreshSavedDashboard).toHaveBeenCalledWith(5)
+		expect(host.loadDashboards).not.toHaveBeenCalled()
 		expect(host.closeConfigModal).toHaveBeenCalledTimes(1)
 	})
 

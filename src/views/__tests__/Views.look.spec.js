@@ -28,7 +28,7 @@ describe('Views dashboard look', () => {
 
 	it('sends the changed look with the rest of the save', async () => {
 		api.updateDashboard.mockResolvedValueOnce({})
-		const self = { configSaveError: '', loadDashboards: vi.fn(), closeConfigModal: vi.fn(), treeSaveMessage: vi.fn() }
+		const self = { configSaveError: '', refreshSavedDashboard: vi.fn(), closeConfigModal: vi.fn(), treeSaveMessage: vi.fn() }
 
 		await Views.methods.saveDashboardConfig.call(self, { id: 7, name: 'Team Groen', description: '', icon: 'x', parentUuid: '', look: { themeAccent: '#1f5c3a' } })
 
@@ -38,7 +38,7 @@ describe('Views dashboard look', () => {
 
 	it('sends changed hierarchies and rebuilds the open dashboard\'s filter bus on them (REQ-CWF-011)', async () => {
 		api.updateDashboard.mockResolvedValue({})
-		const self = { configSaveError: '', loadDashboards: vi.fn(), closeConfigModal: vi.fn(), treeSaveMessage: vi.fn(), openFilterSession: vi.fn(), activeDashboard: { id: 7 } }
+		const self = { configSaveError: '', refreshSavedDashboard: vi.fn(), closeConfigModal: vi.fn(), treeSaveMessage: vi.fn(), openFilterSession: vi.fn(), activeDashboard: { id: 7 } }
 		const hierarchies = [{ id: 'nl-administrative', levels: [{ dimension: 'provincieCode', label: 'Province', parentDimension: null }] }]
 
 		await Views.methods.saveDashboardConfig.call(self, { id: 7, name: 'N', description: '', icon: 'x', hierarchies })

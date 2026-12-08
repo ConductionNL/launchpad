@@ -1829,14 +1829,15 @@ export default {
 
 		/**
 		 * Whether More's expanded Dashboards list offers New dashboard:
-		 * personal dashboards allowed and the quota not reached (REQ-SHELL-015,
+		 * personal dashboards allowed (an administrator always is, as the
+		 * server's create gate says) and the quota not reached (REQ-SHELL-015,
 		 * REQ-ASET-003, REQ-QUOTA-006).
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-3
 		 */
 		canCreatePersonalDashboard() {
-			return this.allowUserDashboards === true && !this.dashboardQuotaReached
+			return (this.allowUserDashboards === true || this.isAdmin === true) && !this.dashboardQuotaReached
 		},
 
 		/**
@@ -2078,18 +2079,6 @@ export default {
 
 	watch: {
 		/**
-		 * Another dashboard ends the view of a version (REQ-VERSUI-006).
-		 *
-		 * @param {string|undefined} uuid The active dashboard's uuid.
-		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
-		 */
-		'activeDashboard.uuid': function(uuid) {
-			if (this.viewedVersion !== null && this.viewedVersion.dashboardUuid !== uuid) {
-				this.backToCurrentVersion()
-			}
-		},
-
-		/**
 		 * Fetch the renderers of the widgets on the first screen as soon as
 		 * the placements are known, so they are there when the grid mounts them.
 		 *
@@ -2255,6 +2244,11 @@ export default {
 			 * @spec openspec/specs/dashboards/spec.md
 			 */
 			handler(uuid) {
+				// REQ-VERSUI-006: another dashboard ends the view of a version.
+				// It lives here because a second watcher on the same key was silently dropped (#3479).
+				if (this.viewedVersion && this.viewedVersion.dashboardUuid !== uuid) {
+					this.backToCurrentVersion()
+				}
 				if (!uuid) {
 					return
 				}
@@ -2681,6 +2675,7 @@ export default {
 			'createDashboard',
 			'forkDashboard',
 			'loadDashboards',
+			'refreshSavedDashboard',
 			'updatePlacements',
 			'setGridColumns',
 			'addWidgetToDashboard',
@@ -4843,7 +4838,8 @@ export default {
 					await this.createDashboard({ name, description, icon })
 				} else {
 					await api.updateDashboard(id, dashboardUpdateData(config))
-					await this.loadDashboards()
+					// #3478: refresh only the saved dashboard, never swap the open one for the server's active one.
+					await this.refreshSavedDashboard(id)
 					// REQ-CWF-011: the open dashboard's bus is rebuilt on what it now stores.
 					if (hierarchies !== undefined && this.activeDashboard?.id === id) {
 						this.openFilterSession(false)

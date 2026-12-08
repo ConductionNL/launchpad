@@ -186,4 +186,67 @@ class MoveTitleIntoGridTest extends TestCase {
 	private static function grid(WidgetPlacement $placement): array {
 		return [(int) $placement->getGridX(), (int) $placement->getGridY(), (int) $placement->getGridWidth(), (int) $placement->getGridHeight()];
 	}//end grid()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame(expected: 'Put the title of every dashboard into its grid', actual: $this->step()->getName());
+	}//end testName()
+
+	/**
+	 * Unreadable dashboards are a warning, and nothing is touched.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableDashboardsAreAWarning(): void {
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('getQueryBuilder')->willThrowException(new \RuntimeException('no table'));
+		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements->expects($this->never())->method('findByDashboardId');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[MoveTitleIntoGrid] could not read the dashboards: no table');
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('warning')->with('The dashboards did not get their title widget: no table');
+		$output->expects($this->never())->method('info');
+
+		(new MoveTitleIntoGrid(
+			db: $db,
+			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
+			placements: $placements,
+			logger: $logger
+		))->run($output);
+	}//end testUnreadableDashboardsAreAWarning()
+
+	/**
+	 * A failing dashboard is logged with its id and does not count.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDashboardIsLoggedAndSkipped(): void {
+		$result = $this->createMock(originalClassName: IResult::class);
+		$result->method('fetchAll')->willReturn([['id' => 7]]);
+		$query = $this->createMock(originalClassName: IQueryBuilder::class);
+		$query->method('select')->willReturnSelf();
+		$query->method('from')->willReturnSelf();
+		$query->method('orderBy')->willReturnSelf();
+		$query->method('executeQuery')->willReturn($result);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($query);
+		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements->method('findByDashboardId')->willThrowException(new \RuntimeException('locked'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[MoveTitleIntoGrid] dashboard {id}: locked', ['id' => 7]);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('0 dashboard(s) got their title widget.');
+
+		(new MoveTitleIntoGrid(
+			db: $db,
+			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
+			placements: $placements,
+			logger: $logger
+		))->run($output);
+	}//end testAFailingDashboardIsLoggedAndSkipped()
 }//end class

@@ -36,3 +36,13 @@ describe('offeredForViewer (#3485, #3733)', () => {
 		expect(offeredForViewer({ requires: { graphql: [] } }, undefined)).toBe(true)
 	})
 })
+
+describe('one Title field (#3488)', () => {
+	it('lets Communities and Container own their title, so Set up widget shows no second one', () => {
+		const entry = getWidgetTypeEntry
+		expect(entry('communities').ownsTitle).toBe(true)
+		expect(entry('container').ownsTitle).toBe(true)
+		expect(entry('tabs').ownsTitle).toBe(true)
+		expect(entry('clock').ownsTitle).toBeUndefined()
+	})
+})

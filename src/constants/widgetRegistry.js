@@ -426,6 +426,8 @@ registerDashboardWidget('communities', {
 	icon: 'AccountGroupOutline',
 	// #3485: Talk conversations; not offered without Talk.
 	requiresApp: 'spreed',
+	// #3488: the form has its own Title, so Set up widget shows no second one.
+	ownsTitle: true,
 })
 
 registerDashboardWidget('weather', {
@@ -706,10 +708,13 @@ registerDashboardWidget('news', {
 // configure these types too — the modal is now the single add/edit surface for
 // both LaunchPad and OpenBuild. Grid rendering still uses LaunchPad's
 // RENDERER_OVERRIDES via `widgetRegistry`/`getWidgetTypeEntry` below.
+// #3488: Container's form carries its own Title (REQ-CONT-007), so Set up
+// widget shows no second one under Appearance.
+const REGISTRATION_OVERLAYS = { container: { ownsTitle: true } }
 for (const [type, form] of Object.entries(FORM_OVERRIDES)) {
 	const base = cnGetWidgetTypeEntry(type)
 	if (base) {
-		registerDashboardWidget(type, { ...base, form })
+		registerDashboardWidget(type, { ...base, form, ...REGISTRATION_OVERLAYS[type] })
 	}
 }
 

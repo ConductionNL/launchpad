@@ -555,4 +555,19 @@ class CatalogueServiceTest extends TestCase {
 		$this->assertSame([], $this->sent);
 		$this->assertSame([$request], $service->openRequests());
 	}//end testARequestWithoutManagerGroupAndAFailingNotification()
+	/**
+	 * A manager group deleted after it was named is passed over; the
+	 * administrators still hear of the request.
+	 *
+	 * @return void
+	 */
+	public function testADeletedManagerGroupIsPassedOver(): void {
+		$service = $this->service();
+		$this->settings[CatalogueService::MANAGER_GROUP_SETTING] = 'opgeheven';
+
+		$request = $service->request(userId: 'pieter', appName: 'Kaartviewer', purpose: 'Ik moet percelen bekijken bij vergunningen');
+
+		$this->assertSame(['noor', 'root'], array_column($this->sent, 0));
+		$this->assertSame('open', $request->getStatus());
+	}//end testADeletedManagerGroupIsPassedOver()
 }//end class

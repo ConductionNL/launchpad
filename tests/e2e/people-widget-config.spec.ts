@@ -259,7 +259,7 @@ test.describe('REQ-PPL-002: stored configuration', () => {
 		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const dialog = page.getByRole('dialog', { name: /set up widget/i })
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		// Change something, so a save is being attempted rather than a no-op.
 		await pick(page, selectLabelled(page, dialog, /^Layout$/), /^\s*Card\s*$/)

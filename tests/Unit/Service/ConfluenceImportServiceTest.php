@@ -179,6 +179,48 @@ class ConfluenceImportServiceTest extends TestCase {
 	}//end testImportSlotsRootPagesUnderAnExistingParent()
 
 	/**
+	 * A dry run reports the archive's counts and warnings and the asset
+	 * folder, without writing a dashboard.
+	 *
+	 * @return void
+	 */
+	public function testDryRunReportsTheArchiveWithoutWriting(): void {
+		$tree = $this->createMock(DashboardTreeService::class);
+		$tree->expects($this->never())->method('validateParent');
+
+		$report = $this->service(tree: $tree, logger: $this->createMock(LoggerInterface::class), parentExists: true)->dryRun(zipPath: '/tmp/x.zip');
+
+		$this->assertMatchesRegularExpression('#^LaunchPad/Imports/\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{6}$#', $report['assetFolder']);
+		unset($report['assetFolder']);
+		$this->assertSame(
+			['pageCount' => 4, 'attachmentCount' => 0, 'estimatedDashboards' => 4, 'warnings' => ['archive warning']],
+			$report
+		);
+	}//end testDryRunReportsTheArchiveWithoutWriting()
+
+	/**
+	 * Without a parent the root pages import as roots and nothing is logged.
+	 *
+	 * @return void
+	 */
+	public function testImportWithoutParentKeepsRootsAtTheTop(): void {
+		$parents = [];
+		$tree    = $this->createMock(DashboardTreeService::class);
+		$tree->method('validateParent')->willReturnCallback(
+			static function (?string $movingUuid, ?string $newParentUuid) use (&$parents): void {
+				$parents[] = $newParentUuid;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$result = $this->service(tree: $tree, logger: $logger, parentExists: true)->import(zipPath: '/tmp/x.zip', currentUserId: 'erin');
+
+		$this->assertSame([null, null], [$parents[0], $parents[2]]);
+		$this->assertSame(4, $result['createdDashboardCount']);
+	}//end testImportWithoutParentKeepsRootsAtTheTop()
+
+	/**
 	 * A taken slug gets the pageId suffix, then a timestamp when that is taken too.
 	 *
 	 * @return void

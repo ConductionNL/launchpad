@@ -225,7 +225,7 @@ export async function openEditForm(page: Page, placementId: number): Promise<Loc
 	await cell(page, placementId).dispatchEvent('contextmenu')
 	await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	await expect(dialog.locator('.cn-link-button-widget-form')).toBeVisible({ timeout: 10_000 })
 	return dialog

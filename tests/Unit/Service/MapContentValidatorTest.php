@@ -112,4 +112,26 @@ class MapContentValidatorTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		(new MapContentValidator())->validate(content: $content);
 	}//end testAWrongMapIsRefused()
+
+	/**
+	 * A spatial filter that is no object, or a radius around no point, is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFilterIsRefusedByName(): void {
+		$source = ['register' => 'dossiq', 'schema' => 'case'];
+		$cases  = [
+			'A spatial filter must be an object' => 'nope',
+			'The spatial filter near does not read' => ['near' => [5.12], 'radius' => 500],
+		];
+
+		foreach ($cases as $message => $filter) {
+			try {
+				(new MapContentValidator())->validate(content: ['markers' => ['dataSource' => $source + ['spatialFilter' => $filter]]]);
+				$this->fail(message: 'expected: '.$message);
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(expected: $message, actual: $e->getMessage());
+			}
+		}
+	}//end testAnUnreadableFilterIsRefusedByName()
 }//end class

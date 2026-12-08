@@ -334,7 +334,7 @@ export default {
 				return t('launchpad', 'Choose a first and a last day, the last after the first, at most {max} days apart.', { max: MAX_DAYS })
 			}
 			if (!refusal.enabled) {
-				return t('launchpad', 'Activity reporting on named people is off. An administrator can turn it on in the LaunchPad admin settings, recording the purpose it serves. You can always see your own activity.')
+				return t('launchpad', 'Activity reporting on named people is off. An administrator can turn it on in the Launchpad admin settings, recording the purpose it serves. You can always see your own activity.')
 			}
 			return t('launchpad', 'Only an administrator can read another person\'s activity. You can always see your own.')
 		},

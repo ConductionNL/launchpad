@@ -269,6 +269,24 @@ class StoreUpdateServiceTest extends TestCase {
 	}//end testARegisterRefusalIsPassedThrough()
 
 	/**
+	 * A failure while applying the update answers a generic refusal, and a
+	 * widget payload that is not an object is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAFailingUpdateIsRefusedAndAJunkWidgetSkipped(): void {
+		$dashboard = $this->install(type: Dashboard::TYPE_USER);
+		$this->offer(version: '1.1.0', widgets: ['junk', self::widget(title: 'Wmo cijfers', y: 0)]);
+		$this->versions->expects($this->once())->method('captureSnapshot')
+			->willThrowException(new \RuntimeException('snapshot store down'));
+
+		$result = $this->updates->update(slug: 'sociaal-domein', userId: 'admin');
+
+		$this->assertSame(expected: ['success' => false, 'message' => 'That dashboard could not be updated.'], actual: $result);
+		$this->assertCount(expectedCount: 1, haystack: $this->widgetsOn(dashboard: $dashboard), message: 'the junk entry adds no widget');
+	}//end testAFailingUpdateIsRefusedAndAJunkWidgetSkipped()
+
+	/**
 	 * Install "Managementinfo sociaal domein" 1.0.0 with one widget and record it.
 	 *
 	 * @param string $type The dashboard type.

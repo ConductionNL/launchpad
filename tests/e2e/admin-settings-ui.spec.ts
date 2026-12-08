@@ -181,7 +181,7 @@ test.describe('REQ-ASET-008 the admin settings page', () => {
 		// The navigation entry; a LaunchPad notification links the same page.
 		const entry = page.locator('a[href*="/settings/admin/launchpad"]:visible').first()
 		await expect(entry).toBeVisible({ timeout: 30_000 })
-		await expect(entry).toContainText('LaunchPad')
+		await expect(entry).toContainText('Launchpad')
 
 		// The entry opens the administration page itself, in Nextcloud's
 		// settings, on its first tab (REQ-ADM-032; the link to a separate

@@ -197,4 +197,34 @@ class ConnectorVaultTest extends TestCase {
 			->send(sourceId: 's1', request: [], owner: 'admin');
 		$this->assertSame('log-1', $id);
 	}//end testTheSourceIsHeldToTheCreator()
+
+	/**
+	 * A throwing call is a failed delivery naming the cause; a missing object
+	 * service reads as an unknown source and the call is never made.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCallOrMissingObjectServiceFailsTheDelivery(): void {
+		$throwing = new class {
+			public function call(object $source, string $endpoint, string $method, array $config): object {
+				throw new RuntimeException('connection reset');
+			}
+		};
+		try {
+			$this->vault(['OCA\Integriq\Service\CallService' => $throwing, 'OCA\OpenRegister\Service\ObjectService' => $this->objects($this->ownedSource(owner: 'alice'))])
+				->send(sourceId: 's1', request: [], owner: 'alice');
+			$this->fail('expected a failed call');
+		} catch (DeliveryException $e) {
+			$this->assertSame('The credential vault call failed: connection reset', $e->getMessage());
+		}
+
+		$calls = $this->calls(status: 200);
+		try {
+			$this->vault(['OCA\Integriq\Service\CallService' => $calls])->send(sourceId: 's2', request: [], owner: 'alice');
+			$this->fail('expected an unknown source');
+		} catch (DeliveryException $e) {
+			$this->assertSame('Unknown credential vault source: s2', $e->getMessage());
+			$this->assertSame([], $calls->args);
+		}
+	}//end testAFailingCallOrMissingObjectServiceFailsTheDelivery()
 }//end class

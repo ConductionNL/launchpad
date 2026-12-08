@@ -169,4 +169,32 @@ class MetadataValidationServiceTest extends TestCase {
 		$result = $this->service->validateValue(null, $field);
 		$this->assertSame('', $result);
 	}
+
+	public function testEmptyArrayOnOptionalReturnsEmpty(): void {
+		$field = $this->makeField(MetadataField::TYPE_MULTI_SELECT, ['a']);
+		$this->assertSame('', $this->service->validateValue([], $field));
+	}
+
+	public function testTextCastsScalarsAndDropsTheRest(): void {
+		$field = $this->makeField(MetadataField::TYPE_TEXT);
+		$this->assertSame('42', $this->service->validateValue(42, $field));
+		$this->assertSame('1.5', $this->service->validateValue(1.5, $field));
+		$this->assertSame('1', $this->service->validateValue(true, $field));
+		$this->assertSame('0', $this->service->validateValue(false, $field));
+		$this->assertSame('', $this->service->validateValue(['x'], $field));
+	}
+
+	public function testMultiSelectRejectsANonArray(): void {
+		$field = $this->makeField(MetadataField::TYPE_MULTI_SELECT, ['a'], 0, 'Tags');
+		$this->expectException(InvalidMetadataFieldException::class);
+		$this->expectExceptionMessage("Field 'Tags' must be an array of options");
+		$this->service->validateValue('not json', $field);
+	}
+
+	public function testUnknownTypeIsRejected(): void {
+		$field = $this->makeField('colour', null, 0, 'Shade');
+		$this->expectException(InvalidMetadataFieldException::class);
+		$this->expectExceptionMessage("Field 'Shade' has unknown type 'colour'");
+		$this->service->validateValue('red', $field);
+	}
 }

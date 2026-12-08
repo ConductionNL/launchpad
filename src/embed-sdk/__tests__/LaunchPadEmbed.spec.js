@@ -58,7 +58,7 @@ describe('LaunchPadEmbed.render', () => {
 		const { embed, iframe, init, target } = await rendered()
 
 		expect(iframe.src).toBe(`${BASE}/embed/widget/42?token=h.p.s`)
-		expect(iframe.title).toBe('LaunchPad')
+		expect(iframe.title).toBe('Launchpad')
 		expect(iframe.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin')
 		expect(init).toMatchObject({ type: MESSAGES.init, token: 'h.p.s' })
 		expect(typeof init.nonce).toBe('string')

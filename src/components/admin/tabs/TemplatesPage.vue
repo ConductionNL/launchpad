@@ -37,7 +37,7 @@
 				{{
 					t(
 						'launchpad',
-						'Add a template that comes with LaunchPad. Then edit it to choose who gets it.',
+						'Add a template that comes with Launchpad. Then edit it to choose who gets it.',
 					)
 				}}
 			</p>
@@ -616,7 +616,7 @@ export default {
 }
 
 .launchpad-admin__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-bottom: 16px;
 }
 </style>

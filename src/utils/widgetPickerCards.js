@@ -328,9 +328,12 @@ function launchpadCards(input, t) {
  * @spec openspec/specs/widgets/spec.md#requirement-widgets-the-role-may-not-add-req-wdg-043
  */
 function appWidgetCards(input, t) {
-	const { widgets = [], allowedWidgets = null, placedWidgetIds = [], columns = 12 } = input
+	const { widgets = [], allowedWidgets = null, placedWidgetIds = [], columns = 12, legacyBridge = true } = input
 	const placed = (widget) => placedWidgetIds.includes(widget.id)
+	// #3781: with the legacy widget bridge off an older-type widget can never
+	// show content, so it is not offered.
 	return [...widgets]
+		.filter((widget) => legacyBridge !== false || !isLegacyWidget(widget))
 		.sort((a, b) => (placed(a) === placed(b) ? (a.order || 0) - (b.order || 0) : (placed(a) ? 1 : -1)))
 		.map((widget) => card({
 			key: `widget:${widget.id}`,
@@ -360,6 +363,7 @@ function appWidgetCards(input, t) {
  * @param {Array<string>} [input.placedWidgetIds] The widgets on the dashboard.
  * @param {Array<string>} [input.placedAppIds] The discovered apps on the dashboard.
  * @param {number} [input.columns] The grid's column count, for each card's `size` (12).
+ * @param {boolean} [input.legacyBridge] Whether the legacy widget bridge is on (true); off leaves older-type widgets out (#3781).
  * @param {function(string, string, object=): string} t The translate function.
  * @return {Array<object>} The cards.
  * @spec openspec/specs/widgets/spec.md

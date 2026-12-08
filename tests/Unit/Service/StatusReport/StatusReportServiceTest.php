@@ -219,4 +219,22 @@ class StatusReportServiceTest extends TestCase {
 
 		$this->assertSame(1, $figures['overdue']);
 	}
+
+	/**
+	 * Filters that are not a map are dropped; blank closed values fall back to the defaults.
+	 *
+	 * @return void
+	 */
+	public function testSubjectDropsFiltersThatAreNotAMap(): void {
+		$subject = StatusReportService::subject(
+			input: ['register' => 'projects', 'schema' => 'task', 'filters' => 'status=open', 'closedValues' => ['  ']]
+		);
+
+		$this->assertSame([], $subject['filters']);
+		$this->assertNotSame([], $subject['closedValues']);
+		$this->assertSame(
+			StatusReportService::subject(input: ['register' => 'projects', 'schema' => 'task'])['closedValues'],
+			$subject['closedValues']
+		);
+	}//end testSubjectDropsFiltersThatAreNotAMap()
 }

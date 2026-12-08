@@ -29,6 +29,7 @@ use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\TenantThemeService;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -298,4 +299,67 @@ class EmbedRenderServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $payload['placements'] ?? null);
 	}//end testAnEmbedAppliesTheVisibilityRulesForAVisitor()
+
+	/**
+	 * A pinned filter context that is not a map pins nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFilterContextThatIsNotAMapPinsNothing(): void {
+		$placement = $this->createMock(WidgetPlacement::class);
+		$placement->method('jsonSerialize')->willReturn(['id' => 42]);
+		$this->widgets->method('find')->willReturn($placement);
+
+		$payload = $this->service()->render(
+			subjectType: 'widget',
+			subjectId: '42',
+			token: self::token(subject: ['type' => 'widget', 'id' => '42', 'filterContext' => 'gemeente=Amsterdam']),
+			requestFilters: ['status' => 'open', 'gemeente' => 'Rotterdam']
+		);
+
+		$this->assertSame(['status' => 'open'], $payload['filters'] ?? null);
+	}//end testAFilterContextThatIsNotAMapPinsNothing()
+
+	/**
+	 * The reader's language resolves the payload of the dashboard, found on
+	 * the dashboard or else on its first placement.
+	 *
+	 * @return void
+	 */
+	public function testInReaderLanguageResolvesForTheDashboard(): void {
+		$texts = $this->createMock(ReaderTexts::class);
+		$texts->expects($this->exactly(2))
+			->method('resolvePayload')
+			->willReturnCallback(
+				static fn (array $payload, int $dashboardId, ?string $requested): array => ['resolved' => $dashboardId, 'lang' => $requested]
+			);
+		$service = new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService(), readerTexts: $texts);
+
+		$this->assertSame(
+			['resolved' => 7, 'lang' => 'de'],
+			$service->inReaderLanguage(payload: ['dashboard' => ['id' => 7], 'placements' => [['dashboardId' => 9]]], language: 'de')
+		);
+		$this->assertSame(
+			['resolved' => 9, 'lang' => ''],
+			$service->inReaderLanguage(payload: ['placements' => [5 => ['dashboardId' => 9]]], language: '')
+		);
+	}//end testInReaderLanguageResolvesForTheDashboard()
+
+	/**
+	 * Without reader texts, or without a dashboard to resolve for, the payload is returned as it is.
+	 *
+	 * @return void
+	 */
+	public function testInReaderLanguageLeavesThePayloadWithoutADashboardOrTexts(): void {
+		$texts = $this->createMock(ReaderTexts::class);
+		$texts->expects($this->never())->method('resolvePayload');
+		$service = new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService(), readerTexts: $texts);
+
+		$this->assertSame(['placements' => 'none'], $service->inReaderLanguage(payload: ['placements' => 'none'], language: 'de'));
+		$this->assertSame(['placements' => []], $service->inReaderLanguage(payload: ['placements' => []], language: 'de'));
+		$this->assertSame(
+			['dashboard' => ['id' => 7]],
+			$this->service()->inReaderLanguage(payload: ['dashboard' => ['id' => 7]], language: 'de')
+		);
+	}//end testInReaderLanguageLeavesThePayloadWithoutADashboardOrTexts()
 }//end class

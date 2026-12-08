@@ -140,6 +140,9 @@ class NotifierLocaleTest extends TestCase {
 	public function testIdAndTranslatedName(): void {
 		$notifier = $this->notifier();
 
-		$this->assertSame(['launchpad', 'launchpad/user:LaunchPad'], [$notifier->getID(), $notifier->getName()]);
+		$this->assertSame(
+			expected: ['launchpad', 'launchpad/user:Launchpad'],
+			actual: [$notifier->getID(), $notifier->getName()]
+		);
 	}//end testIdAndTranslatedName()
 }//end class

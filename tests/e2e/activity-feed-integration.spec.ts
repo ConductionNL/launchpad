@@ -387,7 +387,7 @@ test.describe('activity-feed-integration', () => {
 
 		const launchpad = groups.launchpad
 		expect(launchpad, `groups: ${Object.keys(groups).join(', ')}`).toBeDefined()
-		expect(launchpad.name).toBe('LaunchPad')
+		expect(launchpad.name).toBe('Launchpad')
 		expect(Object.keys(launchpad.activities).sort()).toEqual(
 			Object.keys(SETTING_MAIL_DEFAULTS).sort(),
 		)

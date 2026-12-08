@@ -82,7 +82,7 @@ class RepairStepReportsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'Import the LaunchPad register (launchpad register + dashboard schema)',
+				'Import the Launchpad register (launchpad register + dashboard schema)',
 				'Purge orphaned cascade data from deleted dashboards (C4/REQ-CSC-003)',
 				'Seed default role-feature permissions and role-layout defaults',
 				'Initialize action-authorization matrix (ADR-023)',

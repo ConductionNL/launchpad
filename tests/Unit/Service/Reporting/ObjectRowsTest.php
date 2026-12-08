@@ -149,4 +149,25 @@ class ObjectRowsTest extends TestCase {
 	public function record(array $query): void {
 		$this->queries[] = $query;
 	}//end record()
+
+	public function testAServiceThatCannotBeBuiltFallsBackToTheInterface(): void {
+		$service   = new class {
+			public function searchObjects(array $query=[]): array {
+				return [['id' => 'c']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($service): object {
+				if ($id === ObjectRows::OBJECT_SERVICE) {
+					throw new RuntimeException('cannot build');
+				}
+
+				return $service;
+			}
+		);
+
+		$this->assertSame([['id' => 'c']], (new ObjectRows($container, $this->createMock(LoggerInterface::class)))->rows(register: 'cases', schema: 'case'));
+	}//end testAServiceThatCannotBeBuiltFallsBackToTheInterface()
 }//end class

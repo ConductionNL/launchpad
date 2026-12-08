@@ -53,6 +53,7 @@ import {
 	seedActiveDashboard,
 } from './support/dashboardFixture.ts'
 import { MORE_MENU, openDashboardSwitcher } from './support/dashboardSwitcher.ts'
+import { openOwnDashboard, setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 
 const ADMIN = {
 	user: process.env.NC_ADMIN_USER ?? 'admin',
@@ -60,7 +61,6 @@ const ADMIN = {
 }
 
 const SETTINGS = `${BASE}/index.php/apps/launchpad/api/admin/settings`
-const APP_URL = '/index.php/apps/launchpad'
 
 /**
  * Every key the GET side publishes that the PUT side aliases, paired with the
@@ -311,7 +311,7 @@ test.describe('admin settings — the keys GET publishes are the keys PUT accept
 
 	// @e2e admin-settings::a-settings-object-read-from-get-can-be-written-back-through-put
 	test('a value written through the response key reaches the rendered app', async ({
-		page,
+		browser,
 	}) => {
 		/*
 		 * TWO FULL SHELL LOADS IN ONE TEST, AND THEY ARE NOT CHEAP. Measured on
@@ -332,51 +332,59 @@ test.describe('admin settings — the keys GET publishes are the keys PUT accept
 		 * exists at all — `allowUserDashboards` is pushed into the initial state
 		 * by `InitialStateBuilder` and gates the sidebar's Add-Dashboard control.
 		 *
+		 * The control is checked as a plain user. REQ-ASET-003 "Admins can always
+		 * create dashboards" (#3481, #3812): the flag never hides it from a
+		 * Nextcloud admin, so the admin session cannot observe the write.
+		 *
 		 * Both directions are asserted in one test on purpose. A single
 		 * direction can pass on a stuck instance: if the flag happened to
 		 * already sit where the test wanted it, a write that did nothing would
 		 * still show the expected UI.
 		 */
-		const addButton = async (): Promise<void> => {
-			// `domcontentloaded`, not the default `load`. This instance serves a
-			// 13 MB main bundle and, with the legacy widget bridge on, the widget
-			// scripts of every enabled app on top — measured at 55-60s to fire
-			// `load`, which is the config's whole 60s navigationTimeout. The
-			// `waitForSelector` below is the real gate anyway: it waits for the
-			// shell to have rendered, which `load` does not promise either.
-			await page.goto(APP_URL, { waitUntil: 'domcontentloaded' })
-			await page.waitForSelector(
-				'.launchpad-floating-controls, .workspace-shell',
-				{ timeout: 20_000 },
-			)
-			await openSidebar(page)
+		const own = await setUpOwnDashboard('e2e-keyrt', `E2E KeyRT own ${Date.now()}`)
+		const control = async (): Promise<{ count: number, visible: boolean }> => {
+			// A fresh login per read, so the server pushes the flag in the
+			// initial state again.
+			const { context, page } = await openOwnDashboard(browser, own, 0)
+			try {
+				await openSidebar(page)
+				// New dashboard at the foot of More's full list (REQ-SHELL-015).
+				const add = page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')
+				if (await add.count() > 0) {
+					await expect(add).toBeVisible({ timeout: 8_000 })
+					return { count: await add.count(), visible: true }
+				}
+				return { count: 0, visible: false }
+			} finally {
+				await context.close()
+			}
 		}
 
-		// Precondition through the short spelling: flag ON, control present.
-		// `allowMultiDash` is set too because the control's accessible name
-		// depends on it: with multiple dashboards off, the admin is at a quota
-		// of one and the button renders DISABLED, named after the quota
-		// tooltip rather than "Add dashboard". A baseline with that flag off
-		// would fail this precondition for a reason unrelated to the setting
-		// under test.
-		await writeSettings(api, { allowUserDash: true, allowMultiDash: true })
-		await addButton()
-		// New dashboard at the foot of More's full list (REQ-SHELL-015).
-		const add = page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]')
-		await expect(
-			add,
-			'precondition failed: the control is absent with the flag ON',
-		).toBeVisible({ timeout: 8_000 })
+		try {
+			// Precondition through the short spelling: flag ON, control present.
+			// `allowMultiDash` is set too because the control's accessible name
+			// depends on it: with multiple dashboards off, the user is at a quota
+			// of one and the button renders DISABLED, named after the quota
+			// tooltip rather than "Add dashboard". A baseline with that flag off
+			// would fail this precondition for a reason unrelated to the setting
+			// under test.
+			await writeSettings(api, { allowUserDash: true, allowMultiDash: true })
+			expect(
+				(await control()).visible,
+				'precondition failed: the control is absent with the flag ON',
+			).toBe(true)
 
-		// Turn it OFF through the LONG spelling only. On unfixed code this
-		// write is a no-op and the control below stays on screen.
-		await writeSettings(api, { allowUserDashboards: false })
-		await addButton()
-		await expect(
-			page.locator('[data-testid="launchpad-more-menu-item-new-dashboard"]'),
-			'PUT {"allowUserDashboards": false} did not reach the rendered app: '
-				+ 'the Add-Dashboard control is still there.',
-		).toHaveCount(0)
+			// Turn it OFF through the LONG spelling only. On unfixed code this
+			// write is a no-op and the control below stays on screen.
+			await writeSettings(api, { allowUserDashboards: false })
+			expect(
+				(await control()).count,
+				'PUT {"allowUserDashboards": false} did not reach the rendered app: '
+					+ 'the Add-Dashboard control is still there.',
+			).toBe(0)
+		} finally {
+			await tearDownOwnDashboard(own)
+		}
 	})
 })
 

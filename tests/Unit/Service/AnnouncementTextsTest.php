@@ -248,4 +248,17 @@ class AnnouncementTextsTest extends TestCase {
 			self::assertSame(expected: $expected, actual: Version002028Date20261201080000::instanceLanguage(config: $config));
 		}
 	}//end testTheMigrationPinsTheInstanceDefault()
+
+	/**
+	 * No value is an empty map; a list that is not a language map is refused, naming the field.
+	 *
+	 * @return void
+	 */
+	public function testTextMapOfNothingAndOfAList(): void {
+		$this->assertSame(expected: [], actual: AnnouncementTexts::textMap(value: null, field: 'title', primary: 'en'));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('body must be a text or a map from language code to text');
+		AnnouncementTexts::textMap(value: ['one', 'two'], field: 'body', primary: 'en');
+	}//end testTextMapOfNothingAndOfAList()
 }//end class

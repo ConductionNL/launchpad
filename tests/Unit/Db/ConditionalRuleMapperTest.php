@@ -137,4 +137,26 @@ class ConditionalRuleMapperTest extends TestCase {
 		$this->assertSame(0, (new ConditionalRuleMapper($none->connection()))->deleteOrphaned());
 		$this->assertSame([], preg_grep('/\.delete\(/', $none->calls));
 	}//end testDeleteOrphanedDeletesTheOrphanIds()
+
+	/**
+	 * No placements asked means no query; several are read in one IN query, oldest first.
+	 *
+	 * @return void
+	 */
+	public function testFindByPlacementIdsReadsAllInOneQuery(): void {
+		$none = new QueryRecorder(test: $this);
+		$this->assertSame([], (new ConditionalRuleMapper($none->connection()))->findByPlacementIds([]));
+		$this->assertSame([], $none->calls);
+
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 1, 'widget_placement_id' => 4], ['id' => 2, 'widget_placement_id' => 8]];
+
+		$rules = (new ConditionalRuleMapper($recorder->connection()))->findByPlacementIds([3 => 4, 7 => 8]);
+
+		$this->assertSame([1, 2], array_map(static fn (ConditionalRule $rule): int => $rule->getId(), $rules));
+		$this->assertContains('qb1.from("launchpad_conditional_rules", null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter([4,8], 101, null)', $recorder->calls);
+		$this->assertContains('qb1.expr.in("widget_placement_id", ":p1", null)', $recorder->calls);
+		$this->assertContains('qb1.orderBy("created_at", "ASC")', $recorder->calls);
+	}//end testFindByPlacementIdsReadsAllInOneQuery()
 }//end class

@@ -51,4 +51,14 @@ class BirthdateTest extends TestCase {
 		$this->assertSame(1, Birthdate::daysToNext(birthdate: '1980-'.$today->modify('+1 day')->format('m-d')));
 		$this->assertNull(Birthdate::daysToNext(birthdate: 'not-a-date'));
 	}//end testDaysToNext()
+
+	/**
+	 * An ISO-shaped value that is not a real date has no next birthday.
+	 *
+	 * @return void
+	 */
+	public function testAnImpossibleIsoDateHasNoNextBirthday(): void {
+		$this->assertSame('1990-13-45', Birthdate::toIso(raw: '1990-13-45'));
+		$this->assertNull(Birthdate::daysToNext(birthdate: '1990-13-45'));
+	}//end testAnImpossibleIsoDateHasNoNextBirthday()
 }//end class

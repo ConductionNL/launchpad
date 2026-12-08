@@ -8,7 +8,7 @@
  * WHAT DECIDES IT. `DefaultAppSetting::claim()` sets Nextcloud's `defaultapp`
  * system value to `launchpad` only when none is set, and the post-migration
  * repair step `SetDefaultApp` calls it on install and upgrade. The admin
- * switch "Open LaunchPad after signing in" (`defaultAppEnabled`) releases the
+ * switch "Open Launchpad after signing in" (`defaultAppEnabled`) releases the
  * value when it is LaunchPad's and claims it again when nothing is set.
  *
  * HOW IT IS STAGED. No HTTP route writes `defaultapp`, so this file sets and
@@ -44,7 +44,7 @@ test.setTimeout(240_000)
 
 // The administration is a Launchpad page since admin-full-width-page.
 const SETTINGS_PAGE = `${BASE_URL}/index.php/settings/admin/launchpad#general`
-const SWITCH_LABEL = 'Open LaunchPad after signing in'
+const SWITCH_LABEL = 'Open Launchpad after signing in'
 
 let admin: APIRequestContext
 const principals: Principal[] = []
@@ -203,7 +203,7 @@ test('an install or upgrade makes LaunchPad the default app only when none is se
 })
 
 // @e2e dashboard-public-share::the-administrator-switches-it-off
-test('switching "Open LaunchPad after signing in" off gives the default app back, and keeps a later choice', async ({
+test('switching "Open Launchpad after signing in" off gives the default app back, and keeps a later choice', async ({
 	page,
 }) => {
 	await withDefaultAppRestored(async () => {

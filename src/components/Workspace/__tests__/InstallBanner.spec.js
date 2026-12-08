@@ -49,7 +49,7 @@ describe('InstallBanner', () => {
 		const banner = wrapper.find('[data-testid="install-banner"]')
 		expect(banner.exists()).toBe(true)
 		expect(banner.attributes('role')).toBe('region')
-		expect(banner.text()).toContain('Put LaunchPad on your home screen')
+		expect(banner.text()).toContain('Put Launchpad on your home screen')
 		expect(banner.text()).toContain('Then your workplace opens with one tap, like an app')
 		expect(wrapper.find('[data-testid="install-banner-not-now"]').text()).toBe('Not now')
 		expect(wrapper.find('[data-testid="install-banner-install"]').text()).toBe('Install')

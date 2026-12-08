@@ -109,4 +109,26 @@ class StatusReportStoreTest extends TestCase {
 
 		$this->assertNull((new StatusReportStore($this->container($service), $this->createMock(LoggerInterface::class)))->save([]));
 	}
+	/**
+	 * A service that cannot be built is passed over for the next binding.
+	 *
+	 * @return void
+	 */
+	public function testAServiceThatCannotBeBuiltIsPassedOver(): void {
+		$service = new class {
+			public function saveObject(array $object, object $options): array {
+				return $object + ['id' => 'uuid-3'];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				StatusReportStore::OBJECT_SERVICE => throw new RuntimeException('OpenRegister is disabled'),
+				StatusReportStore::OBJECT_SERVICE_CONTRACT => $service,
+			}
+		);
+
+		$this->assertSame(['health' => 'late', 'id' => 'uuid-3'], (new StatusReportStore($container, $this->createMock(LoggerInterface::class)))->save(['health' => 'late']));
+	}
 }

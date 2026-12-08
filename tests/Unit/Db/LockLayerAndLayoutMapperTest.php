@@ -115,6 +115,61 @@ class LockLayerAndLayoutMapperTest extends TestCase {
 	}//end testDeletesAPersonalLayer()
 
 	/**
+	 * Every layer on a dashboard is selected by its id.
+	 *
+	 * @return void
+	 */
+	public function testFindsEveryLayerOnADashboard(): void {
+		$recorder = new QueryRecorder($this);
+		$recorder->rows = [['id' => 3, 'user_id' => 'ann', 'dashboard_id' => 7], ['id' => 4, 'user_id' => 'bob', 'dashboard_id' => 7]];
+
+		$layers = (new PersonalLayerMapper($recorder->connection()))->findByDashboard(dashboardId: 7);
+
+		$this->assertSame(['ann', 'bob'], array_map(static fn (PersonalLayer $layer): string => $layer->getUserId(), $layers));
+		$this->assertSame(
+			[
+				'qb1 new',
+				'qb1.select("*")',
+				'qb1.from("launchpad_personal_layers", null)',
+				'qb1.expr()',
+				'qb1.createNamedParameter(7, 1, null)',
+				'qb1.expr.eq("dashboard_id", ":p1", null)',
+				'qb1.where("eq(\"dashboard_id\", \":p1\", null)")',
+				'qb1.executeQuery(null)',
+			],
+			$recorder->calls
+		);
+	}//end testFindsEveryLayerOnADashboard()
+
+	/**
+	 * Every layer one person keeps is selected by user, in dashboard order.
+	 *
+	 * @return void
+	 */
+	public function testFindsEveryLayerOfAPerson(): void {
+		$recorder = new QueryRecorder($this);
+		$recorder->rows = [['id' => 3, 'user_id' => 'ann', 'dashboard_id' => 2], ['id' => 5, 'user_id' => 'ann', 'dashboard_id' => 9]];
+
+		$layers = (new PersonalLayerMapper($recorder->connection()))->findAllForUser(userId: 'ann');
+
+		$this->assertSame([2, 9], array_map(static fn (PersonalLayer $layer): int => $layer->getDashboardId(), $layers));
+		$this->assertSame(
+			[
+				'qb1 new',
+				'qb1.select("*")',
+				'qb1.from("launchpad_personal_layers", null)',
+				'qb1.expr()',
+				'qb1.createNamedParameter("ann", 2, null)',
+				'qb1.expr.eq("user_id", ":p1", null)',
+				'qb1.where("eq(\"user_id\", \":p1\", null)")',
+				'qb1.orderBy("dashboard_id", "ASC")',
+				'qb1.executeQuery(null)',
+			],
+			$recorder->calls
+		);
+	}//end testFindsEveryLayerOfAPerson()
+
+	/**
 	 * Role layout defaults are listed by group then sort order, and looked up by id, group or group and widget.
 	 *
 	 * @return void

@@ -13,6 +13,7 @@
  */
 
 import { isDraftPlacement } from '../utils/editDraft.js'
+import { withThemedAvatars } from '../utils/themedAvatar.js'
 import {
 	fetchFinanceSummary,
 	fetchSpendNarrative,
@@ -79,7 +80,7 @@ function peopleQuery(args) {
 function peoplePageOf(response) {
 	const data = response?.data || {}
 	return {
-		users: Array.isArray(data.users) ? data.users : [],
+		users: Array.isArray(data.users) ? withThemedAvatars(data.users) : [],
 		total: typeof data.total === 'number' ? data.total : 0,
 		hasMore: data.hasMore === true,
 	}
@@ -140,7 +141,7 @@ export async function fetchNewPeople(args = {}) {
 	const data = response?.data || {}
 	return {
 		configured: data.configured === true,
-		users: Array.isArray(data.users) ? data.users : [],
+		users: Array.isArray(data.users) ? withThemedAvatars(data.users) : [],
 	}
 }
 

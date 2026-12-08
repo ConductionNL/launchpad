@@ -63,7 +63,7 @@ class RegisterBackgroundJobs implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Register LaunchPad background jobs';
+		return 'Register Launchpad background jobs';
 	}//end getName()
 
 	/**

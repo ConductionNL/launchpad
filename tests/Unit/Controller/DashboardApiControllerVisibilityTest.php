@@ -56,6 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  * @uses \OCA\LaunchPad\Controller\DashboardPayloads
  * @uses \OCA\LaunchPad\Service\StartPageReaderTexts
+ * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DashboardApiControllerVisibilityTest extends TestCase {

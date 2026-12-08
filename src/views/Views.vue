@@ -185,6 +185,11 @@
 				:settingsLabel="t('launchpad', 'Dashboard settings')"
 				:changeCount="draftChangeCount"
 				:saving="savingDraft"
+				undoable
+				:canUndo="editHistory.canUndo"
+				:canRedo="editHistory.canRedo"
+				@undo="editUndo"
+				@redo="editRedo"
 				@setColumns="setGridColumns"
 				@addWidget="openWidgetModal"
 				@openSettings="openConfigModal"
@@ -271,98 +276,100 @@
 				v-if="isEditMode"
 				:editors="presence.state.editors" />
 			<!-- The grid is built with its column count and does not follow a
-			     later change of it, so a new count builds a new grid. -->
-			<CnDashboardGrid
+			     later change of it, so a new count builds a new grid. In edit
+			     mode it is the kit's page editor (REQ-EDIT-010): embedded, with
+			     launchpad's own bar and widget menu; the read view stays the
+			     plain grid. -->
+			<component
+				:is="isEditMode ? 'CnPageEditor' : 'CnDashboardGrid'"
 				v-if="activeDashboard"
-				:key="`grid-columns-${activeDashboard.gridColumns || 12}`"
+				:key="`grid-${isEditMode ? 'edit' : 'read'}-columns-${activeDashboard.gridColumns || 12}`"
 				ref="dashboardGrid"
-				:layout="gridLayout"
-				:editable="isEditMode"
-				:fillHeight="fillsHeight"
-				:float="!packsCardsUp"
-				:columns="activeDashboard.gridColumns || 12"
-				:cellHeight="68"
-				:margin="8"
-				:columnOpts="dashboardColumnOpts"
-				cellHeightCssVar="--launchpad-cell-height"
-				:itemKey="placementItemKey"
-				:itemLabel="placementItemLabel"
-				@layoutChange="onGridLayoutChange"
+				v-bind="gridBindings"
+				v-on="gridListeners"
 				@vue:mounted="onGridMounted">
-				<template #widget="{ item }">
-					<!-- tile-quick-search. Dimming is REACTIVE: the `search`
-					     widget writes the current match set into the tileSearch
-					     store and this binding renders the consequence, so no
-					     component reaches in to toggle classes and nothing reads
-					     the placement id back out of the DOM (ADR-004).
-					     `data-placement-id` remains as the addressing mechanism
-					     for the two things that must stay imperative — scrolling
-					     a chosen tile into view and clicking its link — and as
-					     the e2e suite's selector. -->
-					<div
-						class="launchpad-grid-item"
-						:class="{
-							'launchpad-grid-item--dimmed': isTileDimmed(item),
-							'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
-						}"
-						:data-placement-id="item.id"
-						@contextmenu="onWidgetRightClick($event, item)">
-						<!-- REQ-VIS-013: the visibility rules hide this widget for its
-						     viewers; the owner and editors still see it, dimmed. -->
-						<span
-							v-if="item.hiddenForViewers === true"
-							class="launchpad-grid-item__hidden-badge"
-							data-testid="hidden-for-viewers-badge">
-							{{ t('launchpad', 'Hidden for viewers') }}
-						</span>
-						<!-- Tile placements render the launcher tile directly. -->
-						<TileWidget
-							v-if="isTilePlacement(item)"
-							:tile="getTileData(item)"
-							:editMode="isEditMode"
-							:placementId="item.id"
-							:content="item.content || null"
-							:healthPingEnabled="
-								item.content
-								&& item.content.healthPingEnabled === true
-							"
-							:pingInterval="item.content && item.content.pingInterval"
-							:linkTarget="(item.content && item.content.linkTarget) || null"
-							:defaultLinkTarget="(activeDashboard && activeDashboard.defaultLinkTarget) || null"
-							:removeLocked="!isRemovablePlacement(item)"
-							:embedHref="placementEmbedHref(item)"
-							:embedAsksFirst="isDraftDirty"
-							@edit="openTileEditorForEdit(item)"
-							@duplicate="duplicateWidget(item.id)"
-							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)" />
-						<!-- All other placements render through the widget wrapper. -->
-						<WidgetWrapper
-							v-else
-							:placement="item"
-							:widget="getWidget(item.widgetId)"
-							:availableWidgets="availableWidgets"
-							:editMode="isEditMode"
-							:outstandingAcknowledgement="
-								isPlacementOutstanding(item)
-							"
-							:canHideForMe="canHideForMe"
-							:embedHref="placementEmbedHref(item)"
-							:embedAsksFirst="isDraftDirty"
-							:removeLocked="!isRemovablePlacement(item)"
-							:holdContent="awaitsSourceAnswer(item)"
-							@duplicate="duplicateWidget"
-							@embed="openEmbedAfterDraft"
-							@remove="removeWidget(item.id)"
-							@style="handleContextMenuEdit(item)"
-							@edit="handleContextMenuEdit(item)"
-							@whoSees="handleContextMenuVisibilityRules(item)"
-							@acknowledged="onWidgetAcknowledged"
-							@hideForMe="onHideForMe"
-							@addChild="onAddChild" />
-					</div>
+				<template #widget="{ item: cell }">
+					<!-- The editor hands its cnPage widget; the cell renders the placement. -->
+					<template v-for="item in [placementOf(cell)]" :key="placementItemKey(item)">
+						<!-- tile-quick-search. Dimming is REACTIVE: the `search`
+						     widget writes the current match set into the tileSearch
+						     store and this binding renders the consequence, so no
+						     component reaches in to toggle classes and nothing reads
+						     the placement id back out of the DOM (ADR-004).
+						     `data-placement-id` remains as the addressing mechanism
+						     for the two things that must stay imperative — scrolling
+						     a chosen tile into view and clicking its link — and as
+						     the e2e suite's selector. -->
+						<div
+							class="launchpad-grid-item"
+							:class="{
+								'launchpad-grid-item--dimmed': isTileDimmed(item),
+								'launchpad-grid-item--hidden-for-viewers': item.hiddenForViewers === true,
+							}"
+							:data-placement-id="item.id"
+							@contextmenu="onWidgetRightClick($event, item)">
+							<!-- REQ-VIS-013: the visibility rules hide this widget for its
+							     viewers; the owner and editors still see it, dimmed. -->
+							<span
+								v-if="item.hiddenForViewers === true"
+								class="launchpad-grid-item__hidden-badge"
+								data-testid="hidden-for-viewers-badge">
+								{{ t('launchpad', 'Hidden for viewers') }}
+							</span>
+							<!-- Tile placements render the launcher tile directly. -->
+							<TileWidget
+								v-if="isTilePlacement(item)"
+								:tile="getTileData(item)"
+								:editMode="isEditMode"
+								:placementId="item.id"
+								:content="item.content || null"
+								:healthPingEnabled="
+									item.content
+									&& item.content.healthPingEnabled === true
+								"
+								:pingInterval="item.content && item.content.pingInterval"
+								:linkTarget="(item.content && item.content.linkTarget) || null"
+								:defaultLinkTarget="(activeDashboard && activeDashboard.defaultLinkTarget) || null"
+								:removeLocked="!isRemovablePlacement(item)"
+								:embedHref="placementEmbedHref(item)"
+								:embedAsksFirst="isDraftDirty"
+								@edit="openTileEditorForEdit(item)"
+								@move="handleContextMenuMove(item)"
+								@whoSees="handleContextMenuVisibilityRules(item)"
+								@readConfirmation="readConfirmationPlacement = item"
+								@duplicate="duplicateWidget(item.id)"
+								@embed="openEmbedAfterDraft"
+								@remove="removeWidget(item.id)" />
+							<!-- All other placements render through the widget wrapper. -->
+							<WidgetWrapper
+								v-else
+								:placement="item"
+								:widget="getWidget(item.widgetId)"
+								:availableWidgets="availableWidgets"
+								:editMode="isEditMode"
+								:outstandingAcknowledgement="
+									isPlacementOutstanding(item)
+								"
+								:canHideForMe="canHideForMe"
+								:embedHref="placementEmbedHref(item)"
+								:embedAsksFirst="isDraftDirty"
+								:removeLocked="!isRemovablePlacement(item)"
+								:holdContent="awaitsSourceAnswer(item)"
+								@duplicate="duplicateWidget"
+								@embed="openEmbedAfterDraft"
+								@remove="removeWidget(item.id)"
+								@style="handleContextMenuEdit(item)"
+								@edit="handleContextMenuEdit(item)"
+								@move="handleContextMenuMove(item)"
+								@whoSees="handleContextMenuVisibilityRules(item)"
+								@readConfirmation="readConfirmationPlacement = item"
+								@acknowledged="onWidgetAcknowledged"
+								@hideForMe="onHideForMe"
+								@addChild="onAddChild" />
+						</div>
+					</template>
 				</template>
-			</CnDashboardGrid>
+			</component>
 
 			<!-- Loading shim. The empty-state below previously rendered
 			     during the initial fetch because `activeDashboard` is
@@ -464,7 +471,6 @@
 			:typeSelect="false"
 			:kicker="customWidgetKicker"
 			:languages="activeDashboard?.languages || null"
-			:editingWidget="customWidgetEditing"
 			:notices="customWidgetNotices"
 			:uploadFn="iconUploadFn"
 			:fileUploadFn="imageFileUpload"
@@ -496,14 +502,20 @@
 			@viewVersion="viewVersion" />
 
 		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
-		     (board LpConfigureWidget). A Nextcloud widget has no registry form,
-		     so it opens on the appearance alone. -->
+		     (board LpConfigureWidget) edits every placed widget: a registry
+		     widget's Content form above its Appearance, a widget held by a
+		     container likewise, a Nextcloud widget on the appearance alone. -->
 		<CnWidgetSettingsModal
 			v-if="editingPlacement"
 			:open="isStyleEditorOpen"
 			:widget="styleEditorWidget"
 			:pageName="(activeDashboard && activeDashboard.name) || ''"
-			:deletable="!editingPlacement.isCompulsory"
+			:deletable="!editingPlacement.isCompulsory && !editingPlacement.childOf"
+			:languages="activeDashboard?.languages || null"
+			:notices="customWidgetNotices"
+			:uploadFn="iconUploadFn"
+			:fileUploadFn="imageFileUpload"
+			:calendarsFetcher="fetchCalendars"
 			@close="closeStyleEditor"
 			@save="onStyleSaved"
 			@delete="deleteWidget" />
@@ -549,11 +561,20 @@
 			:top="contextMenuTop"
 			:left="contextMenuLeft"
 			:removeLocked="!contextMenuCanRemove"
+			:editLabel="contextMenuLabels.edit"
+			:deleteLabel="contextMenuLabels.remove"
+			:hideWhoSees="contextMenuOnTitle"
+			:hideReadConfirmation="contextMenuOnTitle"
+			:hideDuplicate="contextMenuOnTitle"
+			:showEmbed="!contextMenuOnTitle && placementEmbedHref(grid.state.selectedWidget) !== ''"
+			:embedDisabled="contextMenuOnDraft"
 			@edit="grid.triggerEdit()"
 			@move="grid.triggerMove()"
 			@remove="grid.triggerRemove()"
 			@visibilityRules="grid.triggerVisibilityRules()"
 			@readConfirmation="openReadConfirmation()"
+			@duplicate="duplicateWidget(grid.state.selectedWidget?.id)"
+			@embed="openEmbedAfterDraft(placementEmbedHref(grid.state.selectedWidget))"
 			@close="grid.closeContextMenu()" />
 
 		<!-- engagement-acknowledgement-toggle REQ-ACK-007: ask readers to
@@ -606,6 +627,7 @@
 import {
 	CnDashboardGrid,
 	CnPageEditBar,
+	CnPageEditor,
 	CnRemoveWidgetDialog,
 	NcButton,
 	NcEmptyContent,
@@ -666,8 +688,9 @@ import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
 import { useDashboardPresence } from '../composables/useDashboardPresence.js'
 import { useGridManager } from '../composables/useGridManager.js'
-import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer } from '../constants/widgetRegistry.js'
+import { getWidgetTypeEntry, listWidgetTypes, offeredForViewer, shownForViewer } from '../constants/widgetRegistry.js'
 import { api } from '../services/api.js'
+import { canvasKey, foldIntoDraft, toEditPage } from '../services/editCanvas.js'
 import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import {
 	hidesWhenUnavailable,
@@ -884,7 +907,7 @@ function viewerPlacementsOf(vm) {
 		(p) =>
 			(!hidesWhenUnavailable(p)
 			|| unavailable[sourceKey(p.content)] !== true)
-			&& offeredForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
 }
 
@@ -929,6 +952,7 @@ export default {
 		NcLoadingIcon,
 		ViewDashboard,
 		CnDashboardGrid,
+		CnPageEditor,
 		WidgetWrapper,
 		TileWidget,
 		AddWidgetPicker,
@@ -1184,6 +1208,8 @@ export default {
 			 * hidden behind the shell) lands in place instead of sliding in.
 			 */
 			gridSettled: false,
+			/** What the page editor's undo and redo can do (REQ-EDIT-010). */
+			editHistory: { canUndo: false, canRedo: false, changes: 0 },
 			/** The viewport width, for the phone rule (REQ-MRA-007). */
 			viewportWidth: typeof window === 'undefined' ? 0 : window.innerWidth,
 			/** The dialogs and modals opened at least once, which stay mounted from then on. */
@@ -1241,15 +1267,14 @@ export default {
 			// REQ-TILE-041: `{containerId, index}` of the tile in a group the
 			// tile form edits; null for a tile on the dashboard itself.
 			editingGroupTile: null,
-			// Custom widget add/edit modal state. `customWidgetEditing`
-			// non-null = edit mode; `customWidgetPreselectedType` non-null =
+			// Custom widget add modal state (editing a placed widget opens
+			// the settings window); `customWidgetPreselectedType` non-null =
 			// type-specific deep-link from the toolbar.
 			isCustomWidgetModalOpen: false,
 			customWidgetPreselectedType: null,
 			// The type picked in the widget picker: the form opens on it and
 			// keeps its type select.
 			customWidgetInitialType: null,
-			customWidgetEditing: null,
 			// The element focused when a widget dialog opened (REQ-WDG-013).
 			widgetDialogOpener: null,
 			// Per-widget conditional-visibility editor state. Non-null
@@ -1396,7 +1421,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-9
 		 */
 		customWidgetNotices() {
-			const content = this.customWidgetEditing?.content ?? null
+			const content = this.editingPlacement?.content ?? null
 			const bus = this.filterSession ? this.filterSession.bus : null
 			return busNotices(content, bus ? bus.hierarchies : [])
 		},
@@ -1608,6 +1633,71 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-can-keep-the-height-of-its-content
 		 * @spec openspec/changes/archive/2026-12-04-dashboard-row-clears/specs/grid-layout/spec.md
 		 */
+		/**
+		 * The grid's props: the read view's `CnDashboardGrid`, or in edit mode
+		 * the kit's `CnPageEditor` embedded over the draft (REQ-EDIT-010) with
+		 * the same look passed through `gridProps`. Launchpad keeps its bar,
+		 * its widget menu and its add, duplicate and remove flows; those land
+		 * in the draft and come back as an undoable page (`hostHistory`).
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		gridBindings() {
+			const columns = this.activeDashboard?.gridColumns || 12
+			const look = {
+				fillHeight: this.fillsHeight,
+				float: !this.packsCardsUp,
+				margin: 8,
+				columnOpts: this.dashboardColumnOpts,
+				cellHeightCssVar: '--launchpad-cell-height',
+				itemKey: this.placementItemKey,
+				itemLabel: this.placementItemLabel,
+			}
+			if (!this.isEditMode) {
+				return { ...look, layout: this.gridLayout, editable: false, columns, cellHeight: 68 }
+			}
+			return {
+				page: this.editPage,
+				editing: true,
+				embedded: true,
+				hostAdds: true,
+				hostHistory: true,
+				bar: false,
+				widgetMenu: false,
+				includeRegistry: false,
+				columnChoices: [],
+				pageName: this.activeDashboard?.name || '',
+				cellHeight: 68,
+				gridProps: look,
+				canRemove: (cell) => this.isRemovablePlacement(this.placementOf(cell)),
+			}
+		},
+
+		/**
+		 * The grid's listeners, by the component it is.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		gridListeners() {
+			if (!this.isEditMode) {
+				return { layoutChange: this.onGridLayoutChange }
+			}
+			return { change: this.onEditPageChange, history: this.onEditHistory }
+		},
+
+		/**
+		 * The draft as the page editor's `cnPage` v1 page: the grid's layout
+		 * in edit mode (shown placements with their type's minimum size).
+		 *
+		 * @return {{version: number, columns: number, widgets: Array<object>}}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editPage() {
+			return toEditPage(this.gridLayout, this.activeDashboard?.gridColumns || 12)
+		},
+
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -1963,6 +2053,48 @@ export default {
 		 */
 		contextMenuCanRemove() {
 			return this.isRemovablePlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * Whether the context menu is open on the title widget, which offers
+		 * only Configure, Move and (never) Remove, as its ⋮ menu does
+		 * (REQ-TTL-003, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnTitle() {
+			return isTitlePlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * Whether the context menu is open on a widget the draft added, which
+		 * has no embed token yet (Create embed token disabled, #3858).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuOnDraft() {
+			return isDraftPlacement(this.grid.state.selectedWidget)
+		},
+
+		/**
+		 * The edit and delete labels of the context menu, the ones the
+		 * widget's ⋮ menu uses: a tile's own, the title's Configure, else
+		 * the shared names ('' keeps them) (#3858).
+		 *
+		 * @return {{edit: string, remove: string}}
+		 * @spec openspec/specs/widgets/spec.md#requirement-right-click-context-menu-in-edit-mode-req-wdg-015
+		 */
+		contextMenuLabels() {
+			const selected = this.grid.state.selectedWidget
+			if (selected && this.isTilePlacement(selected)) {
+				return { edit: t('launchpad', 'Edit tile'), remove: t('launchpad', 'Delete tile') }
+			}
+			if (this.contextMenuOnTitle) {
+				return { edit: t('launchpad', 'Configure'), remove: '' }
+			}
+			return { edit: '', remove: '' }
 		},
 
 		/**
@@ -2547,6 +2679,71 @@ export default {
 		 * @param {object} placement the placement (CnDashboardGrid layout item).
 		 * @return {string} the render key — stable for the placement's lifetime.
 		 */
+		/**
+		 * The placement a grid cell draws: in edit mode the editor hands its
+		 * `cnPage` widget, which is looked up by its canvas key; in the read
+		 * view the cell is the placement.
+		 *
+		 * @param {object} cell The grid cell's item.
+		 * @return {object} The placement.
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		placementOf(cell) {
+			if (!this.isEditMode || !cell) {
+				return cell
+			}
+			const key = String(cell.id)
+			const shown = this.gridLayout
+			const index = shown.findIndex((placement, at) => canvasKey(placement, at) === key)
+			return index >= 0 ? shown[index] : cell
+		},
+
+		/**
+		 * A change the page editor made (a move, a resize, an undo or a redo)
+		 * lands in the draft only: geometry for a move, the rest of each
+		 * placement as it was (REQ-EDIT-010, REQ-EDIT-001).
+		 *
+		 * @param {{widgets: Array<object>}} page The page the editor emitted.
+		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		onEditPageChange(page) {
+			if (!this.isEditMode) {
+				return undefined
+			}
+			const { placements, moved, configured, removed, added } = foldIntoDraft(this.widgetPlacements, page)
+			if (moved.length + configured.length + removed.length + added.length === 0) {
+				return undefined
+			}
+			return this.updatePlacements(placements)
+		},
+
+		/**
+		 * @param {{canUndo: boolean, canRedo: boolean, changes: number}} history What the editor's undo and redo can do.
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		onEditHistory(history) {
+			this.editHistory = { ...history }
+		},
+
+		/**
+		 * Undo on the edit bar: the page editor takes its last change back.
+		 *
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editUndo() {
+			this.$refs.dashboardGrid?.undo?.()
+		},
+
+		/**
+		 * Redo on the edit bar.
+		 *
+		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 */
+		editRedo() {
+			this.$refs.dashboardGrid?.redo?.()
+		},
+
 		placementItemKey(placement) {
 			return String(placement.id)
 		},
@@ -3786,26 +3983,22 @@ export default {
 			}
 			this.customWidgetPreselectedType = type
 			this.customWidgetInitialType = initialType
-			this.customWidgetEditing = null
 			this.widgetDialogOpener = document.activeElement
 			this.isCustomWidgetModalOpen = true
 		},
 
 		/**
-		 * Open the modal in edit mode for an existing custom-type
-		 * placement. The placement's type is immutable in edit mode
-		 * (REQ-WDG-010), so the type select is hidden.
+		 * Open the kit's settings window for an existing registry widget
+		 * (shared-page-editor-kit 2.3): its type's form under Content, the
+		 * chrome under Appearance. The type stays as placed (REQ-WDG-010).
 		 *
 		 * @param {object} placement existing placement record with type+content
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		openCustomWidgetEdit(placement) {
 			this.customWidgetFromPicker = false
-			this.customWidgetEditing = placement
-			this.customWidgetPreselectedType = null
-			this.customWidgetInitialType = null
 			this.widgetDialogOpener = document.activeElement
-			this.isCustomWidgetModalOpen = true
+			this.openStyleEditor(placement)
 		},
 
 		/** @spec openspec/specs/dashboards/spec.md */
@@ -3815,7 +4008,6 @@ export default {
 			this.isCustomWidgetModalOpen = false
 			this.customWidgetPreselectedType = null
 			this.customWidgetInitialType = null
-			this.customWidgetEditing = null
 			this.customWidgetFromPicker = false
 			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
@@ -3829,7 +4021,7 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onCustomWidgetCancel() {
-			const backToPicker = this.customWidgetFromPicker && !this.customWidgetEditing
+			const backToPicker = this.customWidgetFromPicker
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
 				this.isWidgetModalOpen = true
@@ -3882,35 +4074,19 @@ export default {
 		},
 
 		/**
-		 * Persist the `{type, content}` payload emitted by AddWidgetModal.
-		 * In create mode we route through `addWidgetToDashboard` (which
-		 * the per-widget proposals will extend to accept custom-type
-		 * payloads); in edit mode we route through `updateWidgetPlacement`.
+		 * Persist the `{type, content}` payload of a new widget emitted by
+		 * the add modal: into the holder for Add widget here, otherwise onto
+		 * the dashboard through `addWidgetToDashboard`. Editing a placed
+		 * widget goes through the settings window (`onStyleSaved`).
 		 *
-		 * The per-widget capability proposals own the actual API contract
-		 * — this view simply forwards the payload, mirroring how the tile
-		 * editor and style editor work today.
-		 *
-		 * @param {{type: string, content: object}} payload the widget add/edit payload from AddWidgetModal
+		 * @param {{type: string, content: object}} payload the new widget's payload from the add modal
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		async saveCustomWidget(payload) {
-			if (this.customWidgetEditing?.childOf) {
-				await this.saveChildWidget(this.customWidgetEditing.childOf, payload)
-				return
-			}
 			try {
 				const chrome = payload.chrome || {}
-				if (this.addTarget && !this.customWidgetEditing) {
+				if (this.addTarget) {
 					await this.addChildWidget(payload)
-				} else if (this.customWidgetEditing?.id) {
-					await this.updateWidgetPlacement(this.customWidgetEditing.id, {
-						content: payload.content,
-						...this.chromePatch(
-							chrome,
-							this.customWidgetEditing.styleConfig,
-						),
-					})
 				} else {
 					// Create the placement, then apply the chrome (title /
 					// background / icon) from the same modal as a follow-up
@@ -4411,20 +4587,6 @@ export default {
 			this.openCustomWidgetEdit({ ...child, id: undefined, widgetId: type, type, childOf: { ownerId: owner.id, key } })
 		},
 
-		/**
-		 * REQ-WDG-050: the widget form saved a child: its content and look go
-		 * back into the holding widget's content, in the draft.
-		 *
-		 * @param {{ownerId: (number|string), key: string}} childOf The child.
-		 * @param {{content: object, chrome?: object}} payload What the form saved.
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
-		 */
-		async saveChildWidget(childOf, payload) {
-			const patch = { content: payload.content, ...this.chromePatch(payload.chrome || {}, this.customWidgetEditing?.styleConfig) }
-			await this.changeChild(childOf.ownerId, childOf.key, (content, key) => patchChildIn(content, { key, patch }))
-			this.closeCustomWidgetModal()
-		},
 
 		/**
 		 * REQ-WDG-050 / REQ-EDIT-003: Create embed token leaves the dashboard
@@ -4514,28 +4676,49 @@ export default {
 			this.isStyleEditorOpen = false
 			this.editingPlacement = null
 			this.styleEditorWidget = null
+			nextTick(() => restoreLostFocus(this.widgetDialogOpener))
 		},
 
 		/**
 		 * Bridge CnWidgetSettingsModal's mutate-in-place `@save(widget)` to
-		 * launchpad's immutable store path: derive the chrome+style patch from
-		 * the (mutated) clone and persist it against the placement id.
+		 * launchpad's immutable store path: derive the patch from the
+		 * (mutated) clone and persist it, in the draft. A registry widget
+		 * (it carries `type`) also writes its content; a widget held by a
+		 * container or tabs widget (REQ-WDG-050, `childOf`) goes back into
+		 * the holder's content.
 		 *
 		 * @param {object} widget The clone the modal mutated on Save.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/dashboards/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 */
 		async onStyleSaved(widget) {
-			const id = this.editingPlacement?.id
-			if (!id) {
+			const placement = this.editingPlacement
+			if (!placement || !widget) {
 				return
 			}
-			await this.updateWidgetPlacement(id, {
+			const patch = {
 				showTitle: widget.showTitle,
 				customTitle: widget.customTitle,
 				customIcon: widget.customIcon,
 				styleConfig: widget.styleConfig,
-			})
+			}
+			if (placement.type) {
+				patch.content = widget.content
+			}
+			Object.keys(patch).forEach((key) => patch[key] === undefined && delete patch[key])
+			try {
+				if (placement.childOf) {
+					await this.changeChild(placement.childOf.ownerId, placement.childOf.key, (content, key) => patchChildIn(content, { key, patch }))
+				} else if (placement.id) {
+					await this.updateWidgetPlacement(placement.id, patch)
+				} else {
+					return
+				}
+			} catch (error) {
+				logger.error('[Views] Failed to save widget settings:', error)
+				return
+			}
 			this.closeStyleEditor()
 		},
 

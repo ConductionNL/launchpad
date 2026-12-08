@@ -33,6 +33,8 @@ use RuntimeException;
  *
  * @uses \OCA\LaunchPad\Service\FeedFetchTools
  * @uses \OCA\LaunchPad\Service\AllowedSitesService
+ * @uses \OCA\LaunchPad\Service\BlockedSiteReason
+ * @uses \OCA\LaunchPad\Service\SiteRefusal
  */
 class CalendarWidgetServiceSourcesTest extends TestCase {
 
@@ -297,6 +299,145 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 		self::assertSame('plain', $event['end']);
 		self::assertFalse($event['allDay']);
 	}//end testABareOrUnreadableVeventFallsBack()
+
+	/**
+	 * A service whose ICS fetch and parse are stubbed, so the merge around them is what runs.
+	 *
+	 * @param \Closure $parse Answers parseAndExpandIcs().
+	 *
+	 * @return CalendarWidgetService&MockObject
+	 */
+	private function serviceWithStubbedIcs(\Closure $parse): CalendarWidgetService {
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$validator = $this->createMock(UrlSafetyValidator::class);
+		$validator->method('isSafe')->willReturn(true);
+		$validator->method('checkAllowList')->willReturn(true);
+
+		$service = $this->getMockBuilder(CalendarWidgetService::class)
+			->setConstructorArgs(
+				[
+					$this->createMock(IAppConfig::class),
+					new FeedFetchTools(clientService: $this->clientService, cacheFactory: $cacheFactory, urlValidator: $validator),
+					$this->logger,
+				]
+			)
+			->onlyMethods(['fetchIcsBody', 'parseAndExpandIcs'])
+			->getMock();
+		$service->method('fetchIcsBody')->willReturn('ICS-BODY');
+		$service->method('parseAndExpandIcs')->willReturnCallback($parse);
+
+		return $service;
+	}//end serviceWithStubbedIcs()
+
+	/**
+	 * Every event a fetched ICS body expands into is listed.
+	 *
+	 * @return void
+	 */
+	public function testTheEventsOfAFetchedIcsBodyAreListed(): void {
+		$seen    = [];
+		$service = $this->serviceWithStubbedIcs(
+			function (string $body, string $from, string $to) use (&$seen): array {
+				$seen[] = [$body, $from, $to];
+				return [['uid' => 'a', 'start' => '2026-05-02'], ['uid' => 'b', 'start' => '2026-05-01']];
+			}
+		);
+
+		$result = $service->fetchExternalIcsEvents(urls: ['https://ics.example/a.ics'], from: '2026-05-01', to: '2026-05-31');
+
+		self::assertSame(expected: [['ICS-BODY', '2026-05-01', '2026-05-31']], actual: $seen);
+		self::assertSame(expected: ['a', 'b'], actual: array_column($result['events'], 'uid'));
+		self::assertSame(expected: [], actual: $result['failures']);
+	}//end testTheEventsOfAFetchedIcsBodyAreListed()
+
+	/**
+	 * An ICS body that cannot be parsed is reported and logged, and the next URL still runs.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparseableIcsBodyIsReported(): void {
+		$service = $this->serviceWithStubbedIcs(
+			static function (): array {
+				throw new RuntimeException('no VCALENDAR');
+			}
+		);
+		$this->logger->expects(self::exactly(2))->method('warning')->with(
+			self::stringStartsWith('Calendar widget parse failed for https://ics.example/')
+		);
+
+		$result = $service->fetchExternalIcsEvents(
+			urls: ['https://ics.example/a.ics', 'https://ics.example/b.ics'],
+			from: '2026-05-01',
+			to: '2026-05-31'
+		);
+
+		self::assertSame(expected: [], actual: $result['events']);
+		self::assertSame(
+			expected: ['external: parse failed https://ics.example/a.ics', 'external: parse failed https://ics.example/b.ics'],
+			actual: $result['failures']
+		);
+	}//end testAnUnparseableIcsBodyIsReported()
+
+	/**
+	 * A site outside the allow-list is named under `blocked` in the merged feed (REQ-ASET-023).
+	 *
+	 * @return void
+	 */
+	public function testABlockedSiteIsNamedInTheMergedFeed(): void {
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$validator = $this->createMock(UrlSafetyValidator::class);
+		$validator->method('isSafe')->willReturn(true);
+		$validator->method('checkAllowList')->willReturn(false);
+		$this->clientService->expects(self::never())->method('newClient');
+		$service = new CalendarWidgetService(
+			appConfig: $this->createMock(IAppConfig::class),
+			fetch: new FeedFetchTools(clientService: $this->clientService, cacheFactory: $cacheFactory, urlValidator: $validator),
+			logger: $this->logger,
+		);
+
+		$result = $service->getEvents(['externalIcsUrls' => ['https://cal.example/a.ics']], '2026-05-01', '2026-05-31');
+
+		self::assertSame(
+			expected: [
+				'events'   => [],
+				'failures' => ['external: not in allow-list https://cal.example/a.ics'],
+				'blocked'  => [['host' => 'cal.example', 'reason' => 'blocked-list']],
+			],
+			actual: $result
+		);
+	}//end testABlockedSiteIsNamedInTheMergedFeed()
+
+	/**
+	 * When the calendar names cannot be read the matches are still events, without names.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableCalendarNamesStillListTheEvents(): void {
+		$manager = $this->createMock(IManager::class);
+		$manager->method('search')->willReturn([['calendar-key' => 'team', 'SUMMARY' => 'Standup', 'DTSTART' => '2026-05-03T09:00:00Z', 'UID' => 'a']]);
+		$manager->method('getCalendars')->willThrowException(new RuntimeException('dav down'));
+		$this->logger->expects(self::once())->method('warning')
+			->with('Calendar widget: reading calendar names failed: dav down');
+
+		$result = $this->service($manager)->fetchInternalEvents([], '2026-05-01T00:00:00Z', '2026-05-31T23:59:59Z');
+
+		self::assertSame(expected: ['Standup'], actual: array_column($result['events'], 'title'));
+		self::assertSame(expected: [], actual: $result['failures']);
+	}//end testUnreadableCalendarNamesStillListTheEvents()
+
+	/**
+	 * A VEVENT's description is kept when it has one.
+	 *
+	 * @return void
+	 */
+	public function testAVeventKeepsItsDescription(): void {
+		self::assertSame(
+			expected: 'Agenda volgt',
+			actual: $this->service()->normalizeVevent(vevent: (object) ['DESCRIPTION' => 'Agenda volgt'])['description']
+		);
+	}//end testAVeventKeepsItsDescription()
 
 	/**
 	 * A date property double.

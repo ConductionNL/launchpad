@@ -172,6 +172,7 @@ import { FLAG_PROP, LIST_PROP, TEXT_PROP } from '../constants/propDefinitions.js
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { assistantAvailable, proposeWidget } from '../services/widgetAssistant.js'
 import { sharedPickerCard, toPickerEvents } from '../utils/addWidgetPickerAdapter.js'
+import { isLegacyWidgetBridgeOn } from '../utils/loadInitialState.js'
 import { miniatureProps } from '../utils/widgetMiniatureProps.js'
 import { assistantOnlyCards, kindLabel, KINDS, pickerCards, sectionHint, sectionLabel, SECTIONS } from '../utils/widgetPickerCards.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -266,6 +267,7 @@ export default {
 				placedWidgetIds: this.placedWidgetIds,
 				placedAppIds: this.placedAppIds,
 				columns: this.columns,
+				legacyBridge: isLegacyWidgetBridgeOn(),
 			}, t)
 		},
 

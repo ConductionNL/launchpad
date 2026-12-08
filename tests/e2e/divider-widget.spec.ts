@@ -307,7 +307,7 @@ async function openEditForm(page: Page, key: SeedKey): Promise<Locator> {
 	await openDashboard(page)
 	await openContextMenu(page, key)
 	await page.locator('[data-testid="ctx-edit"]').click()
-	const dialog = page.getByRole('dialog', { name: /set up widget/i })
+	const dialog = page.getByRole('dialog', { name: /widget settings/i })
 	await expect(dialog).toBeVisible({ timeout: 8_000 })
 	await expect(dialog.locator('.cn-divider-widget-form')).toBeVisible()
 	return dialog

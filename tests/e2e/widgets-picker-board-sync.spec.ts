@@ -306,8 +306,8 @@ test('choosing Case system in the App or link tile form and Add widget places a 
 		// app-link-tile-widget REQ-APPTILE-001/004: the App tiles gallery became
 		// the App or link tile, whose "Choose the app" list holds the app
 		// catalogue entries the admin approved for the reader's group.
+		// A click on App or link tile opens its form inside the window (REQ-WDG-072).
 		await picker.getByTestId('widget-picker-type-tile').click()
-		await picker.getByTestId('cn-widget-picker-add').click()
 		await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 		const chooser = page.getByTestId('tile-app-chooser')
 		const row = chooser.getByRole('checkbox', { name: new RegExp(CASE_SYSTEM) }).first()

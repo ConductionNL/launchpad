@@ -41,6 +41,29 @@ export const ADMIN_TOUR_COMPLETION_KEY = 'admin-walkthrough-completed-version'
 export const ADMIN_TOUR_STORAGE_SUFFIX = ':admin-tour'
 
 /**
+ * The per-user preference that holds the tour version the administrator
+ * closed the tour at (X, backdrop or Escape), so a paused tour stays hidden
+ * on the next visit until it is started again (#3457, REQ-SHELL-011).
+ */
+export const ADMIN_TOUR_PAUSED_KEY = 'admin-walkthrough-paused-version'
+
+/** The localStorage suffix of the paused mirror, apart from the seen one. */
+export const ADMIN_TOUR_PAUSED_STORAGE_SUFFIX = ':admin-tour-paused'
+
+/**
+ * Which admin settings tab each stop of the admin tour talks about, so the
+ * page opens that tab while the stop is shown (#3456, REQ-SHELL-011).
+ */
+export const ADMIN_TOUR_STOP_TABS = {
+	general: 'general',
+	templates: 'templates',
+	roles: 'roles-permissions',
+	sharing: 'sharing',
+	kiosk: 'kiosk',
+	'demo-data': 'demo-data',
+}
+
+/**
  * The manifest the admin page hands the walkthrough: only the admin tour, as a
  * first-visit tour, with the admin completion key. Null when the manifest
  * declares no admin tour.
@@ -73,19 +96,53 @@ export function adminTourManifest(manifest) {
  * the shared mirror.
  *
  * @param {Storage|null} [base] The storage to wrap; `window.localStorage` when omitted.
+ * @param {string} [suffix] The key suffix; the seen mirror's by default.
  * @return {{getItem: (key: string) => (string|null), setItem: (key: string, value: string) => void, removeItem: (key: string) => void}} The scoped storage.
  * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
  */
-export function adminTourStorage(base) {
+export function adminTourStorage(base, suffix = ADMIN_TOUR_STORAGE_SUFFIX) {
 	const storage = base === undefined ? browserStorage() : base
 	if (!storage) {
 		return { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 	}
 	return {
-		getItem: (key) => storage.getItem(key + ADMIN_TOUR_STORAGE_SUFFIX),
-		setItem: (key, value) => storage.setItem(key + ADMIN_TOUR_STORAGE_SUFFIX, value),
-		removeItem: (key) => storage.removeItem(key + ADMIN_TOUR_STORAGE_SUFFIX),
+		getItem: (key) => storage.getItem(key + suffix),
+		setItem: (key, value) => storage.setItem(key + suffix, value),
+		removeItem: (key) => storage.removeItem(key + suffix),
 	}
+}
+
+/**
+ * Read the tour version this administrator paused the admin tour at, '' when
+ * not paused (#3457).
+ *
+ * @param {string} appId The app id.
+ * @param {{http?: object, storage?: Storage|null}} [options] Injected HTTP client and storage.
+ * @return {Promise<string>}
+ * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+ */
+export function loadAdminTourPaused(appId, options = {}) {
+	return loadWalkthroughSeenVersion(appId, ADMIN_TOUR_PAUSED_KEY, {
+		http: options.http,
+		storage: adminTourStorage(options.storage, ADMIN_TOUR_PAUSED_STORAGE_SUFFIX),
+	})
+}
+
+/**
+ * Store the tour version the admin tour was paused at, or '' to clear it
+ * when the tour is finished, skipped or started again (#3457).
+ *
+ * @param {string} appId The app id.
+ * @param {string} version The paused tour version, or ''.
+ * @param {{http?: object, storage?: Storage|null}} [options] Injected HTTP client and storage.
+ * @return {Promise<boolean>}
+ * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+ */
+export function persistAdminTourPaused(appId, version, options = {}) {
+	return persistWalkthroughSeenVersion(appId, ADMIN_TOUR_PAUSED_KEY, version, {
+		http: options.http,
+		storage: adminTourStorage(options.storage, ADMIN_TOUR_PAUSED_STORAGE_SUFFIX),
+	})
 }
 
 /**

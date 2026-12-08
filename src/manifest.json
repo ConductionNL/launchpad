@@ -565,8 +565,8 @@
             "title": "Templates",
             "body": "Under Templates you build the dashboards that groups and new users get.",
             "target": {
-              "kind": "element",
-              "ref": "cn-admin-settings-tabs"
+              "kind": "selector",
+              "selector": "[data-testid=\"cn-admin-settings-tabs\"] [role=\"tab\"][aria-selected=\"true\"]"
             },
             "advanceOn": {
               "type": "manual"
@@ -578,8 +578,8 @@
             "title": "Roles and permissions",
             "body": "Under Roles and permissions you choose who may manage LaunchPad and what each role may change.",
             "target": {
-              "kind": "element",
-              "ref": "cn-admin-settings-tabs"
+              "kind": "selector",
+              "selector": "[data-testid=\"cn-admin-settings-tabs\"] [role=\"tab\"][aria-selected=\"true\"]"
             },
             "advanceOn": {
               "type": "manual"
@@ -591,8 +591,8 @@
             "title": "Sharing",
             "body": "Under Sharing you set who may share dashboards and with whom.",
             "target": {
-              "kind": "element",
-              "ref": "cn-admin-settings-tabs"
+              "kind": "selector",
+              "selector": "[data-testid=\"cn-admin-settings-tabs\"] [role=\"tab\"][aria-selected=\"true\"]"
             },
             "advanceOn": {
               "type": "manual"
@@ -604,8 +604,8 @@
             "title": "Kiosk",
             "body": "Under Kiosk you make playlists of dashboards for a screen that needs no login.",
             "target": {
-              "kind": "element",
-              "ref": "cn-admin-settings-tabs"
+              "kind": "selector",
+              "selector": "[data-testid=\"cn-admin-settings-tabs\"] [role=\"tab\"][aria-selected=\"true\"]"
             },
             "advanceOn": {
               "type": "manual"
@@ -617,8 +617,8 @@
             "title": "Demo data",
             "body": "Under Demo data you load example dashboards to try LaunchPad, and remove them again.",
             "target": {
-              "kind": "element",
-              "ref": "cn-admin-settings-tabs"
+              "kind": "selector",
+              "selector": "[data-testid=\"cn-admin-settings-tabs\"] [role=\"tab\"][aria-selected=\"true\"]"
             },
             "advanceOn": {
               "type": "manual"

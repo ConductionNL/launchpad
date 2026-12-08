@@ -49,6 +49,8 @@
 			:flush="isChromelessFrame || rendersOwnHeader || onGround"
 			:showRefresh="false"
 			:showRequestFeature="false"
+			:documentationUrl="widgetDocsUrl"
+			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
@@ -224,6 +226,7 @@ import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
+import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -355,6 +358,8 @@ export default {
 
 	data() {
 		return {
+			// #3732: Actions → Documentation opens Launchpad's widget page.
+			widgetDocsUrl: WIDGET_DOCS_URL,
 			// What the renderer reports for the card head (REQ-IFRAME-005):
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
@@ -818,6 +823,7 @@ export default {
 	},
 
 	methods: {
+		widgetDocsAnchor,
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
 		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),

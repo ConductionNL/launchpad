@@ -105,6 +105,24 @@ export function withDonutTotal(options, label) {
 }
 
 /**
+ * A donut's grouped source with the categories past its Top N folded into one
+ * "Other" slice, so the slices add up to the data's total (#3739, Ruben 8 Dec).
+ * A source that sets `otherBucket` itself keeps its own choice.
+ *
+ * @param {object|null} source The chart's data source.
+ * @param {string} chartType The apexcharts type the chart draws.
+ * @return {object|null}
+ * @spec openspec/specs/chart-presets/spec.md#requirement-a-pie-chart-is-a-donut-with-its-total-in-the-centre-req-chartp-001
+ */
+export function withOtherSlice(source, chartType) {
+	const groupBy = source?.groupBy
+	if (!['donut', 'pie'].includes(chartType) || !groupBy || typeof groupBy !== 'object' || groupBy.otherBucket !== undefined) {
+		return source
+	}
+	return { ...source, groupBy: { ...groupBy, otherBucket: true } }
+}
+
+/**
  * ChartHost — thin LaunchPad wrapper adapting the registry's `content` shape
  * ({ chartKind, dataSource, ...apexcharts overrides }) onto CnChartWidget's
  * prop interface (apexcharts `type` + a self-fetching `dataSource`). Mirrors
@@ -168,7 +186,7 @@ export default {
 
 		/**
 		 * The OpenRegister dataSource block CnChartWidget self-resolves, with the bus's filter when the chart consumes it,
-		 * and the dashboard's period when its source names a period field.
+		 * and the dashboard's period when its source names a period field. A donut folds what falls past its Top N into "Other".
 		 *
 		 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/tasks.md#task-9
 		 * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-a-dashboard-can-have-a-period-that-its-figures-follow-req-dpd-002
@@ -177,7 +195,7 @@ export default {
 			if (this.content.source === 'manual') {
 				return null
 			}
-			const own = withBusFilter(this.content.dataSource || this.content.props?.dataSource || null, this.busFilter)
+			const own = withOtherSlice(withBusFilter(this.content.dataSource || this.content.props?.dataSource || null, this.busFilter), this.chartType)
 			const period = unref(this.dashboardPeriod)
 			return period ? withPeriod(own, periodFieldOf(this.content), period, new Date()) : own
 		},

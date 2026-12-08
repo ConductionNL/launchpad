@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({ ...(await importOriginal()), translate: (_app, text) => text }))
 
 import { loadLazyComponent } from '@conduction/nextcloud-vue'
-import ChartHost, { isMixedSeries, withDonutTotal } from '../ChartHost.vue'
+import ChartHost, { isMixedSeries, withDonutTotal, withOtherSlice } from '../ChartHost.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
@@ -140,5 +140,32 @@ describe('ChartSourceForm', () => {
 	it('hands content.barListAvatars through to the bar list', () => {
 		expect(chartOf({ chartKind: 'bar-list', barListAvatars: true }).props('barListAvatars')).toBe(true)
 		expect(chartOf({ chartKind: 'bar-list' }).props('barListAvatars')).toBeUndefined()
+	})
+})
+
+// @spec openspec/specs/chart-presets/spec.md#requirement-a-pie-chart-is-a-donut-with-its-total-in-the-centre-req-chartp-001
+describe('a pie chart folds what falls past its Top N into "Other" (#3739)', () => {
+	const source = { register: 'r', schema: 's', groupBy: { field: 'stage', metric: 'count', limit: 8 } }
+
+	it('turns the Other slice on for a donut or pie', () => {
+		expect(withOtherSlice(source, 'donut').groupBy).toEqual({ field: 'stage', metric: 'count', limit: 8, otherBucket: true })
+		expect(withOtherSlice(source, 'pie').groupBy.otherBucket).toBe(true)
+		expect(source.groupBy.otherBucket).toBeUndefined()
+	})
+
+	it('keeps a source\'s own choice', () => {
+		const own = { ...source, groupBy: { ...source.groupBy, otherBucket: false } }
+		expect(withOtherSlice(own, 'donut')).toBe(own)
+	})
+
+	it('leaves other chart types and ungrouped or missing sources alone', () => {
+		expect(withOtherSlice(source, 'bar')).toBe(source)
+		const ungrouped = { register: 'r', schema: 's' }
+		expect(withOtherSlice(ungrouped, 'donut')).toBe(ungrouped)
+		expect(withOtherSlice(null, 'donut')).toBeNull()
+	})
+
+	it('reaches the chart for a pie-chart placement', () => {
+		expect(chartOf({ chartKind: 'donut', source: 'register', dataSource: source }).props('dataSource').groupBy.otherBucket).toBe(true)
 	})
 })

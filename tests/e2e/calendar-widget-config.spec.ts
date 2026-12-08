@@ -224,7 +224,7 @@ test.describe('REQ-CAL-001 widget registration', () => {
 
 		const card = picker.locator('[data-testid="widget-picker-type-calendar"]')
 		await expect(card).toHaveCount(1)
-		await expect(card.locator('.widget-picker__widget-title')).toHaveText('Calendar')
+		await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Calendar')
 		// The picker shows the type with an icon (its miniature).
 		await expect(card.locator('svg, img, .material-design-icon, [data-testid^="cn-widget-miniature-"]'))
 			.not.toHaveCount(0)
@@ -284,7 +284,7 @@ test.describe('REQ-CAL-001 widget registration', () => {
 	test('the Calendar type is still in the picker after the app reloads', async ({ page }) => {
 		await prepare(page, 'Reload')
 		let picker = await openPicker(page)
-		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
+		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .cn-widget-picker__card-name'))
 			.toHaveText('Calendar')
 		await picker.getByRole('button', { name: /cancel/i }).click()
 		await expect(picker).not.toBeVisible()
@@ -292,7 +292,7 @@ test.describe('REQ-CAL-001 widget registration', () => {
 		await page.reload()
 		await page.waitForSelector(MORE_MENU, { timeout: 30_000 })
 		picker = await openPicker(page)
-		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .widget-picker__widget-title'))
+		await expect(picker.locator('[data-testid="widget-picker-type-calendar"] .cn-widget-picker__card-name'))
 			.toHaveText('Calendar')
 	})
 })

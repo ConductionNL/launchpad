@@ -4,7 +4,7 @@
  *
  * Add widget runs on the shared nextcloud-vue picker parts
  * (adopt-shared-widget-gallery REQ-WDG-071): launchpad's own picker window,
- * drop outline and placement helpers are gone, and no source imports them.
+ * drop outline, miniature and placement helpers are gone, and no source imports them.
  *
  * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md
  */
@@ -21,6 +21,7 @@ const GONE = [
 	'components/Workspace/DropOutline.vue',
 	'utils/addAtChoices.js',
 	'utils/dropSpot.js',
+	'components/WidgetMiniature.vue',
 ]
 
 /**
@@ -45,7 +46,7 @@ describe('the replaced picker parts', () => {
 	})
 
 	it('no source imports them', () => {
-		const pattern = /(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot)(\.vue|\.js)?['"]/
+		const pattern = /(WidgetPickerModal|widgetPickerIcons|Workspace\/DropOutline|addAtChoices|dropSpot|components\/WidgetMiniature)(\.vue|\.js)?['"]/
 		const importers = sources(SRC).filter((file) => pattern.test(readFileSync(file, 'utf8')))
 		expect(importers).toEqual([])
 	})

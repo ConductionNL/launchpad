@@ -107,13 +107,10 @@
 			</div>
 		</template>
 
-		<!-- REQ-WDG-048: launchpad's own miniature of each card. -->
+		<!-- REQ-WDG-048: each card's miniature is the shared CnWidgetMiniature
+		     with launchpad's sample content and sample props. -->
 		<template #miniature="{ card }">
-			<WidgetMiniature
-				:type="miniatureOf(card).type || ''"
-				:entry="miniatureOf(card).type ? entryOf(miniatureOf(card).type) : null"
-				:content="miniatureOf(card).content || null"
-				:ncWidget="miniatureOf(card).ncWidget || null" />
+			<CnWidgetMiniature v-bind="miniaturePropsOf(card)" />
 		</template>
 
 		<!-- REQ-ACAT-003: "Can't find your app?" below the last section. -->
@@ -168,11 +165,11 @@
 </template>
 
 <script>
-import { CnWidgetPicker } from '@conduction/nextcloud-vue'
+import { CnWidgetMiniature, CnWidgetPicker } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
-import WidgetMiniature from '../components/WidgetMiniature.vue'
+import { miniatureProps } from '../utils/widgetMiniatureProps.js'
 import { FLAG_PROP, LIST_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { assistantAvailable, proposeWidget } from '../services/widgetAssistant.js'
@@ -198,10 +195,10 @@ export default {
 	name: 'AddWidgetPicker',
 
 	components: {
+		CnWidgetMiniature,
 		CnWidgetPicker,
 		NcButton,
 		NcTextField,
-		WidgetMiniature,
 		TileEditor: defineAsyncComponent(() => import('./TileEditor.vue')),
 	},
 
@@ -318,8 +315,8 @@ export default {
 			return getWidgetTypeEntry(type)
 		},
 
-		miniatureOf(card) {
-			return (card && card.launchpadMiniature) || {}
+		miniaturePropsOf(card) {
+			return miniatureProps(card, this.entryOf)
 		},
 
 		titleOf(placement) {

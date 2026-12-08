@@ -30,8 +30,7 @@ vi.mock('../../services/api.js', () => ({
 
 const stubs = {
 	CnDialog: { name: 'CnDialog', props: ['name', 'kicker'], emits: ['closing'], template: '<div class="nc-modal"><p data-testid="kicker">{{ kicker }}</p><h2>{{ name }}</h2><slot /><div class="footer"><slot name="actions" /></div></div>' },
-	CnWidgetMiniature: { name: 'CnWidgetMiniature', props: ['card'], template: '<div class="mini"><slot name="miniature" /></div>' },
-	WidgetMiniature: { name: 'WidgetMiniature', props: ['type'], template: '<div class="lp-mini" :data-type="type" />' },
+	CnWidgetMiniature: { name: 'CnWidgetMiniature', props: ['card'], template: '<div class="mini" :data-type="card.type"><slot name="miniature" /></div>' },
 	TileEditor: { name: 'TileEditor', props: ['preselectedApp'], emits: ['save', 'close'], template: '<div data-testid="tile-editor" />' },
 	NcTextField: {
 		props: ['modelValue', 'label'],
@@ -86,7 +85,7 @@ describe('AddWidgetPicker (REQ-WDG-071)', () => {
 		expect(wrapper.find('[data-testid="kicker"]').text()).toBe('My workspace')
 		expect(wrapper.find('[data-testid="cn-widget-picker-section-launchpad"]').text()).toContain('Widgets from Launchpad')
 		expect(wrapper.find('[data-testid="cn-widget-picker-section-apps"]').text()).toContain('Calendar')
-		expect(wrapper.findAll('.lp-mini').map((mini) => mini.attributes('data-type'))).toContain('text')
+		expect(wrapper.findAll('.mini .mini').map((mini) => mini.attributes('data-type'))).toContain('text')
 	})
 
 	it('a click selects and Add widget places a Launchpad type at the first free spot', async () => {

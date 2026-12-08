@@ -37,7 +37,7 @@ export const APP = '/index.php/apps/launchpad'
 export const API = `${APP}/api`
 
 /** The text the empty menu shows (REQ-MENU-011). */
-export const EMPTY_TEXT = 'No menu items yet — click the gear icon to add some.'
+export const EMPTY_TEXT = 'No menu items yet'
 
 /** The six-field default content the registry seeds a new menu with (REQ-MENU-001). */
 export const DEFAULT_CONTENT = {

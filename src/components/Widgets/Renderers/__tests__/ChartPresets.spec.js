@@ -14,6 +14,7 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({ ...(await importOriginal
 
 import { loadLazyComponent } from '@conduction/nextcloud-vue'
 import ChartHost, { isMixedSeries, withDonutTotal, withOtherSlice } from '../ChartHost.vue'
+import ChartSourceChoice from '../ChartSourceChoice.vue'
 import ChartSourceForm, { kindOf } from '../ChartSourceForm.vue'
 import { getDefaultContent, getWidgetTypeEntry } from '../../../../constants/widgetRegistry.js'
 
@@ -167,5 +168,40 @@ describe('a pie chart folds what falls past its Top N into "Other" (#3739)', () 
 
 	it('reaches the chart for a pie-chart placement', () => {
 		expect(chartOf({ chartKind: 'donut', source: 'register', dataSource: source }).props('dataSource').groupBy.otherBucket).toBe(true)
+	})
+})
+
+// @spec openspec/specs/chart-presets/spec.md#requirement-a-chart-reads-a-register-query-or-entered-values-req-chartp-003
+describe('one Data source section and one period explanation (#3738, #3735)', () => {
+	const slotted = {
+		...stubs,
+		CnChartWidgetForm: { ...CnChartWidgetForm, props: ['value', 'periodHint'], template: '<div class="register-form"><h4>Data source</h4><slot name="source" /></div>' },
+	}
+
+	it('puts the source choice in the kit form\'s Data source section and hides its date-chip line', () => {
+		const wrapper = mount(ChartSourceForm, { props: { value: getDefaultContent('graph') }, global: { stubs: slotted } })
+		const form = wrapper.getComponent(slotted.CnChartWidgetForm)
+		expect(form.props('periodHint')).toBe('')
+		expect(form.findComponent(ChartSourceChoice).exists()).toBe(true)
+		expect(wrapper.findAll('h4').filter((h) => h.text() === 'Data source')).toHaveLength(1)
+		expect(wrapper.find('legend').exists()).toBe(false)
+	})
+
+	it('draws the choice under one Data source heading for entered values', async () => {
+		const wrapper = mount(ChartSourceForm, { props: { value: getDefaultContent('pie-chart') }, global: { stubs: slotted } })
+		wrapper.vm.setSource('manual')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent(slotted.CnChartWidgetForm).exists()).toBe(false)
+		expect(wrapper.findAll('h4').filter((h) => h.text() === 'Data source')).toHaveLength(1)
+		expect(wrapper.findAllComponents(ChartSourceChoice)).toHaveLength(1)
+		expect(wrapper.find('[data-testid="chart-source-slice"]').exists()).toBe(true)
+	})
+
+	it('switches the source from the choice', async () => {
+		const wrapper = mount(ChartSourceForm, { props: { value: getDefaultContent('graph') }, global: { stubs: slotted } })
+		wrapper.getComponent(ChartSourceChoice).vm.$emit('update:modelValue', 'manual')
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.source).toBe('manual')
+		expect(wrapper.find('[data-testid="chart-source-series"]').exists()).toBe(true)
 	})
 })

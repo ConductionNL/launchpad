@@ -27,7 +27,7 @@ const stubs = {
 		props: ['modelValue', 'disabled'],
 		emits: ['update:modelValue'],
 		template:
-			'<button class="switch" :data-on="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button>',
+			'<button class="switch" :data-on="String(modelValue)" @click="$emit(\'update:modelValue\', !modelValue)"><slot /></button><span class="switch-description"><slot name="description" /></span>',
 	},
 }
 
@@ -103,5 +103,13 @@ describe('AnalyticsOptOutSettings', () => {
 
 		expect(wrapper.find('.switch').attributes('data-on')).toBe('false')
 		expect(wrapper.find('.note').text()).toBe('Your choice could not be saved.')
+	})
+
+	it('shows the switch state as the switch\'s own description, under its label (LpPersonal)', async () => {
+		axios.get.mockResolvedValue({ data: { enabled: true, optedOut: true } })
+		const wrapper = await mounted()
+		const hint = wrapper.find('.switch-description [data-testid="launchpad-count-my-visits-state"]')
+		expect(hint.exists()).toBe(true)
+		expect(hint.text()).toBe('Off: you are not counted.')
 	})
 })

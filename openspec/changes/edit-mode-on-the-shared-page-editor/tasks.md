@@ -4,10 +4,11 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
 
 ## 1. Fold
 
-- [ ] 1.1 `src/services/editCanvas.js`: from a dashboard and the kit's `change` page, the draft patch (geometry only for
+- [x] 1.1 `src/services/editCanvas.js`: from a dashboard and the kit's `change` page, the draft patch (geometry only for
       a move or resize, content and chrome for a configure, removals, additions placed by the host); unknown fields kept.
       vitest, including a round trip over every seeded dashboard (`check:cnpage` data).
-- [ ] 1.2 The draft change count reads the same after a fold as before it (REQ-EDIT-001 counting rules); vitest.
+      Done: `toEditPage` / `foldEditPage` / `canvasKey` (an id-less seed placement is `widget-<n>`, as `toCnPage` names it).
+- [x] 1.2 The draft change count reads the same after a fold as before it (REQ-EDIT-001 counting rules); vitest.
 
 ## 2. Edit mode on the kit
 

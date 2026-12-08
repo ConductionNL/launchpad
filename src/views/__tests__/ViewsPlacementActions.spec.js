@@ -427,10 +427,17 @@ describe('Add widget here', () => {
 	})
 
 	it('Cancel in the form back to the picker keeps the holder', () => {
-		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
+		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, customWidgetCancelPressed: true, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(true)
 		expect(host.addTarget).toEqual({ ownerId: 7 })
+	})
+
+	it('the close button or Escape in the form closes everything and forgets the holder (#3500)', () => {
+		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, customWidgetCancelPressed: false, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
+		host.onCustomWidgetCancel()
+		expect(host.isWidgetModalOpen).toBe(false)
+		expect(host.addTarget).toBeNull()
 	})
 })
 

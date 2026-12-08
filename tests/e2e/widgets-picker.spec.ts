@@ -248,7 +248,7 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 	})
 
 	// @e2e widgets::open-in-edit-mode
-	test('edit mode has no type select, pre-fills the image form, and reads Save / Set up widget: Image', async ({
+	test('edit mode has no type select, pre-fills the image form, and opens the shared Widget settings window', async ({
 		page,
 	}) => {
 		const image = await seedPlacement(admin, dashboard!.id, {
@@ -264,8 +264,9 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await enterEditMode(page)
 		await editViaCog(page, image.id)
 
-		// The same title as in create mode: the board draws no separate edit title.
-		const dialog = page.getByRole('dialog', { name: 'Set up widget: Image', exact: true })
+		// Edit opens the shared Widget settings window (hydra shared-page-editor-kit
+		// 2.3, launchpad#3902); Set up widget is only the create window.
+		const dialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(dialog.locator(TYPE_SELECT)).toHaveCount(0)
@@ -283,7 +284,9 @@ test.describe('REQ-WDG-010 the add/edit modal', () => {
 		await expect(
 			dialog.getByTestId('image-fit').locator('.vs__selected'),
 		).toHaveText(/cover/i)
-		await expect(page.locator(PRIMARY)).toHaveText('Save')
+		await expect(page.getByRole('dialog', { name: /^Set up widget: / })).toHaveCount(0)
+		await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeVisible()
+		await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
 	})
 
 	// @e2e widgets::another-type-means-picking-again

@@ -333,7 +333,7 @@ The frontend MUST use a layered rendering architecture: `DashboardGrid` -> `Widg
 
 ### Requirement: Widget Picker (REQ-WDG-010)
 
-The widget picker MUST be implemented as a single modal that handles both creation and editing flows. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
+The widget picker MUST be implemented as a single modal for the creation flow; editing a placed widget opens the shared widget settings window (`CnWidgetSettingsModal`) with the same type form. The type of the widget MUST be chosen before the modal opens (in the widget picker, board LpChooseWidget, or by the placement being edited); the modal MUST NOT show a type selector to LaunchPad users. The modal MUST present the configuration window drawn on board LpConfigureWidget: the dashboard's name as a kicker, the title "Set up widget: <type name>", the sections Content, Appearance and (for a type with a preview) Preview in that order, and a Cancel / Save footer. Submit MUST emit `{type, content}` where `content` carries only the fields relevant to the selected type — fields belonging to other types MUST NOT be included.
 
 #### Scenario: Open in create mode
 
@@ -349,8 +349,8 @@ The widget picker MUST be implemented as a single modal that handles both creati
 
 - GIVEN an existing widget placement is being edited
 - WHEN the user opens the modal with `editingWidget={type:'image', content:{url:'/img/x.png', alt:'X', fit:'cover'}}`
-- THEN no type `<select>` MUST be shown (a placement's type cannot change through edit)
-- AND the title MUST read `t('Set up widget: {type}', {type: 'Image'})`, the same title as in create mode
+- THEN the shared widget settings window (nextcloud-vue `CnWidgetSettingsModal`, hydra shared-page-editor-kit 2.3) MUST open, titled `t('Widget settings')`, not the create window "Set up widget"
+- AND no type `<select>` MUST be shown (a placement's type cannot change through edit)
 - AND the image sub-form's fields MUST be pre-filled from the editing widget's `content`
 - AND the footer MUST offer `t('Cancel')` and `t('Save')`
 

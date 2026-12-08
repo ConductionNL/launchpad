@@ -596,7 +596,7 @@ export default {
 			if (!GridStackCtor || typeof GridStackCtor.init !== 'function') {
 				return
 			}
-			const opts = getNestedGridOptions()
+			const opts = getNestedGridOptions(this.$refs.innerGrid)
 			this.gridInstance = GridStackCtor.init(opts, this.$refs.innerGrid)
 
 			// Wire the persistence callback (REQ-CONT-005). Movements and

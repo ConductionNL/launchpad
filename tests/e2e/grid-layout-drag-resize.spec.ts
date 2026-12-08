@@ -393,7 +393,7 @@ test('three quick repositionings are counted in the draft and stored by one Save
 		})
 		for (const [index, id] of ids.entries()) {
 			await dragBy(page, id, 0, 3 + index * 2)
-			await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText(
+			await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText(
 				index === 0 ? 'Draft · 1 change' : `Draft · ${index + 1} changes`,
 			)
 		}

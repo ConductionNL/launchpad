@@ -15,7 +15,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const workspaceCss = readFileSync(join(__dirname, '../../../styles/workspace.css'), 'utf8')
-const editBar = readFileSync(join(__dirname, '../DashboardEditBar.vue'), 'utf8')
 
 /**
  * The declarations of the first rule whose selector ends with `selectorTail`.
@@ -56,13 +55,17 @@ describe('edit mode cards in the board look (LpEdit)', () => {
 })
 
 describe('the edit bar on one row (LpEdit)', () => {
-	it('spaces its controls 12px apart as drawn', () => {
-		expect(ruleBody(editBar, '.launchpad-edit-bar')).toMatch(/gap: 12px;/)
+	// The bar is the kit's CnPageEditBar (12px gap, one row, its own spec);
+	// launchpad sets its colour and its pull-out of the dashboard inset.
+	it('runs edge to edge in the deep brand colour', () => {
+		const body = ruleBody(workspaceCss, '.launchpad-dashboard')
+		expect(body).toMatch(/--cn-page-edit-bar-background: var\(--sc-primary-deep,/)
+		expect(body).toMatch(/--cn-page-edit-bar-margin: -8px -20px 16px;/)
 	})
 
 	it('shows the docked More menu as its three dots, keeping the label for screen readers', () => {
-		expect(ruleBody(editBar, '.launchpad-edit-bar__dock :deep(.lp-more-menu__trigger)')).toMatch(/padding-inline: 0;/)
-		const label = ruleBody(editBar, '.launchpad-edit-bar__dock :deep(.lp-more-menu__trigger .button-vue__text)')
+		expect(ruleBody(workspaceCss, '.cn-page-edit-bar__dock .lp-more-menu__trigger')).toMatch(/padding-inline: 0;/)
+		const label = ruleBody(workspaceCss, '.cn-page-edit-bar__dock .lp-more-menu__trigger .button-vue__text')
 		expect(label).toMatch(/clip-path: inset\(50%\);/)
 		expect(label).not.toMatch(/display: none/)
 	})

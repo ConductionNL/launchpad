@@ -140,12 +140,12 @@ test('edit mode: a widget inside a well has Configure, Duplicate, Create embed t
 	// Duplicate puts a copy in the well, in the draft only.
 	await page.getByTestId('widget-duplicate').filter({ visible: true }).click()
 	await expect(page.getByTestId('container-child-menu')).toHaveCount(2)
-	await expect(page.getByTestId('launchpad-edit-bar-draft')).toContainText('1')
+	await expect(page.getByTestId('cn-page-edit-bar-draft')).toContainText('1')
 	const stored = await (await admin.get(`/index.php/apps/launchpad/api/dashboard/${dashboard!.id}`)).json()
 	const storedWell = ((stored.data ?? stored).placements as Array<{ id: number, content: { placements: unknown[] } }>)
 		.find((p) => p.id === placement.id)
 	expect(storedWell?.content.placements).toHaveLength(1)
-	await page.getByTestId('launchpad-edit-bar-cancel').click()
+	await page.getByTestId('cn-page-edit-bar-cancel').click()
 	await page.getByTestId('edit-draft-discard').click()
 
 	// Create embed token opens the Embeds form with the child chosen.

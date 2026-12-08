@@ -472,7 +472,7 @@ test.describe('discovery', () => {
 					&& /\/apps\/launchpad\/api\/dashboard\/\d+$/.test(new URL(res.url()).pathname)
 					&& res.request().postDataJSON()?.draft === true,
 			)
-			await page.getByTestId('launchpad-edit-bar-save').click()
+			await page.getByTestId('cn-page-edit-bar-save').click()
 			const response = await saved
 			expect(response.status(), await response.text()).toBeLessThan(300)
 			const sent = (response.request().postDataJSON().placements as Array<{ id?: number }>)

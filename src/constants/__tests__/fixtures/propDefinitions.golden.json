@@ -1640,36 +1640,6 @@
 		"validator": false,
 		"default": ""
 	},
-	"../../components/Workspace/DashboardEditBar.vue | dashboardName": {
-		"type": "String",
-		"required": false,
-		"validator": false,
-		"default": ""
-	},
-	"../../components/Workspace/DashboardEditBar.vue | columns": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 12
-	},
-	"../../components/Workspace/DashboardEditBar.vue | canConfigure": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
-	"../../components/Workspace/DashboardEditBar.vue | changeCount": {
-		"type": "Number",
-		"required": false,
-		"validator": false,
-		"default": 0
-	},
-	"../../components/Workspace/DashboardEditBar.vue | saving": {
-		"type": "Boolean",
-		"required": false,
-		"validator": false,
-		"default": false
-	},
 	"../../components/Workspace/DashboardLanguageHeading.vue | dashboard": {
 		"type": "Object",
 		"required": false,

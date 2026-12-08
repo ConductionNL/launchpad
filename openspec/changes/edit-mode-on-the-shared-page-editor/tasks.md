@@ -12,12 +12,22 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
 
 ## 2. Edit mode on the kit
 
-- [ ] 2.1 `Views.vue`: in edit mode render `CnPageEditor` `embedded` + `hostAdds` + `hostConfigures` with the widget slot
+- [x] 2.1 `Views.vue`: in edit mode render `CnPageEditor` `embedded` + `hostAdds` + `hostConfigures` with the widget slot
       as today; the read view stays `CnDashboardGrid`.
-- [ ] 2.2 `add` -> launchpad's add flows (tile form, set-up form, Add at, tray drop, Add widget here) and back into the draft.
-- [ ] 2.3 `configure` -> `handleContextMenuEdit`; remove -> the existing remove path with `CnRemoveWidgetDialog`.
-- [ ] 2.4 Undo and redo on the edit bar (kit), counted as draft changes; vitest.
-- [ ] 2.5 Remove what the kit now does: edit-mode drag bookkeeping in `onGridLayoutChange`, duplicate widget-menu code.
+      Done: one `<component>` (read: `CnDashboardGrid`, edit: `CnPageEditor` embedded + `hostAdds` + `hostHistory`,
+      `bar` and `widgetMenu` off, launchpad's look through `gridProps`, `canRemove` = `isRemovablePlacement`); the
+      slot maps the editor's cnPage widget back to its placement (`placementOf`). Kit gap filled in nextcloud-vue#3361
+      (`bar`, `widgetMenu`, `hostHistory`, `history`, `openPicker`, Ctrl+Z), on #3358 (`gridProps`, `canRemove`).
+- [x] 2.2 `add` -> launchpad's add flows (tile form, set-up form, Add at, tray drop, Add widget here) and back into the draft.
+- [x] 2.3 `configure` -> `handleContextMenuEdit`; remove -> the existing remove path with `CnRemoveWidgetDialog`.
+      Done by keeping launchpad's own bar (Add widget opens its picker) and widget menu (Configure, Move, Who sees,
+      read confirmation, embed, Duplicate, Remove); their results land in the store draft and come back to the editor
+      as an undoable page (`hostHistory`). The kit's `add` / `configure` events are not reached.
+- [x] 2.4 Undo and redo on the edit bar (kit), counted as draft changes; vitest.
+      Done: launchpad's `CnPageEditBar` `undoable` with the editor's `history`; Ctrl+Z / Ctrl+Shift+Z in the editor.
+      `Views.editCanvas.kit.spec.js` runs the real kit editor against the draft fold (move, undo, a host remove undone).
+- [ ] 2.5 (open: `onGridLayoutChange` is now bound in the read view only, its edit branch unreachable; remove it with
+      the specs that call it once the live e2e of 3.2 is green) Remove what the kit now does: edit-mode drag bookkeeping in `onGridLayoutChange`, duplicate widget-menu code.
 
 ## 3. Verify
 

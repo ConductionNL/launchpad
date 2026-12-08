@@ -37,6 +37,6 @@ describe('Views grid layout change', () => {
 
 	it('routes the grid event through the gate', () => {
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')
-		expect(source).toContain('@layoutChange="onGridLayoutChange"')
+		expect(source).toContain('layoutChange: this.onGridLayoutChange')
 	})
 })

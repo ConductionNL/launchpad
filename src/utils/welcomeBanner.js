@@ -79,7 +79,8 @@ function dateLine(content, now) {
 /**
  * The content the header widget gets for a welcome banner: the organisation
  * as kicker unless one is set, the greeting as heading, and the stored
- * subtitle or else the date and week as the line under it.
+ * subtitle or else the date and week as the line under it, all in the
+ * banner colour's text token unless a text colour is stored.
  *
  * @param {object} content The stored banner content.
  * @param {object} [context] What the banner reads.
@@ -96,6 +97,12 @@ export function welcomeBannerContent(content, { now = new Date(), organisation =
 	return {
 		textAlign: 'left',
 		verticalAlign: 'bottom',
+		// The banner is painted --color-primary-element (workspace.css), so
+		// its text is that colour's own text token. The header widget marks
+		// its auto-contrast white important inline, which no stylesheet can
+		// override: on the dark theme that left white on #0091f2 (3.3:1)
+		// beside a black kicker (#3437). A stored textColor still wins.
+		textColor: 'var(--color-primary-element-text)',
 		...content,
 		kicker,
 		subtitle,

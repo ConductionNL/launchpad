@@ -156,6 +156,8 @@ describe('AdminSettings tabs', () => {
 		expect(ctx.adminTourPaused).toBe(true)
 		expect(persistAdminTourPaused).toHaveBeenLastCalledWith('launchpad', '1.2.0')
 		expect(source).toContain(':autoStart="!adminTourPaused"')
+		// #3457: every stop offers Skip, which completes the tour (nextcloud-vue showSkip).
+		expect(source).toContain(':showSkip="true"')
 		expect(source).toContain('@pause="onAdminTourPause"')
 
 		const done = { adminTour: { version: '1.2.0' }, adminTourPaused: true, adminTourSeen: '' }

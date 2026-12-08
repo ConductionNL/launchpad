@@ -428,7 +428,7 @@
 			@completed="onWizardCompleted" />
 
 		<!-- runtime-shell REQ-SHELL-011: the admin page's own first-visit
-		     tour. Mounted once the General tab has been open, so it starts on
+		     tour; each stop offers Skip, which ends it for good (#3457). Mounted once the General tab has been open, so it starts on
 		     the general settings and keeps running when the tab changes. -->
 		<CnWalkthrough
 			v-if="adminTourMounted"
@@ -436,6 +436,7 @@
 			:manifest="adminTour"
 			:seenVersion="adminTourSeen"
 			:autoStart="!adminTourPaused"
+			:showSkip="true"
 			:translate="translateTour"
 			look="board"
 			@stepChange="onAdminTourStep"

@@ -380,6 +380,13 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* The sandbox note follows the switches: a switch's spacing above it and
+   the switches' own indent (#3751). */
+.iframe-widget-form__sandbox .iframe-widget-form__hint-small {
+	margin: 8px 0 4px;
+	padding-inline-start: 9px;
+}
+
 .iframe-widget-form__warning {
 	margin: 0;
 	font-size: 13px;

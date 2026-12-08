@@ -103,7 +103,7 @@ export function kindLabel(kind, t) {
  * @param {string} section The section.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionLabel(section, t) {
 	return {
@@ -119,7 +119,7 @@ export function sectionLabel(section, t) {
  * @param {string} section `launchpad`, `tiles` or `apps`.
  * @param {function(string, string): string} t The translate function.
  * @return {string} The line, or '' for a section the board gives none.
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionHint(section, t) {
 	return {
@@ -134,7 +134,7 @@ export function sectionHint(section, t) {
  * @param {string} type The registry key.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function typeLine(type, t) {
 	const lines = {
@@ -185,6 +185,19 @@ export function typeLine(type, t) {
 		'pie-chart': () => t('launchpad', 'Shares of a whole as a pie.'),
 		graph: () => t('launchpad', 'Counts over time as bars or lines.'),
 		announcements: () => t('launchpad', 'News and notices for your group.'),
+		// #3483: the types the placeholder line stood in for.
+		banner: () => t('launchpad', 'A coloured band with a title and a short line.'),
+		'flow-runs': () => t('launchpad', 'The flows running for you right now.'),
+		markdown: () => t('launchpad', 'Text written in Markdown.'),
+		notepad: () => t('launchpad', 'Your own notes, kept on the dashboard.'),
+		'object-table': () => t('launchpad', 'Items from a register in a table you can sort.'),
+		'saved-view': () => t('launchpad', 'The rows of one of your saved views.'),
+		'shared-with-me': () => t('launchpad', 'Files others shared with you.'),
+		'stacked-bar': () => t('launchpad', 'Totals split into parts, as stacked bars.'),
+		tasks: () => t('launchpad', 'Your open tasks.'),
+		'week-strip': () => t('launchpad', 'This week day by day, with what falls on each day.'),
+		'active-filters': () => t('launchpad', 'The filters that apply to this dashboard.'),
+		connections: () => t('launchpad', 'The connections the widgets on this dashboard use.'),
 	}
 	return (lines[type] ?? (() => t('launchpad', 'A Launchpad widget.')))()
 }
@@ -286,7 +299,7 @@ function card(fields, columns, t) {
  * @param {object} input See {@link pickerCards}.
  * @param {function(string, string, object=): string} t The translate function.
  * @return {Array<object>}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 function launchpadCards(input, t) {
 	const { customTypes = [], allowedWidgets = null, columns = 12 } = input

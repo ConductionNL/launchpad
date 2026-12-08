@@ -20,7 +20,7 @@ import VisibilityRulesModal from '../VisibilityRulesModal.vue'
 import { api } from '../../services/api.js'
 
 vi.mock('../../services/api.js', () => ({
-	api: { getAdminGroups: vi.fn() },
+	api: { getVisibilityGroups: vi.fn() },
 }))
 
 const ConditionalVisibilityEditorStub = {
@@ -48,7 +48,7 @@ function mountModal(props = {}) {
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
 	vi.clearAllMocks()
-	api.getAdminGroups.mockResolvedValue({ data: { active: [], inactive: [], allKnown: [] } })
+	api.getVisibilityGroups.mockResolvedValue({ data: { groups: [] } })
 })
 
 describe('VisibilityRulesModal', () => {
@@ -82,13 +82,13 @@ describe('VisibilityRulesModal', () => {
 		expect(wrapper.emitted('ruleRemoved')).toBeTruthy()
 	})
 
-	it('offers the instance\'s groups when none are passed (launchpad#97)', async () => {
+	it('offers the groups the visibility endpoint answers, also to a non-admin owner, when none are passed (launchpad#97)', async () => {
 		const groups = [{ id: 'mkt', displayName: 'Marketing' }]
-		api.getAdminGroups.mockResolvedValue({ data: { active: [], inactive: groups, allKnown: groups } })
+		api.getVisibilityGroups.mockResolvedValue({ data: { groups } })
 		const wrapper = mountModal()
 		await flushPromises()
 
-		expect(api.getAdminGroups).toHaveBeenCalledTimes(1)
+		expect(api.getVisibilityGroups).toHaveBeenCalledTimes(1)
 		expect(wrapper.findComponent(ConditionalVisibilityEditorStub).props('availableGroups')).toEqual(groups)
 	})
 
@@ -97,11 +97,11 @@ describe('VisibilityRulesModal', () => {
 		mountModal({ open: false })
 		await flushPromises()
 
-		expect(api.getAdminGroups).not.toHaveBeenCalled()
+		expect(api.getVisibilityGroups).not.toHaveBeenCalled()
 	})
 
 	it('offers no groups when the list is refused', async () => {
-		api.getAdminGroups.mockRejectedValue(new Error('403'))
+		api.getVisibilityGroups.mockRejectedValue(new Error('403'))
 		const wrapper = mountModal()
 		await flushPromises()
 

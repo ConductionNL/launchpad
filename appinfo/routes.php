@@ -487,6 +487,9 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		// "preview as audience/date" — #[NoAdminRequired] on
 		// VisibilityPreviewController::preview().
 		['name' => 'visibilityPreview#preview', 'url' => '/api/visibility/preview', 'verb' => 'POST'],
+		// #97: the groups a visibility rule may name; every group for an
+		// administrator, the caller's own for anyone else.
+		['name' => 'visibilityGroups#index', 'url' => '/api/visibility/groups', 'verb' => 'GET'],
 
 		// Role-feature permissions (REQ-RFP-001..010). Admin-only — the
 		// controller calls `requireAdmin()` on every method. Sits with

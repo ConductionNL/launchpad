@@ -19,17 +19,25 @@
 				:label="t('launchpad', 'Feed URL')"
 				placeholder="https://example.com/feed.xml"
 				@update:modelValue="updateFeedUrl(index, $event)" />
-			<button
-				type="button"
+			<NcButton
 				class="news-widget-form__feed-remove"
+				variant="tertiary"
 				:aria-label="t('launchpad', 'Remove feed')"
 				@click="removeFeedUrl(index)">
-				×
-			</button>
+				<template #icon>
+					<Close :size="18" />
+				</template>
+			</NcButton>
 		</div>
-		<button type="button" class="news-widget-form__feed-add" @click="addFeedUrl">
-			+ {{ t('launchpad', 'Add feed URL') }}
-		</button>
+		<NcButton
+			class="news-widget-form__feed-add"
+			variant="tertiary"
+			@click="addFeedUrl">
+			<template #icon>
+				<Plus :size="18" />
+			</template>
+			{{ t('launchpad', 'Add feed URL') }}
+		</NcButton>
 
 		<NcSelect
 			:modelValue="layout"
@@ -98,7 +106,9 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import Close from 'vue-material-design-icons/Close.vue'
+import Plus from 'vue-material-design-icons/Plus.vue'
 import {
 	NULLABLE_OBJECT_PROP,
 	objectProp,
@@ -230,9 +240,12 @@ export default {
 	name: 'NewsWidgetForm',
 
 	components: {
+		NcButton,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
+		Close,
+		Plus,
 	},
 
 	props: {
@@ -459,8 +472,7 @@ export default {
 }
 
 .news-widget-form__label {
-	font-size: 13px;
-	font-weight: 600;
+	font-weight: bold;
 }
 
 .news-widget-form__feed-row {
@@ -469,26 +481,8 @@ export default {
 	gap: 6px;
 }
 
-.news-widget-form__feed-remove {
-	width: 32px;
-	height: 32px;
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	background: var(--color-background-hover);
-	cursor: pointer;
-	font-size: 18px;
-	line-height: 1;
-}
-
 .news-widget-form__feed-add {
 	align-self: flex-start;
-	padding: 6px 12px;
-	border: 1px dashed var(--color-border);
-	border-radius: var(--border-radius);
-	background: transparent;
-	color: var(--color-main-text);
-	cursor: pointer;
-	font-size: 13px;
 }
 
 .news-widget-form__metadata {

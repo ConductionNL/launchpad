@@ -232,20 +232,41 @@ export const MIN_CELLS = 2
 export const ONE_ROW_TYPES = Object.freeze(['divider', 'section-heading', 'active-filters'])
 
 /**
- * New-widget sizes for types whose spec names one other than the default.
- * Quicklinks is a compact row of icons, 4 by 2 (REQ-QLNK-011). An app tile
- * is one cell of two columns by two rows, the tile square inside it (REQ-APPTILE-002).
+ * New-widget sizes for types whose spec or content needs one other than the
+ * default. Quicklinks is a compact row of icons, 4 by 2 (REQ-QLNK-011). An app
+ * tile is one cell of two columns by two rows, the tile square inside it
+ * (REQ-APPTILE-002). A banner is one line, so it is wide and two rows tall
+ * (#3747). Chart and Graph need six rows and Pie chart five for their axis
+ * and legend, Activity report six for its Show activity button (#3734).
+ * `w: null` means every column of the dashboard.
  *
- * @type {Readonly<Record<string, {w: number, h: number}>>}
+ * @type {Readonly<Record<string, {w: (number|null), h: number}>>}
  */
 const TYPE_DEFAULT_SIZES = Object.freeze({
 	quicklinks: Object.freeze({ w: 4, h: 2 }),
 	'app-tile': Object.freeze({ w: 2, h: 2 }),
+	banner: Object.freeze({ w: null, h: 2 }),
+	chart: Object.freeze({ w: 4, h: 6 }),
+	graph: Object.freeze({ w: 4, h: 6 }),
+	'pie-chart': Object.freeze({ w: 4, h: 5 }),
+	'activity-report': Object.freeze({ w: 4, h: 6 }),
 })
 
 /**
- * The size a new widget of a type gets when the caller names none: a divider
- * spans every column and is one row tall (REQ-DIV-006); a type in
+ * New-widget heights for {@link ONE_ROW_TYPES} that start taller than the one
+ * row they may shrink to. Active filters starts with its title shown, and the
+ * title alone is taller than one row, so it starts two rows tall (#3743).
+ *
+ * @type {Readonly<Record<string, number>>}
+ */
+const ONE_ROW_TYPE_HEIGHTS = Object.freeze({
+	'active-filters': 2,
+})
+
+/**
+ * The size a new widget of a type gets when the caller names none: a type in
+ * {@link ONE_ROW_TYPES} spans every column and is one row tall (REQ-DIV-006),
+ * or the height {@link ONE_ROW_TYPE_HEIGHTS} names; a type in
  * {@link TYPE_DEFAULT_SIZES} gets its own size; anything else is
  * {@link DEFAULT_W} by {@link DEFAULT_H}.
  *
@@ -257,11 +278,11 @@ const TYPE_DEFAULT_SIZES = Object.freeze({
  */
 export function defaultSizeFor(type, columns = DEFAULT_COLUMNS) {
 	if (ONE_ROW_TYPES.includes(type)) {
-		return { w: columns, h: 1 }
+		return { w: columns, h: ONE_ROW_TYPE_HEIGHTS[type] ?? 1 }
 	}
-	const own = TYPE_DEFAULT_SIZES[type]
+	const own = Object.hasOwn(TYPE_DEFAULT_SIZES, type) ? TYPE_DEFAULT_SIZES[type] : null
 	if (own) {
-		return { ...own }
+		return { w: own.w === null ? columns : Math.min(own.w, columns), h: own.h }
 	}
 	return { w: DEFAULT_W, h: DEFAULT_H }
 }

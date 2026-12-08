@@ -4,6 +4,8 @@
  */
 
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import FileDropZone from '../FileDropZone.vue'
 
@@ -40,5 +42,14 @@ describe('FileDropZone', () => {
 		Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
 		await input.trigger('change')
 		expect(wrapper.emitted('select')[0]).toEqual([file])
+	})
+
+	it('sets its instruction as centred body text across the card, never larger than a section title (#3471)', () => {
+		const style = readFileSync(join(__dirname, '../FileDropZone.vue'), 'utf8').split('<style scoped>')[1]
+		const text = style.match(/\.file-drop-zone__text \{([^}]*)\}/)[1]
+		expect(text).toContain('font-size: var(--default-font-size, 15px)')
+		expect(text).toContain('font-weight: normal')
+		expect(text).toContain('text-align: center')
+		expect(style.match(/\.file-drop-zone \{([^}]*)\}/)[1]).toContain('align-self: stretch')
 	})
 })

@@ -135,6 +135,22 @@ describe('PublicationTab', () => {
 		expect(wrapper.find('[data-testid="publication-draft"] [data-testid="publication-publish"]').exists()).toBe(false)
 	})
 
+	it('never published or offline without a draft: no published version is named, in the card or the schedule hint (#3490)', async () => {
+		const never = await mountTab(dashboard({ publishedVersion: null, hasDraft: false, draftVersion: null }))
+		expect(never.find('[data-testid="publication-no-draft"]').text()).toBe('Nothing to publish yet. What you save next becomes a draft you can publish.')
+		expect(never.find('[data-testid="publication-schedule-hint"]').text()).toBe('Choose when this dashboard goes live or offline by itself.')
+
+		const live = await mountTab(dashboard({ hasDraft: false, draftVersion: null }))
+		expect(live.find('[data-testid="publication-no-draft"]').text()).toBe('The published version is the newest. What you save next becomes a draft.')
+		expect(live.find('[data-testid="publication-schedule-hint"]').text()).toBe('Choose when this dashboard goes live or offline by itself.')
+
+		const firstDraft = await mountTab(dashboard({ publishedVersion: null, draftVersion: { ...DRAFT, versionNumber: 1 } }))
+		expect(firstDraft.find('[data-testid="publication-schedule-hint"]').text()).toBe('The draft goes live by itself at the moment you choose. Until then only you and administrators see it.')
+
+		const both = await mountTab(dashboard())
+		expect(both.find('[data-testid="publication-schedule-hint"]').text()).toBe('The draft goes live by itself at the moment you choose. Until then colleagues see the published version.')
+	})
+
 	it('a scheduled draft leads with its moment, Publish now, Change schedule and Cancel schedule', async () => {
 		api.cancelSchedule.mockResolvedValue({ data: { dashboard: { uuid: 'd' } } })
 		const scheduled = dashboard({ scheduledVersion: { versionNumber: 17, publishAt: '2099-10-12 06:00:00' } })

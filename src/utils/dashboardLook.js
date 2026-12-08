@@ -32,6 +32,53 @@ export function normaliseHex(colour) {
 }
 
 /**
+ * A CSS colour as the theme gives it (`#rgb`, `#rrggbb` or `rgb()`/`rgba()`)
+ * as lower-case `#rrggbb`, or null when it is neither.
+ *
+ * @param {string} value The computed value of a custom property.
+ * @return {string|null}
+ * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
+ */
+export function cssColourToHex(value) {
+	const hex = normaliseHex(value)
+	if (hex !== null) {
+		return hex
+	}
+	const rgb = String(value ?? '').trim().match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i)
+	if (!rgb) {
+		return null
+	}
+	return '#' + rgb.slice(1, 4).map((part) => Math.min(255, Number(part)).toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * The colour a dashboard uses where its own look leaves a colour empty:
+ * the theme's value of a custom property, read from the page, or the given
+ * fallback where the page gives none (#3491).
+ *
+ * @param {string} property The custom property, like `--color-primary-element`.
+ * @param {string} fallback The `#rrggbb` to use without a theme value.
+ * @param {Element|null} [element] Where to read it; the document root by default.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
+ */
+export function themeColourHex(property, fallback, element = null) {
+	return cssColourToHex(themeProperty(property, element ?? globalThis.document?.documentElement)) ?? fallback
+}
+
+/**
+ * The computed value of a custom property on an element, '' without one.
+ *
+ * @param {string} property The custom property.
+ * @param {Element|undefined} root Where to read it.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-11-27-own-look-fields/specs/dashboards/spec.md#requirement-a-colour-field-shows-its-picker-beside-its-input-req-thm-005
+ */
+function themeProperty(property, root) {
+	return root ? globalThis.getComputedStyle(root).getPropertyValue(property) : ''
+}
+
+/**
  * The WCAG relative luminance of a `#rrggbb` colour.
  *
  * @param {string} colour The colour.

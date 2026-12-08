@@ -867,6 +867,12 @@
 		"validator": false,
 		"default": false
 	},
+	"../../components/Widgets/Renderers/ContainerWidget.vue | addable": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
 	"../../components/Widgets/Renderers/ContainerWidgetForm.vue | editingWidget": {
 		"type": "Object",
 		"required": false,
@@ -1229,6 +1235,12 @@
 		"fresh": true
 	},
 	"../../components/Widgets/Renderers/TabsWidget.vue | editMode": {
+		"type": "Boolean",
+		"required": false,
+		"validator": false,
+		"default": false
+	},
+	"../../components/Widgets/Renderers/TabsWidget.vue | addable": {
 		"type": "Boolean",
 		"required": false,
 		"validator": false,

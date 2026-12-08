@@ -34,24 +34,49 @@ function isPingingTile(placement) {
 }
 
 /**
+ * Whether a placement of this widget type uses the connection: always,
+ * unless `usesWhen` names a content key that must hold something (#3748: a
+ * calendar without an ICS feed reads no feed).
+ *
+ * @param {object} placement A placement row.
+ * @param {string} type The widget type the connection is used by.
+ * @param {Record<string, string>} [usesWhen] Content key per widget type.
+ * @return {boolean}
+ * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
+ */
+function usesThrough(placement, type, usesWhen) {
+	if (String(placement?.widgetId ?? '') !== type) {
+		return false
+	}
+	const key = usesWhen?.[type]
+	if (!key) {
+		return true
+	}
+	const value = placement?.content?.[key]
+	if (Array.isArray(value)) {
+		return value.some((item) => String(item?.url ?? item ?? '').trim() !== '')
+	}
+	return String(value ?? '').trim() !== ''
+}
+
+/**
  * The declared connections the placements use, once each, in declared order.
  * A connection no placement uses is left out.
  *
  * @param {Array<object>} placements The dashboard's placements.
  * @param {{connections: Array<object>}} [declared] The connections.json declaration.
- * @param {{connections: Record<string, {uses?: string[], healthPingTiles?: boolean}>}} [uses] The uses map.
+ * @param {{connections: Record<string, {uses?: string[], usesWhen?: Record<string, string>, healthPingTiles?: boolean}>}} [uses] The uses map.
  * @return {Array<{key: string, title: string, order: number}>} The connections in use.
  * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
  */
 export function connectionsUsedBy(placements, declared = declarations, uses = connectionUses) {
 	const list = Array.isArray(placements) ? placements : []
-	const types = new Set(list.map((placement) => String(placement?.widgetId ?? '')))
 	const pinging = list.some(isPingingTile)
 	const map = uses?.connections ?? {}
 	return (declared?.connections ?? [])
 		.filter((connection) => {
 			const entry = map[connection.key] ?? {}
-			const byType = (entry.uses ?? []).some((type) => types.has(type))
+			const byType = (entry.uses ?? []).some((type) => list.some((placement) => usesThrough(placement, type, entry.usesWhen)))
 			return byType || (entry.healthPingTiles === true && pinging)
 		})
 		.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))

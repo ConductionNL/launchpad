@@ -341,4 +341,17 @@ describe('refreshLabel and roundLengthText', () => {
 		expect(roundLengthText(45)).toBe('One round takes 45 seconds')
 		expect(roundLengthText(0)).toBe('One round takes 0 seconds')
 	})
+
+	it('opens New playlist without an error, and names the empty name once the field is left (#3466)', async () => {
+		const wrapper = mount(KioskPlaylistDialog, { props: { open: true, dashboards } })
+		expect(wrapper.find('[data-testid="kiosk-problem"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="kiosk-save"]').attributes('disabled')).toBeDefined()
+		await wrapper.find('input.text').trigger('blur')
+		expect(wrapper.find('[data-testid="kiosk-problem"]').text()).toBe('Give the playlist a name.')
+		expect(wrapper.find('[data-testid="kiosk-save"]').attributes('disabled')).toBeDefined()
+		await wrapper.setProps({ open: false })
+		await wrapper.setProps({ open: true })
+		expect(wrapper.find('[data-testid="kiosk-problem"]').exists()).toBe(false)
+		wrapper.unmount()
+	})
 })

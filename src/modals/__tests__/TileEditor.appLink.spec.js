@@ -179,6 +179,9 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(wrapper.find('[data-testid="tile-editor-contrast"]').text()).toContain('meets WCAG AA (4.5:1)')
 		expect(wrapper.find('[data-testid="tile-editor-text-picker"]').element.value).toBe('#ffffff')
 
+		wrapper.vm.form.title = 'Intranet'
+		wrapper.vm.form.linkValue = 'https://intranet.example.com'
+		await wrapper.vm.$nextTick()
 		await saveButton(wrapper).trigger('click')
 		expect(wrapper.emitted('save')[0][0].textColour).toBe('#FFFFFF')
 	})
@@ -198,7 +201,7 @@ describe('TileEditor as the App or link tile form', () => {
 	})
 
 	it('warns for black on a dark tile and keeps Save available', async () => {
-		const wrapper = mountEditor()
+		const wrapper = mountEditor({ id: 3, title: 'Intranet', linkType: 'url', linkValue: 'https://intranet.example.com' })
 		await wrapper.find('[data-test="tile-editor-swatch--sc-work-text"]').trigger('change')
 		await wrapper.find('[data-testid="tile-editor-text-black"]').trigger('change')
 
@@ -268,5 +271,24 @@ describe('TileEditor as the App or link tile form', () => {
 		expect(embedded.find('h2').exists()).toBe(false)
 		expect(embedded.find('[data-testid="tile-editor-embedded"] .tile-editor__actions').exists()).toBe(true)
 		expect(mountEditor().findComponent({ name: 'CnDialog' }).props('name')).toBe('Set up widget: App or link tile')
+	})
+
+	it('keeps Save disabled on a web link until it has a name and a web address (#3486)', async () => {
+		const wrapper = mountEditor()
+		expect(saveButton(wrapper).element.disabled).toBe(true)
+		wrapper.vm.form.title = 'Intranet'
+		await wrapper.vm.$nextTick()
+		expect(saveButton(wrapper).element.disabled).toBe(true)
+		wrapper.vm.form.linkValue = '  '
+		await wrapper.vm.$nextTick()
+		expect(saveButton(wrapper).element.disabled).toBe(true)
+		wrapper.vm.form.linkValue = 'https://intranet.example.com'
+		await wrapper.vm.$nextTick()
+		expect(saveButton(wrapper).element.disabled).toBe(false)
+	})
+
+	it('starts a new link tile on the theme primary colour, not an own hex (#3487)', () => {
+		const wrapper = mountEditor()
+		expect(wrapper.vm.form.colourToken).toBe('--sc-primary')
 	})
 })

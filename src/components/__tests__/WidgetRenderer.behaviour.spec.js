@@ -119,8 +119,10 @@ describe('WidgetRenderer dispatch computeds', () => {
 	})
 
 	it('tells a group when the dashboard is in edit mode, so its tiles offer their menu', () => {
-		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: true })).toEqual({ editMode: true })
-		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: false })).toEqual({ editMode: false })
+		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: true })).toEqual({ editMode: true, addable: true })
+		// REQ-TABS-006: a tabs widget too, so its open tab offers Add widget here.
+		expect(computed.rendererProps.call({ placement: { widgetId: 'tabs' }, editMode: true })).toEqual({ editMode: true, addable: true })
+		expect(computed.rendererProps.call({ placement: { widgetId: 'container' }, editMode: false })).toEqual({ editMode: false, addable: false })
 	})
 
 	it('treats a tile- widget id or a tileType as a tile', () => {

@@ -190,7 +190,7 @@ export default {
 		 */
 		metaRest() {
 			return [
-				rightsText(this.permissionLevel),
+				rightsText(this.permissionLevel, this.dashboard),
 				lastChangedText(this.dashboard.updatedAt, new Date(), getCanonicalLocale()),
 			].filter((part) => part !== '').join(' · ')
 		},

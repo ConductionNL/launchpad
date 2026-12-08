@@ -28,6 +28,13 @@ vi.mock('../../services/api.js', () => ({
 }))
 
 vi.mock('@nextcloud/vue', () => ({
+	NcTextArea: {
+		props: ['modelValue', 'label'],
+		emits: ['update:modelValue'],
+		render() {
+			return h('textarea', { value: this.modelValue, onInput: (e) => this.$emit('update:modelValue', e.target.value) })
+		},
+	},
 	NcModal: {
 		props: ['name', 'size'],
 		render() {

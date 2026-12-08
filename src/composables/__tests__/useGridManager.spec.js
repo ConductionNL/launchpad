@@ -565,6 +565,34 @@ describe('quicklinks sizing — REQ-QLNK-011', () => {
 	})
 })
 
+describe('default sizes that fit the content (#3747, #3734, #3743)', () => {
+	it('a new banner spans every column and is two rows tall', () => {
+		expect(defaultSizeFor('banner', 12)).toEqual({ w: 12, h: 2 })
+		expect(defaultSizeFor('banner', 6)).toEqual({ w: 6, h: 2 })
+	})
+
+	it('a new chart, graph, pie chart and activity report are taller than the 4 by 4 default', () => {
+		expect(defaultSizeFor('chart', 12)).toEqual({ w: 4, h: 6 })
+		expect(defaultSizeFor('graph', 12)).toEqual({ w: 4, h: 6 })
+		expect(defaultSizeFor('pie-chart', 12)).toEqual({ w: 4, h: 5 })
+		expect(defaultSizeFor('activity-report', 12)).toEqual({ w: 4, h: 6 })
+	})
+
+	it('a new active filters panel starts two rows tall and may still shrink to one row', () => {
+		expect(defaultSizeFor('active-filters', 12)).toEqual({ w: 12, h: 2 })
+		const rect = { id: 1, gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, widgetId: 'active-filters' }
+		expect(nudgePlacement(rect, 'shrink-height', []).gridHeight).toBe(1)
+	})
+
+	it('an own width never exceeds the dashboard columns', () => {
+		expect(defaultSizeFor('quicklinks', 3)).toEqual({ w: 3, h: 2 })
+	})
+
+	it('an inherited object key is no widget type', () => {
+		expect(defaultSizeFor('toString', 12)).toEqual({ w: DEFAULT_W, h: DEFAULT_H })
+	})
+})
+
 describe('divider sizing — REQ-DIV-006', () => {
 	it('a new divider spans every column and is one row tall; other widgets keep the default', () => {
 		expect(defaultSizeFor('divider', 12)).toEqual({ w: 12, h: 1 })

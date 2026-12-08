@@ -288,6 +288,18 @@ describe('VersionsTab', () => {
 		expect(api.listVersions).toHaveBeenLastCalledWith('other-uuid')
 	})
 
+	it('without versions offers only Save this version now, as a button, and Close (#3495)', async () => {
+		api.listVersions.mockResolvedValue({ data: { versions: [], modeSupported: true } })
+		const wrapper = mount(VersionsTab, { props: { dashboardUuid: 'dash-uuid', canView: true } })
+		await flushPromises()
+		expect(wrapper.text()).toContain('No versions saved yet.')
+		expect(wrapper.find('[data-testid="version-view-selected"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="version-restore"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="version-save"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="version-close"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="version-save"]').attributes('variant')).toBe('secondary')
+	})
+
 	it('previews a chosen older one and offers no restore for the newest (LpVersions)', async () => {
 		api.listVersions.mockResolvedValue({ data: { versions: [v(2, 'Widget News moved'), { ...v(1), createdByName: 'Sanne de Vries' }], modeSupported: true } })
 		const wrapper = mountModal()

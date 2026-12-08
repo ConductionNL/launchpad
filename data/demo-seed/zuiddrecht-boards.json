@@ -2564,6 +2564,18 @@
 			"defaultFor": [
 				"hanneke"
 			],
+			"hierarchies": [
+				{
+					"id": "case-type",
+					"levels": [
+						{
+							"dimension": "caseType",
+							"label": "Case type",
+							"parentDimension": null
+						}
+					]
+				}
+			],
 			"widgets": [
 				{
 					"widgetId": "active-filters",
@@ -2789,6 +2801,11 @@
 					"customTitle": "Open cases per case type",
 					"content": {
 						"chartKind": "bar",
+						"publishes": [
+							{
+								"dimension": "caseType"
+							}
+						],
 						"props": {
 							"horizontal": true,
 							"series": [

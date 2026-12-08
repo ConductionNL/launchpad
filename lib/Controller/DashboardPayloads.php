@@ -29,6 +29,7 @@ namespace OCA\LaunchPad\Controller;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\HideableSourceAnswers;
 use OCA\LaunchPad\Service\StartPageReaderTexts;
+use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 
 /**
  * Builds the visible-dashboards list and the active-dashboard envelope.
@@ -199,6 +200,14 @@ class DashboardPayloads {
 
 		if ($result === null) {
 			return null;
+		}
+
+		// A linked opening skips getEffectiveDashboard(); the start page's editors get Edit either way (#3445).
+		if (($result['permissionLevel'] ?? null) === Dashboard::PERMISSION_VIEW_ONLY
+			&& StartPageWidgetSeeds::isStartPage(dashboard: $result['dashboard']) === true
+			&& $this->services->dashboardService->mayEditStartPage(userId: $userId) === true
+		) {
+			$result['permissionLevel'] = Dashboard::PERMISSION_FULL;
 		}
 
 		// The effective dashboard can be a group/default dashboard the user

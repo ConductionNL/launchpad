@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use OCA\LaunchPad\Db\Dashboard;
 use OCP\IL10N;
 
 /**
@@ -73,6 +74,20 @@ final class StartPageWidgetSeeds {
 	 * banner's kicker, greeting and date line.
 	 */
 	public const TOP_HEIGHT = 3;
+
+	/**
+	 * Whether a dashboard is the organisation's start page: the `default`
+	 * group's dashboard with the slug `start`.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	public static function isStartPage(Dashboard $dashboard): bool {
+		return $dashboard->getSlug() === self::SLUG && $dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID;
+	}//end isStartPage()
 
 	/**
 	 * The start page seeds on a 12-column grid, in sort order.

@@ -390,9 +390,9 @@ class DashboardService {
 		}
 
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
-		return $this->builders->dashResolver->buildResult(
-			dashboard: $dashboard,
-			placements: $layered
+		return $this->withStartPageEditor(
+			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered),
+			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
 
@@ -522,8 +522,49 @@ class DashboardService {
 			userId: $userId
 		);
 
-		return $result;
+		return $this->withStartPageEditor(result: $result, userId: $userId);
 	}//end getEffectiveDashboard()
+
+	/**
+	 * The start page opens editable for who sets it up: a Nextcloud
+	 * administrator or a holder of Launchpad's admin role (#3445). The row
+	 * stays view only for everyone else; PermissionService already lets both
+	 * change it, so the envelope now says the same.
+	 *
+	 * @param array  $result The resolved dashboard result.
+	 * @param string $userId The viewer.
+	 *
+	 * @return array The result, with `permissionLevel` full for an editor of the start page.
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	private function withStartPageEditor(array $result, string $userId): array {
+		$dashboard = ($result['dashboard'] ?? null);
+		if ($dashboard instanceof Dashboard === true
+			&& ($result['permissionLevel'] ?? null) === Dashboard::PERMISSION_VIEW_ONLY
+			&& StartPageWidgetSeeds::isStartPage(dashboard: $dashboard) === true
+			&& $this->mayEditStartPage(userId: $userId) === true
+		) {
+			$result['permissionLevel'] = Dashboard::PERMISSION_FULL;
+		}
+
+		return $result;
+	}//end withStartPageEditor()
+
+	/**
+	 * Whether the user sets up the organisation's start page: a Nextcloud
+	 * administrator or a holder of Launchpad's admin role (#3445).
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 */
+	public function mayEditStartPage(string $userId): bool {
+		return $userId !== ''
+			&& ($this->safeIsAdmin(userId: $userId) === true || $this->platform->roles?->isAdmin(userId: $userId) === true);
+	}//end mayEditStartPage()
 
 	/**
 	 * The resolution chain behind {@see self::getEffectiveDashboard()}.

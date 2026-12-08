@@ -27,7 +27,7 @@ export function withTabCount(counts, id, count) {
 /**
  * Whether a value can stand on a tab pill: a whole number of zero or more.
  *
- * @param {*} count The value.
+ * @param {number} count The value.
  * @return {boolean}
  * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
  */

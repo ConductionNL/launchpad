@@ -435,7 +435,7 @@
 			:autoStart="!adminTourPaused"
 			:translate="translateTour"
 			look="board"
-			@step-change="onAdminTourStep"
+			@stepChange="onAdminTourStep"
 			@pause="onAdminTourPause"
 			@complete="onAdminTourComplete" />
 	</div>

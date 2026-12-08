@@ -253,13 +253,13 @@ export default {
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
-	setup() {
-		return { store: useKioskPlaylistStore(), DEFAULT_REFRESH, DEFAULT_TRANSITION }
+	inject: {
+		launchpadTabCount: { default: null },
 	},
 
 	/** @spec openspec/specs/dashboard-kiosk-mode/spec.md */
-	inject: {
-		launchpadTabCount: { default: null },
+	setup() {
+		return { store: useKioskPlaylistStore(), DEFAULT_REFRESH, DEFAULT_TRANSITION }
 	},
 
 	data() {
@@ -273,20 +273,6 @@ export default {
 			savingSwitch: false,
 			playlistsLoaded: false,
 		}
-	},
-
-	watch: {
-		/**
-		 * Hand the tab its new number after a create or delete (#3463).
-		 *
-		 * @param {number|null} count The number, or null before the list loaded.
-		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
-		 */
-		tabCountReport(count) {
-			if (count !== null && typeof this.launchpadTabCount === 'function') {
-				this.launchpadTabCount('kiosk', count)
-			}
-		},
 	},
 
 	computed: {
@@ -318,6 +304,20 @@ export default {
 		 */
 		screenLinks() {
 			return this.store.playlists.filter((p) => this.isScreenLink(p))
+		},
+	},
+
+	watch: {
+		/**
+		 * Hand the tab its new number after a create or delete (#3463).
+		 *
+		 * @param {number|null} count The number, or null before the list loaded.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
+		 */
+		tabCountReport(count) {
+			if (count !== null && typeof this.launchpadTabCount === 'function') {
+				this.launchpadTabCount('kiosk', count)
+			}
 		},
 	},
 

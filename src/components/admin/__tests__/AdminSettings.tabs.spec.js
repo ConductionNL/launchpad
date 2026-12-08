@@ -146,7 +146,7 @@ describe('AdminSettings tabs', () => {
 		for (const step of tour.steps.slice(1)) {
 			expect(step.target).toEqual({ kind: 'selector', selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]' })
 		}
-		expect(source).toContain('@step-change="onAdminTourStep"')
+		expect(source).toContain('@stepChange="onAdminTourStep"')
 	})
 
 	it('remembers a closed admin tour and clears that on Admin tour or Finish (#3457)', () => {

@@ -144,14 +144,14 @@ export default {
 		CnConfirmDialog,
 	},
 
+	inject: {
+		launchpadTabCount: { default: null },
+	},
+
 	/** @spec openspec/specs/admin-roles/spec.md */
 	setup() {
 		const store = useRoleFeaturePermissionStore()
 		return { store }
-	},
-
-	inject: {
-		launchpadTabCount: { default: null },
 	},
 
 	data() {

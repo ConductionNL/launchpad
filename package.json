@@ -25,6 +25,7 @@
 		"lint:translation-domain": "node ./scripts/lint-translation-domain.js",
 		"stylelint": "stylelint \"{src,css}/**/*.{vue,scss,css}\"",
 		"stylelint:fix": "stylelint \"{src,css}/**/*.{vue,scss,css}\" --fix",
+		"check:cnpage": "node scripts/cnpage-dry-run.mjs",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:ui": "vitest --ui",

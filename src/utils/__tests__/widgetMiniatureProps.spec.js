@@ -10,9 +10,9 @@
  * @spec openspec/changes/adopt-shared-widget-gallery/specs/widgets/spec.md#requirement-add-widget-is-the-shared-widget-picker-req-wdg-071
  */
 
+import { CnWidgetMiniature } from '@conduction/nextcloud-vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CnWidgetMiniature } from '@conduction/nextcloud-vue'
 import { SAMPLE_PROPS } from '../../constants/widgetSamples.js'
 import { miniatureProps } from '../widgetMiniatureProps.js'
 

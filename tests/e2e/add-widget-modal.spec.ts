@@ -269,7 +269,7 @@ test.describe('add-widget-modal set-up-widget window', () => {
 
 	// @e2e add-widget-modal::set-up-widget-window-create-and-edit
 	// @spec openspec/specs/widgets/spec.md#requirement-widget-picker-req-wdg-010
-	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select, in create and edit mode', async ({
+	test('REQ-WDG-010: the window is titled "Set up widget: <type>" with no type select; edit opens Widget settings', async ({
 		page,
 	}) => {
 		const text = `Set up ${Date.now()}`
@@ -299,7 +299,8 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await save.click()
 		await expect(createDialog).not.toBeVisible({ timeout: 8_000 })
 
-		// EDIT: right-click the placement → Edit opens the same window.
+		// EDIT: right-click the placement → Edit opens the shared Widget settings
+		// window (hydra shared-page-editor-kit 2.3, launchpad#3902), pre-filled.
 		const cell = page
 			.locator('.grid-stack-item')
 			.filter({ hasText: text })
@@ -313,10 +314,10 @@ test.describe('add-widget-modal set-up-widget window', () => {
 		await expect(page.locator('[data-testid="widget-context-menu"]')).toBeVisible({ timeout: 5_000 })
 		await page.locator('[data-testid="ctx-edit"]').click()
 
-		const editDialog = page.getByRole('dialog', { name: /^Set up widget: / })
+		const editDialog = page.getByRole('dialog', { name: /widget settings/i })
 		await expect(editDialog).toBeVisible({ timeout: 8_000 })
-		// Same title as in create mode; no separate "Edit Widget" title.
-		await expect(editDialog.getByTestId('cn-dialog-title')).toHaveText(title)
+		// Set up widget is only the create window; no separate "Edit Widget" title either.
+		await expect(page.getByRole('dialog', { name: title })).toHaveCount(0)
 		await expect(page.getByRole('dialog', { name: /edit widget/i })).toHaveCount(0)
 		await expect(editDialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
 		await expect(editDialog.getByLabel(/label text/i).first()).toHaveValue(text, { timeout: 5_000 })

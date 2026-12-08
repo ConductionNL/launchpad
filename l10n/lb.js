@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Widget hei derbäifügen",
+    "Nothing in this container yet." : "Dëse Container ass nach eidel.",
+    "Add to: {name}" : "Derbäifügen zu: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

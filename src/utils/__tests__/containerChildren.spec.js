@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { allChildren, childLabel, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../containerChildren.js'
+import { addChildIn, allChildren, childLabel, childSubjectId, duplicateChildIn, findChildIn, patchChildIn, removeChildIn } from '../containerChildren.js'
 
 const content = {
 	title: 'Werk',
@@ -92,3 +92,32 @@ describe('containerChildren', () => {
 		expect(childLabel({ type: 'tile', tileTitle: {} })).toBe('tile')
 	})
 })
+
+// REQ-CONT-010 / REQ-TABS-006: Add widget here.
+describe('addChildIn', () => {
+	it('puts the first widget of an empty container at column 1, row 1', () => {
+		const next = addChildIn({ title: 'Werk' }, { child: { type: 'label', content: { text: 'Hi' } } })
+		expect(next.title).toBe('Werk')
+		expect(next.placements).toEqual([{ type: 'label', content: { text: 'Hi' }, gridX: 0, gridY: 0, gridWidth: 2, gridHeight: 2 }])
+	})
+
+	it('moves no child that is there', () => {
+		const first = { type: 'stat', gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 2 }
+		const next = addChildIn({ placements: [first] }, { child: { type: 'label' } })
+		expect(next.placements[0]).toBe(first)
+		expect(next.placements[1]).toMatchObject({ type: 'label', gridY: 2 })
+	})
+
+	it('adds into one tab only', () => {
+		const content = { tabs: [{ id: 'a', title: 'Werk', placements: [{ type: 'stat' }] }, { id: 'b', title: 'Samenwerken' }] }
+		const next = addChildIn(content, { child: { type: 'label' }, tabKey: 'b' })
+		expect(next.tabs[0]).toBe(content.tabs[0])
+		expect(next.tabs[1].placements).toHaveLength(1)
+		expect(next.tabs[1].title).toBe('Samenwerken')
+	})
+
+	it('answers null for a tab that is not there', () => {
+		expect(addChildIn({ tabs: [] }, { child: { type: 'label' }, tabKey: 'x' })).toBe(null)
+	})
+})
+

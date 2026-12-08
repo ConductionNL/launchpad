@@ -1,6 +1,9 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Add widget here" : "Modul hozzáadása ide",
+    "Nothing in this container yet." : "Ez a tároló még üres.",
+    "Add to: {name}" : "Hozzáadás ide: {name}",
     "{date}, {time}" : "{date}, {time}",
     "{label}: {value}" : "{label}: {value}",
     "{value} {unit}" : "{value} {unit}",

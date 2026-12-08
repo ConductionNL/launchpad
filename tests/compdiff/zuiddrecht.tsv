@@ -4,7 +4,7 @@ LpWorkspace	/apps/launchpad/demo-werkplek	--lang	en	--ds	zuiddrecht
 LpDepartment	/apps/launchpad/	--lang	en	--ds	zuiddrecht	--login	teamlead
 LpIntranet	/apps/launchpad/demo-intranet	--lang	en	--ds	zuiddrecht	--login	comms	--width	1920
 LpIntranet1440	/apps/launchpad/	--lang	en	--ds	zuiddrecht	--login	comms
-LpManagement	/apps/launchpad/demo-management	--lang	en	--ds	zuiddrecht	--login	director	--width	1920
+LpManagement	/apps/launchpad/demo-management	--lang	en	--ds	zuiddrecht	--login	director	--width	1920	--steps	[{"click":".launchpad-widget:has-text(\"Open cases per case type\") .apexcharts-bar-area[j=\"0\"]"},{"wait":1500}]
 LpManagement1440	/apps/launchpad/	--lang	en	--ds	zuiddrecht	--login	director
 LpPublic	/apps/launchpad/start	--lang	en	--ds	zuiddrecht	--login	none
 LpKiosk	/apps/launchpad/kiosk/KIOSKTOKEN	--lang	en	--ds	zuiddrecht	--login	none	--width	1920

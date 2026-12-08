@@ -158,6 +158,11 @@ describe('dashboard store — edit-mode draft', () => {
 
 		await store.setGridColumns(6)
 		expect(store.widgetPlacements.map((p) => [p.gridX, p.gridY, p.gridWidth])).toEqual([[0, 0, 2], [2, 0, 2], [4, 0, 2], [0, 3, 6]])
+		// The column count counts once; the widgets the conversion moved do not count.
+		expect(store.draftChangeCount).toBe(1)
+		await store.updatePlacements(store.widgetPlacements.map((p) => (p.id === 4 ? { ...p, gridY: 6 } : p)))
+		expect(store.draftChangeCount).toBe(2)
+		await store.updatePlacements(store.widgetPlacements.map((p) => (p.id === 4 ? { ...p, gridY: 3 } : p)))
 
 		await store.setGridColumns(8)
 		expect(store.widgetPlacements.every((p) => p.gridX + p.gridWidth <= 8)).toBe(true)

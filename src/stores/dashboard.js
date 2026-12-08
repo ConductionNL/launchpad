@@ -718,12 +718,19 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @return {object|null}
 		 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
 		 */
-		draftDiff: (state) => (state.draft === null
-			? null
-			: draftChanges(state.draft, {
-				placements: state.widgetPlacements,
-				columns: state.activeDashboard?.gridColumns ?? state.draft.columns,
-			})),
+		draftDiff: (state) => {
+			if (state.draft === null) {
+				return null
+			}
+			const columns = state.activeDashboard?.gridColumns ?? state.draft.columns
+			const from = Number(state.draft.columns) || 12
+			// A column count counts once: the widgets the conversion moved (#3856) are
+			// compared with the stored layout converted to that count, not with the stored one.
+			const stored = Number(columns) === from
+				? state.draft
+				: { ...state.draft, placements: convertPlacementsToColumns(state.draft.placements, from, Number(columns)) }
+			return draftChanges(stored, { placements: state.widgetPlacements, columns })
+		},
 
 		/**
 		 * REQ-EDIT-001: the number of changed things the draft pill shows.

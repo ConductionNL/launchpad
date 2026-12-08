@@ -116,12 +116,23 @@
 								v-model="form.expiresAt"
 								type="datetime-local"
 								required
-								aria-describedby="announcement-editor-show-until-hint"
-								data-test="editor-expires-at">
+								:aria-invalid="showEndTimeError ? 'true' : null"
+								:aria-describedby="showEndTimeError ? 'announcement-editor-show-until-hint announcement-editor-show-until-error' : 'announcement-editor-show-until-hint'"
+								:class="{ 'announcement-editor__input--invalid': showEndTimeError }"
+								data-test="editor-expires-at"
+								@blur="expiresTouched = true">
 						</label>
 					</div>
 					<p id="announcement-editor-show-until-hint" class="announcement-editor__hint" data-test="editor-show-until-hint">
 						{{ t('launchpad', 'After this time the announcement disappears from every dashboard.') }}
+					</p>
+					<!-- #3464: the end-time problem marks "Show until" itself, not a line at the foot. -->
+					<p
+						v-if="showEndTimeError"
+						id="announcement-editor-show-until-error"
+						class="announcement-editor__field-error"
+						data-test="editor-expires-error">
+						{{ endTimeError }}
 					</p>
 				</form>
 
@@ -142,8 +153,16 @@
 						{{ n('launchpad', 'Reaches {count} person', 'Reaches {count} people', reach, { count: reach }) }}
 					</p>
 					<form class="announcement-editor__preview-as" @submit.prevent="checkPreviewAs">
-						<NcTextField v-model="previewAs" :label="t('launchpad', 'Preview as (user id)')" data-test="editor-preview-as" />
-						<NcButton type="submit" variant="secondary" :disabled="previewAs.trim() === ''">
+						<NcTextField
+							v-model="previewAs"
+							class="announcement-editor__preview-as-field"
+							:label="t('launchpad', 'Preview as (user id)')"
+							data-test="editor-preview-as" />
+						<NcButton
+							type="submit"
+							class="announcement-editor__preview-as-check"
+							variant="secondary"
+							:disabled="previewAs.trim() === ''">
 							{{ t('launchpad', 'Check') }}
 						</NcButton>
 					</form>
@@ -184,7 +203,7 @@
 				</NcButton>
 				<NcButton
 					variant="primary"
-					:disabled="busy || titleMissing"
+					:disabled="busy || titleMissing || endTimeError !== ''"
 					data-test="editor-publish"
 					@click="submit">
 					{{ primaryLabel }}
@@ -492,6 +511,7 @@ export default {
 			busy: false,
 			groups: [],
 			error: '',
+			expiresTouched: false,
 			uuid: stored?.uuid ?? '',
 			reach: 0,
 			askDiscard: false,
@@ -706,6 +726,29 @@ export default {
 		titleMissing() {
 			return widgetTextIn(this.form.title, this.form.language, this.form.language).trim() === ''
 		},
+
+		/**
+		 * Why "Show until" cannot be used yet: empty, or not after the publish
+		 * time; '' when it is fine. Publish (and Schedule) stay disabled while
+		 * this is set (#3464).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		endTimeError() {
+			return endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())
+		},
+
+		/**
+		 * Whether "Show until" shows its problem: once the author filled it in
+		 * or left it, never on a form nobody touched yet (#3464).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-11-24-announcement-show-until/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 */
+		showEndTimeError() {
+			return this.endTimeError !== '' && (this.expiresTouched || this.form.expiresAt !== '')
+		},
 	},
 
 	watch: {
@@ -822,8 +865,11 @@ export default {
 			if (this.busy || this.titleMissing) {
 				return
 			}
-			const problem = endTimeProblem(this.form.publishAt, this.form.expiresAt, new Date())
-				|| confirmBeforeProblem(this.form.publishAt, this.payload.confirmBefore, new Date())
+			if (this.endTimeError !== '') {
+				this.expiresTouched = true
+				return
+			}
+			const problem = confirmBeforeProblem(this.form.publishAt, this.payload.confirmBefore, new Date())
 			if (problem !== '') {
 				this.error = problem
 				return
@@ -1045,6 +1091,16 @@ export default {
 	gap: 8px;
 }
 
+/* #3465: the field gives way in the narrow preview column, never the Check label. */
+.announcement-editor__preview-as-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.announcement-editor__preview-as-check {
+	flex-shrink: 0;
+}
+
 .announcement-editor__actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -1061,6 +1117,15 @@ export default {
 
 .announcement-editor__error {
 	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__field-error {
+	margin: -4px 0 0;
+	color: var(--color-error-text, var(--color-error));
+}
+
+.announcement-editor__label input.announcement-editor__input--invalid {
+	border-color: var(--color-error);
 }
 
 @media (max-width: 760px) {

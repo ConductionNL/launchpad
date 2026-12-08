@@ -54,6 +54,11 @@ describe('titleWidget', () => {
 		expect(withoutKind).toBe('Cijfers · view only')
 	})
 
+	it('leaves view only off the start page\'s description line (#3445)', () => {
+		const line = descriptionLine({ dashboard: { description: 'The dashboard everyone starts on.', slug: 'start', groupId: 'default' }, source: 'default', permissionLevel: 'view_only' }, NOW, 'en-GB')
+		expect(line).toBe('The dashboard everyone starts on.')
+	})
+
 	it('gives the title widget the name and description in the reader\'s language', () => {
 		const dashboard = { uuid: 'u', name: 'My Dashboard', description: 'Mine' }
 		expect(translatedDashboard(dashboard, { name: 'Mijn dashboard', description: '' })).toEqual({ uuid: 'u', name: 'Mijn dashboard', description: 'Mine' })

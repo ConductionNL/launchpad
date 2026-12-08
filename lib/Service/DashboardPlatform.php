@@ -46,6 +46,7 @@ class DashboardPlatform {
 	 *                                   (REQ-DASH-020).
 	 * @param GroupDashboardCreation|null $groupCreation Decides who may create a group dashboard (REQ-DASH-014).
 	 * @param IAppManager|null $appManager Whether an app is enabled, for the seeded app tiles.
+	 * @param RoleService|null $roles      Whether a user holds Launchpad's admin role (who edits the start page).
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
@@ -54,6 +55,7 @@ class DashboardPlatform {
 		public readonly IFactory $l10nFactory,
 		public readonly ?GroupDashboardCreation $groupCreation = null,
 		public readonly ?IAppManager $appManager = null,
+		public readonly ?RoleService $roles = null,
 	) {
 	}//end __construct()
 }//end class

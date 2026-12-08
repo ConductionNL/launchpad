@@ -112,7 +112,8 @@ class DashboardPayloadsTest extends TestCase {
 		$l10n = $this->createMock(originalClassName: \OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => [
 			'Today'                  => 'Vandaag',
-			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint.',
+			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint. Pas het aan om te veranderen wat de hele organisatie ziet.',
+			'The dashboard everyone starts on.' => 'Het dashboard waarmee iedereen begint.',
 		][$text] ?? $text);
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('findLanguage')->willReturn('nl');
@@ -286,6 +287,33 @@ class DashboardPayloadsTest extends TestCase {
 			actual: $texts
 		);
 	}//end testAReaderOfTheStartPageGetsItsTextsInTheirLanguage()
+
+	/**
+	 * Who sets up the start page opens it editable; a reader keeps view
+	 * only (#3445). Any other view-only dashboard is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testTheStartPageOpensEditableForItsEditors(): void {
+		$this->dashboardService->method('mayEditStartPage')->willReturnCallback(static fn (string $userId): bool => $userId === 'admin');
+		$payloads = new DashboardPayloads(services: new DashboardApiServices(dashboardService: $this->dashboardService));
+
+		$levels = [];
+		foreach (['admin', 'alice'] as $userId) {
+			foreach ([$this->startPage(uuid: 's', name: 'Today'), $this->dashboard(uuid: 'o', userId: 'bob')] as $dashboard) {
+				$levels[] = $payloads->active(userId: $userId, opening: [
+					'dashboard' => $dashboard,
+					'placements' => [],
+					'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
+				])['permissionLevel'];
+			}
+		}
+
+		self::assertSame(
+			expected: [Dashboard::PERMISSION_FULL, Dashboard::PERMISSION_VIEW_ONLY, Dashboard::PERMISSION_VIEW_ONLY, Dashboard::PERMISSION_VIEW_ONLY],
+			actual: $levels
+		);
+	}//end testTheStartPageOpensEditableForItsEditors()
 
 	/**
 	 * With the quota service the list sits in `{items, quota}`.

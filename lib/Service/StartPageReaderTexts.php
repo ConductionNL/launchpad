@@ -43,6 +43,12 @@ class StartPageReaderTexts {
 	public const DESCRIPTION = 'The dashboard everyone starts on. Edit it to change what your whole organisation sees.';
 
 	/**
+	 * The description a reader who may not change the start page gets in
+	 * its place: no call to edit what they cannot edit (#3445).
+	 */
+	public const READER_DESCRIPTION = 'The dashboard everyone starts on.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IFactory|null $l10nFactory The reader's Nextcloud language; without it nothing is translated.
@@ -96,10 +102,14 @@ class StartPageReaderTexts {
 			'name'        => ['Today', $l10n->t('Today'), $dashboard->getName()],
 			'description' => [self::DESCRIPTION, $l10n->t(self::DESCRIPTION), $dashboard->getDescription()],
 		];
+		$shown = [
+			'name'        => $l10n->t('Today'),
+			'description' => $l10n->t(self::READER_DESCRIPTION),
+		];
 		$out   = [];
 		foreach ($texts as $field => [$source, $translated, $current]) {
 			if ($current === $source || $current === $translated) {
-				$out[$field] = $translated;
+				$out[$field] = $shown[$field];
 			}
 		}
 
@@ -114,6 +124,6 @@ class StartPageReaderTexts {
 	 * @return bool True for the `default` group's start page.
 	 */
 	private function isStartPage(Dashboard $dashboard): bool {
-		return $dashboard->getSlug() === StartPageWidgetSeeds::SLUG && $dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID;
+		return StartPageWidgetSeeds::isStartPage(dashboard: $dashboard);
 	}//end isStartPage()
 }//end class

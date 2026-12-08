@@ -4,15 +4,13 @@
 -->
 
 <!--
-	AcknowledgementPrompt — forced-delivery read-gate for a compulsory widget.
-
-	Renders a BLOCKING sign-off prompt over a placement that requires a
-	mandatory-read acknowledgement (REQ-ACK-002). The recipient MUST click the
-	single sign-off affordance to clear it — there is deliberately NO dismiss,
-	close, snooze, or "later" control, so the gate cannot be bypassed by any
-	means other than acknowledging. A passed deadline is shown but never
-	auto-acknowledges (REQ-ACK-002 scenario "Deadline is presented but does not
-	auto-acknowledge").
+	AcknowledgementPrompt — the read confirmation of a placement that asks its
+	readers to confirm they read it (REQ-ACK-002), drawn as the card's foot
+	row the way board LpIntranet draws it: under the content, the sign-off
+	button with the author's sentence and a cross beside it. The cross is a
+	second sign-off, not a dismiss: both record the same receipt, so the row
+	only goes once the reader confirmed. There is no snooze or "later". A
+	passed deadline is shown but never auto-acknowledges.
 -->
 
 <template>
@@ -21,44 +19,49 @@
 		role="group"
 		:aria-label="t('launchpad', 'Acknowledgement required')"
 		data-testid="acknowledgement-prompt">
-		<div class="launchpad-ack-prompt__body">
-			<p class="launchpad-ack-prompt__title">
-				{{ t('launchpad', 'Acknowledgement required') }}
-			</p>
-			<p
-				class="launchpad-ack-prompt__text"
-				data-testid="acknowledgement-prompt-text">
-				{{ promptText }}
-			</p>
-			<p
-				v-if="placement.acknowledgementDeadline"
-				class="launchpad-ack-prompt__deadline"
-				:class="{ 'launchpad-ack-prompt__deadline--overdue': isOverdue }"
-				data-testid="acknowledgement-prompt-deadline">
-				{{ deadlineLabel }}
-			</p>
-			<p
-				v-if="error"
-				class="launchpad-ack-prompt__error"
-				data-testid="acknowledgement-prompt-error">
-				{{ error }}
-			</p>
-			<div class="launchpad-ack-prompt__actions">
-				<NcButton
-					variant="primary"
-					:disabled="submitting"
-					data-testid="acknowledgement-signoff"
-					@click="signOff">
-					{{ t('launchpad', 'I have read and understood') }}
-				</NcButton>
-			</div>
-		</div>
+		<NcButton
+			variant="primary"
+			:disabled="submitting"
+			data-testid="acknowledgement-signoff"
+			@click="signOff">
+			<template #icon>
+				<Check :size="20" />
+			</template>
+			<span data-testid="acknowledgement-prompt-text">{{ promptText }}</span>
+		</NcButton>
+		<NcButton
+			variant="secondary"
+			:disabled="submitting"
+			:aria-label="t('launchpad', 'Mark as read')"
+			:title="t('launchpad', 'Mark as read')"
+			data-testid="acknowledgement-mark-read"
+			@click="signOff">
+			<template #icon>
+				<Close :size="20" />
+			</template>
+		</NcButton>
+		<span
+			v-if="deadlineLabel"
+			class="launchpad-ack-prompt__deadline"
+			:class="{ 'launchpad-ack-prompt__deadline--overdue': isOverdue }"
+			data-testid="acknowledgement-prompt-deadline">
+			{{ deadlineLabel }}
+		</span>
+		<span
+			v-if="error"
+			class="launchpad-ack-prompt__error"
+			data-testid="acknowledgement-prompt-error">
+			{{ error }}
+		</span>
 	</div>
 </template>
 
 <script>
 import { NcButton } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
+import { getLanguage } from '@nextcloud/l10n'
+import Check from 'vue-material-design-icons/Check.vue'
+import Close from 'vue-material-design-icons/Close.vue'
 import { REQUIRED_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { useDashboardStore } from '../stores/dashboard.js'
 import { readerText } from '../utils/readerLanguage.js'
@@ -67,6 +70,8 @@ export default {
 	name: 'AcknowledgementPrompt',
 
 	components: {
+		Check,
+		Close,
 		NcButton,
 	},
 
@@ -106,7 +111,7 @@ export default {
 		promptText() {
 			return (
 				readerText(this.placement.acknowledgementPrompt)
-				|| t('launchpad', 'Please confirm you have read this item.')
+				|| t('launchpad', 'I have read this')
 			)
 		},
 
@@ -127,15 +132,19 @@ export default {
 		},
 
 		/**
-		 * The localised deadline label.
+		 * "Confirm before 9 October" in the reader's language, or '' without
+		 * a deadline.
 		 *
 		 * @return {string} the deadline label.
-		 * @spec openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
+		 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-002-forced-delivery-of-unacknowledged-mandatory-items
 		 */
 		deadlineLabel() {
-			return t('launchpad', 'Deadline: {date}', {
-				date: this.placement.acknowledgementDeadline,
-			})
+			const deadline = this.placement.acknowledgementDeadline
+			const date = deadline ? new Date(deadline) : null
+			if (date === null || Number.isNaN(date.getTime())) {
+				return ''
+			}
+			return t('launchpad', 'Confirm before {date}', { date: date.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'long' }) })
 		},
 	},
 
@@ -170,52 +179,28 @@ export default {
 </script>
 
 <style scoped>
+/* The card's foot row (board LpIntranet): the sign-off, the cross, then the
+   deadline, wrapping on a narrow card. */
 .launchpad-ack-prompt {
-	position: absolute;
-	inset: 0;
-	z-index: 5;
 	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
 	align-items: center;
-	justify-content: center;
-	padding: 12px;
-	background: var(--color-main-background-translucent, rgba(255, 255, 255, 0.9));
-	backdrop-filter: blur(2px);
-	border-radius: var(--border-radius-large, 8px);
-}
-
-.launchpad-ack-prompt__body {
-	max-width: 420px;
-	text-align: center;
-}
-
-.launchpad-ack-prompt__title {
-	font-weight: 700;
-	margin-bottom: 6px;
-}
-
-.launchpad-ack-prompt__text {
-	margin-bottom: 8px;
-	color: var(--color-main-text);
+	gap: 10px 16px;
 }
 
 .launchpad-ack-prompt__deadline {
-	font-size: 0.9em;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
-	margin-bottom: 8px;
 }
 
 .launchpad-ack-prompt__deadline--overdue {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	font-weight: 600;
 }
 
 .launchpad-ack-prompt__error {
-	color: var(--color-error);
-	margin-bottom: 8px;
-}
-
-.launchpad-ack-prompt__actions {
-	display: flex;
-	justify-content: center;
+	font-size: 13px;
+	color: var(--color-error-text, var(--color-error));
 }
 </style>

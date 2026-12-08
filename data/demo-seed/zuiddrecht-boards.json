@@ -1886,7 +1886,7 @@
 						"showActions": false
 					},
 					"requiresAcknowledgement": 1,
-					"acknowledgementPrompt": "I have read the new way of working",
+					"acknowledgementPrompt": "I have read this",
 					"acknowledgementDeadline": "+4 days"
 				},
 				{

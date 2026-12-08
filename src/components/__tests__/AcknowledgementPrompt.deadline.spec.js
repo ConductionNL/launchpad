@@ -28,6 +28,9 @@ vi.mock('../../services/api.js', () => ({
 	},
 }))
 
+/** NcButton as a plain button that renders its label and icon slots. */
+const BUTTON = { name: 'NcButton', inheritAttrs: true, emits: ['click'], template: '<button @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' }
+
 const BASE = {
 	id: 7,
 	widgetId: 'header',
@@ -48,7 +51,7 @@ function mountPrompt(overrides = {}) {
 	const pinia = createPinia()
 	setActivePinia(pinia)
 	return mount(AcknowledgementPrompt, {
-		global: { plugins: [pinia] },
+		global: { plugins: [pinia], stubs: { NcButton: BUTTON } },
 		props: { placement: { ...BASE, ...overrides } },
 	})
 }
@@ -69,7 +72,7 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 		expect(
 			wrapper.find('[data-testid="acknowledgement-prompt-text"]').text(),
-		).toBe('Please confirm you have read this item.')
+		).toBe('I have read this')
 	})
 
 	it('shows no deadline line without a deadline', () => {
@@ -87,7 +90,7 @@ describe('AcknowledgementPrompt deadline and fallback', () => {
 
 		expect(wrapper.vm.isOverdue).toBe(true)
 		expect(line.classes()).toContain('launchpad-ack-prompt__deadline--overdue')
-		expect(line.text()).toBe('Deadline: {date}')
+		expect(line.text()).toMatch(/^Confirm before/)
 	})
 
 	it('does not mark a deadline of today or later overdue', () => {

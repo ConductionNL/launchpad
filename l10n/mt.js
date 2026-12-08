@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Immaġni personalizzata",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Verżjonijiet",
+    "the Versions tab in Dashboard settings" : "it-tab Verżjonijiet fis-settings tad-dashboard",
     "Done" : "Lest",
     "Copy link to this dashboard" : "Ikkopja l-link għal dan id-dashboard",
     "Duplicate as new dashboard" : "Idduplika bħala dashboard ġdid",

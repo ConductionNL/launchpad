@@ -2286,6 +2286,7 @@ OC.L10N.register(
     "Custom image" : "Eigen afbeelding",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Versies",
+    "the Versions tab in Dashboard settings" : "het tabblad Versies in Dashboardinstellingen",
     "All dashboards" : "Alle dashboards",
     "This dashboard" : "Dit dashboard",
     "Launchpad" : "Launchpad",

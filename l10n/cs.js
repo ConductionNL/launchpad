@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Vlastní obrázek",
     "Link: {link}" : "Odkaz: {link}",
     "Versions" : "Verze",
+    "the Versions tab in Dashboard settings" : "kartu Verze v nastavení nástěnky",
     "Done" : "Hotovo",
     "Copy link to this dashboard" : "Zkopírovat odkaz na tuto nástěnku",
     "Duplicate as new dashboard" : "Duplikovat jako novou nástěnku",

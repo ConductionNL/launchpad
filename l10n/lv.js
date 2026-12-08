@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Savs attēls",
     "Link: {link}" : "Saite: {link}",
     "Versions" : "Versijas",
+    "the Versions tab in Dashboard settings" : "vadības paneļa iestatījumu cilni Versijas",
     "Done" : "Gatavs",
     "Copy link to this dashboard" : "Kopēt saiti uz šo vadības paneli",
     "Duplicate as new dashboard" : "Dublēt kā jaunu vadības paneli",

@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Eegent Bild",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Versiounen",
+    "the Versions tab in Dashboard settings" : "den Tab Versiounen an den Dashboard-Astellungen",
     "Done" : "Fäerdeg",
     "Copy link to this dashboard" : "Link op dësen Dashboard kopéieren",
     "Duplicate as new dashboard" : "Als neien Dashboard duplizéieren",

@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Własny obraz",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Wersje",
+    "the Versions tab in Dashboard settings" : "kartę Wersje w ustawieniach pulpitu",
     "Done" : "Gotowe",
     "Copy link to this dashboard" : "Kopiuj link do tego pulpitu",
     "Duplicate as new dashboard" : "Duplikuj jako nowy pulpit",

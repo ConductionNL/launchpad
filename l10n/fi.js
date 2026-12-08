@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Oma kuva",
     "Link: {link}" : "Linkki: {link}",
     "Versions" : "Versiot",
+    "the Versions tab in Dashboard settings" : "koontinäytön asetusten Versiot-välilehteä",
     "Done" : "Valmis",
     "Copy link to this dashboard" : "Kopioi linkki tähän koontinäyttöön",
     "Duplicate as new dashboard" : "Monista uudeksi koontinäytöksi",

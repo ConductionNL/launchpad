@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Δική σας εικόνα",
     "Link: {link}" : "Σύνδεσμος: {link}",
     "Versions" : "Εκδόσεις",
+    "the Versions tab in Dashboard settings" : "την καρτέλα Εκδόσεις στις ρυθμίσεις πίνακα",
     "Done" : "Τέλος",
     "Copy link to this dashboard" : "Αντιγραφή συνδέσμου προς αυτόν τον πίνακα",
     "Duplicate as new dashboard" : "Αντιγραφή ως νέος πίνακας",

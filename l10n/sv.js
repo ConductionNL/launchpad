@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Egen bild",
     "Link: {link}" : "Länk: {link}",
     "Versions" : "Versioner",
+    "the Versions tab in Dashboard settings" : "fliken Versioner i inställningarna för instrumentpanelen",
     "Done" : "Klar",
     "Copy link to this dashboard" : "Kopiera länk till den här instrumentpanelen",
     "Duplicate as new dashboard" : "Duplicera som ny instrumentpanel",

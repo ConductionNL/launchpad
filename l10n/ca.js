@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Imatge pròpia",
     "Link: {link}" : "Enllaç: {link}",
     "Versions" : "Versions",
+    "the Versions tab in Dashboard settings" : "la pestanya Versions de la configuració del tauler",
     "Done" : "Fet",
     "Copy link to this dashboard" : "Copia l'enllaç a aquest tauler",
     "Duplicate as new dashboard" : "Duplica com a tauler nou",

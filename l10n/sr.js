@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Сопствена слика",
     "Link: {link}" : "Веза: {link}",
     "Versions" : "Верзије",
+    "the Versions tab in Dashboard settings" : "картицу Верзије у подешавањима контролне табле",
     "Done" : "Готово",
     "Copy link to this dashboard" : "Копирај везу ка овој контролној табли",
     "Duplicate as new dashboard" : "Дуплирај као нову контролну таблу",

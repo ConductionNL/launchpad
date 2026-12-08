@@ -2749,6 +2749,7 @@ OC.L10N.register(
     "Custom image" : "Image personnalisée",
     "Link: {link}" : "Lien : {link}",
     "Versions" : "Versions",
+    "the Versions tab in Dashboard settings" : "l'onglet Versions des paramètres du tableau de bord",
     "Done" : "Terminé",
     "Copy link to this dashboard" : "Copier le lien vers ce tableau de bord",
     "Duplicate as new dashboard" : "Dupliquer comme nouveau tableau de bord",

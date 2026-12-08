@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Imagem própria",
     "Link: {link}" : "Ligação: {link}",
     "Versions" : "Versões",
+    "the Versions tab in Dashboard settings" : "o separador Versões nas definições do painel",
     "Done" : "Concluído",
     "Copy link to this dashboard" : "Copiar ligação para este painel",
     "Duplicate as new dashboard" : "Duplicar como novo painel",

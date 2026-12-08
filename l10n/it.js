@@ -2749,6 +2749,7 @@ OC.L10N.register(
     "Custom image" : "Immagine personalizzata",
     "Link: {link}" : "Link: {link}",
     "Versions" : "Versioni",
+    "the Versions tab in Dashboard settings" : "la scheda Versioni nelle impostazioni della dashboard",
     "Done" : "Fatto",
     "Copy link to this dashboard" : "Copia il link a questa dashboard",
     "Duplicate as new dashboard" : "Duplica come nuova dashboard",

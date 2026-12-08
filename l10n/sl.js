@@ -2751,6 +2751,7 @@ OC.L10N.register(
     "Custom image" : "Lastna slika",
     "Link: {link}" : "Povezava: {link}",
     "Versions" : "Različice",
+    "the Versions tab in Dashboard settings" : "zavihek Različice v nastavitvah nadzorne plošče",
     "Done" : "Končano",
     "Copy link to this dashboard" : "Kopiraj povezavo do te nadzorne plošče",
     "Duplicate as new dashboard" : "Podvoji kot novo nadzorno ploščo",

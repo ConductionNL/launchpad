@@ -167,15 +167,15 @@ class NotifierTest extends TestCase {
 			['announcement_published', '11111111-2222-4333-8444-555555555555', ['Privacy', 'Nieuwe privacyverklaring'], [
 				'setRichSubject ["[New announcement in Privacy: **Nieuwe privacyverklaring**]",[]]',
 				'setParsedSubject ["[New announcement in Privacy: Nieuwe privacyverklaring]"]',
-				'setRichMessage ["[Open LaunchPad to read the announcement]",[]]',
-				'setParsedMessage ["[Open LaunchPad to read the announcement]"]',
+				'setRichMessage ["[Open Launchpad to read the announcement]",[]]',
+				'setParsedMessage ["[Open Launchpad to read the announcement]"]',
 				'setLink ["https:\/\/host\/apps\/launchpad\/"]',
 			]],
 			['announcement_reminder', '11111111-2222-4333-8444-555555555555', ['Nieuwe werkwijze Woo-verzoeken'], [
 				'setRichSubject ["[Please confirm you have read: **Nieuwe werkwijze Woo-verzoeken**]",[]]',
 				'setParsedSubject ["[Please confirm you have read: Nieuwe werkwijze Woo-verzoeken]"]',
-				'setRichMessage ["[Open LaunchPad and press the check on the announcement]",[]]',
-				'setParsedMessage ["[Open LaunchPad and press the check on the announcement]"]',
+				'setRichMessage ["[Open Launchpad and press the check on the announcement]",[]]',
+				'setParsedMessage ["[Open Launchpad and press the check on the announcement]"]',
 				'setLink ["https:\/\/host\/apps\/launchpad\/"]',
 			]],
 		];
@@ -206,8 +206,8 @@ class NotifierTest extends TestCase {
 			['app_requested', ['Pieter', 'Kaartviewer'], [
 				'setRichSubject ["[Pieter asked for the app **Kaartviewer**]",[]]',
 				'setParsedSubject ["[Pieter asked for the app Kaartviewer]"]',
-				'setRichMessage ["[Approve or decline it under App catalogue in the LaunchPad admin settings]",[]]',
-				'setParsedMessage ["[Approve or decline it under App catalogue in the LaunchPad admin settings]"]',
+				'setRichMessage ["[Approve or decline it under App catalogue in the Launchpad admin settings]",[]]',
+				'setParsedMessage ["[Approve or decline it under App catalogue in the Launchpad admin settings]"]',
 				'setLink ["https:\/\/host\/settings\/admin\/launchpad#app-catalogue"]',
 			]],
 			['app_request_decided', ['Kaartviewer', 'approved', ''], [
@@ -236,7 +236,7 @@ class NotifierTest extends TestCase {
 
 	/**
 	 * A request links to the App catalogue section of the administration's Controls tab
-	 * (REQ-ADM-032), a decision to LaunchPad.
+	 * (REQ-ADM-032), a decision to Launchpad.
 	 *
 	 * @return void
 	 */

@@ -211,7 +211,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.3
 		 */
 		originLabel(origin) {
-			return origin === 'written' ? t('launchpad', 'written by a person') : t('launchpad', 'computed by LaunchPad')
+			return origin === 'written' ? t('launchpad', 'written by a person') : t('launchpad', 'computed by Launchpad')
 		},
 
 		/**

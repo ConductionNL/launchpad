@@ -136,4 +136,27 @@ describe('WizardSampleCards', () => {
 		expect(wrapper.find('[data-test="wizard-samples-load-error"]').exists()).toBe(true)
 		expect(wrapper.findAll('li')).toHaveLength(0)
 	})
+
+	it('#3459: shows a loading line while the list is read, and names each Load button', async () => {
+		let resolve
+		api.listDemoShowcases.mockReturnValueOnce(new Promise((r) => { resolve = r }))
+		const wrapper = mountCards()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(true)
+
+		resolve({ data: rows() })
+		await flush()
+		expect(wrapper.find('[data-test="wizard-samples-loading"]').exists()).toBe(false)
+		const load = wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]')
+		// The test's t() leaves {name} as is; the label is set per card.
+		expect(load.attributes('aria-label')).toMatch(/^Load (KCC|\{name\})$/)
+	})
+
+	it('#3460: tells the wizard which sample was installed', async () => {
+		const wrapper = mountCards()
+		await flush()
+		await wrapper.find('[data-test="wizard-sample-zuiddrecht-kcc"] [data-test="wizard-sample-load"]').trigger('click')
+		await flush()
+		expect(wrapper.emitted('installed')).toEqual([['zuiddrecht-kcc']])
+	})
 })

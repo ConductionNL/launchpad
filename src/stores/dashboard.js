@@ -14,6 +14,7 @@ import {
 } from '../composables/useGridManager.js'
 import { api } from '../services/api.js'
 import { dropEarlyReads, startEarlyRead } from '../utils/carriedApiReads.js'
+import { convertPlacementsToColumns, layoutSnapshot, restoreLayout } from '../utils/columnConversion.js'
 import { clonePlacements, DRAFT_FIELDS, draftChanges, draftRequestBody, draftRulesCount, newDraftId, withDraftRules } from '../utils/editDraft.js'
 import { takeBootRead, takeDashboardFirstLoad } from '../utils/loadInitialState.js'
 import { logger } from '../utils/logger.js'
@@ -1745,15 +1746,27 @@ export const useDashboardStore = defineStore('dashboard', {
 				return false
 			}
 			const previous = active.gridColumns
+			const from = Number(previous) || 12
 			const apply = (value) => {
 				this.activeDashboard = { ...this.activeDashboard, gridColumns: value }
 				this.dashboards = this.dashboards.map((d) =>
 					d.id === active.id ? { ...d, gridColumns: value } : d,
 				)
 			}
+			// #3856: the layout is converted to the new count (no holes, no
+			// widget wider than the grid); a count visited before in this
+			// edit gets its own layout back, as GridStack keeps it.
+			const placementsBefore = this.widgetPlacements
+			const layouts = { ...(this.draft?.layouts ?? {}), [from]: layoutSnapshot(placementsBefore) }
+			const snapshot = this.draft?.layouts?.[columns]
+			const converted = snapshot
+				? restoreLayout(placementsBefore, snapshot, from, columns)
+				: convertPlacementsToColumns(placementsBefore, from, columns)
+			this.widgetPlacements = converted
 			apply(columns)
 			// REQ-EDIT-001: in a draft the columns change the draft only.
 			if (this.draft !== null) {
+				this.draft = { ...this.draft, layouts }
 				return true
 			}
 			try {
@@ -1764,9 +1777,12 @@ export const useDashboardStore = defineStore('dashboard', {
 				} else {
 					await api.updateDashboard(active.id, { gridColumns: columns })
 				}
+				// #3856: the converted positions are stored with the count.
+				await this.updatePlacements(converted)
 				return true
 			} catch (error) {
 				logger.error('Failed to save the grid columns:', error)
+				this.widgetPlacements = placementsBefore
 				apply(previous)
 				showError(t('launchpad', 'The number of columns could not be saved.'))
 				return false

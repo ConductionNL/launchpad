@@ -83,6 +83,14 @@
 				</span>
 				<span v-if="singleRow && headerNoteText" class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
 			</template>
+			<!-- REQ-ACK-002: the read confirmation the reader still owes, as the
+			     card's foot row under its content (board LpIntranet). Not in
+			     edit mode, so an author can still configure the widget. -->
+			<template v-if="showAcknowledgementGate" #footer>
+				<AcknowledgementPrompt
+					:placement="placement"
+					@acknowledged="$emit('acknowledged', placement)" />
+			</template>
 			<!-- REQ-WDG-044: the content below the fold mounts when it comes
 			     into view (or once the page has settled); the card shows at once. -->
 			<!-- REQ-WDG-046: until then the card waits in the widget's
@@ -109,14 +117,6 @@
 			</LazyMount>
 		</CnWidgetWrapper>
 
-		<!-- REQ-ACK-002: forced-delivery read-gate. Overlays the widget with a
-		     blocking sign-off prompt when the placement requires an
-		     acknowledgement the current user still owes. Suppressed in edit
-		     mode so an author can still configure the widget. -->
-		<AcknowledgementPrompt
-			v-if="showAcknowledgementGate"
-			:placement="placement"
-			@acknowledged="$emit('acknowledged', placement)" />
 
 		<!-- One shared edit cog for every widget type (data, NC, chrome-less),
 		     shown in edit mode. Sits top-right over the wrapper's header area.
@@ -185,13 +185,17 @@
 				:removeLocked="!canRemove || isCompulsoryType"
 				:editLabel="isCompulsoryType ? t('launchpad', 'Configure') : ''"
 				:showWhoSees="!isCompulsoryType"
+				:showMove="true"
+				:showReadConfirmation="!isCompulsoryType"
 				:hideDuplicate="isCompulsoryType"
 				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"
 				:embedHref="isCompulsoryType ? '' : embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
 				@edit="$emit('edit', placement)"
+				@move="$emit('move', placement)"
 				@whoSees="$emit('whoSees', placement)"
+				@readConfirmation="$emit('readConfirmation', placement)"
 				@duplicate="$emit('duplicate', placement.id)"
 				@embed="$emit('embed', $event)"
 				@remove="$emit('remove', placement.id)" />
@@ -354,7 +358,7 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'whoSees', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
+	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
 
 	data() {
 		return {

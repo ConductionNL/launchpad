@@ -51,7 +51,13 @@ class ServiceDiscoveryServiceTest extends TestCase {
 	public function testListsTheMenuAppsWithoutLaunchPad(): void {
 		$apps = $this->service(entries: [
 			'files'     => ['id' => 'files', 'app' => 'files', 'name' => 'Files', 'href' => '/apps/files/', 'icon' => '/apps/files/img/app.svg'],
-			'launchpad' => ['id' => 'launchpad', 'app' => 'launchpad', 'name' => 'LaunchPad', 'href' => '/apps/launchpad/', 'icon' => '/apps/launchpad/img/app.svg'],
+			'launchpad' => [
+				'id'   => 'launchpad',
+				'app'  => 'launchpad',
+				'name' => 'Launchpad',
+				'href' => '/apps/launchpad/',
+				'icon' => '/apps/launchpad/img/app.svg',
+			],
 			'deck'      => ['id' => 'deck', 'app' => 'deck', 'name' => 'Deck', 'href' => '/apps/deck/', 'icon' => '/apps/deck/img/deck.svg'],
 		])->discover();
 

@@ -16,7 +16,10 @@ import EmbedTokenForm from '../EmbedTokenForm.vue'
 
 const dashboardsApi = vi.hoisted(() => ({ getDashboardById: vi.fn() }))
 vi.mock('../../../../services/api.js', () => ({ api: dashboardsApi }))
-vi.mock('@nextcloud/l10n', () => ({ t: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`) }))
+vi.mock('@nextcloud/l10n', () => {
+	const t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? `{${key}}`)
+	return { t, translate: t, translatePlural: (_app, one, many, n) => (n === 1 ? one : many), getLanguage: () => 'en', getLocale: () => 'en', isRTL: () => false }
+})
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 function Field (name) {
@@ -135,8 +138,9 @@ describe('EmbedTokenForm', () => {
 
 		expect(dashboardsApi.getDashboardById).toHaveBeenCalledWith(8)
 		const widgets = select(wrapper, 'embed-subject-widget')
-		expect(widgets.props('options')).toEqual([{ id: 41, label: 'Aanvragen' }, { id: 42, label: 'text #42' }])
-		widgets.vm.$emit('update:modelValue', { id: 42, label: 'text #42' })
+		// #3863: named as the dashboard names them (resolveWidgetTitle); no type is registered here, so the type id.
+		expect(widgets.props('options')).toEqual([{ id: 41, label: 'Aanvragen' }, { id: 42, label: 'text' }])
+		widgets.vm.$emit('update:modelValue', { id: 42, label: 'text' })
 		await wrapper.find('[data-test="embed-token-name"] input').setValue('Tekst')
 		await addOrigin(wrapper, 'https://a.nl')
 		await wrapper.find('form').trigger('submit')

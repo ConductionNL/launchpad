@@ -613,20 +613,8 @@ describe('Views saving tiles and custom widgets', () => {
 		expect(logger.error).toHaveBeenCalledWith('[Views] Failed to save tile:', error)
 	})
 
-	it('updates an edited custom widget\'s content, or creates one and then patches its chrome', async () => {
-		const editing = makeHost({
-			customWidgetEditing: { id: 3, styleConfig: {} },
-			updateWidgetPlacement: vi.fn(),
-			addWidgetToDashboard: vi.fn(),
-			closeCustomWidgetModal: vi.fn(),
-		})
-		await editing.saveCustomWidget({ type: 'text', content: { text: 'Hi' } })
-		expect(editing.updateWidgetPlacement).toHaveBeenCalledWith(3, expect.objectContaining({ content: { text: 'Hi' } }))
-		expect(editing.addWidgetToDashboard).not.toHaveBeenCalled()
-		expect(editing.closeCustomWidgetModal).toHaveBeenCalledTimes(1)
-
+	it('creates a custom widget and then patches its chrome', async () => {
 		const creating = makeHost({
-			customWidgetEditing: null,
 			updateWidgetPlacement: vi.fn(),
 			addWidgetToDashboard: vi.fn(async () => ({ id: 11, styleConfig: {} })),
 			closeCustomWidgetModal: vi.fn(),
@@ -641,7 +629,6 @@ describe('Views saving tiles and custom widgets', () => {
 	it('starts a new header at the full grid width and as tall as its preset', async () => {
 		const host = makeHost({
 			activeDashboard: { id: 1, gridColumns: 12 },
-			customWidgetEditing: null,
 			updateWidgetPlacement: vi.fn(),
 			addWidgetToDashboard: vi.fn(async () => ({ id: 12, styleConfig: {} })),
 			closeCustomWidgetModal: vi.fn(),
@@ -656,7 +643,6 @@ describe('Views saving tiles and custom widgets', () => {
 
 	it('skips the chrome patch when nothing was created, and logs a failed save', async () => {
 		const host = makeHost({
-			customWidgetEditing: null,
 			updateWidgetPlacement: vi.fn(),
 			addWidgetToDashboard: vi.fn(async () => null),
 			closeCustomWidgetModal: vi.fn(),

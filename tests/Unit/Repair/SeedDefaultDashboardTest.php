@@ -19,7 +19,7 @@
  * @copyright 2026 Conduction b.v.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 LaunchPad Contributors
+ * SPDX-FileCopyrightText: 2026 Launchpad Contributors
  * SPDX-License-Identifier: EUPL-1.2
  */
 
@@ -81,7 +81,7 @@ class SeedDefaultDashboardTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetNameDescribesTheStep(): void {
-		$this->assertSame('Seed the default LaunchPad dashboard', $this->step->getName());
+		$this->assertSame(expected: 'Seed the default Launchpad dashboard', actual: $this->step->getName());
 
 	}//end testGetNameDescribesTheStep()
 

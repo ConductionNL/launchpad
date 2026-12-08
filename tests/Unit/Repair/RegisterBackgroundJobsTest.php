@@ -132,6 +132,6 @@ class RegisterBackgroundJobsTest extends TestCase {
 	public function testNameDescribesTheStep(): void {
 		[$step] = $this->step();
 
-		$this->assertSame('Register LaunchPad background jobs', $step->getName());
+		$this->assertSame(expected: 'Register Launchpad background jobs', actual: $step->getName());
 	}//end testNameDescribesTheStep()
 }//end class

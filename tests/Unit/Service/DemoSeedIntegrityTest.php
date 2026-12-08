@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardHierarchies;
 use OCA\LaunchPad\Service\DemoSeedLanguages;
 use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedAccounts;
@@ -319,6 +320,29 @@ class DemoSeedIntegrityTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $notices);
 		$this->assertSame(expected: ['communicatie'], actual: $notices[0]['targetGroups']);
 	}//end testZuiddrechtMaintenanceNoticeIsForTheIntranetReaders()
+
+	/**
+	 * LpManagement's Filter card is reachable: the case-type chart publishes
+	 * caseType and the dashboard names that level, in valid descriptors.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 *
+	 * @return void
+	 */
+	public function testZuiddrechtManagementCaseTypeChartFiltersTheDashboard(): void {
+		$seed       = self::seed(seedId: 'zuiddrecht-boards');
+		$isManagement = static fn (array $d): bool => $d['key'] === 'management';
+		$management   = array_values(array: array_filter(array: $seed['dashboards'], callback: $isManagement))[0];
+
+		$hierarchies = DashboardHierarchies::validated(value: $management['hierarchies']);
+		$this->assertSame(expected: 'caseType', actual: $hierarchies[0]['levels'][0]['dimension']);
+		$this->assertSame(expected: 'Case type', actual: $hierarchies[0]['levels'][0]['label']);
+
+		$isCaseTypeChart = static fn (array $w): bool => ($w['customTitle'] ?? '') === 'Open cases per case type';
+		$charts          = array_values(array: array_filter(array: $management['widgets'], callback: $isCaseTypeChart));
+		$this->assertCount(expectedCount: 1, haystack: $charts);
+		$this->assertSame(expected: [['dimension' => 'caseType']], actual: $charts[0]['content']['publishes']);
+	}//end testZuiddrechtManagementCaseTypeChartFiltersTheDashboard()
 
 	/**
 	 * Today's top right is the Woo announcement as an announcement card (board

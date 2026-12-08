@@ -43,7 +43,7 @@
 					:options="groupOptions"
 					:fetchTags="false"
 					:multiple="true"
-					:aria-label-combobox="t('launchpad', 'Groups')"
+					:inputLabel="t('launchpad', 'Groups')"
 					:placeholder="t('launchpad', 'Select groups')"
 					data-test="rule-groups"
 					@update:modelValue="onChange" />

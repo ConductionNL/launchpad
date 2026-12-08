@@ -403,7 +403,6 @@ describe('Add widget here', () => {
 		const addWidgetToDashboard = vi.fn()
 		const host = makeHost({
 			addTarget: { ownerId: 7, tabKey: null, title: 'Werk' },
-			customWidgetEditing: null,
 			addWidgetToDashboard,
 			closeCustomWidgetModal: vi.fn(),
 		})
@@ -422,13 +421,13 @@ describe('Add widget here', () => {
 		const host = makeHost({ addTarget: { ownerId: 7 }, pendingSpot: null, closeWidgetModal: vi.fn(), widgetDialogOpener: null })
 		host.onWidgetPickerClose()
 		expect(host.addTarget).toBe(null)
-		const other = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: false, customWidgetEditing: null, closeCustomWidgetModal: vi.fn() })
+		const other = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: false, closeCustomWidgetModal: vi.fn() })
 		other.onCustomWidgetCancel()
 		expect(other.addTarget).toBe(null)
 	})
 
 	it('Cancel in the form back to the picker keeps the holder', () => {
-		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, customWidgetEditing: null, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
+		const host = makeHost({ addTarget: { ownerId: 7 }, customWidgetFromPicker: true, closeCustomWidgetModal: vi.fn(), isWidgetModalOpen: false })
 		host.onCustomWidgetCancel()
 		expect(host.isWidgetModalOpen).toBe(true)
 		expect(host.addTarget).toEqual({ ownerId: 7 })

@@ -82,7 +82,7 @@ class SeedDefaultDashboard implements IRepairStep {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return 'Seed the default LaunchPad dashboard';
+		return 'Seed the default Launchpad dashboard';
 	}//end getName()
 
 	/**

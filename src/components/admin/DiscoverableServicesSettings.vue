@@ -12,7 +12,7 @@
 		:name="t('launchpad', 'Services to discover')"
 		data-testid="admin-discoverable-services">
 		<p class="discoverable-services__hint">
-			{{ t('launchpad', 'Add tiles lists these services when they answer. LaunchPad only asks the addresses on this list.') }}
+			{{ t('launchpad', 'Add tiles lists these services when they answer. Launchpad only asks the addresses on this list.') }}
 		</p>
 
 		<ul v-if="rows.length > 0" class="discoverable-services__list" data-testid="admin-discoverable-services-list">

@@ -175,7 +175,7 @@
 import { NcButton, NcCheckboxRadioSwitch, NcSelect, NcTextArea, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { api } from '../../../services/api.js'
-import { allChildren, childLabel, childSubjectId } from '../../../utils/containerChildren.js'
+import { embedWidgetOptions, ensureWidgetCatalog, widgetCatalog } from '../../../utils/embedSubject.js'
 import {
 	createPayload,
 	cspPreview,
@@ -185,7 +185,6 @@ import {
 	updatePayload,
 } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
-import { readerText } from '../../../utils/readerLanguage.js'
 
 /**
  * EmbedTokenForm — the create and edit form of an embed token
@@ -290,19 +289,9 @@ export default {
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
 		placementOptions() {
-			const options = []
-			for (const placement of this.placements) {
-				const label = readerText(placement.customTitle) || readerText(placement.tileTitle) || `${placement.widgetId} #${placement.id}`
-				options.push({ id: placement.id, label })
-				// REQ-WDG-050: a widget inside a well or tabs widget is a subject too.
-				for (const { child, trail } of allChildren(placement.content)) {
-					const id = childSubjectId(placement.id, child)
-					if (id !== '') {
-						options.push({ id, label: [label, ...trail, childLabel(child)].join(' › ') })
-					}
-				}
-			}
-			return options
+			// #3863: named as the dashboard names them; REQ-WDG-050: a widget
+			// inside a well or tabs widget is a subject too.
+			return embedWidgetOptions(this.placements, widgetCatalog())
 		},
 
 		/** @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md */
@@ -358,6 +347,7 @@ export default {
 		 */
 		async loadPlacements(dashboardId) {
 			this.loadingPlacements = true
+			ensureWidgetCatalog()
 			try {
 				const { data } = await api.getDashboardById(dashboardId)
 				this.placements = Array.isArray(data?.placements) ? data.placements : []
@@ -460,6 +450,22 @@ export default {
 
 .embed-token-form__actions {
 	justify-content: flex-end;
+}
+
+/* #3862: the field gives way, never the Add label; the button's top meets
+   the field's (NcTextField sits 6px down to make room for its label). */
+.embed-token-form__add-origin {
+	align-items: flex-start;
+}
+
+.embed-token-form__add-origin > :first-child {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.embed-token-form__add-origin > :last-child {
+	flex-shrink: 0;
+	margin-block-start: 6px;
 }
 
 .embed-token-form__csp {

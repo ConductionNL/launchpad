@@ -9,7 +9,7 @@
 			{{
 				t(
 					'launchpad',
-					'No detail fields are defined yet. An administrator adds them in the LaunchPad settings.',
+					'No detail fields are defined yet. An administrator adds them in the Launchpad settings.',
 				)
 			}}
 		</p>

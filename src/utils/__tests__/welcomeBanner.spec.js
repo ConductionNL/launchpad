@@ -51,6 +51,11 @@ describe('welcomeBanner', () => {
 		expect(content.textAlign).toBe('center')
 	})
 
+	it('writes its text in the banner colour\'s own text token, so the dark theme is readable (#3437)', () => {
+		expect(welcomeBannerContent(seeded, { now, organisation: '' }).textColor).toBe('var(--color-primary-element-text)')
+		expect(welcomeBannerContent({ ...seeded, textColor: '#123456' }, { now, organisation: '' }).textColor).toBe('#123456')
+	})
+
 	it('leaves out the date or the week when the banner does not ask for it', () => {
 		expect(welcomeBannerContent({ ...seeded, showDate: false }, { now, organisation: '' }).subtitle).toBe('week 48')
 		expect(welcomeBannerContent({ ...seeded, showWeek: false }, { now, organisation: '' }).subtitle).toBe(today)

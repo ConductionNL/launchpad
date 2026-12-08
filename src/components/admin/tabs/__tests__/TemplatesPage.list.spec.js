@@ -106,6 +106,17 @@ describe('TemplatesPage list', () => {
 		expect(wrapper.findAll('.launchpad-admin__template')).toHaveLength(0)
 	})
 
+	it('names the own list under the ready-made ones and says quietly that it is empty (#3468)', async () => {
+		api.getAdminTemplates.mockResolvedValue({ data: [] })
+		api.getShippedTemplates.mockResolvedValue({ data: [{ id: 'mijn-werkdag', name: 'Mijn werkdag', description: '', language: 'nl', version: 1, widgetCount: 8, isInstalled: false, installedUuid: '', installedVersion: null, missingWidgets: [], registers: [] }] })
+		const wrapper = await mountPage()
+
+		expect(wrapper.find('[data-testid="admin-own-templates-title"]').text()).toBe('Your templates')
+		expect(wrapper.find('[data-testid="admin-own-templates-none"]').text()).toBe('None yet. Add a ready-made template above or create one.')
+		expect(wrapper.find('.empty').exists()).toBe(false)
+		expect(wrapper.text()).not.toContain('No templates yet')
+	})
+
 	it('keeps the list empty and logs when loading fails', async () => {
 		api.getAdminTemplates.mockRejectedValue(new Error('down'))
 		const wrapper = await mountPage()

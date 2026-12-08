@@ -65,7 +65,7 @@ class ConnectionReporterWeatherTest extends TestCase {
 				'ConnectionStatusReportedEvent',
 				'weather',
 				'error',
-				'The weather provider URL does not start with http or https. Set it under Weather provider on the Controls tab of the LaunchPad settings (weather_provider_url).',
+				'The weather provider URL does not start with http or https. Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
 			]],
 			$this->sentRows()
 		);
@@ -89,7 +89,7 @@ class ConnectionReporterWeatherTest extends TestCase {
 				'ConnectionStatusReportedEvent',
 				'weather',
 				'error',
-				'The weather provider at api.weather.example answered, but not with a temperature LaunchPad can read.',
+				'The weather provider at api.weather.example answered, but not with a temperature Launchpad can read.',
 			]],
 			$this->sentRows()
 		);

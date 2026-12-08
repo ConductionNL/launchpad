@@ -229,7 +229,7 @@
 								{{
 									t(
 										'launchpad',
-										'Open this dashboard automatically when visiting LaunchPad.',
+										'Open this dashboard automatically when visiting Launchpad.',
 									)
 								}}
 							</span>

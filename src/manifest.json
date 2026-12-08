@@ -161,7 +161,7 @@
       "config": {
         "app": "launchpad",
         "title": "Marketplace",
-        "description": "Install a dashboard another organisation published. Point LaunchPad at a registry and browse what it offers.",
+        "description": "Install a dashboard another organisation published. Point Launchpad at a registry and browse what it offers.",
         "categoryLenses": true,
         "publishable": true,
         "kinds": ["Intranet", "Management", "Team"],
@@ -576,7 +576,7 @@
             "id": "roles",
             "placement": "bottom",
             "title": "Roles and permissions",
-            "body": "Under Roles and permissions you choose who may manage LaunchPad and what each role may change.",
+            "body": "Under Roles and permissions you choose who may manage Launchpad and what each role may change.",
             "target": {
               "kind": "element",
               "ref": "cn-admin-settings-tabs"
@@ -615,7 +615,7 @@
             "id": "demo-data",
             "placement": "bottom",
             "title": "Demo data",
-            "body": "Under Demo data you load example dashboards to try LaunchPad, and remove them again.",
+            "body": "Under Demo data you load example dashboards to try Launchpad, and remove them again.",
             "target": {
               "kind": "element",
               "ref": "cn-admin-settings-tabs"

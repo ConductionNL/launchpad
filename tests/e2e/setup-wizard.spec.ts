@@ -1238,7 +1238,7 @@ test.describe('setup-wizard — completed instance and re-runs', () => {
 		await goToStep(root, 4)
 		const step = root.locator('.cn-wizard-dialog__step-body')
 		await expect(step).toContainText(
-			"Assign 'Dashboard Admin' role to a group to delegate LaunchPad administration to group members.",
+			"Assign 'Dashboard Admin' role to a group to delegate Launchpad administration to group members.",
 		)
 		const selector = step.getByRole('combobox')
 		await expect(selector).toBeVisible()

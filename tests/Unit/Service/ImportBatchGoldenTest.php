@@ -133,7 +133,7 @@ class ImportBatchGoldenTest extends TestCase {
 			'scope missing' => ['{"schemaVersion":1}', 'Manifest missing required field(s): scope'],
 			'version as string' => ['{"schemaVersion":"1","scope":"site"}', 'Unsupported manifest schema version: 1. Only version 1 is supported.'],
 			'version zero' => ['{"schemaVersion":0,"scope":"site"}', 'Unsupported manifest schema version: 0. Only version 1 is supported.'],
-			'newer version' => ['{"schemaVersion":3,"scope":"site"}', 'Unsupported manifest schema version: 3. Only version 1 is supported. Upgrade LaunchPad to import archives of version 3.'],
+			'newer version' => ['{"schemaVersion":3,"scope":"site"}', 'Unsupported manifest schema version: 3. Only version 1 is supported. Upgrade Launchpad to import archives of version 3.'],
 			'no manifest' => [null, 'manifest.json not found in archive'],
 		];
 	}

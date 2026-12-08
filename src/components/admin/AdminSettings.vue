@@ -265,7 +265,7 @@
 						:modelValue="settings.defaultAppEnabled"
 						data-testid="admin-default-app-enabled"
 						@update:modelValue="settings.defaultAppEnabled = $event">
-						{{ t('launchpad', 'Open LaunchPad after signing in') }}
+						{{ t('launchpad', 'Open Launchpad after signing in') }}
 					</NcCheckboxRadioSwitch>
 					<p class="launchpad-admin__hint launchpad-admin__hint--inline">
 						{{

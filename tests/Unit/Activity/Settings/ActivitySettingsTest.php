@@ -3,7 +3,7 @@
 /**
  * LaunchPad activity settings test
  *
- * REQ-DIGE-001: four settings in one "LaunchPad" group, each changeable
+ * REQ-DIGE-001: four settings in one "Launchpad" group, each changeable
  * for stream and mail; mail on for shared/published, off for updated and
  * acknowledged. Also pins that info.xml registers all four, because an
  * unregistered setting never reaches the activity app's digest.
@@ -61,7 +61,7 @@ class ActivitySettingsTest extends TestCase {
 		$this->assertInstanceOf(ActivitySettings::class, $setting);
 		$this->assertSame($type, $setting->getIdentifier());
 		$this->assertSame('launchpad', $setting->getGroupIdentifier());
-		$this->assertSame('LaunchPad', $setting->getGroupName());
+		$this->assertSame('Launchpad', $setting->getGroupName());
 		$this->assertNotSame('', $setting->getName());
 		$this->assertFalse(condition: $setting->canChangeStream());
 		$this->assertTrue($setting->isDefaultEnabledStream());

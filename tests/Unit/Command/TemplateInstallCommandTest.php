@@ -206,7 +206,7 @@ class TemplateInstallCommandTest extends TestCase {
 		$tester = new CommandTester($this->command());
 
 		self::assertSame(0, $tester->execute(['id' => 'mijn-werkdag', '--update' => true]));
-		self::assertStringContainsString('is at version 3, the version LaunchPad ships. Nothing changed.', $tester->getDisplay());
+		self::assertStringContainsString('is at version 3, the version Launchpad ships. Nothing changed.', $tester->getDisplay());
 		self::assertStringNotContainsString('added', $tester->getDisplay());
 	}
 
@@ -260,7 +260,7 @@ class TemplateInstallCommandTest extends TestCase {
 			. "No app on this instance registers these widgets, so they will show empty: decidesk, pipelinq\n"
 			. "Its lists read these registers: dossiq, pipelinq. A list whose register is not on this instance is hidden for members.\n"
 			. "Personal dashboards are off. Members will see this template read-only and its compulsory widgets have no effect."
-			. " Turn on \"allow personal dashboards\" in the LaunchPad admin settings to give each member their own copy.\n",
+			. " Turn on \"allow personal dashboards\" in the Launchpad admin settings to give each member their own copy.\n",
 			$tester->getDisplay()
 		);
 	}

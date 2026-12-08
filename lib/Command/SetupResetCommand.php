@@ -57,7 +57,7 @@ class SetupResetCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'launchpad:setup:reset')
-			->setDescription(description: 'Mark the Launchpad setup as not finished, so the setup wizard shows again.')
+			->setDescription(description: 'Mark the Launchpad setup as unfinished, so its wizard shows.')
 			->setHelp(help: 'Clears the setup finished flag. The group order, samples and roles stay as they are.');
 	}//end configure()
 

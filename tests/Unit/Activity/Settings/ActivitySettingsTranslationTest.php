@@ -82,7 +82,7 @@ class ActivitySettingsTranslationTest extends TestCase {
 		$setting = new $class($this->marking());
 
 		$this->assertSame('[nl] ' . $source, $setting->getName());
-		$this->assertSame('[nl] LaunchPad', $setting->getGroupName());
+		$this->assertSame('[nl] Launchpad', $setting->getGroupName());
 	}//end testLabelsAreTranslatedFromTheirSource()
 
 	/**

@@ -179,7 +179,7 @@
 								data-testid="tile-sso-template"
 								@update:modelValue="form.ssoTemplate = $event" />
 							<p v-if="ssoTemplateOptions.length === 0" class="tile-editor__hint-small">
-								{{ t('launchpad', 'No sign-on templates yet. An administrator adds them on the LaunchPad admin page.') }}
+								{{ t('launchpad', 'No sign-on templates yet. An administrator adds them on the Launchpad admin page.') }}
 							</p>
 							<NcTextField
 								v-model="form.ssoAppId"
@@ -1294,7 +1294,7 @@ export default {
 		 */
 		programHelp() {
 			if (this.launchOptions.schemes.length === 0) {
-				return t('launchpad', 'No program schemes are allowed yet. An administrator allows them on the LaunchPad admin page.')
+				return t('launchpad', 'No program schemes are allowed yet. An administrator allows them on the Launchpad admin page.')
 			}
 			return t('launchpad', 'Allowed schemes: {schemes}', { schemes: this.launchOptions.schemes.join(', ') })
 		},

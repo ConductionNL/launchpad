@@ -34,7 +34,7 @@
 		<!-- REQ-WIZ-004: the group priority order, the existing admin UI. -->
 		<template #step-groups>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', 'Pick the order Nextcloud groups appear when LaunchPad routes users to a workspace.') }}
+				{{ t('launchpad', 'Pick the order Nextcloud groups appear when Launchpad routes users to a workspace.') }}
 			</p>
 			<!-- #3458: the step title is the heading; changes save at once. -->
 			<p class="setup-wizard__hint" data-test="setup-wizard-groups-hint">
@@ -53,7 +53,7 @@
 		<!-- REQ-WIZ-006: one group gets the admin role on Next. -->
 		<template #step-roles>
 			<p class="setup-wizard__text">
-				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate LaunchPad administration to group members.") }}
+				{{ t('launchpad', "Assign 'Dashboard Admin' role to a group to delegate Launchpad administration to group members.") }}
 			</p>
 			<NcSelect
 				v-model="roleGroup"

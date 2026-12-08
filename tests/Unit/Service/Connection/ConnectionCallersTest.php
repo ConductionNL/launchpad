@@ -247,7 +247,7 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'dashboard-registry',
 					'unavailable',
-					'OpenRegister is not enabled, so LaunchPad cannot reach a dashboard registry.',
+					'OpenRegister is not enabled, so Launchpad cannot reach a dashboard registry.',
 				],
 			],
 			actual: $this->sentRows()
@@ -369,7 +369,7 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'health-ping',
 					'unconfigured',
-					'healthping_allowed_hosts holds no JSON list of hosts, so LaunchPad refused the last call. Set it with occ.',
+					'healthping_allowed_hosts holds no JSON list of hosts, so Launchpad refused the last call. Set it with occ.',
 				],
 			],
 			actual: $this->sentRows()
@@ -510,7 +510,7 @@ class ConnectionCallersTest extends TestCase {
 					'ConnectionStatusReportedEvent',
 					'weather',
 					'unconfigured',
-					'A weather widget with a location found no provider URL. Set it under Weather provider on the Controls tab of the LaunchPad settings (weather_provider_url).',
+					'A weather widget with a location found no provider URL. Set it under Weather provider on the Controls tab of the Launchpad settings (weather_provider_url).',
 				],
 			],
 			actual: $this->sentRows()

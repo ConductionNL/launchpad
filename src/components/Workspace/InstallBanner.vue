@@ -12,14 +12,14 @@
 		v-if="shown"
 		class="launchpad-install-banner"
 		role="region"
-		:aria-label="t('launchpad', 'Put LaunchPad on your home screen')"
+		:aria-label="t('launchpad', 'Put Launchpad on your home screen')"
 		data-testid="install-banner">
 		<div class="launchpad-install-banner__row">
 			<span class="launchpad-install-banner__glyph" aria-hidden="true">
 				<CellphoneArrowDown :size="22" />
 			</span>
 			<span class="launchpad-install-banner__text">
-				<strong class="launchpad-install-banner__title">{{ t('launchpad', 'Put LaunchPad on your home screen') }}</strong>
+				<strong class="launchpad-install-banner__title">{{ t('launchpad', 'Put Launchpad on your home screen') }}</strong>
 				<span>{{ t('launchpad', 'Then your workplace opens with one tap, like an app') }}</span>
 			</span>
 		</div>

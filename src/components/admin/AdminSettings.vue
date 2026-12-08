@@ -1214,7 +1214,7 @@ export default {
 		},
 
 		/**
-		 * Resolve the list of group ids the admin curates (REQ-DASH-015).
+		 * Resolve the list of group ids the admin curates (REQ-DASH-046).
 		 *
 		 * @return {string[]} Group ids to render.
 		 * @spec openspec/specs/admin-settings/spec.md

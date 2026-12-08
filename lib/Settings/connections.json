@@ -41,7 +41,7 @@
             "description": "Live tiles fetch a value from the address they name. Only hosts in livetile_allowed_hosts are fetched.",
             "order": 50,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a live tile fetches its value. Set livetile_allowed_hosts with occ."
+            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a live tile fetches its value. An administrator adds the host under Security, Allowed websites."
         },
         {
             "key": "health-ping",
@@ -49,7 +49,7 @@
             "description": "Tiles check whether the service they link to answers. Only hosts in healthping_allowed_hosts are pinged.",
             "order": 60,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a tile pings its service. Set healthping_allowed_hosts with occ."
+            "unconfiguredMessage": "Not checked yet. LaunchPad reports here after a tile pings its service. An administrator adds the host under Security, Allowed websites."
         }
     ]
 }

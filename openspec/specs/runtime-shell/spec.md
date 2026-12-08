@@ -48,37 +48,18 @@ The system MUST render the workspace Vue app into exactly one DOM element (id `w
 - **THEN** "Edit", "Add widget" and, under Settings, "Documentation" MUST all be present
 - **AND** in edit mode, right-clicking a widget MUST open the widget context menu (REQ-WDG-015, which keeps view mode on the browser's native menu)
 
-### Requirement: REQ-SHELL-003 Toolbar contents
+### Requirement: REQ-SHELL-003 No in-page edit toolbar
 
-When `canEdit` is true, the toolbar MUST render exactly two affordances: an **Add Widget** dropdown button (sourced from the widget type registry — see `widget-add-edit-modal`) and a **Save Layout** button. Selecting an Add Widget option opens the modal pre-filled with that type. The Save Layout button MUST be disabled while a save request is in flight, and on click it MUST call `saveLayout()` which PUTs to `/api/dashboards/{uuid}` with `{layout: layout.value}` then toasts success or error.
+The shell MUST NOT render an in-page edit toolbar (no Add Widget dropdown and no Save Layout button), whatever `canEdit` is. A user with `canEdit` reaches "Edit" and "Add widget" from the dashboard's action menu (REQ-SHELL-002). In edit mode the edit bar carries the editing actions, and each placement change is saved on its own, so there is no layout-wide Save. The toolbar was removed by the change runtime-shell-trim (archived 2026-05-03).
 
-#### Scenario: Add-widget dropdown lists all widget types
+#### Scenario: No toolbar for a user who can edit
 
-@e2e exclude REQ-SHELL-003 was REMOVED by openspec/changes/archive/2026-05-03-runtime-shell-trim (the toolbar with its Add Widget dropdown and Save Layout button was deleted; layout edits save per placement), but this spec was never synced, so there is no control to drive. The toolbar's absence is pinned by src/views/__tests__/WorkspaceApp.spec.js "does not render an in-page edit toolbar even when canEdit=true".
+@e2e exclude the absence of a control has no browser action to drive; pinned by src/views/__tests__/WorkspaceApp.spec.js "does not render an in-page edit toolbar even when canEdit=true". The menu entries that replace it are cited under REQ-SHELL-002 "canEdit user sees full edit menu".
 
-- GIVEN the widget-type registry contains 5 entries
-- WHEN the user opens the Add Widget dropdown
-- THEN it MUST display 5 menu items, one per registered type
-- AND each item MUST be labelled with the type's translated display name
-
-#### Scenario: Save sends layout to correct endpoint
-
-@e2e exclude REQ-SHELL-003 was REMOVED by openspec/changes/archive/2026-05-03-runtime-shell-trim (the toolbar with its Add Widget dropdown and Save Layout button was deleted; layout edits save per placement), but this spec was never synced, so there is no control to drive. The toolbar's absence is pinned by src/views/__tests__/WorkspaceApp.spec.js "does not render an in-page edit toolbar even when canEdit=true".
-
-- GIVEN `dashboardSource: 'user'` and `activeDashboardId: 'abc'`
-- WHEN the user clicks Save
-- THEN the system MUST send `PUT /api/dashboards/abc` with body `{layout: <current widgets>}`
-- AND show a success toast on 200
-- AND show an error toast on 4xx or 5xx
-
-#### Scenario: Save button disabled while in flight
-
-@e2e exclude REQ-SHELL-003 was REMOVED by openspec/changes/archive/2026-05-03-runtime-shell-trim (the toolbar with its Add Widget dropdown and Save Layout button was deleted; layout edits save per placement), but this spec was never synced, so there is no control to drive. The toolbar's absence is pinned by src/views/__tests__/WorkspaceApp.spec.js "does not render an in-page edit toolbar even when canEdit=true".
-
-- GIVEN a Save request is in flight
-- WHEN the user attempts to click Save again
-- THEN the button MUST be disabled (HTML `disabled` attribute set)
-- AND no second request MUST fire
+- **GIVEN** an admin user viewing any dashboard
+- **WHEN** the shell renders
+- **THEN** no `.workspace-shell__toolbar`, Add Widget dropdown or Save Layout button MUST be rendered
+- **AND** "Edit" and "Add widget" MUST be reachable from the action menu instead
 
 ### Requirement: Empty state (REQ-SHELL-005)
 

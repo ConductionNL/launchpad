@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<div class="templates-page" data-test="templates-page">
+	<div class="templates-page" data-test="templates-page" data-testid="admin-templates-section">
 		<div class="launchpad-admin__section-header">
 			<h3>{{ t('launchpad', 'Templates') }}</h3>
 			<NcButton

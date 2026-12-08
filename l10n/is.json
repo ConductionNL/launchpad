@@ -3276,6 +3276,21 @@
         "Select {name}": "Velja {name}",
         "Import failed: {reason}": "Innflutningur mistókst: {reason}",
         "Remove {name}": "Fjarlægja {name}",
-        "Making a new dashboard": "Bý til nýtt mælaborð"
+        "Making a new dashboard": "Bý til nýtt mælaborð",
+        "Your templates": "Sniðmátin þín",
+        "None yet. Add a ready-made template above or create one.": "Engin enn. Bættu við tilbúnu sniðmáti hér að ofan eða búðu til eitt.",
+        "Weather provider": "Veðurþjónusta",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Veðurgræjur með eigin staðsetningu lesa þessa þjónustu. Græjur án staðsetningar nota veðurstöðu Nextcloud.",
+        "Provider URL": "Slóð veðurþjónustu",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "http- eða https-slóð. {location}, {apiKey}, {units} og {lang} eru fyllt út við hverja mælingu.",
+        "API key": "API-lykill",
+        "A key is set. Enter a new one to replace it.": "Lykill er skráður. Sláðu inn nýjan til að skipta honum út.",
+        "No key is set. Add one if the provider asks for it.": "Enginn lykill er skráður. Bættu einum við ef þjónustan biður um hann.",
+        "Remove key": "Fjarlægja lykil",
+        "Weather provider saved.": "Veðurþjónusta vistuð.",
+        "Key removed.": "Lykill fjarlægður.",
+        "The provider URL must start with https:// or http://.": "Slóð veðurþjónustunnar verður að byrja á https:// eða http://.",
+        "The weather provider could not be saved.": "Ekki tókst að vista veðurþjónustuna.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Sýna núverandi veður fyrir staðsetningu. Einingar fylgja Nextcloud-stillingunum þínum nema þú veljir þær hér fyrir neðan."
     }
 }

@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "Zaznacz {name}",
     "Import failed: {reason}" : "Import nie powiódł się: {reason}",
     "Remove {name}" : "Usuń {name}",
-    "Making a new dashboard" : "Tworzenie nowego pulpitu"
+    "Making a new dashboard" : "Tworzenie nowego pulpitu",
+    "Your templates" : "Twoje szablony",
+    "None yet. Add a ready-made template above or create one." : "Jeszcze brak. Dodaj powyżej gotowy szablon lub utwórz własny.",
+    "Weather provider" : "Serwis pogodowy",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Widżety pogody z własną lokalizacją odczytują ten serwis. Widżety bez lokalizacji używają statusu pogody Nextcloud.",
+    "Provider URL" : "Adres serwisu pogodowego",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Adres http lub https. {location}, {apiKey}, {units} i {lang} są uzupełniane przy każdym odczycie.",
+    "API key" : "Klucz API",
+    "A key is set. Enter a new one to replace it." : "Klucz jest ustawiony. Wpisz nowy, aby go zastąpić.",
+    "No key is set. Add one if the provider asks for it." : "Nie ustawiono klucza. Dodaj go, jeśli serwis tego wymaga.",
+    "Remove key" : "Usuń klucz",
+    "Weather provider saved." : "Zapisano serwis pogodowy.",
+    "Key removed." : "Usunięto klucz.",
+    "The provider URL must start with https:// or http://." : "Adres serwisu pogodowego musi zaczynać się od https:// lub http://.",
+    "The weather provider could not be saved." : "Nie udało się zapisać serwisu pogodowego.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Pokaż bieżącą pogodę dla lokalizacji. Jednostki są zgodne z ustawieniami Nextcloud, chyba że wybierzesz je poniżej."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "Vali {name}",
     "Import failed: {reason}" : "Importimine ebaõnnestus: {reason}",
     "Remove {name}" : "Eemalda {name}",
-    "Making a new dashboard" : "Uue töölaua loomine"
+    "Making a new dashboard" : "Uue töölaua loomine",
+    "Your templates" : "Teie mallid",
+    "None yet. Add a ready-made template above or create one." : "Veel pole. Lisage ülal valmis mall või looge uus.",
+    "Weather provider" : "Ilmateenus",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Oma asukohaga ilmavidinad loevad seda teenust. Asukohata vidinad kasutavad Nextcloudi ilmaolekut.",
+    "Provider URL" : "Ilmateenuse aadress",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "http- või https-aadress. {location}, {apiKey}, {units} ja {lang} täidetakse iga lugemise korral.",
+    "API key" : "API-võti",
+    "A key is set. Enter a new one to replace it." : "Võti on määratud. Selle asendamiseks sisestage uus.",
+    "No key is set. Add one if the provider asks for it." : "Võtit pole määratud. Lisage see, kui teenus seda nõuab.",
+    "Remove key" : "Eemalda võti",
+    "Weather provider saved." : "Ilmateenus salvestatud.",
+    "Key removed." : "Võti eemaldatud.",
+    "The provider URL must start with https:// or http://." : "Ilmateenuse aadress peab algama https:// või http://.",
+    "The weather provider could not be saved." : "Ilmateenust ei õnnestunud salvestada.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Näita asukoha praegust ilma. Ühikud järgivad teie Nextcloudi seadeid, kui te neid allpool ei vali."
 },
 "nplurals=2; plural=(n != 1);"
 );

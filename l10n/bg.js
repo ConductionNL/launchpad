@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "Избери {name}",
     "Import failed: {reason}" : "Импортирането не бе успешно: {reason}",
     "Remove {name}" : "Премахни {name}",
-    "Making a new dashboard" : "Създава се ново табло"
+    "Making a new dashboard" : "Създава се ново табло",
+    "Your templates" : "Вашите шаблони",
+    "None yet. Add a ready-made template above or create one." : "Все още няма. Добавете готов шаблон по-горе или създайте нов.",
+    "Weather provider" : "Метеорологична услуга",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Приспособленията за времето със собствено местоположение четат тази услуга. Приспособленията без местоположение използват състоянието на времето от Nextcloud.",
+    "Provider URL" : "Адрес на метеорологичната услуга",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Адрес с http или https. {location}, {apiKey}, {units} и {lang} се попълват при всяко отчитане.",
+    "API key" : "API ключ",
+    "A key is set. Enter a new one to replace it." : "Зададен е ключ. Въведете нов, за да го замените.",
+    "No key is set. Add one if the provider asks for it." : "Няма зададен ключ. Добавете такъв, ако услугата го изисква.",
+    "Remove key" : "Премахване на ключа",
+    "Weather provider saved." : "Метеорологичната услуга е запазена.",
+    "Key removed." : "Ключът е премахнат.",
+    "The provider URL must start with https:// or http://." : "Адресът на метеорологичната услуга трябва да започва с https:// или http://.",
+    "The weather provider could not be saved." : "Метеорологичната услуга не можа да бъде запазена.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показване на текущото време за местоположение. Мерните единици следват настройките на Nextcloud, освен ако не ги изберете по-долу."
 },
 "nplurals=2; plural=(n != 1);"
 );

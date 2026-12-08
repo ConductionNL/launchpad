@@ -3276,6 +3276,21 @@
         "Select {name}": "Seleccionar {name}",
         "Import failed: {reason}": "Error al importar: {reason}",
         "Remove {name}": "Quitar {name}",
-        "Making a new dashboard": "Creando un panel nuevo"
+        "Making a new dashboard": "Creando un panel nuevo",
+        "Your templates": "Sus plantillas",
+        "None yet. Add a ready-made template above or create one.": "Ninguna todavía. Añada arriba una plantilla lista para usar o cree una.",
+        "Weather provider": "Servicio meteorológico",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Los widgets del tiempo con su propia ubicación leen este servicio. Los widgets sin ubicación usan el estado del tiempo de Nextcloud.",
+        "Provider URL": "Dirección del servicio meteorológico",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Una dirección http o https. {location}, {apiKey}, {units} y {lang} se rellenan en cada lectura.",
+        "API key": "Clave de API",
+        "A key is set. Enter a new one to replace it.": "Hay una clave configurada. Introduzca una nueva para sustituirla.",
+        "No key is set. Add one if the provider asks for it.": "No hay ninguna clave configurada. Añada una si el servicio la solicita.",
+        "Remove key": "Eliminar clave",
+        "Weather provider saved.": "Servicio meteorológico guardado.",
+        "Key removed.": "Clave eliminada.",
+        "The provider URL must start with https:// or http://.": "La dirección del servicio meteorológico debe empezar por https:// o http://.",
+        "The weather provider could not be saved.": "No se pudo guardar el servicio meteorológico.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostrar el tiempo actual de una ubicación. Las unidades siguen su configuración de Nextcloud, salvo que las elija abajo."
     }
 }

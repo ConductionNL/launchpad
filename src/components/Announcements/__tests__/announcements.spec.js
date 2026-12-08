@@ -660,7 +660,9 @@ describe('AnnouncementDialog', () => {
 		Object.assign(wrapper.vm.form, { kind: 'notice', title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00' })
 		await wrapper.vm.submit()
 
-		expect(wrapper.find('[data-test="editor-error"]').text()).toBe('Choose until when the announcement shows')
+		// #3464: the problem marks "Show until" itself, not a line at the foot.
+		expect(wrapper.find('[data-test="editor-expires-error"]').text()).toBe('Choose until when the announcement shows')
+		expect(wrapper.find('[data-test="editor-error"]').exists()).toBe(false)
 		expect(announcementsApi.create).not.toHaveBeenCalled()
 	})
 
@@ -673,8 +675,10 @@ describe('AnnouncementDialog', () => {
 		expect(wrapper.find('[data-test="editor-show-until-hint"]').text()).toBe('After this time the announcement disappears from every dashboard.')
 
 		wrapper.vm.form.title = 'Inloopspreekuur privacy'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="editor-publish"]').attributes('disabled')).toBeDefined()
 		await wrapper.vm.submit()
-		expect(wrapper.find('[data-test="editor-error"]').text()).toBe('Choose until when the announcement shows')
+		expect(wrapper.find('[data-test="editor-expires-error"]').text()).toBe('Choose until when the announcement shows')
 		expect(announcementsApi.create).not.toHaveBeenCalled()
 	})
 
@@ -682,7 +686,7 @@ describe('AnnouncementDialog', () => {
 		const wrapper = mountWith(AnnouncementDialog)
 		Object.assign(wrapper.vm.form, { title: 'Inloopspreekuur privacy', publishAt: '2099-11-02T08:00', expiresAt: '2099-11-01T17:00' })
 		await wrapper.vm.submit()
-		expect(wrapper.find('[data-test="editor-error"]').text()).toBe('The end time must be after the publish time')
+		expect(wrapper.find('[data-test="editor-expires-error"]').text()).toBe('The end time must be after the publish time')
 		expect(announcementsApi.create).not.toHaveBeenCalled()
 	})
 

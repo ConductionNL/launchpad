@@ -3276,6 +3276,21 @@
         "Select {name}": "Tscherner {name}",
         "Import failed: {reason}": "L'import n'è betg reussì: {reason}",
         "Remove {name}": "Allontanar {name}",
-        "Making a new dashboard": "In nov tabladi vegn creà"
+        "Making a new dashboard": "In nov tabladi vegn creà",
+        "Your templates": "Tes models",
+        "None yet. Add a ready-made template above or create one.": "Anc nagins. Agiunta survart in model pront u creescha in.",
+        "Weather provider": "Servetsch da l'aura",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Widgets da l'aura cun in agen lieu leggian quest servetsch. Widgets senza lieu dovran il status da l'aura da Nextcloud.",
+        "Provider URL": "Adressa dal servetsch da l'aura",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Ina adressa http u https. {location}, {apiKey}, {units} e {lang} vegnan emplenids per mintga lectura.",
+        "API key": "Clav API",
+        "A key is set. Enter a new one to replace it.": "Ina clav è definida. Endatescha ina nova per la remplazzar.",
+        "No key is set. Add one if the provider asks for it.": "Nagina clav n'è definida. Agiunta ina sch'il servetsch la dumonda.",
+        "Remove key": "Allontanar la clav",
+        "Weather provider saved.": "Servetsch da l'aura memorisà.",
+        "Key removed.": "Clav allontanada.",
+        "The provider URL must start with https:// or http://.": "L'adressa dal servetsch da l'aura sto cumenzar cun https:// u http://.",
+        "The weather provider could not be saved.": "Il servetsch da l'aura n'ha betg pudì vegnir memorisà.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mussar l'aura actuala per in lieu. Las unitads suondan tes parameters da Nextcloud, sche ti na las tschernas betg qua sutvart."
     }
 }

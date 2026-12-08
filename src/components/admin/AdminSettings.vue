@@ -369,9 +369,12 @@
 				</CnSettingsSection>
 				<!-- menu-widget task 6: the Footer card of the former Organisation
 				     menu tab, and where that menu went. -->
+				<!-- #3469: Footer is a card like the other General sections. -->
 				<div class="launchpad-admin__folded" data-admin-section="org-navigation">
 					<OrgMenuMovedNotice />
-					<FooterSettings />
+					<CnSettingsSection :name="t('launchpad', 'Footer')">
+						<FooterSettings />
+					</CnSettingsSection>
 				</div>
 			</template>
 			<template #tab-templates>

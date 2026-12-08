@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "Vybrať {name}",
     "Import failed: {reason}" : "Import zlyhal: {reason}",
     "Remove {name}" : "Odstrániť {name}",
-    "Making a new dashboard" : "Vytvára sa nová nástenka"
+    "Making a new dashboard" : "Vytvára sa nová nástenka",
+    "Your templates" : "Vaše šablóny",
+    "None yet. Add a ready-made template above or create one." : "Zatiaľ žiadne. Pridajte vyššie hotovú šablónu alebo vytvorte vlastnú.",
+    "Weather provider" : "Meteorologická služba",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Widgety počasia s vlastnou polohou čítajú túto službu. Widgety bez polohy používajú stav počasia Nextcloudu.",
+    "Provider URL" : "Adresa meteorologickej služby",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Adresa http alebo https. {location}, {apiKey}, {units} a {lang} sa vyplnia pri každom načítaní.",
+    "API key" : "Kľúč API",
+    "A key is set. Enter a new one to replace it." : "Kľúč je nastavený. Zadajte nový, ak ho chcete nahradiť.",
+    "No key is set. Add one if the provider asks for it." : "Kľúč nie je nastavený. Pridajte ho, ak ho služba vyžaduje.",
+    "Remove key" : "Odstrániť kľúč",
+    "Weather provider saved." : "Meteorologická služba uložená.",
+    "Key removed." : "Kľúč odstránený.",
+    "The provider URL must start with https:// or http://." : "Adresa meteorologickej služby musí začínať https:// alebo http://.",
+    "The weather provider could not be saved." : "Meteorologickú službu sa nepodarilo uložiť.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Zobraziť aktuálne počasie pre polohu. Jednotky sa riadia nastavením Nextcloudu, pokiaľ ich nižšie nezvolíte."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

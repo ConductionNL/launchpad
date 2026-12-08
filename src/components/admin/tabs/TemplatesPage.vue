@@ -122,7 +122,24 @@
 			{{ errorMessage }}
 		</p>
 
-		<div v-if="templates.length === 0" class="launchpad-admin__empty">
+		<!-- #3468: under the ready-made list, the own list has its own heading
+		     and a quiet empty line, so the page never offers templates and then
+		     says there are none. -->
+		<h4
+			v-if="shippedTemplates.length > 0"
+			class="launchpad-admin__own-title"
+			data-testid="admin-own-templates-title">
+			{{ t('launchpad', 'Your templates') }}
+		</h4>
+
+		<p
+			v-if="templates.length === 0 && shippedTemplates.length > 0"
+			class="launchpad-admin__hint"
+			data-testid="admin-own-templates-none">
+			{{ t('launchpad', 'None yet. Add a ready-made template above or create one.') }}
+		</p>
+
+		<div v-else-if="templates.length === 0" class="launchpad-admin__empty">
 			<NcEmptyContent :description="t('launchpad', 'No templates yet')">
 				<template #icon>
 					<ViewDashboard :size="48" />
@@ -558,6 +575,10 @@ export default {
 }
 
 .launchpad-admin__shipped h4 {
+	margin: 0 0 4px;
+}
+
+.launchpad-admin__own-title {
 	margin: 0 0 4px;
 }
 

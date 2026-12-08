@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "{name} kiválasztása",
     "Import failed: {reason}" : "Sikertelen importálás: {reason}",
     "Remove {name}" : "{name} eltávolítása",
-    "Making a new dashboard" : "Új irányítópult készítése"
+    "Making a new dashboard" : "Új irányítópult készítése",
+    "Your templates" : "Saját sablonok",
+    "None yet. Add a ready-made template above or create one." : "Még nincs. Adjon hozzá fent egy kész sablont, vagy hozzon létre egyet.",
+    "Weather provider" : "Időjárás-szolgáltatás",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "A saját helyszínnel rendelkező időjárás-widgetek ezt a szolgáltatást olvassák. A helyszín nélküli widgetek a Nextcloud időjárás-állapotát használják.",
+    "Provider URL" : "Az időjárás-szolgáltatás címe",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Egy http vagy https cím. A {location}, {apiKey}, {units} és {lang} minden lekérdezésnél kitöltésre kerül.",
+    "API key" : "API-kulcs",
+    "A key is set. Enter a new one to replace it." : "Kulcs be van állítva. Adjon meg egy újat a cseréjéhez.",
+    "No key is set. Add one if the provider asks for it." : "Nincs kulcs beállítva. Adjon meg egyet, ha a szolgáltatás kéri.",
+    "Remove key" : "Kulcs eltávolítása",
+    "Weather provider saved." : "Időjárás-szolgáltatás mentve.",
+    "Key removed." : "Kulcs eltávolítva.",
+    "The provider URL must start with https:// or http://." : "Az időjárás-szolgáltatás címének https:// vagy http:// előtaggal kell kezdődnie.",
+    "The weather provider could not be saved." : "Az időjárás-szolgáltatást nem sikerült menteni.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Egy helyszín aktuális időjárásának megjelenítése. A mértékegységek a Nextcloud-beállításait követik, hacsak alább nem választ másokat."
 },
 "nplurals=2; plural=(n != 1);"
 );

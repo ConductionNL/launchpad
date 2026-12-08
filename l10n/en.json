@@ -3258,6 +3258,8 @@
         "Select {name}": "Select {name}",
         "Import failed: {reason}": "Import failed: {reason}",
         "Remove {name}": "Remove {name}",
-        "Making a new dashboard": "Making a new dashboard"
+        "Making a new dashboard": "Making a new dashboard",
+        "Your templates": "Your templates",
+        "None yet. Add a ready-made template above or create one.": "None yet. Add a ready-made template above or create one."
     }
 }

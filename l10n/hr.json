@@ -3279,6 +3279,21 @@
         "Select {name}": "Odaberi {name}",
         "Import failed: {reason}": "Uvoz nije uspio: {reason}",
         "Remove {name}": "Ukloni {name}",
-        "Making a new dashboard": "Izrađuje se nova nadzorna ploča"
+        "Making a new dashboard": "Izrađuje se nova nadzorna ploča",
+        "Your templates": "Vaši predlošci",
+        "None yet. Add a ready-made template above or create one.": "Još nema nijednog. Dodajte gotov predložak iznad ili izradite novi.",
+        "Weather provider": "Meteorološka usluga",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Vremenski widgeti s vlastitom lokacijom čitaju ovu uslugu. Widgeti bez lokacije koriste vremenski status Nextclouda.",
+        "Provider URL": "Adresa meteorološke usluge",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Adresa http ili https. {location}, {apiKey}, {units} i {lang} popunjavaju se pri svakom očitanju.",
+        "API key": "API ključ",
+        "A key is set. Enter a new one to replace it.": "Ključ je postavljen. Unesite novi kako biste ga zamijenili.",
+        "No key is set. Add one if the provider asks for it.": "Ključ nije postavljen. Dodajte ga ako ga usluga traži.",
+        "Remove key": "Ukloni ključ",
+        "Weather provider saved.": "Meteorološka usluga je spremljena.",
+        "Key removed.": "Ključ je uklonjen.",
+        "The provider URL must start with https:// or http://.": "Adresa meteorološke usluge mora počinjati s https:// ili http://.",
+        "The weather provider could not be saved.": "Meteorološku uslugu nije moguće spremiti.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Prikaži trenutačno vrijeme za lokaciju. Jedinice slijede vaše postavke Nextclouda, osim ako ih ne odaberete u nastavku."
     }
 }

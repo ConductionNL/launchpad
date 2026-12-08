@@ -3285,6 +3285,21 @@
         "Select {name}": "Roghnaigh {name}",
         "Import failed: {reason}": "Theip ar an iompórtáil: {reason}",
         "Remove {name}": "Bain {name}",
-        "Making a new dashboard": "Deais nua á dhéanamh"
+        "Making a new dashboard": "Deais nua á dhéanamh",
+        "Your templates": "Do theimpléid",
+        "None yet. Add a ready-made template above or create one.": "Níl aon cheann fós. Cuir teimpléad réamhdhéanta leis thuas nó cruthaigh ceann.",
+        "Weather provider": "Seirbhís aimsire",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Léann giuirléidí aimsire a bhfuil a suíomh féin acu an tseirbhís seo. Úsáideann giuirléidí gan suíomh stádas aimsire Nextcloud.",
+        "Provider URL": "Seoladh na seirbhíse aimsire",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Seoladh http nó https. Líontar {location}, {apiKey}, {units} agus {lang} isteach do gach léamh.",
+        "API key": "Eochair API",
+        "A key is set. Enter a new one to replace it.": "Tá eochair socraithe. Cuir isteach eochair nua chun í a athsholáthar.",
+        "No key is set. Add one if the provider asks for it.": "Níl aon eochair socraithe. Cuir ceann leis má iarrann an tseirbhís é.",
+        "Remove key": "Bain an eochair",
+        "Weather provider saved.": "Sábháladh an tseirbhís aimsire.",
+        "Key removed.": "Baineadh an eochair.",
+        "The provider URL must start with https:// or http://.": "Caithfidh seoladh na seirbhíse aimsire tosú le https:// nó http://.",
+        "The weather provider could not be saved.": "Níorbh fhéidir an tseirbhís aimsire a shábháil.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Taispeáin an aimsir reatha do shuíomh. Leanann na haonaid do shocruithe Nextcloud, mura roghnaíonn tú iad thíos."
     }
 }

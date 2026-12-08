@@ -3268,7 +3268,22 @@ OC.L10N.register(
     "Select {name}" : "Velg {name}",
     "Import failed: {reason}" : "Import mislyktes: {reason}",
     "Remove {name}" : "Fjern {name}",
-    "Making a new dashboard" : "Lager et nytt dashbord"
+    "Making a new dashboard" : "Lager et nytt dashbord",
+    "Your templates" : "Dine maler",
+    "None yet. Add a ready-made template above or create one." : "Ingen ennå. Legg til en ferdig mal ovenfor, eller opprett en.",
+    "Weather provider" : "Værtjeneste",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Vær-widgeter med egen plassering leser denne tjenesten. Widgeter uten plassering bruker Nextclouds værstatus.",
+    "Provider URL" : "Værtjenestens adresse",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "En http- eller https-adresse. {location}, {apiKey}, {units} og {lang} fylles inn ved hver avlesning.",
+    "API key" : "API-nøkkel",
+    "A key is set. Enter a new one to replace it." : "En nøkkel er angitt. Skriv inn en ny for å erstatte den.",
+    "No key is set. Add one if the provider asks for it." : "Ingen nøkkel er angitt. Legg til en hvis tjenesten ber om det.",
+    "Remove key" : "Fjern nøkkel",
+    "Weather provider saved." : "Værtjenesten er lagret.",
+    "Key removed." : "Nøkkelen er fjernet.",
+    "The provider URL must start with https:// or http://." : "Værtjenestens adresse må begynne med https:// eller http://.",
+    "The weather provider could not be saved." : "Værtjenesten kunne ikke lagres.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis været nå for en plassering. Enhetene følger Nextcloud-innstillingene dine, med mindre du velger dem nedenfor."
 },
 "nplurals=2; plural=(n != 1);"
 );

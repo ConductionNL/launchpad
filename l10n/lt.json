@@ -3279,6 +3279,21 @@
         "Select {name}": "Pasirinkti {name}",
         "Import failed: {reason}": "Importuoti nepavyko: {reason}",
         "Remove {name}": "Šalinti {name}",
-        "Making a new dashboard": "Kuriamas naujas skydelis"
+        "Making a new dashboard": "Kuriamas naujas skydelis",
+        "Your templates": "Jūsų šablonai",
+        "None yet. Add a ready-made template above or create one.": "Kol kas nėra. Pridėkite paruoštą šabloną aukščiau arba sukurkite savo.",
+        "Weather provider": "Orų paslauga",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Orų valdikliai su savo vieta skaito šią paslaugą. Valdikliai be vietos naudoja Nextcloud orų būseną.",
+        "Provider URL": "Orų paslaugos adresas",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "http arba https adresas. {location}, {apiKey}, {units} ir {lang} užpildomi kiekvieno nuskaitymo metu.",
+        "API key": "API raktas",
+        "A key is set. Enter a new one to replace it.": "Raktas nustatytas. Įveskite naują, kad jį pakeistumėte.",
+        "No key is set. Add one if the provider asks for it.": "Raktas nenustatytas. Pridėkite jį, jei paslauga to prašo.",
+        "Remove key": "Pašalinti raktą",
+        "Weather provider saved.": "Orų paslauga įrašyta.",
+        "Key removed.": "Raktas pašalintas.",
+        "The provider URL must start with https:// or http://.": "Orų paslaugos adresas turi prasidėti https:// arba http://.",
+        "The weather provider could not be saved.": "Nepavyko įrašyti orų paslaugos.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Rodyti dabartinius orus vietai. Vienetai atitinka jūsų Nextcloud nustatymus, nebent juos pasirinksite žemiau."
     }
 }

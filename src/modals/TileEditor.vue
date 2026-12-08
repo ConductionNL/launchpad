@@ -590,7 +590,9 @@
 				</NcButton>
 				<span v-else />
 				<div class="tile-editor__actions-right">
-					<NcButton data-cn-dialog-cancel @click="$emit('close')">
+					<!-- #3497: the house button pair, tertiary Cancel and primary
+					     Save with a check, in the dialog and embedded alike. -->
+					<NcButton variant="tertiary" data-cn-dialog-cancel data-testid="tile-editor-cancel" @click="$emit('close')">
 						{{ t('launchpad', 'Cancel') }}
 					</NcButton>
 					<NcButton
@@ -598,6 +600,9 @@
 						data-testid="tile-editor-save"
 						:disabled="isAppMode && !tile && chosenApps.length === 0"
 						@click="saveTile">
+						<template #icon>
+							<Check :size="20" />
+						</template>
 						{{ isAppMode && !tile ? addAppsLabel : t('launchpad', 'Save') }}
 					</NcButton>
 				</div>
@@ -620,6 +625,7 @@ import {
 import { mdiLink } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
+import Check from 'vue-material-design-icons/Check.vue'
 import Pin from 'vue-material-design-icons/Pin.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
@@ -678,6 +684,7 @@ export default {
 		ChoiceCards,
 		TileAppChooser,
 		AlertOutline,
+		Check,
 		Pin,
 	},
 

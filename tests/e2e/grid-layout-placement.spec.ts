@@ -132,7 +132,7 @@ async function addLabel(
 			&& /\/api\/dashboard\/\d+(\?|$)/.test(res.url())
 			&& res.request().postDataJSON()?.draft === true,
 	)
-	await page.getByTestId('launchpad-edit-bar-save').click()
+	await page.getByTestId('cn-page-edit-bar-save').click()
 	const response = await created
 	expect(response.status(), await response.text()).toBe(200)
 	const sent = (response.request().postDataJSON() as { placements: Array<Record<string, unknown>> })
@@ -398,7 +398,7 @@ test('a widget removed from the widget menu leaves the grid and the rest stays p
 		const writes = recordWrites(page)
 		await page.locator('[data-testid="ctx-remove"]').click()
 		await page.getByTestId('cn-remove-widget-confirm').click()
-		await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
+		await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
 		expect(writes).toHaveLength(0)
 
 		await expect(

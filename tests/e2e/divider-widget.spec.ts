@@ -354,7 +354,7 @@ async function saveEdit(page: Page, dialog: Locator, id: number): Promise<void> 
 			&& (res.request().postDataJSON()?.placements ?? []).some((p: { id?: number }) => Number(p.id) === id),
 		{ timeout: 10_000 },
 	)
-	await page.getByTestId('launchpad-edit-bar-save').click()
+	await page.getByTestId('cn-page-edit-bar-save').click()
 	expect((await put).status()).toBeLessThan(300)
 }
 
@@ -827,7 +827,7 @@ async function addDividerThroughModal(
 			&& res.request().postDataJSON()?.draft === true,
 		{ timeout: 10_000 },
 	)
-	await page.getByTestId('launchpad-edit-bar-save').click()
+	await page.getByTestId('cn-page-edit-bar-save').click()
 	const res = await put
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const added = (await placementsOf(dashboard!.id)).find((p) => !before.has(Number(p.id)) && p.widgetId === 'divider')
@@ -900,7 +900,7 @@ test.describe('REQ-DIV-006 sizing', () => {
 		await page.locator('[data-test="widget-move-dialog"] [data-test="move-save"]').click()
 		await expect(panel).not.toBeVisible({ timeout: 5_000 })
 		// REQ-EDIT-002: the resize is in the draft until Save.
-		await page.getByTestId('launchpad-edit-bar-save').click()
+		await page.getByTestId('cn-page-edit-bar-save').click()
 
 		// Persisted...
 		await expect

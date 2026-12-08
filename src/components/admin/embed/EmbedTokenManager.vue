@@ -57,7 +57,7 @@
 				<dd>{{ selected.createdAt }}</dd>
 				<template v-if="selected.revokedAt">
 					<dt>{{ t('launchpad', 'Revoked') }}</dt>
-					<dd>{{ selected.revokedAt }} ({{ selected.revocationReason }})</dd>
+					<dd>{{ selected.revokedAt }} ({{ revokeReasonLabel(selected.revocationReason) }})</dd>
 				</template>
 			</dl>
 			<div class="embed-token-manager__row">
@@ -166,6 +166,7 @@ import EmbedTokenForm from './EmbedTokenForm.vue'
 import EmbedUsageReport from './EmbedUsageReport.vue'
 import { api } from '../../../services/api.js'
 import { embedApi, embedLoadError } from '../../../services/embedApi.js'
+import { embedWidgetName, ensureWidgetCatalog, revokeReasonLabel, widgetCatalog } from '../../../utils/embedSubject.js'
 import { tokenStatus } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
 
@@ -209,6 +210,7 @@ export default {
 		return {
 			tokens: [],
 			dashboards: [],
+			placements: [],
 			themes: [],
 			loading: true,
 			saving: false,
@@ -228,6 +230,7 @@ export default {
 
 	methods: {
 		t,
+		revokeReasonLabel,
 
 		/**
 		 * Load the tokens, and the dashboards and themes the form offers.
@@ -252,6 +255,27 @@ export default {
 				.map((dashboard) => ({ id: dashboard.id, uuid: dashboard.uuid, name: dashboard.name }))
 			this.themes = themes.status === 'fulfilled' ? themes.value.map((theme) => ({ id: theme.id, name: theme.name })) : []
 			this.loading = false
+			this.loadWidgetNames()
+		},
+
+		/**
+		 * #3863: load the widgets of the dashboards when a token shows a
+		 * widget, so the list names it as the dashboard does. In the
+		 * background: the list shows first.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
+		 */
+		async loadWidgetNames() {
+			if (!this.tokens.some((token) => token?.subject?.type === 'widget')) {
+				return
+			}
+			ensureWidgetCatalog()
+			const details = await Promise.allSettled(this.dashboards.map((dashboard) => api.getDashboardById(dashboard.id)))
+			this.placements = details.flatMap((detail) => {
+				const placements = detail.status === 'fulfilled' ? detail.value?.data?.placements : null
+				return Array.isArray(placements) ? placements : []
+			})
 		},
 
 		/**
@@ -477,7 +501,8 @@ export default {
 		subjectLabel(token) {
 			const subject = token.subject ?? {}
 			if (subject.type === 'widget') {
-				return t('launchpad', 'Widget {id}', { id: subject.id })
+				// #3863: the title the dashboard shows, as in the form and on Sharing.
+				return embedWidgetName(subject.id, this.placements, widgetCatalog()) || t('launchpad', 'Widget')
 			}
 			const dashboard = this.dashboards.find((item) => item.uuid === subject.id)
 			return t('launchpad', 'Dashboard {name}', { name: dashboard?.name ?? subject.id })

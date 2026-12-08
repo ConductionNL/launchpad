@@ -110,7 +110,7 @@ test('Delete widget asks first: Cancel keeps it, Remove takes it off the draft',
 	await pressDelete(page, widget.getByTestId('cn-widget-edit-cog').first())
 	await page.getByTestId('cn-remove-widget-confirm').click()
 	await expect(widget).toHaveCount(0)
-	await expect(page.getByTestId('launchpad-edit-bar-draft')).toHaveText('Draft · 1 change')
+	await expect(page.getByTestId('cn-page-edit-bar-draft')).toHaveText('Draft · 1 change')
 })
 
 test('Delete on a tile in a container asks for the tile, Delete on the container names its tiles', async ({ page }) => {

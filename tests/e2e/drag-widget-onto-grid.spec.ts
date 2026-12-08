@@ -76,7 +76,7 @@ async function storedCount(): Promise<number> {
 async function openPicker(page: Page): Promise<Locator> {
 	await page.goto(`${APP}/${dashboard!.slug}`)
 	await enterEditMode(page)
-	await page.getByTestId('launchpad-edit-bar-add-widget').click()
+	await page.getByTestId('cn-page-edit-bar-add-widget').click()
 	const card = page.getByTestId(CARD)
 	await expect(card).toBeVisible({ timeout: 15_000 })
 	await card.scrollIntoViewIfNeeded()

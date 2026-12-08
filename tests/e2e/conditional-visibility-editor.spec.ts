@@ -682,7 +682,7 @@ function lastWrite(
 async function saveRulesDraft(page: Page, stored = true): Promise<Array<Record<string, unknown>>> {
 	await page.keyboard.press('Escape')
 	await expect(page.locator(EDITOR)).toHaveCount(0, { timeout: 10_000 })
-	const save = page.locator('[data-testid="launchpad-edit-bar-save"]')
+	const save = page.locator('[data-testid="cn-page-edit-bar-save"]')
 	await expect(save).toBeEnabled({ timeout: 10_000 })
 	const saved = page.waitForResponse(
 		(res) => res.request().method() === 'PUT'

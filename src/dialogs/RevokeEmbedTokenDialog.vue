@@ -47,6 +47,7 @@
 import { CnDialog, NcButton, NcSelect, NcTextArea } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { REQUIRED_FLAG_PROP, TEXT_PROP } from '../constants/propDefinitions.js'
+import { revokeReasonLabel } from '../utils/embedSubject.js'
 import { REVOKE_REASONS } from '../utils/embedToken.js'
 
 /**
@@ -94,13 +95,7 @@ export default {
 		 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md
 		 */
 		reasonOptions() {
-			const labels = {
-				compromised: t('launchpad', 'The token was exposed'),
-				no_longer_needed: t('launchpad', 'No longer needed'),
-				host_decommissioned: t('launchpad', 'The embedding site is gone'),
-				other: t('launchpad', 'Other'),
-			}
-			return REVOKE_REASONS.map((id) => ({ id, label: labels[id] }))
+			return REVOKE_REASONS.map((id) => ({ id, label: revokeReasonLabel(id) }))
 		},
 	},
 }

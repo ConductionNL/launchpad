@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\PlacementPairing
  * @uses   \OCA\LaunchPad\Service\ShippedTemplateStores
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses   \OCA\LaunchPad\Db\ContainerChildKeys
  */
 class PlacementPairingDescribeTest extends TestCase {
 

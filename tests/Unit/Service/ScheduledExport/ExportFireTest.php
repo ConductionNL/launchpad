@@ -343,11 +343,13 @@ class ExportFireTest extends TestCase {
 		$exports->method('nextRunAfter')->willThrowException(new \InvalidArgumentException('bad rule'));
 		$exports->expects($this->once())->method('recordFire')
 			->with($this->anything(), ['lastRunAt' => 'T', 'lastRunStatus' => 'failed']);
-		$this->log->method('skipped')->willReturn(['status' => 'failed', 'startedAt' => 'T']);
+		// An overlapping run is skipped as partial; the unresolvable schedule turns it failed.
+		$this->log->method('runsOf')->willReturn([['id' => 'r0', 'status' => 'running', 'deliveries' => []]]);
+		$this->log->method('skipped')->willReturn(['status' => 'partial', 'startedAt' => 'T']);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-16T09:00:00+01:00'));
 		$fire = new ExportFire($exports, $this->log, $this->render, $this->dispatch, new FireSupport(new RetryHandler(), $this->notifier, $this->users, $this->root, $time));
 
-		$fire->fire(export: ['id' => 'e1', 'createdBy' => 'mallory'], trigger: FireTrigger::schedule());
+		$fire->fire(export: ['id' => 'e1', 'createdBy' => 'alice'], trigger: FireTrigger::schedule());
 	}//end testAnUnresolvableScheduleFailsTheFire()
 }//end class

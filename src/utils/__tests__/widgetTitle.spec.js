@@ -39,6 +39,16 @@ describe('resolveWidgetTitle', () => {
 		).toBe('Zaaksysteem')
 	})
 
+	// @spec openspec/specs/tile-quick-search/spec.md#req-qsearch-002
+	it('uses a seeded starting tile’s name, so the search finds it (#3772)', () => {
+		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: 'Sendent' }, CATALOG)).toBe('Sendent')
+		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: { en: 'Conduction', nl: 'Conduction' } }, CATALOG)).toBe('Conduction')
+	})
+
+	it('falls through for a starting tile without a name', () => {
+		expect(resolveWidgetTitle({ widgetId: 'tile', tileType: 'preset', tileTitle: '' }, CATALOG)).not.toBe('')
+	})
+
 	it('falls back to "Tile" for a titleless tile', () => {
 		expect(resolveWidgetTitle({ tileType: 'custom' }, CATALOG)).toBe('Tile')
 	})

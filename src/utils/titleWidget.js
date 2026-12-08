@@ -219,13 +219,19 @@ export function dashboardKindText(dashboard, source, isDefault) {
 
 /**
  * What the reader may do on the dashboard: "view only" or "you may add
- * widgets"; nothing with full rights.
+ * widgets"; nothing with full rights. The organisation's start page says
+ * nothing: everyone reads it, and its description already says what it is
+ * (#3445).
  *
  * @param {string} permissionLevel `full`, `add_only` or `view_only`.
+ * @param {object} [dashboard] The dashboard (`slug`, `groupId`).
  * @return {string}
  * @spec openspec/changes/archive/2026-11-25-dashboard-period-and-download/specs/dashboards/spec.md#requirement-the-header-says-what-dashboard-this-is-and-what-the-reader-may-do-req-dpd-001
  */
-export function rightsText(permissionLevel) {
+export function rightsText(permissionLevel, dashboard = null) {
+	if (isStartPage(dashboard)) {
+		return ''
+	}
 	if (permissionLevel === 'view_only') {
 		return t('launchpad', 'view only')
 	}
@@ -233,6 +239,17 @@ export function rightsText(permissionLevel) {
 		return t('launchpad', 'you may add widgets')
 	}
 	return ''
+}
+
+/**
+ * Whether a dashboard is the organisation's start page: the `default`
+ * group's dashboard with the slug `start`.
+ *
+ * @param {object|null} dashboard The dashboard.
+ * @return {boolean}
+ */
+export function isStartPage(dashboard) {
+	return dashboard?.slug === 'start' && String(dashboard?.groupId ?? '') === 'default'
 }
 
 /**
@@ -285,7 +302,7 @@ export function descriptionLine(context, now, locale, withKind = true) {
 	return [
 		String(dashboard.description ?? '').trim(),
 		withKind ? dashboardKindText(dashboard, context?.source ?? 'user', context?.isDefault === true) : '',
-		rightsText(context?.permissionLevel ?? 'full'),
+		rightsText(context?.permissionLevel ?? 'full', dashboard),
 		lastChangedText(dashboard.updatedAt ?? null, now, locale),
 	].filter((part) => part !== '').join(' · ')
 }

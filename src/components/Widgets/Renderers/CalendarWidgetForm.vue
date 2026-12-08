@@ -53,7 +53,7 @@
 			<div class="calendar-widget-form__add">
 				<NcTextField
 					:modelValue="newIcs"
-					:label="t('launchpad', 'External calendar (ICS address)')"
+					:label="t('launchpad', 'Address')"
 					placeholder="https://example.com/calendar.ics"
 					:error="icsError !== ''"
 					:helperText="icsError"
@@ -386,10 +386,11 @@ export default {
 	white-space: nowrap;
 }
 
+/* The Add button sits level with the address field, not its label (#3746). */
 .calendar-widget-form__add {
 	display: flex;
 	gap: 8px;
-	align-items: flex-start;
+	align-items: flex-end;
 }
 
 .calendar-widget-form__add > :first-child {

@@ -11,11 +11,14 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
-import { restartAdminTour } from '../../../utils/adminWalkthrough.js'
+import manifest from '../../../manifest.json'
+import { adminTourManifest, persistAdminTourPaused, restartAdminTour } from '../../../utils/adminWalkthrough.js'
 
 vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
 	...(await importOriginal()),
 	restartAdminTour: vi.fn(),
+	persistAdminTourPaused: vi.fn(),
+	persistAdminTourSeen: vi.fn(),
 }))
 
 vi.mock('@nextcloud/router', async (importOriginal) => ({
@@ -110,7 +113,55 @@ describe('AdminSettings tabs', () => {
 		const manager = { wizardState: { complete: false }, showsVersionCard: false, showWizard: false }
 		AdminSettings.methods.offerWizardOnce.call(manager)
 		expect(manager.showWizard).toBe(false)
-		expect(AdminSettings.computed.adminTourReady.call({ adminTour: {}, adminTourSeen: '', activeTab: 'general', showWizard: true })).toBe(false)
+		expect(AdminSettings.computed.adminTourReady.call({ adminTour: {}, adminTourSeen: '', wizardStateLoaded: true, activeTab: 'general', showWizard: true })).toBe(false)
+	})
+
+	it('mounts the admin tour only after the wizard state answered, whichever read is last (#3455)', () => {
+		const ready = (fields) => AdminSettings.computed.adminTourReady.call({ adminTour: {}, adminTourSeen: '', activeTab: 'general', showWizard: false, ...fields })
+		expect(ready({ wizardStateLoaded: false })).toBe(false)
+		expect(ready({ wizardStateLoaded: true })).toBe(true)
+		expect(source).toContain('wizardStateLoaded: false,')
+	})
+
+	it('marks the wizard state loaded even when it cannot be read (#3455)', async () => {
+		const ctx = { wizardStateLoaded: false, offerWizardOnce: vi.fn() }
+		const { api } = await import('../../../services/api.js')
+		const original = api.getSetupWizardState
+		api.getSetupWizardState = vi.fn().mockRejectedValue(new Error('down'))
+		await AdminSettings.methods.loadWizardState.call(ctx)
+		expect(ctx.wizardStateLoaded).toBe(true)
+		api.getSetupWizardState = original
+	})
+
+	it('opens the tab each admin tour stop talks about, and points each stop at the open tab (#3456)', () => {
+		const ctx = { activeTab: 'general', beheerTabs: [{ id: 'general' }, { id: 'templates' }, { id: 'roles-permissions' }], onTabChange: vi.fn(), showTab: vi.fn() }
+		AdminSettings.methods.onAdminTourStep.call(ctx, { stepId: 'roles' })
+		expect(ctx.onTabChange).toHaveBeenCalledWith('roles-permissions')
+		expect(ctx.showTab).toHaveBeenCalledWith('roles-permissions')
+		ctx.onTabChange.mockClear()
+		AdminSettings.methods.onAdminTourStep.call(ctx, { stepId: 'kiosk' })
+		expect(ctx.onTabChange).not.toHaveBeenCalled()
+
+		const tour = adminTourManifest(manifest).walkthrough.tours[0]
+		expect(tour.steps[0].target).toEqual({ kind: 'element', ref: 'admin-default-settings' })
+		for (const step of tour.steps.slice(1)) {
+			expect(step.target).toEqual({ kind: 'selector', selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]' })
+		}
+		expect(source).toContain('@stepChange="onAdminTourStep"')
+	})
+
+	it('remembers a closed admin tour and clears that on Admin tour or Finish (#3457)', () => {
+		const ctx = { adminTour: { version: '1.2.0' }, adminTourPaused: false }
+		AdminSettings.methods.onAdminTourPause.call(ctx)
+		expect(ctx.adminTourPaused).toBe(true)
+		expect(persistAdminTourPaused).toHaveBeenLastCalledWith('launchpad', '1.2.0')
+		expect(source).toContain(':autoStart="!adminTourPaused"')
+		expect(source).toContain('@pause="onAdminTourPause"')
+
+		const done = { adminTour: { version: '1.2.0' }, adminTourPaused: true, adminTourSeen: '' }
+		AdminSettings.methods.onAdminTourComplete.call(done)
+		expect(done.adminTourPaused).toBe(false)
+		expect(persistAdminTourPaused).toHaveBeenLastCalledWith('launchpad', '')
 	})
 
 	it('offers Restart setup and Tour on the version card (REQ-ADM-032)', () => {
@@ -134,7 +185,9 @@ describe('AdminSettings tabs', () => {
 			showTab: vi.fn(),
 			$nextTick: (fn) => fn(),
 		}
+		ctx.adminTourPaused = true
 		AdminSettings.methods.startAdminTour.call(ctx)
+		expect(ctx.adminTourPaused).toBe(false)
 		expect(ctx.adminTourSeen).toBe('')
 		expect(ctx.adminTourMounted).toBe(true)
 		expect(restartAdminTour).toHaveBeenCalledWith(ctx.adminTour)

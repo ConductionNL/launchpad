@@ -96,21 +96,17 @@
 					</template>
 				</div>
 
+				<!-- #3493: Description is drawn like Title, the shared text area. -->
 				<div class="dashboard-config__field">
-					<label
-						class="dashboard-config__label"
-						for="dashboard-config-description">
-						{{ t('launchpad', 'Description') }}
-					</label>
-					<textarea
+					<NcTextArea
 						id="dashboard-config-description"
-						v-model="form.description"
-						class="dashboard-config__textarea"
+						:modelValue="form.description"
+						:label="t('launchpad', 'Description')"
+						:placeholder="t('launchpad', 'What is this dashboard for?')"
 						rows="3"
+						resize="vertical"
 						data-testid="dashboard-description-input"
-						:placeholder="
-							t('launchpad', 'What is this dashboard for?')
-						" />
+						@update:modelValue="form.description = $event" />
 				</div>
 
 				<p
@@ -785,6 +781,7 @@ import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcSelect,
+	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
@@ -814,7 +811,7 @@ import { uploadDataUrl, uploadFile } from '../services/resourceService.js'
 import { usePublicShareStore } from '../stores/publicShares.js'
 import { appBase } from '../utils/bootPath.js'
 import { isCollaborative } from '../utils/dashboardDiscussion.js'
-import { accentCheck, normaliseHex } from '../utils/dashboardLook.js'
+import { accentCheck, normaliseHex, themeColourHex } from '../utils/dashboardLook.js'
 import { hierarchyPresets } from '../utils/hierarchyPresets.js'
 import { instanceThemeName } from '../utils/instanceTheme.js'
 import { readSharingPolicy } from '../utils/loadInitialState.js'
@@ -860,6 +857,7 @@ export default {
 		CnDialog,
 		NcButton,
 		NcTextField,
+		NcTextArea,
 		NcSelect,
 		NcCheckboxRadioSwitch,
 		Delete,
@@ -1299,8 +1297,10 @@ export default {
 		 */
 		lookColourFields() {
 			return [
-				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: '#000000' },
-				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: '#ffffff' },
+				// #3491: an empty field's swatch shows the colour the dashboard
+				// uses then, the theme's, never black.
+				{ key: 'accent', label: t('launchpad', 'Accent color'), testid: 'look-accent', inputId: 'look-accent-input', placeholder: '#1f5c3a', hex: this.lookAccentHex, fallback: themeColourHex('--color-primary-element', '#00679e') },
+				{ key: 'background', label: t('launchpad', 'Background color'), testid: 'look-background', inputId: 'look-background-input', placeholder: '#ffffff', hex: this.lookBackgroundHex, fallback: themeColourHex('--color-main-background', '#ffffff') },
 			]
 		},
 
@@ -2180,23 +2180,6 @@ export default {
 	color: var(--color-main-text);
 }
 
-.dashboard-config__textarea {
-	width: 100%;
-	resize: vertical;
-	min-height: 80px;
-	padding: 8px 12px;
-	border: 2px solid var(--color-border-maxcontrast);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-family: inherit;
-	font-size: 14px;
-}
-
-.dashboard-config__textarea:focus {
-	border-color: var(--color-primary-element);
-	outline: none;
-}
 
 .dashboard-config__icon-picker {
 	display: flex;
@@ -2204,21 +2187,6 @@ export default {
 	gap: 12px;
 }
 
-.dashboard-config__select {
-	flex: 1;
-	padding: 6px 12px;
-	border: 2px solid var(--color-border-maxcontrast);
-	border-radius: var(--border-radius-large);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-family: inherit;
-	font-size: 14px;
-}
-
-.dashboard-config__select:focus {
-	border-color: var(--color-primary-element);
-	outline: none;
-}
 
 .dashboard-config__icon-preview {
 	display: inline-flex;
@@ -2385,8 +2353,9 @@ export default {
 	line-height: 1.2;
 }
 
+/* #3492: room above a heading like Display; the panel gap gives the room below. */
 .dashboard-config__section-heading {
-	margin: 0 0 8px;
+	margin: 8px 0 0;
 	font-size: 1.1em;
 	font-weight: bold;
 }

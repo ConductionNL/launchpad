@@ -49,6 +49,8 @@
 			:flush="isChromelessFrame || rendersOwnHeader || onGround"
 			:showRefresh="false"
 			:showRequestFeature="false"
+			:documentationUrl="widgetDocsUrl"
+			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
@@ -101,7 +103,8 @@
 						@loaded="contentLoaded = true"
 						@status="onRendererStatus"
 						@header="onRendererHeader"
-						@editRequest="$emit('edit', placement)" />
+						@editRequest="$emit('edit', placement)"
+						@addChild="(target) => $emit('addChild', placement, target)" />
 				</WidgetErrorBoundary>
 			</LazyMount>
 		</CnWidgetWrapper>
@@ -223,6 +226,7 @@ import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner } from '../utils/welcomeBanner.js'
+import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
 
@@ -350,10 +354,12 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'whoSees', 'duplicate', 'embed', 'acknowledged', 'hideForMe'],
+	emits: ['remove', 'style', 'edit', 'whoSees', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild'],
 
 	data() {
 		return {
+			// #3732: Actions → Documentation opens Launchpad's widget page.
+			widgetDocsUrl: WIDGET_DOCS_URL,
 			// What the renderer reports for the card head (REQ-IFRAME-005):
 			// the source line under the title and the outage tag.
 			headStatus: { subtitle: '', outage: false },
@@ -504,7 +510,7 @@ export default {
 		 * with a chevron at its end, the groups as small captions (board
 		 * LpDepartment). Absent or false keeps the flat link list.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-014-a-menu-placement-can-draw-its-links-as-rows
 		 * @return {boolean}
 		 */
 		drawsMenuLinkRows() {
@@ -517,7 +523,7 @@ export default {
 		 * a chevron at the start of each heading, the links along a rule
 		 * (board LpToday "Intranet menu"). Absent or false keeps the flat list.
 		 *
-		 * @spec openspec/changes/menu-group-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links-req-menu-015
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-015-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links
 		 * @return {boolean}
 		 */
 		drawsMenuGroupRows() {
@@ -817,6 +823,7 @@ export default {
 	},
 
 	methods: {
+		widgetDocsAnchor,
 		/**
 		 * Keep the header note a widget reports (REQ-WDG-056), shown right of
 		 * the title; '' clears it. Also the total it reports (REQ-WDG-059),
@@ -943,8 +950,10 @@ export default {
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's
-   title moves right to make room for it (LpEdit). On a tile both the
-   grip and the menu are small white squares. */
+   title moves right to make room for it (LpEdit). One look on cards, tiles
+   and widgets with their own title: the icon on a small translucent plate
+   with a blur behind it, so it shows on any tile colour (#3496). TileWidget's
+   own grip uses the same plate. */
 .launchpad-widget__grip {
 	position: absolute;
 	top: 18px;
@@ -956,7 +965,9 @@ export default {
 	width: 20px;
 	height: 20px;
 	border-radius: 4px;
-	color: var(--color-text-maxcontrast);
+	background: color-mix(in srgb, var(--color-main-background) 70%, transparent);
+	backdrop-filter: blur(4px);
+	color: var(--color-main-text);
 	pointer-events: none;
 }
 
@@ -967,8 +978,11 @@ export default {
 .launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget) .launchpad-widget__grip {
 	top: 6px;
 	inset-inline-start: 6px;
-	background: var(--color-main-background);
-	color: var(--color-main-text);
+}
+
+/* A Menu that draws its own title: the title moves right of the grip (#3496). */
+.launchpad-widget--editing :deep(.cn-menu-widget__title) {
+	padding-inline-start: 32px;
 }
 
 /* REQ-PERM-004: the compulsory lock sits left of the menu in edit mode. */

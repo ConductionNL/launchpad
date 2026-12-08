@@ -26,7 +26,8 @@
 				v-model="name"
 				:label="t('launchpad', 'Name')"
 				:helperText="t('launchpad', 'The name on the Kiosk tab.')"
-				data-testid="kiosk-name" />
+				data-testid="kiosk-name"
+				@blur="touched = true" />
 
 			<section class="kiosk-playlist-form__part" aria-labelledby="kiosk-playlist-order">
 				<h3 id="kiosk-playlist-order" class="kiosk-playlist-form__heading">
@@ -171,11 +172,11 @@
 			</section>
 
 			<p
-				v-if="problem"
+				v-if="shownProblem"
 				class="kiosk-playlist-form__problem"
 				role="alert"
 				data-testid="kiosk-problem">
-				{{ problem }}
+				{{ shownProblem }}
 			</p>
 		</div>
 		<template #actions>
@@ -323,6 +324,7 @@ export default {
 			announcement: '',
 			dragIndex: null,
 			dropIndex: null,
+			touched: false,
 		}
 	},
 
@@ -390,6 +392,18 @@ export default {
 				0,
 			)
 			return roundLengthText(total)
+		},
+
+		/**
+		 * The problem as the form shows it: nothing on a form nobody filled in
+		 * yet; once a name is typed or the name field was left, the problem
+		 * itself. Create stays disabled on `problem` either way (#3466).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
+		 */
+		shownProblem() {
+			return this.touched || this.name.trim() !== '' ? this.problem : ''
 		},
 
 		/**
@@ -472,6 +486,7 @@ export default {
 		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
 		 */
 		reset() {
+			this.touched = false
 			this.name = this.playlist?.name ?? ''
 			this.refreshSeconds = Number(this.playlist?.refreshSeconds ?? DEFAULT_REFRESH)
 			this.transition = TRANSITIONS.includes(this.playlist?.transition)
@@ -660,6 +675,7 @@ export default {
 		 */
 		save() {
 			if (this.problem !== '') {
+				this.touched = true
 				return
 			}
 			this.$emit('save', {

@@ -138,25 +138,59 @@ export default {
 		allCasesUrl() {
 			return generateUrl('/apps/{app}/cases', { app: this.caseApp })
 		},
+
+		/**
+		 * @return {string} The source the cases are read from; a change reloads them (#3787).
+		 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-names-its-data-source-req-cases-003
+		 */
+		source() {
+			return [this.caseApp, String(this.content?.register || 'dossiq'), String(this.content?.schema || 'case')].join('/')
+		},
+	},
+
+	watch: {
+		/** A changed register, schema or case app reads the cases again (#3787). */
+		source() {
+			this.load()
+		},
 	},
 
 	/** @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-lists-the-viewers-open-cases-deadline-first-req-cases-001 */
-	async created() {
-		if (!this.caseApp) {
-			return
-		}
-		const result = await loadAssignedCases({
-			register: String(this.content?.register || 'dossiq'),
-			schema: String(this.content?.schema || 'case'),
-			userId: getCurrentUser()?.uid || '',
-		})
-		this.cases = result.cases
-		this.counts = result.counts
-		this.total = result.total
-		this.state = result.state
+	created() {
+		this.load()
 	},
 
-	methods: { t, n },
+	methods: {
+		t,
+		n,
+
+		/**
+		 * Read the viewer's open cases from the current source. An answer for
+		 * a source no longer current is dropped.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-lists-the-viewers-open-cases-deadline-first-req-cases-001
+		 */
+		async load() {
+			if (!this.caseApp) {
+				return
+			}
+			const source = this.source
+			this.state = 'loading'
+			const result = await loadAssignedCases({
+				register: String(this.content?.register || 'dossiq'),
+				schema: String(this.content?.schema || 'case'),
+				userId: getCurrentUser()?.uid || '',
+			})
+			if (source !== this.source) {
+				return
+			}
+			this.cases = result.cases
+			this.counts = result.counts
+			this.total = result.total
+			this.state = result.state
+		},
+	},
 }
 </script>
 
@@ -168,6 +202,11 @@ export default {
 	height: 100%;
 	min-height: 0;
 	overflow-y: auto;
+}
+
+/* The widget scrolls instead of squeezing its counts, cases and link (#3786). */
+.assigned-cases-widget > * {
+	flex-shrink: 0;
 }
 
 .assigned-cases-widget__state {

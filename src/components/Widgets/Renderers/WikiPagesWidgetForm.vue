@@ -5,6 +5,10 @@
 
 <template>
 	<div class="wiki-pages-widget-form">
+		<p class="wiki-pages-widget-form__hint">
+			{{ t('launchpad', 'Shows search, favourites and recent pages from XWiki, through the connection your administrator set up.') }}
+		</p>
+
 		<NcTextField
 			:modelValue="String(limit)"
 			type="number"
@@ -19,10 +23,6 @@
 			:helperText="t('launchpad', 'Leave empty to show every space.')"
 			data-testid="wiki-pages-form-space"
 			@update:modelValue="update({ space: String($event) })" />
-
-		<p class="wiki-pages-widget-form__hint">
-			{{ t('launchpad', 'Shows search, favourites and recent pages from XWiki, through the connection your administrator set up.') }}
-		</p>
 	</div>
 </template>
 
@@ -107,6 +107,7 @@ export default {
 
 .wiki-pages-widget-form__hint {
 	margin: 0;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }
 </style>

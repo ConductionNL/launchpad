@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\VisibilityChecker
  * @uses   \OCA\LaunchPad\Db\ConditionalRule
+ * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
 class VisibilityRuleSetGoldenTest extends TestCase {
 

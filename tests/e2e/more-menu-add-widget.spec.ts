@@ -86,7 +86,7 @@ test('"Add widget" in the More menu opens the picker without an office pack, and
 	// Office kind and no "Office tiles" card either; an office tile is an App or
 	// link tile.
 	await expect(picker.locator('[data-testid="widget-picker-office-pack"]')).toHaveCount(0)
-	await expect(picker.locator('[data-testid="widget-picker-section-tiles"]')).toHaveCount(0)
+	await expect(picker.locator('[data-testid="cn-widget-picker-section-tiles"]')).toHaveCount(0)
 
 	// "Add widget" sits in the dialog's footer, outside .widget-picker.
 	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-tile"]'))

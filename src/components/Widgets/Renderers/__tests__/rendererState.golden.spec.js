@@ -171,8 +171,8 @@ describe('form validation order', () => {
 		}).vm
 		expect(vm.validate()).toEqual([
 			'Feed URL must start with http:// or https://',
-			'Empty feed URL — remove it or fill it in',
-			'Empty feed URL — remove it or fill it in',
+			'Empty feed URL: remove it or fill it in',
+			'Empty feed URL: remove it or fill it in',
 			'Metadata field key is required when filter is enabled',
 		])
 	})

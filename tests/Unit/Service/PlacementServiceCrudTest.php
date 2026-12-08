@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class PlacementServiceCrudTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $mapper;

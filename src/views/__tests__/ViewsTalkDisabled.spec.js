@@ -144,7 +144,7 @@ const stubs = {
 		template:
 			'<div class="stub-wrapper"><div v-if="placement.ground" class="cn-header-widget--ground" /></div>',
 	}),
-	WidgetPickerModal: passthrough('WidgetPickerModal'),
+	AddWidgetPicker: passthrough('AddWidgetPicker'),
 	CnAddWidgetModal: passthrough('CnAddWidgetModal', {
 		props: { show: Boolean, editingWidget: Object },
 		// Mirrors CnNcDashboardWidgetForm, which reads the injected catalog.

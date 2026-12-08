@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Controller\AllowedWidgetFilter
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class McpDashboardToolsTest extends TestCase {
 

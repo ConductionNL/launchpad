@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Column alias tests for the placement entity.
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetPlacementCoverageTest extends TestCase {
 

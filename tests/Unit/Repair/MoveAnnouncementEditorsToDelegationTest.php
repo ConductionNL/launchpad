@@ -34,6 +34,7 @@ use RuntimeException;
  * Tests for MoveAnnouncementEditorsToDelegation.
  *
  * @covers \OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation
+ * @uses \OCA\LaunchPad\Db\AdminSetting
  */
 class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 

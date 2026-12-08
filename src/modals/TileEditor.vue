@@ -392,7 +392,12 @@
 								class="tile-preview tile-preview--square"
 								data-testid="tile-editor-preview"
 								:style="{ background: previewBackground, color: textCss }">
-								<span v-if="form.pinned" class="tile-preview__pin" aria-hidden="true">•</span>
+								<Pin
+									v-if="form.pinned"
+									class="tile-preview__pin"
+									:size="14"
+									aria-hidden="true"
+									data-testid="tile-editor-preview-pin" />
 								<img
 									v-if="previewIcon === 'url'"
 									class="tile-preview__icon"
@@ -615,6 +620,7 @@ import {
 import { mdiLink } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
+import Pin from 'vue-material-design-icons/Pin.vue'
 import ChoiceCards from '../components/ChoiceCards.vue'
 import TileAppChooser from '../components/TileAppChooser.vue'
 import TileEditorBlock from '../components/TileEditorBlock.vue'
@@ -672,6 +678,7 @@ export default {
 		ChoiceCards,
 		TileAppChooser,
 		AlertOutline,
+		Pin,
 	},
 
 	props: {
@@ -1760,8 +1767,8 @@ export default {
 
 .tile-editor__columns {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-	gap: 24px;
+	grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+	gap: 22px;
 	align-items: start;
 }
 
@@ -1781,7 +1788,7 @@ export default {
 .tile-editor__appearance {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: 14px;
 	padding: 16px 18px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);
@@ -1790,7 +1797,9 @@ export default {
 
 .tile-editor__appearance-title {
 	margin: 0;
-	font-size: 16px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
 }
 
 .tile-editor__appearance-preview {
@@ -1812,10 +1821,13 @@ export default {
 	font-weight: 700;
 }
 
+/* The pin as the tile draws it (TileWidget, LpEditTile): the pin icon at the top left. */
 .tile-preview__pin {
 	position: absolute;
-	top: 4px;
-	inset-inline-start: 8px;
+	top: 6px;
+	inset-inline-start: 6px;
+	display: flex;
+	opacity: 0.85;
 }
 
 .tile-editor__brand-note {

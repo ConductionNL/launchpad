@@ -46,6 +46,18 @@ use Psr\Log\NullLogger;
  * The rule match mode on the placement update path.
  *
  * @covers \OCA\LaunchPad\Controller\WidgetApiController
+ * @uses \OCA\LaunchPad\Controller\ActorResponses
+ * @uses \OCA\LaunchPad\Controller\RequestActor
+ * @uses \OCA\LaunchPad\Controller\RequestDataExtractor
+ * @uses \OCA\LaunchPad\Controller\ResponseHelper
+ * @uses \OCA\LaunchPad\Controller\UserResponses
+ * @uses \OCA\LaunchPad\Controller\WidgetApiAccess
+ * @uses \OCA\LaunchPad\Controller\WidgetApiPolicy
+ * @uses \OCA\LaunchPad\Controller\WidgetApiSources
+ * @uses \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses \OCA\LaunchPad\Service\CalculatedFieldService
+ * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class WidgetApiControllerRuleMatchTest extends TestCase {
 

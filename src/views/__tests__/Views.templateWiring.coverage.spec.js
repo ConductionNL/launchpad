@@ -126,7 +126,7 @@ const stubs = {
 		template:
 			'<div class="stub-wrapper"><div v-if="placement.ground" class="cn-header-widget--ground" /></div>',
 	}),
-	WidgetPickerModal: passthrough('WidgetPickerModal'),
+	AddWidgetPicker: passthrough('AddWidgetPicker'),
 	CnAddWidgetModal: passthrough('CnAddWidgetModal', {
 		props: { show: Boolean, editingWidget: Object },
 		// Mirrors CnNcDashboardWidgetForm, which reads the injected catalog.
@@ -328,7 +328,7 @@ describe('Views — the Meer menu wiring', () => {
 			},
 		})
 		const { wrapper } = await mountViews()
-		const picker = () => wrapper.findComponent({ name: 'WidgetPickerModal' })
+		const picker = () => wrapper.findComponent({ name: 'AddWidgetPicker' })
 		expect(picker().exists()).toBe(false)
 
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
@@ -344,7 +344,7 @@ describe('Views — the Meer menu wiring', () => {
 
 	it('a Launchpad type picked in the picker opens the custom widget form on it, with no second menu entry', async () => {
 		const { wrapper, dashStore } = await mountViews()
-		const picker = () => wrapper.findComponent({ name: 'WidgetPickerModal' })
+		const picker = () => wrapper.findComponent({ name: 'AddWidgetPicker' })
 		wrapper.findComponent({ name: 'DashboardMoreMenu' }).vm.$emit('addWidget')
 		await flushPromises()
 

@@ -62,6 +62,7 @@ export const NcCheckboxRadioSwitch = stub('NcCheckboxRadioSwitch')
 export const NcLoadingIcon = stub('NcLoadingIcon')
 export const CnWidgetWrapper = stub('CnWidgetWrapper')
 export const CnWidgetEditCog = stub('CnWidgetEditCog')
+export const CnWidgetPicker = stub('CnWidgetPicker')
 export const CnWidgetStyleEditorModal = stub('CnWidgetStyleEditorModal')
 // The kit's widget settings window (hydra shared-page-editor-kit 2.3).
 export const CnWidgetSettingsModal = stub('CnWidgetSettingsModal')

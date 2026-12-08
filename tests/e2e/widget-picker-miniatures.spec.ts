@@ -100,11 +100,11 @@ test('Tiles and links lists the tile widgets and Layout holds Container', async 
 	await enterEditMode(page)
 	await page.getByTestId('launchpad-edit-bar-add-widget').click()
 
-	await page.getByTestId('widget-picker-kind-tiles').click()
+	await page.getByTestId('cn-widget-picker-kind-tiles').click()
 	await expect(page.getByTestId('widget-picker-type-tile')).toBeVisible()
 	await expect(page.getByTestId('widget-picker-type-container')).toHaveCount(0)
 
-	await page.getByTestId('widget-picker-kind-layout').click()
+	await page.getByTestId('cn-widget-picker-kind-layout').click()
 	await expect(page.getByTestId('widget-picker-type-container')).toBeVisible()
 })
 

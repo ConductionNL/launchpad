@@ -33,6 +33,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * @covers \OCA\LaunchPad\Command\DemoLoadCommand
+ * @uses \OCA\LaunchPad\Service\DemoSeedFolder
  */
 class DemoLoadCommandTest extends TestCase {
 

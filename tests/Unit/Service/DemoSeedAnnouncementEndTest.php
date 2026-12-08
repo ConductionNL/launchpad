@@ -27,6 +27,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\DemoSeedContent
  *
  * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @uses \OCA\LaunchPad\Db\Announcement
+ * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
+ * @uses \OCA\LaunchPad\Support\AnnouncementTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 class DemoSeedAnnouncementEndTest extends TestCase {
 

@@ -230,7 +230,7 @@ test.describe('app catalogue (REQ-ACAT-002, REQ-ACAT-003, REQ-ACAT-004)', () => 
 			// the "Choose the app" list of the App or link tile form.
 			const dialog = await openAddFlow(page)
 			await dialog.getByTestId('widget-picker-type-tile').click()
-			await dialog.getByTestId('widget-picker-add').click()
+			await dialog.getByTestId('cn-widget-picker-add').click()
 			await page.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 			const chooser = page.getByTestId('tile-app-chooser')
 			await expect(chooser).toBeVisible({ timeout: 10_000 })
@@ -306,7 +306,7 @@ test.describe('app catalogue (REQ-ACAT-002, REQ-ACAT-003, REQ-ACAT-004)', () => 
 			// under the "Choose the app" list of the App or link tile form.
 			const dialog = await openAddFlow(memberPage)
 			await dialog.getByTestId('widget-picker-type-tile').click()
-			await dialog.getByTestId('widget-picker-add').click()
+			await dialog.getByTestId('cn-widget-picker-add').click()
 			await memberPage.getByTestId('tile-mode').getByText('An app', { exact: true }).click()
 			const chooser = memberPage.getByTestId('tile-app-chooser')
 			await expect(chooser).toBeVisible({ timeout: 10_000 })

@@ -8,7 +8,7 @@
  *   - the admin section for allowed schemes and sign-on templates
  *     (launcher-tile-launch-types task 6, `TileLaunchSettings`);
  *   - the "Can't find your app?" request form in the add flow
- *     (launcher-app-catalogue task 7, `WidgetPickerModal`).
+ *     (launcher-app-catalogue task 7, now `AddWidgetPicker`).
  *
  * A serious or critical violation fails the test; the full result is
  * attached to the report.

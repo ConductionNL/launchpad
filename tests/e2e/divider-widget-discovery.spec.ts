@@ -10,9 +10,9 @@
  * =====================
  * These scenarios were cited by tests/e2e/spec-coverage/spec-coverage.spec.ts,
  * whose test read the picker as a `<select>` with a "Widget type" label and
- * `<option>`s. The picker has been `WidgetPickerModal.vue` for a while: a list
+ * `<option>`s. The picker is the shared `CnWidgetPicker` behind `AddWidgetPicker.vue`: a list
  * of buttons in sections, the LaunchPad types under
- * `[data-testid="widget-picker-section-launchpad"]`, each `widget-picker-type-<type>`.
+ * `[data-testid="cn-widget-picker-section-launchpad"]`, each `widget-picker-type-<type>`.
  * That test could only fail on the stale locator, never on the scenario, so
  * the citations move here.
  *
@@ -115,7 +115,7 @@ async function openPicker(
 
 test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 	// Expected RED on the icon as shipped: the picker renders a LaunchPad
-	// type as its title and a Plus action only (src/modals/WidgetPickerModal.vue,
+	// type as its title and a Plus action only (src/modals/AddWidgetPicker.vue,
 	// the `filteredCustomTypes` loop), and `Views.vue` `customWidgetTypes`
 	// passes `{ type, title }` without the registry's `icon: 'Minus'`. Every
 	// other assertion runs first, so a red names the icon alone.
@@ -125,7 +125,7 @@ test.describe('REQ-DIV-001 the divider in the widget picker', () => {
 	}) => {
 		const { picker, requests } = await openPicker(page, DASHBOARD_NAME)
 
-		const section = picker.locator('[data-testid="widget-picker-section-launchpad"]')
+		const section = picker.locator('[data-testid="cn-widget-picker-section-launchpad"]')
 		await expect(section, 'the "Widgets from Launchpad" section').toBeVisible()
 		const entry = section.locator('[data-testid="widget-picker-type-divider"]')
 		await expect(entry, 'the divider is offered').toBeVisible()

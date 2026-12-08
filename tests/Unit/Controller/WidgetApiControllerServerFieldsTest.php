@@ -90,6 +90,8 @@ use OCA\LaunchPad\Controller\WidgetApiAccess;
 #[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\WidgetApiAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetApiControllerServerFieldsTest extends TestCase {
 
 	/**

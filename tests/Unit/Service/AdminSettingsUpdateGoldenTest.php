@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\AdminSettingsService
  * @uses   \OCA\LaunchPad\Db\AdminSetting
  * @uses   \OCA\LaunchPad\Service\QueryUrlTemplate
+ * @uses \OCA\LaunchPad\Service\AdminSettingsValidator
  */
 class AdminSettingsUpdateGoldenTest extends TestCase {
 

@@ -521,7 +521,7 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	padding: 16px;
+	padding: 14px 16px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large, 10px);
 	background: var(--color-background-hover);
@@ -542,13 +542,14 @@ export default {
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin-bottom: 8px;
+	margin-bottom: 6px;
 }
 
 .publication-tab__card-head h3 {
 	margin: 0;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 700;
+	line-height: 1.2;
 }
 
 .publication-tab__version {

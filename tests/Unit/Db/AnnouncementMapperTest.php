@@ -24,8 +24,8 @@ namespace Unit\Db;
 use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
-use OCA\LaunchPad\Db\AnnouncementFollow;
 use OCA\LaunchPad\Db\AnnouncementMapper;
+use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -168,7 +168,8 @@ class AnnouncementMapperTest extends TestCase {
 		$this->expectExceptionMessage('Only an announcement is deleted here');
 
 		try {
-			(new AnnouncementMapper(db: $recorder->connection()))->delete(entity: new AnnouncementFollow());
+			(new AnnouncementMapper(db: $recorder->connection()))->delete(entity: new class() extends Entity {
+			});
 		} finally {
 			$this->assertSame(expected: [], actual: $recorder->calls);
 		}

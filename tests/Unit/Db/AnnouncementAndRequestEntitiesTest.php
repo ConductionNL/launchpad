@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use DateTime;
+use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementFollow;
 use OCA\LaunchPad\Db\AppRequest;
@@ -101,4 +102,28 @@ class AnnouncementAndRequestEntitiesTest extends TestCase {
 
 		$this->assertNull($announcement->getConfirmBefore());
 	}//end testWithoutTheConfirmationQuestionTheDeadlineIsDropped()
+
+	public function testADeadlineNotAfterThePublishTimeIsRefused(): void {
+		$announcement = new Announcement();
+		$announcement->setRequiresConfirmation(1);
+		$announcement->setPublishAt(new DateTime('2026-12-05T10:00:00+00:00'));
+		$announcement->setConfirmBefore(new DateTime('2026-12-05T10:00:00+00:00'));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The confirm-before date must be after the publish time');
+
+		$announcement->settleConfirmation();
+	}//end testADeadlineNotAfterThePublishTimeIsRefused()
+
+	public function testADeadlineAfterThePublishTimeIsKept(): void {
+		$announcement = new Announcement();
+		$announcement->setRequiresConfirmation(1);
+		$announcement->setPublishAt(new DateTime('2026-12-05T10:00:00+00:00'));
+		$deadline = new DateTime('2026-12-06T10:00:00+00:00');
+		$announcement->setConfirmBefore($deadline);
+
+		$announcement->settleConfirmation();
+
+		$this->assertSame(expected: $deadline, actual: $announcement->getConfirmBefore());
+	}//end testADeadlineAfterThePublishTimeIsKept()
 }//end class

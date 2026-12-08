@@ -1,0 +1,114 @@
+<?php
+
+/**
+ * DemoSeedDashboards failure test
+ *
+ * Pins that a seeded dashboard is written in one transaction: any failure,
+ * including invalid hierarchies, rolls it back and is rethrown naming the
+ * dashboard.
+ *
+ * @category  Test
+ * @package   OCA\LaunchPad\Tests\Unit\Service
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace Unit\Service;
+
+use InvalidArgumentException;
+use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\DemoSeedDashboards;
+use OCA\LaunchPad\Service\DemoSeedPreferences;
+use OCA\LaunchPad\Service\ShowcaseStores;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IConfig;
+use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * @covers \OCA\LaunchPad\Service\DemoSeedDashboards
+ * @uses   \OCA\LaunchPad\Service\ShowcaseStores
+ * @uses   \OCA\LaunchPad\Service\DemoSeedPreferences
+ * @uses   \OCA\LaunchPad\Service\PlacementPayloadHydrator
+ * @uses   \OCA\LaunchPad\Service\DashboardHierarchies
+ * @uses   \OCA\LaunchPad\Db\Dashboard
+ */
+class DemoSeedDashboardsTest extends TestCase {
+
+	private DashboardMapper&MockObject $dashboardMapper;
+
+	private WidgetPlacementMapper&MockObject $placementMapper;
+
+	private IDBConnection&MockObject $db;
+
+	private DashboardShareService&MockObject $shares;
+
+	private DemoSeedDashboards $writer;
+
+	protected function setUp(): void {
+		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->dashboardMapper->method('findByUuid')->willThrowException(new DoesNotExistException('new'));
+		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->db              = $this->createMock(originalClassName: IDBConnection::class);
+		$this->shares          = $this->createMock(originalClassName: DashboardShareService::class);
+
+		$this->writer = new DemoSeedDashboards(
+			stores: new ShowcaseStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+				db: $this->db,
+				lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
+			),
+			shares: $this->shares,
+			preferences: new DemoSeedPreferences(config: $this->createMock(originalClassName: IConfig::class))
+		);
+	}//end setUp()
+
+	private static function definition(array $more = []): array {
+		return ['uuid' => 'seed-uuid', 'key' => 'start', 'name' => 'Start'] + $more;
+	}//end definition()
+
+	public function testAFailedInsertRollsBackAndNamesTheDashboard(): void {
+		$cause = new RuntimeException('disk full');
+		$this->dashboardMapper->method('insert')->willThrowException($cause);
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->shares->expects($this->never())->method($this->anything());
+
+		try {
+			$this->writer->write(definition: self::definition(), payloads: []);
+			$this->fail('The write should have failed');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'Could not seed dashboard Start: disk full', actual: $e->getMessage());
+			$this->assertSame(expected: $cause, actual: $e->getPrevious());
+		}
+	}//end testAFailedInsertRollsBackAndNamesTheDashboard()
+
+	public function testInvalidHierarchiesAreRefusedBeforeAnythingIsWritten(): void {
+		$this->dashboardMapper->expects($this->never())->method('insert');
+		$this->db->expects($this->once())->method('rollBack');
+
+		try {
+			$this->writer->write(definition: self::definition(more: ['hierarchies' => ['dimension' => 'x']]), payloads: []);
+			$this->fail('The write should have failed');
+		} catch (RuntimeException $e) {
+			$this->assertSame(
+				expected: 'Could not seed dashboard Start: Seed dashboard start: hierarchies must be a list',
+				actual: $e->getMessage()
+			);
+			$this->assertInstanceOf(expected: InvalidArgumentException::class, actual: $e->getPrevious()->getPrevious());
+		}
+	}//end testInvalidHierarchiesAreRefusedBeforeAnythingIsWritten()
+}//end class

@@ -45,4 +45,20 @@ class CatalogueAppTest extends TestCase {
 			self::assertSame(expected: $linkType, actual: $app->getLinkType());
 		}
 	}//end testEveryLinkTypeIsWrittenOnInsert()
+
+	/**
+	 * Target groups that are not a JSON list read as everyone; empty names are dropped.
+	 *
+	 * @return void
+	 */
+	public function testTargetGroupsThatAreNotAListReadAsEveryone(): void {
+		$app = new CatalogueApp();
+		self::assertSame(expected: [], actual: $app->getTargetGroupList());
+
+		$app->setTargetGroups('not json');
+		self::assertSame(expected: [], actual: $app->getTargetGroupList());
+
+		$app->setTargetGroups('["staff","",7]');
+		self::assertSame(expected: ['staff', '7'], actual: $app->getTargetGroupList());
+	}//end testTargetGroupsThatAreNotAListReadAsEveryone()
 }//end class

@@ -92,19 +92,39 @@ export function resolveWidgetTitle(placement, availableWidgets) {
  * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
  */
 function ownTitle(placement) {
+	return launcherTitle(placement) ?? (presetTitle(placement) || readerText(placement.customTitle) || null)
+}
+
+/**
+ * A launcher tile's own title, or the generic word "Tile"; null for a
+ * placement that is no launcher tile.
+ *
+ * @param {object} placement The widget placement.
+ * @return {string|null} The title, or null when the placement is no launcher tile.
+ * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
+ */
+function launcherTitle(placement) {
 	if (placement.tileType === 'custom') {
 		return readerText(placement.tileTitle) || t('launchpad', 'Tile')
-	}
-	// A seeded starting tile (tileType 'preset': Conduction, Sendent,
-	// Nextcloud) keeps its name in tileTitle too, so it is found by it (#3772).
-	if (placement.tileType === 'preset' && readerText(placement.tileTitle)) {
-		return readerText(placement.tileTitle)
 	}
 	// REQ-TILE-PLACEMENT: a link tile made with the form keeps its title in content.
 	if (isContentLinkTile(placement)) {
 		return readerText(placement.content?.title) || t('launchpad', 'Tile')
 	}
-	return readerText(placement.customTitle) || null
+	return null
+}
+
+/**
+ * The name of a seeded starting tile (tileType 'preset': Conduction,
+ * Sendent, Nextcloud), which it keeps in tileTitle, so the Search widget
+ * finds it by that name (#3772).
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The name, or '' for any other placement.
+ * @spec openspec/specs/tile-quick-search/spec.md#req-qsearch-002
+ */
+function presetTitle(placement) {
+	return placement.tileType === 'preset' ? readerText(placement.tileTitle) : ''
 }
 
 /**

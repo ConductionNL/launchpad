@@ -43,9 +43,7 @@
 				:loading="loading || itemsLoading"
 				:roundIcons="widget.itemIconsRound">
 				<template #empty-content>
-					<NcEmptyContent
-						v-if="emptyContentMessage"
-						:description="emptyContentMessage">
+					<NcEmptyContent :description="emptyContentMessage || t('launchpad', 'No data yet.')">
 						<template #icon>
 							<span :class="widget.iconClass" />
 						</template>
@@ -401,7 +399,12 @@ export default {
 			return items.map(toDashboardItem)
 		},
 
-		/** @spec openspec/specs/widgets/spec.md */
+		/**
+		 * The widget's own empty text; the card says 'No data yet.' when it sends none (#3788).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		emptyContentMessage() {
 			return this.widgetItemsData.emptyContentMessage || ''
 		},

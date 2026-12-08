@@ -997,7 +997,7 @@
         "Link to": "Enlazar a",
         "News": "Noticias",
         "Loading news…": "Cargando noticias…",
-        "No news yet — try adding feeds in the widget settings": "Aún no hay noticias: pruebe a añadir fuentes en los ajustes del widget",
+        "Try adding feeds in the widget settings.": "Pruebe a añadir fuentes en los ajustes del widget.",
         "Unable to load news. Please try again later.": "No se han podido cargar las noticias. Inténtelo de nuevo más tarde.",
         "1 feed failed": "1 fuente ha fallado",
         "{count} feeds failed": "{count} fuentes han fallado",

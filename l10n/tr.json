@@ -888,7 +888,7 @@
         "Link to": "Şuna bağla",
         "News": "Haberler",
         "Loading news…": "Haberler yükleniyor…",
-        "No news yet — try adding feeds in the widget settings": "Henüz haber yok — widget ayarlarında akış eklemeyi deneyin",
+        "Try adding feeds in the widget settings.": "Widget ayarlarında akış eklemeyi deneyin.",
         "Unable to load news. Please try again later.": "Haberler yüklenemiyor. Lütfen daha sonra yeniden deneyiniz.",
         "1 feed failed": "1 akış başarısız oldu",
         "{count} feeds failed": "{count} akış başarısız oldu",

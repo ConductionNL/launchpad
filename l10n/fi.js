@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Linkitä kohteeseen",
     "News" : "Uutiset",
     "Loading news…" : "Ladataan uutisia…",
-    "No news yet — try adding feeds in the widget settings" : "Ei vielä uutisia — kokeile lisätä syötteitä pienoisohjelman asetuksissa",
+    "Try adding feeds in the widget settings." : "Kokeile lisätä syötteitä sovelman asetuksissa.",
     "Unable to load news. Please try again later." : "Uutisten lataaminen ei onnistu. Yritä myöhemmin uudelleen.",
     "1 feed failed" : "1 syöte epäonnistui",
     "{count} feeds failed" : "{count} syötettä epäonnistui",

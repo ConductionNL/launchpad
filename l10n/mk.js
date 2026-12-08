@@ -929,7 +929,7 @@ OC.L10N.register(
     "Link to" : "Врска кон",
     "News" : "Вести",
     "Loading news…" : "Вчитување вести…",
-    "No news yet — try adding feeds in the widget settings" : "Сè уште нема вести — обидете се да додадете извори во поставките на виџетот",
+    "Try adding feeds in the widget settings." : "Обидете се да додадете извори во поставките на виџетот.",
     "Unable to load news. Please try again later." : "Не може да се вчитаат вести. Ве молиме обидете се повторно подоцна.",
     "1 feed failed" : "1 извор не успеа",
     "{count} feeds failed" : "{count} извори не успеаја",

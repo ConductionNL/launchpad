@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Legătură către",
     "News" : "Știri",
     "Loading news…" : "Se încarcă știrile…",
-    "No news yet — try adding feeds in the widget settings" : "Nicio știre încă — încercați să adăugați fluxuri în setările widgetului",
+    "Try adding feeds in the widget settings." : "Încercați să adăugați fluxuri în setările widgetului.",
     "Unable to load news. Please try again later." : "Nu se pot încărca știrile. Vă rugăm să încercați din nou mai târziu.",
     "1 feed failed" : "1 flux a eșuat",
     "{count} feeds failed" : "{count} fluxuri au eșuat",

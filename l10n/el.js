@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Σύνδεσμος προς",
     "News" : "Ειδήσεις",
     "Loading news…" : "Φόρτωση ειδήσεων…",
-    "No news yet — try adding feeds in the widget settings" : "Δεν υπάρχουν ακόμη ειδήσεις — δοκιμάστε να προσθέσετε ροές στις ρυθμίσεις του γραφικού στοιχείου",
+    "Try adding feeds in the widget settings." : "Δοκιμάστε να προσθέσετε ροές στις ρυθμίσεις του γραφικού στοιχείου.",
     "Unable to load news. Please try again later." : "Αδυναμία φόρτωσης ειδήσεων. Παρακαλώ προσπαθήστε ξανά αργότερα.",
     "1 feed failed" : "1 ροή απέτυχε",
     "{count} feeds failed" : "{count} ροές απέτυχαν",

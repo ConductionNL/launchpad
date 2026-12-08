@@ -890,7 +890,7 @@
         "Link to": "Łącze do",
         "News": "Aktualności",
         "Loading news…": "Wczytywanie aktualności…",
-        "No news yet — try adding feeds in the widget settings": "Brak aktualności — spróbuj dodać kanały w ustawieniach widżetu",
+        "Try adding feeds in the widget settings.": "Spróbuj dodać kanały w ustawieniach widżetu.",
         "Unable to load news. Please try again later.": "Nie można wczytać aktualności. Proszę spróbować później.",
         "1 feed failed": "1 kanał zakończył się niepowodzeniem",
         "{count} feeds failed": "{count} kanałów zakończyło się niepowodzeniem",

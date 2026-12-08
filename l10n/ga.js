@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Nasc le",
     "News" : "Nuacht",
     "Loading news…" : "Nuacht á lódáil…",
-    "No news yet — try adding feeds in the widget settings" : "Níl aon nuacht ann fós — bain triail as fothaí a chur le socruithe na giuirléide",
+    "Try adding feeds in the widget settings." : "Bain triail as fothaí a chur le socruithe na giuirléide.",
     "Unable to load news. Please try again later." : "Ní féidir an nuacht a lódáil. Bain triail eile as ar ball, le do thoil.",
     "1 feed failed" : "Theip ar fhotha amháin",
     "{count} feeds failed" : "Theip ar {count} fotha",

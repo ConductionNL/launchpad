@@ -888,7 +888,7 @@
         "Link to": "Tengja við",
         "News": "Fréttir",
         "Loading news…": "Hleð fréttum…",
-        "No news yet — try adding feeds in the widget settings": "Engar fréttir enn — prófaðu að bæta straumum við í viðmótshlutastillingunum",
+        "Try adding feeds in the widget settings.": "Prófaðu að bæta straumum við í viðmótshlutastillingunum.",
         "Unable to load news. Please try again later.": "Ekki tókst að hlaða fréttum. Vinsamlegast reyndu aftur síðar.",
         "1 feed failed": "1 straumur mistókst",
         "{count} feeds failed": "{count} straumar mistókust",

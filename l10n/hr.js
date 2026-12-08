@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Poveznica na",
     "News" : "Vijesti",
     "Loading news…" : "Učitavanje vijesti…",
-    "No news yet — try adding feeds in the widget settings" : "Još nema vijesti — pokušajte dodati feedove u postavkama widgeta",
+    "Try adding feeds in the widget settings." : "Pokušajte dodati feedove u postavkama widgeta.",
     "Unable to load news. Please try again later." : "Nije moguće učitati vijesti. Pokušajte ponovno kasnije.",
     "1 feed failed" : "1 feed nije uspio",
     "{count} feeds failed" : "{count} feedova nije uspjelo",

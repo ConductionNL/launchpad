@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Tengja á",
     "News" : "Fréttir",
     "Loading news…" : "Hleð inn fréttum…",
-    "No news yet — try adding feeds in the widget settings" : "Engar fréttir enn — reynið að bæta straumum við í stillingum græjunnar",
+    "Try adding feeds in the widget settings." : "Prófaðu að bæta straumum við í viðmótshlutastillingunum.",
     "Unable to load news. Please try again later." : "Ekki tókst að hlaða inn fréttum. Vinsamlegast reynið aftur síðar.",
     "1 feed failed" : "1 straumur mistókst",
     "{count} feeds failed" : "{count} straumar mistókust",

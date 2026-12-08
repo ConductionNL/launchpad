@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Lenke til",
     "News" : "Nyheter",
     "Loading news…" : "Laster inn nyheter…",
-    "No news yet — try adding feeds in the widget settings" : "Ingen nyheter ennå — prøv å legge til strømmer i modulinnstillingene",
+    "Try adding feeds in the widget settings." : "Prøv å legge til strømmer i widgetinnstillingene.",
     "Unable to load news. Please try again later." : "Kan ikke laste inn nyheter. Vennligst prøv igjen senere.",
     "1 feed failed" : "1 strøm mislyktes",
     "{count} feeds failed" : "{count} strømmer mislyktes",

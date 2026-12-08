@@ -997,7 +997,7 @@
         "Link to": "Collega a",
         "News": "Notizie",
         "Loading news…": "Caricamento delle notizie…",
-        "No news yet — try adding feeds in the widget settings": "Ancora nessuna notizia — prova ad aggiungere feed nelle impostazioni del widget",
+        "Try adding feeds in the widget settings.": "Prova ad aggiungere feed nelle impostazioni del widget.",
         "Unable to load news. Please try again later.": "Impossibile caricare le notizie. Riprova più tardi.",
         "1 feed failed": "1 feed non riuscito",
         "{count} feeds failed": "{count} feed non riusciti",

@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Link għal",
     "News" : "Aħbarijiet",
     "Loading news…" : "Qed jitgħabbew l-aħbarijiet…",
-    "No news yet — try adding feeds in the widget settings" : "Għad m'hemmx aħbarijiet — ipprova żid feeds fis-settings tal-widget",
+    "Try adding feeds in the widget settings." : "Ipprova żid feeds fis-settings tal-widget.",
     "Unable to load news. Please try again later." : "Ma jistgħux jitgħabbew l-aħbarijiet. Jekk jogħġbok erġa' pprova aktar tard.",
     "1 feed failed" : "1 feed falla",
     "{count} feeds failed" : "{count} feeds fallew",

@@ -888,7 +888,7 @@
         "Link to": "Lidh me",
         "News": "Lajme",
         "Loading news…": "Po ngarkohen lajmet…",
-        "No news yet — try adding feeds in the widget settings": "Ende asnjë lajm — provoni të shtoni burime te cilësimet e widget-it",
+        "Try adding feeds in the widget settings.": "Provoni të shtoni burime te cilësimet e widget-it.",
         "Unable to load news. Please try again later.": "Lajmet nuk mund të ngarkohen. Ju lutemi provoni më vonë.",
         "1 feed failed": "1 burim dështoi",
         "{count} feeds failed": "{count} burime dështuan",

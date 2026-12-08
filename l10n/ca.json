@@ -888,7 +888,7 @@
         "Link to": "Enllaç a",
         "News": "Notícies",
         "Loading news…": "S'estan carregant les notícies…",
-        "No news yet — try adding feeds in the widget settings": "Encara no hi ha notícies: proveu d'afegir canals a la configuració del giny",
+        "Try adding feeds in the widget settings.": "Proveu d'afegir canals a la configuració del giny.",
         "Unable to load news. Please try again later.": "No s'han pogut carregar les notícies. Torneu-ho a provar més tard.",
         "1 feed failed": "1 canal ha fallat",
         "{count} feeds failed": "{count} canals han fallat",

@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Odkaz na",
     "News" : "Novinky",
     "Loading news…" : "Načítavajú sa novinky…",
-    "No news yet — try adding feeds in the widget settings" : "Zatiaľ žiadne novinky — skúste pridať kanály v nastaveniach widgetu",
+    "Try adding feeds in the widget settings." : "Skúste pridať kanály v nastaveniach widgetu.",
     "Unable to load news. Please try again later." : "Nie je možné načítať novinky. Skúste to prosím neskôr.",
     "1 feed failed" : "1 kanál zlyhal",
     "{count} feeds failed" : "{count} kanálov zlyhalo",

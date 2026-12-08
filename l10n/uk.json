@@ -890,7 +890,7 @@
         "Link to": "Посилання на",
         "News": "Новини",
         "Loading news…": "Завантаження новин…",
-        "No news yet — try adding feeds in the widget settings": "Новин ще немає — спробуйте додати стрічки в налаштуваннях віджета",
+        "Try adding feeds in the widget settings.": "Спробуйте додати стрічки в налаштуваннях віджета.",
         "Unable to load news. Please try again later.": "Не вдалося завантажити новини. Спробуйте ще раз пізніше.",
         "1 feed failed": "1 стрічка не завантажилася",
         "{count} feeds failed": "{count} стрічок не завантажилося",

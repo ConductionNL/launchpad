@@ -1029,7 +1029,7 @@ OC.L10N.register(
     "Link to" : "Lien vers",
     "News" : "Actualités",
     "Loading news…" : "Chargement des actualités…",
-    "No news yet — try adding feeds in the widget settings" : "Aucune actualité pour le moment — essayez d'ajouter des flux dans les réglages du widget",
+    "Try adding feeds in the widget settings." : "Essayez d'ajouter des flux dans les paramètres du widget.",
     "Unable to load news. Please try again later." : "Impossible de charger les actualités. Veuillez réessayer plus tard.",
     "1 feed failed" : "1 flux a échoué",
     "{count} feeds failed" : "{count} flux ont échoué",

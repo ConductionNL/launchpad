@@ -888,7 +888,7 @@
         "Link to": "Link til",
         "News": "Nyheder",
         "Loading news…": "Indlæser nyheder…",
-        "No news yet — try adding feeds in the widget settings": "Ingen nyheder endnu — prøv at tilføje feeds i widget-indstillingerne",
+        "Try adding feeds in the widget settings.": "Prøv at tilføje feeds i widget-indstillingerne.",
         "Unable to load news. Please try again later.": "Kan ikke indlæse nyheder. Prøv venligst igen senere.",
         "1 feed failed": "1 feed mislykkedes",
         "{count} feeds failed": "{count} feeds mislykkedes",

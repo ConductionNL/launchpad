@@ -890,7 +890,7 @@
         "Link to": "Susieti su",
         "News": "Naujienos",
         "Loading news…": "Įkeliamos naujienos…",
-        "No news yet — try adding feeds in the widget settings": "Kol kas nėra naujienų — pabandykite pridėti sklaidos kanalų valdiklio nustatymuose",
+        "Try adding feeds in the widget settings.": "Pabandykite pridėti sklaidos kanalų valdiklio nustatymuose.",
         "Unable to load news. Please try again later.": "Nepavyksta įkelti naujienų. Bandykite vėliau.",
         "1 feed failed": "Nepavyko 1 sklaidos kanalas",
         "{count} feeds failed": "Nepavyko sklaidos kanalų: {count}",

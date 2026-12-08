@@ -919,7 +919,7 @@
         "Link to": "Link to",
         "News": "News",
         "Loading news…": "Loading news…",
-        "No news yet — try adding feeds in the widget settings": "No news yet — try adding feeds in the widget settings",
+        "Try adding feeds in the widget settings.": "Try adding feeds in the widget settings.",
         "Unable to load news. Please try again later.": "Unable to load news. Please try again later.",
         "1 feed failed": "1 feed failed",
         "{count} feeds failed": "{count} feeds failed",

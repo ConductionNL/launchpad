@@ -890,7 +890,7 @@
         "Link to": "Odkaz na",
         "News": "Novinky",
         "Loading news…": "Načítání novinek…",
-        "No news yet — try adding feeds in the widget settings": "Zatím žádné novinky — zkuste přidat kanály v nastavení widgetu",
+        "Try adding feeds in the widget settings.": "Zkuste přidat kanály v nastavení widgetu.",
         "Unable to load news. Please try again later.": "Novinky nelze načíst. Zkuste to prosím později.",
         "1 feed failed": "1 kanál selhal",
         "{count} feeds failed": "{count} kanálů selhalo",

@@ -920,7 +920,7 @@ OC.L10N.register(
     "Link to" : "Link asukohale",
     "News" : "Uudised",
     "Loading news…" : "Uudiste laadimine…",
-    "No news yet — try adding feeds in the widget settings" : "Veel ühtegi uudist pole — proovige lisada vooge vidina seadetes",
+    "Try adding feeds in the widget settings." : "Proovi lisada vooge vidina seadetes.",
     "Unable to load news. Please try again later." : "Uudiste laadimine ebaõnnestus. Palun proovige hiljem uuesti.",
     "1 feed failed" : "1 voog ebaõnnestus",
     "{count} feeds failed" : "{count} voogu ebaõnnestus",

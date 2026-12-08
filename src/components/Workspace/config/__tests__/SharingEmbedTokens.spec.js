@@ -61,10 +61,13 @@ describe('SharingEmbedTokens', () => {
 		await flushPromises()
 		expect(api.getDashboardById).toHaveBeenCalledWith(3)
 		expect(wrapper.find('[data-test="sharing-embed-row-t-1"]').text()).toContain('The whole dashboard')
-		expect(wrapper.find('[data-test="sharing-embed-row-t-2"]').text()).toContain('Widget Open cases per case type')
+		expect(wrapper.find('[data-test="sharing-embed-row-t-2"]').text()).toContain('Open cases per case type')
 		expect(wrapper.find('[data-test="sharing-embed-row-t-2"]').text()).toContain('https://www.zuiddrecht.nl')
 		expect(wrapper.find('[data-test="sharing-embed-row-t-3"]').exists()).toBe(false)
 		expect(wrapper.find('[data-test="sharing-embed-state-t-1"]').text()).toBe('Active')
+		// #3864: a card per token, not a table that runs past the dialog.
+		expect(wrapper.find('[data-test="sharing-embed-table"]').element.tagName).toBe('UL')
+		expect(wrapper.find('[data-test="sharing-embed-withdraw-t-1"]').exists()).toBe(true)
 	})
 
 	it('starts a new token on this dashboard', async () => {
@@ -107,7 +110,8 @@ describe('SharingEmbedTokens', () => {
 		await flushPromises()
 
 		expect(embed.revokeToken).toHaveBeenCalledWith('t-1', 'no_longer_needed', '')
-		expect(wrapper.find('[data-test="sharing-embed-state-t-1"]').text()).toBe('Revoked on 2026-11-24 (no_longer_needed)')
+		// #3865: the reason in the Revoke dialog's words, translated.
+		expect(wrapper.find('[data-test="sharing-embed-state-t-1"]').text()).toBe('Revoked on 2026-11-24 (No longer needed)')
 		expect(wrapper.find('[data-test="sharing-embed-withdraw-t-1"]').exists()).toBe(false)
 	})
 

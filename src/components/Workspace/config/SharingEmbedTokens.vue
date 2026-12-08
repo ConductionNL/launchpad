@@ -53,42 +53,41 @@
 			<p v-else-if="tokens.length === 0" class="sharing-embed__hint" data-test="sharing-embed-empty">
 				{{ t('launchpad', 'No embed tokens for this dashboard yet.') }}
 			</p>
-			<table v-else class="sharing-embed__table" data-test="sharing-embed-table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('launchpad', 'Name') }}</th>
-						<th scope="col">{{ t('launchpad', 'Shows') }}</th>
-						<th scope="col">{{ t('launchpad', 'Allowed website') }}</th>
-						<th scope="col">{{ t('launchpad', 'State') }}</th>
-						<th scope="col"><span class="hidden-visually">{{ t('launchpad', 'Actions') }}</span></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr
-						v-for="token in tokens"
-						:key="token.id"
-						:class="{ 'sharing-embed__selected': token.id === selectedId }"
-						:data-test="'sharing-embed-row-' + token.id"
+			<!-- #3864: a card per token, so name, what it shows, the site, the
+			     state and Withdraw stay inside the dialog at any width. -->
+			<ul v-else class="sharing-embed__list" data-test="sharing-embed-table">
+				<li
+					v-for="token in tokens"
+					:key="token.id"
+					class="sharing-embed__card"
+					:class="{ 'sharing-embed__selected': token.id === selectedId }"
+					:data-test="'sharing-embed-row-' + token.id">
+					<button
+						type="button"
+						class="sharing-embed__card-main"
+						:aria-pressed="token.id === selectedId ? 'true' : 'false'"
 						@click="selectedId = token.id">
-						<td>{{ token.name }}</td>
-						<td>{{ subjectLabel(token) }}</td>
-						<td>{{ (token.hostOrigins || []).join(', ') }}</td>
-						<td :data-test="'sharing-embed-state-' + token.id">
-							{{ stateLabel(token) }}
-						</td>
-						<td>
-							<NcButton
-								v-if="!token.revokedAt"
-								variant="tertiary"
-								:aria-label="t('launchpad', 'Withdraw {name}', { name: token.name })"
-								:data-test="'sharing-embed-withdraw-' + token.id"
-								@click.stop="revoking = token">
-								{{ t('launchpad', 'Withdraw') }}
-							</NcButton>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+						<span class="sharing-embed__card-name">{{ token.name }}</span>
+						<span class="sharing-embed__card-fact">
+							<span class="sharing-embed__card-term">{{ t('launchpad', 'Shows') }}</span>
+							{{ subjectLabel(token) }}
+						</span>
+						<span class="sharing-embed__card-fact">
+							<span class="sharing-embed__card-term">{{ t('launchpad', 'Allowed website') }}</span>
+							{{ (token.hostOrigins || []).join(', ') }}
+						</span>
+						<span class="sharing-embed__card-fact" :data-test="'sharing-embed-state-' + token.id">{{ stateLabel(token) }}</span>
+					</button>
+					<NcButton
+						v-if="!token.revokedAt"
+						variant="tertiary"
+						:aria-label="t('launchpad', 'Withdraw {name}', { name: token.name })"
+						:data-test="'sharing-embed-withdraw-' + token.id"
+						@click.stop="revoking = token">
+						{{ t('launchpad', 'Withdraw') }}
+					</NcButton>
+				</li>
+			</ul>
 
 			<div v-if="selected" class="sharing-embed__code" data-test="sharing-embed-code">
 				<label class="sharing-embed__label" for="sharing-embed-code">
@@ -126,9 +125,9 @@ import EmbedTokenForm from '../../admin/embed/EmbedTokenForm.vue'
 import { NULLABLE_OBJECT_PROP } from '../../../constants/propDefinitions.js'
 import { api } from '../../../services/api.js'
 import { embedApi, embedLoadError } from '../../../services/embedApi.js'
+import { embedWidgetName, ensureWidgetCatalog, revokeReasonLabel, widgetCatalog } from '../../../utils/embedSubject.js'
 import { embedCode, tokensForDashboard, tokenStatus } from '../../../utils/embedToken.js'
 import { logger } from '../../../utils/logger.js'
-import { readerText } from '../../../utils/readerLanguage.js'
 
 /**
  * SharingEmbedTokens — the "Embed on your website" part of a dashboard's
@@ -255,6 +254,7 @@ export default {
 			}
 			this.loading = true
 			this.error = ''
+			ensureWidgetCatalog()
 			const [tokens, detail] = await Promise.allSettled([
 				embedApi.listTokens(),
 				api.getDashboardById(this.dashboard.id),
@@ -367,9 +367,8 @@ export default {
 			if (token?.subject?.type !== 'widget') {
 				return t('launchpad', 'The whole dashboard')
 			}
-			const placement = this.placements.find((item) => String(item.id) === String(token.subject.id))
-			const name = readerText(placement?.customTitle) || readerText(placement?.tileTitle) || placement?.widgetId || token.subject.id
-			return t('launchpad', 'Widget {name}', { name })
+			// #3863: the title the dashboard shows, as in the token form and the admin list.
+			return embedWidgetName(token.subject.id, this.placements, widgetCatalog()) || t('launchpad', 'Widget')
 		},
 
 		/**
@@ -384,7 +383,8 @@ export default {
 			if (status === 'revoked') {
 				return t('launchpad', 'Revoked on {date} ({reason})', {
 					date: String(token.revokedAt).slice(0, 10),
-					reason: token.revocationReason || '',
+					// #3865: in the Revoke dialog's words, translated.
+					reason: revokeReasonLabel(token.revocationReason),
 				})
 			}
 			if (status === 'expired') {
@@ -429,20 +429,61 @@ export default {
 	font-family: monospace;
 }
 
-.sharing-embed__table {
-	width: 100%;
-	border-collapse: collapse;
+.sharing-embed__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.sharing-embed__table th,
-.sharing-embed__table td {
-	padding: 4px 8px;
+.sharing-embed__card {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+	padding: 8px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.sharing-embed__card-main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
 	text-align: start;
-	border-bottom: 1px solid var(--color-border);
+	cursor: pointer;
 }
 
-.sharing-embed__table tbody tr {
-	cursor: pointer;
+.sharing-embed__card-name {
+	font-weight: bold;
+	overflow-wrap: anywhere;
+}
+
+.sharing-embed__card-fact {
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.sharing-embed__card-term {
+	color: var(--color-text-maxcontrast);
+}
+
+.sharing-embed__card-term::after {
+	content: ': ';
+}
+
+.sharing-embed__card > :last-child:not(.sharing-embed__card-main) {
+	flex-shrink: 0;
 }
 
 .sharing-embed__selected {

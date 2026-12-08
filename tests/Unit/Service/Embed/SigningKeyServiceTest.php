@@ -15,6 +15,7 @@ namespace Unit\Service\Embed;
 
 use OCA\LaunchPad\Entity\SigningKey;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
+use OCA\LaunchPad\Service\Embed\JoseEncoding;
 use OCA\LaunchPad\Service\Embed\JwtSigningService;
 use OCA\LaunchPad\Service\Embed\SigningKeyService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -34,6 +35,7 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 #[UsesClass(SigningKey::class)]
 #[UsesClass(EmbedObjectStore::class)]
 #[UsesClass(JwtSigningService::class)]
+#[UsesClass(JoseEncoding::class)]
 class SigningKeyServiceTest extends TestCase {
 
 	private InMemoryObjectService $objects;

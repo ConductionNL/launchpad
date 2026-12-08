@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacement
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  */
 class WidgetPlacementCoverageTest extends TestCase {
 

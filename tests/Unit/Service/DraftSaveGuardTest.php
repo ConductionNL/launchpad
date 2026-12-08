@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\LaunchPad\Service\DraftSaveGuard
  * @uses \OCA\LaunchPad\Service\DashboardDraft
+ * @uses \OCA\LaunchPad\Service\DraftRules
  * @uses \OCA\LaunchPad\Exception\ForbiddenException
  * @uses \OCA\LaunchPad\Exception\ResourceException
  */

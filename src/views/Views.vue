@@ -391,8 +391,12 @@
 		</div>
 
 		<!-- REQ-WDG-051/052, board LpDragWidget: the drop outline while a
-		     card from Add widget is dragged or placed by keyboard. -->
-		<DropOutline
+		     card from Add widget is dragged or placed by keyboard; the shared
+		     CnWidgetDropOutline (adopt-shared-widget-gallery REQ-WDG-073).
+		     The grid element it reads is the inner .grid-stack, which names no
+		     row height or margin, so they are given here: 68px rows and an
+		     8px item margin on every side (16 = both sides). -->
+		<CnWidgetDropOutline
 			:active="widgetDrag !== null"
 			:title="widgetDrag?.title || ''"
 			:size="widgetDrag?.size || { w: 4, h: 3 }"
@@ -401,6 +405,8 @@
 			:gridElement="dashboardGridElement"
 			:keyboard="widgetDrag?.keyboard === true"
 			:start="widgetDrag?.start || null"
+			:rowHeight="68"
+			:inset="16"
 			@drop="onDropOutlineDrop"
 			@cancel="onDropOutlineCancel" />
 
@@ -640,7 +646,7 @@ const TileEditor = defineAsyncComponent(() => import('../modals/TileEditor.vue')
 const VisibilityRulesModal = defineAsyncComponent(() => import('../modals/VisibilityRulesModal.vue'))
 const WidgetMovePanel = defineAsyncComponent(() => import('../modals/WidgetMovePanel.vue'))
 const AddWidgetPicker = defineAsyncComponent(() => import('../modals/AddWidgetPicker.vue'))
-const DropOutline = defineAsyncComponent(() => import('../components/Workspace/DropOutline.vue'))
+const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/components/CnWidgetDropOutline/CnWidgetDropOutline.vue.js'))
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
@@ -916,7 +922,7 @@ export default {
 		WidgetWrapper,
 		TileWidget,
 		AddWidgetPicker,
-		DropOutline,
+		CnWidgetDropOutline,
 		CnWidgetStyleEditorModal,
 		BookmarkImportModal,
 		TileEditor,

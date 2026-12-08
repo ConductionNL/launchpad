@@ -137,8 +137,8 @@ const stubs = {
 	DashboardConfigModal: passthrough('DashboardConfigModal', {
 		props: { open: Boolean, mode: String, initialTab: String },
 	}),
-	CnWidgetStyleEditorModal: passthrough('CnWidgetStyleEditorModal', {
-		props: { show: Boolean, widget: Object },
+	CnWidgetSettingsModal: passthrough('CnWidgetSettingsModal', {
+		props: { open: Boolean, widget: Object, pageName: String },
 	}),
 	TileEditor: passthrough('TileEditor', {
 		props: { open: Boolean, tile: Object },
@@ -553,21 +553,21 @@ describe('Views — grid items', () => {
 		await flushPromises()
 		expect(dashStore.removeWidgetFromDashboard).toHaveBeenCalledWith(12)
 
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
 		await wrapperStub.vm.$emit('style')
-		let editor = wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' })
-		expect(editor.props('show')).toBe(true)
+		let editor = wrapper.findComponent({ name: 'CnWidgetSettingsModal' })
+		expect(editor.props('open')).toBe(true)
 		expect(editor.props('widget')).toEqual(widget)
 
 		await editor.vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).exists()).toBe(false)
 
 		// A stock Nextcloud widget has no registry form, so "edit" also
 		// lands on the style editor.
 		await wrapperStub.vm.$emit('edit')
-		editor = wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' })
-		expect(editor.props('show')).toBe(true)
+		editor = wrapper.findComponent({ name: 'CnWidgetSettingsModal' })
+		expect(editor.props('open')).toBe(true)
 	}, 90000)
 
 	// @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility-editor/spec.md#requirement-the-dialog-is-in-the-widgets-menu-req-cvui-007
@@ -629,7 +629,7 @@ describe('Views — right-click context menu', () => {
 		await wrapper.findComponent({ name: 'WidgetContextMenu' }).vm.$emit('edit')
 
 		expect(wrapper.find('.stub-ctx').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnWidgetStyleEditorModal' }).props('widget')).toEqual(placement)
+		expect(wrapper.findComponent({ name: 'CnWidgetSettingsModal' }).props('widget')).toEqual(placement)
 	}, 90000)
 
 	it('"Move" opens the keyboard move panel for the widget', async () => {

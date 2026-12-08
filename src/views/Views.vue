@@ -491,13 +491,14 @@
 			@versionRestored="onVersionRestored"
 			@viewVersion="viewVersion" />
 
-		<!-- Style editor modal. `extra-icon-options` is gone: CnIconBrowser now
-		     ships the NL Design sets itself (RVO lazily), so passing the pack here
-		     only forced all ~2.3 MB of it into the eager bundle. -->
-		<CnWidgetStyleEditorModal
+		<!-- shared-page-editor-kit 2.3: the kit's one widget settings window
+		     (board LpConfigureWidget). A Nextcloud widget has no registry form,
+		     so it opens on the appearance alone. -->
+		<CnWidgetSettingsModal
 			v-if="editingPlacement"
-			:show="isStyleEditorOpen"
+			:open="isStyleEditorOpen"
 			:widget="styleEditorWidget"
+			:pageName="(activeDashboard && activeDashboard.name) || ''"
 			:deletable="!editingPlacement.isCompulsory"
 			@close="closeStyleEditor"
 			@save="onStyleSaved"
@@ -655,7 +656,7 @@ const CnWidgetDropOutline = defineAsyncComponent(() => import('@conduction/nextc
 // The add-widget dialog and the style editor load when they first open
 // (split-workspace-bundle REQ-SHELL-022), not with the entry bundle.
 const CnAddWidgetModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnAddWidgetModal.vue.js'))
-const CnWidgetStyleEditorModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetStyleEditorModal.vue.js'))
+const CnWidgetSettingsModal = defineAsyncComponent(() => import('@conduction/nextcloud-vue/dist/esm/dialogs/CnWidgetSettingsModal.vue.js'))
 import { createFilterTelemetry } from '../composables/filterTelemetry.js'
 // Composables
 import { useDashboardFilterSession } from '../composables/useDashboardFilterSession.js'
@@ -928,7 +929,7 @@ export default {
 		TileWidget,
 		AddWidgetPicker,
 		CnWidgetDropOutline,
-		CnWidgetStyleEditorModal,
+		CnWidgetSettingsModal,
 		BookmarkImportModal,
 		TileEditor,
 		DashboardConfigModal,
@@ -1057,7 +1058,7 @@ export default {
 		// `selectedWidget` from the popover may live in either of two
 		// edit paths. The host-side callbacks resolve which one to use
 		// (custom-type widgets → AddWidgetModal; nextcloud-widget tiles →
-		// CnWidgetStyleEditorModal) and the placement-delete path is the same
+		// CnWidgetSettingsModal) and the placement-delete path is the same
 		// `removeWidgetFromDashboard` action used by the existing remove
 		// flow. The host wires these via methods after instantiation so
 		// `this` is bound to the component when the callbacks fire.
@@ -1216,7 +1217,7 @@ export default {
 			configModalInitialTab: 'general',
 			isStyleEditorOpen: false,
 			editingPlacement: null,
-			// Deep clone of editingPlacement handed to CnWidgetStyleEditorModal,
+			// Deep clone of editingPlacement handed to CnWidgetSettingsModal,
 			// which mutates its `widget` prop in place on Save. Editing the clone
 			// keeps the live store placement untouched until the patch persists.
 			styleEditorWidget: null,
@@ -4426,7 +4427,7 @@ export default {
 		},
 
 		/**
-		 * Bridge CnWidgetStyleEditorModal's mutate-in-place `@save(widget)` to
+		 * Bridge CnWidgetSettingsModal's mutate-in-place `@save(widget)` to
 		 * launchpad's immutable store path: derive the chrome+style patch from
 		 * the (mutated) clone and persist it against the placement id.
 		 *

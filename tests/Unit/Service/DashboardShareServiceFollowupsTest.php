@@ -396,4 +396,105 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 
 		$this->assertSame(3, $count);
 	}//end testRevokeAllForRecipientWorksForGroupType()
+
+	// =========================================================================
+	// resolveSharedDashboards / ownership tests
+	// =========================================================================
+
+	/**
+	 * When a recipient is reached by several shares the most permissive level wins, per dashboard.
+	 *
+	 * @return void
+	 */
+	public function testResolveSharedDashboardsKeepsTheMostPermissiveLevel(): void {
+		$this->shareMapper->expects($this->once())
+			->method('findForRecipient')
+			->with('bob', ['staff'])
+			->willReturn([
+				$this->makeShare(1, 5, 'user', 'bob', 'add_only'),
+				$this->makeShare(2, 5, 'group', 'staff', 'full'),
+				$this->makeShare(3, 5, 'group', 'staff', 'view_only'),
+				$this->makeShare(4, 8, 'group', 'staff', 'view_only'),
+				$this->makeShare(5, 9, 'user', 'bob', 'unknown'),
+			]);
+
+		$resolved = $this->service->resolveSharedDashboards(userId: 'bob', groupIds: ['staff']);
+
+		$this->assertSame(expected: [5 => 'full', 8 => 'view_only', 9 => 'unknown'], actual: $resolved);
+	}//end testResolveSharedDashboardsKeepsTheMostPermissiveLevel()
+
+	/**
+	 * Transferring ownership re-owns and stamps the dashboard and drops the new owner's share.
+	 *
+	 * @return void
+	 */
+	public function testTransferOwnershipReownsAndDropsTheNewOwnersShare(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setUserId('alice');
+		$share = $this->makeShare(7, 5, 'user', 'bob');
+
+		$this->dashboardMapper->expects($this->once())->method('find')->with(5)->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())
+			->method('update')
+			->with($this->callback(static fn (Dashboard $d): bool => $d->getUserId() === 'bob'
+				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string)$d->getUpdatedAt()) === 1))
+			->willReturnArgument(0);
+		$this->shareMapper->expects($this->once())
+			->method('findShare')
+			->with(5, DashboardShare::SHARE_TYPE_USER, 'bob')
+			->willReturn($share);
+		$this->shareMapper->expects($this->once())->method('delete')->with($share);
+
+		$this->service->transferOwnership(dashboardId: 5, newUserId: 'bob');
+
+		$this->assertSame(expected: 'bob', actual: $dashboard->getUserId());
+	}//end testTransferOwnershipReownsAndDropsTheNewOwnersShare()
+
+	/**
+	 * Without a share for the new owner nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testTransferOwnershipWithoutAShareDeletesNothing(): void {
+		$dashboard = new Dashboard();
+		$this->dashboardMapper->method('find')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->shareMapper->method('findShare')->willReturn(null);
+		$this->shareMapper->expects($this->never())->method('delete');
+
+		$this->service->transferOwnership(dashboardId: 5, newUserId: 'carol');
+
+		$this->assertSame(expected: 'carol', actual: $dashboard->getUserId());
+	}//end testTransferOwnershipWithoutAShareDeletesNothing()
+
+	/**
+	 * The owned dashboards are the mapper's dashboards of that user.
+	 *
+	 * @return void
+	 */
+	public function testOwnedDashboardsAreTheUsersDashboards(): void {
+		$owned = [$this->makeDashboard(1, 'alice'), $this->makeDashboard(2, 'alice')];
+		$this->dashboardMapper->expects($this->once())->method('findByUserId')->with('alice')->willReturn($owned);
+
+		$this->assertSame(expected: $owned, actual: $this->service->ownedDashboards(userId: 'alice'));
+	}//end testOwnedDashboardsAreTheUsersDashboards()
+
+	/**
+	 * The ownership notification goes to the new owner, about the dashboard, with its name.
+	 *
+	 * @return void
+	 */
+	public function testNotifyOwnershipTransferredNotifiesTheNewOwner(): void {
+		$notification = $this->makeNotification();
+		$notification->expects($this->once())->method('setUser')->with('bob')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('dashboard', '5')->willReturnSelf();
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('dashboard_ownership_transferred', ['Team board'])
+			->willReturnSelf();
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify')->with($notification);
+
+		$this->service->notifyOwnershipTransferred(newOwnerId: 'bob', dashboardId: 5, dashboardName: 'Team board');
+	}//end testNotifyOwnershipTransferredNotifiesTheNewOwner()
 }//end class

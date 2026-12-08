@@ -41,6 +41,9 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'store#search', 'url' => '/api/store/items', 'verb' => 'GET'],
 		['name' => 'store#getConfig', 'url' => '/api/store/config', 'verb' => 'GET'],
 		['name' => 'store#updateConfig', 'url' => '/api/store/config', 'verb' => 'PUT'],
+		// The weather provider an administrator sets on the admin page (#3790).
+		['name' => 'weatherSettings#show', 'url' => '/api/admin/weather-provider', 'verb' => 'GET'],
+		['name' => 'weatherSettings#update', 'url' => '/api/admin/weather-provider', 'verb' => 'PUT'],
 		['name' => 'store#install', 'url' => '/api/store/items/{slug}/install', 'verb' => 'POST',
 		 'requirements' => ['slug' => '[a-z0-9][a-z0-9\-]*[a-z0-9]']],
 		// REQ-STORE-012: bring an installed item to the register's newer version in place.

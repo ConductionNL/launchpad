@@ -510,7 +510,7 @@ export default {
 		 * with a chevron at its end, the groups as small captions (board
 		 * LpDepartment). Absent or false keeps the flat link list.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-menu-link-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-links-as-rows-req-menu-014
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-014-a-menu-placement-can-draw-its-links-as-rows
 		 * @return {boolean}
 		 */
 		drawsMenuLinkRows() {
@@ -523,7 +523,7 @@ export default {
 		 * a chevron at the start of each heading, the links along a rule
 		 * (board LpToday "Intranet menu"). Absent or false keeps the flat list.
 		 *
-		 * @spec openspec/changes/menu-group-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links-req-menu-015
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-015-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links
 		 * @return {boolean}
 		 */
 		drawsMenuGroupRows() {

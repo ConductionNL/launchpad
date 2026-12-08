@@ -3281,6 +3281,19 @@
         "Remove {name}": "Noņemt {name}",
         "Making a new dashboard": "Tiek veidots jauns vadības panelis",
         "Your templates": "Jūsu veidnes",
-        "None yet. Add a ready-made template above or create one.": "Vēl nav. Pievienojiet gatavu veidni augstāk vai izveidojiet savu."
+        "None yet. Add a ready-made template above or create one.": "Vēl nav. Pievienojiet gatavu veidni augstāk vai izveidojiet savu.",
+        "Weather provider": "Laikapstākļu pakalpojums",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Laikapstākļu logrīki ar savu atrašanās vietu lasa šo pakalpojumu. Logrīki bez atrašanās vietas izmanto Nextcloud laikapstākļu statusu.",
+        "Provider URL": "Laikapstākļu pakalpojuma adrese",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "http vai https adrese. {location}, {apiKey}, {units} un {lang} tiek aizpildīti katrā nolasījumā.",
+        "API key": "API atslēga",
+        "A key is set. Enter a new one to replace it.": "Atslēga ir iestatīta. Ievadiet jaunu, lai to aizstātu.",
+        "No key is set. Add one if the provider asks for it.": "Atslēga nav iestatīta. Pievienojiet to, ja pakalpojums to pieprasa.",
+        "Remove key": "Noņemt atslēgu",
+        "Weather provider saved.": "Laikapstākļu pakalpojums saglabāts.",
+        "Key removed.": "Atslēga noņemta.",
+        "The provider URL must start with https:// or http://.": "Laikapstākļu pakalpojuma adresei jāsākas ar https:// vai http://.",
+        "The weather provider could not be saved.": "Laikapstākļu pakalpojumu neizdevās saglabāt.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Rādīt pašreizējos laikapstākļus atrašanās vietai. Mērvienības atbilst jūsu Nextcloud iestatījumiem, ja vien neizvēlaties tās zemāk."
     }
 }

@@ -3278,6 +3278,19 @@
         "Remove {name}": "{name} kaldır",
         "Making a new dashboard": "Yeni pano oluşturuluyor",
         "Your templates": "Şablonlarınız",
-        "None yet. Add a ready-made template above or create one.": "Henüz yok. Yukarıdan hazır bir şablon ekleyin veya bir tane oluşturun."
+        "None yet. Add a ready-made template above or create one.": "Henüz yok. Yukarıdan hazır bir şablon ekleyin veya bir tane oluşturun.",
+        "Weather provider": "Hava durumu hizmeti",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Kendi konumu olan hava durumu widget'ları bu hizmeti okur. Konumu olmayan widget'lar Nextcloud'un hava durumu bilgisini kullanır.",
+        "Provider URL": "Hava durumu hizmetinin adresi",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Bir http veya https adresi. {location}, {apiKey}, {units} ve {lang} her okumada doldurulur.",
+        "API key": "API anahtarı",
+        "A key is set. Enter a new one to replace it.": "Bir anahtar ayarlı. Değiştirmek için yenisini girin.",
+        "No key is set. Add one if the provider asks for it.": "Ayarlı anahtar yok. Hizmet isterse bir anahtar ekleyin.",
+        "Remove key": "Anahtarı kaldır",
+        "Weather provider saved.": "Hava durumu hizmeti kaydedildi.",
+        "Key removed.": "Anahtar kaldırıldı.",
+        "The provider URL must start with https:// or http://.": "Hava durumu hizmetinin adresi https:// veya http:// ile başlamalıdır.",
+        "The weather provider could not be saved.": "Hava durumu hizmeti kaydedilemedi.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Bir konum için şu anki hava durumunu göster. Birimler, aşağıda seçmediğiniz sürece Nextcloud ayarlarınızı izler."
     }
 }

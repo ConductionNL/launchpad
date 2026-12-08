@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "Remover {name}",
     "Making a new dashboard" : "A criar um novo painel",
     "Your templates" : "Os seus modelos",
-    "None yet. Add a ready-made template above or create one." : "Ainda nenhum. Adicione acima um modelo pronto a usar ou crie um."
+    "None yet. Add a ready-made template above or create one." : "Ainda nenhum. Adicione acima um modelo pronto a usar ou crie um.",
+    "Weather provider" : "Serviço meteorológico",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Os widgets de meteorologia com localização própria leem este serviço. Os widgets sem localização usam o estado meteorológico do Nextcloud.",
+    "Provider URL" : "Endereço do serviço meteorológico",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Um endereço http ou https. {location}, {apiKey}, {units} e {lang} são preenchidos em cada leitura.",
+    "API key" : "Chave de API",
+    "A key is set. Enter a new one to replace it." : "Está definida uma chave. Introduza uma nova para a substituir.",
+    "No key is set. Add one if the provider asks for it." : "Não está definida nenhuma chave. Adicione uma se o serviço a pedir.",
+    "Remove key" : "Remover chave",
+    "Weather provider saved." : "Serviço meteorológico guardado.",
+    "Key removed." : "Chave removida.",
+    "The provider URL must start with https:// or http://." : "O endereço do serviço meteorológico tem de começar por https:// ou http://.",
+    "The weather provider could not be saved." : "Não foi possível guardar o serviço meteorológico.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostrar o tempo atual para uma localização. As unidades seguem as definições do Nextcloud, exceto se as escolher abaixo."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "{name} entfernen",
     "Making a new dashboard" : "Neues Dashboard wird erstellt",
     "Your templates" : "Ihre Vorlagen",
-    "None yet. Add a ready-made template above or create one." : "Noch keine. Fügen Sie oben eine fertige Vorlage hinzu oder erstellen Sie eine."
+    "None yet. Add a ready-made template above or create one." : "Noch keine. Fügen Sie oben eine fertige Vorlage hinzu oder erstellen Sie eine.",
+    "Weather provider" : "Wetterdienst",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Wetter-Widgets mit eigenem Standort lesen diesen Wetterdienst. Widgets ohne Standort verwenden den Wetterstatus von Nextcloud.",
+    "Provider URL" : "Adresse des Wetterdienstes",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Eine http- oder https-Adresse. {location}, {apiKey}, {units} und {lang} werden bei jeder Abfrage ausgefüllt.",
+    "API key" : "API-Schlüssel",
+    "A key is set. Enter a new one to replace it." : "Ein Schlüssel ist gesetzt. Geben Sie einen neuen ein, um ihn zu ersetzen.",
+    "No key is set. Add one if the provider asks for it." : "Kein Schlüssel gesetzt. Fügen Sie einen hinzu, wenn der Wetterdienst danach fragt.",
+    "Remove key" : "Schlüssel entfernen",
+    "Weather provider saved." : "Wetterdienst gespeichert.",
+    "Key removed." : "Schlüssel entfernt.",
+    "The provider URL must start with https:// or http://." : "Die Adresse des Wetterdienstes muss mit https:// oder http:// beginnen.",
+    "The weather provider could not be saved." : "Der Wetterdienst konnte nicht gespeichert werden.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Aktuelles Wetter für einen Standort anzeigen. Die Einheiten folgen Ihrer Nextcloud-Einstellung, sofern Sie unten keine auswählen."
 },
 "nplurals=2; plural=(n != 1);"
 );

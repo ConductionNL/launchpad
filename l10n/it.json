@@ -3278,6 +3278,19 @@
         "Remove {name}": "Rimuovi {name}",
         "Making a new dashboard": "Creazione di una nuova dashboard",
         "Your templates": "I tuoi modelli",
-        "None yet. Add a ready-made template above or create one.": "Ancora nessuno. Aggiungi sopra un modello pronto all'uso o creane uno."
+        "None yet. Add a ready-made template above or create one.": "Ancora nessuno. Aggiungi sopra un modello pronto all'uso o creane uno.",
+        "Weather provider": "Servizio meteo",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "I widget meteo con una propria località leggono questo servizio. I widget senza località usano lo stato meteo di Nextcloud.",
+        "Provider URL": "Indirizzo del servizio meteo",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Un indirizzo http o https. {location}, {apiKey}, {units} e {lang} vengono compilati a ogni lettura.",
+        "API key": "Chiave API",
+        "A key is set. Enter a new one to replace it.": "È impostata una chiave. Inseriscine una nuova per sostituirla.",
+        "No key is set. Add one if the provider asks for it.": "Nessuna chiave impostata. Aggiungine una se il servizio la richiede.",
+        "Remove key": "Rimuovi chiave",
+        "Weather provider saved.": "Servizio meteo salvato.",
+        "Key removed.": "Chiave rimossa.",
+        "The provider URL must start with https:// or http://.": "L'indirizzo del servizio meteo deve iniziare con https:// o http://.",
+        "The weather provider could not be saved.": "Impossibile salvare il servizio meteo.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Mostra il meteo attuale per una località. Le unità seguono le impostazioni di Nextcloud, a meno che non le scegli qui sotto."
     }
 }

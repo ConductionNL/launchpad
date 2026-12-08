@@ -3278,6 +3278,19 @@
         "Remove {name}": "Ta bort {name}",
         "Making a new dashboard": "Skapar en ny instrumentpanel",
         "Your templates": "Dina mallar",
-        "None yet. Add a ready-made template above or create one.": "Inga ännu. Lägg till en färdig mall ovan eller skapa en."
+        "None yet. Add a ready-made template above or create one.": "Inga ännu. Lägg till en färdig mall ovan eller skapa en.",
+        "Weather provider": "Vädertjänst",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Väderwidgetar med egen plats läser den här tjänsten. Widgetar utan plats använder Nextclouds väderstatus.",
+        "Provider URL": "Vädertjänstens adress",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "En http- eller https-adress. {location}, {apiKey}, {units} och {lang} fylls i vid varje avläsning.",
+        "API key": "API-nyckel",
+        "A key is set. Enter a new one to replace it.": "En nyckel är angiven. Ange en ny för att ersätta den.",
+        "No key is set. Add one if the provider asks for it.": "Ingen nyckel är angiven. Lägg till en om tjänsten kräver det.",
+        "Remove key": "Ta bort nyckel",
+        "Weather provider saved.": "Vädertjänsten har sparats.",
+        "Key removed.": "Nyckeln har tagits bort.",
+        "The provider URL must start with https:// or http://.": "Vädertjänstens adress måste börja med https:// eller http://.",
+        "The weather provider could not be saved.": "Vädertjänsten kunde inte sparas.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Visa aktuellt väder för en plats. Enheterna följer dina Nextcloud-inställningar om du inte väljer dem nedan."
     }
 }

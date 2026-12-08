@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "Neħħi {name}",
     "Making a new dashboard" : "Qed jinħoloq dashboard ġdid",
     "Your templates" : "Il-mudelli tiegħek",
-    "None yet. Add a ready-made template above or create one." : "L-ebda wieħed s'issa. Żid mudell lest hawn fuq jew oħloq wieħed."
+    "None yet. Add a ready-made template above or create one." : "L-ebda wieħed s'issa. Żid mudell lest hawn fuq jew oħloq wieħed.",
+    "Weather provider" : "Servizz tat-temp",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Il-widgets tat-temp b'post tagħhom jaqraw dan is-servizz. Il-widgets mingħajr post jużaw l-istatus tat-temp ta' Nextcloud.",
+    "Provider URL" : "Indirizz tas-servizz tat-temp",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Indirizz http jew https. {location}, {apiKey}, {units} u {lang} jimtlew għal kull qari.",
+    "API key" : "Ċavetta API",
+    "A key is set. Enter a new one to replace it." : "Hemm ċavetta stabbilita. Daħħal waħda ġdida biex tissostitwiha.",
+    "No key is set. Add one if the provider asks for it." : "M'hemm l-ebda ċavetta stabbilita. Żid waħda jekk is-servizz jitlobha.",
+    "Remove key" : "Neħħi ċ-ċavetta",
+    "Weather provider saved." : "Is-servizz tat-temp ġie ssejvjat.",
+    "Key removed." : "Iċ-ċavetta tneħħiet.",
+    "The provider URL must start with https:// or http://." : "L-indirizz tas-servizz tat-temp irid jibda b'https:// jew http://.",
+    "The weather provider could not be saved." : "Is-servizz tat-temp ma setax jiġi ssejvjat.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Uri t-temp attwali għal post. L-unitajiet isegwu s-settings ta' Nextcloud tiegħek, sakemm ma tagħżilhomx hawn taħt."
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

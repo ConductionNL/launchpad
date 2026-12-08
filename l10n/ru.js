@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "Удалить {name}",
     "Making a new dashboard" : "Создаётся новый дашборд",
     "Your templates" : "Ваши шаблоны",
-    "None yet. Add a ready-made template above or create one." : "Пока нет. Добавьте готовый шаблон выше или создайте свой."
+    "None yet. Add a ready-made template above or create one." : "Пока нет. Добавьте готовый шаблон выше или создайте свой.",
+    "Weather provider" : "Погодный сервис",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Виджеты погоды со своим местоположением используют этот сервис. Виджеты без местоположения используют статус погоды Nextcloud.",
+    "Provider URL" : "Адрес погодного сервиса",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Адрес http или https. {location}, {apiKey}, {units} и {lang} подставляются при каждом запросе.",
+    "API key" : "Ключ API",
+    "A key is set. Enter a new one to replace it." : "Ключ задан. Введите новый, чтобы заменить его.",
+    "No key is set. Add one if the provider asks for it." : "Ключ не задан. Добавьте его, если сервис этого требует.",
+    "Remove key" : "Удалить ключ",
+    "Weather provider saved." : "Погодный сервис сохранён.",
+    "Key removed." : "Ключ удалён.",
+    "The provider URL must start with https:// or http://." : "Адрес погодного сервиса должен начинаться с https:// или http://.",
+    "The weather provider could not be saved." : "Не удалось сохранить погодный сервис.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Показывать текущую погоду для местоположения. Единицы измерения соответствуют настройкам Nextcloud, если вы не выберете их ниже."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

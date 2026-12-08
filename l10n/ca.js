@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "Elimina {name}",
     "Making a new dashboard" : "S'està creant un tauler nou",
     "Your templates" : "Les vostres plantilles",
-    "None yet. Add a ready-made template above or create one." : "Encara cap. Afegiu a dalt una plantilla preparada o creeu-ne una."
+    "None yet. Add a ready-made template above or create one." : "Encara cap. Afegiu a dalt una plantilla preparada o creeu-ne una.",
+    "Weather provider" : "Servei meteorològic",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Els ginys del temps amb ubicació pròpia llegeixen aquest servei. Els ginys sense ubicació fan servir l'estat del temps de Nextcloud.",
+    "Provider URL" : "Adreça del servei meteorològic",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "Una adreça http o https. {location}, {apiKey}, {units} i {lang} s'omplen a cada lectura.",
+    "API key" : "Clau d'API",
+    "A key is set. Enter a new one to replace it." : "Hi ha una clau definida. Introduïu-ne una de nova per substituir-la.",
+    "No key is set. Add one if the provider asks for it." : "No hi ha cap clau definida. Afegiu-ne una si el servei la demana.",
+    "Remove key" : "Elimina la clau",
+    "Weather provider saved." : "S'ha desat el servei meteorològic.",
+    "Key removed." : "S'ha eliminat la clau.",
+    "The provider URL must start with https:// or http://." : "L'adreça del servei meteorològic ha de començar per https:// o http://.",
+    "The weather provider could not be saved." : "No s'ha pogut desar el servei meteorològic.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Mostra el temps actual d'una ubicació. Les unitats segueixen la configuració de Nextcloud, tret que les trieu a continuació."
 },
 "nplurals=2; plural=(n != 1);"
 );

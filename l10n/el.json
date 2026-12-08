@@ -3278,6 +3278,19 @@
         "Remove {name}": "Αφαίρεση {name}",
         "Making a new dashboard": "Δημιουργείται νέος πίνακας",
         "Your templates": "Τα πρότυπά σας",
-        "None yet. Add a ready-made template above or create one.": "Κανένα ακόμη. Προσθέστε ένα έτοιμο πρότυπο παραπάνω ή δημιουργήστε ένα."
+        "None yet. Add a ready-made template above or create one.": "Κανένα ακόμη. Προσθέστε ένα έτοιμο πρότυπο παραπάνω ή δημιουργήστε ένα.",
+        "Weather provider": "Υπηρεσία καιρού",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Τα widget καιρού με δική τους τοποθεσία διαβάζουν αυτή την υπηρεσία. Τα widget χωρίς τοποθεσία χρησιμοποιούν την κατάσταση καιρού του Nextcloud.",
+        "Provider URL": "Διεύθυνση υπηρεσίας καιρού",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Μια διεύθυνση http ή https. Τα {location}, {apiKey}, {units} και {lang} συμπληρώνονται σε κάθε ανάγνωση.",
+        "API key": "Κλειδί API",
+        "A key is set. Enter a new one to replace it.": "Έχει οριστεί κλειδί. Εισαγάγετε νέο για να το αντικαταστήσετε.",
+        "No key is set. Add one if the provider asks for it.": "Δεν έχει οριστεί κλειδί. Προσθέστε ένα αν το ζητά η υπηρεσία.",
+        "Remove key": "Αφαίρεση κλειδιού",
+        "Weather provider saved.": "Η υπηρεσία καιρού αποθηκεύτηκε.",
+        "Key removed.": "Το κλειδί αφαιρέθηκε.",
+        "The provider URL must start with https:// or http://.": "Η διεύθυνση της υπηρεσίας καιρού πρέπει να ξεκινά με https:// ή http://.",
+        "The weather provider could not be saved.": "Δεν ήταν δυνατή η αποθήκευση της υπηρεσίας καιρού.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Εμφάνιση του τρέχοντος καιρού για μια τοποθεσία. Οι μονάδες ακολουθούν τις ρυθμίσεις του Nextcloud, εκτός αν τις επιλέξετε παρακάτω."
     }
 }

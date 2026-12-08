@@ -3270,7 +3270,20 @@ OC.L10N.register(
     "Remove {name}" : "Fjern {name}",
     "Making a new dashboard" : "Opretter et nyt dashboard",
     "Your templates" : "Dine skabeloner",
-    "None yet. Add a ready-made template above or create one." : "Ingen endnu. Tilføj en færdig skabelon ovenfor, eller opret en."
+    "None yet. Add a ready-made template above or create one." : "Ingen endnu. Tilføj en færdig skabelon ovenfor, eller opret en.",
+    "Weather provider" : "Vejrtjeneste",
+    "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status." : "Vejr-widgets med egen placering læser denne tjeneste. Widgets uden placering bruger Nextclouds vejrstatus.",
+    "Provider URL" : "Vejrtjenestens adresse",
+    "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading." : "En http- eller https-adresse. {location}, {apiKey}, {units} og {lang} udfyldes ved hver aflæsning.",
+    "API key" : "API-nøgle",
+    "A key is set. Enter a new one to replace it." : "Der er angivet en nøgle. Indtast en ny for at erstatte den.",
+    "No key is set. Add one if the provider asks for it." : "Der er ikke angivet nogen nøgle. Tilføj en, hvis tjenesten beder om det.",
+    "Remove key" : "Fjern nøgle",
+    "Weather provider saved." : "Vejrtjeneste gemt.",
+    "Key removed." : "Nøgle fjernet.",
+    "The provider URL must start with https:// or http://." : "Vejrtjenestens adresse skal begynde med https:// eller http://.",
+    "The weather provider could not be saved." : "Vejrtjenesten kunne ikke gemmes.",
+    "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below." : "Vis det aktuelle vejr for en placering. Enhederne følger dine Nextcloud-indstillinger, medmindre du vælger dem nedenfor."
 },
 "nplurals=2; plural=(n != 1);"
 );

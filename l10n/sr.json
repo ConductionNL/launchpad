@@ -3281,6 +3281,19 @@
         "Remove {name}": "Уклони {name}",
         "Making a new dashboard": "Прави се нова контролна табла",
         "Your templates": "Ваши шаблони",
-        "None yet. Add a ready-made template above or create one.": "Још нема ниједног. Додајте готов шаблон изнад или направите нови."
+        "None yet. Add a ready-made template above or create one.": "Још нема ниједног. Додајте готов шаблон изнад или направите нови.",
+        "Weather provider": "Метеоролошка услуга",
+        "Weather widgets with their own location read this provider. Widgets without a location use Nextcloud's weather status.": "Виџети времена са сопственом локацијом читају ову услугу. Виџети без локације користе статус времена из Nextcloud-а.",
+        "Provider URL": "Адреса метеоролошке услуге",
+        "An http or https address. {location}, {apiKey}, {units} and {lang} are filled in for each reading.": "Адреса http или https. {location}, {apiKey}, {units} и {lang} попуњавају се при сваком очитавању.",
+        "API key": "API кључ",
+        "A key is set. Enter a new one to replace it.": "Кључ је постављен. Унесите нови да бисте га заменили.",
+        "No key is set. Add one if the provider asks for it.": "Кључ није постављен. Додајте га ако га услуга тражи.",
+        "Remove key": "Уклони кључ",
+        "Weather provider saved.": "Метеоролошка услуга је сачувана.",
+        "Key removed.": "Кључ је уклоњен.",
+        "The provider URL must start with https:// or http://.": "Адреса метеоролошке услуге мора почињати са https:// или http://.",
+        "The weather provider could not be saved.": "Метеоролошка услуга није могла да се сачува.",
+        "Show current conditions for a location. Units follow your Nextcloud locale unless you choose them below.": "Прикажи тренутно време за локацију. Јединице прате ваша Nextcloud подешавања, осим ако их не изаберете испод."
     }
 }

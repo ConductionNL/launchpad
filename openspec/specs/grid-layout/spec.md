@@ -295,7 +295,7 @@ The GridStack instance MUST be initialised with `columnOpts.breakpoints` contain
 
 Below the smallest entry the smallest column count (4) MUST apply, so a phone keeps four columns (board LpMobile: app tiles four to a row).
 
-`columnOpts.layout` MUST move and scale widgets proportionally when the column count changes between wider grids. On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
+`columnOpts.layout` MUST move and scale widgets proportionally when the grid widens. When it narrows to a grid wider than four columns, every widget MUST keep its share of the width by scaling its left and right edges, MUST NOT move above where it stood or above a widget that stood over it, and MUST NOT overlap a widget placed before it in reading order; a widget that would collide takes the highest free spot nearest its own column, so it stays inside its section, and app tiles flow one cell each inside the columns of their own heading (#3436). On a grid of four columns or fewer it MUST lay the widgets out in reading order instead: an app tile (one cell wide in the wider layout) belongs to the nearest section heading above it whose columns it falls in, tiles take one cell each and flow as many to a row as fit, and every other widget takes a full row.
 
 The grid MUST also adapt to the container width while maintaining the active column count: column widths recalculate proportionally on resize, widget positions remain in their grid coordinates, and no widget content overflows its cell boundaries.
 
@@ -312,6 +312,14 @@ The grid MUST also adapt to the container width while maintaining the active col
 - WHEN the viewport is resized to 1100 px (8 columns)
 - THEN GridStack MUST proportionally rescale widget widths via `moveScale`
 - AND a widget originally `{x: 0, w: 6}` (half) MUST become approximately `{x: 0, w: 4}` (still half, in the 8-col grid)
+
+#### Scenario: Start page sections at 1024 px (#3436)
+
+- GIVEN the start page seed: "At work today" over three cards `{x: 0|4|8, w: 4}`, and "News and colleagues" over two cards `{x: 0|6, w: 6}`
+- WHEN the viewport is 1024 px wide (8 columns)
+- THEN the three cards MUST sit side by side under "At work today" (`w` 3, 2 and 3)
+- AND "News and colleagues" MUST come below them, with both its cards under it (`w` 4 each)
+- AND the first-paint shell (`FirstPaintLayout`) MUST place them the same way (shared fixture `tests/fixtures/first-paint-layouts.json`)
 
 #### Scenario: App tiles four to a row on a phone
 

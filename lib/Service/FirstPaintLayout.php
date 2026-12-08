@@ -6,7 +6,7 @@
  * The server-side twin of src/utils/narrowGridLayout.js
  * (first-paint-skeleton D3): where every frame of the first-paint shell sits
  * for each column count the dashboard grid can show: the dashboard's own
- * (1400 px and wider), 8 (from 1100 px, GridStack's move-and-scale) and 4
+ * (1400 px and wider), 8 (from 1100 px, the section-keeping scale) and 4
  * (below 1100 px, the reading-order flow). The shell prints these positions so
  * it lays out exactly what the grid lays out after the hand-over. One fixture,
  * tests/fixtures/first-paint-layouts.json, runs in both PHPUnit and Vitest
@@ -132,7 +132,8 @@ class FirstPaintLayout {
 
 	/**
 	 * GridStack's column change as dashboardColumnLayout() does it:
-	 * reading-order flow on a narrow grid, move-and-scale everywhere else.
+	 * reading-order flow on a narrow grid, the section-keeping scale when the
+	 * grid narrows to a medium width (#3436), move-and-scale when it widens.
 	 *
 	 * @param int                             $column    The new column count.
 	 * @param int                             $oldColumn The column count the nodes come from.
@@ -149,6 +150,11 @@ class FirstPaintLayout {
 			return self::flowNarrow(nodes: $ordered, column: $column, fromColumns: $oldColumn);
 		}
 
+		if ($oldColumn > $column) {
+			$ordered = self::readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
+			return self::flowScaled(nodes: $ordered, column: $column, fromColumns: $oldColumn);
+		}
+
 		$ratio = ((float)$column / (float)$oldColumn);
 		foreach ($nodes as $i => $node) {
 			$nodes[$i]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
@@ -157,6 +163,140 @@ class FirstPaintLayout {
 
 		return $nodes;
 	}//end columnLayout()
+
+	/**
+	 * Place nodes on a medium grid without moving a widget out of its section
+	 * (#3436), as flowScaled() in narrowGridLayout.js: each widget's left and
+	 * right edges scale, so neighbours stay side by side; nothing moves above
+	 * where it stood, above a widget that stood over it, or onto a widget
+	 * placed before it in reading order (a
+	 * colliding widget takes the highest free spot nearest its own column);
+	 * app tiles flow one cell each inside their heading's columns, keeping
+	 * their rows.
+	 *
+	 * @param list<array<string, int|string>> $nodes       The nodes in reading order.
+	 * @param int                             $column      The new column count.
+	 * @param int                             $fromColumns The column count the nodes come from.
+	 *
+	 * @return list<array<string, int|string>> The placed nodes.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public static function flowScaled(array $nodes, int $column, int $fromColumns): array {
+		$ratio    = ((float)$column / (float)$fromColumns);
+		$from     = array_values($nodes);
+		$nodes    = array_values($nodes);
+		$headings = [];
+		foreach ($from as $i => $node) {
+			if ((int) $node['h'] === 1 && self::isCell(node: $node, fromColumns: $fromColumns) === false) {
+				$headings[$i] = $node;
+			}
+		}
+
+		$skyline = array_fill(0, $column, 0);
+		$flows   = [];
+		$placed  = [];
+		foreach ($from as $i => $was) {
+			$owner = null;
+			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
+				$owner = self::ownerIndex(node: $was, headings: $headings);
+			}
+
+			if ($owner !== null) {
+				$span = $nodes[$owner];
+				if (isset($flows[$owner]) === false) {
+					$flows[$owner] = ['x' => (int) $span['x'], 'y' => ((int) $span['y'] + (int) $span['h']), 'rowHeight' => 0, 'row' => (int) $was['y']];
+				}
+
+				$flow = $flows[$owner];
+				if ($flow['x'] > (int) $span['x'] && ((int) $was['y'] !== $flow['row'] || ($flow['x'] + 1) > ((int) $span['x'] + (int) $span['w']))) {
+					$flow['y']        += $flow['rowHeight'];
+					$flow['x']         = (int) $span['x'];
+					$flow['rowHeight'] = 0;
+				}
+
+				$flow['row'] = (int) $was['y'];
+				$x           = min($flow['x'], ($column - 1));
+				$y           = max($flow['y'], $skyline[$x]);
+				$nodes[$i]   = ['x' => $x, 'y' => $y, 'w' => 1] + $was;
+				$flow['x']  += 1;
+				$flow['rowHeight'] = max($flow['rowHeight'], ($y + (int) $was['h'] - $flow['y']));
+				$flows[$owner]     = $flow;
+				$skyline[$x]       = max($skyline[$x], ($y + (int) $was['h']));
+				$placed[]          = $i;
+				continue;
+			}
+
+			$left  = min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1));
+			$right = min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column);
+			$width = min(max(($right - $left), 1), $column);
+			$want  = min($left, ($column - $width));
+			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
+			$best  = null;
+			for ($x = 0; ($x + $width) <= $column; $x++) {
+				$y        = max($floor, max(array_slice($skyline, $x, $width)));
+				$distance = abs($x - $want);
+				if ($best === null || $y < $best['y'] || ($y === $best['y'] && $distance < $best['distance'])) {
+					$best = ['x' => $x, 'y' => $y, 'distance' => $distance];
+				}
+			}
+
+			$nodes[$i] = ['x' => $best['x'], 'y' => $best['y'], 'w' => $width] + $was;
+			for ($c = $best['x']; $c < ($best['x'] + $width); $c++) {
+				$skyline[$c] = max($skyline[$c], ($best['y'] + (int) $was['h']));
+			}
+
+			$placed[] = $i;
+		}//end foreach
+
+		return $nodes;
+	}//end flowScaled()
+
+	/**
+	 * The lowest row a widget may take: where it stood, and below every widget
+	 * already placed that stood over it (above it, sharing a column).
+	 *
+	 * @param array<string, int|string>            $was    The widget, in the wider layout.
+	 * @param list<array<string, int|string>>      $from   Every node, in the wider layout.
+	 * @param list<array<string, int|string>>      $nodes  Every node, placed so far.
+	 * @param list<int>                            $placed The indexes placed so far.
+	 *
+	 * @return int
+	 */
+	private static function floorOf(array $was, array $from, array $nodes, array $placed): int {
+		$floor = (int) $was['y'];
+		foreach ($placed as $index) {
+			$other    = $from[$index];
+			$above    = ((int) $other['y'] + (int) $other['h']) <= (int) $was['y'];
+			$overlaps = (int) $other['x'] < ((int) $was['x'] + (int) $was['w']) && (int) $was['x'] < ((int) $other['x'] + (int) $other['w']);
+			if ($above === true && $overlaps === true) {
+				$floor = max($floor, ((int) $nodes[$index]['y'] + (int) $nodes[$index]['h']));
+			}
+		}
+
+		return $floor;
+	}//end floorOf()
+
+	/**
+	 * The index of the heading a tile belongs to: the nearest heading above
+	 * it whose columns it falls in, null for none.
+	 *
+	 * @param array<string, int|string>            $node     The tile, in the wider layout.
+	 * @param array<int, array<string, int|string>> $headings The headings by index, in the wider layout.
+	 *
+	 * @return int|null
+	 */
+	private static function ownerIndex(array $node, array $headings): ?int {
+		$owner = null;
+		foreach ($headings as $index => $heading) {
+			$covers = $heading['y'] < $node['y'] && $node['x'] >= $heading['x'] && $node['x'] < ($heading['x'] + $heading['w']);
+			if ($covers === true && ($owner === null || $heading['y'] > $headings[$owner]['y'])) {
+				$owner = $index;
+			}
+		}
+
+		return $owner;
+	}//end ownerIndex()
 
 	/**
 	 * Reading order on a narrow grid: the title widget first (REQ-TTL-006),

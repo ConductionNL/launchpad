@@ -1684,8 +1684,10 @@ export default {
 		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		gridListeners() {
+			// The read view cannot be dragged: what its grid reports is its own
+			// measuring, never an arrangement to save (view-mode-layout-not-saved).
 			if (!this.isEditMode) {
-				return { layoutChange: this.onGridLayoutChange }
+				return {}
 			}
 			return { change: this.onEditPageChange, history: this.onEditHistory }
 		},
@@ -2817,24 +2819,6 @@ export default {
 		onWidgetAcknowledged() {
 			const dashboardStore = useDashboardStore()
 			dashboardStore.fetchPendingAcknowledgements()
-		},
-
-		/**
-		 * Store a layout the grid reports only while editing. Outside edit mode
-		 * the grid cannot be dragged, so what it reports is its own measuring
-		 * (a card sized to its content, packing); writing that back would
-		 * overwrite the authored layout, and a viewer of a group dashboard may
-		 * not write at all ("The layout could not be saved." on load).
-		 *
-		 * @param {Array<object>} placements Every placement with the grid's geometry.
-		 * @return {Promise<void>|undefined}
-		 * @spec openspec/changes/view-mode-layout-not-saved/specs/grid-layout/spec.md
-		 */
-		onGridLayoutChange(placements) {
-			if (!this.isEditMode) {
-				return undefined
-			}
-			return this.updatePlacements(placements)
 		},
 
 		/**

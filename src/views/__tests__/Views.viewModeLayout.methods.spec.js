@@ -21,22 +21,14 @@ beforeEach(async () => {
 })
 
 describe('Views grid layout change', () => {
-	const placements = [{ id: 1, gridX: 0, gridY: 0, gridWidth: 4, gridHeight: 3 }]
-
-	it('saves nothing outside edit mode', () => {
-		const host = { isEditMode: false, updatePlacements: vi.fn() }
-		Views.methods.onGridLayoutChange.call(host, placements)
-		expect(host.updatePlacements).not.toHaveBeenCalled()
+	it('listens to nothing the read view\'s grid reports, so nothing is saved', () => {
+		const host = { isEditMode: false, onEditPageChange: vi.fn(), onEditHistory: vi.fn() }
+		expect(Views.computed.gridListeners.call(host)).toEqual({})
 	})
 
-	it('saves the reported layout while editing', () => {
-		const host = { isEditMode: true, updatePlacements: vi.fn() }
-		Views.methods.onGridLayoutChange.call(host, placements)
-		expect(host.updatePlacements).toHaveBeenCalledWith(placements)
-	})
-
-	it('routes the grid event through the gate', () => {
+	it('has no layout-change handler left: edit mode saves through the page editor', () => {
+		expect(Views.methods.onGridLayoutChange).toBeUndefined()
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')
-		expect(source).toContain('layoutChange: this.onGridLayoutChange')
+		expect(source).not.toContain('layoutChange:')
 	})
 })

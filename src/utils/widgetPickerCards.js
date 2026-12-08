@@ -103,7 +103,7 @@ export function kindLabel(kind, t) {
  * @param {string} section The section.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionLabel(section, t) {
 	return {
@@ -119,7 +119,7 @@ export function sectionLabel(section, t) {
  * @param {string} section `launchpad`, `tiles` or `apps`.
  * @param {function(string, string): string} t The translate function.
  * @return {string} The line, or '' for a section the board gives none.
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function sectionHint(section, t) {
 	return {
@@ -134,7 +134,7 @@ export function sectionHint(section, t) {
  * @param {string} type The registry key.
  * @param {function(string, string): string} t The translate function.
  * @return {string}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 export function typeLine(type, t) {
 	const lines = {
@@ -299,7 +299,7 @@ function card(fields, columns, t) {
  * @param {object} input See {@link pickerCards}.
  * @param {function(string, string, object=): string} t The translate function.
  * @return {Array<object>}
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 function launchpadCards(input, t) {
 	const { customTypes = [], allowedWidgets = null, columns = 12 } = input

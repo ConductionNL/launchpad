@@ -19,7 +19,7 @@
         "loadAction": "load-demo-data",
         "title": "Load example data?",
         "required": false,
-        "body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install."
+        "body": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Pick a set and press Load. Pick \"None\" on a production install."
       },
       {
         "id": "done",

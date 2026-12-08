@@ -1711,7 +1711,7 @@ OC.L10N.register(
     "Token removed." : "Token verwijderd.",
     "The registry could not be saved." : "Het register kon niet worden opgeslagen.",
     "Load example data?" : "Voorbeeldgegevens laden?",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Elke kaart heeft een eigen knop Laden. Kies \"Geen\" op een productieomgeving.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Pick a set and press Load. Pick \"None\" on a production install." : "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Kies een set en druk op Laden. Kies \"Geen\" op een productieomgeving.",
     "None, I will set this up myself" : "Geen, ik richt dit zelf in",
     "Nothing is imported. You start with an empty app and add your own data." : "Er wordt niets geïmporteerd. Je begint met een lege app en voegt zelf gegevens toe.",
     "Example data" : "Voorbeeldgegevens",

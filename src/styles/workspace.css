@@ -710,13 +710,6 @@
 	}
 }
 
-/* A section label reads as a heading at the left edge. */
-.launchpad-container .cn-label-widget {
-	justify-content: flex-start !important;
-	align-items: flex-end !important;
-	padding-inline: 0;
-}
-
 /* The app tiles: the number card fills its cell. The wrapper's and the
    renderer's 16px padding left a 64px card for an 81px tile, which cut
    the label and the caption off. */

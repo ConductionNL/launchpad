@@ -561,8 +561,12 @@ export default {
 .announcements-widget__toolbar {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	/* #3440: Manage centred on the 44px field; room for the field's floating
+	   label above and its 2px focus outline at the sides, which the
+	   scrolling widget would otherwise clip. */
+	align-items: center;
 	gap: 8px;
+	padding: 6px 2px 0;
 }
 
 .announcements-widget__list {

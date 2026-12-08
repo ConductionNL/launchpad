@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Daha eski sayımlar her gece silinir. {min} ile {max} gün arasında.",
     "Select {name}" : "{name} seç",
     "Import failed: {reason}" : "İçe aktarma başarısız: {reason}",
-    "Remove {name}" : "{name} kaldır"
+    "Remove {name}" : "{name} kaldır",
+    "Making a new dashboard" : "Yeni pano oluşturuluyor"
 },
 "nplurals=2; plural=(n != 1);"
 );

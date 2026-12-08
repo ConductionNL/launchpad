@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Scriostar comhairimh níos sine gach oíche. Idir {min} agus {max} lá.",
     "Select {name}" : "Roghnaigh {name}",
     "Import failed: {reason}" : "Theip ar an iompórtáil: {reason}",
-    "Remove {name}" : "Bain {name}"
+    "Remove {name}" : "Bain {name}",
+    "Making a new dashboard" : "Deais nua á dhéanamh"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

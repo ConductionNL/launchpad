@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Los recuentos más antiguos se eliminan cada noche. Entre {min} y {max} días.",
     "Select {name}" : "Seleccionar {name}",
     "Import failed: {reason}" : "Error al importar: {reason}",
-    "Remove {name}" : "Quitar {name}"
+    "Remove {name}" : "Quitar {name}",
+    "Making a new dashboard" : "Creando un panel nuevo"
 },
 "nplurals=2; plural=(n != 1);"
 );

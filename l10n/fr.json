@@ -3275,6 +3275,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Les comptages plus anciens sont supprimés chaque nuit. Entre {min} et {max} jours.",
         "Select {name}": "Sélectionner {name}",
         "Import failed: {reason}": "Échec de l'import : {reason}",
-        "Remove {name}": "Retirer {name}"
+        "Remove {name}": "Retirer {name}",
+        "Making a new dashboard": "Création d'un nouveau tableau de bord"
     }
 }

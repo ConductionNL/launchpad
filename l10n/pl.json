@@ -3278,6 +3278,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Starsze zliczenia są usuwane każdej nocy. Od {min} do {max} dni.",
         "Select {name}": "Zaznacz {name}",
         "Import failed: {reason}": "Import nie powiódł się: {reason}",
-        "Remove {name}": "Usuń {name}"
+        "Remove {name}": "Usuń {name}",
+        "Making a new dashboard": "Tworzenie nowego pulpitu"
     }
 }

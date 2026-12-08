@@ -3275,6 +3275,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "A régebbi számlálások minden éjjel törlődnek. {min} és {max} nap között.",
         "Select {name}": "{name} kiválasztása",
         "Import failed: {reason}": "Sikertelen importálás: {reason}",
-        "Remove {name}": "{name} eltávolítása"
+        "Remove {name}": "{name} eltávolítása",
+        "Making a new dashboard": "Új irányítópult készítése"
     }
 }

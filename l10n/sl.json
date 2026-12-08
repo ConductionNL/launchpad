@@ -3281,6 +3281,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Starejša štetja se izbrišejo vsako noč. Med {min} in {max} dnevi.",
         "Select {name}": "Izberi {name}",
         "Import failed: {reason}": "Uvoz ni uspel: {reason}",
-        "Remove {name}": "Odstrani {name}"
+        "Remove {name}": "Odstrani {name}",
+        "Making a new dashboard": "Ustvarjanje nove nadzorne plošče"
     }
 }

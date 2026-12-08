@@ -3278,6 +3278,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Более старые подсчёты удаляются каждую ночь. От {min} до {max} дней.",
         "Select {name}": "Выбрать {name}",
         "Import failed: {reason}": "Ошибка импорта: {reason}",
-        "Remove {name}": "Удалить {name}"
+        "Remove {name}": "Удалить {name}",
+        "Making a new dashboard": "Создаётся новый дашборд"
     }
 }

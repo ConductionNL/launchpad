@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Vecāki skaitījumi tiek dzēsti katru nakti. No {min} līdz {max} dienām.",
     "Select {name}" : "Atlasīt {name}",
     "Import failed: {reason}" : "Importēšana neizdevās: {reason}",
-    "Remove {name}" : "Noņemt {name}"
+    "Remove {name}" : "Noņemt {name}",
+    "Making a new dashboard" : "Tiek veidots jauns vadības panelis"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

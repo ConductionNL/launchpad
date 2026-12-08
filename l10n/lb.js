@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Méi al Zielunge ginn all Nuecht geläscht. Tëscht {min} an {max} Deeg.",
     "Select {name}" : "{name} auswielen",
     "Import failed: {reason}" : "Import feelgeschloen: {reason}",
-    "Remove {name}" : "{name} ewechhuelen"
+    "Remove {name}" : "{name} ewechhuelen",
+    "Making a new dashboard" : "En neit Dashboard gëtt gemaach"
 },
 "nplurals=2; plural=(n != 1);"
 );

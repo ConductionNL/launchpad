@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Starší počty se mažou každou noc. Mezi {min} a {max} dny.",
     "Select {name}" : "Vybrat {name}",
     "Import failed: {reason}" : "Import se nezdařil: {reason}",
-    "Remove {name}" : "Odebrat {name}"
+    "Remove {name}" : "Odebrat {name}",
+    "Making a new dashboard" : "Vytváří se nová nástěnka"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

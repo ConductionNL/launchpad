@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Eldri talningum er eytt á hverri nóttu. Á milli {min} og {max} daga.",
     "Select {name}" : "Velja {name}",
     "Import failed: {reason}" : "Innflutningur mistókst: {reason}",
-    "Remove {name}" : "Fjarlægja {name}"
+    "Remove {name}" : "Fjarlægja {name}",
+    "Making a new dashboard" : "Bý til nýtt mælaborð"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

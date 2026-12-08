@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Els recomptes més antics s'eliminen cada nit. Entre {min} i {max} dies.",
     "Select {name}" : "Selecciona {name}",
     "Import failed: {reason}" : "Ha fallat la importació: {reason}",
-    "Remove {name}" : "Elimina {name}"
+    "Remove {name}" : "Elimina {name}",
+    "Making a new dashboard" : "S'està creant un tauler nou"
 },
 "nplurals=2; plural=(n != 1);"
 );

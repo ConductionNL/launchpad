@@ -3267,7 +3267,8 @@ OC.L10N.register(
     "Older counts are deleted every night. Between {min} and {max} days." : "Starejša štetja se izbrišejo vsako noč. Med {min} in {max} dnevi.",
     "Select {name}" : "Izberi {name}",
     "Import failed: {reason}" : "Uvoz ni uspel: {reason}",
-    "Remove {name}" : "Odstrani {name}"
+    "Remove {name}" : "Odstrani {name}",
+    "Making a new dashboard" : "Ustvarjanje nove nadzorne plošče"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

@@ -3278,6 +3278,7 @@
         "Older counts are deleted every night. Between {min} and {max} days.": "Старији бројеви се бришу сваке ноћи. Између {min} и {max} дана.",
         "Select {name}": "Изабери {name}",
         "Import failed: {reason}": "Увоз није успео: {reason}",
-        "Remove {name}": "Уклони {name}"
+        "Remove {name}": "Уклони {name}",
+        "Making a new dashboard": "Прави се нова контролна табла"
     }
 }

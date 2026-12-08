@@ -57,7 +57,8 @@ export const SAMPLE_CONTENT = Object.freeze({
 	text: { text: '**Today** the team meets at ten.\n\nBring the planning.', contentMode: 'markdown', textAlign: 'left' },
 	image: { url: '', alt: 'A picture', fit: 'cover' },
 	link: { label: 'Create document', url: '#', actionType: 'external', displayMode: 'button' },
-	divider: { style: 'line', lineThickness: 1, lineStyle: 'solid', whitespaceSize: 'medium', headingText: '' },
+	// #3484: thick enough to read as a line in a card's miniature.
+	divider: { style: 'line', lineThickness: 3, lineStyle: 'solid', whitespaceSize: 'medium', headingText: '' },
 	header: { title: 'Good morning', subtitle: 'Wednesday 2 December', greeting: false },
 	quicklinks: {
 		links: [

@@ -879,13 +879,13 @@ function requiredAppOn(app, apps) {
 }
 
 /**
- * @param {Array<string>|undefined} ids The apps of which one must be enabled.
+ * @param {Array<string>|undefined} ids The apps of which one must be enabled; a source named `app:source` or `app.source` counts as its app.
  * @param {Record<string, boolean|string>} apps The viewer's enabled apps.
  * @return {boolean} Whether the list is empty or one of them is enabled.
  * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
  */
 function anyAppOn(ids, apps) {
-	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, id))
+	return !Array.isArray(ids) || ids.length === 0 || ids.some((id) => appOn(apps, String(id).split(/[:.]/)[0]))
 }
 
 /**

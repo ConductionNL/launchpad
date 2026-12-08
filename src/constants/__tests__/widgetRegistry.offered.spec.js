@@ -30,6 +30,24 @@ describe('offeredForViewer (#3485, #3733)', () => {
 		expect(offeredForViewer(spend, { dossiq: false, financeq: false })).toBe(false)
 	})
 
+	it('reads the app of a GraphQL source named app:source or app.source (#3907)', () => {
+		// As nextcloud-vue registers tasks, and as the specs write sources (openregister.auditTrail).
+		const tasks = { requires: { graphql: ['openregister:flow-tasks'] } }
+		expect(offeredForViewer(tasks, { openregister: true })).toBe(true)
+		expect(offeredForViewer(tasks, { openregister: false })).toBe(false)
+		expect(offeredForViewer(tasks, {})).toBe(false)
+		const audit = { requires: { graphql: ['openregister.auditTrail', 'shillinq.retentionRules'] } }
+		expect(offeredForViewer(audit, { shillinq: true })).toBe(true)
+		expect(offeredForViewer(audit, { openregister: false, shillinq: false })).toBe(false)
+		expect(offeredForViewer({ requires: { graphql: ['procest:cases'] } }, { dossiq: 'procest' })).toBe(true)
+	})
+
+	it('keeps a placed widget of a GraphQL source on the page while its app is enabled (#3907)', () => {
+		const sharedWithMe = { requires: { graphql: ['openregister:shared-with-me'] } }
+		expect(shownForViewer(sharedWithMe, { openregister: true })).toBe(true)
+		expect(shownForViewer(sharedWithMe, {})).toBe(false)
+	})
+
 	it('still offers a widget that needs no app', () => {
 		expect(offeredForViewer(getWidgetTypeEntry('clock'), {})).toBe(true)
 		expect(offeredForViewer(null, {})).toBe(true)

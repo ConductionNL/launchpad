@@ -172,7 +172,9 @@ export const SAMPLE_CONTENT = Object.freeze({
 	},
 	livetile: { label: 'Visitors today', sourceMode: 'url', url: '', sampleData: { reading: { value: 128, stale: false } } },
 	iframe: { url: '', title: 'A page from another site', height: 400 },
-	search: { placeholder: 'Search apps, files and people' },
+	// No placeholder: the miniature shows the widget's own text, as the
+	// widget searches this dashboard's tiles only (#3773).
+	search: { placeholder: '' },
 	'section-heading': { title: 'My apps', description: 'One tile per app' },
 	title: { subline: 'greeting', greeting: true, showDate: true, showWeek: true },
 	'wiki-pages': { space: '', limit: 3 },

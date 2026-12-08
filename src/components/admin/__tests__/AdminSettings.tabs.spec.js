@@ -12,7 +12,7 @@ import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import AdminSettings from '../AdminSettings.vue'
 import manifest from '../../../manifest.json'
-import { persistAdminTourPaused, restartAdminTour } from '../../../utils/adminWalkthrough.js'
+import { adminTourManifest, persistAdminTourPaused, restartAdminTour } from '../../../utils/adminWalkthrough.js'
 
 vi.mock('../../../utils/adminWalkthrough.js', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -142,7 +142,8 @@ describe('AdminSettings tabs', () => {
 		AdminSettings.methods.onAdminTourStep.call(ctx, { stepId: 'kiosk' })
 		expect(ctx.onTabChange).not.toHaveBeenCalled()
 
-		const tour = manifest.walkthrough.tours.find((candidate) => candidate.id === 'launchpad:admin-getting-started')
+		const tour = adminTourManifest(manifest).walkthrough.tours[0]
+		expect(tour.steps[0].target).toEqual({ kind: 'element', ref: 'admin-default-settings' })
 		for (const step of tour.steps.slice(1)) {
 			expect(step.target).toEqual({ kind: 'selector', selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]' })
 		}

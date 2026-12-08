@@ -85,9 +85,43 @@ export function adminTourManifest(manifest) {
 			enabled: true,
 			version: walkthrough.version,
 			completionConfigKey: ADMIN_TOUR_COMPLETION_KEY,
-			tours: [{ ...tour, trigger: 'first-visit' }],
+			tours: [{ ...tour, trigger: 'first-visit', steps: openTabSteps(tour.steps) }],
 		},
 	}
+}
+
+/**
+ * The spotlight of a stop about one tab: the open tab's own button. The
+ * manifest names the tab strip; the page opens the stop's tab
+ * (ADMIN_TOUR_STOP_TABS), so the open tab is the one the stop talks about,
+ * and the card sits under it instead of over the whole panel (#3456).
+ */
+export const ADMIN_TOUR_OPEN_TAB_TARGET = Object.freeze({
+	kind: 'selector',
+	selector: '[data-testid="cn-admin-settings-tabs"] [role="tab"][aria-selected="true"]',
+})
+
+/**
+ * The tour's stops with every stop on the tab strip narrowed to the open
+ * tab's button (#3456).
+ *
+ * @param {Array<object>} steps The manifest's stops.
+ * @return {Array<object>}
+ * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+ */
+function openTabSteps(steps) {
+	return Array.isArray(steps) ? steps.map(narrowToOpenTab) : []
+}
+
+/**
+ * One stop, narrowed to the open tab's button when it names the tab strip.
+ *
+ * @param {object} step A stop.
+ * @return {object}
+ * @spec openspec/changes/record-parity-requirements/specs/runtime-shell/spec.md#requirement-the-admin-area-has-its-own-first-visit-tour-req-shell-011
+ */
+function narrowToOpenTab(step) {
+	return step?.target?.ref === 'cn-admin-settings-tabs' ? { ...step, target: { ...ADMIN_TOUR_OPEN_TAB_TARGET } } : step
 }
 
 /**

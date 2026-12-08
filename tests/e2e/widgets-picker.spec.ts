@@ -692,7 +692,7 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 	})
 
 	// @e2e widgets::cancel-button-closes-without-submit
-	test('Cancel closes the modal and adds nothing', async ({ page }) => {
+	test('Cancel closes the modal, adds nothing and goes back to Add widget', async ({ page }) => {
 		const dialog = await validModal(page)
 		const writes = placementWrites(page)
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -701,8 +701,14 @@ test.describe('REQ-WDG-013 modal close discipline', () => {
 		// Nothing but the dashboard's title (REQ-TTL-002).
 		expect((await placementsOf(admin, dashboard!.id)).filter((p) => p.widgetId !== 'title')).toHaveLength(0)
 
+		// #3500: Cancel in Set up widget goes back to Add widget, not to the page.
+		const textCard = page.locator('[data-testid="widget-picker-type-text"]')
+		await expect(textCard).toBeVisible({ timeout: 5_000 })
+
 		// Reopening starts from defaults, not from what was typed.
-		const again = await openCustomModal(page, 'text')
+		await chooseAndAdd(textCard)
+		const again = page.getByRole('dialog', { name: /^Set up widget: / })
+		await expect(again).toBeVisible({ timeout: 10_000 })
 		await expect(
 			again.locator('[data-testid="cn-markdown-textarea"]'),
 		).toHaveValue('')

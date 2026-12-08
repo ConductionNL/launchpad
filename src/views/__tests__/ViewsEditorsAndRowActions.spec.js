@@ -462,6 +462,24 @@ describe('Views row-cog actions', () => {
 		expect(openCustomWidgetModal).toHaveBeenCalledWith(null, 'image')
 	})
 
+	it('goes back to the Add widget picker when the set-up form from it is cancelled (#3500)', async () => {
+		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true), isWidgetModalOpen: true })
+
+		await host.onPickCustomWidget('image')
+		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: true })
+
+		host.onCustomWidgetCancel()
+		expect(host).toMatchObject({ isWidgetModalOpen: true, isCustomWidgetModalOpen: false, customWidgetFromPicker: false })
+	})
+
+	it('goes back to the page when a widget being edited is cancelled', () => {
+		const host = makeHost({ isWidgetModalOpen: false })
+
+		host.openCustomWidgetEdit({ id: 3, type: 'text', content: {} })
+		host.onCustomWidgetCancel()
+		expect(host).toMatchObject({ isWidgetModalOpen: false, isCustomWidgetModalOpen: false })
+	})
+
 	it('opens the form on an initial type without preselecting it, and forgets it on close', async () => {
 		const host = makeHost({ enterEditMode: vi.fn().mockResolvedValue(true) })
 

@@ -208,4 +208,67 @@ class KioskPlaylistMapperCoverageTest extends TestCase {
 			$calls
 		);
 	}
+	public function testFindActiveScreenLinkTakesTheNewestUnrevokedLink(): void {
+		$this->recorder->rows = [['id' => '12', 'token' => 'scr', 'screen_dashboard_uuid' => 'd-1']];
+
+		$link = $this->mapper->findActiveScreenLink(dashboardUuid: 'd-1');
+
+		$this->assertSame(
+			[
+				...$this->activeSelect(column: 'screen_dashboard_uuid', value: '"d-1", 2'),
+				'qb1.orderBy("id", "DESC")',
+				'qb1.setMaxResults(1)',
+				'qb1.executeQuery(null)',
+			],
+			$this->recorder->calls
+		);
+		$this->assertInstanceOf(KioskPlaylist::class, $link);
+		$this->assertSame(12, $link->getId());
+		$this->assertSame('https://cloud.test/kiosk/scr', $link->getUrl());
+	}
+
+	public function testFindActiveScreenLinkIsNullWithoutALink(): void {
+		$this->assertNull($this->mapper->findActiveScreenLink(dashboardUuid: 'd-2'));
+		$this->assertSame([], $this->routes);
+	}
+
+	public function testRevokeScreenLinksOfStampsTheUnrevokedLinksOfTheDashboard(): void {
+		$this->assertSame(1, $this->mapper->revokeScreenLinksOf(dashboardUuid: 'd-1'));
+
+		$calls = $this->recorder->calls;
+		$this->assertMatchesRegularExpression('/^qb1\.createNamedParameter\("\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", 2, null\)$/', $calls[2]);
+		$calls[2] = 'date';
+		$this->assertSame(
+			[
+				'qb1 new',
+				'qb1.update("launchpad_kiosk_playlists", null)',
+				'date',
+				'qb1.set("revoked_at", ":p1")',
+				'qb1.expr()',
+				'qb1.createNamedParameter("d-1", 2, null)',
+				'qb1.expr.eq("screen_dashboard_uuid", ":p2", null)',
+				'qb1.where("eq(\"screen_dashboard_uuid\", \":p2\", null)")',
+				'qb1.expr()',
+				'qb1.expr.isNull("revoked_at")',
+				'qb1.andWhere("isNull(\"revoked_at\")")',
+				'qb1.executeStatement(null)',
+			],
+			$calls
+		);
+	}
+
+	public function testUpdateHydratesTheUrlOfTheStoredPlaylist(): void {
+		$playlist = new KioskPlaylist();
+		$playlist->setId(4);
+		$playlist->setToken('k4');
+		$playlist->setName('Hall');
+
+		$stored = $this->mapper->update($playlist);
+
+		$this->assertSame($playlist, $stored);
+		$this->assertSame('https://cloud.test/kiosk/k4', $stored->getUrl());
+		$this->assertContains('qb1.update("launchpad_kiosk_playlists", null)', $this->recorder->calls);
+		$this->assertContains('qb1.executeStatement(null)', $this->recorder->calls);
+		$this->assertSame(['launchpad.kiosk.render {"token":"k4"}'], $this->routes);
+	}
 }//end class

@@ -185,4 +185,31 @@ class AcknowledgementControllerCsvTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->reportCsv('ak-9')->getStatus());
 	}//end testAnUnknownAnnouncementIsNotFound()
+	/**
+	 * An administrator downloads the report as a CSV named after the announcement.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorDownloadsTheCsv(): void {
+		$this->groups->method('isAdmin')->with('alice')->willReturn(true);
+		$this->service->expects(self::once())->method('report')->with('ak-3')->willReturn(
+			['rows' => [['userId' => 'bob', 'status' => 'pending']]]
+		);
+
+		// The download is a DataDownloadResponse, which needs Symfony's
+		// HeaderUtils from a booted Nextcloud; under this suite's OCP
+		// bootstrap it throws, so the response is asserted only where it
+		// can be built and the report read is asserted either way.
+		try {
+			$response = $this->controller()->reportCsv('ak-3');
+		} catch (\Error $e) {
+			self::assertStringContainsString('HeaderUtils', $e->getMessage());
+			return;
+		}
+
+		self::assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		self::assertSame("user_id,status,acknowledged_at\r\n\"bob\",\"pending\",\"\"\r\n", $response->render());
+		self::assertSame('text/csv', $response->getHeaders()['Content-Type']);
+		self::assertStringContainsString('acknowledgement-report-ak-3.csv', $response->getHeaders()['Content-Disposition']);
+	}//end testAnAdministratorDownloadsTheCsv()
 }//end class

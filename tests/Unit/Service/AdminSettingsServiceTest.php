@@ -759,4 +759,88 @@ class AdminSettingsServiceTest extends TestCase {
 			'malformed URL with {query}' => ['ht!tp://exa mple/{query}'],
 		];
 	}//end provideInvalidQuicksearchFallbackTargets()
+
+	/**
+	 * Non-string entries in the createFile allow-list are dropped.
+	 *
+	 * @return void
+	 */
+	public function testUpdateSettingsDropsNonStringExtensions(): void {
+		$this->settingMapper->expects($this->once())
+			->method('setSetting')
+			->with(AdminSetting::KEY_LINK_CREATE_FILE_EXTENSIONS, ['pdf']);
+
+		$this->service->updateSettings(settings: ['linkCreateFileExts' => [42, null, ['x'], 'pdf']]);
+	}//end testUpdateSettingsDropsNonStringExtensions()
+
+	/**
+	 * The program schemes and SSO launch templates are stored as the tile launch settings clean them.
+	 *
+	 * @return void
+	 */
+	public function testUpdateSettingsStoresTheTileLaunchSettings(): void {
+		$tileLaunch = $this->createMock(\OCA\LaunchPad\Service\TileLaunchSettings::class);
+		$tileLaunch->expects($this->once())->method('schemes')->with(['ms-word'])->willReturn(['ms-word']);
+		$tileLaunch->expects($this->once())->method('templates')->with(['raw'])->willReturn([['id' => 'clean']]);
+		$written = [];
+		$this->settingMapper->method('setSetting')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$written): AdminSetting {
+				$written[$key] = $value;
+				return new AdminSetting();
+			}
+		);
+		$service = new AdminSettingsService(settingMapper: $this->settingMapper, tileLaunch: $tileLaunch);
+
+		$service->updateSettings(settings: ['tileAllowedSchemes' => ['ms-word'], 'ssoLaunchTemplates' => ['raw']]);
+
+		$this->assertSame(
+			expected: [
+				AdminSetting::KEY_TILE_ALLOWED_SCHEMES => ['ms-word'],
+				AdminSetting::KEY_SSO_LAUNCH_TEMPLATES => [['id' => 'clean']],
+			],
+			actual: $written
+		);
+	}//end testUpdateSettingsStoresTheTileLaunchSettings()
+
+	/**
+	 * Office networks cannot be stored without the service that checks them.
+	 *
+	 * @return void
+	 */
+	public function testOfficeNetworksWithoutTheirCheckerAreRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Office networks cannot be checked here');
+
+		$this->service->updateSettings(settings: ['officeNetworks' => ['10.0.0.0/8']]);
+	}//end testOfficeNetworksWithoutTheirCheckerAreRefused()
+
+	/**
+	 * A leaver handover with a fallback that is not a string stores no fallback.
+	 *
+	 * @return void
+	 */
+	public function testLeaverHandoverWithANonStringFallbackStoresNone(): void {
+		$this->settingMapper->expects($this->once())
+			->method('setSetting')
+			->with(\OCA\LaunchPad\Db\AdminSettingKey::LEAVER_HANDOVER->value, ['manager' => true, 'fallbackUid' => '']);
+
+		$this->service->updateSettings(settings: ['leaverHandover' => ['manager' => true, 'fallbackUid' => 12]]);
+	}//end testLeaverHandoverWithANonStringFallbackStoresNone()
+
+	/**
+	 * With app config the allowed-sites mode is read from it.
+	 *
+	 * @return void
+	 */
+	public function testGetSettingsReadsTheAllowedSitesModeFromAppConfig(): void {
+		$this->settingMapper->method('getAllAsArray')->willReturn([]);
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default=''): string => ($key === 'allowed_sites_mode' ? 'all' : $default)
+		);
+		$service = new AdminSettingsService(settingMapper: $this->settingMapper, appConfig: $appConfig);
+
+		$this->assertSame(expected: 'all', actual: $service->getSettings()['allowedSitesMode']);
+		$this->assertSame(expected: 'list', actual: $this->service->getSettings()['allowedSitesMode']);
+	}//end testGetSettingsReadsTheAllowedSitesModeFromAppConfig()
 }//end class

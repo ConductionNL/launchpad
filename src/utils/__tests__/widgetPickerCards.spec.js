@@ -196,3 +196,12 @@ describe('the shared picker card shape (REQ-WDG-071)', () => {
 		expect(narrow.size.w).toBeLessThanOrEqual(4)
 	})
 })
+
+// #3781
+describe('widget picker cards with the legacy widget bridge off', () => {
+	it('leaves older-type widgets out, and keeps them while the bridge is on', () => {
+		const ids = (input) => pickerCards(input, t).filter((card) => card.section === 'apps').map((card) => card.key)
+		expect(ids({ ...INPUT, legacyBridge: false })).toEqual(['widget:notes'])
+		expect(ids(INPUT)).toEqual(expect.arrayContaining(['widget:notes', 'widget:oldie']))
+	})
+})

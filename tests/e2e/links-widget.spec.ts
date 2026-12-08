@@ -135,7 +135,7 @@ test('the widget picker offers Links with a title and an icon, and it can be pla
 	// Listed, with its title.
 	const card = picker.locator('[data-testid="widget-picker-type-links"]')
 	await expect(card).toHaveCount(1)
-	await expect(card.locator('.widget-picker__widget-title')).toHaveText('Links')
+	await expect(card.locator('.cn-widget-picker__card-name')).toHaveText('Links')
 
 	// The scenario also requires an icon for the entry. The widget picker is
 	// the place the entry is listed, so the icon has to be shown there.

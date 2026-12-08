@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "Et muuta Launchpad kasutajate vaikerakenduseks, minge jaotisse Seaded > Administreerimine > Kujundus ja valige Launchpad vaikerakenduseks.",
     "View only" : "Ainult vaatamine",
     "Widget not available" : "Vidin pole saadaval",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "Administraator on välja lülitanud vanade vidinate silla, mida see vidin vajab.",
     "Widget style" : "Vidina stiil",
     "Widget title" : "Vidina pealkiri",
     "https://example.com or /apps/files" : "https://example.com või /apps/files",

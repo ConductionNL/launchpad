@@ -232,4 +232,21 @@ class FirstPaintGreetingTest extends TestCase {
 			actual: FirstPaintGreeting::line(l: $this->l10n(language: $case['language']), input: $input)
 		);
 	}//end testTheLineMatchesThePageOnTheSharedFixture()
+
+	/**
+	 * Without a moment the line is for now; without a locale the date is in US English.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAMomentOrLocaleTheLineIsTodayInUsEnglish(): void {
+		$formatter = new \IntlDateFormatter('en_US', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, new DateTimeZone('UTC'));
+		$before    = $formatter->format(new DateTimeImmutable('now', new DateTimeZone('UTC')));
+
+		$line = FirstPaintGreeting::line(l: $this->l10n(), input: ['timezone' => 'UTC', 'content' => ['showDate' => true]]);
+
+		$after = $formatter->format(new DateTimeImmutable('now', new DateTimeZone('UTC')));
+		$this->assertContains(needle: $line, haystack: [$before, $after]);
+		$this->assertSame(expected: 'en_US', actual: FirstPaintGreeting::locale(input: []));
+		$this->assertSame(expected: 'nl_NL', actual: FirstPaintGreeting::locale(input: ['locale' => 'nl_NL']));
+	}//end testWithoutAMomentOrLocaleTheLineIsTodayInUsEnglish()
 }//end class

@@ -29,6 +29,7 @@ use OCA\LaunchPad\Activity\ActivityPublisher;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Service\BulkOperationService;
 use OCA\LaunchPad\Service\BulkStatusRequest;
@@ -36,6 +37,7 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PermissionDeniedException;
 use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -168,6 +170,69 @@ class BulkOperationServiceTest extends TestCase {
 		self::assertSame([], $result['errors']);
 		self::assertFalse($result['dryRun']);
 	}//end testBulkDeleteHardDeletesEachDashboard()
+
+	/**
+	 * With a dispatcher wired, each deleted row announces its removal with
+	 * the owner's id, or the actor's for an ownerless row.
+	 *
+	 * @return void
+	 */
+	public function testBulkDeleteAnnouncesEachDeletedDashboard(): void {
+		$owned = $this->makeDashboard(uuid: 'uuid-1', id: 11);
+		$owned->setUserId('alice');
+		$owned->setType(Dashboard::TYPE_USER);
+		$orphan = $this->makeDashboard(uuid: 'uuid-2', id: 12);
+		$this->dashboardMapper->method('findByUuid')->willReturnMap([['uuid-1', $owned], ['uuid-2', $orphan]]);
+		$this->dashboardMapper->method('countChildrenByParent')->willReturn(0);
+		$events = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+		$service = new BulkOperationService(
+			stores: new BulkDashboardStores(
+				dashboardMapper: $this->dashboardMapper,
+				placementMapper: $this->placementMapper,
+				treeService: $this->treeService,
+				eventDispatcher: $dispatcher
+			),
+			access: new BulkOperationAccess(
+				permissionService: $this->permissionService,
+				groupManager: $this->groupManager,
+				appConfig: $this->appConfig
+			),
+			activityPublisher: $this->activityPublisher,
+			logger: $this->logger
+		);
+
+		$result = $service->bulkDelete(dashboardUuids: ['uuid-1', 'uuid-2'], userId: 'admin');
+
+		self::assertSame(2, $result['deletedCount']);
+		self::assertCount(2, $events);
+		self::assertInstanceOf(DashboardDeletedEvent::class, $events[0]);
+		self::assertSame('uuid-1', $events[0]->getDashboardUuid());
+		self::assertSame('alice', $events[0]->getOwnerUserId());
+		self::assertSame(11, $events[0]->getDashboardId());
+		self::assertSame('admin', $events[1]->getOwnerUserId());
+		self::assertSame(Dashboard::TYPE_USER, $events[1]->getType());
+	}//end testBulkDeleteAnnouncesEachDeletedDashboard()
+
+	/**
+	 * A row without a UUID has no children to count and is deleted as a leaf.
+	 *
+	 * @return void
+	 */
+	public function testBulkDeleteOfARowWithoutUuidSkipsTheChildCount(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(uuid: '', id: 13));
+		$this->dashboardMapper->expects(self::never())->method('countChildrenByParent');
+		$this->placementMapper->expects(self::once())->method('deleteByDashboardId')->with(dashboardId: 13);
+
+		$result = $this->service->bulkDelete(dashboardUuids: ['legacy'], userId: 'admin');
+
+		self::assertSame(1, $result['deletedCount']);
+	}//end testBulkDeleteOfARowWithoutUuidSkipsTheChildCount()
 
 	public function testBulkDeleteSkipsAlreadyDeleted(): void {
 		$dash1 = $this->makeDashboard(uuid: 'uuid-1', id: 11);

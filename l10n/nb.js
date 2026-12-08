@@ -433,6 +433,7 @@ OC.L10N.register(
     "To make Launchpad the default app for users, go to Settings > Administration > Theming and select Launchpad as the default app." : "For å gjøre Launchpad til standardapp for brukere, gå til Innstillinger > Administrasjon > Tematilpasning og velg Launchpad som standardapp.",
     "View only" : "Bare visning",
     "Widget not available" : "Modul ikke tilgjengelig",
+    "An administrator has switched off the legacy widget bridge that this widget needs." : "En administrator har slått av broen for eldre moduler som denne modulen trenger.",
     "Widget style" : "Modulstil",
     "Widget title" : "Modultittel",
     "https://example.com or /apps/files" : "https://example.com eller /apps/files",

@@ -263,4 +263,72 @@ class FoundServicesServiceTest extends TestCase {
 		self::assertSame(expected: 80, actual: FoundServicesService::portOf(url: 'http://localhost'));
 		self::assertSame(expected: 443, actual: FoundServicesService::portOf(url: 'https://grafana.example.org'));
 	}//end testThePortOfAnAddress()
+
+	/**
+	 * An address keeps its query when normalised.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressKeepsItsQuery(): void {
+		self::assertSame(
+			expected: 'https://grafana.example.org/d?orgId=1',
+			actual: FoundServicesService::normaliseUrl(raw: ' HTTPS://Grafana.example.org/d/?orgId=1 ')
+		);
+	}//end testAnAddressKeepsItsQuery()
+
+	/**
+	 * A stored list that is not JSON reads as empty; entries that are not objects are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAStoredListThatCannotBeReadIsSkipped(): void {
+		$this->values[FoundServicesService::CONFIG_KEY] = 'not json';
+		self::assertSame(expected: [], actual: $this->service()->getServices());
+
+		$this->values[FoundServicesService::CONFIG_KEY] = json_encode(['junk', ['name' => 'Grafana', 'url' => 'http://localhost:3000']]);
+		self::assertSame(expected: [['name' => 'Grafana', 'url' => 'http://localhost:3000']], actual: $this->service()->getServices());
+	}//end testAStoredListThatCannotBeReadIsSkipped()
+
+	/**
+	 * A state kept in the cache is answered without asking the service, and
+	 * the cache is resolved once.
+	 *
+	 * @return void
+	 */
+	public function testACachedStateIsNotAskedAgain(): void {
+		$this->values[FoundServicesService::CONFIG_KEY] = json_encode([
+			['name' => 'Grafana', 'url' => 'http://localhost:3000'],
+			['name' => 'Kuma', 'url' => 'http://localhost:3001'],
+		]);
+		$this->values[FoundServicesService::FOUND_KEY] = json_encode(['http://localhost:3000' => 100, 'http://localhost:3001' => 200]);
+		$cache = $this->createMock(originalClassName: \OCP\ICache::class);
+		$cache->method('get')->willReturnMap([
+			['state_' . sha1('http://localhost:3000'), 'running'],
+			['state_' . sha1('http://localhost:3001'), 'not_responding'],
+		]);
+		$cache->expects(self::never())->method('set');
+		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$caches->expects(self::once())->method('createDistributed')->willReturn($cache);
+		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients->expects(self::never())->method('newClient');
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $this->values[$key] ?? $default
+		);
+		$service = new FoundServicesService(
+			appConfig: $config,
+			clientService: $clients,
+			cacheFactory: $caches,
+			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		self::assertSame(
+			expected: [
+				['name' => 'Grafana', 'url' => 'http://localhost:3000', 'port' => 3000, 'state' => 'running', 'foundAt' => 100],
+				['name' => 'Kuma', 'url' => 'http://localhost:3001', 'port' => 3001, 'state' => 'not_responding', 'foundAt' => 200],
+			],
+			actual: $service->found()
+		);
+	}//end testACachedStateIsNotAskedAgain()
 }//end class

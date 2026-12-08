@@ -28,7 +28,9 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * The dashboard write tools call DashboardService as the dashboardApi routes
@@ -95,7 +97,7 @@ class McpDashboardWriteToolsTest extends TestCase {
 	 *
 	 * @return McpDashboardWriteTools
 	 */
-	private function tools(): McpDashboardWriteTools {
+	private function tools(?LoggerInterface $logger = null): McpDashboardWriteTools {
 		return new McpDashboardWriteTools(
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
@@ -104,7 +106,7 @@ class McpDashboardWriteToolsTest extends TestCase {
 				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
 				versionService: $this->versions,
 				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
-				logger: new NullLogger()
+				logger: ($logger ?? new NullLogger())
 			)
 		);
 	}//end tools()
@@ -279,4 +281,77 @@ class McpDashboardWriteToolsTest extends TestCase {
 		$this->assertSame(expected: ['dashboard' => self::dashboard()->jsonSerialize()], actual: $fork);
 		$this->assertSame(expected: 'invalid_arguments', actual: $tools->switchActiveDashboard(args: ['dashboardUuid' => 'nope'])['error']);
 	}//end testPreferencesAndFork()
+
+	/**
+	 * Refused arguments answer before any service runs; a delete that fails
+	 * otherwise answers the generic failure.
+	 *
+	 * @return void
+	 */
+	public function testRefusalsAndAFailedDelete(): void {
+		$this->gate->method('requireUser')->willReturn(null);
+		$this->gate->method('requireDeleteDashboards')->willReturn(null);
+		$this->gate->method('requireMetadataEdit')->willReturn(null);
+		$this->dashboards->expects($this->never())->method('setDefaultPreference');
+		$this->dashboards->expects($this->never())->method('forkAsPersonal');
+		$this->dashboards->expects($this->never())->method('updateDashboard');
+		$this->dashboards->expects($this->once())->method('deleteDashboard')->willThrowException(new RuntimeException('db down'));
+		$tools = $this->tools();
+
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->deleteDashboard(args: ['dashboardId' => 0])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->setDefaultDashboard(args: ['dashboardUuid' => 'nope'])['error']);
+		$this->assertSame(expected: 'invalid_arguments', actual: $tools->forkDashboard(args: ['dashboardUuid' => 'nope'])['error']);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'invalid_arguments', 'message' => 'Argument sortOrder must be an integer.'],
+			actual: $tools->updateDashboard(args: ['dashboardId' => 9, 'sortOrder' => 'first'])
+		);
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'],
+			actual: $tools->deleteDashboard(args: ['dashboardId' => 9])
+		);
+	}//end testRefusalsAndAFailedDelete()
+
+	/**
+	 * The draft state unpublishes; a failure other than the owner refusal is the generic failure.
+	 *
+	 * @return void
+	 */
+	public function testSetPublicationStateDraftAndFailure(): void {
+		$this->dashboards->expects($this->exactly(2))->method('unpublish')->with(self::UUID, 'alice')->willReturnOnConsecutiveCalls(
+			self::dashboard(),
+			$this->throwException(new RuntimeException('db down'))
+		);
+		$tools = $this->tools();
+
+		$this->assertSame(
+			expected: ['dashboard' => self::dashboard()->jsonSerialize()],
+			actual: $tools->setPublicationState(args: ['dashboardUuid' => self::UUID, 'state' => 'draft'])
+		);
+		$this->assertSame(expected: ['dashboard.unpublish'], actual: array_values(array_unique($this->asked)));
+		$this->assertSame(
+			expected: ['isError' => true, 'error' => 'failed', 'message' => 'The operation failed.'],
+			actual: $tools->setPublicationState(args: ['dashboardUuid' => self::UUID, 'state' => 'draft'])
+		);
+	}//end testSetPublicationStateDraftAndFailure()
+
+	/**
+	 * A failing automatic version is logged and does not fail the update.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSnapshotIsLoggedAndTheUpdateStands(): void {
+		$this->gate->method('requireMetadataEdit')->willReturn(null);
+		$this->dashboards->method('updateDashboard')->willReturn(self::dashboard());
+		$this->versions->method('captureSnapshot')->willThrowException(new RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'launchpad: automatic version snapshot failed',
+			$this->callback(static fn (array $context): bool => $context['exception']->getMessage() === 'disk full')
+		);
+
+		$this->assertSame(
+			expected: ['dashboard' => self::dashboard()->jsonSerialize()],
+			actual: $this->tools(logger: $logger)->updateDashboard(args: ['dashboardId' => 9, 'name' => 'Renamed'])
+		);
+	}//end testAFailedSnapshotIsLoggedAndTheUpdateStands()
 }//end class

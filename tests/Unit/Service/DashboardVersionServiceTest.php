@@ -1153,4 +1153,32 @@ class DashboardVersionServiceTest extends TestCase {
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->assertSame(['scheduled', 'history', 'published', 'history'], $states($this->service->listVersions(dashboard: $dashboard, requestingUser: 'alice')));
 	}//end testTheListNamesEachVersionsState()
+
+	/**
+	 * A saved dashboard without a uuid keeps no version: the step after the
+	 * version is not run, and the save still commits.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAUuidKeepsNoVersion(): void {
+		$dashboard = $this->makeDashboard(uuid: '');
+		$this->dashboardMapper->method('find')->willReturn($dashboard);
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$this->versionMapper->expects($this->never())->method('insert');
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->once())->method('commit');
+		$ran = false;
+
+		$saved = $this->serviceWithDb(db: $db)->saveWithVersion(
+			dashboardId: 7,
+			createdBy: 'alice',
+			save: static fn (): Dashboard => $dashboard,
+			afterVersion: static function () use (&$ran): void {
+				$ran = true;
+			}
+		);
+
+		$this->assertSame(expected: $dashboard, actual: $saved);
+		$this->assertFalse(condition: $ran);
+	}//end testASaveWithoutAUuidKeepsNoVersion()
 }//end class

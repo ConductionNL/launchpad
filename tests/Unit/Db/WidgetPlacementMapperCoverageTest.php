@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
  * @uses   \OCA\LaunchPad\Db\WidgetPlacement
+ * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
  * @uses   \OCA\LaunchPad\Db\OrphanRowQueries
  *
@@ -418,4 +419,55 @@ class WidgetPlacementMapperCoverageTest extends TestCase {
 		$this->assertSame(array_merge(['qb1 new'], $this->orphanScan('qb1.select("p.id")')), $this->recorder->calls);
 		$this->assertSame(0, $deleted);
 	}//end testDeleteOrphanedWithoutOrphansSkipsDelete()
+
+	/**
+	 * The keyed acknowledged placements are those with a non-empty key, in
+	 * id order.
+	 *
+	 * @return void
+	 */
+	public function testFindAcknowledgedKeyedSkipsMissingAndEmptyKeys(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['id' => 5, 'dashboard_id' => 1, 'widget_id' => 'launchpad_header', 'announcement_key' => 'ak-1']];
+
+		$rows = (new WidgetPlacementMapper($recorder->connection()))->findAcknowledged(WidgetPlacementMapper::KEYED);
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('ak-1', $rows[0]->getAnnouncementKey());
+		$this->assertContains('qb1.expr.isNotNull("announcement_key")', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter("", 2, null)', $recorder->calls);
+		$this->assertContains('qb1.orderBy("id", "ASC")', $recorder->calls);
+	}//end testFindAcknowledgedKeyedSkipsMissingAndEmptyKeys()
+
+	/**
+	 * Only a widget placement can be deleted through this mapper.
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnotherEntityIsRefused(): void {
+		$recorder = new QueryRecorder(test: $this);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('WidgetPlacementMapper deletes widget placements only');
+
+		(new WidgetPlacementMapper($recorder->connection()))->delete(new \OCA\LaunchPad\Db\Dashboard());
+	}//end testDeletingAnotherEntityIsRefused()
+
+	/**
+	 * Claiming a version raises it by one only where it still is the
+	 * expected version.
+	 *
+	 * @return void
+	 */
+	public function testClaimVersionComparesAndRaisesInOneStatement(): void {
+		$recorder = new QueryRecorder(test: $this);
+
+		$this->assertTrue((new WidgetPlacementMapper($recorder->connection()))->claimVersion(9, 3));
+		$this->assertContains('qb1.update("launchpad_widget_placements", null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter(4, 1, null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter(9, 1, null)', $recorder->calls);
+		$this->assertContains('qb1.createNamedParameter(3, 1, null)', $recorder->calls);
+		$this->assertContains('qb1.expr.eq("version", ":p3", null)', $recorder->calls);
+		$this->assertContains('qb1.executeStatement(null)', $recorder->calls);
+	}//end testClaimVersionComparesAndRaisesInOneStatement()
 }//end class

@@ -631,6 +631,80 @@ class StoreServiceTest extends TestCase {
 	}//end testTheCardMapCarriesWidgetsAndUsage()
 
 	/**
+	 * A search answer that is no array reads as not configured; cards that are
+	 * no list read as none.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSearchAnswersDegrade(): void {
+		// The discovery client is untyped on purpose, so its answer is checked.
+		$discovery = new class {
+			/**
+			 * The answers, in call order.
+			 *
+			 * @var list<mixed>
+			 */
+			public array $answers = [null, ['outcome' => 'ok', 'cards' => 'nope', 'checkedAt' => '2026-12-01T10:00:00Z']];
+
+			/**
+			 * Answer the next search.
+			 *
+			 * @param mixed ...$args The search arguments.
+			 *
+			 * @return mixed
+			 */
+			public function search(mixed ...$args): mixed {
+				return array_shift($this->answers);
+			}//end search()
+		};
+		$service = $this->service(discovery: $discovery);
+
+		$this->assertSame(expected: ['outcome' => 'not_configured', 'cards' => []], actual: $service->search());
+		$this->assertSame(
+			expected: ['outcome' => 'ok', 'cards' => [], 'checkedAt' => '2026-12-01T10:00:00Z'],
+			actual: $service->search()
+		);
+	}//end testMalformedSearchAnswersDegrade()
+
+	/**
+	 * An item whose dashboards property is neither a list nor JSON carries no dashboard.
+	 *
+	 * @return void
+	 */
+	public function testAnItemWithUnreadableDashboardsIsRefused(): void {
+		$this->assertSame(
+			expected: ['message' => 'That template carries no dashboard.'],
+			actual: $this->serviceResolving(item: ['slug' => 'x', 'dashboards' => 'not json'])->resolveItem(slug: 'x')
+		);
+	}//end testAnItemWithUnreadableDashboardsIsRefused()
+
+	/**
+	 * A payload JSON cannot encode is written as an empty object, so the
+	 * importer refuses it instead of the archive breaking.
+	 *
+	 * @return void
+	 */
+	public function testAPayloadThatCannotBeEncodedIsWrittenAsAnEmptyObject(): void {
+		$entry = null;
+		$this->importService->expects($this->once())->method('import')->willReturnCallback(
+			function (string $zipPath) use (&$entry): array {
+				$zip = new ZipArchive();
+				$zip->open($zipPath);
+				$entry = $zip->getFromName('dashboards/bad-utf8.json');
+				$zip->close();
+
+				return ['status' => 'ok', 'importedDashboardCount' => 0, 'skippedDashboardCount' => 1, 'errors' => [], 'manifest' => []];
+			}
+		);
+
+		$result = $this->serviceResolving(item: ['slug' => 'x', 'dashboards' => [['uuid' => 'bad-utf8', 'name' => "Caf\xE9"]]])
+			->install(slug: 'x', userId: 'alice');
+
+		$this->assertSame(expected: '{}', actual: $entry);
+		$this->assertFalse($result['success']);
+	}//end testAPayloadThatCannotBeEncodedIsWrittenAsAnEmptyObject()
+
+	/**
 	 * A service whose discovery client resolves to the given item.
 	 *
 	 * @param array<string, mixed> $item The resolved registry item.

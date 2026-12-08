@@ -312,4 +312,28 @@ class SharingLimitsTest extends TestCase {
 		$this->assertSame(['users' => [], 'groups' => []], $blocked->searchSharees('an')->getData());
 	}//end testTheShareeSearchOffersOnlyAllowedRecipients()
 
+	/**
+	 * Without a signed-in user the sharee search answers 401 and searches nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheShareeSearchNeedsASignedInUser(): void {
+		$this->userManager->expects($this->never())->method('searchDisplayName');
+		$controller = new DashboardShareApiController(
+			request: $this->createMock(IRequest::class),
+			shareService: $this->createMock(DashboardShareService::class),
+			tools: new ShareApiTools(
+				userManager: $this->userManager,
+				groupManager: $this->groupManager,
+				logger: $this->createMock(LoggerInterface::class),
+				limits: $this->limits(),
+			),
+			userId: null,
+		);
+
+		$response = $controller->searchSharees('an');
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'Not logged in'], $response->getData());
+	}//end testTheShareeSearchNeedsASignedInUser()
 }//end class

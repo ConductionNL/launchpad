@@ -27,6 +27,8 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\IURLGenerator;
 use OCA\LaunchPad\Service\StoreService;
 use OCP\IAppConfig;
+use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -202,6 +204,54 @@ class StoreInstallsTest extends TestCase {
 		$this->assertSame(expected: '/index.php/apps/launchpad/', actual: $cards[1]['openUrl']);
 		$this->assertSame(expected: '', actual: $links->openUrl(uuid: ''));
 	}//end testAnInstalledCardOpensItsDashboard()
+
+	/**
+	 * The record keeps the installed placement ids: given ones are cleaned,
+	 * else they are read from the dashboard, and an unreadable dashboard or
+	 * a junk list keeps none.
+	 *
+	 * @return void
+	 */
+	public function testTheInstalledPlacementIdsAreRecorded(): void {
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
+		$config->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->stored = $value;
+				return true;
+			}
+		);
+		$first = new WidgetPlacement();
+		$first->setId(7);
+		$second = new WidgetPlacement();
+		$second->setId(9);
+		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements->method('findByDashboardId')->willReturnCallback(
+			static fn (int $dashboardId): array => match ($dashboardId) {
+				41 => [$first, $second],
+				default => throw new \RuntimeException('locked'),
+			}
+		);
+		$installs = new StoreInstalls(appConfig: $config, placements: $placements);
+
+		$installs->record(slug: 'read', version: '1.0.0', dashboard: ['id' => 41, 'uuid' => 'uuid-41']);
+		$installs->record(slug: 'unreadable', version: '1.0.0', dashboard: ['id' => 42, 'uuid' => 'uuid-42']);
+		$installs->record(slug: 'given', version: '1.0.0', dashboard: ['id' => 43, 'uuid' => 'uuid-43', 'placementIds' => ['3', 0, -1, 'x', 5]]);
+		$installs->record(slug: 'junk', version: '1.0.0', dashboard: ['id' => 44, 'uuid' => 'uuid-44', 'placementIds' => 'all']);
+
+		$recorded = array_map(static fn (array $entry): array => $entry['placementIds'], $installs->all());
+		$this->assertSame(expected: ['read' => [7, 9], 'unreadable' => [], 'given' => [3, 5], 'junk' => []], actual: $recorded);
+	}//end testTheInstalledPlacementIdsAreRecorded()
+
+	/**
+	 * A card that is no array passes through the annotation untouched.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayCardPassesThrough(): void {
+		$this->assertSame(expected: ['junk', 3], actual: $this->installs()->annotate(cards: ['junk', 3]));
+	}//end testANonArrayCardPassesThrough()
+
 
 	/**
 	 * A dashboard whose path cannot be computed has no address to open.

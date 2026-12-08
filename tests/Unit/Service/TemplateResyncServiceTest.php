@@ -1150,4 +1150,70 @@ class TemplateResyncServiceTest extends TestCase {
 
 		$this->fail('No report found for dashboard ' . $dashboardId);
 	}
-}
+
+	public function testACopyWithoutOwnerIsNotNotified(): void {
+		$this->dashboardMapper->method('find')->willReturn($this->makeTemplate());
+		$copy = $this->makeCopy(id: 100, userId: '');
+		$this->dashboardMapper->method('findByBasedOnTemplate')->willReturn([$copy]);
+		$this->placementMapper->method('findByDashboardId')->willReturnMap([
+			[1, [$this->makePlacement(id: 10, dashboardId: 1, widgetId: 'links')]],
+			[100, []],
+		]);
+		$this->placementMapper->expects($this->once())->method('insert')->willReturnArgument(0);
+		$this->notificationManager->expects($this->never())->method('createNotification');
+
+		$this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
+	}
+
+	public function testAFailedNotificationIsLoggedAndTheReSyncCompletes(): void {
+		$this->dashboardMapper->method('find')->willReturn($this->makeTemplate());
+		$copy = $this->makeCopy(id: 100, userId: 'erin');
+		$this->dashboardMapper->method('findByBasedOnTemplate')->willReturn([$copy]);
+		$this->placementMapper->method('findByDashboardId')->willReturnMap([
+			[1, [$this->makePlacement(id: 10, dashboardId: 1, widgetId: 'links')]],
+			[100, []],
+		]);
+		$this->placementMapper->expects($this->once())->method('insert')->willReturnArgument(0);
+		$failure = new \RuntimeException('notifier down');
+		$this->notificationManager->method('createNotification')->willThrowException($failure);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'launchpad.template_resync.notify_failed',
+			['dashboardId' => 100, 'userId' => 'erin', 'exception' => $failure]
+		);
+
+		$result = $this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, actingAdminId: 'admin1');
+
+		$this->assertSame(1, $result['affectedCount']);
+	}
+
+	public function testACopyWithoutAColumnCountIsLaidOutOnTwelveColumns(): void {
+		$this->dashboardMapper->method('find')->willReturn($this->makeTemplate());
+		$copy = $this->makeCopy(id: 100, userId: 'erin');
+		$copy->setGridColumns(0);
+		$this->dashboardMapper->method('findByBasedOnTemplate')->willReturn([$copy]);
+		$this->placementMapper->method('findByDashboardId')->willReturnMap([
+			[1, [
+				$this->makePlacement(id: 10, dashboardId: 1, widgetId: 'links'),
+				$this->makePlacement(id: 11, dashboardId: 1, widgetId: 'news'),
+			]],
+			[100, [$this->makePlacement(id: 200, dashboardId: 100, widgetId: 'links', templatePlacementId: 10)]],
+		]);
+		$inserted = [];
+		$this->placementMapper->method('insert')->willReturnCallback(
+			static function (WidgetPlacement $placement) use (&$inserted): WidgetPlacement {
+				$inserted[] = $placement;
+				return $placement;
+			}
+		);
+		$this->notificationManager->method('createNotification')->willThrowException(new \RuntimeException('skip'));
+
+		$this->service->applyResync(templateId: 1, strategy: TemplateResyncService::STRATEGY_ADD_ONLY, actingAdminId: 'admin1');
+
+		// The new widget lands next to the copy's own (4 wide at x 0) on row 0,
+		// which only fits when the copy is read as 12 columns wide.
+		$this->assertCount(1, $inserted);
+		$this->assertSame('news', $inserted[0]->getWidgetId());
+		$this->assertSame(4, $inserted[0]->getGridX());
+		$this->assertSame(0, $inserted[0]->getGridY());
+	}
+}//end class

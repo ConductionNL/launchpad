@@ -773,6 +773,53 @@ class ImportServiceTest extends TestCase {
 	}
 
 	/**
+	 * Only `dashboards/*.json` entries without `..` are read; a dashboard's
+	 * icon, parent and slug are carried as strings.
+	 *
+	 * @return void
+	 */
+	public function testOnlySafeDashboardEntriesAreReadWithIconParentAndSlug(): void {
+		$zipPath = $this->makeZip(entries: [
+			'manifest.json' => (string)json_encode(value: ['schemaVersion' => 1, 'scope' => 'dashboard']),
+			'dashboards/notes.txt' => 'not a dashboard',
+			'dashboards/../escape.json' => (string)json_encode(value: ['uuid' => 'evil', 'name' => 'Evil', 'widgets' => []]),
+			'dashboards/child-uuid.json' => (string)json_encode(value: [
+				'uuid' => 'child-uuid',
+				'name' => 'Child',
+				'icon' => 'star',
+				'parentUuid' => 'parent-uuid',
+				'slug' => 'child',
+				'widgets' => [],
+			]),
+		]);
+		$this->dashboardMapper->method('findByUuid')
+			->willThrowException(exception: new DoesNotExistException(msg: 'no'));
+		$inserted = [];
+		$this->dashboardMapper->method('insert')->willReturnCallback(
+			static function (Dashboard $dashboard) use (&$inserted): Dashboard {
+				$inserted[] = $dashboard;
+				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+				$dashboard->setId(5);
+				return $dashboard;
+			}
+		);
+
+		try {
+			$result = $this->service->import(zipPath: $zipPath, preserveUuids: true, currentUserId: 'admin');
+		} finally {
+			@unlink(filename: $zipPath);
+		}
+
+		$this->assertSame(expected: 1, actual: $result['importedDashboardCount']);
+		$this->assertSame(expected: 0, actual: $result['skippedDashboardCount']);
+		$this->assertCount(expectedCount: 1, haystack: $inserted);
+		$this->assertSame(expected: 'Child', actual: $inserted[0]->getName());
+		$this->assertSame(expected: 'star', actual: $inserted[0]->getIcon());
+		$this->assertSame(expected: 'parent-uuid', actual: $inserted[0]->getParentUuid());
+		$this->assertSame(expected: 'child', actual: $inserted[0]->getSlug());
+	}//end testOnlySafeDashboardEntriesAreReadWithIconParentAndSlug()
+
+	/**
 	 * Build a temporary ZIP archive containing the provided entries.
 	 *
 	 * @param array<string, string> $entries Map of archive name to bytes.

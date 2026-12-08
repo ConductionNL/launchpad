@@ -110,6 +110,7 @@ import { useTileStore } from '../stores/tiles.js'
 import { useWidgetStore } from '../stores/widgets.js'
 import { contentWithPeriod } from '../utils/dashboardPeriod.js'
 import { logger } from '../utils/logger.js'
+import { withLegacyNotepad } from '../utils/notepadPreferences.js'
 import { placementContent } from '../utils/placementContent.js'
 import { readerContent, readerText } from '../utils/readerLanguage.js'
 import { isWelcomeBanner, welcomeBannerContent } from '../utils/welcomeBanner.js'
@@ -181,14 +182,25 @@ export default {
 	 * app-agnostic.
 	 *
 	 * @return {object} the injected data-source adapters.
+	 * @spec openspec/specs/people-widget/spec.md
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	provide() {
-		return buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content)
+		return {
+			...buildWidgetDataProvide(() => this.placement?.id, () => this.placement?.content),
+			// #3755: the Notepad keys its note by this widget's dashboard, and
+			// an empty Notepad takes over the note all Notepads shared before
+			// (the injections are resolved before provide() runs).
+			cnDashboardPageId: () => this.placement?.dashboardId || null,
+			cnUserPreferences: withLegacyNotepad(this.parentUserPreferences),
+		}
 	},
 
 	inject: {
 		/** The period the dashboard's dated widgets follow (REQ-DPD-002), a ref, or null. */
 		dashboardPeriod: { from: 'dashboardPeriod', default: null },
+		/** The reader's preference group CnAppRoot provides (#3755). */
+		parentUserPreferences: { from: 'cnUserPreferences', default: null },
 	},
 
 	props: {
@@ -309,7 +321,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-tile-form-board-sync/specs/tiles/spec.md#requirement-a-tiles-group-and-the-groups-order-req-tile-041
 		 */
 		rendererProps() {
-			const props = buildRendererExtraProps(this.placement?.widgetId)
+			const props = buildRendererExtraProps(this.placement?.widgetId, this.placement)
 			if (EDIT_FLAG_WIDGETS.includes(this.placement?.widgetId)) {
 				return { ...props, isAdmin: this.editMode, canEdit: this.editMode }
 			}

@@ -344,6 +344,10 @@
             "description": "Resolves the file of a video placement for its viewer."
         },
         {
+            "name": "visibility-groups",
+            "description": "The groups the visibility rule editor offers the signed-in owner."
+        },
+        {
             "name": "visibility-preview",
             "description": "`POST /api/visibility/preview` — evaluates a caller-supplied conditional rule set against a caller-supplied `(groups, datetime)` context and returns the effective visibility, WITHOUT persisting anything."
         },
@@ -15029,6 +15033,35 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/visibility/groups": {
+            "get": {
+                "operationId": "visibility-groups-index",
+                "x-launchpad-stability": "internal",
+                "summary": "GET the groups a visibility rule may name: every group for an administrator, the caller's own groups for anyone else",
+                "description": "GET the groups a visibility rule may name: every group for an administrator, the caller's own groups for anyone else. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "visibility-groups"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }

@@ -228,10 +228,12 @@ const FORM_OVERRIDES = {
  * `app-tiles`, the multi-tile, is a well listing each viewer's apps now; its
  * renderer stays one release for a template or import met before conversion
  * (layout-widgets-replace-multi-tile D4).
+ * `markdown` is Text in Markdown mode now; a repair step converts each one
+ * (#3777).
  *
  * @type {string[]}
  */
-export const RETIRED_TYPES = ['app-tile', 'app-tiles']
+export const RETIRED_TYPES = ['app-tile', 'app-tiles', 'markdown']
 
 /**
  * Types every dashboard has exactly one of, created with the dashboard and

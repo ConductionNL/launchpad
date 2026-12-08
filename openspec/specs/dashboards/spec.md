@@ -1234,7 +1234,7 @@ The Pinia dashboard store MUST track `publicationStatus`, `publishAt`, and `publ
 - WHEN `dashboardStore.publishDashboard(D.uuid)` resolves successfully
 - THEN the local copy in `dashboards[]` (and `activeDashboard` when matching) MUST receive the updated `publicationStatus`, `publishAt`, and `publishedAt` without a separate `loadDashboards()` round-trip
 
-### Requirement: REQ-DASH-015 Admin group-management UI
+### Requirement: REQ-DASH-046 Admin group-management UI
 
 The admin settings MUST expose a **Group dashboards** tab under the
 existing Beheer tab strip that lists every Nextcloud group + the

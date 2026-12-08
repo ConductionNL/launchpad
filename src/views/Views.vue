@@ -476,6 +476,7 @@
 			:fileUploadFn="imageFileUpload"
 			:calendarsFetcher="fetchCalendars"
 			:setReturnFocus="dialogReturnFocus"
+			@cancel="customWidgetCancelPressed = true"
 			@close="onCustomWidgetCancel"
 			@submit="saveCustomWidget" />
 
@@ -1241,6 +1242,8 @@ export default {
 			// The open set-up form came from the Add widget picker: Cancel goes
 			// back to it (#3500).
 			customWidgetFromPicker: false,
+			/** Whether the set-up form was left with its Cancel button (not its close button or Escape), #3500. */
+			customWidgetCancelPressed: false,
 			discoveredApps: [],
 			// Services an administrator allowed for discovery that answered (REQ-TILE-044).
 			foundServices: [],
@@ -4013,15 +4016,17 @@ export default {
 		},
 
 		/**
-		 * The set-up form was cancelled (Cancel, its close button or Escape):
-		 * close it, and when it was opened from the Add widget picker, go back
-		 * to the picker instead of to the page (#3500). Nothing is added.
+		 * The set-up form was closed without saving. Its Cancel button (the
+		 * kit's `cancel` event) goes back to the Add widget picker when the
+		 * form came from it; the close button and Escape close everything
+		 * (#3500). Nothing is added.
 		 *
 		 * @return {void}
 		 * @spec openspec/specs/widgets/spec.md#requirement-modal-close-discipline-req-wdg-013
 		 */
 		onCustomWidgetCancel() {
-			const backToPicker = this.customWidgetFromPicker
+			const backToPicker = this.customWidgetFromPicker && this.customWidgetCancelPressed
+			this.customWidgetCancelPressed = false
 			this.closeCustomWidgetModal()
 			if (backToPicker) {
 				this.isWidgetModalOpen = true

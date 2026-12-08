@@ -13,6 +13,7 @@ import RolePermissionsSection from '../RolePermissionsSection.vue'
 import AnnouncementsTab from '../tabs/AnnouncementsTab.vue'
 import KioskTab from '../tabs/KioskTab.vue'
 import TemplatesPage from '../tabs/TemplatesPage.vue'
+import { withTabCount } from '../../../utils/adminTabCounts.js'
 
 describe('AdminSettings tab numbers (#3463)', () => {
 	it('takes a list\'s new number for a tab the server counted, and none for another', () => {
@@ -64,5 +65,16 @@ describe('the lists report their number once loaded (#3463)', () => {
 
 	it('stays quiet outside the admin page, where nothing provides the callback', () => {
 		expect(() => KioskTab.watch.tabCountReport.call({ launchpadTabCount: null }, 2)).not.toThrow()
+	})
+})
+
+describe('withTabCount (#3463)', () => {
+	it('answers the new numbers, or null when nothing changes', () => {
+		expect(withTabCount({ kiosk: 0 }, 'kiosk', 2)).toEqual({ kiosk: 2 })
+		expect(withTabCount({ kiosk: 2 }, 'kiosk', 2)).toBeNull()
+		expect(withTabCount({ kiosk: 0 }, 'sharing', 2)).toBeNull()
+		expect(withTabCount([], 'kiosk', 2)).toBeNull()
+		expect(withTabCount(null, 'kiosk', 2)).toBeNull()
+		expect(withTabCount({ kiosk: 0 }, 'kiosk', -1)).toBeNull()
 	})
 })

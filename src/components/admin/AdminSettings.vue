@@ -462,6 +462,7 @@ import SearchShortcutsTab from './tabs/SearchShortcutsTab.vue'
 import manifest from '../../manifest.json'
 import { api } from '../../services/api.js'
 import { ADMIN_TABS, adminTab } from '../../utils/adminPage.js'
+import { withTabCount } from '../../utils/adminTabCounts.js'
 import { ADMIN_TOUR_STOP_TABS, ADMIN_TOUR_WALKTHROUGH_KEY, adminTourManifest, loadAdminTourPaused, loadAdminTourSeen, persistAdminTourPaused, persistAdminTourSeen, restartAdminTour } from '../../utils/adminWalkthrough.js'
 import { logger } from '../../utils/logger.js'
 
@@ -988,11 +989,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-administration-shows-the-thirteen-drawn-tabs-req-adm-032
 		 */
 		setTabCount(id, count) {
-			const counts = this.liveTabCounts ?? (Array.isArray(this.tabCounts) ? {} : (this.tabCounts ?? {}))
-			if (!(id in counts) || !Number.isInteger(count) || count < 0 || counts[id] === count) {
-				return
+			const next = withTabCount(this.liveTabCounts ?? this.tabCounts, id, count)
+			if (next !== null) {
+				this.liveTabCounts = next
 			}
-			this.liveTabCounts = { ...counts, [id]: count }
 		},
 
 		/**

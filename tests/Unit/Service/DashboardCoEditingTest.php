@@ -150,6 +150,17 @@ class DashboardCoEditingTest extends TestCase {
 	}
 
 	/**
+	 * A dashboard that cannot be read is laid out on the default 12 columns.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDashboardHasTwelveColumns(): void {
+		$added = $this->service(unreadable: true)->addWidget(dashboardId: 7, widgetId: 'notes');
+
+		$this->assertSame([8, 0, 4, 4], [$added->getGridX(), $added->getGridY(), $added->getGridWidth(), $added->getGridHeight()]);
+	}
+
+	/**
 	 * The finder keeps a free asked spot, clamps a too-wide widget and goes below when every row is full.
 	 *
 	 * @return void
@@ -167,11 +178,12 @@ class DashboardCoEditingTest extends TestCase {
 	/**
 	 * The service over the in-memory placements.
 	 *
-	 * @param int|null $columns The dashboard's column count, or null for no dashboard mapper.
+	 * @param int|null $columns    The dashboard's column count, or null for no dashboard mapper.
+	 * @param bool     $unreadable Whether the dashboard mapper cannot read the dashboard.
 	 *
 	 * @return PlacementService
 	 */
-	private function service(?int $columns=null): PlacementService {
+	private function service(?int $columns=null, bool $unreadable=false): PlacementService {
 		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('find')->willReturnCallback(fn (int $id): WidgetPlacement => clone $this->saved[$id]);
 		$mapper->method('findByDashboardId')->willReturnCallback(fn (): array => array_values($this->saved));
@@ -199,6 +211,11 @@ class DashboardCoEditingTest extends TestCase {
 			$dashboard->setGridColumns($columns);
 			$dashboards = $this->createMock(DashboardMapper::class);
 			$dashboards->method('find')->willReturn($dashboard);
+		}
+
+		if ($unreadable === true) {
+			$dashboards = $this->createMock(DashboardMapper::class);
+			$dashboards->expects($this->once())->method('find')->with(id: 7)->willThrowException(new \RuntimeException('gone'));
 		}
 
 		return new PlacementService(

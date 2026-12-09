@@ -250,6 +250,41 @@ class ScheduledExportControllerTest extends TestCase {
 	}//end testPreviewRenderFailure()
 
 	/**
+	 * A preview in a format the export has no target for renders that format with no options.
+	 *
+	 * @return void
+	 */
+	public function testPreviewInAFormatWithoutATargetUsesABareTarget(): void {
+		$this->exports->method('findOne')->willReturn(['renderTargets' => [['format' => 'pdf', 'formatOptions' => ['x' => 1]]], 'recipients' => []]);
+		$targets = null;
+		$this->render->method('preview')->willReturnCallback(static function (array $export) use (&$targets): array {
+			$targets = $export['renderTargets'];
+			throw new RenderException('stop');
+		});
+
+		$this->params = ['format' => 'png'];
+		$this->assertSame(422, $this->controller->preview(id: 'e1')->getStatus());
+		$this->assertSame([['format' => 'png']], $targets);
+	}//end testPreviewInAFormatWithoutATargetUsesABareTarget()
+
+	/**
+	 * Without a signed-in user the guard's answer is returned and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionUserAnswersWithTheGuardsResponse(): void {
+		$guard = $this->createMock(RequestGuard::class);
+		$guard->method('actionRefusal')->willReturn(null);
+		$guard->method('sessionUser')->willReturn(new JSONResponse(['error' => 'Not logged in'], 401));
+		$this->exports->expects($this->never())->method('findVisible');
+		$controller = new ScheduledExportController($this->request, $guard, $this->exports, $this->log, $this->fire, $this->render);
+
+		$response = $controller->index();
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'Not logged in'], $response->getData());
+	}//end testNoSessionUserAnswersWithTheGuardsResponse()
+
+	/**
 	 * OpenRegister refusing an object answers 422 with its reason as JSON, not
 	 * an HTML 500; any other exception is not swallowed.
 	 *

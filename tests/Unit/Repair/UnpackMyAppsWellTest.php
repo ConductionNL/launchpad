@@ -161,6 +161,24 @@ class UnpackMyAppsWellTest extends TestCase {
 	}//end testAFailureIsAWarning()
 
 	/**
+	 * A seeded well with no enabled app and nothing added stays an empty well.
+	 *
+	 * @return void
+	 */
+	public function testASeededWellWithNothingToShowStaysAWell(): void {
+		$well = $this->well(id: 11, content: ['placements' => [], 'appList' => ['pinned' => [], 'exclude' => ['launchpad'], 'mostUsedLimit' => 4]]);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('0 My apps well(s) became single app tiles.');
+
+		$step = $this->step(wells: [$well], enabled: []);
+		$step->run($output);
+
+		$this->assertSame(expected: 'container', actual: $well->getWidgetId());
+		$this->assertSame(expected: [], actual: array_merge($this->updated, $this->inserted));
+		$this->assertSame(expected: 'Show the seeded My apps well as single app tiles', actual: $step->getName());
+	}//end testASeededWellWithNothingToShowStaysAWell()
+
+	/**
 	 * A stored well on dashboard 7 at column 0, row 20.
 	 *
 	 * @param int                  $id      The placement id.

@@ -138,6 +138,29 @@ class CspListenerTest extends TestCase {
 	}//end testOtherAppsPagesGetNoPolicy()
 
 	/**
+	 * A request whose path cannot be read is not a LaunchPad request: no
+	 * policy is added and the allow-lists are never read.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRequestPathGetsNoPolicy(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willThrowException(new RuntimeException('no path'));
+		$this->iframeService->expects($this->never())->method('getAllowedHosts');
+		$listener = new CspListener(
+			iframeService: $this->iframeService,
+			imageHosts: $this->imageHosts,
+			logger: $this->logger,
+			request: $request,
+		);
+
+		$captured = [];
+		$listener->handle(event: $this->makeEvent(captured: $captured));
+
+		$this->assertSame(expected: [], actual: $captured);
+	}//end testUnreadableRequestPathGetsNoPolicy()
+
+	/**
 	 * Builds a mock `AddContentSecurityPolicyEvent` (constructor disabled —
 	 * PHPUnit mocks for a concrete class extend it, so the
 	 * `instanceof AddContentSecurityPolicyEvent` guard in

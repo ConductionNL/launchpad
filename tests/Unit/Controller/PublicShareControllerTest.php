@@ -343,4 +343,46 @@ class PublicShareControllerTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $controller->show(token: 'tok')->getData()['placements']);
 	}
+
+	/**
+	 * REQ-WTL-003: the render payload is resolved to the visitor's
+	 * language from `?lang=` and `Accept-Language`.
+	 *
+	 * @return void
+	 */
+	public function testShowResolvesThePayloadToTheReaderLanguage(): void {
+		$this->request->method('getRemoteAddress')->willReturn('127.0.0.1');
+		$this->request->method('getHeader')->willReturnCallback(
+			static fn (string $name): string => $name === 'Accept-Language' ? 'de-DE,de;q=0.9' : ''
+		);
+		$this->request->method('getParam')->with('lang', '')->willReturn('fr');
+		$share = new PublicShare();
+		$share->setToken('tok');
+		$dashboard = new Dashboard();
+		$dashboard->setId(42);
+		$this->shareService
+			->method('renderShareContent')
+			->willReturn(['share' => $share, 'dashboard' => $dashboard, 'placements' => []]);
+		$texts = $this->createMock(originalClassName: \OCA\LaunchPad\Service\ReaderTexts::class);
+		$texts->expects($this->once())
+			->method('resolvePayload')
+			->with(
+				$this->callback(callback: static fn (array $payload): bool => array_keys($payload) === ['share', 'dashboard', 'placements']),
+				42,
+				'fr',
+				'de-DE,de;q=0.9'
+			)
+			->willReturn(['resolved' => true]);
+
+		$controller = new PublicShareController(
+			request: $this->request,
+			shareService: $this->shareService,
+			shareContext: $this->shareContext,
+			logger: $this->logger,
+			userId: null,
+			rules: new \OCA\LaunchPad\Controller\PublicShareRules(readerTexts: $texts),
+		);
+
+		$this->assertSame(expected: ['resolved' => true], actual: $controller->show(token: 'tok')->getData());
+	}
 }

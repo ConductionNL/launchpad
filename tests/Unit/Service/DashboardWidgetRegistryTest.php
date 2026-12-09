@@ -192,6 +192,30 @@ class DashboardWidgetRegistryTest extends TestCase {
 		$this->assertSame([$manager->loaded['activity']], $widgets);
 	}
 
+	public function testAPendingListOfAnotherShapeGivesNullWithoutLoading(): void {
+		$notAList = new class implements IManager {
+			public int $getWidgetsCalls = 0;
+			private mixed $lazyWidgets = 'not a list';
+
+			public function lazyRegisterWidget(string $widgetClass, string $appId): void {
+			}
+
+			public function getWidgets(): array {
+				$this->getWidgetsCalls++;
+				return [];
+			}
+		};
+		$malformed = new PendingManager();
+		$malformed->lazyRegisterWidget('Activity', 'activity');
+		$entries = new \ReflectionProperty($malformed, 'lazyWidgets');
+		$entries->setValue($malformed, [['class' => 'Activity', 'appId' => 'activity'], ['class' => 'Notes']]);
+		$this->built = ['Activity' => new RecordingWidget('activity')];
+
+		$this->assertNull((new DashboardWidgetRegistry($notAList, $this->apps(), $this->container()))->widgetsWithoutLoading());
+		$this->assertNull((new DashboardWidgetRegistry($malformed, $this->apps(), $this->container()))->widgetsWithoutLoading());
+		$this->assertSame(0, $notAList->getWidgetsCalls + $malformed->getWidgetsCalls);
+	}
+
 	public function testAManagerWithoutPendingRegistrationsGivesNull(): void {
 		$manager = $this->createMock(IManager::class);
 		$manager->expects($this->never())->method('getWidgets');

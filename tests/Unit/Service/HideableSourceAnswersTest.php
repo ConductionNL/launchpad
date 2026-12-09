@@ -171,4 +171,13 @@ class HideableSourceAnswersTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->answers(mapper: null)->absent(placements: [self::list(register: 'gone', schema: 'x')]));
 		self::assertSame(expected: [], actual: (new HideableSourceAnswers())->absent(placements: [self::list(register: 'gone', schema: 'x')]));
 	}//end testWithoutOpenRegisterNothingIsAnswered()
+
+	/**
+	 * A container entry that is no register mapper answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMapperWithoutFindAnswersNothing(): void {
+		self::assertSame(expected: [], actual: $this->answers(mapper: new \stdClass())->absent(placements: [self::list(register: 'gone', schema: 'x')]));
+	}//end testAMapperWithoutFindAnswersNothing()
 }//end class

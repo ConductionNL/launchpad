@@ -44,6 +44,7 @@ class VideoParsingServiceTest extends TestCase {
 			'youtube short link'    => ['https://youtu.be/ABC123', 'youtube', 'ABC123', $embed.'ABC123'],
 			'youtube with t=30s'    => ['https://youtube.com/watch?v=ABC123&t=30s', 'youtube', 'ABC123', $embed.'ABC123?start=30'],
 			'youtube with t=1m30s'  => ['https://youtu.be/ABC123?t=1m30s', 'youtube', 'ABC123', $embed.'ABC123?start=90'],
+			'youtube unreadable t'  => ['https://youtu.be/ABC123?t=soon', 'youtube', 'ABC123', $embed.'ABC123'],
 			'youtube embed'         => [$embed.'ABC123?start=120', 'youtube', 'ABC123', $embed.'ABC123?start=120'],
 			'youtube shorts'        => ['https://m.youtube.com/shorts/ABC_12-3', 'youtube', 'ABC_12-3', $embed.'ABC_12-3'],
 			'vimeo'                 => ['https://vimeo.com/12345', 'vimeo', '12345', 'https://player.vimeo.com/video/12345'],

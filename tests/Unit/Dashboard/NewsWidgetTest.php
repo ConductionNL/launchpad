@@ -91,6 +91,7 @@ class NewsWidgetTest extends TestCase {
 		$this->assertInstanceOf(IAPIWidgetV2::class, $this->widget);
 		$this->assertInstanceOf(IIconWidget::class, $this->widget);
 		$this->assertSame('launchpad_news', $this->widget->getId());
+		$this->assertSame(60, $this->widget->getOrder());
 		$this->assertSame('T:News', $this->widget->getTitle());
 		$this->assertSame('https://cloud.example/apps/launchpad/img/news-dark.svg', $this->widget->getIconUrl());
 		$this->assertSame('https://cloud.example/route/launchpad.page.index', $this->widget->getUrl());

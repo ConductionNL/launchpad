@@ -95,6 +95,7 @@ class FooterServiceTest extends TestCase {
 			actual: $this->service->sanitiseHtml(html: '<img alt="x" src="https://example.com/a.png" title=\'y\'>')
 		);
 		$this->assertSame(expected: '<p>Tekst</p>', actual: $this->service->sanitiseHtml(html: '<p ="broken" !x>Tekst</p>'));
+		$this->assertSame(expected: '<a>Link</a>', actual: $this->service->sanitiseHtml(html: '<a ="broken" !x>Link</a>'));
 	}
 
 	public function testSanitiseKeepsSingleQuotedAndUnquotedHref(): void {

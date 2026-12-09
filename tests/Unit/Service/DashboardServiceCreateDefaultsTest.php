@@ -41,6 +41,7 @@ use OCA\LaunchPad\Service\FooterService;
 use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCA\LaunchPad\Service\TemplateService;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -83,7 +84,18 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$this->dashboardFactory = $this->createMock(DashboardFactory::class);
 		$this->treeService = $this->createMock(DashboardTreeService::class);
 
-		$this->service = new DashboardService(
+		$this->service = $this->build(appManager: null);
+	}//end setUp()
+
+	/**
+	 * The service over the current mocks, with or without an app manager.
+	 *
+	 * @param IAppManager|null $appManager The app manager, or null when not wired.
+	 *
+	 * @return DashboardService
+	 */
+	private function build(?IAppManager $appManager): DashboardService {
+		return new DashboardService(
 			stores: new DashboardStores(
 				dashboardMapper: $this->dashboardMapper,
 				placementMapper: $this->placementMapper,
@@ -104,13 +116,14 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 				groupManager: $this->createMock(IGroupManager::class),
 				db: $this->createMock(IDBConnection::class),
 				config: $this->createMock(IConfig::class),
-				l10nFactory: $this->englishL10n()
+				l10nFactory: $this->englishL10n(),
+				appManager: $appManager
 			),
 			outlets: new DashboardOutlets(
 				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
-	}//end setUp()
+	}//end build()
 
 	/**
 	 * Build a fresh Dashboard stub the factory/mapper can hand back.
@@ -495,4 +508,40 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 
 		return $factory;
 	}//end englishL10n()
+	/**
+	 * Without an app menu the starter app tiles are the most-used apps that
+	 * are enabled for anyone; a disabled app gets no tile.
+	 *
+	 * @return void
+	 */
+	public function testStarterAppTilesSkipAppsThatAreNotEnabled(): void {
+		$dashboard = $this->makeDashboard();
+		$this->dashboardFactory->method('create')->willReturn($dashboard);
+		$this->dashboardMapper->method('insert')->willReturn($dashboard);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->willReturnCallback(static fn (string $appId): bool => in_array($appId, ['files', 'deck'], true));
+
+		$captured = [];
+		$this->placementMapper->method('insert')->willReturnCallback(
+			static function (WidgetPlacement $placement) use (&$captured) {
+				$captured[] = $placement;
+				return $placement;
+			}
+		);
+
+		$this->build(appManager: $appManager)->createDashboard(
+			userId: 'alice',
+			name: 'My Dashboard',
+			options: [
+				'seedDefaults' => true,
+				'seedSet'      => DashboardService::SEED_SET_STARTERS,
+			]
+		);
+
+		$appTiles = array_values(array_filter($captured, static fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'tile'));
+		$this->assertSame(
+			expected: ['files', 'deck'],
+			actual: array_map(static fn (WidgetPlacement $p): string => $p->getContentArray()['appId'], $appTiles)
+		);
+	}//end testStarterAppTilesSkipAppsThatAreNotEnabled()
 }//end class

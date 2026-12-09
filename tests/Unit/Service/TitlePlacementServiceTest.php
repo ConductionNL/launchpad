@@ -238,4 +238,14 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame([21], array_map(static fn (WidgetPlacement $p): int => (int) $p->getId(), $diff['toRemove']));
 		$this->assertContains($copyTitle, $diff['toPreserve']);
 	}
+	public function testATitleOnAnUnreadableDashboardIsTwelveColumnsWide(): void {
+		$this->dashboards = $this->createMock(DashboardMapper::class);
+		$this->dashboards->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->placements->method('findByDashboardId')->willReturn([]);
+		$this->placements->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$title = (new TitlePlacementService($this->placements, $this->dashboards))->ensure(dashboardId: 7);
+
+		$this->assertSame([0, 0, 12, 2], [$title->getGridX(), $title->getGridY(), $title->getGridWidth(), $title->getGridHeight()]);
+	}
 }

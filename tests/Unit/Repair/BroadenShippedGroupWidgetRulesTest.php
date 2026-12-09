@@ -148,4 +148,17 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 
 		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
 	}//end testAFailureIsAWarningAndTheRestRuns()
+	/**
+	 * The step names what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$step = new BroadenShippedGroupWidgetRules(
+			$this->createMock(originalClassName: RoleFeaturePermissionMapper::class),
+			$this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: 'Let the members of the shipped group widget rules keep Launchpad widgets', actual: $step->getName());
+	}//end testTheStepNamesWhatItDoes()
 }//end class

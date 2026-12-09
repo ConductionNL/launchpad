@@ -62,7 +62,7 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       Ticked (widget-kit-3, 9 Dec): launchpad on nextcloud-vue 2.312.0-dev.86 (has #3392, CnPageEditBar one row; the
       1440 px one-row check was green live with it on 8 Dec); vitest src/views + src/components 298 files / 2702 green,
       build green.
-- [ ] 3.4 The picker's own specs on the kit picker (lane PG, picker adoption): add-widget-modal 'add-widget picker layout'
+- [x] 3.4 The picker's own specs on the kit picker (lane PG, picker adoption): add-widget-modal 'add-widget picker layout'
       4 tests wait for `.widget-picker__widget` (the old picker's cards), widgets-picker 'another type means cancelling'
       and 'the widget picker' block time out clicking a card. Red on sqlite (8 Dec) and PostgreSQL (9 Dec) alike; not the
       edit canvas. NOTE for PG in COORDINATOR-QUEUE.md (8 Dec 22:14Z).
@@ -74,3 +74,13 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       legacy widget bridge is off, its default (#3781), so the spec counts the offered widgets. Still on old ids/classes:
       drag-widget-onto-grid, news-widget,
       widget-picker-miniatures and widgets-picker-board-sync still name the old card ids/classes.
+      Done (widget-kit-3, 9 Dec, sandbox NC34 sqlite, launchpad development on nextcloud-vue 2.312.0-dev.89):
+      widgets-picker-board-sync 4/4 (cards and scroll body are the kit's `.cn-widget-picker__card` and
+      `__body`; the App or link tile card opens its form when chosen, no Add widget click); drag-widget-onto-grid 4/4
+      (the tray is found by its role and name, since launchpad's `data-testid="widget-picker-dialog"` on the picker
+      falls through onto the tray's root; the dragged card is named in the tray; Add at's `role="menu"` is its list);
+      news-widget 10/10 (the edit goes through the Widget settings window, which checks the form on Save and shows the
+      reason, so a refused feed URL keeps it open; the layout switch is counted on the edit canvas, which loads the
+      items once itself). With add-widget-modal, widgets-picker, container-add-child and widget-picker-miniatures:
+      30 passed; the third miniatures test still waits for a 'communities' card this instance does not offer.
+      vitest src/views + src/components + src/modals 329 files / 3029 green.

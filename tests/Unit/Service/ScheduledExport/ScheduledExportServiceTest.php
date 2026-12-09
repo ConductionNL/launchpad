@@ -368,4 +368,42 @@ class ScheduledExportServiceTest extends TestCase {
 		$result = $this->service->save(export: ['id' => 'e1', 'name' => 'Renamed'], userId: 'admin');
 		$this->assertSame('alice', $result['createdBy']);
 	}//end testAnExportWithoutCreatorGetsItsOwnerStamped()
+
+	/**
+	 * Nobody without a user id sees an export, not even one with an empty owner.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUserSeesNothing(): void {
+		$this->assertFalse($this->service->isVisibleTo(export: ['owner' => '', 'createdBy' => ''], userId: ''));
+		$this->assertTrue($this->service->isVisibleTo(export: ['owner' => '', 'createdBy' => 'alice'], userId: 'alice'));
+	}//end testAnEmptyUserSeesNothing()
+
+	/**
+	 * An export without a recurrence names that, after its other problems.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRecurrenceIsAnError(): void {
+		$export = $this->export();
+		unset($export['recurrence']);
+
+		$this->assertSame(['The recurrence is required.'], $this->service->validate(export: $export));
+	}//end testAMissingRecurrenceIsAnError()
+
+	/**
+	 * A recipient without a channel config passes through untouched.
+	 *
+	 * @return void
+	 */
+	public function testARecipientWithoutConfigPassesThrough(): void {
+		$stored = $this->export();
+		$stored['recipients'][] = ['channel' => 'email'];
+		$stored['recipients'][] = 'junk';
+		$this->store->method('find')->willReturn($stored);
+
+		$export = $this->service->forDispatch(id: 'e1');
+		$this->assertSame(['channel' => 'email'], $export['recipients'][1]);
+		$this->assertSame('junk', $export['recipients'][2]);
+	}//end testARecipientWithoutConfigPassesThrough()
 }//end class

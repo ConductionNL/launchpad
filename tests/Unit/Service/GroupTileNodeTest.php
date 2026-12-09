@@ -92,6 +92,7 @@ class GroupTileNodeTest extends TestCase {
 				['type' => 'link', 'content' => ['label' => 'A', 'url' => 'https://a.example.org']],
 				['type' => 'label', 'content' => ['text' => 'Hi']],
 				'broken',
+				['type' => 'spacer'],
 				['type' => 'container', 'content' => ['placements' => [
 					['type' => 'link', 'content' => ['label' => 'B', 'url' => '/apps/files', 'actionType' => 'internal']],
 				]]],
@@ -103,7 +104,8 @@ class GroupTileNodeTest extends TestCase {
 		$this->assertSame(expected: 'tile', actual: $result['content']['placements'][0]['type']);
 		$this->assertSame(expected: ['type' => 'label', 'content' => ['text' => 'Hi']], actual: $result['content']['placements'][1]);
 		$this->assertSame(expected: 'broken', actual: $result['content']['placements'][2]);
-		$this->assertSame(expected: '/apps/files', actual: $result['content']['placements'][3]['content']['placements'][0]['content']['linkValue']);
+		$this->assertSame(expected: ['type' => 'spacer'], actual: $result['content']['placements'][3]);
+		$this->assertSame(expected: '/apps/files', actual: $result['content']['placements'][4]['content']['placements'][0]['content']['linkValue']);
 	}//end testAGroupIsConvertedWithItsNestedGroups()
 
 	/**

@@ -540,4 +540,46 @@ class ReactionServiceTest extends TestCase {
 		$plain = $this->service->getReactionsSummary(dashboardUuid: 'dash-123', userId: 'alice');
 		$this->assertSame(expected: ['name' => '', 'at' => '2026-11-23 10:00:00'], actual: $plain['lastChange']);
 	}
+
+	/**
+	 * REQ-RXN-001: a database failure other than the unique constraint
+	 * is not swallowed.
+	 */
+	public function testAddReactionRethrowsOtherDbFailures(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(perDashFlag: 1));
+		$this->permissionService->method('canViewDashboard')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturn('["👍"]');
+		$this->appConfig->method('getValueBool')->willReturn(true);
+
+		$down = $this->createMock(originalClassName: DbException::class);
+		$down->method('getReason')->willReturn(DbException::REASON_CONNECTION_LOST);
+		$this->reactionMapper->method('addReaction')->willThrowException($down);
+		$this->reactionMapper->expects($this->never())->method('countByEmoji');
+
+		$this->expectExceptionObject($down);
+		$this->service->addReaction(dashboardUuid: 'dash-123', userId: 'alice', emoji: '👍');
+	}
+
+	/**
+	 * A positive cursor is the offset; a zero, negative or non-numeric one starts at the first page.
+	 */
+	public function testGetReactorsByEmojiCursorOffsets(): void {
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(perDashFlag: 1));
+		$this->permissionService->method('canViewDashboard')->willReturn(true);
+		$offsets = [];
+		$this->reactionMapper->method('findByEmoji')->willReturnCallback(
+			static function (string $dashboardUuid, string $emoji, int $limit, int $offset) use (&$offsets): array {
+				$offsets[] = $offset;
+				return [];
+			}
+		);
+		$this->reactionMapper->method('countReactorsByEmoji')->willReturn(150);
+
+		foreach (['100', '-5', 'abc', '0', ''] as $cursor) {
+			$page = $this->service->getReactorsByEmoji(dashboardUuid: 'dash-123', emoji: '🎉', userId: 'alice', cursor: $cursor);
+		}
+
+		$this->assertSame([100, 0, 0, 0, 0], $offsets);
+		$this->assertSame('0', $page['nextCursor']);
+	}
 }

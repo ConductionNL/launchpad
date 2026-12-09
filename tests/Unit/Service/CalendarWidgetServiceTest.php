@@ -610,6 +610,33 @@ class CalendarWidgetServiceTest extends TestCase {
 	}//end testACalendarOutsideTheScopeIsNotSearched()
 
 	/**
+	 * Without a scope every subscribed calendar is searched and tagged; without a user nothing is.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAScopeEverySubscriptionIsSearched(): void {
+		$subscribed = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$subscribed->method('getKey')->willReturn('sub-1');
+		$subscribed->method('getUri')->willReturn('school');
+		$subscribed->method('getDisplayName')->willReturn('Lesrooster');
+		$subscribed->expects($this->once())->method('search')->with('', [], ['timerange' => ['start' => 'x']])->willReturn([['id' => 'e1']]);
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([]);
+		$calendars->method('getCalendarsForPrincipal')->with('principals/users/ines')->willReturn([$subscribed]);
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('ines');
+		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
+
+		$this->assertSame(
+			expected: [['id' => 'e1', 'calendar-key' => 'sub-1', 'calendar-uri' => 'school', 'calendar-name' => 'Lesrooster', 'calendar-color' => null]],
+			actual: $search->search(calendars: $calendars, timerange: ['start' => 'x'])
+		);
+		$this->assertSame(expected: [], actual: $search->search(calendars: $calendars, timerange: ['start' => 'x']));
+	}//end testWithoutAScopeEverySubscriptionIsSearched()
+
+	/**
 	 * A cache miss re-validates the URL before any request; a refused URL is never fetched.
 	 *
 	 * @return void

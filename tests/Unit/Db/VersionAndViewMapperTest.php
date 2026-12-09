@@ -139,6 +139,25 @@ class VersionAndViewMapperTest extends TestCase {
 	}//end testPruneKeepsWhatIsWithinRetention()
 
 	/**
+	 * A cutoff row without a version number prunes nothing; a version is found by its id.
+	 *
+	 * @return void
+	 */
+	public function testACutoffWithoutVersionNumberPrunesNothingAndFindById(): void {
+		$recorder = new QueryRecorder($this);
+		$recorder->rows = [['n' => 9], ['n' => 8], ['n' => 7]];
+		$this->assertSame(0, (new DashboardVersionMapper($recorder->connection()))->pruneOldVersions(dashboardUuid: 'd1', keepCount: 3));
+		$this->assertContains('qb2.setMaxResults(3)', $recorder->calls);
+		$this->assertNotContains('qb3 new', $recorder->calls);
+
+		$recorder = new QueryRecorder($this);
+		$recorder->rows = [['id' => 5, 'dashboard_uuid' => 'd1', 'version_number' => 2, 'note' => 'm']];
+		$version = (new DashboardVersionMapper($recorder->connection()))->findById(id: 5);
+		$this->assertSame(2, $version->getVersionNumber());
+		$this->assertContains('qb1.createNamedParameter(5, 1, null)', $recorder->calls);
+	}//end testACutoffWithoutVersionNumberPrunesNothingAndFindById()
+
+	/**
 	 * A bucket is found by dashboard and bucket, null when absent; ranges filter on the bucket.
 	 *
 	 * @return void

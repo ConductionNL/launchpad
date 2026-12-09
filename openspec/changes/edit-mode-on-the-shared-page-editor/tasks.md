@@ -38,7 +38,7 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
 - [x] 3.1 Full vitest, eslint, `npm run build`.
       Done (widget-kit-3, 8 Dec): on #3917 with nextcloud-vue 2.312.0-dev.82, vitest 570 files / 5318 tests green,
       eslint clean on the changed files, `npm run build` green; merged as 7012919c.
-- [ ] 3.2 e2e live on NC 34 + PostgreSQL 16: edit-mode-draft, dashboard-edit-bar, remove-widget-asks-first,
+- [x] 3.2 e2e live on NC 34 + PostgreSQL 16: edit-mode-draft, dashboard-edit-bar, remove-widget-asks-first,
       widgets-picker, add-widget-modal, the container flows; selectors moved where the kit's ids differ.
       Run (widget-kit-3, 8 Dec 22:00Z, sandbox NC34 + sqlite, OR main, php -S; not PostgreSQL): edit-mode-draft 5/5
       after launchpad#3927 (a column change counted every converted widget, 'Draft · 4 changes'); remove-widget-asks-first,
@@ -46,6 +46,11 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       green with nextcloud-vue#3392 (waits @dev + bump); widgets-picker / add-widget-modal REQ-WDG-010 edit flows green
       after launchpad#3926; 2 picker-card clicks ('another type...', Announcements) time out in the picker (lane PG's
       area). Open: #3392 in @dev, the picker reds, a PostgreSQL run.
+      PostgreSQL run (widget-kit-3, 9 Dec 01:50Z, sandbox NC 34.0.6 + PostgreSQL 16.14, OR main, launchpad development
+      94515f38 on nextcloud-vue 2.312.0-dev.86, php -S): edit-mode-draft, dashboard-edit-bar (incl. the 1440 px one-row
+      check), remove-widget-asks-first, container-widget, container-tile-sorting, container-add-child, tabs-widget 32/32;
+      add-widget-modal close discipline, edit stale-state and REQ-WDG-010 windows 6/6; widgets-picker REQ-WDG-010 add/edit
+      modal 3/3, REQ-WDG-011 style editor, -012 validation, -013 close discipline 7/7. The picker-card reds moved to 3.4.
 - [x] 3.3 Board comparison against LpEdit (edit mode with a draft, a widget menu open).
       Pass (widget-kit-3, 8 Dec 22:55Z, sandbox NC34 at 1440x900, board rendered from design-system main): the widget
       menu drew Delete in line with the rest; the board sets Remove apart below a line in the error colour: fixed in
@@ -57,3 +62,7 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       Ticked (widget-kit-3, 9 Dec): launchpad on nextcloud-vue 2.312.0-dev.86 (has #3392, CnPageEditBar one row; the
       1440 px one-row check was green live with it on 8 Dec); vitest src/views + src/components 298 files / 2702 green,
       build green.
+- [ ] 3.4 The picker's own specs on the kit picker (lane PG, picker adoption): add-widget-modal 'add-widget picker layout'
+      4 tests wait for `.widget-picker__widget` (the old picker's cards), widgets-picker 'another type means cancelling'
+      and 'the widget picker' block time out clicking a card. Red on sqlite (8 Dec) and PostgreSQL (9 Dec) alike; not the
+      edit canvas. NOTE for PG in COORDINATOR-QUEUE.md (8 Dec 22:14Z).

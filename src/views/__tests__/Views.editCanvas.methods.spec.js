@@ -6,7 +6,7 @@
  * bar and widget menu, the editor's changes land in the draft only, and undo
  * and redo on the bar reach the editor.
  *
- * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+ * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

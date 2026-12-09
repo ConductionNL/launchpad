@@ -7,7 +7,7 @@
  * not a second step, undo takes the move back, and a remove launchpad makes
  * itself is one undoable step.
  *
- * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+ * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
  */
 
 import CnPageEditor from '@conduction/nextcloud-vue/dist/esm/components/CnPageEditor/CnPageEditor.vue.js'

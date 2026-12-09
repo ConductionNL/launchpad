@@ -1644,7 +1644,7 @@ export default {
 		 * in the draft and come back as an undoable page (`hostHistory`).
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		gridBindings() {
 			const columns = this.activeDashboard?.gridColumns || 12
@@ -1681,7 +1681,7 @@ export default {
 		 * The grid's listeners, by the component it is.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		gridListeners() {
 			// The read view cannot be dragged: what its grid reports is its own
@@ -1697,7 +1697,7 @@ export default {
 		 * in edit mode (shown placements with their type's minimum size).
 		 *
 		 * @return {{version: number, columns: number, widgets: Array<object>}}
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		editPage() {
 			return toEditPage(this.gridLayout, this.activeDashboard?.gridColumns || 12)
@@ -2691,7 +2691,7 @@ export default {
 		 *
 		 * @param {object} cell The grid cell's item.
 		 * @return {object} The placement.
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		placementOf(cell) {
 			if (!this.isEditMode || !cell) {
@@ -2710,7 +2710,7 @@ export default {
 		 *
 		 * @param {{widgets: Array<object>}} page The page the editor emitted.
 		 * @return {Promise<void>|undefined}
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		onEditPageChange(page) {
 			if (!this.isEditMode) {
@@ -2725,7 +2725,7 @@ export default {
 
 		/**
 		 * @param {{canUndo: boolean, canRedo: boolean, changes: number}} history What the editor's undo and redo can do.
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		onEditHistory(history) {
 			this.editHistory = { ...history }
@@ -2734,7 +2734,7 @@ export default {
 		/**
 		 * Undo on the edit bar: the page editor takes its last change back.
 		 *
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		editUndo() {
 			this.$refs.dashboardGrid?.undo?.()
@@ -2743,7 +2743,7 @@ export default {
 		/**
 		 * Redo on the edit bar.
 		 *
-		 * @spec openspec/changes/edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
+		 * @spec openspec/changes/archive/2026-12-09-edit-mode-on-the-shared-page-editor/specs/dashboards/spec.md#requirement-edit-mode-runs-on-the-shared-page-editor-req-edit-010
 		 */
 		editRedo() {
 			this.$refs.dashboardGrid?.redo?.()

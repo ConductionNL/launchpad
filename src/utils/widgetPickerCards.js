@@ -13,9 +13,10 @@
  *
  * Each card also carries the fields nextcloud-vue's `CnWidgetPicker` reads
  * (adopt-shared-widget-gallery, REQ-WDG-071): `size` (the cells it takes),
- * `unavailable` (`{reason}` when the role may not add it, else null), `badge`
- * (one label: "Already added" or "Older widget type") and `source` (which of
- * launchpad's four add paths places it).
+ * `unavailable` (`{reason}` when the role may not add it, else null),
+ * `badges` (each label that applies: "Already added", "Older widget type"),
+ * `badge` (the first of them, for a picker that draws one) and `source`
+ * (which of launchpad's four add paths places it).
  */
 
 import { defaultSizeFor } from '../composables/useGridManager.js'
@@ -284,9 +285,11 @@ export function cardSize(card, columns) {
  */
 function card(fields, columns, t) {
 	const base = { disabled: false, legacy: false, badge: '', ...fields }
+	const badges = [base.badge, base.legacy ? t('launchpad', 'Older widget type') : ''].filter(Boolean)
 	return {
 		...base,
-		badge: base.badge || (base.legacy ? t('launchpad', 'Older widget type') : ''),
+		badge: badges[0] || '',
+		badges,
 		unavailable: base.disabled ? { reason: t('launchpad', 'Not allowed for your role') } : null,
 		size: cardSize(base, columns),
 		source: sourceOf(base.action),

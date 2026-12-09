@@ -6,7 +6,7 @@
  * dashboard (add-widgets-into-a-container task 5; Fixes #3499, checks #3480).
  *
  * In edit mode an empty container offers "Add widget here"; the picker opens
- * scoped to that holder, the chosen type's set-up window saves the child into
+ * scoped to that holder (its kicker reads "Add to: <holder>"), the chosen type's set-up window saves the child into
  * the holder's `content.placements[]` in the edit draft, and the edit bar's
  * Save writes it. The outer grid does not move. The same affordance in the
  * open tab of a Tabs widget writes into that tab's placements. A container
@@ -89,9 +89,11 @@ async function openInEditMode(page: Page): Promise<void> {
  * @param page The page.
  * @param text The label text.
  */
-async function addLabelThroughPicker(page: Page, text: string): Promise<void> {
-	const picker = page.getByRole('dialog', { name: /add to:/i })
+async function addLabelThroughPicker(page: Page, text: string, holder: string): Promise<void> {
+	// The picker keeps its title; the holder it adds into is its kicker.
+	const picker = page.getByRole('dialog', { name: /^add widget$/i })
 	await expect(picker).toBeVisible({ timeout: 10_000 })
+	await expect(picker.getByText(`Add to: ${holder}`)).toBeVisible()
 	await chooseAndAdd(picker.locator('[data-testid="widget-picker-type-label"]'))
 	const setUp = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(setUp).toBeVisible({ timeout: 10_000 })
@@ -128,7 +130,7 @@ test('Add widget here puts a child into the container, the siblings stay put', a
 	const holder = page.locator('.container-widget').filter({ has: page.getByText(HOLDER, { exact: true }) })
 	await expect(holder.getByTestId('container-empty')).toBeVisible({ timeout: 15_000 })
 	await holder.getByTestId('container-add-here-empty').click()
-	await addLabelThroughPicker(page, CHILD)
+	await addLabelThroughPicker(page, CHILD, HOLDER)
 
 	// The child renders inside the container, in the draft.
 	await expect(holder.getByText(CHILD)).toBeVisible({ timeout: 10_000 })
@@ -152,7 +154,7 @@ test('Add widget here in the open tab writes into that tab only', async ({ page 
 	await expect(tabs).toHaveCount(1, { timeout: 15_000 })
 	await tabs.getByRole('tab', { name: 'News' }).click()
 	await tabs.getByRole('tabpanel').getByRole('button', { name: /add widget here/i }).first().click()
-	await addLabelThroughPicker(page, TAB_CHILD)
+	await addLabelThroughPicker(page, TAB_CHILD, 'News')
 	await expect(tabs.getByRole('tabpanel').getByText(TAB_CHILD)).toBeVisible({ timeout: 10_000 })
 	expect(await saveEditDraft(page)).toBeLessThan(300)
 
@@ -184,5 +186,8 @@ test('a container dragged on the dashboard stays on the page', async ({ page }) 
 	expect(await saveEditDraft(page).catch(() => 200)).toBeLessThan(300)
 	await page.reload()
 	await expect(page.locator('.container-widget').filter({ has: page.getByText(MOVED, { exact: true }) })).toHaveCount(1, { timeout: 30_000 })
-	expect((await stored()).some((row) => row.content?.title === MOVED)).toBe(true)
+	const row = (await stored()).find((r) => r.content?.title === MOVED)
+	expect(row).toBeTruthy()
+	// It really moved: the drag went down, so its row is no longer 4.
+	expect(row!.gridY).toBeGreaterThan(4)
 })

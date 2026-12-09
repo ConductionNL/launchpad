@@ -83,6 +83,7 @@ interface CatalogWidget {
 	title: string
 	iconUrl: string | null
 	iconClass: string
+	itemApiVersions?: number[]
 }
 
 let admin: APIRequestContext
@@ -144,6 +145,17 @@ async function pickAgain(page: Page, type: string): Promise<Locator> {
 	const dialog = page.getByRole('dialog', { name: /^Set up widget: / })
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
 	return dialog
+}
+
+/**
+ * The Nextcloud widgets the picker offers: with the legacy widget bridge off
+ * (the default) an older-type widget, one without item API versions, can never
+ * show content and is left out (#3781).
+ *
+ * @return the offered widgets.
+ */
+function offered(): CatalogWidget[] {
+	return catalog.filter((w) => !(Array.isArray(w.itemApiVersions) && w.itemApiVersions.length === 0))
 }
 
 /**
@@ -446,9 +458,9 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	}) => {
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 
-		for (const widget of catalog) {
+		for (const widget of offered()) {
 			const row = rows
 				.filter({
 					has: page.locator('.cn-widget-picker__card-name', {
@@ -473,7 +485,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 	test('a widget already on the dashboard is still listed and can be added again', async ({
 		page,
 	}) => {
-		const widget = catalog[0]
+		const widget = offered()[0]
 		await seedPlacement(admin, dashboard!.id, {
 			widgetId: widget.id,
 			gridX: 0,
@@ -484,7 +496,7 @@ test.describe('REQ-WDG-010 the widget picker', () => {
 
 		await openLaunchPad(page)
 		const rows = await openPicker(page)
-		await expect(rows).toHaveCount(catalog.length)
+		await expect(rows).toHaveCount(offered().length)
 		const placed = rows
 			.filter({
 				has: page.locator('.cn-widget-picker__card-name', {

@@ -236,6 +236,13 @@ export default {
 		},
 	},
 
+	data() {
+		return {
+			/** The first navigation threw or was aborted, so the start location stays. */
+			firstRouteFailed: false,
+		}
+	},
+
 	computed: {
 		/**
 		 * The sections of the user settings dialog, in board LpPersonal's
@@ -256,8 +263,10 @@ export default {
 		 * navigation either, and in a kiosk view (`?kiosk=1`,
 		 * REQ-KIOSK-001), which has no chrome. Also hidden until the first
 		 * route has resolved (vue-router's start location matches nothing),
-		 * so a dashboard never mounts it for a moment (#3435). Every other
-		 * page of the app renders the standard app navigation (REQ-SHELL-020).
+		 * so a dashboard never mounts it for a moment (#3435), unless that
+		 * first navigation failed: then the navigation is the way out. Every
+		 * other page of the app renders the standard app navigation
+		 * (REQ-SHELL-020).
 		 *
 		 * @return {boolean} True to hide the navigation on this route.
 		 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
@@ -268,7 +277,7 @@ export default {
 				return true
 			}
 			const route = this.$route
-			if (route && !route.name && Array.isArray(route.matched) && route.matched.length === 0) {
+			if (!this.firstRouteFailed && route && !route.name && Array.isArray(route.matched) && route.matched.length === 0) {
 				return true
 			}
 			return DASHBOARD_ROUTES.includes(route?.name)
@@ -405,6 +414,18 @@ export default {
 				]),
 			}
 		},
+	},
+
+	/**
+	 * Registered before the first navigation can settle: `isReady()` called
+	 * after a failure would never settle.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-standard-navigation-on-app-pages/specs/runtime-shell/spec.md
+	 */
+	created() {
+		this.$router?.isReady?.().catch(() => {
+			this.firstRouteFailed = true
+		})
 	},
 
 	/**

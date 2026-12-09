@@ -704,4 +704,40 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * REQ-TMPL-022: a widget entry that is not an object names no register;
+	 * a definition the importer turns into nothing is refused with its reason.
+	 */
+	public function testAJunkWidgetNamesNoRegisterAndAnEmptyImportFails(): void {
+		$dir = sys_get_temp_dir() . '/launchpad-templates-' . bin2hex(random_bytes(4));
+		mkdir($dir);
+		$widgets = ['not a widget', ['widgetId' => 'object-list', 'content' => ['register' => 'zaken']]];
+		foreach (['mijn-werkdag', 'teamleider'] as $id) {
+			file_put_contents(
+				$dir . '/' . $id . '.json',
+				json_encode(['templateVersion' => 1, 'dashboard' => ['uuid' => 'x-' . $id, 'name' => $id, 'widgets' => $widgets]])
+			);
+		}
+
+		$instance = $this->makeInstance();
+		$service = $this->makeService($instance, $dir);
+
+		try {
+			$listing = $service->listTemplates();
+			self::assertSame(['zaken'], $listing[0]['registers']);
+			self::assertSame(2, $listing[0]['widgetCount']);
+
+			$instance['dashboardMapper']->method('insert')->willThrowException(new RuntimeException('db down'));
+			$service->install(templateId: 'mijn-werkdag');
+			self::fail('an import that creates nothing must throw');
+		} catch (RuntimeException $e) {
+			self::assertSame('Template not installed: Failed to import dashboard: db down', $e->getMessage());
+		} finally {
+			foreach (['mijn-werkdag', 'teamleider'] as $id) {
+				unlink($dir . '/' . $id . '.json');
+			}
+			rmdir($dir);
+		}
+	}
 }

@@ -70,6 +70,7 @@ Lane widget-kit-2 (WIDGET-KIT.md, hydra `shared-page-editor-kit` task 2.4).
       nextcloud-vue 2.312.0-dev.86): add-widget picker layout 4/4 green on the kit's classes (the hover-for-full-description
       test now asserts that no card description is clipped: the kit shows it whole); widgets-picker 'another type' green
       (Cancel brings Add widget back since #3500, so the next type is picked there) and the 'one Add widget entry' test.
-      Still red: widgets-picker 'the picker lists every available widget' (the apps section shows 7 cards for 9 Nextcloud
-      dashboard widgets) and the rest of that block behind it; drag-widget-onto-grid, news-widget,
+      widgets-picker then 15/15: the apps section leaves out the two older-type widgets (no item API versions) while the
+      legacy widget bridge is off, its default (#3781), so the spec counts the offered widgets. Still on old ids/classes:
+      drag-widget-onto-grid, news-widget,
       widget-picker-miniatures and widgets-picker-board-sync still name the old card ids/classes.

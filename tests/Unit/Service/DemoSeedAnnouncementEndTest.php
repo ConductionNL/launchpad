@@ -126,4 +126,53 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: 'Aankondiging', actual: $inserted[0]->getCategory());
 		self::assertSame(expected: 'zuiddrecht.nl', actual: $inserted[1]->getCategory());
 	}//end testTheCategoryTakesTheDisplayLanguage()
+
+	/**
+	 * An unknown `timezone` reads the time in the server's own zone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownZoneFallsBackToTheServers(): void {
+		$inserted = $this->seed(
+			entries: [
+				['uuid' => '00000000-0000-4000-8000-000000000008', 'kind' => 'news', 'title' => 'H', 'body' => 'h', 'publishedDaysAgo' => 1, 'publishedAtTime' => '08:15', 'timezone' => 'Mars/Olympus'],
+			]
+		);
+
+		$server = new DateTimeZone(timezone: date_default_timezone_get());
+		self::assertSame(expected: (new DateTime(datetime: 'yesterday 08:15', timezone: $server))->getTimestamp(), actual: $inserted[0]->getPublishAt()->getTimestamp());
+	}//end testAnUnknownZoneFallsBackToTheServers()
+
+	/**
+	 * Without a URL generator an image is under the app's default web path.
+	 *
+	 * @return void
+	 */
+	public function testImagePathWithoutAGenerator(): void {
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+		);
+
+		self::assertSame(expected: '/apps/launchpad/img/logo.svg', actual: $content->imagePath(file: 'logo.svg'));
+	}//end testImagePathWithoutAGenerator()
+
+	/**
+	 * A stored value that is not a JSON list is replaced by the seed's hosts, each once.
+	 *
+	 * @return void
+	 */
+	public function testMergeAppConfigOverACorruptValue(): void {
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturn('not json');
+		$config->expects($this->once())->method('setValueString')->with('launchpad', 'allowed_hosts', '["a.example","b.example"]');
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $config,
+		);
+
+		$content->mergeAppConfig(values: ['allowed_hosts' => ['a.example', 'b.example', 'a.example']]);
+	}//end testMergeAppConfigOverACorruptValue()
 }//end class

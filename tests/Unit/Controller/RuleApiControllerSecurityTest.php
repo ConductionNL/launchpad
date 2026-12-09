@@ -24,6 +24,7 @@ namespace Unit\Controller;
 use Exception;
 use OCA\LaunchPad\Controller\RuleApiController;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\PermissionService;
@@ -315,4 +316,29 @@ class RuleApiControllerSecurityTest extends TestCase {
 			$this->assertSame(['error' => 'Operation failed'], $response->getData());
 		}
 	}//end testServiceFailuresAreGenericErrors()
+
+	/**
+	 * A non-owner refused by the permission service gets a 403 on add, update and delete, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testANonOwnerIsForbiddenOnEveryWrite(): void {
+		$this->conditionalService->method('findRule')->willReturn($this->makeRule(placementId: 7));
+		$this->permissionService->method('verifyPlacementOwnership')->willThrowException(new ForbiddenException('Access denied'));
+		foreach (['addRule', 'updateRule', 'deleteRule'] as $write) {
+			$this->conditionalService->expects($this->never())->method($write);
+		}
+
+		$controller = $this->makeController('mallory');
+		$responses  = [
+			$controller->addRule(placementId: 7, ruleType: 'group', ruleConfig: ['groups' => ['hr']]),
+			$controller->updateRule(ruleId: 42, ruleType: 'group'),
+			$controller->deleteRule(ruleId: 42),
+		];
+
+		foreach ($responses as $response) {
+			$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+			$this->assertSame(['error' => 'Access denied'], $response->getData());
+		}
+	}//end testANonOwnerIsForbiddenOnEveryWrite()
 }//end class

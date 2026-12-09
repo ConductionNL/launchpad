@@ -159,6 +159,24 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	}//end testImagePathWithoutAGenerator()
 
 	/**
+	 * With a URL generator an image is the instance's own path for it.
+	 *
+	 * @return void
+	 */
+	public function testImagePathThroughTheGenerator(): void {
+		$urls = $this->createMock(originalClassName: \OCP\IURLGenerator::class);
+		$urls->expects($this->once())->method('imagePath')->with('launchpad', 'logo.svg')->willReturn('/custom_apps/launchpad/img/logo.svg');
+		$content = new DemoSeedContent(
+			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			urlGenerator: $urls,
+		);
+
+		self::assertSame(expected: '/custom_apps/launchpad/img/logo.svg', actual: $content->imagePath(file: 'logo.svg'));
+	}//end testImagePathThroughTheGenerator()
+
+	/**
 	 * A stored value that is not a JSON list is replaced by the seed's hosts, each once.
 	 *
 	 * @return void
